@@ -1,7 +1,7 @@
 import React from 'react';
 import Modal from './WorkspaceModal.jsx';
-
-export const sceneToolLabel=mode=>({select:'Selecting DNA · base snap',highlight:'Highlight interval',pin:'Pin between bases',text:'Anchored text',draw:'Free-form annotation','view-sketch':'View sketch (camera attached)'})[mode]||'Object Mode';
+import {sceneToolLabel} from '../shared/scene-tool-label.js';
+export {sceneToolLabel} from '../shared/scene-tool-label.js';
 
 export function ShortSceneHud({genome,chrom,mode,replaying,onOpen}){
  return <div className="short-scene-hud"><div aria-label="Current scene context"><strong>{genome} · {chrom}</strong><small>{sceneToolLabel(mode)} · {replaying?'Replay':'Live workspace'}</small></div><button type="button" aria-haspopup="dialog" onClick={onOpen}>Scene controls</button></div>;

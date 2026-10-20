@@ -1,6 +1,7 @@
 import React from 'react';
 import {Dna,Eye,EyeOff,ChevronLeft,ChevronRight,Minus,Plus,RotateCcw} from 'lucide-react';
 import {StudioToolShelf} from './StudioChrome.jsx';
+import {sceneToolLabel} from '../shared/scene-tool-label.js';
 
 export default function WorkspaceViewportToolbar({shelfOrder,shelfDensity,busy,mode,onMode,onDock,dockOpen,onLayers,onProperties,propertiesOpen,onHistory,onFrame,tracksVisible,graphicsLost,onToggleTracks,navigationDisabled,onPanLeft,onPanRight,onZoom,spanLabel,onResetHeadOn,metadataAssembly,metadataStatus,metadataKnownSizes=false,metadataMessage,onRetryMetadata,onMetadataDetails}) {
   return <>
@@ -15,7 +16,7 @@ export default function WorkspaceViewportToolbar({shelfOrder,shelfDensity,busy,m
       </div>}
       <div className="viewer-tabs">
         <span className="active"><Dna size={16}/>3D genome workspace</span>
-        <span className="viewport-interaction-mode">{mode==='select'?'Selecting DNA · base snap':mode==='draw'?'Free-form annotation':'Object Mode'}</span>
+        <span className="viewport-interaction-mode">{sceneToolLabel(mode)}</span>
         <button aria-pressed={tracksVisible} disabled={graphicsLost} title={graphicsLost?'Tracks remain available during graphics recovery.':undefined} onClick={onToggleTracks}>
           {tracksVisible?<Eye size={15}/>:<EyeOff size={15}/>}2D tracks
         </button>

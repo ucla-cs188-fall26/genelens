@@ -1,0 +1,33 @@
+Short-screen native control route migration — SOURCE ONLY / UNRUN
+2026-10-19
+
+New e2e/helpers/scene-controls.js invokes the original named button directly
+when visible, otherwise deliberately opens the visible short HUD Scene controls
+dialog, invokes that same control and closes ONLY a still-open Scene controls
+dialog. No forced action, hidden-element invocation, timeout or DOM mutation.
+
+e2e/helpers/preparation-original-operation.js choose/dock use this route;
+Select DNA aria-pressed assertion remains inside the actual visible surface.
+e2e/v4-exact-tools-dock-coexistence.spec.js Toggle properties and dock reopen
+use the same route. Existing draft, geometry, request-ID and hit assertions are
+unchanged; properties now additionally asserts its pressed state. Case counts
+unchanged. The requested helper's actual repository filename is preparation-
+original-operation.js, not shared-preparation-original-operation.js.
+
+Audit: edge viewport-note tests use Annotate menubar, and760x620 original request
+inventory uses the existing Edit menu/dialog; these are unaffected. A separate
+concrete mismatch remains in v4-window-size-persistence.spec.js:37: an already-
+opened GenomeContext is resized to560x600 and its background resize panel is
+expected visible. Root approved test-only adaptation: open the actual Scene
+controls dialog, inspect its expanded context and exact viewport bounds, and
+retain the unchanged desired windowSizes assertion. Close, return to1440x1000,
+reopen ordinary disclosure if collapsed and run the ORIGINAL exact assertSize.
+Normal context resizing remains available on return; embedded presentation uses
+the canonical dialog resizer without overwriting the context's desired size.
+No assertion claims disclosure DOM continuity. All six cases and120s remain.
+Helper closes only its own newly-opened Scene controls dialog, never a caller's
+preexisting dialog. Root owns chromosome-popup.spec.js.
+
+All edits UNRUN. Frozen57b4a93 browser session53262 remains immutable; its
+outcomes do not verify these successor fixtures. No runtime/build/network/
+commit or scientific fixture mutation by this author.

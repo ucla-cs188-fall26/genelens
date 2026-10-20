@@ -1,0 +1,23 @@
+Scene mode copy parity — successor SOURCE ONLY / UNRUN
+2026-10-19
+
+Confirmed source mismatch: short HUD accurately named highlight/pin/text/view-
+sketch, while the reused toolbar called these Object Mode. A pure shared
+scene-tool-label.js now supplies both presenters. WorkspaceSceneControls retains
+its prior named export for compatibility; toolbar imports no modal component.
+Select/draw/orbit strings, tool IDs/callbacks and all disabled guards are unchanged.
+
+Files: shared/scene-tool-label.js; src/WorkspaceSceneControls.jsx;
+src/WorkspaceViewportToolbar.jsx; tests/short-scene-controls.test.js;
+tests/workspace-viewport-chrome-boundaries.test.js (only canonical import adapter).
+One new actual HUD/toolbar table case covers six named modes, orbit, unknown and
+undefined fallback plus canonical shelf callbacks/busy/replay props. Existing
+assertions are retained; data-URL source harnesses resolve the new pure dependency.
+
+Root-only suggested command after exclusive browser lane closes:
+node --test tests/short-scene-controls.test.js tests/workspace-viewport-chrome-boundaries.test.js
+
+No runtime/test/build/browser/network/commit by author. Frozen57b4a93 native66
+session53262 remains immutable; its future outcome cannot verify this successor.
+Prior root2165NodePASS applies to57b4a93, not these unrun edits. Full v4, native,
+human/physical accessibility and scientific gates remain unchanged/open.

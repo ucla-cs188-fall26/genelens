@@ -5,7 +5,8 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 const require=createRequire(import.meta.url);
-async function production(name){let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace(/import \{([^}]+)\} from 'lucide-react';/g,(_,names)=>'const '+names.split(',').map(name=>`${name.trim()}=${JSON.stringify('test-'+name.trim())}`).join(',')+';').replace("import {StudioToolShelf} from './StudioChrome.jsx';",'const StudioToolShelf="test-tool-shelf";');const {code}=await transform(source,{loader:'jsx',format:'esm'});return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;}
+const toolLabelUrl=new URL('../shared/scene-tool-label.js',import.meta.url).href;
+async function production(name){let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');source=source.replace("from '../shared/scene-tool-label.js'",`from ${JSON.stringify(toolLabelUrl)}`).replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace(/import \{([^}]+)\} from 'lucide-react';/g,(_,names)=>'const '+names.split(',').map(name=>`${name.trim()}=${JSON.stringify('test-'+name.trim())}`).join(',')+';').replace("import {StudioToolShelf} from './StudioChrome.jsx';",'const StudioToolShelf="test-tool-shelf";');const {code}=await transform(source,{loader:'jsx',format:'esm'});return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;}
 const Toolbar=await production('WorkspaceViewportToolbar'),Footer=await production('WorkspaceViewFooter');
 
 test('unknown reference size disables only chromosome framing and retained handler is inert; known/custom extents still work',()=>{

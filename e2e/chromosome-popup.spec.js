@@ -25,7 +25,15 @@ async function fixture(page,level='genome',{hints=false,layout}={}){
     await route.fulfill({json:data});
   });
   await page.goto('/');
-  await expect(page.getByText(level==='genome'?/Reference chromosome atlas ·/:/Ctrl-click chromosome to explore/)).toBeVisible();
+  const viewport=page.viewportSize(),shortAtlas=level==='genome'&&viewport.width<=760&&viewport.height<=650;
+  if(shortAtlas){
+    // Short-screen atlas meaning lives in the deliberate Scene controls dialog,
+    // checked below after the unchanged native chromosome inspection. Readiness
+    // must observe the actual renderer/targets, not a deliberately retracted HUD.
+    await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
+    await expect(page.locator('button.atlas-chromosome-label')).toHaveCount(24);
+    await expect(page.locator('.short-scene-hud').getByRole('button',{name:'Scene controls',exact:true})).toBeVisible();
+  }else await expect(page.getByText(level==='genome'?/Reference chromosome atlas ·/:/Ctrl-click chromosome to explore/)).toBeVisible();
   return {work,errors};
 }
 async function point(page,level,world,dockOpen=false){
@@ -120,7 +128,35 @@ for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1
  await help.getByRole('button',{name:'Workspace hints',exact:true}).click();const hints=page.getByRole('dialog',{name:'Navigation and editing hints',exact:true}),guidance=hints.locator('.first-use-hints-text');await expect(hints).toBeVisible();await expect(guidance).toContainText('Drag empty space to rotate. Drag on readable sequence to select. Scroll to zoom.');await expect(guidance).toContainText('Click a base or boundary to type. Pin places a note between bases. F frames the selection.');await expect(guidance).toHaveAttribute('tabindex','0');if(height===520){await page.setViewportSize({width,height:360});await expect.poll(()=>guidance.evaluate(element=>element.scrollHeight>element.clientHeight)).toBe(true);await guidance.focus();await guidance.press('End');await expect.poll(()=>guidance.evaluate(element=>element.scrollTop+element.clientHeight>=element.scrollHeight-1)).toBe(true);await guidance.press('Home');await expect.poll(()=>guidance.evaluate(element=>element.scrollTop)).toBe(0);}const gotIt=hints.getByRole('button',{name:'Got it',exact:true});await gotIt.scrollIntoViewIfNeeded();expect(await gotIt.evaluate(node=>{const r=node.getBoundingClientRect();return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);await gotIt.click();await expect(hints).toHaveCount(0);await expect(help).toHaveCount(0);if(height===520)await page.setViewportSize({width,height});
  await expect(card.locator('header strong')).toHaveText('chr17');await card.getByRole('button',{name:'Close feature card',exact:true}).click();
  expect(work.state.view.span).toBe(span);expect(work.state.chrom).toBe('chr1');expect(errors).toEqual([]);
- if(height===520){const canvas=await page.locator('.scene canvas').elementHandle(),sceneHandle=await page.locator('.scene').elementHandle(),hud=page.locator('.short-scene-hud');await expect(hud).toBeVisible();const sceneBounds=await page.locator('.scene').boundingBox(),canvasBounds=await page.locator('.scene canvas').boundingBox(),hudBounds=await hud.boundingBox();expect(hudBounds.height).toBe(44);expect(Math.abs(sceneBounds.y-hudBounds.y-hudBounds.height)).toBeLessThan(1);expect(Math.abs(canvasBounds.y-sceneBounds.y)).toBeLessThan(1);expect(Math.abs(canvasBounds.height-sceneBounds.height)).toBeLessThan(1);await hud.getByRole('button',{name:'Scene controls',exact:true}).click();const controls=page.getByRole('dialog',{name:'Scene controls',exact:true});await expect(controls.getByRole('button',{name:'Genome',exact:true})).toBeVisible();await expect(controls).toContainText('24 of 24 reference sequences shown');await expect(controls).toContainText('hg38');await expect(controls.getByRole('button',{name:'Reset to head-on view',exact:true})).toBeVisible();await controls.getByRole('button',{name:'Bases',exact:true}).click();await controls.getByRole('button',{name:'Toggle sequence dock',exact:true}).click();await controls.getByRole('button',{name:'Close dialog',exact:true}).click();const label=page.getByRole('textbox',{name:'Name highlighted DNA annotation',exact:true});await expect(label).toBeVisible();await label.fill('Resize-retained preparation');const labelHandle=await label.elementHandle();await page.setViewportSize({width,height:844});await expect(hud).toBeHidden();await expect(label).toHaveValue('Resize-retained preparation');await page.setViewportSize({width,height});await expect(hud).toBeVisible();await expect(label).toHaveValue('Resize-retained preparation');expect(await labelHandle.evaluate(node=>node.isConnected&&node===document.querySelector('input[aria-label="Name highlighted DNA annotation"]'))).toBe(true);expect(await canvas.evaluate(node=>node.isConnected&&node===document.querySelector('.scene canvas'))).toBe(true);expect(await sceneHandle.evaluate(node=>node.isConnected&&node===document.querySelector('.scene'))).toBe(true);expect(errors).toEqual([]);}
+ if(height===520){
+  const canvas=await page.locator('.scene canvas').elementHandle(),sceneHandle=await page.locator('.scene').elementHandle(),hud=page.locator('.short-scene-hud');
+  await expect(hud).toBeVisible();
+  const sceneBounds=await page.locator('.scene').boundingBox(),canvasBounds=await page.locator('.scene canvas').boundingBox(),hudBounds=await hud.boundingBox();
+  expect(hudBounds.height).toBe(44);
+  expect(Math.abs(sceneBounds.y-hudBounds.y-hudBounds.height)).toBeLessThan(1);
+  expect(Math.abs(canvasBounds.y-sceneBounds.y)).toBeLessThan(1);
+  expect(Math.abs(canvasBounds.height-sceneBounds.height)).toBeLessThan(1);
+  await hud.getByRole('button',{name:'Scene controls',exact:true}).click();
+  const controls=page.getByRole('dialog',{name:'Scene controls',exact:true});
+  await expect(controls.getByRole('button',{name:'Genome',exact:true})).toBeVisible();
+  await expect(controls).toContainText('Reference chromosome atlas · lengths scaled to bp · not physical folding');
+  await expect(controls).toContainText('Side markers: observed gene coverage summaries · exact bands: gene spans');
+  await expect(controls).toContainText('24 of 24 reference sequences shown');
+  await expect(controls).toContainText('hg38');
+  await expect(controls.getByRole('button',{name:'Reset to head-on view',exact:true})).toBeVisible();
+  await controls.getByRole('button',{name:'Bases',exact:true}).click();
+  await controls.getByRole('button',{name:'Toggle sequence dock',exact:true}).click();
+  await controls.getByRole('button',{name:'Close dialog',exact:true}).click();
+  const label=page.getByRole('textbox',{name:'Name highlighted DNA annotation',exact:true});
+  await expect(label).toBeVisible();await label.fill('Resize-retained preparation');
+  const labelHandle=await label.elementHandle();
+  await page.setViewportSize({width,height:844});await expect(hud).toBeHidden();await expect(label).toHaveValue('Resize-retained preparation');
+  await page.setViewportSize({width,height});await expect(hud).toBeVisible();await expect(label).toHaveValue('Resize-retained preparation');
+  expect(await labelHandle.evaluate(node=>node.isConnected&&node===document.querySelector('input[aria-label="Name highlighted DNA annotation"]'))).toBe(true);
+  expect(await canvas.evaluate(node=>node.isConnected&&node===document.querySelector('.scene canvas'))).toBe(true);
+  expect(await sceneHandle.evaluate(node=>node.isConnected&&node===document.querySelector('.scene'))).toBe(true);
+  expect(errors).toEqual([]);
+ }
 });
 
 for(const layout of ['studio','immersive'])for(const width of [1440,760,390])test(`${layout}: ${width}px atlas labels have distinct native hit areas and touch-readable full inspection`,async({page},testInfo)=>{

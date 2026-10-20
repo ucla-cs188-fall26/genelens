@@ -1,0 +1,26 @@
+Immersive modebar reserved flow — SOURCE ONLY / UNRUN
+2026-10-19
+
+Root actual immutable repairs66-57b4a93-v1 native evidence found desktop first-
+use entry below scene top (78.8>45) and760x900 entry hidden under the80px
+header. The old all-size immersive rule positioned modebar absolutely at44px;
+the previous short-query correction did not cover these viewports.
+
+src/v4.css now puts the SAME immersive modebar in static reserved flow at all
+sizes. Its later narrow rule resets inset rather than restoring left52px.
+No App/Canvas/editor/camera/state changes. The tradeoff is a real existing-height
+modebar row above app-body instead of a floating overlay. The previous125px
+expanded help strip is not restored. Default mobile75%scene criterion is unchanged
+and must be measured by root successor native verification, not presumed here.
+
+tests/short-scene-controls.test.js adds one source cascade/slot case checking all
+immersive rules, unconditional flow declaration, one modebar before app-body and
+one canonical GenomeScene. Original native cases/all24 checks are untouched by
+this author; root owns their separate short-caption readiness correction.
+
+Root-only focused command after exclusive browser cleanup:
+node --test tests/short-scene-controls.test.js tests/first-use-help-layout.test.js
+
+No test/runtime/build/browser/network/commit by author. Formatter successor and
+this CSS correction cannot borrow outcomes from frozen57b4a93 browser evidence.
+Native layout/focus/physical accessibility and full-v4 gates remain open.

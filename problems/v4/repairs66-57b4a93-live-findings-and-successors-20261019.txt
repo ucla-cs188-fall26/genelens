@@ -1,0 +1,60 @@
+Frozen repairs66-57b4a93-v1 live findings; successor source UNRUN
+
+Original capture runtime57b4a932f89efa03b7767157e8c0f472109adbff, profile66,
+plan3b337485d4f1f172a2e45c42ff5ec75b2a454892e4d175b389b7335998560472.
+Session53262 confirmed browser LIVE pid8172; original retry0/deadlines preserved.
+At this checkpoint seven failures observed, case42 running; NOT a terminal count.
+Keep original snapshots/reports/screenshots/traces; do not restart/retrogreen.
+
+Observed first-use failures
+- Studio390x520 and Immersive390x520 stop INSIDE fixture line28 waiting for
+  deliberately retracted scene-atlas-explanation to be visible. They never reach
+  all24 native-hit or later short-control/draft checks. Root viewed Studio image:
+  actual rods/labels/HUD render, but that is not native interaction proof.
+- Immersive1440x1000 fails help-above-scene bound at line112:78.796875>45.
+- Immersive760x900 reaches all24 center hits and originalchr17 card, then one
+  line119 center-ownership assertion fails. Root viewed both Immersive images:
+  old modebar absolute44px overlaps scene and is under80px narrow header. Do not
+  label this a chromosome navigation or retry failure.
+
+Successors authored after LAUNCH, not part of the frozen build
+1 Same Immersive modebar is now reserved normal flow at ALL sizes. Its existing
+  row height/border consumes real viewport space; no decorative scene metric,
+  hidden labels, font shrink, camera write or Canvas/editor remount. Original
+  mobile75% actual-scene gate unchanged. Native must verify this tradeoff.
+2 Short atlas fixture readiness uses actual interaction-ready Canvas,24labels
+  and visible Scene controls opener. Full original atlas meaning/counts are
+  asserted in deliberately opened canonical dialog after originalchr17 inspection.
+  All24 center checks, card/help ownership, expanded guidance, Got it and retained
+  draft/Canvas identity across resize remain. No timeout/force/skip changes.
+3 HUD/toolbar share pure tool-label formatter with old named export retained.
+  Root hardened unknown/prototype-key fallback to Object Mode; table covers six
+  modes, orbit, unknown, toString/constructor/__proto__,null/undefined. No command
+  or busy/replay restriction changed.
+
+Observed exact-tool path failures
+Studio760x640 and390x640 plus Immersive760x640 time out120s at shared helper
+preparation-original-operation.js:16 waiting for hidden Select DNA in 3D button
+getAttribute, before original layout assertions. Immersive390x640 still pending
+at checkpoint, not counted prematurely. New short UI intentionally requires the
+Scene controls dialog. Successor withSceneControl helper invokes ORIGINAL native
+controls through actual visible HUD when necessary and closes only its own
+still-open Scene controls dialog. No injected client state/force/hide/deadline
+change. Shared select/dock and exacttools properties/reopen routes migrated;
+original pressed-state, draft/geometry/save/ID assertions remain, plus properties
+pressed-state check. Other menu-based edge-note/recovery paths remain unchanged.
+
+Proactive source-audited window-size case adaptation
+560x600 intentionally embeds context inside canonical Scene controls, without
+the background context resize handle. Fixture now opens this real destination,
+checks expanded visible context/bounds and unchanged desired layout windowSizes;
+returns1440x1000/reopens ordinary disclosure if needed then ORIGINAL exact size
+and independent-layout reset assertions. Normal context resize capability and
+all six cases/120s remain. No claim disclosure DOM survives deliberate handoff.
+These window cases are outside focused66 and require full666 native coverage.
+
+All successor changes UNRUN at this checkpoint. Earlier2165Node/buildPASS belong
+to57b4a93 and cannot establish current successor correctness. Wait original53262
+browser AND cleanup terminal, audit original unchanged, then fresh focused/full
+Node/build/native with correct current source/asset lineage. Complete666 still
+required; physical/human/AF3/ancestry gates remain independently OPEN.
