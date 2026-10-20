@@ -1,0 +1,41 @@
+Actual bounded candidate metadata observation — 2026-10-20
+
+Root verified original interpretation.json68627B/SHA
+7b4100134da7e846bfd342f81e0567574acfa20293fb860c70dbc9cb402e5204
+before actual plan authoring. Its62HGDP-project candidateRows contain51canonical
+HGDP##### names and11literal technical IDs, not62known canonical donors.
+No quality/relatedness filtering, substitutions, guessed names or alias traversal.
+Compact JSON.stringify(plan) SHA256 (NOT pretty request-plan.json raw file hash):
+992ded51d30fcbb325ed92ac24e1c153bd06c0e73b72bec1523a5e20158ed28f.
+
+Actual serial one-GET-per-ID capture, terminal0:
+D:/BioLens-Verification-Archive/metadata/igsr-candidates-20261020-b182004cf8b04c59bf877f1fa29ddb5a
+62requests admitted;51HTTP200 exact-name/typed records parsed as unadjudicated
+metadata;11HTTP404 outcomes unresolved, each29rawbytes.0unadmitted, total35219
+retained raw bytes,12100ms soft wall-clock elapsed. Root independently rehashed
+all62raw files against per-ID receipts and checked their exact lengths.
+No S_/B_ SGDP alias strings found in the51parsed synonym arrays. Absence of an
+alias/relationship field entry is NOT evidence of biological independence.
+
+Unresolved literal names:
+LP6005441-DNA_A04/A12/B04/B12/E10/F10/G06/G07/H06/H07 and SS6004476.
+Do not substitute previously observed HGDP00855/HGDP01012 for G07/G06 without
+pinned library-to-biosample/index evidence. No rejected cohort was rewritten.
+Source population counts retained:Colombian7,Surui8,Maya21,Karitiana12,Pima14.
+
+Process log:
+D:/BioLens-Verification-Archive/node/igsr-candidates-live-5ff1b245ed374af2a8887e7fc0575b1e/observation.log
+Fresh TEMP/TMP restored. Fixed62IDs/exactURLs; no redirects/retries/defaultfetch,
+64KiB per response/4063232B retained aggregate,20s per request clamped by remaining
+soft300s batch budget. Bounded HTTP404 and HTTP200 nonJSON/error bytes are retained
+without accepting metadata. Range/nonidentity-encoding/oversize headers still
+refuse before body reads; zero retained bytes never means a complete raw body.
+Soft JS clocks and best-effort abort do not certify hard kernel cancellation.
+
+Tests29PASS0FAIL110.8557ms, all generated, no skips:
+D:/BioLens-Verification-Archive/node/igsr-candidates-9e020111847e4ed58c125684e67f83d5/test.log
+Includes unchanged original15reader cases,2capture denials,4plan checks and
+8candidate/batch cases. Plan-content validation does not prove object origin;
+root separately exercised the actual original-byte SHA gate before requests.
+No genotype/dosage reads, donor eligibility/rights/independence acceptance,
+cohort admission, TRAIN authority, fitting, calibration or percentages granted.

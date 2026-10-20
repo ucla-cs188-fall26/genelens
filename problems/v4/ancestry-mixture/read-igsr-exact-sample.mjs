@@ -1,4 +1,6 @@
 import {createHash} from 'node:crypto';
+import {IGSR_EXACT_CANDIDATES,IGSR_CANDIDATE_REQUEST_LIMITS} from './igsr-candidate-request-plan.mjs';
+const candidateIds=Object.freeze(IGSR_EXACT_CANDIDATES.map(row=>row.sourceSampleId));
 
 export const IGSR_EXACT_IDS=Object.freeze(['HGDP00855','HGDP01012']);
 export const IGSR_RECORD_LIMITS=Object.freeze({bytes:65536,deadlineMs:20000});
@@ -9,6 +11,9 @@ const responseHeaderNames=Object.freeze(['content-type','content-length','conten
 
 export function parseIgsrExactSample(rawBytes,requestedId){
  if(!IGSR_EXACT_IDS.includes(requestedId))throw Error('Sample ID is outside the exact metadata allowlist');
+ return parseSample(rawBytes,requestedId);
+}
+function parseSample(rawBytes,requestedId){
  if(!(rawBytes instanceof Uint8Array)||rawBytes.byteLength>IGSR_RECORD_LIMITS.bytes)throw Error('Invalid bounded raw metadata bytes');
  const record=JSON.parse(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(rawBytes));
  const source=record?._source;
@@ -24,26 +29,40 @@ export function parseIgsrExactSample(rawBytes,requestedId){
  * Abort/race is a soft JS I/O clock, not certified native cancellation. */
 export async function readIgsrExactSample(requestedId,{fetchImpl}={}){
  if(!IGSR_EXACT_IDS.includes(requestedId))throw Error('Sample ID is outside the exact metadata allowlist');
+ return readSample(requestedId,fetchImpl,IGSR_RECORD_LIMITS.deadlineMs,false);
+}
+
+/** Candidate-only finite inventory; caller must supply the remaining batch
+ * budget. HTTP failures retain bounded raw bodies as UNRESOLVED evidence.
+ * No default fetch or alias/canonical-name substitution is permitted. */
+export async function readIgsrCandidateSample(requestedId,{fetchImpl,remainingBatchSoftMs}={}){
+ if(!candidateIds.includes(requestedId))throw Error('Sample ID is outside the candidate metadata allowlist');
+ if(!Number.isSafeInteger(remainingBatchSoftMs)||remainingBatchSoftMs<=0||remainingBatchSoftMs>IGSR_CANDIDATE_REQUEST_LIMITS.batchSoftDeadlineMs)throw Error('Positive bounded remaining batch clock is required');
+ return readSample(requestedId,fetchImpl,Math.min(IGSR_RECORD_LIMITS.deadlineMs,remainingBatchSoftMs),true);
+}
+async function readSample(requestedId,fetchImpl,deadlineMs,candidate){
  if(typeof fetchImpl!=='function')throw Error('An explicitly supplied metadata fetch implementation is required');
- const url=`https://www.internationalgenome.org/api/beta/sample/${requestedId}`;
+ const url=`https://www.internationalgenome.org/api/beta/sample/${encodeURIComponent(requestedId)}`;
  const controller=new AbortController(),startedAt=Date.now(),deadline=Error('IGSR metadata soft I/O deadline exceeded');
  let rejectDeadline,reader,response,complete=false,observedBytes=0,retainedBytes=0,actualHTTPstatus=null,finalURL=null;
  const selectedResponseHeaders={};
  const storage=Buffer.alloc(IGSR_RECORD_LIMITS.bytes),expired=new Promise((_,reject)=>{rejectDeadline=reject;});expired.catch(()=>{});
- const timer=setTimeout(()=>{controller.abort(deadline);rejectDeadline(deadline);},IGSR_RECORD_LIMITS.deadlineMs);
- const checkClock=()=>{if(controller.signal.aborted||Date.now()-startedAt>=IGSR_RECORD_LIMITS.deadlineMs)throw deadline;};
- const observation=()=>{const rawBytes=Buffer.from(storage.subarray(0,retainedBytes)),observedAt=Date.now();return {requestedId,url,actualHTTPstatus,finalURL,selectedResponseHeaders:{...selectedResponseHeaders},startedAt:new Date(startedAt).toISOString(),observedAt:new Date(observedAt).toISOString(),elapsedWallClockMs:observedAt-startedAt,clock:'JavaScript Date.now wall clock; not monotonic or a physical I/O completion guarantee',observedBytes,rawBytes,retainedBytes,sha256:sha256(rawBytes),bodyComplete:complete,rawIsCompleteBody:complete&&observedBytes===retainedBytes,softIoDeadlineMs:IGSR_RECORD_LIMITS.deadlineMs,hardKernelDeadline:false,cancellationCompletionCertified:false,scientificAcceptance:false};};
+ const timer=setTimeout(()=>{controller.abort(deadline);rejectDeadline(deadline);},deadlineMs);
+ const checkClock=()=>{if(controller.signal.aborted||Date.now()-startedAt>=deadlineMs)throw deadline;};
+ const observation=()=>{const rawBytes=Buffer.from(storage.subarray(0,retainedBytes)),observedAt=Date.now();return {requestedId,url,actualHTTPstatus,finalURL,selectedResponseHeaders:{...selectedResponseHeaders},startedAt:new Date(startedAt).toISOString(),observedAt:new Date(observedAt).toISOString(),elapsedWallClockMs:observedAt-startedAt,clock:'JavaScript Date.now wall clock; not monotonic or a physical I/O completion guarantee',observedBytes,rawBytes,retainedBytes,sha256:sha256(rawBytes),bodyComplete:complete,rawIsCompleteBody:complete&&observedBytes===retainedBytes,softIoDeadlineMs:deadlineMs,hardKernelDeadline:false,cancellationCompletionCertified:false,scientificAcceptance:false};};
  try{
   response=await Promise.race([fetchImpl(url,{method:'GET',redirect:'error',signal:controller.signal,headers:{Accept:'application/json','Accept-Encoding':'identity'}}),expired]);checkClock();
   actualHTTPstatus=Number.isInteger(response.status)?response.status:null;
   if(typeof response.url!=='string'||response.url.length>2048)throw Error('Final response URL is missing or exceeds its provenance bound');
   finalURL=response.url;
   for(const name of responseHeaderNames){const value=response.headers?.get(name);if(value!==null&&value!==undefined){if(typeof value!=='string'||value.length>1024)throw Error(`Selected response header ${name} exceeds its provenance bound`);selectedResponseHeaders[name]=value;}}
-  if(response.status!==200||response.ok!==true||response.redirected||response.url!==url)throw Error('Only an exact nonredirected HTTP 200 response is accepted');
+  if(response.redirected||response.url!==url||(!candidate&&(response.status!==200||response.ok!==true)))throw Error('Only an exact nonredirected HTTP 200 response is accepted');
+  if(candidate&&(!Number.isInteger(response.status)||response.status<200||response.status>599))throw Error('Invalid candidate HTTP response status');
   const get=name=>selectedResponseHeaders[name],range=get('content-range'),encoding=get('content-encoding'),type=get('content-type'),declared=get('content-length');
   if(range!==null&&range!==undefined)throw Error('Content-Range is forbidden');
   if(encoding!==null&&encoding!==undefined&&encoding.toLowerCase()!=='identity')throw Error('Only identity Content-Encoding is accepted');
-  if(typeof type!=='string'||!/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?\s*$/i.test(type))throw Error('An application/json UTF-8 content type is required');
+  const jsonType=typeof type==='string'&&/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?\s*$/i.test(type);
+  if(!candidate&&!jsonType)throw Error('An application/json UTF-8 content type is required');
   if(declared!==null&&declared!==undefined&&(!/^\d+(?![\s\S])/.test(declared)||!Number.isSafeInteger(Number(declared))||Number(declared)>IGSR_RECORD_LIMITS.bytes))throw Error('Declared metadata body exceeds its exact byte bound');
   if(typeof response.body?.getReader!=='function')throw Error('A bounded readable byte stream is required');
   reader=response.body.getReader();
@@ -57,11 +76,15 @@ export async function readIgsrExactSample(requestedId,{fetchImpl}={}){
    if(observedBytes>IGSR_RECORD_LIMITS.bytes)throw Error('Observed metadata body exceeds its exact byte bound');
   }
   if(declared!==null&&declared!==undefined&&observedBytes!==Number(declared))throw Error('Declared and observed metadata body lengths differ');
-  const retained=observation(),metadata=parseIgsrExactSample(retained.rawBytes,requestedId);checkClock();
+  if(candidate&&(response.status!==200||response.ok!==true))throw Error('UNRESOLVED_HTTP_STATUS');
+  if(candidate&&!jsonType)throw Error('UNRESOLVED_CONTENT_TYPE');
+  const retained=observation();let metadata;
+  try{metadata=parseSample(retained.rawBytes,requestedId);}catch(error){if(candidate){const failure=Error('UNRESOLVED_METADATA_IDENTITY_OR_SCHEMA');throw failure;}throw error;}
+  checkClock();
   return {...retained,metadata};
  }catch(error){
   const failure=error instanceof Error?error:Error('Metadata transport rejected without an Error object');
-  controller.abort(failure);failure.observation=observation();throw failure;
+  controller.abort(failure);failure.observation={...observation(),...(candidate?{candidateStatus:'UNRESOLVED',metadata:null}:{})};throw failure;
  }finally{
   clearTimeout(timer);
   // Cancellation requests are best effort and deliberately not awaited: a
