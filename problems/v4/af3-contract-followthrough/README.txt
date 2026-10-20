@@ -34,10 +34,19 @@ refuse stale or removed configuration. These checks are NOT used for original
 duplicates, GET reconciliation or old-job cancellation. Errors never echo raw
 operator declaration text. Six further authored tests exercise these seams.
 
-ALL TWENTY-TWO AUTHORED TEST CASES ARE UNRUN.
+prepare-submission.js composes the actual generic builder, readiness/consent
+checks and declared capability limits. It returns detached deeply frozen native
+input and the six-field immutable provider snapshot, with explicit server capture
+time kept separate from model version and native-only scientific input hash.
+Revalidation preserves the SAME prepared snapshot and refuses changed/removed
+configuration after persistence. Local input validation errors retain code and
+HTTP400; readiness/consent retain503/409. Eight more authored tests cover this.
+Root read the complete preparation module and its tests; no execution inferred.
+
+ALL THIRTY AUTHORED TEST CASES ARE UNRUN.
 After browser session22889 TERMINAL and recorded cleanup, root may execute in
 fresh D: TEMP/TMP, preserving logs and restoring environment:
- node --test problems/v4/af3-contract-followthrough/provider-capabilities.test.js problems/v4/af3-contract-followthrough/submission-envelope.test.js problems/v4/af3-contract-followthrough/provider-readiness.test.js
+ node --test problems/v4/af3-contract-followthrough/provider-capabilities.test.js problems/v4/af3-contract-followthrough/submission-envelope.test.js problems/v4/af3-contract-followthrough/provider-readiness.test.js problems/v4/af3-contract-followthrough/prepare-submission.test.js
 
 Next integration follows the reviewed design under problems/v4:
  - Configured endpoint and submission readiness are distinct.
