@@ -7,7 +7,8 @@ for(const layout of ['studio','immersive'])for(const [width,height] of [[1440,90
  try{
   await f.open();await f.choose();const dock=await f.dock(),tools=page.getByRole('region',{name:'Exact genomic tools',exact:true});
   const label=dock.getByRole('textbox',{name:'Name highlighted DNA annotation',exact:true});await label.fill('Retained layout label');
-  await withSceneControl(page,'Toggle properties',async properties=>{if(await properties.getAttribute('aria-pressed')!=='true')await properties.click();await expect(properties).toHaveAttribute('aria-pressed','true');});
+  await withSceneControl(page,'Toggle properties',async properties=>{if(await properties.getAttribute('aria-pressed')!=='true'){await properties.click();await expect(page.getByRole('dialog',{name:'Scene controls',exact:true})).toHaveCount(0);await expect(page.locator('.inspector.open')).toBeVisible();}});
+  await withSceneControl(page,'Toggle properties',async properties=>{await expect(properties).toHaveAttribute('aria-pressed','true');});
   async function hit(button){await button.scrollIntoViewIfNeeded();await expect(button).toBeVisible();expect(await button.evaluate(node=>{const r=node.getBoundingClientRect();return node.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})).toBe(true);}
   const heightControl=page.getByRole('slider',{name:'Conventional browser height',exact:true});
   for(const desired of [20,50]){

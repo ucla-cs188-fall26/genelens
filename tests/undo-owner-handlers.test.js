@@ -5,8 +5,32 @@ const source=await readFile(new URL('../src/workspace-revision-commands.js',impo
 function fixture(){
  const calls=[],pending=[],env={historyIndex:null,readOnlyProject:false,user:{id:'u'},work:{id:'A'},workRef:{current:{id:'A',owner:'u',roles:{}}},statusIdentity:{current:{userId:'u'}},loadGeneration:{current:4},committedDraftAcceptance:{current:{historyIndex:null}},navigationPreviewRef:{current:null},queue:{current:Promise.resolve()},api:(...args)=>new Promise((resolve,reject)=>pending.push({args,resolve,reject}))};
  for(const name of ['accept','setNotice','fail'])env[name]=(...args)=>calls.push([name,...args]);
+ env.isCurrentInteraction=()=>true;
  const undo=Function('env',`with(env){${body};return undo;}`)(env);return {env,calls,pending,undo};
 }
+
+test('retained rendered A Undo/Redo cannot adopt current B before invocation',async()=>{
+ for(const redo of [false,true]){const f=fixture();f.env.workRef.current={id:'B',owner:'u',roles:{}};f.env.loadGeneration.current++;await f.undo(redo);assert.equal(f.pending.length,0);assert.deepEqual(f.calls,[]);}
+});
+
+test('committed interaction lifetime retires Undo across workspace and history ABA',async()=>{
+ for(const phase of ['before-invocation','queued','issued'])for(const change of ['workspace-ABA','history-ABA']){
+  const f=fixture(),captured={},current={value:captured};f.env.isCurrentInteraction=()=>current.value===captured;
+  let release;if(phase==='queued')f.env.queue.current=new Promise(resolve=>{release=resolve;});
+  const pending=phase==='before-invocation'?null:f.undo();
+  if(phase==='issued'){await new Promise(resolve=>setImmediate(resolve));assert.equal(f.pending.length,1);}
+  if(change==='workspace-ABA'){f.env.workRef.current={id:'B',owner:'u'};current.value={};f.env.workRef.current={id:'A',owner:'u'};}
+  else{f.env.committedDraftAcceptance.current.historyIndex=2;current.value={};f.env.committedDraftAcceptance.current.historyIndex=null;}
+  if(phase==='before-invocation')await f.undo();
+  else{release?.();if(phase==='issued')f.pending[0].reject(Error('retired request failed'));await pending;}
+  assert.equal(f.pending.length,phase==='issued'?1:0);assert.deepEqual(f.calls,[]);
+ }
+});
+
+test('App wires existing committed lifetime into revision commands without adding an owner store',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
+ assert.match(app,/createWorkspaceRevisionCommands\(\{[^\n]*isCurrentInteraction:\(\)=>committedSceneCardLifetime.current===sceneCardLifetime/);
+});
 test('actual current Undo and Redo preserve endpoint and durable response acceptance',async()=>{
  for(const redo of [false,true]){const f=fixture(),p=f.undo(redo);await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(f.pending[0].args,['/workspaces/A/undo',{redo}]);f.pending[0].resolve({workspace:{id:'A',revision:5}});await p;assert.deepEqual(f.calls[0],['accept',{id:'A',revision:5}]);assert.match(f.calls[1][1],redo?/redone/:/undone/);}
 });

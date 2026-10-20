@@ -1,0 +1,42 @@
+Workspace-list authority boundary: source-only refactor, UNRUN
+
+Review scope: current App composition/controller initialization and original
+Stage7 responsibility map; GenomeScene retained governor/camera assembly; server
+domain/request/durable/socket/shutdown owners. Existing staged responsibilities
+are coherent. No evidence supports rewriting canonical stores or all UI again.
+Runtime/browser failures are acceptance evidence, not automatic architecture proof.
+
+Selected coherent seam: actor/latest-request workspace-list concurrency shared by
+auth, creation and sidebar refresh. New src/workspace-list-controller.js owns the
+two unchanged async bodies with explicit per-render user capture and original
+statusIdentity/workspaceListRequest refs. App initializes pure factory after refs
+and before navigation (which eagerly receives refreshList), preserving original
+hoisted helper availability. fail remains original hoisted declaration. No hooks/state/memo/cache
+added, no API/permission/error/order change. Latest issued request object remains
+single canonical ref; focus events remain deliberately ignored as actor arguments.
+
+Direct tests/workspace-list-owner-handlers.test.js now invokes real factory rather
+than Function extracting App. Original reverse completion/actor/error assertions
+retained; actor switch fixture explicitly rerenders as React actually does. Added
+real old-render actor capture and exact App canonical wiring checks (5 cases total).
+Faithful injected-body harness migrations, all original assertions unchanged:
+tests/auth-app-handlers.test.js
+tests/document-creation-owner-handlers.test.js
+tests/working-target-app-handlers.test.js
+tests/workspace-auth-transition-factory.test.js
+These follow actual module bodies and retain separate App retry-pause callback.
+
+Root verification command, NOT executed by author:
+node --test tests/workspace-list-owner-handlers.test.js tests/auth-app-handlers.test.js tests/document-creation-owner-handlers.test.js tests/working-target-app-handlers.test.js tests/workspace-auth-transition-factory.test.js
+Then root-controlled full Node/build/native verification. Risk: caller's old
+render handler intentionally retains old user; current canonical actor check must
+continue to refuse it. No source harness may simulate React by mutating a lexical
+user capture without rerender. No scientific/API/input/capture changes authorized.
+
+Remaining debt: source-body test harnesses for older larger controllers still
+couple tests to implementation markers; migrate opportunistically only with equal
+ownership assertions, not a broad mechanical rewrite. Current native geometry,
+focus/draft, persistence/restart/worker lifecycle and scientific resource/authority
+gates remain independent. Original facade retained for public compatibility.
+This completes selected extraction, NOT complete v4 behavioral acceptance or an
+unnecessary whole-application rewrite. All unrelated dirty/source evidence retained.

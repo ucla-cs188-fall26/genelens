@@ -14,6 +14,7 @@ import {useModalSession} from './use-modal-session.js';
 import {useWorkspaceRecovery} from './use-workspace-recovery.js';
 import {useWorkspaceResume} from './use-workspace-resume.js';
 import {createWorkspaceTransport} from './workspace-transport.js';
+import {createWorkspaceListController} from './workspace-list-controller.js';
 import {useWorkspaceSavedRead} from './use-workspace-saved-read.js';
 import SavedWorkspaceReadStatus from './SavedWorkspaceReadStatus.jsx';
 import {createWorkspaceNavigation} from './workspace-navigation.js';
@@ -324,6 +325,7 @@ export default function App() {
     if(state.genome==='custom'||current?.assembly!==state.genome||current.token!==chromosomeMetadataToken||current.epoch!==chromosomeMetadataRetry||current.pending)return;
     current.pending=true;setChromosomeMetadataStatus({assembly:state.genome,status:'pending',error:null});setChromosomeMetadataRetry(value=>value+1);
   }
+  const {fetchWorkspaceList,refreshList}=createWorkspaceListController({user,statusIdentity,workspaceListRequest,api,setWorkspaces,fail});
   const {readSavedWorkspace,retrySavedWorkspace,savedReadStatus}=useWorkspaceSavedRead({workRef,statusIdentity,authIdentity,loadGeneration,readAccept:()=>value=>accept(value,{readOnlyRefresh:true}),readHistory:()=>committedDraftAcceptance.current?.historyIndex,workspaceId:work?.id,userId:user?.id,historyIndex});
   const {accept,action}=createWorkspaceTransport({user,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,browsingReference:state.browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace});
   const {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA}=createWorkspaceNavigation({work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,action,accept,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice});
@@ -430,24 +432,6 @@ export default function App() {
   function fail(message) {
     setError(message);
     setTimeout(() => setError(""), 12000);
-  }
-  async function fetchWorkspaceList(actor,{reportError=false}={}){
-    if(!actor||statusIdentity.current?.userId!==actor)return null;
-    const request={actor};workspaceListRequest.current=request;
-    const owns=()=>workspaceListRequest.current===request&&statusIdentity.current?.userId===actor;
-    try{
-      const list=await api('/workspaces');
-      if(!owns())return null;
-      setWorkspaces(list);return list;
-    }catch(error){
-      if(!owns())return null;
-      if(reportError){fail(error.message);return null;}
-      throw error;
-    }
-  }
-  async function refreshList() {
-    // React passes an onFocus event: it is deliberately not an owner argument.
-    return fetchWorkspaceList(user?.id,{reportError:true});
   }
   function pauseReadRetryRecovery(identity){
     if(identity.userId!==statusIdentity.current?.userId)throw new Error('The account changed before opening the saved workspace.');
@@ -558,7 +542,7 @@ export default function App() {
     setLensOpen(true); setFocusToken(value => value + 1);
     if (shownView.span > 180) updateView({ center: state.start + (range.start + range.end) / 2, span: 36, sceneLevel: "sequence", geneView: false, camera: null });
   }
-  const {undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,saveNamedVersion,selectNamedVersion}=createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,queue,accept,action,captureModalSession,isCurrentModalSession,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName});
+  const {undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,saveNamedVersion,selectNamedVersion}=createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,queue,accept,action,captureModalSession,isCurrentModalSession,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName});
   const {editDNA,applyEdit}=createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail});
   const {recordAnalysis,applySequenceProposal,scientificToolError,focusAnalysisResult,inspectRun,showGuides}=createWorkspaceScience({work,user,state,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail});
   const {documentInputIntent,copyDocument,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail});
@@ -710,9 +694,16 @@ export default function App() {
         {accountDialog}
       </div>
     ));
+  const sceneControlSession=modal==='scene-controls'?captureModalSession():null;
+  function handoffSceneControl(callback){
+    if(sceneControlSession&&!isCurrentModalSession(sceneControlSession))return;
+    const result=callback();
+    if(sceneControlSession&&isCurrentModalSession(sceneControlSession))setModal(null);
+    return result;
+  }
   const sceneControlToolbar=<WorkspaceViewportToolbar shelfOrder={presentation.shelfOrder} shelfDensity={presentation.shelfDensity} busy={!!busy||readOnlyProject} mode={interactionMode} onMode={chooseTool}
-    onDock={() => setDockOpen(open => !open)} dockOpen={editorDockOpen} onLayers={()=>setMenuOpen(open=>!open)} onProperties={()=>setPropertiesOpen(open=>!open)} propertiesOpen={propertiesOpen}
-    onHistory={()=>activatePanel("history")} onFrame={frameOpenedDNA} tracksVisible={tracksVisible} graphicsLost={graphicsLost} onToggleTracks={toggleTracks} navigationDisabled={historyIndex!==null}
+    onDock={() => handoffSceneControl(()=>setDockOpen(open => !open))} dockOpen={editorDockOpen} onLayers={()=>handoffSceneControl(()=>setMenuOpen(open=>!open))} onProperties={()=>handoffSceneControl(()=>setPropertiesOpen(open=>!open))} propertiesOpen={propertiesOpen}
+    onHistory={()=>handoffSceneControl(()=>activatePanel("history"))} onFrame={frameOpenedDNA} tracksVisible={tracksVisible} graphicsLost={graphicsLost} onToggleTracks={()=>handoffSceneControl(toggleTracks)} navigationDisabled={historyIndex!==null}
     onPanLeft={()=>updateView({center:view.center-view.span*.3})} onPanRight={()=>updateView({center:view.center+view.span*.3})} onZoom={zoom} spanLabel={formatSpan(shownView.span)} onResetHeadOn={resetHeadOn}
     metadataAssembly={state.genome} metadataStatus={state.genome==='custom'?'ready':currentChromosomeMetadataStatus.status} metadataKnownSizes={chromosomes.length>0} metadataMessage={chromosomeMetadataMessage(state.genome,currentChromosomeMetadataStatus,chromosomes.length>0)} onRetryMetadata={retryChromosomeMetadata} onMetadataDetails={()=>setModal('chromosome-metadata')}/>;
   const sceneControlFooter=<WorkspaceViewFooter chromosomeSpan={chromosomes.find(c=>c.name===state.chrom)?.size||(state.genome==='custom'?Math.max(12,state.sequence.length):null)} sceneLevel={sceneLevel} geneView={shownView.geneView} span={shownView.span} rotation={shownView.rotation}
@@ -720,7 +711,7 @@ export default function App() {
       ...(sceneLevel!=="sequence"&&!["Chromosome","Genome"].includes(label)&&state.sequence.length?{center:state.start+state.sequence.length/2}:{}),
       ...(label==="Chromosome"?{center:span/2,sceneLevel:"chromosome"}:{sceneLevel:label==="Genome"?"genome":"sequence"}),
     })} onRotationChange={e=>updateView({rotation:Number(e.target.value)})}/>;
-  const sceneControlContext=<GenomeContext state={state} view={shownView} data={trackData} level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} workingGeneOverview={workingGeneOverview} onTracks={() => setPresentation({tracksOpen:true})} embedded={modal==='scene-controls'}/>;
+  const sceneControlContext=<GenomeContext state={state} view={shownView} data={trackData} level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} workingGeneOverview={workingGeneOverview} onTracks={() => handoffSceneControl(()=>setPresentation({tracksOpen:true}))} embedded={modal==='scene-controls'}/>;
   return endPhaseRender(phaseRender,(
     <WindowArrangementContext.Provider value={windowArrangement}><div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))pauseFollow(event);}} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
       <header className="topbar">

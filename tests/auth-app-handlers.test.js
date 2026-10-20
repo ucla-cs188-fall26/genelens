@@ -10,7 +10,8 @@ import {initialState,applyAction} from '../shared/model.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 function extract(start,end){const at=source.indexOf(start),stop=source.indexOf(end,at);assert.ok(at>=0,start);assert.ok(stop>at,end);return source.slice(at,stop);}
 const authSource=await readFile(new URL('../src/workspace-auth-transitions.js',import.meta.url),'utf8');
-const bodies=extract('  async function fetchWorkspaceList(','  const {retireAuthWorkspace,')+authSource.slice(authSource.indexOf('  function retireAuthWorkspace('),authSource.indexOf('  return {retireAuthWorkspace,'))+extract('  async function signIn(','  async function share(');
+const listSource=await readFile(new URL('../src/workspace-list-controller.js',import.meta.url),'utf8');
+const bodies=listSource.slice(listSource.indexOf('  async function fetchWorkspaceList('),listSource.indexOf('  return {fetchWorkspaceList,'))+extract('  function pauseReadRetryRecovery(','  const {retireAuthWorkspace,')+authSource.slice(authSource.indexOf('  function retireAuthWorkspace('),authSource.indexOf('  return {retireAuthWorkspace,'))+extract('  async function signIn(','  async function share(');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function fixture(){
  const guest={id:'u',name:'Guest',guest:true},account={id:'v',name:'Other account',guest:false},calls=[],requests=[],session=createModalSession(modalOwnerKey('u','A')),db=new Map();let cookie=guest;

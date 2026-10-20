@@ -1,0 +1,41 @@
+Scene controls destination handoff — SOURCE ONLY / UNRUN
+2026-10-19
+
+Confirmed source UX gap: dock/sidebar/inspector/history/track destinations changed
+background presentation while the Scene controls aria-modal still blocked it.
+The native fixture helper's automatic close did not prove production handoff.
+
+App now captures the EXISTING opaque modal session during Scene controls render.
+handoffSceneControl rejects retired callbacks before dispatch, invokes the original
+synchronous callback and closes only if that exact session remains current.
+Any newer modal intent (including close/reopen ABA) invalidates it synchronously.
+No new store/ref/queue or permissions. Wrapped only dock, workspace sidebar,
+properties, history, 2D tracks and GenomeContext Open genome tracks. Mode,
+framing, zoom, rotation and metadata Retry remain within the dialog; metadata
+Details still replaces it canonically. Nonmodal callbacks do not close dialogs.
+
+Owned App presentation seam only (no revision/list/controller changes), NEW
+tests/scene-controls-handoff.test.js four actual App-body/callback cases using
+real createModalSession; existing viewport-chrome source guard migration retains
+the original inner dock/tracks command and original navigation gates. No helper
+autoclose is used by these production callback tests.
+
+Suggested root-only command:
+node --test tests/scene-controls-handoff.test.js tests/short-scene-controls.test.js tests/workspace-viewport-chrome-boundaries.test.js
+
+All new source/tests UNRUN by author; no runtime/build/network/commit. Frozen
+57b4a93 capture and prior2165Node results do not verify this successor. Actual
+native destination focus/reachability, mobile75% and full-v4 gates remain open.
+
+Native successor fixture adjustment (UNRUN): chromosome-popup's short branch
+now asserts Scene controls absent automatically after the real Toggle sequence
+dock click, instead of manually closing it. All original24/chr17/geometry/draft
+DOM-identity assertions remain. This direct normal click does not use helper
+autoclose and therefore tests the production destination handoff itself.
+
+Exact-tools fixture follow-up (UNRUN): after real Toggle properties activation,
+assert Scene controls absent and inspector visible BEFORE helper cleanup. Then
+use normal visible control/HUD reopen to verify the ORIGINAL canonical button's
+aria-pressed=true, closing only that new inspection dialog. Original geometry,
+draft, request-ID, count and deadline checks remain unchanged. No stale removed
+modal button locator is treated as the current presentation.

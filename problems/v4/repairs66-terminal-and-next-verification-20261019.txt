@@ -1,0 +1,77 @@
+Frozen runtime57b4a932f89efa03b7767157e8c0f472109adbff browser session53262
+is authoritatively terminal1:58PASS8FAIL/66,0skip/0retry/0flaky,16.9min.
+Original capture repairs66-57b4a93-v1 remains immutable. Eight failures are
+four first-use atlas cases (short hidden-caption readiness2, immersive header/
+modebar ownership2) and four short exact-tools hidden-toolbar paths. Current
+b1140be successors address these but have NOT passed fresh native verification.
+Cases43-66 including saved-card fixtures have no failures; no full666 claim.
+
+Launcher cleanup failed independently: Write-Warning on a skipped mismatched
+identity threw PowerShell host pipe0xE9, interrupting cleanup before its receipt.
+Original browser-cleanup-error.json is retained. No broad/reused-PID kill.
+Fresh root Get-NetTCPConnection configured3114 observed0listeners; this does NOT
+prove all sampled/unsampled processes absent. No owned-process receipt survived,
+so no complete process cleanup claim. Both launcher sources now have agent-
+authored diagnostic isolation, still pending root review/test/runtime proof.
+
+Official unchanged archived auditor actual session65570 terminal1:
+integrity/source2371+dist17/exact66identities+singleattempts/alltraceCRCs PASS;
+functionalPassed:false,cleanupRecorded:false,launcherPassed:false.
+Expanded379926872/accountedRead936615658 bytes, original caps unchanged.
+audits/repairs66-57b4a93-v1/audit-v1.json SHA256
+6FE039D124999F06D5B8BDFAC4E1C19B4CDA94B43D2EC58AC5BF63F68DD3C946.
+
+Current successor source focused actual checks (root serial, freshD TEMP/TMP,
+restored finally; generated/synthetic data only):
+node/post-repairs66-ui-list-focus1:59PASS0FAIL,2435.171ms,exit0.
+node/post-repairs66-undo-focus1:19PASS0FAIL,200.6426ms,exit0.
+Undo now binds rendered workspace/actor and existing committed interaction
+lifetime before invocation/queue/response; positive endpoint/ACK retained.
+Workspace-list factory extraction preserves canonical actor/latest-request refs.
+These checks do not establish native geometry or whole-application acceptance.
+
+python/post-repairs66-bootstrap-inventory-focus1:
+bootstrap8PASS1.382s/exit0; inventory5PASS3ERROR8total/.071s/exit1.
+Original failed inventory log retained: Windows DirEntry.stat and Path.lstat
+expose different identity semantics. Fix retains nofollow nonreparse validation
+but uses Path.lstat for both baseline and recheck, dropping no identity fields.
+python/post-repairs66-inventory-focus2:9PASS.073s/exit0, including new synthetic
+cross-method timestamp regression. No actual corpus/directory reads or entry GO.
+Bootstrap source closure is nine fixed roles (eight remaining after bootstrap),
+not historical eight-role proposal. Actual external-prefix execution/prepayment,
+owned supervisor, integration, metadata authority and scientific acceptance open.
+
+Next: root review nonthrowing launch diagnostics, run full Node on stable source,
+commit source with evidence, clean pinned build, and fresh complete native666
+verification without relaxing original assertions/deadlines/acceptance gates.
+
+Root reviewed both launcher reporting diffs; static4PASS206.5399ms exit0.
+Actual PowerShell simulation extracted each exact new diagnostic helper body,
+installed disposed Console.Out/Error writers, performed200iterations of both
+warning/progress sinks:400exceptions counted,128records retained, all200loops
+completed, bothlaunchers exit0. Originalwriters restored finally. This proves
+that helper's sink-failure isolation, NOT actualOSownedcleanup or native results.
+
+Further root actual checks:
+node/post-repairs66-revision-siblings-focus1:23PASS221.1126ms/exit0.
+python/post-repairs66-inventory-inner-focus1:inner15PASS2.872s,
+inventory9PASS.044s,bootstrap8PASS.458s/allnativeexit0. Generated data only.
+Schema3 now performs charged samecodec inventory checks before inputs and before
+completion publication; schema2 remains unchanged. Actualentry/bootstrap proof
+and scientific acceptance remain false. Subsequent docstring clarification only.
+
+First current fullNode11548 terminal1:2168PASS13FAIL/2181,58110.2473ms.
+Original failure log preserved node/post-repairs66-current-full1/stdout.tap.txt.
+Ten failures trace to old source-harness boundaries/missing predicate bindings/
+old callback regex (including one file-level failure), migrations pendingchecks.
+Three real child-server readiness failures had empty startup logs; unchanged
+focused3tests subsequently PASS1716.8211ms. This does NOT erase full-suite failure
+or prove its cause; unchanged full-suite recheck required, no deadlines relaxed.
+
+Full current Node second session18947 authoritatively terminal0:
+2185PASS0FAIL/0skip/cancel/todo,2177top-level,49103.393ms.
+node/post-repairs66-current-full2/stdout.tap.txt retained separately from first.
+Original startup deadlines/default full concurrency unchanged. All three server
+readiness checks pass in this complete run. Exact callback extraction/canonical
+predicate/import wiring migrations preserve original assertions; one additional
+retired-conflict regression. This is Node evidence, not native/hardware proof.

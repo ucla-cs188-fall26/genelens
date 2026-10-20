@@ -5,6 +5,20 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Current source fullNode18947 terminal0:2185PASS0FAIL/0skip/cancel/todo,
+49103.393ms. First2168PASS13FAIL retained; unchanged full concurrency/readiness
+deadlines. Revision ownership fixes and destinationhandoff included. Clean-source
+build and complete fresh666native still pending; no goalcompletion claim.
+Frozen57b4a93 browser53262 is now terminal1:58PASS8FAIL/66,0skip/retry/flaky.
+Official audit integrity/pins/exactidentities/alltraceCRCs PASS; functional false.
+Cleanup interrupted by PowerShell diagnostic host pipe failure; no complete
+owned-process receipt. Fresh configured3114 check0listeners is not fullcleanup.
+Current successor UI/control paths and launcher diagnostic isolation need fresh
+native verification. Rootfocused59UI/list+19revision PASS; bootstrap8 synthetic
+PASS; inventory first5PASS3ERROR repaired, new9PASS. No actualmetadataentryGO.
+Details: repairs66-terminal-and-next-verification-20261019.txt. Full current
+Node/build/666browser and physical/human/scientific gates remain OPEN.
+Earlier checkpoint statements below are chronological, not current live status.
 Current successor57b4a93 fullNode2165PASS0FAIL/0skip/cancel/todo terminal0,
 38656.4101ms; original full2157PASS8FAIL retained. Clean-source production build
 terminal0,416sourcefiles. New responsive help/shortHUD, replay/navlifetime and

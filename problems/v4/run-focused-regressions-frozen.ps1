@@ -13,6 +13,27 @@ $ErrorActionPreference='Stop'
 # Script-local only: CIM cmdlet progress tries to query a console buffer even
 # under redirected pipes, which can throw after a successful browser process.
 $ProgressPreference='SilentlyContinue'
+# Reporting is advisory: a broken host/pipe must never interrupt ownership cleanup.
+$script:launcherReportingErrors=[Collections.Generic.List[object]]::new()
+$script:launcherReportingFailureCount=0
+function Write-LauncherDiagnostic([string]$message,[switch]$Warning){
+ try{
+  if($Warning){[Console]::Error.WriteLine($message)}else{[Console]::Out.WriteLine($message)}
+ }catch{
+  $script:launcherReportingFailureCount++
+  if($script:launcherReportingErrors.Count -lt 128){
+   $script:launcherReportingErrors.Add(@{message=$message.Substring(0,[Math]::Min(4096,$message.Length));error=$_.Exception.Message.Substring(0,[Math]::Min(4096,$_.Exception.Message.Length))})
+  }
+ }
+}
+function Save-LauncherReportingErrors{
+ if($script:launcherReportingFailureCount){
+  $path=Join-Path $capture 'launcher-reporting-errors.json'
+  Assert-SafeAncestors $path
+  if(Test-Path -LiteralPath $path){throw 'Reporting failure evidence already exists; never overwrite.'}
+  @{total=$script:launcherReportingFailureCount;retained=@($script:launcherReportingErrors.ToArray());limit=128;hostReportingOnly=$true;doesNotCertifyCleanup=$true}|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $path -Encoding UTF8
+ }
+}
 if($PrepareOnly.IsPresent -eq $Prepared.IsPresent){throw 'Choose exactly one: PrepareOnly or Prepared. Browser GO is never the default.'}
 if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$'){throw 'Prepared repairs profiles require the reviewed exact plan SHA256.'}
 if($RuntimeCommit -notmatch '^[a-f0-9]{40}$'){throw 'Root must supply the exact verified build source commit.'}
@@ -273,7 +294,7 @@ try{
    $probeText=$probe.StandardOutput.ReadToEnd();$probeError=$probe.StandardError.ReadToEnd()
    if($probe.ExitCode -ne 0 -or $probeText.Length -gt 4096 -or $probeError.Length -gt 4096){throw 'Stdlib Python metadata probe failed.'}
    @{executable=$env:BIOLENS_PYTHON;output=$probeText;stderr=$probeError;timeoutMs=10000;scientificRuntimeCertified=$false}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $capture 'python-stdlib-metadata.json') -Encoding UTF8
-   Write-Output 'Python stdlib metadata recorded; scientific runtime is NOT certified.'
+   Write-LauncherDiagnostic 'Python stdlib metadata recorded; scientific runtime is NOT certified.'
   }finally{$probe.Dispose()}
  }
  $fullPath=Join-Path $capture 'full-discovery.json';$selectedPath=Join-Path $capture 'selected-discovery.json'
@@ -295,7 +316,7 @@ try{
   $plan=@{selectionProfile=$profile.name;expectedDiscovery=@{fullCases=$profile.fullCases;fullFiles=$profile.fullFiles;selectedCases=$profile.selectedCases;caseCounts=$caseCounts};runtimeCommit=$RuntimeCommit;entryAssets=@($IndexAsset,$SceneAsset,$ImportWorkerAsset);sources=$sources;dist=$frozenDist;manifests=$manifestHashes;fullCases=$full.Count;fullFiles=@($full|Group-Object file).Count;selected=@($selected|Select-Object id,title,file,line);caseFiles=$caseFiles;settings=@{ack='original default';renderer='SwiftShader';diagnostics='all8OFF';retries=0;trace='on';port=3114;viewport=@(1440,1000);deadlines='original unchanged'}}
   if(Test-Path -LiteralPath (Join-Path $capture 'plan.json')){throw 'Plan already exists.'}
   $plan|ConvertTo-Json -Depth 9|Set-Content -LiteralPath (Join-Path $capture 'plan.json') -Encoding UTF8
-  Write-Output "PREPARED ONLY runtime=$RuntimeCommit profile=$($profile.name) full=$($full.Count)/$($profile.fullFiles) selected=$($selected.Count) committedPaths=$($sources.Count) compiledPaths=$($frozenDist.Count); no server/browser launched."
+  Write-LauncherDiagnostic "PREPARED ONLY runtime=$RuntimeCommit profile=$($profile.name) full=$($full.Count)/$($profile.fullFiles) selected=$($selected.Count) committedPaths=$($sources.Count) compiledPaths=$($frozenDist.Count); no server/browser launched."
   return
  }
  Assert-FocusedPlanHash $SelectionProfile $ExpectedPlanSha256 (Get-FileHash -LiteralPath (Join-Path $capture 'plan.json') -Algorithm SHA256).Hash
@@ -311,7 +332,7 @@ try{
  if(Get-FocusedPortListeners){throw 'Isolated port occupied before launch.'}
  $env:PLAYWRIGHT_JSON_OUTPUT_FILE=Join-Path $capture 'report.json'
  if((Test-Path -LiteralPath $env:PLAYWRIGHT_JSON_OUTPUT_FILE)-or(Test-Path -LiteralPath (Join-Path $capture 'part1'))){throw 'Original attempt evidence exists; no overwrite/retry.'}
- Write-Output "LAUNCH profile=$($profile.name) selected=$($selected.Count) runtime=$RuntimeCommit capture=$capture"
+ Write-LauncherDiagnostic "LAUNCH profile=$($profile.name) selected=$($selected.Count) runtime=$RuntimeCommit capture=$capture"
  $stdoutPath=Join-Path $capture 'browser-stdout.log';$stderrPath=Join-Path $capture 'browser-stderr.log'
  foreach($path in @($stdoutPath,$stderrPath)){if(Test-Path -LiteralPath $path){throw 'Original process log exists; no overwrite/retry.'}}
  # Only fixed case names and a validated single capture-directory name enter
@@ -323,28 +344,29 @@ try{
  $lastHeartbeat=[DateTime]::UtcNow
  while(!$browser.WaitForExit(1000)){
   Remember-OwnedProcesses
-  if(([DateTime]::UtcNow-$lastHeartbeat).TotalSeconds -ge 15){Write-Output "BROWSER LIVE pid=$($browser.Id) ownershipSamples=$ownershipSamples";$lastHeartbeat=[DateTime]::UtcNow}
+  if(([DateTime]::UtcNow-$lastHeartbeat).TotalSeconds -ge 15){Write-LauncherDiagnostic "BROWSER LIVE pid=$($browser.Id) ownershipSamples=$ownershipSamples";$lastHeartbeat=[DateTime]::UtcNow}
  }
  $browser.WaitForExit()
  Remember-OwnedProcesses
  if($null -eq $browser.ExitCode){throw 'Browser process exit code unavailable; cannot claim a completed run.'}
  $result=[int]$browser.ExitCode
- Get-Content -LiteralPath $stdoutPath -Tail 60
- Get-Content -LiteralPath $stderrPath -Tail 60
- Write-Output "BROWSER TERMINAL exit=$result"
+ Get-Content -LiteralPath $stdoutPath -Tail 60|ForEach-Object {Write-LauncherDiagnostic $_}
+ Get-Content -LiteralPath $stderrPath -Tail 60|ForEach-Object {Write-LauncherDiagnostic $_}
+ Write-LauncherDiagnostic "BROWSER TERMINAL exit=$result"
 }finally{
  try{
   Remember-OwnedProcesses
+  $skippedIdentity=[Collections.Generic.List[object]]::new()
   foreach($record in $ownedProcesses.Values){
    $current=Get-CimInstance Win32_Process -Filter "ProcessId=$($record.id)" -ErrorAction SilentlyContinue
    if(Same-Process $current $record){Stop-Process -Id $record.id -ErrorAction SilentlyContinue}
-   elseif($current){Write-Warning "Skipped process $($record.id): creation/parent/command identity no longer matches."}
+   elseif($current){$skippedIdentity.Add($record);Write-LauncherDiagnostic -Warning "Skipped process $($record.id): creation/parent/command identity no longer matches."}
   }
   $remainingListeners=@(Get-FocusedPortListeners).Count
-  Write-Output "CLEANUP remainingPortListeners=$remainingListeners"
-  if($remainingListeners){$result=1;Write-Warning 'A listener remains; no unproven/reused process will be killed.'}
+  Write-LauncherDiagnostic "CLEANUP remainingPortListeners=$remainingListeners"
+  if($remainingListeners){$result=1;Write-LauncherDiagnostic -Warning 'A listener remains; no unproven/reused process will be killed.'}
   if($Prepared){
-   @{phase='browser';launcherExitCode=$result;samples=$ownershipSamples;tracked=@($ownedProcesses.Values);remainingPortListeners=$remainingListeners;limitation='Periodic live ancestry sampling cannot prove absence of every short-lived double-forked orphan. Unproven ownership is never grounds for killing.'}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $capture 'owned-process-observations.json') -Encoding UTF8
+   @{phase='browser';launcherExitCode=$result;samples=$ownershipSamples;tracked=@($ownedProcesses.Values);skippedIdentity=@($skippedIdentity.ToArray());reportingFailureCount=$script:launcherReportingFailureCount;remainingPortListeners=$remainingListeners;limitation='Periodic live ancestry sampling cannot prove absence of every short-lived double-forked orphan. Unproven ownership is never grounds for killing.'}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath (Join-Path $capture 'owned-process-observations.json') -Encoding UTF8
   }
  }catch{
   $result=1
@@ -355,12 +377,13 @@ try{
   $cleanupPath=Join-Path $capture $cleanupName
   if(Test-Path -LiteralPath $cleanupPath){throw 'Cleanup failure evidence already exists; never overwrite it.'}
   $cleanupError|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $cleanupPath -Encoding UTF8
-  [Console]::Error.WriteLine("Owned cleanup could not be fully proven; see $cleanupName. No broad process kill will be attempted.")
+  Write-LauncherDiagnostic -Warning "Owned cleanup could not be fully proven; see $cleanupName. No broad process kill will be attempted."
  }
  finally{
   if($browser){$browser.Dispose()}
   Pop-Location;foreach($name in $names){[Environment]::SetEnvironmentVariable($name,$prior[$name],'Process')}
-  Write-Output 'ENVIRONMENT RESTORED'
+  Write-LauncherDiagnostic 'ENVIRONMENT RESTORED'
+  Save-LauncherReportingErrors
  }
  # PrepareOnly returns from the try body, so the final exit below is skipped.
  # A retained plan is not a successful preparation when cleanup failed.

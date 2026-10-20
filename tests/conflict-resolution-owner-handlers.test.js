@@ -8,7 +8,7 @@ assert.ok(start>=0&&end>start);
 function fixture(){
   const conflict={id:'shared-conflict-id',status:'open',payload:{start:1,end:3,sequence:'TT'}};
   const work={id:'A',owner:'u',revision:7,conflicts:[conflict],state:{sequence:'ACGT'}};
-  const calls=[],pending=[],env={work,user:{id:'u'},workRef:{current:work},statusIdentity:{current:{userId:'u',workspaceId:'A'}},historyIndex:null,committedDraftAcceptance:{current:{historyIndex:null}},navigationPreviewRef:{current:null},range:{start:2,end:4}};
+  const calls=[],pending=[],env={work,user:{id:'u'},workRef:{current:work},statusIdentity:{current:{userId:'u',workspaceId:'A'}},historyIndex:null,committedDraftAcceptance:{current:{historyIndex:null}},navigationPreviewRef:{current:null},isCurrentInteraction:()=>true,range:{start:2,end:4}};
   env.api=(...args)=>{calls.push(['api',...args]);return new Promise((resolve,reject)=>pending.push({resolve,reject}));};
   env.accept=workspace=>calls.push(['accept',workspace]);env.fail=message=>calls.push(['fail',message]);
   const resolve=new Function('env',`with(env){${source.slice(start,end)};return resolvePreservedConflict;}`)(env);
@@ -60,4 +60,12 @@ test('current conflict rejection retains canonical workspace reconciliation and 
 test('current owner never accepts a mismatched response workspace',async()=>{
   const f=fixture(),promise=f.resolve(f.conflict,'keep-current');f.pending[0].resolve({workspace:{...f.env.work,id:'B'}});await promise;
   assert.equal(f.calls.some(([name])=>name==='accept'),false);
+});
+
+test('actual extracted conflict handler refuses a retired committed lifetime before dispatch and after rejection',async()=>{
+  const old=fixture();old.env.isCurrentInteraction=()=>false;await old.resolve(old.conflict,'keep-current');assert.deepEqual(old.calls,[]);
+  const held=fixture(),promise=held.resolve(held.conflict,'keep-current');assert.equal(held.pending.length,1);
+  held.env.isCurrentInteraction=()=>false;const before=held.calls.length;
+  held.pending[0].reject(Object.assign(Error('retired context'),{workspace:{...held.env.work,revision:8}}));await promise;
+  assert.equal(held.calls.length,before);
 });

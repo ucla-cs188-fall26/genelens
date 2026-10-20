@@ -1,0 +1,37 @@
+Launcher diagnostic/cleanup boundary — SOURCE ONLY / UNRUN
+2026-10-19
+
+Actual root finding: immutable repairs66-57b4a93-v1 browser terminal58PASS8FAIL;
+launcher exit1, browser-cleanup-error.json reports focused launcher Write-Warning
+on safely skipped reused PID threw PowerShell host pipe0xE9. This interrupted
+remaining ownership cleanup and prevented its normal receipt. Original capture
+is unchanged; this successor cannot repair or normalize its cleanup evidence.
+
+Both focused/full launchers now route human-only launch/heartbeat/tail/terminal/
+warning/restoration text through Write-LauncherDiagnostic. Console sink writes
+are try/caught, with total failure count and first128 bounded4096-character
+message/error records. It returns no pipeline records, so full cleanup's returned
+hashtable remains uncontaminated. Reporting failure never changes the original
+browser result or authorizes a kill. Structured skipped identities remain in
+cleanup receipts even if diagnostic printing fails.
+
+After existing environment restoration and final advisory message, failed sinks
+are recorded in NEW launcher-reporting-errors.json (safe ancestors, never
+overwrite). This is host-reporting uncertainty, explicitly not cleanup proof.
+Real process query/kill/listener/evidence-write errors retain original failing
+paths and uncertainty; no generic catch labels them successful. Full partition
+continuation no longer depends on diagnostic host availability. Existing exact
+PID+parent+creation+command+executable gates and all discovery/pins/caps/retry0/
+deadline/settings/immutable evidence policies remain unchanged.
+
+Owned: problems/v4/run-focused-regressions-frozen.ps1,
+problems/v4/run-full-census-frozen.ps1,
+tests/launcher-reporting-boundary.test.js (four authored STATIC source cases),
+this checkpoint. Both complete launchers were read before edits.
+
+Suggested root-only source test:
+node --test tests/launcher-reporting-boundary.test.js
+Actual isolated PowerShell broken-sink/reused-PID simulation and a future native
+launch are still required to verify runtime behavior. Static checks are not OS
+cleanup proof. No tests/runtime/build/network/commits or capture writes by author.
+UI/full-v4/scientific/physical/participant acceptance is unaffected/open.

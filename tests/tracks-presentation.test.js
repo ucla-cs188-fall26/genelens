@@ -36,7 +36,7 @@ test('actual App tracks handler never submits view events or clears protected ed
  handler(false)();assert.deepEqual(current,{dockOpen:true,tracksOpen:true});handler(false)();assert.deepEqual(current,{dockOpen:true,tracksOpen:false});
  handler(true)();assert.equal(writes,2,'Temporary recovery must not rewrite tracks preference');
  assert.doesNotMatch(body,/action\(|setDockOpen|setKeepDraftDock/);
- assert.match(source,/onDock=\{\(\) => setDockOpen\(open => !open\)\} dockOpen=\{editorDockOpen\}/);
+ assert.match(source,/onDock=\{\(\) => handoffSceneControl\(\(\)=>setDockOpen\(open => !open\)\)\} dockOpen=\{editorDockOpen\}/);
  assert.match(await readFile(new URL('../src/WorkspaceSequenceSurfaces.jsx',import.meta.url),'utf8'),/className="sequence-editor-surface" hidden=\{!editorDockOpen\}/);
  assert.match(await readFile(new URL('../src/WorkspaceSequenceSurfaces.jsx',import.meta.url),'utf8'),/\{tracksVisible && <SequenceTracks/);
  assert.match(source,/className=\{`scene\$\{dockOpen \? " scene-with-dock"/);

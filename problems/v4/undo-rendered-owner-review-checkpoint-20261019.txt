@@ -1,0 +1,54 @@
+Independent source review: retained Undo/Redo workspace authority
+2026-10-19
+
+Confirmed source defect (HIGH): workspace-revision-commands.js previously chose
+the endpoint workspace from workRef.current at invocation. A retained A keyboard
+handler could therefore undo editable B after canonical workRef switched to B,
+before use-workspace-keyboard's passive listener cleanup. Its ownership check
+then compared B against the very B identity it had just adopted.
+
+Bounded successor repair:
+- Bind Undo/Redo endpoint to rendered work.id and reject mismatching current
+  workspace/actor before notices or queue waiting.
+- Reuse App's existing committed sceneCardLifetime predicate, checking before
+  invocation, after queue waiting and on completion. This fences history and
+  workspace ABA without introducing another owner store or retiring legitimate
+  same-owner view/ACK updates.
+- Preserve current permission, navigation and generation checks, endpoint/body,
+  original issued request and success acceptance semantics. No rollback,
+  journal replacement or alternative undo sender introduced.
+
+Files: src/workspace-revision-commands.js, one App.jsx factory argument,
+tests/undo-owner-handlers.test.js, this checkpoint.
+Three authored cases added: old A invocation while B current (Undo+Redo),
+workspace/history ABA before invocation/queued/issued rejection, and actual App
+canonical lifetime wiring. Existing positive, queue, permission and ACK tests
+preserved. All successor tests UNRUN by this agent.
+
+Suggested root verification:
+node --test tests/undo-owner-handlers.test.js tests/workspace-revision-commands.test.js
+
+Read-only neighboring review included keyboard listener lifetime, transport
+accept workspace publication and server shutdown admission/drain/final-save.
+No additional concrete blocker established there. This is source evidence,
+not native timing proof or comprehensive feature acceptance. Frozen browser
+results concern their original snapshot, not this successor.
+
+Approved sibling follow-up (same source-only batch):
+saveNamedVersion formerly invoked transport before its completion owner guard;
+transport captures current workspace at invocation, so old A label/revision
+could become a bookmark in B. It now validates rendered workspace/actor/exact
+history and existing committed lifetime before action. Issued saves remain
+untouched, with late field clear/notice fenced by that same lifetime.
+selectNamedVersion now guards before changing playback/history. Conflict
+resolution extends existing workspace/head/permission checks with the same
+committed lifetime and exact history, suppressing retired transient error/accept.
+No already-issued server operation is cancelled, reshaped or retransmitted;
+canonical transport reconciliation is unchanged.
+
+Additional file tests/workspace-revision-commands.test.js: four authored cases
+cover old A bookmark save/selection while B current (zero action), workspace and
+history ABA for all three siblings, held bookmark ACK after lifetime retirement,
+and held conflict rejection vs current successful response. Prior positive
+bookmark payload/field-intent and conflict payload assertions retained.
+All newly authored cases remain UNRUN; root owns actual verification.

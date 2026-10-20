@@ -49,7 +49,7 @@ test('successful owned clear consumes field intent before an older parallel comp
 });
 
 test('failed named save retains input intent and never clears or announces success',async()=>{
- const f=fixture();f.input.committedDraftAcceptance.current.historyIndex=2;f.input.action=async()=>{throw Error('Durability rejected');};await f.create().saveNamedVersion();assert.deepEqual(f.calls,[]);assert.equal(f.input.bookmarkNameIntent.current,0);assert.equal(f.input.bookmarkName,'  Captured  ');
+ const f=fixture();f.input.committedDraftAcceptance.current.historyIndex=2;let issued=0;f.input.action=async()=>{issued++;throw Error('Durability rejected');};await f.create().saveNamedVersion();assert.equal(issued,1);assert.deepEqual(f.calls,[]);assert.equal(f.input.bookmarkNameIntent.current,0);assert.equal(f.input.bookmarkName,'  Captured  ');
 });
 
 test('retained pre-input save callback cannot clear same-turn newer name before React rerenders',async()=>{
@@ -58,4 +58,52 @@ test('retained pre-input save callback cannot clear same-turn newer name before 
 
 test('App creates revision commands after committed draft hook and before draft/scientific commands with no new owner stores',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),source=await readFile(new URL('../src/workspace-revision-commands.js',import.meta.url),'utf8'),acceptance=app.indexOf('=useEditorDraftAcceptance('),revision=app.indexOf('=createWorkspaceRevisionCommands('),draft=app.indexOf('=createWorkspaceDraftCommands(');assert.ok(acceptance<revision&&revision<draft);assert.match(app,/onResolve=\{resolvePreservedConflict\}/);assert.match(app,/onConfirm=\{confirmVersionRestore\}/);assert.doesNotMatch(source,/useRef|useState|useEffect|useMemo|new Map/);assert.doesNotMatch(app,/function (undo|previewRestore|restorePreviewCurrent|confirmVersionRestore|resolvePreservedConflict|saveNamedVersion|selectNamedVersion)\(/);
+});
+
+test('retained A bookmark save and selection cannot adopt B before invocation',async()=>{
+ const f=fixture();f.input.committedDraftAcceptance.current.historyIndex=2;
+ const outgoing=[];f.input.action=async(type,payload)=>{outgoing.push({workspaceId:f.input.workRef.current.id,type,payload});};
+ const old=f.create();f.input.workRef.current={...f.input.work,id:'B',revision:9};
+ await old.saveNamedVersion();old.selectNamedVersion(2);
+ assert.deepEqual(outgoing,[],'no A label/revision may be submitted against B');assert.deepEqual(f.calls,[]);
+});
+
+test('revision siblings reject retired workspace/history ABA before any action or presentation',async()=>{
+ for(const transition of ['workspace','history']){
+  const f=fixture();f.input.historyIndex=null;
+  const captured={},current={value:captured};f.input.isCurrentInteraction=()=>current.value===captured;
+  const old=f.create();
+  if(transition==='workspace'){f.input.workRef.current={...f.input.work,id:'B'};current.value={};f.input.workRef.current=f.input.work;}
+  else{f.input.committedDraftAcceptance.current.historyIndex=2;current.value={};f.input.committedDraftAcceptance.current.historyIndex=null;}
+  await old.saveNamedVersion();old.selectNamedVersion(2);await old.resolvePreservedConflict(f.conflict,'apply-reviewed');
+  assert.deepEqual(f.calls,[],transition);
+ }
+});
+
+test('issued bookmark keeps its durable result but history ABA cannot clear field or announce success',async()=>{
+ const f=fixture();f.input.committedDraftAcceptance.current.historyIndex=2;
+ let current=true,release;f.input.isCurrentInteraction=()=>current;
+ f.input.action=(...args)=>{f.calls.push(['action',...args]);return new Promise(resolve=>release=resolve);};
+ const pending=f.create().saveNamedVersion();assert.equal(typeof release,'function');
+ current=false;release({id:'original-bookmark'});await pending;
+ assert.deepEqual(f.calls,[['action','bookmark',{label:'Captured',revision:2},true]]);
+ assert.equal(f.input.bookmarkNameIntent.current,0);
+});
+
+test('issued conflict history ABA suppresses late error and accepts current owned success',async()=>{
+ const prior=globalThis.fetch;
+ try{
+  for(const outcome of ['retired-error','current-success']){
+   const f=fixture();f.input.historyIndex=null;let current=true,reject,resolve,request;
+   f.input.isCurrentInteraction=()=>current;
+   globalThis.fetch=(url,options)=>{request={url,body:JSON.parse(options.body)};return new Promise((yes,no)=>{resolve=yes;reject=no;});};
+   const pending=f.create().resolvePreservedConflict(f.conflict,'apply-reviewed');
+   assert.equal(request.url,'/api/workspaces/A/conflicts/c/resolve');assert.equal(request.body.payload.sequence,'TT');
+   if(outcome==='retired-error'){current=false;reject(Error('retired conflict failure'));}
+   else resolve({ok:true,json:async()=>({workspace:{...f.input.work,revision:6}})});
+   await pending;
+   if(outcome==='retired-error')assert.deepEqual(f.calls,[]);
+   else assert.equal(f.calls[0][0],'accept');
+  }
+ }finally{globalThis.fetch=prior;}
 });

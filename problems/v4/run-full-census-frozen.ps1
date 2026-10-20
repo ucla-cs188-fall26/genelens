@@ -14,6 +14,27 @@ $ErrorActionPreference='Stop'
 # Script-local only: CIM cmdlet progress tries to query a console buffer even
 # under redirected pipes, which can throw after a successful browser process.
 $ProgressPreference='SilentlyContinue'
+# Reporting is advisory: a broken host/pipe must never interrupt ownership cleanup.
+$script:launcherReportingErrors=[Collections.Generic.List[object]]::new()
+$script:launcherReportingFailureCount=0
+function Write-LauncherDiagnostic([string]$message,[switch]$Warning){
+ try{
+  if($Warning){[Console]::Error.WriteLine($message)}else{[Console]::Out.WriteLine($message)}
+ }catch{
+  $script:launcherReportingFailureCount++
+  if($script:launcherReportingErrors.Count -lt 128){
+   $script:launcherReportingErrors.Add(@{message=$message.Substring(0,[Math]::Min(4096,$message.Length));error=$_.Exception.Message.Substring(0,[Math]::Min(4096,$_.Exception.Message.Length))})
+  }
+ }
+}
+function Save-LauncherReportingErrors{
+ if($script:launcherReportingFailureCount){
+  $path=Join-Path $capture 'launcher-reporting-errors.json'
+  Assert-SafeAncestors $path
+  if(Test-Path -LiteralPath $path){throw 'Reporting failure evidence already exists; never overwrite.'}
+  @{total=$script:launcherReportingFailureCount;retained=@($script:launcherReportingErrors.ToArray());limit=128;hostReportingOnly=$true;doesNotCertifyCleanup=$true}|ConvertTo-Json -Depth 5|Set-Content -LiteralPath $path -Encoding UTF8
+ }
+}
 if($PrepareOnly.IsPresent -eq $Prepared.IsPresent){throw 'Choose exactly one: PrepareOnly or Prepared. Browser GO is never the default.'}
 if($Prepared -and $ExpectedPlanSha256 -cnotmatch '^[a-f0-9]{64}$'){throw 'Prepared GO requires the root-reviewed exact plan SHA256.'}
 if($RuntimeCommit -notmatch '^[a-f0-9]{40}$'){throw 'Root must supply the exact verified build source commit.'}
@@ -183,6 +204,7 @@ function Remember-OwnedProcesses{
 function Clear-OwnedProcesses{
  Remember-OwnedProcesses
  $remaining=[Collections.Generic.List[object]]::new()
+ $skippedIdentity=[Collections.Generic.List[object]]::new()
  foreach($record in @($ownedProcesses.Values|Sort-Object created -Descending)){
   $current=Get-CimInstance Win32_Process -Filter "ProcessId=$($record.id)" -ErrorAction SilentlyContinue
   if(Same-Process $current $record){
@@ -192,8 +214,9 @@ function Clear-OwnedProcesses{
    $after=Get-CimInstance Win32_Process -Filter "ProcessId=$($record.id)" -ErrorAction SilentlyContinue
    if(Same-Process $after $record){$remaining.Add($record)}
   }
+  elseif($current){$skippedIdentity.Add($record);Write-LauncherDiagnostic -Warning "Skipped process $($record.id): creation/parent/command identity no longer matches."}
  }
- return @{samples=$ownershipSamples;tracked=@($ownedProcesses.Values);remainingOwned=@($remaining.ToArray());remainingPortListeners=@(Get-FullPortListeners).Count;limitation='Periodic ancestry sampling cannot prove absence of every short-lived orphan. Unproven/reused process identity is never grounds for killing.'}
+ return @{samples=$ownershipSamples;tracked=@($ownedProcesses.Values);skippedIdentity=@($skippedIdentity.ToArray());reportingFailureCount=$script:launcherReportingFailureCount;remainingOwned=@($remaining.ToArray());remainingPortListeners=@(Get-FullPortListeners).Count;limitation='Periodic ancestry sampling cannot prove absence of every short-lived orphan. Unproven/reused process identity is never grounds for killing.'}
 }
 function Write-NewJson([string]$path,$value){
  Assert-SafeAncestors $path
@@ -249,7 +272,7 @@ try{
    $probeText=$probe.StandardOutput.ReadToEnd();$probeError=$probe.StandardError.ReadToEnd()
    if($probe.ExitCode -ne 0 -or $probeText.Length -gt 4096 -or $probeError.Length -gt 4096){throw 'Stdlib Python metadata probe failed.'}
    @{executable=$env:BIOLENS_PYTHON;output=$probeText;stderr=$probeError;timeoutMs=10000;scientificRuntimeCertified=$false}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $capture 'python-stdlib-metadata.json') -Encoding UTF8
-   Write-Output 'Python stdlib metadata recorded; scientific runtime is NOT certified.'
+   Write-LauncherDiagnostic 'Python stdlib metadata recorded; scientific runtime is NOT certified.'
   }finally{$probe.Dispose()}
  }
  $fullPath=Join-Path $capture 'full-discovery.json'
@@ -282,7 +305,7 @@ try{
  if($PrepareOnly){
   $plan=@{profile='full-census-v1';runtimeCommit=$RuntimeCommit;launcherSha256=$launcherSha;rootExpectedCases=$RootExpectedCases;rootExpectedFiles=$RootExpectedFiles;entryAssets=@($IndexAsset,$SceneAsset,$ImportWorkerAsset);sources=$sources;dist=$frozenDist;fullCases=$full.Count;fullFiles=@($full|Group-Object file).Count;full=@($full|Select-Object id,title,file,line);fullManifest=@{name='full-discovery.json';bytes=(Get-Item -LiteralPath $fullPath).Length;sha256=$manifestHash};partitions=@($partitionPins.ToArray());settings=$settings}
   Write-NewJson (Join-Path $capture 'plan.json') $plan
-  Write-Output "PREPARED ONLY full=$($full.Count)/$RootExpectedFiles partitions=$($partitionPins.Count) sourcePaths=$($sources.Count) compiledPaths=$($frozenDist.Count); no server/browser launched."
+  Write-LauncherDiagnostic "PREPARED ONLY full=$($full.Count)/$RootExpectedFiles partitions=$($partitionPins.Count) sourcePaths=$($sources.Count) compiledPaths=$($frozenDist.Count); no server/browser launched."
   return
  }
  $planPath=Join-Path $capture 'plan.json';Assert-SafeAncestors $planPath
@@ -311,7 +334,7 @@ try{
  foreach($partition in $partitionPins){if(Test-Path -LiteralPath (Join-Path $capture ('partition{0:D2}' -f [int]$partition.number))){throw 'Partition output exists; no resume/overwrite/rerun.'}}
  Write-NewJson (Join-Path $capture 'execution-started.json') @{runtimeCommit=$RuntimeCommit;planSha256=(Get-FileHash -LiteralPath $planPath -Algorithm SHA256).Hash;partitions=$partitionPins.Count;utc=[DateTime]::UtcNow.ToString('o');singleOriginalAttempt=$true}
  $executionStarted=$true
- Write-Output "LAUNCH original full=$RootExpectedCases/$RootExpectedFiles partitions=$($partitionPins.Count) runtime=$RuntimeCommit"
+ Write-LauncherDiagnostic "LAUNCH original full=$RootExpectedCases/$RootExpectedFiles partitions=$($partitionPins.Count) runtime=$RuntimeCommit"
  foreach($partition in $partitionPins){
   $number=[int]$partition.number;$part=Join-Path $capture ('partition{0:D2}' -f $number)
   $ownedProcesses=@{};$ownershipSamples=0;$browser=$null;$partExit=1;$helperExit=$null;$launched=$false;$partError=$null;$cleanup=$null;$reportVerified=$false;$failedCases=@()
@@ -326,10 +349,10 @@ try{
    $command='npx playwright test '+($partition.caseFiles -join ' ')+' --retries=0 --trace=on --reporter=line,json --output='+$output
    $browser=Start-Process -FilePath $env:ComSpec -ArgumentList @('/d','/s','/c',('"'+$command+'"')) -WorkingDirectory $snapshot -WindowStyle Hidden -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath -PassThru
    $browserHandle=$browser.Handle;$launched=$true;Remember-OwnedProcesses;$lastHeartbeat=[DateTime]::UtcNow
-   Write-Output "PARTITION $number LAUNCHED pid=$($browser.Id) cases=$(@($partition.cases).Count) files=$(@($partition.caseFiles).Count)"
+   Write-LauncherDiagnostic "PARTITION $number LAUNCHED pid=$($browser.Id) cases=$(@($partition.cases).Count) files=$(@($partition.caseFiles).Count)"
    while(!$browser.WaitForExit(1000)){
     Remember-OwnedProcesses
-    if(([DateTime]::UtcNow-$lastHeartbeat).TotalSeconds -ge 15){Write-Output "PARTITION $number LIVE pid=$($browser.Id) ownershipSamples=$ownershipSamples";$lastHeartbeat=[DateTime]::UtcNow}
+    if(([DateTime]::UtcNow-$lastHeartbeat).TotalSeconds -ge 15){Write-LauncherDiagnostic "PARTITION $number LIVE pid=$($browser.Id) ownershipSamples=$ownershipSamples";$lastHeartbeat=[DateTime]::UtcNow}
    }
    $browser.WaitForExit();Remember-OwnedProcesses
    if($null -eq $browser.ExitCode){throw 'Original helper terminal exit unavailable.'}
@@ -344,7 +367,7 @@ try{
    $reportVerified=$true
    $failedCases=@($reported|Where-Object {$_.tests[0].status -cne 'expected' -or $_.tests[0].results[0].status -cne 'passed' -or @($_.tests[0].results[0].errors).Count -or $_.tests[0].results[0].error}|Select-Object id,title,file,line)
    if($failedCases.Count -or @($report.errors).Count){$partExit=1}
-   Get-Content -LiteralPath $stdoutPath -Tail 12;Get-Content -LiteralPath $stderrPath -Tail 12
+   Get-Content -LiteralPath $stdoutPath -Tail 12|ForEach-Object {Write-LauncherDiagnostic $_};Get-Content -LiteralPath $stderrPath -Tail 12|ForEach-Object {Write-LauncherDiagnostic $_}
   }catch{
    $partExit=1;$partError=@{message=$_.Exception.ToString();position=$_.InvocationInfo.PositionMessage;stack=$_.ScriptStackTrace}
    if(Test-Path -LiteralPath $part){try{Write-NewJson (Join-Path $part 'partition-error.json') $partError}catch{$partError=@{original=$partError;evidenceWriteError=$_.Exception.ToString()}}}
@@ -362,7 +385,7 @@ try{
   }
   $partitionResults.Add(@{number=$number;launched=$launched;helperExitCode=$helperExit;launcherExitCode=$partExit;expectedCases=@($partition.cases).Count;reportIdentityVerified=$reportVerified;failedCases=$failedCases;error=$partError;cleanupRecorded=($null -ne $cleanup)})
   if($partExit -ne 0){$result=1}
-  Write-Output "PARTITION $number TERMINAL exit=$partExit launched=$launched; continuing remaining original partitions without retry."
+  Write-LauncherDiagnostic "PARTITION $number TERMINAL exit=$partExit launched=$launched; continuing remaining original partitions without retry."
  }
  if($partitionResults.Count -ne $partitionPins.Count){$result=1}
  Write-NewJson (Join-Path $capture 'partition-results.json') @{profile='full-census-v1';runtimeCommit=$RuntimeCommit;launcherExitCode=$result;allPartitionsAttempted=($partitionResults.Count -eq $partitionPins.Count);partitions=@($partitionResults.ToArray());functionalAcceptance='Separate exact-case/report/trace audit required; helper exit0 is not scientific/native acceptance.'}
@@ -374,15 +397,16 @@ try{
   $cleanup.allPartitionsAttempted=($executionStarted -and $partitionResults.Count -eq $partitionPins.Count)
   $cleanupName=if($Prepared){'owned-process-observations.json'}else{'preparation-process-observations.json'}
   Write-NewJson (Join-Path $capture $cleanupName) $cleanup
-  Write-Output "CLEANUP remainingPortListeners=$($cleanup.remainingPortListeners) remainingOwned=$(@($cleanup.remainingOwned).Count)"
+  Write-LauncherDiagnostic "CLEANUP remainingPortListeners=$($cleanup.remainingPortListeners) remainingOwned=$(@($cleanup.remainingOwned).Count)"
  }catch{
   $result=1;$cleanupName=if($Prepared){'browser-cleanup-error.json'}else{'cleanup-error.json'}
   Write-NewJson (Join-Path $capture $cleanupName) @{message=$_.Exception.ToString();position=$_.InvocationInfo.PositionMessage;stack=$_.ScriptStackTrace;noBroadKill=$true}
-  [Console]::Error.WriteLine('Owned cleanup failed; retained original error evidence. No broad process kill.')
+  Write-LauncherDiagnostic -Warning 'Owned cleanup failed; retained original error evidence. No broad process kill.'
  }finally{
   if($browser){$browser.Dispose()};Pop-Location
   foreach($name in $names){[Environment]::SetEnvironmentVariable($name,$prior[$name],'Process')}
-  Write-Output 'ENVIRONMENT RESTORED'
+  Write-LauncherDiagnostic 'ENVIRONMENT RESTORED'
+  Save-LauncherReportingErrors
  }
  if($PrepareOnly -and $result -ne 0){throw 'Preparation cleanup failed; no browser GO.'}
 }

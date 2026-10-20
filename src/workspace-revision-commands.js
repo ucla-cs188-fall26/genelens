@@ -1,11 +1,12 @@
 import {api} from './api.js';
 
-export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,queue,accept,action,captureModalSession,isCurrentModalSession,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName}){
+export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction=()=>true,queue,accept,action,captureModalSession,isCurrentModalSession,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName}){
   const bookmarkRenderIntent=bookmarkNameIntent.current;
   async function undo(redo = false) {
+    if(!isCurrentInteraction()||!work?.id||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
     if(historyIndex!==null||readOnlyProject){setNotice('Return to an editable live project before undoing or redoing a change.');return;}
-    const workspaceId=workRef.current?.id,actor=user?.id,generation=loadGeneration.current;
-    const owns=()=>!!workspaceId&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===null;
+    const workspaceId=work.id,actor=user?.id,generation=loadGeneration.current;
+    const owns=()=>isCurrentInteraction()&&!!workspaceId&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===null;
     const editable=()=>!navigationPreviewRef.current&&!(workRef.current?.owner!==actor&&workRef.current?.roles?.[actor]==='viewer');
     try {
       if(!owns()||!editable())return;
@@ -48,7 +49,7 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
   }
   async function resolvePreservedConflict(conflict,resolution){
     const workspaceId=work.id,actor=user?.id;
-    const owns=()=>workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor;
+    const owns=()=>isCurrentInteraction()&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&committedDraftAcceptance.current?.historyIndex===historyIndex;
     if(!owns())return;
     try{
       const current=workRef.current;
@@ -67,12 +68,17 @@ export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,wo
   }
   async function saveNamedVersion() {
     const intent=bookmarkRenderIntent,actor=user?.id,workspaceId=work.id,generation=loadGeneration.current;
+    const owns=()=>isCurrentInteraction()&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&committedDraftAcceptance.current?.historyIndex===historyIndex;
+    if(!owns())return;
     try {
       await action("bookmark", { label: bookmarkName.trim(), revision: historyIndex ?? work.revision }, true);
-      if(bookmarkNameIntent.current!==intent||workRef.current?.id!==workspaceId||statusIdentity.current?.userId!==actor||loadGeneration.current!==generation||committedDraftAcceptance.current?.historyIndex!==historyIndex)return;
+      if(!owns()||bookmarkNameIntent.current!==intent||loadGeneration.current!==generation)return;
       bookmarkNameIntent.current++;setBookmarkName("");setNotice("Named version saved.");
     } catch {}
   }
-  function selectNamedVersion(revision) {setPlaying(false);setHistoryIndex(revision);}
+  function selectNamedVersion(revision) {
+    if(!isCurrentInteraction()||workRef.current?.id!==work?.id||statusIdentity.current?.userId!==user?.id||committedDraftAcceptance.current?.historyIndex!==historyIndex)return;
+    setPlaying(false);setHistoryIndex(revision);
+  }
   return {undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,saveNamedVersion,selectNamedVersion};
 }

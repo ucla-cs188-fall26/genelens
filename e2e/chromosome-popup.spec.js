@@ -146,7 +146,7 @@ for(const layout of ['studio','immersive'])for(const {width,height} of [{width:1
   await expect(controls.getByRole('button',{name:'Reset to head-on view',exact:true})).toBeVisible();
   await controls.getByRole('button',{name:'Bases',exact:true}).click();
   await controls.getByRole('button',{name:'Toggle sequence dock',exact:true}).click();
-  await controls.getByRole('button',{name:'Close dialog',exact:true}).click();
+  await expect(controls).toHaveCount(0);
   const label=page.getByRole('textbox',{name:'Name highlighted DNA annotation',exact:true});
   await expect(label).toBeVisible();await label.fill('Resize-retained preparation');
   const labelHandle=await label.elementHandle();
