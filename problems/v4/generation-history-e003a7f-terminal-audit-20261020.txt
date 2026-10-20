@@ -1,0 +1,23 @@
+Original e003 history17 terminal and independent audit — 2026-10-20
+
+Runtimee003a7f32b142fa6886087ddc89071c0b5e9debe
+Capture D:/BioLens-Verification-Archive/captures/generation-history17-e003a7f-v1
+Planbc3ed3c2accbf6444e938cc7f8e4719029ad85627aae6050a8b38816041c6c41
+Original57239 TERMINAL1:15PASS2FAIL/17,355760.983ms,retries/skipped/flaky0.
+Botharchivecases120s timeout waiting newcompleted run in history; actual Studio
+snapshot31 despite acknowledged32nd; see stale-monitor-failure source/trace note.
+No completion claimed for archive/cross-tab/quarantine browserworkflow yet.
+
+Independent root audit TERMINAL1 due functionality, integrityPASS:
+D:/BioLens-Verification-Archive/audits/generation-history17-e003a7f-final-aae52832e8fe4ea3a1c3d2fe23fd1734/audit.log
+Source2619/dist17/identities/attempts/alltraceCRCsPASS; functional=false,
+cleanupRecorded=true, launcherPassed=false.2296ZIPentries,114000961expandedB,
+425528946accountedreadB, originalcaps unchanged. Root separately inspected receipt:
+phasebrowser,0owned/0ports/reportingFailureCount0; callerTEMP/TMPrestored.
+Originalcasefailures preserved, not retry-overwritten. Periodic sampling limits
+remain, no universal absence-of-transient-orphans claim.
+
+Separate generation-history-refresh checkout basede003 holds upcoming bounded
+completion status discovery fix and test-only real-lock barrier/finally cleanup.
+No tests/build for it yet. Current baseline3670 nativeprep2380 launched only
+after originale003browserterminal/cleanup/audit; no competingmeasurement.

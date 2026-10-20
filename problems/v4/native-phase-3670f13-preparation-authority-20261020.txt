@@ -1,0 +1,24 @@
+Root diagnostic PREPARATION authorization — 2026-10-20
+
+Root independently inspected exact plan/inventory/receipt/discovery paths,
+verified current3launcher source hashes against plan, and inspected actual git
+measurement diff: sole originalfixture delta guest:false. Original40/order/
+firstkey/helpers/config/caps unchanged. Supervisor sourcef5927447 matches retained
+qualified14artifact benignpreflightv2 complete.json; original clean/timeout/held-
+descendant/sentinel evidence retained. Root purelauncher17PASS0.068s.
+
+Explicit root PREPARE_PLAN_SHA256 now only
+ccd624ca17564315cb48456f0cade53d99b4edcbd20f75aa4d20644e01f920b9
+VERIFIED_BUILD_SOURCE_COMMIT3670f13a539d89575483073679cc47dd3fffe5d8,
+EXPECTED_FULL_CASE_COUNT691 / EXPECTED_FULL_FILE_COUNT172.
+CAPTURE_PREPARED_SHA256 remainsNone: NO browser/capture GO authorized.
+Operational authority edit remains uncommitted and must be reset after workflow;
+never gitaddall or infer permission for any other plan/measurement/science.
+
+Original native preparation2380 confirmedLIVE; unique prospective capture
+v4-phasetimeline-recovery-3670f13-v1. Exact repository recoverycheckout, independent
+rootPython3.13.14, physical rootnode_modules and new metadata paths are explicit.
+WrapperDtemp/caller restoration on terminal; same handle must be polled, no
+restart solely for observationtimeout. No prepared receipt/GO/diagnostic result
+yet. This is baseline3670 diagnosis, NOT lateste003strict quiet acceptance.
+Historical1023render-over1000 rejection preserved; overflow must remain rejected.
