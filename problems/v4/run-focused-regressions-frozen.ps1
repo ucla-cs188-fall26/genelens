@@ -355,10 +355,17 @@ try{
  foreach($asset in @($IndexAsset,$SceneAsset,$ImportWorkerAsset)){if(!$frozenDist.Contains('assets/'+$asset)){throw "Expected entry asset missing: $asset"}}
  # Every committed path is checked, including indirect Python/model/data inputs.
  # Dirty user PNGs are not copied from the working tree or modified.
- $sources=[ordered]@{}
- foreach($file in @(& git -C $repo ls-tree -r --name-only $RuntimeCommit)){
+ $treeHelper=Join-Path $PSScriptRoot 'committed-tree-inventory.ps1';$archivedTreeHelper=Join-Path $snapshot 'problems/v4/committed-tree-inventory.ps1'
+ Assert-SafeAncestors $treeHelper;Assert-SafeAncestors $archivedTreeHelper
+ if((Get-FileHash -LiteralPath $treeHelper -Algorithm SHA256).Hash -cne (Get-FileHash -LiteralPath $archivedTreeHelper -Algorithm SHA256).Hash){throw 'Committed tree helper differs from archived candidate; no fallback.'}
+ . $treeHelper
+ $treeReceiptPath=Join-Path $capture $(if($PrepareOnly){'preparation-source-tree-process.json'}else{'prepared-source-tree-process.json'})
+ Assert-SafeAncestors $treeReceiptPath;if(Test-Path -LiteralPath $treeReceiptPath){throw 'Tree process receipt already exists; never overwrite.'}
+ $committedTree=Invoke-CommittedTreeInventory $repo $RuntimeCommit {Remember-OwnedProcesses} {param($receipt) Assert-SafeAncestors $treeReceiptPath;Write-CommittedTreeReceipt $treeReceiptPath $receipt}
+ $sources=[Collections.Specialized.OrderedDictionary]::new([StringComparer]::Ordinal)
+ foreach($file in $committedTree.Keys){
   Assert-SafeAncestors (Join-Path $snapshot $file)
-  $expected=(& git -C $repo rev-parse "${RuntimeCommit}:$file").Trim()
+  $expected=$committedTree[$file].blob
   $actual=(& git -C $repo hash-object "--path=$file" (Join-Path $snapshot $file)).Trim()
   if($LASTEXITCODE -or $actual -ne $expected){throw "Frozen committed closure differs: $file"}
   $item=Get-Item -LiteralPath (Join-Path $snapshot $file)
