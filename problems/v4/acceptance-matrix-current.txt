@@ -5,6 +5,24 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Original a9355a9 full census now TERMINAL1:672PASS2FAIL/674/166/30. Archived
+independent exact-metered audit integrity/source2509/asset17/exactsingleattempts/
+alltraceCRCs PASS; cleanupRecordedtrue/allpartitionslaunched; functionalfalse2.
+See full-a9355a9-terminal-audit-20261020.txt. Separate integration source2e29639
+actual57focusedPASS and standardnpm2405PASS0FAIL30122.2833ms; no new build/native
+or real-provider inference acceptance. These repair resolved annotation deletion
+undo/legacy restoration, reference motif comparison copy, provider-generic details
+labels and AF3 post-reservation authorization/poll identity. Original two E2E
+fixture failures remain retained; corrected E2E expectations still native-unrun.
+Actual14metadata-tool testsPASS173.5506ms and11native-phase policy testsPASS0.017s.
+All11technical candidate aliases now explicitly join original pinned SGDP metadata,
+header authority and existing matrix receipt; no new donors. All62candidate IDs
+also literally occur in previously inspected HGDP VCF header. See local-technical-
+overlap-verification and superseding local evidence in hgdp-preqc-product note.
+Do not repeat already completed VCF acquisition/header decoding or acquire an
+index solely for these11aliases. Mapping/reference permission, full scientific
+QC/calibration and strict latency remain OPEN. Native preparation now approved
+only for exact diagnostic root plan; capture approval still None at this entry.
 Current frozen a9355a9 census session2864 confirmed LIVE by direct handle poll.
 Partitions01–06 terminal:133PASS2FAIL; partition07 live. Both failures are
 AF3 historical-export exact-object expectations omitting explicit null contract
