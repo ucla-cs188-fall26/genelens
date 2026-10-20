@@ -33,7 +33,7 @@ const body=`import {useEffect,useLayoutEffect,useMemo,useRef,useState} from ${JS
 ${imports}
 const EMPTY_MODELS=[],EMPTY_SEGMENTS=[];
 export const measurements={keyCalls:0,readers:[]};
-function createPrimitiveExecutionKeyReader(){const reader=originalKeyReader();measurements.readers.push(reader);return {...reader,read(input){measurements.keyCalls++;return reader.read(input);}};}
+function createPrimitiveExecutionKeyReader(){const reader=originalKeyReader();measurements.readers.push(reader);return {...reader,read(){throw Error('Mounted execution-only consumer must not build the discarded dependency key');},readExecutionKey(input){measurements.keyCalls++;return reader.readExecutionKey(input);}};}
 ${hook.replace(workerURL,JSON.stringify(new URL('../src/automatic-analysis.worker.js',import.meta.url).href))}`;
 const {useAutomaticAnalysis,measurements}=await import('data:text/javascript;base64,'+Buffer.from(body).toString('base64'));
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;

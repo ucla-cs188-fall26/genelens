@@ -12,10 +12,10 @@ export function createPrimitiveExecutionKeyReader(){
   const raw=JSON.stringify({[name]:value}).slice(1,-1);
   return {raw,escaped:JSON.stringify(raw).slice(1,-1)};
  };
- const read=input=>{
+ const read=(input,executionOnly=false)=>{
   // Prototype-wide JSON hooks can observe the wrapper itself. Preserve their
   // semantics with the untouched oracle, not a fragment-based approximation.
-  if(typeof Object.prototype.toJSON==='function'||typeof Array.prototype.toJSON==='function')return {dependencyKey:localDependencyKey(input),executionKey:localExecutionKey(input)};
+  if(typeof Object.prototype.toJSON==='function'||typeof Array.prototype.toJSON==='function')return executionOnly?localExecutionKey(input):{dependencyKey:localDependencyKey(input),executionKey:localExecutionKey(input)};
   // Both readers share the full ordered dependency construction.
   const fields=localDependencyObject(input);
   const fragments=[];
@@ -27,12 +27,15 @@ export function createPrimitiveExecutionKeyReader(){
    }else{if(Object.hasOwn(slots,name))slots[name]=null;fragment=encode(name,value);}
    if(fragment.raw)fragments.push(fragment);
   }
-  const dependencyKey='{'+fragments.map(fragment=>fragment.raw).join(',')+'}';
+  // Most mounted callers consume only the execution key. Do not construct a
+  // second full DNA-bearing string just to discard it; read() retains its
+  // original complete result, ordering and cache behavior.
+  const dependencyKey=executionOnly?undefined:'{'+fragments.map(fragment=>fragment.raw).join(',')+'}';
   // Serialize the control value at array index 1, as in the original oracle.
   // This also retains array semantics for undefined/functions/nonfinite values.
   const controls=JSON.stringify([null,input.settings?.layers||{}]).slice(6,-1);
   const executionKey='["{'+fragments.map(fragment=>fragment.escaped).join(',')+'}",'+controls+']';
-  return {dependencyKey,executionKey};
+  return executionOnly?executionKey:{dependencyKey,executionKey};
  };
- return {read,diagnostics:()=>({primitiveEncodings:{...counts},retainedSlots:Object.values(slots).filter(Boolean).length})};
+ return {read:input=>read(input),readExecutionKey:input=>read(input,true),diagnostics:()=>({primitiveEncodings:{...counts},retainedSlots:Object.values(slots).filter(Boolean).length})};
 }

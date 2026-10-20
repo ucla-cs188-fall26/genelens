@@ -1,0 +1,20 @@
+Execution-only analysis key, ROOT verification 2026-10-20
+
+Isolated feature/v4-execution-key-only from5a7515c. Root reviewed actual reader,
+AutomaticAnalysis consumer, differential cases/prototypefallback and actual hook
+harness. Dedicated readExecutionKey skips only discarded raw dependency-string
+join; full escaped execution key, dependency construction, primitive two-slot
+cache and old read output/order retained. No scientific invalidation is omitted.
+
+Root focused14PASS0FAIL387.3057ms, including actual mounted hook invoking new
+path (oldpaththrows), ownership/range/source/compactACK/cache and keyoracle cases.
+D:/BioLens-Verification-Archive/node/execution-key-only-focused-60edcbcc3c444900984368cf257751ee/test.log
+Complete standard2537PASS0FAIL31379.0466ms, skipped/cancelled/todo0;
+productionbuildPASS9.40s. Original16732TERMINAL0, freshDtemp/callerenvrestored.
+D:/BioLens-Verification-Archive/node/execution-key-only-standard-a2e7fe4e1e8c47ea8c4a52b46fa09c7b/test.log
+Same directory build.log. Verification serialized after historybrowser49896
+terminal0 and independentaudit/0owned/0ports. No latency benefit claimed.
+
+Newcandidate removes concrete unused proportional string work; strict native
+typing budget remains OPEN (prior44d2 quiet failed64/72ms). Clean committed build,
+integration/full regressions and any newbuild timing measurement remain pending.
