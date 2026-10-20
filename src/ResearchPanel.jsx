@@ -19,6 +19,7 @@ import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import {useHistoryInspectionIntent,settleOriginalTerminalStatus} from './use-history-inspection-intent.js';
 import {useWorkspaceJobs,workspaceJobs} from './use-workspace-jobs.js';
 import {useOriginalToolRunStatus} from './use-original-tool-run-status.js';
+import {toolRunEmptyState} from '../shared/tool-run-empty-state.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
 import LocalComputationPolicyControls from './LocalComputationPolicyControls.jsx';
 import {
@@ -96,6 +97,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
     runManifest=readOnly?historical.manifest:storedManifest;
   const historyIntent=useHistoryInspectionIntent([actorId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[actorId,workspaceId,panelScope,kind,readOnly,mutationsAllowed]);
   const onInputIntent=historyIntent.invalidate;
+  const emptyGuidance=toolRunEmptyState({run:runManifest,busy,result,readOnly,hasHistory:!!workspaceId});
   const originalStatusMessage=useOriginalToolRunStatus({actorId,workspaceId,action:'research',provider:'local-research',manifest:runManifest,readOnly,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
@@ -277,11 +279,10 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
               <h3>
                 {busy
                   ? "Computing the experiment"
-                  : "Ready to test a hypothesis"}
+                  : emptyGuidance?.title||"Ready to test a hypothesis"}
               </h3>
               <p>
-                Results include actual metrics, allocations or designs, and
-                model provenance.
+                {emptyGuidance?.description||'Results include actual metrics, allocations or designs, and model provenance.'}
               </p>
             </div>
           ) : (
@@ -462,7 +463,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
               }}
             >
               {researchProjects.find((p) => p[0] === r.kind)?.[1]}
-              <span>{r.result.status || "Complete"}</span>
+              <span>{r.result?.status||r.manifest?.status||'Status unavailable'}</span>
             </button>
           ))}
       </div>

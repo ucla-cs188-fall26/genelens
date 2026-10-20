@@ -1,0 +1,27 @@
+P2 retained-run guidance and saved-record safety checkpoint
+2026-10-20; isolated combined checkout based on 874c38a.
+
+Implements v4.2 terminal/no-open-payload guidance without fetching, selecting,
+executing, changing inputs, or treating lifecycle status as scientific output.
+Replay does not direct users to excluded live computation history.
+
+Initial focused run: 10 PASS, 2 FAIL, 1359.4705 ms.
+D:/BioLens-Verification-Archive/node/p2-guidance-focused-cd24c3d4e16f4379a6c31bf6f9a45719/test.log
+Failures exposed actual saved-run list null-result dereferences in both panels.
+The model accepts absent/null output and historical snapshots preserve it.
+Both lists now use recorded result status, then recorded manifest status, then
+Status unavailable. This does not infer payload absence or fabricate completion.
+Accepted model-action null/absent live/replay and status-less payload cases added.
+
+Successor focused run: 13 PASS, 0 FAIL, 1202.8161 ms; no skips/cancels/todos.
+D:/BioLens-Verification-Archive/node/p2-guidance-focused-successor-d2dd2926617a40e3a35129689c6065f1/test.log
+Includes pure/mounted guidance, coupled completion-intent, paused-history guard.
+Independent UI reviewer inspected final source and found no concrete defect.
+
+Full unit/build root session 35304 CLOSED exit 0:
+2560 PASS, 0 FAIL, 37844.4735 ms; no skips/cancels/todos; build 9.90 s.
+This is a precommit build, not a clean committed native candidate.
+D:/BioLens-Verification-Archive/node/p2-combined-standard-0335eb2efe2c413f9322ec73b1c3d102/
+All execution uses fresh D: TEMP/TMP with finally restoration.
+Native focused21 successor, committed clean build, latency, scientific, provider,
+human and hardware acceptance remain unproven for this candidate.

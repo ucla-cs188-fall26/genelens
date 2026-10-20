@@ -28,6 +28,7 @@ import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import {useHistoryInspectionIntent,settleOriginalTerminalStatus} from './use-history-inspection-intent.js';
 import {useWorkspaceJobs,workspaceJobs} from './use-workspace-jobs.js';
 import {useOriginalToolRunStatus} from './use-original-tool-run-status.js';
+import {toolRunEmptyState} from '../shared/tool-run-empty-state.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
 import SequenceProposal from './SequenceProposal.jsx';
 import LocalComputationPolicyControls from './LocalComputationPolicyControls.jsx';
@@ -108,6 +109,7 @@ export default function OptimizationPanel({
     runManifest=readOnly?historical.manifest:storedManifest;
   const historyIntent=useHistoryInspectionIntent([annotationUserId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[annotationUserId,workspaceId,panelScope,kind,readOnly,mutationsAllowed]);
   const onInputIntent=historyIntent.invalidate;
+  const emptyGuidance=toolRunEmptyState({run:runManifest,busy,result,readOnly,hasHistory:!!workspaceId});
   const originalStatusMessage=useOriginalToolRunStatus({actorId:annotationUserId,workspaceId,action:'optimization',provider:'local-optimizer',manifest:runManifest,readOnly,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
   const recordedQualityReview=useMemo(()=>classifierQualityReview(result?.qualityReview),[result]);
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
@@ -343,11 +345,11 @@ export default function OptimizationPanel({
           {!result ? (
             <div className="empty-solution">
               <FlaskConical size={38} />
-              <h3>{busy ? "Finding a solution" : "Ready when you are"}</h3>
+              <h3>{busy ? "Finding a solution" : emptyGuidance?.title||"Ready when you are"}</h3>
               <p>
                 {busy
                   ? "The solver runs in a separate worker so browsing and collaboration stay responsive."
-                  : "Review the input, then run the model to see its status, decisions and assumptions."}
+                  : emptyGuidance?.description||"Review the input, then run the model to see its status, decisions and assumptions."}
               </p>
             </div>
           ) : (
@@ -514,7 +516,7 @@ export default function OptimizationPanel({
               }}
             >
               {tools.find((t) => t[0] === a.kind)?.[1]}{" "}
-              <span>{a.result.status}</span>
+              <span>{a.result?.status||a.manifest?.status||'Status unavailable'}</span>
             </button>
           ))}
       </div>
