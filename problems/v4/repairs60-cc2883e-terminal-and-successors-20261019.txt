@@ -58,3 +58,12 @@ D010BC71C9EE0D8DE387D49A98C227D35426C2E6F95EF6F7414A981F373C20BE.
 Original focus1 SHA
 3C05E17D0E21AA5D4DBB16B2B10E5D8C1B2498AB2C1FA55E276FB8985F2A9998.
 No native or complete integrated acceptance is inferred from the focused pass.
+
+First integrated successor Node on30225aa:451files,2121PASS6FAIL of2127,
+0skip/cancel/todo,42812.5879ms, actual session16498 terminal1. All six failures
+are existing scene-popup-projection-lifetime harness missing newly used useMemo
+binding ('useMemo is not defined'). Harness extracts actual controller; migrate
+real hook and savedAnnotationCard imports/dependencies rather than remove new
+production ownership or any old assertion. Corrected existing six cases pass
+199.9548ms/exit0 in post-repairs60-projection-focus1; original full failure kept
+at node/post-repairs60-full1-30225aa. Integrated rerun still required.
