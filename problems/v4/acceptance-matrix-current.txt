@@ -17,7 +17,8 @@ audit integrity/sourcepins/exact672identities+singleattempts/alltraceCRCs PASS,
 cleanupRecordedtrue/all30launched, reportErrors0; functionalfalse10failures and
 launcherfalse aggregateexit1. Source successor initial focused61/2 and full2266/6
 failures retained. Harness migrations + real pinned-recorded-target focus fix:
-expanded82PASS; fresh standardnpm2272PASS0FAIL29187.1619ms. Current build/native
+expanded82PASS; fresh standardnpm2272PASS0FAIL29187.1619ms. Runtime044aa95
+committed/pushed; postcommit build2500modules9.81s PASS. Current successor native
 verification pending. Fullfunctional acceptance is NOT proved.
 2026-10-20 runtime520354f pushed: readonly/history sequenceCtrl navigation,
 actual standardnpm2233PASS0FAIL28960.1094ms,focused13PASS; build2498modules9.22s.

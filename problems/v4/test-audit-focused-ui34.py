@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import re
 import unittest
+from unittest.mock import patch
 
 # Importing a sibling source module must not create a .pyc artifact.
 sys.dont_write_bytecode = True
@@ -13,6 +14,40 @@ spec.loader.exec_module(audit)
 
 
 class AuditHelpers(unittest.TestCase):
+    def test_regression_profile_exact_scope_and_required_identity_pins(self):
+        counts = {
+            'v4-construct-browse-return.spec.js': 2,
+            'v4-continuity.spec.js': 6,
+            'v4-cross-level-highlight.spec.js': 4,
+            'v4-indel-domain-pan.spec.js': 2,
+            'v4-lowercase-result-handoff.spec.js': 2,
+            'v4-reference-ownership.spec.js': 2,
+        }
+        self.assertEqual(audit.PROFILES['regression18-v1'], (672, 165, counts))
+        self.assertEqual((len(counts), sum(counts.values())), (6, 18))
+        launcher = Path(__file__).with_name('run-focused-regressions-frozen.ps1').read_text(encoding='utf-8-sig')
+        block = re.search(r"'regression18-v1'\s*\{\s*return @\{name=\$name;fullCases=672;fullFiles=165;selectedCases=18;caseCounts=\[ordered\]@\{(.*?)\}\}\s*\}", launcher, re.S)
+        self.assertIsNotNone(block)
+        self.assertEqual({name: int(count) for name, count in re.findall(r"'([^']+\.spec\.js)'\s*=\s*(\d+)", block.group(1))}, counts)
+        for plan_hash in ['', 'a'*63, 'not-a-hash']:
+            with self.subTest(plan_hash=plan_hash), self.assertRaisesRegex(ValueError, 'Invalid plan hash'):
+                audit.audit_capture('unused', '0'*40, plan_hash, 'regression18-v1')
+        with self.assertRaisesRegex(ValueError, 'Invalid runtime commit'):
+            audit.audit_capture('unused', '0'*39, '0'*64, 'regression18-v1')
+        with patch.object(audit.Audit, 'digest', return_value='b'*64), self.assertRaisesRegex(ValueError, 'Plan hash mismatch'):
+            audit.audit_capture('unused', '0'*40, 'a'*64, 'regression18-v1')
+        for changed in [{'runtimeCommit': '1'*40, 'selectionProfile': 'regression18-v1'},
+                        {'runtimeCommit': '0'*40, 'selectionProfile': 'editor-manager6-v1'}]:
+            with self.subTest(source_identity=changed), patch.object(audit.Audit, 'digest', return_value='a'*64), patch.object(audit.Audit, 'load', return_value=changed), self.assertRaisesRegex(ValueError, 'Runtime/profile mismatch'):
+                audit.audit_capture('unused', '0'*40, 'a'*64, 'regression18-v1')
+        with self.assertRaisesRegex(ValueError, 'Unknown exact focused profile'):
+            audit.audit_capture('unused', '0'*40, '0'*64, 'REGRESSION18-V1')
+        item = {'id': 'regression-case', 'title': 'Original case', 'file': next(iter(counts)), 'line': 10}
+        original = audit.identities([item], 1)
+        for key, changed in [('title', 'Changed'), ('file', 'other.spec.js'), ('line', 11)]:
+            with self.subTest(identity=key), self.assertRaises(ValueError):
+                audit.same_identities(original, audit.identities([dict(item, **{key: changed})], 1))
+
     def test_editor_manager_successor_scope_preserves_historical_editor(self):
         self.assertEqual(audit.PROFILES['editor-manager6-v1'], (672, 165, {
             'v4-broad-lod-working-editor.spec.js': 4,
@@ -36,9 +71,9 @@ class AuditHelpers(unittest.TestCase):
         block = re.search(r"'editor4-v1'\s*\{\s*return @\{name=\$name;fullCases=670;fullFiles=164;selectedCases=4;caseCounts=\[ordered\]@\{(.*?)\}\}\s*\}", launcher, re.S)
         self.assertIsNotNone(block)
         self.assertEqual(re.findall(r"'([^']+\.spec\.js)'\s*=\s*(\d+)", block.group(1)), [('v4-broad-lod-working-editor.spec.js', '4')])
-        self.assertIn("[ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1')]", launcher)
-        self.assertIn("if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$')", launcher)
-        self.assertIn("if($profileName -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1') -or $expected)", launcher)
+        self.assertIn("[ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1')]", launcher)
+        self.assertIn("if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$')", launcher)
+        self.assertIn("if($profileName -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1') -or $expected)", launcher)
         self.assertEqual(audit.PROFILES['repairs66-v1'][:2], (666, 163))
         self.assertEqual(sum(audit.PROFILES['repairs66-v1'][2].values()), 66)
         with self.assertRaises(ValueError):

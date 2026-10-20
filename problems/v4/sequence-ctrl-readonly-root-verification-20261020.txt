@@ -290,3 +290,13 @@ Fresh standardnpm26978 TERMINAL0:2272PASS0FAIL/2264top-level29187.1619ms,
 D:/BioLens-Verification-Archive/node/ui-parity-full-c71c2f9f335c4be890d1d1cbd89f366a/test.log
 Original fullNode2266/6 and focused61/2 logs retained unchanged. Source successor
 Node gates now pass; committed build and native verification still required.
+
+UI successor COMMITTED/PUSHED044aa957203ceffa943c07edb5c3d13753211473.
+Postcommit root build90425 TERMINAL0:2500modules9.81s; log:
+D:/BioLens-Verification-Archive/build/ui-parity-044aa95-01eb6917ad614c03b9cd75b6460caf48/build.log
+Exactassets index-Chuq1jhE.js / GenomeScene-nZ00BioK.js /
+import-worker-CVr_ISi_.js. Original662/10browsercapture remains unchanged;
+NO044aa95native acceptance yet. Additive regression18-v1 frozenfocus profile
+requested source-only: six affected files count2+6+4+2+2+2=18 (original full672/
+165), all10retained failures plus8positivecases; same caps/deadlines/retries0,
+strict hashrequired. This will NOT substitute focusedpass for full672 acceptance.

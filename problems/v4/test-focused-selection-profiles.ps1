@@ -26,6 +26,30 @@ $repairs=Get-FocusedSelectionProfile 'repairs60-v1'
 $successor=Get-FocusedSelectionProfile 'repairs66-v1'
 $editor=Get-FocusedSelectionProfile 'editor4-v1'
 $manager=Get-FocusedSelectionProfile 'editor-manager6-v1'
+$regression=Get-FocusedSelectionProfile 'regression18-v1'
+Check ($regression.fullCases -eq 672 -and $regression.fullFiles -eq 165 -and $regression.selectedCases -eq 18 -and $regression.caseCounts.Count -eq 6) 'Regression profile census changed.'
+$regressionCounts=[ordered]@{'v4-construct-browse-return.spec.js'=2;'v4-continuity.spec.js'=6;'v4-cross-level-highlight.spec.js'=4;'v4-indel-domain-pan.spec.js'=2;'v4-lowercase-result-handoff.spec.js'=2;'v4-reference-ownership.spec.js'=2}
+Check (@(Compare-Object @($regressionCounts.Keys) @($regression.caseCounts.Keys) -CaseSensitive).Count -eq 0) 'Regression whole-file set changed.'
+foreach($file in $regressionCounts.Keys){Check ($regression.caseCounts[$file] -eq $regressionCounts[$file]) "Regression whole-file count changed: $file"}
+Check ((($regression.caseCounts.Values|Measure-Object -Sum).Sum) -eq 18) 'Regression selection sum changed.'
+Assert-FocusedPreparedProfile (New-Plan $regression) $regression;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $regression $true) $regression} 'Unprofiled regression plan accepted.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $manager) $regression} 'Manager scope accepted as regression.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $regression) $manager} 'Regression scope accepted as manager.'
+foreach($expectedHash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'regression18-v1' $expectedHash ('a'*64)} 'Missing, malformed or wrong regression hash accepted.'}
+Assert-FocusedPlanHash 'regression18-v1' ('a'*64) ('A'*64);$checks++
+Reject {Assert-FocusedPlanHash 'regression18-v1' ('a'*64) ('a'*63)} 'Malformed actual regression hash accepted.'
+foreach($field in @('fullCases','fullFiles')){
+ $regressionPlan=New-Plan $regression;$regressionPlan.$field++
+ Reject {Assert-FocusedPreparedProfile $regressionPlan $regression} "Changed regression full census accepted: $field"
+}
+$regressionPlan=New-Plan $regression;$regressionPlan.caseFiles[0]='e2e/unreviewed.spec.js'
+Reject {Assert-FocusedPreparedProfile $regressionPlan $regression} 'Arbitrary regression filename accepted.'
+$regressionPlan=New-Plan $regression;$regressionPlan.expectedDiscovery.caseCounts.'v4-continuity.spec.js'=5
+Reject {Assert-FocusedPreparedProfile $regressionPlan $regression} 'Reduced regression whole-file count accepted.'
+$regressionPlan=New-Plan $regression;$regressionPlan.selected=@($regressionPlan.selected|Select-Object -Skip 1)
+Reject {Assert-FocusedPreparedProfile $regressionPlan $regression} 'Missing regression case accepted.'
+Reject {Get-FocusedSelectionProfile 'REGRESSION18-V1'} 'Nonexact regression profile accepted.'
 Check ($manager.fullCases -eq 672 -and $manager.fullFiles -eq 165 -and $manager.selectedCases -eq 6 -and $manager.caseCounts.Count -eq 2) 'Editor/manager profile census changed.'
 Check ($manager.caseCounts['v4-broad-lod-working-editor.spec.js'] -eq 4 -and $manager.caseCounts['v4-project-annotation-manager-browse.spec.js'] -eq 2) 'Editor/manager whole-file scope changed.'
 Assert-FocusedPreparedProfile (New-Plan $manager) $manager;$checks++

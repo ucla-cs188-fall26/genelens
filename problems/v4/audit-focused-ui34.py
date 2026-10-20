@@ -41,6 +41,14 @@ OWNERSHIP_COUNTS = {
     'v4-pin-placement-ownership.spec.js': 4,
 }
 PROFILES = {
+    'regression18-v1': (672, 165, {
+        'v4-construct-browse-return.spec.js': 2,
+        'v4-continuity.spec.js': 6,
+        'v4-cross-level-highlight.spec.js': 4,
+        'v4-indel-domain-pan.spec.js': 2,
+        'v4-lowercase-result-handoff.spec.js': 2,
+        'v4-reference-ownership.spec.js': 2,
+    }),
     'editor-manager6-v1': (672, 165, {'v4-broad-lod-working-editor.spec.js': 4, 'v4-project-annotation-manager-browse.spec.js': 2}),
     'editor4-v1': (670, 164, {'v4-broad-lod-working-editor.spec.js': 4}),
     'repairs60-v1': (660, 162, {

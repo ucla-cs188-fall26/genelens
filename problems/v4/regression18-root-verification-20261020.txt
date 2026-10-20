@@ -1,0 +1,27 @@
+Root regression18 verification checkpoint -- 2026-10-20
+
+UI runtime044aa957203ceffa943c07edb5c3d13753211473 committed/pushed:
+standard2272PASS0FAIL29187.1619ms; expanded82PASS0FAIL580.3528ms.
+Postcommit build2500modules9.81s PASS, exact compiled assets:
+index-Chuq1jhE.js / GenomeScene-nZ00BioK.js / import-worker-CVr_ISi_.js.
+See sequence-ctrl-readonly-root-verification-20261020.txt for retained failures,
+logs and full672 original662PASS10FAIL audit. No successor native result yet.
+
+New additive harness regression18-v1 reviewed: full672/165, whole files:
+v4-construct-browse-return.spec.js2
+v4-continuity.spec.js6
+v4-cross-level-highlight.spec.js4
+v4-indel-domain-pan.spec.js2
+v4-lowercase-result-handoff.spec.js2
+v4-reference-ownership.spec.js2
+Total18: ALL10original failures plus8positive cases, not arbitrary retry subset.
+Existing original profiles/source closure/strict identities/trace caps/ACK/
+deadlines/retries0/renderer/viewport/cleanup behavior retained. Exact plan hash
+required for new Prepared GO and independent archived audit.
+
+Root actual offline134PS pureprofile checks PASS and14Python audit-helper tests
+PASS0.005s, no capture/data/browser execution by those helpers:
+D:/BioLens-Verification-Archive/python/regression18-profile-1eac6dbe1d344421b94c2ffce92f0ff7/
+Source inventory limited to four focused harness/audit/test files. This does NOT
+prove browser regression18 or full672 acceptance. Harness commit/rebuild and
+fresh archived-byte PrepareOnly/preflight/explicit pinned GO still required.
