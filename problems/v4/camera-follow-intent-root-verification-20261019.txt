@@ -1,0 +1,38 @@
+Root successor source checkpoint; v4 remains incomplete.
+
+Frozen69ef editor4 browser2PASS2FAIL was audited and retained, not retried in
+place. See editor4-69ef5df-preflight-20261019.txt and original D capture.
+Root inspected actual studio failure screenshot: original working caption
+retains '-' and reference B displays '+', but working textarea window changes.
+
+Root read full proposed camera-intent patch, independently inspected editor
+effects and reviewed applied source. Cause is unconditional camera follow on
+focus/save/bulk gate reopening, even with unchanged compatible camera center.
+The same editor now remembers consumed source+center intent; unchanged blur/
+save/null-viewport/reentry cannot manufacture a new follow. A genuinely changed
+center while typing remains deferred and follows after blur. New keyed source
+initialization and actual idle pans still follow. No global window store/fetch.
+
+Actual root focused11PASS0FAIL315.5071ms, node/camera-follow-intent-focus1:
+three new mounted actual-hook cases plus existing bounds/broad/readonly cases.
+Standard npm67482 terminal0:2207PASS0FAIL/0skip/cancel/todo38497.9812ms,
+2199top-level, node/camera-follow-intent-npm1. TEMP/TMP restored in finally.
+These are not real DOM/physical keyboard/GPU acceptance.
+
+Existing4 native cases strengthened, NOT executed on this successor yet:
+real saved A native edit, exact original editID and canonical DNA retained;
+oracle reads actual displayed coordinate bounds and independently slices saved
+canonical DNA, reverse-complementing only that interval. No whole120bp assumption.
+Original exact bounds/value must survive Search blur, B adoption/B+, Return,
+with same textarea/label, original A strand and no readonly Undo/Redo writes.
+Root corrected clean-status wait to exact two clean actionStatusText branches:
+Live/allchanges-saved OR Collaboration-reconnecting. Actual prior screenshot is
+Live despite intercepted WebSockets. Both branches require no busy/pending/view
+dirty/recovery/draft-pending; no syncing/failure state is accepted. Exact event/
+POST/DNA assertions remain. No deadlines/retries/force/scope reductions.
+
+Readonly/annotation-owner commit8fc5b247fa1ad403bb9cd34a1e65dc2040e28dc8 was pushed
+on feature/v4-automation-layouts. Scientific supervisor edits remain independently
+dirty/unreviewed for execution; no actual corpus entry or scientific GO granted.
+Full670 browser/currentcleanbuild, physical/human/hardware/provider/data gates
+remain open. Historical passes do not transfer to this successor.

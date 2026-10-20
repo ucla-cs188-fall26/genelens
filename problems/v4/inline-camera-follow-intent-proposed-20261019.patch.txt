@@ -1,0 +1,111 @@
+PROPOSED ONLY — root review required before application.
+No runtime/source/test files were changed by authoring this patch. All added tests
+are UNRUN. Frozen69ef native: 2PASS/2FAIL; foreign A strand and textarea identity
+were correct, but its original44bp reverse window became120bp after leaving it.
+
+Cause: isFocused/saving/failed/bulk changes reran unconditional camera-follow,
+although compatible viewport center had not changed. Search blur precedes
+previewNavigation, so capturing a window in navigation would already be too late.
+
+Contract: track consumed compatible camera intent inside the SAME editor only.
+Unchanged center cannot reframe after blur/save/broad-null/foreign-return. An actual
+new center deferred during typing/save still follows once those gates reopen.
+New source identity follows its own viewport. No sequence-length-only reframe.
+No new App store, camera writes, range publication, or sequence requests.
+
+Native oracle: derive displayed text from existing visible absolute coordinate
+heading and canonical edited A sequence; never assume the textarea shows120bp.
+Keep exact original coordinate window, DOM, draft, A-/B+, Return and no-undo
+mutation assertions. Scroll reachability exists via studio.css200–204 overflow:auto;
+below-fold screenshot alone is not evidence of an unreachable editor.
+
+*** Begin Patch
+*** Update File: C:/Safe Room/Code/BioLens Example/src/InlineSequenceEditor.jsx
+@@
+   const identity = `${state.genome}:${state.chrom}:${state.start}:${strand}`;
++  // A gate reopening is not a new camera instruction. Null viewport suspends
++  // following without forgetting the working source's last consumed intent.
++  const followedViewport = useRef(viewport ? {identity,center:viewport.center} : null);
+@@
+     if (!viewport || isFocused || saving || failed || bulk) return;
++    const prior=followedViewport.current;
++    if(prior?.identity===identity&&Object.is(prior.center,viewport.center))return;
++    followedViewport.current={identity,center:viewport.center};
+     caret.current = null;
+*** Add File: C:/Safe Room/Code/BioLens Example/tests/inline-camera-follow-intent-mounted.test.js
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++import {createRequire} from 'node:module';
++import {pathToFileURL} from 'node:url';
++import React,{act} from 'react';
++import {createRoot} from '@react-three/fiber';
++import {transform} from 'esbuild';
++import {initialState,reverseComplement} from '../shared/model.js';
++const require=createRequire(import.meta.url);
++let source=await readFile(new URL('../src/InlineSequenceEditor.jsx',import.meta.url),'utf8');
++const render=source.indexOf('  return endPhaseRender(phaseRender,<section');
++const focus=source.match(/onFocus=\{(\(\) => \{ focused\.current = true; setIsFocused\(true\); \})\}/)?.[1];
++const blur=source.match(/onBlur=\{(\(\) => \{ focused\.current = false; setIsFocused\(false\); transaction\.current = null; \})\}/)?.[1];
++assert.ok(render>0&&focus&&blur);
++source=source.slice(0,render)+`  inspection={windowStart,visible,visibleBounds,focus:(${focus}),blur:(${blur}),setSaving,setBulk};return null;\n}\nexport let inspection;`;
++source=source.replace(/^import .* from ['"](.+)['"];$/gm,(line,spec)=>spec.endsWith('ToolDraftStatus.jsx')?'const ToolDraftStatus=()=>null;':line.replace(spec,spec.startsWith('.')?new URL('../src/'+spec,import.meta.url).href:pathToFileURL(require.resolve(spec)).href));
++const {code}=await transform(source,{loader:'jsx',format:'esm'}),editor=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
++async function fixture(run){
++ const keys=['window','document','localStorage','IS_REACT_ACT_ENVIRONMENT'],originals=new Map(keys.map(key=>[key,{present:Object.hasOwn(globalThis,key),value:globalThis[key]}])),values=new Map();
++ globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value)),removeItem:key=>values.delete(key)};
++ globalThis.window={addEventListener(){},removeEventListener(){}};globalThis.document={querySelectorAll:()=>[],querySelector:()=>null};
++ const canvas={width:20,height:20},root=createRoot(canvas),sequence='ACGT'.repeat(30);
++ let props={state:{...initialState(),genome:'custom',chrom:'A',start:1000,sequence,reference:sequence},range:{start:2,end:4},strand:'-',viewport:{center:1060},focusToken:1,recoveryKey:'camera-intent',userId:'u',onError:()=>{}};
++ let key='A';
++ const update=async(patch={},nextKey=key)=>{props={...props,...patch};key=nextKey;await act(async()=>root.render(React.createElement(editor.default,{...props,key})));};
++ const invoke=async(name,...args)=>act(async()=>editor.inspection[name](...args));
++ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await update();await run({update,invoke,sequence,get current(){return editor.inspection;},get props(){return props;}});}
++ finally{try{await act(async()=>root.unmount());}finally{for(const [key,item] of originals){if(item.present)globalThis[key]=item.value;else delete globalThis[key];}}}
++}
++test('actual mounted reverse44 window survives blur, save gates and null broad/foreign viewport reentry',()=>fixture(async f=>{
++ assert.equal(f.current.windowStart,76);assert.equal(f.current.visible,reverseComplement(f.sequence).slice(76));assert.equal(f.current.visible.length,44);
++ const bounds={...f.current.visibleBounds},value=f.current.visible;
++ await f.invoke('focus');await f.invoke('blur');assert.equal(f.current.visible,value);
++ await f.invoke('setSaving',1);await f.invoke('setSaving',0);assert.equal(f.current.visible,value);
++ await f.update({viewport:null,readOnly:true});await f.update({viewport:null,readOnly:true});await f.update({viewport:{center:1060},readOnly:false});
++ assert.equal(f.current.windowStart,76);assert.equal(f.current.visible,value);assert.deepEqual(f.current.visibleBounds,bounds);
++}));
++test('actual idle camera pans follow while a focused pan waits and is consumed once on blur',()=>fixture(async f=>{
++ const sequence='ACGT'.repeat(250);await f.update({state:{...f.props.state,sequence,reference:sequence},strand:'+',range:{start:2,end:4},focusToken:0,viewport:{center:1200}},'long-A');assert.equal(f.current.windowStart,100);
++ await f.update({viewport:{center:1600}});assert.equal(f.current.windowStart,500);
++ await f.invoke('focus');await f.update({viewport:{center:1800}});assert.equal(f.current.windowStart,500);
++ await f.invoke('blur');assert.equal(f.current.windowStart,700);
++ await f.invoke('focus');await f.invoke('blur');assert.equal(f.current.windowStart,700);
++}));
++test('actual new source identity gets its own camera window rather than old source intent',()=>fixture(async f=>{
++ const sequence='TGCA'.repeat(250);await f.update({state:{...f.props.state,chrom:'B',start:5000,sequence,reference:sequence},range:{start:0,end:0},strand:'+',focusToken:0,viewport:{center:5600}},'B');assert.equal(f.current.windowStart,500);assert.deepEqual(f.current.visibleBounds,{start:5500,end:5700});
++}));
+*** Update File: C:/Safe Room/Code/BioLens Example/e2e/v4-broad-lod-working-editor.spec.js
+@@
+ import {withSceneControl} from './helpers/scene-controls.js';
++
++// Independent oracle from the UI's actual absolute visible window, not an
++// assumption that a bounded textarea contains the entire opened construct.
++async function workingWindow(dock,editor,canonical,start,strand){
++ const heading=await dock.locator('.inline-editor-heading small').innerText(),match=heading.match(/^([\d,]+)\u2013([\d,]+)/);expect(match).not.toBeNull();
++ const first=Number(match[1].replaceAll(',',''))-1,last=Number(match[2].replaceAll(',',''));expect(first).toBeGreaterThanOrEqual(start);expect(last).toBeLessThanOrEqual(start+canonical.length);expect(last).toBeGreaterThan(first);
++ const slice=canonical.slice(first-start,last-start),value=strand==='-'?reverseComplement(slice):slice,bounds=match[0];await expect(editor).toHaveValue(value);return {value,bounds};
++}
+@@
+-   await expect(editor).toHaveValue(expectedSequence);await page.locator('.dock-header').getByRole('button',{name:'+ strand',exact:true}).click();await expect(page.locator('.dock-header').getByRole('button',{name:'- strand',exact:true})).toBeVisible();const original=reverseComplement(expectedSequence);await expect(editor).toHaveValue(original);const node=await editor.elementHandle();
+-   await page.getByLabel('Search genome',{exact:true}).fill('SIMULATED browsing B');await page.getByRole('option').filter({hasText:'SIMULATED browsing B'}).click();await expect.poll(async()=>(await f.read()).state.browseLocation?.genome).toBe('hg19');await expect(page.getByRole('textbox',{name:'Visible reference DNA',exact:true})).toBeVisible();
++   const sourceStart=editedA.state.start;await workingWindow(dock,editor,expectedSequence,sourceStart,'+');await page.locator('.dock-header').getByRole('button',{name:'+ strand',exact:true}).click();await expect(page.locator('.dock-header').getByRole('button',{name:'- strand',exact:true})).toBeVisible();const originalWindow=await workingWindow(dock,editor,expectedSequence,sourceStart,'-'),original=originalWindow.value;const node=await editor.elementHandle();
++   await page.getByLabel('Search genome',{exact:true}).fill('SIMULATED browsing B');await expect(editor).toHaveValue(original);await expect(dock.locator('.inline-editor-heading small')).toContainText(originalWindow.bounds);await page.getByRole('option').filter({hasText:'SIMULATED browsing B'}).click();await expect.poll(async()=>(await f.read()).state.browseLocation?.genome).toBe('hg19');await expect(page.getByRole('textbox',{name:'Visible reference DNA',exact:true})).toBeVisible();await expect(editor).toHaveValue(original);await expect(dock.locator('.inline-editor-heading small')).toContainText(originalWindow.bounds);
+@@
+    // Drain the deliberate B-strand view save, not an annotation/edit retry.
++   await expect(dock.locator('.inline-editor-heading small')).toContainText(originalWindow.bounds);
+@@
+    await viewMenu.click();await expect(page.getByRole('button',{name:'Reverse-complement display · -',exact:true})).toBeVisible();await viewMenu.click();
++   await expect(dock.locator('.inline-editor-heading small')).toContainText(originalWindow.bounds);
+*** End Patch
+
+Recommended future verification (ROOT ONLY after review/application):
+node --test tests/inline-camera-follow-intent-mounted.test.js tests/editor-window.test.js tests/broad-lod-editor-window.test.js tests/inline-readonly-keyboard-mounted.test.js
+Then unchanged4 native cases in e2e/v4-broad-lod-working-editor.spec.js.
+These tests do not establish physical keyboard/AT or participant acceptance.

@@ -60,6 +60,9 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const logicalTarget=useRef(null);
   const nativeSelectionReceipt=useRef(null),committedNativeSelection=useRef(null);
   const identity = `${state.genome}:${state.chrom}:${state.start}:${strand}`;
+  // A gate reopening is not a new camera instruction. Null viewport suspends
+  // following without forgetting the working source's last consumed intent.
+  const followedViewport = useRef(viewport ? {identity,center:viewport.center} : null);
   const lifetimeIdentity=editorLifetimeIdentity(recoveryKey,identity);
   const lastIdentity = useRef(lifetimeIdentity),currentLifetime=useRef(lifetimeIdentity);currentLifetime.current=lifetimeIdentity;
   authoritative.current = displayedAuthoritative;
@@ -181,6 +184,9 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     // Camera orientation is deliberately irrelevant. Do not move an active
     // typing window, pending transaction, recovered draft, or bulk preview.
     if (!viewport || isFocused || saving || failed || bulk) return;
+    const prior=followedViewport.current;
+    if(prior?.identity===identity&&Object.is(prior.center,viewport.center))return;
+    followedViewport.current={identity,center:viewport.center};
     caret.current = null;
     setWindowStart(editorWindowStart({ center: viewport.center, start: state.start, length: sequence.length, strand }));
   }, [viewport?.center, state.start, identity, sequence.length, isFocused, saving, failed, bulk]);
