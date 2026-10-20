@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Integrated44d2 into normalfeature/v4-automation-layouts as mergea30e1c1,
+committed/pushed. Exact src/shared/server/e2e/package/config closure equals44d2.
+Normalcheckout original95085 TERMINAL0:standard2536PASS0FAIL31774.8232ms,
+productionbuildPASS9.21s; preserved preexisting screenshot/research changes.
+Recovery browser17 evidence remains b724; full691census/native performance and
+science/external gates remain OPEN. See merged-a30e1c1-verification-20261020.txt.
 Refresh b72434e browser89796 TERMINAL0:17PASS0FAIL in127092.808ms, no skips,
 flaky cases or retries. Independent source2623/dist17/case identities/attempts/
 alltraceCRCs/functional/launcher/cleanup auditPASS; actualreceipt0owned/0ports,

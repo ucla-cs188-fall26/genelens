@@ -1,0 +1,27 @@
+V4 normal checkout integration and verification, 2026-10-20
+
+Mergea30e1c190ac37cebf2c988d3e0679b38a86d57d0 on
+feature/v4-automation-layouts committed/pushed. Root read-only merge-tree proved
+clean merge; actual non-fast-forward merge succeeded without conflicts. Existing
+modified screenshots/checkpoint and unrelated untracked research were preserved.
+
+Merged44d2f3ee0073211563e137cd8011843c822724b5 includes bounded annotation
+tombstone restoration, original generation identity/durable archive/quarantine,
+automatic original generation history discovery, honest ORF/partial-metrics
+presentation, upstream transport repair and evidence eligibility allocation work.
+Root gitdiff confirmed exact candidate equality for src/shared/server/e2e,
+package.json/package-lock.json/vite.config.js/playwright.config.js; same working
+paths clean. This establishes integration identity, not native latency acceptance.
+
+Normalcheckout standard/build original95085 TERMINAL0. Actual2536PASS0FAIL,
+skipped/cancelled/todo0,31774.8232ms. ProductionbuildPASS9.21s. FreshDtemp,
+callerTEMP/TMPrestored; no concurrent verification.
+D:/BioLens-Verification-Archive/node/v4-merged-a30e1c1-standard-b29db0945f0c483a9c693a0e03feb943/test.log
+Same directory build.log. Actual entryassetsindex-Bq0YANN7.js and
+GenomeScene-BQ6IJZNd.js; root normal built app now includes merged changes.
+
+Targeted recovery browser17 auditedPASS was exactb724 candidate, prior to the
+small differential-tested allocation change. No full691browser census or current
+native budget PASS is implied. Separate prospective quietnative40 launcher will
+pin existing44d2cleanbuild and unchanged measurement protocol; no rerun of the
+rejected3670instrumented diagnostic and no cap or threshold relaxation.
