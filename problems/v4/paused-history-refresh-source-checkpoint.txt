@@ -1,0 +1,33 @@
+Paused durable-history Refresh UI -- SOURCE ONLY, UNRUN2026-10-20
+
+Subsequent ROOT serialized verification (after original21+audit terminal):
+Focused16PASS/0FAIL/0skip/0cancel/0todo2979.312ms:
+D:/BioLens-Verification-Archive/node/paused-history-focused-a4eb6c75a3b140cebace71abffcba382/test.log
+Original59558TERMINAL0:standard2554PASS38682.0324ms/buildPASS27.14s:
+D:/BioLens-Verification-Archive/node/paused-history-standard-4ace9ebafb034f31a065b73eacb0efd3/test.log
+and build.log. Fresh D: TEMP/TMP restored. Precommit build, not clean-commit
+or native browser proof. Original source-only notes below retained historically.
+
+Isolated feature/v4-paused-history-refresh from1f0cd5e. Minimal shared production
+change in RecoveredComputationRuns.jsx: Refresh recorded status disabled while
+monitoringPaused; adjacent explicit Resume guidance states inspection/export
+remain available. No automatic resume, service policy, compute or networking
+change. Actual JobMonitoringControls Resume remains the deliberate entry point.
+Both layouts consume this same history component. No new spec/census/E2E file.
+
+New mounted regression uses actual createWorkspaceJobService, React external
+store subscription, actual shared history and separately mounted actual monitor
+controls. Covers paused0monitor requests, enabled immutable inspect/export2GETs
+without resuming, real Resume4discovery reads, enabled Refresh4more reads, and
+Stop restoring disabled/no-network policy with original snapshot retained.
+Child JSX stubbing in existing provider harness is explicit; no claim actual
+DOM/browser/layout/physical accessibility evidence from this mounted fixture.
+
+UNRUN suggested root-serialized command:
+node --test tests/paused-history-refresh-mounted.test.js tests/workspace-jobs.test.js tests/history-inspection-intent-mounted.test.js
+
+No test/build/discovery/browser/data execution or commit by author. Original
+GO55726 and frozen sources unchanged. New failure text remains honest: while
+paused the adjacent action now requires deliberate Resume rather than offering
+an enabled no-op Refresh. Inspect/export remain explicit immutable reads, not
+monitor requests or scientific resubmission.

@@ -25,8 +25,10 @@ import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurr
 import { useWorkspaceField,useWorkspaceToolField,setWorkspaceToolFields } from './use-workspace-field.js';
 import { useAnalysisBinding } from './use-analysis-binding.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
-import {useHistoryInspectionIntent} from './use-history-inspection-intent.js';
-import { workspaceJobs } from './use-workspace-jobs.js';
+import {useHistoryInspectionIntent,settleOriginalTerminalStatus} from './use-history-inspection-intent.js';
+import {useWorkspaceJobs,workspaceJobs} from './use-workspace-jobs.js';
+import {useOriginalToolRunStatus} from './use-original-tool-run-status.js';
+import {toolRunEmptyState} from '../shared/tool-run-empty-state.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
 import SequenceProposal from './SequenceProposal.jsx';
 import LocalComputationPolicyControls from './LocalComputationPolicyControls.jsx';
@@ -105,8 +107,10 @@ export default function OptimizationPanel({
   const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
     resultInput=readOnly?historical.input:storedResultInput,resultSource=readOnly?historical.source:storedResultSource,
     runManifest=readOnly?historical.manifest:storedManifest;
-  const historyIntent=useHistoryInspectionIntent([annotationUserId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent);
+  const historyIntent=useHistoryInspectionIntent([annotationUserId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[annotationUserId,workspaceId,panelScope,kind,readOnly,mutationsAllowed]);
   const onInputIntent=historyIntent.invalidate;
+  const emptyGuidance=toolRunEmptyState({run:runManifest,busy,result,readOnly,hasHistory:!!workspaceId});
+  const originalStatusMessage=useOriginalToolRunStatus({actorId:annotationUserId,workspaceId,action:'optimization',provider:'local-optimizer',manifest:runManifest,readOnly,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
   const recordedQualityReview=useMemo(()=>classifierQualityReview(result?.qualityReview),[result]);
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
@@ -133,6 +137,9 @@ export default function OptimizationPanel({
     let manifest=null,completed=null,dispatched=false;
     try{if(unresolvedRunBlocksSubmission(runManifest,JSON.parse(input)))return;}catch{/* Parsing error is reported below. */}
     const presentation=onInputIntent?.();
+    const ownsPresentation=historyIntent.capture();
+    const ownerCurrent=historyIntent.captureOwner();
+    const settleStatus=observed=>{if(ownerCurrent()&&manifest?.id===observed?.id)setRunManifest(current=>ownerCurrent()?settleOriginalTerminalStatus(current,observed):current);};
     setBusy(true);
     setResult(null);
     setRunManifest(null);
@@ -143,31 +150,30 @@ export default function OptimizationPanel({
       const invocation=workspaceId?captureOptimizationInvocation({workspaceId,workspaceRevision,state:capturedState,historyToken,sourceLinked:sourceLinked&&!synthetic}):null;
       if(workspaceId){
         const existing=await findOutstandingAnalysis({workspaceId,action:'optimization',provider:'local-optimizer',module:kind,input:data,readSummaries:()=>api(`/workspaces/${workspaceId}/computation-policies`),readRun:id=>api(`/workspaces/${workspaceId}/computation-runs/${id}`)});
-        if(existing){setRunManifest(existing);setResult(existing.output||null);setResultInput(existing.inputs);setResultSource(analysisResultSource(existing));return;}
+        if(existing){if(ownsPresentation()){setRunManifest(existing);setResult(existing.output||null);setResultInput(existing.inputs);setResultSource(analysisResultSource(existing));}return;}
       }
       manifest=await createAnalysisRun({module:kind,input:data,state:capturedState,workspaceId,invocation,ownership:binding.ownership,scope:sourceLinked&&!synthetic?'sequence':'scenario',valueKind:synthetic?'simulated':'predicted',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
-      if(!canSubmit())return;
-      setRunManifest(manifest);
+      if(!canSubmit()||!ownerCurrent())return;
+      if(ownsPresentation())setRunManifest(manifest);
       dispatched=true;
       const operation = api("/optimize/" + kind, {...data,...(workspaceId?{computation:{...authorization,workspaceId,requestId:manifest.id,invocation}}:{})});
       if(workspaceId)workspaceJobs.refresh(workspaceId);
       const r = await operation;
       completed=finishRemoteAnalysisRun(manifest,analysisExecutionStatus(r),r,{solver:r.solver||null,feasible:r.feasible??null,objectiveValue:r.objective??null});
-      setRunManifest(completed);
-      setResultInput(data);
-      setResultSource(source);
-      setResult(r);
-      if(activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(completed,r);
+      if(ownsPresentation()){
+        setRunManifest(completed);setResultInput(data);setResultSource(source);setResult(r);
+        if(activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(completed,r);
+      }else settleStatus(completed);
       await onRecord("analysis", { kind, input: data, result: r,manifest:completed }, workspaceId);
     } catch (e) {
       const recovered=completed?{...completed,recordingError:e.message}:await reconcileAnalysisFailure({run:manifest,error:e,dispatched,action:'optimization',readRun:id=>api(`/workspaces/${workspaceId}/computation-runs/${id}`)});
-      setRunManifest(recovered);
-      if(!completed&&recovered?.reconciliation==='durable-ledger'){
+      if(ownsPresentation())setRunManifest(recovered);else settleStatus(recovered);
+      if(ownsPresentation()&&!completed&&recovered?.reconciliation==='durable-ledger'){
         setResult(recovered.output||null);setResultInput(recovered.inputs);
         setResultSource(analysisResultSource(recovered));
         if(recovered.status==='completed'&&recovered.output&&activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(recovered,recovered.output);
       }
-      if(activeTool.current.matches(JSON.stringify([workspaceId,kind])))onError(e.message,presentation);
+      if(ownsPresentation()&&activeTool.current.matches(JSON.stringify([workspaceId,kind])))onError(e.message,presentation);
     } finally {
       setBusy(false);
       if(workspaceId)workspaceJobs.refresh(workspaceId);
@@ -339,11 +345,11 @@ export default function OptimizationPanel({
           {!result ? (
             <div className="empty-solution">
               <FlaskConical size={38} />
-              <h3>{busy ? "Finding a solution" : "Ready when you are"}</h3>
+              <h3>{busy ? "Finding a solution" : emptyGuidance?.title||"Ready when you are"}</h3>
               <p>
                 {busy
                   ? "The solver runs in a separate worker so browsing and collaboration stay responsive."
-                  : "Review the input, then run the model to see its status, decisions and assumptions."}
+                  : emptyGuidance?.description||"Review the input, then run the model to see its status, decisions and assumptions."}
               </p>
             </div>
           ) : (
@@ -482,6 +488,7 @@ export default function OptimizationPanel({
         </div>
       </div>
       <div className="saved-analyses">
+        {originalStatusMessage&&<p role="status" aria-label="Original run status verification">{originalStatusMessage}</p>}
         {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} actorId={annotationUserId} action="optimization" readOnly={readOnly} onError={onError} onInspectStart={historyIntent.begin} onRestore={async(record,{inspectionCurrent}={})=>{
           const current=inspectionCurrent||historyIntent.begin();if(!current())return;
           const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);
@@ -509,7 +516,7 @@ export default function OptimizationPanel({
               }}
             >
               {tools.find((t) => t[0] === a.kind)?.[1]}{" "}
-              <span>{a.result.status}</span>
+              <span>{a.result?.status||a.manifest?.status||'Status unavailable'}</span>
             </button>
           ))}
       </div>

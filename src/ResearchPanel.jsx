@@ -16,8 +16,10 @@ import {nanoporeSceneWindow,suppliedResearchAnchor} from '../shared/research-out
 import {researchSolverWarning} from '../shared/research-solver-warning.js';
 import { useWorkspaceField,useWorkspaceToolField,setWorkspaceToolFields } from './use-workspace-field.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
-import {useHistoryInspectionIntent} from './use-history-inspection-intent.js';
-import { workspaceJobs } from './use-workspace-jobs.js';
+import {useHistoryInspectionIntent,settleOriginalTerminalStatus} from './use-history-inspection-intent.js';
+import {useWorkspaceJobs,workspaceJobs} from './use-workspace-jobs.js';
+import {useOriginalToolRunStatus} from './use-original-tool-run-status.js';
+import {toolRunEmptyState} from '../shared/tool-run-empty-state.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
 import LocalComputationPolicyControls from './LocalComputationPolicyControls.jsx';
 import {
@@ -93,8 +95,10 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
     [showPlots, setShowPlots] = useState(false);
   const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
     runManifest=readOnly?historical.manifest:storedManifest;
-  const historyIntent=useHistoryInspectionIntent([actorId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent);
+  const historyIntent=useHistoryInspectionIntent([actorId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[actorId,workspaceId,panelScope,kind,readOnly,mutationsAllowed]);
   const onInputIntent=historyIntent.invalidate;
+  const emptyGuidance=toolRunEmptyState({run:runManifest,busy,result,readOnly,hasHistory:!!workspaceId});
+  const originalStatusMessage=useOriginalToolRunStatus({actorId,workspaceId,action:'research',provider:'local-research',manifest:runManifest,readOnly,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
   const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>setInput(text),onError});
@@ -111,6 +115,9 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
     let manifest=null,completed=null,dispatched=false;
     try{if(unresolvedRunBlocksSubmission(runManifest,JSON.parse(input)))return;}catch{/* Parsing error is reported below. */}
     const presentation=onInputIntent?.();
+    const ownsPresentation=historyIntent.capture();
+    const ownerCurrent=historyIntent.captureOwner();
+    const settleStatus=observed=>{if(ownerCurrent()&&manifest?.id===observed?.id)setRunManifest(current=>ownerCurrent()?settleOriginalTerminalStatus(current,observed):current);};
     setBusy(true);
     setResult(null);
     setRunManifest(null);
@@ -119,29 +126,30 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
       const data = JSON.parse(input);
       if(workspaceId){
         const existing=await findOutstandingAnalysis({workspaceId,action:'research',provider:'local-research',module:kind,input:data,readSummaries:()=>api(`/workspaces/${workspaceId}/computation-policies`),readRun:id=>api(`/workspaces/${workspaceId}/computation-runs/${id}`)});
-        if(existing){setRunManifest(existing);setResult(existing.output||null);return;}
+        if(existing){if(ownsPresentation()){setRunManifest(existing);setResult(existing.output||null);}return;}
       }
       manifest=await createAnalysisRun({module:kind,input:data,workspaceId,scope:'scenario',valueKind:'simulated',outputType:kind==='rare'?'cohort-allocation':'report',modelVersion:'biolens-research 0.1.0'});
-      if(!canSubmit())return;
-      setRunManifest(manifest);
+      if(!canSubmit()||!ownerCurrent())return;
+      if(ownsPresentation())setRunManifest(manifest);
       dispatched=true;
       const operation=api(workspaceId?`/workspaces/${workspaceId}/research/${kind}`:"/research/" + kind, workspaceId?{runId:manifest.id,input:data,computation:authorization}:data);
       if(workspaceId)workspaceJobs.refresh(workspaceId);
       const r = await operation;
       completed=finishAnalysisRun(r.manifest||manifest,analysisExecutionStatus(r),{workspaceId,output:r,solver:r.method||null,feasible:r.feasible??null,limitations:[r.explanation||'Simulation model with declared assumptions; not clinical validation.']});
-      setRunManifest(completed);
-      setResult(r);
-      if(activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(completed,r);
+      if(ownsPresentation()){
+        setRunManifest(completed);setResult(r);
+        if(activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(completed,r);
+      }else settleStatus(completed);
       await onRecord("research", { kind, input: data, result: r,manifest:completed }, workspaceId);
-      setArtifacts(await api("/research/artifacts"));
+      const artifacts=await api("/research/artifacts");if(ownsPresentation())setArtifacts(artifacts);
     } catch (e) {
       const recovered=completed?{...completed,recordingError:e.message}:await reconcileAnalysisFailure({run:manifest,error:e,dispatched,action:'research',readRun:id=>api(`/workspaces/${workspaceId}/computation-runs/${id}`)});
-      setRunManifest(recovered);
-      if(!completed&&recovered?.reconciliation==='durable-ledger'){
+      if(ownsPresentation())setRunManifest(recovered);else settleStatus(recovered);
+      if(ownsPresentation()&&!completed&&recovered?.reconciliation==='durable-ledger'){
         setResult(recovered.output||null);
         if(recovered.status==='completed'&&recovered.output&&activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(recovered,recovered.output);
       }
-      if(activeTool.current.matches(JSON.stringify([workspaceId,kind])))onError(e.message,presentation);
+      if(ownsPresentation()&&activeTool.current.matches(JSON.stringify([workspaceId,kind])))onError(e.message,presentation);
     } finally {
       setBusy(false);
       setCancelPending(false);
@@ -271,11 +279,10 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
               <h3>
                 {busy
                   ? "Computing the experiment"
-                  : "Ready to test a hypothesis"}
+                  : emptyGuidance?.title||"Ready to test a hypothesis"}
               </h3>
               <p>
-                Results include actual metrics, allocations or designs, and
-                model provenance.
+                {emptyGuidance?.description||'Results include actual metrics, allocations or designs, and model provenance.'}
               </p>
             </div>
           ) : (
@@ -432,6 +439,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
         )}
       </section>
       <div className="saved-analyses">
+        {originalStatusMessage&&<p role="status" aria-label="Original run status verification">{originalStatusMessage}</p>}
         {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} actorId={actorId} action="research" readOnly={readOnly} onError={onError} onInspectStart={historyIntent.begin} onRestore={async(record,{inspectionCurrent}={})=>{
           const current=inspectionCurrent||historyIntent.begin();if(!current())return;
           const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);
@@ -455,7 +463,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
               }}
             >
               {researchProjects.find((p) => p[0] === r.kind)?.[1]}
-              <span>{r.result.status || "Complete"}</span>
+              <span>{r.result?.status||r.manifest?.status||'Status unavailable'}</span>
             </button>
           ))}
       </div>

@@ -32,7 +32,8 @@ export default function RecoveredComputationRuns({workspaceId,action,onRestore,o
   return <details><summary>Durable computation history ({runs.length})</summary>
     <JobMonitoringControls workspaceId={workspaceId} readOnly={readOnly}/>
     <p>Original inputs, outputs and job identities survive lost responses. Unknown outcomes must be reconciled, not automatically resubmitted.</p>
-    <button disabled={readOnly} onClick={()=>workspaceJobs.refresh(workspaceId)}>Refresh recorded status</button>
+    <button disabled={readOnly||monitored.monitoringPaused} onClick={()=>workspaceJobs.refresh(workspaceId)}>Refresh recorded status</button>
+    {monitored.monitoringPaused&&<p role="status">Resume monitoring to refresh recorded status. Inspection and export of recorded runs remain available.</p>}
     {runs.slice().reverse().map(run=><div key={run.id}>{new Date(run.createdAt).toLocaleString()} · {run.status} · {run.id}
       <button onClick={()=>retrieve(run,true)}>Export immutable run</button>
       {action==='generation'&&<button onClick={()=>retrieve(run,'preparation')}>Check archived original preparation</button>}

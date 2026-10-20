@@ -23,6 +23,7 @@ export async function mountedProviderUI(file,props,services,run){
   if(path==='./api.js')return 'const {api,download}=globalThis.__providerUI;';
   if(path==='./use-workspace-field.js')return `const useWorkspaceField=globalThis.__providerUI.field;import {useWorkspaceToolField,setWorkspaceToolFields} from ${JSON.stringify(new URL(path,url).href)};`;
   if(path==='../shared/analysis-run.js'&&services.restoreComputationManifest)return `import * as analysisRunActual from ${JSON.stringify(new URL(path,url).href)};const ${binding}={...analysisRunActual,restoreComputationManifest:globalThis.__providerUI.restoreComputationManifest};`;
+  if(path==='./use-original-tool-run-status.js'&&services.useOriginalToolRunStatus)return `const ${binding}=globalThis.__providerUI;`;
   if(path==='./use-workspace-jobs.js')return 'const {useWorkspaceJobs,workspaceJobs}=globalThis.__providerUI;';
   if(path==='./use-submission-identity.js')return 'const {useSubmissionIdentity}=globalThis.__providerUI;';
   return `import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`;
