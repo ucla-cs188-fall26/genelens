@@ -1,0 +1,20 @@
+Integration AF3/workflow27 — actual root production run, 2026-10-20
+
+Source44a448487311c54142f35c2da938281918624b4d, unchanged application/dependencies
+through both targeted native runs. Same verified index-frR5YC7f.js build.
+27PASS/27cases4files,0skip/unexpected/flaky,retries0,terminal0:
+D:/BioLens-Verification-Archive/captures/provider-af3-44a4484-1f293bfe58df4fdda5d49fa9c4001455
+Retained discovery/report/browserlog/attempt1 traces. One worker,1440x1000,
+SwiftShader,traceON,all8diagnosticsOFF,fresh data/TEMP/TMP,explicit original
+Python,isolated3115/no reuse. Environment restored; postrun3115 has0listeners.
+This is clean-worktree targeted evidence, NOT frozen/full-census certification
+or a separate trace-CRC audit. Real provider inference is not tested by mocks.
+
+Files alphafold, v4-analysis-jobs, v4-structure-policy, v4-viewer-tool-permissions.
+Includes offline native JSON, declaration/limits, consent retirement/exact input,
+manual and automatic policy behavior, no unintended submissions on layout/panel/
+reload, monitoring versus cancellation, unknown identity recovery, immutable
+stored structure observations and linked/manual source ownership in both layouts.
+Together with nativeUI16,43targeted browser cases pass on this integration source.
+Original frozen668PASS6FAIL remains unchanged; full successor verification and
+strict latency/scientific/physical/human/live inference gates remain OPEN.
