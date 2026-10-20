@@ -16,9 +16,11 @@ test('descriptor membership and committed assembly token reject hg38→hg19→hg
  const record={name:'chr1',size:100},old={},next={};assert.equal(ownsChromosomeDescriptor(record,{assembly:'hg38',records:[record],token:old},'hg38',old),true);assert.equal(ownsChromosomeDescriptor(record,{assembly:'hg19',records:[record],token:next},'hg38',old),false);assert.equal(ownsChromosomeDescriptor(record,{assembly:'hg38',records:[record],token:next},'hg38',old),false);assert.equal(ownsChromosomeDescriptor({...record},{assembly:'hg38',records:[record],token:next},'hg38',next),false);
 });
 test('actual catalog open preserves alternate sequence and current failures but ignores retired owner errors',async()=>{
- for(const change of ['current','workspace','actor','navigation','history']){
+ for(const change of ['current','workspace','actor','navigation','history','history-ABA']){
   const sequence={name:'chr1_alt',size:100},token={},calls=[],env={ownsChromosomeDescriptor,state:{genome:'hg38'},chromosomeMetadataToken:token,chromosomeMetadataScope:{current:{assembly:'hg38',records:[sequence],token}},work:{id:'A'},user:{id:'u'},workRef:{current:{id:'A'}},statusIdentity:{current:{userId:'u'}},loadGeneration:{current:0},historyIndex:null,committedDraftAcceptance:{current:{historyIndex:null}},fail:message=>calls.push(message)};let reject;env.navigate=async destination=>{assert.deepEqual(destination,{chrom:'chr1_alt',start:0,end:100});env.loadGeneration.current+=7;return new Promise((_,no)=>{reject=no;});};
+  env.sceneCardLifetime={};env.committedSceneCardLifetime={current:env.sceneCardLifetime};
   const open=declaration('  async function openReferenceChromosome(','  function retryChromosomeMetadata(',env),pending=open(sequence);
+  if(change==='history-ABA'){env.committedDraftAcceptance.current.historyIndex=2;env.committedSceneCardLifetime.current={};env.committedDraftAcceptance.current.historyIndex=null;env.committedSceneCardLifetime.current={};}
   if(change==='workspace')env.workRef.current={id:'B'};if(change==='actor')env.statusIdentity.current={userId:'other'};if(change==='navigation')env.loadGeneration.current++;if(change==='history')env.committedDraftAcceptance.current.historyIndex=2;reject(Error('Catalog navigation failed'));await pending;assert.deepEqual(calls,change==='current'?['Catalog navigation failed']:[]);
  }
 });

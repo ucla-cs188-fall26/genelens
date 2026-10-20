@@ -57,5 +57,5 @@ test('one request authority instance initializes before import middleware and is
  assert.equal(source.match(/createWorkspaceRequestAccess\(\{/g)?.length,1);
  assert.match(source,/installAuthRoutes\(app,\{limited,session,/);
  assert.match(source,/createWorkspaceDurableReads\(\{session,/);
- assert.match(source,/installWorkspaceSocket\(server,\{wss,session,/);
+ assert.match(source,/installWorkspaceSocket\(server,\{isStopping:shutdown.isStopping,wss,session,/);
 });

@@ -12,20 +12,22 @@ function fixture(initialHistory){
  const state={name:'A',genome:'custom',chrom:'A',sequence:'ACGT',annotations:[],freeformAnnotations:[]};
  const a={id:'A',owner:'u',revision:5,state},b={id:'B',owner:'u',revision:5,state:{...state,name:'B',chrom:'B',sequence:'TTGG'}};
  const workRef={current:a},statusIdentity={current:{userId:'u',workspaceId:'A'}},loadGeneration={current:0},session=createModalSession(modalOwnerKey('u','A'));
- let history=initialHistory,preview=null,resolve;const gate=new Promise(yes=>{resolve=yes}),calls=[];
+ let history=initialHistory,preview=null,resolve,playing=true;const gate=new Promise(yes=>{resolve=yes}),calls=[];
  const reader=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef,statusIdentity,loadGeneration,readHistory:()=>history,readAccept:()=>assert.fail,setStatus:()=>{},request:async path=>{calls.push(['GET',path]);return gate}});
  const setHistoryIndex=value=>{history=value};
- const env={user:{id:'u'},statusIdentity,loadGeneration,workRef,readSavedWorkspace:reader.readSavedWorkspace,setHistoryIndex,
+ const setPlaying=value=>{playing=value};
+ const env={user:{id:'u'},statusIdentity,loadGeneration,workRef,readSavedWorkspace:reader.readSavedWorkspace,setHistoryIndex,setPlaying,
   invalidateModalOwner:(actor,id)=>session.observeOwner(modalOwnerKey(actor,id)),pauseReadRetryRecovery:()=>assert.fail('No explicit retry'),setStream:()=>{},fail:message=>assert.fail(message),
   accept:next=>{workRef.current=next;statusIdentity.current.workspaceId=next.id;session.observeOwner(modalOwnerKey('u',next.id));calls.push(['accept',next.id])}};
  const changeWorkspace=Function(...Object.keys(env),changeBody+'\nreturn changeWorkspace;')(...Object.values(env));
  function commands(){session.observeOwner(modalOwnerKey('u',workRef.current.id));return createWorkspaceRevisionCommands({work:workRef.current,user:env.user,historyIndex:history,readOnlyProject:false,state:{...state,sequence:'AC'},restorePreview:preview,bookmarkNameIntent:{current:0},workRef,statusIdentity,loadGeneration,
-  captureModalSession:()=>session.capture(),isCurrentModalSession:token=>session.isCurrent(token),setModal:()=>session.intent(),setRestorePreview:value=>{preview=value},setPlaying:()=>{},setHistoryIndex,setNotice:()=>{},action:async(...args)=>calls.push(['action',workRef.current.id,...args])})}
- return {a,b,calls,workRef,changeWorkspace,commands,setHistoryIndex,release:()=>resolve(b),get history(){return history},get preview(){return preview}};
+  captureModalSession:()=>session.capture(),isCurrentModalSession:token=>session.isCurrent(token),setModal:()=>session.intent(),setRestorePreview:value=>{preview=value},setPlaying,setHistoryIndex,setNotice:()=>{},action:async(...args)=>calls.push(['action',workRef.current.id,...args])})}
+ return {a,b,calls,workRef,changeWorkspace,commands,setHistoryIndex,release:()=>resolve(b),get playing(){return playing},get history(){return history},get preview(){return preview}};
 }
 
 test('actual selector read started live is retired by historical preview intent; neither document is restored',{timeout:2000},async()=>{
  const f=fixture(null),pending=f.changeWorkspace({target:{value:'B'}});
+ assert.equal(f.playing,false,'Workspace handoff intent stops playback before its saved read settles');
  try{f.setHistoryIndex(1);f.commands().previewRestore();const preview=f.preview;assert.equal(preview.workspaceId,'A');assert.equal(f.commands().restorePreviewCurrent(),true);f.release();await pending;
   assert.equal(f.workRef.current,f.a);assert.equal(f.history,1);assert.equal(f.preview,preview);assert.equal(f.commands().restorePreviewCurrent(),true);assert.equal(f.calls.some(c=>c[0]==='accept'||c[0]==='action'),false);assert.equal(f.b.state.sequence,'TTGG');
  }finally{f.release();await pending}
@@ -33,6 +35,7 @@ test('actual selector read started live is retired by historical preview intent;
 
 test('current historical selector may adopt equal-head B but old A confirmation dispatches no restoration',{timeout:2000},async()=>{
  const f=fixture(1),pending=f.changeWorkspace({target:{value:'B'}});
+ assert.equal(f.playing,false,'Historical handoff intent stops playback before adoption');
  try{f.commands().previewRestore();const preview=f.preview,oldConfirmation=f.commands();assert.equal(oldConfirmation.restorePreviewCurrent(),true);assert.equal(preview.parentRevision,f.b.revision);f.release();await pending;
   assert.equal(f.workRef.current,f.b);assert.equal(f.history,null);assert.equal(f.preview,preview);assert.equal(f.commands().restorePreviewCurrent(),false);await oldConfirmation.confirmVersionRestore();await f.commands().confirmVersionRestore();
   assert.equal(f.calls.filter(c=>c[0]==='action').length,0);assert.equal(f.a.state.sequence,'ACGT');assert.equal(f.b.state.sequence,'TTGG');assert.deepEqual(f.calls,[['GET','/workspaces/B'],['accept','B']]);

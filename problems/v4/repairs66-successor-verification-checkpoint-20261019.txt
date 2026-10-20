@@ -94,3 +94,18 @@ closes the observed event-order race without claiming response completion proves
 handler completion. Prior aborted request can conservatively force exit1 even if
 its handler later finished; no parallel mutation store or routing monkeypatch.
 Evidence node/post-repairs66-disconnect-focus2/stdout.tap.txt. Original51/1 retained.
+
+Full integrated first successor c6ede9ff33292f8cc5cb4aacf4106758af24e4b3:
+session18314 terminal1,2165 tests (2157 top-level),2157PASS8FAIL,
+0skip/cancel/todo41690.8408ms. Evidence
+node/post-repairs66-full1-c6ede9f/stdout.tap.txt SHA256
+C6B3726E32326F4438CDB5A73673DEED01555E4C3740BA88720024CFE2BD2C1B.
+Failures: catalog callback extraction omitted opaque lifetime bindings; two
+restore selector cases and four transition handler cases omitted setPlaying,
+preventing actual saved-read initiation and causing later secondary failures;
+request-access wiring assertion expected pre-shutdown socket argument prefix.
+Root/peer migrated only these four harness files, retaining original owner,
+reverse-order/503/share/identity/permission checks; added playback-stop and
+catalog historyABA assertions. Actual focused24PASS0FAIL123.0622ms terminal0,
+node/post-repairs66-full-harness-focus1. Prior catalog-only6PASS79.3612ms.
+Original full eight failures retained; successor full rerun still required.

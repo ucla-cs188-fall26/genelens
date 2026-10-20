@@ -1,0 +1,66 @@
+BioLens v4 UI intuitiveness revision20 — ADDITIVE REVIEWED / RESPONSIVE COMPOSITION
+2026-10-19. Root-reviewed clarification; not a replacement governing specification.
+
+Inherit specs/v4/biolens-automation-and-layout-spec-v4.txt and revisions01–19
+unchanged, including inherited v2/v3, all original workflows/acceptance criteria,
+scientific/source/license gates, hardware limits and real participant/physical
+touch/AT/IME requirements. No blanket intuitive-UI or pilot claim is made.
+
+Grounding
+The immutable repairs66-c737342-v1 run ended61PASS/5FAIL. Its390x520 first-use
+cases found fixed scene HUD content intercepting atlas label centers; its
+390x844 scene-workspace case measured550.031px rather than the required
+633px (75% of844). The previously expanded125px normal-flow guidance strip
+contributed that height loss. Removing one overlap is insufficient if the
+replacement consumes the primary scene or moves the collision to other controls.
+Source response1056338 is authored; root reports UI-focused54PASS and current
+c6ede9f integration, with full Node verification in progress at authoring.
+Those are not successor native proof, and do not rewrite the old failures.
+
+Proposed acceptance clarification
+1 Default first-use guidance may be a clearly named, keyboard/touch reachable
+Workspace hints entry within existing chrome. Its presence must not automatically
+open a dialog or take focus. Deliberate activation provides the complete original
+guidance in a readable bounded scrollport with reachable Close/Got it. Close
+retains the discoverable entry; Got it alone records the existing dismissal
+preference. Explicit Help can reopen guidance. No text or task is declared
+understood merely because the entry was shown/dismissed.
+
+2 Preserve the original actual3D centerpiece criterion. At ordinary390x844,
+the actual rendered scene/Canvas must still satisfy the unchanged75% assertion;
+measuring a decorative wrapper, hiding failed targets or shrinking fonts is not
+an alternative. At genuinely short screens, a compact reserved HUD may expose
+current assembly/contig/tool/live-or-replay and a deliberate Scene controls
+destination, rather than covering the biological targets with fixed overlays.
+The implementation's <=760px width AND <=650px height/44px reservation is a
+source policy to verify, not a new relaxation of ordinary mobile acceptance.
+
+3 Any reserved area must change the SAME actual scene rectangle used by Canvas,
+HTML scene labels, pointer picking, overlays, lens and popup projection. Canvas
+or editor/drafts must not remount on responsive transition. No camera framing,
+locus, zoom, selection or scientific data may be silently changed to make room.
+Immersive modebar chrome must not remain absolutely positioned over the newly
+reserved scene. All24 ordinary atlas label centers and biological targets retain
+their native ownership; no force click, pointer pass-through-only solution,
+selector weakening, skip or timeout increase establishes compliance.
+
+4 Retracted controls remain available through the canonical Scene controls
+dialog, with the existing commands, callbacks and authority. Preserve all tool,
+layer, dock, history, framing, rotation, level, location and source/context
+functions, including full atlas counts/meaning. Metadata retry/details retain
+current assembly/token ownership and pending disabled state. Replay/read-only,
+busy and graphics-recovery restrictions must not be bypassed by moving controls.
+Use one active rendered control instance, not duplicate focusable toolbars/IDs.
+Opening/closing the dialog must not reset preparations or issue a command.
+Canonical modal focus containment, Escape/Close and sensible opener restoration
+remain required; resizing while it is open must not strand keyboard focus.
+
+Proof still required
+Original six native first-use cases retain original all24 hit checks and first
+ordinary chr17 inspection before deliberate help/control actions. Expanded help
+scrolling/Got it, short HUD actions and draft/DOM continuity across resize are
+additional checks, not substitutes. Native66 successor is not yet executed at
+authoring. Focus/disabled-reason comprehension, physical touch target usability,
+screen-reader operation and participant discoverability need their actual gates.
+Source review finds canonical modal ownership and command guards reused; it
+cannot establish these human or browser geometry outcomes.

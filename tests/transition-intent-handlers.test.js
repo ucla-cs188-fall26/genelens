@@ -14,6 +14,7 @@ function fixture(){
  const work={id:'A',owner:'u',state:{start:900000,sequence:'ACGT',view:{center:900002,span:36}}};
  const env={work,workRef:{current:work},user:{id:'u'},statusIdentity:{current:{userId:'u',workspaceId:'A'}},historyIndex:null,state:{genome:'hg38',chrom:'chrA',browsingReference:false},inspectionDocument:{start:50,sequence:'AAAAAA',view:{center:53}},loadGeneration:{current:4},viewTimer:{current:null},gestureSamples:{current:[1]},navigationPreviewRef:{current:{pending:true}},viewRef:{current:{center:1}},viewDirty:{current:false},inviteRole:'viewer',location:{origin:'http://example.test'},trackData:{tracks:[]},selected:null,shownView:{center:10},workingTargets:{current:new Map()},search:'sentinel'};
  for(const name of ['setHistoryIndex','setStream','setInvite','setNotice','setMatches','setSearch','setNavigationPreview','setBusy','setLocalBrowse','setView','setReplayView','setSelected','updateView','restoreWorkingTarget','previewNavigation','finishNavigation','accept','fail'])env[name]=(...args)=>calls.push([name,...args]);
+ env.playing=true;env.setPlaying=value=>{env.playing=value;};
  env.setModal=value=>{session.intent();calls.push(['setModal',value]);};env.captureModalSession=()=>session.capture();env.isCurrentModalSession=token=>session.isCurrent(token);env.invalidateModalOwner=(u,w)=>session.observeOwner(modalOwnerKey(u,w));
  env.browsingState=state=>state;env.resolveFeatureContext=resolveFeatureContext;env.committedDraftAcceptance={get current(){return {historyIndex:env.historyIndex};}};env.readCommittedDraftAcceptance=()=>env.committedDraftAcceptance.current;
  env.pauseReadRetryRecovery=identity=>calls.push(['sync-pause',identity,true]);
@@ -31,6 +32,7 @@ test('actual workspace handler ignores reverse-order destination responses and s
 });
 
 test('actual destination503 keeps current inspection then explicit one-GET retry pauses exact target before adoption',async()=>{
+ const playback=fixture(),held=playback.handlers.changeWorkspace({target:{value:'B'}});assert.equal(playback.env.playing,false,'Handoff stops playback before read completion');playback.pending[0].resolve({id:'B'});await held;
  const f=fixture();f.env.historyIndex=2;const pending=f.handlers.changeWorkspace({target:{value:'B'}});f.pending[0].reject(Object.assign(Error('Saved B unavailable'),{status:503}));await pending;assert.equal(f.env.workRef.current.id,'A');assert.equal(f.calls.some(c=>c[0]==='setHistoryIndex'),false);const retry=f.env.savedReader.retrySavedWorkspace();assert.deepEqual(f.pending[1].args,['/workspaces/B']);f.pending[1].resolve({id:'B'});await retry;const paused=f.calls.findIndex(c=>c[0]==='sync-pause'),accepted=f.calls.findIndex(c=>c[0]==='accept');assert.ok(paused>=0&&paused<accepted);assert.deepEqual(f.calls[paused],['sync-pause',{workspaceId:'B',userId:'u'},true]);assert.deepEqual(f.calls[accepted][2],{readOnlyRefresh:true});assert.equal(f.pending.length,2);
 });
 test('actual Share and Replace suppress stale modal/account/workspace completions and preserve issued request identity',async()=>{
