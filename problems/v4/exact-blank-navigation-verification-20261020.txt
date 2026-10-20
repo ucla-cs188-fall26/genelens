@@ -34,3 +34,17 @@ Each actual invocation used fresh D: TEMP/TMP with finally restoration.
 No browser or native latency acceptance is claimed. Prepared native1cdb remains
 unmeasured and withheld. Last actual native latency gate remains failed.
 No scientific ancestry, licensing, live-provider, hardware or human gate closed.
+
+Committed repair17018baf710365276afcde50d5e65d3f60922c34 pushed; clean
+committed build exit0/9.81s:
+D:/BioLens-Verification-Archive/node/17018ba-clean-build-50eb166eb347401faf163a7d8d29866d/build.log
+Original preparation86375 terminal0: actual full695/173, selected23,
+source2717/dist17. Retained receipt remainingOwned[]/portlisteners0;
+environment restored. No server/browser launched by preparation.
+D:/BioLens-Verification-Archive/audits/17018ba-focused23-prepare-657cf9dc442345478f22ae464cda9472/prepare.log
+Capture exact-gesture23-17018ba-v1; exact plan SHA256:
+42194305cec30c01b19013a690a687b22d4d66a0f758cb41c376889c1b7b5d22
+Independent preflight terminal0: integrity/source2717/dist17/discovery PASS,
+accounted read51360030bytes. Functional/attempt/trace checks NOT evaluated.
+D:/BioLens-Verification-Archive/audits/17018ba-focused23-preflight-5e34bb7bc8de4404a9b0a42298989b05/audit.log
+Separate reviewed-plan GO launched; result pending. No latency claim.
