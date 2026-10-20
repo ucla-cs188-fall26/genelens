@@ -1,0 +1,18 @@
+ROOT source review, 2026-10-20; runtime verification still pending.
+
+Read the complete parser and the added assembly/bounds regressions after the
+author's corrections. Caller-declared GRCh38 is now explicitly unverified in
+both summary and record. Missing or contradictory reference headers cannot
+certify assembly. Requested IDs and aliases are bounded before regex/set work;
+explicit mapping canonical ensure_ascii byte size is counted before JSON
+serialization and hashing. No donor independence or ancestry approval follows.
+
+Eleven synthetic tests are authored, not executed. No retained genotype bytes
+were opened by this review. No new acquisition, fitting, coordinate conversion,
+licensing decision, or acceptance authority was performed.
+
+Verification remains serialized behind original full browser session 76990,
+confirmed live this turn. Next: run the isolated synthetic tests with a fresh
+D: TEMP/TMP wrapper only after that original run is terminal and ownership
+cleanup is verified. Retain all failed evidence; do not treat these source
+checks as scientific validation or v4 completion.
