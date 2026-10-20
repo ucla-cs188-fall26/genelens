@@ -1,0 +1,23 @@
+Prospective c571c57 quiet native readiness; NOT measurement acceptance.
+Immutable candidatec571c57bd1839e3a84f2402bb632d89a35cf472f, isolated
+problems/v4/coarse-native-observer. Selected69PASS independently final audited;
+full2577unitPASS/cleanbuild25.02s. Normalmerged772017f exact application/test
+closure, normal2577PASS/build21.71s. See contact69 note for retained logs.
+
+Actual metadata publisher18317 TERMINAL0 (metadata only; no browser authority):
+D:/BioLens-Verification-Archive/audits/c571c57-quiet-metadata-45b9e136a19647dc86b8fe0bdf92371a/publisher.log
+Metadata native-quiet-c571c57-authority-inputs-v1:
+plan7954fe7c26fcda27ad7daddae49961fa234aa7352a56b491dad0322a3ec76e03
+inventoryc6229d35fb9fdcaf0d916257e47be0c4d9d589ff67cf628af2c6925cb5f542d4
+Buildreceipt4c8c56078954fd16d2e84d07b60f995abf9cbbdc8c47ea23cb228fa791daf5cb
+Full-discovery16ebe88a8fd5935bcd18dea0088a56c41a5d8d5a22f139beb764eeab66a6ee1e
+Root reviewed exactplan/candidate/full695173/unchangednativefixture/gate,
+17assetinventory and roles. Historical attribution same original rawpin
+57f3ce69f6bd8aab06b78ce38a789922d742dae4e9d427f7883bc7beb77abf56.
+Actual prepare57699 confirmedLIVE; capture v4-quiet-native-c571c57-v1,
+no capture-start or measured result approved yet. Original cold40 and strict
+<50ms gate unchanged. New genuine application closure differs from failed17018;
+no docs-only reroll, retries, warmup/drop or schema100 execution authorized.
+Must independently audit prepared receipt/source/dependencies/assets/manifests/
+diagnostic environment/owned cleanup and get ALL agents quiet hold before GO.
+Original17018 nativeFAIL and fullbaseline proxyFAIL remain authoritative.
