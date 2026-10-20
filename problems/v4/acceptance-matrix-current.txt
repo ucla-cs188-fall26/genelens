@@ -5,6 +5,15 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Refresh b72434e browser89796 TERMINAL0:17PASS0FAIL in127092.808ms, no skips,
+flaky cases or retries. Independent source2623/dist17/case identities/attempts/
+alltraceCRCs/functional/launcher/cleanup auditPASS; actualreceipt0owned/0ports,
+reportingfailures0/callerenvrestored. Archive/cross-tab/quarantine and original
+generation discovery now verified in both layouts. Not full691census/native
+performance/scientific acceptance. See generation-refresh17-terminal-20261020.txt.
+Separate evidence-source allocation candidate focused22PASS; fullstandard74011
+TERMINAL0:2536PASS0FAIL31508.9389ms/buildPASS9.37s. No measured latency
+improvement claimed; clean committed build/native gate pending.
 Refresh candidate b72434ef3d9498c43c0f63390c38f0c9b0e57c7e committed/pushed;
 complete standard suite2531PASS0FAIL, skipped/cancelled/todo0, 30591.8077ms.
 Clean committed production buildPASS9.22s; focused36PASS. Browser preparation

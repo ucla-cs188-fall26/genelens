@@ -1,0 +1,36 @@
+Generation refresh targeted browser verification, 2026-10-20
+
+Original89796 TERMINAL0; exact candidate b72434ef3d9498c43c0f63390c38f0c9b0e57c7e.
+Capture generation-refresh17-b72434e-v1; generation-recovery17-v1 original17
+cases/9wholefiles, discovered census691/172. SwiftShader1440x1000dpr1,
+retries0/traceON/all8diagnosticsOFF/originalACK/deadlines unchanged.
+17PASS0FAIL, skipped0/flaky0,127092.808ms. No manual refresh workaround.
+D:/BioLens-Verification-Archive/audits/generation-refresh17-go-ef3eeb3cebb747d3adbcd9f081919af2/go.log
+
+Independent ROOT auditor terminal0: integrity/source2623/dist17/exact case
+identity/single attempts/alltraceCRCsPASS; functionalPassedtrue/no reporterrors,
+cleanupRecordedtrue/launcherPassedtrue.2620ZIPentries139318793expandedbytes,
+506472378accountedreadbytes within unchangedcaps. Exact planSHA:
+c3ba44db2118b50016889694f969cbca2b3b2f56b80af95d8147b5266ab1b93d
+D:/BioLens-Verification-Archive/audits/generation-refresh17-final-461638767bd6435f86dd3d96f8a14446/audit.log
+Actual ownershipreceipt separately inspected: phasebrowser/exit0/noexecution
+failure/reportingFailureCount0/105samples/remainingOwned[]/remainingPortListeners0.
+Caller TEMP/TMP restored. Periodic observations are not all possible orphan proof.
+
+Verified both layouts' automatic formerly dormant31->32 history discovery,
+unarchived original preparation inspection, exact recorded source/export,
+archive receipt before bounded local prune, actual queued cross-tab lock and
+stale writer refusal, more than32 lifetime acknowledged generation requests,
+unknown blocked original identity, raw corrupt-journal quarantine before reset.
+Other15cases: lostACK2, annotationtombstonerestore2, evidencecontrols2,
+mixedrecovery1, ORFdisclosure2, projectannotationbrowse2, resolvedUndo2,
+traininghistory2. These are targeted declared fixtures, not live scientific
+provider validation or complete691case browser census acceptance.
+
+Performance followthrough independently isolated from b724 in
+problems/v4/evidence-source-predicate, branchfeature/v4-evidence-source-predicate.
+Source review removes flatMap per-feature temporary arrays while preserving
+eager field-read/validation semantics. Rootfocused22PASS300.5006ms, including
+five new differential/model tests; fullstandard74011LIVE at this checkpoint.
+D:/BioLens-Verification-Archive/node/evidence-source-predicate-focused-71c8cafaa46c4d7ea8ada8a8d13760d8/test.log
+No benchmark/cap/workload change or measured latency improvement claim.
