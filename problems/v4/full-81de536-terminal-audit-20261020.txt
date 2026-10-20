@@ -1,0 +1,37 @@
+Original frozen full census: TERMINAL FAILED; independent integrity audit PASS
+
+Capture D:/BioLens-Verification-Archive/captures/full-81de536-683-v1
+Runtime81de536456ed4055846cf340c22f67e13e31702e; application0dbd831 unchanged.
+Original session5281 terminalexit1 after all30partitions,683cases168files.
+Functional682PASS1FAIL; no retries. The one mixed-recovery timeout remains
+failed; its retained trace and isolated UNRUN fixture correction are documented
+in full-81de536-mixed-recovery-failure-20261020.txt.
+
+Launcher cleanup0remainingOwned/0remainingPortListeners; environment restored.
+Independent ORIGINAL archived exact-metered auditor session44983 terminalexit1:
+integrityPASS, functionalPassed=false, launcherPassed=false,
+cleanupRecorded=true, allPartitionsLaunched=true.
+Source/assets2582/17, no pin violations; allDiscoveryAndPartitionsPASS,
+fullIdentityAndAttemptsPASS, allTraceCRCsPASS.
+58618entries,57146ZIPentries,3658682841expandedbytes,
+7531313067accountedreadbytes, original caps unchanged.
+
+Audit log:
+D:/BioLens-Verification-Archive/audits/full-81de536-final-9f6102b082414b209eb4d20af9c37dd7/audit.log
+GO log:
+D:/BioLens-Verification-Archive/audits/full-81de536-go-99e10de9686349ce946ad921870cb57f
+Exact plan57e0db5bf322a0e7f7882f45bcbe246d2cad454f3e5a679adf2625efd62a497e.
+Audit TEMP/TMP fresh D: directory and restored afterward. Recorded periodic
+process ancestry sampling does not prove absence of every short-lived orphan.
+
+Separate partition08 AUT42 Studio selection proxy-budget FAIL remains open;
+functional results do not certify native latency, minimum hardware, physical
+accessibility, human pilot, live providers or scientific ancestry calibration.
+
+Subsequent ISOLATED focused candidate verification, original attempt terminal1:
+118PASS3FAIL/121,0skipped/cancelled/todo,2303.0793ms.
+D:/BioLens-Verification-Archive/node/completion-followthrough-focused-5268b20547b848a8a6690967009879bc/test.log
+Failures: generation callback extraction SyntaxError, ORF mounted missing React
+fragment binding, legacy import fixture non-JSON value. Investigation/repairs
+pending; no relabeling as pass. Source fixes and browser declarations remain
+uncommitted and broader successor verification remains required.
