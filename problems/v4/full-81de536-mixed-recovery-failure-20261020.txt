@@ -1,0 +1,26 @@
+Original full census partition20: FAILED, no retry
+
+Capture D:/BioLens-Verification-Archive/captures/full-81de536-683-v1
+partition20/browser-stdout.log:23PASS1FAIL,7.2minutes, terminalexit1.
+Failed case e2e/v4-mixed-resource-recovery.spec.js:20, original360000ms timeout.
+Failure at line54 locator.click waiting for Mixed source Retry this source.
+Remaining original census continues in the same session5281; not restarted.
+Through partition20:452functionalPASS1FAIL. Not full terminal acceptance.
+
+Retained failure directory:
+partition20/attempt1/v4-mixed-resource-recovery-0af35-e-and-bounds-live-resources
+error-context.md shows Mixed source synthetic fixture COMPLETE, with Stop
+retrieval control but no Retry this source. Original trace.zip4228034bytes and
+screenshot remain intact. No assertion says completed resource cycles passed:
+the case stopped during initial source recovery, before its subsequent loops.
+
+Source hypothesis: fixture releases its503outage before clicking Retry; AUT06
+automatic recovery can then finish and correctly remove that button. Original
+code does not first assert the button is available. Isolated successor adds
+that availability assertion before releasing the outage; all original manual
+retry, request/resource/edit/identity checks and deadlines remain unchanged.
+This change is UNRUN, and final snapshot alone is not causal timeline proof.
+Bounded retained-trace review requested before treating the repair as sufficient.
+
+Original failure remains failed regardless of any successor result. Separate
+partition08 Studio-selection proxy performance failure also remains open.
