@@ -36,8 +36,8 @@ test('production modebar preserves exact nav ancestry, item keys and panel callb
   const entries=[['explore','test-layout','Explore genome'],['edit','test-editor','Edit sequence'],['analysis','test-analysis','Analysis']],calls=[];
   const tree=Modebar({nav:entries,shownPanel:'edit',projectName:'Working copy',onActivatePanel:id=>calls.push(id)});
   assert.equal(tree.type,'div');assert.equal(tree.props.className,'studio-modebar');
-  const [session,nav,project]=tree.props.children;
-  assert.deepEqual(tree.props.children.map(node=>node.type),['span','nav','span']);
+  const visibleChildren=tree.props.children.filter(Boolean),[session,nav,project]=visibleChildren;
+  assert.deepEqual(visibleChildren.map(node=>node.type),['span','nav','span']);
   assert.equal(session.props.className,'studio-session-label');assert.equal(session.props.children[0].type,'test-dna');
   assert.equal(project.props.className,'studio-project-name');assert.equal(project.props.children,'Working copy');
   assert.equal(nav.props['aria-label'],'Workspace modes');assert.equal(nav.props.className,'studio-workspaces');
@@ -51,7 +51,7 @@ test('production modebar preserves exact nav ancestry, item keys and panel callb
 });
 
 test('production modebar focus scroll uses the nav parent strip and exact signed overflow',()=>{
-  const handler=Modebar({nav:[],shownPanel:'explore',projectName:'P',onActivatePanel(){}}).props.children[1].props.onFocusCapture;
+  const handler=Modebar({nav:[],shownPanel:'explore',projectName:'P',onActivatePanel(){}}).props.children.find(node=>node?.type==='nav').props.onFocusCapture;
   for(const [target,expected] of [[null,40],[{left:5,right:25},35],[{left:80,right:115},55],[{left:20,right:80},40]]){
     const strip={scrollLeft:40,getBoundingClientRect:()=>({left:10,right:100})};
     const button=target?{getBoundingClientRect:()=>target}:null;

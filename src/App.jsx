@@ -74,6 +74,10 @@ import CommandPaletteDialog from './CommandPaletteDialog.jsx';
 import FeatureListDialog from './FeatureListDialog.jsx';
 import TutorialWindow from './TutorialWindow.jsx';
 import WorkspaceModebar from './WorkspaceModebar.jsx';
+import NavigationHintsDialog from './NavigationHintsDialog.jsx';
+import {ShortSceneHud,SceneControlsDialog} from './WorkspaceSceneControls.jsx';
+import {sceneChromosomeLayout} from '../shared/scene-chromosome-layout.js';
+import {atlasCaption} from '../shared/atlas-caption.js';
 import WorkspaceCollectionSidebar from './WorkspaceCollectionSidebar.jsx';
 import WorkspaceHeaderNotices from './WorkspaceHeaderNotices.jsx';
 import WorkspaceMenubar from './WorkspaceMenubar.jsx';
@@ -313,7 +317,7 @@ export default function App() {
     if(!ownsChromosomeDescriptor(sequence,chromosomeMetadataScope.current,state.genome,chromosomeMetadataToken))return;
     const workspaceId=work?.id,actor=user?.id;let generation=loadGeneration.current;
     try{const pending=navigate({chrom:sequence.name,start:0,end:sequence.size});generation=loadGeneration.current;await pending;}
-    catch(error){if(workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex)fail(error.message);}
+    catch(error){if(committedSceneCardLifetime.current===sceneCardLifetime&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex)fail(error.message);}
   }
   function retryChromosomeMetadata(){
     const current=chromosomeMetadataScope.current;
@@ -339,7 +343,7 @@ export default function App() {
   const [bulkEditPreview,setBulkEditPreview]=useWorkspaceField(work?.id,'native-bulk-preview','input',null);
   const viewerProject = !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
   const readOnlyProject = authPhase!=='verified'||!!navigationPreview||viewerProject;
-  const {updateView,zoom,resetHeadOn,panGenome,pinchView,pinchChromosome}=createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail});
+  const {updateView,zoom,resetHeadOn,panGenome,pinchView,pinchChromosome}=createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail});
   useWorkspaceJobLifecycle(work?.id,historyIndex!==null,user?.id);
   useAcknowledgedEditorDraft({localDraft,work,setLocalDraft});
   useWorkspaceResume({userId:user?.id,work,historyIndex,view,range,selected,localBrowse,unresolvedResume,resumedWorkspace,viewRef,setView,setRange,setSelected,setLocalBrowse,setUnresolvedResume,setNotice});
@@ -454,7 +458,7 @@ export default function App() {
   useWorkspaceBootstrap({authController,retireAuthWorkspace,finishAuthSession,setOrganisms,fail});
   useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail,readSavedWorkspace,loadGeneration});
   useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch:chromosomeMetadataRetry,metadataOwnerToken:chromosomeMetadataToken,setMetadataStatus:setChromosomeMetadataStatus,readMetadataScope:()=>chromosomeMetadataScope.current});
-  useWorkspacePlayback({playing,work,historyIndex,speed,state,playTimer,replayClock,setPlaying,setReplayView,setHistoryIndex});
+  useWorkspacePlayback({playing,work,userId:user?.id,readPlaybackOwner:()=>({workspaceId:workRef.current?.id,userId:statusIdentity.current?.userId,historyIndex:committedDraftAcceptance.current?.historyIndex}),historyIndex,speed,state,playTimer,replayClock,setPlaying,setReplayView,setHistoryIndex});
   useViewportWheel({workspaceId:work?.id,sceneElement,zoomHandler,zoom,viewTimer,viewFrame});
   const sourceData = historyIndex !== null ? state : stream?.genome === state.genome && stream?.chrom === state.chrom ? stream : state;
   const transcriptSource = automaticResult?.source;
@@ -604,6 +608,7 @@ export default function App() {
   async function changeWorkspace(event){
     const target=event.target.value,actor=user?.id;
     if(!actor||statusIdentity.current?.userId!==actor)return;
+    setPlaying(false);
     const generation=++loadGeneration.current;
     // Invalidate invitation/modal completions at intent, not after the GET.
     invalidateModalOwner(actor,target);
@@ -705,6 +710,17 @@ export default function App() {
         {accountDialog}
       </div>
     ));
+  const sceneControlToolbar=<WorkspaceViewportToolbar shelfOrder={presentation.shelfOrder} shelfDensity={presentation.shelfDensity} busy={!!busy||readOnlyProject} mode={interactionMode} onMode={chooseTool}
+    onDock={() => setDockOpen(open => !open)} dockOpen={editorDockOpen} onLayers={()=>setMenuOpen(open=>!open)} onProperties={()=>setPropertiesOpen(open=>!open)} propertiesOpen={propertiesOpen}
+    onHistory={()=>activatePanel("history")} onFrame={frameOpenedDNA} tracksVisible={tracksVisible} graphicsLost={graphicsLost} onToggleTracks={toggleTracks} navigationDisabled={historyIndex!==null}
+    onPanLeft={()=>updateView({center:view.center-view.span*.3})} onPanRight={()=>updateView({center:view.center+view.span*.3})} onZoom={zoom} spanLabel={formatSpan(shownView.span)} onResetHeadOn={resetHeadOn}
+    metadataAssembly={state.genome} metadataStatus={state.genome==='custom'?'ready':currentChromosomeMetadataStatus.status} metadataKnownSizes={chromosomes.length>0} metadataMessage={chromosomeMetadataMessage(state.genome,currentChromosomeMetadataStatus,chromosomes.length>0)} onRetryMetadata={retryChromosomeMetadata} onMetadataDetails={()=>setModal('chromosome-metadata')}/>;
+  const sceneControlFooter=<WorkspaceViewFooter chromosomeSpan={chromosomes.find(c=>c.name===state.chrom)?.size||(state.genome==='custom'?Math.max(12,state.sequence.length):null)} sceneLevel={sceneLevel} geneView={shownView.geneView} span={shownView.span} rotation={shownView.rotation}
+    onDetail={(label,span)=>label==="Gene"?frameGene():updateView({span,geneView:false,
+      ...(sceneLevel!=="sequence"&&!["Chromosome","Genome"].includes(label)&&state.sequence.length?{center:state.start+state.sequence.length/2}:{}),
+      ...(label==="Chromosome"?{center:span/2,sceneLevel:"chromosome"}:{sceneLevel:label==="Genome"?"genome":"sequence"}),
+    })} onRotationChange={e=>updateView({rotation:Number(e.target.value)})}/>;
+  const sceneControlContext=<GenomeContext state={state} view={shownView} data={trackData} level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} workingGeneOverview={workingGeneOverview} onTracks={() => setPresentation({tracksOpen:true})} embedded={modal==='scene-controls'}/>;
   return endPhaseRender(phaseRender,(
     <WindowArrangementContext.Provider value={windowArrangement}><div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))pauseFollow(event);}} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
       <header className="topbar">
@@ -757,7 +773,7 @@ export default function App() {
           onChooseTool={chooseTool}
           onAnnotations={() => setModal("annotations")}
           onTutorial={openTutorial}
-          onHints={() => setHintOpen(true)}/>
+          onHints={() => {setHintOpen(true);setModal('workspace-hints');}}/>
         <WorkspaceLayoutSwitch layout={layout} pendingLayout={pendingLayout} layoutError={layoutError} onRequestLayout={requestLayout}/>
         <GenomeSearch value={search} matches={matches} suggestionIndex={suggestionIndex} searching={searching} onSubmit={searchGenome} decode={decode}
           onKeyDown={event=>{
@@ -771,9 +787,8 @@ export default function App() {
           onChange={(e)=>setSearch(e.target.value)} onNavigate={navigate}/>
         <WorkspaceHeaderActions user={user} peers={peers} onShare={share} onAccount={()=>{setModal("auth");setAuthMode(user.guest?"register":"login");}}/>
       </header>
-      <WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel}/>
+      <WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel} showHints={hintOpen&&!toolOpen} onHints={()=>setModal('workspace-hints')}/>
       <SavedWorkspaceReadStatus status={savedReadStatus} onRetry={retrySavedWorkspace}/>
-      {hintOpen && !toolOpen && <aside className="first-use-hints"><div className="first-use-hints-text" tabIndex={0} aria-label="Schematic genome workspace guidance"><strong>Schematic genome workspace</strong><p>Drag empty space to rotate. Drag on readable sequence to select. Scroll to zoom.</p><p>Click a base or boundary to type. Pin places a note between bases. F frames the selection.</p></div><button onClick={() => { setHintOpen(false); localStorage.setItem("biolens:hints-dismissed", "1"); }}>Got it</button></aside>}
       <div className="app-body">
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
         <section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
@@ -818,11 +833,8 @@ export default function App() {
             <div className="browser-layout" style={{'--sequence-dock-height':`${Number.isFinite(shownView.dockHeight||28)&&(shownView.dockHeight||28)>0?Math.min(50,shownView.dockHeight||28):50}%`}}>
               <div className="browser-main">
                 <section className="browser-card">
-                  <WorkspaceViewportToolbar shelfOrder={presentation.shelfOrder} shelfDensity={presentation.shelfDensity} busy={!!busy||readOnlyProject} mode={interactionMode} onMode={chooseTool}
-                    onDock={() => setDockOpen(open => !open)} dockOpen={editorDockOpen} onLayers={()=>setMenuOpen(open=>!open)} onProperties={()=>setPropertiesOpen(open=>!open)} propertiesOpen={propertiesOpen}
-                    onHistory={()=>activatePanel("history")} onFrame={frameOpenedDNA} tracksVisible={tracksVisible} graphicsLost={graphicsLost} onToggleTracks={toggleTracks} navigationDisabled={historyIndex!==null}
-                    onPanLeft={()=>updateView({center:view.center-view.span*.3})} onPanRight={()=>updateView({center:view.center+view.span*.3})} onZoom={zoom} spanLabel={formatSpan(shownView.span)} onResetHeadOn={resetHeadOn}
-                    metadataAssembly={state.genome} metadataStatus={state.genome==='custom'?'ready':currentChromosomeMetadataStatus.status} metadataKnownSizes={chromosomes.length>0} metadataMessage={chromosomeMetadataMessage(state.genome,currentChromosomeMetadataStatus,chromosomes.length>0)} onRetryMetadata={retryChromosomeMetadata} onMetadataDetails={()=>setModal('chromosome-metadata')}/>
+                  <ShortSceneHud genome={state.genome} chrom={state.chrom} mode={interactionMode} replaying={historyIndex!==null} onOpen={()=>setModal('scene-controls')}/>
+                  {modal!=='scene-controls'&&sceneControlToolbar}
                   <div
                     className={`scene${dockOpen ? " scene-with-dock" : ""}`}
                     ref={sceneElement}
@@ -964,7 +976,7 @@ export default function App() {
                             }
                             if(!ownsChromosomeDescriptor(c,chromosomeMetadataScope.current,state.genome,chromosomeMetadataToken))return;
                             const workspaceId=work.id,actor=user?.id;let generation=loadGeneration.current;
-                            try {const pending=navigate({chrom:c.name,start:0,end:c.size});generation=loadGeneration.current;await pending;}catch(error){if(workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex)fail(error.message);}
+                            try {const pending=navigate({chrom:c.name,start:0,end:c.size});generation=loadGeneration.current;await pending;}catch(error){if(committedSceneCardLifetime.current===sceneCardLifetime&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex)fail(error.message);}
                           }}
                         />
                       </Suspense>
@@ -998,9 +1010,7 @@ export default function App() {
                     </div>
                   </div>
                   {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor key={`${work.id}:${noteEditor}`} workspaceId={work.id} userId={user.id} readOnly={historyIndex!==null||readOnlyProject} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => action("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
-                  <GenomeContext state={state} view={shownView} data={trackData}
-                    level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} workingGeneOverview={workingGeneOverview}
-                    onTracks={() => setPresentation({tracksOpen:true})} />
+                  {modal!=='scene-controls'&&sceneControlContext}
                   {(state.deletedAnnotations || []).filter(a => a.mappingStatus === "deleted-target").length > 0 && <button className="deleted-target-marker" onClick={() => setModal("annotations")}>{state.deletedAnnotations.filter(a => a.mappingStatus === "deleted-target").length} annotations have deleted targets</button>}
                   {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
                     key={`${preparedNoteOwner}:${preparedNotePanel}`} noteText={preparedNote} onNoteTextChange={setPreparedNote} onDiscardNote={()=>setPreparedNote('')} draftStatus={preparedNoteStatus}
@@ -1021,11 +1031,7 @@ export default function App() {
                     <ViewportInkList annotations={state.freeformAnnotations||[]} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} readOnly={readOnlyProject||historyIndex!==null}
                       onRemove={id=>{const current=workRef.current,actor=statusIdentity.current?.userId;if(current?.id!==work.id||actor!==user?.id)return;if(!canDispatchWorkspaceRecovery())throw Error('Return to the live, editable workspace and finish navigation before removing saved viewport ink.');return action('removeFreeformAnnotation',{id});}} onError={fail}/>
                   </div>}
-                  <WorkspaceViewFooter chromosomeSpan={chromosomes.find(c=>c.name===state.chrom)?.size||(state.genome==='custom'?Math.max(12,state.sequence.length):null)} sceneLevel={sceneLevel} geneView={shownView.geneView} span={shownView.span} rotation={shownView.rotation}
-                    onDetail={(label,span)=>label==="Gene"?frameGene():updateView({span,geneView:false,
-                      ...(sceneLevel!=="sequence"&&!["Chromosome","Genome"].includes(label)&&state.sequence.length?{center:state.start+state.sequence.length/2}:{}),
-                      ...(label==="Chromosome"?{center:span/2,sceneLevel:"chromosome"}:{sceneLevel:label==="Genome"?"genome":"sequence"}),
-                    })} onRotationChange={e=>updateView({rotation:Number(e.target.value)})}/>
+                  {modal!=='scene-controls'&&sceneControlFooter}
                   <WorkspaceSequenceDock state={state} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} interactionMode={interactionMode} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
                       syncPaused={syncPause.paused} canSyncDraft={canSyncDraft} color={color} bulkEditPreview={bulkEditPreview} activeStrand={activeStrand} focusToken={focusToken}
                       onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
@@ -1152,6 +1158,9 @@ export default function App() {
             if(workRef.current?.id!==work.id || browsingState(workRef.current.state).genome!==state.genome)return Promise.reject(new Error('The workspace or assembly changed. Reopen the source catalog for the intended context.'));
             return action('track',payload);
           }}/>}
+      {modal === 'scene-controls' && <SceneControlsDialog onClose={()=>setModal(null)} toolbar={sceneControlToolbar} footer={sceneControlFooter} context={sceneControlContext} caption={sceneLevel==='genome'?atlasCaption(state,sceneChromosomeLayout(state,chromosomes)):null}
+        location={<WorkspaceHeaderNotices organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>{setNewName(state.name);setModal('rename');}} replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}/>}/>}
+      {modal === 'workspace-hints' && <NavigationHintsDialog onClose={()=>setModal(null)} onDismiss={()=>{setHintOpen(false);localStorage.setItem("biolens:hints-dismissed","1");setModal(null);}}/>}
       {modal === 'chromosome-metadata' && <ChromosomeMetadataDialog message={chromosomeMetadataMessage(state.genome,currentChromosomeMetadataStatus,chromosomes.length>0)} pending={currentChromosomeMetadataStatus.status==='pending'} onRetry={retryChromosomeMetadata} onClose={()=>setModal(null)}/>}
       {modal === "restore-preview" && restorePreview && <VersionRestoreDialog preview={restorePreview} current={restorePreviewCurrent()} readOnly={readOnlyProject} onClose={()=>setModal(null)} onConfirm={confirmVersionRestore}/>}
       {modal === "import" && <WorkspaceImportDialog state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} pending={documentCreationPending} onInputIntent={documentInputIntent} onImport={importData} onError={fail} onClose={()=>setModal(null)}/>}

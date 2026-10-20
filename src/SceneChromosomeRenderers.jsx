@@ -13,6 +13,7 @@ import {sceneChromosomeLayout} from '../shared/scene-chromosome-layout.js';
 import {customGeneOverview} from '../shared/custom-gene-overview.js';
 import {atlasGeneDensity} from '../shared/atlas-gene-density.js';
 import {matchingChromosomeMetadata} from '../shared/chromosome-metadata.js';
+import {atlasCaption} from '../shared/atlas-caption.js';
 
 function ReferenceHighlightMarks({state,chrom,size,length,vertical=false,position=[0,0,.85],onSelect,onFocusRecord,workspaceId}) {
   const records=broadHighlightMarks(state,chrom,size);
@@ -45,6 +46,7 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
   const {candidates,primary,displayed:cs,maximum,rows}=sceneChromosomeLayout(state,currentChromosomes),columns=8;
   const providerAtlasGenes=useAtlasGenes(state.genome,cs),workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
   const atlasGenes=workingOverview?{[state.chrom]:{overview:workingOverview,status:'ready'}}:providerAtlasGenes;
+  const caption=atlasCaption(state,{candidates,primary,displayed:cs});
   return (
     <group>
       {state.genome!=='custom'&&!cs.length&&<Html center><span>Chromosome metadata unavailable for {state.genome}. Reference chromosome controls are unavailable.</span></Html>}
@@ -100,11 +102,11 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
         );
       })}
       <Html fullscreen calculatePosition={(_,__,size)=>[size.width/2,size.height/2]} style={{pointerEvents:"none"}}>
-        <div style={{position:"absolute",bottom:58,left:0,width:"100%",padding:"0 10px",boxSizing:"border-box",textAlign:"center",color:"#a5b0bb",fontSize:12}}>
-        {state.genome==='custom'?'Working construct atlas · local project coordinates, not a reference chromosome':'Reference chromosome atlas · lengths scaled to bp · not physical folding'}
-        <br/>Side markers: observed gene coverage summaries · exact bands: gene spans
+        <div className="scene-atlas-explanation" style={{position:"absolute",bottom:58,left:0,width:"100%",padding:"0 10px",boxSizing:"border-box",textAlign:"center",color:"#a5b0bb",fontSize:12}}>
+        {caption[0]}
+        <br/>{caption[1]}
         <br/><span style={{display:"block",textAlign:"center",marginTop:5,fontSize:12,opacity:.85}}>
-          {cs.length} of {candidates.length} {state.genome==='custom'?'working constructs':'reference sequences'} shown{primary.length&&primary.length<candidates.length?" · underscore-named sequences omitted":""} · Click to inspect · Ctrl-click to open
+          {caption[2]}
         </span>
         </div>
       </Html>

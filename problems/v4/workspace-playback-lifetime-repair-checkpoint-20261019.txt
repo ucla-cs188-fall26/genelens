@@ -1,0 +1,54 @@
+SOURCE ONLY, no author tests/runtime/build/network/commits.
+
+Cause: playback RAF/timer callbacks relied solely on physical cancellation.
+Queued callback after Pause/Return live/source handoff could still publish
+replay view/history. Effect omitted workspace/actor and same-count event source;
+resume clock lacked owner scope. Explicit workspace picker did not stop playing.
+
+Hook successor: separate layout-published opaque playback lifetime captures
+playing/workspace/actor/exact history/speed/event lineage. Every timer/RAF entry
+checks that token plus optional canonical reader and retired flag before writes
+or RAF rescheduling. Canonical reader runs ONLY inside effects/callbacks, never
+render (App's committedDraftAcceptance is declared later). Captured timer cleanup
+never clears a successor handle. Completed timer cannot advance twice. Resume
+elapsed belongs to actor/workspace; same-owner pause retains intended progress,
+equal-count different owner cannot inherit it. Workspace/actor change also
+clears old replay-view presentation. Playback interpolation/delays unchanged.
+
+Root independently applied App integration (author did not edit App):
+userId and readPlaybackOwner existing workRef/statusIdentity/committed history
+reader to hook; explicit changeWorkspace stops playing after actor guard and
+before generation increment/GET. Auth/create already stop playback. No transport
+or journal changes. A paused destination remains live until intentional Play.
+
+Tests/workspace-playback-ownership.test.js5 new UNRUN cases use actual hook body
+with real mounted React/Fiber hooks and injected fake scheduling/performance:
+current midpoint interpolation/advance and same-owner resume timing; retained
+canceled timer+RAF after Pause/Return live/workspace/actor/historyABA; canonical
+reader refusal before render/equal-count clock reset; layout probe invokes old
+callbacks before passive cleanup then unmount; App source wiring/handoff order.
+Finite10s harness bounds, no product delay/threshold changes.
+
+Boundary honesty: layout token proves COMMITTED Pause/history retirement and
+canonical reader proves event-time workspace/actor/history refs. This does not
+claim synchronous playing-intent authority before React commits a Pause setter;
+no extra playing intent store introduced. Existing secondary navigation catch
+historyABA issue remains separate/unmodified (viewcommands100/App catalog/
+chromosome catch); this repair is playback only.
+
+Files owned: src/use-workspace-playback.js, new dedicated test, this checkpoint.
+Root command: node --test tests/workspace-playback-ownership.test.js
+Actual runtime/native acceptance pending central verification.
+
+Root refinement: accepted completion timer now retires its closure and cancels
+its RAF BEFORE clearing replay/advancing history; retained same-lifetime RAF
+cannot republish after timer completion before React next render. Positive
+mounted test explicitly invokes retained RAF immediately after accepted timer
+and asserts no writes/reschedule; duplicate timer remains inert.
+Approved migration of existing workspace-navigation-lifecycles.test.js retains
+all interpolation/speed/resume/zero-delay/wheel assertions. The formerly wrong
+same-count workspace test now asserts old callbacks inert + new owner positive;
+static dependencies/hooks expectations reflect committed lifetime. Loader still
+imports actual module React hooks, and fake scheduling injection now occurs at
+function entry rather than first passive effect (new layout hook precedes it).
+Root command can include this existing7-case suite plus new5 cases. All UNRUN.

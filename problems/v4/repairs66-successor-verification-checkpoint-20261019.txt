@@ -64,3 +64,24 @@ Evidence node/post-repairs66-shutdown-worker-training-focus1/stdout.tap.txt SHA2
 81751DC8FD2027C0D005CFB41A55190CB0DFB5FF5F4A0E4BD61D5B4F9AF4C474.
 Fresh D TEMP/TMP restored. Finite Windows descendant case is not universal tree/
 kernel cancellation proof. New complete Node/build/native evidence still pending.
+
+Compact UI focus1 terminal1:53PASS1FAIL/54,508.8187ms. Existing actual App atlas
+callback extraction omitted newly required sceneCardLifetime/committed ref, causing
+ReferenceError before original current-error assertion. Root injected the actual
+stable lifetime bindings and retained all existing owner checks, adding held
+historyABA to the same case. Same54-case focus2 terminal0:54PASS0FAIL/0skip/
+cancel/todo455.2965ms. Evidence node/post-repairs66-compact-ui-focus{1,2}; original
+failure retained. Five new short-HUD source/presenter checks are included, not
+native geometry proof. All six original first-use native cases stay in place
+with all24 native center hits and originalchr17 click plus deliberate modal/short
+control/resize-retained draft/Canvas identity assertions. Default390x844 75%actual
+scene-height assertion remains unchanged. Browser successor still UNRUN.
+
+Shutdown disconnect focus1 terminal1:51PASS1FAIL/52,716.286ms. New installed
+disconnect-during-shutdown case exposed real ordering: server.close callback can
+arrive before response.close, so sticky premature-close observation alone wrongly
+allowed finalcapture/exit0. Before-shutdown disconnect case passed. Agent repairing
+same-owner conservative unfinished-response counter; original source failure
+retained in node/post-repairs66-disconnect-focus1. No green shutdown claim for
+this successor until fresh execution. No route monkeypatch or handler-completion
+inference approved. An aborted response must not establish retired async work.

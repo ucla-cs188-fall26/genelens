@@ -1,0 +1,61 @@
+Compact help and short-screen scene controls — SOURCE ONLY
+2026-10-19
+
+Evidence and supersession
+The immutable repairs66-c737342-v1 run ended 61 PASS / 5 FAIL. Its
+390x520 first-use cases exposed atlas targets covered by fixed HUD content;
+the 390x844 centerpiece assertion exposed the full normal-flow help strip's
+125px cost. This successor replaces that failed composition, not its native
+assertions. Root owns the separate saved-card fixture corrections.
+
+Implementation
+The initial guidance is now a compact Workspace hints entry in the existing
+modebar. Deliberate activation opens the canonical Navigation and editing
+hints modal with the original text, keyboard-scrollable guidance, Close and
+Got it. Close does not dismiss the preference; Got it does. No initial modal
+or automatic focus is introduced.
+
+Only at width <=760px AND height <=650px, the SAME scene element receives
+top:44px and height:calc(100% - 44px). Canvas, HTML portal, annotation overlay,
+lens and popup coordinates therefore share its actual bounds. No Canvas,
+editor or draft key/remount is introduced. The immersive modebar becomes
+static in this query, rather than remaining an absolute overlay at top44.
+The ordinary 390x844 scene-height assertion remains unchanged.
+
+The short HUD presents current assembly/contig/tool/live-or-replay context
+and a deliberate Scene controls button. The canonical modal reuses the
+original controlled toolbar, footer and GenomeContext JSX/callbacks, with
+original busy/replay/metadata retry ownership. Background copies are absent
+while the modal owns these controls. Location, framing, detail levels,
+rotation, tools, layers, dock, history, metadata details/retry, tracks and
+full atlas meaning remain reachable. Full atlas caption text is shared by
+the renderer and modal, without new projection or scientific assumptions.
+
+Owned files
+src/App.jsx (presentation/import seams only; root playback/navigation edits
+are distinct), src/WorkspaceModebar.jsx, src/NavigationHintsDialog.jsx,
+src/WorkspaceSceneControls.jsx, src/GenomeContext.jsx,
+src/SceneChromosomeRenderers.jsx, shared/atlas-caption.js, src/v4.css,
+tests/first-use-help-layout.test.js,
+tests/workspace-guide-modebar-boundaries.test.js,
+tests/short-scene-controls.test.js, e2e/chromosome-popup.spec.js.
+
+Verification authored, NOT executed here
+Three compact-help source/presenter cases replace the three obsolete strip
+cases. Five short-HUD source/presenter cases cover exact callback wiring,
+same-scene geometry ownership and shared atlas semantics. The preexisting
+modebar harness filters React's optional false child before its unchanged
+default-child assertions. All six native first-use cases remain six: original
+24 target-center checks and ordinary chr17 click are retained before any
+deliberate modal interaction. Added expanded-help scrolling, Got it reachability
+and short HUD/dock resize identity checks do not force clicks or relax timeouts.
+The scene-workspace 75% default mobile assertion is not edited.
+
+Suggested root-only focused command:
+node --test tests/first-use-help-layout.test.js tests/short-scene-controls.test.js tests/workspace-guide-modebar-boundaries.test.js
+
+Independent refactor source review found no concrete remount or canonical
+draft-owner blocker. Actual short-screen layout, all-target native ownership,
+focus accessibility and physical/touch usability remain unverified. No test,
+build, browser, server, network or commit was performed by this author. Full v4,
+scientific, hardware and real-participant gates remain OPEN.

@@ -46,5 +46,15 @@ test('actual horizontal overview callback frames replay locally and rejects stal
 });
 
 test('actual reference atlas callback preserves current navigation errors but ignores obsolete owner or newer intent',{timeout:30000},async()=>{
- for(const owner of ['current','workspace','actor','navigation','history']){const descriptor={name:'chr2',size:1000000},token={},calls=[],env={ownsChromosomeDescriptor,chromosomeMetadataToken:token,chromosomeMetadataScope:{current:{assembly:'hg38',records:[descriptor],token}},state:{genome:'hg38'},work:{id:'A'},user:{id:'u'},workRef:{current:{id:'A'}},statusIdentity:{current:{userId:'u'}},loadGeneration:{current:0},historyIndex:null,committedDraftAcceptance:{current:{historyIndex:null}},fail:message=>calls.push(message)};let reject;env.navigate=destination=>{assert.deepEqual(destination,{chrom:'chr2',start:0,end:1000000});env.loadGeneration.current+=9;return new Promise((_,no)=>reject=no);};const pending=compile(attribute(app,'<GenomeScene','onChromosome'),env)(descriptor);if(owner==='workspace')env.workRef.current={id:'B'};if(owner==='actor')env.statusIdentity.current={userId:'other'};if(owner==='navigation')env.loadGeneration.current++;if(owner==='history')env.committedDraftAcceptance.current.historyIndex=2;reject(Error('Atlas navigation failed'));await pending;assert.deepEqual(calls,owner==='current'?['Atlas navigation failed']:[]);}
+ for(const owner of ['current','workspace','actor','navigation','history','history-ABA']){
+  const descriptor={name:'chr2',size:1000000},token={},lifetime={},calls=[],env={ownsChromosomeDescriptor,chromosomeMetadataToken:token,chromosomeMetadataScope:{current:{assembly:'hg38',records:[descriptor],token}},state:{genome:'hg38'},work:{id:'A'},user:{id:'u'},workRef:{current:{id:'A'}},statusIdentity:{current:{userId:'u'}},loadGeneration:{current:0},historyIndex:null,committedDraftAcceptance:{current:{historyIndex:null}},sceneCardLifetime:lifetime,committedSceneCardLifetime:{current:lifetime},fail:message=>calls.push(message)};
+  let reject;env.navigate=destination=>{assert.deepEqual(destination,{chrom:'chr2',start:0,end:1000000});env.loadGeneration.current+=9;return new Promise((_,no)=>reject=no);};
+  const pending=compile(attribute(app,'<GenomeScene','onChromosome'),env)(descriptor);
+  if(owner==='workspace')env.workRef.current={id:'B'};
+  if(owner==='actor')env.statusIdentity.current={userId:'other'};
+  if(owner==='navigation')env.loadGeneration.current++;
+  if(owner==='history')env.committedDraftAcceptance.current.historyIndex=2;
+  if(owner==='history-ABA'){env.committedDraftAcceptance.current.historyIndex=2;env.committedSceneCardLifetime.current={};env.committedDraftAcceptance.current.historyIndex=null;env.committedSceneCardLifetime.current={};}
+  reject(Error('Atlas navigation failed'));await pending;assert.deepEqual(calls,owner==='current'?['Atlas navigation failed']:[]);
+ }
 });

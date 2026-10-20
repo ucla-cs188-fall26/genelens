@@ -1,9 +1,10 @@
 import React from 'react';
 import { Dna } from 'lucide-react';
 
-export default function WorkspaceModebar({nav,shownPanel,projectName,onActivatePanel}) {
+export default function WorkspaceModebar({nav,shownPanel,projectName,onActivatePanel,showHints=false,onHints}) {
   return <div className="studio-modebar">
     <span className="studio-session-label"><Dna size={13} /> Genome Studio</span>
+    {showHints&&<aside className="first-use-hints"><button type="button" aria-haspopup="dialog" onClick={onHints}>Workspace hints</button></aside>}
     <nav className="studio-workspaces" aria-label="Workspace modes" onFocusCapture={event=>{
       const button=event.target.closest('button'),strip=event.currentTarget.parentElement;
       if(!button)return;

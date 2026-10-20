@@ -46,3 +46,20 @@ integration. Lower caps fail closed, never auto-increase to fit actual data.
 
 No genotype intake, donor equivalence, permission/eligibility/cohort closure,
 ancestry fit/calibration/seal acceptance or full-v4 completion follows.
+
+Additional explicit root source-contract decision: deterministic derived pin
+Approve a NEW one-pass entry policy, NOT rewriting old technical authority or
+pretending an output was independently reviewed before it existed. The rule must
+bind exact stored+decoded graph pins, exact executing projector-source pin, exact
+projection-authority bytes/hash, full11428 source-record census and lower4MiB
+projection ceiling. Only after complete validation and separately charged exact
+serialization may the entry compute projection length/SHA and bind those bytes
+to its effective join authority in the SAME invocation. The final receipt must
+retain every derivation pin plus computed projection pin and the explicit new
+policy identity; scientificAcceptance remains false. No alias/donor equivalence,
+selected-only census, skipped adapter validation, free serialization or cap raise.
+This resolves the source-design ordering question only. Root must still review
+the exact new authority schema, frozen executing source closure/interpreter,
+bootstrap accounting/handoff, complete inner entry, synthetic faults and bounded
+supervisor before separately issuing actual retained-data GO. No actual data was
+read or publication authorized by this source-contract decision.

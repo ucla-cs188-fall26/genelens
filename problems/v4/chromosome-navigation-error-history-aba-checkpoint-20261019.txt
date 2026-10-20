@@ -1,0 +1,30 @@
+SOURCE ONLY successor; no author runtime/tests/build/network/commits.
+Scope restricted to async transient-error delivery, not durable navigation
+authorization/replay/ACK handling or general camera callback redesign.
+
+Confirmed cause: pinchChromosome catches compared scalar workspace/actor/
+actual-issued-navigation generation/exact history. Live->replay->live could
+restore all scalars while a retired request remained pending, showing old error.
+
+Factory change: workspace-view-commands.js optional isCurrentInteraction
+predicate is consulted ONLY on async pinchChromosome rejection, together with
+all existing guards. Undefined predicate preserves standalone current-error
+contract. No new state/store or source-owner inference. Existing App opaque
+sceneCardLifetime is keyed workspace/actor/exact history, stable across its own
+navigation preview/generation; defer reading until actual catch.
+
+Root App edits requested (author does not edit App):
+1 createWorkspaceViewCommands argument
+  isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime
+2 openReferenceChromosome catch and scene onChromosome catch prefix existingif
+  committedSceneCardLifetime.current===sceneCardLifetime&&
+Do not replace actual issued-generation capture or suppress current failures.
+These references declared later are only read from deferred callbacks/effects.
+
+New tests/chromosome-navigation-error-lifetime.test.js5 UNRUN: actual factory
+current held rejection; historyABA with equal scalar head/generation; original
+actor/workspace/newnav/history guards; standalone optional compatibility; exact
+App integration source assertions (expected to pass AFTER root wiring).
+Each held case asserts actual navigate target and reject callback before release.
+No timer/deadline changes or original assertions removed.
+Root command: node --test tests/chromosome-navigation-error-lifetime.test.js

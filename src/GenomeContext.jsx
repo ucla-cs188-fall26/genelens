@@ -9,7 +9,7 @@ import {evidenceDisplayStatus,emptyEvidenceMessage} from '../shared/evidence-dis
 const contextHorizontalAnchor=panel=>window.innerWidth>=900&&panel?.closest?.('.scene-with-dock')?'right':'left';
 
 /** Visible metadata context; absence is not interpreted as a negative assay. */
-export default function GenomeContext({ state, view, data, level, overview, loadingOverview, workingGeneOverview, onTracks }) {
+export default function GenomeContext({ state, view, data, level, overview, loadingOverview, workingGeneOverview, onTracks,embedded=false }) {
   const minimum = view.center - view.span / 2, maximum = view.center + view.span / 2;
   const tracks = (data?.tracks || []).filter(track => state.overlays[track.kind] !== false && state.overlays[track.id] !== false);
   const genes = tracks.filter(track => track.kind === "genes").flatMap(track => track.features || [])
@@ -17,9 +17,9 @@ export default function GenomeContext({ state, view, data, level, overview, load
   const geneNames = [...new Set(genes.map(gene => gene.name || gene.label).filter(Boolean))].slice(0, 5);
   const project=state.genome==='custom';
   const workingSummary=workingGeneOverview?<><small>Working construct · {state.chrom} · {state.sequence.length?`absolute project coordinates ${(state.start+1).toLocaleString()}–${(state.start+state.sequence.length).toLocaleString()}`:`empty DNA at project origin ${state.start.toLocaleString()}`}</small><p>{workingGeneOverview.counts.mappedSources} mapped gene/transcript source records · {workingGeneOverview.counts.displayedFragments} of {workingGeneOverview.counts.totalFragments} exact fragments displayed{workingGeneOverview.truncated?' · partial observed evidence':''}</p><small>Observed source records are not deduplicated biological genes. Neutral regions do not establish absent genes or complete genome coverage.</small>{!workingGeneOverview.counts.totalFragments&&<small>No eligible displayed working gene annotation in the current evidence.</small>}{workingGeneOverview.warnings.map((warning,index)=><small key={index}>{warning}</small>)}</>:<small>Working gene evidence summary unavailable; no reference gene map is requested for custom DNA.</small>;
-  return <details className="genome-context">
+  return <details className="genome-context" open={embedded||undefined}>
     <summary><Layers size={12} /> <span className="genome-context-label">GENOMIC CONTEXT</span><ChevronDown size={12} /></summary>
-    <WindowResize label="genomic context" minWidth={200} minHeight={120} horizontalAnchor={contextHorizontalAnchor}/>
+    {!embedded&&<WindowResize label="genomic context" minWidth={200} minHeight={120} horizontalAnchor={contextHorizontalAnchor}/>}
     <div className="genome-context-body">
       {state.sourceManifest&&<div className="context-source" aria-label="Reference source provenance">
         <strong>{state.sourceManifest.representation||'Schematic'} · {state.sourceManifest.organism||state.genome} · {state.sourceManifest.assemblyName||state.genome}</strong>
