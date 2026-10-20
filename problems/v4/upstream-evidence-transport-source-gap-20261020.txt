@@ -1,0 +1,41 @@
+AUT06 remaining upstream transport status/recovery gap, source review only
+2026-10-20
+
+Reviewed frozen application0dbd831 (runtime commit81de536 same application).
+No production edit or runtime reproduction performed while census5281 live.
+
+server/genome.js ucsc():
+- Fetch failures retry in existing three-attempt paced loop, but final attempt
+  rethrows the raw error without an HTTP gateway status (line157).
+- Response-body r.json() rejects outside that retry handler (line164); every
+  rejection becomes an ordinary non-JSON-response Error without status.
+- A truncated successful HTTP200 body can reject TypeError because the stream
+  failed, rather than SyntaxError from malformed JSON. That path neither retries
+  nor preserves transport semantics.
+- Exhausted eligible HTTP errors with non-JSON bodies also lose their status.
+server/index.js error middleware uses err.status||400 (line188). Thus these
+  transient upstream paths become browser-facing400, and the browser correctly
+  refuses to retry them. JSON502 handling already exists for other paths.
+
+Correction to preliminary reviewer hypothesis: deterministic malformed-track/
+unknown-contig errors do NOT default500; root middleware defaults400. Do not
+implement the previously suggested fix for a nonexistent generic500 default.
+
+Bounded next repair after frozen execution/cleanup:
+- Handle body-read TypeError inside existing upstream three-attempt loop.
+- Preserve genuine request/access errors and malformed successful JSON as
+  distinct nonretryable data semantics; do not blanket-retry parsing failures.
+- Exhausted connection/body transport failures need explicit502, timeouts504,
+  rather than root middleware's invalid-request400 fallback.
+- Preserve original pacing/coalescing/cache success admission and finite budget.
+
+Required proof: actual exported ucsc() with controlled fetch/body responses,
+bodyTypeError then success,finite exhaustion,no stale/cache admission on failure,
+appropriate gateway status through installed error boundary,and genuine400/403
+not reclassified transient. Existing tests/genome.test.js and genome-cache-bound
+cover real exported module/pacing/coalescing; extend compatible tests without
+live UCSC requests. No such successor tests authored/executed in this note.
+
+Current browser transport implementation's2440standard/29focused/6browser passes
+remain valid for their declared workload, not proof of this untested upstream
+path. Full683 census remains original/live; no runtime/source changes made.
