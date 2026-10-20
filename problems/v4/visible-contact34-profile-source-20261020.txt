@@ -112,6 +112,29 @@ New isolated problems/v4/visible-contact-contract from2b1313d assigned bounded
 TEST-only classification repair plus actual THREE/snapshot regression. Original
 candidate/snapshot stay frozen; all failures/remaining runtime are retained.
 
+Original69 GO41898 EXIT1:53PASS16FAIL552188.401ms, skip/flaky0;14failures in
+incorrect instanced-typename helper and2coarse rays intersect retained selection
+chrome. Final independent audit EXIT1 but integrity/source2733dist17/identities/
+all69traceCRCs/recordedcleanupPASS; failures16/reporterrors[]/launcherfalse.
+Entries7618/expanded389188781/read1378424904; root environment restored. Log:
+D:/BioLens-Verification-Archive/audits/2b1313d-visible69-final-e9ac5078da974e7c8133924e850e3c95/audit.log
+This preserves failed original; successful recovery cases do not close failed
+contact assertions. No retries of this attempt.
+
+Separate TEST-only contract successor57a5651f1d0ce99ec32abd06dac0cc9c5f2d716a:
+actualTHREE/snapshot regression proves Mesh+integerexactinstanceID and base;
+coarse absence uses real instance metadata. Fixed predeclared blank/end rays
+y3.5 avoid actual retained selection chrome without accepting arbitrary null
+roles; native saved[50,81]/allray/firsttarget/source/pose oracles unchanged.
+Focused20PASS1180.854ms, latercoarsefocused5PASS853.487ms; finalfull2577PASS
+0FAIL91001.9307ms at2worker concurrency, matching cleanbuildPASS18.34s,
+fresh D: TEMP/TMP restored. Actual logs:
+D:/BioLens-Verification-Archive/node/57a5651-full-e88174c878cd44a28d6174d14b8a6bf2/test.log
+D:/BioLens-Verification-Archive/node/57a5651-build-c262f6b8dd6d4f65ac99f076fbdd25b8/build.log
+Fresh visible-contact69-57a5651-v1 PREP42888 LIVE, no browser launched/PASS.
+D:/BioLens-Verification-Archive/audits/57a5651-visible69-prepare-5328eaa97a7544c396d6c89ebb502c9f/run.log
+Separate user-approved5GiB originalfullaudit63111 LIVE, no outcome inferred.
+
 Root verification after explicit user authorization to parallelize tests:
 independent pure suites ran concurrently with original full695, each using
 distinct fresh D: TEMP/TMP and finally restoring environment. PS329 checks PASS;
