@@ -106,6 +106,36 @@ export async function archivedGenerationResult(remote,identity){
  if(remote.status!==remote.recoveryArchive.receipt.status)throw Error('Archived receipt and original ledger terminal status disagree.');
  return completed(record,remote.output??{error:remote.error,status:remote.status},remote).result;
 }
+function inspectableGenerationLedger(remote,identity,runId){
+ if(!identity.userId||!identity.workspaceId||typeof runId!=='string'||remote?.id!==runId||remote.userId!==identity.userId||remote.workspaceId!==identity.workspaceId||remote.action!=='generation'||remote.provider!=='local-generation'||!terminal(remote.status)||!remote.input||typeof remote.input!=='object'||Array.isArray(remote.input)||!(/^[a-f0-9]{64}$/).test(remote.inputHash))throw Error('Recorded generation identity or terminal status does not match this inspection.');
+ return remote;
+}
+/** Read original ledger/preparation only. Missing client provenance is a separate
+ * inspection, never a newly fabricated run or an applicable DNA proposal. */
+export async function inspectGenerationRun(snapshot,identity,{runId=snapshot?.id,request,storage=globalThis.localStorage,isCurrent=()=>true}={}){
+ const captured=structuredClone(inspectableGenerationLedger(snapshot,identity,runId));
+ if(await inputHash(captured.input)!==captured.inputHash)throw Error('Recorded generation input digest does not match its immutable input.');
+ requireCurrent(isCurrent);
+ if(Object.hasOwn(captured,'recoveryArchive')){const result=await archivedGenerationResult(captured,identity);requireCurrent(isCurrent);return {kind:'result',result,record:null};}
+ const ledgerOnly=reason=>({kind:'ledger-only',snapshot:captured,reason,clientSource:'unavailable',applicable:false});
+ let record;
+ try{
+  record=readGenerationSubmissions(identity,storage).find(item=>item.manifest.id===runId);
+  if(!record)return ledgerOnly('Original client preparation is unavailable locally and no archived preparation is recorded.');
+  validate(record,identity);verifiedLedger(record,captured);
+  const source=record.manifest.source;
+  if(record.manifest.inputHash!==captured.inputHash||typeof source?.sequence!=='string'||!Number.isSafeInteger(source.start0)||!Number.isSafeInteger(source.end0)||source.start0<0||source.end0!==source.start0+source.sequence.length||await inputHash(source.sequence)!==source.sequenceHash)throw Error('Original client preparation integrity is unavailable.');
+ }catch{return ledgerOnly('Original local recovery is unreadable or does not verify the recorded preparation. Its original raw content remains untouched.');}
+ requireCurrent(isCurrent);
+ const remote=inspectableGenerationLedger(await request(`/workspaces/${identity.workspaceId}/computation-runs/${runId}`),identity,runId);verifiedLedger(record,remote);
+ if(remote.inputHash!==captured.inputHash||await inputHash(remote.input)!==captured.inputHash)throw Error('Original generation input changed during inspection.');
+ // A newly observed archival attachment must validate too, not be ignored in
+ // favor of local data when its provenance is malformed or conflicting.
+ if(Object.hasOwn(remote,'recoveryArchive')){const result=await archivedGenerationResult(remote,identity);requireCurrent(isCurrent);return {kind:'result',result,record:null};}
+ const outcome=completed(record,remote.output??{error:remote.error,status:remote.status},remote);requireCurrent(isCurrent);
+ await saveGenerationSubmission(outcome.record,storage);requireCurrent(isCurrent);
+ return {kind:'result',...outcome};
+}
 export async function inspectGenerationQuarantine(identity,id,{request}={}){
  if(!identity.userId||!identity.workspaceId||typeof id!=='string'||!(/^[A-Za-z0-9_-]{8,100}$/).test(id))throw Error('Verified actor, workspace and quarantine identity are required.');
  const item=await request(`/workspaces/${identity.workspaceId}/generation-recovery-quarantines/${id}`),receipt=item?.receipt;

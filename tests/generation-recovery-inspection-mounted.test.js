@@ -20,13 +20,13 @@ test('actual durable raw inspector exports exact actor-owned content without res
 });
 
 test('actual computation history shows archived original preparation and keeps export/read callbacks scoped',async()=>{
- const archive={preparation:{manifest:{id:'original-run-id',source:{assembly:'custom',contig:'original-A',sequence:'ACGT'},inputs:{function:'original objective'}}},receipt:{provenance:'client-preparation-recorded-not-reference-certified'}},snapshot={id:'original-run-id',status:'completed',recoveryArchive:archive},runs=[{id:snapshot.id,action:'generation',status:'completed',createdAt:1}],exports=[],errors=[],restored=[];
+ const archive={preparation:{manifest:{id:'original-run-id',source:{assembly:'custom',contig:'original-A',sequence:'ACGT'},inputs:{function:'original objective'}}},receipt:{provenance:'client-preparation-recorded-not-reference-certified'}},snapshot={id:'original-run-id',userId:'actor',workspaceId:'workspace',action:'generation',provider:'local-generation',status:'completed',recoveryArchive:archive},runs=[{id:snapshot.id,action:'generation',status:'completed',createdAt:1}],exports=[],errors=[],restored=[];
  let release,delay=false;
  await mountedProviderUI('RecoveredComputationRuns.jsx',{workspaceId:'workspace',actorId:'actor',action:'generation',onError:message=>errors.push(message),onRestore:value=>restored.push(value)},{api:async()=>delay?new Promise(resolve=>release=()=>resolve(snapshot)):snapshot,download:(name,data)=>exports.push({name,data}),useWorkspaceJobs:()=>({computations:runs}),workspaceJobs:{async refresh(){}}},async f=>{
   const button=name=>f.find(node=>node.type==='button'&&text(node)===name);
-  await f.act(async()=>button('Inspect archived original preparation').props.onClick());assert.ok(text(f.state.tree).includes('original-A'));assert.ok(text(f.state.tree).includes('original objective'));assert.match(text(f.state.tree),/not reference certification or biological validation/);
+  await f.act(async()=>button('Check archived original preparation').props.onClick());assert.ok(text(f.state.tree).includes('original-A'));assert.ok(text(f.state.tree).includes('original objective'));assert.match(text(f.state.tree),/not reference certification or biological validation/);
   button('Export archived original preparation and receipt').props.onClick();assert.deepEqual(JSON.parse(exports[0].data),archive);
-  delay=true;let pending;await f.act(async()=>{pending=button('Inspect archived original preparation').props.onClick();});await f.render({actorId:'different-actor'});release();await f.act(async()=>pending);
+  delay=true;let pending;await f.act(async()=>{pending=button('Check archived original preparation').props.onClick();});await f.render({actorId:'different-actor'});release();await f.act(async()=>pending);
   assert.equal(text(f.state.tree).includes('original objective'),false);assert.equal(button('Export archived original preparation and receipt'),undefined);assert.deepEqual(errors,[]);assert.deepEqual(restored,[]);
  });
 });

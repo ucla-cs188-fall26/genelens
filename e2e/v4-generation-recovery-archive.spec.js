@@ -6,7 +6,7 @@ import {installGenerationRecoveryRoutes} from '../server/generation-recovery-rou
 import {createWorkspacePersistence} from '../server/workspace-persistence.js';
 import {createWorkspaceModelEventRecorder} from '../server/workspace-model-events.js';
 import {prepareGenerationSubmission,saveGenerationSubmission,generationSubmissionRaw} from '../shared/generation-submission.js';
-import {publicGenerationWorkspace} from '../server/generation-recovery-contract.js';
+import {generationArchiveFixtureWorkspace} from './helpers/generation-archive-fixture-workspace.js';
 
 // Actual server route handlers + atomic persistence; explicit deterministic
 // inference stub only. No external provider or Python/ML process is invoked.
@@ -18,7 +18,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
  // Intentionally partial legacy metrics: UI must show unavailable, not crash or
  // fabricate training/evaluation numbers, before the generation actions work.
  initial.models=[{id:'controlled-adapter',status:'complete',createdAt:1,metrics:{steps:1}}];
- const work={id,owner:user.id,name:'Generation archive fixture',initial:structuredClone(initial),state:structuredClone(initial),events:[],revision:0,members:[user],computationRuns:[]},database={users:{[user.id]:user},sessions:{},workspaces:{[id]:work}},handlers=new Map(),errors=[];
+ const {work,database,publicWork}=generationArchiveFixtureWorkspace(user,id,initial),handlers=new Map(),errors=[];
  let providers=0;
  const persistence=createWorkspacePersistence({directory:testInfo.outputPath('controlled-workspace'),getDatabase:()=>database});await persistence.load();
  const save=()=>persistence.save({workspaceIds:[id]});await save();
@@ -40,7 +40,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
   const request=route.request(),pathname=new URL(request.url()).pathname,path=pathname,method=request.method();
   try{
    if(method==='POST'&&pathname.endsWith('/events')){
-    const body=request.postDataJSON(),event={...body,userId:user.id,userName:user.name,time:Date.now(),revision:work.revision+1};work.state=applyAction(work.state,event);work.events.push(event);work.revision++;await save();return route.fulfill({json:{workspace:publicGenerationWorkspace(work),event}});
+    const body=request.postDataJSON(),event={...body,userId:user.id,userName:user.name,time:Date.now(),revision:work.revision+1};work.state=applyAction(work.state,event);work.events.push(event);work.revision++;await save();return route.fulfill({json:{workspace:publicWork(),event}});
    }
    for(const [pattern,handler]of handlers){
     const [verb,path]=pattern.split(' '),names=[],expression=path.replace(/:([A-Za-z]+)/g,(_whole,name)=>{names.push(name);return '([^/]+)';}),match=pathname.match(new RegExp('^'+expression+'$'));
@@ -48,7 +48,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
    }
    let data;
    if(method!=='GET')return route.fulfill({status:400,json:{error:'Unexpected fixture mutation'}});
-   if(path==='/api/auth/me')data={user};else if(pathname==='/api/workspaces')data=[publicGenerationWorkspace(work)];else if(pathname===`/api/workspaces/${id}`)data=publicGenerationWorkspace(work);
+   if(path==='/api/auth/me')data={user};else if(pathname==='/api/workspaces')data=[publicWork()];else if(pathname===`/api/workspaces/${id}`)data=publicWork();
    else if(pathname==='/api/organisms'||pathname.endsWith('/chromosomes')||/\/(similarity|jobs)$/.test(pathname))data=[];
    else return route.fulfill({status:404,json:{error:'Unsupported fixture read'}});
    return route.fulfill({json:data});
@@ -62,6 +62,8 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
  await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null')?.records?.at(-1)?.status,key)).toBe('acknowledged');
  const originalRun=work.computationRuns.find(run=>run.input.function==='Original immutable archive objective'),originalId=originalRun.id,originalSequence=initial.sequence;
  const panel=page.locator('.generation-panel'),originals=panel.locator('details').filter({has:page.locator('summary').filter({hasText:/^Original generation requests/})});
+ const earlyHistory=panel.locator('details').filter({has:page.locator('summary').filter({hasText:/^Durable computation history/})});await earlyHistory.locator(':scope > summary').click();
+ await earlyHistory.locator(':scope > div').filter({hasText:originalId}).getByRole('button',{name:'Inspect recorded output',exact:true}).click();await expect(panel).toContainText('Original generation preparation and recorded output inspected');await expect(page.locator('.sequence-result')).toHaveText('TTAACCGG');await earlyHistory.locator(':scope > summary').click();
  await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null')?.records?.length,key)).toBe(32);
  const sibling=await page.context().newPage();sibling.on('pageerror',error=>errors.push(error.message));await sibling.goto('/');await sibling.getByRole('textbox',{name:'Desired function',exact:true}).fill('Stale-tab objective must not dispatch');
  await originals.locator('summary').click();await originals.locator(':scope > div').filter({hasText:'Original immutable archive objective'}).getByRole('button',{name:'Archive acknowledged original request',exact:true}).click();
@@ -84,8 +86,8 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
  await expect.poll(()=>providers).toBe(2);await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null')?.records?.at(-1)?.status,key)).toBe('acknowledged');expect(work.computationRuns).toHaveLength(33);
  const archived=originalRun.recoveryArchive;
  expect(archived.preparation.manifest.id).toBe(originalId);expect(archived.preparation.manifest.inputs.function).toBe('Original immutable archive objective');expect(archived.preparation.manifest.source.sequence).toBe(originalSequence);expect(archived.preparation).not.toHaveProperty('recoveryEpoch');
- const history=panel.locator('details').filter({has:page.locator('summary').filter({hasText:/^Durable computation history/})});await history.locator('summary').click();
- await history.locator(':scope > div').filter({hasText:originalId}).getByRole('button',{name:'Inspect archived original preparation',exact:true}).click();
+ const history=panel.locator('details').filter({has:page.locator('summary').filter({hasText:/^Durable computation history/})});await history.locator(':scope > summary').click();
+ await history.locator(':scope > div').filter({hasText:originalId}).getByRole('button',{name:'Check archived original preparation',exact:true}).click();
  const inspection=panel.getByRole('region',{name:'Archived original generation preparation'});await expect(inspection).toContainText('Original immutable archive objective');await expect(inspection).toContainText(originalSequence);await expect(inspection).toContainText('not reference certification');
  const download=page.waitForEvent('download');await inspection.getByRole('button',{name:'Export archived original preparation and receipt',exact:true}).click();
  const stream=await(await download).createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);const exported=JSON.parse(Buffer.concat(chunks).toString());expect(exported).toEqual(archived);
@@ -102,7 +104,18 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
  const quarantines=panel.locator('details').filter({has:page.locator('summary').filter({hasText:'Preserved unreadable generation recovery'})});await quarantines.locator('summary').click();await quarantines.getByRole('button',{name:'Refresh durable quarantine inventory',exact:true}).click();await quarantines.getByRole('button',{name:'Inspect preserved unreadable recovery',exact:true}).click();
  await expect(quarantines.getByRole('region',{name:'Preserved unreadable generation content'})).toContainText(raw);
  const opaqueDownload=page.waitForEvent('download');await quarantines.getByRole('button',{name:'Export preserved unreadable recovery and receipt',exact:true}).click();const opaqueStream=await(await opaqueDownload).createReadStream(),opaqueChunks=[];for await(const chunk of opaqueStream)opaqueChunks.push(chunk);const opaque=JSON.parse(Buffer.concat(opaqueChunks).toString());expect(opaque.raw).toBe(raw);expect(opaque.receipt.missingProvenance).toBe(true);
+ // After reset the unarchived second request has no client preparation. Its
+ // immutable ledger is inspectable, but must not become an applicable proposal.
+ const second=work.computationRuns.find(run=>run.input.function==='Second deliberate objective after archival');await history.locator(':scope > summary').click();await history.locator(':scope > div').filter({hasText:second.id}).getByRole('button',{name:'Inspect recorded output',exact:true}).click();
+ const ledger=panel.getByRole('region',{name:'Generation ledger inspection without client source'});await expect(ledger).toContainText('Original client source and coordinate provenance are unavailable');await expect(ledger).toContainText('Second deliberate objective after archival');await expect(page.getByRole('button',{name:'Open candidate in genome workspace',exact:true})).toHaveCount(0);
+ const ledgerDownload=page.waitForEvent('download');await ledger.getByRole('button',{name:'Export original generation ledger without client source',exact:true}).click();const ledgerStream=await(await ledgerDownload).createReadStream(),ledgerChunks=[];for await(const chunk of ledgerStream)ledgerChunks.push(chunk);expect(JSON.parse(Buffer.concat(ledgerChunks).toString()).id).toBe(second.id);
+ const failed=work.computationRuns.find(run=>run.input.function==='Controlled prior request still running');await history.locator(':scope > div').filter({hasText:failed.id}).getByRole('button',{name:'Inspect recorded status',exact:true}).click();await expect(ledger).toContainText('status failed');
+ await dispatchComputation({workspace:work,userId:user.id,action:'generation',provider:'local-generation',input:{modelId:'controlled-adapter',function:'Controlled cancelled original',maxTokens:100,temperature:0},authorization:{trigger:'user',requestId:crypto.randomUUID()},persist:save,execute:async()=>({status:'cancelled',error:'Controlled recorded cancellation'})});
+ await history.getByRole('button',{name:'Refresh recorded status',exact:true}).click();const cancelled=work.computationRuns.find(run=>run.input.function==='Controlled cancelled original');await history.locator(':scope > div').filter({hasText:cancelled.id}).getByRole('button',{name:'Inspect recorded status',exact:true}).click();await expect(ledger).toContainText('status cancelled');
+ // A real prepared record (not a fabricated result) has an explicit local-state
+ // response and never queries/submits a provider merely to inspect preparation.
+ const currentRaw=await page.evaluate(key=>localStorage.getItem(key),key);values.set(key,currentRaw);const prepared=await prepareGenerationSubmission({...identity,state:initial,input:{modelId:'controlled-adapter',function:'Prepared-only original',maxTokens:100,temperature:0},authorization:{trigger:'user'},storage});await saveGenerationSubmission(prepared,storage);await page.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key,raw:generationSubmissionRaw(identity,storage)});await page.reload();await page.getByRole('button',{name:'Inspect original generation status',exact:true}).click();await expect(panel).toContainText('Prepared locally; this request has not been marked dispatched');
  const publicRead=await page.evaluate(async id=>(await fetch(`/api/workspaces/${id}`)).json(),id);expect(JSON.stringify(publicRead)).not.toContain(raw);expect(publicRead).not.toHaveProperty('generationRecoveryQuarantines');
- expect(providers).toBe(2);expect(work.computationRuns).toHaveLength(34);expect(work.state.sequence).toBe(originalSequence);expect(errors).toEqual([]);
+ expect(providers).toBe(2);expect(work.computationRuns).toHaveLength(35);expect(work.state.sequence).toBe(originalSequence);expect(errors).toEqual([]);
  const reopened=await createWorkspacePersistence({directory:testInfo.outputPath('controlled-workspace')}).load();expect(reopened.workspaces[id].computationRuns.find(run=>run.id===originalId).recoveryArchive).toEqual(archived);expect(reopened.workspaces[id].generationRecoveryQuarantines[0].raw).toBe(raw);
 });

@@ -24,7 +24,7 @@ import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import GenerationRecoveryQuarantines from './GenerationRecoveryQuarantines.jsx';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
-import {readGenerationSubmission,readGenerationSubmissions,saveGenerationSubmission,prepareGenerationSubmission,executeGenerationSubmission,generationSubmissionRaw,reauthorizePreparedGeneration,archiveGenerationSubmission,quarantineGenerationRecovery,archivedGenerationResult} from '../shared/generation-submission.js';
+import {readGenerationSubmission,readGenerationSubmissions,saveGenerationSubmission,prepareGenerationSubmission,executeGenerationSubmission,generationSubmissionRaw,reauthorizePreparedGeneration,archiveGenerationSubmission,quarantineGenerationRecovery,inspectGenerationRun} from '../shared/generation-submission.js';
 const metricText=(value,digits)=>Number.isFinite(value)?value.toFixed(digits):'Unavailable';
 const countText=value=>Number.isSafeInteger(value)&&value>=0?value.toLocaleString():'Unavailable';
 function trainingLossPoints(losses){
@@ -58,6 +58,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const [generationAuthorization,setGenerationAuthorization]=useState({trigger:'user'});
   const [generationRecovery,setGenerationRecovery]=useState(null),[generationMessage,setGenerationMessage]=useState(''),[generationInventory,setGenerationInventory]=useState([]);
   const [unreadableGeneration,setUnreadableGeneration]=useState(null);
+  const [generationLedgerInspection,setGenerationLedgerInspection]=useState(null);
   const generationContext=useRef(null),generationFlight=useRef(null),generationIntent=useRef(0);
   const generationInput={modelId,function:functionText,maxTokens:100,temperature};
   const generationKey=JSON.stringify([userId,work.id,readOnly?replaySnapshot?.key:'live']);
@@ -172,7 +173,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
       }
       if(owns()){setGenerationRecovery(record);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));}
       const outcome=await executeGenerationSubmission(record,{request:api,allowSubmit:true,isCurrent:()=>owns()&&canSubmit()});
-      if(owns()&&outcome){setGenerationRecovery(outcome.record);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));setResult(outcome.result);setGenerationMessage('Generation acknowledged; the next explicit run can use a new identity.');}
+      if(owns()&&outcome){setGenerationLedgerInspection(null);setGenerationRecovery(outcome.record);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));setResult(outcome.result);setGenerationMessage('Generation acknowledged; the next explicit run can use a new identity.');}
     } catch (e) {
       if(owns()){setGenerationMessage(e.message);onError(e.message);try{setGenerationRecovery(readGenerationSubmission({userId,workspaceId:work.id}));}catch{/* Original raw recovery remains untouched. */}}
     } finally {
@@ -412,13 +413,28 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           catch(error){if(intent===generationIntent.current)setGenerationMessage(error.message);}finally{if(generationFlight.current===flight){generationFlight.current=null;setBusy(false);}}
         }}>Reauthorize prepared generation with current policy</button>}
         {generationRecovery&&<button disabled={mutationBlocked||busy} onClick={async()=>{
-          const context=generationContext.current,intent=++generationIntent.current;try{const outcome=await executeGenerationSubmission(generationRecovery,{request:api});if(intent===generationIntent.current&&generationContext.current===context&&context?.allowed&&outcome){setGenerationRecovery(outcome.record);setResult(outcome.result);setGenerationMessage('Original recorded generation inspected; no computation submitted.');}}catch(error){if(intent===generationIntent.current&&generationContext.current===context)setGenerationMessage(error.message);}
+          if(generationRecovery.status==='prepared'){setGenerationMessage('Prepared locally; this request has not been marked dispatched. No status request or computation was submitted. Restore its original inputs to review authorization or deliberately Generate.');return;}
+          const context=generationContext.current,intent=++generationIntent.current;try{const outcome=await executeGenerationSubmission(generationRecovery,{request:api});if(intent===generationIntent.current&&generationContext.current===context&&context?.allowed&&outcome){setGenerationLedgerInspection(null);setGenerationRecovery(outcome.record);setResult(outcome.result);setGenerationMessage('Original recorded generation inspected; no computation submitted.');}}catch(error){if(intent===generationIntent.current&&generationContext.current===context)setGenerationMessage(error.message);}
         }}>Inspect original generation status</button>}
-        <RecoveredComputationRuns workspaceId={work.id} actorId={userId} action="generation" readOnly={readOnly} onError={onError} onRestore={async snapshot=>{
+        <RecoveredComputationRuns workspaceId={work.id} actorId={userId} action="generation" readOnly={readOnly} onError={onError} onRestore={async(snapshot,{runId}={})=>{
           const context=generationContext.current,intent=++generationIntent.current;
-          try{const restored=await archivedGenerationResult(snapshot,{userId,workspaceId:work.id});if(intent===generationIntent.current&&generationContext.current===context&&context?.allowed){setResult(restored);setGenerationMessage('Archived original preparation inspected from the durable ledger; no local request restored or computation submitted.');}}
+          const owns=()=>intent===generationIntent.current&&generationContext.current===context&&context?.allowed;
+          try{
+            const inspection=await inspectGenerationRun(snapshot,{userId,workspaceId:work.id},{runId,request:api,isCurrent:owns});
+            if(owns()){
+              if(inspection.kind==='ledger-only'){setResult(null);setGenerationLedgerInspection({key:generationKey,...inspection});setGenerationMessage('Recorded ledger inspected separately. Original client source is unavailable; no applicability or DNA candidate was inferred.');}
+              else{setGenerationLedgerInspection(null);if(inspection.record){setGenerationRecovery(inspection.record);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));}setResult(inspection.result);setGenerationMessage('Original generation preparation and recorded output inspected; no new computation submitted.');}
+            }
+          }
           catch(error){if(intent===generationIntent.current&&generationContext.current===context)setGenerationMessage(error.message);}
         }}/>
+        {!readOnly&&generationLedgerInspection?.key===generationKey&&<section aria-label="Generation ledger inspection without client source">
+          <h3>Recorded generation · source unavailable</h3>
+          <p>{generationLedgerInspection.reason} Original client source and coordinate provenance are unavailable. This is ledger inspection only, not an applicable DNA candidate.</p>
+          <p>Request {generationLedgerInspection.snapshot.id} · status {generationLedgerInspection.snapshot.status} · immutable input SHA-256 {generationLedgerInspection.snapshot.inputHash}.</p>
+          <details open><summary>Original recorded input, output and status</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(generationLedgerInspection.snapshot,null,2)}</pre></details>
+          <button onClick={()=>download(`generation-ledger-${generationLedgerInspection.snapshot.id}.json`,JSON.stringify(generationLedgerInspection.snapshot,null,2))}>Export original generation ledger without client source</button>
+        </section>}
         <GenerationRecoveryQuarantines workspaceId={work.id} userId={userId} readOnly={readOnly}/>
         <div className="panel-header">
           <h2>Generate a DNA candidate</h2>

@@ -14,11 +14,12 @@ export default function RecoveredComputationRuns({workspaceId,action,onRestore,o
     if(readOnly)return;
     const snapshot=await api(`/workspaces/${workspaceId}/computation-runs/${run.id}`);
     if(committed.current!==owner)return;
+    if(action==='generation'&&(!actorId||snapshot?.id!==run.id||snapshot.userId!==actorId||snapshot.workspaceId!==workspaceId||snapshot.action!=='generation'||snapshot.provider!=='local-generation'))throw Error('Recorded generation does not belong to the selected account, workspace and run.');
     if(exportOnly==='preparation'){
       if(!snapshot.recoveryArchive?.preparation)throw Error('No archived original client preparation is recorded for this legacy run.');
       setInspection({owner,id:run.id,archive:snapshot.recoveryArchive});
     }else if(exportOnly)download(`biolens-run-${run.id}.json`,JSON.stringify(snapshot,null,2));
-    else await onRestore(snapshot);
+    else await onRestore(snapshot,{runId:run.id});
   }catch(error){if(committed.current===owner)onError(error.message);}}
   if(readOnly)return <p role="status">Historical snapshot: current computation ledger is excluded. Inspect saved results recorded at this revision.</p>;
   return <details><summary>Durable computation history ({runs.length})</summary>
@@ -27,7 +28,7 @@ export default function RecoveredComputationRuns({workspaceId,action,onRestore,o
     <button disabled={readOnly} onClick={()=>workspaceJobs.refresh(workspaceId)}>Refresh recorded status</button>
     {runs.slice().reverse().map(run=><div key={run.id}>{new Date(run.createdAt).toLocaleString()} · {run.status} · {run.id}
       <button onClick={()=>retrieve(run,true)}>Export immutable run</button>
-      {action==='generation'&&<button onClick={()=>retrieve(run,'preparation')}>Inspect archived original preparation</button>}
+      {action==='generation'&&<button onClick={()=>retrieve(run,'preparation')}>Check archived original preparation</button>}
       {run.status==='completed'&&<button onClick={()=>retrieve(run)}>Inspect recorded output</button>}
       {['failed','cancelled'].includes(run.status)&&<button onClick={()=>retrieve(run)}>Inspect recorded status</button>}
       {run.error&&<span>{run.error}</span>}

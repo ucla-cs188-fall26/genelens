@@ -1,0 +1,35 @@
+Generation history inspection follow-through — 2026-10-20
+
+Based3670f13, separate source checkout; original frozen recovery17 retained.
+Fixes actual broken unarchived terminal history inspection (AUT23/27): exact
+actor/workspace/action/provider/runID/input identity; attached archive must
+validate; retained local preparation preserves original source and GET-only
+reconciles its original ledger. Missing/unreadable client preparation yields
+separate inert ledger-only inspection/export with client source unavailable,
+no fabricated current-DNA manifest or applicable candidate. Prepared local
+inspection now explains state without GET/POST. Old owner/replay callbacks retire.
+
+New originalarchive nativefixture corrected canonicalmembers:[user.id], actual
+publicWorkspaceMembers projection for HTTP; production validator not relaxed.
+New fixture-shape test exercises actual committedWorkspaceMetadata before UI.
+Existing native2cases extended for unarchived/missing/failed/cancelled/prepared
+inspection, retaining original31->33/cross-tab/quarantine assertions. No new
+browser cases/files; expectedfull691/172 and original17selection remain fixed.
+
+Root first focused33PASS2FAIL/35,403.7849ms retained:
+D:/BioLens-Verification-Archive/node/generation-history-focused-first-effabb66554b400a9365c902438aa0ce/test.log
+Both mounted tests used window with no WebLocks; correct browser lock guard
+blocked journal writes. Harness-only named exclusive queue + real mount settling
+repairs this environment; no production locking/durability bypass. Assertions
+retained; mountedfixture explicitly counts actual lock traversal.
+Root successor focused35PASS0FAIL381.7753ms:
+D:/BioLens-Verification-Archive/node/generation-history-focused-successor-adbeceb0e64d4061b97eb598516ada41/test.log
+Root fullstandard2527PASS0FAIL30611.8955ms, skipped/cancelled/todo0;
+serialized dirty-source production buildPASS9.29s:
+D:/BioLens-Verification-Archive/node/generation-history-standard-f6bda18990fa4290ab4fcfa003206ee6/test.log
+Same directory build.log. Every invocation fresh Dtemp and restored caller env.
+
+Clean-commit build and actual successor browser remain UNRUN. Original3670
+browser15PASS2FAIL setup errors and original0a9metrics failures remain preserved.
+No strict-native, physical/human, scientific ancestry or liveprovider acceptance
+is established by this source/test checkpoint. Root alone executed verification.

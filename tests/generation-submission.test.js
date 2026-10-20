@@ -90,7 +90,7 @@ test('actual TrainingPanel late manual inspection cannot replace a newer acknowl
  const context={key:'same-context',input:canonicalInput(f.input),allowed:true};
  const environment={generationContext:{current:context},generationIntent:{current:1},generationFlight:{current:null},generationRecovery:old,
   executeGenerationSubmission:async record=>record.manifest.id===old.manifest.id?pending:{record:{...next,status:'acknowledged'},result:{sequence:'NEW',manifest:next.manifest}},
-  api(){assert.fail('callbacks must use execution adapter');},setGenerationRecovery:record=>{environment.generationRecovery=record;},setResult:result=>results.push(result),setGenerationMessage(){},
+  api(){assert.fail('callbacks must use execution adapter');},setGenerationRecovery:record=>{environment.generationRecovery=record;},setResult:result=>results.push(result),setGenerationMessage(){},setGenerationLedgerInspection(){},
   mutationBlocked:false,pretrainedBusy:false,busy:false,capturePermission:()=>()=>true,generationKey:context.key,generationInput:f.input,canonicalInput,setBusy(){},
   readGenerationSubmission:()=>old,readGenerationSubmissions:()=>[old],setGenerationInventory(){},userId:f.identity.userId,work:{id:f.identity.workspaceId,state:f.state},prepareGenerationSubmission:async()=>next,generationAuthorization:{trigger:'user'},saveGenerationSubmission(){},onError:message=>assert.fail(message)};
  const compile=body=>Function('environment',`with(environment){return async function(){${body}\n};}`)(environment);
