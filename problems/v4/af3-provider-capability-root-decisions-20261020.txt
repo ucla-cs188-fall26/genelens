@@ -1,0 +1,48 @@
+Root source review decisions for AF3 provider contract followthrough
+2026-10-20. No runtime source edit or inference/submission in this review.
+Frozen full f916984 census session22889 retains sole runtime ownership.
+
+Read af3-provider-capability-design-20261020.txt and actual manual structure
+routes, alphaFoldConfig/submitAlphaFoldJob, reserveComputation/dispatchComputation,
+automatic-policy service call sites and panel submission/policy envelopes.
+The version/capability gap is confirmed: endpoint hash and generic input caps
+do not declare a provider/model deployment or provider-specific supported limits.
+
+Approved implementation direction AFTER frozen census terminal:
+ - Validated, bounded operator capability declaration; missing/invalid declaration
+   visibly disables NEW submission, not preparation/export or original job GET.
+   No synthetic legacy capability manifest; document migration explicitly.
+ - Explicit unknown model version is allowed for deliberately consented manual
+   use and remains unknown in immutable provenance. It cannot become known from
+   the input JSON dialect version or UI AlphaFold3 label. Access/license status
+   is operator attestation, not independently verified permission.
+ - Real provider license/configuration/inference acceptance remains external.
+ - Native scientific HTTP body stays {input}; portable AF3 JSON gets no invented
+   provider metadata keys. Separate recorded-job provenance export includes the
+   server-captured immutable provider snapshot.
+ - Manifest and declared contract identity bind both manual consent and policy
+   authorization; revalidate before network dispatch following durable awaits.
+
+Bounded duplicate compatibility shape, to test before accepting implementation:
+Keep reserveComputation unchanged. A structure-route-specific pure helper may
+select the ORIGINAL saved computation envelope only for an already recorded
+request identity in this workspace, same user/action/provider, and exact original
+raw input hash equality. This is reconciliation, never fresh admission.
+For new-format previous runs, require the submitted original expected contract
+identity as well as raw input equality; do not replace it with current config.
+For genuinely legacy runs lacking a contract field, permit only original legacy
+input equality and original record identity. Do not backfill current capability
+fields or reclassify a new-format request as legacy to waive its contract.
+Then dispatchComputation performs its existing exact inputHash/identity check
+and returns original output or reconciliation-only rejection. Config need not be
+ready for this original duplicate path; it must not execute provider submission.
+Fresh request IDs construct the new exact caller-consented envelope and require
+current readiness/contract. Wrong input/user/provider/contract for a reused ID
+still rejects; do not broaden helper into generic cross-provider compatibility.
+No shared reservation owner rewrite, policy bypass, automatic resend or change
+to unknown-outcome semantics is approved by this source-review note.
+
+Root tests must cover terminal/unknown/reserved legacy and new duplicates after
+configuration removal/change, wrong input/contract/actor reuse, and zero fetches
+on rejection. Existing automatic arm/execute and manual idempotency/recovery
+guards remain part of regression closure. All source/tests still pending here.

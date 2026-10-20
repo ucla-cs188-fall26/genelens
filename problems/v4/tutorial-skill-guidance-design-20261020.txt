@@ -1,0 +1,195 @@
+Adaptive tutorial: skill-specific guidance design (source-only, 2026-10-20)
+
+Scope and evidence
+
+The user explicitly requested tutorial personalization by skill and intended
+task. There is no separate adaptive-tutorial acceptance row in the v4 spec.
+Supporting product requirements are v3 section 3.1 discoverability, consistency
+and accessibility; v4 LAY07 shared semantic commands and AC35 keyboard/task
+parity. This note does not redefine those acceptance criteria or claim a new
+usability gate has passed.
+
+Current sources: shared/adaptive-tutorial.js (tutorialSetup, GOAL_STEPS,
+tutorialSteps), src/AdaptiveTutorial.jsx, src/TutorialWindow.jsx and App.jsx
+applyTutorialSetup. Intermediate and advanced currently receive the same
+goal-step bodies and setup; only the final continuity heading differs. Beginner
+adds orientation and navigation hints, but its scientific task explanations are
+otherwise the same. This is limited skill personalization, independent of the
+remaining human/device/provider/science validation gates.
+
+Bounded implementation proposal after the frozen browser run terminates
+
+1. Keep TUTORIAL_VERSION=1, every existing goal ID, every existing step ID,
+   append-only step ordering, choice persistence and completion semantics.
+   Add a pure level-specific body map keyed by EXISTING step IDs. tutorialSteps
+   chooses the body for the explicit selected level; the underlying action,
+   provenance and safety meaning of that step stays the same. No new scientific
+   settings, source guesses, automatic submissions or document commands.
+2. Retain all capabilities at every level. Beginner expands concepts and exact
+   menu paths; intermediate emphasizes decisions and checks; advanced uses a
+   short audit checklist, not fewer safeguards. Do not call simpler tasks
+   "basic" or imply beginners should accept guessed biology. Experience is a
+   reversible preference, not an access role or scientific qualification.
+3. No automatic change to layout, selected sample, assay, motif collection,
+   nuclease, genetic code, computation policy or permissions. Existing explicit
+   Preview setup / Apply setup / Read without applying flow remains. Content
+   differentiation supplies meaningful intermediate/advanced personalization
+   without secretly changing their configuration.
+4. Change shared/adaptive-tutorial.js and focused pure/mounted tutorial tests
+   only in the first implementation slice. AdaptiveTutorial.jsx need not acquire
+   a second execution path or monitor whether a scientific task "passed".
+   Reading progress remains explicitly distinct from task completion.
+
+Concrete content by goal and level
+
+The following are proposed lead-step/review-step bodies. Existing additional
+recovery and source-specific steps remain in place, with their safety facts
+carried into any shortened expert copy.
+
+Explore (explore-0, explore-1, explore-2)
+ Beginner: "Search genome accepts a gene or a location. Choose a result and
+ check its assembly and chromosome: the same gene name can have several
+ results. Open Workspace controls, then Evidence sources and coverage. A blank
+ area can mean missing data, not a measured zero. Reset to head-on view changes
+ the camera pose; Frame opened DNA returns to your working construct."
+ Intermediate: "Choose the assembly-scoped search result. Inspect source,
+ units, coverage and freshness in Evidence sources and coverage before
+ comparing tracks. Use scale controls for context; distinguish pose reset from
+ framing or returning to opened DNA."
+ Advanced: "Verify assembly/contig and result identity before navigation.
+ Audit source version, units, coverage, aggregation and freshness. Separate
+ camera reset from working-source framing; missing coverage is not zero."
+
+Annotate (annotate-0 and annotate-1; preserve annotate-2 through annotate-7)
+ Beginner: "Select the bases you intend to mark and read the coordinates and
+ strand. Pin between bases marks a boundary; Highlight interval covers bases.
+ Annotate > Locus sketch draws on a plane attached to a working-DNA target.
+ Annotate > View sketch (camera attached) writes on the current view instead;
+ it is not a genomic interval. Review the label and target before placing."
+ Intermediate: "Choose boundary, interval, locus sketch or view-bound ink
+ deliberately. Verify source, exact coordinates and strand. A prepared target
+ is not a saved note; pending navigation and uncertain saves require their
+ original Save/Cancel or recovery controls."
+ Advanced: "Audit anchor domain, exact extent, strand and original-view scope.
+ Locus geometry and camera-bound ink are different objects. Preserve original
+ operation IDs for uncertain saves; cancellation/discard never retracts an
+ issued operation."
+ Keep recovery distinctions in every level: ready release versus pending
+ release, annotation-manager deletion/restoration versus separate view-ink
+ removal, preparation versus submission, and original-target reconciliation.
+
+Edit (edit-0, edit-1, edit-2, edit-3)
+ Beginner: "Check that the editor says Working construct, not reference
+ preview. A selected range is replaced; a boundary inserts text. With an exact
+ editable target and the 3D viewport focused, typing DNA opens its editor and
+ keeps the first character. Review long/full-target edit previews before
+ applying. Read saving/recovery status before leaving."
+ Intermediate: "Confirm working source, strand and exact target. Use scene
+ typing, the sequence dock or Advanced range editor; replacement and insertion
+ have different target semantics. Compare the full draft and transcript
+ consequences, then review save/history state. Choose a compatible motif
+ collection explicitly for custom DNA."
+ Advanced: "Verify canonical target/strand and full-target preview scope.
+ Audit edit mappings, draft provenance, transcript applicability and original
+ save identity. Missing CDS/splice context is unresolved, not a reconstructed
+ product. Custom-DNA motif model choice is explicit; unavailable coverage is
+ not zero sites."
+
+Variants and ancestry (variants-0, variants-1, variants-2)
+ Beginner: "Import a file through File > Import sequence, tracks or project.
+ Confirm the assembly and choose the sample; the displayed reference sequence
+ is not your genotype. Genetic ancestry classifier predicts a reference group;
+ Ancestry estimation compares data with a declared frequency panel. Classifier
+ confidence and relative likelihood are not ancestry percentages or genealogy."
+ Intermediate: "Review imported assembly, coordinate convention, sample and
+ marker coverage. Choose Genetic ancestry classifier for its compatible GRCh37
+ genotypes or Ancestry estimation with a declared reference panel. Use the
+ matching recognized-input control, inspect its prepared input, then Run
+ optimization deliberately."
+ Advanced: "Audit sample/build/marker compatibility, missing calls, panel and
+ model provenance. Keep categorical classifier confidence distinct from
+ panel-relative likelihood, ancestry proportions and genealogy. Recognized
+ input prepares only; review the local policy and execute explicitly."
+
+Primers and guides (design-0, design-1)
+ Beginner: "Select the interval you want to design for. Open Tools > Automatic
+ local context and choose the primer or guide layer. Primer template and guide
+ PAM choices describe the intended experiment; do not guess them from the
+ picture. Inspect direction and target/flanks before using a candidate."
+ Intermediate: "Bind the exact target, then choose the declared PAM or primer
+ template. Inspect orientation, flanking coverage and capped search status.
+ Use Optimization studio only when you intend to start that configured run."
+ Advanced: "Audit target/template identity, oriented guide/PAM or primer
+ segments, coverage and candidate-search caps. Local candidates do not establish
+ genome-wide specificity or experimental validity; optimization is a separate
+ explicit operation."
+
+Proteins and structures (proteins-0, proteins-1)
+ Beginner: "Choose an annotated transcript and check whether its coding
+ sequence is complete. DNA is not automatically a known protein. Open AlphaFold
+ and read whether a structure is an exact match, a fragment, related or
+ reference-only. A database lookup is not a new prediction of your edited DNA."
+ Intermediate: "Review CDS, strand, genetic code and missing reference context
+ in Automatic local context. In AlphaFold, verify the accession and mapping
+ applicability before comparing structures or preparing a new job. Review
+ provider and sequence-transmission choices before submission."
+ Advanced: "Audit transcript/composite-input provenance, translation table,
+ verified accession and residue correspondence. Separate exact, fragmentary,
+ related and reference-only structure evidence. Explicit job preparation and
+ transmission consent do not validate an edited protein's structure."
+
+Research tools (research-0, research-1)
+ Beginner: "Open Research prototypes and read what data the chosen task needs.
+ Example inputs are simulated examples, not observations about your DNA. Keep
+ imported data, values linked from your selection and values you typed distinct.
+ Review assumptions before starting the configured analysis."
+ Intermediate: "Check required fields and input ownership: imported, linked,
+ defaulted or user-supplied. Supply the scientific dataset and assumptions
+ explicitly. Review units, simulation labels and result applicability; export
+ the executed run, not the current edited input."
+ Advanced: "Audit dataset/assumption ownership, units, simulation status and
+ immutable run input/output identity. Start only the reviewed configuration;
+ input edits do not revise an already executed run."
+
+Pretrained chat (pretrained-0, pretrained-1)
+ Beginner: "Open Tools > Inverse design lab, then Pretrained model playground.
+ Choose Pretrained chat in Pretrained mode, write a Pretrained model prompt,
+ and choose Run pretrained model. Train a model is a separate workflow and is
+ not required. These small text models do not validate DNA designs."
+ Intermediate: "Use Pretrained model playground for chat or completion without
+ training. Select mode and prompt, then run explicitly. First use may download
+ and cache public weights on the server; confirm runtime and model limitations."
+ Advanced: "Select pretrained chat/completion independently of fine-tuning.
+ Review model identity and server execution: cached public weights, CUDA when
+ available otherwise CPU, one model job at a time and a five-minute limit.
+ Tutorial setup neither executes/downloads models nor validates DNA proposals."
+ Keep actual configured limits synchronized with the implementation; do not
+ change these facts merely to shorten advanced guidance.
+
+Test plan (author only after frozen run terminal)
+
+- For every goal and each level, assert nonempty valid steps and exact stable
+  IDs/order, including historical append-only variants/edit/annotation steps.
+- Assert at least one substantive level-specific body per goal, and that
+  intermediate/advanced differ beyond a heading. Test exact menu/control names
+  against their actual producers rather than inventing labels.
+- Parameterize invariant safety facts by level: no guessed sample/assay/model,
+  no inferred personal ancestry or percentages, no fabricated missing CDS,
+  no uniqueness/experimental claims, no automatic external submissions,
+  original save/recovery identity, and executed-run export semantics.
+- Existing mounted tutorial tests must keep Preview/Apply/Read/Skip, disabled
+  pending actions, storage errors, local-only setup and input/gesture barriers.
+  Assert changing a level does not execute a task or mutate scientific settings.
+- Keep orientation/continuity IDs and version migration tests. No spec version
+  bump, deletion of historical assertions or biological default selection.
+
+Adjacent concrete discoverability observation (separate slice, not an added
+acceptance gate): StudioChrome.jsx calls draw "Free-form annotation", while
+WorkspaceMenubar.jsx calls the same draw command "Locus sketch" and separately
+offers "View sketch (camera attached)". Beginner instruction should name both
+coordinate contracts before placement, using exact paths as above. An optional
+later label-only parity patch can expose the locus-sketch alias on the shelf;
+do not silently change its mode or confuse it with camera-bound view ink.
+
+This note is source inspection and proposed content only. No runtime, browser,
+tests, build, provider calls or acceptance-result claims were made.

@@ -1,0 +1,41 @@
+Full successor browser verification, runtime f916984a7fb8ec4b3dd635c2823b551ef7a6eb93
+Preparation and original GO chronology, 2026-10-20.
+This is not a functional/full-v4 acceptance declaration.
+
+Predecessor scoped repair evidence: scene-typing-browser-repair-20261020.txt.
+Runtime pushed; standard2310PASS, production build PASS9.34s.
+Assets index-CVE9YExr.js, GenomeScene-DdiCx8Jl.js, import-worker-CVr_ISi_.js.
+Root actual discovery674cases/166files. Runtime/test scope unchanged from commit.
+
+Exact committed launcher+auditor extracted by git archive at
+D:/BioLens-Verification-Archive/launchers/full-f916984-f82ab9cd84824e47a73303144a8d5ca9
+Capture D:/BioLens-Verification-Archive/captures/full-f916984-674-v1
+Preparation session97596 TERMINAL0:674/166,30partitions,2463source17compiled,
+no server/browser launched,0remaining port listeners/knownowned,envrestored.
+Independent exact archived auditor --preflight-only TERMINAL0:
+all source/assets/discovery/whole-file partition pins PASS, no violations/errors,
+preparationcleanupPASS,51,667,546accountedreadbytes.
+PlanSHA90fc619f86e6462455dc814dfd5722fca477e49ccd577221d49303dd46aeb69e
+Audit log
+D:/BioLens-Verification-Archive/audits/full-f916984-preflight-7e672e03b5354701a2935da074c2f77f/preflight.log
+
+Root explicitly launched same exact archived launcher with -Prepared and the
+literal reviewed PlanSHA. Original session22889 is running, initially revalidating
+source/assets/manifests before first browser launch. No terminal/full browser
+result at this entry. Poll same handle; observation timeouts do not authorize
+restart, duplicate GO or overwriting evidence. Original retries0, all8diagnostics
+OFF, SwiftShader,1440x1000,traceON,originalACK/deadlines;30ordinal whole-file
+partitions, fresh data/temp per partition. Root serializes runtime checks.
+Full exact-case/report/trace audit remains required after original terminal.
+Subsequent same-session observation: original LAUNCH recorded, partition1
+browser process4504 launched22cases/5files. Actual stdout reached AlphaFold
+cases1..4; no terminal or full result inferred. Frozen application remains unchanged.
+
+Concurrent source-only reviewers identified two subsequent implementation gaps:
+skill-specific tutorial guidance (intermediate/advanced presently nearly same)
+and declared AF3 provider/model capability/provenance contract. Designs at
+tutorial-skill-guidance-design-20261020.txt and
+af3-provider-capability-design-20261020.txt. No frozen runtime/source edits.
+Ancestry supervisor remaining fault seams reviewed separately; generated
+positive path does not authorize actual TRAIN or validate ancestry percentages.
+Scientific, AC42, physical/device, human and real-provider gates remain open.

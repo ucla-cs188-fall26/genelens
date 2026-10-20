@@ -5,6 +5,15 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Runtime f916984 pushed. Actual production browser first-character checks 2/2
+PASS (Studio and Immersive), retries0, 5.4s. Found and repaired actual startup
+hook-order crash and stale-window caret consumption; original failed captures
+retained. Full standard suite 2310PASS0FAIL, 29520.6707ms; build9.34s PASS,
+index-CVE9YExr.js / GenomeScene-DdiCx8Jl.js. See scene-typing-browser-repair-
+20261020.txt. Full discovery now674/166; fresh full-f916984-674-v1 snapshot
+preparation underway, no browser GO/result at this entry. Older prepared ebd4b1e
+capture deliberately remains unlaunched. Scientific/physical/performance/human/
+real-provider gates remain open; focused2 is not full-census acceptance.
 Combined successor actual standardnpm2308PASS0FAIL29554.2985ms,0skip/cancel/todo.
 AUT01 canonical annotation resume2654505 pushed,focused26PASS. AUT09 scene-first-
 character implemented through sole existing native writer,focused51PASS; new2

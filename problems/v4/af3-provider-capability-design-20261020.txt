@@ -1,0 +1,214 @@
+AF3 provider capability contract: bounded implementation design
+Source review only, 2026-10-20. No runtime, tests, build, network or submission.
+Implementation must wait for root's frozen f916984 full browser census terminal.
+
+Requirement and actual gap
+-------------------------
+specs/spec2.txt section14.8 (line593) requires provider/model version, supported
+entities, size limits, validation, job status and result provenance. AUT21/22/27
+and section9.2 require truthful context, dependency identity and immutable runs.
+No requirement establishes a universal AF3 service, guessed model release or
+unrestricted license. Native alphafold3 JSON dialect version1 is NOT model version.
+
+Current server/alphafold.js alphaFoldConfig returns endpoint hash, configured,
+cancellation flag/contract and generic adapter name. submitAlphaFoldJob validates
+shared/buildAlphaFold3 generic supported unmodified DNA/RNA/protein chains and
+100000 combined residues; it reserves/persists input+backendKey, then POSTs.
+No declared provider model version, actual supported entities or lower provider
+limits is enforced. Endpoint identity alone cannot distinguish a changed model
+or capability deployment at the same URL.
+
+Current flow to preserve
+-----------------------
+server/structure-routes.js POST jobs wraps input with CURRENT server endpoint
+hash for dispatchComputation; execute passes original req.body to adapter.
+src/AlphaFoldPanel.jsx computation policy input has raw prepared input and
+providerIdentity; manual submission identity presently hashes raw input only.
+server/automatic-policy-service.js validates configured endpoint hash at arm and
+dispatch, builds generic AF3 JSON, then calls the SAME submission adapter.
+server/computation-policy.js durably reserves requestID before execution; exact
+duplicates return saved output or require reconciliation. Unknown outcome is not
+permission to issue another provider request. Keep that behavior unchanged.
+server/alphafold.js poll/cancel use original backendKey+remoteId and coalescing;
+cancel has separate declared capability and ambiguous outcome semantics.
+server/provider-replay.js allowlists immutable input fields. Merely adding a job
+property will NOT preserve it in replay unless that allowlist is updated.
+AlphaFoldPanel stored-input export and project archive must retain the same
+provider snapshot; native AF3 input JSON itself stays portable dialect data.
+
+Proposed manifest (server configuration, never browser authority)
+--------------------------------------------------------------
+One optional BIOLENS_AF3_CAPABILITIES JSON value, bounded UTF-8 <=16384 bytes.
+Pure validated parser: no remote discovery, code execution, file fetch or trust
+in provider response prose. Reject unknown keys, accessors/nonplain structures
+at programmatic entry, duplicate entity types and strings over stated bounds.
+Validated canonical object, all fields required unless explicitly nullable:
+ schema: "biolens-af3-provider-capabilities/1"
+ provider: {id: nonempty <=128, name: nonempty <=200}
+ model: {name: nonempty <=200, version: nonempty <=200 OR null}
+ modelVersionStatus: "declared" OR "unknown"
+ adapterVersion: "biolens-af3-http-jobs/1"
+ input: {dialect:"alphafold3", versions:[1]}
+ entities: nonempty unique subset of ["protein","dna","rna"]
+ limits: {maxChains:integer1..26, maxTotalResidues:integer1..100000,
+          maxResiduesPerChain:{one positive integer per enabled entity,
+                                each <= maxTotalResidues}}
+ cancellation: {supported:boolean}
+ declaration: {source:nonempty <=2000, reviewedAt:strict ISO UTC timestamp,
+               accessAndLicense:"operator-confirmed" OR "unverified"}
+
+Unknown model version is represented only by version:null/status:"unknown";
+never infer it from endpoint, dialect, UI product name or result timestamp.
+Require status/value consistency. Unknown version does not by itself forbid
+an explicitly acknowledged manual run; snapshot/display that limitation. It
+does not satisfy a release claim of known model version or real inference.
+Unverified access/license declaration disables new remote submission. This is
+operator attestation, not independent legal/provider validation; label as such.
+No ligands/modifications/templates are advertised: current builder cannot encode
+them. Larger future dialect/features require a separate schema/adapter change.
+Manifest review timestamp participates in identity; token/credentials never do.
+No endpoint or credentials returned in public manifest. Keep backendKey private.
+
+Identity and validation
+-----------------------
+Compute capabilityHash=SHA256(canonicalInput(validated manifest)); public
+providerIdentity remains existing endpoint hash for compatibility. Compute a
+providerContractHash over {providerIdentity,capabilityHash}; expose validated
+manifest and both hashes through existing authenticated config route.
+configured retains its literal endpoint-configured meaning. Add separate
+submissionReady and capabilityStatus (ready/missing/invalid/unverified), plus
+bounded actionable reason. Invalid configuration must not crash config GET or
+disable stored exports. The submission path fails closed with explicit reason.
+
+First build native AF3 input through existing buildAlphaFold3. Then count actual
+normalized chain lengths/types against declared dialect/entity/chain/per-type/
+combined limits. Never truncate, silently substitute or split a requested job.
+Smaller provider limits apply in addition to existing generic safety caps.
+One pure validator reused by manual route, automatic arm/dispatch and adapter.
+Capture validated contract once per attempted submission; before actual HTTP
+dispatch re-read configuration and require exact contract identity, after any
+durable persistence awaits. A change is a confirmed pre-dispatch rejection,
+not an unknown provider outcome. No request starts after stale contract check.
+Do not broaden this into a generic plugin/provider registry.
+
+Consent, policies and durable provenance
+---------------------------------------
+New UI reads config and displays provider/name/model version OR explicit unknown,
+operator declaration, supported chain types and numeric limits. Input preparation
+and JSON export continue without a provider. Disable new submission while not
+ready, preserving editable draft and recorded evidence; never auto-submit when
+configuration becomes ready.
+Manual payload carries expected providerContractHash and endpoint identity from
+the displayed config. Include these in useSubmissionIdentity.begin's exact input
+envelope, not just raw sequence. Missing/stale expected contract rejects a NEW
+submission before dispatch, requires config refresh and deliberate action; never
+automatically resend. Do not silently substitute current server identity into
+old client consent as the current manual route does.
+Automatic policy input includes the SAME input envelope and contract hash.
+Server validates against current contract at arming AND execution/recovery.
+Server captures full validated provider snapshot into activation provenance;
+user JSON cannot supply authoritative snapshot. Capability/model/limit changes
+invalidate unexecuted old activations, even on unchanged URL. Do not rewrite or
+auto-rearm old policies. Existing run/reconciliation identity remains immutable.
+
+Jobs store providerContract={schema,providerIdentity,capabilityHash,
+providerContractHash,manifest,declaredAt} before first persist/provider POST.
+Do not confuse this declaration time with provider's model build timestamp.
+Retain native inputHash meaning (hash of native AF3 JSON), and separate provider
+contract hash. Computation inputHash covers the consented envelope. Preserve
+job snapshot in computation run output and replay input allowlist; observe before
+dispatch. Exports include providerContract alongside original input/hash/jobID.
+Portable native AF3 JSON export remains exactly its existing native format; a
+separate provenance wrapper/download carries provider metadata, not extra keys
+inserted into provider's scientific input. Canonical archive naturally includes
+new job fields, with focused export/import verification.
+Provider response cannot retroactively replace the declared snapshot. If a
+future adapter returns actual model identity, record it separately as observed
+identity and discrepancy, never invent it or silently mutate declared identity.
+
+Compatibility/migration decisions
+---------------------------------
+No endpoint: unchanged offline preparation/export; no submission.
+Existing endpoint, no manifest: config says configured=true but missing manifest
+and submissionReady=false. New jobs require operator configuration. This is a
+deliberate visible migration requirement, not silent legacy capability guesses.
+Do not offer a fallback synthetic manifest or treat 100000 generic cap as real
+provider capacity. UI explains how existing stored jobs remain available.
+Existing jobs lacking providerContract: preserve original input, backendKey,
+remoteID/results/replay; label legacy provider/model capabilities unrecorded.
+Never backfill today's manifest into an old run. Existing endpoint-bound GET
+polling continues regardless of new submission readiness; config errors must
+not prevent safe original-job status reconciliation.
+Legacy cancellation follows existing explicit BIOLENS_AF3_CANCEL_SUPPORTED
+contract and original backendKey. New-job cancellation requires its captured
+declared cancellation capability AND current declaration at the original backend;
+in either case no capability change can create a second prediction submission.
+Do not require unchanged model/size manifest to GET or cancel a running job:
+those fields govern prediction admission, not destruction of its tracking path.
+Existing policies missing contract: remain inspectable/revocable/exportable;
+new automatic execution is rejected before scientific dispatch, with explicit
+legacy-contract-missing reason. Never infer readiness from old endpoint hash.
+Existing terminal duplicate requests must still return their original output
+without requiring a current submission-ready provider. Reserved/unknown duplicate
+requests remain reconciliation-only. Resolve original requestID and compare its
+original immutable envelope FIRST; do not generate a new envelope with current
+configuration and accidentally bypass idempotency. Legacy duplicate body/input
+matching needs a bounded compatibility helper, not mutation of saved runs.
+Original provider remote body remains {input:nativeInput}; manifest transport to
+provider is unnecessary and must not change its existing HTTP wire contract.
+
+Error semantics
+---------------
+400 malformed input/type/declared numeric limit violation, exact clear reason.
+409 missing/stale client contract or policy contract; original input preserved.
+503 missing/invalid/unverified configured provider declaration; offline export
+and original job retrieval stay usable. These are confirmed pre-dispatch errors
+through existing private markPreDispatchRejection boundary, never a blanket
+inference from HTTP status. Post-send timeout retains existing ambiguous outcome
+and requestID; no automatic retry/new job. No API tokens in errors/exports.
+
+Bounded implementation order and required verification
+----------------------------------------------------
+1 Pure manifest parser/normalizer/hash + generic-native-input capability checker.
+2 Config route readiness + adapter capture/recheck + immutable job/replay fields.
+3 Manual request/policy exact envelope identity + legacy duplicate reconciliation.
+4 UI preparation/consent copy and standalone provenance export; preserve stored
+  evidence and historical rendering. No new scientific service or remote call.
+
+Tests to author after freeze (not executed by this design)
+ - Manifest valid declared/unknown version; strict keys/types/UTF8cap/entities/
+   timestamp/limit bounds; canonical ordering/hash; no credentials disclosure.
+ - Generic build success but provider rejects unsupported RNA/protein/DNA,
+   too many chains, per-chain and aggregate limits; inclusive exact boundaries;
+   FASTA normalized length; no truncation/no dispatch/job reservation on rejection.
+ - Same URL with model/version/entity/limit/declaration change gets new identity;
+   credential rotation does not. Missingmanifest offline config/export preserved.
+ - Manual advertisedhash mismatch and missinghash reject before provider; exact
+   manifest captured before persist; config change during persist blocks HTTP.
+ - One stable contract valid submit sends exact original {input} once, records
+   contract/input before HTTP, propagates status and immutable replay/export.
+ - Timeout/late response/unknown duplicate retain existing idempotency. Terminal
+   duplicate succeeds from old output despite removed config; legacy unknown
+   duplicate never submits; wrong raw input for same requestID still rejects.
+ - Automatic arm/execute/restart compare manifest and inputhash; changed or
+   legacy-missing contract fails explicitly, no auto rearm or computation budget
+   bypass. Other actions/providers unaffected.
+ - Legacy poll and explicit old cancellation still use original backend/remoteID
+   without requiring new-job capabilities; changed backend remains blocked.
+ - New cancel requires captured and current support, coalesces existing request,
+   and preserves unknown status. Model-version change alone does not block poll.
+ - Historical snapshots never receive today's manifest; archive roundtrip and
+   original-job input export preserve contract, native JSON remains dialect-valid.
+ - Mounted UI unresolved/readiness/manualconsent/providerchange/legacyinspection;
+   no implicit lookup or submission on config arrival; input draft retained.
+ - Actual route tests inject provider fetcher, validate zero calls on rejection;
+   focused existing policy/job/replay/export guards then standard Node/build.
+ Root separately freezes browser guards after implementation. Real provider
+ rights/configuration/inference and molecular correctness remain distinct gates.
+
+Root decisions needed before source implementation
+--------------------------------------------------
+Approve this intentional missing-manifest submission migration and unknown-model
+manual-run policy. Confirm legacy duplicate-envelope compatibility helper shape
+against existing reserveComputation behavior before editing that shared owner.
+This design does not authorize runtime/network, model guessing or live AF3 jobs.
