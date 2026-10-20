@@ -1,0 +1,39 @@
+{
+  "schema": "biolens-local-candidate-overlap-observation/1",
+  "status": "UNADJUDICATED_METADATA",
+  "date": "2026-10-20",
+  "inputs": {
+    "candidateInventory": {"path":"D:/BioLens-Verification-Archive/gnomad-sample-metadata-nested-v1/interpretation.json","sha256":"7b4100134da7e846bfd342f81e0567574acfa20293fb860c70dbc9cb402e5204","bytes":68627},
+    "sgdpMetadata": {"path":"problems/v4/ancestry-mixture/sgdp-public-probe-v2/metadata.txt","sha256":"1e4f0076ddadc57ce9feb252c1f9a782ea9d5ba4e6606627fcd60e9c5bf2ef33","bytes":54485,"dataRows":344},
+    "headerAuthority": {"path":"problems/v4/ancestry-mixture/sgdp-public-header-authority-v2.json","sha256":"03eabce775cf26a8e93c83a5a03c27d8c6c4958768e7ed346b01797ba288bbb1"},
+    "matrixReceipt": {"path":"D:/BioLens-Verification-Archive/ancestry-mixture-q1-matrix-v1/matrix-receipt.json","sha256":"2251e09808ab2c8c8daccf7add403baa7fdaf89e690a11328cded7ccb701214b"}
+  },
+  "method": "Exact candidate sourceSampleId equals metadata Illumina_ID; copy original Sample_ID and SGDP_ID without guessing; unique headerAuthority metadataSample/SGDP_ID join and exact SGDP:headerSample matrix-receipt membership. No genotype bytes read.",
+  "rows": [
+    {"sourceSampleId":"LP6005441-DNA_A04","candidatePopulation":"Colombian","metadataLine":188,"sampleId":"HGDP00702","sgdpId":"S_Piapoco-1","metadataPopulation":"Piapoco","existingMatrixId":"SGDP:S_Piapoco-1.DG"},
+    {"sourceSampleId":"LP6005441-DNA_A12","candidatePopulation":"Surui","metadataLine":204,"sampleId":"HGDP00846","sgdpId":"S_Surui-1","metadataPopulation":"Surui","existingMatrixId":"SGDP:S_Surui-1.DG"},
+    {"sourceSampleId":"LP6005441-DNA_B04","candidatePopulation":"Colombian","metadataLine":189,"sampleId":"HGDP00706","sgdpId":"S_Piapoco-2","metadataPopulation":"Piapoco","existingMatrixId":"SGDP:S_Piapoco-2.DG"},
+    {"sourceSampleId":"LP6005441-DNA_B12","candidatePopulation":"Surui","metadataLine":205,"sampleId":"HGDP00852","sgdpId":"S_Surui-2","metadataPopulation":"Surui","existingMatrixId":"SGDP:S_Surui-2.DG"},
+    {"sourceSampleId":"LP6005441-DNA_E10","candidatePopulation":"Pima","metadataLine":46,"sampleId":"HGDP01047","sgdpId":"S_Pima-1","metadataPopulation":"Pima","existingMatrixId":"SGDP:S_Pima-1.DG"},
+    {"sourceSampleId":"LP6005441-DNA_F10","candidatePopulation":"Pima","metadataLine":47,"sampleId":"HGDP01044","sgdpId":"S_Pima-2","metadataPopulation":"Pima","existingMatrixId":"SGDP:S_Pima-2.DG"},
+    {"sourceSampleId":"LP6005441-DNA_G06","candidatePopulation":"Karitiana","metadataLine":138,"sampleId":"HGDP01012","sgdpId":"S_Karitiana-1","metadataPopulation":"Karitiana","existingMatrixId":"SGDP:S_Karitiana-1.DG"},
+    {"sourceSampleId":"LP6005441-DNA_G07","candidatePopulation":"Maya","metadataLine":168,"sampleId":"HGDP00855","sgdpId":"S_Mayan-1","metadataPopulation":"Mayan","existingMatrixId":"SGDP:S_Mayan-1.DG"},
+    {"sourceSampleId":"LP6005441-DNA_H06","candidatePopulation":"Karitiana","metadataLine":139,"sampleId":"HGDP01018","sgdpId":"S_Karitiana-2","metadataPopulation":"Karitiana","existingMatrixId":"SGDP:S_Karitiana-2.DG"},
+    {"sourceSampleId":"LP6005441-DNA_H07","candidatePopulation":"Maya","metadataLine":169,"sampleId":"HGDP00857","sgdpId":"S_Mayan-2","metadataPopulation":"Mayan","existingMatrixId":"SGDP:S_Mayan-2.DG"},
+    {"sourceSampleId":"SS6004476","candidatePopulation":"Karitiana","metadataLine":11,"sampleId":"HGDP01015","sgdpId":"B_Karitiana-3","metadataPopulation":"Karitiana","existingMatrixId":"SGDP:B_Karitiana-3.DG"}
+  ],
+  "counts": {"originalCandidates":62,"uniqueTechnicalMetadataHeaderMatrixJoins":11,"remainingCanonicalCandidateIds":51,"remainingLiteralSampleIdOrWholeAliasMatches":0},
+  "limits": [
+    "Metadata identity evidence is not fingerprint or kinship proof; all original background/excluded graph bridges remain required.",
+    "Population labels are preserved separately, not equated to pure ancestry or silently rewritten.",
+    "Zero literal matches for remaining51 IDs is not proof of independence, absence of aliases, or donor eligibility.",
+    "FullyPublic metadata declarations do not independently adjudicate rights for a different HGDP product.",
+    "No immediate technical-index acquisition is needed for these11 explicit local metadata joins; an independent index would only add provenance."
+  ],
+  "genotypesRead": false,
+  "cohortModified": false,
+  "independenceAssessed": false,
+  "rightsAssessed": false,
+  "fitApproved": false,
+  "scientificAcceptance": false
+}

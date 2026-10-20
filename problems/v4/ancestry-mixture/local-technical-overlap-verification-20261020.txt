@@ -1,0 +1,33 @@
+Actual retained-metadata overlap observation, 2026-10-20
+
+Root rehashed retained original SGDP metadata:54485bytes,SHA256
+1e4f0076ddadc57ce9feb252c1f9a782ea9d5ba4e6606627fcd60e9c5bf2ef33.
+It already explicitly contains Illumina_ID, Sample_ID, Sample_ID(Aliases),SGDP_ID.
+All11 unresolved technical candidates have unique exact Illumina_ID matches;
+their named SGDP_ID uniquely joins original public header metadata and existing
+SGDP:<SGDP_ID>.DG matrix receipt rows. Source row numbers and original population
+labels are retained in gnomad-candidate-sgdp-overlap-observation-20261020.json.
+Root independently checked the authored JSON fields against every exact original
+line and candidate label. Separate reviewer independently reproduced all11 joins,
+source hashes,344metadata rows and unique header/matrix membership.
+
+Initial PowerShell ConvertFrom-Csv treated the #header as a comment and failed
+on first-data-row duplicate header names. Removing ONLY the first header # in
+memory made explicit header parsing correct. No source bytes changed, no failed
+parse result was accepted, and no new genotype/API/index/job/test was invoked.
+
+The original62-request record still truthfully has51HTTP200 and11HTTP404. This
+new local evidence does not rewrite those transport outcomes or substitute IDs
+in their requests. It establishes explicit metadata aliases to11 existing SGDP
+rows, not11 new donors. Remaining51canonical IDs have zero literal Sample_ID or
+whole-Aliases matches in this retained metadata; that is NOT independence proof.
+Original full candidate/background graph, rejected TRAIN10/CAL9/TEST1 seal and
+all scientific/rights/eligibility authorities remain unchanged.
+
+NEXT ACTION CHANGED: do not acquire the immutable technical sequence index merely
+to resolve these11 aliases; the existing pinned primary metadata supplies the
+direct bridge already. Source-only index reader/parser remain available with
+14generated tests UNRUN, not a required network detour. Prior prospective index
+acquisition notes are superseded for this immediate purpose, not relabelled as
+successful captures. Focus new data work on the51canonical candidate HGDP source
+product/build/callability/rights and complete overlap/kinship census instead.
