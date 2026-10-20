@@ -135,6 +135,19 @@ Fresh visible-contact69-57a5651-v1 PREP42888 LIVE, no browser launched/PASS.
 D:/BioLens-Verification-Archive/audits/57a5651-visible69-prepare-5328eaa97a7544c396d6c89ebb502c9f/run.log
 Separate user-approved5GiB originalfullaudit63111 LIVE, no outcome inferred.
 
+57a successor originalPREP42888 EXIT0: full695/173, selected69/16wholefiles,
+source2734/dist17,20ownershipsamples/remainingOwned[]/ports0/reporterrors0,
+environmentrestored. Exactplan:
+93fcf865fffa276639645a3e1e085bffabad353d737269d067cac8d526000001.
+Independentpreflight EXIT0 PASSallpins/identity/discovery,read51605363bytes:
+D:/BioLens-Verification-Archive/audits/57a5651-visible69-preflight-8bb9820108704da7bb122fce6678b815/audit.log
+Root separately reviewed exactplan/commit57a5651f1d0ce99ec32abd06dac0cc9c5f2d716a,
+compiledindex-DcF2vsyE.js/GenomeScene-CkrCwyBe.js/import-worker-DPtXKm3G.js,
+unchanged original ACK/SwiftShader/all8OFF/traceON/retries0/deadlines/1440x1000.
+SeparateGO47171 LIVE, currently launcher checks; no browser PASS yet:
+D:/BioLens-Verification-Archive/audits/57a5651-visible69-go-3708c85284254cb2a6befd4a5b238c06/go.log
+Final69 attempts/CRC/functional/cleanup audit still required before integration.
+
 Root verification after explicit user authorization to parallelize tests:
 independent pure suites ran concurrently with original full695, each using
 distinct fresh D: TEMP/TMP and finally restoring environment. PS329 checks PASS;
