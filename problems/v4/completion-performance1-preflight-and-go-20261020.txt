@@ -1,0 +1,23 @@
+Completion candidate unchanged performance workload — 2026-10-20
+
+Runtime0a926d54d59a357e9ce5bd7c3c96d47c9d4640a6
+Capture D:/BioLens-Verification-Archive/captures/completion-performance1-0a926d5-v1
+Profile completion-performance1-v1, selected original AUT42 dense100kb1case,
+full discovery689cases/171files; source2603/dist17.
+Plan SHA25647b64591e677412d12a12d4d018100a1111efea701002fbc2c665c7b2ce3e3d5
+
+Original preparation34201 TERMINAL0; receipt phasepreparation, remainingOwned0,
+ports0, callerTEMP/TMPrestored. Original metadata probe is stdlib only, not
+scientific runtime certification.
+D:/BioLens-Verification-Archive/audits/completion-performance1-0a926d5-prepare-0e46a8af468c47ab8917dc795b30c030/prepare.log
+
+Independent root preflight TERMINAL0, identity/source/compiled/plan PASS.
+D:/BioLens-Verification-Archive/audits/completion-performance1-0a926d5-preflight-956da8d4d8df437d976c0772a6795d2d/audit.log
+Preparation-only scope; no functional/attempt/CRC/cleanup/performance acceptance.
+
+GO98029 confirmedLIVE with exact reviewed plan, original workload/deadlines,
+SwiftShader1440x1000dpr1, originalACK, diagnostics8OFF, traceON, retries0.
+No terminal browser measurement yet. Retain original first sample and failures;
+do not restart due observation timeout or change budget/workload to obtainPASS.
+Proxy DOM/RAF checks are distinct from strict native EventTiming acceptance,
+physical presentation and minimum-hardware validation.
