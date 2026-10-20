@@ -127,12 +127,21 @@ export async function cancelAlphaFoldJob(workspace,id,persist,fetcher=fetch) {
   if(!job.remoteId||!/^[A-Za-z0-9_-]{1,200}$/.test(job.remoteId))fail('Original provider job identity is unavailable; reconcile it before cancelling.',409);
   const operation=(async()=>{
     job.cancellation={status:'requested',requestedAt:Date.now()};observeProviderReplay(workspace,job,{source:'cancellation-requested'});
+    try{await persist();}catch(error){job.cancellation={status:'not-dispatched',error:error.message};observeProviderReplay(workspace,job,{source:'cancellation-persistence-error'});throw error;}
     try{
-      await persist();
       if(!supportsCancellation())fail('Cancellation support changed before dispatch; no cancellation was sent.',409);
       const currentBase=endpoint();
       if(!currentBase||currentBase!==base)fail('Restore the original AlphaFold3 backend before cancelling this job.',409);
-    }catch(error){job.cancellation={status:'not-dispatched',error:error.message};observeProviderReplay(workspace,job,{source:'cancellation-persistence-error'});throw error;}
+    }catch(error){
+      job.cancellation={status:'not-dispatched',error:error.message};
+      observeProviderReplay(workspace,job,{source:'cancellation-pre-dispatch-rejection'});
+      try{await persist();}catch(persistenceError){
+        // No HTTP was sent, but disk may still say requested. Keep that
+        // uncertainty explicit without replacing the original refusal.
+        job.cancellation.persistenceError={status:'unconfirmed',message:persistenceError.message,at:Date.now()};
+      }
+      throw error;
+    }
     try {
       const result=await jsonRequest(base+'/jobs/'+encodeURIComponent(job.remoteId)+'/cancel',{method:'POST',headers:adapterHeaders(),body:'{}'},fetcher);
       if(result?.id&&result.id!==job.remoteId)fail('Cancellation response refers to a different provider job.',502);

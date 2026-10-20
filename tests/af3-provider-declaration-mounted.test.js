@@ -83,3 +83,13 @@ test('shared native-input qualification blocks unsupported entities and declared
   await f.act(async()=>f.button('Export AlphaFold3 JSON').props.onClick());assert.equal(JSON.parse(f.exports[0].data).dialect,'alphafold3');assert.equal(f.calls.filter(call=>call.body).length,0);
  },{config:{...ready(),manifest:item.manifest}});
 });
+test('malformed or oversized configuration reason uses bounded neutral copy without changing consent or drafts',async()=>{
+ for(const reason of [{unexpected:'object'},['unexpected-array'],'x'.repeat(2001)])await panel(async f=>{
+  const provider=f.find(node=>node.props['aria-label']==='AF3 provider declaration');
+  assert.ok(text(provider).includes('Backend declaration details are unavailable. Offline preparation and export remain available.'));
+  assert.equal(f.button('Submit AlphaFold3 job').props.disabled,true,'Malformed explanatory copy never supplies consent');
+  assert.equal(f.find(node=>node.props.id==='af-sequence').props.value,'ACGT');assert.equal(f.find(node=>node.props.id==='af3-transmission-consent').props.checked,false);assert.equal(f.calls.filter(call=>call.body).length,0);
+  await f.act(async()=>f.find(node=>node.props.id==='af3-transmission-consent').props.onChange({target:{checked:true}}));
+  assert.equal(f.button('Submit AlphaFold3 job').props.disabled,false,'Presentation fallback does not redefine valid server readiness');
+ },{config:{...ready(),reason}});
+});

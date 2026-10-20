@@ -61,3 +61,31 @@ test('new cancellation requires captured AND current support, not unchanged mode
   workspace.alphafoldJobs.push({id:'unsupported-original',status:'running',remoteId:'other',backendKey:original.providerIdentity,providerContract:{...original.providerContract,manifest:{...original.manifest,cancellation:{supported:false}}}});
   await assert.rejects(cancelAlphaFoldJob(workspace,'unsupported-original',async()=>{},async()=>{calls++;}),error=>error.status===409);assert.equal(calls,1);
 }));
+test('post-persistence cancellation refusal is durably not-dispatched and reload can retry exactly once',async()=>configured(async()=>{
+  const original=alphaFoldConfig();let durable,calls=0,saves=0;
+  const workspace={id:crypto.randomUUID(),alphafoldJobs:[{id:'cancel-recheck',status:'running',remoteId:'original',backendKey:original.providerIdentity,providerContract:original.providerContract,input:{},createdAt:0}]};
+  const changed=manifest();changed.cancellation.supported=false;
+  await assert.rejects(cancelAlphaFoldJob(workspace,'cancel-recheck',async()=>{
+    saves++;durable=structuredClone(workspace);
+    if(saves===1){assert.equal(durable.alphafoldJobs[0].cancellation.status,'requested');process.env.BIOLENS_AF3_CAPABILITIES=JSON.stringify(changed);}
+  },async()=>{calls++;throw Error('Must not send cancellation');}),error=>error.status===409);
+  assert.equal(calls,0);assert.equal(saves,2);assert.equal(durable.alphafoldJobs[0].cancellation.status,'not-dispatched');
+  const reloaded=structuredClone(durable);process.env.BIOLENS_AF3_CAPABILITIES=JSON.stringify(manifest());
+  await cancelAlphaFoldJob(reloaded,'cancel-recheck',async()=>{durable=structuredClone(reloaded);},async()=>{calls++;return Response.json({status:'cancelled'});});
+  assert.equal(calls,1);assert.equal(durable.alphafoldJobs[0].status,'cancelled');assert.equal(durable.alphafoldJobs[0].cancellation.status,'confirmed');
+}));
+test('failed refusal persistence preserves primary rejection and reports uncertain durable cancellation state',async()=>configured(async()=>{
+  const original=alphaFoldConfig();let saves=0,calls=0,durable;
+  const workspace={id:crypto.randomUUID(),alphafoldJobs:[{id:'cancel-persist-failure',status:'running',remoteId:'original',backendKey:original.providerIdentity,providerContract:original.providerContract,input:{},createdAt:0}]};
+  await assert.rejects(cancelAlphaFoldJob(workspace,'cancel-persist-failure',async()=>{
+    saves++;if(saves===1){durable=structuredClone(workspace);delete process.env.BIOLENS_AF3_CAPABILITIES;}else throw Error('Fixture refusal-save failure');
+  },async()=>{calls++;}),error=>error.status===409&&/Cancellation support changed/.test(error.message));
+  assert.equal(calls,0);assert.equal(saves,2);assert.equal(durable.alphafoldJobs[0].cancellation.status,'requested');
+  assert.equal(workspace.alphafoldJobs[0].cancellation.status,'not-dispatched');assert.equal(workspace.alphafoldJobs[0].cancellation.persistenceError.status,'unconfirmed');
+}));
+test('initial cancellation persistence failure never claims a durable refusal repair or sends HTTP',async()=>configured(async()=>{
+  const original=alphaFoldConfig(),primary=Error('Fixture initial-save failure');let saves=0,calls=0;
+  const workspace={id:crypto.randomUUID(),alphafoldJobs:[{id:'cancel-initial-failure',status:'running',remoteId:'original',backendKey:original.providerIdentity,providerContract:original.providerContract,input:{},createdAt:0}]};
+  await assert.rejects(cancelAlphaFoldJob(workspace,'cancel-initial-failure',async()=>{saves++;throw primary;},async()=>{calls++;}),error=>error===primary);
+  assert.equal(saves,1);assert.equal(calls,0);assert.equal(workspace.alphafoldJobs[0].cancellation.status,'not-dispatched');assert.equal(workspace.alphafoldJobs[0].cancellation.persistenceError,undefined);
+}));
