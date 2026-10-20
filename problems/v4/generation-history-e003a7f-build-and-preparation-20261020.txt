@@ -1,0 +1,21 @@
+Generation history successor frozen verification — 2026-10-20
+
+Committed/pushed feature/v4-generation-history-followthrough:
+e003a7f32b142fa6886087ddc89071c0b5e9debe
+Separate checkout underproblems/v4; clean gitstatus before finalbuild.
+Original33PASS2mountedFAIL/35 retained; controlledWebLocks fixture + mountsettling
+fixes testenvironment only. Successor35PASS0FAIL381.7753ms:
+D:/BioLens-Verification-Archive/node/generation-history-focused-successor-adbeceb0e64d4061b97eb598516ada41/test.log
+Complete2527PASS0FAIL30611.8955ms, skipped/cancelled/todo0; dirtybuild9.29PASS:
+D:/BioLens-Verification-Archive/node/generation-history-standard-f6bda18990fa4290ab4fcfa003206ee6/test.log
+Same directory build.log. Actual cleancommit buildPASS9.39s:
+D:/BioLens-Verification-Archive/node/generation-history-e003a7f-clean-build-0917cc1c93094a4ea66064a7546458ff/build.log
+Assets index-BBf5pR7T.js,GenomeScene-DayXDZEC.js,import-worker-_CY4ygXw.js.
+Each rootserialized invocation fresh Dtemp and restored callerTEMP/TMP.
+
+Original preparation94936 confirmedLIVE, unique generation-history17-e003a7f-v1,
+profilegeneration-recovery17-v1. Expected691cases/172files full and17/9selected
+are predeclared, not yet actual discovery/plan/browser acceptance. Sourcefrozen;
+re-poll original handle, no restart due observationtimeout. Original3670browser
+15PASS2FAIL memberfixture setup and earlier0a9metrics failures remain preserved.
+No currentcandidate native/performance/scientific/human acceptance inferred.
