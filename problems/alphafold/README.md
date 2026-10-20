@@ -54,6 +54,35 @@ npm run dev
 
 Use your actual endpoint and credential; the example hostname is not a service. Keep credentials out of source control, exported workspaces and browser configuration. Restart BioLens after changing these environment variables. A trusted local adapter can use an HTTP loopback URL; use HTTPS for remote deployments. Do not expose an unauthenticated compute endpoint publicly.
 
+The URL alone no longer enables **new** submissions. Set `BIOLENS_AF3_CAPABILITIES` to a JSON declaration matching the installed adapter. Missing, malformed or unverified declarations disable new submissions, not offline export or tracking original jobs. For example, start with this deliberately **unverified** declaration and replace its identity, review date, supported entities and limits with facts verified against your actual installation:
+
+```powershell
+$env:BIOLENS_AF3_CAPABILITIES = @'
+{
+  "schema": "biolens-af3-provider-capabilities/1",
+  "provider": {"id": "replace-with-your-provider", "name": "Your adapter"},
+  "model": {"name": "AlphaFold3", "version": null},
+  "modelVersionStatus": "unknown",
+  "adapterVersion": "biolens-af3-http-jobs/1",
+  "input": {"dialect": "alphafold3", "versions": [1]},
+  "entities": ["protein"],
+  "limits": {"maxChains": 1, "maxTotalResidues": 1000, "maxResiduesPerChain": {"protein": 1000}},
+  "cancellation": {"supported": false},
+  "declaration": {
+    "source": "Replace with your installation documentation and access review",
+    "reviewedAt": "2026-10-20T00:00:00.000Z",
+    "accessAndLicense": "unverified"
+  }
+}
+'@
+```
+
+These example limits are not claims about AlphaFold3 capacity or your GPU. Declare only supported chain types (`protein`, `dna`, `rna`), with one per-chain limit for each declared type. The declaration is bounded to 16 KiB, 26 chains and 100,000 total residues; an operator may specify lower limits. Use a known model version with `modelVersionStatus: "declared"`, or retain `version: null` and `"unknown"`; BioLens does not independently verify the installed model. Set `accessAndLicense` to `"operator-confirmed"` only after confirming authorization and applicable terms yourself. This is an operator attestation, not a license grant. Restart the server after configuring the declaration, then review it in the panel before consenting.
+
+BioLens validates the draft against that declaration and pins its provider identity and contract hash to consent and automatic-policy authorization. A changed declaration requires fresh review; it does not silently reauthorize or resubmit. Direct BioLens API callers must include the current `providerIdentity` and `providerContractHash` alongside `input` and consent in a new job request. Those fields belong to the BioLens request, **not** the native AlphaFold3 file or the adapter's HTTP input below. Saved jobs retain their original declaration; historical jobs without one remain explicitly unrecorded rather than inheriting today's settings. Metadata export can include that provenance, while native JSON export remains portable and does not require backend readiness.
+
+Declare cancellation support only if the adapter implements `POST /jobs/:id/cancel` with a normal job-status response. `BIOLENS_AF3_CANCEL_SUPPORTED=true` is the separate compatibility setting for legacy jobs without a captured declaration; it does not enable new-submission readiness or override a new job's captured cancellation support.
+
 `BIOLENS_AF3_URL` names a **custom adapter**, not the AlphaFold Database API, AlphaFold Server website, or an arbitrary provider's incompatible API. BioLens forwards the configured token as `Authorization: Bearer <token>`. Submission requires an explicit user action acknowledging that the submitted sequence leaves the browser and may leave the machine, incur costs, or be retained by the provider. Looking up database predictions does not imply permission to submit workspace sequences.
 
 The adapter contract is deliberately small:
