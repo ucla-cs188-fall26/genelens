@@ -1,0 +1,26 @@
+Canonical51 retained-prefix source and inspection checkpoint, 2026-10-20
+
+Optional canonical51 request profile added to existing local inspection driver.
+Historical HGDP00855 default remains unchanged; no metadata reads in default.
+The new profile verifies original metadata SHA/68627bytes/schema and every
+62-row literal candidate membership/label against SHA-bound source authority,
+then selects exactly51 literal HGDP[0-9]{5} IDs. No inferred alias substitution,
+quality/relationship filtering, donor-independence or intake authority.
+Existing source manifest/prefix pins, exclusive output, and IO bounds preserved.
+Two reviewed exact authority EOL byte representations accepted, not normalized.
+
+Root fully read driver/test diff and verified current requestplan source hash.
+Synthetic driver tests9PASS0.050s, no retained data opened by those tests:
+D:/BioLens-Verification-Archive/audits/hgdp-canonical51-pure-2136fc10cc2346518cecd915a9b1e5f4/test.log
+
+Root actual bounded local-only canonical51 inspection CLOSED0:
+record-parsed,1row,4151header samples, missingRequestedIds[] (all51 present).
+ReceiptSHA54d495c3b3d3fece7a65fd8e83ccbea72db4c16437e29d0a736906130fb92646
+D:/BioLens-Verification-Archive/audits/hgdp-canonical51-first-gt-d41f7d0e53cf4271940c7c80e19eaef8/inspection.json
+No network/new acquisition. Same retained first chr22 row FILTER=AC0; not a
+marker-aligned ancestry panel or proof of quality, independence or eligibility.
+Receipt explicitly donorIdentitiesVerified=false, eligibilityAssessed=false,
+fitApproved=false, sourceAssemblyVerified=false, scientificAcceptance=false.
+Original Native TEST1 shortage, mapping/license HOLD and calibration gates remain.
+Executions root-serialized after original browser65379 terminal, fresh D: TEMP/TMP
+finally restored. Source remains distinct from production application candidate.
