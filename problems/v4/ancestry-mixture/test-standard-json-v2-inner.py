@@ -182,4 +182,106 @@ class InnerTests(unittest.TestCase):
             self.assertFalse((f.directory/'sidecar.json').exists());self.assertFalse((f.directory/'completed.json').exists())
 
 
+class InventoriedInnerTests(unittest.TestCase):
+    def fixture(self,directory):
+        f=Fixture(directory);root=Path(directory)/'graph';root.mkdir()
+        for role,name in (('storedGraph','evidence-graph.json.gz'),('completed','completed.json'),('sentinel','failure-or-incomplete.json')):
+            original=Path(f.authority['inputs'][role]['path']);target=root/name;original.rename(target);f.authority['inputs'][role]['path']=str(target)
+        inventory=load('standard-json-v2-graph-inventory.py','_biolens_standard_json_v2_graph_inventory')
+        retained={**sources,**{role:Path(__file__).with_name(inner.INVENTORY_SOURCE_FILES[role]).read_bytes() for role in ('bootstrap','inventory')}}
+        f.codec.budget.reserve(sum(4*len(retained[role])+1 for role in ('bootstrap','inventory')))
+        f.authority.update(schema=inner.INVENTORY_SCHEMA,inventoryAuthority={'evidenceMode':'SIMULATED','directory':str(root)},sourcePins={role:pin(raw) for role,raw in retained.items()})
+        f.kwargs.update(retained_sources=retained,inventory_module=inventory)
+        return f,root,inventory
+
+    def test_schema3_success_retains_nine_pins_and_truthful_gates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            f,root,inventory=self.fixture(directory)
+            with mock.patch.object(inventory,'recheck_graph_inventory',wraps=inventory.recheck_graph_inventory) as recheck:
+                receipt=f.run()
+            self.assertEqual(recheck.call_count,2);self.assertEqual(receipt['scope'],'INNER_WITH_INVENTORY')
+            self.assertTrue(receipt['directoryInventoryGatePassed']);self.assertFalse(receipt['bootstrapSourceGatePassed']);self.assertFalse(receipt['externalExecutionAndPrepaymentProved']);self.assertFalse(receipt['scientificAcceptance'])
+            self.assertEqual(set(receipt['sourcePins']),set(inner.INVENTORY_SOURCE_FILES));self.assertEqual(receipt['inventory']['names'],list(inventory.NAMES))
+            self.assertEqual(json.loads((f.directory/'completed.json').read_bytes()),receipt)
+
+    def test_inventory_inspection_precedes_any_payload_read(self):
+        with tempfile.TemporaryDirectory() as directory:
+            f,root,_=self.fixture(directory);(root/'failed.json').write_bytes(b'unknown')
+            with mock.patch.object(modules['reader'],'read_pinned_bytes',side_effect=AssertionError('No payload before inventory')):
+                with self.assertRaises(ValueError):f.run()
+            self.assertFalse((f.directory/'completed.json').exists())
+
+    def test_changed_inventory_during_inputs_and_before_completion_fails_closed(self):
+        for late in (False,True):
+            with tempfile.TemporaryDirectory() as directory:
+                f,root,_=self.fixture(directory)
+                if late:
+                    original=f.output.publish
+                    def publish(name,payload):
+                        result=original(name,payload)
+                        if name=='sidecar.json':(root/'unexpected').write_bytes(b'x')
+                        return result
+                    context=mock.patch.object(f.output,'publish',side_effect=publish)
+                else:
+                    original=modules['reader'].read_pinned_bytes
+                    def read(path,*args,**kwargs):
+                        value=original(path,*args,**kwargs)
+                        if Path(path).name=='evidence-graph.json.gz':(root/'completed.json').unlink()
+                        return value
+                    context=mock.patch.object(modules['reader'],'read_pinned_bytes',side_effect=read)
+                with context:
+                    with self.assertRaises(ValueError):f.run()
+                self.assertFalse((f.directory/'completed.json').exists());self.assertTrue(f.codec.budget.failed)
+                if late:self.assertTrue((f.directory/'sidecar.json').exists())
+
+    def test_inventory_capability_cache_and_child_paths_are_strict(self):
+        for fault in ('cache','path','foreign-codec'):
+            with tempfile.TemporaryDirectory() as directory:
+                f,root,inventory=self.fixture(directory)
+                if fault=='cache':context=mock.patch.dict(sys.modules,{'_biolens_standard_json_v2_graph_inventory':object()})
+                elif fault=='path':
+                    f.authority['inputs']['storedGraph']['path']=str(root/'wrong.gz');context=mock.patch.object(modules['reader'],'read_pinned_bytes',side_effect=AssertionError('No invalid path read'))
+                else:
+                    foreign=resource.create_resource_codec();snapshot=inventory.inspect_graph_inventory(f.authority['inventoryAuthority'],foreign)
+                    context=mock.patch.object(inventory,'inspect_graph_inventory',return_value=snapshot)
+                with context:
+                    with self.assertRaises(ValueError):f.run()
+                self.assertFalse((f.directory/'completed.json').exists())
+
+    def test_final_recheck_budget_is_not_free(self):
+        with tempfile.TemporaryDirectory() as directory:
+            f,root,_=self.fixture(directory);original=f.output.publish
+            def publish(name,payload):
+                result=original(name,payload)
+                if name=='sidecar.json':f.codec.budget.reserve(f.codec.budget.limit-f.codec.budget.used)
+                return result
+            with mock.patch.object(f.output,'publish',side_effect=publish):
+                with self.assertRaises(ValueError):f.run()
+            self.assertEqual(f.codec.budget.used,f.codec.budget.limit);self.assertTrue(f.codec.budget.failed)
+            self.assertTrue((f.directory/'sidecar.json').exists());self.assertFalse((f.directory/'completed.json').exists());self.assertTrue((f.directory/'failed.json').exists())
+
+    def test_reparse_at_final_guard_cannot_publish_completion(self):
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as directory:
+            f,root,_=self.fixture(directory);original=f.output.publish;lstat=Path.lstat;late=False
+            def publish(name,payload):
+                nonlocal late
+                result=original(name,payload)
+                if name=='sidecar.json':late=True
+                return result
+            def info(path):
+                value=lstat(path)
+                if late and path==root/'completed.json':
+                    fields={key:getattr(value,key) for key in dir(value) if key.startswith('st_')};fields['st_file_attributes']=1024;return SimpleNamespace(**fields)
+                return value
+            with mock.patch.object(f.output,'publish',side_effect=publish),mock.patch.object(Path,'lstat',info):
+                with self.assertRaises(ValueError):f.run()
+            self.assertFalse((f.directory/'completed.json').exists());self.assertTrue((f.directory/'sidecar.json').exists())
+
+    def test_schema2_rejects_inventory_capability_without_upgrading_contract(self):
+        with tempfile.TemporaryDirectory() as directory:
+            f=Fixture(directory);f.kwargs['inventory_module']=load('standard-json-v2-graph-inventory.py','_biolens_standard_json_v2_graph_inventory')
+            with self.assertRaisesRegex(ValueError,'Schema2'):f.run()
+            self.assertFalse((f.directory/'completed.json').exists())
+
 if __name__ == '__main__': unittest.main()

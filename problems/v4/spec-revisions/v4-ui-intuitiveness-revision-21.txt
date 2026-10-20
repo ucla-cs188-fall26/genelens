@@ -1,0 +1,96 @@
+BioLens v4 UI intuitiveness revision21 — ROOT-REVIEWED ADDENDUM / NOT ACCEPTANCE
+2026-10-19. Root reviewed; governing v4 is unchanged.
+
+Authority and scope
+Inherit specs/v4/biolens-automation-and-layout-spec-v4.txt, all27 workflows,
+AC01–AC44, LAY01–LAY10, revisions01–20/addenda and applicable v2/v3 unchanged.
+This clarifies AUT09–11/24/26, LAY04–08 and AC10/30/32/35–38/43 from concrete
+interaction findings. No criterion is renumbered, removed or weakened. The actual
+mobile3D75% criterion, all24 atlas native target checks, scientific/source/license
+limits, minimum-hardware measurement and physical touch/AT/IME/pilot gates remain.
+No real-user study or blanket intuitive-UI claim is inferred from code/tests.
+
+Evidence and limits
+Immutable repairs66-57b4a93-v1 browser log reports58PASS8FAIL: four first-use
+cases and four short exact-tools paths. Desktop/760 Immersive evidence exposed
+the absolute modebar under/over header/scene; short fixtures also queried controls
+now deliberately inside Scene controls or awaited a spatial caption retracted
+at short height. Root separately reported launcher exit1 with interrupted cleanup
+from a warning-host pipe error. Browser summary is not a clean audited capture;
+the original evidence remains unchanged. Successor static/presenter repairs are
+not verified by that older browser result.
+
+Separate SOURCE findings: the short HUD accurately named pin/highlight/text while
+toolbar copy said Object Mode; destination callbacks changed background panels
+without releasing the Scene controls modal; retained Undo/Redo/bookmark commands
+could adopt the current workspace at invocation instead of the rendered owner.
+These are code-backed causes, not additional executed browser reproductions.
+
+Proposed derived contracts
+
+1 Deliberate destination actions complete their presentation handoff.
+From Scene controls, opening the conventional dock, inspector, workspace sidebar,
+history or track view invokes the existing command and reveals its destination
+without an extra unexplained Close step. The current modal session may close;
+a newer dialog opened by that callback must not close. Retained callbacks from
+an obsolete session cannot dispatch or dismiss a reopened same-name session.
+Mode choice, zoom, framing, rotation and metadata Retry may remain within the
+dialog; Metadata details may deliberately replace it. All existing permissions,
+busy/replay/graphics restrictions and pending data ownership still apply.
+No second command implementation, presentation store or hidden submission is
+introduced. Normal destination focus must remain usable without stealing an
+unrelated preparation's editor focus or clearing its content.
+
+2 One active tool has one truthful human-readable identity.
+Short HUD and toolbar describe the same canonical tool: Selecting DNA/base snap,
+Highlight interval, Pin between bases, Anchored text, Free-form annotation or
+View sketch/camera attached as appropriate. Object Mode is not a fallback label
+for a known annotation tool. A shared pure formatter may supply copy, but must
+not become another tool-state/permission owner. Existing tool IDs, pressed states,
+callbacks, keyboard commands and safe unknown-mode fallback remain intact.
+
+3 Real scene geometry and actual pointer ownership remain acceptance authority.
+Reserved chrome must occupy normal flow rather than cover targets beneath the
+header or scene. The same scene rectangle owns Canvas/HTML/picking/overlays/lens
+and popup coordinates; responsive changes do not remount the editor or discard
+drafts. Retain revision20's75% ordinary-mobile criterion, original24 center-hit
+checks and ordinary chr17 inspect action. Full atlas meaning remains reachable
+through the deliberate canonical controls when spatial captions retract.
+Do not force clicks, click hidden shelf controls, fake wrapper measurements,
+remove assertions, relax deadlines or interpret fixture helper cleanup as proof
+that the application itself handed off. A native destination click must verify
+automatic modal closure before any helper cleanup, and verify the actual target.
+
+4 A retained command cannot adopt a different workspace or revived history.
+Undo/Redo, bookmark save/selection, conflict commands and related presentation
+actions retain their original rendered workspace/actor and appropriate committed
+history/lifetime authority before dispatch, after queue waiting and at UI result
+publication. A→B or A→B→A/history ABA must not retarget an old callback to B or
+silently revive it. Compare canonical current ownership, not a fresh identity
+captured from whatever document happens to be current at invocation.
+Preserve legitimate same-owner commands and already-issued original operations:
+retiring a UI caller does not cancel, reshape, duplicate or replay a durable
+request. Original journal/transport reconciliation remains authoritative; stale
+notices, field clears, modal dismissal and focus changes are independently fenced.
+
+5 Evidence tiers remain explicit.
+Source inspection establishes a causal hypothesis/implemented guard; static or
+actual-body/presenter tests establish their bounded exercised behavior; only a
+fresh immutable browser run establishes its exact native scenario. Host reporting
+failure is neither UI success nor successful cleanup. New fixture routes must
+follow ordinary visible controls and preserve scientific/DNA/draft/operation-ID
+invariants. Desired panel sizes can persist while a short embedded presentation
+uses canonical dialog bounds, but original exact size must return at full size.
+None of these checks proves scientific validity, OS clipboard/physical assistive
+technology behavior, minimum-device performance or participant comprehension.
+
+Current source references / verification still open
+See scene-mode-copy-parity-source-checkpoint-20261019.txt,
+scene-controls-destination-handoff-checkpoint-20261019.txt,
+immersive-modebar-reserved-flow-checkpoint-20261019.txt,
+short-scene-controls-native-route-migration-checkpoint-20261019.txt and
+undo-rendered-owner-review-checkpoint-20261019.txt under problems/v4.
+Relevant tests include actual App handoff/modal-session cases, per-mode HUD/
+toolbar cases, revision-command owner/ABA cases, and unforced native popup/
+exact-tools fixture paths. Successor full integration/build/native outcomes must
+be recorded separately by root; no new execution was performed for this proposal.

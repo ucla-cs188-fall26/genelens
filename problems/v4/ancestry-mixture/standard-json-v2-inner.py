@@ -1,7 +1,8 @@
 """Pure capability orchestration. NOT a bootstrap, CLI, actual authority or GO.
 
-Executing-byte/source-read accounting, exact directory inventory and the owned
-supervisor remain external unresolved gates. No local source loader is used.
+Executing-byte/source-read proof and the owned supervisor remain external gates.
+Schema3 explicitly observes directory inventory; schema2 does not. No local
+source loader or actual metadata-entry authority is supplied here.
 """
 import hashlib
 import os
@@ -10,6 +11,7 @@ import sys
 from types import ModuleType
 
 SCHEMA = 'biolens-technical-candidate-inner-authority/2'
+INVENTORY_SCHEMA = 'biolens-technical-candidate-inner-authority/3'
 PROFILE = 'candidate-standard-json-v2'
 LIMIT = 4*1024*1024
 AUTHORITY_LIMIT = 16384
@@ -23,6 +25,7 @@ SOURCE_FILES = {
     'join': 'join-technical-source-lines.py',
     'inner': 'standard-json-v2-inner.py',
 }
+INVENTORY_SOURCE_FILES = {**SOURCE_FILES, 'bootstrap': 'standard-json-v2-bootstrap.py', 'inventory': 'standard-json-v2-graph-inventory.py'}
 COUNTS = dict(zip(('vcf-source', 'sample-metadata', 'base-panel', 'sgdp-original', 'public-anchor-representation'), (4151, 4151, 2504, 344, 278)))
 PAIRS = [dict(inspectionField='SAMPLE_NAME', targetNamespace=namespace, targetField=field)
          for namespace, field in zip(COUNTS, ('sourceSampleId', 'sourceSampleId', '0', 'SGDP_ID', 'anchorId'))]
@@ -57,6 +60,11 @@ def _check_bytes(raw, pin, codec):
     if type(raw) is not bytes or len(raw) != pin['bytes'] or _hash(raw, codec) != pin['sha256']:
         raise ValueError('Exact immutable bytes/pin mismatch')
 
+def _inventory_capability(module):
+    expected=os.path.join(os.path.dirname(os.path.abspath(__file__)),INVENTORY_SOURCE_FILES['inventory'])
+    if type(module) is not ModuleType or sys.modules.get('_biolens_standard_json_v2_graph_inventory') is not module or os.path.normcase(os.path.abspath(getattr(module,'__file__',''))) != os.path.normcase(expected):
+        raise ValueError('Exact canonical inventory module capability required')
+
 
 def _bundle(modules, codec, output):
     if type(modules) is not dict or set(modules) != set(SOURCE_FILES)-{'inner'}:
@@ -78,7 +86,7 @@ def _bundle(modules, codec, output):
         raise ValueError('Existing exclusive output on the same codec required')
 
 
-def run_inner(*, authority_raw, projection_authority_raw, retained_sources, modules, codec, output):
+def run_inner(*, authority_raw, projection_authority_raw, retained_sources, modules, codec, output, inventory_module=None):
     """Run only with externally prepared canonical capabilities.
 
     No source exec/read, path discovery, network, subprocess, fallback or default
@@ -93,9 +101,18 @@ def run_inner(*, authority_raw, projection_authority_raw, retained_sources, modu
             raise ValueError('Bounded explicit NEW authority bytes required')
         projector, join = modules['projector'], modules['join']
         authority = projector.decode(authority_raw, codec)
-        _keys(authority, ('schema', 'evidenceMode', 'inputs', 'sourcePins', 'projectionAuthority', 'derivationPolicy', 'joinAuthority', 'expected', 'projectionLimit', 'publicationLimit'), 'NEW inner authority schema')
-        if authority['schema'] != SCHEMA or authority['evidenceMode'] not in ('SIMULATED', 'ROOT_REVIEWED_METADATA') or authority['derivationPolicy'] != DERIVATION:
+        inventoried = type(authority) is dict and authority.get('schema') == INVENTORY_SCHEMA
+        fields = ('schema', 'evidenceMode', 'inputs', 'sourcePins', 'projectionAuthority', 'derivationPolicy', 'joinAuthority', 'expected', 'projectionLimit', 'publicationLimit')
+        _keys(authority, fields + (('inventoryAuthority',) if inventoried else ()), 'NEW inner authority schema')
+        if authority['schema'] not in (SCHEMA, INVENTORY_SCHEMA) or authority['evidenceMode'] not in ('SIMULATED', 'ROOT_REVIEWED_METADATA') or authority['derivationPolicy'] != DERIVATION:
             raise ValueError('Explicit NEW derivation policy required')
+        if inventoried:
+            _inventory_capability(inventory_module)
+            _keys(authority['inventoryAuthority'], ('evidenceMode','directory'), 'Explicit inventory authority')
+            if authority['inventoryAuthority']['evidenceMode'] != authority['evidenceMode']:
+                raise ValueError('Inventory evidence mode disagreement')
+        elif inventory_module is not None:
+            raise ValueError('Schema2 does not accept an inventory capability')
         for field in ('projectionLimit', 'publicationLimit'):
             if type(authority[field]) is not int or not 16384 < authority[field] <= LIMIT:
                 raise ValueError('Lower-only four MiB ceiling')
@@ -124,9 +141,16 @@ def run_inner(*, authority_raw, projection_authority_raw, retained_sources, modu
             raise ValueError('Inspection authority pin disagreement')
         if authority['evidenceMode'] == 'ROOT_REVIEWED_METADATA' and authority['inputs'] != ACTUAL_INPUTS:
             raise ValueError('Only exact root-reviewed retained input identities')
+        if inventoried:
+            directory=authority['inventoryAuthority']['directory']
+            if type(directory) is not str: raise ValueError('Fixed inventory directory')
+            for role,name in (('storedGraph','evidence-graph.json.gz'),('completed','completed.json'),('sentinel','failure-or-incomplete.json')):
+                if os.path.normcase(os.path.abspath(authority['inputs'][role]['path'])) != os.path.normcase(os.path.abspath(os.path.join(directory,name))):
+                    raise ValueError('Graph inputs must be exact inventory children')
         stage = 'source'
-        _keys(retained_sources, SOURCE_FILES, 'Exact retained source roles')
-        _keys(authority['sourcePins'], SOURCE_FILES, 'Exact reviewed source pins')
+        source_files=INVENTORY_SOURCE_FILES if inventoried else SOURCE_FILES
+        _keys(retained_sources, source_files, 'Exact retained source roles')
+        _keys(authority['sourcePins'], source_files, 'Exact reviewed source pins')
         for role, raw in retained_sources.items():
             if type(raw) is not bytes or len(raw) > 65536: raise ValueError('Retained fixed source bound')
             _check_bytes(raw, authority['sourcePins'][role], codec)
@@ -141,6 +165,8 @@ def run_inner(*, authority_raw, projection_authority_raw, retained_sources, modu
             raise ValueError('Projection authority scope disagreement')
         stage = 'input'
         inputs = authority['inputs']
+        if inventoried: _inventory_capability(inventory_module)
+        inventory_snapshot=inventory_module.inspect_graph_inventory(authority['inventoryAuthority'],codec) if inventoried else None
         def read(role):
             spec = inputs[role]
             return modules['reader'].read_pinned_bytes(spec['path'], spec['pin'], codec)
@@ -173,6 +199,9 @@ def run_inner(*, authority_raw, projection_authority_raw, retained_sources, modu
         inspected = join.bounded_json(inspection_raw, resource_codec=codec)
         inspected = inspected['result'] if authority['evidenceMode'] == 'ROOT_REVIEWED_METADATA' else inspected
         if len(inspected['technicalGroups']) != expected['groups']: raise ValueError('Complete technical group census')
+        if inventoried:
+            _inventory_capability(inventory_module)
+            inventory_module.recheck_graph_inventory(inventory_snapshot,codec)
         stage = 'output'
         sidecar_raw = join.encode(result, codec)  # final publication is another full charge
         sidecar_pin = {'bytes': len(sidecar_raw), 'sha256': _hash(sidecar_raw, codec)}
@@ -183,12 +212,23 @@ def run_inner(*, authority_raw, projection_authority_raw, retained_sources, modu
                    'authoritySha256': _hash(authority_raw, codec), 'sourcePins': authority['sourcePins'],
                    'logicalBuffersBeforeReceiptEncoding': {'used': codec.budget.used, 'secondaryUsed': codec.budget.secondary_used, 'limit': codec.budget.limit, 'secondaryLimit': codec.budget.secondary_limit},
                    'counts': expected, 'claims': result['claims']}
+        if inventoried:
+            receipt.update(scope='INNER_WITH_INVENTORY', directoryInventoryGatePassed=True,
+                           externalExecutionAndPrepaymentProved=False,
+                           inventory={'directory': inventory_snapshot.directory, 'names': list(inventory_module.NAMES),
+                                      'namesSha256': inventory_snapshot.names_sha256,
+                                      'sourcePin': authority['sourcePins']['inventory'],
+                                      'checks': ['before-inputs','after-inputs','before-completion'],
+                                      'proof': 'OBSERVATIONAL_NOT_ATOMIC_OR_CONTENT_PIN'})
         incomplete_raw = projector.encode({'status': 'incomplete', 'scope': 'INNER_ONLY', 'scientificAcceptance': False}, codec)
         receipt_raw = projector.encode(receipt, codec)
         if len(sidecar_raw)+len(incomplete_raw)+len(receipt_raw) > authority['publicationLimit']-16384-output.publication.success_used:
             raise ValueError('Aggregate publication plus failure headroom')
         _bundle(modules, codec, output)
         for name, payload in (('incomplete.json', incomplete_raw), ('sidecar.json', sidecar_raw), ('completed.json', receipt_raw)):
+            if inventoried and name == 'completed.json':
+                _inventory_capability(inventory_module)
+                inventory_module.recheck_graph_inventory(inventory_snapshot,codec)
             if not output.publish(name, payload): raise ValueError('Exclusive publication did not complete')
         return receipt
     except Exception as error:

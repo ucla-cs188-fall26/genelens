@@ -1,0 +1,71 @@
+Inventory/inner capability integration proposal ONLY
+No executable changes, actual data reads, entry/default authority, prefix or GO.
+
+Compatibility
+Keep run_inner existing schema/2 path unchanged: six module capabilities, seven
+retained sources, INNER_ONLY receipt, directoryInventoryGatePassed:false and
+bootstrapSourceGatePassed:false. Existing8 synthetic cases retain exact contract.
+Add optional inventory_module=None keyword. Its use requires NEW authority schema
+biolens-technical-candidate-inner-authority/3; schema/2 rejects nonnull capability.
+Schema/3 requires explicit capability and new inventoryAuthority exact keys
+evidenceMode/directory. EvidenceMode equals enclosing authority. ROOT mode accepts
+only existing fixed approved graph directory; SIMULATED permits bounded tempdir.
+storedGraph/completed/sentinel paths must be its exact direct children, no aliases
+or traversal. Inspection remains independently pinned outside that inventory.
+
+Source identity
+Schema/3 sourcePins/retained_sources exact nine roles: original seven plus bootstrap
+and inventory. All bounded raw source bytes verified by same codec/hash charging.
+Inventory capability must be exact module object under canonical fixed cache name
+_biolens_standard_json_v2_graph_inventory and fixed sibling filename. No loader,
+fallback cache import, input-selected source or private codec. Bootstrap source
+pin retained as provenance, NOT proof trusted prefix executed those bytes. Existing
+six-module bundle remains unchanged; inventory separately returned by bootstrap.
+
+Ordering and ownership
+1 Validate schema/source pins/capability/authority before any graph payload read.
+2 Call inventory.inspect_graph_inventory(explicit authority, SAME codec), retaining
+   original issued frozen snapshot. No caller-supplied serialized snapshot accepted.
+3 Existing marker/pinned graph/gzip/inspection/projector/join path remains intact.
+4 Fully charged inventory.recheck_graph_inventory(snapshot, SAME codec) after all
+   input processing, before receipt construction. Content hashes remain existing
+   pinned reader's obligation; inventory names hash is NOT content proof.
+5 Separately charged output encoding, aggregate cap and incomplete+sidecar writes.
+6 Fully charged second recheck immediately before output.publish(completed.json).
+   No await/arbitrary callback between successful guard and completion invocation.
+   Failure means no completed publication; retain earlier outputs/failed template.
+   Never open/overwrite an already published completion to change gate claims.
+
+Receipt
+Schema/3 scope INNER_WITH_INVENTORY, directoryInventoryGatePassed:true only on path
+whose successful publication follows final guard. Include inventory schema/mode/
+directory/exact names/name-set digest/source pin and observational checks-before-
+reads/after-inputs/before-completion declaration. Reuse validated snapshot names;
+do not expose raw filesystem identities as donor evidence or pretend hostile-FS
+atomicity. Full nine source pins retained. bootstrapSourceGatePassed:false and
+externalExecutionAndPrepaymentProved:false remain. Trusted prefix/source execution,
+outer lifetime, actual corpus fit and separate actual invocation GO still absent.
+Every scientific claim remains false and all11428/780x5 records preserved.
+
+Accounting/failure
+Inspect plus TWO complete rechecks each charge dynamic path/ancestor/name/snapshot/
+hash allowances on original cumulative128/36 lower-only ledger, no reuse/refund.
+Additional receipt metadata encoded/precharged through existing codec;4MiB aggregate
+publication minus16KiB failure reserve unchanged. Budget exhaustion at final guard
+poisons same codec, fixed preencoded graph/input-stage failure code (choose root
+reviewed existing stage; no dynamic diagnostics or new failure catalog needed).
+No claim that snapshot object/stat/scandir internals fit RSS. Inventory proof is
+observational and can detect changes; cannot certify a hostile race-free filesystem.
+
+Required generated regression source before root execution
+Schema/2 byte-equivalence/old8cases unchanged; schema/3 exact9source provenance and
+inspect-before-read; successful final guard order; graph directory added/missing/
+reparse/changed while reading or processing; mutation on sidecar publication makes
+last guard reject with sidecar retained/no completed; unavailable cache/foreign
+codec/unknown capability rejects; same ledger charges each repeated scan; lower
+secondary budget exhaustion at last guard preserves failure allowance; false
+bootstrap/scientific flags maintained. No actual datasets or actual authority.
+
+Status: root approval required before source implementation. This proposal closes
+inventory composition ordering only; not a bootstrap/actual entry/supervisor design
+acceptance or a posthoc upgrade of existing INNER_ONLY receipts.

@@ -1,0 +1,41 @@
+Additive schema3 inventory/inner integration SOURCE FREEZE
+Original8 inner methods retained unchanged;7 new methods UNRUN. No actual data,
+runtime/tests/network/entry/prefix/supervisor/default authority or commits by author.
+
+run_inner optional inventory_module requires NEW authority schema/3, exact9 source
+pins/retainedbytes and explicit inventoryAuthority. Schema/2 rejects capability,
+retains original7source/sixmodule contract and INNER_ONLY falsegate receipt.
+New authority validates graph3 paths as exact inventory children. Inventory module
+fixed sibling path/canonical cache identity checked initially and before every
+inspect/recheck. Same original codec used; private issued snapshot held by inner.
+
+Order: source/authority/pins -> charged inspect BEFORE any payload read -> existing
+marker/pinned graph/gzip/projection/join -> fully charged recheck afterinputwork ->
+charged receipt+sidecar encoding/capcheck -> incomplete+sidecar publication ->
+fully charged final recheck immediately BEFORE completed publication. Failures
+poison SAMEcodec and fixed precharged existingstage catalog. Earlier artifacts
+retained, no completed overwrite or outer after-the-fact gate upgrades.
+
+Schema3 completedreceipt INNER_WITH_INVENTORY carries inventoryname digest/pin,
+exactnames/directory/checkphases and observational-not-atomic/contentpin label;
+directoryInventoryGatePassed true only on that guarded publication path.
+bootstrapSourceGatePassed false, externalExecutionAndPrepaymentProved false and
+allscientificclaims false. Nine retainedsourcepins are NOT executingbyte proof.
+No cap changed: all scans cumulative lower128/36 ledger, receipt buffers separately
+encoded and included existing4MiB aggregate minus16KiB failureheadroom.
+
+New7methods: successninepins/falsebootstrap+science/tworechecks; initialscanblocks
+payloadreads; missingduringinputs+excessaftersidecar blockcompletion; foreigncache/
+childpath/codec refusal; lastguardbudgetfailure with retainedsidecar/fixedfailure;
+finalreparse refusal; schema2 rejects newcapability. All generated temporarydata.
+Root should run test-standard-json-v2-inner.py (15methods total) plus inventory9
+and bootstrap8 after serialized runtime release. Actual11428corpusfit remains
+unobserved; original8 fullscope synthetic test remains only synthetic evidence.
+
+SUBSEQUENT ROOT VERIFICATION (supersedes author UNRUN status only):
+python/post-repairs66-inventory-inner-focus1 actual nativeexit0 for all:
+inner15PASS2.872s,inventory9PASS.044s,bootstrap8PASS.458s. Fresh D TEMP/TMP
+restored finally; generated sources/directories/data only. Root read complete
+diff/tests; independent reviewer found no concrete sourceblocker. Docstring later
+clarifies schema3 observational inventory versus unresolved actual execution GO.
+No retained corpus, calibrated model, actual sourceexecution or entry acceptance.
