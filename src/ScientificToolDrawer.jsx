@@ -23,7 +23,7 @@ export default function ScientificToolDrawer({open,toolsWidth,shownPanel,onClose
       </Suspense>
     ) : shownPanel === 'training' ? (
       <Suspense fallback={<div className="loading-panel">Loading inverse design lab…</div>}>
-        <TrainingPanel mutationsAllowed={mutationsAllowed} key={keyedPanelIdentity} replaySnapshot={replaySnapshot}
+        <TrainingPanel userId={annotationUserId} mutationsAllowed={mutationsAllowed} key={keyedPanelIdentity} replaySnapshot={replaySnapshot}
           work={panelWorkspace} readOnly={readOnly} onError={onError} onCreate={onCreateSequence}/>
       </Suspense>
     ) : shownPanel === 'analysis' ? (

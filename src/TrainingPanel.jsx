@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import {
   BrainCircuit,
   Play,
@@ -23,7 +23,8 @@ import {applicationLineage} from '../shared/application-lineage.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
-export default function TrainingPanel({ work, onError, onCreate, readOnly = false, mutationsAllowed = true, replaySnapshot = null }) {
+import {readGenerationSubmission,readGenerationSubmissions,saveGenerationSubmission,prepareGenerationSubmission,executeGenerationSubmission,generationSubmissionRaw,reauthorizePreparedGeneration} from '../shared/generation-submission.js';
+export default function TrainingPanel({ work, userId, onError, onCreate, readOnly = false, mutationsAllowed = true, replaySnapshot = null }) {
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(work.id,!mutationBlocked);
   const field = (key, value) => useWorkspaceField(work.id, 'training'+(readOnly?':replay:'+replaySnapshot?.key:''), key, value);
@@ -47,6 +48,21 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
   const monitored = useWorkspaceJobs(work.id);
   const [trainingConsent,setTrainingConsent]=useState(false),[authorization,setAuthorization]=useState({trigger:'user'});
   const [generationAuthorization,setGenerationAuthorization]=useState({trigger:'user'});
+  const [generationRecovery,setGenerationRecovery]=useState(null),[generationMessage,setGenerationMessage]=useState(''),[generationInventory,setGenerationInventory]=useState([]);
+  const generationContext=useRef(null),generationFlight=useRef(null),generationIntent=useRef(0);
+  const generationInput={modelId,function:functionText,maxTokens:100,temperature};
+  const generationKey=JSON.stringify([userId,work.id,readOnly?replaySnapshot?.key:'live']);
+  useLayoutEffect(()=>{generationIntent.current++;const context={key:generationKey,input:canonicalInput(generationInput),allowed:!mutationBlocked};generationContext.current=context;return()=>{if(generationContext.current===context)generationContext.current=null;};},[generationKey,mutationBlocked,modelId,functionText,temperature,work.state.genome,work.state.chrom,work.state.start,work.state.sequence,work.state.sequenceRevision?.id]);
+  useEffect(()=>{
+    if(readOnly||!userId)return;
+    let active=true;const initialInput=canonicalInput(generationInput),intent=generationIntent.current;
+    try{
+      const records=readGenerationSubmissions({userId,workspaceId:work.id}),record=records.at(-1)||null;setGenerationInventory(records);setGenerationRecovery(record);
+      if(record&&record.status!=='prepared')executeGenerationSubmission(record,{request:api}).then(outcome=>{if(active&&outcome&&intent===generationIntent.current){setGenerationRecovery(outcome.record);if(generationContext.current?.key===generationKey&&generationContext.current.allowed&&generationContext.current.input===initialInput&&!generationFlight.current)setResult(outcome.result);setGenerationMessage('Original generation reconciled from its durable identity; no new computation submitted.');}}).catch(error=>{if(active&&intent===generationIntent.current)setGenerationMessage(error.message);});
+    }catch(error){setGenerationMessage(`Generation recovery unavailable: ${error.message}`);}
+    return()=>{active=false;};
+  },[generationKey]);
+  useEffect(()=>{if(!readOnly&&userId)try{setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));}catch{/* The recovery effect preserves and reports unrecognized raw storage. */}},[generationRecovery,generationKey]);
   const trainingSubmission=useSubmissionIdentity(work.id,'training');
   const models = readOnly ? work.state.models || [] : monitored.models;
   const [cancellingModel,setCancellingModel]=field('cancellingModel',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
@@ -102,23 +118,24 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
     if (mutationBlocked || pretrainedBusy || busy) return;
     const canSubmit=capturePermission();
     if(!canSubmit())return;
-    setBusy(true);
-    setResult(null);
+    if(generationFlight.current)return;
+    const capturedKey=generationKey,capturedInput=canonicalInput(generationInput),flight={},intent=++generationIntent.current;generationFlight.current=flight;
+    const owns=()=>intent===generationIntent.current&&generationContext.current?.key===capturedKey&&generationContext.current.allowed&&generationContext.current.input===capturedInput;
+    setBusy(true);setGenerationMessage('');
     try {
-      const input={
-          modelId,
-          function: functionText,
-          maxTokens: 100,
-          temperature,
-        };
-      const manifest=await createAnalysisRun({module:'function-to-DNA',input,state:work.state,modelVersion:modelId,outputType:'proposed-sequence'});
-      if(!canSubmit())return;
-      const generated=await api("/workspaces/" + work.id + "/generate",{...input,computation:{...generationAuthorization,requestId:manifest.id}});
-      setResult({...generated,manifest:finishRemoteAnalysisRun(manifest,'completed',generated)});
+      let record=readGenerationSubmission({userId,workspaceId:work.id},undefined,capturedInput);
+      if(!record||record.status==='acknowledged'){
+        record=await prepareGenerationSubmission({userId,workspaceId:work.id,input:generationInput,state:work.state,authorization:generationAuthorization});
+        if(!owns()||!canSubmit())return;
+        await saveGenerationSubmission(record);
+      }
+      if(owns()){setGenerationRecovery(record);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));}
+      const outcome=await executeGenerationSubmission(record,{request:api,allowSubmit:true,isCurrent:()=>owns()&&canSubmit()});
+      if(owns()&&outcome){setGenerationRecovery(outcome.record);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));setResult(outcome.result);setGenerationMessage('Generation acknowledged; the next explicit run can use a new identity.');}
     } catch (e) {
-      onError(e.message);
+      if(owns()){setGenerationMessage(e.message);onError(e.message);try{setGenerationRecovery(readGenerationSubmission({userId,workspaceId:work.id}));}catch{/* Original raw recovery remains untouched. */}}
     } finally {
-      setBusy(false);
+      if(generationFlight.current===flight){generationFlight.current=null;setBusy(false);}
     }
   }
   const active = models.some((m) => ["training", "loading", "cancelling"].includes(m.status));
@@ -334,6 +351,28 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
         </div>
       </div>
       <div className="generation-panel">
+        {!readOnly&&<button onClick={()=>{try{const raw=generationSubmissionRaw({userId,workspaceId:work.id});if(raw!==null)download('generation-original-recovery.json',raw);else setGenerationMessage('No local generation recovery record exists.');}catch(error){setGenerationMessage(error.message);}}}>Export original generation recovery</button>}
+        {generationMessage&&<p role="status">{generationMessage}</p>}
+        {generationRecovery&&<p role="status">Generation identity {generationRecovery.manifest.id} · {generationRecovery.status}. Unconfirmed retries reuse this original immutable input; reload only reconciles stored status.</p>}
+        {!readOnly&&generationInventory.length>0&&<details><summary>Original generation requests ({generationInventory.length}/32)</summary>
+          <p>Different inputs may prepare a separate request. Unresolved original identities are never discarded; the local inventory is limited to 32 requests / 1 MB. Export preserves the raw inventory, but does not silently free capacity or authorize another unresolved submission.</p>
+          {generationInventory.map(record=><div key={record.manifest.id}>
+            <span>{record.manifest.id} · {record.status} · {record.input.function}</span>
+            <button disabled={busy} onClick={()=>{generationIntent.current++;setGenerationRecovery(record);}}>Choose original request</button>
+            <button disabled={mutationBlocked||busy} onClick={()=>{generationIntent.current++;setModelId(record.input.modelId);setFunctionText(record.input.function);setTemperature(record.input.temperature);setGenerationRecovery(record);setGenerationMessage('Original inputs restored; no computation submitted.');}}>Restore original generation inputs</button>
+          </div>)}
+        </details>}
+        {generationRecovery?.status==='prepared'&&canonicalInput(generationRecovery.input)!==canonicalInput(generationInput)&&<p role="status">Restore original generation inputs before reauthorizing this prepared request. Current policy controls belong to the current editor input, not another request.</p>}
+        {generationRecovery?.status==='prepared'&&<button disabled={mutationBlocked||busy||canonicalInput(generationRecovery.input)!==canonicalInput(generationInput)} onClick={async()=>{
+          if(generationFlight.current)return;const context=generationContext.current;
+          if(!context?.allowed||context.input!==canonicalInput(generationRecovery.input)||context.input!==canonicalInput(generationInput)){setGenerationMessage('Restore original generation inputs before reauthorizing this prepared request.');return;}
+          const intent=++generationIntent.current,flight={};generationFlight.current=flight;setBusy(true);
+          try{const next=await reauthorizePreparedGeneration(generationRecovery,generationAuthorization,{request:api,isCurrent:()=>intent===generationIntent.current&&generationContext.current===context&&context?.allowed});if(intent===generationIntent.current){setGenerationRecovery(next);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));setGenerationMessage('Prepared request reauthorized after original ledger absence was checked. Its original identity is unchanged.');}}
+          catch(error){if(intent===generationIntent.current)setGenerationMessage(error.message);}finally{if(generationFlight.current===flight){generationFlight.current=null;setBusy(false);}}
+        }}>Reauthorize prepared generation with current policy</button>}
+        {generationRecovery&&<button disabled={mutationBlocked||busy} onClick={async()=>{
+          const context=generationContext.current,intent=++generationIntent.current;try{const outcome=await executeGenerationSubmission(generationRecovery,{request:api});if(intent===generationIntent.current&&generationContext.current===context&&context?.allowed&&outcome){setGenerationRecovery(outcome.record);setResult(outcome.result);setGenerationMessage('Original recorded generation inspected; no computation submitted.');}}catch(error){if(intent===generationIntent.current&&generationContext.current===context)setGenerationMessage(error.message);}
+        }}>Inspect original generation status</button>}
         <div className="panel-header">
           <h2>Generate a DNA candidate</h2>
           <Dna size={20} />
@@ -393,7 +432,7 @@ export default function TrainingPanel({ work, onError, onCreate, readOnly = fals
         {result && (
           <>
             <pre className="sequence-result">
-              {result.sequence ||
+              {result.sequence || result.error ||
                 "The model generated an end-of-sequence token."}
             </pre>
             <p className="assumption">{result.limitations}</p>

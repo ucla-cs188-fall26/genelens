@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 $tokens=$null;$parseErrors=$null
 $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'run-focused-regressions-frozen.ps1'),[ref]$tokens,[ref]$parseErrors)
 if($parseErrors.Count){throw 'Launcher source parse failed.'}
-foreach($name in @('Get-FocusedSelectionProfile','Assert-FocusedPreparedProfile','Assert-FocusedPlanHash')){
+foreach($name in @('Get-FocusedSelectionProfile','Assert-FocusedPreparedProfile','Assert-FocusedPlanHash','Assert-FocusedRepositoryRoot')){
  $definitions=@($ast.FindAll({param($node)$node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name},$true))
  if($definitions.Count -ne 1){throw "Expected one pure function: $name"}
  Invoke-Expression $definitions[0].Extent.Text
@@ -156,4 +156,37 @@ $plan=New-Plan $new;$plan.expectedDiscovery.caseCounts.'v4-annotation-endpoint-d
 Reject {Assert-FocusedPreparedProfile $plan $new} 'Changed file count accepted.'
 $plan=New-Plan $new;$plan.expectedDiscovery.caseCounts|Add-Member -NotePropertyName 'unreviewed.spec.js' -NotePropertyValue 0
 Reject {Assert-FocusedPreparedProfile $plan $new} 'Extra expected file accepted.'
+Assert-FocusedRepositoryRoot 'C:\checkout\isolated\' 'c:/checkout/isolated';$checks++
+Reject {Assert-FocusedRepositoryRoot 'C:\checkout\isolated\e2e' 'C:\checkout\isolated'} 'Nested checkout path accepted.'
+Reject {Assert-FocusedRepositoryRoot 'C:\checkout\isolated' 'C:\checkout\other'} 'Different git root accepted.'
+Reject {Assert-FocusedRepositoryRoot '' 'C:\checkout'} 'Missing repository identity accepted.'
+$completionCounts=[ordered]@{'v4-annotation-tombstone-restore.spec.js'=2;'v4-generation-lost-ack.spec.js'=2;'v4-orf-candidate-disclosure.spec.js'=2;'v4-mixed-resource-recovery.spec.js'=1;'v4-resolved-annotation-undo.spec.js'=2;'v4-project-annotation-manager-browse.spec.js'=2;'v4-training-history.spec.js'=2;'v4-evidence-retrieval-controls.spec.js'=2}
+foreach($profileName in @('completion15-v1','completion-performance1-v1')){
+ $completion=Get-FocusedSelectionProfile $profileName
+ $expectedCounts=if($profileName -ceq 'completion15-v1'){$completionCounts}else{[ordered]@{'v4-browser-benchmark.spec.js'=1}}
+ $expectedCases=if($profileName -ceq 'completion15-v1'){15}else{1}
+ Check ($completion.fullCases -eq 689 -and $completion.fullFiles -eq 171 -and $completion.selectedCases -eq $expectedCases) 'Completion census changed.'
+ Check (@(Compare-Object @($expectedCounts.Keys) @($completion.caseCounts.Keys) -CaseSensitive).Count -eq 0) 'Completion whole-file set changed.'
+ foreach($file in $expectedCounts.Keys){Check ($completion.caseCounts[$file] -eq $expectedCounts[$file]) "Completion whole-file count changed: $file"}
+ Check ((($completion.caseCounts.Values|Measure-Object -Sum).Sum) -eq $expectedCases) 'Completion selection sum changed.'
+ Assert-FocusedPreparedProfile (New-Plan $completion) $completion;$checks++
+ Reject {Assert-FocusedPreparedProfile (New-Plan $completion $true) $completion} 'Unprofiled completion plan accepted.'
+ Reject {Assert-FocusedPreparedProfile (New-Plan $regression) $completion} 'Historical profile accepted as completion.'
+ foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash $profileName $hash ('a'*64)} 'Missing, malformed or wrong completion pin accepted.'}
+ Assert-FocusedPlanHash $profileName ('a'*64) ('A'*64);$checks++
+ Reject {Assert-FocusedPlanHash $profileName ('a'*64) ('a'*63)} 'Malformed actual completion hash accepted.'
+ $changed=New-Plan $completion;$changed.fullCases--
+ Reject {Assert-FocusedPreparedProfile $changed $completion} 'Changed completion full census accepted.'
+ $changed=New-Plan $completion;$changed.caseFiles[0]='e2e/unreviewed.spec.js'
+ Reject {Assert-FocusedPreparedProfile $changed $completion} 'Changed completion whole-file scope accepted.'
+ Reject {Get-FocusedSelectionProfile $profileName.ToUpperInvariant()} 'Nonexact completion profile accepted.'
+}
+Reject {Assert-FocusedPreparedProfile (New-Plan (Get-FocusedSelectionProfile 'completion15-v1')) (Get-FocusedSelectionProfile 'completion-performance1-v1')} 'Completion functional plan accepted as performance.'
+# Inspect the parameter declaration and preflight guard without invoking launcher IO.
+$source=$ast.Extent.Text
+Check ($source.Contains("[string]`$RepositoryPath='C:\Safe Room\Code\BioLens Example'")) 'Default repository changed.'
+foreach($name in @('completion15-v1','completion-performance1-v1')){
+ Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+}
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."

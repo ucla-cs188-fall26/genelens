@@ -1,0 +1,58 @@
+Isolated completion followthrough: verification queue, NOT execution evidence
+
+Later actual Node verification supersedes the original UNRUN checkpoint below:
+see completion-followthrough-verified-node-20261020.txt. Browser checks still pending.
+
+Branch feature/v4-completion-followthrough, base ba03f0e.
+Checkout problems/v4/provider-contract-integration. Shared node_modules junction
+is immutable. Root application frozen at0dbd831; original census runtime81de536
+session5281 still active. Every successor below is UNRUN and uncommitted.
+
+Candidate groups:
+1. UCSC finite retry/body transport/error classification and provider envelopes.
+   server/genome.js; tests/genome-upstream-transport.test.js.
+2. Deleted annotation mapping, historical import validation, exact stable-piece
+   restoration and explicit current-selection handoff. Shared restoration/model/
+   coordinate/import helpers, AnnotationManager; model/installed-route/mounted
+   manager regressions; new v4-annotation-tombstone-restore.spec.js (2cases).
+3. ORF presentation: explicit frame/strand/code/termination, including unavailable
+   legacy metadata, without scanner or selection changes. Presentation helper,
+   AutomaticAnalysis, mounted regression; new v4-orf-candidate-disclosure.spec.js
+   (2cases, real worker/scanner with mocked workspace transport).
+4. Selection index optimization hypothesis. evidence-projection-cache.js and
+   four new oracle/call-count tests. New selection-matching-microbenchmark.mjs
+   separates cold first-read from warm reads and binds source/workload hashes.
+   More index memory is a tradeoff; no measured benefit or acceptance yet.
+5. Generation lost-response recovery: actor/workspace-scoped durable journal,
+   original manifest/workspace provenance, original-ledger reconciliation,
+   explicit same-ID404 retry, asynchronous ownership/intent guards and rawexport.
+   TrainingPanel/ScientificToolDrawer/helper; generation-submission.test.js;
+   new v4-generation-lost-ack.spec.js (2cases, actual route/ledger with bounded
+   provider stub and captured in-memory persistence, not disk/ML certification).
+6. Original mixed-recovery fixture correction only: truthful empty margin tiles,
+   manual click before outage release. Original failed attempt stays failed;
+   all original limits and resource/scientific assertions remain unchanged.
+
+Required serialized execution, only after original full terminal + cleanup:
+- Original archived exact-metered census audit with its original identity pins;
+  retain terminal failures, report integrity and functional outcomes separately.
+- Fresh D: TEMP/TMP per successor invocation, restore environment, retain logs.
+- Focused Node tests for every changed/new test and relevant neighboring suites.
+  Investigate failures without weakening predicates; preserve first failures.
+- Complete npm test with unchanged concurrency/settings; production build.
+- Actual discovery before asserting the new browser-case census (six cases above
+  are authored declarations, not discovered/executed counts).
+- Production browser coverage: new six cases, original full mixed-recovery case,
+  related annotation/import/generation ownership/replay and evidence selection.
+  Exact captured source/assets, one original attempt, owned process cleanup.
+- Bounded selector comparison first validates full output/record-reference parity
+  before timings. Node timing alone cannot certify UI or compensate index memory.
+- Unchanged browser performance workload and strict native timing measurements;
+  retain existing Studio selection proxy failure and strict native failure.
+  Remove/revise optimization if benefit is not demonstrated; never relax limits.
+- Stage explicit verified files only, commit/push isolated branch, integrate
+  without touching unrelated user screenshots/scientific proposals.
+
+This queue does not close scientific ancestry calibration, minimum hardware,
+physical accessibility/IME/touch, human pilot, real-provider or broad capability
+gates. Full v4 and inherited requirements remain the objective.

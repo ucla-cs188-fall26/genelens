@@ -4,6 +4,7 @@ import { browseLocation } from './browsing.js';
 import { isImportedTrack } from './import-source-context.js';
 import { inspectionSelectionContext } from './selection-source-context.js';
 import {workingEvidenceSource} from './evidence-source-context.js';
+import {restoredAnnotationTarget} from './annotation-restoration.js';
 export { displayedEdit, createAnchor, projectReferenceInterval } from './coordinate-model.js';
 export const BASE_COLORS = {
   A: "#66dfb1",
@@ -172,7 +173,12 @@ export function applyAction(state, action) {
       const revision = reviseSequence(s, { start, end, sequence, ...(p.restoreSegments ? { restoreSegments: p.restoreSegments } : {}) }, action.id || `${sequenceRevision(s).id}:edit`);
       if (s.selection) s.selection = mapSelectionAfterEdit(s.selection, s, action, revision);
       const mapped = s.annotations.map(annotation => mapAnnotation(annotation, s, { start, end, sequence }, revision));
-      s.deletedAnnotations = [...(s.deletedAnnotations || []), ...mapped.filter(annotation => annotation.mappingStatus === 'deleted-target')];
+      const deleted=(s.deletedAnnotations||[]).map(annotation=>{
+        if(annotation.anchor?.domain==='reference'||annotation.mappingStatus==='deleted-target')return annotation;
+        try{return mapAnnotation(restoredAnnotationTarget(annotation,s),s,{start,end,sequence},revision);}
+        catch{return {...annotation,mappingStatus:'deleted-target'};}
+      });
+      s.deletedAnnotations = [...deleted, ...mapped.filter(annotation => annotation.mappingStatus === 'deleted-target')];
       s.annotations = mapped.filter(annotation => annotation.mappingStatus !== 'deleted-target');
       s.sequenceRevision = revision;
       s.sequence =
@@ -236,16 +242,15 @@ export function applyAction(state, action) {
     }
     case "removeAnnotation": {
       const annotation = s.annotations.find(a => a.id === p.id);
-      if (annotation) s.deletedAnnotations = [...(s.deletedAnnotations || []), { ...annotation, status: 'deleted' }];
+      if (annotation) s.deletedAnnotations = [...(s.deletedAnnotations || []), { ...annotation, anchor:annotation.anchor||createAnchor(s,{...annotation,kind:annotation.kind==='pin'?'boundary':'interval',boundary:annotation.start}), status: 'deleted' }];
       s.annotations = s.annotations.filter((a) => a.id !== p.id);
       break;
     }
     case 'restoreAnnotation': {
       const annotation = (s.deletedAnnotations || []).find(a => a.id === p.id);
       if (!annotation) throw new Error('Deleted annotation is unavailable.');
-      if (annotation.mappingStatus === 'deleted-target' && !p.anchor) throw new Error('Deleted target requires an explicit new anchor.');
       if (p.restoreStatus !== undefined && !['open','resolved'].includes(p.restoreStatus)) throw new Error('Invalid annotation restoration status.');
-      const restored = { ...annotation, status: p.restoreStatus ?? 'open' };
+      const restored = { ...(p.anchor?annotation:restoredAnnotationTarget(annotation,s)), status: p.restoreStatus ?? 'open' };
       if (p.anchor) { restored.anchor = annotationAnchor(s, p.anchor, restored.kind, restored.anchor); restored.start = restored.anchor.start; restored.end = restored.anchor.end; restored.mappingStatus = 'mapped'; }
       s.annotations.push(restored);
       s.deletedAnnotations = s.deletedAnnotations.filter(a => a.id !== p.id);

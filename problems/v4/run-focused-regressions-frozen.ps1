@@ -4,10 +4,11 @@ param(
  [Parameter(Mandatory=$true)][string]$SceneAsset,
  [Parameter(Mandatory=$true)][string]$ImportWorkerAsset,
  [Parameter(Mandatory=$true)][string]$CaptureName,
- [ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1')][string]$SelectionProfile='original16-v1',
+ [ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1')][string]$SelectionProfile='original16-v1',
  [string]$ExpectedPlanSha256,
  [switch]$PrepareOnly,
- [switch]$Prepared
+ [switch]$Prepared,
+ [string]$RepositoryPath='C:\Safe Room\Code\BioLens Example'
 )
 $ErrorActionPreference='Stop'
 # Script-local only: CIM cmdlet progress tries to query a console buffer even
@@ -35,11 +36,22 @@ function Save-LauncherReportingErrors{
  }
 }
 if($PrepareOnly.IsPresent -eq $Prepared.IsPresent){throw 'Choose exactly one: PrepareOnly or Prepared. Browser GO is never the default.'}
-if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$'){throw 'Prepared repairs/editor/regression profiles require the reviewed exact plan SHA256.'}
+if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$'){throw 'Prepared repairs/editor/regression/completion profiles require the reviewed exact plan SHA256.'}
 if($RuntimeCommit -notmatch '^[a-f0-9]{40}$'){throw 'Root must supply the exact verified build source commit.'}
 if($CaptureName -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}$' -or $CaptureName.Contains('..')){throw 'CaptureName must be a new single directory name.'}
 foreach($asset in @($IndexAsset,$SceneAsset,$ImportWorkerAsset)){if($asset -notmatch '^[a-zA-Z0-9_-]+\.js$'){throw 'Exact compiled asset basenames are required.'}}
-$repo='C:\Safe Room\Code\BioLens Example'
+function Assert-FocusedRepositoryRoot([string]$requested,[string]$gitRoot){
+ if([string]::IsNullOrWhiteSpace($requested) -or [string]::IsNullOrWhiteSpace($gitRoot)){throw 'Repository root identity is missing.'}
+ $requestedFull=[IO.Path]::GetFullPath($requested).TrimEnd('\','/')
+ $gitFull=[IO.Path]::GetFullPath($gitRoot).TrimEnd('\','/')
+ if(![string]::Equals($requestedFull,$gitFull,[StringComparison]::OrdinalIgnoreCase)){throw 'RepositoryPath must equal its canonical git --show-toplevel root, not a nested directory.'}
+}
+$repositoryItem=Get-Item -LiteralPath $RepositoryPath -ErrorAction Stop
+if(!$repositoryItem.PSIsContainer){throw 'RepositoryPath must be an existing checkout directory.'}
+$repo=$repositoryItem.FullName
+$gitRoots=@(& git -C $repo rev-parse --show-toplevel)
+if($LASTEXITCODE -ne 0 -or $gitRoots.Count -ne 1){throw 'Cannot establish the requested checkout git root.'}
+Assert-FocusedRepositoryRoot $repo $gitRoots[0]
 $capture=Join-Path 'D:\BioLens-Verification-Archive\captures' $CaptureName
 $snapshot=Join-Path $capture 'snapshot'
 function Get-FocusedSelectionProfile([string]$name){
@@ -51,6 +63,12 @@ function Get-FocusedSelectionProfile([string]$name){
  'v4-annotation-rename-conflict.spec.js'=2
  }
  switch -CaseSensitive ($name){
+  'completion15-v1' {
+   return @{name=$name;fullCases=689;fullFiles=171;selectedCases=15;caseCounts=[ordered]@{'v4-annotation-tombstone-restore.spec.js'=2;'v4-generation-lost-ack.spec.js'=2;'v4-orf-candidate-disclosure.spec.js'=2;'v4-mixed-resource-recovery.spec.js'=1;'v4-resolved-annotation-undo.spec.js'=2;'v4-project-annotation-manager-browse.spec.js'=2;'v4-training-history.spec.js'=2;'v4-evidence-retrieval-controls.spec.js'=2}}
+  }
+  'completion-performance1-v1' {
+   return @{name=$name;fullCases=689;fullFiles=171;selectedCases=1;caseCounts=[ordered]@{'v4-browser-benchmark.spec.js'=1}}
+  }
   'regression18-v1' {
    return @{name=$name;fullCases=672;fullFiles=165;selectedCases=18;caseCounts=[ordered]@{'v4-construct-browse-return.spec.js'=2;'v4-continuity.spec.js'=6;'v4-cross-level-highlight.spec.js'=4;'v4-indel-domain-pan.spec.js'=2;'v4-lowercase-result-handoff.spec.js'=2;'v4-reference-ownership.spec.js'=2}}
   }
@@ -124,7 +142,7 @@ function Get-FocusedSelectionProfile([string]$name){
  }
 }
 function Assert-FocusedPlanHash([string]$profileName,[string]$expected,[string]$actual){
- if($profileName -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1') -or $expected){
+ if($profileName -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1') -or $expected){
   if($expected -notmatch '^[a-fA-F0-9]{64}$' -or $actual -notmatch '^[a-fA-F0-9]{64}$' -or $expected.ToLowerInvariant() -cne $actual.ToLowerInvariant()){throw 'Prepared reviewed plan SHA256 mismatch or missing pin.'}
  }
 }
@@ -259,6 +277,22 @@ function Remember-OwnedProcesses{
   }
  }
 }
+function Invoke-FocusedDiscovery([string[]]$CaseFiles,[string]$ManifestPath){
+ # Retain native stderr without promoting benign Node warnings to terminating
+ # PowerShell NativeCommandError records. Require the actual exit and manifest.
+ $env:PLAYWRIGHT_JSON_OUTPUT_FILE=$ManifestPath
+ $stdout=$ManifestPath+'.stdout.log';$stderr=$ManifestPath+'.stderr.log'
+ foreach($path in @($stdout,$stderr)){Assert-SafeAncestors $path;if(Test-Path -LiteralPath $path){throw 'Discovery log already exists; never overwrite.'}}
+ $arguments=@('node_modules/@playwright/test/cli.js','test')+@($CaseFiles)+@('--list','--reporter=json')
+ $process=Start-Process -FilePath (Get-Command node.exe -ErrorAction Stop).Source -ArgumentList $arguments -WorkingDirectory $snapshot -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+ try{
+  $processHandle=$process.Handle;Remember-OwnedProcesses
+  while(!$process.WaitForExit(1000)){Remember-OwnedProcesses}
+  $process.WaitForExit();Remember-OwnedProcesses
+  if($null -eq $process.ExitCode -or $process.ExitCode -ne 0){throw 'Actual discovery process failed; inspect retained stderr/stdout.'}
+  if(!(Test-Path -LiteralPath $ManifestPath)){throw 'Actual discovery manifest missing.'}
+ }finally{$process.Dispose()}
+}
 $result=0
 $browser=$null
 Push-Location $snapshot
@@ -309,10 +343,8 @@ try{
  $fullPath=Join-Path $capture 'full-discovery.json';$selectedPath=Join-Path $capture 'selected-discovery.json'
  if($PrepareOnly){
   foreach($path in @($fullPath,$selectedPath)){if(Test-Path -LiteralPath $path){throw 'Discovery evidence already exists.'}}
-  $env:PLAYWRIGHT_JSON_OUTPUT_FILE=$fullPath;& npx playwright test --list --reporter=json|Out-Null
-  if($LASTEXITCODE){throw 'Full actual discovery failed.'}
-  $env:PLAYWRIGHT_JSON_OUTPUT_FILE=$selectedPath;& npx playwright test @caseFiles --list --reporter=json|Out-Null
-  if($LASTEXITCODE){throw 'Selected actual discovery failed.'}
+  Invoke-FocusedDiscovery -CaseFiles @() -ManifestPath $fullPath
+  Invoke-FocusedDiscovery -CaseFiles $caseFiles -ManifestPath $selectedPath
  }
  $full=@(Collect-Specs (Get-Content -LiteralPath $fullPath -Raw|ConvertFrom-Json))
  $selected=@(Collect-Specs (Get-Content -LiteralPath $selectedPath -Raw|ConvertFrom-Json))
@@ -362,6 +394,9 @@ try{
  Get-Content -LiteralPath $stdoutPath -Tail 60|ForEach-Object {Write-LauncherDiagnostic $_}
  Get-Content -LiteralPath $stderrPath -Tail 60|ForEach-Object {Write-LauncherDiagnostic $_}
  Write-LauncherDiagnostic "BROWSER TERMINAL exit=$result"
+}catch{
+ $result=1
+ throw
 }finally{
  try{
   Remember-OwnedProcesses

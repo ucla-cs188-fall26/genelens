@@ -1,0 +1,76 @@
+Annotation tombstone restoration/import — source-only; ALL SUCCESSORS UNRUN
+
+Isolated feature/v4-completion-followthrough checkout only, fresh ba03f0e base.
+Original frozen683-case runtime remains untouched. No test/build/browser/data/
+dependency/process/science commands, network or commit performed.
+
+Source repair:
+- shared/annotation-restoration.js validates historical tombstone structure,
+  stable identities, neighbors, source domains, bounded200000segments and
+  per-ID nonoverlap using sorting. No current-length restriction on historical
+  endpoints; legacy missing-anchor and foreign historical project records stay
+  importable but do not become current mapping authority.
+- Exact intervals use coordinate-model anchoredPieces, newly exported with
+  unchanged implementation. This retains intersection offset:left. It does NOT
+  trust annotationProjectPieces's parent-segment offset when rebuilding anchors.
+  Exact current proof preserves existing object fields unchanged; changed target
+  derives endpoints/segments without filling gaps. Repeated stable identities in
+  multiple current locations are unresolved. Boundary affinity follows its own
+  stable neighbor; unchanged empty-DNA origin0 remains valid.
+  Root review additionally sorted newly projected pieces by current projectStart
+  before deriving bounds. Historical disjoint anchor lists may be reversed within
+  one source segment; input list order is not current spatial order. The authored
+  offsets27/20 regression preserves both exact3-base fragments, excludes their
+  gap and leaves original historical ordering untouched. This correction is
+  source-reviewed sound; the regression and all other successors remain UNRUN.
+- model.edit maps ordinary deleted project notes with the same per-edit mapper
+  as active annotations, including interior insertions, preserving original
+  sourceAnchor/provenance and status. Reference tombstones remain immutable.
+  Missing/unsafe project mapping becomes deleted-target, not guessed/clamped.
+- Plain restoration requires current stable-identity proof. Entirely deleted
+  targets remain blocked until explicit reanchor OR their original stable IDs
+  return (e.g. undo DNA deletion); recovered proof clears deleted-target only in
+  the generated restored annotation. Explicit new anchors retain existing rules.
+- Legacy active records acquire their current anchor at deliberate deletion,
+  rather than later inventing identity from historical offsets.
+- import-format validates deleted records/active-deleted identity collisions
+  without treating historical tombstone coordinates as current coordinates.
+- AnnotationManager derives original-restoration availability read-only. An
+  unresolved PROJECT record offers existing explicit Restore at current selection
+  with original live/role/source/selection guards. Unavailable reference identity
+  stays disabled, never relabeled project. Stored records are not mutated by UI.
+
+Authored coverage (NOT EXECUTED):
+new annotation-tombstone-restoration.test.js: subsetoffset20 and repeated-edit
+parity with active notes, before/inside insertion, exact legacy disjoint/partial
+coverage, missing/duplicated/foreign identities, whole-target deletion and
+explicit anchor, whole-target deletion->DNA undo->original restore, unrelated
+shift undo, left/right boundary affinity and deleted neighbor, empty boundary,
+reference immutability, historical import bounds, malformed shapes/duplicates/
+segment cap and unknown legacy mapping.
+Existing installed mutation/document route suites add actual handler tests for
+delete-edit-restore and valid/malformed legacy import before publication.
+Mounted manager suite adds explicit current-selection handoff, disabled missing
+selection, immutable historical records and reference identity/role gating.
+Existing extracted mounted manager harnesses import the real new helper; the
+ordinary deleted-row fixture now has a genuine current stable anchor.
+
+Limits: no reconstruction of undocumented insertions during a legacy inactive
+period without an edit-map history; restoration covers only proved identities,
+never fills those gaps. Historical unanchored/foreign project notes need explicit
+reanchoring. Existing interval intersection algorithm is reused, not a new global
+mapping/undo framework. No scientific authority, external acceptance, performance
+improvement or native behavior is certified by these authored tests.
+
+Native declarations added later, still UNRUN:
+e2e/v4-annotation-tombstone-restore.spec.js adds2cases (Studio/Immersive).
+Real auth/workspace setup and actual manager Hide/Delete/Restore plus native
+textarea insertions before and inside the deleted interval; reload before and
+after restoration. Exact expected[22,35),13covered bases, original stable offsets
+20/23 plus actual second-edit inserted-segment identity, original sourceAnchor,
+label/color/hidden/strand/author/provenance, unchanged reference/tracks/source
+identity and exact persisted lifecycle assertions remain. No mocked state/ACKs,
+force clicks, model-generated browser oracle or timeout increases. Prioritized
+the actual current delete/edit/restore flow; unresolved-import handoff remains
+covered by authored model/import/installed-route/mounted-manager tests, not a
+new native claim. No discovery/execution/build/network or commit performed.

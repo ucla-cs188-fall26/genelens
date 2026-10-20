@@ -98,6 +98,9 @@ const dir = path.resolve(process.env.BIOLENS_DATA || "data", "cache"),
   memory = new Map(),
   pending = new Map();
 const retrievalTimes = new WeakMap();
+// UCSC endpoints used here return named-field JSON envelopes. Payload arrays
+// belong inside that envelope (tracks/search/schema), never at its root.
+const providerEnvelope=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 // Both disk hydration and upstream responses share the same retention bound.
 // Replacing a key must not evict an unrelated entry or leave an oversized map.
 function remember(key, entry) {
@@ -133,7 +136,7 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
     const c = JSON.parse(
       await fs.readFile(path.join(dir, key + ".json"), "utf8"),
     );
-    if (Date.now() - c.time < ttl) {
+    if (providerEnvelope(c.value) && Date.now() - c.time < ttl) {
       retrievalTimes.set(c.value, new Date(c.time).toISOString());
       remember(key, c);
       stats.hits++;
@@ -153,17 +156,32 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
       await pacedStart();
       stats.upstream++;
       let r;
-      try { r = await fetch(url, { signal: AbortSignal.timeout(20000) }); }
-      catch (error) { if (attempt >= 2) throw error; backoffUntil = Date.now() + 2000 * 2 ** attempt; continue; }
+      const signal=AbortSignal.timeout(20000);
+      const transportFailure=error=>Object.assign(new Error(`UCSC transport ${signal.aborted||error?.name==='TimeoutError'?'timed out':'failed'}: ${error?.message||'upstream connection unavailable'}`,{cause:error}),{status:signal.aborted||error?.name==='TimeoutError'?504:502});
+      try { r = await fetch(url, { signal }); }
+      catch (error) { if (attempt >= 2) throw transportFailure(error); backoffUntil = Date.now() + 2000 * 2 ** attempt; continue; }
       if([429,500,502,503,504].includes(r.status)){
         const retry=r.headers?.get('retry-after');
         const delay=retry&&Number.isFinite(Number(retry))?Number(retry)*1000:retry?Math.max(0,Date.parse(retry)-Date.now()):2000*2**attempt;
         backoffUntil=Date.now()+Math.min(60000,Math.max(1050,Number.isFinite(delay)?delay:2000));
         if(attempt<2)continue;
       }
-      try { j = await r.json(); } catch { throw new Error(`UCSC returned a non-JSON response (HTTP ${r.status}); source access may be unavailable.`); }
-      if (!r.ok || j.error)
-        throw Object.assign(new Error("UCSC: " + (j.error || r.statusText)),{status:r.status>=400&&r.status<500?r.status:502});
+      try { j = await r.json(); } catch(error) {
+        // Access/request failures retain their real HTTP classification even
+        // when a proxy returns HTML. A broken successful response body is a
+        // transport failure only for stream/timeout errors, not JSON syntax.
+        if(!r.ok)throw Object.assign(new Error(`UCSC returned a non-JSON response (HTTP ${r.status}); source access may be unavailable.`,{cause:error}),{status:r.status>=400&&r.status<500?r.status:r.status===504?504:502});
+        if(error?.name==='TypeError'||error?.name==='TimeoutError'||signal.aborted){
+          if(attempt>=2)throw transportFailure(error);
+          backoffUntil=Date.now()+2000*2**attempt;continue;
+        }
+        // Nonretryable provider data failure, not an invalid browser request
+        // and not a transient gateway status that triggers another tile retry.
+        throw Object.assign(new Error(`UCSC returned malformed JSON (HTTP ${r.status}); source data could not be read.`,{cause:error}),{status:422});
+      }
+      if (!r.ok || j?.error)
+        throw Object.assign(new Error("UCSC: " + (j?.error || r.statusText)),{status:r.status>=400&&r.status<500?r.status:r.status===504?504:502});
+      if(!providerEnvelope(j))throw Object.assign(new Error('UCSC returned an invalid JSON envelope; expected an object containing named source fields.'),{status:422});
       break;
       }
       const c = { time: Date.now(), value: j };

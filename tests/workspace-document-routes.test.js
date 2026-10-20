@@ -16,6 +16,16 @@ function fixture(overrides={}){
  return {work,calls,routes,deps,authorize,limited,get database(){return database;},set database(value){database=value;},invoke};
 }
 
+test('installed legacy import retains historical tombstones but rejects malformed deleted identities before publication',async()=>{
+ const loaded=applyAction(initialState(),{id:'original-source',userId:'u',type:'load',payload:{genome:'custom',chrom:'archive',start:0,sequence:'ACGT'.repeat(12),tracks:[],source:'SIMULATED'}}),annotated=applyAction(loaded,{id:'historical-note',userId:'u',type:'annotation',payload:{start:30,end:40,label:'Original target'}}),deleted=applyAction(annotated,{userId:'u',type:'removeAnnotation',payload:{id:'historical-note'}}),cut=applyAction(deleted,{id:'cut',userId:'u',type:'edit',payload:{start:0,end:42,sequence:''}});
+ assert.ok(cut.deletedAnnotations[0].anchor.sourceAnchor.end>cut.sequence.length);
+ assert.equal(cut.deletedAnnotations[0].author,'u','Fixture actor matches the real authenticated event contract');
+ const wire=JSON.parse(JSON.stringify({state:cut})); // Express receives parsed HTTP JSON, not JS undefined fields.
+ const f=fixture(),valid=f.invoke('post','/api/workspaces/import',wire);await valid.run();assert.equal(valid.res.statusCode,201);assert.deepEqual(valid.res.body.state.deletedAnnotations,cut.deletedAnnotations);assert.throws(()=>applyAction(valid.res.body.state,{type:'restoreAnnotation',payload:{id:'historical-note'}}),/explicit new anchor/);
+ for(const mutate of [note=>note.id='',note=>note.anchor.segments[0].offset=-1]){const state=JSON.parse(JSON.stringify(deleted));mutate(state.deletedAnnotations[0]);const g=fixture(),invalid=g.invoke('post','/api/workspaces/import',{state});await assert.rejects(invalid.run(),/deleted annotation/);assert.equal(g.calls.some(call=>call[0]==='new'||call[0]==='save'),false);}
+ const nonJSON=structuredClone(cut);nonJSON.deletedAnnotations[0].author=undefined;const strict=fixture(),invalid=strict.invoke('post','/api/workspaces/import',{state:nonJSON});await assert.rejects(invalid.run(),/non-JSON/);assert.equal(strict.calls.some(call=>call[0]==='new'||call[0]==='save'),false);
+});
+
 test('collection/import installers retain exact eight route order and auth/join limiter identities',()=>{
  const f=fixture();assert.deepEqual(f.routes.map(r=>r.method+' '+r.path),['get /api/workspaces','post /api/workspaces','get /api/workspaces/:id','post /api/workspaces/:id/invite','post /api/join','post /api/workspaces/:id/import-tracks','post /api/workspaces/import','post /api/workspaces/:id/copy']);for(const r of f.routes)assert.equal(r.handlers[0],f.authorize);assert.equal(f.routes[4].handlers[1],f.limited);assert.deepEqual(f.calls,[]);
 });
