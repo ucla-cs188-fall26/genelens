@@ -99,6 +99,19 @@ supplied, no source/setting change. This is not a browser PASS; attempts/trace/
 cleanup/final audit still required. Original full failures/cap rejection stay.
 D:/BioLens-Verification-Archive/audits/2b1313d-visible69-go-6e06417790de48528f90e17e520a635c/go.log
 
+Actual69 browser confirmedLIVE pid29468 (original41898 remains running).
+Retained first four error-context artifacts: helix ordinary and spec2 initial
+drag/card/endpoint cases all stop in findVisibleSequenceContact with no valid
+half-bond before original interaction assertions. No successor PASS inferred.
+Independent author/UI source diagnosis agrees installed THREE InstancedMesh
+inherits type='Mesh' while carrying instanceId; snapshot serializes actual
+object.type. Helper's type='InstancedMesh' predicate therefore rejects valid
+instanced bonds. Coarse negative typename check is also vacuous and must be
+fixed truthfully. Do not widen geometry picks or drop exact instance/base/ray.
+New isolated problems/v4/visible-contact-contract from2b1313d assigned bounded
+TEST-only classification repair plus actual THREE/snapshot regression. Original
+candidate/snapshot stay frozen; all failures/remaining runtime are retained.
+
 Root verification after explicit user authorization to parallelize tests:
 independent pure suites ran concurrently with original full695, each using
 distinct fresh D: TEMP/TMP and finally restoring environment. PS329 checks PASS;
