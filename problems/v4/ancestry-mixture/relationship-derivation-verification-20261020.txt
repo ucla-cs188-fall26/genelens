@@ -1,0 +1,17 @@
+Opt-in local relationship metadata derivation replay — verified synthetic only.
+ROOT and independent reviewer read complete wrapper+six tests. Existing pinned
+four-helper closure and existing inflate_metadata/parse_metadata are reused.
+Full raw metadata replay must match every inventory metadata and metadata-only
+row, including exact keys/types/line numbers/order/nested partner values. Only
+local parsed-row derivation becomes verified; origin/closure/eligibility remain
+false. Default worker and identity graph behavior unchanged.
+
+ROOT serialized pure runs after native capture terminal, each fresh D: TEMP/TMP
+with finally restoration; no dataset reads or scientific execution:
+6PASS0.481s D:/BioLens-Verification-Archive/audits/related-derivation-pure-03ef37289526474298eb8826a3b35cbc/test.log
+8PASS0.002s D:/BioLens-Verification-Archive/audits/related-derivation-pure-493c66638da1491492e57deb0dc6da99/test.log
+20PASS1.220s D:/BioLens-Verification-Archive/audits/related-derivation-pure-8ca4232810534a01a745c87b58904783/test.log
+Generated tests use real pinned parser/reconcile and real bounded BGZF decoder;
+the immutable actual-table-specific hash identity is explicitly replaced ONLY
+inside the generated fixture. No actual cohort, fit, calibration, independent
+donors, source rights or fixed TEST minimum has been validated by these tests.

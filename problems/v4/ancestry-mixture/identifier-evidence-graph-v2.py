@@ -335,6 +335,68 @@ def with_related_sample_evidence(result,metadata_raw):
     return {**result,'relationshipEvidence':evidence}
 
 
+def with_verified_related_sample_evidence(result,metadata_raw):
+    """Replay the EXISTING pinned full-metadata parser before row attestation.
+
+    No input acquisition or worker invocation: raw bytes are supplied explicitly.
+    This proves local derivation only, not remote origin or scientific fitness.
+    """
+    from itertools import zip_longest
+    helper,_=load_helper()  # Verify the exact source closure before interpretation.
+    if type(metadata_raw)is not bytes or not 0<len(metadata_raw)<=RAW_LIMIT:
+        raise ValueError('Bounded exact compressed metadata bytes required.')
+    if hashlib.sha256(metadata_raw).hexdigest()!=helper.FILES['metadata'][1]:
+        raise ValueError('Existing pinned full metadata source required for derivation.')
+    inflated=helper.inflate_metadata(metadata_raw)
+    derived=helper.parse_metadata(inflated.decode('utf-8',errors='strict'))
+    if result.get('schema')!='biolens-identifier-evidence-graph/2':
+        raise ValueError('Existing identifier graph schema required.')
+    diagnostic=result['sourceInventories'];recorded=[]
+    derived_ids={row['sourceSampleId']for row in derived}
+    inventory_ids=[item['sourceSampleId']for item in diagnostic['inventory']]
+    if len(derived_ids)!=len(derived)or any(type(identifier)is not str or not identifier for identifier in inventory_ids)or len(set(inventory_ids))!=len(inventory_ids):
+        raise ValueError('Full unique literal source identities required.')
+    inventory_id_set=set(inventory_ids)
+    for item in diagnostic['inventory']:
+        row=item.get('metadata')
+        if (row is not None)!=(item['sourceSampleId']in derived_ids):
+            raise ValueError('Inventory metadata presence differs from full raw source.')
+        if row is not None:
+            if row.get('sourceSampleId')!=item.get('sourceSampleId'):
+                raise ValueError('Inventory/source metadata identity mismatch.')
+            recorded.append(row)
+    recorded.extend(diagnostic['metadataOnlyRows'])
+    if len(recorded)!=len(derived)or len(recorded)>10000:
+        raise ValueError('Full parsed metadata row census differs; no omissions.')
+    lines=[row.get('metadataLine')for row in recorded]
+    if any(type(line)is not int or line<2 for line in lines)or len(set(lines))!=len(lines):
+        raise ValueError('Unique literal original metadata line numbers required.')
+    # Reconciliation orders inventory by VCF header, not by metadata source.
+    # Reconstruct ONLY original line order; never sort/normalize partner arrays.
+    recorded=sorted(recorded,key=lambda row:row['metadataLine'])
+    def exact_row_tokens(rows):
+        # Canonical JSON distinguishes bool/int, int/float, +/-zero, array order,
+        # missing/extra keys and all nested values. No locale/label normalization.
+        size=0
+        for token in json.JSONEncoder(sort_keys=True,separators=(',',':'),ensure_ascii=True,allow_nan=False).iterencode(rows):
+            if len(token)>RAW_LIMIT:raise ValueError('Parsed metadata comparison byte cap.')
+            raw=token.encode('ascii');size+=len(raw)
+            if size>RAW_LIMIT:raise ValueError('Parsed metadata comparison byte cap.')
+            yield raw
+    expected_only=[row for row in derived if row['sourceSampleId']not in inventory_id_set]
+    for actual,expected in ((recorded,derived),(diagnostic['metadataOnlyRows'],expected_only)):
+        for original,replayed in zip_longest(exact_row_tokens(actual),exact_row_tokens(expected)):
+            if original!=replayed:raise ValueError('Raw metadata parser replay differs from recorded full rows/order.')
+    verified=with_related_sample_evidence(result,metadata_raw)
+    evidence=verified['relationshipEvidence']
+    evidence['source']={**evidence['source'],'parsedRowDerivationIndependentlyVerified':True,
+        'meaning':'Pinned local parser replay verifies raw-content and full parsed-row binding only; remote origin remains independently unverified.'}
+    evidence['derivation']={'helperClosurePins':dict(CLOSURE_PINS),
+        'inflatedMetadata':{'bytes':len(inflated),'sha256':hashlib.sha256(inflated).hexdigest()},
+        'fullRows':len(derived),'rowOrder':'original literal metadataLine; relatedSamples array order unchanged'}
+    return verified
+
+
 def encode(result,helper):
     # Compact JSON is lossless; source pointers, every record/edge/flag retained.
     raw=(json.dumps(result,separators=(',',':'),ensure_ascii=True)+'\n').encode('utf-8')

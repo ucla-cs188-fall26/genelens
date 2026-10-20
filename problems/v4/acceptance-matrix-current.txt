@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Latest actual native17018ba original7315 TERMINAL1:40functionalPASS but strict
+discrete acknowledgment FAIL Studio keys p9564ms/upper68ms (requires<50).
+Studio dock24ms; Immersivekeys32ms/dock24ms. Both privatejobsowned0/ports0/
+envrestored; no reroll. See quiet-17018ba-readiness-20261020.txt. AC42 OPEN.
+Local ancestry metadata parser-replay wrapper synthetic6PASS plus8+20regression
+PASS; actual scientific derivation/closure/eligibility/calibration NOT proved.
 Normal integrated exactblank6038 TERMINAL0:2562PASS0FAIL43090.3521ms,
 productionbuildPASS9.96s. Application closure identical verified17018ba.
 Ancestry relationship-evidence normalization acd7268: synthetic8PASS and

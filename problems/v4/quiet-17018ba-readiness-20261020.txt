@@ -25,3 +25,32 @@ ROOT pure tests serialized, each fresh D: TEMP/TMP and finally restoration:
 Metadata-v1 is obsolete after launcher source change; retained, not overwritten.
 Fresh metadata/preparation and exact prepared-SHA review/GO still required.
 Original44 latencyFAIL stays FAIL; prepared1cdb stays UNMEASURED/withheld.
+
+Fresh metadata-v2 publisher84352 terminal0:
+D:/BioLens-Verification-Archive/audits/17018ba-quiet-metadata-v2-fa9edc34393f4033ae22c3ac8e189d8f/publisher.log
+Plan d2b64d3c45960e1411a3658489e3aec7a3e467effb4637af099c9078c1fb6dd2
+Actual prepare91743 terminal0; capture v4-quiet-native-17018ba-v1;
+prepared bf910adc66b831319c34ce117c5af92c147b7780897bda03eae474731b49a2ed.
+D:/BioLens-Verification-Archive/audits/17018ba-quiet-prepare-v2-c0fe83c17311416b94d8a0e246ff2492/prepare.log
+Measured-source436files fingerprint43e9cf3fe8202e167ba50b5984b18c6a5c1d21259e7078207948142e73f64b9a.
+Independent ROOT audit PASS621source rawhashes/17asset pins/full695173native1/
+selected identity/8diagnosticsOFF/compactACKforward/privatejobs0/no capture-start:
+D:/BioLens-Verification-Archive/audits/17018ba-quiet-prepared-audit-4fcad7e5ad0049a4aec884a1c7693069/audit.log
+Both active reviewers acknowledged wait/message-only quiet hold; author idle.
+
+Original one-shot quiet7315 TERMINAL1; no retries or rerolls:
+D:/BioLens-Verification-Archive/audits/17018ba-quiet-go-a491073edf8a4341a1613ad096f1eebe/capture.log
+Actual functional native40 PASS, every operation observed/completed/trusted,
+scientific0/errors[]/unexpected[]/protocolFailures[], compactACKfallbackGET0.
+Unchanged strict native discrete acknowledgment gate FAIL:
+Studio keys p9564ms (upper68, requires <50); Studio dock24ms;
+Immersive keys32ms/dock24ms. Studio-key0=64,key2=56,key3=56,key4=48.
+Handler times for those samples1.4/.4/.8/.3ms do not establish latency cause.
+Original40 including first key retained; no warmup/drop/cap change permitted.
+Native actual Intel IrisXe ANGLED3D11/Chrome156.0.8078.4/1440x1000dpr1,
+20cores16GB. Functional browser exit0/18.0045s, strict gate exit1/.0860s;
+both private Windows jobs timedOutfalse/ownedJobActiveProcessesAfterCleanup0/
+callerTempTmpUnchangedtrue. ROOT finally restored TEMP/TMP; no port3114 listener.
+Quiet hold released after terminal. The original44 FAIL remains historical;
+17018ba is now latest actual FAILED latency evidence, not an unmeasured plan.
+No physical presentation/minimumhardware/human/science acceptance inferred.
