@@ -1,0 +1,33 @@
+Generation recovery candidate root verification, 2026-10-20
+
+Actual root focused server10PASS0FAIL445.3569ms; clientfirst25PASS1mountedharness
+FAIL/26 retained. Mountedhelper bareimport/useMemo/whitespace repair preserved
+actual production body and assertions. Successorfocused51PASS0FAIL746.5488ms.
+First fullstandard2511PASS7FAIL/2518 retained:2missing isolated node_modules file
+paths,4stale source-extraction/import/launcher assertions,1newfixture authshape.
+Explicit shareddependencyjunction and harness-only corrections, no validator or
+scientific gates weakened. New ACK fixture asserts private raw omission.
+
+Final fullstandard2519PASS0FAIL29881.8357ms, skipped/cancelled/todo0; serialized
+productionbuildPASS9.48s, dirty candidate (cleancommitbuild still required).
+D:/BioLens-Verification-Archive/node/generation-recovery-standard-successor-b4a832ac52bd422aa48d71054d636772/test.log
+Same directory build.log. Source-only subsequent runnerprofile addition verified:
+pure217checksPASS; independentrootauditor18testsPASS0.018s:
+D:/BioLens-Verification-Archive/audits/generation-recovery-auditor-and-profile-7b8b4d763fba4a69b6be2911bc442cd8
+Every invocation fresh D:TEMP/TMP restored. Root alone executed verification.
+
+New generation-recovery17-v1 predeclares691/172full,17selected/9wholefiles:
+originalcompletion15 + two newarchive/cross-tab/quarantine nativecases.
+Discovery/browser UNRUN; predictions are not actual accepted census or UX proof.
+Original completion15-0a926d5-v1 had13PASS2FAIL/15 on partialmetrics crash;
+retained, not overwritten. Newmetrics guard is covered by mountedtest, not yet
+the new actual browser. Oldcandidate proxybenchmark100opsPASS does not certify
+this changed runtime, strict native latency, physical hardware or science.
+
+Durable terminal adoption records original clientpreparation/source without
+certifying its biological truth; only verifiedreceipt+detail precedes localprune.
+Epoch-only state excluded from archival identity; exactlocalrecord+epoch CAS
+still required. Corrupt raw preservation requires terminalauthenticatedledger,
+exactraw receipt/readback and lockedreset; unresolved jobs neverauthorize reset.
+Archive inputs/receipts survive actual diskrestart/inert projectarchive tests.
+Postcommit/liveguard-failure limitation retained in server source checkpoint.

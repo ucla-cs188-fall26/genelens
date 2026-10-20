@@ -143,7 +143,7 @@ export function reconcileComputationJob(workspace, job) {
 export function installComputationPolicyRoutes(app, { authorize, workspace, persist, createAutomatic }) {
   app.get('/api/workspaces/:id/computation-policies', authorize, (req, res) => {
     const w = workspace(req);
-    res.json({ policies: (w.computationPolicies || []).filter(p => p.userId === req.auth.userId).map(p=>{if(!p.activation)return p;const {input,context,...activation}=p.activation;return {...p,activation};}), runs: (w.computationRuns || []).filter(r => r.userId === req.auth.userId).map(({input, output, context, ...summary}) => summary) });
+    res.json({ policies: (w.computationPolicies || []).filter(p => p.userId === req.auth.userId).map(p=>{if(!p.activation)return p;const {input,context,...activation}=p.activation;return {...p,activation};}), runs: (w.computationRuns || []).filter(r => r.userId === req.auth.userId).map(({input, output, context, recoveryArchive, ...summary}) => summary) });
   });
   app.get('/api/workspaces/:id/computation-runs/:runId', authorize, (req,res)=>{
     const run=workspace(req).computationRuns?.find(item=>item.id===req.params.runId&&item.userId===req.auth.userId);

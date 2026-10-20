@@ -12,7 +12,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: lost generation resp
  const initial=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'original-generation',start:0,sequence:'ACGT'.repeat(24),tracks:[],source:'SIMULATED'}});
  initial.view={...initial.view,panel:'training',center:48,span:72};initial.models=[{id:'controlled-adapter',status:'complete',createdAt:1,metrics:{steps:1}}];
  const work={id,owner:user.id,name:'Generation lost acknowledgement',initial:structuredClone(initial),state:structuredClone(initial),events:[],revision:0,members:[user],computationRuns:[]};
- let providers=0,posts=0,dropped=false;const durable=[],handlers=new Map();
+ let providers=0,posts=0,dropped=false;const durable=[],handlers=new Map(),pageErrors=[];page.on('pageerror',error=>pageErrors.push(error.message));
  const save=async()=>durable.push(structuredClone(work));
  const recorder=createWorkspaceModelEventRecorder({applyAction,reconcileComputationJob:()=>false,save,broadcast(){},randomUUID:()=>crypto.randomUUID(),now:()=>Date.now()});
  installModelRoutes({get(){},post(path,...callbacks){handlers.set(path,callbacks.at(-1));}},{authorize(){},limited(){},workspace:()=>work,progress:value=>value,save,dispatchComputation,recordModelEvent:recorder,generate:async()=>{providers++;return {sequence:'TTAACCGG',limitations:'SIMULATED provider fixture; not validated biology.',executionApplication:{name:'Controlled provider',revision:'original-generation-provider'}};}});
@@ -47,4 +47,5 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: lost generation resp
  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export proposal and run inputs',exact:true}).click();const stream=await(await download).createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);const result=JSON.parse(Buffer.concat(chunks).toString());
  expect(result.manifest.id).toBe(original);expect(result.manifest.workspaceId).toBe(id);expect(result.manifest.inputs.function).toBe('Original immutable objective');expect(result.manifest.source.sequence).toBe(initial.sequence);
  expect(result.manifest.application.revision).toBe('original-generation-provider');expect(providers).toBe(1);expect(posts).toBe(1);expect(work.computationRuns).toHaveLength(1);expect(work.state.sequence).toBe(initial.sequence);
+ expect(pageErrors).toEqual([]);
 });

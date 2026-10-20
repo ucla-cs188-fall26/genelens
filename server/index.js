@@ -22,7 +22,9 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import { WebSocketServer, WebSocket } from "ws";
 import bcrypt from "bcryptjs";
-import { db, init, save, transactAuth, indexWorkspaceHistory,getCommittedDescriptor,listCommittedDescriptors,readCommittedWorkspace } from "./store.js";
+import { db, init, save, transactAuth,transactRecoveryMetadata, indexWorkspaceHistory,getCommittedDescriptor,listCommittedDescriptors,readCommittedWorkspace } from "./store.js";
+import {installGenerationRecoveryRoutes} from './generation-recovery-routes.js';
+import {publicGenerationWorkspace} from './generation-recovery-contract.js';
 import {workspaceSummary,publicWorkspaceMembers} from './workspace-summary.js';
 import {createWorkspaceDurableReads} from './workspace-durable-reads.js';
 import {installWorkspaceSocket} from './workspace-socket.js';
@@ -119,7 +121,7 @@ function data(w) {
   // derived history metadata at that same prefix using the canonical indexer.
   indexWorkspaceHistory(w);
   return {
-    ...w,
+    ...publicGenerationWorkspace(w),
     invite: undefined,
     members: publicWorkspaceMembers(w,id=>db.users[id],publicUser),
   };
@@ -161,6 +163,7 @@ const automaticPolicyService=createAutomaticPolicyService({isStopping:shutdown.i
   await recordModelEvent(w,user,'training',{...created,status:'loading'});return {...created,status:'loading'};
 }});
 installComputationPolicyRoutes(app, { authorize, workspace, persist: id => save({workspaceIds:[id]}),createAutomatic:(w,userId,body)=>automaticPolicyService.arm(w,userId,body) });
+installGenerationRecoveryRoutes(app,{authorize,limited,workspace,transactRecoveryMetadata});
 installStructureRoutes(app,{authorize,limited,workspace,alphaFoldConfig,lookupAlphaFold,lookupAlphaFoldCoordinates,recordStructureCorrespondence,retrieveStructureEvidence,dispatchComputation,submitAlphaFoldJob,pollAlphaFoldJob,reconcileComputationJob,save,cancelAlphaFoldJob,submitProteinSearch,pollProteinSearch,getDatabase:()=>db,isStopping:shutdown.isStopping});
 installResearchArtifactRoutes(app,{authorize,limited,researchArtifacts,artifactPath,runResearch});
 const recordModelEvent=createWorkspaceModelEventRecorder({applyAction,reconcileComputationJob,save,broadcast,randomUUID:()=>crypto.randomUUID(),now:()=>Date.now()});

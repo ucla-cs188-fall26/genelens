@@ -196,8 +196,26 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
+ $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
+ Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
+ Check ($recovery.caseCounts['v4-generation-recovery-archive.spec.js'] -eq 2 -and (($recovery.caseCounts.Values|Measure-Object -Sum).Sum) -eq 17) 'Recovery archive whole-file count changed.'
+ foreach($file in $completionCounts.Keys){Check ($recovery.caseCounts[$file] -eq $completionCounts[$file]) "Recovery profile lost original completion scope: $file"}
+ $originalCompletion=Get-FocusedSelectionProfile 'completion15-v1'
+ Check ($originalCompletion.fullCases -eq 689 -and $originalCompletion.fullFiles -eq 171 -and $originalCompletion.selectedCases -eq 15 -and $originalCompletion.caseCounts.Count -eq 8) 'Recovery mutated historical completion profile.'
+ Assert-FocusedPreparedProfile (New-Plan $recovery) $recovery;$checks++
+ Reject {Get-FocusedSelectionProfile 'GENERATION-RECOVERY17-V1'} 'Nonexact recovery profile accepted.'
+ Reject {Assert-FocusedPreparedProfile (New-Plan $recovery $true) $recovery} 'Unprofiled recovery plan accepted.'
+ Reject {Assert-FocusedPreparedProfile (New-Plan $originalCompletion) $recovery} 'Old completion plan accepted as recovery.'
+ Reject {Assert-FocusedPreparedProfile (New-Plan $recovery) $originalCompletion} 'Recovery plan accepted as old completion.'
+ foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'generation-recovery17-v1' $hash ('a'*64)} 'Missing, malformed or wrong recovery pin accepted.'}
+ Assert-FocusedPlanHash 'generation-recovery17-v1' ('a'*64) ('A'*64);$checks++
+ Reject {Assert-FocusedPlanHash 'generation-recovery17-v1' ('a'*64) ('a'*63)} 'Malformed actual recovery hash accepted.'
+ $changed=New-Plan $recovery;$changed.expectedDiscovery.caseCounts.'v4-generation-recovery-archive.spec.js'=1
+ Reject {Assert-FocusedPreparedProfile $changed $recovery} 'Reduced recovery archive file scope accepted.'
+ $changed=New-Plan $recovery;$changed.fullCases=689
+ Reject {Assert-FocusedPreparedProfile $changed $recovery} 'Old full census accepted for recovery.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."
