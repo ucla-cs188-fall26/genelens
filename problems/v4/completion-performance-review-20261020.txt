@@ -1,0 +1,27 @@
+Read-only performance follow-through — 2026-10-20
+
+Candidate0a926d5 remains frozen. No diagnostic execution or optimization is
+claimed by this review. Original strict native and schema100 failures remain.
+
+Typing hypothesis: InlineSequenceEditor.jsx synchronously retains the full
+draft before analysis publication; editor-draft-codec.js prepares canonical
+bytes/checksum/envelope. Historical sampled CPU attribution cannot establish
+current critical-path duration or rank this cost on current hardware/runtime.
+Next useful diagnostic: existing retain/codec/prepare/publication/submit/ACK
+markers correlated with native key task, microtask drain, response task, React
+and frame timeline; preserve first key and exact original40 workload. Any codec
+reuse prototype must preserve byte-identical retention, checksum, ownership and
+replay. Do not defer durability to manufacture a faster acknowledgment.
+
+Selection hypothesis: prior repeated evidence-selector scan is already fixed
+in current candidate. Do not repeat that fix. AutomaticAnalysis range changes
+still construct DNA-containing execution keys through primitive-execution-key-
+reader.js. Proportional string construction is source evidence, not measured
+CPU/GC impact. Correlate original ops21–30 with key reads, projection/index
+replacements, worker dispatch and frame/task/React timeline before optimizing.
+Preserve exact dependency serialization and range-dependent analysis behavior.
+
+Original full81 schema100 Studio selection143/151 within33ms (<0.95) and strict
+native a38be0b Studio typing56ms (bounds52..60, strict<50) remain separate FAILs.
+Diagnostic captures cannot replace quiet acceptance, native presentation or
+minimum-hardware/physical-interaction validation. Root serializes all execution.

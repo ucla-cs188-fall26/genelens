@@ -15,6 +15,8 @@ Source2603/dist17 and plan/discovery identities PASS. Accounted read50547104B.
 This is preparation integrity ONLY, not browser/functional/performance/CRC PASS.
 
 Exact prepared plan GO launched original session17491, confirmed live by exec.
-Do not restart due observation timeout. No terminal browser result yet.
+Do not restart due observation timeout. Exact original LAUNCH subsequently
+observed in go.log; BROWSER LIVE pid36392 ownershipSamples13. No terminal
+browser result yet.
 Frozen isolated application remains unchanged. Original failed e3186ad preparation
 and original full-census mixed-recovery/performance failures remain retained.
