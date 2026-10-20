@@ -423,9 +423,13 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           if(generationRecovery.status==='prepared'){setGenerationMessage('Prepared locally; this request has not been marked dispatched. No status request or computation was submitted. Restore its original inputs to review authorization or deliberately Generate.');return;}
           const context=generationContext.current,intent=++generationIntent.current;try{const outcome=await executeGenerationSubmission(generationRecovery,{request:api});if(intent===generationIntent.current&&generationContext.current===context&&context?.allowed&&outcome){setGenerationLedgerInspection(null);setGenerationRecovery(outcome.record);setResult(outcome.result);setGenerationMessage('Original recorded generation inspected; no computation submitted.');}}catch(error){if(intent===generationIntent.current&&generationContext.current===context)setGenerationMessage(error.message);}finally{await refreshGenerationJobs(generationKey);}
         }}>Inspect original generation status</button>}
-        <RecoveredComputationRuns workspaceId={work.id} actorId={userId} action="generation" readOnly={readOnly} onError={onError} onRestore={async(snapshot,{runId}={})=>{
+        <RecoveredComputationRuns workspaceId={work.id} actorId={userId} action="generation" readOnly={readOnly} onError={onError} onInspectStart={()=>{
           const context=generationContext.current,intent=++generationIntent.current;
-          const owns=()=>intent===generationIntent.current&&generationContext.current===context&&context?.allowed;
+          return ()=>intent===generationIntent.current&&generationContext.current===context&&context?.key===generationKey&&context.allowed;
+        }} onRestore={async(snapshot,{runId,inspectionCurrent}={})=>{
+          const context=generationContext.current,intent=inspectionCurrent?null:++generationIntent.current;
+          const owns=()=>generationContext.current===context&&context?.allowed&&(inspectionCurrent?inspectionCurrent():intent===generationIntent.current);
+          if(!owns())return;
           try{
             const inspection=await inspectGenerationRun(snapshot,{userId,workspaceId:work.id},{runId,request:api,isCurrent:owns});
             if(owns()){
@@ -433,7 +437,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
               else{setGenerationLedgerInspection(null);if(inspection.record){setGenerationRecovery(inspection.record);setGenerationInventory(readGenerationSubmissions({userId,workspaceId:work.id}));}setResult(inspection.result);setGenerationMessage('Original generation preparation and recorded output inspected; no new computation submitted.');}
             }
           }
-          catch(error){if(intent===generationIntent.current&&generationContext.current===context)setGenerationMessage(error.message);}finally{await refreshGenerationJobs(generationKey);}
+          catch(error){if(owns())setGenerationMessage(error.message);}finally{await refreshGenerationJobs(generationKey);}
         }}/>
         {!readOnly&&generationLedgerInspection?.key===generationKey&&<section aria-label="Generation ledger inspection without client source">
           <h3>Recorded generation · source unavailable</h3>
