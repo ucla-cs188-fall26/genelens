@@ -90,9 +90,16 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: range owner survives
   // Observe trusted delivered coordinates only. Independently unproject those
   // coordinates against the captured camera/drag plane; never derive the oracle
   // from the resulting saved selection (several bases occupy one pixel here).
-  await canvas.evaluate(node=>{node.__coarseNative=[];node.__coarseObserve=event=>{if(event.isTrusted)node.__coarseNative.push({type:event.type,x:event.clientX,y:event.clientY});};for(const type of ['pointerdown','pointermove','pointerup'])node.addEventListener(type,node.__coarseObserve,true);});
+  // Real DOM ordering regression (synthetic custom event only): a late target
+  // capture observer is suppressed by the owner's stopImmediatePropagation,
+  // while window capture sees the event first. This never drives the scene.
+  expect(await page.evaluate(()=>{const type='biolens-test-observer-order',events=[],target=document.createElement('div'),observe=()=>events.push('window');target.hidden=true;document.body.appendChild(target);window.addEventListener(type,observe,true);target.addEventListener(type,event=>{events.push('owner');event.stopImmediatePropagation();},true);target.addEventListener(type,()=>events.push('late-target'),true);try{target.dispatchEvent(new Event(type,{bubbles:true}));return events;}finally{window.removeEventListener(type,observe,true);target.remove();}})).toEqual(['window','owner']);
+  // Observe before canvas ownership listeners consume the native event. Earlier
+  // window listeners only use stopPropagation (not stopImmediatePropagation);
+  // delegated navigation bookkeeping does not consume this captured DNA drag.
+  await canvas.evaluate(node=>{node.__coarseNative=[];node.__coarseObserve=event=>{if(event.isTrusted&&event.pointerType==='mouse'&&event.composedPath().includes(node))node.__coarseNative.push({type:event.type,x:event.clientX,y:event.clientY});};for(const type of ['pointerdown','pointermove','pointerup'])window.addEventListener(type,node.__coarseObserve,{capture:true,passive:true});});
   const startPoint=coarseScreen(coarseStart),endPoint=coarseScreen(coarseEnd);
-  try{await page.mouse.move(startPoint.x,startPoint.y);await page.mouse.down();await page.mouse.move(endPoint.x,endPoint.y,{steps:12});await page.mouse.up();}finally{await canvas.evaluate(node=>{for(const type of ['pointerdown','pointermove','pointerup'])node.removeEventListener(type,node.__coarseObserve,true);delete node.__coarseObserve;});}
+  try{await page.mouse.move(startPoint.x,startPoint.y);await page.mouse.down();await page.mouse.move(endPoint.x,endPoint.y,{steps:12});await page.mouse.up();}finally{await canvas.evaluate(node=>{for(const type of ['pointerdown','pointermove','pointerup'])window.removeEventListener(type,node.__coarseObserve,true);delete node.__coarseObserve;});}
   const delivered=await canvas.evaluate(node=>{const events=node.__coarseNative;delete node.__coarseNative;return events;}),down=delivered.find(event=>event.type==='pointerdown'),up=delivered.findLast(event=>event.type==='pointerup');expect(down).toBeTruthy();expect(up).toBeTruthy();
   const deliveredBase=event=>{const point=new THREE.Vector3((event.x-coarseBox.x)/coarseBox.width*2-1,1-(event.y-coarseBox.y)/coarseBox.height*2,.5).applyMatrix4(inverseProjection).applyMatrix4(worldMatrix),ray=new THREE.Ray(origin,point.sub(origin).normalize()),intersection=ray.intersectPlane(dragPlane,new THREE.Vector3());expect(intersection).toBeTruthy();return 60+intersection.x/22*4000;};
   expect(deliveredBase(down)).toBeGreaterThan(50.1);expect(deliveredBase(down)).toBeLessThan(50.9);expect(deliveredBase(up)).toBeGreaterThan(80.1);expect(deliveredBase(up)).toBeLessThan(80.9);
