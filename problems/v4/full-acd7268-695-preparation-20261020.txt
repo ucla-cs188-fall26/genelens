@@ -126,3 +126,19 @@ conditions listed above; schema label legacy-full-snapshot/forward. Fresh D:
 TEMP/TMP restored. Actual log:
 D:/BioLens-Verification-Archive/audits/baseline-local-feedback-gate-81361d020d3346dbac62c105e3f156dc/gate.log
 This supersedes deferred-CLI status only, not original full/native evidence.
+
+Part28 original18PASS1FAIL: touch-pinch-continuity thirdcase line74 expected0
+annotations after purported secondary release, actual1 pin atboundary50.
+Observed full functional failures now12; original part29 launched and live.
+Root realChromium input-only probe (no app/server/workspace) reproduced exact
+CDP sequence and recorded trusted pointer/touch identities: touchEnd with id1
+ends primaryowner1, leaves2; touchEnd with id2 endssecondary2, leaves1. Neither
+sequence emitted mouseup. Thus fixture's remaining-touch interpretation was
+wrong: its command released the annotation owner, which may legitimately save.
+Actual diagnostic source problems/v4/probe-cdp-partial-touch.mjs; EXIT0 and
+fresh D: TEMP/TMP restored; retained output:
+D:/BioLens-Verification-Archive/audits/cdp-partial-touch-16cf35e198aa46f3afaeb330147bbbc7/probe.log
+Test-only correction assigned: releaseoutside id2, assert trusted native contact
+identity/order and still-heldowner before0annotation, thenownerup before1pin;
+retain reused-ID pinch18/noDNA/all3cases/deadlines. No production change.
+Full source/trace/cleanup and corrected native browser proof remain pending.
