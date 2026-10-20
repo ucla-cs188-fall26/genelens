@@ -1,5 +1,6 @@
 """Pure policy fixtures only. No actual process, discovery, file or browser IO."""
 import copy
+import json
 import importlib.util
 import pathlib
 import unittest
@@ -136,10 +137,36 @@ class Tests(unittest.TestCase):
     def test_actual_app_blob_change_is_eligible_and_history_commits_are_cached(self):
         directory=pathlib.Path('v4-quiet-native44-historical-v1')
         def tree(*args):return self.tree('3'*40 if args[4]==runner.COMMIT else '1'*40)
-        with patch.object(pathlib.Path,'glob',return_value=[directory]),patch.object(pathlib.Path,'exists',return_value=True),patch.object(runner.base,'safe'),patch.object(runner.base,'git',side_effect=tree)as git,patch.object(runner.base,'raw',return_value=b'{"runtimeCommit":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}'):
+        with patch.object(pathlib.Path,'glob',return_value=[directory]),patch.object(pathlib.Path,'exists',lambda path:path.name!='prepared.json'),patch.object(runner.base,'safe'),patch.object(runner.base,'git',side_effect=tree)as git,patch.object(runner.base,'raw',return_value=b'{"runtimeCommit":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}'):
             identity=runner.reject_prior_quiet_attempt();self.assertEqual(identity['schema'],'biolens-quiet-measured-source/1')
             self.assertEqual(git.call_count,2,'Repeated start/preflight pins reuse the same immutable tree identity')
             self.assertEqual(identity,runner.reject_prior_quiet_attempt());self.assertEqual(git.call_count,2)
+
+    def test_prepared_only_history_requires_identity_and_blocks_same_source(self):
+        directory=pathlib.Path('v4-quiet-native-prepared-v1')
+        previous={'schema':'biolens-quiet-measured-source/1','sha256':'b'*64,'files':20}
+        candidate={**previous,'sha256':'a'*64}
+        record={'schema':'biolens-quiet-native-prepared/1','commit':'b'*40,'measuredSourceIdentity':previous}
+        def identity(commit):return candidate if commit==runner.COMMIT else previous
+        with patch.object(pathlib.Path,'glob',return_value=[directory]),patch.object(pathlib.Path,'exists',lambda path:path.name=='prepared.json'),patch.object(runner.base,'safe'),patch.object(runner,'measured_source_identity',side_effect=identity),patch.object(runner.base,'raw',side_effect=lambda path:json.dumps(record).encode()):
+            self.assertEqual(runner.reject_prior_quiet_attempt(),candidate)
+            for mutation in ({'schema':'wrong'},{'measuredSourceIdentity':None},{'commit':'short'}):
+                bad={**record,**mutation}
+                with patch.object(runner.base,'raw',return_value=json.dumps(bad).encode()),self.assertRaises(ValueError):runner.reject_prior_quiet_attempt()
+            missing={key:value for key,value in record.items()if key!='measuredSourceIdentity'}
+            with patch.object(runner.base,'raw',return_value=json.dumps(missing).encode()),self.assertRaises(ValueError):runner.reject_prior_quiet_attempt()
+            with patch.object(runner,'measured_source_identity',return_value=previous),self.assertRaisesRegex(ValueError,'docs-only reroll'):runner.reject_prior_quiet_attempt()
+            # Capture-once separately verifies its current prepared receipt.
+            self.assertEqual(runner.reject_prior_quiet_attempt(exclude=directory),candidate)
+
+    def test_prepared_history_cannot_contradict_started_runtime(self):
+        directory=pathlib.Path('v4-quiet-native-started-v1')
+        previous={'schema':'biolens-quiet-measured-source/1','sha256':'b'*64,'files':20}
+        candidate={**previous,'sha256':'a'*64}
+        def raw(path):
+            return json.dumps({'commit':'b'*40}if path.name=='capture-start.json'else {'schema':'biolens-quiet-native-prepared/1','commit':'c'*40,'measuredSourceIdentity':previous}).encode()
+        with patch.object(pathlib.Path,'glob',return_value=[directory]),patch.object(pathlib.Path,'exists',lambda path:path.name!='preflight.json'),patch.object(runner.base,'safe'),patch.object(runner,'measured_source_identity',side_effect=lambda commit:candidate if commit==runner.COMMIT else previous),patch.object(runner.base,'raw',side_effect=raw):
+            with self.assertRaisesRegex(ValueError,'contradict'):runner.reject_prior_quiet_attempt()
 
     def test_unresolvable_or_incomplete_historical_metadata_fails_closed(self):
         directory=pathlib.Path('v4-quiet-old-v1')

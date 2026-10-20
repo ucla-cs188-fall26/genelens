@@ -94,3 +94,30 @@ D:/BioLens-Verification-Archive/audits/quiet-1cdb74f-prepare-v2-375625de7fa7468b
 Independent prepared-receipt review and separate exactSHA GO remain required.
 Both reviewers remain active; root will signal wait/message-only hold before
 actual native capture so reviewer shell/source IO cannot compete with it.
+
+Preparation14021 CLOSED0; preparedSHA
+af6e40004e4c808920ded3b81741b3c7df472a543fc37841f06bf9c997878884.
+Full695/173 and selected originalnative1 discovered; both private discovery
+jobs exit0/ownedJobActiveProcessesAfterCleanup0/callerTempTmpUnchangedtrue.
+Root independent prepared evidence audit PASS621snapshot source rawhashes,
+17assetpins/discoveryidentity/diagnostic8OFF/recorded discovery cleanup:
+D:/BioLens-Verification-Archive/audits/quiet-1cdb74f-prepared-audit-4b5ddffbb38b4ac1a73e81358fd163a1/audit.log
+
+Root WITHHOLDS capture GO. Wider independent UI source review found a real
+v4.1section3 contradiction: ordinary initial selection can use the mathematical
+plane inside its tolerance band without a DNA mesh hit. New4.3 clarification
+retains captured-plane extension and explicit annotation placement; its isolated
+repair and stale beginner tutorial copy are source-only, not yet verified.
+Prepared1cdb evidence remains unchanged and UNMEASURED. No performance result
+or quiet measurement hold was issued. It is not a discarded failed latency run.
+
+Root conservatively extended modern historical identity inspection to prepared
+receipts: exact schema/full40/recomputed fingerprint required; contradictions
+and same-source attempts still deny, own-capture GO exclusion unchanged.
+Parallel reviewer independently accepted diff. Actual synthetic17PASS0.012s,
+10PASS4.023s,8PASS0.531s (fresh D: TEMP/TMP restored), respectively:
+D:/BioLens-Verification-Archive/audits/quiet-prepared-history-pure-77e6b61c02d84aa9a828f1ca97e2e413/test.log
+D:/BioLens-Verification-Archive/audits/quiet-prepared-history-pure-52007dc536294a13b7622a351f8acfbf/test.log
+D:/BioLens-Verification-Archive/audits/quiet-prepared-history-pure-f10eed293c3145ae9cfd4c55506482aa/test.log
+This policy changes no native gate. Revised runner source invalidates old plan
+hashes; the genuinely fixed app candidate requires fresh metadata/preparation.

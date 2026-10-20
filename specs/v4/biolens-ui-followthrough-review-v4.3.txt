@@ -1,0 +1,63 @@
+BioLens UI follow-through -- exact initial gesture ownership
+Version4.3 reviewed clarification draft |20October2026 PDT
+
+1. Authority and scope
+
+Supplements original v4, v4.1section3 and v4.2. Every original AUT/LAY/AC and
+inherited v3/v2 requirement, numerical target, permission, scientific policy,
+coordinate convention and acceptance gate remains unchanged. No new gesture,
+scientific workflow or zoom threshold is introduced. Original specifications
+take precedence over any interpretation that would weaken their requirements.
+
+2. Ordinary initial DNA selection versus blank navigation
+
+In ordinary Orbit/Inspect/Select contexts, initial DNA selection requires a hit
+on actual visible selectable DNA geometry at the displayed level. A mathematical
+projection, broad tolerance band or bounding box alone does not establish it.
+Blank space inside the former picking tolerance remains blank navigation.
+Rendered broad DNA surfaces remain valid when explicitly declared selectable
+with their proper source identity. Reference geometry does not grant working
+edit permission. Evidence, annotation objects and exact endpoint handles retain
+their own inspection/control semantics; decorative geometry is not DNA.
+
+After valid DNA captures a drag, preserve its owner and immutable initial target
+when the pointer leaves that geometry. The captured plane may continue endpoint
+projection under existing bounds/source/strand rules. Do not transfer that
+ongoing selection to the camera merely because a later point misses a mesh.
+
+Explicit Highlight, pin/text and locus/viewport sketch tools keep their declared
+placement contracts. This clarification does not globally remove projection or
+disable broad highlighting. Ctrl-click and named framing remain deliberate
+navigation. Camera gestures never edit DNA or create permanent annotations.
+
+3. Beginner guidance
+
+Explain blank-space navigation without an Orbit-mode prerequisite in ordinary
+navigation/selection contexts. Explain exact-DNA selection and captured-drag
+extension separately. Optional Orbit/Select controls remain discoverable; all
+non-drag alternatives, composition barriers and draft protections remain.
+
+4. Source finding and required evidence
+
+Root and independent reviewer confirmed a source contradiction in the merged
+3a04411 application closure: SceneInteraction's no-geometry initial projection
+can yield an ordinary selection within its tolerance band. Beginner orientation
+also states an obsolete Orbit prerequisite. No browser reproduction is claimed
+by this source finding. A bounded isolated repair is being authored, not accepted.
+
+Verification must distinguish exact DNA from an actual no-geometry gap INSIDE
+the old tolerance band, captured extension through blank/evidence, and explicit
+annotation placement. Cover both layouts, original source/strand/target,
+unchanged DNA, no unintended annotation, and actual tutorial wording. Preserve
+original deadlines, retries, geometry fidelity and all failures. Pure tests do
+not establish browser, physical-input or human usability acceptance.
+
+Earlier 2560unit/21focused browser successes retain their original scope; they
+do not prove the newly identified boundary. Native1cdb preparation completed,
+but root withheld capture GO for this repair: no latency result was obtained.
+Full successor browser, native performance, sustained resource, device/accessibility,
+physical-input, original human pilot, scientific and live-provider gates remain
+open under their original criteria. Spec publication is not implementation.
+
+Basis: problems/v4/ui-intuition-v4.3-exact-gesture-clarification-proposal-20261020.txt,
+fully read and independently checked against actual target/down source and v4.1.

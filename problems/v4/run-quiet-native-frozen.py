@@ -209,12 +209,14 @@ def reject_prior_quiet_attempt(exclude=None):
         base.safe(directory)
         if directory==exclude:continue
         pinned_commit=None
-        for name in ('capture-start.json','preflight.json'):
+        for name in ('capture-start.json','preflight.json','prepared.json'):
             path=directory/name
             if path.exists():
                 value=json.loads(base.raw(path))
                 if type(value)is not dict:raise ValueError('Malformed historical quiet metadata requires review')
                 commit=value.get('commit',value.get('runtimeCommit'))
+                if type(commit)is not str or not policy.COMMIT.fullmatch(commit):raise ValueError('Historical quiet metadata requires a full runtime commit')
+                if name=='prepared.json' and (value.get('schema')!='biolens-quiet-native-prepared/1' or 'measuredSourceIdentity'not in value):raise ValueError('Historical prepared evidence requires its exact schema and measured-source identity')
                 if pinned_commit is not None and pinned_commit!=commit:raise ValueError('Historical quiet runtime pins contradict each other')
                 pinned_commit=commit
                 previous=measured_source_identity(commit)

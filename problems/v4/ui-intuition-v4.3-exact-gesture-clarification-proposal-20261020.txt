@@ -1,0 +1,148 @@
+BioLens UI intuition follow-through -- v4.3 CLARIFICATION PROPOSAL
+20October2026 PDT | root review required; not promoted specification
+
+1. Authority, reason and unchanged scope
+
+Clarifies EXISTING v4 AUT09/10/11, v4.1section3 direct-intent contract, v4.2
+owner/presentation boundaries and both-layout parity. Does not replace or relax
+ANY v4/v3/v2 requirement, numerical target, coordinate/scientific policy, source
+ownership, accessibility obligation, permission boundary or acceptance gate.
+No new gesture, tool, scientific workflow or inference is requested.
+
+This proposal exists because an additional actual source contradiction was
+identified and root confirmed the normative boundary. It is not a version
+created merely because previous tests passed. Root reviews promotion; a new
+specification is not implementation or verification.
+
+2. Source-observed contradiction, not a browser result
+
+Reviewed merged normal application closure3a04411 (verified equivalent1cdb74f
+for application/test scope). src/SceneInteraction.jsx94-108 searches for a real
+sequence genomicTarget geometry hit, but otherwise intersects a mathematical
+camera-facing plane. A no-geometry point within |x|<=11.05 and
+hypot(y,z)<=2.1 can receive sequenceInteractionTarget. Down handler398-406 grants
+that result a selection owner in ordinary orbit/inspect/select contexts.
+src/scene-targets.js26-34 converts a coordinate into an ordinary range target
+without establishing actual initial sequence geometry membership.
+
+Therefore the fallback band is bounded, not infinite, but still can infer an
+initial DNA selection from visually blank space within its tolerance band.
+That conflicts with v4.1section3: exact DNA geometry owns a selection; a new drag
+begun on blank background navigates, even while selection is available.
+Root independently read actual target/down source and confirmed this gap.
+No new pointer/browser/physical-touch reproduction is claimed in this note.
+Earlier outside-band blank tests do not universally establish inside-band gap
+behavior, and earlier successful fixtures remain retained with their scope.
+
+Additional source-observed guidance friction: shared/adaptive-tutorial.js68
+beginner orientation says Choose Orbit molecule before dragging empty space to
+rotate. Current delegated select-mode navigation is already allowed and the
+normative ownership contract does not require that mode toggle for blank-start
+navigation. This copy suggests an unnecessary prerequisite and hides the direct
+ownership interaction from the user. It is a wording contradiction, not absence
+of the Orbit tool or a measured usability-study result.
+
+3. Ordinary pointer-down ownership (clarification)
+
+For ordinary Orbit/Inspect/Select navigation-selection contexts, establish an
+initial DNA selection from actual visible selectable DNA geometry, not solely
+from a mathematical coordinate projection, helix bounding box, broad tolerance
+band or the existence of sequence data somewhere behind the pointer.
+
+A point with no qualifying initial DNA target remains blank navigation. Visible
+evidence/annotation objects keep their own inspection/control semantics; their
+hit must not be reclassified as blank or invented DNA. Decorative geometry does
+not supply biological identity. Preserve renderer/LOD/reference-versus-working
+ownership and exact existing source/revision/strand validation. Do not grant
+working edit permission from a reference-only geometric target.
+
+This requirement does not remove valid broad sequence representations or
+introduce an arbitrary zoom threshold. A qualifying geometric surface must be
+the renderer's declared selectable DNA at the displayed level, with its actual
+typed source identity; it must not be an unrendered global projection plane.
+
+Once valid DNA captures a selection drag, retain that owner and the immutable
+initial target while the pointer moves through gaps, beyond the initial mesh,
+over evidence or outside its face. The existing captured drag plane may continue
+to calculate endpoints subject to bounds/source/gesture rules. Do not require a
+fresh DNA hit on every move or transfer an ongoing gesture to camera navigation.
+Explicit endpoint handles remain existing exact-selection controls, not blank
+background merely because their hit is not the DNA body itself.
+
+4. Explicit annotation and navigation intents remain unchanged
+
+An explicitly active highlight, pin, anchored-text, locus-sketch or camera-view
+sketch tool keeps its declared placement/capture contract. Do not globally ban
+all coordinate projection, disable existing broad highlight selection, remove
+non-drag numeric alternatives, reinterpret locus ink as viewport ink, or change
+the user's explicit annotation command to ordinary navigation.
+
+Ctrl-click/named framing/zoom anchoring remain deliberate navigation under
+their original contracts. Ordinary inspection is not implicit framing. Existing
+gesture/composition barriers, draft retention, one intended annotation/undo,
+original-operation recovery, no duplicate uncertain save and ownership changes
+all retain their original meanings. No camera gesture changes DNA, sources,
+scientific parameters or permanent annotations.
+
+5. Guidance in both layouts
+
+Beginner orientation should explain that blank-space navigation is available
+with ordinary navigation/selection active without first choosing Orbit molecule.
+Exact DNA starts selection; a drag already captured by DNA can extend beyond
+its visible geometry. Explicit annotation tools have their own placement rules.
+Orbit molecule and Select DNA in3D remain discoverable optional tool controls;
+do not describe a required toggle that the direct-intent contract removed.
+
+Use actual current control labels for sequence dock, head-on reset and framing.
+Reset to head-on view keeps locus/zoom and changes pose; Frame opened DNA returns
+to the opened construct and changes framing. A user should not need a perfectly
+head-on camera for the conventional editor to follow its supported visible
+locus. Preserve the existing exception for focused editing, composition,
+pending/retained drafts and bulk review: camera following must not move active
+text or silently reduce the full intended target. These are existing constraints,
+not a new automatic-camera or editor recenter command.
+
+6. Bounded next implementation/evidence checkpoint
+
+Source author, not reviewer, owns the repair. Smallest coherent change guards
+ordinary initial selection using a qualifying actual DNA hit while preserving
+the captured endpoint plane and explicit annotation-tool behavior. Correct only
+the obsolete beginner prerequisite copy. No production edits by this proposal.
+
+Root-reviewed prospective verification must distinguish:
+- ordinary pointer down on exact DNA versus a truly blank gap INSIDE the old
+  tolerance band, with source-identified actual geometry/no-geometry evidence;
+- captured DNA drag continuing through blank/evidence without owner transfer;
+- explicit highlight and other placement geometry remaining deliberate;
+- both Studio and Immersive, exact original target/source/strand, unchanged DNA
+  and no unintended permanent annotation during navigation;
+- real accessible tutorial wording and ordinary controls without a prerequisite
+  Orbit toggle, retaining existing non-drag keyboard alternatives.
+
+Use exact case/runtime identities and retain failures. No deadline, retry,
+fixture geometry or expectation should be loosened to hide a failed ownership
+boundary. A source test is not browser/physical-input evidence. Root serializes
+all tests/build/browser and performance measurement; reviewer ran none here.
+
+7. Evidence and open gates
+
+Previous normalmerged3a04411 unit2560PASS/buildPASS and focused1cdb74f21PASS
+with independent source/attempt/traceCRC/functional/cleanup audit remain their
+original scope. They do not prove this newly identified inside-band contract.
+Earlier original1f0cd5e/f2e69ae failures remain retained, not relabeled.
+Current native preparation14021 closed0 at root confirmation; no quiet capture
+GO was issued and root held launch for this actual UI repair. Preparation is
+not measured native performance acceptance.
+
+Full successor695 browser acceptance, AC42 actual declared-device/workload
+native latency/frame targets, AC43 sustained resource/failure evidence, required
+physical/touch/accessibility coverage and at-least-eight-user pilot retain all
+original criteria. Scientific donor/reference/build/allele/permission/calibration
+and legitimate live-provider access/execution/interpretation remain separate
+open gates. No source review, synthetic fixture, metadata or passing subset
+substitutes for them. No new stronger acceptance target is invented here.
+
+Reviewer changes only this problems/v4 proposal. Frozen application, original
+verification records, scientific inputs and current spec versions untouched.
+Ongoing review continues after substantive source/evidence changes; no artificial
+new version is warranted merely by status updates.
