@@ -68,6 +68,7 @@ import {
   BASE_COLORS,
 } from "../shared/model.js";
 import {WorkspaceSequenceLens,WorkspaceSequenceDock} from './WorkspaceSequenceSurfaces.jsx';
+import {resolveWorkingTarget} from '../shared/working-target.js';
 import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
 import { StudioContextMenu } from "./StudioChrome.jsx";
 import LayoutArrangementDialog from './LayoutArrangementDialog.jsx';
@@ -694,6 +695,22 @@ export default function App() {
         {accountDialog}
       </div>
     ));
+  // The displayed browse source is not the native editor's working document.
+  const dockEditorState=inspectionDocument;
+  const dockReferenceInspection=historyIndex===null&&!!(state.browsingReference||browsingOutsideProject);
+  const dockWorkingTargetRecord=workingTargets.current.get(work.id);
+  const dockWorkingTarget=state.browsingReference?resolveWorkingTarget(dockWorkingTargetRecord,work,user.id):null;
+  const dockOriginalStrand=dockWorkingTargetRecord?.workspaceId===work.id&&dockWorkingTargetRecord?.userId===user.id?(dockWorkingTargetRecord.selection?.strand||dockWorkingTargetRecord.strand):null;
+  const dockEditorStrand=state.browsingReference?(dockOriginalStrand||inspectionDocument.view?.strand||'+'):activeStrand;
+  const dockEditorRange=state.browsingReference?(dockWorkingTarget?.status==='available'?dockWorkingTarget.range:null):range;
+  const dockEditorReadOnly=historyIndex!==null||readOnlyProject||dockReferenceInspection||!!navigationPreview||dockEditorState.selection?.kind==='interval-set';
+  const dockEditorViewport=sceneLevel==='sequence'&&!dockReferenceInspection&&!navigationPreview?shownView:null;
+  const dockEditorReadOnlyDescription=historyIndex!==null?'Read-only historical working DNA':readOnlyProject?'Read-only shared working DNA':navigationPreview?'Read-only while navigation is pending':dockReferenceInspection?'Preserved working DNA — return to opened DNA to edit':dockEditorState.selection?.kind==='interval-set'?'Choose one contiguous interval before editing':null;
+  const dockEditorGeneration=loadGeneration.current;
+  function onDockEditorRange(next){
+    if(dockEditorReadOnly||committedSceneCardLifetime.current!==sceneCardLifetime||loadGeneration.current!==dockEditorGeneration||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user.id||committedDraftAcceptance.current?.historyIndex!==historyIndex||!canDispatchWorkspaceRecovery())return;
+    selectRange(next,false);
+  }
   const sceneControlSession=modal==='scene-controls'?captureModalSession():null;
   function handoffSceneControl(callback){
     if(sceneControlSession&&!isCurrentModalSession(sceneControlSession))return;
@@ -1023,9 +1040,9 @@ export default function App() {
                       onRemove={id=>{const current=workRef.current,actor=statusIdentity.current?.userId;if(current?.id!==work.id||actor!==user?.id)return;if(!canDispatchWorkspaceRecovery())throw Error('Return to the live, editable workspace and finish navigation before removing saved viewport ink.');return action('removeFreeformAnnotation',{id});}} onError={fail}/>
                   </div>}
                   {modal!=='scene-controls'&&sceneControlFooter}
-                  <WorkspaceSequenceDock state={state} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} interactionMode={interactionMode} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
+                  <WorkspaceSequenceDock state={state} editorStrand={dockEditorStrand} editorState={dockEditorState} editorRange={dockEditorRange} editorViewport={dockEditorViewport} editorReadOnly={dockEditorReadOnly} editorReadOnlyDescription={dockEditorReadOnlyDescription} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} interactionMode={interactionMode} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
                       syncPaused={syncPause.paused} canSyncDraft={canSyncDraft} color={color} bulkEditPreview={bulkEditPreview} activeStrand={activeStrand} focusToken={focusToken}
-                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
+                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={dockEditorReadOnly?undefined:onDockEditorRange} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
                       onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
                     dockOpen={dockOpen} editorDockOpen={editorDockOpen} tracksVisible={tracksVisible} graphicsLost={graphicsLost} shownView={shownView} advancedEditing={advancedEditing}
                     stream={stream} canOpenStream={canOpenStream} navigationPending={!!navigationPreview} sceneLevel={sceneLevel} browsingOutsideProject={browsingOutsideProject} hasWorkingSequence={work.state.sequence.length>0} visibleReference={visibleReference}

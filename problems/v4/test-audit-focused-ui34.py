@@ -13,6 +13,21 @@ spec.loader.exec_module(audit)
 
 
 class AuditHelpers(unittest.TestCase):
+    def test_editor_profile_is_exact_whole_file_and_requires_prepared_plan_pin(self):
+        self.assertEqual(audit.PROFILES['editor4-v1'], (670, 164, {'v4-broad-lod-working-editor.spec.js': 4}))
+        self.assertEqual(audit.BYTE_CAP, 2*1024**3)
+        launcher = Path(__file__).with_name('run-focused-regressions-frozen.ps1').read_text(encoding='utf-8-sig')
+        block = re.search(r"'editor4-v1'\s*\{\s*return @\{name=\$name;fullCases=670;fullFiles=164;selectedCases=4;caseCounts=\[ordered\]@\{(.*?)\}\}\s*\}", launcher, re.S)
+        self.assertIsNotNone(block)
+        self.assertEqual(re.findall(r"'([^']+\.spec\.js)'\s*=\s*(\d+)", block.group(1)), [('v4-broad-lod-working-editor.spec.js', '4')])
+        self.assertIn("[ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1','editor4-v1')]", launcher)
+        self.assertIn("if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$')", launcher)
+        self.assertIn("if($profileName -cin @('repairs60-v1','repairs66-v1','editor4-v1') -or $expected)", launcher)
+        self.assertEqual(audit.PROFILES['repairs66-v1'][:2], (666, 163))
+        self.assertEqual(sum(audit.PROFILES['repairs66-v1'][2].values()), 66)
+        with self.assertRaises(ValueError):
+            audit.audit_capture('unused', '0'*40, '0'*64, 'EDITOR4-V1')
+
     def test_repairs_successor_scope_and_historical_isolation(self):
         cases, files, counts = audit.PROFILES['repairs66-v1']
         self.assertEqual((cases, files, len(counts), sum(counts.values())), (666, 163, 16, 66))

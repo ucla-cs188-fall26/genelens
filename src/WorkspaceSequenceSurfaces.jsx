@@ -17,33 +17,39 @@ export function WorkspaceSequenceLens({state,range,workspaceId,userId,readSubmis
                     </AnchoredSequenceLens>);
 }
 
-export function WorkspaceSequenceDock({state,range,workspaceId,userId,readSubmissionEvidence,submissionVersion,onOpenRecovery,interactionMode,acknowledgedEvents,acknowledgedRevision,historyIndex,readOnlyProject,syncPaused,canSyncDraft,color,bulkEditPreview,activeStrand,focusToken,onBulkPreviewChange,onEditorDraft,onEditorRange,onEdit,onAnnotate,onUndo,onRedo,onError,onReverseStrand,dockOpen,editorDockOpen,tracksVisible,graphicsLost,shownView,advancedEditing,stream,canOpenStream,navigationPending,sceneLevel,browsingOutsideProject,hasWorkingSequence,visibleReference,trackData,peers,onDockHeightChange,onToggleAdvanced,onCloseEditor,onHideTracks,onOpenStream,onFrameOpenedDNA,onSelectFeature,onHover,onRange,onZoom}){
+export function WorkspaceSequenceDock({state,range,editorStrand,editorState=state,editorRange=range,editorViewport,editorReadOnly,editorReadOnlyDescription,workspaceId,userId,readSubmissionEvidence,submissionVersion,onOpenRecovery,interactionMode,acknowledgedEvents,acknowledgedRevision,historyIndex,readOnlyProject,syncPaused,canSyncDraft,color,bulkEditPreview,activeStrand,focusToken,onBulkPreviewChange,onEditorDraft,onEditorRange,onEdit,onAnnotate,onUndo,onRedo,onError,onReverseStrand,dockOpen,editorDockOpen,tracksVisible,graphicsLost,shownView,advancedEditing,stream,canOpenStream,navigationPending,sceneLevel,browsingOutsideProject,hasWorkingSequence,visibleReference,trackData,peers,onDockHeightChange,onToggleAdvanced,onCloseEditor,onHideTracks,onOpenStream,onFrameOpenedDNA,onSelectFeature,onHover,onRange,onZoom}){
   return (<div className="studio-bottom-dock" hidden={!dockOpen} style={{ height: `${shownView.dockHeight || 28}%`, maxHeight: "50%" }}>
                     <div className="dock-header"><span><Scissors size={13} /> {editorDockOpen?(browsingOutsideProject?"REFERENCE BROWSER":"SEQUENCE EDITOR"):"2D TRACKS"}</span>
                       <label>Height <input aria-label="Conventional browser height" type="range" min="20" max="50" value={shownView.dockHeight || 28} onChange={onDockHeightChange}/></label>
-                      <button hidden={!editorDockOpen} onClick={onReverseStrand}>{activeStrand} strand</button>
+                      <button hidden={!editorDockOpen} disabled={!!(browsingOutsideProject||state.browsingReference)} onClick={onReverseStrand}>{editorStrand??activeStrand} strand</button>
                       <button hidden={!editorDockOpen} aria-pressed={advancedEditing} onClick={onToggleAdvanced}>Advanced range editor</button>
                       <button hidden={!editorDockOpen} aria-label="Close sequence dock" onClick={onCloseEditor}><X size={14} /></button>
                       <button hidden={!tracksVisible} disabled={graphicsLost} onClick={onHideTracks}>Hide 2D tracks</button>
                     </div>
                   {stream&&<div className="stream-note">Reference browsing · your working construct is preserved. <button disabled={!canOpenStream||navigationPending} onClick={onOpenStream}>Open this region for editing</button></div>}
                   <div className="sequence-editor-surface" hidden={!editorDockOpen}>
-                  {sceneLevel === "sequence" && browsingOutsideProject && <section className="dock-reference-preview" aria-label="Visible reference preview">
-                    <div role="status">Reference browsing only. Open this region as a new construct before editing its DNA. {hasWorkingSequence&&<button onClick={onFrameOpenedDNA}>Return to opened DNA</button>}</div>
+                    <div className="dock-working-source" role="status">
+                      <strong>{historyIndex!==null?'Historical working construct':'Working construct editor'} · {editorState.genome} {editorState.chrom} · {editorStrand??activeStrand} display strand · {editorState.sequence.length?`${(editorState.start+1).toLocaleString()}–${(editorState.start+editorState.sequence.length).toLocaleString()}`:`empty DNA at origin ${editorState.start.toLocaleString()}`}</strong>
+                      {sceneLevel!=='sequence'&&<small>Broad scene · bounded text window of the opened working construct, not chromosome-wide or genome-wide DNA.</small>}
+                      {(browsingOutsideProject||state.browsingReference)&&<small>Browsing {state.genome} {state.chrom}; the editor retains its original working DNA and preparation. Return to opened DNA before editing. {hasWorkingSequence&&<button onClick={onFrameOpenedDNA}>Return to opened DNA</button>}</small>}
+                      {state.browsingReference&&!editorRange&&<small>The previous working target is unavailable. Return to opened DNA and choose a valid target; no reference offsets are used for editing.</small>}
+                    </div>
+                  {(browsingOutsideProject||state.browsingReference) && <section className="dock-reference-preview" aria-label="Visible reference preview">
+                    <div role="status">Reference browsing only. Open this region as a new construct before editing its DNA.</div>
                     {visibleReference?<><label htmlFor="visible-reference-dna">{state.genome} {state.chrom}:{(visibleReference.start+1).toLocaleString()}–{visibleReference.end.toLocaleString()} · {activeStrand} strand · Read-only{visibleReference.excerpt?' · 200 bp excerpt centered on view':''}</label>
-                      <textarea id="visible-reference-dna" aria-label="Visible reference DNA" readOnly rows={2} value={activeStrand==='-'?reverseComplement(visibleReference.sequence):visibleReference.sequence}/></>:<small>Waiting for reference sequence at the current locus.</small>}
+                      <textarea id="visible-reference-dna" aria-label="Visible reference DNA" readOnly rows={2} value={activeStrand==='-'?reverseComplement(visibleReference.sequence):visibleReference.sequence}/></>:<small>{sceneLevel==='sequence'?'Reference sequence is loading or unavailable at this locus.':'Zoom to sequence detail for a bounded read-only reference excerpt; broad view does not fetch chromosome-wide DNA.'}</small>}
                   </section>}
-                  {sceneLevel === "sequence" && !browsingOutsideProject && <InlineSequenceEditor key={`${workspaceId}-dock-${activeStrand}`}
+                  <InlineSequenceEditor key={`${workspaceId}-dock-${editorStrand??activeStrand}`}
                     userId={userId} isLive={historyIndex===null} readSubmissionEvidence={readSubmissionEvidence} submissionVersion={submissionVersion} onOpenRecovery={onOpenRecovery}
                     syncPaused={syncPaused} canSync={canSyncDraft}
                     annotationColor={color}
                     bulkPreview={bulkEditPreview} onBulkPreviewChange={onBulkPreviewChange} showBulkPreview={false}
                     onDraft={onEditorDraft}
-                    state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.selection?.kind === "interval-set"}
-                    viewport={shownView}
-                    strand={activeStrand} focusToken={focusToken} recoveryKey={workspaceId} onUndo={onUndo} onRedo={onRedo}
+                    state={editorState} range={editorRange} readOnly={editorReadOnly??(historyIndex !== null || readOnlyProject || browsingOutsideProject || state.browsingReference || editorState.selection?.kind === "interval-set")} readOnlyDescription={editorReadOnlyDescription}
+                    viewport={editorViewport===undefined?(sceneLevel==="sequence"&&!browsingOutsideProject&&!state.browsingReference?shownView:null):editorViewport}
+                    strand={editorStrand??activeStrand} focusToken={focusToken} recoveryKey={workspaceId} onUndo={onUndo} onRedo={onRedo}
                     acknowledgedEvents={acknowledgedEvents} acknowledgedRevision={acknowledgedRevision} onRange={onEditorRange} onEdit={onEdit}
-                    onAnnotate={onAnnotate} onError={onError} />}
+                    onAnnotate={onAnnotate} onError={onError} />
                   </div>
                   {tracksVisible && <SequenceTracks
                     workspaceId={workspaceId} state={state} view={shownView} data={trackData} onSelect={onSelectFeature} userId={userId} historyIndex={historyIndex} readOnly={historyIndex!==null||readOnlyProject||state.browsingReference} interactionMode={interactionMode} strand={activeStrand}

@@ -193,7 +193,12 @@ test('Ctrl-click browses reference DNA and explicit opening creates a separate e
   await expect(page.getByText('Base-pair detail',{exact:true})).toBeVisible();
   await expect(page.getByRole('region',{name:'Local sequence lens'})).toBeHidden();
   await page.getByRole('button',{name:'Toggle sequence dock',exact:true}).click();
-  await expect(page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true})).toBeHidden();
+  const preservedWorking=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
+  await expect(preservedWorking).toBeVisible();
+  await expect(preservedWorking).toHaveJSProperty('readOnly',true);
+  await expect(preservedWorking).toHaveValue(/^A+$/);
+  await expect(page.locator('.dock-working-source')).toContainText('hg38 chr1');
+  await expect(page.locator('.dock-working-source')).toContainText('Return to opened DNA before editing');
   const referencePreview=page.getByRole('textbox',{name:'Visible reference DNA',exact:true});
   await expect(referencePreview).toHaveValue(/^C+$/);
   await expect(referencePreview).toHaveAttribute('readonly','');

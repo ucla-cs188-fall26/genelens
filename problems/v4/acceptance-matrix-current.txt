@@ -5,6 +5,14 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Current broadeditor/Ctrl source fullNode86058 terminal0:2195PASS0FAIL,
+35535.7229ms, first2193PASS2harnessFAIL retained. Focused27dock+5Ctrl PASS.
+New4nativecases UNRUN; freshcleanbuild/current670native pending.
+Frozenbaef full666 was interrupted for reportedalerts, later attributed to Adobe
+DesktopService297dialogs (userapproved exactAdobe stop). First5groups111PASS,
+group6 incomplete; auditexit2 missingterminalsummary, no fullacceptance. Snapshot
+15trackedIDs absent/3114free afterstop. Prefixcore44generated checks PASS, NOT
+actualmetadataentry or scientific proof. Details broad-editor-prefix-root-verification-20261019.txt.
 Current source fullNode18947 terminal0:2185PASS0FAIL/0skip/cancel/todo,
 49103.393ms. First2168PASS13FAIL retained; unchanged full concurrency/readiness
 deadlines. Revision ownership fixes and destinationhandoff included. Clean-source

@@ -6,7 +6,7 @@ import {captureWorkingTarget,resolveWorkingTarget} from '../shared/working-targe
 // Fresh render snapshots; all navigation authority and resources remain supplied.
 export function createWorkspaceNavigation({work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,readCommittedDraftAcceptance,action,accept,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice}){
   function previewNavigation(generation, payload, type='load', preserveSelection=false) {
-    if(type==='browse'&&!state.browsingReference)workingTargets.current.set(workRef.current.id,captureWorkingTarget(workRef.current,user?.id,selected,range));
+    if(type==='browse'&&!state.browsingReference)workingTargets.current.set(workRef.current.id,captureWorkingTarget(workRef.current,user?.id,selected,range,{strand:viewRef.current?.strand??'+'}));
     const preview = { generation, workspaceId: workRef.current.id,
       state: applyAction(workRef.current.state, { type, payload }) };
     navigationPreviewRef.current = preview;
@@ -153,7 +153,9 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
     navigationPreviewRef.current=null;setNavigationPreview(null);setBusy('');setStream(null);
     if(restoreTarget&&state.browsingReference)restoreWorkingTarget();
     setLocalBrowse({workspaceId:current.id,location:null});
-    const next={...current.state.view,...patch};
+    const prior=restoreTarget&&state.browsingReference?resolveWorkingTarget(workingTargets.current.get(current.id),current,actor):null;
+    const originalStrand=prior?.workspaceId===current.id&&prior?.userId===actor?(prior.selection?.strand||prior.strand):null;
+    const next={...current.state.view,...(['+','-'].includes(originalStrand)?{strand:originalStrand}:{}),...patch};
     viewRef.current=next;viewDirty.current=true;setView(next);
     action('view',next).catch(error=>{if(workRef.current?.id===current.id&&loadGeneration.current===generation&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===historyIndex)fail(error.message);});
   }

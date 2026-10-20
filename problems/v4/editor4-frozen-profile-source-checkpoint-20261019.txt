@@ -1,0 +1,26 @@
+editor4-v1 focused native profile — SOURCE ONLY, UNRUN
+2026-10-19
+
+Added exact named profile to existing launcher and read-only audit:
+full discovery670 cases/164files; selected4 cases/ONE WHOLE file
+e2e/v4-broad-lod-working-editor.spec.js. No arbitrary file/profile authority.
+All historical profile declarations/counts/defaults remain unchanged.
+
+Prepared mode requires explicit reviewed ExpectedPlanSha256, same validation and
+exact plan-hash comparison as repairs66-v1. Existing actual discovery identities,
+full source/dist closure, settings, retries0, original deadlines, diagnostic flags,
+fresh capture/no overwrite, process cleanup and audit budgets untouched.
+
+Faithful pure source tests: test-focused-selection-profiles.ps1 adds exact census,
+whole-file sum, currentplan positive, legacy/crossprofile/arbitraryfile/reducedscope/
+casevariant/hashnegative controls. test-audit-focused-ui34.py adds one method
+checking exact shared profile plus launcher mandatory hash wiring/historical scope.
+No tests, discovery, build, capture or browser executed by author.
+
+Root must independently verify actual670/164 discovery, actual4/1 exact caseIDs,
+source/build pins and exact prepared plan before separate explicit GO.
+Narrow4 success is not full670 acceptance; earlier interrupted666 capture remains
+immutable partial evidence, not a completed full-suite result.
+
+Files: run-focused-regressions-frozen.ps1; audit-focused-ui34.py;
+test-focused-selection-profiles.ps1; test-audit-focused-ui34.py; this checkpoint.

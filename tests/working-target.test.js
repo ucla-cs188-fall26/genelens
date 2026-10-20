@@ -46,3 +46,10 @@ test('unequal interior replacement cannot turn a disjoint surviving target into 
  const inserted=event(before,'edit',{start:4,end:4,sequence:'TTT'}),included=resolveWorkingTarget(advanceWorkingTarget(record,before,inserted),inserted,'u');assert.deepEqual(included.range,{start:2,end:11},'Established affinity includes interior insert');
  const removed=event(before,'edit',{start:4,end:6,sequence:''}),joined=resolveWorkingTarget(advanceWorkingTarget(record,before,removed),removed,'u');assert.deepEqual(joined.range,{start:2,end:6},'Deleted source gaps may still join contiguously in project space');
 });
+test('capture accepts actual pending editor strand without adopting stale saved view or invalid override',()=>{
+ const work=workspace(),record=captureWorkingTarget(work,'u',selected,{start:2,end:4},{strand:'-'});
+ assert.equal(record.selection.strand,'-');assert.equal(record.strand,'-');assert.equal(work.state.view.strand,undefined);
+ assert.equal(captureWorkingTarget(work,'u',selected,{start:2,end:4},{strand:'invalid'}).status,'unavailable');
+ const unresolved=captureWorkingTarget(work,'u',selected,{start:-1,end:4},{strand:'-'});
+ assert.equal(unresolved.status,'unavailable');assert.equal(unresolved.strand,'-');assert.equal(unresolved.workspaceId,work.id);
+});

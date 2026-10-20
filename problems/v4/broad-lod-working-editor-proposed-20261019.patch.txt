@@ -1,0 +1,316 @@
+Review-only proposed patch: broad-LOD working editor continuity
+2026-10-19. DO NOT apply without root review/release. No runtime files changed by
+this document. Current immutable full56868 snapshot remains untouched.
+
+Includes proposed source, faithful existing test migrations, eight authored new
+Node cases (four App bindings, two null-window, one target capture, one navigation
+capture/Return) plus expanded existing mounted presenter continuity. The mounted
+leaf is a draft/focus proxy, NOT native caret proof. Four NEW prospective native
+cases (two workflows/two layouts) use actual API-created SIMULATED custom A and
+explicitly disclosed browsing-only B adapters, bounded region bytes, no forced
+clicks. Actual native count/discovery must be root-recomputed; no old manifest edits.
+
+Source reader guards: same Inline key/slot; inspectionDocument A live/replay;
+null viewport at broad scale; absent foreign onRange; current generation/actor/
+workspace/history/lifetime before retained range callback; readonly foreign or
+unresolvedtarget; actual source bounds/copy; canonical original-strand capture
+from viewRef BEFORE preview overwrite and explicit Return restoration. No extra
+selection/draft store or whole-chromosome fetch. Missing original legacy strand
+uses established editor display default only, target remains unresolved/readOnly;
+that fallback is NOT proof of dirty continuity. Ordinary navigation now captures
+actual strand deterministically and preserves it even if target mapping fails.
+
+Root review should inspect this complete patch before applying, especially
+standalone old presenter fixtures start0, deliberate hidden-editor boundary
+contract supersession (preserved A READONLY instead of absent), exact callbacks,
+and all registered consumers. All new work UNRUN; preserve all physical/human/
+science/performance gates. Proposed focused command after authorization:
+node --test tests/workspace-sequence-surfaces.test.js tests/broad-lod-editor-window.test.js tests/broad-lod-editor-binding.test.js tests/working-target.test.js tests/workspace-navigation-factory.test.js
+
+Consumer audit: editor-viewport ordinary sequence pan/reverse-window assertions
+remain unchanged. editor-boundaries outside-window and chromosome-navigation
+AFTER deliberate dock-open hidden-editor assumptions are migrated to preserved
+A visible+READONLY+source label/unchangedDNA, not made editable. Initial closed-
+dock assertions in chromosome-navigation/genomic-context/scene-workspace remain
+unchanged. Original explicit Open this region creates NEW editable C and leaves
+A DNA intact. Existing 3D75%/24target tests are not altered. Root must read patch
+hunks before application and verify any further exact source guards at runtime.
+
+Root-review corrections before any application:
+- Dock onEditorRange hunk now includes its distinct onReverseStrand/dockOpen/
+  stream neighbors; it cannot match the lens copy. Actual App binding test scopes
+  to WorkspaceSequenceDock, evaluates that prop and separately asserts the lens
+  retains its original selectRange callback with no dockEditor dependency.
+- Navigation pending forces editorViewport=null as well as readOnly, preserving
+  A's bounded window even before B browsing metadata commits.
+- Read-only literal-context audit of all31 UPDATE hunks against sequential
+  in-memory source text found EXACTLY ONE match each (no source application or
+  test execution). Two test append hunks now also have unique existing context.
+- Root stopped full56868 conservatively for unrelated Adobe certificate alerts;
+  reported111PASS across first5 groups is PARTIAL, not full666 or successor proof.
+
+*** Begin Patch
+*** Update File: src/App.jsx
+@@
+-import {WorkspaceSequenceLens,WorkspaceSequenceDock} from './WorkspaceSequenceSurfaces.jsx';
++import {WorkspaceSequenceLens,WorkspaceSequenceDock} from './WorkspaceSequenceSurfaces.jsx';
++import {resolveWorkingTarget} from '../shared/working-target.js';
+*** Update File: src/App.jsx
+@@
+-  const sceneControlSession=modal==='scene-controls'?captureModalSession():null;
++  // The displayed browse source is not the native editor's working document.
++  const dockEditorState=inspectionDocument;
++  const dockReferenceInspection=historyIndex===null&&!!(state.browsingReference||browsingOutsideProject);
++  const dockWorkingTargetRecord=workingTargets.current.get(work.id);
++  const dockWorkingTarget=state.browsingReference?resolveWorkingTarget(dockWorkingTargetRecord,work,user.id):null;
++  const dockOriginalStrand=dockWorkingTargetRecord?.workspaceId===work.id&&dockWorkingTargetRecord?.userId===user.id?(dockWorkingTargetRecord.selection?.strand||dockWorkingTargetRecord.strand):null;
++  const dockEditorStrand=state.browsingReference?(dockOriginalStrand||inspectionDocument.view?.strand||'+'):activeStrand;
++  const dockEditorRange=state.browsingReference?(dockWorkingTarget?.status==='available'?dockWorkingTarget.range:null):range;
++  const dockEditorReadOnly=historyIndex!==null||readOnlyProject||dockReferenceInspection||!!navigationPreview||dockEditorState.selection?.kind==='interval-set';
++  const dockEditorViewport=sceneLevel==='sequence'&&!dockReferenceInspection&&!navigationPreview?shownView:null;
++  const dockEditorReadOnlyDescription=historyIndex!==null?'Read-only historical working DNA':readOnlyProject?'Read-only shared working DNA':navigationPreview?'Read-only while navigation is pending':dockReferenceInspection?'Preserved working DNA — return to opened DNA to edit':dockEditorState.selection?.kind==='interval-set'?'Choose one contiguous interval before editing':null;
++  const dockEditorGeneration=loadGeneration.current;
++  function onDockEditorRange(next){
++    if(dockEditorReadOnly||committedSceneCardLifetime.current!==sceneCardLifetime||loadGeneration.current!==dockEditorGeneration||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user.id||committedDraftAcceptance.current?.historyIndex!==historyIndex||!canDispatchWorkspaceRecovery())return;
++    selectRange(next,false);
++  }
++  const sceneControlSession=modal==='scene-controls'?captureModalSession():null;
+*** Update File: src/App.jsx
+@@
+-                  <WorkspaceSequenceDock state={state} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} interactionMode={interactionMode} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
++                  <WorkspaceSequenceDock state={state} editorStrand={dockEditorStrand} editorState={dockEditorState} editorRange={dockEditorRange} editorViewport={dockEditorViewport} editorReadOnly={dockEditorReadOnly} editorReadOnlyDescription={dockEditorReadOnlyDescription} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} interactionMode={interactionMode} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
+*** Update File: src/App.jsx
+@@
+-                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
++                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={dockEditorReadOnly?undefined:onDockEditorRange} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} onError={fail}
+                       onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
+                     dockOpen={dockOpen} editorDockOpen={editorDockOpen} tracksVisible={tracksVisible} graphicsLost={graphicsLost} shownView={shownView} advancedEditing={advancedEditing}
+                     stream={stream} canOpenStream={canOpenStream} navigationPending={!!navigationPreview} sceneLevel={sceneLevel} browsingOutsideProject={browsingOutsideProject} hasWorkingSequence={work.state.sequence.length>0} visibleReference={visibleReference}
+*** Update File: src/WorkspaceSequenceSurfaces.jsx
+@@
+-export function WorkspaceSequenceDock({state,range,workspaceId,userId,readSubmissionEvidence,submissionVersion,onOpenRecovery,interactionMode,acknowledgedEvents,acknowledgedRevision,historyIndex,readOnlyProject,syncPaused,canSyncDraft,color,bulkEditPreview,activeStrand,focusToken,onBulkPreviewChange,onEditorDraft,onEditorRange,onEdit,onAnnotate,onUndo,onRedo,onError,onReverseStrand,dockOpen,editorDockOpen,tracksVisible,graphicsLost,shownView,advancedEditing,stream,canOpenStream,navigationPending,sceneLevel,browsingOutsideProject,hasWorkingSequence,visibleReference,trackData,peers,onDockHeightChange,onToggleAdvanced,onCloseEditor,onHideTracks,onOpenStream,onFrameOpenedDNA,onSelectFeature,onHover,onRange,onZoom}){
++export function WorkspaceSequenceDock({state,range,editorStrand,editorState=state,editorRange=range,editorViewport,editorReadOnly,editorReadOnlyDescription,workspaceId,userId,readSubmissionEvidence,submissionVersion,onOpenRecovery,interactionMode,acknowledgedEvents,acknowledgedRevision,historyIndex,readOnlyProject,syncPaused,canSyncDraft,color,bulkEditPreview,activeStrand,focusToken,onBulkPreviewChange,onEditorDraft,onEditorRange,onEdit,onAnnotate,onUndo,onRedo,onError,onReverseStrand,dockOpen,editorDockOpen,tracksVisible,graphicsLost,shownView,advancedEditing,stream,canOpenStream,navigationPending,sceneLevel,browsingOutsideProject,hasWorkingSequence,visibleReference,trackData,peers,onDockHeightChange,onToggleAdvanced,onCloseEditor,onHideTracks,onOpenStream,onFrameOpenedDNA,onSelectFeature,onHover,onRange,onZoom}){
+*** Update File: src/WorkspaceSequenceSurfaces.jsx
+@@
+-                  <div className="sequence-editor-surface" hidden={!editorDockOpen}>
++                  <div className="sequence-editor-surface" hidden={!editorDockOpen}>
++                    <div className="dock-working-source" role="status">
++                      <strong>{historyIndex!==null?'Historical working construct':'Working construct editor'} · {editorState.genome} {editorState.chrom} · {editorStrand??activeStrand} display strand · {editorState.sequence.length?`${(editorState.start+1).toLocaleString()}–${(editorState.start+editorState.sequence.length).toLocaleString()}`:`empty DNA at origin ${editorState.start.toLocaleString()}`}</strong>
++                      {sceneLevel!=='sequence'&&<small>Broad scene · bounded text window of the opened working construct, not chromosome-wide or genome-wide DNA.</small>}
++                      {(browsingOutsideProject||state.browsingReference)&&<small>Browsing {state.genome} {state.chrom}; the editor retains its original working DNA and preparation. Return to opened DNA before editing. {hasWorkingSequence&&<button onClick={onFrameOpenedDNA}>Return to opened DNA</button>}</small>}
++                      {state.browsingReference&&!editorRange&&<small>The previous working target is unavailable. Return to opened DNA and choose a valid target; no reference offsets are used for editing.</small>}
++                    </div>
+*** Update File: src/WorkspaceSequenceSurfaces.jsx
+@@
+-                  {sceneLevel === "sequence" && browsingOutsideProject && <section className="dock-reference-preview" aria-label="Visible reference preview">
++                  {(browsingOutsideProject||state.browsingReference) && <section className="dock-reference-preview" aria-label="Visible reference preview">
+*** Update File: src/WorkspaceSequenceSurfaces.jsx
+@@
+-                    <div role="status">Reference browsing only. Open this region as a new construct before editing its DNA. {hasWorkingSequence&&<button onClick={onFrameOpenedDNA}>Return to opened DNA</button>}</div>
++                    <div role="status">Reference browsing only. Open this region as a new construct before editing its DNA.</div>
+*** Update File: src/WorkspaceSequenceSurfaces.jsx
+@@
+-                      <textarea id="visible-reference-dna" aria-label="Visible reference DNA" readOnly rows={2} value={activeStrand==='-'?reverseComplement(visibleReference.sequence):visibleReference.sequence}/></>:<small>Waiting for reference sequence at the current locus.</small>}
++                      <textarea id="visible-reference-dna" aria-label="Visible reference DNA" readOnly rows={2} value={activeStrand==='-'?reverseComplement(visibleReference.sequence):visibleReference.sequence}/></>:<small>{sceneLevel==='sequence'?'Reference sequence is loading or unavailable at this locus.':'Zoom to sequence detail for a bounded read-only reference excerpt; broad view does not fetch chromosome-wide DNA.'}</small>}
+*** Update File: src/WorkspaceSequenceSurfaces.jsx
+@@
+-                  {sceneLevel === "sequence" && !browsingOutsideProject && <InlineSequenceEditor key={`${workspaceId}-dock-${activeStrand}`}
++                  <InlineSequenceEditor key={`${workspaceId}-dock-${editorStrand??activeStrand}`}
+*** Update File: src/WorkspaceSequenceSurfaces.jsx
+@@
+-                    state={state} range={range} readOnly={historyIndex !== null || readOnlyProject || state.selection?.kind === "interval-set"}
++                    state={editorState} range={editorRange} readOnly={editorReadOnly??(historyIndex !== null || readOnlyProject || browsingOutsideProject || state.browsingReference || editorState.selection?.kind === "interval-set")} readOnlyDescription={editorReadOnlyDescription}
+*** Update File: src/WorkspaceSequenceSurfaces.jsx
+@@
+-                    viewport={shownView}
++                    viewport={editorViewport===undefined?(sceneLevel==="sequence"&&!browsingOutsideProject&&!state.browsingReference?shownView:null):editorViewport}
+*** Update File: src/WorkspaceSequenceSurfaces.jsx
+@@
+-                    onAnnotate={onAnnotate} onError={onError} />}
++                    onAnnotate={onAnnotate} onError={onError} />
+*** Update File: src/InlineSequenceEditor.jsx
+@@
+-export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
++export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
+*** Update File: src/InlineSequenceEditor.jsx
+@@
+-      <small>{(visibleBounds.start + (visible.length ? 1 : 0)).toLocaleString()}–{visibleBounds.end.toLocaleString()} · {saving ? "Saving edits…" : readOnly ? "Read-only playback" : "Working DNA"}</small>
++      <small>{(visibleBounds.start + (visible.length ? 1 : 0)).toLocaleString()}–{visibleBounds.end.toLocaleString()} · {saving ? "Saving edits…" : readOnly ? (readOnlyDescription||"Read-only playback") : "Working DNA"}</small>
+*** Update File: src/WorkspaceSequenceSurfaces.jsx
+@@
+-                      <button hidden={!editorDockOpen} onClick={onReverseStrand}>{activeStrand} strand</button>
++                      <button hidden={!editorDockOpen} disabled={!!(browsingOutsideProject||state.browsingReference)} onClick={onReverseStrand}>{editorStrand??activeStrand} strand</button>
+*** Update File: src/WorkspaceSequenceSurfaces.jsx
+@@
+-                    strand={activeStrand} focusToken={focusToken} recoveryKey={workspaceId} onUndo={onUndo} onRedo={onRedo}
++                    strand={editorStrand??activeStrand} focusToken={focusToken} recoveryKey={workspaceId} onUndo={onUndo} onRedo={onRedo}
+*** Update File: src/InlineSequenceEditor.jsx
+@@
+-    const rangeKey = `${range?.start}:${range?.end}`;
++    // An unresolved working target retains the current copyable window/caret.
++    if(range==null)return;
++    const rangeKey = `${range?.start}:${range?.end}`;
+*** Update File: src/InlineSequenceEditor.jsx
+@@
+-    <div className="sequence-focus-status">{range?.start === range?.end ? `Insert at boundary ${range?.start || 0}` : `Replace bases ${(range?.start || 0) + 1}–${range?.end || 0} (${(range?.end || 0) - (range?.start || 0)} bp)`}{state.genome !== "custom" && <span> · Working copy of {state.genome} {state.chrom}; reference retained</span>}</div>
++    <div className="sequence-focus-status">{range==null? "Working target unavailable — no editing interval is bound" : range?.start === range?.end ? `Insert at boundary ${range?.start || 0}` : `Replace bases ${(range?.start || 0) + 1}–${range?.end || 0} (${(range?.end || 0) - (range?.start || 0)} bp)`}{state.genome !== "custom" && <span> · Working copy of {state.genome} {state.chrom}; reference retained</span>}</div>
+*** Update File: shared/working-target.js
+@@
+-export function captureWorkingTarget(work,userId,selected,range){
+- try{
+-  if(typeof userId!=='string'||!work?.id||!Number.isInteger(work.revision))return unavailable(null,'Working target ownership is unavailable.');
+-  const state=work.state,selection=createAnchor(state,{...range,kind:range.start===range.end?'boundary':'interval',boundary:range.start,strand:state.view?.strand||'+'});
+-  return {status:'available',workspaceId:work.id,userId,revision:work.revision,lastEventId:work.events.at(-1)?.id??null,sequenceRevision:sequenceRevision(state).id,selection,selected:selected?{...selected}:null};
+- }catch{return unavailable(null,'The previous working selection is not a valid construct target.');}
+-}
++export function captureWorkingTarget(work,userId,selected,range,{strand:requestedStrand}={}){
++ let original=null;
++ try{
++  if(typeof userId!=='string'||!work?.id||!Number.isInteger(work.revision))return unavailable(null,'Working target ownership is unavailable.');
++  const state=work.state,strand=requestedStrand??state.view?.strand??'+';
++  if(!['+','-'].includes(strand))throw new Error('Working editor strand is unavailable.');
++  original={status:'available',workspaceId:work.id,userId,revision:work.revision,lastEventId:work.events.at(-1)?.id??null,sequenceRevision:sequenceRevision(state).id,strand};
++  const selection=createAnchor(state,{...range,kind:range.start===range.end?'boundary':'interval',boundary:range.start,strand});
++  return {...original,selection,selected:selected?{...selected}:null};
++ }catch{return unavailable(original,'The previous working selection is not a valid construct target.');}
++}
+*** Update File: src/workspace-navigation.js
+@@
+-    if(type==='browse'&&!state.browsingReference)workingTargets.current.set(workRef.current.id,captureWorkingTarget(workRef.current,user?.id,selected,range));
++    if(type==='browse'&&!state.browsingReference)workingTargets.current.set(workRef.current.id,captureWorkingTarget(workRef.current,user?.id,selected,range,{strand:viewRef.current?.strand??'+'}));
+*** Update File: src/workspace-navigation.js
+@@
+-    const next={...current.state.view,...patch};
++    const prior=restoreTarget&&state.browsingReference?resolveWorkingTarget(workingTargets.current.get(current.id),current,actor):null;
++    const originalStrand=prior?.workspaceId===current.id&&prior?.userId===actor?(prior.selection?.strand||prior.strand):null;
++    const next={...current.state.view,...(['+','-'].includes(originalStrand)?{strand:originalStrand}:{}),...patch};
+*** Update File: tests/workspace-sequence-surfaces.test.js
+@@
+-function props(){const callbacks=Object.fromEntries(['onBulkPreviewChange','onEditorDraft','onEditorRange','onEdit','onAnnotate','onUndo','onRedo','onError','onReverseStrand','onClose','onDockHeightChange','onToggleAdvanced','onCloseEditor','onHideTracks','onOpenStream','onFrameOpenedDNA','onSelectFeature','onHover','onRange','onZoom'].map(name=>[name,()=>{}]));return {state:{genome:'custom',chrom:'x',sequence:'ACGT'},range:{start:0,end:1},workspaceId:'A',acknowledgedEvents:[],acknowledgedRevision:4,historyIndex:null,readOnlyProject:false,syncPaused:true,canSyncDraft:()=>true,color:'#abc',bulkEditPreview:null,activeStrand:'+',focusToken:2,lensAnchors:{},lensAnchorScope:'scope',sceneElement:{current:{}},dockOpen:true,editorDockOpen:true,tracksVisible:true,graphicsLost:false,shownView:{span:72,dockHeight:28},advancedEditing:false,stream:null,canOpenStream:true,navigationPending:false,sceneLevel:'sequence',browsingOutsideProject:false,hasWorkingSequence:true,visibleReference:null,trackData:{},peers:[],...callbacks};}
++function props(){const callbacks=Object.fromEntries(['onBulkPreviewChange','onEditorDraft','onEditorRange','onEdit','onAnnotate','onUndo','onRedo','onError','onReverseStrand','onClose','onDockHeightChange','onToggleAdvanced','onCloseEditor','onHideTracks','onOpenStream','onFrameOpenedDNA','onSelectFeature','onHover','onRange','onZoom'].map(name=>[name,()=>{}]));return {state:{genome:'custom',chrom:'x',start:0,sequence:'ACGT'},range:{start:0,end:1},workspaceId:'A',acknowledgedEvents:[],acknowledgedRevision:4,historyIndex:null,readOnlyProject:false,syncPaused:true,canSyncDraft:()=>true,color:'#abc',bulkEditPreview:null,activeStrand:'+',focusToken:2,lensAnchors:{},lensAnchorScope:'scope',sceneElement:{current:{}},dockOpen:true,editorDockOpen:true,tracksVisible:true,graphicsLost:false,shownView:{span:72,dockHeight:28},advancedEditing:false,stream:null,canOpenStream:true,navigationPending:false,sceneLevel:'sequence',browsingOutsideProject:false,hasWorkingSequence:true,visibleReference:null,trackData:{},peers:[],...callbacks};}
+*** Update File: tests/workspace-sequence-surfaces.test.js
+@@
+- const p=props(),all=nodes(Dock({...p,browsingOutsideProject:true,activeStrand:'-',stream:{},navigationPending:true,visibleReference:{start:100,end:104,sequence:'ACGA',excerpt:true}})),textarea=all.find(n=>n.type==='textarea');assert.equal(textarea.props.value,'TCGT');assert.equal(textarea.props.readOnly,true);assert.equal(all.some(n=>n.type==='test-editor'),false);assert.equal(all.find(n=>n.props?.onClick===p.onOpenStream).props.disabled,true);assert.ok(all.some(n=>n.props?.onClick===p.onFrameOpenedDNA));assert.equal(all.find(n=>n.props?.['aria-label']==='Conventional browser height').props.onChange,p.onDockHeightChange);
++ const p=props(),all=nodes(Dock({...p,browsingOutsideProject:true,activeStrand:'-',stream:{},navigationPending:true,visibleReference:{start:100,end:104,sequence:'ACGA',excerpt:true}})),textarea=all.find(n=>n.type==='textarea');assert.equal(textarea.props.value,'TCGT');assert.equal(textarea.props.readOnly,true);assert.equal(all.some(n=>n.type==='test-editor'),true);assert.equal(all.find(n=>n.type==='test-editor').props.readOnly,true);assert.equal(all.find(n=>n.type==='test-editor').props.state,p.state);assert.equal(all.find(n=>n.props?.onClick===p.onOpenStream).props.disabled,true);assert.ok(all.some(n=>n.props?.onClick===p.onFrameOpenedDNA));assert.equal(all.find(n=>n.props?.['aria-label']==='Conventional browser height').props.onChange,p.onDockHeightChange);
+*** Update File: tests/workspace-sequence-surfaces.test.js
+@@
+-test('actual reference preview stays read-only/reverse-complemented and excludes editable child while retaining navigation controls',()=>{
++test('actual reference preview stays read-only/reverse-complemented alongside preserved read-only working editor and navigation controls',()=>{
+*** Update File: tests/workspace-sequence-surfaces.test.js
+@@
+- try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});const identity=current.identity;for(const patch of [{dockOpen:false,editorDockOpen:false},{tracksVisible:false},{layout:'immersive',graphicsLost:true},{dockOpen:true,editorDockOpen:true,tracksVisible:true}]){await render(patch);assert.equal(current.identity,identity);assert.equal(current.context,'inherited');assert.equal(mounts,1);assert.equal(unmounts,0);}await render({activeStrand:'-'});assert.notEqual(current.identity,identity);assert.equal(mounts,2);assert.equal(unmounts,1);}finally{await act(async()=>root.unmount());globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
++ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});const identity=current.identity,sourceA=input.state;for(const patch of [{sceneLevel:'chromosome'},{sceneLevel:'genome'},{sceneLevel:'sequence'},{dockOpen:false,editorDockOpen:false},{tracksVisible:false},{layout:'immersive',graphicsLost:true},{dockOpen:true,editorDockOpen:true,tracksVisible:true}]){await render(patch);assert.equal(current.identity,identity);assert.equal(current.context,'inherited');assert.equal(mounts,1);assert.equal(unmounts,0);}await render({state:{...sourceA,genome:'hg19',chrom:'B',sequence:'',browsingReference:true},editorState:sourceA,editorStrand:'+',activeStrand:'-',browsingOutsideProject:true});assert.equal(current.identity,identity);assert.equal(current.input.state,sourceA);assert.equal(current.input.strand,'+');assert.equal(current.input.readOnly,true);await render({state:sourceA,editorState:sourceA,editorStrand:undefined,activeStrand:'+',browsingOutsideProject:false});assert.equal(current.identity,identity);await render({activeStrand:'-'});assert.notEqual(current.identity,identity);assert.equal(mounts,2);assert.equal(unmounts,1);}finally{await act(async()=>root.unmount());globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+*** Add File: tests/broad-lod-editor-window.test.js
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++const source=await readFile(new URL('../src/InlineSequenceEditor.jsx',import.meta.url),'utf8');
++const start=source.indexOf('    if(composition.current)return;'),end=source.indexOf('\n  }, [range?.start',start),body=source.slice(start,end);
++assert.ok(start>=0&&end>start);
++function run(range){const calls=[],caret={current:{start:420,end:425}},previousRange={current:'420:425'},fn=Function('composition','range','previousRange','viewport','focused','sequence','toCanonical','windowStart','setWindowStart','caret','clippedEditorTarget','visible',body);fn({current:null},range,previousRange,null,{current:false},'A'.repeat(1000),(start,end)=>({start,end}),400,value=>calls.push(value),caret,()=>true,'A'.repeat(200));return {calls,caret,previousRange};}
++test('actual range-layout effect retains bounded window and caret when working target becomes unresolved',()=>{const f=run(null);assert.deepEqual(f.calls,[]);assert.deepEqual(f.caret.current,{start:420,end:425});assert.equal(f.previousRange.current,'420:425');assert.match(source,/Working target unavailable — no editing interval is bound/);});
++test('actual resolved zero boundary still intentionally selects insertion at origin',()=>{const f=run({start:0,end:0});assert.deepEqual(f.calls,[0]);assert.deepEqual(f.caret.current,{start:0,end:0});});
+*** Update File: tests/working-target.test.js
+@@
+  const removed=event(before,'edit',{start:4,end:6,sequence:''}),joined=resolveWorkingTarget(advanceWorkingTarget(record,before,removed),removed,'u');assert.deepEqual(joined.range,{start:2,end:6},'Deleted source gaps may still join contiguously in project space');
+-});
++});
++test('capture accepts actual pending editor strand without adopting stale saved view or invalid override',()=>{
++ const work=workspace(),record=captureWorkingTarget(work,'u',selected,{start:2,end:4},{strand:'-'});
++ assert.equal(record.selection.strand,'-');assert.equal(record.strand,'-');assert.equal(work.state.view.strand,undefined);
++ assert.equal(captureWorkingTarget(work,'u',selected,{start:2,end:4},{strand:'invalid'}).status,'unavailable');
++ const unresolved=captureWorkingTarget(work,'u',selected,{start:-1,end:4},{strand:'-'});
++ assert.equal(unresolved.status,'unavailable');assert.equal(unresolved.strand,'-');assert.equal(unresolved.workspaceId,work.id);
++});
+*** Update File: tests/workspace-navigation-factory.test.js
+@@
+  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),transport=app.indexOf('const {accept,action}=createWorkspaceTransport('),navigation=app.indexOf('=createWorkspaceNavigation('),committed=app.indexOf('const {committedDraftAcceptance,onEditorDraft}=useEditorDraftAcceptance(');assert.ok(transport<navigation&&navigation<committed);assert.match(app,/readCommittedDraftAcceptance:\(\)=>committedDraftAcceptance.current,action,accept,refreshList/);assert.doesNotMatch(source,/useState|useRef|useEffect|useLayoutEffect|useMemo|new Map/);assert.match(await readFile(new URL('../src/use-reference-viewport.js',import.meta.url),'utf8'),/const tilePlan = useMemo/);assert.match(await readFile(new URL('../src/use-viewport-wheel.js',import.meta.url),'utf8'),/zoomHandler.current = \(factor,anchor\) => zoom/);assert.match(source,/current.state.sequence !== loadedSequence/);assert.doesNotMatch(app,/function (previewNavigation|finishNavigation|restoreWorkingTarget|loadRegion|navigate|organismChange|frameWorkingDNA|frameOpenedDNA)\(/);
+-});
++});
++test('browse captures pending native editor strand before overwriting view and Return restores same owned strand',()=>{
++ const f=fixture();f.input.viewRef.current={...f.input.work.state.view,strand:'-'};const first=f.create();first.previewNavigation(0,{genome:'hg19',chrom:'chr2',start:10,end:20,view:{center:15,span:72,strand:'+'}},'browse',true);
++ assert.equal(f.input.workingTargets.current.get('A').selection.strand,'-');assert.equal(f.input.viewRef.current.strand,'+');
++ const browsing=f.create({state:{...f.input.state,browsingReference:true}});browsing.frameWorkingDNA({center:106,span:72,sceneLevel:'sequence'});
++ assert.equal(f.input.viewRef.current.strand,'-');assert.deepEqual(f.range,{start:2,end:4});
++ browsing.frameWorkingDNA({strand:'+',center:106,span:72});assert.equal(f.input.viewRef.current.strand,'+','deliberate explicit Return patch remains authoritative');
++});
+*** Add File: tests/broad-lod-editor-binding.test.js
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++import {initialState,applyAction} from '../shared/model.js';
++import {captureWorkingTarget,resolveWorkingTarget} from '../shared/working-target.js';
++const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),body=app.slice(app.indexOf('  const dockEditorState='),app.indexOf('  const sceneControlSession='));
++assert.ok(body.includes('function onDockEditorRange'));
++const dock=app.slice(app.indexOf('<WorkspaceSequenceDock '),app.indexOf('{stream && !dockOpen && ('));
++const lens=app.slice(app.indexOf('<WorkspaceSequenceLens '),app.indexOf('{hover && <SceneTooltip'));
++const dockRangeExpression=dock.match(/onEditorRange=\{([^}]+)\}/)?.[1];assert.equal(dockRangeExpression,'dockEditorReadOnly?undefined:onDockEditorRange');assert.match(lens,/onEditorRange=\{r=>selectRange\(r,false\)\}/);assert.doesNotMatch(lens,/dockEditor/);
++function fixture({browse=false,unresolved=false,historyIndex=null}={}){
++ const head=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'A',start:1000,sequence:'ACGT'.repeat(300),source:'SIMULATED'}});head.view={...head.view,strand:'+'};
++ const work={id:'A',owner:'u',initial:head,state:head,events:[],revision:0},range={start:420,end:425},record=captureWorkingTarget(work,'u',null,range,{strand:'-'});if(unresolved)record.status='unavailable';
++ const calls=[],lifetime={},env={inspectionDocument:head,state:browse?{...head,genome:'hg19',chrom:'B',start:10,sequence:'',browsingReference:true}:head,browsingOutsideProject:browse,historyIndex,workingTargets:{current:new Map([['A',record]])},work,user:{id:'u'},range,readOnlyProject:false,navigationPreview:null,sceneLevel:'genome',shownView:{center:9000000,span:300000000,strand:'+'},loadGeneration:{current:3},committedSceneCardLifetime:{current:lifetime},sceneCardLifetime:lifetime,workRef:{current:work},statusIdentity:{current:{userId:'u'}},committedDraftAcceptance:{current:{historyIndex}},canDispatchWorkspaceRecovery:()=>true,selectRange:(...args)=>calls.push(args),resolveWorkingTarget,activeStrand:'-'};
++ const create=()=>Function(...Object.keys(env),body+'\nreturn {state:dockEditorState,range:dockEditorRange,viewport:dockEditorViewport,readOnly:dockEditorReadOnly,strand:dockEditorStrand,onRange:onDockEditorRange,prop:('+dockRangeExpression+')};')(...Object.values(env));return {env,calls,create,head,record};
++}
++test('actual App binding retains A window at broadLOD and while sequence navigation is pending',()=>{const f=fixture(),target=f.create();assert.equal(target.state,f.head);assert.equal(target.viewport,null);assert.equal(target.readOnly,false);assert.equal(target.prop,target.onRange);target.prop({start:421,end:426});assert.deepEqual(f.calls,[[{start:421,end:426},false]]);f.env.sceneLevel='sequence';assert.equal(f.create().viewport,f.env.shownView);f.env.navigationPreview={workspaceId:'A',generation:4};const pending=f.create();assert.equal(pending.viewport,null);assert.equal(pending.readOnly,true);assert.equal(pending.prop,undefined);assert.equal(pending.state,f.head);});
++test('actual foreign B inspection retains mapped A source/range/strand without editor publications',()=>{const f=fixture({browse:true}),target=f.create();assert.equal(target.state,f.head);assert.deepEqual(target.range,{start:420,end:425});assert.equal(target.strand,'-');assert.equal(target.readOnly,true);assert.equal(target.prop,undefined);target.onRange({start:0,end:1});assert.deepEqual(f.calls,[]);});
++test('actual unresolved mapped target exposes null range/readOnly, preserving original source-bound strand',()=>{const f=fixture({browse:true,unresolved:true}),target=f.create();assert.equal(target.range,null);assert.equal(target.readOnly,true);assert.equal(target.strand,'-');assert.equal(target.state,f.head);});
++test('retained working callback refuses later navigation and history/session ABA',()=>{const f=fixture(),target=f.create();f.env.loadGeneration.current++;target.onRange({start:0,end:1});assert.deepEqual(f.calls,[]);f.env.loadGeneration.current--;f.env.committedSceneCardLifetime.current={};target.onRange({start:0,end:1});assert.deepEqual(f.calls,[]);});
+*** Update File: e2e/editor-boundaries.spec.js
+@@
+-test('centering outside opened reference DNA never exposes its unrelated editing window', async ({ page }) => {
++test('centering outside opened reference DNA preserves explicitly labelled readonly working window, never unrelated editing authority', async ({ page }) => {
+*** Update File: e2e/editor-boundaries.spec.js
+@@
+-  await expect(f.editor).toBeHidden();
++  await expect(f.editor).toBeVisible();
++  await expect(f.editor).toHaveJSProperty('readOnly',true);
++  await expect(page.locator('.dock-working-source')).toContainText('hg38 chr11');
++  await expect(page.locator('.dock-working-source')).toContainText('Return to opened DNA before editing');
++  const before=await f.editor.inputValue();await f.editor.focus();await f.editor.press('KeyT');
++  await expect(f.editor).toHaveValue(before);
++  expect(f.work.events.filter(event=>event.type==='edit')).toEqual([]);
+*** Add File: e2e/v4-broad-lod-working-editor.spec.js
++import {test,expect} from '@playwright/test';
++import {preparationOriginalOperation} from './helpers/preparation-original-operation.js';
++import {withSceneControl} from './helpers/scene-controls.js';
++
++for(const layout of ['studio','immersive']){
++ test(`${layout}: same working textarea and pending original edit survive chromosome and genome LOD`,async({page},testInfo)=>{
++  const f=await preparationOriginalOperation(page,layout);let release;const held=new Promise(resolve=>{release=resolve;});let operationId=null;
++  await page.route(`**/api/workspaces/${f.work.id}/events`,async route=>{const request=route.request().postDataJSON();if(request.type!=='edit')return route.fallback();expect(operationId).toBeNull();operationId=request.id;const response=await route.fetch();expect(response.ok()).toBeTruthy();const ack=await response.json();expect(ack.event).toMatchObject({id:operationId,type:'edit',userId:f.user.id});await held;await route.fulfill({response});});
++  try{
++   await f.open();await f.choose();const dock=await f.dock(),editor=dock.getByRole('textbox',{name:'Edit DNA bases directly',exact:true}),label=dock.getByRole('textbox',{name:'Name highlighted DNA annotation',exact:true});await label.fill('Preserved broad LOD label');const node=await editor.elementHandle(),initial=await editor.inputValue();
++   await editor.focus();await editor.press('Control+Home');await editor.press('Shift+ArrowRight');await page.keyboard.type('T');await expect.poll(()=>operationId).not.toBeNull();const intended=await editor.inputValue();expect(intended).not.toBe(initial);
++   for(const level of ['Chromosome','Genome','Helix']){await withSceneControl(page,level);await expect(editor).toBeVisible();expect(await editor.evaluate((current,original)=>current===original,node)).toBe(true);await expect(editor).toHaveValue(intended);await expect(label).toHaveValue('Preserved broad LOD label');await expect(page.locator('.dock-working-source')).toContainText('custom preparation');if(level!=='Helix')await expect(page.locator('.dock-working-source')).toContainText('not chromosome-wide or genome-wide DNA');}
++   release();await expect(page.getByRole('status').filter({hasText:'All changes saved'})).toBeVisible();const saved=await f.read();expect(saved.state.sequence).toBe('T'+f.sequence.slice(1));expect(saved.events.filter(event=>event.type==='edit').map(event=>event.id)).toEqual([operationId]);expect(saved.state.annotations).toEqual([]);await page.screenshot({path:testInfo.outputPath('broad-lod-editor-original-operation.png')});
++  }finally{release();f.release();}
++ });
++ test(`${layout}: actual browse B keeps the same A editor readonly with original source and opposite-strand identity`,async({page},testInfo)=>{
++  const f=await preparationOriginalOperation(page,layout);
++  await page.route('**/api/genome/custom/search?**',route=>route.fulfill({json:[{name:'SIMULATED browsing B',genome:'hg19',chrom:'chr1',start:900000,end:900080,source:'SIMULATED'}]}));
++  await page.route('**/api/genome/hg19/chromosomes',route=>route.fulfill({json:[{name:'chr1',size:1000000}]}));
++  await page.route('**/api/region?**',route=>{const q=new URL(route.request().url()).searchParams;if(q.get('genome')!=='hg19')return route.fallback();const start=Number(q.get('start')),end=Number(q.get('end'));expect(end-start).toBeLessThanOrEqual(100000);expect(end).toBeGreaterThanOrEqual(start);return route.fulfill({json:{genome:'hg19',chrom:'chr1',start,end,sequence:'A'.repeat(end-start),source:'SIMULATED',tracks:[],warnings:['SIMULATED browsing-only response, not measured evidence']}});});
++  try{
++   await f.open();await f.choose();const dock=await f.dock(),editor=dock.getByRole('textbox',{name:'Edit DNA bases directly',exact:true}),label=dock.getByRole('textbox',{name:'Name highlighted DNA annotation',exact:true});await label.fill('Original A draft');
++   // Deliberate original A strand choice; no direct state/hook/DOM mutation.
++   await page.locator('.dock-header').getByRole('button',{name:'+ strand',exact:true}).click();await expect(page.locator('.dock-header').getByRole('button',{name:'- strand',exact:true})).toBeVisible();const node=await editor.elementHandle(),original=await editor.inputValue();
++   await page.getByLabel('Search genome',{exact:true}).fill('SIMULATED browsing B');await page.getByRole('option').filter({hasText:'SIMULATED browsing B'}).click();await expect.poll(async()=>(await f.read()).state.browseLocation?.genome).toBe('hg19');await expect(page.getByRole('textbox',{name:'Visible reference DNA',exact:true})).toBeVisible();
++   expect(await editor.evaluate((current,previous)=>current===previous,node)).toBe(true);await expect(editor).toHaveValue(original);await expect(editor).toHaveJSProperty('readOnly',true);await expect(label).toHaveValue('Original A draft');await expect(page.locator('.dock-working-source')).toContainText('custom preparation');await expect(page.locator('.dock-working-source')).toContainText('- display strand');await expect(page.locator('.dock-header').getByRole('button',{name:'- strand',exact:true})).toBeDisabled();
++   const before=await f.read();await editor.focus();await editor.press('Control+Home');await editor.press('Shift+ArrowRight');await editor.press('KeyT');await expect(editor).toHaveValue(original);expect((await f.read()).events.filter(event=>['edit','annotation'].includes(event.type))).toEqual(before.events.filter(event=>['edit','annotation'].includes(event.type)));
++   await page.locator('.dock-working-source').getByRole('button',{name:'Return to opened DNA',exact:true}).click();await expect(editor).toHaveJSProperty('readOnly',false);expect(await editor.evaluate((current,previous)=>current===previous,node)).toBe(true);await expect(editor).toHaveValue(original);await expect(label).toHaveValue('Original A draft');const saved=await f.read();expect(saved.state.sequence).toBe(f.sequence);expect(saved.state.genome).toBe('custom');await page.screenshot({path:testInfo.outputPath('browse-B-preserved-A-readonly.png')});
++  }finally{f.release();}
++ });
++}
+*** Update File: e2e/chromosome-navigation.spec.js
+@@
+   await page.getByRole('button',{name:'Toggle sequence dock',exact:true}).click();
+-  await expect(page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true})).toBeHidden();
++  const preservedWorking=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true});
++  await expect(preservedWorking).toBeVisible();
++  await expect(preservedWorking).toHaveJSProperty('readOnly',true);
++  await expect(preservedWorking).toHaveValue(/^A+$/);
++  await expect(page.locator('.dock-working-source')).toContainText('hg38 chr1');
++  await expect(page.locator('.dock-working-source')).toContainText('Return to opened DNA before editing');
+   const referencePreview=page.getByRole('textbox',{name:'Visible reference DNA',exact:true});
+*** End Patch
+

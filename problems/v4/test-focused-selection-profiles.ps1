@@ -24,6 +24,20 @@ $ownership=Get-FocusedSelectionProfile 'ownership26-v1'
 $interaction=Get-FocusedSelectionProfile 'interaction30-v1'
 $repairs=Get-FocusedSelectionProfile 'repairs60-v1'
 $successor=Get-FocusedSelectionProfile 'repairs66-v1'
+$editor=Get-FocusedSelectionProfile 'editor4-v1'
+Check ($editor.fullCases -eq 670 -and $editor.fullFiles -eq 164 -and $editor.selectedCases -eq 4 -and $editor.caseCounts.Count -eq 1) 'Editor profile census changed.'
+Check ($editor.caseCounts['v4-broad-lod-working-editor.spec.js'] -eq 4 -and (($editor.caseCounts.Values|Measure-Object -Sum).Sum) -eq 4) 'Editor whole-file scope changed.'
+Assert-FocusedPreparedProfile (New-Plan $editor) $editor;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $editor $true) $editor} 'Unprofiled editor plan accepted.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $successor) $editor} 'Repairs plan accepted as editor.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $editor) $successor} 'Editor plan accepted as repairs.'
+foreach($expectedHash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'editor4-v1' $expectedHash ('a'*64)} 'Missing, malformed or wrong editor hash accepted.'}
+Assert-FocusedPlanHash 'editor4-v1' ('a'*64) ('A'*64);$checks++
+$editorPlan=New-Plan $editor;$editorPlan.caseFiles[0]='e2e/unreviewed.spec.js'
+Reject {Assert-FocusedPreparedProfile $editorPlan $editor} 'Arbitrary editor filename accepted.'
+$editorPlan=New-Plan $editor;$editorPlan.expectedDiscovery.caseCounts.'v4-broad-lod-working-editor.spec.js'=3
+Reject {Assert-FocusedPreparedProfile $editorPlan $editor} 'Reduced editor whole-file selection accepted.'
+Reject {Get-FocusedSelectionProfile 'EDITOR4-V1'} 'Nonexact editor profile accepted.'
 Check ($successor.fullCases -eq 666 -and $successor.fullFiles -eq 163 -and $successor.selectedCases -eq 66 -and $successor.caseCounts.Count -eq 16) 'Successor repairs profile census changed.'
 Check ((($successor.caseCounts.Values|Measure-Object -Sum).Sum) -eq 66) 'Successor file sum changed.'
 Check ($successor.caseCounts['chromosome-popup.spec.js'] -eq 15 -and $successor.caseCounts['v4-saved-annotation-card-presentation.spec.js'] -eq 2) 'Successor new native coverage missing.'

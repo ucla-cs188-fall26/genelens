@@ -20,7 +20,7 @@ import {sequenceRevision} from '../shared/coordinate-model.js';
 import {createNeverIssuedFailure,isNeverIssuedFailure} from '../shared/never-issued-operation.js';
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
-export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
+export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
   const phaseRender=beginPhaseRender(globalThis.window,'InlineSequenceEditor',compact?'lens':'dock');
   useCommitDiagnostic('InlineSequenceEditor',compact?'lens':'dock');
   const reverse = strand === "-", id = useId();
@@ -162,6 +162,8 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
 
   useLayoutEffect(() => {
     if(composition.current)return;
+    // An unresolved working target retains the current copyable window/caret.
+    if(range==null)return;
     const rangeKey = `${range?.start}:${range?.end}`;
     const changedRange = previousRange.current !== rangeKey;
     previousRange.current = rangeKey;
@@ -377,9 +379,9 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   return endPhaseRender(phaseRender,<section className={`inline-sequence-editor${compact ? " is-lens" : ""}`} aria-label="Direct DNA editing">
     <div className="inline-editor-heading">
       <label htmlFor={id}>Edit working DNA · {strand} strand · 5′ → 3′</label>
-      <small>{(visibleBounds.start + (visible.length ? 1 : 0)).toLocaleString()}–{visibleBounds.end.toLocaleString()} · {saving ? "Saving edits…" : readOnly ? "Read-only playback" : "Working DNA"}</small>
+      <small>{(visibleBounds.start + (visible.length ? 1 : 0)).toLocaleString()}–{visibleBounds.end.toLocaleString()} · {saving ? "Saving edits…" : readOnly ? (readOnlyDescription||"Read-only playback") : "Working DNA"}</small>
     </div>
-    <div className="sequence-focus-status">{range?.start === range?.end ? `Insert at boundary ${range?.start || 0}` : `Replace bases ${(range?.start || 0) + 1}–${range?.end || 0} (${(range?.end || 0) - (range?.start || 0)} bp)`}{state.genome !== "custom" && <span> · Working copy of {state.genome} {state.chrom}; reference retained</span>}</div>
+    <div className="sequence-focus-status">{range==null? "Working target unavailable — no editing interval is bound" : range?.start === range?.end ? `Insert at boundary ${range?.start || 0}` : `Replace bases ${(range?.start || 0) + 1}–${range?.end || 0} (${(range?.end || 0) - (range?.start || 0)} bp)`}{state.genome !== "custom" && <span> · Working copy of {state.genome} {state.chrom}; reference retained</span>}</div>
     <textarea id={id} ref={input} value={compositionText??visible} readOnly={readOnly || failureBlocksEditing || compositionConflict || !!bulk || recoveryStatus.blocked}
       rows={2} spellCheck={false} autoCapitalize="characters" autoCorrect="off" aria-label="Edit DNA bases directly"
       placeholder="Type A, C, G, T or N to create DNA"

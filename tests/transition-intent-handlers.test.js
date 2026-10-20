@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createModalSession,modalOwnerKey} from '../shared/modal-session.js';
 import {resolveFeatureContext} from '../shared/feature-context.js';
+import {resolveWorkingTarget} from '../shared/working-target.js';
 import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const extract=(start,end)=>{const at=source.indexOf(start),stop=source.indexOf(end,at);assert.ok(at>=0,start);assert.ok(stop>at,end);return source.slice(at,stop);};
@@ -16,7 +17,7 @@ function fixture(){
  for(const name of ['setHistoryIndex','setStream','setInvite','setNotice','setMatches','setSearch','setNavigationPreview','setBusy','setLocalBrowse','setView','setReplayView','setSelected','updateView','restoreWorkingTarget','previewNavigation','finishNavigation','accept','fail'])env[name]=(...args)=>calls.push([name,...args]);
  env.playing=true;env.setPlaying=value=>{env.playing=value;};
  env.setModal=value=>{session.intent();calls.push(['setModal',value]);};env.captureModalSession=()=>session.capture();env.isCurrentModalSession=token=>session.isCurrent(token);env.invalidateModalOwner=(u,w)=>session.observeOwner(modalOwnerKey(u,w));
- env.browsingState=state=>state;env.resolveFeatureContext=resolveFeatureContext;env.committedDraftAcceptance={get current(){return {historyIndex:env.historyIndex};}};env.readCommittedDraftAcceptance=()=>env.committedDraftAcceptance.current;
+ env.browsingState=state=>state;env.resolveFeatureContext=resolveFeatureContext;env.resolveWorkingTarget=resolveWorkingTarget;env.committedDraftAcceptance={get current(){return {historyIndex:env.historyIndex};}};env.readCommittedDraftAcceptance=()=>env.committedDraftAcceptance.current;
  env.pauseReadRetryRecovery=identity=>calls.push(['sync-pause',identity,true]);
  env.api=(...args)=>new Promise((resolve,reject)=>pending.push({args,resolve,reject}));env.action=(...args)=>{calls.push(['action',...args]);return Promise.resolve();};
  env.savedReader=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef:env.workRef,statusIdentity:env.statusIdentity,loadGeneration:env.loadGeneration,readAccept:()=>env.accept,setStatus(){},request:(...args)=>env.api(...args)});env.readSavedWorkspace=env.savedReader.readSavedWorkspace;
@@ -50,6 +51,7 @@ test('actual Share and Replace suppress stale modal/account/workspace completion
 test('actual working frame uses canonical A bounds, supersedes pending B and restores cache only on true handoff',()=>{
  const f=fixture();f.handlers.frameOpenedDNA();assert.equal(f.env.viewRef.current.center,900002);assert.equal(f.env.loadGeneration.current,5);assert.equal(f.env.navigationPreviewRef.current,null);assert.equal(f.calls.some(x=>x[0]==='restoreWorkingTarget'),false);
  f.env.state.browsingReference=true;f.handlers.frameOpenedDNA();assert.equal(f.calls.filter(x=>x[0]==='restoreWorkingTarget').length,1);
+ f.env.workingTargets.current.set('A',{status:'unavailable',workspaceId:'A',userId:'u',strand:'-'});f.handlers.frameOpenedDNA();assert.equal(f.env.viewRef.current.strand,'-','Owned original display strand survives unavailable range mapping');
  const events=f.calls.filter(x=>x[0]==='action');assert.ok(events.every(x=>x[1]==='view'));
  f.env.historyIndex=2;const generation=f.env.loadGeneration.current;f.handlers.frameOpenedDNA();assert.equal(f.env.loadGeneration.current,generation);assert.equal(f.calls.filter(x=>x[0]==='action').length,events.length);assert.equal(f.calls.at(-1)[0],'setReplayView');
 });

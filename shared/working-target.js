@@ -2,12 +2,16 @@ import {createAnchor,sequenceRevision} from './coordinate-model.js';
 import {applyAction,mapSelectionAfterEdit,replay} from './model.js';
 import {annotationProjectPieces,joinAnnotationRanges} from './annotation-projection.js';
 const unavailable=(record,reason,revision=record?.revision)=>({...record,status:'unavailable',reason,revision});
-export function captureWorkingTarget(work,userId,selected,range){
+export function captureWorkingTarget(work,userId,selected,range,{strand:requestedStrand}={}){
+ let original=null;
  try{
   if(typeof userId!=='string'||!work?.id||!Number.isInteger(work.revision))return unavailable(null,'Working target ownership is unavailable.');
-  const state=work.state,selection=createAnchor(state,{...range,kind:range.start===range.end?'boundary':'interval',boundary:range.start,strand:state.view?.strand||'+'});
-  return {status:'available',workspaceId:work.id,userId,revision:work.revision,lastEventId:work.events.at(-1)?.id??null,sequenceRevision:sequenceRevision(state).id,selection,selected:selected?{...selected}:null};
- }catch{return unavailable(null,'The previous working selection is not a valid construct target.');}
+  const state=work.state,strand=requestedStrand??state.view?.strand??'+';
+  if(!['+','-'].includes(strand))throw new Error('Working editor strand is unavailable.');
+  original={status:'available',workspaceId:work.id,userId,revision:work.revision,lastEventId:work.events.at(-1)?.id??null,sequenceRevision:sequenceRevision(state).id,strand};
+  const selection=createAnchor(state,{...range,kind:range.start===range.end?'boundary':'interval',boundary:range.start,strand});
+  return {...original,selection,selected:selected?{...selected}:null};
+ }catch{return unavailable(original,'The previous working selection is not a valid construct target.');}
 }
 export function advanceWorkingTarget(record,previous,next){
  if(!record||record.status!=='available')return record;

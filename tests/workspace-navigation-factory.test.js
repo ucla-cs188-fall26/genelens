@@ -42,3 +42,10 @@ test('real replay framing is local only and organism navigation preserves origin
 test('App keeps navigation factory after transport with lazy committed ref and no effect/resource migration',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),transport=app.indexOf('const {accept,action}=createWorkspaceTransport('),navigation=app.indexOf('=createWorkspaceNavigation('),committed=app.indexOf('const {committedDraftAcceptance,onEditorDraft}=useEditorDraftAcceptance(');assert.ok(transport<navigation&&navigation<committed);assert.match(app,/readCommittedDraftAcceptance:\(\)=>committedDraftAcceptance.current,action,accept,refreshList/);assert.doesNotMatch(source,/useState|useRef|useEffect|useLayoutEffect|useMemo|new Map/);assert.match(await readFile(new URL('../src/use-reference-viewport.js',import.meta.url),'utf8'),/const tilePlan = useMemo/);assert.match(await readFile(new URL('../src/use-viewport-wheel.js',import.meta.url),'utf8'),/zoomHandler.current = \(factor,anchor\) => zoom/);assert.match(source,/current.state.sequence !== loadedSequence/);assert.doesNotMatch(app,/function (previewNavigation|finishNavigation|restoreWorkingTarget|loadRegion|navigate|organismChange|frameWorkingDNA|frameOpenedDNA)\(/);
 });
+test('browse captures pending native editor strand before overwriting view and Return restores same owned strand',()=>{
+ const f=fixture();f.input.viewRef.current={...f.input.work.state.view,strand:'-'};const first=f.create();first.previewNavigation(0,{genome:'hg19',chrom:'chr2',start:10,end:20,view:{center:15,span:72,strand:'+'}},'browse',true);
+ assert.equal(f.input.workingTargets.current.get('A').selection.strand,'-');assert.equal(f.input.viewRef.current.strand,'+');
+ const browsing=f.create({state:{...f.input.state,browsingReference:true}});browsing.frameWorkingDNA({center:106,span:72,sceneLevel:'sequence'});
+ assert.equal(f.input.viewRef.current.strand,'-');assert.deepEqual(f.range,{start:2,end:4});
+ browsing.frameWorkingDNA({strand:'+',center:106,span:72});assert.equal(f.input.viewRef.current.strand,'+','deliberate explicit Return patch remains authoritative');
+});

@@ -49,9 +49,15 @@ test('opened DNA near its edge stays editable when the wider viewport also inclu
   await expect(page.getByRole('region', { name: 'Visible reference preview' })).toBeHidden();
 });
 
-test('centering outside opened reference DNA never exposes its unrelated editing window', async ({ page }) => {
+test('centering outside opened reference DNA preserves explicitly labelled readonly working window, never unrelated editing authority', async ({ page }) => {
   const f = await fixture(page, { center: 1500 });
   await expect(page.getByRole('region', { name: 'Visible reference preview' })).toBeVisible();
-  await expect(f.editor).toBeHidden();
+  await expect(f.editor).toBeVisible();
+  await expect(f.editor).toHaveJSProperty('readOnly',true);
+  await expect(page.locator('.dock-working-source')).toContainText('hg38 chr11');
+  await expect(page.locator('.dock-working-source')).toContainText('Return to opened DNA before editing');
+  const before=await f.editor.inputValue();await f.editor.focus();await f.editor.press('KeyT');
+  await expect(f.editor).toHaveValue(before);
+  expect(f.work.events.filter(event=>event.type==='edit')).toEqual([]);
   expect(f.work.state.sequence).toBe('ACGT'.repeat(100));
 });

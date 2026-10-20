@@ -312,6 +312,9 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       const data = latest.current;
       if(beginHighlight(event))return;
       if(data.interactionMode==='highlight'&&!event.ctrlKey)return;
+      // Broad Ctrl picks belong to the actual chromosome/evidence renderer.
+      // Highlight is enabled at every LOD, but sequence-plane mathematics is not.
+      if(event.ctrlKey&&data.sceneLevel!=='sequence')return;
       if (!data.enabled || event.button !== 0) return;
       if (gesture.current) { release(undefined,true); return; }
       if (event.target !== canvas) return;

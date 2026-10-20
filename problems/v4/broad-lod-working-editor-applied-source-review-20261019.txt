@@ -1,0 +1,61 @@
+Broad-LOD working editor — applied successor source review
+2026-10-19. Read-only inspection plus this documentation; no author runtime.
+
+Root application receipt
+Root reports reversing its own partial operations after patch/tool encoding
+failures, then applying the full reviewed UTF8 proposal through apply_patch.
+Root focused result27PASS, exit0,304.6566ms across surfaces/binding/window/target/
+navigation tests. This is root-reported bounded Node evidence, not native proof.
+The original proposal file's authored-UNRUN notes remain historical and unchanged.
+Stopped full56868 had111PASS in first5groups, not full666 acceptance.
+
+Actual applied source review
+- App WorkspaceSequenceDOCK receives inspectionDocument A, explicit editorRange,
+  viewport, readOnly description and original strand. Its range callback is
+  absent while readOnly/foreign and otherwise checks current actor/workspace,
+  generation/committed history/lifetime and existing canonical capability.
+- LENS retains its original state/range/callback wiring; it was not accidentally
+  matched by the formerly ambiguous duplicate-line patch hunk.
+- Dock has one InlineSequenceEditor in the original keyed slot across broadLOD
+  and foreign browse. Tracks and reference preview still consume displayed B.
+  Actual A source bounds/strand and B read-only context are separately labelled.
+  No whole-chromosome sequence request or new draft/selection store is added.
+- Null editor viewport covers broad scene, foreign inspection AND pending
+  navigation. Null target returns before range-driven caret/window updates and
+  is visibly unavailable, not represented as insertion boundary0. Legitimate
+  resolved boundary0 remains separately tested.
+- captureWorkingTarget accepts validated actual viewRef strand before browse
+  overwrites it; original owner/strand metadata survives unavailable mapping.
+  Deliberate Return restores that owned strand before explicit patch overrides.
+  Established legacy '+' display fallback is not dirty-continuity proof for a
+  missing/corrupted old record; that target remains unresolved/readOnly.
+No additional product blocker found in this bounded source reread. Source review
+does not establish real caret/IME behavior, native target geometry or latency.
+
+Concrete native coverage wording gap (reported to root; no fixture edit here)
+The new foreign case title says 'opposite-strand identity'. Its ordinary search
+navigation does not explicitly set B strand; existing browse view merging may
+retain A's '-'. Its assertions prove original reverse-strand A preservation,
+not necessarily an opposite B '+'. The Node navigation fixture DOES explicitly
+exercise pending actual A '-' with saved A '+' then B '+' and Return A '-'.
+Recommend truthful native title unless an actual supported deliberate B-strand
+UI route is demonstrated; do not manufacture it with direct state/command input.
+
+Four new native source cases remain UNRUN. Existing hidden-editor fixtures were
+explicitly migrated to visible preserved A READONLY with exact A source/DNA, not
+editable B offsets; normal editor pan/reverse tests and original closed-dock,
+scene75%, all24 target, separate-new-construct and no-scientific-write assertions
+remain required. Full Node/build/native integration, physical touch/AT/IME,
+minimum hardware, scientific/source/license and real-participant gates remain.
+
+Root-approved native strengthening (SOURCE ONLY / UNRUN)
+Inspection found the existing global View > Reverse-complement display command
+is available while the dock's A-strand toggle is disabled. The foreign case now
+deliberately invokes its enabled '-' command after B loads, reopens the normal
+menu to assert actual displayed '+', and verifies B's declared A-only fixture
+preview is forward. All existing A textarea identity/value/original '-' caption/
+readOnly checks then run under this genuinely opposite B presentation. Deliberate
+Return retains the SAME A textarea and the menu confirms A '-' again. No direct
+API view/state mutation, hidden button, forced click or title weakening. Native
+case count remains four; all cases remain UNRUN. This closes the authored coverage
+wording gap, not the still-required browser/physical acceptance gate.

@@ -1,0 +1,77 @@
+Root progress / actual verification; NOT complete v4 acceptance.
+
+SECURITY-ALERT INTERRUPTION
+Native top-level window enumeration observed1088windows/318visible, including
+297exact Security Alert dialogs owned by Adobe Desktop Service.exe PID46792,
+creation1792289126061msUTC, not Node/Playwright. User explicitly authorized
+stopping that Adobe process; exactidentity checked beforestop, later OS query
+confirmed originalprocess absent. No certificate accepted or securitysettings
+changed, no Adobe restart/startup modification. Initial Chrome title match was
+user search text, not the owner; Chrome was not killed.
+
+Before attribution root conservatively stopped its own fullbrowser pipeline:
+exactlauncher47488/creation1792463484716msUTC/parent11336/command+exe checked,
+captured actual ancestry then rechecked each exactidentity before stop.7stop
+requests/0mismatchkills;15tracked snapshotIDs laterALLabsent,3114listeners0.
+Receipt retained full-baef345-v1/user-alert-interruption-process-snapshot.json.
+Session56868 terminal-1 due interruption, not a completed test failure/pass.
+First5groups111PASS (22+23+19+24+23); group6 interrupted aroundcase9/24.
+Original source/discovery/reports/traces remain immutable; no resume/overwrite.
+Original fullauditor --exact-metered-traces actualexit2:2398source17distpins and
+all29 discoverygroups PASS, missingpartition-results.json prevents acceptance.
+audits/full-baef345-v1/interrupted-audit-v1.json retains original incomplete run.
+
+CURRENT UI SOURCE
+BroadCtrl earlyfallthrough prevents sequenceplane/endpoint capture at genome/
+chromosome LOD in Highlight mode. Root focused2new+3existing actualmounted
+checks5PASS1933.8052ms/exit0, node/post-broad-ctrl-highlight-focus1. Not GPU B
+raycast/physicalinput proof.
+Dock now keeps ONE samekey working-document editor at everyLOD; bounded200bp
+window, explicit source/broadcaption, preserved A readonly while browsing B,
+mappedworkingtarget range/originalstrand, no B range publication. Pendingnavigation
+also preserves window. Nulltarget no manufactured boundary0; Return restores
+source strand from same existing target store. Lens callback remains original.
+Root read complete proposal+corrections before applying. apply_patch required
+separate fileoperations; one ANSI shellread attempt failed on Unicode context.
+Root precisely reversed only own14partialoperations, then applied all34reviewed
+UTF8 operations. No user changes reverted. Source and tests now UTF8.
+Focused27PASS304.6566ms/exit0, node/post-broad-dock-focus1.
+FirstfullNode21874 terminal1:2193PASS2FAIL/2195,36243.1935ms; old dock-prop
+adjacency regex and missing real resolveWorkingTarget harnessbinding. Preserved
+original assertions, added canonicaleditor provenance and unavailable-range strand
+check. SecondfullNode86058 terminal0:2195PASS0FAIL/0skip/cancel/todo,
+2187top-level,35535.7229ms, node/post-broad-current-full2. No deadline changes.
+New4nativecases include pending-original-edit broadLOD identity and real View-menu
+A-/B+ thenReturn A- continuity; existing boundary/source authority checks retained.
+ALLnative successors UNRUN. Original111partialpasses do not prove these changes.
+
+PREFIX CORE
+Root read complete prefix/caller/tests/bootstrapdiff/accountingcheckpoint; peer
+review caught fragmented pipe reads, repaired with bounded one-byte reads and
+explicit16420additional cumulative buffers. Fixedmax5831651total/3603417secondary,
+lower128/36 caps unchanged; historicunusedsource/base64 headroom remains charged.
+Source6files reviewed; actual root serialized generated checks under freshD TEMP:
+python/post-prefix-core-focus1: bootstrap8PASS.578s,inventory9PASS.041s,
+inner15PASS2.498s,prefix6PASS.933s; Nodecaller6PASS97.5484ms. Allnativeexit0.
+44total bounded checks, generated source/data only. Python benign fullpipeline
+executes nine retained sources/schema3; Nodecaller6 does NOT exercise Windows
+Node->Python stdio/quoting/outerowner. LauncherEXE pin is not DLL/stdlib/Node or
+scientific-runtime certificate. No source-proof/actualentry/science flag upgrade.
+Actual corpus fit, explicitauthority/GO and reviewedowned30ssupervisor remain open.
+
+Next: clean committed build, exactnewdiscovery, focused4native then full670census
+with originalsettings. Preserve interrupted666capture; newcaptures only. Physical
+hardware, participants, realAF3 endpoint and ancestry dataset/calibration gates
+remain independent and incomplete. Goal stays ACTIVE.
+
+SUBSEQUENT NATIVE PROFILE PREPARATION
+Actual root discovery (not server/browser execution):670cases164files, selected
+4cases1file; bothnativeexit0, discovery/broad-current-v1. New editor4-v1 profile
+explicitly fixes that scope and requires reviewedplanSHA beforeGO. Rootreadfull
+profilediff; original historicalprofiles/counts/settings/budgets unchanged.
+profile/editor4-source-focus1 actual PS98purechecks PASS, Python12helpers PASS
+.003s, Node4launcher-boundary checks PASS75.3856ms; no browser started by these.
+Newnative fixture source review found it waited for impossible collaboration
+status (helperdeliberatelyblocksWebSockets). Root changed only completion check
+to actual editor Working DNA heading after heldHTTPACK; all exactDNA/originalID/
+singleedit/noannotation checks retained. Native4/complete670 remain UNRUN.
