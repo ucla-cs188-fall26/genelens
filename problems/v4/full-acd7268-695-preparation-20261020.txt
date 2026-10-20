@@ -155,3 +155,23 @@ D:/BioLens-Verification-Archive/audits/full695-final-audit-c2d4f8e30d0642c69a7b8
 Independent reviewer assigned bounded source review, no cap increase or skipped
 byte accounting. New69 preparation99798 runs in parallel after original cleanup;
 no browser GO before its source/asset/discovery/plan preflight has passed.
+
+Further bounded metadata evidence: complete first26 receipts expanded
+3,917,350,363bytes; ZIP metadata last27/28/29/30 declares200,265,789 /
+61,098,339 /87,647,640 /155,240,333bytes. Sum4,421,602,464 exceeds original
+4GiB by126,635,168bytes. Metadata is NOT member CRC validation. Retained:
+D:/BioLens-Verification-Archive/audits/remaining-trace-metadata-72fc388d27ba4773b81fd41244b7c2c8/metadata.log
+Neither read deduplication nor per-partition budget resets can certify this
+corpus under unchanged aggregate expansion cap. Original rejection retained.
+
+General opt-in exact-metered-file-v1 source independently/root reviewed:
+each actual returned file byte charged (including rereads), overlapping reads
+must agree, only uncovered ranges acquired for complete original-order SHA,
+EOF growth probe and fd/path identity guards retained. Old default/buffer mode
+and allcaps unchanged. Synthetic9PASS0.115s, existingbuffer8PASS0.280s and
+existingaudit10PASS0.001s, distinct fresh D: TEMP/TMP restored. Logs:
+D:/BioLens-Verification-Archive/audits/test-audit-full-census-file-metered-8c7033efe6c54558926a0836862f3985/test.log
+D:/BioLens-Verification-Archive/audits/test-audit-full-census-metered-a4ca54c05c0c4d55aac8e01c51e6e4ca/test.log
+D:/BioLens-Verification-Archive/audits/test-audit-full-census-57eefbe75530457282de131cce6c2e34/test.log
+This tooling verification does NOT close original expanded cap or functional
+failures; no full retained-corpus rerun is authorized by this checkpoint.

@@ -62,6 +62,95 @@ class MeteredArchiveBuffer(io.RawIOBase):
         super().close()
 
 
+class MeteredArchiveFile(io.RawIOBase):
+    """Meter original file reads; retain one bounded image and unique coverage."""
+    def __init__(self, source, size, consume, can_read):
+        super().__init__()
+        require(integer(size) and size <= TRACE_CAP, 'Trace archive compressed size cap exceeded')
+        self.source, self.size = source, size
+        self.consume, self.can_read = consume, can_read
+        self.position, self.coverage = 0, []
+        self.image = bytearray(size)
+
+    def readable(self):
+        return not self.closed
+
+    def seekable(self):
+        return not self.closed
+
+    def tell(self):
+        require(not self.closed, 'Archive file is closed')
+        return self.position
+
+    def seek(self, offset, whence=0):
+        require(not self.closed, 'Archive file is closed')
+        position = offset if whence == 0 else self.position + offset if whence == 1 else self.size + offset if whence == 2 else -1
+        require(type(position) is int and position >= 0, 'Invalid archive seek')
+        self.position = position  # Like a regular file, seeking past EOF is legal.
+        return position
+
+    def read(self, size=-1):
+        require(not self.closed, 'Archive file is closed')
+        count = max(0, self.size - self.position)
+        if size is not None and size >= 0:
+            count = min(count, size)
+        self.can_read(count)
+        if not count:
+            return b''
+        self.source.seek(self.position)
+        value = self.source.read(count)
+        self.consume(len(value))  # Charge even bytes that expose a mutation.
+        require(len(value) == count, 'Trace shrank during file validation')
+        start, end = self.position, self.position + count
+        for left, right in self.coverage:
+            a, b = max(left, start), min(right, end)
+            if a < b:
+                require(self.image[a:b] == value[a-start:b-start], 'Trace overlapping bytes changed')
+        if count:
+            self.image[start:end] = value
+            merged = []
+            for left, right in self.coverage:
+                if right < start:
+                    merged.append((left, right))
+                elif end < left:
+                    merged.append((start, end));start, end = left, right
+                else:
+                    start, end = min(start, left), max(end, right)
+            merged.append((start, end))
+            require(len(merged) <= ENTRY_CAP, 'Archive coverage interval cap exceeded')
+            self.coverage = merged
+        self.position += count
+        return value
+
+    def complete_digest(self):
+        require(not self.closed, 'Archive file is closed')
+        cursor, holes = 0, []
+        for start, end in self.coverage:
+            if cursor < start:
+                holes.append((cursor, start))
+            cursor = end
+        if cursor < self.size:
+            holes.append((cursor, self.size))
+        for start, end in holes:
+            self.seek(start)
+            while self.position < end:
+                self.read(min(65536, end-self.position))
+        require(self.coverage == ([(0, self.size)] if self.size else []), 'Incomplete trace byte coverage')
+        self.can_read(1)
+        self.source.seek(self.size)
+        extra = self.source.read(1)
+        self.consume(len(extra))
+        require(not extra, 'Trace grew during file validation')
+        return hashlib.sha256(self.image).hexdigest()
+
+    def close(self):
+        if not self.closed:
+            self.image = None
+            self.coverage = None
+            self.source = None
+        super().close()
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -107,7 +196,8 @@ def validate_json_depth(value):
 
 
 class Audit:
-    def __init__(self, root, exact_metered_traces=False):
+    def __init__(self, root, exact_metered_traces=False, exact_metered_file_traces=False):
+        require(not (exact_metered_traces and exact_metered_file_traces), 'Choose one exact trace read method')
         self.root = Path(os.path.abspath(root))
         self.read_bytes = 0
         self.expanded_bytes = 0
@@ -117,6 +207,7 @@ class Audit:
         self.part_read_bytes = 0
         self.part_expanded_bytes = 0
         self.exact_metered_traces = exact_metered_traces
+        self.exact_metered_file_traces = exact_metered_file_traces
 
     def safe(self, path, directory=False):
         path = Path(os.path.abspath(path))
@@ -244,6 +335,25 @@ class Audit:
                             and self.part_expanded_bytes <= PARTITION_CAP, 'Actual ZIP expansion cap exceeded')
             require(count == member.file_size, 'ZIP member size mismatch')
             # ZipExtFile verifies each member CRC on complete EOF traversal.
+
+    def exact_file_trace(self, path):
+        path = self.safe(path)
+        before = path.stat()
+        size = before.st_size
+        require(size <= TRACE_CAP, 'Trace archive compressed size cap exceeded')
+        common = lambda info: (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+                               getattr(info, 'st_birthtime_ns', None))
+        identity = lambda info: (*common(info), info.st_ctime_ns)
+        with path.open('rb', buffering=0) as source:
+            opened = os.fstat(source.fileno())
+            require(common(opened) == common(before), 'Trace changed before file validation')
+            with MeteredArchiveFile(source, size, self.consume, self.can_read) as stream:
+                with zipfile.ZipFile(stream) as archive:
+                    self.validate_members(archive)
+                checksum = stream.complete_digest()
+                require(identity(os.fstat(source.fileno())) == identity(opened)
+                        and identity(self.safe(path).stat()) == identity(before), 'Trace changed during file validation')
+        return {'bytes': size, 'sha256': checksum}
 
     def exact_trace(self, path):
         path = self.safe(path)
@@ -402,15 +512,16 @@ def preparation_cleanup_status(record):
     return exact_zero(record['launcherExitCode']) and exact_zero(record['remainingPortListeners']) and record['samples'] >= 2 and not record['remainingOwned']
 
 
-def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_files, progress, diagnose_pins=False, preflight_only=False, exact_metered_traces=False):
+def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_files, progress, diagnose_pins=False, preflight_only=False, exact_metered_traces=False, exact_metered_file_traces=False):
     require(not (diagnose_pins and preflight_only), 'Preparation cannot diagnose away a failed source pin')
     require(integer(expected_cases, 1) and expected_cases <= ENTRY_CAP
             and integer(expected_files, 1) and expected_files <= 10000, 'Invalid predeclared census')
     require(re.fullmatch(r'[0-9a-f]{40}', runtime_commit) is not None, 'Invalid runtime commit')
     require(re.fullmatch(r'[0-9a-f]{64}', plan_sha) is not None, 'Invalid plan hash')
-    audit = Audit(CAPTURE_BASE / capture_name(capture), exact_metered_traces=exact_metered_traces)
-    progress['traceReadMethod'] = 'exact-metered-buffer-v1' if exact_metered_traces else 'conservative-reservation-v1'
-    progress['readBudgetSemantics'] = ('Compressed acquisition + every returned seekable-buffer byte + expanded member bytes; unchanged caps.'
+    audit = Audit(CAPTURE_BASE / capture_name(capture), exact_metered_traces=exact_metered_traces, exact_metered_file_traces=exact_metered_file_traces)
+    progress['traceReadMethod'] = 'exact-metered-file-v1' if exact_metered_file_traces else 'exact-metered-buffer-v1' if exact_metered_traces else 'conservative-reservation-v1'
+    progress['readBudgetSemantics'] = ('Every returned original-file ZIP byte including rereads + uncovered original bytes for complete SHA + EOF probe + expanded member bytes; unchanged caps.' if exact_metered_file_traces else
+                                     'Compressed acquisition + every returned seekable-buffer byte + expanded member bytes; unchanged caps.'
                                      if exact_metered_traces else 'Two compressed archive lengths reserved for CRC container reads + separate digest + expanded bytes.')
     require(audit.digest(audit.root / 'plan.json') == plan_sha, 'Root-reviewed plan hash mismatch')
     plan = audit.load('plan.json')
@@ -544,7 +655,9 @@ def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_fi
         all_traces.update(traces)
         trace_receipts = []
         for path in traces:
-            if audit.exact_metered_traces:
+            if audit.exact_metered_file_traces:
+                trace_receipts.append({'path': str(path.relative_to(audit.root)), **audit.exact_file_trace(path)})
+            elif audit.exact_metered_traces:
                 trace_receipts.append({'path': str(path.relative_to(audit.root)), **audit.exact_trace(path)})
             else:
                 audit.crc(path)
@@ -592,8 +705,11 @@ def main():
     parser.add_argument('--plan-sha', required=True)
     parser.add_argument('--expected-cases', required=True, type=positive)
     parser.add_argument('--expected-files', required=True, type=positive)
-    parser.add_argument('--exact-metered-traces', action='store_true',
+    trace_modes = parser.add_mutually_exclusive_group()
+    trace_modes.add_argument('--exact-metered-traces', action='store_true',
                         help='Opt in to one bounded compressed acquisition/SHA and exactly metered seekable-buffer ZIP/CRC reads, with all existing budgets unchanged.')
+    trace_modes.add_argument('--exact-metered-file-traces', action='store_true',
+                            help='Opt in to exactly metered original-file ZIP reads plus only uncovered SHA bytes; unchanged budgets, identities and CRC validation.')
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--diagnose-after-pin-failure', action='store_true',
                         help='Continue collecting bounded report/trace diagnostics after source-pin mismatches; integrity remains FAIL and exit is nonzero.')
@@ -603,7 +719,7 @@ def main():
     progress = {'integrity': 'FAIL', 'functionalPassed': False, 'cleanupRecorded': False, 'launcherPassed': False,
                 'allPartitionsLaunched': False, 'failures': [], 'reportErrors': [], 'partitions': []}
     try:
-        code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha, args.expected_cases, args.expected_files, progress, args.diagnose_after_pin_failure, args.preflight_only, args.exact_metered_traces)
+        code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha, args.expected_cases, args.expected_files, progress, args.diagnose_after_pin_failure, args.preflight_only, args.exact_metered_traces, args.exact_metered_file_traces)
     except Exception as error:
         progress.update({'integrity': 'FAIL', 'errorType': type(error).__name__, 'error': str(error)})
         code = 2
