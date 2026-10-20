@@ -177,3 +177,25 @@ Later up/exact saved interval assertions were not reached and remain UNPROVEN.
 Fresh isolated coarse-native-observer successor is prospective TEST-ONLY work;
 no source correction, browser PASS or native latency acceptance claimed yet.
 
+Prospective successorc571c57bd1839e3a84f2402bb632d89a35cf472f, isolated
+feature/v4-coarse-native-observer, frozen and pushed. One TEST-ONLY observer
+repair: passive WINDOW capture/trusted mouse/original canvas composedPath;
+actual DOM custom-event regression proves owner suppresses later target
+observer. Native coordinates/world rays/exact interval/event count/source/
+camera assertions unchanged. Independent parallel reviewer accepted delta.
+Includes reviewed source-inventory batching tooling51f1d49 (normal67906b0);
+per-file actual verification remains, no runtime/performance gate changes.
+Root focused Node3PASS381.4927ms and inherited profile269/inventory68PASS:
+D:/BioLens-Verification-Archive/audits/coarse-observer-focused-b2953b0c1c944ba4b7d53e7a1cc4cace/
+Those inherited269 checks do not certify the newer69 profile. Root actual
+normal launcher profile394/Python24PASS0.078s/inventory68PASS separately:
+D:/BioLens-Verification-Archive/audits/normal-batching-profile-b1282374e4d0427590fe97e755432581/
+Matching committed cleanbuildPASS25.02s, 17assets, index-BAyyUS-b.js,
+GenomeScene-DjJTpk-a.js, import-worker-DPtXKm3G.js:
+D:/BioLens-Verification-Archive/node/c571c57-build-ce6f05298ab2466cb04cf139c96fb6fd/build.log
+Full unit39206 TERMINAL0:2577PASS0FAIL102509.2379ms, bounded2workers,
+no skips/cancels/todos, fresh D: TEMP/TMP restored:
+D:/BioLens-Verification-Archive/node/c571c57-full-6c065804e0e7403087a0e95bf65401b1/test.log
+Fresh69 preparation33917 confirmedLIVE; no browser GO/acceptance yet.
+Original57a failed attempt and final integrity audit remain authoritative.
+
