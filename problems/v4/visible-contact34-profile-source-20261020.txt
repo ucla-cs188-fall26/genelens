@@ -162,3 +162,18 @@ Original full part20 reports23PASS1FAIL: AC43 recovery requestdelta7 exceeds6.
 Cause not established by total-only attachment; no cap change or speculative fix.
 Observed functional failures now9; original full execution/audits remain pending.
 Parallel non-performance checks are authorized; quiet native stays isolated.
+57a5651 original focused69 session47171 TERMINAL1:67PASS2FAIL, 10.7min.
+Both failures are cross-geometry selection, Studio/Immersive, line96 column248:
+first expect(down) receives undefined. No other selected case failed. Actual
+cleanup remainingPortListeners0, ENVIRONMENT RESTORED, outer TEMP/TMP restored.
+Independent root final audit EXIT1: integrityPASS/source2734dist17/all69
+identities+single retry0 attempts/alltraceCRCs/recordedcleanupPASS; functional
+false and launcherfalse, reportErrors[]. Original attempt retained unchanged.
+D:/BioLens-Verification-Archive/audits/57a5651-visible69-final-04146d983701478cb4403465621a697d/audit.log
+Source diagnosis: successful SceneInteraction canvas capture down calls
+stopImmediatePropagation before this later same-canvas observation listener.
+This proves the first observer was suppressed, not a failed actual DNA pick.
+Later up/exact saved interval assertions were not reached and remain UNPROVEN.
+Fresh isolated coarse-native-observer successor is prospective TEST-ONLY work;
+no source correction, browser PASS or native latency acceptance claimed yet.
+
