@@ -5,6 +5,24 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Combined completion/paused/v4.2 guidance candidate f2e69ae:2560unitPASS0FAIL
+37844.4735ms/build9.90s precommit; clean committedbuild12.68s/17assetsPASS.
+Original focused21 GO65379 TERMINAL1:17PASS4FAIL253558.906ms. All four new
+cases pass phase0 exactHTTPACK/newer-B guards then stop at stale idle-name
+locator during phase1 busy state. Later phase1 checks are NOT proven.
+Independent final integrity/source2687dist17/identity/attempts/all21traceCRCs/
+recordedcleanupPASS, functional/launcherFAIL. Actual0owned/0ports/reporterrors0/
+envrestored. See computation-intent21-f2e69ae-preflight-20261020.txt terminaladdendum.
+Test-only stablecontrol+exactidle/busy-name successor1cdb74f reviewed/committed/
+pushed, cleanbuild10.65s/17assetsPASS. Original deadlines/disabled/ACK/ownership
+guards/census unchanged. Fresh PREP13914 LIVE, no successor runtime acceptance.
+Production completion/paused/guidance changes NOT yet integrated normalcheckout.
+Canonical51 localprefix tool afe9764 merged normal96266c2; synthetic9PASS.050s.
+Actual retained1GTrow finds all51literalrequestedIDs, no network/newacquisition.
+No donor independence, eligibility, sourceassembly, markerjoin, fit or scientific
+acceptance: all relevant flagsfalse. See ancestry-mixture/
+canonical51-retained-prefix-checkpoint-20261020.txt. Original NativeTEST1 shortage
+and mapping/licenseHOLD unchanged; no ancestrypercentage validation inferred.
 Completion-intent1f0cd5e original21GO55726TERMINAL1:17PASS4FAIL287365.19ms,
 all4newcases stop at invalid live-collaboration footer assertion in HTTP-only
 fixture. Final13909 integrity/source2680dist17/identity/attempt/CRC/recordedcleanup
