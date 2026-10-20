@@ -1,0 +1,40 @@
+Full683 successor: preparation and preflight complete, GO requested
+2026-10-20
+
+Frozen commit81de536456ed4055846cf340c22f67e13e31702e.
+Application tree identical to0dbd831; successful production build9.41s:
+index-Dj_6QKft.js / GenomeScene-BAhQPPpL.js / import-worker-B9UENSxc.js.
+Infrastructure successor fixes discovery stderr handling only. Original failed
+full-0dbd831-683-v1 capture remains FAILED and unlaunched; never overwritten.
+
+Capture:D:/BioLens-Verification-Archive/captures/full-81de536-683-v1
+PlanSHA256:57e0db5bf322a0e7f7882f45bcbe246d2cad454f3e5a679adf2625efd62a497e
+Executing/frozen launcher rawSHA256 both:
+e26aa0c0ab157eceeef6e65c817ca89cc9e9d44edef1cdaecc2dd9abb9290603
+
+Actual preparation34211 TERMINAL0:683cases168files30partitions,
+2582sourcepaths17compiledassets. No browser/server launch. Warning retained in
+full-discovery.json.stderr.log, discovery succeeded. Cleanup0remainingOwned/
+0portlisteners;environment restored.
+D:/BioLens-Verification-Archive/audits/full-81de536-prepare-05d8221a2b4741ffa89767bb7609d167/prepare.log
+
+Actual ORIGINAL archived auditor preflight TERMINAL0:
+D:/BioLens-Verification-Archive/audits/full-81de536-preflight-78aaa761c6fe4666b622fa439776b25f/audit.log
+PreparationIntegrityPASS,source/assets2582/17,all discovery and partitionsPASS,
+preparationCleanupRecordedtrue,52680342accountedreadbytes. Browser execution,
+functional acceptance and traceCRC checks explicitly NOT_EXECUTED at preflight.
+Auditor source:
+D:/BioLens-Verification-Archive/launchers/full-f916984-f82ab9cd84824e47a73303144a8d5ca9/problems/v4/audit-full-census.py
+
+Root reviewed exact plan and authorized original PreparedGO. Session5281 LIVE
+at this checkpoint, revalidating pins before browser LAUNCH; no actual LAUNCH
+observation or terminal functional result yet. Poll SAME5281; an observation
+timeout is not grounds to restart. No app/dependency/test/runtime/data/scientific
+work in parallel until original full execution and cleanup are terminal.
+
+Original ACK/default deadlines,SwiftShader,1440x1000,traceON,all8diagnosticsOFF,
+oneworker,retries0,freshdata/TEMP/TMP per partition. Whole-file ordinal packing,
+only indivisible files may exceed24 cases. Final independent original archived
+exact-metered report/identity/trace/cleanup audit remains required.
+Strict native latency,scientific/ancestry,human/physical and real-provider gates
+remain OPEN regardless of the eventual functional browser result.

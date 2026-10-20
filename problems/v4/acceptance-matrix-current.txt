@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Full successor81de536(actual app0dbd831):683cases168files30partitions prepared,
+2582source17dist;archived original preflightPASS with exact planSHA57e0db5b...
+and cleanup0owned/0ports. Original GO5281 live in prelaunch pin revalidation;
+no browser LAUNCH or functional result yet. See full-81de536-preflight-and-go-
+20261020.txt. Original full-0dbd831 preparation FAILED before browser due Node
+warning/PowerShellNativeCommandError; retained, not relabelled success.
 AUT06 browser-to-server transient tile recovery implemented:finite3attempts,
 abortable500/1000ms backoff,boundedRetry-After,visible retrying/retained rows,
 per-source cancellation and obsolete-response cache fence. Actualfocused29PASS,
