@@ -1,0 +1,100 @@
+PURE INNER SEAM SOURCE FREEZE —8 synthetic methods UNRUN
+No actual retained dataset/capture reads, runtime/tests/network/commits by author.
+No bootstrap, executable CLI, default authority or actual metadata-entry GO.
+
+NEW standard-json-v2-inner.py +test-standard-json-v2-inner.py only. Existing
+codec/pinnedreader/catalog/exclusivewriter/projector/join/default17MiB sources
+unchanged. Root explicitly approved NEW deterministic-derived projection pin
+policy, not reinterpretation of any old pre-reviewed projection authority.
+
+API run_inner keyword-only: authority_raw, projection_authority_raw,
+retained_sources, modules, codec, output. Bundle has6 exact fixed sibling module
+objects (resource/accounting/reader/output/projector/join), known canonical cache
+identities and exact existing codec/output classes on ONE lower-only128/36MiB
+budget. No source loader or fallback cache import; checked before/after adapters.
+Retained source bytes for those6 plus inner are independently exact-hashed to
+authority sourcePins (<=64KiB/file); they are NOT proof of executing byte identity.
+Bootstrap must bind these exact bytes/pins to execution later. Initial source
+read/compile charging and source-free startup are deliberately not implemented.
+
+STRICT NEW authority schema biolens-technical-candidate-inner-authority/2:
+schema/evidenceMode/inputs/sourcePins/projectionAuthority/derivationPolicy/
+joinAuthority/expected/projectionLimit/publicationLimit ONLY. Authority bytes and
+separate projection-authority bytes <=16KiB. Effective existing join authority
+still passes its unchanged depth/nodes/16KiB policy. Projection authority raw
+byte pin is checked before decoding; not replaced by reserialized object hash.
+ROOT_REVIEWED_METADATA mode permits ONLY documented exact graph stored+decoded,
+two marker and inspection paths/pins, all11428=4151/4151/2504/344/278 records,
+780rows/279groups. Actual exact21column/raw/header/inspector provenance remains
+validated by unchanged join reviewedInspection contract. SIMULATED mode allows
+smaller explicit census for bounded fault fixtures, never actual authority.
+
+Exactly five pairs, in fixed order, all source inspectionField=SAMPLE_NAME:
+vcf-source/sourceSampleId; sample-metadata/sourceSampleId; base-panel/0;
+sgdp-original/SGDP_ID; public-anchor-representation/anchorId.
+SAMPLE_ID remains accession, not synonym. Targets pin MUST NOT appear in new
+template; no old authority is silently accepted. Full validated projection
+output_limit<=4MiB -> EXTRA complete serialization+SHA -> computed exact pin ->
+effective join authority in same call. Receipt binds stored/decoded graph,
+projector retained-source pin, exact projection-authority pin, generated pin and
+generatedPinIndependentlyReviewed:false. No scientific identity inference.
+
+Data path uses actual pinnedreader -> completed/sentinel validation -> exact
+single-member ResourceCodec gzip -> complete projector -> unchanged join.
+Every repeated facade/read/serialize/hash remains charged. Additional inspection
+decode explicitly rechecks full group census and is charged again (not free).
+All rows/pairs retained, no filter, first-match selection or biological edges.
+Join output source provenance/claims remain unmodified; sidecar is exact existing
+join serialization, not a reduced report. Completed receipt carries all false
+claims and labels scope INNER_ONLY/bootstrapSourceGatePassed:false/
+directoryInventoryGatePassed:false. Logical buffer snapshot is labeled BEFORE
+receipt encoding, not final cost or RSS. No full-entry acceptance implied.
+
+Caller must construct healthy precharged catalog/exclusive leaf first. Before
+publication, encode all payloads and prove aggregate sidecar+incomplete+completed
+<=4MiB-16KiB (or lower approved cap), plus existing used publication allowance.
+Publish incomplete then sidecar then completed LAST, checking exact writer
+return. On failure poison SAME codec and use one fixed preencoded stage catalog
+template; no new serializer/budget/retry. Partial failure adds uncertainty note,
+retains files and cannot produce accepted completion. Invalid initial canonical
+bundle is refused before inner failure capability use, leaving outer diagnostics.
+
+Synthetic source tests8 use generated JSON/gzip/tempfiles and REAL existing
+adapters/reader/writer; no retained source metadata corpora. Include a compact
+generated full11428/780x5/279 case retaining duplicate row values as separate
+lines; current all5 pairs/provenance/no input mutation; derived pin/completion
+order; schema/oldtargets/SAMPLE_ID refusal before reads; raw source/authority
+pin changes; actualmode fake-census refusal; corrupt input/markers; exhausted
+ledger and missing canonicalcache (no fallback); partial writes and lower output
+cap without truncation. Full synthetic uses compact invented fields, NOT actual
+7664562B graph or proof real resource fit/secondary ceiling/RSS/hardware safety.
+
+OPEN GATES: source bootstrap externally prepaid before execution, one monotonic
+preledger handoff with frozen bytes; root-reviewed exact actual authority/header/
+closure/interpreter pins; actual exact3-file directory inventory/reparse checks
+around input; outer30s owned supervisor/bounded logs/cleanup; whole-entry fault
+integration and separate actual metadata-only GO. No62flags/11components/4151
+baseline changes, GT/cohort/permissions/independence/model/seal acceptance.
+
+Root-only proposed command, UNRUN:
+.venv/Scripts/python.exe -B problems/v4/ancestry-mixture/test-standard-json-v2-inner.py
+
+Root execution update: after frozen browser Prepare87162 terminal0 and BEFORE
+browser GO, root reviewed complete new inner/test source and ran that command.
+Actual native exit0:8testsPASS,2.232s, nofail/skip. Evidence
+D:/BioLens-Verification-Archive/python/post-repairs66-inner-focus1/stderr.txt
+SHA256 B2D078986B8F88EA37F415AC915F17543C200F480DE1666546CA9A69E54659F0.
+Fresh exclusive D TEMP/TMP restored in finally. Only generated synthetic inputs/
+temporary outputs used; no retained scientific data/capture payload was read.
+Authoring UNRUN above is superseded for these eight methods only. Bootstrap,
+executing-source identity, directory inventory, supervisor, actual corpus fit
+and separate actual metadata GO are still OPEN; no scientific acceptance.
+
+Independent peer source review found no concrete blocker in schema/pin/census/
+same-codec/publication-last contracts. Successful exact21-column ROOT_REVIEWED
+wrapper flow is NOT directly exercised by these8 generated SIMULATED methods;
+prior adapter coverage is separate, and no complete actual-mode entry evidence
+is inferred. Root source SHA256 at reviewed/tested freeze
+56CD00D1F1DB655D75F9AEA25FAE251B9BB670C31EDAB956DACD1D6FCACB8E41;
+test source SHA256
+854766D18AEC01892D8FF293A52EF330BAB1216A5372241F572780A618CE30BA.

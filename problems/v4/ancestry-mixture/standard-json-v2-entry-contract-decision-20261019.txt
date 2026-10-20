@@ -63,3 +63,23 @@ the exact new authority schema, frozen executing source closure/interpreter,
 bootstrap accounting/handoff, complete inner entry, synthetic faults and bounded
 supervisor before separately issuing actual retained-data GO. No actual data was
 read or publication authorized by this source-contract decision.
+
+Bootstrap ordering decision: choose externally prepaid fixed closure upfront
+The accounting module defines BootstrapPreledger, so it cannot be instantiated
+before that exact module is safely loaded. Root approves the explicit upfront
+pool alternative: the future trusted root prefix prepays initial bootstrap AND
+all seven remaining fixed-source read/probe/copy/logical decode/compile/hash
+allowances from exact reviewed sizes BEFORE any source execution. Bootstrap
+validates the exact finite formula and lower128/36 totals before I/O, consumes
+one-use fixed-role grants, and never refunds unused allowances or creates a
+second usable budget. Initial retained bootstrap bytes come from the trusted
+prefix and are not reread through an unverified source loader.
+Only after verified accounting source execution may bootstrap instantiate its
+ACTUAL BootstrapPreledger, seed the exact already-prepaid aggregate once, and
+perform its single canonical handoff after fixed source loading. No duplicate
+ledger class or second startup-counter transfer. Any failed source read/hash/
+execution poisons the one-use pool; replay cannot reuse it. Caller-supplied
+prepayment receipts alone prove neither prepayment nor executing-byte identity.
+Exact formula, trusted prefix, frozen executing closure/interpreter and fault
+tests still require root review; supervisor/inventory/actual-GO gates remain
+open. Source implementation is authorized, actual retained-data work is not.

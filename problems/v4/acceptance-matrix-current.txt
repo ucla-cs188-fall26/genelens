@@ -5,6 +5,18 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Current successor57b4a93 fullNode2165PASS0FAIL/0skip/cancel/todo terminal0,
+38656.4101ms; original full2157PASS8FAIL retained. Clean-source production build
+terminal0,416sourcefiles. New responsive help/shortHUD, replay/navlifetime and
+bounded shutdown/worker/training fixes now covered by Node, NOT fresh native.
+Fresh66 snapshot PrepareOnly87162 is live; preflight/separateGO/native pending.
+Receipt: repairs66-successor-verification-checkpoint-20261019.txt.
+Later preparation87162 terminal0; independent bounded preflight PASS for all
+2371source17dist pins/exact666/163 and66/16membership/settings. Separate pinned
+GO53262 passed revalidation and LAUNCH observed for frozen57b4a93. Browser LIVE,
+no terminal successor native acceptance. Exact plan/preflight SHA in receipt.
+New pure scientific inner seam8 synthetic methods PASS (generatedfull11428/
+780x5 plus faults), NOT actual retained corpusfit, entryGO or ancestry acceptance.
 Latest successor repairs66-c737342-v1 terminal61PASS5FAIL/66 (retries0).
 Official audit integrity/pins/attempts/all66CRCs PASS; functional/launcher false.
 Three responsive layout failures and two offscreen-fixture failures retained;

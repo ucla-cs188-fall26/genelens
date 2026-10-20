@@ -109,3 +109,59 @@ reverse-order/503/share/identity/permission checks; added playback-stop and
 catalog historyABA assertions. Actual focused24PASS0FAIL123.0622ms terminal0,
 node/post-repairs66-full-harness-focus1. Prior catalog-only6PASS79.3612ms.
 Original full eight failures retained; successor full rerun still required.
+
+Full rerun on57b4a932f89efa03b7767157e8c0f472109adbff is now terminal0:
+session47369,2165PASS0FAIL/0skip/cancel/todo,2157top-level,38656.4101ms.
+node/post-repairs66-full2-57b4a93/stdout.tap.txt SHA256
+AF42DAF8ACBC5CCE3FC100A2B40BB727501FA07A2966E989CC343CB7ACFA910C.
+Fresh D TEMP/TMP restored; original first full2157/8 retained. No production
+source/JS/e2e delta from that tested commit at root build invocation.
+
+Production build session87147 terminal0:12.42s,2495modules. Embedded revision
+57b4a932f89efa03b7767157e8c0f472109adbff,sourceDirtyfalse,416sourcefiles,
+sourceTreeSha256 f7206b8a5f3e621693f4602fa7e4eeea4bccd355356ac0f4c25889ca68d8be8d.
+node/post-repairs66-build-57b4a93/stdout.txt SHA256
+9B4F0692E9318996696BECAEDD9AA14F2FBCAFF75416260B3483C0ED1BD4D881.
+index-CBv1RKCB.js SHA256
+28ECABAFFF00A4AEEFD6935718DA67A5B24248402FD81AFD094B395E8E67C02E;
+GenomeScene-AV-J6PA9.js SHA256
+FAED9236639353932C2D78519697CD34D4280B8B2E15036D333FA76EFD222554;
+import-worker-CVr_ISi_.js SHA256
+31A3CCE0F88F34BF839AC173DD22084B55F503BCD58F451CB3F8CE761AE190BB.
+
+Fresh PrepareOnly session87162 live for repairs66-57b4a93-v1, unchanged
+repairs66-v1 profile. Executing previously reviewed archived launcher rawSHA
+4EAEDF348AEE4EA72ED331C67969F54BA7E669C7E26228B0C8661DC2CE471742,
+complete EOL-normalized text equal to worktree. No browser launched by Prepare;
+same handle must be observed until terminal, no restart on observation timeout.
+Independent exact rawpin/manifest/ID/title/file/line/settings preflight and
+separate exact-plan-hash browserGO remain required. Full666 still not run.
+
+Correction to old repairs66-c737342 supplemental OS port query: its v1 receipt
+checked4173, NOT frozen3114. Do not use it as configured-port proof. Original
+launcher/auditor configured-port receipt remains valid and separate. Fresh v2
+OS receipt post-cleanup-owned-identity-configured-port-v2.json now derives3114
+from frozenplan:0listeners/0known-owned/0query uncertainty;106trackedabsent,
+PID50896 has reused/mismatched identity and was NOT killed.0processes killed.
+The original107absent snapshot and flawed-port receipt remain retained; neither
+snapshot proves absence of unsampled short-lived orphans.
+
+Preparation87162 now terminal0:666cases163files,selected66cases16wholefiles,
+2371source17dist paths; configured3114listeners0, environment restored, no browser
+launched by Prepare. Exact plan SHA256
+3b337485d4f1f172a2e45c42ff5ec75b2a454892e4d175b389b7335998560472.
+Independent bounded rawpin/manifest/exactID-title-file-line/settings preflight
+actual exit0,48491453accounted readbytes. Receipt
+audits/repairs66-57b4a93-v1/preflight-v1.json SHA256
+5005C601DE323F56033B00CD4C901E37AF9982FCD4D413472F6DE76F0828E66B.
+Archived executing launcher rawSHA rechecked exact4EAEDF348AEE4EA72ED331C67969F54BA7E669C7E26228B0C8661DC2CE471742.
+Separate exact-plan-hash PreparedGO issued; session53262 is live performing
+prelaunch closure revalidation. LAUNCH not yet observed at this update. Keep
+root runtime sources frozen57b4a93 and observe same handle; do not restart.
+Current browser acceptance remains original61PASS5FAIL, not successor green.
+
+LAUNCH now observed on SAME session53262 after prelaunch source revalidation:
+repairs66-v1,selected66,runtime57b4a932f89efa03b7767157e8c0f472109adbff.
+Browser stdout reached actual case1. No terminal browser result yet. Original
+capture/source/assets/discovery remain immutable and distinct from any later
+root successor source edits. No tests/build/scientific runtime during browser.
