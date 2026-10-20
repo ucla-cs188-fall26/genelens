@@ -25,3 +25,52 @@ automatic result with incompatible source/stale applicability; changed workspace
 or auth before passive cleanup. Verify no DNA edits, annotations or jobs occur.
 
 No runtime/e2e edit made during frozen regression18-04dcf4d-v1 verification.
+
+After native18 terminal/audited PASS, bounded implementation approved:
+keyboard delegates through latest committed callback; saved/evidence/automatic
+records reuse existing focus authority without reselection or opening panels.
+Native selection producer adds a stable primitive source token (not a store).
+Recorded workspace/actor/source/revision/head must agree. Retained original A
+uses existing resolveWorkingTarget. For an older same-source native token,
+verify original event prefix/source using replay, then resolve its typed target
+through actual edits and require mapped range equals current canonical range.
+Current matching revision uses a cheap path. Deleted/disjoint/foreign or
+unverifiable targets refuse visibly; no made-up source or 1bp caret interval.
+Implementation/tests not yet root-verified at this checkpoint. Later passes
+must identify their exact source and must not be inferred from old native18.
+
+Root implementation verification checkpoint:
+First focused56 actual55PASS1FAIL252.8044ms. Failure was a false negative
+fixture: pure insertion inside an interval intentionally adds inserted stable
+identities (coordinate-model.mapAnnotation includesInsertion). That target is
+contiguous, not disjoint. Corrected fixture preserves it as positive [2,8),
+center105; unequal interior replacement [3,4)->TT produces the actual disjoint
+negative. Full deletion separately proves shared resolver unavailable. Production
+guards unchanged by this correction. Original failed log retained:
+D:/BioLens-Verification-Archive/node/selection-focus-2ce0549636df439fb180a47ec0420fa1/test.log
+Fresh corrected focused56PASS0FAIL256.3973ms,zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/node/selection-focus-c8d3138f18ea47169d000fbe85ca4b25/test.log
+Actual adapters, native producer, App committed reader/focus wrapper, automatic
+analysis provenance, model replay and remote transport mapping are exercised.
+Full standard npm test original41443 started; no full result yet. No successor
+build/browser acceptance is inferred from this focused pass.
+
+Original full41443 TERMINAL1:2284PASS1FAIL/2285,29409.6346ms,
+zero skip/cancel/todo. Failure was the older extracted event-body keyboard
+fixture omitting the new frameSelection callback, not a canonical focus failure.
+Migrated its injected callback and semantic-dispatch assertion; kept all text,
+control, modal, undo, pin and shortcut ownership checks. Exact source/interval
+framing remains covered by actual selection-focus adapters, not a stub's math.
+Failed full log retained:
+D:/BioLens-Verification-Archive/node/selection-focus-full-42e219ad8aee473c82de199b0e32a56e/test.log
+Fresh full31758 started; no result at this checkpoint. Independent source review
+found no concrete defect in source/lifetime, native boundary/edit mapping,
+view-only fast path, or shared saved/automatic focus authority. That source-only
+review is not runtime/browser acceptance.
+
+Same fresh31758 TERMINAL0:2285PASS0FAIL/2277top-level,29609.1881ms,
+zero skip/cancel/todo. Full log:
+D:/BioLens-Verification-Archive/node/selection-focus-full-e32cd2b8f55e42a3b557a7ff90529058/test.log
+Seven new coupled F cases plus one earlier dock-offset case account for the
+standard census increase from2277 to2285. Existing native census unchanged.
+Production build and full successor native672 remain unverified here.

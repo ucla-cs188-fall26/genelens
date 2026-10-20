@@ -5,6 +5,13 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Source-aware F successor implemented: shared saved/evidence/automatic commands,
+typed native source/revision/head, real edit mapping and view-only fast path.
+Focused56PASS; standardnpm2285PASS0FAIL29609.1881ms,0skip/cancel/todo.
+Initial false insertion fixture55/1 and older extracted callback full2284/1
+failures retained; corrected tests preserve source and ownership assertions.
+See focus-shortcut-source-review-20261020.txt. Successor build/full672native
+not established by Node pass or earlier frozen18 on04dcf4d.
 Frozen04dcf4d regression18 original74083 TERMINAL0:18PASS/18,64669.77ms,
 zero skipped/unexpected/flaky,cleanup0listeners/environmentrestored.
 Independent COMPLETE archivedaudit TERMINAL0:integrity2450sources17dist,

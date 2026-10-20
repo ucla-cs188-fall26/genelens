@@ -5,6 +5,7 @@ import {featureWorkingRange,featureInspectionContext} from '../shared/feature-wo
 import {motifAnnotationSourceKey} from '../shared/motif-annotation-preparation.js';
 import {createNeverIssuedFailure} from '../shared/never-issued-operation.js';
 import * as recoveryJournal from './recovery-journal.js';
+import {nativeSelectionSource} from './workspace-selection-focus.js';
 
 export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation,isCurrentInteraction=()=>true}){
   const formGeneration=annotationFormIntent.current,formSelection=selectionIntent.capture(),formSession=captureModalSession();
@@ -87,6 +88,7 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
     const target={
       name: "Selected sequence",
       kind: "Selection",
+      selectionSource:nativeSelectionSource(work,user.id),
       start: r.start + state.start,
       end: r.end + state.start,
     };

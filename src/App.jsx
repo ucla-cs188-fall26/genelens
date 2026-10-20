@@ -97,6 +97,7 @@ import AnnotationManagerDialog from './AnnotationManagerDialog.jsx';
 import {createAnnotationManagerCommands} from './workspace-annotation-manager-commands.js';
 import {createAutomaticResultCommands} from './workspace-automatic-result-commands.js';
 import {createEvidenceRecordCommands} from './workspace-evidence-record-commands.js';
+import {createSelectionFocusCommand} from './workspace-selection-focus.js';
 import VersionRestoreDialog from './VersionRestoreDialog.jsx';
 import RecoveryConflictDialog from './RecoveryConflictDialog.jsx';
 import WorkspaceViewportToolbar from './WorkspaceViewportToolbar.jsx';
@@ -653,7 +654,7 @@ export default function App() {
     if(workRef.current?.id===work?.id&&statusIdentity.current?.userId===user?.id)setModal('conflicts');
   }
   const submitPreparedAnnotation=createPreparedAnnotationSubmitter({work,user,historyIndex,workRef,statusIdentity,loadGeneration,navigationPreviewRef,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readJournalEntries:identity=>recoveryJournal.list(identity),isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',action});
-  useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,updateView});
+  useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection:()=>frameSelection()});
   const historyTarget = useMemo(()=>shownPanel==='history'?historyComparisonTarget(work,localDraft,historyIndex):{sequence:work?.state.sequence,isDraft:false},[work,localDraft,historyIndex,shownPanel]);
   const diff = useMemo(() => {
     return visibleHistoryDiff({work,sequence:historyTarget.sequence,fromRevision:diffFrom,shownPanel,historyIndex},{replay,diffChars});
@@ -708,6 +709,7 @@ export default function App() {
   const annotationManagerSelectionAvailable=!state.browsingReference&&!navigationPreview&&inspectionDocument.selection?.kind!=='interval-set';
   const automaticResultCommands=createAutomaticResultCommands({work,user,historyIndex,workRef,statusIdentity,loadGeneration,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',readAutomaticContext:()=>automaticPublicationContext.current,displayState:state,workingStrand:dockEditorStrand,setSelected,setPropertiesOpen,frameWorkingDNA,updateView,navigate,fail});
   const evidenceRecordCommands=createEvidenceRecordCommands({work,user,historyIndex,documentState:inspectionDocument,displayState:state,sourceTracks:trackData.tracks||[],workingStrand:dockEditorStrand,workRef,statusIdentity,loadGeneration,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readSceneCardContext,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',selectFeature,sceneSelectFeature,setSelected,setPropertiesOpen,setRange,setReplayView,frameWorkingDNA,updateView,navigate,fail});
+  const frameSelection=createSelectionFocusCommand({selected,range,work,user,displayState:state,workingStrand:dockEditorStrand,workingTargets,readSceneCardContext,evidenceRecordCommands,automaticResultCommands,focusSceneRecord,frameWorkingDNA,fail});
   const annotationManagerChromosomes=modal==='annotations'?matchingChromosomeMetadata(inspectionDocument,rawChromosomes,chromosomeAssembly):[];
   const annotationManagerCommands=modal==='annotations'?createAnnotationManagerCommands({workspaceId:work.id,userId:user.id,historyIndex,documentState:inspectionDocument,displayState:state,workingStrand:dockEditorStrand,selectionAvailable:annotationManagerSelectionAvailable,readOnly:historyIndex!==null||readOnlyProject,readContext:readMotifAnnotationContext,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,action,setSelected,setPropertiesOpen,setRange,setNoteEditor,setModal,frameWorkingDNA,frameOpenedDNA,setReplayView,updateView,navigate,fail}):null;
   const sceneControlSession=modal==='scene-controls'?captureModalSession():null;

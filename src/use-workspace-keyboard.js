@@ -1,7 +1,9 @@
 import {useEffect} from 'react';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
+import {useCommittedEvent} from './use-committed-event.js';
 
-export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,updateView}){
+export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection}){
+  const frameSelection=useCommittedEvent(onFrameSelection);
   useEffect(() => {
     const closePopups = event => {
       if (!event.target.closest(".viewport-context-menu")) setContextMenu(null);
@@ -32,7 +34,7 @@ export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyPr
       if (event.key === "F3") { event.preventDefault(); document.querySelector('[aria-label="Search genome"]')?.focus(); }
       if (event.key.toLowerCase() === "n") { event.preventDefault(); setPropertiesOpen(open => !open); }
       if (event.key === "Home" && historyIndex === null) { event.preventDefault(); frameOpenedDNA(); }
-      if (event.key.toLowerCase() === "f" && historyIndex === null) { event.preventDefault(); updateView({ center: state.start + (range.start + range.end) / 2, span: Math.max(36, (range.end - range.start) * 1.4), sceneLevel: "sequence" }); }
+      if (event.key.toLowerCase() === "f" && historyIndex === null) { event.preventDefault(); frameSelection(); }
     };
     window.addEventListener("pointerdown", closePopups);
     window.addEventListener("keydown", shortcuts);

@@ -23,7 +23,7 @@ function harness(modal=null){
   assert.ok(previewRef.current.origin);assert.equal(ownsGesture(previewRef.current.origin),true);
   const sceneHandler=Function('keyboardControlOwnsEvent','latest','previewRef','direction','localXAtCoordinate','setPreview','cancel','ownsGesture',`return event=>{${sceneBody}}`)(keyboardControlOwnsEvent,latest,previewRef,()=>1,coordinate=>coordinate,value=>{previewRef.current=value;calls.push(['preview',value]);},()=>calls.push(['cancel']),ownsGesture);
   const noop=()=>{};
-  const appHandler=Function('authIdentity','modal','keyboardControlOwnsEvent','keyboardTextOwnsEvent','runSnapshotInspection','work','setModal','setAutomationOpen','setContextMenu','setMenuOpen','setPropertiesOpen','setAdvancedEditing','setLensOpen','setInteractionMode','setNoteEditor','document','toolOpen','activatePanel','historyIndex','readOnlyProject','undo','frameOpenedDNA','updateView','state','range',`return event=>{${appBody}}`)({current:{phase:'verified'}},modal,keyboardControlOwnsEvent,keyboardTextOwnsEvent,null,{id:'workspace'},value=>calls.push(['modal',value]),noop,noop,noop,value=>calls.push(['properties',value]),noop,noop,noop,noop,{querySelectorAll:()=>[],querySelector:()=>({focus:()=>calls.push(['focus-search'])})},false,noop,null,false,value=>calls.push(['undo',value]),()=>calls.push(['frame']),value=>calls.push(['navigate',value]),{start:100},{start:2,end:5});
+  const appHandler=Function('authIdentity','modal','keyboardControlOwnsEvent','keyboardTextOwnsEvent','runSnapshotInspection','work','setModal','setAutomationOpen','setContextMenu','setMenuOpen','setPropertiesOpen','setAdvancedEditing','setLensOpen','setInteractionMode','setNoteEditor','document','toolOpen','activatePanel','historyIndex','readOnlyProject','undo','frameOpenedDNA','frameSelection','state','range',`return event=>{${appBody}}`)({current:{phase:'verified'}},modal,keyboardControlOwnsEvent,keyboardTextOwnsEvent,null,{id:'workspace'},value=>calls.push(['modal',value]),noop,noop,noop,value=>calls.push(['properties',value]),noop,noop,noop,noop,{querySelectorAll:()=>[],querySelector:()=>({focus:()=>calls.push(['focus-search'])})},false,noop,null,false,value=>calls.push(['undo',value]),()=>calls.push(['frame']),()=>calls.push(['frame-selection']),{start:100},{start:2,end:5});
   return {calls,latest,previewRef,dispatchApp:appHandler,dispatch(event){sceneHandler(event);appHandler(event);}};
 }
 const neutral={closest:()=>null};
@@ -38,7 +38,9 @@ test('actual handlers retain intended canvas pin placement, pin adjustment, fram
   let handlers=harness();handlers.dispatch(event('Enter'));assert.equal(handlers.calls[0][0],'pin');assert.equal(handlers.calls[0][1].offset,3);
   handlers=harness();handlers.dispatch(event('ArrowRight'));assert.equal(handlers.previewRef.current.offset,4);assert.equal(handlers.calls[0][0],'preview');
   handlers=harness();handlers.dispatch(event('Home'));assert.deepEqual(handlers.calls,[['frame']]);
-  handlers=harness();handlers.dispatch(event('f'));assert.equal(handlers.calls[0][0],'navigate');assert.equal(handlers.calls[0][1].center,103.5);
+  // Source/interval math is exercised with actual adapters in selection-focus;
+  // this extracted event-body check proves semantic dispatch and ownership.
+  handlers=harness();handlers.dispatch(event('f'));assert.deepEqual(handlers.calls,[['frame-selection']]);
   handlers=harness();handlers.dispatch(event('n'));assert.equal(handlers.calls[0][0],'properties');
   handlers=harness();handlers.dispatch(event('k',owned,{ctrlKey:true}));assert.deepEqual(handlers.calls,[['modal','commands']]);
   handlers=harness();handlers.dispatch(event('z',owned,{ctrlKey:true}));assert.equal(handlers.calls[0][0],'undo','Existing global undo from buttons stays intentional.');

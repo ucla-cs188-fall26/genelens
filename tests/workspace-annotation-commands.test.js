@@ -6,6 +6,7 @@ import {createRoot} from '@react-three/fiber';
 import {createWorkspaceAnnotationCommands} from '../src/workspace-annotation-commands.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {motifAnnotationSourceKey} from '../shared/motif-annotation-preparation.js';
+import {nativeSelectionSource} from '../src/workspace-selection-focus.js';
 
 function fixture(){
  const calls=[],intent=createSelectionIntent(),values={range:{start:0,end:0},selected:null},state={genome:'custom',chrom:'x',start:100,end:104,sequence:'ACGT',sequenceRevision:{id:'r1'}},work={id:'A',state};
@@ -34,7 +35,7 @@ test('actual feature commands preserve local-coordinate cursor, off-source inspe
 });
 
 test('actual transient range command uses canonical selection intent and exact-state updater without durable writes',()=>{
- const f=fixture(),commands=f.create();commands.selectRange({start:1,end:3},false);assert.deepEqual(f.values.range,{start:1,end:3});assert.equal(f.values.setEditSequence,'CG');assert.deepEqual(f.values.selected,{name:'Selected sequence',kind:'Selection',start:101,end:103});assert.equal(f.calls.some(c=>c[0]==='action'||c[0]==='cursor'),false);const count=f.calls.length;commands.selectRange({start:1,end:3},false);assert.equal(f.calls.length,count);f.input.setEditSequence('new draft');commands.selectRange({start:1,end:3},false);assert.ok(f.calls.length>count+1);
+ const f=fixture(),commands=f.create();commands.selectRange({start:1,end:3},false);assert.deepEqual(f.values.range,{start:1,end:3});assert.equal(f.values.setEditSequence,'CG');assert.deepEqual(f.values.selected,{name:'Selected sequence',kind:'Selection',selectionSource:nativeSelectionSource(f.input.work,f.input.user.id),start:101,end:103});assert.equal(f.calls.some(c=>c[0]==='action'||c[0]==='cursor'),false);const count=f.calls.length;commands.selectRange({start:1,end:3},false);assert.equal(f.calls.length,count);f.input.setEditSequence('new draft');commands.selectRange({start:1,end:3},false);assert.ok(f.calls.length>count+1);
 });
 
 test('actual final highlight command preserves annotation then cursor then selection ordering and strand',()=>{

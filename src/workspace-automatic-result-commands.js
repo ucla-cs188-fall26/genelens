@@ -8,13 +8,13 @@ export function createAutomaticResultCommands({work,user,historyIndex,workRef,st
   const current=workRef.current;
   return isCurrentInteraction()&&historyIndex===null&&readCommittedHistory()===null&&current?.id===work?.id&&!!user?.id&&statusIdentity.current?.userId===user.id&&loadGeneration.current===expectedGeneration&&same(current.state,original)&&Number.isInteger(revision)&&current.revision>=revision&&(current.events?.[revision-1]?.id??null)===head&&!current.events.slice(revision).some(event=>['edit','batch','load','restore'].includes(event.type));
  };
- function onSelect(feature,{zoom=false,owner}={}){
+ function command(feature,{zoom=false,owner,inspect=true}={}){
   if(!owns()||owner!==work.id||feature?.localAnalysis!==true)return;
   const source=feature.provenance?.source,context=readAutomaticContext();
   if(!source||context?.owner!==owner||context.historyIndex!==null||!['project','reference'].includes(source.domain)||['genome','chrom','start','sequence','revision','domain'].some(key=>source[key]!==context[key])||(source.sourceVersion??null)!==(context.sourceVersion??null))return;
   const {start,end}=feature;
   if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start||feature.domain!==source.domain||feature.genome!==source.genome||feature.chrom!==source.chrom)return;
-  setSelected(feature);setPropertiesOpen(true);
+  if(inspect){setSelected(feature);setPropertiesOpen(true);}
   if(!zoom)return;
   const patch={center:(start+end)/2,span:Math.max(36,end-start),sceneLevel:'sequence',geneView:false,camera:null};
   if(source.domain==='project'){
@@ -33,5 +33,7 @@ export function createAutomaticResultCommands({work,user,historyIndex,workRef,st
    if(owns(expectedGeneration))fail(error.message);
   });}catch(error){if(owns()||owns(expectedGeneration))fail(error.message);}
  }
- return {onSelect};
+ const onSelect=(feature,options)=>command(feature,options);
+ const focus=(feature,{owner}={})=>command(feature,{owner,zoom:true,inspect:false});
+ return {onSelect,focus};
 }
