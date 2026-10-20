@@ -35,7 +35,7 @@ test("live UCSC browsing, molecular detail, edits, annotations, replay, collabor
   await expect(page.locator(".molecule-tooltip")).toContainText("HBB");
   await inspectedGene.click({ timeout: 20000 });
   await expect(page.locator(".inspection")).toContainText(
-    "UCSC feature details",
+    "Source feature details",
   );
   await page.screenshot({
     path: testInfo.outputPath("gene-inspector.png"),

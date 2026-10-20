@@ -47,7 +47,7 @@ export default function WorkspaceInspector({open,width,selected,annotationInspec
                     </dl>
                     {selected.details && (
                       <details open>
-                        <summary>UCSC feature details</summary>
+                        <summary>Source feature details</summary>
                         <div className="feature-details">
                           {Object.entries(selected.details).map(([k, v]) => (
                             <div key={k}>
@@ -81,7 +81,7 @@ export default function WorkspaceInspector({open,width,selected,annotationInspec
                     <h3>Follow your curiosity</h3>
                     <p>
                       Hover over a base or track for a quick look. Click a
-                      feature to inspect its coordinates and UCSC metadata.
+                      feature to inspect its coordinates and source metadata.
                     </p>
                   </div>
                 )}
