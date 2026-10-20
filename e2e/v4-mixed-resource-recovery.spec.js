@@ -37,7 +37,7 @@ test('AC43 mixed bounded session retains failed-save drafts, recovers evidence, 
     window.WebSocket=class extends NativeWebSocket{constructor(...args){super(...args);connections.push(this);this.addEventListener('message',event=>{try{const frame=JSON.parse(event.data);if(frame.type==='presence')latestPresence=frame.peers;}catch{}});}};
     window.mixedSocketState=()=>({documentEpoch,connections:connections.map(socket=>({url:socket.url,readyState:socket.readyState})),serverPresence:latestPresence});
   },{userId:user.id,id:work.id});
-  let sourceFailed=true,rejectEdit=true;const sourceRequests=[],editRequests=[],errors=[],scientific=[],sockets=[];
+  let sourceFailed=true,rejectEdit=true,recoveryHandoff=null;const sourceRequests=[],sourceRequestObservations=[],editRequests=[],errors=[],scientific=[],sockets=[];
   const samples=[];let phase='setup',failure=null,mixedStarted=null,mixedElapsedMs=0,cycles=0;
   try {
   page.on('pageerror',error=>errors.push(error.message));page.on('websocket',socket=>{const record={url:socket.url(),createdAt:Date.now(),closed:false,presence:[]};sockets.push(record);socket.on('close',()=>{record.closed=true;record.closedAt=Date.now();});socket.on('framereceived',event=>{try{const frame=JSON.parse(String(event.payload));if(frame.type==='presence')record.presence.push({time:Date.now(),connectionIds:frame.peers.map(peer=>peer.connectionId)});}catch{}});});
@@ -45,11 +45,18 @@ test('AC43 mixed bounded session retains failed-save drafts, recovers evidence, 
   await page.route('**/api/genome/hg38/chromosomes',route=>route.fulfill({json:[{name:'chrFixture',size:96}]}));
   await page.route('**/api/region?*',route=>{const params=new URL(route.request().url()).searchParams;expect(params.get('genome')).toBe('hg38');expect(params.get('chrom')).toBe('chrFixture');const start=Math.max(0,Math.min(96,Number(params.get('start')))),end=Math.max(start,Math.min(96,Number(params.get('end'))));return route.fulfill({json:{genome:'hg38',chrom:'chrFixture',start,end,sequence:sequence.slice(start,end),source:'UCSC',tracks:[],warnings:[]}});});
   await page.route('**/api/track?*',route=>{
-    const url=new URL(route.request().url());expect(url.searchParams.get('id')).toBe('mixed-source');sourceRequests.push(url.search);
+    const url=new URL(route.request().url());expect(url.searchParams.get('id')).toBe('mixed-source');expect(url.searchParams.get('genome')).toBe('hg38');expect(url.searchParams.get('chrom')).toBe('chrFixture');sourceRequests.push(url.search);
     const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));expect(Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&end>start).toBe(true);
     // chrFixture has only96bases. Prefetched out-of-contig margin tiles are
     // empty, not outages, and cannot contain the original zero record8–16.
-    if(start<96&&sourceFailed)return route.fulfill({status:503,json:{error:'Injected evidence outage'}});
+    // Arm immediately before the deliberate retry, then change outage state at
+    // its exact in-contig transport interception, not after click() resolves.
+    // Otherwise the real first recovery request can correctly receive another
+    // 503 and add a legitimate bounded retry to the unchanged request ceiling.
+    const handoff=start<96&&recoveryHandoff?recoveryHandoff:null;if(handoff){sourceFailed=false;recoveryHandoff=null;}
+    const status=start<96&&sourceFailed?503:200;
+    if(sourceRequestObservations.length<4096)sourceRequestObservations.push({index:sourceRequests.length,phase,start,end,status,time:Date.now(),recoveryHandoff:handoff?.name||null});
+    if(status===503)return route.fulfill({status,json:{error:'Injected evidence outage'}});
     const features=start<16&&end>8?[{id:'zero',start:8,end:16,value:0}]:[];
     return route.fulfill({json:{id:'mixed-source',status:'ready',features,completeness:{complete:true,returned:features.length}}});
   });
@@ -63,7 +70,8 @@ test('AC43 mixed bounded session retains failed-save drafts, recovers evidence, 
   // Visibility/partial status does not prove automatic retries have ended.
   // Keep the outage through delivery of the real manual click; otherwise an
   // automatic recovery can correctly remove Retry before that click happens.
-  const retrySource=source.locator('..').getByRole('button',{name:'Retry this source',exact:true});await expect(retrySource).toBeVisible();await retrySource.click();sourceFailed=false;await expect(source).toContainText('complete');
+  const recoverSource=async(button,name)=>{await expect(source).toContainText(/^Mixed source synthetic fixture \u00b7 (?:failed|partial)(?: \u00b7|$)/);await expect(button).toBeVisible();expect(sourceFailed).toBe(true);expect(recoveryHandoff).toBeNull();expect(sourceRequestObservations.filter(row=>row.start<96).at(-1)?.status).toBe(503);const before=sourceRequests.length;recoveryHandoff={name};await button.click();await expect.poll(()=>recoveryHandoff).toBeNull();const handed=sourceRequestObservations.filter(row=>row.index>before&&row.recoveryHandoff===name);expect(handed).toHaveLength(1);expect(handed[0].status).toBe(200);await expect(source).toContainText('complete');};
+  const retrySource=source.locator('..').getByRole('button',{name:'Retry this source',exact:true});await recoverSource(retrySource,'initial-recovery');
   let requestBaseline=sourceRequests.length,expectedEdits=editRequests.length,expectedSaved=1,expectedSequence=edited;expect(requestBaseline).toBeLessThanOrEqual(8);
   const socketState=()=>page.evaluate(()=>window.mixedSocketState());
   await testInfo.attach('reload-socket-diagnostics',{body:JSON.stringify({playwright:sockets,currentDocument:await socketState()},null,2),contentType:'application/json'});
@@ -87,7 +95,7 @@ test('AC43 mixed bounded session retains failed-save drafts, recovers evidence, 
       rejectEdit=false;await page.getByRole('button',{name:'Retry sync',exact:true}).click();await expect.poll(async()=>(await read()).state.sequence).toBe(next);await expect(page.getByRole('button',{name:'Retry sync',exact:true})).toHaveCount(0);expectedSequence=next;const attempts=editRequests.slice(expectedEdits);expect(attempts.length).toBeGreaterThanOrEqual(2);expect(attempts.length).toBeLessThanOrEqual(12);expect(new Set(attempts.map(request=>request.id)).size).toBe(1);expectedEdits=editRequests.length;expectedSaved++;
       await assertNoEditorJournal();
       if(!await page.getByRole('button',{name:'Close workspace controls',exact:true}).isVisible())await page.getByRole('button',{name:'Workspace controls',exact:true}).first().click();
-      if(!await coverage.evaluate(node=>node.parentElement.open))await coverage.click();sourceFailed=true;await coverage.locator('..').getByRole('button',{name:'Retry enabled evidence',exact:true}).click();await expect(source).toContainText(/failed|partial/);if(!await source.evaluate(node=>node.parentElement.open))await source.click();const retrySource=source.locator('..').getByRole('button',{name:'Retry this source',exact:true});await expect(retrySource).toBeVisible();await retrySource.click();sourceFailed=false;await expect(source).toContainText('complete');expect(sourceRequests.length-requestBaseline).toBeLessThanOrEqual(6);requestBaseline=sourceRequests.length;
+      if(!await coverage.evaluate(node=>node.parentElement.open))await coverage.click();sourceFailed=true;const outageBaseline=sourceRequests.length;await coverage.locator('..').getByRole('button',{name:'Retry enabled evidence',exact:true}).click();await expect(source).toContainText(/^Mixed source synthetic fixture \u00b7 (?:failed|partial)(?: \u00b7|$)/);if(!await source.evaluate(node=>node.parentElement.open))await source.click();const retrySource=source.locator('..').getByRole('button',{name:'Retry this source',exact:true});await expect(retrySource).toBeVisible();expect(sourceRequestObservations.filter(row=>row.index>outageBaseline&&row.start<96).map(row=>row.status)).toEqual([503,503,503]);await recoverSource(retrySource,`cycle-${cycle+1}-recovery`);expect(sourceRequests.length-requestBaseline).toBeLessThanOrEqual(6);requestBaseline=sourceRequests.length;
     }
     const mode=cycle%2?'Studio':'Immersive';await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:mode,exact:true}).click();await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',mode.toLowerCase());
     await page.getByRole('button',{name:'Optimization studio',exact:true}).click();await page.getByRole('button',{name:'Motif detection',exact:true}).click();if(!cycle){await page.locator('#solver-input').fill(JSON.stringify(manual));await expect(page.getByText(/^Field ownership:/)).toContainText('sequence: user-supplied');}else expect(JSON.parse(await page.locator('#solver-input').inputValue())).toEqual(manual);await page.getByRole('button',{name:'Close tool panel',exact:true}).click();
@@ -106,6 +114,6 @@ test('AC43 mixed bounded session retains failed-save drafts, recovers evidence, 
   phase='complete';
   } catch(error){failure=String(error);throw error;} finally {
     if(mixedStarted&&!mixedElapsedMs)mixedElapsedMs=Date.now()-mixedStarted;
-    try{await testInfo.attach('mixed-resource-observations',{body:JSON.stringify({phase,failure,complete:phase==='complete',mode:sustained?'sustained':'quick',minimumCycles,cycles,requestedDurationMs,paceMs,mixedElapsedMs,elapsedMs:Date.now()-started,samples,trends:mixedResourceTrends(samples),sourceRequestCount:sourceRequests.length,editRequestCount:editRequests.length,playwrightSockets:sockets,scope:'Finite synthetic workflow; heap trends not GC-normalized; historical count ceilings not implementation capacity; tile occupancy/subscriptions verified only by separate unit tests, not this fixed viewport'},null,2),contentType:'application/json'});}catch(attachmentError){if(!failure)throw attachmentError;console.error('Mixed resource attachment failed; original workload error retained:',String(attachmentError));}finally{await page.evaluate(()=>window.mixedTimerTeardown?.()).catch(()=>{});}
+    try{await testInfo.attach('mixed-resource-observations',{body:JSON.stringify({phase,failure,complete:phase==='complete',mode:sustained?'sustained':'quick',minimumCycles,cycles,requestedDurationMs,paceMs,mixedElapsedMs,elapsedMs:Date.now()-started,samples,trends:mixedResourceTrends(samples),sourceRequestCount:sourceRequests.length,sourceRequestObservations,sourceRequestObservationLimit:4096,sourceRequestObservationsDropped:Math.max(0,sourceRequests.length-sourceRequestObservations.length),pendingRecoveryHandoff:recoveryHandoff,editRequestCount:editRequests.length,playwrightSockets:sockets,scope:'Finite synthetic workflow; heap trends not GC-normalized; historical count ceilings not implementation capacity; tile occupancy/subscriptions verified only by separate unit tests, not this fixed viewport'},null,2),contentType:'application/json'});}catch(attachmentError){if(!failure)throw attachmentError;console.error('Mixed resource attachment failed; original workload error retained:',String(attachmentError));}finally{await page.evaluate(()=>window.mixedTimerTeardown?.()).catch(()=>{});}
   }
 });

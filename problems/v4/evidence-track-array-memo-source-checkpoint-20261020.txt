@@ -1,0 +1,39 @@
+SOURCE CANDIDATE / UNRUN / NO PERFORMANCE ACCEPTANCE CLAIM
+
+Separate isolated branch feature/v4-evidence-track-array-memo, base2adfe62.
+The earlier import-projection-classification candidate remains unchanged.
+
+useEvidenceTracks previously materialized a fresh final tracks array on EVERY
+render, including identical ordinary custom tracks and unchanged retrieval key.
+App's evidenceProjection dependency includes evidence.tracks; this invalidates
+the real automatic evidence projection despite unchanged source/caret/status
+inputs. New data.tracks also invalidates downstream scaling/projection memos.
+The existing per-layer/per-track readers cannot prevent all of that upstream
+scoping/maxima work. This is source evidence, not exclusive CPU attribution.
+
+This candidate adds ONE useMemo around final materialization only, depending on
+rendered, localCompact.tracks, key, enabled. Fresh waitingTracks remain fresh;
+no retrieval/session/cancellation/permission/result logic is cached or changed.
+Existing compact memo already invalidates owner/locus/range/source/overlays and
+completion state. Live/replay changes are separately preserved by enabled.
+Actual immutable edits/remapped source tracks still invalidate immediately.
+No scientific invalidation, visible DNA or durable operation is deferred.
+The pre-existing fresh {} overlay fallback can limit benefit for malformed or
+incomplete states; this candidate intentionally does not expand its scope.
+
+Four actual mounted hook/real projection and signalMaximum chain tests authored,
+all UNRUN. Cover unchanged caret/status identity with zero extra real projection/
+scaling passes; immutable edit and source/owner/locus/range ABA, overlays,
+live/replay; actual compact hook+worker-front-end pending/completion with generated
+VCF computed by the existing real materializer; real retrieval debounce/API/
+completion/retry state. Controlled HTTP/worker boundaries make no live requests.
+All global controls restore on cleanup; no authority/benchmark fixture changes.
+
+No tests, build, discovery, browser, timing, science dataset read, network or
+commit executed by author. Quiet17018ba failure remains retained and unchanged.
+Neither reference stability nor operation counts establishes a native gain.
+
+ROOT and independent reviewer have read the complete source and all four
+mounted tests. No blocking stale-data finding under the existing immutable
+input contract. Tests remain UNRUN while original full695 browser execution
+42805 is active; commit is a source checkpoint, NOT runtime acceptance.

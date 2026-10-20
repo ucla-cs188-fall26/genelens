@@ -1,0 +1,24 @@
+Source candidate ONLY; tests UNRUN while baseline full695 execution42805 live.
+
+Independent UI review found real AUT09/v4.1/v4.3 coarse sequence selection gap:
+skeleton mode hides every tagged sequence bond/sugar/letter/precision mesh;
+only the actual rendered DNA backbones remain, but they were untagged. Strict
+exact initial picking therefore rejects every ordinary DNA contact at that LOD.
+This is separate from failed legacy tests that assumed canvas offsets hit DNA.
+
+Bounded source repair: mark only the rendered backbone StableLine objects as
+genomicTarget:sequence. They are three-stdlib Line2, screen-space material width
+with default Line2 threshold0 and actual camera/resolution, NOT THREE.Line's
+one-world-unit tolerance. No width/geometry change, invisible band/plane target,
+scientific mutation, source bypass or change to captured extension/annotation.
+Existing owner/source/bounds checks still govern canonical coordinates.
+
+ROOT and independent reviewer read source plus new2Nodecases: actual Line2
+rendered stroke hit versus nearby blank miss; actual mounted production
+SceneInteraction in four ordinary modes captures/extends and rejects blank.
+The tests bind renderer descriptor by source extraction, not full renderer
+mount. UNRUN, no browser/physical input/latency acceptance. Existing detailed
+native23 cases do NOT prove coarse backbone selection; explicit actual coarse
+Line2-only native hit/blank/captured continuation in both layouts is required.
+Author is preparing legacy contact fixture repairs separately, not weakening
+the strict geometry gate or treating this baseline failed run as accepted.

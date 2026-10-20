@@ -64,16 +64,21 @@ test('real invited viewer pinch clamps at source boundary without workspace writ
 test('ignored annotation second contact releases outside canvas and its reused ID can pinch afterward',async({page})=>{
  const f=await seed(page,'Pin contact ownership');f.work=(await json(await page.request.post(`/api/workspaces/${f.work.id}/events`,{data:{id:crypto.randomUUID(),revision:f.work.revision,type:'view',payload:{span:36}}}))).workspace;await open(page,f.user,f.work.id,'studio',false);
  await page.getByRole('button',{name:'Pin between bases',exact:true}).first().click();const origin=await projected(page),session=await page.context().newCDPSession(page),box=await page.locator('.scene canvas').boundingBox();
+ const canvas=page.locator('.scene canvas');await canvas.evaluate(node=>{node.__contactEvents=[];node.__observeContact=event=>{if(!event.isTrusted||node.__contactEvents.length>=64)return;node.__contactEvents.push(event.type.startsWith('pointer')?{type:event.type,pointerId:event.pointerId,isPrimary:event.isPrimary,pointerType:event.pointerType}:{type:event.type,changed:[...event.changedTouches].map(touch=>touch.identifier),remaining:[...event.touches].map(touch=>touch.identifier)});};for(const type of ['pointerdown','pointerup','pointercancel','touchend'])window.addEventListener(type,node.__observeContact,{capture:true,passive:true});});
  try{
   await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(origin,1)]});
   await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point(origin,1),point(origin,2,30)]});
   const outside={id:2,x:Math.max(2,box.x-10),y:Math.max(2,box.y-10),radiusX:1,radiusY:1,force:1};
   expect(await page.locator('.scene canvas').evaluate((node,p)=>document.elementFromPoint(p.x,p.y)!==node,outside)).toBe(true);
   await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[point(origin,1),outside]});
-  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[point(origin,1)]});
+  // CDP nonempty touchEnd points identify contacts being ENDED, not remaining
+  // contacts. End the ignored outside contact2 while the original owner1 stays.
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[outside]});
+  const secondary=await canvas.evaluate(node=>node.__contactEvents),downs=secondary.filter(event=>event.type==='pointerdown'&&event.pointerType==='touch');expect(downs).toHaveLength(2);const owner=downs.find(event=>event.isPrimary),ignored=downs.find(event=>!event.isPrimary);expect(owner).toBeTruthy();expect(ignored).toBeTruthy();expect(ignored.pointerId).not.toBe(owner.pointerId);expect(secondary.filter(event=>event.type==='pointerup')).toEqual([{type:'pointerup',pointerId:ignored.pointerId,isPrimary:false,pointerType:'touch'}]);expect(secondary.filter(event=>event.type==='touchend')).toEqual([{type:'touchend',changed:[2],remaining:[1]}]);expect(secondary.filter(event=>event.type==='pointercancel')).toEqual([]);
   expect((await f.read()).state.annotations).toHaveLength(0);
   await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await expect.poll(async()=>(await f.read()).state.annotations.length).toBe(1);
+  const completed=await canvas.evaluate(node=>node.__contactEvents);expect(completed.filter(event=>event.type==='pointerup')).toEqual([{type:'pointerup',pointerId:ignored.pointerId,isPrimary:false,pointerType:'touch'},{type:'pointerup',pointerId:owner.pointerId,isPrimary:true,pointerType:'touch'}]);expect(completed.filter(event=>event.type==='touchend')).toEqual([{type:'touchend',changed:[2],remaining:[1]},{type:'touchend',changed:[1],remaining:[]}]);
   await page.getByRole('button',{name:'Orbit molecule',exact:true}).first().click();await pinch(session,await projected(page,[0,-1,0]));
   await expect.poll(async()=>(await f.read()).state.view.span).toBe(18);expect((await f.read()).state.annotations).toHaveLength(1);expect((await f.read()).state.sequence).toBe(f.work.state.sequence);
- }finally{await session.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]}).catch(()=>{});await session.detach();}
+ }finally{await canvas.evaluate(node=>{for(const type of ['pointerdown','pointerup','pointercancel','touchend'])window.removeEventListener(type,node.__observeContact,true);delete node.__observeContact;delete node.__contactEvents;}).catch(()=>{});await session.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]}).catch(()=>{});await session.detach();}
 });

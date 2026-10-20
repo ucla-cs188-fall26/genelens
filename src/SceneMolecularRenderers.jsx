@@ -312,6 +312,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
       {lines.map((line, i) => (
         <Line
           key={i}
+          userData={{genomicTarget:"sequence"}}
           points={line}
           color={i ? "#607cb9" : "#64cbb7"}
           lineWidth={skeleton ? 1 : Math.max(.6,Math.min(12,5*radialScale))}

@@ -1,4 +1,5 @@
 import {test,expect} from "@playwright/test";
+import {dragVisibleSequenceRange} from './helpers/visible-sequence-contact.js';
 
 async function fixture(page,sequence="ACGT".repeat(24),tracks=[]){
   await page.request.post("/api/auth/guest",{data:{}});
@@ -32,10 +33,11 @@ async function evidencePoint(page,name){
 }
 
 test("drag sequence in orbit mode, type in its local lens, and undo without opening the dock",async({page},testInfo)=>{
-  const f=await fixture(page),point=await center(page);
+  const f=await fixture(page);
   const original=(await f.read()).state.sequence;
   await expect(page.locator(".studio-bottom-dock")).toBeHidden();
-  await page.mouse.move(point.x-65,point.y);await page.mouse.down();await page.mouse.move(point.x+65,point.y,{steps:12});await page.mouse.up();
+  const dragged=await dragVisibleSequenceRange(page,f.read);
+  await expect.poll(async()=>{const selected=(await f.read()).state.selection;return [selected?.start,selected?.end];}).toEqual(dragged.expectedRange);
   const lens=page.getByRole("region",{name:"Local sequence lens"});
   await expect(lens).toBeVisible();
   const editor=lens.getByRole("textbox",{name:"Edit DNA bases directly"});
@@ -143,8 +145,8 @@ test("synthetic evidence record opens an anchored readable card without the dock
   await expect(page.getByRole("article",{name:"Anchored feature details"})).toContainText("-4");
   await expect(page.locator(".studio-bottom-dock")).toBeHidden();
   await page.screenshot({path:testInfo.outputPath("spec2-evidence-card.png")});
-  const p=await center(page);
-  await page.mouse.move(p.x-65,p.y);await page.mouse.down();await page.mouse.move(p.x+65,p.y,{steps:12});await page.mouse.up();
+  const dragged=await dragVisibleSequenceRange(page,f.read);
+  await expect.poll(async()=>{const selected=(await f.read()).state.selection;return [selected?.start,selected?.end];}).toEqual(dragged.expectedRange);
   await expect(page.getByRole("article",{name:"Anchored feature details"})).toBeHidden();
   await expect(page.getByRole("region",{name:"Local sequence lens"})).toBeVisible();
   expect(f.errors).toEqual([]);
@@ -175,7 +177,8 @@ test("selection endpoint handles resize the range and sketch facing is a saved p
   const diagnostics=[],closeNetwork=[],pendingCaptures=new Set();let f,networkDropped=0,requestListener,responseListener;
   try{
   f=await fixture(page);const p=await center(page),canvas=page.locator('.scene canvas');
-  await page.mouse.move(p.x-65,p.y);await page.mouse.down();await page.mouse.move(p.x+65,p.y,{steps:10});await page.mouse.up();
+  const dragged=await dragVisibleSequenceRange(page,f.read);
+  await expect.poll(async()=>{const selected=(await f.read()).state.selection;return [selected?.start,selected?.end];}).toEqual(dragged.expectedRange);
   const lens=page.getByRole("region",{name:"Local sequence lens"}),editor=lens.getByRole("textbox",{name:"Edit DNA bases directly"});
   await expect(lens).toBeVisible();
   const before=await editor.evaluate(element=>({start:element.selectionStart,end:element.selectionEnd}));
@@ -238,7 +241,7 @@ test("selection endpoint handles resize the range and sketch facing is a saved p
   await expect(page.locator(".save-state")).toContainText("all changes saved");
   const beforeCancel=(await f.read()).state.selection;
   await page.getByRole("button",{name:"Close sequence lens",exact:true}).click();
-  await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+150,p.y,{steps:6});await page.keyboard.press("Escape");await page.mouse.up();
+  await dragVisibleSequenceRange(page,f.read,{cancel:true});
   expect((await f.read()).state.selection).toEqual(beforeCancel);
   await menu(page,"Edit");await page.getByRole("button",{name:"Edit DNA directly",exact:true}).click();
   const restored=await editor.evaluate(element=>({start:element.selectionStart,end:element.selectionEnd}));

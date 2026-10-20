@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {createAnchor} from '../shared/coordinate-model.js';
+import * as THREE from 'three';
 
 // A10: real pointer capture crosses ray-verified sequence, empty space, and a
 // separate rendered evidence mesh. Diagnostic reads only; no injected hits,
@@ -60,4 +61,48 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: range owner survives
   await expect(page.getByRole('button',{name:'Select DNA in 3D',exact:true}).first()).toHaveAttribute('aria-pressed','true');
   const navigatedCamera=await inspect([0,0,0]);await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout==='Studio'?'Immersive':'Studio',exact:true}).click();
   const restoredCamera=await inspect([0,0,0]);expect(restoredCamera.quaternion).toEqual(navigatedCamera.quaternion);expect(restoredCamera.position).toEqual(navigatedCamera.position);
+  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();
+  // Deliberate persisted navigation resets the camera, not a diagnostic setter.
+  // At this scale only the actual coarse Line2 backbone owns sequence contact.
+  work=await read();const coarseView=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type:'view',payload:{center:60,span:4000,sceneLevel:'sequence',geneView:false,camera:null,dockOpen:false,reducedMotion:true}}});expect(coarseView.ok(),await coarseView.text()).toBe(true);
+  await page.reload();await expect(canvas).toHaveAttribute('data-interaction-ready','true');await page.getByRole('button',{name:'Select DNA in 3D',exact:true}).first().click();
+  await expect(page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.lod-switch button.active')).toHaveText('Sequence overview');
+  const coarseBefore=await read(),coarseBox=await canvas.boundingBox();expect(coarseBefore.state.view.span).toBe(4000);
+  // Fixed prospective points above retained boundary chrome (y <= 2), not a
+  // search that relocates a failed ray. Keep the existing [50,69] selection.
+  const coarseStart=await inspect([(50.5-60)/4000*22,.025,0]),coarseEnd=await inspect([(80.5-60)/4000*22,3.5,0]),coarseBlank=await inspect([(90.5-60)/4000*22,3.5,0]);
+  for(const shot of [coarseStart,coarseEnd,coarseBlank]){expect(shot.geometry.truncated).toBe(false);expect(shot.geometry.hits).toHaveLength(shot.geometry.total);expect(shot.geometry.hits.some(hit=>hit.genomicTarget==='sequence'&&Number.isInteger(hit.instanceId))).toBe(false);}
+  const lineHit=coarseStart.geometry.hits.find(hit=>hit.genomicTarget);expect(lineHit?.genomicTarget).toBe('sequence');expect(lineHit?.type).toBe('Line2');expect(Math.floor(60+lineHit.point[0]/22*4000)).toBe(50);
+  for(const shot of [coarseBlank,coarseEnd])for(const hit of shot.geometry.hits)expect(hit.diagnosticRole).toBe('decorative-grid');
+  const coarseScreen=shot=>({x:coarseBox.x+(shot.projected[0]+1)*coarseBox.width/2,y:coarseBox.y+(1-shot.projected[1])*coarseBox.height/2});
+  for(const shot of [coarseStart,coarseEnd,coarseBlank])expect(await canvas.evaluate((node,p)=>document.elementFromPoint(p.x,p.y)===node,coarseScreen(shot))).toBe(true);
+  const blankPoint=coarseScreen(coarseBlank);await page.mouse.click(blankPoint.x,blankPoint.y);
+  const afterCoarseBlank=await read(),blankCamera=await inspect([0,0,0]);expect(afterCoarseBlank.state.selection).toEqual(coarseBefore.state.selection);expect(afterCoarseBlank.state.annotations).toEqual(coarseBefore.state.annotations);expect(blankCamera.position).toEqual(coarseStart.position);expect(blankCamera.quaternion).toEqual(coarseStart.quaternion);
+  // Revalidate the SAME declared world points immediately before capture. A
+  // blank click must not move the view or make old projected coordinates stale.
+  for(const [index,previous] of [coarseStart,coarseEnd,coarseBlank].entries()){
+    const fresh=await inspect(previous.point);expect(fresh.position).toEqual(previous.position);expect(fresh.quaternion).toEqual(previous.quaternion);expect(fresh.projected).toEqual(previous.projected);expect(fresh.geometry.truncated).toBe(false);expect(fresh.geometry.hits).toHaveLength(fresh.geometry.total);expect(fresh.geometry.hits.some(hit=>hit.genomicTarget==='sequence'&&Number.isInteger(hit.instanceId))).toBe(false);
+    if(index===0){const hit=fresh.geometry.hits.find(hit=>hit.genomicTarget);expect(hit?.genomicTarget).toBe('sequence');expect(hit?.type).toBe('Line2');expect(hit?.uuid).toBe(lineHit.uuid);expect(hit?.point).toEqual(lineHit.point);expect(Math.floor(60+hit.point[0]/22*4000)).toBe(50);}else for(const hit of fresh.geometry.hits)expect(hit.diagnosticRole).toBe('decorative-grid');
+  }
+  expect(await canvas.boundingBox()).toEqual(coarseBox);
+  const worldMatrix=new THREE.Matrix4().fromArray(coarseStart.matrixWorldInverse).invert(),inverseProjection=new THREE.Matrix4().fromArray(coarseStart.projectionMatrix).invert(),origin=new THREE.Vector3(...coarseStart.position),normal=new THREE.Vector3(0,0,-1).applyQuaternion(new THREE.Quaternion(...coarseStart.quaternion));normal.x=0;normal.normalize();const dragPlane=new THREE.Plane().setFromNormalAndCoplanarPoint(normal,new THREE.Vector3(...lineHit.point));
+  const expectedEnd=new THREE.Ray(origin,new THREE.Vector3(...coarseEnd.point).sub(origin).normalize()).intersectPlane(dragPlane,new THREE.Vector3());expect(expectedEnd).toBeTruthy();expect(60+expectedEnd.x/22*4000).toBeGreaterThan(80.1);expect(60+expectedEnd.x/22*4000).toBeLessThan(80.9);
+  // Observe trusted delivered coordinates only. Independently unproject those
+  // coordinates against the captured camera/drag plane; never derive the oracle
+  // from the resulting saved selection (several bases occupy one pixel here).
+  // Real DOM ordering regression (synthetic custom event only): a late target
+  // capture observer is suppressed by the owner's stopImmediatePropagation,
+  // while window capture sees the event first. This never drives the scene.
+  expect(await page.evaluate(()=>{const type='biolens-test-observer-order',events=[],target=document.createElement('div'),observe=()=>events.push('window');target.hidden=true;document.body.appendChild(target);window.addEventListener(type,observe,true);target.addEventListener(type,event=>{events.push('owner');event.stopImmediatePropagation();},true);target.addEventListener(type,()=>events.push('late-target'),true);try{target.dispatchEvent(new Event(type,{bubbles:true}));return events;}finally{window.removeEventListener(type,observe,true);target.remove();}})).toEqual(['window','owner']);
+  // Observe before canvas ownership listeners consume the native event. Earlier
+  // window listeners only use stopPropagation (not stopImmediatePropagation);
+  // delegated navigation bookkeeping does not consume this captured DNA drag.
+  await canvas.evaluate(node=>{node.__coarseNative=[];node.__coarseObserve=event=>{if(event.isTrusted&&event.pointerType==='mouse'&&event.composedPath().includes(node))node.__coarseNative.push({type:event.type,x:event.clientX,y:event.clientY});};for(const type of ['pointerdown','pointermove','pointerup'])window.addEventListener(type,node.__coarseObserve,{capture:true,passive:true});});
+  const startPoint=coarseScreen(coarseStart),endPoint=coarseScreen(coarseEnd);
+  try{await page.mouse.move(startPoint.x,startPoint.y);await page.mouse.down();await page.mouse.move(endPoint.x,endPoint.y,{steps:12});await page.mouse.up();}finally{await canvas.evaluate(node=>{for(const type of ['pointerdown','pointermove','pointerup'])window.removeEventListener(type,node.__coarseObserve,true);delete node.__coarseObserve;});}
+  const delivered=await canvas.evaluate(node=>{const events=node.__coarseNative;delete node.__coarseNative;return events;}),down=delivered.find(event=>event.type==='pointerdown'),up=delivered.findLast(event=>event.type==='pointerup');expect(down).toBeTruthy();expect(up).toBeTruthy();
+  const deliveredBase=event=>{const point=new THREE.Vector3((event.x-coarseBox.x)/coarseBox.width*2-1,1-(event.y-coarseBox.y)/coarseBox.height*2,.5).applyMatrix4(inverseProjection).applyMatrix4(worldMatrix),ray=new THREE.Ray(origin,point.sub(origin).normalize()),intersection=ray.intersectPlane(dragPlane,new THREE.Vector3());expect(intersection).toBeTruthy();return 60+intersection.x/22*4000;};
+  expect(deliveredBase(down)).toBeGreaterThan(50.1);expect(deliveredBase(down)).toBeLessThan(50.9);expect(deliveredBase(up)).toBeGreaterThan(80.1);expect(deliveredBase(up)).toBeLessThan(80.9);
+  await expect.poll(async()=>{const selection=(await read()).state.selection;return [selection?.start,selection?.end];}).toEqual([50,81]);
+  const coarseAfter=await read();expect(coarseAfter.state.selection).toMatchObject(createAnchor(coarseBefore.state,{kind:'interval',start:50,end:81,strand:'+'}));expect(coarseAfter.state.selection.focusOwner).toBe('scene');expect(coarseAfter.events.filter(event=>event.type==='selection')).toHaveLength(coarseBefore.events.filter(event=>event.type==='selection').length+1);expect(coarseAfter.state.sequence).toBe(coarseBefore.state.sequence);expect(coarseAfter.state.genome).toBe('custom');expect(coarseAfter.state.chrom).toBe('cross-geometry');expect(coarseAfter.state.annotations).toEqual(coarseBefore.state.annotations);expect(coarseAfter.state.view.center).toBe(60);expect(coarseAfter.state.view.span).toBe(4000);const coarseCamera=await inspect([0,0,0]);expect(coarseCamera.position).toEqual(coarseStart.position);expect(coarseCamera.quaternion).toEqual(coarseStart.quaternion);
 });
