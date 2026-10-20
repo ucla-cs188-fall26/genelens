@@ -199,3 +199,18 @@ D:/BioLens-Verification-Archive/node/c571c57-full-6c065804e0e7403087a0e95bf65401
 Fresh69 preparation33917 confirmedLIVE; no browser GO/acceptance yet.
 Original57a failed attempt and final integrity audit remain authoritative.
 
+c571c57 fresh preparation33917 TERMINAL0: full695/173selected69/16wholefiles,
+source2736/dist17,20ownershipsamples/remainingOwned[]/ports0/envrestored.
+Actual batched-tree process receipt exit0/failedfalse/noShelltrue/remainingOwned
+false, stdout276193bytes, elapsed3301ms; per-file actual checks also completed.
+D:/BioLens-Verification-Archive/audits/c571c57-visible69-prepare-c2bba3b760c04e43adc3cb7640857079/run.log
+Independent root preflightPASS/exit0:source2736dist17/identity+discovery,
+51628305accounted readbytes; browser/attempt/CRC/cleanup NOT evaluated.
+D:/BioLens-Verification-Archive/audits/c571c57-visible69-preflight-399a00a510f34ada96d1d64296887900/audit.log
+Root reviewed exactplan
+c73e3e3e7f48f5eac3c6264346f5f56a40e1b7ec16bbfbdcfb29e6985fd77691,
+originaldefaultACK/SwiftShader/all8OFF/traceON/retry0/originaldeadlines/
+1440x1000/port3114. Original successorGO38378 confirmedLIVE, still source
+verification phase, no browser outcome. Runtime and launcher frozen.
+D:/BioLens-Verification-Archive/audits/c571c57-visible69-go-b5fef5ce16b645e29ed1b14cc859c23b/go.log
+
