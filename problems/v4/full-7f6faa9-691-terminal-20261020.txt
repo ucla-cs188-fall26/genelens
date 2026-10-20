@@ -1,0 +1,28 @@
+Full browser candidate7f6faa9: verified terminal success, 2026-10-20.
+
+Original session76990 TERMINAL0; 691PASS/0FAIL, 172files, 30partitions,
+original attempts/no retries. All original partitions launched and finished0.
+Runtime7f6faa91bca89bb0b59942a3f0b6503a941e3f4d.
+PlanSHA256 d4ab57d28f529798ebe6561aaad421b8f8f2e81d974f004912c2a7d9dcab0be4.
+Capture D:/BioLens-Verification-Archive/captures/full-7f6faa9-691-v1
+GO log D:/BioLens-Verification-Archive/audits/full-7f6faa9-691-go-4c2a031c581046bba8ddab3d2c423b4f/go.log
+
+Actual browser receipt: launcherExitCode0/allPartitionsAttemptedtrue,
+remainingOwnedCount0/remainingPortListeners0/reportingFailureCount0;
+caller TEMP/TMP restored. Identity mismatches were skipped, not broad-killed.
+Periodic ancestry sampling cannot prove absence of every short-lived orphan.
+
+Independent final auditor original95658 TERMINAL0. Source2675/dist17,
+discovery/partition coverage, full identity/attempts, all trace CRCs, functional,
+launcher and recorded cleanup PASS; failures[] and reportErrors[].
+61,827entries/60,335ZIPentries/3,855,863,386expanded bytes;
+8,062,343,204accounted read bytes, within original unchanged caps.
+Prospectively selected exact-metered-buffer-v1 trace method retained.
+Audit log D:/BioLens-Verification-Archive/audits/full-7f6faa9-691-final-e139ec5da5974716930cfd1488b1a044/audit.log
+
+This proves this frozen functional browser candidate, not complete v4 acceptance.
+Native latency, minimum hardware, science/donor validation, live-provider and
+human/physical-input gates remain OPEN. Queued completion-intent source changes
+are NOT part of this candidate. Their first focused run separately passed
+28cases/0FAIL/0skip/0cancel/0todo in3677.9861ms; standard/build still pending.
+Focused log D:/BioLens-Verification-Archive/node/completion-intent-focused-e875ef5b29eb48408f2cebb7bfdf5c2b/test.log

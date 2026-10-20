@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Normal7f6faa9 originalfull76990 TERMINAL0:691PASS0FAIL/172files/30partitions,
+no retries. Independentfinal95658TERMINAL0:source2675/dist17/coverage/identity/
+attempts/alltraceCRCs/functional/launcher/recordedcleanupPASS. Actual0owned/0ports,
+reportingFailureCount0/envrestored. See full-7f6faa9-691-terminal-20261020.txt.
+Isolated completion-intent fix is NOT in this full candidate; firstfocused
+28PASS3677.9861ms, standard/build pending. Native/science/external/human gates OPEN.
 Normalmerged7f6faa9 actual5272TERMINAL0:2546PASS0FAIL30113.5192ms,
 productionbuildPASS9.55s and syntheticCALcontract9PASS1.274s, serialized.
 Includes generation/browser17verified initialGETguard, all3remainingconsumer
