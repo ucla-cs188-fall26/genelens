@@ -40,3 +40,22 @@ Full census unchanged695cases/173files; original deadlines/retries/thresholds
 unchanged. Independent final source verdict accepted for verification, NOT
 browser/physical input/performance acceptance. No execution while baseline
 full run active; frozen candidate waits serialized ROOT verification.
+
+Later user authorization permits parallel non-performance verification.
+Root combined2b24e24 focused groups12+6PASS; complete Node suite2574PASS0FAIL
+118837.5671ms with concurrency2, concurrent with original baseline browser.
+BuildPASS32.35s, EXIT0, distinct D: TEMP/TMP restored. Logs:
+D:/BioLens-Verification-Archive/node/combined-full-bounded-dc77f986ca9c45b490906ee018d342d3/test.log
+Same directory/build.log. Build occurred before final mixed-fixture commit;
+only that e2e file changed during run, no Node/app source changes. Matching
+clean committed rebuild and focused64 preflight/GO/final audit still required.
+
+Mixed resource fixture successor source independently/root reviewed, UNRUN:
+retained original trace shows3outage503+margin200, then recovery503+200+margin200.
+First recovery503 arrived before fixture cleared outage after click completion.
+Success now arms before deliberate click and is consumed only at next exact
+in-contig request interception; anchored terminal status and3failed periodic
+requests prove outage before recovery. Original<=6, initial<=8, baselines,
+cycles/deadline/resource/draft/no-scientific oracles unchanged; bounded4096
+request ledger records phase/tile/status/handoff and dropped count. No product
+retry-policy change. Existing visible64 already includes this whole1-case file.
