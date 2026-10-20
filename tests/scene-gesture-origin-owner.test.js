@@ -10,7 +10,7 @@ import {initialState,applyAction} from '../shared/model.js';
 import {createPreparedAnnotationSubmitter} from '../src/prepared-annotation-submit.js';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
-const submitterLine=app.split('\n').find(line=>line.includes('const submitPreparedAnnotation=createPreparedAnnotationSubmitter('));
+const submitterLine=app.split('\n').find(line=>line.includes('const preparedAnnotationSubmitter=createPreparedAnnotationSubmitter('));
 const predicateSource=submitterLine?.match(/isCurrentInteraction:(.*),action\}\);/)?.[1];assert.ok(predicateSource,'actual App prepared submission predicate');
 function attribute(name,from=app.indexOf('<GenomeScene')){const marker=name+'={',begin=app.indexOf(marker,from);assert.ok(begin>=0,name);let depth=1,quote=null,index=begin+marker.length,start=index;for(;index<app.length;index++){const ch=app[index];if(quote){if(ch==='\\'){index++;continue;}if(ch===quote)quote=null;continue;}if(['"',"'",'`'].includes(ch)){quote=ch;continue;}if(ch==='{')depth++;if(ch==='}'&&!--depth)break;}assert.equal(depth,0);return app.slice(start,index);}
 async function load(relative){const file=new URL(relative,import.meta.url);let source=await readFile(file,'utf8');source=source.replace(/^import .* from ['"](.+)['"];$/gm,(line,spec)=>spec.includes('StableLine')?'const Line=()=>null;':line.replace(spec,spec.startsWith('.')?new URL(spec,file).href:pathToFileURL(require.resolve(spec)).href));const {code}=await transform(source,{loader:'jsx',format:'esm'});return import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));}

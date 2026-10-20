@@ -647,6 +647,7 @@ export default function App() {
   }
   async function openStream() {
     if (!canOpenStream || navigationPreview || historyIndex!==null) return;
+    stopFollowing();
     try { await loadRegion(stream.genome,stream.chrom,stream.start,stream.end,shownView.span); setStream(null); }
     catch(error) { fail(error.message); }
   }
@@ -683,7 +684,8 @@ export default function App() {
   function openSketchRecovery(){
     if(workRef.current?.id===work?.id&&statusIdentity.current?.userId===user?.id)setModal('conflicts');
   }
-  const submitPreparedAnnotation=createPreparedAnnotationSubmitter({work,user,historyIndex,workRef,statusIdentity,loadGeneration,navigationPreviewRef,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readJournalEntries:identity=>recoveryJournal.list(identity),isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',action});
+  const preparedAnnotationSubmitter=createPreparedAnnotationSubmitter({work,user,historyIndex,workRef,statusIdentity,loadGeneration,navigationPreviewRef,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readJournalEntries:identity=>recoveryJournal.list(identity),isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',action});
+  const submitPreparedAnnotation=(...args)=>{stopFollowing();return preparedAnnotationSubmitter(...args);};
   useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection:()=>frameSelection()});
   const historyTarget = useMemo(()=>shownPanel==='history'?historyComparisonTarget(work,localDraft,historyIndex):{sequence:work?.state.sequence,isDraft:false},[work,localDraft,historyIndex,shownPanel]);
   const diff = useMemo(() => {

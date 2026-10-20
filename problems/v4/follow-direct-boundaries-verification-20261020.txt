@@ -1,0 +1,44 @@
+Direct Follow command boundaries: fixes and actual verification, 2026-10-20
+
+Based on ac06a77. openStream now interrupts following after its validity guard
+and before loadRegion. App's direct prepared annotation callable now interrupts
+before invoking the unchanged validated submitter. No generic transport/server/
+recovery replay changes. Covers direct annotation creation/update/removal and
+stream-opening routes that bypassed the earlier semantic factory adapters.
+
+New tests execute the actual App-local extracted callbacks with controlled
+dependencies: stream guard no-ops preserve follow, accepted stream loads stop
+before dispatch, load errors retain reporting, and annotation calls preserve
+all arguments and exact return identity while stopping before submission.
+Initial focused10PASS115.9158ms,terminal0:
+D:/BioLens-Verification-Archive/node/follow-direct-adb5c6ea862843b5af19b20b5526b284/test.log
+
+Initial full suite terminalFAIL:2409PASS1FAIL/2410,30270.0448ms.
+D:/BioLens-Verification-Archive/node/follow-direct-standard-50642936799d411f88b82461bf2a03e3/test.log
+scene-gesture-origin-owner.test.js extracted the predicate from the old local
+submitter variable name and failed at module initialization. Changed only its
+binding lookup to preparedAnnotationSubmitter; original predicate and ownership
+assertions preserved. Original failure retained; build was not run after it.
+
+Successor actual npm test:2417PASS0FAIL,zero skipped/cancelled/todo,
+30503.2307ms,terminal0; productionbuildPASS9.30s.
+D:/BioLens-Verification-Archive/node/follow-direct-successor-8275fc561f0b4088a0c53fc1e0620a45/test.log
+D:/BioLens-Verification-Archive/node/follow-direct-successor-8275fc561f0b4088a0c53fc1e0620a45/build.log
+index-CcpnRPl_.js / GenomeScene-C9OK25Zt.js.
+
+Actual production browser4PASS24.9s,retries0,zero skipped/unexpected/flaky:
+D:/BioLens-Verification-Archive/captures/follow-direct-02224334f4a446238ac0d6ea0b23fd39
+Files: v4-compound-recovery.spec.js and v4-resolved-annotation-undo.spec.js;
+grep 'explicit follow tracks|resolved annotation Delete'. Both layouts cover
+two-user following, presentation preservation, local Frame/selection pause,
+reconnect rebasing, and resolved annotation Delete/Undo/Redo with reloads.
+These are regression cases; direct stream/annotation interruption ordering is
+proved by callback tests, not a new native direct-save scenario.
+Production isolated3115,oneworker,SwiftShader,1440x1000,traceON,fresh D:data/TEMP,
+explicitoriginalPython; environment restored; subsequent port check0listeners.
+
+Next confirmed source gap: AUT01 restore guard tracks workspace only, despite
+per-user resume storage. Account change to the same shared workspace can skip
+the incoming user's saved target. Repair and verification remain pending.
+Full successor census, strict latency, ancestry/scientific validation,
+human/physical and real-provider acceptance remain OPEN.
