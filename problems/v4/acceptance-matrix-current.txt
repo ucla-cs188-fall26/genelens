@@ -5,6 +5,11 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+LAY02 cross-account deferred-layout defect reproduced in mounted hook (9PASS2FAIL)
+and repaired with actor-bound requests/focus invalidation, retaining true gesture
+barriers. Actual focused22PASS,standard2423PASS0FAIL29646.9068ms,build9.19sPASS,
+productionbrowser6PASS15.8s/retries0. See layout-request-account-verification-
+20261020.txt. Native account-switch-during-composition not separately claimed.
 AUT01 per-user resume guard now includes actor+workspace, with retired debounce
 callback rejection. Actual mounted8PASS,standard2419PASS0FAIL29968.3804ms,
 productionbuild9.28sPASS,auth/resume productionbrowser10PASS28.5s/retries0.

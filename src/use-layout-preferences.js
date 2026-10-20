@@ -19,8 +19,15 @@ export function useLayoutPreferences(user, legacyView) {
   // older presentation snapshot after a metadata-only focus change.
   const latest = useRef(value);
   useEffect(() => {
-    if (!user?.id || !legacyView || identity.current === `biolens:layout:${user.id}`) return;
-    identity.current = `biolens:layout:${user.id}`;
+    const nextIdentity=user?.id?`biolens:layout:${user.id}`:null;
+    if(identity.current===nextIdentity)return;
+    // Pending presentation intent and delayed focus belong to the actor that
+    // requested them. Keep physical gesture barriers until their real release.
+    requested.current=null;setPending(null);focusRequest.current=null;
+    focusGeneration.current++;
+    identity.current=null;
+    if(!user?.id||!legacyView)return;
+    identity.current = nextIdentity;
     const saved = readLocal(identity.current);
     const migratedSaved=saved??{arrangements:{studio:splitPresentation(legacyView)[0]}};
     const next = initialLayoutPreferences(migratedSaved, !user.newSession, legacyView);
@@ -35,8 +42,10 @@ export function useLayoutPreferences(user, legacyView) {
     catch { reportStorage('Layout preferences cannot be saved on this device.'); }
   },[reportStorage]);
   const finish = () => {
-    if (!requested.current || pointers.current.size || composing.current) return;
-    const layout = requested.current; requested.current = null; setPending(null);
+    if(!requested.current)return;
+    if(requested.current.owner!==identity.current||requested.current.owner!==`biolens:layout:${user?.id}`){requested.current=null;setPending(null);return;}
+    if (pointers.current.size || composing.current) return;
+    const {layout} = requested.current; requested.current = null; setPending(null);
     save({ ...latest.current, layout });
   };
   const finishRef = useRef(finish); finishRef.current = finish;
@@ -57,9 +66,9 @@ export function useLayoutPreferences(user, legacyView) {
     return () => {if(finishFrame!==null)cancelAnimationFrame(finishFrame);listeners.forEach(([name,fn]) => window.removeEventListener(name,fn,true));};
   }, []);
   function requestLayout(layout) {
-    if (!layoutNames.includes(layout)) return;
+    if (!layoutNames.includes(layout)||!user?.id||identity.current!==`biolens:layout:${user.id}`) return;
     focusRequest.current={layout,generation:focusGeneration.current};
-    requested.current = layout; setPending(layout); finishRef.current();
+    requested.current = {layout,owner:identity.current}; setPending(layout); finishRef.current();
   }
   const setPresentationForLayout=useCallback((layout,patch) => {
     if(!layoutNames.includes(layout))return;

@@ -18,13 +18,13 @@ async function mounted(run){
  const saved=node('saved-design'),toggle=node('',null,true),action=node();
  storage.set('biolens:layout:owner',JSON.stringify({layout:'studio',arrangements:{studio:{lastFocus:{kind:'id',value:'saved-design'}},immersive:{lastFocus:{kind:'id',value:'saved-design'}}}}));
  Object.assign(globalThis,{window,document,localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)},requestAnimationFrame:fn=>{const id=++counter;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id)});
- const canvas={width:20,height:20},root=createRoot(canvas),user={id:'owner'},legacy={};
+ const canvas={width:20,height:20},root=createRoot(canvas),legacy={};let user={id:'owner'};
  function Harness(){renders++;current=useLayoutPreferences(user,legacy);return null;}
  const flush=async()=>{const pending=[...frames.values()];frames.clear();await act(async()=>{for(const callback of pending)callback(0);});};
  try{
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await act(async()=>root.render(React.createElement(Harness)));await flush();
-  await run({get current(){return current;},get renders(){return renders;},rerender:()=>act(async()=>root.render(React.createElement(Harness,{probe:renders}))),storage,node,document,saved,toggle,action,emit,flush,frames});
+  await run({get current(){return current;},get renders(){return renders;},rerender:()=>act(async()=>root.render(React.createElement(Harness,{probe:renders}))),switchUser:next=>act(async()=>{user=next;root.render(React.createElement(Harness));}),storage,node,document,saved,toggle,action,emit,flush,frames});
  }finally{await act(async()=>root.unmount());assert.equal(frames.size,0,'unmount cancels deferred layout and focus frames');for(const [key,descriptor]of originals){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
 }
 test('mounted layout restore cannot steal newer unlabeled action focus after RAF scheduled',()=>mounted(async f=>{
@@ -79,4 +79,38 @@ test('focus persistence still reports storage failure and clears it on a success
  await act(async()=>f.node('failed-focus').focus());assert.match(f.current.storageError,/cannot be saved/);
  localStorage.setItem=write;await act(async()=>f.node('recovered-focus').focus());assert.equal(f.current.storageError,'');
  assert.equal(JSON.parse(f.storage.get('biolens:layout:owner')).arrangements.studio.lastFocus.value,'recovered-focus');
+}));
+
+for(const barrier of ['pointer','composition'])test(`retired account's ${barrier}-deferred layout cannot replace incoming saved preference`,()=>mounted(async f=>{
+ f.storage.set('biolens:layout:other',JSON.stringify({layout:'studio'}));
+ await act(async()=>{if(barrier==='pointer')f.emit('pointerdown',{pointerId:9,buttons:1});else f.emit('compositionstart',{});f.current.requestLayout('immersive');});
+ assert.equal(f.current.pending,'immersive');
+ await f.switchUser({id:'other'});
+ await act(async()=>{if(barrier==='pointer')f.emit('pointerup',{pointerId:9,buttons:0});else f.emit('compositionend',{});});
+ await f.flush();await f.flush();
+ assert.equal(f.current.layout,'studio');assert.equal(f.current.pending,null);
+ assert.equal(JSON.parse(f.storage.get('biolens:layout:other')).layout,'studio');
+ assert.equal(JSON.parse(f.storage.get('biolens:layout:owner')).layout,'studio');
+}));
+
+test('incoming account requests still wait for the real outstanding gesture release',()=>mounted(async f=>{
+ f.storage.set('biolens:layout:other',JSON.stringify({layout:'studio'}));
+ const staleRequest=f.current.requestLayout;
+ await act(async()=>{f.emit('pointerdown',{pointerId:10,buttons:1});f.current.requestLayout('immersive');});
+ await f.switchUser({id:'other'});
+ await act(async()=>staleRequest('immersive'));assert.equal(f.current.pending,null,'retired callback cannot queue for another account');
+ await act(async()=>f.current.requestLayout('immersive'));
+ assert.equal(f.current.layout,'studio');assert.equal(f.current.pending,'immersive');
+ await act(async()=>f.emit('pointerup',{pointerId:10,buttons:0}));await f.flush();
+ assert.equal(f.current.layout,'immersive');assert.equal(JSON.parse(f.storage.get('biolens:layout:other')).layout,'immersive');
+ assert.equal(JSON.parse(f.storage.get('biolens:layout:owner')).layout,'studio');
+}));
+
+test('logout retires pending requests and already queued layout focus restoration',()=>mounted(async f=>{
+ await act(async()=>{f.toggle.focus();f.current.requestLayout('immersive');});
+ const obsolete=[...f.frames.values()];
+ await f.switchUser(null);await act(async()=>f.action.focus());
+ await act(async()=>{for(const callback of obsolete)callback(0);});assert.equal(f.document.activeElement,f.action);
+ await f.switchUser({id:'other'});await f.flush();
+ assert.equal(f.current.pending,null);
 }));

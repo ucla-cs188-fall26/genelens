@@ -1,0 +1,41 @@
+LAY02 account-scoped deferred layout requests, 2026-10-20
+
+Actual original mounted reproduction:9PASS2FAIL/11,177.1204ms,terminal1.
+Both pointer and composition cases applied retired account A's queued Immersive
+request after account B's explicit Studio preference loaded.
+D:/BioLens-Verification-Archive/node/layout-account-before-dbf421cdf41b41b086bee5b5a3fba0ab/test.log
+
+Repair in use-layout-preferences.js: queued requests retain their actor storage
+identity; finish checks both current storage identity and current user. Actor
+changes retire pending layout/focus requests and invalidate focus generation.
+Requests from retired closures are ignored. Physical pointer/composition
+barriers are NOT cleared or treated as completed by an account change.
+Initial loading without legacy context can still initialize when it arrives.
+
+Actual focused layout22PASS0FAIL,179.1221ms,terminal0:
+D:/BioLens-Verification-Archive/node/layout-account-after-c4f0bf0543da4d4098bbbfb773cc3256/test.log
+Four new mounted cases cover both reproduced failures, old request callbacks,
+new-account requests waiting for the true gesture release, logout and delayed
+focus invalidation. Existing same-account focus/gesture/storage tests retained.
+Independent source-only review found no blocking defect in the bounded change.
+
+Actual standard npm test2423PASS0FAIL,zero skipped/cancelled/todo,
+29646.9068ms,terminal0; productionbuildPASS9.19s:
+D:/BioLens-Verification-Archive/node/layout-account-standard-7688fab3cbc940d4885ae4c4844e22e0/test.log
+D:/BioLens-Verification-Archive/node/layout-account-standard-7688fab3cbc940d4885ae4c4844e22e0/build.log
+index-B2cJTEMk.js / GenomeScene-DaD4y1BG.js.
+
+Actual production browser6PASS15.8s,retries0,zero skipped/unexpected/flaky:
+D:/BioLens-Verification-Archive/captures/layout-account-bb224bd5372148fdb7719a8eeac48b68
+Selected v4-layout and v4-auth-session-ownership cases cover both account-switch
+resume layouts, existing-user Studio retention/canvas reuse/no document events,
+new-user Immersive and explicit preference reload, composition deferral/native
+input preservation, pointer cancellation/latest request/separate dock preferences.
+Cross-account deferred-barrier failure itself is proved by mounted hook tests,
+not a newly authored native account-change-during-composition scenario.
+One worker,1440x1000,SwiftShader,traceON,isolated3115,fresh D:data/TEMP/TMP,
+explicitoriginalPython; environment restored; subsequent port check0listeners.
+Production source unchanged during verification; unrelated user changes retained.
+
+Full successor census, strict latency, scientific/ancestry validation,
+human/physical and real-provider acceptance remain OPEN.
