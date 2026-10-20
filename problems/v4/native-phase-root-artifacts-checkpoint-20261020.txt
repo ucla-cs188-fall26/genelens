@@ -1,0 +1,30 @@
+Native phase diagnostic root artifacts authored, NOT launched, 2026-10-20
+
+D:/BioLens-Verification-Archive/native-phase-root-plan-v1.json
+SHA256851ae1dafb806eb142c1da280e277353034b1ae8ce472104a94591018108aaf7
+Frozen source c2f9dd56e742c67a468b811e777a0fdfa0ccd498, separately verified
+build baseline a9355a9fd80c71a1544a2b2575376789aceb5a79; original674/166
+discovery; original native40 fixture blob927fc6c35770ef7037d1de6481e45dc6709efaa8.
+One phase/timeline diagnostic only, not quiet/native acceptance.
+
+Full17 asset inventory authored with hashes case-normalized only:
+D:/BioLens-Verification-Archive/native-phase-full-dist-inventory-v1.json
+SHA256c82064c6c323e54f21b721abbdcfaecc99c503c167b3fff4109f835875e49d07
+Root independently compared every path/byte/hash to original frozen full plan:
+17exact matches. Initial PowerShell properties-count expression was unsuitable
+and refused comparison; array-wrapped enumeration corrected that metadata check.
+No production, test or inventory content changed to satisfy the comparison.
+
+Exact raw copies, no reinterpretation of discovery or build output:
+native-phase-build-receipt-v1.txt
+SHA25636fec17cdb58703fd0e8373e39da999c4843b7a285a348d8a501d405ae6bdfde
+native-phase-full-discovery-v1.json
+SHA256438942abee58b2f6694e8ab13a4a8c2b90d7c290be36e8e7f514950dc652ce8e
+All are direct children of D:/BioLens-Verification-Archive. Launcher source pins
+are explicit in root plan; git reports LF index and working bytes for all3.
+
+All5 native-phase-authority.py fields remain None.11policy tests UNRUN;
+preparation/capture not authorized or invoked while full2864 owns runtime.
+After terminal cleanup/audit: run policy tests, inspect/validate this exact plan,
+then separately authorize preparation and inspect prepared receipt before capture.
+No diagnostic result, latency cause, speedup, physical-frame or strict gate pass.
