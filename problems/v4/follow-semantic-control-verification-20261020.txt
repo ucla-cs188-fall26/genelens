@@ -1,0 +1,39 @@
+Semantic Follow interruption refactor and verification, 2026-10-20
+
+Production changes based on 5c09c22: App-local semantic command adapters stop
+following before local navigation, framing, genomic view changes, selection,
+annotation commands, draft edits, revision changes and result target focus.
+Pointer capture now recognizes actual genomic surfaces instead of treating
+all UI clicks as local camera intent. Ordinary panel/menu actions preserve
+following. beforeinput/paste/composition capture covers non-keyboard text entry.
+Background transport, socket acceptance, result publication and retry-only
+draft sync are not wrapped. Unchanged native range receipts preserve Follow.
+Appearance/panel view patches do not take local genomic control.
+
+Actual npm test: 2414PASS0FAIL, zero skips/cancellations/todo,
+29814.7272ms, terminal0:
+D:/BioLens-Verification-Archive/node/follow-semantic-7e1dcd450fd045f795457105ccad6e39/test.log
+Actual production build PASS 9.26s:
+D:/BioLens-Verification-Archive/build/follow-semantic-e9e433a35db54259a3e2bbadd6b49920/build.log
+index-C4YWnbrm.js / GenomeScene-Ch3fqa6_.js.
+
+Actual production browser command: Playwright e2e/v4-compound-recovery.spec.js
+--grep 'explicit follow tracks' --workers=1 --retries=0 --trace=on
+--reporter=line,json with archived output. Two cases PASS (14.7 seconds),
+one for each initial layout. No retries or skipped/unexpected/flaky results.
+D:/BioLens-Verification-Archive/captures/follow-semantic-af48b60a086740729d0be469767d15f3
+Checks real two-user route/socket camera updates, both layout control paths,
+keyboard/pointer layout switching, Tab, command palette open/close, chrome
+wheel, opening/scrolling/closing the Automatic context panel, subsequent peer
+camera reception, Frame interruption by pointer and keyboard activation,
+restarting Follow, local selection interruption, and reconnect anchor rebasing.
+One worker,1440x1000,SwiftShader,isolated3115,fresh D: data/TEMP/TMP,original
+Python; environment restored and subsequent port inspection found0listeners.
+Source unchanged during each runtime command. Existing unrelated user changes
+preserved. No independent frozen-source or trace-CRC audit is claimed.
+
+Scope: passing command-boundary and named browser regression evidence, not
+every possible direct action route. A final source audit of direct annotation
+submission and document-opening callbacks remains in progress; full AUT25,
+full successor browser census, strict latency, scientific validation,
+human/physical and real-provider acceptance remain OPEN.

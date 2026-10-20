@@ -10,7 +10,7 @@ import React, {
   startTransition,
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
-import {followInputTakesControl} from '../shared/follow-input-intent.js';
+import {followInputTakesControl,bindFollowLocalCommands,followViewPatchTakesControl} from '../shared/follow-input-intent.js';
 import {useModalSession} from './use-modal-session.js';
 import {useWorkspaceRecovery} from './use-workspace-recovery.js';
 import {useWorkspaceResume} from './use-workspace-resume.js';
@@ -18,8 +18,8 @@ import {createWorkspaceTransport} from './workspace-transport.js';
 import {createWorkspaceListController} from './workspace-list-controller.js';
 import {useWorkspaceSavedRead} from './use-workspace-saved-read.js';
 import SavedWorkspaceReadStatus from './SavedWorkspaceReadStatus.jsx';
-import {createWorkspaceNavigation} from './workspace-navigation.js';
-import {createWorkspaceViewCommands} from './workspace-view-commands.js';
+import {createWorkspaceNavigation as buildWorkspaceNavigation} from './workspace-navigation.js';
+import {createWorkspaceViewCommands as buildWorkspaceViewCommands} from './workspace-view-commands.js';
 import {useReferenceViewport} from './use-reference-viewport.js';
 import {matchingChromosomeMetadata,ownsChromosomeDescriptor} from '../shared/chromosome-metadata.js';
 import {useWorkspacePlayback} from './use-workspace-playback.js';
@@ -27,11 +27,11 @@ import {useViewportWheel} from './use-viewport-wheel.js';
 import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
 import {createWorkspaceAuthTransitions} from './workspace-auth-transitions.js';
 import {createWorkspaceCreation} from './workspace-creation.js';
-import {createWorkspaceScience} from './workspace-science.js';
-import {createWorkspaceAnnotationCommands} from './workspace-annotation-commands.js';
-import {createWorkspaceRevisionCommands} from './workspace-revision-commands.js';
+import {createWorkspaceScience as buildWorkspaceScience} from './workspace-science.js';
+import {createWorkspaceAnnotationCommands as buildWorkspaceAnnotationCommands} from './workspace-annotation-commands.js';
+import {createWorkspaceRevisionCommands as buildWorkspaceRevisionCommands} from './workspace-revision-commands.js';
 import {useWorkspaceBootstrap,useWorkspaceSocket} from './use-workspace-session-lifecycle.js';
-import {useAcknowledgedEditorDraft,useEditorDraftAcceptance,useAutomaticDraftContext,createWorkspaceDraftCommands} from './workspace-editor-controller.js';
+import {useAcknowledgedEditorDraft,useEditorDraftAcceptance,useAutomaticDraftContext,createWorkspaceDraftCommands as buildWorkspaceDraftCommands} from './workspace-editor-controller.js';
 import {prepareBroadHighlight} from '../shared/broad-highlight.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
@@ -95,9 +95,9 @@ import {NewWorkspaceDialog,RenameWorkspaceDialog} from './WorkspaceCreationDialo
 import AccountDialog from './AccountDialog.jsx';
 import WorkspaceImportDialog from './WorkspaceImportDialog.jsx';
 import AnnotationManagerDialog from './AnnotationManagerDialog.jsx';
-import {createAnnotationManagerCommands} from './workspace-annotation-manager-commands.js';
-import {createAutomaticResultCommands} from './workspace-automatic-result-commands.js';
-import {createEvidenceRecordCommands} from './workspace-evidence-record-commands.js';
+import {createAnnotationManagerCommands as buildAnnotationManagerCommands} from './workspace-annotation-manager-commands.js';
+import {createAutomaticResultCommands as buildAutomaticResultCommands} from './workspace-automatic-result-commands.js';
+import {createEvidenceRecordCommands as buildEvidenceRecordCommands} from './workspace-evidence-record-commands.js';
 import {createSelectionFocusCommand} from './workspace-selection-focus.js';
 import {createSceneTypingHandoff,sceneTypingTarget,sceneOwnsTypingEvent} from './scene-typing-handoff.js';
 import VersionRestoreDialog from './VersionRestoreDialog.jsx';
@@ -285,7 +285,35 @@ export default function App() {
       if(setup.layout)requestLayout(setup.layout);
     });
   }
-  function pauseFollow(event){if(followingRef.current&&followInputTakesControl(event)){followingRef.current=null;setFollowing(null);}}
+  function stopFollowing(){if(followingRef.current){followingRef.current=null;setFollowing(null);}}
+  function pauseFollow(event){if(followInputTakesControl(event))stopFollowing();}
+  // These are local semantic entry points, including keyboard/AT click-only
+  // activation. Remote socket updates and asynchronous result publication use
+  // their existing stores directly and deliberately do not cross this boundary.
+  const localCommands=(commands,names)=>bindFollowLocalCommands(commands,names,stopFollowing);
+  const createWorkspaceNavigation=input=>localCommands(buildWorkspaceNavigation(input),['navigate','organismChange','restoreWorkingTarget','frameWorkingDNA','frameOpenedDNA']);
+  const createWorkspaceViewCommands=input=>{
+    const commands=buildWorkspaceViewCommands(input);
+    return {...localCommands(commands,['zoom','resetHeadOn','panGenome','pinchView','pinchChromosome']),updateView:patch=>{if(followViewPatchTakesControl(patch))stopFollowing();return commands.updateView(patch);}};
+  };
+  const createWorkspaceAnnotationCommands=input=>{
+    const commands=buildWorkspaceAnnotationCommands(input);
+    return {...localCommands(commands,['selectFeature','sceneSelectFeature','placePin','selectIntervals','annotate']),selectRange:(next,...args)=>{
+      // A layout/caret restoration can emit an unchanged native selection.
+      // Actual same-target pointer ownership is handled by capture instead.
+      if(next?.start!==input.range?.start||next?.end!==input.range?.end)stopFollowing();
+      return commands.selectRange(next,...args);
+    }};
+  };
+  const createWorkspaceRevisionCommands=input=>localCommands(buildWorkspaceRevisionCommands(input),['undo','confirmVersionRestore','resolvePreservedConflict','selectNamedVersion']);
+  const createWorkspaceDraftCommands=input=>{
+    const commands=buildWorkspaceDraftCommands(input);
+    return {...localCommands(commands,['applyEdit']),editDNA:(payload,options)=>{if(!options?.retry)stopFollowing();return commands.editDNA(payload,options);}};
+  };
+  const createWorkspaceScience=input=>localCommands(buildWorkspaceScience(input),['applySequenceProposal','focusAnalysisResult','showGuides']);
+  const createAnnotationManagerCommands=input=>localCommands(buildAnnotationManagerCommands(input),['onAction','onFocus','onEditNote','onReturnWorking']);
+  const createAutomaticResultCommands=input=>localCommands(buildAutomaticResultCommands(input),['onSelect','focus']);
+  const createEvidenceRecordCommands=input=>localCommands(buildEvidenceRecordCommands(input),['select','focus']);
   const scenePointer = useRef(null);
   const searchEpoch = useRef(0), resumedWorkspace = useRef(null), workingTargets = useRef(new Map());
   const searchComposition = useRef(false);
@@ -748,7 +776,7 @@ export default function App() {
     })} onRotationChange={e=>updateView({rotation:Number(e.target.value)})}/>;
   const sceneControlContext=<GenomeContext state={state} view={shownView} data={trackData} level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} workingGeneOverview={workingGeneOverview} onTracks={() => handoffSceneControl(()=>setPresentation({tracksOpen:true}))} embedded={modal==='scene-controls'}/>;
   return endPhaseRender(phaseRender,(
-    <WindowArrangementContext.Provider value={windowArrangement}><div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onKeyDownCapture={event=>{if(!['Shift','Control','Alt','Meta'].includes(event.key))pauseFollow(event);}} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
+    <WindowArrangementContext.Provider value={windowArrangement}><div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
       <header className="topbar">
         <button
           className="mobile-menu"
@@ -943,9 +971,9 @@ export default function App() {
                           selectedFeature={selected}
                           annotationDocument={inspectionDocument}
                           onDismissSelected={() => {}}
-                          onInspect={feature => { setSelected(feature); setPropertiesOpen(true); }}
+                          onInspect={feature => { stopFollowing();setSelected(feature); setPropertiesOpen(true); }}
                           onBoundary={offset => selectRange({ start: offset, end: offset }, true)}
-                          onReferenceRange={({genome,chrom,start,end}) => {setLensOpen(false);setSelected({kind:"Reference selection",name:"Selected reference region",genome,chrom,start,end,
+                          onReferenceRange={({genome,chrom,start,end}) => {stopFollowing();setLensOpen(false);setSelected({kind:"Reference selection",name:"Selected reference region",genome,chrom,start,end,
                             anchor:{domain:"reference",kind:"interval",assembly:genome,contig:chrom,start,end}});}}
                           onEditAnchor={publishLensAnchor}
                           onPinPreview={preview => setPinPreview(preview ? { ...preview, observedAt: performance.now() } : null)}

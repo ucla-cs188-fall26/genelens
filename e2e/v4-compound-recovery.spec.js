@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-async function fixture(page){
+async function fixture(page,layout){
   const auth=await (await page.request.post('/api/auth/guest',{data:{}})).json();
   let work=await (await page.request.post('/api/workspaces',{data:{name:'Compound recovery acceptance'}})).json();
   const read=async()=> (await page.request.get(`/api/workspaces/${work.id}`)).json();
@@ -10,7 +10,7 @@ async function fixture(page){
   };
   await send(page.request,'load',{genome:'custom',chrom:'compound',start:0,sequence:'ACGT'.repeat(40),source:'SIMULATED',tracks:[]});
   await send(page.request,'view',{center:60,span:72,sceneLevel:'sequence',dockOpen:true});
-  await page.addInitScript(()=>localStorage.setItem('biolens:hints-dismissed','1'));
+  await page.addInitScript(({userId,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');if(layout)localStorage.setItem(`biolens:layout:${userId}`,JSON.stringify({layout}));},{userId:auth.user.id,layout});
   await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
   return {id:work.id,user:auth.user,read,send};
 }
@@ -83,8 +83,8 @@ test('offline overlapping edit stays an explicit conflict after reload with both
   }finally{await other.context.close();}
 });
 
-test('explicit follow tracks peer camera, local selection pauses it, and reconnect rebases the exact local anchor',async({page,browser})=>{
-  const work=await fixture(page),other=await collaborator(page,browser,work);
+for(const initialLayout of ['studio','immersive'])test(`${initialLayout}: explicit follow tracks peer camera, local selection pauses it, and reconnect rebases the exact local anchor`,async({page,browser})=>{
+  const work=await fixture(page,initialLayout),other=await collaborator(page,browser,work);
   const saved=()=>page.evaluate(({user,id})=>JSON.parse(localStorage.getItem(`biolens:resume:${user}:${id}`)||'null'),{user:work.user.id,id:work.id});
   try{
     await expect(page.locator('.collaborator')).toHaveCount(2);
@@ -94,7 +94,7 @@ test('explicit follow tracks peer camera, local selection pauses it, and reconne
     await work.send(other.peer.request,'view',{center:120,span:48,sceneLevel:'sequence',strand:'+'});
     await expect.poll(async()=> (await saved())?.view.center).toBe(120);
     await expect.poll(async()=> (await saved())?.view.span).toBe(48);
-    await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout','studio');
+    await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',initialLayout);
     // Local presentation changes must not relinquish the chosen peer camera.
     const layouts=page.getByRole('group',{name:'Workspace layout',exact:true});
     await layouts.getByRole('button',{name:'Immersive',exact:true}).click();
@@ -124,6 +124,23 @@ test('explicit follow tracks peer camera, local selection pauses it, and reconne
     await page.locator('.follow-status').hover();
     await page.mouse.wheel(0,180);
     await expect(page.locator('.follow-status')).toContainText(other.user.name);
+    await page.locator('.studio-menu > summary').filter({hasText:/^Tools$/}).click();
+    await page.getByRole('button',{name:'Automatic local context',exact:true}).click();
+    const contextPanel=page.getByRole('region',{name:'Automatic context controls',exact:true});
+    await expect(contextPanel).toBeVisible();
+    await contextPanel.hover();await page.mouse.wheel(0,180);
+    await expect(page.locator('.follow-status')).toContainText(other.user.name);
+    await contextPanel.getByRole('button',{name:'Close automatic context',exact:true}).click();
+    await expect(page.locator('.follow-status')).toContainText(other.user.name);
+    await work.send(other.peer.request,'view',{center:120,span:48,sceneLevel:'sequence',strand:'+'});
+    await expect.poll(async()=> (await saved())?.view.center).toBe(120);
+    await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();
+    await expect(page.locator('.follow-status')).toContainText(other.user.name);
+    const frame=page.getByRole('group',{name:'View menu',exact:true}).getByRole('button',{name:'Frame opened DNA',exact:true});
+    if(initialLayout==='studio')await frame.click();else{await frame.focus();await page.keyboard.press('Enter');}
+    await expect(page.locator('.follow-status')).toHaveCount(0);
+    await page.locator('.studio-menu > summary').filter({hasText:/^View$/}).click();
+    await page.getByRole('button',{name:`Follow ${other.user.name}`,exact:true}).click();
     await work.send(other.peer.request,'view',{center:120,span:48,sceneLevel:'sequence',strand:'+'});
     await expect.poll(async()=> (await saved())?.view.center).toBe(120);
     const input=await editor(page);
