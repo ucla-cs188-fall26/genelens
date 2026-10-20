@@ -29,7 +29,8 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
   await saveGenerationSubmission({...preparation,status:'acknowledged'},storage);
  }
  let releaseArchiveResponse;const archiveResponseGate=new Promise(resolve=>releaseArchiveResponse=resolve);let pauseArchiveResponse=true;
- let sibling=null,releasePending=null,pendingRun=null;
+ let sibling=null,releasePending=null,pendingRun=null,heldHistoryId=null,historyReadReached=false,historyReadReleased=false,releaseHistoryRead;
+ const historyReadGate=new Promise(resolve=>releaseHistoryRead=resolve);
  try{
  const app={get:(path,...callbacks)=>handlers.set('GET '+path,callbacks.at(-1)),post:(path,...callbacks)=>handlers.set('POST '+path,callbacks.at(-1))};
  const recorder=createWorkspaceModelEventRecorder({applyAction,reconcileComputationJob:()=>false,save,broadcast(){},randomUUID:()=>crypto.randomUUID(),now:()=>Date.now()});
@@ -46,7 +47,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
    }
    for(const [pattern,handler]of handlers){
     const [verb,path]=pattern.split(' '),names=[],expression=path.replace(/:([A-Za-z]+)/g,(_whole,name)=>{names.push(name);return '([^/]+)';}),match=pathname.match(new RegExp('^'+expression+'$'));
-    if(verb===method&&match){let output,status=200;const response={json:value=>{output=value;},status:value=>{status=value;return response;}};await handler({body:method==='POST'?request.postDataJSON():undefined,params:Object.fromEntries(names.map((name,index)=>[name,match[index+1]])),auth:{user,userId:user.id}},response);if(method==='POST'&&pathname.endsWith('/generation-recovery-archive')&&pauseArchiveResponse)await archiveResponseGate;return route.fulfill({status,json:output});}
+    if(verb===method&&match){let output,status=200;const response={json:value=>{output=value;},status:value=>{status=value;return response;}};await handler({body:method==='POST'?request.postDataJSON():undefined,params:Object.fromEntries(names.map((name,index)=>[name,match[index+1]])),auth:{user,userId:user.id}},response);if(method==='POST'&&pathname.endsWith('/generation-recovery-archive')&&pauseArchiveResponse)await archiveResponseGate;if(method==='GET'&&heldHistoryId&&pathname===`/api/workspaces/${id}/computation-runs/${heldHistoryId}`){historyReadReached=true;await historyReadGate;const response=await route.fulfill({status,json:output});historyReadReleased=true;return response;}return route.fulfill({status,json:output});}
    }
    let data;
    if(method!=='GET')return route.fulfill({status:400,json:{error:'Unexpected fixture mutation'}});
@@ -91,9 +92,21 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
  await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null')?.records?.length,key)).toBe(31);
  await expect(sibling.getByRole('textbox',{name:'Desired function',exact:true})).toHaveValue('Stale-tab objective must not dispatch');
  expect(work.computationRuns.some(run=>run.input.function==='Stale-tab objective must not dispatch')).toBe(false);expect(providers).toBe(1);await sibling.close();
+ // Hold the actual initial history GET for A, then complete the existing B
+ // generation. A late visual inspection must not replace B's displayed source.
+ await page.getByRole('textbox',{name:'Desired function',exact:true}).fill('Second deliberate objective after archival');
+ heldHistoryId=originalId;await earlyHistory.locator(':scope > summary').click();
+ await earlyHistory.locator(':scope > div').filter({hasText:originalId}).getByRole('button',{name:'Inspect recorded output',exact:true}).click();
+ await expect.poll(()=>historyReadReached).toBe(true);
  // More than32 lifetime acknowledged runs, without expanding the active bound.
- await page.getByRole('textbox',{name:'Desired function',exact:true}).fill('Second deliberate objective after archival');await page.getByRole('button',{name:'Generate DNA',exact:true}).click();
+ await page.getByRole('button',{name:'Generate DNA',exact:true}).click();
  await expect.poll(()=>providers).toBe(2);await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null')?.records?.at(-1)?.status,key)).toBe('acknowledged');expect(work.computationRuns).toHaveLength(33);
+ const releasedResponse=page.waitForResponse(response=>response.request().method()==='GET'&&new URL(response.url()).pathname===`/api/workspaces/${id}/computation-runs/${originalId}`);releaseHistoryRead();await(await releasedResponse).finished();await expect.poll(()=>historyReadReleased).toBe(true);
+ // A rendering opportunity after the actual response lets its native promise
+ // consumer settle before exporting; this is a functional, not timing, probe.
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const proposalDownload=page.waitForEvent('download');await panel.getByRole('button',{name:'Export proposal and run inputs',exact:true}).click();const proposalStream=await(await proposalDownload).createReadStream(),proposalChunks=[];for await(const chunk of proposalStream)proposalChunks.push(chunk);const displayedProposal=JSON.parse(Buffer.concat(proposalChunks).toString());expect(displayedProposal.manifest.inputs.function).toBe('Second deliberate objective after archival');expect(displayedProposal.manifest.id).not.toBe(originalId);
+ heldHistoryId=null;await earlyHistory.locator(':scope > summary').click();
  const archived=originalRun.recoveryArchive;
  expect(archived.preparation.manifest.id).toBe(originalId);expect(archived.preparation.manifest.inputs.function).toBe('Original immutable archive objective');expect(archived.preparation.manifest.source.sequence).toBe(originalSequence);expect(archived.preparation).not.toHaveProperty('recoveryEpoch');
  const history=panel.locator('details').filter({has:page.locator('summary').filter({hasText:/^Durable computation history/})});await history.locator(':scope > summary').click();
@@ -131,6 +144,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: acknowledged generat
  }finally{
   // Release fixture-owned waits even after an earlier native assertion fails.
   releaseArchiveResponse();
+  releaseHistoryRead();
   if(!page.isClosed())await page.evaluate(()=>window.__releaseGenerationArchiveLock?.()).catch(()=>{});
   releasePending?.({status:'failed',error:'Controlled fixture cleanup released pending result.'});
   if(pendingRun)await pendingRun.catch(()=>{});

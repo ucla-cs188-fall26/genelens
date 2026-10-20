@@ -5,22 +5,29 @@ import JobMonitoringControls from './JobMonitoringControls.jsx';
 
 // Saved snapshots are available even if the original tab closed before receiving
 // its HTTP result. Inspect/export only reads the ledger; neither replays compute.
-export default function RecoveredComputationRuns({workspaceId,action,onRestore,onError,readOnly=false,actorId=null}) {
+export default function RecoveredComputationRuns({workspaceId,action,onRestore,onInspectStart,onError,readOnly=false,actorId=null}) {
   const monitored=useWorkspaceJobs(workspaceId);
   const owner=useMemo(()=>({}),[workspaceId,action,actorId,readOnly]),committed=useRef(null),[inspection,setInspection]=useState(null);
-  useLayoutEffect(()=>{committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};},[owner]);
+  const visualIntent=useRef(0);
+  useLayoutEffect(()=>{committed.current=owner;return()=>{visualIntent.current++;if(committed.current===owner)committed.current=null;};},[owner]);
   const runs=readOnly?[]:monitored.computations.filter(run=>run.action===action);
-  async function retrieve(run,exportOnly=false){try{
-    if(readOnly)return;
+  async function retrieve(run,exportOnly=false){
+   if(readOnly||committed.current!==owner)return;
+   const visual=exportOnly!==true,serial=visual?++visualIntent.current:null;
+   let consumerCurrent;
+   const current=()=>committed.current===owner&&(!visual||visualIntent.current===serial)&&(!onInspectStart||!visual||typeof consumerCurrent==='function'&&consumerCurrent());
+   try{
+    if(visual&&onInspectStart)consumerCurrent=onInspectStart({runId:run.id,kind:exportOnly==='preparation'?'preparation':'result'});
+    if(!current())return;
     const snapshot=await api(`/workspaces/${workspaceId}/computation-runs/${run.id}`);
-    if(committed.current!==owner)return;
+    if(!current())return;
     if(action==='generation'&&(!actorId||snapshot?.id!==run.id||snapshot.userId!==actorId||snapshot.workspaceId!==workspaceId||snapshot.action!=='generation'||snapshot.provider!=='local-generation'))throw Error('Recorded generation does not belong to the selected account, workspace and run.');
     if(exportOnly==='preparation'){
       if(!snapshot.recoveryArchive?.preparation)throw Error('No archived original client preparation is recorded for this legacy run.');
       setInspection({owner,id:run.id,archive:snapshot.recoveryArchive});
     }else if(exportOnly)download(`biolens-run-${run.id}.json`,JSON.stringify(snapshot,null,2));
-    else await onRestore(snapshot,{runId:run.id});
-  }catch(error){if(committed.current===owner)onError(error.message);}}
+    else await onRestore(snapshot,{runId:run.id,inspectionCurrent:current});
+  }catch(error){if(current())onError(error.message);}}
   if(readOnly)return <p role="status">Historical snapshot: current computation ledger is excluded. Inspect saved results recorded at this revision.</p>;
   return <details><summary>Durable computation history ({runs.length})</summary>
     <JobMonitoringControls workspaceId={workspaceId} readOnly={readOnly}/>

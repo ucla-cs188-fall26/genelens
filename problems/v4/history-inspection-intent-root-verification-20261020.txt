@@ -1,0 +1,25 @@
+Initial history GET intent repair, ROOT verification 2026-10-20
+
+Separate feature/v4-history-inspection-intent from9e47bac. Root confirmed actual
+pre-callback race: old ledgerGET started before newer Generate can finish late
+under sameactor/workspace and callback previously minted a new intent then.
+Now consumer intent captured at originalclick, carried through initialGET and
+restoration; reversevisualinspections/errors retire, immutable exports independent.
+Owner/replay/source/archive checks preserved. Existing callback consumers retain
+guarded fallback; no scientific resubmission or application from inspection.
+
+Root read actual source/helper/native diff and coupled tests. Focused10PASS
+458.139ms incl3new actualchildbutton/GET/Training/newrealdispatch cases, actor/
+replay retirement, reversepreparationinspection/staleerror. Existing refresh
+tests emit Reactact warnings; no failures, not a warning-free claim.
+D:/BioLens-Verification-Archive/node/history-inspection-intent-focused-07510f213cc14ad3b7deabb46a3e3578/test.log
+Complete2539PASS0FAIL31182.4301ms, skipped/cancelled/todo0; buildPASS9.54s.
+D:/BioLens-Verification-Archive/node/history-inspection-intent-standard-40808e0bc85741229defcfa2c42fac9d/test.log
+Same directory build.log. Root actual48051TERMINAL0, freshDtemp/restoredcaller.
+Native44capture had terminal1/0owned cleanup before these serialized tests.
+
+Strengthened existing two-layout archive browser cases hold actualA initialGET,
+complete existingB generation thenreleaseA and export currentBmanifest. No new
+nativecases/providerdispatches/census or weakened assertions. Browserverification
+and clean committed build pending; Node alone not browseracceptance. Strict
+native44typing gate FAILS64/72ms; no measured timing improvement/wholev4 claim.
