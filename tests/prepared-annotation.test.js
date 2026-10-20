@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {preparedAnnotationScope,preparedAnnotationLabel} from '../shared/prepared-annotation.js';
 import {createWorkspaceFieldStore} from '../shared/workspace-field-store.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 const state={genome:'custom',chrom:'construct',start:0};
 const scope=(user='user',workspace='A',mode='pin',source=state)=>preparedAnnotationScope(user,workspace,source,mode);
 
@@ -45,10 +46,12 @@ test('actual App placement body reads prepared note and never clears next text o
   const signature='  async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation, openEditor = true }) {';
   const start=source.indexOf(signature),end=source.indexOf('\n  function chooseTool',start);assert.ok(start>=0&&end>start);
   const body=source.slice(start+signature.length,end).trim().replace(/\}$/,'');
+  const helperStart=source.indexOf('  function ownsWorkingCommand('),helperEnd=source.indexOf('  function selectFeature(',helperStart);assert.ok(helperStart>=0&&helperEnd>helperStart);const helper=source.slice(helperStart,helperEnd);
   const calls=[];let release;
   const action=async(type,payload)=>{calls.push([type,payload]);await new Promise(resolve=>release=resolve);return {id:'placed'};};
   const env={activeStrand:'+',historyIndex:null,interactionMode:'pin',preparedNote:'Prepared',preparedAnnotationLabel,color:'#abc',action,setNoteEditor:()=>{},setRange:()=>{},setNotice:()=>{},work:{id:'A'},workRef:{current:{id:'A'}},user:{id:'u'},statusIdentity:{current:{userId:'u'}},committedDraftAcceptance:{current:{historyIndex:null}},loadGeneration:{current:0},selectionIntent:{capture:()=>0,isCurrent:()=>true},captureModalSession:()=>0,isCurrentModalSession:()=>true,document:{activeElement:{}}};
-  const invoke=Function('env',`with(env){return async({offset,strand=activeStrand,label,color:pinColor,presentation,openEditor=true})=>{${body}}}`)(env);
+  const sourceState={...state,sequence:'ACGTACGT',sequenceRevision:{id:'r1'}};env.work={id:'A',owner:'u',roles:{},state:sourceState};env.workRef.current=env.work;Object.assign(env,{state:sourceState,featureSource:sourceState,featureGeneration:0,featureViewer:false,isCurrentInteraction:()=>true,declaredSourceVersion});
+  const invoke=Function('env',`with(env){${helper}\nreturn async({offset,strand=activeStrand,label,color:pinColor,presentation,openEditor=true})=>{${body}}}`)(env);
   const pending=invoke({offset:3});assert.equal(calls[0][1].label,'Prepared');
   assert.equal(calls[0][1].strand,'+');assert.equal(calls[0][1].boundary,3);
   assert.ok(!body.includes('setPreparedNote'),'Placement acknowledgment must not clear later prepared text.');

@@ -5,6 +5,14 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Readonly/annotation-owner successor standard npm69367 terminal0:2204PASS0FAIL,
+39935.7651ms,0skip/cancel/todo; focused47PASS. Expanded Node autodiscovery
+2254PASS includes50problem-folder cases, not the standard npm census.
+Frozen69ef editor4 browser70816 terminal1:2PASS2FAIL/4, cleanup0listeners/
+environmentrestored. Both reference-browse cases expose preserved editor window
+reset44bp->120bp; repair remains pending. Official archived audit integrity/
+2418source17assetpins/identities/all4traceCRCs PASS, functionalfalse.
+See editor4-69ef5df-preflight-20261019.txt. No native/full670 completion claim.
 Current broadeditor/Ctrl source fullNode86058 terminal0:2195PASS0FAIL,
 35535.7229ms, first2193PASS2harnessFAIL retained. Focused27dock+5Ctrl PASS.
 New4nativecases UNRUN; freshcleanbuild/current670native pending.

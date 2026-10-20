@@ -1,0 +1,60 @@
+Root verification checkpoint, 2026-10-19
+
+PrepareOnly session13667 exited0 with CLEANUP remainingPortListeners=0 and
+ENVIRONMENT RESTORED. No browser launched by preparation.
+Runtime69ef5dfea15f7e02d6df1c3421d085428b9c8feb, editor4-v1:
+670 discovered cases /164 files;4 selected cases in one whole file.
+
+Independent read-only preflight executed the exact archived focused auditor's
+validation block up to (not including) report.json, using its bounded Audit
+reader, source/dist digests, manifest digests, identity and settings checks.
+PASS:2418 source pins,17 compiled pins,48748009 actual accounted bytes.
+Plan SHA256 b59e2410bc6b21db682d92e7d5dada2b3590366154bf2d344b325d6c8af24ebc
+This is preparation integrity only, NOT browser execution/trace/cleanup proof.
+
+Separate Prepared GO started session70816 with that exact expected plan hash.
+No restart or successor runtime-source application before observed LAUNCH.
+Read-only Undo and annotation invocation-owner proposals remain unapplied.
+
+Subsequent state: same70816 handle emitted LAUNCH with exact profile/runtime/
+capture identity. Only AFTER that observation root applied successor patches:
+- Inline readonly Ctrl/Meta-Z/Shift-Z/Y is consumed without document Undo/Redo.
+  Four new mounted tests; existing four native cases strengthened with actual
+  durable A edit history and explicit reverse-complement value expectations.
+- Annotation commands validate original working source, actor, generation,
+  role and interaction lifetime before UI/HTTP; ExactTools annotation and
+  disjoint-selection callbacks now pass through those canonical commands.
+  Current viewer local inspection and foreign reference inspection retained.
+  Five new coupled tests; two extracted pin-handler harnesses bind real guard.
+Source-only git diff --check passed (normal LF/CRLF warnings only).
+Successor source has NOT yet been executed/tested/built. Running native capture
+still executes immutable69ef, not these successor changes. No pass may transfer.
+
+Final native outcome:70816 terminal1, BROWSER TERMINAL exit=1, CLEANUP
+remainingPortListeners=0, ENVIRONMENT RESTORED.2PASS2FAIL/4,61986.717ms.
+Both pending-original-edit broadLOD cases passed. Both A-/B+ reference-browse
+cases failed: expected retained44bp window, received full120bp instead.
+This is a real continuity failure, not accepted by weakening the expectation.
+
+Exact archived official focused auditor exited1: integrityPASS, all2418/17pins
+PASS, identity/attemptsPASS, all4traceCRCsPASS, cleanupRecordedtrue,
+functionalPassedfalse/launcherPassedfalse.102413159 accounted read bytes.
+Report SHA256 f61e258db2a4ac25c1bf4661522cae3ac99044973c551480fad30471393c3ba0.
+Original capture is retained unchanged; any retest must use a fresh capture.
+Exact same archived audit repeated read-only to retain generated output:
+audits/editor4-69ef5df-v1/audit-v1.json, nativeexit1,
+raw SHA256 BFA79BF95BB71C08E4AB6BF8A5B004F6642F20DDA8E35228A7305AFBAA2A85EE.
+No report/capture bytes were edited by either audit.
+
+Successor actual focused Node tests47PASS0FAIL/0skip/cancel/todo377.5169ms,
+node/readonly-annotation-owner-focus1. This covers the nine new tests plus
+existing keyboard/pin/prepared/motif/feature/manual annotation cases.
+Expanded Node autodiscovery2254PASS0FAIL43054.5152ms,
+node/readonly-annotation-owner-full1. Unlike npm test, this also discovers
+problem-folder *.test.mjs checks; it is NOT the same census as prior2195.
+Standard npm test separately started69367; no outcome claimed here yet.
+Subsequently69367 terminal0:2204PASS0FAIL/0skip/cancel/todo39935.7651ms,
+2196top-level, node/readonly-annotation-owner-npm1. Exact prior npm census2195
+plus nine new regressions. Runtime TEMP/TMP restored in finally.
+Native successor acceptance, current-window continuity repair and full670
+browser completion remain open. Scientific/human/hardware gates unchanged.

@@ -1,0 +1,123 @@
+Readonly native editor Undo/Redo — REVIEW-ONLY PATCH / UNRUN
+2026-10-19. No src/test/e2e file changed by this document. Root reviews/applies
+only after immutable editor4 source GO. Frozen69ef outcomes are separate.
+
+Source cause: actual Inline textarea Ctrl/Meta-Z/Y handler calls document undo
+even when readOnly. Under preservedA/browseB this can reach allowed live A undo.
+Fix consumes Ctrl/Meta-Z/Shift-Z/Y with preventDefault+stopPropagation when
+readonly, even if optional callbacks absent. Editable/saving/failed behavior,
+copy/SelectAll and the global keyboard authority are unchanged.
+
+Proposed NEW mounted test source mounts actual editor hooks with exact actual
+JSX keyboard handler extracted into inspection, plus actual useWorkspaceKeyboard.
+Only DOM rendering/browser event target is adapted; four cases cover readonly6
+shortcuts/no local/global callbacks, editable mapping, absent optional callbacks/
+return, and saving/failed guards. This is not native DOM/physical keyboard proof.
+Same four native cases: foreign cases now create a real durable A native edit,
+then exact B+ UI route, readonly CtrlZ/ShiftZ/Y with zero workspacePOSTs and
+unchanged entire canonical event list/DNA, originalID/strand/label/DOM and Return.
+Only actual background view save is settled before zeroPOST baseline; no hidden
+mutation setup. All existing assertions retained with expectedDNA incorporating
+the one deliberate saved edit. No title/casecount/deadline/force relaxation.
+
+Composition review: original reverse readonly value is now independently derived
+as reverseComplement(expectedSequence) AFTER asserting native A contains the
+deliberately edited forward sequence; it is no longer a self-captured potentially
+stale value. Final canonical A DNA and exact original editID remain asserted.
+The other held-ACK case keeps its own correct T+f.sequence.slice(1) expectation;
+B's forward A-only reference fixture is separate and is never compared to edited
+A. No stale foreign-case final f.sequence expectation remains in the composed
+proposal. Existing source/caption/range/DOM/annotation-draft/Return checks retained.
+
+Suggested root-only command after source application:
+node --test tests/inline-readonly-keyboard-mounted.test.js tests/workspace-keyboard-hook.test.js
+No tests/runtime/build/network/commits/capture writes by author. Original v4,
+scientific/hardware/physical accessibility/pilot gates unchanged.
+
+*** Begin Patch
+*** Update File: src/InlineSequenceEditor.jsx
+@@
+-        if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase()) && onUndo) { event.preventDefault(); transaction.current = null; if (!saving && !failed) (event.key.toLowerCase() === "y" || event.shiftKey ? onRedo : onUndo)?.(); return; }
++        if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase()) && (readOnly || onUndo)) { event.preventDefault(); transaction.current = null; if (readOnly) { event.stopPropagation(); return; } if (!saving && !failed) (event.key.toLowerCase() === "y" || event.shiftKey ? onRedo : onUndo)?.(); return; }
+*** Add File: tests/inline-readonly-keyboard-mounted.test.js
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++import {createRequire} from 'node:module';
++import {pathToFileURL} from 'node:url';
++import React,{act} from 'react';
++import {createRoot} from '@react-three/fiber';
++import {transform} from 'esbuild';
++import {initialState} from '../shared/model.js';
++import {useWorkspaceKeyboard} from '../src/use-workspace-keyboard.js';
++const require=createRequire(import.meta.url);
++let source=await readFile(new URL('../src/InlineSequenceEditor.jsx',import.meta.url),'utf8');
++const position=source.indexOf('onKeyDown={event => {'),end=source.indexOf('\n      }}\n      onChange={edit}',position),render=source.indexOf('  return endPhaseRender(phaseRender,<section');
++assert.ok(position>=0&&end>position&&render>0);
++const handler=source.slice(position+'onKeyDown={'.length,end)+'\n      }';
++source=source.slice(0,render)+'  inspection={keyDown:('+handler+'),commit,saving,failed};return null;\n}\nexport let inspection;';
++source=source.replace(/^import .* from ['"](.+)['"];$/gm,(line,spec)=>spec.endsWith('ToolDraftStatus.jsx')?'const ToolDraftStatus=()=>null;':line.replace(spec,spec.startsWith('.')?new URL('../src/'+spec,import.meta.url).href:pathToFileURL(require.resolve(spec)).href));
++const {code}=await transform(source,{loader:'jsx',format:'esm'}),editor=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
++async function fixture(run){
++ const originals=Object.fromEntries(['localStorage','window','document','IS_REACT_ACT_ENVIRONMENT'].map(key=>[key,{present:Object.hasOwn(globalThis,key),value:globalThis[key]}])),values=new Map(),listeners=new Map();
++ globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,String(value)),removeItem:key=>values.delete(key)};
++ globalThis.window={addEventListener(type,fn){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);},removeEventListener(type,fn){listeners.get(type)?.delete(fn);}};
++ globalThis.document={querySelectorAll:()=>[],querySelector:()=>null};
++ const canvas={width:20,height:20},root=createRoot(canvas),calls=[],globalUndos=[],state={...initialState(),genome:'custom',chrom:'original-A',start:1000,sequence:'ACGT',reference:'ACGT'};
++ let props={state,range:{start:0,end:1},recoveryKey:'readonly-keyboard',userId:'u',readOnly:true,isLive:true,onUndo:()=>calls.push('undo'),onRedo:()=>calls.push('redo'),onError:()=>{}};
++ const ignore=()=>{};function Keyboard(){useWorkspaceKeyboard({work:{id:'A'},user:{id:'u'},state,range:{start:0,end:1},historyIndex:null,readOnlyProject:false,authIdentity:{current:{phase:'verified'}},undo:redo=>globalUndos.push(redo),setContextMenu:ignore,setModal:ignore,setAutomationOpen:ignore,setMenuOpen:ignore,setPropertiesOpen:ignore,setAdvancedEditing:ignore,setLensOpen:ignore,setInteractionMode:ignore,setNoteEditor:ignore,activatePanel:ignore,frameOpenedDNA:ignore,updateView:ignore});return null;}
++ const update=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(React.Fragment,null,React.createElement(editor.default,props),React.createElement(Keyboard))));};
++ async function press(key,modifiers={}){const target={selectionStart:0,selectionEnd:0,closest:selector=>selector.includes('textarea')?target:null},event={key,target,nativeEvent:{isComposing:false},defaultPrevented:false,stopped:false,preventDefault(){this.defaultPrevented=true;},stopPropagation(){this.stopped=true;},...modifiers};await act(async()=>editor.inspection.keyDown(event));for(const fn of listeners.get('keydown')||[])fn(event);return event;}
++ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await update({});await run({update,press,calls,globalUndos,get current(){return editor.inspection;}});}
++ finally{try{await act(async()=>root.unmount());}finally{for(const [key,original] of Object.entries(originals)){if(original.present)globalThis[key]=original.value;else delete globalThis[key];}}}
++}
++test('mounted actual readonly textarea consumes Ctrl/Meta undo redo without local or global document callbacks',()=>fixture(async f=>{
++ for(const modifier of ['ctrlKey','metaKey'])for(const [key,shiftKey] of [['z',false],['z',true],['y',false]]){const event=await f.press(key,{[modifier]:true,shiftKey});assert.equal(event.defaultPrevented,true);assert.equal(event.stopped,true);}
++ assert.deepEqual(f.calls,[]);assert.deepEqual(f.globalUndos,[]);
++ for(const key of ['a','c']){const event=await f.press(key,{ctrlKey:true});assert.equal(event.defaultPrevented,false);assert.equal(event.stopped,false);}assert.deepEqual(f.calls,[]);
++}));
++test('mounted editable original keyboard undo/redo mapping remains unchanged and cannot bubble a duplicate',()=>fixture(async f=>{
++ await f.update({readOnly:false});for(const modifier of ['ctrlKey','metaKey']){await f.press('z',{[modifier]:true});await f.press('z',{[modifier]:true,shiftKey:true});await f.press('y',{[modifier]:true});}
++ assert.deepEqual(f.calls,['undo','redo','redo','undo','redo','redo']);assert.deepEqual(f.globalUndos,[]);
++}));
++test('mounted readonly guard also consumes shortcuts without optional callbacks and restores editable behavior on return',()=>fixture(async f=>{
++ await f.update({onUndo:undefined,onRedo:undefined});const blocked=await f.press('z',{ctrlKey:true});assert.equal(blocked.defaultPrevented,true);assert.equal(blocked.stopped,true);await f.update({readOnly:false,onUndo:()=>f.calls.push('returned undo')});await f.press('z',{ctrlKey:true});assert.deepEqual(f.calls,['returned undo']);assert.deepEqual(f.globalUndos,[]);
++}));
++test('mounted editable saving and retained-failure guards still refuse keyboard document undo',()=>fixture(async f=>{
++ let release;const pending=new Promise(resolve=>{release=resolve;});await f.update({readOnly:false,onEdit:()=>pending});await act(async()=>{f.current.commit({start:0,end:1,sequence:'T'},1);});assert.ok(f.current.saving>0);await f.press('z',{ctrlKey:true});await f.press('y',{ctrlKey:true});assert.deepEqual(f.calls,[]);release();await act(async()=>{await pending;});await f.update({onEdit:async()=>{throw new Error('SIMULATED failed save');}});await act(async()=>{f.current.commit({start:1,end:2,sequence:'A'},2);});assert.ok(f.current.failed);await f.press('z',{ctrlKey:true});assert.deepEqual(f.calls,[]);assert.deepEqual(f.globalUndos,[]);
++}));
+*** Update File: e2e/v4-broad-lod-working-editor.spec.js
+@@
+- test(`${layout}: actual browse B keeps the same A editor readonly with original source and opposite-strand identity`,async({page},testInfo)=>{
+-  const f=await preparationOriginalOperation(page,layout);
++ test(`${layout}: actual browse B keeps the same A editor readonly with original source and opposite-strand identity`,async({page},testInfo)=>{
++  const f=await preparationOriginalOperation(page,layout);
++  const posts=[];page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/workspaces/'+f.work.id+'/'))posts.push({path:new URL(request.url()).pathname,body:request.postDataJSON()});});
+*** Update File: e2e/v4-broad-lod-working-editor.spec.js
+@@
+-   await f.open();await f.choose();const dock=await f.dock(),editor=dock.getByRole('textbox',{name:'Edit DNA bases directly',exact:true}),label=dock.getByRole('textbox',{name:'Name highlighted DNA annotation',exact:true});await label.fill('Original A draft');
++   await f.open();await f.choose();const dock=await f.dock(),editor=dock.getByRole('textbox',{name:'Edit DNA bases directly',exact:true}),label=dock.getByRole('textbox',{name:'Name highlighted DNA annotation',exact:true});
++   // Create real durable undo history through A's native editor before browsing.
++   await editor.focus();await editor.press('Control+Home');await editor.press('Shift+ArrowRight');await page.keyboard.type('T');await expect(dock.locator('.inline-editor-heading small')).toContainText('Working DNA');const expectedSequence='T'+f.sequence.slice(1);await expect.poll(async()=>(await f.read()).state.sequence).toBe(expectedSequence);const editedA=await f.read();expect(editedA.events.filter(event=>event.type==='edit')).toHaveLength(1);const originalEditId=editedA.events.find(event=>event.type==='edit').id;
++   await label.fill('Original A draft');
+*** Update File: e2e/v4-broad-lod-working-editor.spec.js
+@@
+-   const before=await f.read();await editor.focus();await editor.press('Control+Home');await editor.press('Shift+ArrowRight');await editor.press('KeyT');await expect(editor).toHaveValue(original);expect((await f.read()).events.filter(event=>['edit','annotation'].includes(event.type))).toEqual(before.events.filter(event=>['edit','annotation'].includes(event.type)));
++   // Drain the deliberate B-strand view save, not an annotation/edit retry.
++   await expect.poll(async()=>(await f.read()).state.view.strand).toBe('+');await expect(page.locator('.save-state')).toContainText('Collaboration reconnecting');const before=await f.read(),postCount=posts.length;
++   await editor.focus();await editor.press('Control+Home');await editor.press('Shift+ArrowRight');await editor.press('KeyT');for(const shortcut of ['Control+z','Control+Shift+z','Control+y'])await editor.press(shortcut);await expect(editor).toHaveValue(original);await expect(page.locator('.save-state')).toContainText('Collaboration reconnecting');const after=await f.read();expect(posts).toHaveLength(postCount);expect(after.events).toEqual(before.events);expect(after.state.sequence).toBe(expectedSequence);expect(after.events.filter(event=>event.type==='edit').map(event=>event.id)).toEqual([originalEditId]);
+*** Update File: e2e/v4-broad-lod-working-editor.spec.js
+@@
+-   await page.locator('.dock-working-source').getByRole('button',{name:'Return to opened DNA',exact:true}).click();await expect(editor).toHaveJSProperty('readOnly',false);expect(await editor.evaluate((current,previous)=>current===previous,node)).toBe(true);await expect(editor).toHaveValue(original);await expect(label).toHaveValue('Original A draft');const saved=await f.read();expect(saved.state.sequence).toBe(f.sequence);expect(saved.state.genome).toBe('custom');await page.screenshot({path:testInfo.outputPath('browse-B-preserved-A-readonly.png')});
++   await page.locator('.dock-working-source').getByRole('button',{name:'Return to opened DNA',exact:true}).click();await expect(editor).toHaveJSProperty('readOnly',false);expect(await editor.evaluate((current,previous)=>current===previous,node)).toBe(true);await expect(editor).toHaveValue(original);await expect(label).toHaveValue('Original A draft');const saved=await f.read();expect(saved.state.sequence).toBe(expectedSequence);expect(saved.events.filter(event=>event.type==='edit').map(event=>event.id)).toEqual([originalEditId]);expect(saved.state.genome).toBe('custom');await page.screenshot({path:testInfo.outputPath('browse-B-preserved-A-readonly.png')});
+*** Update File: e2e/v4-broad-lod-working-editor.spec.js
+@@
+ import {test,expect} from '@playwright/test';
++import {reverseComplement} from '../shared/model.js';
+ import {preparationOriginalOperation} from './helpers/preparation-original-operation.js';
+*** Update File: e2e/v4-broad-lod-working-editor.spec.js
+@@
+-   await page.locator('.dock-header').getByRole('button',{name:'+ strand',exact:true}).click();await expect(page.locator('.dock-header').getByRole('button',{name:'- strand',exact:true})).toBeVisible();const node=await editor.elementHandle(),original=await editor.inputValue();
++   await expect(editor).toHaveValue(expectedSequence);await page.locator('.dock-header').getByRole('button',{name:'+ strand',exact:true}).click();await expect(page.locator('.dock-header').getByRole('button',{name:'- strand',exact:true})).toBeVisible();const original=reverseComplement(expectedSequence);await expect(editor).toHaveValue(original);const node=await editor.elementHandle();
+*** End Patch
+

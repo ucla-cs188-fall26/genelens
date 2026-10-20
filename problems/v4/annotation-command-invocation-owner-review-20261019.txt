@@ -1,0 +1,81 @@
+Independent annotation invocation ownership review — SOURCE ONLY
+2026-10-19. No production/e2e/test edits or runtime by reviewer.
+
+HIGH: retained selectRange(persist=true) can create annotation in another workspace.
+src/workspace-annotation-commands.js selectRange (around79–110) only checks
+captured historyIndex. apply mutates current range/editor/selected UI; action
+and socket are dispatched without checking current canonical owner/source.
+Real caller src/ExactTools.jsx Select exact interval button (around45) invokes
+App.jsx onRange={selectRange} (around1028), default persist=true. In captured
+highlight mode, selectRange additionally sends annotation at old local offsets.
+Same actor transition A->B updates workRef before old UI/listener retirement.
+Old A callback then invokes captured action; workspace-transport.action chooses
+current B at invocation, not rendered A. Editable B therefore receives annotation
+and selection, and current socket receives A's offset. Completion guards cannot
+undo this. Another current source load/restore in A has analogous wrong-offset
+effect even without workspace switch. SceneInteraction has its own gesture
+guards; this report does NOT assume those are absent or prove that all scene
+paths leak. ExactTools bypasses that controller and supplies a concrete caller.
+
+HIGH: manual annotate dispatches before current owner validation.
+workspace-annotation-commands.js annotate (around113–117) captures A workspace
+for later field-clear check but invokes action first. App.jsx Edit panel
+onAnnotate={()=>annotate()} around1109 supplies real retained manual caller.
+A form range/label can thus be applied to B for same actor/current editable B.
+Only options.expectedOwner motif path has preissue canonical checks; preserve
+those branded never-issued semantics rather than claiming motif lacks guards.
+Existing tests mostly prove late ACK cannot clear newer text; they do not prove
+preinvocation prevents wrong-workspace mutation. Existing tests intentionally
+allow old label intent payload while protecting field clear; source ownership
+fix must not silently reinterpret that policy as new arbitrary label cancel.
+
+Related confirmed gaps, narrower causal scope:
+- placePin guards rendered workspace/actor/live at entry, so NOT A->B adoption.
+  It does not validate captured working source/start/revision before dispatch;
+  retained numeric pin callback after same-ID source replacement can place old
+  offset in the new DNA. Scalar live check also permits live->replay->live ABA.
+- App ExactTools onAnnotation callback around1028 calls action directly, as does
+  onSelectIntervals around1027. Merely fixing selectRange/annotate will not cover
+  these direct retained tool callbacks. ExactTools performs range bounds on its
+  captured state, not current workRef identity. No canonical toolowner prop.
+- selectRange(persist=false) also lacks current guard; selectionIntent.submit
+  deduplicates requests only, not current source authorization. That is transient
+  editor/range corruption, not necessarily a durable annotation.
+
+Proposed minimal successor scope for root approval (NOT applied):
+workspace-annotation-commands.js, disjoint App factory/tool callback wiring only,
+focused actualfactory/realtransport/actualtool callback regression source.
+Reuse existing committed workspace/actor/exacthistory opaque lifetime, plus
+render-captured canonical WORKING source primitives already used by selectFeature
+(genome/chrom/start/sequence/sequenceRevision/declaredSourceVersion and generation),
+current role, navigation and readonly rules. Compare working source separately
+from displayed browse B so legitimate source-context inspection remains possible.
+Do not rely on displayed state's DNA equaling current working source when browsing.
+
+Require guard BEFORE UI setter/socket/action for local project range and pin/manual
+creation. Do not gate entire gesture on selectionIntent generation: intermediate
+drag range updates intentionally change it. Existing exact biological source,
+actor/workspace/history lifetime should retire stale callback without breaking
+current drag preview/final release. Camera-only presentation changes must remain
+valid. Preserve issued payload, original revision transform, journal/ACK and
+already-authorized queued intent; this is preinvocation authority, not cancellation.
+Route exact annotation/disjoint interval callbacks through same canonical seam
+instead of duplicating guards or retaining direct action bypass. Any current error
+and private never-issued proof must remain truthful; no JSON boolean proof.
+
+Suggested focused causal regressions:
+1 old A persisted highlight selectRange callback -> workRef B before rerender:
+  zero B POST, zero cursor, zero editor/range replacement; real current B positive.
+2 old manual annotate callback -> B with valid old offsets: zero POST; original
+  current owned action still exactly one payload and accepted ACK clears only
+  unchanged owned manual draft.
+3 same-ID load/restore/source version replacement, actor change, replay/history
+  ABA and permission retirement inert; same source harmless view ACK positive.
+4 actual ExactTools retained Select exact interval/Save highlight/disjoint callback
+  handoff into canonical commands+transport; do not stop at callback-shape test.
+5 held original action after later ownership change still reconciles original
+  durable ID but cannot clear new draft or move current inspector/focus.
+
+Coverage limit: source causal evidence, not observed native exploit. Current
+editor4 frozen preparation and future focused4 acceptance must remain unchanged;
+this proposed successor cannot retroactively change prior snapshot results.

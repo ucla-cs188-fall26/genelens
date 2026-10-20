@@ -6,14 +6,22 @@ import {motifAnnotationSourceKey} from '../shared/motif-annotation-preparation.j
 import {createNeverIssuedFailure} from '../shared/never-issued-operation.js';
 import * as recoveryJournal from './recovery-journal.js';
 
-export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation}){
+export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation,isCurrentInteraction=()=>true}){
   const formGeneration=annotationFormIntent.current,formSelection=selectionIntent.capture(),formSession=captureModalSession();
   const featureGeneration=loadGeneration.current;
   const featureSource=workRef.current?.state;
   const featureViewer=work?.owner!==user?.id&&work?.roles?.[user?.id]==='viewer';
+  function ownsWorkingCommand(localTarget=true,allowReadOnly=false){
+    const currentWork=workRef.current,current=currentWork?.state,actor=user?.id;
+    const viewer=currentWork?.owner!==actor&&currentWork?.roles?.[actor]==='viewer';
+    if(!isCurrentInteraction()||!work?.id||!actor||currentWork?.id!==work.id||statusIdentity.current?.userId!==actor||historyIndex!==null||committedDraftAcceptance.current?.historyIndex!==null||loadGeneration.current!==featureGeneration||!featureSource||!current||viewer!==featureViewer||viewer&&!allowReadOnly)return false;
+    const sameSource=(left,right)=>left.genome===right.genome&&left.chrom===right.chrom&&left.start===right.start&&left.sequence===right.sequence&&left.sequenceRevision?.id===right.sequenceRevision?.id&&declaredSourceVersion(left)===declaredSourceVersion(right);
+    if(!sameSource(current,featureSource))return false;
+    return !localTarget||!state.browsingReference&&sameSource(state,current);
+  }
   function selectFeature(f) {
     const current=workRef.current?.state;
-    if(!f||!work||!current||!featureSource)return false;
+    if(!f||!work||!current||!featureSource||!ownsWorkingCommand(false,true))return false;
     if(f.track){
       const previousTrack=(featureSource.tracks||[]).find(track=>track.id===f.track),currentTrack=(current.tracks||[]).find(track=>track.id===f.track);
       const previousVersion=previousTrack?declaredSourceVersion(previousTrack):null,currentVersion=currentTrack?declaredSourceVersion(currentTrack):null;
@@ -35,6 +43,7 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
     }
     const inspectionContext=!r?featureInspectionContext(f,{workspaceId:work.id,state,documentState:current}):null;
     if(!r&&(inspectionContext?.status!=='available'||inspectionContext.end<inspectionContext.start||inspectionContext.end===inspectionContext.start&&!inspectionContext.boundary))return true;
+    if(currentViewer)return true;
     action("selection", {
       start: r?r.start+current.start:inspectionContext.start,
       end: r?r.end+current.start:inspectionContext.end,
@@ -48,11 +57,11 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
     setPropertiesOpen(false);
   }
   async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation, openEditor = true }) {
-    if (historyIndex !== null) return;
+    if (!ownsWorkingCommand()) return;
     const workspaceId=workRef.current?.id,actor=user?.id;
     if(!workspaceId||workspaceId!==work.id||!actor||statusIdentity.current?.userId!==actor||committedDraftAcceptance.current.historyIndex!==null)return;
     const selection=selectionIntent.capture(),generation=loadGeneration.current,session=captureModalSession(),focus=document.activeElement;
-    const ownsPresentation=()=>workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&isCurrentModalSession(session)&&selectionIntent.isCurrent(selection)&&committedDraftAcceptance.current.historyIndex===null;
+    const ownsPresentation=()=>ownsWorkingCommand()&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&isCurrentModalSession(session)&&selectionIntent.isCurrent(selection)&&committedDraftAcceptance.current.historyIndex===null;
     let event;
     try{
       event = await action("annotation", { kind: interactionMode === "text" ? "text" : "pin", anchor: { kind: "boundary", boundary: offset }, start: offset, end: offset, boundary: offset, strand,
@@ -72,7 +81,9 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
     setInteractionMode(mode); setContextMenu(null);
   }
   function selectRange(r, persist = true) {
-    if (historyIndex !== null) return;
+    if (!ownsWorkingCommand(true,true)) return;
+    // Read-only users may inspect a local range, never persist it or annotate.
+    persist=persist&&ownsWorkingCommand();
     const target={
       name: "Selected sequence",
       kind: "Selection",
@@ -80,9 +91,10 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
       end: r.end + state.start,
     };
     const apply=()=>{
-      setRange(persist?r:previous=>retainExactSelectionState(previous,r));
+      if(!ownsWorkingCommand(true,!persist))return;
+      setRange(persist?r:previous=>ownsWorkingCommand(true,true)?retainExactSelectionState(previous,r):previous);
       setEditSequence(state.sequence.slice(r.start, r.end));
-      setSelected(persist?target:previous=>retainExactSelectionState(previous,target));
+      setSelected(persist?target:previous=>ownsWorkingCommand(true,true)?retainExactSelectionState(previous,target):previous);
     };
     if (!persist) {
       selectionIntent.submit(r,{owner:work?.id,user:user?.id,state,genome:state.genome,chrom:state.chrom,start:state.start,sequence:state.sequence,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),strand:activeStrand,historyIndex},apply);
@@ -106,10 +118,19 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
     const manual=!p,actor=user?.id,workspaceId=work.id,generation=loadGeneration.current;
     try {
       if(options.expectedOwner){const expected=options.expectedOwner,current=workRef.current,identity={workspaceId:expected.workspaceId,userId:expected.userId,operationId:options.operationId,type:'annotation'};if(current?.id!==expected.workspaceId||statusIdentity.current?.userId!==expected.userId||loadGeneration.current!==expected.generation||committedDraftAcceptance.current?.historyIndex!==expected.historyIndex||expected.historyIndex!==null||!isCurrentModalSession(expected.session)||motifAnnotationSourceKey(current.state)!==expected.sourceKey)throw createNeverIssuedFailure('The original motif annotation context changed before issue.',{ticket:options.issueTicket,identity,readJournalEntries:()=>recoveryJournal.list({workspaceId:identity.workspaceId,userId:identity.userId})});}
+      if(!ownsWorkingCommand(p?.anchor?.domain!=='reference')){
+        if(options.propagateError)throw createNeverIssuedFailure('The original annotation source changed before issue.',{ticket:options.issueTicket,identity:{workspaceId,userId:actor,operationId:options.operationId,type:'annotation'},readJournalEntries:()=>recoveryJournal.list({workspaceId,userId:actor})});
+        return;
+      }
       const event=options.propagateError?await action("annotation",p||{...range,label:annotation,color},false,null,options.operationId,options.issueTicket):await action("annotation", p || { ...range, label: annotation, color });
-      if(manual&&annotationFormIntent.current===formGeneration&&selectionIntent.isCurrent(formSelection)&&isCurrentModalSession(formSession)&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex){annotationFormIntent.current++;setAnnotation("");}
+      if(manual&&ownsWorkingCommand()&&annotationFormIntent.current===formGeneration&&selectionIntent.isCurrent(formSelection)&&isCurrentModalSession(formSession)&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex){annotationFormIntent.current++;setAnnotation("");}
       return event;
     } catch(error) {if(options.propagateError)throw error;}
   }
-  return {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,annotate};
+  function selectIntervals(intervals){
+    if(!ownsWorkingCommand())return;
+    setLensOpen(false);
+    return action('selection',{kind:'interval-set',intervals,strand:activeStrand});
+  }
+  return {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,selectIntervals,annotate};
 }

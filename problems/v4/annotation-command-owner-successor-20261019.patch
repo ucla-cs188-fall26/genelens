@@ -1,0 +1,168 @@
+*** Begin Patch
+*** Update File: src/workspace-annotation-commands.js
+@@
+-export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation}){
++export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation,isCurrentInteraction=()=>true}){
+@@
+   const featureViewer=work?.owner!==user?.id&&work?.roles?.[user?.id]==='viewer';
++  function ownsWorkingCommand(localTarget=true,allowReadOnly=false){
++    const currentWork=workRef.current,current=currentWork?.state,actor=user?.id;
++    const viewer=currentWork?.owner!==actor&&currentWork?.roles?.[actor]==='viewer';
++    if(!isCurrentInteraction()||!work?.id||!actor||currentWork?.id!==work.id||statusIdentity.current?.userId!==actor||historyIndex!==null||committedDraftAcceptance.current?.historyIndex!==null||loadGeneration.current!==featureGeneration||!featureSource||!current||viewer!==featureViewer||viewer&&!allowReadOnly)return false;
++    const sameSource=(left,right)=>left.genome===right.genome&&left.chrom===right.chrom&&left.start===right.start&&left.sequence===right.sequence&&left.sequenceRevision?.id===right.sequenceRevision?.id&&declaredSourceVersion(left)===declaredSourceVersion(right);
++    if(!sameSource(current,featureSource))return false;
++    return !localTarget||!state.browsingReference&&sameSource(state,current);
++  }
+@@
+   function selectFeature(f) {
+     const current=workRef.current?.state;
+-    if(!f||!work||!current||!featureSource)return false;
++    if(!f||!work||!current||!featureSource||!ownsWorkingCommand(false,true))return false;
+@@
+     if(!r&&(inspectionContext?.status!=='available'||inspectionContext.end<inspectionContext.start||inspectionContext.end===inspectionContext.start&&!inspectionContext.boundary))return true;
++    if(currentViewer)return true;
+     action("selection", {
+@@
+   async function placePin({ offset, strand = activeStrand, label, color: pinColor, presentation, openEditor = true }) {
+-    if (historyIndex !== null) return;
++    if (!ownsWorkingCommand()) return;
+@@
+-    const ownsPresentation=()=>workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&isCurrentModalSession(session)&&selectionIntent.isCurrent(selection)&&committedDraftAcceptance.current.historyIndex===null;
++    const ownsPresentation=()=>ownsWorkingCommand()&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&isCurrentModalSession(session)&&selectionIntent.isCurrent(selection)&&committedDraftAcceptance.current.historyIndex===null;
+@@
+   function selectRange(r, persist = true) {
+-    if (historyIndex !== null) return;
++    if (!ownsWorkingCommand(true,true)) return;
++    // Read-only users may inspect a local range, never persist it or annotate.
++    persist=persist&&ownsWorkingCommand();
+@@
+     const apply=()=>{
+-      setRange(persist?r:previous=>retainExactSelectionState(previous,r));
++      if(!ownsWorkingCommand(true,!persist))return;
++      setRange(persist?r:previous=>ownsWorkingCommand(true,true)?retainExactSelectionState(previous,r):previous);
+       setEditSequence(state.sequence.slice(r.start, r.end));
+-      setSelected(persist?target:previous=>retainExactSelectionState(previous,target));
++      setSelected(persist?target:previous=>ownsWorkingCommand(true,true)?retainExactSelectionState(previous,target):previous);
+@@
+   async function annotate(p,options={}) {
+@@
+       if(options.expectedOwner){const expected=options.expectedOwner,current=workRef.current,identity={workspaceId:expected.workspaceId,userId:expected.userId,operationId:options.operationId,type:'annotation'};if(current?.id!==expected.workspaceId||statusIdentity.current?.userId!==expected.userId||loadGeneration.current!==expected.generation||committedDraftAcceptance.current?.historyIndex!==expected.historyIndex||expected.historyIndex!==null||!isCurrentModalSession(expected.session)||motifAnnotationSourceKey(current.state)!==expected.sourceKey)throw createNeverIssuedFailure('The original motif annotation context changed before issue.',{ticket:options.issueTicket,identity,readJournalEntries:()=>recoveryJournal.list({workspaceId:identity.workspaceId,userId:identity.userId})});}
++      if(!ownsWorkingCommand(p?.anchor?.domain!=='reference')){
++        if(options.propagateError)throw createNeverIssuedFailure('The original annotation source changed before issue.',{ticket:options.issueTicket,identity:{workspaceId,userId:actor,operationId:options.operationId,type:'annotation'},readJournalEntries:()=>recoveryJournal.list({workspaceId,userId:actor})});
++        return;
++      }
+@@
+-      if(manual&&annotationFormIntent.current===formGeneration&&selectionIntent.isCurrent(formSelection)&&isCurrentModalSession(formSession)&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex){annotationFormIntent.current++;setAnnotation("");}
++      if(manual&&ownsWorkingCommand()&&annotationFormIntent.current===formGeneration&&selectionIntent.isCurrent(formSelection)&&isCurrentModalSession(formSession)&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex){annotationFormIntent.current++;setAnnotation("");}
+@@
+-  return {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,annotate};
++  function selectIntervals(intervals){
++    if(!ownsWorkingCommand())return;
++    setLensOpen(false);
++    return action('selection',{kind:'interval-set',intervals,strand:activeStrand});
++  }
++  return {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,selectIntervals,annotate};
+*** Update File: src/App.jsx
+@@
+-  const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,annotate}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation});
++  const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,selectIntervals,annotate}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime});
+@@
+-                    onSelectIntervals={intervals => { setLensOpen(false); action("selection", { kind: "interval-set", intervals, strand: activeStrand }).catch(() => {}); }}
+-                    onRange={selectRange} onPin={placePin} onAnnotation={payload => action("annotation", payload)} onClose={() => chooseTool("orbit")} onError={error => fail(error.message || error)}/>}
++                    onSelectIntervals={selectIntervals}
++                    onRange={selectRange} onPin={placePin} onAnnotation={payload => annotate(payload,{propagateError:true})} onClose={() => chooseTool("orbit")} onError={error => fail(error.message || error)}/>}
+*** Add File: tests/annotation-command-invocation-owner.test.js
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++import {createWorkspaceAnnotationCommands} from '../src/workspace-annotation-commands.js';
++import {createWorkspaceTransport} from '../src/workspace-transport.js';
++import {createSelectionIntent} from '../shared/selection-intent.js';
++import {createPendingActionIdentities} from '../shared/pending-action-identities.js';
++import {initialState,applyAction} from '../shared/model.js';
++const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),tools=await readFile(new URL('../src/ExactTools.jsx',import.meta.url),'utf8');
++function attribute(source,name,from=0){
++ const marker=name+'={',start=source.indexOf(marker,from);assert.ok(start>=0,marker);let depth=1,quote=null,index=start+marker.length;const begin=index;
++ for(;index<source.length;index++){const char=source[index];if(quote){if(char==='\\'){index++;continue;}if(char===quote)quote=null;continue;}if(['"',"'",'`'].includes(char)){quote=char;continue;}if(char==='{')depth++;if(char==='}'&&!--depth)break;}
++ assert.equal(depth,0);return source.slice(begin,index);
++}
++function exactCallbacks(commands){
++ const from=app.indexOf('<ExactTools');assert.ok(from>=0);
++ const names=['selectRange','placePin','annotate','selectIntervals'],values=names.map(name=>commands[name]);
++ const onRange=Function(...names,'return ('+attribute(app,'onRange',from)+');')(...values);
++ const onAnnotation=Function(...names,'return ('+attribute(app,'onAnnotation',from)+');')(...values);
++ const range=attribute(tools,'onClick',tools.indexOf('<button disabled={!validRange}'));
++ const annotation=attribute(tools,'onClick',tools.indexOf('onClick={() => Promise.resolve(onAnnotation'));
++ return Function('onRange','onAnnotation','start','end','text','mode','color','strand','onError','return {range:('+range+'),annotation:('+annotation+')};')(onRange,onAnnotation,2,3,'Original exact note','highlight','#123456','+',error=>{throw error;});
++}
++async function fixture(run){
++ const priorFetch=globalThis.fetch,priorStorage=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),priorDocument=Object.getOwnPropertyDescriptor(globalThis,'document');
++ const stored=new Map();Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{get length(){return stored.size;},key:index=>[...stored.keys()][index]??null,getItem:key=>stored.get(key)??null,setItem:(key,value)=>stored.set(key,String(value)),removeItem:key=>stored.delete(key)}});Object.defineProperty(globalThis,'document',{configurable:true,value:{activeElement:{}}});
++ const state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'source-A',start:100,sequence:'ACGTACGT',source:'SIMULATED'}});
++ const work={id:'annotation-owned-A',owner:'annotation-user',roles:{},state,initial:state,revision:0,events:[]},workRef={current:work},statusIdentity={current:{workspaceId:work.id,userId:'annotation-user'}},loadGeneration={current:1},committedDraftAcceptance={current:{historyIndex:null}},requests=[],ui=[],cursor=[],lifetime={current:{}},captured=lifetime.current,no=()=>{};
++ const transportInput={user:{id:'annotation-user'},historyIndex:null,readCommittedHistory:()=>committedDraftAcceptance.current.historyIndex,browsingReference:false,workRef,statusIdentity,workingTargets:{current:new Map()},loadGeneration,navigationPreviewRef:{current:null},viewTimer:{current:null},gestureSamples:{current:[]},viewDirty:{current:false},viewRef:{current:state.view},submittedActions:{current:createPendingActionIdentities()},queue:{current:Promise.resolve()},recoveryRetry:{current:null}};
++ for(const key of ['invalidateModalOwner','setRange','setLensOpen','setSelected','setRecoveryCount','setNavigationPreview','setLocalBrowse','setFollowing','setStream','setPanel','setHover','setPropertiesOpen','setAdvancedEditing','setContextMenu','setInteractionMode','setLocalDraft','setWork','setView','setPresentation','setPendingActions','setModal','fail'])transportInput[key]=no;
++ globalThis.fetch=async(url,options)=>{const request=JSON.parse(options.body);requests.push({url,request});const current=workRef.current,event={...request,revision:current.revision+1,userId:'annotation-user',time:1};return {ok:true,json:async()=>({event,workspace:{...current,state:applyAction(current.state,event),revision:event.revision,events:[...current.events,event]}})};};
++ const transport=createWorkspaceTransport(transportInput),intent=createSelectionIntent(),input={historyIndex:null,state,work,user:transportInput.user,activeStrand:'+',interactionMode:'highlight',preparedNote:'Prepared',color:'#123456',range:{start:1,end:3},annotation:'Original manual',annotationFormIntent:{current:0},shownView:{span:36},socket:{current:{readyState:1,send:value=>cursor.push(JSON.parse(value))}},workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent:intent,captureModalSession:()=>1,isCurrentModalSession:value=>value===1,action:transport.action,isCurrentInteraction:()=>lifetime.current===captured};
++ for(const key of ['setSelected','setPropertiesOpen','setRange','setEditSequence','setNoteEditor','setNotice','setNumericPinBoundary','setInteractionMode','setContextMenu','setLensOpen','setFocusToken','setAnnotation'])input[key]=value=>ui.push([key,value]);
++ const commands=createWorkspaceAnnotationCommands(input);
++ try{await run({input,commands,exact:exactCallbacks(commands),requests,ui,cursor,lifetime,workRef,state,work,async drain(){await transportInput.queue.current.catch(()=>{});}});}finally{await transportInput.queue.current.catch(()=>{});globalThis.fetch=priorFetch;if(priorStorage)Object.defineProperty(globalThis,'localStorage',priorStorage);else delete globalThis.localStorage;if(priorDocument)Object.defineProperty(globalThis,'document',priorDocument);else delete globalThis.document;}
++}
++
++test('actual retained exact interval/manual/pin callbacks cannot issue to B before rerender',{timeout:30000},()=>fixture(async f=>{
++ f.workRef.current={...f.work,id:'annotation-owned-B'};
++ f.exact.range();await f.commands.annotate();await f.commands.placePin({offset:2});f.commands.selectIntervals([{start:1,end:3}]);await assert.rejects(f.exact.annotation(),/original annotation source changed/);await f.drain();
++ assert.deepEqual(f.requests,[]);assert.deepEqual(f.ui,[]);assert.deepEqual(f.cursor,[]);
++}));
++
++test('source replacement/history ABA retires range and annotation callbacks before UI or HTTP',{timeout:30000},async()=>{
++ for(const change of ['same-ID-load','history-ABA'])await fixture(async f=>{
++  if(change==='same-ID-load')f.workRef.current={...f.work,state:applyAction(f.state,{id:'replacement',type:'load',payload:{genome:'custom',chrom:'source-new',start:300,sequence:'TTTTTTTT',source:'SIMULATED'}})};
++  else{f.input.committedDraftAcceptance.current.historyIndex=1;f.lifetime.current={};f.input.committedDraftAcceptance.current.historyIndex=null;}
++  f.commands.selectRange({start:1,end:3},false);f.exact.range();await f.commands.annotate();await f.commands.placePin({offset:2});await f.drain();
++  assert.equal(f.commands.selectFeature({genome:'custom',chrom:'source-A',start:101,end:103,name:'Old feature'}),false);await f.drain();
++  assert.deepEqual(f.requests,[],change);assert.deepEqual(f.ui,[],change);assert.deepEqual(f.cursor,[],change);
++ });
++});
++
++test('current actual ExactTools to App to command to transport saves original payload once',{timeout:30000},()=>fixture(async f=>{
++ await f.exact.annotation();await f.drain();assert.equal(f.requests.length,1);assert.equal(f.requests[0].url,'/api/workspaces/annotation-owned-A/events');assert.deepEqual(f.requests[0].request.payload,{start:1,end:3,label:'Original exact note',kind:'highlight',color:'#123456',strand:'+'});assert.equal(f.workRef.current.state.annotations.length,1);assert.equal(f.workRef.current.state.sequence,f.state.sequence);
++}));
++
++test('reference inspection stays absolute and cannot become a working range or project annotation',{timeout:30000},()=>fixture(async f=>{
++ const displayed={...f.state,genome:'hg19',chrom:'chr2',start:900,sequence:'',browsingReference:true};f.input.state=displayed;
++ const commands=createWorkspaceAnnotationCommands(f.input);commands.selectRange({start:1,end:3},true);await commands.annotate();assert.deepEqual(f.ui,[]);assert.deepEqual(f.requests,[]);
++ commands.selectFeature({kind:'genes',genome:'hg19',chrom:'chr2',start:902,end:906,name:'Reference B'});await f.drain();
++ assert.equal(f.requests.length,1);assert.equal(f.requests[0].request.type,'selection');assert.deepEqual(f.requests[0].request.payload.sourceContext,{domain:'reference',genome:'hg19',chrom:'chr2',start:902,end:906,sourceVersion:null,inspectionOnly:true});assert.equal(f.ui.some(([key])=>key==='setRange'||key==='setEditSequence'),false);assert.equal(f.workRef.current.state.sequence,f.state.sequence);assert.equal(f.workRef.current.state.annotations.length,0);
++}));
++
++test('current viewer can inspect local range but cannot persist, annotate, pin or publish presence',{timeout:30000},()=>fixture(async f=>{
++ const viewer={...f.work,owner:'other',roles:{'annotation-user':'viewer'}};f.workRef.current=viewer;f.input.work=viewer;
++ const commands=createWorkspaceAnnotationCommands(f.input);commands.selectRange({start:1,end:3},false);commands.selectRange({start:1,end:3},true);await commands.annotate();await commands.placePin({offset:2});commands.selectIntervals([{start:1,end:3}]);await f.drain();
++ assert.ok(f.ui.some(([key])=>key==='setRange'));assert.ok(f.ui.some(([key])=>key==='setEditSequence'));assert.deepEqual(f.requests,[]);assert.deepEqual(f.cursor,[]);assert.equal(f.workRef.current.state.sequence,f.state.sequence);
++}));
+*** Update File: tests/pin-placement-owner-handlers.test.js
+@@
+ import {preparedAnnotationLabel} from '../shared/prepared-annotation.js';
++import {declaredSourceVersion} from '../shared/local-layer-state.js';
+@@
+ const start=source.indexOf('  async function placePin('),end=source.indexOf('  function chooseTool(',start);assert.ok(start>=0&&end>start);
++const helperStart=source.indexOf('  function ownsWorkingCommand('),helperEnd=source.indexOf('  function selectFeature(',helperStart);assert.ok(helperStart>=0&&helperEnd>helperStart);const helper=source.slice(helperStart,helperEnd);
+@@
+  env.action=(...args)=>{calls.push(['action',...args]);return new Promise((yes,no)=>{resolve=yes;reject=no;});};
++ const state={genome:'custom',chrom:'source',start:100,sequence:'ACGTACGT',sequenceRevision:{id:'r1'}};env.work={id:'A',owner:'u',roles:{},state};env.workRef.current=env.work;Object.assign(env,{state,featureSource:state,featureGeneration:4,featureViewer:false,isCurrentInteraction:()=>true,declaredSourceVersion});
+@@
+- const place=Function('env',`with(env){${source.slice(start,end)};return placePin;}`)(env);
++ const place=Function('env',`with(env){${helper}\n${source.slice(start,end)};return placePin;}`)(env);
+*** Update File: tests/prepared-annotation.test.js
+@@
+ import {createWorkspaceFieldStore} from '../shared/workspace-field-store.js';
++import {declaredSourceVersion} from '../shared/local-layer-state.js';
+@@
+   const body=source.slice(start+signature.length,end).trim().replace(/\}$/,'');
++  const helperStart=source.indexOf('  function ownsWorkingCommand('),helperEnd=source.indexOf('  function selectFeature(',helperStart);assert.ok(helperStart>=0&&helperEnd>helperStart);const helper=source.slice(helperStart,helperEnd);
+@@
+-  const invoke=Function('env',`with(env){return async({offset,strand=activeStrand,label,color:pinColor,presentation,openEditor=true})=>{${body}}}`)(env);
++  const sourceState={...state,sequence:'ACGTACGT',sequenceRevision:{id:'r1'}};env.work={id:'A',owner:'u',roles:{},state:sourceState};env.workRef.current=env.work;Object.assign(env,{state:sourceState,featureSource:sourceState,featureGeneration:0,featureViewer:false,isCurrentInteraction:()=>true,declaredSourceVersion});
++  const invoke=Function('env',`with(env){${helper}\nreturn async({offset,strand=activeStrand,label,color:pinColor,presentation,openEditor=true})=>{${body}}}`)(env);
+*** End Patch

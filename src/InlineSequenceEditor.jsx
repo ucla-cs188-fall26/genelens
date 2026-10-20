@@ -408,7 +408,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
         if(event.key==='Escape'){logicalTarget.current=null;if(!readOnly&&!pending.current)setBulk(null);transaction.current=null;}
         if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='a'){logicalTarget.current=null;nativeSelectionReceipt.current=null;transaction.current=null;}
         if(bulk&&['Backspace','Delete'].includes(event.key)){event.preventDefault();return;}
-        if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase()) && onUndo) { event.preventDefault(); transaction.current = null; if (!saving && !failed) (event.key.toLowerCase() === "y" || event.shiftKey ? onRedo : onUndo)?.(); return; }
+        if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase()) && (readOnly || onUndo)) { event.preventDefault(); transaction.current = null; if (readOnly) { event.stopPropagation(); return; } if (!saving && !failed) (event.key.toLowerCase() === "y" || event.shiftKey ? onRedo : onUndo)?.(); return; }
         if (event.key.startsWith("Arrow")||['Home','End','PageUp','PageDown'].includes(event.key)) {transaction.current = null;logicalTarget.current=null;nativeSelectionReceipt.current=null;}
         // React's synthetic beforeInput does not expose inputType consistently
         // across browsers. Preserve the actual insertion/deletion coordinate,

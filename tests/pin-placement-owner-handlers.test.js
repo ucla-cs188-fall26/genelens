@@ -3,14 +3,17 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {preparedAnnotationLabel} from '../shared/prepared-annotation.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),source=await readFile(new URL('../src/workspace-annotation-commands.js',import.meta.url),'utf8');
 const start=source.indexOf('  async function placePin('),end=source.indexOf('  function chooseTool(',start);assert.ok(start>=0&&end>start);
+const helperStart=source.indexOf('  function ownsWorkingCommand('),helperEnd=source.indexOf('  function selectFeature(',helperStart);assert.ok(helperStart>=0&&helperEnd>helperStart);const helper=source.slice(helperStart,helperEnd);
 function fixture(){
  const calls=[],intent=createSelectionIntent();let resolve,reject,currentModal={};
  const env={historyIndex:null,activeStrand:'+',interactionMode:'pin',preparedNote:'Prepared',preparedAnnotationLabel,color:'#abc',work:{id:'A'},workRef:{current:{id:'A'}},user:{id:'u'},statusIdentity:{current:{userId:'u'}},committedDraftAcceptance:{current:{historyIndex:null}},loadGeneration:{current:4},selectionIntent:intent,document:{activeElement:{}},captureModalSession:()=>currentModal,isCurrentModalSession:token=>token===currentModal};
  env.action=(...args)=>{calls.push(['action',...args]);return new Promise((yes,no)=>{resolve=yes;reject=no;});};
+ const state={genome:'custom',chrom:'source',start:100,sequence:'ACGTACGT',sequenceRevision:{id:'r1'}};env.work={id:'A',owner:'u',roles:{},state};env.workRef.current=env.work;Object.assign(env,{state,featureSource:state,featureGeneration:4,featureViewer:false,isCurrentInteraction:()=>true,declaredSourceVersion});
  env.setRange=intent.wrap(value=>calls.push(['range',value]));env.setNoteEditor=value=>calls.push(['editor',value]);env.setNotice=value=>calls.push(['notice',value]);
- const place=Function('env',`with(env){${source.slice(start,end)};return placePin;}`)(env);
+ const place=Function('env',`with(env){${helper}\n${source.slice(start,end)};return placePin;}`)(env);
  return {env,calls,intent,place,resolve:()=>resolve({id:'saved-A'}),reject:()=>reject(Error('Save rejected')),newModal:()=>{currentModal={};}};
 }
 test('current scene and numeric placements keep original payload and no-autofocus contract',async()=>{
