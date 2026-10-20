@@ -18,6 +18,7 @@ class Tests(unittest.TestCase):
                 'commit':'c'*40,'baseline':'b'*40,'captureName':'v4-phasetimeline-EXAMPLE-ccccccc-v1',
                 'buildInventorySha256':'a'*64,'buildReceiptSha256':'d'*64,'fullDiscoverySha256':'e'*64,
                 'fullCaseCount':536,'fullFileCount':127,
+                'nativeFixtureBlob':policy.LEGACY_NATIVE_FIXTURE_BLOB,
                 'launcherSourceSha256':{n:'f'*64 for n in ('run-native-phase-frozen.py','native-phase-plan.py','native-phase-windows-job.py')}}
     def test_no_preparation_or_capture_authority_means_no_io_or_process(self):
         with patch.object(launcher.AUTHORITY,'PREPARE_PLAN_SHA256',None),patch.object(launcher.AUTHORITY,'CAPTURE_PREPARED_SHA256',None),patch.object(launcher,'raw',side_effect=AssertionError('IO reached')),patch.object(launcher.subprocess,'run',side_effect=AssertionError('Process reached')):
@@ -31,6 +32,8 @@ class Tests(unittest.TestCase):
         changed={**value,'captureName':'../escape'}
         with self.assertRaises(ValueError): policy.validate_plan(changed,'b'*40,536,127)
         self.assertNotEqual(value['baseline'],policy.LEGACY_BASELINE)
+        for blob in (None,'0'*40,policy.CURRENT_NATIVE_FIXTURE_BLOB+'x'):
+            with self.assertRaisesRegex(ValueError,'fixture blob'):policy.validate_plan({**value,'nativeFixtureBlob':blob},'b'*40,536,127)
 
     def test_complete_inventory_and_no_traversal(self):
         value={'schema':'biolens-full-dist-inventory/1','buildSourceCommit':'b'*40,'buildReceiptSha256':'d'*64,
@@ -40,6 +43,33 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError): policy.relative(name)
         changed=copy.deepcopy(value); changed['files']['index.html']['bytes']=True
         with self.assertRaises(ValueError): policy.validate_inventory(changed,'b'*40,'d'*64)
+
+    def test_current_embedded_wasm_inventory_requires_exact17_paths_asset_bytes_hash_and_build(self):
+        files={name:{'sha256':'a'*64,'bytes':42} for name in policy.EMBEDDED_DIST_PATHS}
+        files[policy.EMBEDDED_WASM['path']]={key:policy.EMBEDDED_WASM[key] for key in ('sha256','bytes')}
+        value={'schema':'biolens-full-dist-inventory/1','buildSourceCommit':policy.EMBEDDED_BUILD,'buildReceiptSha256':'d'*64,'files':files,'embeddedWasmAsset':dict(policy.EMBEDDED_WASM)}
+        self.assertEqual(len(files),17);self.assertFalse(any(name.endswith('.wasm') for name in files));self.assertIs(policy.validate_inventory(value,policy.EMBEDDED_BUILD,'d'*64),value)
+        for change in ('missing','extra','rename','asset_hash','asset_size','declaration_hash','declaration_size','declaration_path','html','source','receipt'):
+            bad=copy.deepcopy(value)
+            if change=='missing':bad['files'].pop('third-party/hash-wasm.txt')
+            elif change=='extra':bad['files']['assets/extra.js']={'sha256':'a'*64,'bytes':1}
+            elif change=='rename':bad['files']['assets/renamed.js']=bad['files'].pop('assets/ResearchPanel-D4CgAKGO.js')
+            elif change=='asset_hash':bad['files'][policy.EMBEDDED_WASM['path']]['sha256']='b'*64
+            elif change=='asset_size':bad['files'][policy.EMBEDDED_WASM['path']]['bytes']+=1
+            elif change=='declaration_hash':bad['embeddedWasmAsset']['sha256']='b'*64
+            elif change=='declaration_size':bad['embeddedWasmAsset']['bytes']+=1
+            elif change=='declaration_path':bad['embeddedWasmAsset']['path']='assets/other.js'
+            elif change=='html':bad['files'].pop('index.html')
+            elif change=='source':bad['buildSourceCommit']='b'*40
+            else:bad['buildReceiptSha256']='e'*64
+            with self.subTest(change=change),self.assertRaises(ValueError):policy.validate_inventory(bad,policy.EMBEDDED_BUILD,'d'*64)
+
+    def test_only_reviewed_guest_false_fixture_blob_delta_has_explicit_authority(self):
+        old,new=policy.LEGACY_NATIVE_FIXTURE_BLOB,policy.CURRENT_NATIVE_FIXTURE_BLOB
+        self.assertTrue(policy.validate_measurement_change([],old,old,old))
+        self.assertTrue(policy.validate_measurement_change([policy.NATIVE_FIXTURE_PATH],old,new,new))
+        for changed,legacy,current,approved in (([policy.NATIVE_FIXTURE_PATH],old,new,None),([policy.NATIVE_FIXTURE_PATH],old,new,old),([],old,new,new),([policy.NATIVE_FIXTURE_PATH,'shared/phase-diagnostic.js'],old,new,new),(['e2e/helpers/input-phase-capture.js'],old,new,new),([policy.NATIVE_FIXTURE_PATH],old,'c'*40,new),([policy.NATIVE_FIXTURE_PATH],'c'*40,new,new),([policy.NATIVE_FIXTURE_PATH,policy.NATIVE_FIXTURE_PATH],old,new,new)):
+            with self.assertRaisesRegex(ValueError,'Original native'):policy.validate_measurement_change(changed,legacy,current,approved)
 
     def test_child_environment_clears_conflicts_and_preserves_parent(self):
         original={key:'1' for key in policy.TOUCHED};original['UNRELATED']='retained';before=dict(original)
@@ -103,5 +133,20 @@ class Tests(unittest.TestCase):
             return ''
         with patch.object(launcher,'git',side_effect=fake_git):
             with self.assertRaisesRegex(ValueError,'Original native'): launcher.verify_source('c'*40,'b'*40)
+
+    def test_launcher_admits_only_explicit_reviewed_blob_while_retaining_other_measurement_source_guards(self):
+        changes=[policy.NATIVE_FIXTURE_PATH]
+        def fake_git(*args):
+            if args==('rev-parse','c'*40):return 'c'*40
+            if args==('rev-parse',policy.LEGACY_BASELINE+':'+policy.NATIVE_FIXTURE_PATH):return policy.LEGACY_NATIVE_FIXTURE_BLOB
+            if args==('rev-parse','c'*40+':'+policy.NATIVE_FIXTURE_PATH):return policy.CURRENT_NATIVE_FIXTURE_BLOB
+            if args[:3]==('diff','--name-only',policy.LEGACY_BASELINE):return '\n'.join(changes)
+            if args[0]=='ls-tree':return 'src/App.jsx'
+            if args[0]=='rev-parse':return 'f'*40
+            return ''
+        with patch.object(launcher,'git',side_effect=fake_git):
+            self.assertEqual(launcher.verify_source('c'*40,'b'*40,native_fixture_blob=policy.CURRENT_NATIVE_FIXTURE_BLOB),{})
+            changes.append('e2e/helpers/timeline-capture.js')
+            with self.assertRaisesRegex(ValueError,'Original native'):launcher.verify_source('c'*40,'b'*40,native_fixture_blob=policy.CURRENT_NATIVE_FIXTURE_BLOB)
 
 if __name__=='__main__': unittest.main()

@@ -83,10 +83,11 @@ def port_clear():
         probe.settimeout(.5)
         if probe.connect_ex(('127.0.0.1',3114))==0: raise ValueError('Isolated3114 occupied; never reuse or kill unrelated listener')
 
-def verify_source(commit,baseline,snapshot=None):
+def verify_source(commit,baseline,snapshot=None,native_fixture_blob=None):
     if git('rev-parse',commit)!=commit: raise ValueError('Exact immutable revision required')
     if git('diff','--name-only',baseline,commit,'--',*CLOSURE): raise ValueError('Chosen source closure differs from separately verified build')
-    if git('diff','--name-only',policy.LEGACY_BASELINE,commit,'--',*ORIGINAL_MEASUREMENT): raise ValueError('Original native workload/threshold/configuration/instrumentation changed')
+    measurement_changes=git('diff','--name-only',policy.LEGACY_BASELINE,commit,'--',*ORIGINAL_MEASUREMENT).splitlines()
+    policy.validate_measurement_change(measurement_changes,git('rev-parse',policy.LEGACY_BASELINE+':'+policy.NATIVE_FIXTURE_PATH),git('rev-parse',commit+':'+policy.NATIVE_FIXTURE_PATH),native_fixture_blob)
     if git('diff','--name-only',commit,'--',*CLOSURE) or git('ls-files','--others','--exclude-standard','--',*CLOSURE): raise ValueError('Relevant working/untracked source differs from frozen revision')
     files=git('ls-tree','-r','--name-only',commit,'--',*CLOSURE).splitlines();records={}
     if not files: raise ValueError('Empty frozen source closure')
@@ -126,7 +127,7 @@ def prepare():
     policy.authorized(AUTHORITY.PREPARE_PLAN_SHA256,'Preparation') # Before IO/process.
     plan,capture,inventory,expected=verify_root();port_clear()
     if capture.exists(): raise ValueError('New exclusive capture only; no retry/resume')
-    verify_source(plan['commit'],plan['baseline']);verify_dist(REPO/'dist',inventory)
+    verify_source(plan['commit'],plan['baseline'],native_fixture_blob=plan['nativeFixtureBlob']);verify_dist(REPO/'dist',inventory)
     node,python,dependencies=dependency_identity()
     capture.mkdir();snapshot=capture/'snapshot';snapshot.mkdir();(capture/'temp').mkdir();(capture/'data').mkdir()
     try:
@@ -143,7 +144,7 @@ def prepare():
         command=[shutil.which('cmd') or 'cmd.exe','/d','/c','mklink','/J',str(junction),str(REPO/'node_modules')]
         result=subprocess.run(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=30,shell=False)
         if result.returncode: raise RuntimeError('Fixed snapshot dependency junction creation failed')
-        sources=verify_source(plan['commit'],plan['baseline'],snapshot);verify_dist(snapshot/'dist',inventory)
+        sources=verify_source(plan['commit'],plan['baseline'],snapshot,native_fixture_blob=plan['nativeFixtureBlob']);verify_dist(snapshot/'dist',inventory)
         environment=policy.environment(os.environ,capture,python,capture/'full-discovery.json')
         cli=snapshot/'node_modules'/'@playwright'/'test'/'cli.js'
         owned_command([node,cli,'test','--list','--reporter=json'],snapshot,environment,capture/'full-discovery-stdout.txt',120)
@@ -167,7 +168,7 @@ def capture_once():
     if sha(capture/'prepared.json')!=approved: raise ValueError('Root has not approved this exact prepared receipt')
     prepared=json.loads(raw(capture/'prepared.json'))
     if (capture/'prepare-rejected.json').exists() or prepared.get('rootPlanSha256')!=AUTHORITY.PREPARE_PLAN_SHA256 or prepared.get('commit')!=plan['commit']: raise ValueError('Invalid prepared identity')
-    if prepared['source']!=verify_source(plan['commit'],plan['baseline'],snapshot): raise ValueError('Prepared source changed')
+    if prepared['source']!=verify_source(plan['commit'],plan['baseline'],snapshot,native_fixture_blob=plan['nativeFixtureBlob']): raise ValueError('Prepared source changed')
     verify_dist(REPO/'dist',inventory);verify_dist(snapshot/'dist',inventory)
     node,python,dependencies=dependency_identity()
     if prepared.get('dependencies')!=dependencies or sha(capture/'full-discovery.json')!=prepared['fullDiscoverySha256'] or sha(capture/'native-discovery.json')!=prepared['nativeDiscoverySha256']: raise ValueError('Prepared dependencies/manifests changed')

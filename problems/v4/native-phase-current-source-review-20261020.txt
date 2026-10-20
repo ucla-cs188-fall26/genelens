@@ -1,0 +1,41 @@
+Current-build phase diagnostic — source review, NOT execution approval
+2026-10-20
+
+Root inspected the actual legacy-to-a935 measurement diff. The ONLY changed
+measurement path is e2e/v4-event-timing.spec.js, adding guest:false to fixture
+user metadata. Legacy blob a75c25487cb8627a3fe98214074dbd4e7c5bc35e; current
+927fc6c35770ef7037d1de6481e45dc6709efaa8. Original40operations/order/first sample,
+waits/thresholds/helpers/configuration are unchanged. New policy requires this
+exact reviewed blob, not a general workload exception.
+
+Root inspected actual prepared a935 full inventory:17assets, with embedded WASM
+in assets/editor-draft-hash-wasm-C3Z5Vkzd.js,18196bytes,SHA256
+1f8353b82ae714457667619e2dea60a7a4d5c447097a7ee1cc92b30903b872dd.
+New policy admits only this explicit build/exact17path set and pinned embedded
+asset, retaining complete inventory/receipt/source/hash/size checks. It does not
+invent a nonexistent external .wasm. Legacy external-WASM path remains separate.
+Three diagnostic source files changed; total11pure policy tests authored but
+UNRUN. All native-phase-authority fields remain None. No benchmark launched.
+
+Previously exercised benign supervisor evidence was independently checked now:
+D:/BioLens-Verification-Archive/captures/native-phase-supervisor-preflight-v2
+All14artifacts match complete.json declared raw lengths/SHA256. Complete rawSHA
+c2ea18dfd76738bd908965233d7a841e9caf6990e16bc7003f6f8c07c1c75fb7.
+Current windows-job source SHA f5927447aebac53734dfd229f08ee5f28fbbc3f16a457e99e5041be94ebc70b0
+and benign-child c3774ce97619c1764058be809ec52176b23a92f0d989db65c6248d1a68627b1a
+match the retained start receipt. Current harness differs only in intentionally
+reset PREFLIGHT_APPROVAL=None: substituting the original approved literal ONLY
+in memory reproduces949c2ea7c9e1e7ee2da292c23d0360d9d92a5730779663b04e9b73195cd888ea.
+Source/approval file was not changed by that comparison.
+Actual clean private job exited0/active0; actual timed-out parent+descendant held
+objects terminated/active0; unrelated sentinel survived both; outer0/active0 and
+worker complete. This qualifies source-specific reuse without a duplicate smoke
+solely for unchanged supervisor/child/harness. Not whole-platform/dependency or
+physical performance certification, and not implicit permission for capture.
+
+Next after current full2864 terminal/cleanup: run11policy tests; author exact
+root plan/build17inventory/buildreceipt/full674discovery pins; separate explicit
+preparation and prepared-capture approvals. One phase/timeline native40 diagnostic
+does not pass quiet acceptance or schema100; preserve first Studio key overlap
+and measure causal phases before choosing an optimization. Older quiet56ms p95
+FAIL remains authoritative; no current-build speedup or physical-frame claim.

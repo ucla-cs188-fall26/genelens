@@ -1,0 +1,31 @@
+Frozen successor full census — prepared and original GO observed
+2026-10-20
+
+Application/build source a9355a9fd80c71a1544a2b2575376789aceb5a79.
+Current later commits touch metadata/docs, not the frozen application scope.
+Build9.58sPASS; index-Bix04ou0.js / GenomeScene-BX5iI5sw.js /
+import-worker-CVr_ISi_.js. Integration-build43focused native passes belong to
+their own asset closure; this new full run verifies the merged build separately.
+
+D:/BioLens-Verification-Archive/captures/full-a9355a9-674-v1
+Plan SHA256fd0a6615f532a93d4d7ceb2c418f010e236db25d98fb15f8c2608dd8f3177a34.
+Preparation70043 terminal0:674cases166files/30partitions,2509source17dist,
+no server/browser;0remaininglisteners/knownowned and environment restored.
+Independent ORIGINAL archived auditor preflight terminal0:
+D:/BioLens-Verification-Archive/audits/full-a9355a9-preflight-9c9b093c90834cfd8de99ff97b0fe447/audit.log
+Source/assets/complete discovery/partitions exactPASS, preparationcleanuprecorded,
+52036029accounted read bytes. No trace/browser acceptance at preflight.
+
+SAME generic archived launcher+auditor closure:
+D:/BioLens-Verification-Archive/launchers/full-f916984-f82ab9cd84824e47a73303144a8d5ca9/problems/v4/
+Archived launcher rawSHA1c77dcd226d71c2b09c445c7667ef4fdd0a6ff6efe802a00d003632d7f3ac6bb.
+GO2864 revalidated exact plan and source; original LAUNCH observed for674/166.
+First2partitions terminal0:22PASS+23PASS. Remaining original partitions active;
+no full successor result claimed. Poll SAME2864; do not restart on observation
+timeout or relabel older f916984668PASS6FAIL as current acceptance.
+
+Original deadlines/ACK mode/SwiftShader/traceON/all8diagnosticsOFF/1440x1000,
+one worker,retries0,fresh data+TEMP/TMP per partition. Source is frozen in the
+capture; no application/dependency edits or parallel tests/build/data/scientific
+jobs until terminal/cleanup. Read-only metadata/source/git/web research allowed.
+Final archived exact-metered trace/report/identity/cleanup audit still required.
