@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Follow presentation fixes26aa03a: actual standard2411PASS0FAIL30395.3493ms,
+productionbuild9.58sPASS, expanded two-user browser1PASS8428.956ms/retries0.
+Layout switches/Tab/command palette/chrome wheel preserve following; subsequent
+peer camera arrives; local selection stops following and reconnect rebases its
+anchor. Full semantic pointer-command classification still OPEN. See
+follow-input-browser-verification-20261020.txt for exact scope and receipts.
 Merged followthrough at 1098ad1617d5ae20e8f71f739548e04deb9d228a.
 Actual merged standard suite: 2408PASS0FAIL, zero skipped/cancelled/todo,
 31235.3803ms, terminal0. Application tree exactly matches integration1a3154f,

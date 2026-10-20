@@ -114,6 +114,16 @@ test('explicit follow tracks peer camera, local selection pauses it, and reconne
     await expect(page.locator('.follow-status')).toContainText(other.user.name);
     await work.send(other.peer.request,'view',{center:124,span:48,sceneLevel:'sequence',strand:'+'});
     await expect.poll(async()=> (await saved())?.view.center).toBe(124);
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.follow-status')).toContainText(other.user.name);
+    await page.keyboard.press('Control+k');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.locator('.follow-status')).toContainText(other.user.name);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.locator('.follow-status').hover();
+    await page.mouse.wheel(0,180);
+    await expect(page.locator('.follow-status')).toContainText(other.user.name);
     await work.send(other.peer.request,'view',{center:120,span:48,sceneLevel:'sequence',strand:'+'});
     await expect.poll(async()=> (await saved())?.view.center).toBe(120);
     const input=await editor(page);

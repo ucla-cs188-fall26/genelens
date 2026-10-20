@@ -1,0 +1,30 @@
+Follow input classification: actual successor verification, 2026-10-20
+
+Production source 26aa03a, plus expanded e2e/v4-compound-recovery.spec.js test.
+No production edits during execution. Earlier unverified checkpoint superseded
+only for the commands and cases recorded here.
+
+Actual production build PASS, 9.58s:
+D:/BioLens-Verification-Archive/build/follow-intent-a956d615ea8f4a2e993a9d643f7fe001/build.log
+index-eL5HN3lH.js / GenomeScene-CJGGXmQ4.js.
+
+Actual two-user production browser case PASS, 8428.956ms, retries0,
+zero skipped/unexpected/flaky, terminal0:
+D:/BioLens-Verification-Archive/captures/follow-intent-9cf71a5e4dc548beb285d20d63366552
+Command: Playwright e2e/v4-compound-recovery.spec.js --grep 'explicit follow tracks'
+--workers=1 --retries=0 --trace=on --reporter=line,json with archived results.
+Tests both layout control paths and keyboard/pointer switching, Tab,
+Ctrl+K command palette opening, Escape closing, wheel over Follow-status chrome,
+and a subsequent peer camera update proving Follow remained live. Retains
+selection interruption, remote camera rejection after pause, and reconnect
+selection-anchor rebasing. Wheel test is chrome, not a dense scrolling-table
+test; pure classifier covers non-viewport versus genomic wheel routing.
+SwiftShader,1440x1000,isolated3115,fresh D: data/TEMP/TMP,explicit originalPython;
+environment restored. Subsequent port inspection: zero listeners.
+
+Actual npm test: 2411PASS0FAIL, zero skipped/cancelled/todo,30395.3493ms,terminal0.
+D:/BioLens-Verification-Archive/node/follow-intent-standard-96f92ae14a024bcbb5a1380f6f17966c/test.log
+Fresh D: TEMP/TMP restored. Existing user screenshot/unrelated changes preserved.
+
+Full semantic pointer-command classification remains incomplete. This is not
+full browser-census, physical performance, scientific or real-provider acceptance.
