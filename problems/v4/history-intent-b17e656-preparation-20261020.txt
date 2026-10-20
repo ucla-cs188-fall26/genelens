@@ -1,0 +1,24 @@
+Committed initialledgerGET intent repair, browser preparation 2026-10-20
+
+Candidateb17e656037dc89e48236e69aa7e8cb2c03f0d8e1 committed/pushed on
+feature/v4-history-inspection-intent; checkoutproblems/v4/history-inspection-intent.
+Root focused10PASS/fullstandard2539PASS evidence in candidate
+problems/v4/history-inspection-intent-root-verification-20261020.txt.
+Root actualcleanstatus before committedbuild91674TERMINAL0,9.44s:
+D:/BioLens-Verification-Archive/node/history-inspection-intent-b17e656-clean-build-341e8e77d49a4284a797fe4ece4abd63/build.log
+Assetsindex-DHnouxj0.js/GenomeScene-B6J9ftHq.js/import-worker-DPtXKm3G.js.
+FreshDtemp/callerTEMP-TMPrestored. No concurrentlyrunning verification.
+
+Originalbrowserprepare55454LIVE for capturehistory-intent17-b17e656-v1,
+generation-recovery17-v1 unchanged17cases/9wholefiles, expectedcensus691/172.
+Both existingarchivecases now assert oldinitialGET cannot replace completedB.
+Originaldeadlines/retries0/traceON/all8OFF/SwiftShader retained. After terminal
+preparation root must hashplan and independentlyaudit pins/identities/cleanup,
+then GO exactpreparedplanSHA. Not browseracceptance until actualterminalaudit.
+
+Latestquiet44 strictnative failure64/72ms retained separately; no reroll/cap/
+thresholdchange or passinglatency claim. Source-only nextcandidate review found
+unused fullDNA dependencyKey construction in AutomaticAnalysis's execution-only
+caller. Separateworktreeproblems/v4/execution-key-only is authorized for source
+implementation/differentialtests, no runtime byagent. Root serializes all actual
+verification. Biologicalpercentage/donorindependence/external/humangatesOPEN.
