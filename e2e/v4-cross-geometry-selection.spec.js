@@ -11,7 +11,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: range owner survives
     const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});expect(response.ok(),await response.text()).toBe(true);work=(await response.json()).workspace;
   }
   await page.addInitScript(({id,userId,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${userId}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${userId}`,JSON.stringify({layout:layout.toLowerCase(),arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{id:work.id,userId:user.id,layout});
-  await page.goto('/');const canvas=page.locator('.scene canvas');await expect(canvas).toHaveAttribute('data-interaction-ready','true');await page.getByRole('button',{name:'Orbit molecule',exact:true}).first().click();
+  await page.goto('/');const canvas=page.locator('.scene canvas');await expect(canvas).toHaveAttribute('data-interaction-ready','true');await page.getByRole('button',{name:'Select DNA in 3D',exact:true}).first().click();
   const inspect=point=>canvas.evaluate((node,point)=>{const detail={point,inspectGeometry:true};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));return detail.snapshot;},point);
   const x=base=>(base-60)/36*22;
   let first;
@@ -37,4 +37,12 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: range owner survives
   await page.mouse.move(screen(first).x,screen(first).y);await page.mouse.down();await page.mouse.move(screen(empty).x,screen(empty).y,{steps:12});await page.mouse.move(screen(last).x,screen(last).y,{steps:12});await page.mouse.up();
   const read=async()=>(await page.request.get(`/api/workspaces/${work.id}`)).json();await expect.poll(async()=>{const state=(await read()).state;return [state.selection?.start,state.selection?.end];}).toEqual([50,69]);
   const after=await read();expect(after.events.filter(event=>event.type==='selection')).toHaveLength(1);expect(after.state.selection).toMatchObject(createAnchor(work.state,{kind:'interval',start:50,end:69,strand:'+'}));expect(after.state.selection.focusOwner).toBe('scene');expect(after.state.sequence).toBe('ACGT'.repeat(30));expect(after.state.view.center).toBe(60);expect(after.state.view.span).toBe(36);const camera=await inspect([0,0,0]);expect(camera.quaternion).toEqual(first.quaternion);expect(camera.position).toEqual(first.position);
+  // The next blank-space drag navigates through actual OrbitControls without
+  // changing the exact DNA selection or requiring an Orbit-tool switch.
+  const blank=screen(empty);await page.mouse.move(blank.x,blank.y);await page.mouse.down();await page.mouse.move(blank.x+65,blank.y+20,{steps:12});await page.mouse.up();
+  await expect.poll(async()=>JSON.stringify((await inspect([0,0,0])).quaternion)).not.toBe(JSON.stringify(camera.quaternion));
+  const navigated=await read();expect(navigated.state.selection).toEqual(after.state.selection);expect(navigated.state.sequence).toBe(after.state.sequence);expect(navigated.state.annotations).toEqual(after.state.annotations);expect(navigated.events.filter(event=>event.type==='selection')).toHaveLength(1);
+  await expect(page.getByRole('button',{name:'Select DNA in 3D',exact:true}).first()).toHaveAttribute('aria-pressed','true');
+  const navigatedCamera=await inspect([0,0,0]);await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout==='Studio'?'Immersive':'Studio',exact:true}).click();
+  const restoredCamera=await inspect([0,0,0]);expect(restoredCamera.quaternion).toEqual(navigatedCamera.quaternion);expect(restoredCamera.position).toEqual(navigatedCamera.position);
 });

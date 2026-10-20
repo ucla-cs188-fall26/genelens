@@ -4,12 +4,16 @@ import {readFile} from 'node:fs/promises';
 import {transform} from 'esbuild';
 import {useSubmissionIdentity} from '../../src/use-submission-identity.js';
 export const nodes=(node,predicate)=>!node||typeof node!=='object'?[]:[...(predicate(node)?[node]:[]),...(node.children||[]).flatMap(child=>nodes(child,predicate))];
-export const text=node=>typeof node==='string'?node:!node||typeof node!=='object'?'':(node.children||[]).map(text).join(' ');
+export const text=node=>typeof node==='string'||typeof node==='number'?String(node):!node||typeof node!=='object'?'':(node.children||[]).map(text).join(' ');
+let mountSerial=0;
 export async function mountedProviderUI(file,props,services,run){
  const url=new URL('../../src/'+file,import.meta.url);let source=await readFile(url,'utf8');
  const state={React,useState,useEffect,useLayoutEffect,useRef,...services};
  state.field=(_id,_panel,_key,initial)=>useState(initial);
- state.useSubmissionIdentity=(...args)=>{const real=useSubmissionIdentity(...args);return {...real,begin:(input,auth)=>{services.begins?.push({input,auth});return real.begin(input,auth);}}; 
+ state.useSubmissionIdentity=(...args)=>{
+  const real=useSubmissionIdentity(...args);
+  return {...real,begin:(input,auth)=>{services.begins?.push({input,auth});return real.begin(input,auth);}};
+ };
  source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
   if(path==='react')return 'const {React,useState,useEffect,useLayoutEffect,useRef}=globalThis.__providerUI;';
   if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
@@ -20,11 +24,20 @@ export async function mountedProviderUI(file,props,services,run){
   return `import ${binding} from ${JSON.stringify(new URL(path,url).href)};`;
  });
  source+='\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};} export function Mounted(props){globalThis.__providerUI.tree='+file.replace('.jsx','')+'(props);return null;}';
- const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'}),module=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
- const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.__providerUI=state;
- const canvas={width:20,height:20},root=createRoot(canvas);
- const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(module.Mounted,props)));};
- const all=predicate=>nodes(state.tree,predicate),find=predicate=>all(predicate)[0];
- try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({all,find,render,state,props:()=>props,act});}
- finally{await act(async()=>root.unmount());delete globalThis.__providerUI;globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+ const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'});
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT,priorUI=globalThis.__providerUI;
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.__providerUI=state;
+ let root;
+ try{
+  // Module-scope destructuring needs the current service owner before import;
+  // a unique fragment prevents another mount reusing that captured owner.
+  const module=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#provider-ui-'+(++mountSerial));
+  const canvas={width:20,height:20};root=createRoot(canvas);
+  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(module.Mounted,props)));};
+  const all=predicate=>nodes(state.tree,predicate),find=predicate=>all(predicate)[0];
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({all,find,render,state,props:()=>props,act});
+ }finally{
+  try{if(root)await act(async()=>root.unmount());}
+  finally{if(priorUI===undefined)delete globalThis.__providerUI;else globalThis.__providerUI=priorUI;if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+ }
 }

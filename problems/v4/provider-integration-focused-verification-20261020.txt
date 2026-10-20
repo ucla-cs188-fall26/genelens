@@ -1,0 +1,28 @@
+Integration focused verification — 2026-10-20
+
+Actual root serialized node --test production-import/mounted subset:
+136PASS0FAIL,0skip/cancel/todo,1604.9185ms.
+D:/BioLens-Verification-Archive/node/provider-integration-focused-f3b31cec7c584dd488d114b4b0dbed6a/test.log
+Includes actual AF3 schema/preparation/readiness/routes/adapter/replay/automatic
+policy checks; mounted AF3/tutorial checks; highlight-tray checks; two actual
+SceneInteraction+three-stdlib OrbitControls selection/navigation cases.
+Fresh archived TEMP/TMP, original Python path, prior environment restored.
+Not a physical DOM/native-browser or real-provider inference certification.
+
+Retained earlier failed focused logs (not relabelled passing):
+provider-integration-focused-15d8d7b7ca2c4d0b8348f9f3a209d5a8:120PASS3FAIL.
+provider-integration-focused-d891d3ac506c4a6c879e591c5ff9936e:121PASS15FAIL.
+provider-integration-focused-b421733e40b942869d207e22c2c6ac71:135PASS1FAIL.
+All under D:/BioLens-Verification-Archive/node/.
+Repairs were test harness only: missing arrow closure, install injected services
+before dynamic import, per-mount module identity/prior-global restoration,
+numeric JSX text preservation and CRLF-safe outside-live-region source assertion.
+Actual capability/consent/replay/scientific assertions were not removed.
+
+Separate original-root IGSR reader15PASS0FAIL83.0402ms:
+D:/BioLens-Verification-Archive/node/igsr-reader-6107a23dd1b5425ba1281e791fa775bc/test.log
+Generated responses only; no actual sample metadata or ancestry acceptance yet.
+
+Full standard npm test session54473 currently live at this checkpoint.
+Build, strengthened native guards and successor full browser acceptance pending.
+Original full browser668PASS6FAIL/audit integrityPASS recorded separately.

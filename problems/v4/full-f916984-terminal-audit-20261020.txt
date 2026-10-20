@@ -1,0 +1,33 @@
+Original full browser census — terminal evidence, 2026-10-20
+
+Runtime f916984a7fb8ec4b3dd635c2823b551ef7a6eb93.
+Capture D:/BioLens-Verification-Archive/captures/full-f916984-674-v1.
+Plan SHA25690fc619f86e6462455dc814dfd5722fca477e49ccd577221d49303dd46aeb69e.
+Original session22889 terminal1: all30partitions launched once, 674cases/166files,
+668PASS6FAIL, no retries. Cleanup recorded zero remaining port listeners/owned
+processes; launcher restored environment. Original failures retained.
+
+Independent ORIGINAL archived auditor, exact-metered-traces, terminal1:
+D:/BioLens-Verification-Archive/audits/full-f916984-complete-4d614e898d4143078351066895d763e9/audit.log
+integrityPASS;2463source/17dist pins; exactdiscovery/partitionmembershipPASS;
+all674identities/singleattemptsPASS; alltraceCRCsPASS; no sourcepinviolations;
+cleanupRecorded=true/allPartitionsLaunched=true. functionalPassed=false and
+launcherPassed=false because of six actual original failed attempts.
+Accounted reads7431081004 bytes; expanded3607871141; ZIPentries56436.
+Recorded ownership sampling is not universal proof of absence of short-lived
+orphans. The audit never killed processes.
+
+Failure classification supported by retained evidence:
+- Two custom genome-highlight cases save[10,21] instead of[10,30]. Real tray
+  reflow changes the viewport during a precomputed native drag. Proposed fixed
+  pre-contact reservation remains to be verified in the integration successor.
+- Four transcript-picking cases stop before scientific picks because an old
+  Focus chooser locator does not match the real Inspect chooser. All three
+  transcript options exist in original retained contexts. dbaea40 changes only
+  that locator; successor scientific picking assertions remain UNRUN.
+
+This report closes the ORIGINAL full-run evidence, not successor acceptance.
+AF3/tutorial/highlight/select-navigation integration must pass fresh focused,
+standard, build and appropriate native verification before merging. Scientific
+ancestry calibration, real-provider inference, strict quiet native latency and
+physical/human acceptance gates remain separate and open.
