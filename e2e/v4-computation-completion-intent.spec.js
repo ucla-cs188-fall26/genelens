@@ -64,13 +64,14 @@ for(const layout of ['Studio','Immersive'])for(const action of ['optimization','
   await page.goto('/');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout.toLowerCase());
   await page.getByRole('button',{name:action==='optimization'?'Optimization studio':'Research prototypes',exact:true}).click();
   await page.getByRole('button',{name:action==='optimization'?'Motif detection':researchProjects.find(([id])=>id===kind)[1],exact:true}).click();
-  const panel=page.locator('.tool-drawer'),editor=panel.locator(action==='optimization'?'#solver-input':'#research-input'),run=panel.getByRole('button',{name:action==='optimization'?'Run optimization':'Run research model',exact:true}),download=panel.getByRole('button',{name:action==='optimization'?'Export solution':'Export research result',exact:true});
+  const panel=page.locator('.tool-drawer'),editor=panel.locator(action==='optimization'?'#solver-input':'#research-input'),run=panel.locator('button.run-solver'),idleName=action==='optimization'?'Run optimization':'Run research model',busyName=action==='optimization'?'Solving…':'Running research model…',download=panel.getByRole('button',{name:action==='optimization'?'Export solution':'Export research result',exact:true});
+  await expect(run).toHaveCount(1);
   const historySummary=panel.locator('summary').filter({hasText:/^Durable computation history/}),history=historySummary.locator('..');await expect(historySummary).toHaveCount(1);
   for(const phase of [0,1]){
-   const originalInput={sequence:initial.sequence,pattern:phase?'CG':'AC',marker:`authorized-original-A-${phase}`};await editor.fill(JSON.stringify(originalInput));await expect(run).toBeEnabled();
+   const originalInput={sequence:initial.sequence,pattern:phase?'CG':'AC',marker:`authorized-original-A-${phase}`};await editor.fill(JSON.stringify(originalInput));await expect(run).toBeEnabled();await expect(run).toHaveAccessibleName(idleName);
    if(phase===1)holdSummaries=true;
    await run.click();
-   if(phase===1){await expect.poll(()=>summaryReadsHeld).toBeGreaterThan(0);expect(posts).toHaveLength(1);await expect(run).toBeDisabled();}
+   if(phase===1){await expect.poll(()=>summaryReadsHeld).toBeGreaterThan(0);expect(posts).toHaveLength(1);await expect(run).toBeDisabled();await expect(run).toHaveAccessibleName(busyName);}
    else await expect.poll(()=>pending.length).toBe(1);
    if(!await history.evaluate(element=>element.open))await historySummary.click();
    await history.locator(':scope > div').filter({hasText:'original-history-B'}).getByRole('button',{name:'Inspect recorded output',exact:true}).click();
@@ -92,7 +93,7 @@ for(const layout of ['Studio','Immersive'])for(const action of ['optimization','
    expect(ack.event.payload.manifest.id).toBe(original.id);expect(ack.event.payload.manifest.inputs).toEqual(originalInput);expect(ack.event.payload.manifest.workspaceId).toBe(id);expect(ack.event.payload.manifest.status).toBe('completed');
    expect(ack.workspace.id).toBe(id);expect(ack.workspace.revision).toBe(ack.event.revision);expect(ack.workspace.state.sequence).toBe(initial.sequence);
    await expect.poll(()=>work.events.filter(event=>event.type===(action==='optimization'?'analysis':'research')&&event.payload.manifest.id===original.id).length).toBe(1);
-   await expect(run).toBeEnabled();
+   await expect(run).toBeEnabled();await expect(run).toHaveAccessibleName(idleName);
    const retained=await exported(page,download);expect(retained.manifest.id).toBe('original-history-B');expect(retained.result).toEqual(baselineOutput);expect(retained.manifest.inputs).toEqual(baselineInput.input);expect(posts).toHaveLength(phase+1);expect(pending).toHaveLength(phase+1);
    const ledger=work.computationRuns.filter(record=>record.id===original.id);expect(ledger).toHaveLength(1);expect(ledger[0].status).toBe('completed');expect(ledger[0].input).toEqual({kind,input:originalInput});expect(ledger[0].output.marker).toBe(originalInput.marker);
    const event=work.events.find(event=>event.type===(action==='optimization'?'analysis':'research')&&event.payload.manifest.id===original.id);expect(event.payload.input).toEqual(originalInput);expect(event.payload.result.marker).toBe(originalInput.marker);expect(event.payload.manifest.inputs).toEqual(originalInput);

@@ -1,0 +1,25 @@
+Source-only test successor: stable computation button ownership
+
+Retained original GO65379 closed1:17PASS4FAIL/21cases,253558.906ms.
+All four new computation-history cases failed because the idle-name locator
+vanished while the actual same button was busy/disabled. Optimization changes
+Run optimization to Solving…; research changes Run research model to
+Running research model…. This is a fixture locator defect, not a passing run.
+
+Independent original final audit closed1: integrity/source2687/dist17,
+identities/attempts/all21traceCRCs/cleanup PASS; functional false.
+Recorded cleanup:0owned,0ports,0reporterrors, environment restored.
+Original evidence remains unchanged:
+D:/BioLens-Verification-Archive/audits/f2e69ae-focused21-final-5b5f18893c834118892bdc95efa742ae/audit.log
+
+Approved successor modifies only e2e/v4-computation-completion-intent.spec.js:
+scope run to the panel's button.run-solver and assert exactly one control;
+assert exact idle accessible name before click and after completion;
+assert disabled AND exact real busy accessible name during held phase1 summary.
+Both layouts/actions/phases, held-summary/no-extra-POST guards, exact original
+HTTP ACK/payload/revision, B selection/export preservation, once-only original
+events/ledger, unchanged DNA and atomic persistence restart checks remain.
+No fake collaboration socket/online state. No deadline or census changes.
+
+All successor tests/discovery/build/browser checks UNRUN by this author.
+No production/science changes, dataset reads, network, or commit performed.
