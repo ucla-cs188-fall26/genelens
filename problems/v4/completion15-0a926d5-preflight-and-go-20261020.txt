@@ -1,0 +1,20 @@
+Completion candidate focused browser verification — 2026-10-20
+
+Runtime: 0a926d54d59a357e9ce5bd7c3c96d47c9d4640a6
+Capture: D:/BioLens-Verification-Archive/captures/completion15-0a926d5-v1
+Plan SHA256: c2caaf7f1b4bd8f68413cecc02e6dd34bb3669a2d7a35280d1d795dfd11fa8c3
+
+Original preparation session38718 terminal0. Actual discovery689cases/171files;
+selected15cases/8files. Preparation receipt records remainingOwned=[], ports0,
+executionFailed=false, launcherExitCode0. Caller TEMP/TMP restored. Periodic
+ownership sampling is not proof of absence of every short-lived orphan.
+
+Independent root auditor preflight terminal0:
+D:/BioLens-Verification-Archive/audits/completion15-0a926d5-preflight-5ca1f0ebdb9244ce9593944965879326/audit.log
+Source2603/dist17 and plan/discovery identities PASS. Accounted read50547104B.
+This is preparation integrity ONLY, not browser/functional/performance/CRC PASS.
+
+Exact prepared plan GO launched original session17491, confirmed live by exec.
+Do not restart due observation timeout. No terminal browser result yet.
+Frozen isolated application remains unchanged. Original failed e3186ad preparation
+and original full-census mixed-recovery/performance failures remain retained.
