@@ -1,0 +1,24 @@
+Original completion15 browser failure — 2026-10-20
+
+Capture completion15-0a926d5-v1, runtime0a926d5. Original session17491 still
+LIVE at observation; no terminal/full-suite verdict yet. No retries/overwrites.
+First four cases advanced without emitted failure. Generation Studio and
+Immersive both FAIL before generation POST: Trained model combobox missing.
+Next case AC43 mixed recovery has begun.
+
+Studio error-context and screenshot retained in original part1 directory:
+v4-generation-lost-ack-Stu-a5787--another-provider-execution
+Screenshot is blank app background. Bounded read of original trace .trace
+entries reveals pageError TypeError Cannot read properties of undefined
+(reading 'toLocaleString'), TrainingPanel compiled22263. Source metrics rendering
+unconditionally calls metrics.trainableParameters.toLocaleString whenever any
+metrics object exists. Fixture supplies metrics:{steps:1}. Other numeric/loss
+formatters similarly assume full metrics. WebSocket fixture auth error is
+separate and is not established as this render crash's cause.
+
+This proves partial metrics crash the rendered panel; it does NOT exercise or
+disprove lost-ACK job reconciliation yet. Do not call generation browser PASS.
+Successor fix requested in isolated generation-recovery-archive checkout:
+finite/missing-field-safe honest unavailable presentation, guarded losses,
+mounted partial/legacy regression, original lost-ACK assertions retained.
+Frozen candidate unchanged; original functional failures remain in accounting.
