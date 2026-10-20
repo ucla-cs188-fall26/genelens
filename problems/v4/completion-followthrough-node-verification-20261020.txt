@@ -1,0 +1,37 @@
+Isolated candidate verification: Node PASS; browser/performance acceptance OPEN
+
+Checkout problems/v4/provider-contract-integration, feature/v4-completion-followthrough.
+Root application remains untouched. Original full81de536 census and audit are
+terminal; no competing verification workload during these candidate runs.
+
+First focused attempt118PASS3FAIL/121 retained:
+D:/BioLens-Verification-Archive/node/completion-followthrough-focused-5268b20547b848a8a6690967009879bc/test.log
+Repairs were test-only: target actual inspection callback rather than preceding
+reauthorization JSX; bind React fragment symbol in capture module; supply actual
+actor and JSON wire normalization in legacy-import fixture. Undefined JSON still
+has an explicit rejection assertion; production validators were not loosened.
+
+Focused successor121PASS0FAIL,0skipped/cancelled/todo,410.761ms:
+D:/BioLens-Verification-Archive/node/completion-followthrough-focused-7bb1ea4c4f294530acb83ba23764752d/test.log
+Complete unchanged npm test2496PASS0FAIL,0skipped/cancelled/todo,30440.6271ms:
+D:/BioLens-Verification-Archive/node/completion-followthrough-standard-59b18e240c834c88a793b7f589a17384/test.log
+Production build terminal0,11.97s, same directory build.log. This was a dirty
+candidate-tree build; final committed clean-source assets still need rebuilding
+and freezing before browser verification. TEMP/TMP fresh D: and restored.
+
+Actual bounded selection comparison terminal0; full output/reference parity
+passed BOTH declared workloads before timings.2500operations,7measured repeats,
+2separate warmup repeats, alternating order, independent readers each sample.
+D:/BioLens-Verification-Archive/node/selection-matching-comparison-f057016903414fedb39bb5e20f17da14/comparison.json
+Median elapsed milliseconds, baseline -> candidate:
+span200 firstread0.0010 ->0.0058; warm2500reads1.8435 ->0.5909.
+span100000 firstread0.0279 ->0.4150; warm2500reads73.1061 ->3.7499.
+Cold index construction costs more; warm repeated matching benefits in this
+generated synchronous Node workload. Additional retained Map memory is NOT
+measured. Small CPU samples quantize to0; that does not mean no CPU work.
+
+Not React/DOM/RAF/GPU/native latency proof, not biological data, not real-server
+durability. Original Studio selection proxy failure and strict native gate remain
+failed/open. Keep the unchanged browser workload/thresholds for acceptance.
+New browser declarations remain UNRUN. Generation corrupt-inventory quarantine
+and full-inventory archival UX remain OPEN; no claim all v4 requirements passed.
