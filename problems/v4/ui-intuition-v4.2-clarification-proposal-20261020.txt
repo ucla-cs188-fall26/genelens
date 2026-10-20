@@ -1,0 +1,133 @@
+BioLens UI intuition follow-through -- v4.2 CLARIFICATION PROPOSAL
+20October2026 PDT | root review required; not promoted specification
+
+1. Authority and scope
+
+Clarifies v4 AUT20/22/23/24/27, sections9.1-9.5 and both-layout parity, together
+with existing biolens-ui-followthrough-review-v4.1.txt sections2/4/6/8. Does not
+replace or relax ANY v4/v3/v2 requirement, numerical target, scientific policy,
+coordinate convention, permission boundary, privacy gate or acceptance test.
+No new scientific workflow, automatic submission or inferred user competence.
+
+Reason for this proposed version is a concrete shared recovery-control source
+bug plus actionable wording implications of the queued completion-intent fix,
+not a request to generate versions without evidence. Root should review before
+promotion. Review remains ongoing; this document is not release acceptance.
+
+2. Evidence classes and source snapshots
+
+SOURCE OBSERVED: queued computation-completion-intent checkout1f0cd5e.
+src/RecoveredComputationRuns.jsx35 enables Refresh recorded status even when
+monitored.monitoringPaused. src/workspace-jobs.js85 intentionally returns the
+cached snapshot without network while userPaused. Therefore the enabled action
+does not perform its named refresh. src/use-original-tool-run-status.js37 tells
+the user to use recorded-status Refresh or resume monitoring after verification
+failure, making the unavailable action particularly confusing in paused state.
+This is source-proven control mismatch, not a measured user study/browser result.
+
+SOURCE REPAIR QUEUED, UNRUN: feature/v4-paused-history-refresh from1f0cd5e.
+Shared history now disables that Refresh and adds adjacent explicit Resume
+guidance while keeping immutable inspection/export available. Mounted actual-
+service regression authored, NOT executed by this reviewer. No native/census
+changes and no automatic resume. Root accepted source review, not runtime proof.
+
+SOURCE OBSERVED ADDITIONAL WORDING GAP, NOT YET AN APPROVED BUGFIX:
+use-history-inspection-intent.js settleOriginalTerminalStatus updates only the
+still-selected original run lifecycle, not scientific payload. The queued
+OptimizationPanel.jsx341-350 may therefore show Run completed with no result,
+then Ready when you are / Review the input, then run the model. ResearchPanel
+272-285 similarly shows terminal status alongside Ready to test a hypothesis.
+This is an understandable safety boundary but an unclear next action: the stored
+output can be explicitly inspected in durable history without another compute.
+The source supports this state after input/navigation intent retires old payload
+publication; it does NOT prove how often people encounter or misunderstand it.
+
+Existing browser/evidence checkpoints in acceptance-matrix-current.txt retain
+their exact source/runtime/fixture scope. Original21GO55726 was live at task
+assignment; no result from it is asserted here. Human intuition/accessibility/
+physical-device observations remain unperformed by this reviewer. No tests,
+builds, browser, network or scientific-data execution during this review.
+
+3. Actionable recovery controls (proposed clarification)
+
+Both layouts show whether monitoring is deliberately paused, automatically
+retrying, stopped after bounded failure, or current. A named Refresh control
+must either perform the declared status read or be visibly unavailable with a
+nearby actionable explanation. It must not silently override the user's pause.
+
+When deliberately paused, preserve the explicit Resume monitoring command and
+explain Resume monitoring to refresh recorded status. Resume changes monitoring
+policy; inspecting/exporting a known immutable record is a separate deliberate
+read and does not resume background polling, cancel a job or submit computation.
+Do not remove these explicit immutable inspection/export paths merely because
+automatic status monitoring is paused. Historical replay remains snapshot-only.
+
+Failure guidance names actual visible control labels and location. Prefer
+Open Durable computation history, then Resume monitoring (when paused) or
+Refresh recorded status (when permitted). Do not tell a user to click a disabled
+or no-op control, imply that a status check reruns the model, or replace a
+specific failure with an unqualified success notification.
+
+4. Unknown outcome, terminal lifecycle and scientific payload
+
+Unknown means the original submission outcome is not established; it is not
+failed, cancelled, safe to discard, or permission to mint a replacement ID.
+Reconcile the original durable identity. A verified completed/failed/cancelled
+ledger status may settle factual lifecycle for exactly that still-selected run
+without copying an old payload into a newer input, result or workspace.
+
+An automatic status-only update must not change the active draft/input, switch
+tools, select another history row, open an old result, frame genomic content,
+steal focus, or imply that original results now apply to changed DNA/parameters.
+Changing actor/workspace/tool/replay/permission retires old owner authority.
+Newer input/inspection/selection intent retires scientific-payload authority.
+These are separate boundaries; a late old result may remain durable without
+owning the active display. Exact source/input/model identity remains binding.
+
+When a verified terminal run has no payload currently displayed, use bounded
+contextual guidance such as Original run completed; its output was not opened
+because your context changed. Use Inspect recorded output in Durable computation
+history. For failed/cancelled use Inspect recorded status, preserving recorded
+error/cancellation semantics. Do not direct this state to Run again as the only
+or default explanation. A deliberate new run remains separate from inspection.
+This wording proposal does not authorize automatic payload restoration or
+reusing old results as scientifically current.
+
+5. Smallest candidate changes and verification checkpoint
+
+P1 queued source correction: shared paused Refresh disable+adjacent Resume text;
+no workspace-job service policy changes. Await root-serialized existing focused
+actual-service/mounted tests, full standard/build, and reviewed native coverage.
+No claim that authored tests pass. Existing frozen census/GO stays unchanged.
+
+P2 root review proposal only: refine empty-result guidance in optimization and
+research when the currently selected immutable run is terminal but its payload
+has not been opened. Use existing durable-history inspect commands/labels,
+without automatic fetch/result promotion or changing run eligibility. Clarify
+why a completion badge and an unchanged draft can coexist. No implementation
+is authorized or made in this note.
+
+Next evidence checkpoint for this dedicated reviewer:
+- Inspect root's original21GO55726 terminal+cleanup+independent audit before
+  describing queued completion-intent behavior as browser verified.
+- Inspect paused-history focused result and current source/runtime identity;
+  retain original failure evidence if any, without adjusting assertions/targets.
+- Revisit actual status-only terminal/no-payload journeys in BOTH layouts using
+  root-approved existing coverage or prospective narrowly reviewed extensions.
+  Keyboard actionable labels and immutable inspection ownership must survive.
+- Record human usability uncertainty separately; no passing automation or
+  reviewer preference substitutes for original eight-user formative pilot.
+
+6. Unchanged open gates
+
+No v4/v3/v2 requirement is removed or declared complete. Original full successor
+functional/integrity evidence, AC42 actual declared-device/workload native
+latency/frame targets, AC43 resource/failure evidence, physical/touch/accessibility
+coverage and required human pilot retain original criteria. Scientific donor/
+reference/assembly/allele/permission/calibration validation and legitimate live
+provider access/execution/interpretation remain separate open gates. Source
+review, mocked providers, synthetic fixtures and test totals do not close them.
+
+This proposal changes only a new problems/v4 review note. Frozen production,
+paused-refresh candidate, scientific inputs and current verification artifacts
+are untouched. No automatic spec rewrite or new acceptance threshold.

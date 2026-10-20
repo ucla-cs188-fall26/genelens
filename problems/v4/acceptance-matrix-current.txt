@@ -5,6 +5,14 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Completion-intent1f0cd5e original21GO55726TERMINAL1:17PASS4FAIL287365.19ms,
+all4newcases stop at invalid live-collaboration footer assertion in HTTP-only
+fixture. Final13909 integrity/source2680dist17/identity/attempt/CRC/recordedcleanup
+PASS, functional/launcherFAIL retained. Actual0owned/0ports/envrestored.
+Sourcefix467000a fullunit2553PASS38893.2532ms/build26.36s; clean1f0build9.59s.
+TEST-only exactnativeHTTPACK successor reviewed, UNRUN. Paused-history-refresh
+separatefocused16PASS2979.312ms, standard/build running; no browser claim.
+New reviewed v4.2 clarification draft preserves all original requirements/gates.
 Normal7f6faa9 originalfull76990 TERMINAL0:691PASS0FAIL/172files/30partitions,
 no retries. Independentfinal95658TERMINAL0:source2675/dist17/coverage/identity/
 attempts/alltraceCRCs/functional/launcher/recordedcleanupPASS. Actual0owned/0ports,

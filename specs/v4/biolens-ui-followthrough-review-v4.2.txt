@@ -1,0 +1,115 @@
+BioLens UI follow-through review -- recovery and result-ownership clarification
+Version4.2 draft |20October2026 PDT
+
+1. Authority
+
+This addendum supplements version4.0 and the version4.1 clarification draft.
+Every AUT01-27, LAY01-10, AC01-44 and inherited v3/v2 requirement remains binding.
+No numerical target, scientific policy, coordinate convention, permission,
+privacy condition or acceptance gate changes. This is an implementation/wording
+clarification, not release acceptance or a new scientific workflow.
+
+Authority: v4 AUT20/22/23/24/27, sections9.1-9.5 and both-layout parity;
+v4.1 sections2/4/6/8. Original specifications take precedence over any reading
+that would weaken their requirements. Preserve historical evidence unchanged.
+
+2. Monitoring controls must describe the action they can perform
+
+Distinguish deliberate monitoring pause, bounded automatic retry, stopped retry,
+and current status. A control named Refresh recorded status either performs
+that status read or is visibly unavailable with an actionable explanation.
+It must not silently override a deliberate pause or imply a cached read was
+a fresh provider observation.
+
+While deliberately paused, disable that Refresh and show adjacent guidance:
+Resume monitoring to refresh recorded status. Keep the explicit Resume monitoring
+command. Inspection and export of known immutable records remain separate
+deliberate reads and must not resume background polling, cancel jobs, refund
+budgets, submit computation, or restore scientific applicability.
+
+Failure guidance uses actual visible labels and location: open Durable computation
+history, then Resume monitoring when paused or Refresh recorded status when
+permitted. Historical replay remains snapshot-only. Do not recommend an enabled
+no-op, a disabled control without explanation, or a new submission to discover
+the outcome of an existing request.
+
+3. Lifecycle status is not the displayed scientific result
+
+Unknown outcome is not failed, cancelled, safely discarded, or authorization
+for a replacement request ID. Reconcile the original durable identity.
+Verified completed/failed/cancelled status may settle lifecycle metadata of
+exactly the still-selected original run without restoring its scientific output.
+Verify account, workspace, action, provider, module, original input and hash.
+
+Separate execution authorization from presentation authority. A deliberate
+authorized original run may complete and remain durable after the user selects
+another result or changes input. Its old payload must not replace the newer
+displayed result, draft, source mapping, selection or export. Actor/workspace/
+tool/replay/permission changes retire old owner authority; newer deliberate
+input/inspection retires payload authority. Do not infer a new current owner
+from an old callback after an ABA transition.
+
+Automatic status reconciliation does not choose another history row, open an
+old result, move the camera, take keyboard focus or change active scientific
+inputs. Resume/Refresh reconcile known IDs, not resubmit scientific work.
+
+4. Terminal run with no displayed payload needs a clear next action
+
+If a selected run is verified terminal but its output is not currently open,
+explain this state rather than presenting only a first-run invitation.
+For completed runs with retrievable recorded output, direct the user to Inspect
+recorded output in Durable computation history. For failed/cancelled runs,
+direct to Inspect recorded status and preserve error/cancellation semantics.
+If output availability is unknown, say so rather than promise a result exists.
+
+Explain that context/intent changes can prevent automatic opening while the
+original run remains recorded. Do not claim changed DNA or parameters are now
+scientifically supported. A deliberate new run remains distinct from inspection.
+No automatic payload promotion, new fetch, execution eligibility change or
+provider consent is authorized by this wording clarification.
+
+5. Current evidence and limitations
+
+Source-observed on queued1f0cd5e: Refresh recorded status remains enabled while
+the shared service deliberately returns cached state under userPaused. A
+separate paused-history-refresh source candidate disables it and adds guidance;
+its authored mounted-service test is still UNRUN at draft time.
+
+Source-observed wording gap on that candidate: optimization/research can show
+terminal run status beside first-run empty-result text after payload intent was
+retired. Section4 clarifies the recovery path; it is not an assertion that human
+users have evaluated this state or that a repair has passed runtime verification.
+
+Frozen7f6faa9 full browser:691PASS/172files/30partitions; independent source/build,
+identities/attempts/traceCRC/functional/recorded-cleanup audit PASS. That evidence
+does NOT verify later completion-intent or paused-history changes.
+Original completion-intent21 run on1f0cd5e:17PASS4FAIL; all four new cases reached
+an invalid all-changes-saved footer expectation in an HTTP-only controlled fixture
+without a live collaboration socket. Original evidence is retained. The required
+successor must verify exact native original-operation HTTP ACK, identity, input,
+revision, durable persistence and newer-result preservation; no fake online flag,
+deadline relaxation or relabeling original failures. Final audit is separate.
+
+Native latency, resource/device/physical-input/accessibility coverage, original
+at-least-eight-user usability pilot, scientific donor/reference/assembly/allele/
+permissions/calibration validation and legitimate live-provider acceptance retain
+their original criteria and open status. Synthetic data, controlled providers,
+source reviews, spec drafts and test totals cannot substitute for those gates.
+
+6. Ongoing independent review
+
+Keep separate parallelism/remaining-work and UI-intuition evaluation roles active
+through implementation and verification. Reassess after substantive evidence or
+integration changes; reviewers may wait for that evidence without inventing work.
+Maintain explicit owner/dependency maps and distinguish safe parallel source work
+from root-serialized actual tests/builds/browser/science/measurement/audits.
+
+Issue new numbered clarification drafts for substantive findings, retain earlier
+versions, and record source/runtime identity and evidence strength. Root review
+precedes promotion/integration; merely creating a specification does not implement
+or verify it. Never move acceptance goalposts to match a passing subset.
+
+Basis: problems/v4/ui-intuition-v4.2-clarification-proposal-20261020.txt and
+problems/v4/independent-remaining-work-parallelization-review-20261020.txt.
+This version was reviewed against source and retained failure context, not a
+new browser execution or human usability study.

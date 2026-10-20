@@ -1,0 +1,145 @@
+Independent remaining-work / owner-dependency map — 2026-10-20
+
+SOURCE-ONLY ongoing reviewer checkpoint. This document alone is authored here;
+no test/build/discovery/browser/process/scientific/data/network job was run.
+Authority: original v4 sections1,11,12 (including inherited v2/v3 obligations),
+v4.1 clarification sections1–3, acceptance-matrix-current.txt and named evidence.
+Latest active-job state below is supplied by root, not an independent process
+poll or an assertion of terminal acceptance. No claim idle reviewers are active.
+
+Current evidence boundary
+-------------------------
+Full7f6faa9 original76990 and independent95658 terminal/audit PASS:691cases,
+172files, source2675/dist17, original attempts/trace CRCs, ownership0/ports0 and
+environment restored. This is a substantial current functional baseline, not
+complete v4 acceptance (full-7f6faa9-691-terminal-20261020.txt).
+Completion1f0cd5e browser21 original55726 remains active at root's checkpoint,
+with four new-case footer assertion failures reported. Their retained failures
+must survive final audit; source review/fixture correction cannot make that
+original attempt PASS. No assumption that all later checks were reached.
+Paused-history-refresh is a separate source-ready UNRUN worktree from1f0cd5e.
+HGDP prefix driver merged;11 synthetic parser tests passed. No actual donor,
+source assembly, cohort, genotype acquisition, fitting or CAL/TEST approval.
+Quiet44 original83327 strict FAIL: Studio keys64/Immersive72ms, conservative
+upper68/76; all40 observed, no errors/fallbackGET, genuine IrisXeD3D11. Later7f
+execution-only reader is not covered by that failed native measurement.
+3670 phase collection remains partial:47 dropped renders beyond unchanged1000
+cap, despite complete retained timeline. Do not relabel or reroll it.
+
+Priority / owner / next concrete deliverable / dependency
+-------------------------------------------------------
+P0 Root verification owner: finish original55726 then exact profile/identity/
+attempt/CRC/source/cleanup audit. Record which assertions actually ran and
+classify each footer failure against current source/retained page context.
+If purely stale copy/locator, author narrow successor fixture preserving exact
+ID/input/source/late-completion/no-resubmit assertions. No deadline/force-click
+changes. Root alone runs corrected focused native21 on a fresh reviewed build.
+Genuine wait: original browser ownership must be terminal/clean before tests,
+builds, native reruns, profile audits that root places in the serialized lane.
+
+P0 UI implementation/evaluation owner (ui_followthrough, as assigned by root):
+review paused-history-refresh source/tests now, especially immutable inspect/
+export while monitoring is stopped and explicit Resume versus no-op Refresh.
+No browser needed for this source review. Root later executes its real mounted
+service tests, reviews overlap with completion-intent source, then chooses one
+integrated verification boundary. Do not patch the frozen1f0 runtime or claim
+this UNRUN fix is covered by7f's full census.
+
+P1 AC42 performance owner/root plus independent source reviewer: finalize pure
+review of reusable quiet-native launcher/fingerprint now. It preserves exact
+original40/firstkey/<50 upper-bound gate, actual GPU/viewport/ACK/all8OFF and
+same-measured-source no-reroll, including index.html. Root tests infrastructure
+only after current runtime cleanup, pins one genuinely changed intended
+candidate and existing clean build, then separately reviews prepared receipt
+and authorizes ONE quiet capture. Do not optimize speculatively while its
+candidate has no quiet result. Native strict, DOM/RAF proxy, physical presented
+frames and minimum hardware remain distinct gates; full691 functional PASS
+does not discharge any missing performance evidence. Record actual current
+proxy report before treating historical143/151 failure as latest7f outcome.
+
+P1 Scientific source/admission owner (root-assigned science reviewer): prepare
+an exact authority/dependency checklist for next meaningful scientific action,
+not another general transport supervisor. Review existing prefix parser/alias
+metadata contracts and earlier cohort-shortage/donor independence evidence;
+identify precisely which retained source facts remain unknown. No parsing real
+genotypes or initiating jobs now. Existing admission-remaining-verification-
+review-20261020.txt lists specific generated negative/fault seams; reconcile
+their current root evidence before scheduling only genuinely missing proofs.
+Those proofs cannot grant TRAIN_PANEL_PLAN_SHA256 or approve a cohort. Donor
+identity/relatedness/build/allele/permission/source gates precede TRAIN fitting;
+CAL follows TRAIN-only fitting; sealed TEST follows calibrated thresholds.
+No ancestry percentages or guessed individual consent from project prose.
+
+P1 External provider acceptance owner/root with user: make the concrete AF3
+deployment/input/credentials/version/capability/consent checklist executable
+once an actual configured provider is available. Source/API contract and
+fixtures can be reviewed concurrently; do not invent an available endpoint,
+submit private sequences, buy resources or call unsupported labels proof.
+Dependency is real configuration/user authority, not another local green test.
+
+P1 Human/physical acceptance owner/user with root: retain a ready pilot/device
+matrix and identify participants/devices/assistive technology still needed.
+Original section12.3 requires >=8 users,90% unaided core completion,zero wrong
+locus/strand commits/lost drafts,median ease>=5/7 and scope/sample/freshness/
+prediction understanding. Agents cannot substitute as participants. Human IME,
+touch/stylus/AT and physical/minimum-device checks need actual environments and
+consented coordination. Do not fabricate stronger statistical guarantees or
+declare all-day heap proof beyond the finite stated AC43 workload.
+
+What can actually proceed concurrently
+-------------------------------------
+Root's ONE execution lane: tests/build/discovery/browser/native diagnostic/
+benchmark/scientific processes, capture lifecycle and heavy archive audit are
+serialized by explicit standing user/root policy. New worktrees do not make
+competing execution safe. Source approval does not imply execution approval.
+
+Non-overlapping source-only work CAN proceed now: UI source/retained-small-
+context evaluation; this independent requirement/dependency review; scientific
+authority/source-contract gap review without dataset reads; pure tests or
+docs authoring explicitly assigned to isolated owners. Actual code edits still
+need scoped root assignment and must avoid frozen trees/shared-file overlap.
+These source activities need not wait for the current browser to terminate.
+
+Do not create busywork: root integration/census footer fixes should not compete
+with a new speculative architecture or another requirements version. Parallel
+review outputs should name evidence, one bounded deliverable and a real owner.
+Existing historical worktrees are evidence/development boundaries, not twelve
+independent tasks that all need to be kept modifying source simultaneously.
+
+Reviewer cadence / next evidence checkpoint requested
+------------------------------------------------------
+This reviewer remains dedicated to source-only remaining-work/parallelism,
+not implementation dispatch. Root requested bounded30-second evidence checks;
+send deltas only for material integration/evidence/authority changes, otherwise
+wait without repeating conclusions. Next requested checkpoint: original55726
+terminal counts + exact failed assertion/context + cleanup/audit outcome;
+paused-refresh root review/verification state; chosen successor commit/build;
+then quiet prepared/GO/result or an explicit scientific/human authority update.
+Update this map at those boundaries; retain prior failed evidence and never
+infer a pass from elapsed time, a source-ready branch, or an idle reviewer.
+
+Material checkpoint — original55726 terminal (root-reported, subsequently
+audited13909; no reviewer execution)
+-----------------------------------------------------------------------
+Original21:17PASS4FAIL/287365.19ms, all four new cases stopped at footer assertion
+expecting “all changes saved” while actual offline page said “Collaboration
+reconnecting”. Final audit integrity/source2680/dist17/identity/attempts/trace
+CRCs/recorded cleanup PASS; functionalfalse/launcherfalse because browserexit1.
+Counts3225entries/178099871expanded bytes/646256454read bytes. Original audit:
+D:/BioLens-Verification-Archive/audits/computation-intent21-final-1bb93b51ffa746cf8780fcf3bd170e1b/audit.log
+
+P0 dependency now released: original browser/cleanup terminal. Root serial lane
+next verifies paused-history candidate. Separate author owns test-only exact
+HTTP-ACK fixture correction (not a production save-status “fix”): preserve
+scientific/late-result/no-resubmit assertions and verify actual ACK rather than
+requiring an online-collaboration footer from an intentionally offline fixture.
+The four cases remain failed until fresh complete successor execution passes.
+Source review of that narrow correction and remaining-gate preparation can run
+concurrently; no other agent launches tests/build/browser/science. Root chooses
+the reviewed integrated successor/focused21 boundary after paused tests, then
+its current functional census boundary. No automatic same-build native reroll.
+
+Traceability maintenance: isolated completion checkpoint already records
+original90381 standard2553PASS/build26.36s as PRECOMMIT evidence. Matrix’s older
+“standard/build pending” line is stale; root accepted updating it alongside the
+terminal checkpoint. Do not promote that run into an unrecorded clean1f0 build.
