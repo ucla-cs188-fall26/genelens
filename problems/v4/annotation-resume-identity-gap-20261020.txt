@@ -1,0 +1,30 @@
+AUT01 source-confirmed gap on ebd4b1e; not runtime acceptance.
+Spec requires resume through target identity/revision and unresolved prior context
+for removed targets. recoverResumeTarget currently maps selected saved endpoints
+through edit arithmetic, but never resolves inspectionTarget.annotationId against
+current canonical annotations. Relocation/removal events therefore do not govern
+resume selection identity. Canonical inspector/focus resolves later, so this is
+not evidence of stale mutation authorization.
+
+Approved bounded repair: shared session-resume + targeted tests, reuse shared
+resolveAnnotationInspection. Refuse malformed/foreign/removed/deleted identity,
+preserve priorContext, restore canonical current selection meaning. Preserve
+independent camera and native range identities rather than blindly recentering
+or reselecting DNA when only an inspected annotation moved. Explicitly cover
+moved interval/boundary, removal/deleted target, reference/foreign source and
+unrelated camera/range. No new state store, user-choice inference or DNA command.
+Implementation and runtime verification pending; no completion inferred from
+old resume tests or earlier full preparation. UI first-character repair proceeds
+separately in editor/App files; root serializes all actual tests/builds.
+
+Successor implemented and root source-reviewed: shared canonical resolver checks
+historical/current annotation identity; selected record rebuilt only from current
+canonical annotation and deliberate source/display fields. Prior picked metadata
+cannot leak stale reference/domain hints. No binding marker exists for annotation
+to camera/native range, so they retain independent operation-aware mapping.
+Six new test declarations cover parameterized interval/boundary and failure cases.
+Root actual focused five-file resume suite:26PASS0FAIL220.4246ms,
+zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/node/annotation-resume-b95b8e0119a9486f891be9e5664b9ef2/test.log
+No successor full standard/build/browser pass yet. These26 do not establish
+the still-in-progress first-character workflow or any scientific acceptance.

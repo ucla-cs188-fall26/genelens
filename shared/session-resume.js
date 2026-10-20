@@ -1,6 +1,7 @@
 import {applyAction, mapSelectionAfterEdit, replay} from './model.js';
 import {sequenceRevision} from './coordinate-model.js';
 import {recordReferenceAnchor} from './record-reference-anchor.js';
+import {resolveAnnotationInspection} from './annotation-inspection.js';
 
 /** Private presentation recovery only: never emits a document command. */
 export function recoverResumeTarget(saved, workspace) {
@@ -16,7 +17,18 @@ export function recoverResumeTarget(saved, workspace) {
     if(state.genome!==saved.genome||state.chrom!==saved.chrom||saved.start!==undefined&&saved.start!==state.start||saved.sequenceRevision&&saved.sequenceRevision!==sequenceRevision(state).id)return unresolved('Saved target source or sequence revision does not match recorded history.');
     if(saved.revision!==workspace.revision&&!saved.sequenceRevision)return unresolved('Legacy target lacks a sequence revision needed for safe remapping.');
     let range=saved.range?{...saved.range,kind:saved.range.start===saved.range.end?'boundary':'interval',domain:'project'}:null;
-    const selected=saved.selected;
+    let selected=saved.selected,annotationInspection=null;
+    const annotationRecord=inspection=>{
+      return {...structuredClone(inspection.annotation),name:inspection.annotation.label||inspection.annotation.kind,inspectionTarget:structuredClone(saved.selected.inspectionTarget),domain:inspection.domain,genome:inspection.assembly,chrom:inspection.contig,start:inspection.domain==='reference'?inspection.start:state.start+inspection.start,end:inspection.domain==='reference'?inspection.end:state.start+inspection.end};
+    };
+    if(selected?.inspectionTarget){
+      const identity=selected.inspectionTarget;
+      if(identity.type!=='saved-annotation'||identity.workspaceId!==workspace.id||typeof identity.annotationId!=='string'||!identity.annotationId)return unresolved('Saved annotation identity is malformed or belongs to another workspace.');
+      const original=resolveAnnotationInspection(selected,{workspaceId:workspace.id,documentState:state});
+      annotationInspection=resolveAnnotationInspection(selected,{workspaceId:workspace.id,documentState:workspace.state});
+      if(original?.status!=='active'||annotationInspection?.status!=='active')return unresolved(annotationInspection?.reason||original?.reason||'The saved annotation is unavailable.');
+      selected=annotationRecord(original);
+    }
     const referenceAnchor=recordReferenceAnchor(selected);
     const reference=selected?.domain==='reference'||selected?.anchor?.domain==='reference'||selected?.anchor?.coordinateDomain==='reference'||!!referenceAnchor;
     if(reference&&selected?.anchor&&!referenceAnchor)return unresolved('Selected reference anchor is invalid; its immutable coordinates need review.');
@@ -27,7 +39,7 @@ export function recoverResumeTarget(saved, workspace) {
     const projectedReference=referenceAnchor&&selected?.anchor?.coordinateDomain==='reference'&&!saved.browseLocation&&referenceAnchor.assembly===state.genome&&referenceAnchor.contig===state.chrom&&selected.start>=state.start&&selected.end<=state.start+state.sequence.length;
     const independentReference=!!referenceAnchor&&!projectedReference;
     let rangeRecovery=null;
-    let target=selected&&(!reference||projectedReference)?{start:selected.start-state.start,end:selected.end-state.start,kind:selected.start===selected.end?'boundary':'interval',domain:'project'}:null;
+    let target=selected&&!annotationInspection&&(!reference||projectedReference)?{start:selected.start-state.start,end:selected.end-state.start,kind:selected.start===selected.end?'boundary':'interval',domain:'project'}:null;
     const valid=t=>!t||Number.isSafeInteger(t.start)&&Number.isSafeInteger(t.end)&&t.start>=0&&t.end>=t.start&&t.end<=state.sequence.length;
     if(!valid(range)&&independentReference){range=null;rangeRecovery={status:'unresolved',reason:'Prior working range is outside its recorded sequence.'};}
     if(!valid(range)||!valid(target))return unresolved('Saved project target is outside its recorded sequence.');
@@ -54,7 +66,11 @@ export function recoverResumeTarget(saved, workspace) {
     if(focal)view.center=state.start+focal.start+fraction;
     // References are immutable coordinates. Project feature metadata is retained
     // as prior context, not re-certified scientific evidence for an edited locus.
-    const mappedSelected=selected?reference&&!projectedReference?structuredClone(selected):{...structuredClone(selected),start:state.start+target.start,end:state.start+target.end,...(projectedReference?{displayAnchor:target,referenceAnchor}:{anchor:target}),resumeMapping:{status:later.some(e=>e.type==='edit'||e.type==='batch')?'mapped':'unchanged',priorRevision:saved.sequenceRevision,revision:sequenceRevision(state).id}}:null;
+    // Camera focus and native range have their own biological identities. The
+    // saved schema does not bind either to an inspected annotation, even when
+    // their coordinates happen to coincide. Only the inspected record follows
+    // the canonical annotation identity, including its boundary/segment shape.
+    const mappedSelected=annotationInspection?annotationRecord(annotationInspection):selected?reference&&!projectedReference?structuredClone(selected):{...structuredClone(selected),start:state.start+target.start,end:state.start+target.end,...(projectedReference?{displayAnchor:target,referenceAnchor}:{anchor:target}),resumeMapping:{status:later.some(e=>e.type==='edit'||e.type==='batch')?'mapped':'unchanged',priorRevision:saved.sequenceRevision,revision:sequenceRevision(state).id}}:null;
     return {status:'resolved',range:range?{start:range.start,end:range.end}:null,...(rangeRecovery?{rangeRecovery}:{}),selected:mappedSelected,view,priorContext};
   } catch { return unresolved('The saved target could not be mapped through recorded events.'); }
 }
