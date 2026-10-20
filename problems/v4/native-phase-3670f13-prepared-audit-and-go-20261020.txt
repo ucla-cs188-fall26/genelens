@@ -1,0 +1,31 @@
+Native diagnostic exact prepared audit/GO — 2026-10-20
+
+Original preparation2380 TERMINAL0, no browser/server launched; caller restored.
+D:/BioLens-Verification-Archive/audits/native-phase-3670f13-prepare-8c693ba05e0b407a81d3805255e91f83/prepare.log
+Prepared receipt exactSHA256
+2cab25f24c5845ba8c71c24cbe5580499769cfd3c4c5af020b8ed4c277edf99d
+Capture D:/BioLens-Verification-Archive/captures/v4-phasetimeline-recovery-3670f13-v1
+
+Root independent read-only check actual snapshot612source rawSHA,17assets bytes/
+SHA,4dependencyfile SHA, both discovery rawSHA and actual enabled691/172 census,
+originalfull691 exactID/file/title parity, one nativecasead88e689b34069b9e431-
+88a34731c91305ca36b7, exact owned dependencyjunction target allPASS. Root inspected
+metadata path identity and originalsource measurementdiff separately. Environment
+compactACK/forward/nativeGPU, only phase+timeline+phaseTimeline3switches1, other5
+off/null; no legacyACK override. Plan/rootbuild/source identities remain3670.
+owned_command returns only after supervisor asserts its private jobactive0 or
+throws; preparation does not retain separate successful supervisor JSON receipts.
+Thus cleanup proof is controlflow+terminal0, not invented per-job receipt files.
+
+Root separately authorizes CAPTURE_PREPARED_SHA256 only exactreceipt above.
+Original GO79417 confirmedLIVE; no second capture/retry/benchmark permitted by
+this approval. Await terminal/cleanup and all original completeness checks.
+All40/firstkey,1000rendercap,timeline20MiB remain unchanged. Any overflow/device/
+missingoperation must be rejected and preserved. This is baseline diagnostic,
+NOT lateste003quietacceptance, compositor or minimumhardware certification.
+Root operational authority edits remain uncommitted; reset5fieldsNone afterward.
+
+Separate refreshfix firstfocused33PASS3harnessFAIL/36 retained; whitespace-only
+buttonlookup repair yields actual36PASS0FAIL433.5125ms:
+D:/BioLens-Verification-Archive/node/generation-history-refresh-focused-successor-9a270ddbca014d6791ef338bb3224b00/test.log
+Fullstandard/build/browser for refreshfix pending; no competingruntime during GO.
