@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+57a5651 focused69 TERMINAL1:67PASS2FAIL (both cross-geometry native observer).
+Independent final integrity/source2734dist17/all69identities+attempts/traceCRCs/
+recordedcleanupPASS; functionalfalse/reportErrors[]/launcherfalse. Original
+attempt retained. Fresh TEST-ONLY observer successorc571c57 committed and clean
+built25.02s; fullunit39206/PREP33917 currentlyLIVE, no newbrowseracceptance.
+Native/provider/science/human gates remain OPEN. See existing contact note.
 Separate USER-approved5GiB audit63111 TERMINAL1: complete retained integrity
 PASS for source2722/dist17/all695identities+attempts/all695traceCRCs/all30
 partitions and recordedcleanup. FunctionalFAIL remains EXACT12cases; original
