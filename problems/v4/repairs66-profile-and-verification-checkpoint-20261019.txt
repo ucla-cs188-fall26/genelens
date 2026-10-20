@@ -26,3 +26,28 @@ raw pin preflight and separate exact-hash archived-launcher GO. Current selected
 Application/JS tests remain unchanged from integrated75b0562 suite2127PASS.
 Only verification tooling/docs changed after that verified application source.
 Root must verify build embeds actual committed lineage; do not borrow old assets.
+
+Actual clean build session99027 terminal0:2492modules,25.84s. Embedded revision
+c737342326ff1d517355397c625bbdceebe31c1f,sourceDirtyfalse,410sourcefiles,
+sourceTreeSha256 af5c0b905cb4f71fe4486e76f9edba980bd8e20a8727618c4f8ccf103e590e99.
+Root gitdiff verifies application/JS tests byte-identical to full-Node75b0562.
+Build stdout evidence node/post-repairs60-build-c737342/stdout.txt SHA
+EA89A3ACCEB7971A377CAA0FF28A48DF835DA6283790DA347CFBD387F83E74A1.
+index-DUEoXam3.js SHA
+94A1F02217A00B45A55DD3DEDFC0B7B48DE7EB1EE4158E962ED06A254FF9275F;
+GenomeScene-D685RxmH.js SHA
+BC81403B10D557063C40904F43150E7C4000F6D1FD7834E3940991CA7BF3FEF7;
+import-worker-CVr_ISi_.js SHA
+31A3CCE0F88F34BF839AC173DD22084B55F503BCD58F451CB3F8CE761AE190BB.
+
+Separate PrepareOnly issued; session24655 confirmed live. Capture
+D:/BioLens-Verification-Archive/captures/repairs66-c737342-v1.
+Worktree launcher rawSHA checked before invocation:
+CD410BFBEE695BB2F388FBDAE2C4FDEDC26F900A70D6C4D0996AA1DCF1DD97F9.
+No preparation terminal, plan SHA review or browser GO yet. Observe this SAME
+handle; timeout is not terminal and never grounds for restarting/overwriting.
+After actual successful preparation, independently recheck all rawpins/manifests/
+IDs/settings, exact archived launcher bytes and reviewed plan hash before GO.
+Current original60 remains48PASS12FAIL; none of these source/build receipts
+retroactively changes it. Next complete666 regression and all inherited gates
+remain required after repairs stabilize.
