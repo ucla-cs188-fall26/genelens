@@ -1621,6 +1621,11 @@ AC40 AUT13/22 I/D — Dependency reuse does not bypass binding/source currency:
 AC41 AUT20/24 I/D — Stale proposal cannot apply; separate construct explicit:
   v4-proposals, exactly one valid edit with no implicit scientific rerun.
 AC42 AUT22/26 LAY05 OPEN — Latest strict native acknowledgment gate still fails.
+  Current frozen81de536/app0dbd831 schema100 proxy also FAILS Studio selection:
+  143/151 RAF callback intervals within33ms=0.9470198675496688, below0.95.
+  All100 operations were observed without protocol errors; that functional
+  success is not proxy-budget acceptance. See
+  full-81de536-selection-proxy-budget-20261020.txt and original partition08 log.
   Historical schema proxy passes cover only their declared workloads. The frozen
   fb65e12 full census part7 functional timing protocol passed, but its separate
   proxy-budget check FAILED: Studio edit RAF fraction294/310=0.9483870967741935
