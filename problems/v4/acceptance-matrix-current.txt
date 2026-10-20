@@ -5,6 +5,20 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Separate USER-approved5GiB audit63111 TERMINAL1: complete retained integrity
+PASS for source2722/dist17/all695identities+attempts/all695traceCRCs/all30
+partitions and recordedcleanup. FunctionalFAIL remains EXACT12cases; original
+4GiB audit rejection retained. Expanded4421602464/read7052873858bytes within
+explicit5GiB expansion/original8GiB read limits. No assertions/deadlines/retries/
+performance thresholds changed. See full695 preparation note for exact log.
+Corrected TEST-ONLY contact candidate57a5651 full2577unitPASS0FAIL/build18.34s;
+fresh selected69/16wholefiles preparation42888 TERMINAL0 and independent
+preflightPASS, source2734/dist17/full695173. Exactplan
+93fcf865fffa276639645a3e1e085bffabad353d737269d067cac8d526000001.
+Original focusedGO47171 confirmed browserLIVE, no final browser result yet.
+Prior2b1313d focusedGO41898 TERMINAL1:53PASS16FAIL, complete independent
+integrity auditPASS, functionalFAIL. Candidate57a not merged; native/science/
+provider/hardware/human gates remain OPEN. Chronological checkpoints follow.
 Original full695 completed all30, observed12functional failures, loggedGO_EXIT1;
 launcherowned0/ports0/envrestored. Finalaudit EXIT2 after26complete partitions:
 pins/discoveryPASS, unchanged8GiB readcap exceeded; full declared expansion
