@@ -41,6 +41,17 @@ all original content hash/schema/inventory/discovery checks remain unchanged.
 Pure tests add valid path selection and missing/relative/reparse refusal before
 plan/capture, plus switched prepared metadata path rejection. All UNRUN.
 
+Authored inert publish-native-phase-3670f13-inputs.ps1 (UNRUN): reads original
+focused plan/discovery and existing clean-build log; verifies current physical
+17asset dist bytes/hashes against original pins, clean runtime source closure
+equal to immutable3670 AND exact HEAD3670, actual691/172
+enabled discovery and native fixture blob. Only read-only git commands allowed.
+Creates exclusive new authority-inputs directory with CreateNew inventory/plan;
+refuses existing output/capture and reparses, retains partial failure evidence.
+Pins current three launcher source files; prints paths/hashes, no authority writes
+or launch/discovery/build/Python/scientific runtime certification. Historical
+receipt/discovery remain in place and are referred to by their exact paths.
+
 Historical c2f9dd5 diagnostic remains rejected: 1023 render attempts exceed the
 unchanged 1000 cap. No replay, reset, sampling, cap increase or first-key omission.
 Source support cannot guarantee current render count. A future overflow must

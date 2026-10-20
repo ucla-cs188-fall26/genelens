@@ -1,0 +1,23 @@
+Native diagnostic prerequisite metadata publication — 2026-10-20
+
+Root inspected publisher source completely; actual publisherTERMINAL0, metadata
+ONLY, no build/discovery/preparation/server/browser/science or authority changes.
+D:/BioLens-Verification-Archive/audits/native-phase-3670f13-metadata-publication-bf379dbad9e3446a942b37e832172a56/publication.log
+StrictHEAD3670/cleanruntime/existingdist17pins/actual691/172discovery verified.
+Fresh exclusive metadata folder preserves historicalv1 receipts:
+D:/BioLens-Verification-Archive/native-phase-3670f13-authority-inputs-v1
+inventory.json SHA256fe3107b7bbcb60a09bbc7b5c564a4cf2363a9b97bf11d07f3b5e7f10e9ee5639
+plan.json SHA256ccd624ca17564315cb48456f0cade53d99b4edcbd20f75aa4d20644e01f920b9
+Actual existing cleanbuild log SHA256
+dff651444ba6356564822678d82740318f4ab070945c328b12ca99855158c260
+Actual existing full691/172discovery SHA256
+a17d212888169191696b99b66763a26d30c7ebd5e3a8c33dbe91b5acd0960b92
+Original paths are literal in committed publisher; buildreceipt not fabricated.
+
+All5native-phase-authority fields remainNone. Metadata is not preparation/GO
+approval or timing acceptance. Root must independently review plan/inventory/
+source/prerequisite receipts then separately authorize exactprep andpreparedGO.
+This is baseline3670 diagnostic, NOT lateste003quietacceptance. Preserve all40/
+firstkey/unchanged1000rendercap. Historical1023renderrejection remains invalid;
+another overflow must be retained/rejected, never sampled/relabelledPASS.
+Currente003browser originalGO57239 is live; no competingnative launched.

@@ -1,5 +1,12 @@
 Generation history successor frozen verification — 2026-10-20
 
+LATEST original94936TERMINAL0:actual691/172full,17selected,2619source/17dist,
+preparation0owned0ports/envrestored. ExactplanSHA256
+bc3ed3c2accbf6444e938cc7f8e4719029ad85627aae6050a8b38816041c6c41
+IndependentpreflightPASS:
+D:/BioLens-Verification-Archive/audits/generation-history17-e003a7f-preflight-e834f8f9501f48bebe0cad5addeb28b9/audit.log
+Originalexactplan GO57239confirmedLIVE; no terminalbrowserclaim yet.
+
 Committed/pushed feature/v4-generation-history-followthrough:
 e003a7f32b142fa6886087ddc89071c0b5e9debe
 Separate checkout underproblems/v4; clean gitstatus before finalbuild.
