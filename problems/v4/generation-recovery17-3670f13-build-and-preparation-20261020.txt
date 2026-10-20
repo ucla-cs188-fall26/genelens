@@ -1,0 +1,22 @@
+Generation recovery candidate frozen verification — 2026-10-20
+
+Committed/pushed branchfeature/v4-generation-recovery-archive:
+3670f13a539d89575483073679cc47dd3fffe5d8
+All application/newtests/profile source committed; clean gitstatus before build.
+Actual clean-source production buildPASS9.44s:
+D:/BioLens-Verification-Archive/node/generation-recovery-3670f13-clean-build-5c58092d7ab042b4890e23151d76d7b0/build.log
+Entryindex-8KQkhcIP.js, sceneGenomeScene-D9PLXH-n.js,
+importworkerimport-worker-_CY4ygXw.js,17assets. CallerDtemp restored.
+Earlier complete2519PASS0FAIL and dirtybuild9.48PASS are independently scoped
+in generation-recovery-first-focused-20261020.txt; no new browser claim.
+
+Actual root profile217purechecksPASS and independentauditor18testsPASS0.018s:
+D:/BioLens-Verification-Archive/audits/generation-recovery-auditor-and-profile-7b8b4d763fba4a69b6be2911bc442cd8
+No test runner/browser was executed by source agents.
+
+Original preparation57080 launched and confirmedLIVE for unique capture
+generation-recovery17-3670f13-v1, profilegeneration-recovery17-v1.
+Expectedfull691cases/172files and17selected/9wholefiles are predeclared only;
+actual discovery/plan/cleanup/preflight/GO not yet observed. Re-poll same handle,
+never restart solely due observationtimeout. Frozen checkout remains clean.
+Historical original13PASS2FAIL generation browser and proxy100PASS retained.
