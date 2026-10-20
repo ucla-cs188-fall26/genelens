@@ -1,0 +1,51 @@
+Remaining AUT08/AUT12/AUT14 gaps from read-only review, 2026-10-20
+
+Full683 original census5281 remains LIVE. No source/runtime edits or new tests
+executed for these findings; frozen application scope remains identical81de536.
+
+1. Deleted annotation import/restoration validation
+shared/import-format.js validates deletedAnnotations as array/length only;
+the detailed annotation interval/anchor/sketch loop visits activeannotations.
+server/workspace-document-routes.js accepts legacy no-events project imports
+after validation; there is no history replay comparison for an empty eventlist.
+shared/model.js restoreAnnotation retrieves a tombstone and copies it to active
+annotations without current-target validation when no replacementanchor given.
+Only mappingStatus deleted-target forces explicit reanchoring.
+Consequently a malformed/foreign/out-of-bounds record can pass the deleted
+collection and then be promoted unchanged. This is source-supported, not yet a
+runtime reproduction in this review.
+
+Related normal-workflow source concern: edit maps active annotations only;
+existing deletedAnnotations are retained unchanged. Plain restoring a previously
+deleted note after an intervening insertion/deletion can therefore use historical
+offsets/anchor data without current stable-identity resolution. Must distinguish
+valid historical tombstones from malformed imports; do NOT reject all historical
+coordinates, clamp offsets, or invent source mappings merely to pass tests.
+
+Next proof/repair: validate deleted-record structure/identity at import, preserve
+legitimate deleted targets for explicit reanchor, and resolve original target
+against current stable base identities before ordinary restoration. If it cannot
+be resolved safely, show explicit unresolved/reanchor state rather than guessing.
+Tests must cover installed legacy-import route, malformed/foreigntombstones,
+delete/edit/restore with surviving exact identities, true deletedtarget, and valid
+project/reference restoration preserving metadata. No successor tests run yet.
+
+2. ORF candidate frame and uncertain termination are not exposed
+AUT14 requires overlapping candidates/uncertain ends; AC14 requires frame.
+shared/local-orfs.js emits frame1..3,geneticCode,partial,uncertainEnd,circuitLimit.
+src/AutomaticAnalysis.jsx ResultList shows offsets,strand,genericpartial and
+origin-wrap segments but not per-candidate frame/termination cause. Selection
+spreads result fields top-level; WorkspaceInspector renders selected.details,
+not these top-level ORF fields. Global policy/code controls do not identify each
+candidate's reading frame or distinguish an ambiguous triplet from a boundary.
+
+Bounded repair: expose ORF-specific per-candidate frame/genetic-code identity
+and observed-stop,ambiguous-triplet,sequence-boundary,circular-circuit-limit
+termination disclosure, preserving enumeration,coordinates,strand and selection.
+Tests should use actual computed all-three-frame,ATGAAANNNTAA,ATGAAA and circular
+no-stop fixtures in both layout presentations. Do not call candidate predictions
+annotatedgenes or experimentally verified translation products.
+
+These findings refine remaining implementation scope, not new requirements or
+claims that the frozen full census has failed. Current pass counts prove only
+the exercised workload; fullv4 and scientific/performance/externalgates stayOPEN.
