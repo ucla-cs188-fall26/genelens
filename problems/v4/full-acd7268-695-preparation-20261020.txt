@@ -70,3 +70,22 @@ Retained partition08/report.json and browser-stdout.log. Official independent
 local-feedback budget CLI audit deferred until full execution terminal; no
 competing audit runtime. Functional exits do not close these proxy conditions,
 strict native17018ba latency failure, physical presentation or minimumhardware.
+
+Further original-run checkpoint: partitions09 through14 exited0; partition13
+reported19PASS and partition14 reported20PASS. Partition15 browser output
+reports26PASS4FAIL in the existing30-case v4-gesture-matrix.spec.js. Failures:
+Studio and Immersive selection, each release and lostcapture, line35 expected
+one new selection event but received0 through original20s deadline. Retained
+partition15/browser-stdout.log, report and attempt artifacts remain authority.
+This brings observed functional failures to eight; final census/audit pending.
+
+Root source inspection: ordinary selection starts at unverified canvas-center
+minus65px at span36, while pin/freehand use explicit placement tools. Exact
+visible-DNA contact is a fixture hypothesis, not a runtime diagnosis or PASS.
+Selection cancellation cases also need actual-contact prerequisites to avoid
+vacuous coverage. Source-only author assigned the combined isolated worktree's
+existing gesture-matrix file; preserve all30 cases, deadlines, queued-layout,
+release/lostcapture/cancel, exact event ownership and unchanged DNA assertions.
+No production fallback or retry of this original partition is authorized.
+Current visible34 excludes this whole30-case file; focused scope must be
+reviewed prospectively before successor preparation. All new changes UNRUN.
