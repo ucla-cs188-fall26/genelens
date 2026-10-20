@@ -19,10 +19,18 @@ D:/BioLens-Verification-Archive/audits/quiet-native44-publication-c4271328ecdd44
 Plan D:/BioLens-Verification-Archive/native-quiet44-authority-inputs-v1/plan.json
 SHA256fa29b525e684cc08401c071cec3e394ed16a67edd11cd6924663a4c3f9c1f3b9
 
-Actual prepare-only original37756LIVE at this checkpoint. No browser/native
-workload launched. Before GO root must independently review preparedreceipt,
-source/dist/dependency/manifest/environment and per-jobcleanup evidence. Separate
-preparedSHA required; no authorityconstant changed. All8OFF/traceOFF/retries0,
+Actual prepare-only original37756TERMINAL0; no browser/native workload in prep.
+D:/BioLens-Verification-Archive/audits/quiet-native44-prepare-816fd093d1a9472eb005cb2f8f1112c8/prepare.log
+Root independent PowerShell audit actual616source rawSHA/gitBlob against one
+gitls-tree,17asset bytes/SHA,4dependency hashes,691exactfullcase identities and
+original native1IDad88e689b34069b9e431-88a34731c91305ca36b7 PASS. Both owned
+discovery receipts exit0/notimedout/0activeowned/callerTEMP-TMPunchanged.
+Actual snapshot Junction resolves exactphysicalrootnode_modules. All8switches
+and obsoleteACKaliasnull; compactACK/forward/nativeGPU verified in receipt.
+PreparedSHA1da97d591e5f17742d9f8f2c4e61f4fdaf4d64ed31b87bc65533a6e10455e015
+Root GO original83327LIVE after exactaudit; no competing verification launched.
+No native result yet. Separate preparedSHA required; no authorityconstant changed.
+All8OFF/traceOFF/retries0,
 compactACK/forward/nativeGPU1440x1000dpr1, original40/firstkey/calibrations and
 strict<50 upperquantizationbound retained. Functionalpass never masks budgetfail.
 No schema100 auto-followon, samebuildreroll, physical/minhardware/wholev4 claim.
