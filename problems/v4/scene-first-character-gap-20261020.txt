@@ -1,0 +1,38 @@
+AUT09 / AC09 requirement gap, confirmed by source review on ebd4b1e.
+No successor implementation or runtime acceptance at this checkpoint.
+
+Spec v4 section4 AUT09 requires an exact editable selection with scene keyboard
+ownership to open/focus the editing lens and preserve the first valid character.
+App viewport key handler only opens the context menu. Global workspace keyboard
+handles shortcuts; SceneInteraction key handler handles cancellation and pin/text
+placement. Nucleotide input currently exists only in the already focused native
+InlineSequenceEditor textarea. selectRange opens lens only for span<=180 and
+non-highlight tool. Therefore an exact editable target at larger span with closed
+editor has no scene-to-first-character path. Current textarea-only typing tests
+do not establish this handoff. AC09 remains incomplete despite older I/D row.
+
+Required repair after current preparation terminates:
+Use actual scene keyboard ownership and source-verified editable native target;
+capture a source/selection/actor-owned character, reveal existing editor, focus
+it, consume through existing commit/retention/preview/queue path exactly once.
+No synthetic DOM input, parallel direct edit path, reference-to-project offset
+guessing, or loss of first character. Keep modifiers/text/control/IME/modal,
+history/viewer/reference and annotation gesture guards. Preserve strand,
+full-range replacement versus zero-boundary insertion, failure recovery and
+original transaction safeguards. Test immediate subsequent typing and stale
+handoff retirement as well as one-character success. Ambiguous N versus panel
+shortcut requires scene+editable-target priority, not global shortcut takeover.
+
+Full672 ebd4b1e capture53949 remains preparation-only. Let same handle finish,
+retain it without browser GO, implement this confirmed missing requirement,
+then build/freeze a new complete successor for the full browser run. This avoids
+spending a full browser run on a known-incomplete implementation. No result is
+claimed for unlaunched cases, and no earlier capture or failure is overwritten.
+
+Same53949 now TERMINAL0 with cleanup0listeners/0knownowned/environmentrestored.
+Archived original full auditor preflight PASS2453source17dist,30partitions,
+672cases165files, exact plan and manifests. No browserGO issued. Preparation
+remains retained unlaunched, not a cancellation/failure or a native pass.
+Source implementation and new both-layout browser cases approved after that
+terminal evidence. New census may grow; derive actual count at discovery rather
+than withholding missing feature tests merely to retain an old672 inventory.

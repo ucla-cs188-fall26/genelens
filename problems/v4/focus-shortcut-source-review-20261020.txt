@@ -74,3 +74,27 @@ D:/BioLens-Verification-Archive/node/selection-focus-full-e32cd2b8f55e42a3b557a7
 Seven new coupled F cases plus one earlier dock-offset case account for the
 standard census increase from2277 to2285. Existing native census unchanged.
 Production build and full successor native672 remain unverified here.
+
+Runtime ebd4b1e4cb74085c0c713518ec0c658aab3018ab committed/pushed.
+Postcommit production build PASS9.42s:
+index-BXK-Fjq1.js / GenomeScene-B-puw9le.js / import-worker-CVr_ISi_.js.
+Log D:/BioLens-Verification-Archive/build/selection-focus-ebd4b1e-5c273a33e7264e2682a18f701c2225a3/build.log
+Fresh FULL672/165 preparation53949 started with exact git-archived launcher:
+D:/BioLens-Verification-Archive/launchers/full-ebd4b1e-33a5c4f2e3374e1c8708a2e5581c571e/problems/v4/run-full-census-frozen.ps1
+Capture full-ebd4b1e-672-v1. Preparation-only, no server/browser authorized yet.
+Poll same53949; independent archived preflight must pass before separate pinned
+Prepared GO. Original deadlines/retries/settings unchanged. Prior full520354f
+and focused b05 failures remain retained, not retried or overwritten.
+
+Same preparation53949 TERMINAL0:672cases165files,30partitions,
+2453source17dist,cleanup0listeners/0knownowned/environmentrestored.
+Independent original archived full auditor preflight TERMINAL0:
+preparationIntegrityPASS/allDiscoveryAndPartitionsPASS/sourcePinViolations[],
+preparationCleanupRecordedtrue,51564012 accountedreadbytes.
+PlanSHA7439354b319f02858ad75e2f69cf072f0229b83fb5bfa16662f512eccb4cc3d9
+Log D:/BioLens-Verification-Archive/audits/full-ebd4b1e-preflight-7374715e080c467f8a1990a22868bd4a/preflight.log
+No browserGO issued. Capture retained UNLAUNCHED intentionally: source review
+confirmed missing AUT09 scene-first-character behavior before full launch.
+Implement that actual required behavior before a new full successor capture;
+this prepared older source is not accepted runtime/browser evidence. See
+scene-first-character-gap-20261020.txt. Runtime execution now idle.
