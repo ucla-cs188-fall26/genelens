@@ -1,0 +1,31 @@
+Frozen full census: functional results and performance are separate gates
+
+Capture: D:/BioLens-Verification-Archive/captures/full-81de536-683-v1
+Runtime81de536456ed4055846cf340c22f67e13e31702e; application0dbd831.
+Evidence: partition08/browser-stdout.log, retained AUT42_RESULT JSON.
+Read-only inspection of the original result; no successor workload or retry.
+
+100 operations observed; protocolFailures0, errors0, unexpected0;
+instrumented=false. Browser case functionally passed. Performance budget FAIL:
+Studio selection had143/151 RAF callback intervals within33ms
+(fraction0.9470198675496688), below the required0.95. Eight intervals were slow.
+Do not round the fraction into acceptance or treat functional PASS as gate PASS.
+
+Studio edit20: feedbackp95=34.399999998509884ms,321RAF,within33 fraction1.
+Studio selection10:151RAF,within33 fraction0.9470198675496688.
+Studio layout10:160RAF,fraction1; pan10:157RAF,fraction1.
+Immersive edit20:feedbackp95=28.100000001490116ms,319RAF,fraction1.
+Immersive selection10:159RAF,fraction1; layout10:161RAF,fraction1;
+pan10:153RAF,fraction1. No operation timeouts.
+
+Scope: HeadlessChrome156.0.8078.4, SwiftShader Vulkan,1440x1000,dpr1,
+20cores/16GB. Strict mocked HTTP legacy-full-snapshot transport, not real-server
+or disk persistence. Warm five-profile JASPAR preset,100kb alternating edit/
+restoration,499900windows. Feedback is identity-matched committed-ready DOM,
+not compositor presentation; RAF callback timing is not presented-frame timing.
+Native Event Timing and minimum-hardware certification are separate, still open.
+
+Same original session5281 subsequently reports partitions01-11 functional
+247PASS0FAIL (181through08 plus22each09,10,11). Run is still active, not a
+terminal census acceptance. Final original archived integrity/trace/cleanup
+audit remains required after terminal completion. New isolated fixes are UNRUN.

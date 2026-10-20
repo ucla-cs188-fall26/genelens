@@ -5,6 +5,11 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Frozen full81de536: partitions01-11 report247 functional PASS0FAIL; original
+session5281 remains active. Partition08 AUT42 independently FAILS Studio
+selection RAF budget:143/151 within33ms=0.9470198675496688, below0.95.
+Functional browser PASS does not close performance acceptance. See
+full-81de536-selection-proxy-budget-20261020.txt for original evidence/scope.
 Same full683/168 GO5281 now emitted actual original LAUNCH30partitions after
 pin revalidation; partition1 helper38620 LIVE22cases5files. No terminal result
 yet. Exact execution-started receipt14:08:17.8040710Z; source remains frozen.
