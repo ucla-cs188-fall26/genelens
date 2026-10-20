@@ -27,3 +27,23 @@ sixfocusedPASS, combined12PASS after deterministic preexisting test barrier
 repair, full2568PASS37427.4809ms/build11.08s. Failure artifacts retained in its
 own checkpoint. Candidate not integrated, no browser or latency proof for it.
 Native performance/science/provider/hardware/physicalinput/human gates OPEN.
+
+Live execution checkpoint: original42805 still active. Partition1 exit0,
+22PASS; partition2 exit0. Partition3 exit1:18PASS1FAIL. Retained firstfailure
+e2e/helix-highlights.spec.js:19 expects selection after ordinary click at exact
+canvas center in span500 helix. Selection remains undefined through original
+20s assertion deadline. Screenshot, error context and trace retained under
+partition03/attempt1/helix-highlights-ordinary--e3425-Ctrl-click-explicitly-zooms/.
+partition03/browser-stdout.log and report.json retain exact outcome.
+Part03 cleanup receipt remainingOwned[]/ports0/reportingFailureCount0.
+No retry; partition4 confirmed live. Full census is NOT all-green; remaining
+partitions and final exact identity/trace/cleanup audit still required.
+
+Source-only follow-up hypothesis, not runtime proof: even sampled helix bonds
+may leave canvas center blank; new4.3 exact initial geometry gate intentionally
+rejects mathematical-plane-only selection. Author/reviewer must distinguish
+obsolete test contact from genuine missing selectable DNA. Any successor must
+use ray-verified actual DNA and native pointers, preserve original highlight/
+Ctrl-zoom/base/source/deadline assertions and three-case census. No broad
+picking fallback or gate relaxation authorized. Combined3cb candidate remains
+unverified; prospective test repair is not acceptance of this failed attempt.
