@@ -47,3 +47,26 @@ use ray-verified actual DNA and native pointers, preserve original highlight/
 Ctrl-zoom/base/source/deadline assertions and three-case census. No broad
 picking fallback or gate relaxation authorized. Combined3cb candidate remains
 unverified; prospective test repair is not acceptance of this failed attempt.
+
+Later live checkpoint: partition4 exit1/21PASS3FAIL, all in existing
+spec2-immersive.spec.js:34 (initial ordinary drag never opens local lens),
+:138 (same unverified drag leaves evidence card open), :174 (initial drag
+never opens lens before endpoint assertions). All use canvas-center +/-65px
+without proving actual DNA contact; source-only successors are under review.
+Their downstream checks remain unproved by these failed attempts. Combined
+four known functional failures retained; no retry of any original partition.
+Partitions5/6/7/8 exited0, with6 and8 reporting24PASS each; partition9 live.
+
+Separate partition08 schema2 benchmark observation is NOT budget acceptance.
+Read-only decoded local-feedback-observation attachment:100operations,
+scientific0/errors[]/unexpected[]/protocolFailures[], functional24PASS. Its
+reported budgetFailures list has five entries:
+- Studio pan: fewer than95% RAF callback intervals within33ms.
+- Immersive edit: fewer than95% RAF callback intervals within33ms.
+- Immersive selection: fewer than95% RAF callback intervals within33ms.
+- Immersive layout: complete attributable RAF windows required.
+- Immersive pan: fewer than95% RAF callback intervals within33ms.
+Retained partition08/report.json and browser-stdout.log. Official independent
+local-feedback budget CLI audit deferred until full execution terminal; no
+competing audit runtime. Functional exits do not close these proxy conditions,
+strict native17018ba latency failure, physical presentation or minimumhardware.
