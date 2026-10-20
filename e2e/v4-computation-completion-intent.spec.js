@@ -76,9 +76,23 @@ for(const layout of ['Studio','Immersive'])for(const action of ['optimization','
    await history.locator(':scope > div').filter({hasText:'original-history-B'}).getByRole('button',{name:'Inspect recorded output',exact:true}).click();
    const selected=await exported(page,download);expect(selected.manifest.id).toBe('original-history-B');expect(selected.result).toEqual(baselineOutput);expect(selected.manifest.inputs).toEqual(baselineInput.input);
    if(phase===1){holdSummaries=false;releaseSummaries();await expect.poll(()=>pending.length).toBe(2);}
-   const original=pending[phase];expect(original.input).toEqual({kind,input:originalInput});expect(work.computationRuns.find(record=>record.id===original.id).status).toBe('running');original.release();
+   const original=pending[phase];expect(original.input).toEqual({kind,input:originalInput});expect(work.computationRuns.find(record=>record.id===original.id).status).toBe('running');
+   // Controlled HTTP/persistence does not emulate a collaboration socket. An
+   // exact operation ACK, not the online-only footer, proves this save finished.
+   const eventType=action==='optimization'?'analysis':'research';
+   const acknowledged=page.waitForResponse(response=>{
+    const request=response.request();if(request.method()!=='POST'||new URL(request.url()).pathname!==`/api/workspaces/${id}/events`)return false;
+    const body=request.postDataJSON();return body.type===eventType&&body.payload?.manifest?.id===original.id;
+   });
+   original.release();
+   const response=await acknowledged;expect(await response.finished()).toBeNull();expect(response.ok(),await response.text()).toBeTruthy();
+   const submitted=response.request().postDataJSON(),ack=await response.json();
+   expect(ack.event.id).toBe(submitted.id);expect(ack.event.type).toBe(eventType);expect(ack.event.userId).toBe(user.id);expect(ack.event.revision).toBe(submitted.revision+1);
+   expect(ack.event.payload.input).toEqual(originalInput);expect(ack.event.payload.result).toEqual({status:'completed',marker:originalInput.marker,metrics:{fixture:'Controlled original A'},explanation:'Controlled fixture, not biological validation.'});
+   expect(ack.event.payload.manifest.id).toBe(original.id);expect(ack.event.payload.manifest.inputs).toEqual(originalInput);expect(ack.event.payload.manifest.workspaceId).toBe(id);expect(ack.event.payload.manifest.status).toBe('completed');
+   expect(ack.workspace.id).toBe(id);expect(ack.workspace.revision).toBe(ack.event.revision);expect(ack.workspace.state.sequence).toBe(initial.sequence);
    await expect.poll(()=>work.events.filter(event=>event.type===(action==='optimization'?'analysis':'research')&&event.payload.manifest.id===original.id).length).toBe(1);
-   await expect(run).toBeEnabled();await expect(page.locator('.save-state')).toContainText('all changes saved');
+   await expect(run).toBeEnabled();
    const retained=await exported(page,download);expect(retained.manifest.id).toBe('original-history-B');expect(retained.result).toEqual(baselineOutput);expect(retained.manifest.inputs).toEqual(baselineInput.input);expect(posts).toHaveLength(phase+1);expect(pending).toHaveLength(phase+1);
    const ledger=work.computationRuns.filter(record=>record.id===original.id);expect(ledger).toHaveLength(1);expect(ledger[0].status).toBe('completed');expect(ledger[0].input).toEqual({kind,input:originalInput});expect(ledger[0].output.marker).toBe(originalInput.marker);
    const event=work.events.find(event=>event.type===(action==='optimization'?'analysis':'research')&&event.payload.manifest.id===original.id);expect(event.payload.input).toEqual(originalInput);expect(event.payload.result.marker).toBe(originalInput.marker);expect(event.payload.manifest.inputs).toEqual(originalInput);

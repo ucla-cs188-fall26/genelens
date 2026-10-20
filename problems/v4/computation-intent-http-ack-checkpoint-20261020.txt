@@ -1,0 +1,25 @@
+Original computation-intent21 and TEST-only ACK successor, 2026-10-20.
+Original1f0cd5ef79bf7d0274009706937807bab016642e capture
+D:/BioLens-Verification-Archive/captures/computation-intent21-1f0cd5e-v1
+Original55726TERMINAL1:17PASS4FAIL/287365.19ms,0skip/flaky/retries.
+All4new cases fail same invalid footer expectation: all changes saved requires
+live collaboration socket; controlled HTTP-only fake workspace instead correctly
+shows Collaboration reconnecting. No production save failure established by it.
+The incomplete late-completion/native assertions are not claimed as passed.
+
+Independent final13909TERMINAL1: integrityPASS/source2680dist17/identities/
+singleattempts/alltraceCRC/recordedcleanupPASS; functionalfalse/launcherfalse
+(browserexit1). Actual0owned/0ports/reportingFailureCount0/envrestored.
+3225entries/178099871expanded/646256454accountedreadbytes. Original evidence
+retained unchanged, including all4failure contexts/traces.
+Audit D:/BioLens-Verification-Archive/audits/computation-intent21-final-1bb93b51ffa746cf8780fcf3bd170e1b/audit.log
+
+Root-reviewed TEST-only successor: before releasing original A, register exact
+native POST response waiter for original analysis/research event and runID;
+assert HTTP finished/ok, original submitted operationID, event type/user/revision,
+exact original input/output/manifest, workspace/revision and unchanged DNA.
+Replaces only invalid collaboration-online footer claim. Existing B export/
+selection/input, runenabled, exactly-one event/provider/ledger and actual atomic
+persistence reload assertions unchanged. Original90s/default wait limits and
+fourcases/onefile/full695/173 scope unchanged. No production edits/fakeWS.
+Successor native execution/build remain pending; no acceptance claim yet.
