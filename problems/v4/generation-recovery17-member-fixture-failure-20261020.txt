@@ -1,0 +1,19 @@
+Original generation-recovery17 partial observation — 2026-10-20
+
+Frozen3670f13, original GO54938 remainsLIVE; no terminal/full17 verdict yet.
+Original capture generation-recovery17-3670f13-v1 browserstdout records first6
+cases advanced withoutfailure, including both original lostgenerationACK cases.
+New archive Studio/Immersive cases7/8 FAIL before page workflow at initialsave:
+Error Invalid committed workspace members, server/workspace-summary.js8.
+Browser now proceeds to mixedrecovery case9. Do not infer finalrunPASS.
+
+Cause directly matches fixture source: work.members=[user] is publicDTO shape,
+but createWorkspacePersistence validates canonical members as stringIDs. This
+fixture actually exercises persistence unlike the older in-memory lostACK2.
+Production validator correctly rejects object members. Keep original traces,
+contexts and screenshots under part1 archivecase6c622 / archivecase18b5b dirs.
+
+Successor-only fixture correction requested in generation-history-followthrough:
+canonical members:[user.id], public read DTO member materialization separately.
+No validator relaxation, no provider execution/coverage claim for failedsetup,
+and no edits to the frozen current checkout. Original17 continues withoutretry.
