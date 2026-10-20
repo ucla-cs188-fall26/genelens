@@ -5,6 +5,71 @@ import {createRoot} from '@react-three/fiber';
 import {useEvidenceTracks} from '../src/useEvidenceTracks.js';
 import {EvidenceCache} from '../shared/evidence-cache.js';
 
+async function transportFixture(run){
+ const originals={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT,cacheSet:EvidenceCache.prototype.set};
+ const timers=new Map(),requests=[],cached=[];let current,next=0;
+ const intent={id:'transport',source:'UCSC',kind:'signal'};
+ let props={owner:'one',state:{tracks:[],trackIntents:[intent],overlays:{}},location:{genome:'hg38',chrom:'chr1',size:1024},view:{center:512,span:1024}};
+ const canvas={width:20,height:20},root=createRoot(canvas);
+ function Harness(){current=useEvidenceTracks(props.state,props.location,props.view,true,props.owner);return null;}
+ const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
+ const fire=async delay=>{const item=[...timers].find(([,timer])=>timer.delay===delay);assert.ok(item,`timer ${delay} exists`);timers.delete(item[0]);await act(async()=>item[1].callback());};
+ const respond=async(request,{status=200,body,network=false}={})=>act(async()=>{
+  request.done=true;
+  if(network){request.reject(TypeError('offline'));return;}
+  request.resolve({ok:status<400,status,headers:{get:()=>null},json:async()=>body??(status>=400?{error:'temporary transport failure'}:{id:intent.id,status:'complete',sourceVersion:'v1',features:[{id:'observed',start:500,end:501,value:2}],completeness:{complete:true}})});
+ });
+ try{
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  globalThis.fetch=(url,options)=>new Promise((resolve,reject)=>requests.push({url,options,resolve,reject,done:false}));
+  globalThis.setTimeout=(callback,delay,...args)=>{if(![100,500,1000].includes(delay))return originals.setTimeout(callback,delay,...args);const id={transportTimer:++next};timers.set(id,{delay,callback:()=>callback(...args)});return id;};
+  globalThis.clearTimeout=id=>timers.delete(id)||originals.clearTimeout(id);
+  EvidenceCache.prototype.set=function(key,value){cached.push({key,value});return originals.cacheSet.call(this,key,value);};
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  await render({});await fire(100);
+  await run({get current(){return current;},get props(){return props;},requests,timers,cached,render,fire,respond});
+ }finally{
+  await act(async()=>root.unmount());assert.equal(timers.size,0,'all evidence debounce/backoff timers retired');
+  EvidenceCache.prototype.set=originals.cacheSet;globalThis.fetch=originals.fetch;globalThis.setTimeout=originals.setTimeout;globalThis.clearTimeout=originals.clearTimeout;
+  if(originals.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=originals.act;
+ }
+}
+
+for(const network of [true,false])test(`mounted evidence automatically recovers ${network?'network':'HTTP503'} failure and retains observed rows`,()=>transportFixture(async f=>{
+ await f.respond(f.requests[0]);assert.equal(f.current.tracks[0].status,'complete');const rows=f.current.tracks[0].features;
+ await act(async()=>f.current.retry('transport'));await f.fire(100);
+ await f.respond(f.requests[1],{network,status:503});assert.equal(f.current.tracks[0].status,'retrying');assert.deepEqual(f.current.tracks[0].features,rows);
+ await f.fire(500);assert.equal(f.requests.length,3);await f.respond(f.requests[2]);
+ assert.equal(f.current.tracks[0].status,'complete');assert.equal(f.current.tracks[0].completeness.complete,true);
+ assert.equal(f.props.state.trackIntents.length,1);assert.deepEqual(f.props.state.overlays,{});
+}));
+
+test('mounted evidence stops after its finite transient retry budget',()=>transportFixture(async f=>{
+ await f.respond(f.requests[0],{status:503});assert.equal(f.current.tracks[0].status,'retrying');
+ await f.fire(500);await f.respond(f.requests[1],{status:503});await f.fire(1000);await f.respond(f.requests[2],{status:503});
+ assert.equal(f.requests.length,3);assert.equal(f.current.tracks[0].status,'failed');assert.equal(f.current.tracks[0].completeness.complete,false);assert.equal(f.timers.size,0);
+}));
+
+for(const status of [400,401,403,404,200])test(`mounted evidence never retries ${status===200?'invalid successful records':status}`,()=>transportFixture(async f=>{
+ await f.respond(f.requests[0],{status,...(status===200?{body:{features:'invalid'}}:{})});
+ assert.equal(f.requests.length,1);assert.equal(f.current.tracks[0].status,'failed');assert.equal(f.timers.size,0);assert.equal(f.cached.length,0);
+}));
+
+test('mounted cancellation during backoff retires timer and blocks a previously queued retry',()=>transportFixture(async f=>{
+ await f.respond(f.requests[0],{status:503});const retired=[...f.timers.values()].find(timer=>timer.delay===500).callback;
+ await act(async()=>f.current.cancel('transport'));assert.equal(f.current.tracks[0].status,'cancelled');assert.equal(f.timers.size,0);
+ await act(async()=>retired());assert.equal(f.requests.length,1);assert.equal(f.cached.length,0);
+}));
+
+for(const change of ['owner','source'])test(`mounted ${change} change retires backoff and rejects stale in-flight cache admission`,()=>transportFixture(async f=>{
+ await f.respond(f.requests[0],{status:503});const retired=[...f.timers.values()].find(timer=>timer.delay===500).callback;
+ await f.render(change==='owner'?{owner:'two'}:{state:{...f.props.state,trackIntents:[{...f.props.state.trackIntents[0],sourceVersion:'v2'}]}});
+ await act(async()=>retired());assert.equal(f.requests.length,1);await f.fire(100);assert.equal(f.requests.length,2);
+ const old=f.requests[1];await f.render({owner:'third'});assert.equal(old.options.signal.aborted,true);
+ await f.respond(old);assert.equal(f.cached.length,0,'obsolete result never enters dormant cache');assert.deepEqual(f.current.tracks[0].features,[]);
+ await f.fire(100);await f.respond(f.requests[2]);assert.equal(f.current.tracks[0].status,'complete');assert.equal(f.cached.length,1);
+}));
+
 test('actual mounted subscriber cancels publication, retains retry rows, resumes and isolates owners/sources',async()=>{
  const originals={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT,cacheSet:EvidenceCache.prototype.set};
  const timers=new Map(),requests=[];let timerId=0,current;

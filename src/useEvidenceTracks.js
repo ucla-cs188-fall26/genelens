@@ -9,6 +9,7 @@ import {useMountedResourceDiagnostics} from './use-resource-snapshot.js';
 import {cancelledEvidence,initialRetrievalTracks,evidenceRetrievalIdentity} from '../shared/evidence-retrieval-state.js';
 import {vcfSourceWork} from './vcf-source-worker.js';
 import {useCompactVcfTracks} from './use-compact-vcf-tracks.js';
+import {retryEvidenceTransport} from '../shared/evidence-transport-retry.js';
 
 // One intent list survives all viewport/layout changes. Cache data, never intent.
 export function useEvidenceTracks(state, location, view, enabled = true, owner = null, readAutomaticScene = null) {
@@ -44,6 +45,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     lastRetry.current = retry;
     let dead = false;
     const compactController=new AbortController();
+    const sourceControllers=new Map(intents.map(intent=>[intent.id,new AbortController()]));
     const allowed=new Set(sourceKeys.values());stopped.current=new Set([...stopped.current].filter(identity=>allowed.has(identity)));
     const cancelled=new Set(intents.filter(intent=>stopped.current.has(sourceKeys.get(intent.id))).map(intent=>intent.id)),target=retrySource.current;
     // Exact raw pages, bounded to this owner/source/viewport session, survive
@@ -54,7 +56,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     const tracks = initialRetrievalTracks(intents,published.current,{key,retry:forceRetry,source:target,cancelled,identities:sourceKeys}).map((track,index)=>
       track.features.length||cancelled.has(track.id)?track:cachedViewportTrack(intents[index]));
     const publishAll=()=>{if(dead)return;const next={key,intentsKey,identities:sourceKeys,tracks:[...tracks]};published.current=next;setResult(next);};
-    const session={key,cancel(id){for(let index=0;index<intents.length;index++)if(!id||intents[index].id===id){cancelled.add(intents[index].id);tracks[index]=cancelledEvidence(tracks[index]);}publishAll();}};
+    const session={key,cancel(id){for(let index=0;index<intents.length;index++)if(!id||intents[index].id===id){cancelled.add(intents[index].id);sourceControllers.get(intents[index].id)?.abort();tracks[index]=cancelledEvidence(tracks[index]);}publishAll();}};
     active.current=session;publishAll();
     const timer = setTimeout(() => {
       Promise.all(intents.map(async (intent, index) => {
@@ -89,10 +91,18 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
             pages[tileIndex]={...pages[tileIndex],features:pages[tileIndex]?.features||[],status:retryThisSource?'retrying':'loading'};
             if(!retryThisSource||!tracks[index].features.length)publish();
             try {
-              const data=await api('/track?' + new URLSearchParams({genome:location.genome,chrom:location.chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{})}));
+              const signal=sourceControllers.get(intent.id).signal;
+              const data=await retryEvidenceTransport(()=>api('/track?' + new URLSearchParams({genome:location.genome,chrom:location.chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{})}),undefined,{signal}),{signal,onRetry:({attempt,maxAttempts,delay})=>{
+                if(dead||cancelled.has(intent.id))return;
+                pages[tileIndex]={...pages[tileIndex],status:'retrying'};
+                tracks[index]={...tracks[index],status:'retrying',retrievalMessage:`Retrying evidence transport (${attempt}/${maxAttempts}) in ${delay} ms; loaded observations retained.`};publishAll();
+              }});
+              // Some transports can still resolve after abort. Never admit an
+              // obsolete page into either the active pages or dormant cache.
+              if(dead||cancelled.has(intent.id)||signal.aborted)return;
               if(!data||!Array.isArray(data.features))throw new Error('Source returned an invalid evidence record list; coverage is unavailable.');
               requestCache.set(tileKey,data);pages[tileIndex]=data;pageSnapshot.pages.set(tileKey,data);
-            } catch(error){pages[tileIndex]={...pages[tileIndex],features:pages[tileIndex]?.features||[],status:'failed',error:error.message};}
+            } catch(error){if(dead||cancelled.has(intent.id))return;pages[tileIndex]={...pages[tileIndex],features:pages[tileIndex]?.features||[],status:'failed',error:error.message};}
             publish();
           }
         } catch (error) {
@@ -101,7 +111,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
         publishAll();
       }));
     }, 100);
-    return () => { dead = true; compactController.abort();clearTimeout(timer);if(active.current===session)active.current=null; };
+    return () => { dead = true; compactController.abort();for(const controller of sourceControllers.values())controller.abort();clearTimeout(timer);if(active.current===session)active.current=null; };
   }, [key,intentsKey, enabled, retry]);
   // Zoom often stays within already fetched tiles. Project those exact pages
   // immediately instead of blanking the overlays until the retrieval effect runs.

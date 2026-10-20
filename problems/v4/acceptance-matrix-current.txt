@@ -5,6 +5,13 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+AUT06 browser-to-server transient tile recovery implemented:finite3attempts,
+abortable500/1000ms backoff,boundedRetry-After,visible retrying/retained rows,
+per-source cancellation and obsolete-response cache fence. Actualfocused29PASS,
+standard2440PASS0FAIL29707.7781ms,build9.41sPASS,productionbrowser6PASS15.6s/
+retries0. Both layouts recover HTTP503/network loss without manual Retry.
+See evidence-automatic-transport-retry-verification-20261020.txt. No live UCSC
+outage,full successor census,scientific or performance acceptance inferred.
 LAY02 cross-account deferred-layout defect reproduced in mounted hook (9PASS2FAIL)
 and repaired with actor-bound requests/focus invalidation, retaining true gesture
 barriers. Actual focused22PASS,standard2423PASS0FAIL29646.9068ms,build9.19sPASS,

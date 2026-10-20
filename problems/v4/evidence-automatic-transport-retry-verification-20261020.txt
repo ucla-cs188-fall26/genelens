@@ -1,0 +1,44 @@
+AUT06 automatic transient evidence transport recovery, 2026-10-20
+
+Source defect: browser /track failures immediately marked failed, requiring
+manual retry or viewport change. Server upstream retries cannot repair the
+browser-to-server connection. Implemented finite tile-local transport recovery:
+three attempts total,500ms/1000ms backoff,Retry-After seconds/date bounded30s,
+abortable delay and per-source AbortController. Cancelling/navigation/owner or
+source changes retire requests and waits; late responses are rejected before
+cache admission. Loaded observations retained with visible retrying status;
+coverage never becomes complete merely because retry is pending.
+
+API itself never retries. It annotates network rejection/body-read TypeError,
+preserves status for non-JSON HTTP errors, and carries bounded Retry-After.
+Aborts, successful malformed JSON, invalid feature lists, permission/coordinate
+failures and unsupported formats are not automatically retried. Eligible HTTP
+statuses:429,500,502,503,504. Mutating/scientific operations are not retried.
+
+Actual focused29PASS0FAIL,227.9782ms,terminal0:
+D:/BioLens-Verification-Archive/node/evidence-auto-retry-focused-4a084784e51245f98448a93326371300/test.log
+Unit/API and mounted hook cases cover finite success/exhaustion, retained rows,
+nonretryable responses,invalid data,cancel/source/owner change during backoff,
+previously queued delay callbacks,obsolete cache admission,and visible coverage.
+
+Actual standard npm test2440PASS0FAIL,zero skipped/cancelled/todo,
+29707.7781ms,terminal0;productionbuildPASS9.41s:
+D:/BioLens-Verification-Archive/node/evidence-auto-retry-standard-13d07124539d40409c9b8082c72070b3/test.log
+D:/BioLens-Verification-Archive/node/evidence-auto-retry-standard-13d07124539d40409c9b8082c72070b3/build.log
+index-Dj_6QKft.js / GenomeScene-BAhQPPpL.js.
+
+Actual production browser6PASS15.6s,retries0,zero skipped/unexpected/flaky:
+D:/BioLens-Verification-Archive/captures/evidence-auto-retry-b4fca140e7724688b95aff78a2f6a360
+Files:v4-evidence-transient-retry.spec.js,v4-evidence-retrieval-controls.spec.js.
+New4cases:Studio/Immersive x controlled HTTP503/network abortion. Same tile
+automatically requested twice without manual Retry; held second response makes
+retrying UI inspectable; releasing it completes coverage. DNA,track intents,
+overlays remain unchanged; no document mutation or page error. Original2stop/
+resume cases pass with loaded evidence retained despite late cancelled replies.
+Controlled fixtures are not a live UCSC outage certification.
+One worker,1440x1000,SwiftShader,traceON,isolated3115,fresh D:data/TEMP/TMP,
+explicitoriginalPython;environment restored;subsequent port check0listeners.
+Production source unchanged during verification;unrelated user changes retained.
+
+Full successor census,strict latency,scientific/ancestry validation,
+human/physical and real-provider acceptance remain OPEN.

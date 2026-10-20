@@ -19,6 +19,14 @@ test('partial tile recovery retains successful evidence and distinct source IDs'
  const result=mergeEvidenceTiles({id:'x'},tiles,[{status:'complete',features:[a,b]},{status:'failed',features:[a],error:'offline'}],{start:0,end:20});
  assert.equal(result.status,'partial');assert.equal(result.features.length,2);assert.equal(result.completeness.complete,false);assert.equal(result.completeness.tiles[1].error,'offline');
 });
+
+test('automatic retry stays visible with retained rows and incomplete coverage, not for unrelated margin',()=>{
+ const tiles=[{start:0,end:10},{start:10,end:20}],row={id:'retained',start:1,end:2,value:0};
+ const pages=[{status:'complete',sourceVersion:'v1',features:[row]},{status:'retrying',sourceVersion:'v1',features:[]}];
+ const result=mergeEvidenceTiles({id:'x'},tiles,pages,{start:0,end:20});
+ assert.equal(result.status,'retrying');assert.deepEqual(result.features,[row]);assert.equal(result.completeness.complete,false);assert.equal(result.completeness.countsAreLowerBounds,true);assert.equal(result.viewportCoverage.partial,true);
+ assert.equal(mergeEvidenceTiles({id:'x'},tiles,pages,{start:0,end:10}).status,'complete');
+});
 test('summaries preserve legitimate zero, negatives, gaps and observed coverage unions',()=>{
  const summary=summarizeEvidence([{start:0,end:2,value:0},{start:2,end:4,value:-2},{start:2,end:4,value:null}],0,10,'signal',2);
  assert.equal(summary.bins[0].value,-1);assert.equal(summary.bins[0].coveredBases,4);assert.equal(summary.bins[0].missingCount,1);
