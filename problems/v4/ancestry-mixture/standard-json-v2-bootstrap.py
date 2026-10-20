@@ -28,10 +28,36 @@ FILES = MappingProxyType({
     'inner': ('standard-json-v2-inner.py', '_biolens_standard_json_v2_inner'),
 })
 _claimed = False
+PREFIX_CLASSES = MappingProxyType({
+    'nineSources': (2600313,1420656),
+    'sourcePathSnapshots': (1648272,1648272),
+    'prefixAndCommand': (177921,177921),
+    'framedPlan': (147630,147630),
+    'boundedDiagnostics': (61446,61446),
+    'interpreterHash': (1048641,64),
+    'callerAndFrameHashes': (192,192),
+    'prefixTerminal': (2048,2048),
+    'callerPlanCanonicalization': (32768,32768),
+    'callerQuotingTemporaries': (96000,96000),
+    'fragmentedStdin': (16420,16420),
+})
+
+def _prefix_contract(value):
+    _keys(value,('schema','prefixPin','interpreterPin'),'Exact trusted caller prefix contract')
+    if value['schema']!='biolens-trusted-prefix-contract/1': raise ValueError('Unknown trusted prefix contract')
+    for key,maximum in (('prefixPin',8192),('interpreterPin',1048576)):
+        pin=value[key];_keys(pin,('bytes','sha256'),'Exact trusted caller pin')
+        if type(pin['bytes']) is not int or not 0<pin['bytes']<=maximum or type(pin['sha256']) is not str or not re.fullmatch('[a-f0-9]{64}',pin['sha256']): raise ValueError('Bounded trusted caller pin')
 
 
 def _keys(value, keys, message):
     if type(value) is not dict or set(value) != set(keys): raise ValueError(message)
+
+def _same(value, expected):
+    if type(value) is not type(expected): return False
+    if type(expected) is dict:
+        return set(value)==set(expected) and all(_same(value[key],item) for key,item in expected.items())
+    return value==expected
 
 
 def _pins(value):
@@ -45,7 +71,7 @@ def _pins(value):
     return result
 
 
-def source_prepayment(source_pins, *, limit=TOTAL_LIMIT, secondary_limit=SECONDARY_LIMIT):
+def source_prepayment(source_pins, *, limit=TOTAL_LIMIT, secondary_limit=SECONDARY_LIMIT, trusted_prefix_contract=None):
     """Pure formula only, NOT proof anyone prepaid a source read/exec.
 
     Every role: N+1 read, N retained copy, N logical UTF8 text, N logical compile,
@@ -66,8 +92,16 @@ def source_prepayment(source_pins, *, limit=TOTAL_LIMIT, secondary_limit=SECONDA
         roles[role] = charge
         total += 4*size+1+digest+extra
         secondary += 2*size+digest+extra
+    result={'profile': PROFILE, 'limit': limit, 'secondaryLimit': secondary_limit, 'roles': roles, 'used': total, 'secondaryUsed': secondary}
+    if trusted_prefix_contract is not None:
+        _prefix_contract(trusted_prefix_contract)
+        maximum,secondary_maximum=PREFIX_CLASSES['nineSources']
+        if total>maximum or secondary>secondary_maximum: raise ValueError('Actual source grants exceed maximum source pool')
+        result['fixedMaximum']={'classes':{name:{'total':pair[0],'secondary':pair[1]} for name,pair in PREFIX_CLASSES.items()},'unusedSourceHeadroom':{'total':maximum-total,'secondary':secondary_maximum-secondary},'trustedPrefixContract':{'schema':trusted_prefix_contract['schema'],**{key:dict(trusted_prefix_contract[key]) for key in ('prefixPin','interpreterPin')}}}
+        total=sum(pair[0] for pair in PREFIX_CLASSES.values());secondary=sum(pair[1] for pair in PREFIX_CLASSES.values())
+        result.update(used=total,secondaryUsed=secondary)
     if total > limit or secondary > secondary_limit: raise ValueError('Prepaid source closure exceeds lower-only ceilings')
-    return {'profile': PROFILE, 'limit': limit, 'secondaryLimit': secondary_limit, 'roles': roles, 'used': total, 'secondaryUsed': secondary}
+    return result
 
 
 def _ordinary(info, directory):
@@ -92,7 +126,7 @@ class FixedSourceBootstrap:
     The actual accounting BootstrapPreledger is created only after its verified
     source executes, seeded once, then performs its sole canonical handoff.
     """
-    def __init__(self, *, source_pins, bootstrap_raw, prepayment, observe=None):
+    def __init__(self, *, source_pins, bootstrap_raw, prepayment, observe=None, trusted_prefix_contract=None):
         global _claimed
         if _claimed: raise ValueError('Bootstrap pool already claimed; fresh reviewed process required')
         _claimed = True
@@ -103,14 +137,14 @@ class FixedSourceBootstrap:
         if sys.modules.get(BOOTSTRAP_NAME) is None or sys.modules[BOOTSTRAP_NAME].__dict__ is not globals():
             raise ValueError('Exact canonical bootstrap execution namespace required')
         self._pins = _pins(source_pins)
-        _keys(prepayment, ('profile', 'limit', 'secondaryLimit', 'roles', 'used', 'secondaryUsed'), 'Exact upfront prepayment input required')
-        expected = source_prepayment(source_pins, limit=prepayment['limit'], secondary_limit=prepayment['secondaryLimit'])
+        _keys(prepayment, ('profile', 'limit', 'secondaryLimit', 'roles', 'used', 'secondaryUsed')+(('fixedMaximum',) if trusted_prefix_contract is not None else ()), 'Exact upfront prepayment input required')
+        expected = source_prepayment(source_pins, limit=prepayment['limit'], secondary_limit=prepayment['secondaryLimit'],trusted_prefix_contract=trusted_prefix_contract)
         _keys(prepayment['roles'], FILES, 'Exact role allowance records')
         for role, charges in prepayment['roles'].items():
             _keys(charges, expected['roles'][role], 'Exact allocation classes')
             if any(type(count) is not int for count in charges.values()): raise ValueError('Integer allocation counts, not booleans')
         if type(prepayment['used']) is not int or type(prepayment['secondaryUsed']) is not int: raise ValueError('Exact integer prepaid totals')
-        if prepayment != expected: raise ValueError('Exact fixed-source allowance formula required')
+        if not _same(prepayment,expected): raise ValueError('Exact fixed-source allowance formula required')
         # Private primitive snapshot: caller mutation cannot alter the seeded cost.
         self._used, self._secondary = expected['used'], expected['secondaryUsed']
         self._limit, self._secondary_limit = expected['limit'], expected['secondaryLimit']
@@ -120,6 +154,7 @@ class FixedSourceBootstrap:
         filename = os.path.abspath(__file__)
         if os.path.basename(filename) != FILES['bootstrap'][0] or not os.path.isabs(__file__): raise ValueError('Fixed absolute bootstrap __file__ required')
         self._directory = os.path.dirname(filename)
+        if trusted_prefix_contract is not None and (len(self._directory)>448 or self._directory.count('/')+self._directory.count('\\')>31): raise ValueError('Trusted source path/depth ceiling')
         self._state = 'prepared'
 
     @property

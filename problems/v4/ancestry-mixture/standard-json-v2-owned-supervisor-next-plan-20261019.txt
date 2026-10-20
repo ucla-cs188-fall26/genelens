@@ -1,0 +1,91 @@
+NEXT OWNED PS SUPERVISOR PLAN ONLY — prefix core6files remain FROZEN
+No implementation/tests/process/network/actual metadata GO by this proposal.
+
+Exact caller interface to preserve
+runOwnedPrefix({pythonExecutable,interpreterPin,prefixPath,prefixPin,planPath,
+planPin,expectedPlanSha256,externalOwner:{admit,onSpawn},deadlineMs:30000}).
+Caller has no CLI/default authority. One module attempt. It verifies source/plan/
+launcher, sends bounded stdin DATA to Python, never kills a PID. Timeout returns
+terminalObserved:false, childMayBeLive and cleanupUncertain. Pipe closure/unref is
+NOT cleanup evidence. Outer supervisor must start its30s clock BEFORE Node launch
+and all caller filesystem preflight, not after Python spawn. Caller timer is only
+defensive, never extends that outer deadline.
+
+Proposed source: supervise-standard-json-v2.ps1 + offline synthetic PS tests.
+Minimal Node driver is still required to instantiate callable externalOwner from
+root-owned invocation: use a FIXED reviewed -e literal stored in supervisor source,
+not input-selected code or a new scientific worker. Literal imports exact pinned
+caller absolute fileURL; receives only bounded fixed flag values (paths/pins),
+constructs admit only after validating invocation/schema/expected plan SHA, and
+onSpawn emits one bounded PYTHON_SPAWN record with PID. It does not grant kill
+authority. Exact driver raw bytes/hash retained in prepared plan independently;
+no selfhash/planhash embedding/circular authority. No caller/driver CLI actual use
+allowed absent supervisor's separately approved PreparedGO and root metadata GO.
+
+Before implementation: map driver argument conversions, fixed code text and two
+bounded status records to explicit logical classes; do NOT assume caller's unused
+receipt slots or Python argv slots authorize arbitrary extra copies. If additional
+classes are needed, propose additive fixed pool amendment to root BEFORE touching
+the currently frozen core. Node implicit startup/PS parser/object heap exclusions
+must stay explicit; no full-machine128MiB/RSS claim. Trusted outer verification
+reads need declared separate preparation/verification scope or explicit charges;
+do not silently hide repeated source/executable reads inside child-only accounting.
+
+PrepareOnly (no Node/Python/scientific subprocess)
+Require explicit absolute source root, Python/Node exe, new schema3 plan file and
+expected rawSHA; no discovery/default actualauthority. Validate fixed source names,
+ordinary nonreparse ancestors/files, byte caps and exact raw pins for PS/driver/
+caller/prefix/nine bootstrap sources plus launcher/Node executable identities.
+Record Python EXE hash ONLY, not python.dll/stdlib/runtime proof. Enforce fresh
+outer supervision leaf (new name root selects, never overwrite v1 captures) and
+fresh inner output leaf absent. Retain exact executing launcher rawSHA including
+LF/CRLF; bind planSHA externally. Record preparation has NOT read graph payload or
+started caller/inner. Fixed plan/terminal/log bytes must fit reserved outer64KiB;
+inner cap remains4MiB-64KiB with16KiB failure headroom. No cap increases/retries.
+
+PreparedGO one attempt
+Mandatory exact raw prepared-plan SHA and explicit root metadata-only authority.
+Recheck executing supervisor/driver/caller/prefix/closure/interpreter identities.
+Set attempt-start marker exclusive before launch. Save/restore caller environment,
+clear child NODE_OPTIONS/NODE_PATH and Python injection variables; no global env
+mutation. Start monotonic30s deadline before Process.Start. Begin bounded stdout/
+stderr drainage before any CIM observation (reuse reviewed robust supervisor
+patterns, not old broadkill runners). PS stream limits must use bounded read
+requests/copies, not uncontrolled data-event assumptions or ReadToEnd.
+
+Identity/cleanup
+Observe Node exact Process handle +PID/starttime/parent/executable/raw command.
+Observe reported Python PID independently via CIM, require matching Node parent,
+exact image, creation lifetime and exact raw command. PYTHON_SPAWN JSON is only a
+hint, NEVER kill authority. While Node alive, retain bounded samples of actually
+proven owned descendants. Revalidate identity immediately before any stop. If a
+process exits too fast for CIM, retain honest handle-terminal/unobserved-CIM record,
+not fabricated command/start/descendant proof. No kill by name, port, reused PID,
+unbounded descendant enumeration or blanket taskkill without exact current owner.
+Any observation/stream/timeout failure attempts cleanup for proven owned resources;
+unproven ownership means refusal+cleanup uncertainty, not broader authority.
+
+Evidence
+Preserve independent phase fields: preparation, Node/Python terminal status,
+observations/identity failures, deadline, cleanup attempted/remaining known-owned,
+stream truncation and original cause. Failure receipt construction failure has
+bounded fixed fallback; no full payload/exception serialization. Every failed or
+partial output remains, no rerun/overwrite. Success requires verified terminal0,
+bounded outputs, expected inner completion/incomplete/sidecar identities and
+observational inventory guards, all false scientific/bootstrap claims retained,
+no remaining known-owned process and no cleanup uncertainty. This still cannot
+certify arbitrary kernel I/O cancellation or universal descendant absence.
+
+Synthetic next verification BEFORE actual GO
+Offline actual helper tests for PS genericlist/array JSON roundtrip, normalized
+exe paths, rawcommand mismatch/reusedPID/no-kill, fast terminal process, original
+error retained across cleanup/marker failures. Separate benign complete and timeout
+driver probes via SAME supervisor, distinct leaves, no graph authority or inputs.
+Then generated Node->Python prefix pipeline under owned supervisor (not just Python
+unit frame test), plus oversize streams/late preflight/unknown child lifecycle.
+Root serializes execution; independently review resulting pins/terminal/cleanup.
+Only then fresh exact actual plan preflight and separate one-shot metadata-only GO.
+
+Current status: prefix6/Node6 tests UNRUN, no supervisor source approved/implemented.
+Original captures and all unrelated work preserved. User security alert incident
+does not grant closing security prompts, certificate acceptance or process kills.

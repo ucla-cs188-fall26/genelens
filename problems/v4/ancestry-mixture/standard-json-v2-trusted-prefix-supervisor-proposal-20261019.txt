@@ -1,0 +1,115 @@
+Concrete trusted-prefix / owned supervisor proposal ONLY
+No implementation, actual source/payload intake, process/network/runtime or GO.
+
+Proposed new source ownership, separately root-approved before implementation
+standard-json-v2-prefix.py: bounded fixed trusted Python prefix, no CLI source paths.
+standard-json-v2-owned-caller.mjs: Node builtins only, explicit executable/pins/plan.
+supervise-standard-json-v2.ps1: root process owner using reviewed exact identity
+and terminal receipt patterns from technical-crosswalk supervisor, NOT broadkill.
+Dedicated generated prefix/accounting and benign complete/timeout fixtures.
+Existing nine-file bootstrap/inner/inventory remain frozen pending exact reviewed
+additive accounting contract. No old executing scientific workers imported.
+
+Concrete command / no base64 path
+Spawn exact pinned .venv/Scripts/python.exe with -I -B -c <exact ASCII prefix>.
+No shell, stdin source, PYTHONPATH or user-selected script. Clear child Python
+environment injection variables; isolated mode, cwd fixed frozen source directory.
+Prefix contains fixed frozen nine source pin literals and fixed authority paths/
+pins from root preparation; it does not accept path/pins via argv or network.
+Choose prefix <=8192 ASCII bytes; reject command above conservative24000 UTF16
+units (below Windows32767 incl executable/quotes/terminator). No base64 decoding or
+base64 argv: existing bootstrap's TWO base64 allowances remain unused but charged,
+not repurposed/refunded. Future root may review removing unused allowances only
+as a separate contract; not necessary to progress or fit actual data.
+
+Initial allocation handoff: explicit small additive accounting change needed
+Current source_prepayment accepts only nine role classes; cannot honestly smuggle
+prefix/argv/authority cost into them. Add optional strict prefixContract to formula
+and FixedSourceBootstrap, preserving old default exact outputs/tests. Contract pins
+prefix P bytes, prepared authority byte pins/lengths, and exact command renderer
+version; bounds P<=8192 and each authority<=16384. Existing nine-source formula
+unchanged, plus independently named upfront outer/prefix classes. Same lower128/36
+limits; seed sum once into same real BootstrapPreledger, one handoff only.
+
+Outer caller before first prefix-read reserves all following upper bounds in the
+root-reviewed launch receipt, then prefix verifies identical primitives before I/O:
+- Prefix read P+1; explicit retained copy P; ASCII decoded caller text2P maximum
+  UTF16 bytes; explicit quoted command string2Q maximum UTF16 bytes; explicit
+  command materialization copy2Q; Python argv backing upper4P; logical prefix
+  compile/decode2P. Q is exact deterministic Windows quoted command character count,
+  precomputed from bounded literal ASCII prefix using reviewed renderer, not guessed
+  as P. Executable/fixed argument text/path buffers use their own fixed<=4096 caps.
+- All exact requested file/ancestor path/snapshot buffers precharged using the same
+  proven dynamic bounds as inventory; filesystem observations not free payload I/O.
+- Fixed source pins/prepayment literal serialization and prefix-plan bytes have
+  explicit<=16384 input/copy/string/hash allowances, not merely parsed-object count.
+- Node/Python implicit parser/compiler/stdlib/native spawn internals/object heap
+  remain explicitly excluded logical profile internals, NOT RSS proof. Explicit
+  buffers, conversions and command strings in authored source must map one-for-one
+  to named reserves; APIs adding a copy require a charged class before call.
+This is a proposed formula specification, not proof an unwritten caller fits it.
+Root must inspect concrete renderer/copy source and synthetic exact counters first.
+
+Prefix source bootstrap sequence
+Trusted caller verifies ordinary nonreparse source ancestors/file and raw prefix
+pin before sending its retained ASCII text to -c. Root is initial trust boundary;
+inner cannot prove its own execution. Prefix prechecks full upfront total/secondary
+sum before any bootstrap read, then uses bounded raw os.read(N+1), no chunklist,
+same-method path/fd identities/ancestor checks, exact hash, explicit retained copy.
+Create canonical bootstrap module cache, set fixed absolute __file__, exec compile
+ONLY retained exact bytes. No importlib/pyc/reread fallback. Instantiate bootstrap
+with exact prepayment including prefixContract, start once; verify exact counters/
+same canonical codec and returned9retainedsource objects. Existing failure retires
+pool; no retry or fresh budget in process. Before catalog exists, only fixed bounded
+outer error code; never encode arbitrary exception/payload into diagnostics.
+
+Authority and entry call
+After handoff, exact pinned reader reads NEW explicit schema3 authority + projection
+authority (separately charged); no default actual authority or guessed pairs.
+Healthy samecodec creates precharged failure catalog + ExclusiveOutput freshleaf.
+Call schema3 inner with six modules, separate inventory, nine retainedsource bytes.
+Its two prepublication inventory rechecks remain authoritative; never overwrite
+completed receipt afterwards. Prefix/bootstrap proof must be an additive reviewed
+capability injected BEFORE completed encoding/publication, with all9sourcepins+
+prefix/interpreter/renderer/plan pins. Existing bootstrapSourceGatePassed:false must
+remain until that concrete capability is reviewed; outer success alone does not
+upgrade inner receipts. No bootstrap/source-proof boolean supplied from JSON.
+
+Exact artifacts / single attempt
+Prospective separate outer leaf:
+D:/BioLens-Verification-Archive/technical-candidate-standard-json-v2-supervision-v1
+Prospective separate inner leaf:
+D:/BioLens-Verification-Archive/technical-candidate-standard-json-v2-v1
+No existing leaf overwrite/delete/retry; mkdir exclusive, partial artifacts kept.
+Outer bounded prepared-plan.json, stdout/stderr logs, terminal.json OR failed.json.
+Inner existing incomplete.json/sidecar.json/completed.json OR fixed failed.json.
+Propose reserve64KiB of original4MiB aggregate for ALL outer plan/log/receipts;
+inner publicationLimit=4MiB-64KiB, containing its original16KiB failure reserve.
+Outer log limits stdout4KiB/stderr8KiB, plan<=32KiB, terminal/failure<=8KiB, remaining
+12KiB reserved headroom; precharge requested allocations and writes before capture.
+No additional outputcap, no discount of partial writes. Fit remains unobserved.
+
+Supervisor lifetime / evidence
+PrepareOnly may run verified git archive/source closure checks, no Python/data.
+Separate PreparedGO mandatory exact plan SHA, source/interpreter/Node/supervisor
+pins, future new authority and explicit metadata-only consent. Exactly one Python
+attempt. Start monotonic30s total deadline BEFOREspawn/identity observation. Drain
+both streams immediately with byte limits; never unbounded ReadToEnd. Record PID,
+actual creation time, executable, parent and exact raw command identity before kill
+authority; during lifetime retain owned-descendant samples. Fast terminal child may
+have honest unobserved-CIM terminal receipt with process-handle exit, never fabricated
+identity. Timeout/stream/CIM failures attempt only proven-owned cleanup; uncertainty
+remains failure, not broad PID/name/port kills. Preserve original exception and
+cleanup evidence separately even failed receipt write. Child exit alone is not
+universal descendants or physical kernel-I/O cancellation proof.
+
+Next actionable implementation gates
+1 Root approve exact additive prefixContract accounting/source-proof capability.
+2 Implement prefix+caller+supervisor SOURCE, generated no-network fullpipeline and
+   benign complete/timeout tests; root execute under serial runtime ownership.
+3 Root review actual frozen prefix/copy/quoting/source/interpreter closure and NEW
+   authority; prepare fresh exact plan, independent preflight. No actual inputs yet.
+4 Separate explicit actual metadata-only oneattempt GO. All11428 records/780x5
+   comparisons, every unmatched/ambiguous literal retained; no scientific/donor/
+   permission/eligibility/model/seal claims. Lowercap overflow fails, never raises.
+No claim this design establishes actual allcorpus fit, trusted execution or GO.

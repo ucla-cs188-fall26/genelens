@@ -1,0 +1,84 @@
+Trusted prefix / data channel resolution: DESIGN ONLY, supersedes no-stdin proposal
+
+No mutual hash or self-pin literal
+Prefix is fixed reviewed ASCII CODE with no embedded prefix hash, prepared-plan
+hash, source pin literals or per-run authority. Caller externally reads/pins prefix
+and passes its exact retained text to python -I -B -c. Prefix code pin is included
+in a separate prepared DATA plan; plan does NOT contain its own hash. Root's
+PreparedGO parameter pins exact raw plan SHA independently. No code rewrite after
+plan creation, no prefix->plan->prefix hash cycle.
+
+Concrete bounded channel
+Use child stdin exclusively as a one-shot trusted-caller DATA channel, not source.
+No source or authority via argv. Frame:4-byte unsigned big-endian plan length,
+exact L raw ASCII JSON plan bytes (1<=L<=16384),32 binary SHA256 bytes, then EOF.
+Caller owns stdin pipe, writes frame once, closes it; prefix bounded reads require
+exact lengths/EOF, no retry/newframe. Digest detects corruption, NOT authenticity.
+Plan field keys fixed: schema, sourcePins9, prefixPin, interpreterPin, frozenRoot,
+authorityPath+pin, projectionAuthorityPath+pin, outputLeaf, lowerLimits and renderer
+identity. No planSha field; prefix computes it from raw bytes and records it.
+No source directory traversal/discovery: fixed9filenames under reviewed frozenRoot
+validated against root-selected location and ordinary ancestor identities.
+
+Trust boundary, not self-authenticating JSON
+Node caller's fixed source+Node/interpreter executables and invocation plan are
+root-pinned outside child. Root authorizes exact prepared raw-plan SHA before GO.
+Caller verifies raw plan against external expected hash, verifies prefix bytes and
+interpreter pin BEFOREspawn, then sends retained plan data over its owned pipe.
+Child cannot independently authenticate root's plan hash or its own interpreter/
+prefix execution from JSON. Those are explicitly EXTERNAL_TRUSTED_CALLER assertions,
+not inferred from matching unkeyed digest, no boolean proof supplied by arbitrary
+input. Child validates every actual source byte it reads against plan pins and
+proves same-process canonical execution/handoff; external caller owns prefix/
+interpreter selection evidence. Report both classes separately. Do not describe
+this as a malicious-caller sandbox or independent code attestation.
+
+Before any plan read/allocation: fixed maximum pool
+Cannot wait for untrusted L/pins to decide initial allocation allowance. Root caller
+and fixed prefix agree one preapproved MAXIMUM pool for9sources each<=65536,
+prefix<=8192, plan<=16384, paths<=4096, command<=24000 UTF16units. Prepay complete
+worst-case source formula plus prefix/channel/path/hash classes BEFORE caller
+reads prefix/plan or child reads first frame. All unused allowance stays charged.
+After decoding exact bounded plan, role grants use actual pins but total ledger
+seed remains this full fixed pool, NOT reduced to actual lengths/refunded.
+
+Required additive bootstrap contract
+Existing default source_prepayment unchanged. New optional trustedPrefixContract
+contains FIXED profile version and exact approved maximum-class formula, plus
+actual pinned launch identities for receipt. Formula returns fixed maximum pool;
+internally derive actual9source grant charges and explicit UNUSED_SOURCE_HEADROOM
+=maximum-source-cost minus actual-source-cost, always nonnegative. Both actual
+cost and headroom transferred together once to same BootstrapPreledger. No second
+ledger/reset/partial exposure. Exact per-role grant limits still actual pins.
+
+Channel explicit requested buffers/classes to precharge at maxima
+Prefix/command classes from earlier proposal remain, with Q conservatively24000
+units rather than plan-derived before prepay. Channel: header4, plan read16384
+(request exactly L, never consume following digest as a field excess probe),
+retained plan16384, ASCII text logical16384, plan SHA binary32,
+hex64, frame32+16384+4 in caller, caller serialization buffer16384 and explicit
+write copy16420. Reserve EOFprobe1 separately. No base64 is used; old bootstrap
+base64 maximum allowances remain charged unused. Python JSON object heap/parser
+internals excluded as before; parse bytes<=16KiB, duplicate-key rejection,
+nonfinite/float rejection, bounded integer lexical length, strict exact keys;
+RecursionError is failclosed before bootstrap (outer fixeddiagnostic only), not
+new custom JSON parser. Each explicit path/string/copy in actual implementation
+must map to a named maximum before operation; tests must enumerate exact calls.
+All totals+secondary remain lower128/36, not an added budget or RSS claim.
+
+Receipts/capability
+Outer prepared-plan hash and verified prefix/interpreter/source closure pins
+recorded by trusted caller; child computes received plan hash and propagates it.
+Future one-use launch capability can label rootCallerAttestedPrefix:true and
+sameProcessPinnedSources:true separately; it must not relabel caller assertions
+as independent proof. Schema3 inventory guard remains inside before-completion
+path. Whether bootstrapSourceGatePassed becomes true is a ROOT policy decision
+under this explicitly external trust model, not decided by payload JSON. Until
+that policy and concrete prefix source are approved, retain existing false gate.
+
+Next implementation proposal
+Root approve bounded framed stdin +fixed maximum additive formula first. Implement
+formula/capability and exact prefix/caller source, generated short/extra/wronghash/
+duplicate/nonfinite/oversized frame/unknown plan/cache tests, benign child probes.
+Only then reviewed supervisor, frozen plan/independent preflight, separate one-shot
+actual metadata-only GO. No actual reads/execution authorized by this resolution.

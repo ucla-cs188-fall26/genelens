@@ -1,0 +1,103 @@
+Trusted prefix core: SOURCE FREEZE, numerical contract published before source
+No runtime, actual data/source-I/O execution, tests, supervisor or actual entry GO.
+
+Fixed trustedPrefixContract/1 additive mode; existing bootstrap default unchanged.
+All allowances below charged upfront, unused retained, same lower128/36 ledger.
+Source paths narrowed512chars/depth32 (frozen source root<=448chars); exceeding
+these lower bounds fails before source path construction/ancestor walk.
+Interpreter image pin<=1MiB (Windows .venv launcher scope; larger host fails).
+Prefix<=8192 ASCII bytes; plan<=16384 ASCII bytes; quotedcommand<=24000 UTF16units.
+
+Exact named maximum classes (total bytes, secondary bytes)
+nineSources:2600313,1420656
+  9*(4*65536+1) +8*64+192 +2*(4*ceil(65536/3))+65536
+  secondary9*2*65536+8*64+192+2*(4*ceil(65536/3))+65536
+  Existing nine per-role actual grant cost +UNUSED_SOURCE_HEADROOM equals maxima.
+  Includes unused historic bootstrap base64 allocations, never refunded/reused.
+sourcePathSnapshots:1648272,1648272
+  12*(4*(512+1)*(32+3)+32*2048):9sources +callerprefix +callerplan
+  +callerinterpreterimage paths/ancestors (not mistakenly11slots).
+prefixAndCommand:177921,177921
+  prefix read8193 +retained8192 +callerUTF1616384 +Pythonargv32768
+  +logicalcompile/decode16384 +2*24000*2 quotedcommand/copy.
+framedPlan:147630,147630
+  caller read16385 +retained16384 +UTF16text32768 +frame16420 +writecopy16420
+  +Pythonheader4 +rawplan16384 +retained16384 +ASCIIdecode16384
+  +binarydigest32 +hex64 +EOFprobe1.
+boundedDiagnostics:61446,61446
+  3*(4097+8193): fixeddestination perstream(cap+1) and atmost2*(cap+1)
+  one-byte readrequests (including bounded null returns), plus3*8192 reserved
+  callerreceiptencode/text/copy. No uncontrolled data-event chunk assumptions.
+interpreterHash:1048641,64
+  preallocated read buffer1048577 +SHA hex64; no retained image copy.
+callerAndFrameHashes:192,192
+  callerprefixhex64 +callerplanhex64 +callerframebinary32 +childactualdigest32.
+  Receivedchildbinary32/childplanhex64 and interpreterhex64 in their own classes.
+prefixTerminal:2048,2048
+  Python fixed terminal JSON logicaltext1024 +encodedASCII1024, never fullreceipt.
+callerPlanCanonicalization:32768,32768
+  JSON.stringify(parsedplan) explicit duplicate/compact-plan verification text.
+callerQuotingTemporaries:96000,96000
+  two explicit quoting replace intermediate strings, each<=24000 UTF16units.
+fragmentedStdin:16420,16420
+  exactread bytearray destinations reuse original header4/rawplan16384/digest32
+  classes; additional requested one-byte os.read objects4+16384+32. Rawplan final
+  immutable bytes copy uses original retainedplan16384 class (no secondcopy).
+  Header/digest remain bytearrays; no immutableheader/digestcopy. EOFprobe1 remains
+  its original separate class. No readremaining quadratic reservation or newframe.
+TOTAL5831651; SECONDARY3603417. All actual-size savings remain charged.
+Plan/caller explicit buffers must map these maxima; opaque stdlib/V8/CPython/
+spawn/parser internals/object heap excluded, NOT RSS claim. No base64 in newprefix.
+
+Core ownedcaller will externally verify prefix/interpreter/rawplan before spawn;
+prefix receives one fixed bounded stdin frame, validates strict plan+fixedclasses,
+then verified retained bootstrap bytes->canonical module->one handoff. Prefix
+reads two explicit authority files through same canonical reader and calls schema3
+inner. Bootstrap/source execution gate remains false; received JSON identities are
+EXTERNAL_TRUSTED_CALLER assertions, never self-authenticating proof. Root must
+review concrete code and separate supervisor before any actual oneattempt GO.
+
+Authored source / limits
+Modified standard-json-v2-bootstrap.py additive trusted_prefix_contract keyword:
+default output unchanged; fixedMaximum includes namedclasses/actualunusedsource
+headroom, detached identities, strict recursive equality (no bool/int substitution).
+One original BootstrapPreledger seeded full maximum once, no refund/new ledger.
+SourceRoot restricted<=448chars/depth32 under new mode. No existing default API
+or old17MiB helper changed. Existing8 bootstrap methods untouched.
+NEW standard-json-v2-prefix.py fixedASCII (currently below8192byte bound): strict
+oneframe stdinDATA length/digest/EOF, duplicate/nonfinite/float/bigint refusal,
+fixedsource bootstrap retainedbytes verified before compile/exec, no PYC/source
+loader; samecodec authorityreads/catalog/freshoutput/schema3 inner. Terminal only
+fixed compact status+planhash, <=1024; no fullpayload or exception text published.
+Bootstrap gate remains false; received JSON hash/pins are caller assertions, not
+self-authenticating execution proof. No selfhash/planhash embedded into code.
+NEW standard-json-v2-owned-caller.mjs NO CLI: explicit callable externalOwner
+contract required; caller verifies planSHA/prefix/executableimage before spawn.
+EXE pin is only Python launcher image, NOT python.dll/stdlib/Node/scientific runtime
+closure. Exact compact unique-key plan, fixedformula, ASCII bounds. Explicit
+quoted -c argument on Windows with verbatim args, no shell or Python env injection.
+Stream read(1) boundedrequests/preallocateddestinations; no assumption datachunks
+arrive<=4/8KiB. Total30s race starts before FS preflight; late check prevents spawn
+after retirement. Pending kernel read/close may remain, explicitly uncertified.
+No Node PID/ChildProcess killauthority inferred: timeout closes pipes/unrefs, returns
+terminalObserved:false/childMayBeLive/cleanupUncertain; outer reviewed exact-CIM
+supervisor must own termination BEFORE actualGO. Standalone actual use prohibited.
+
+NEW test-standard-json-v2-prefix.py6 generated methods: fixedmax/headroom/default;
+strictframe/digest/EOF/schema; duplicate/numeric; benign child fullpipeline through
+9frozen synthetic sources+real schema3 +falsebootstrap gate; corruptsource/formula
+failures. All inputs generatedtempdata; subprocesses only when ROOT executes test,
+bounded15s each. NEW standard-json-v2-owned-caller.test.mjs6 methods: exactceilings,
+Windowsquote renderer, one-byte streamcaps/null requestcap, explicitowner+oneattempt,
+invalidpins beforeFS. No real callerchild lifecycle proof from these pure6cases.
+Additional fragmentation method deterministic1/2/3/7/31/128/full read delivery caps,
+each actual requested read1, exact oneframe+EOF requesttotal, partialEOF rejection.
+All12new methods UNRUN. No actual retained corpus, source-I/O runtime, network,
+supervisor, tests or commits by author. No sourceplan or interpreter freshlypinned.
+
+Required root serial checks after source review (not executed): existing bootstrap8,
+inventory9, inner15; new prefix6 and ownedcaller6. Actual Node->Python Windows -c
+quoting/stdio and externalowned30s/CIMcleanup still need benign integrated probe
+under forthcoming supervisor. Need concrete outer caller/source/interpreter closure
+and root-approved preparedplan/authority, then independentpreflight and separate
+metadata-only GO. No truebootstrapflag or actualcorpusfit acceptance follows.
