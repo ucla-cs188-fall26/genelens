@@ -1,0 +1,25 @@
+SOURCE ONLY / ALL UNRUN — execution-key-only candidate, 2026-10-20
+
+New isolated worktree problems/v4/execution-key-only, branch
+feature/v4-execution-key-only from5a7515c (production44d2). No frozen44/root/
+history-intent source changes, no commit/test/build/browser/benchmark/authority.
+
+shared/primitive-execution-key-reader.js adds readExecutionKey(input), returning
+the byte-identical existing execution key without constructing the unused
+DNA-bearing dependencyKey. Existing read(input) result/order/fallback unchanged;
+both APIs share the same bounded two primitive slots/counts and serialize mutable
+scientific inputs on every read. Prototype-wide hooks use unchanged oracle;
+new API invokes only execution oracle, old API retains both oracle calls.
+src/AutomaticAnalysis.jsx mounted hook now uses this execution-only API.
+
+tests/primitive-execution-key-reader.test.js runs existing differential matrices
+through both APIs, retains literal-order/escaping/nested-toJSON/prototype-hook/
+mutation/invalid-dependency assertions, and adds mixed API cache-count parity.
+tests/automatic-analysis-hook.test.js mounts exact production hook using real
+React effects/reconciler and actual reader/queue. Legacy read throws in harness,
+so all existing ownership/late-result/range/draftACK/mapping/source tests must
+exercise execution-only path with actual original key oracle and cache counts.
+
+This removes a concrete unused proportional-string construction. It does not
+establish a latency benefit or explain first-key64/72ms in rejected quiet44.
+All original workloads/gates/first sample/diagnostic caps remain unchanged.

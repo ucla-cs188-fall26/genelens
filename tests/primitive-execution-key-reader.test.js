@@ -4,7 +4,7 @@ import {localDependencyKey,localExecutionKey} from '../shared/automatic-analysis
 import {createPrimitiveExecutionKeyReader} from '../shared/primitive-execution-key-reader.js';
 
 const fixture=()=>({owner:'owner',domain:'project',state:{sequence:'ACGT',reference:'ACGT',genome:'custom',chrom:'x',start:0,sourceManifest:{validated:true,geneticCode:1},sequenceRevision:{id:'r',segments:[{id:'s',offset:0,length:4,referenceStart:0}]},analysisReferenceSegments:[],analysisHalo:null},range:{start:0,end:2},transcript:null,transcripts:[],variantRequest:null,settings:{motifs:true,layers:{motifs:{paused:false,runNonce:0}}}});
-function same(reader,input){const actual=reader.read(input);assert.equal(actual.dependencyKey,localDependencyKey(input));assert.equal(actual.executionKey,localExecutionKey(input));return actual;}
+function same(reader,input){const actual=reader.read(input);assert.equal(actual.dependencyKey,localDependencyKey(input));assert.equal(actual.executionKey,localExecutionKey(input));assert.equal(reader.readExecutionKey(input),actual.executionKey);return actual;}
 test('dependency protocol retains independently specified literal field order and omission semantics',()=>{
  const input=fixture();input.variants=[];input.variantSample='sample';input.state.sourceManifest.transl_table=11;input.settings.paused=true;
  // Deliberately literal: neither the shared builder nor the candidate defines this oracle.
@@ -48,7 +48,17 @@ test('mutable profile versions, matrices, imported metadata and layer controls a
  assert.deepEqual(reader.diagnostics().primitiveEncodings,{sequence:1,reference:1});
 });
 test('invalid cyclic and BigInt dependencies still reject rather than produce a key',()=>{
- for(const invalid of [1n,(()=>{const value={};value.self=value;return value;})()]){const input=fixture(),reader=createPrimitiveExecutionKeyReader();input.range=invalid;assert.throws(()=>localExecutionKey(input));assert.throws(()=>reader.read(input));}
+ for(const invalid of [1n,(()=>{const value={};value.self=value;return value;})()]){const input=fixture(),reader=createPrimitiveExecutionKeyReader();input.range=invalid;assert.throws(()=>localExecutionKey(input));assert.throws(()=>reader.read(input));assert.throws(()=>reader.readExecutionKey(input));}
+});
+
+test('execution-only and complete reads share the same bounded primitive slots without changing legacy API',()=>{
+ const input=fixture(),only=createPrimitiveExecutionKeyReader(),both=createPrimitiveExecutionKeyReader();
+ for(const change of [()=>{},()=>input.range.end++,()=>input.state.sequence='TGCA',()=>input.state.reference=null,()=>input.state.reference='ACGT',()=>input.settings.layers.motifs.runNonce++]){
+  change();assert.equal(only.readExecutionKey(input),localExecutionKey(input));
+  const legacy=both.read(input);assert.deepEqual(Object.keys(legacy),['dependencyKey','executionKey']);
+  assert.equal(legacy.dependencyKey,localDependencyKey(input));assert.equal(legacy.executionKey,only.readExecutionKey(input));
+  assert.deepEqual(only.diagnostics(),both.diagnostics());
+ }
 });
 test('non-string sources clear both last-value slots and returning strings are encoded again',()=>{
  const input=fixture(),reader=createPrimitiveExecutionKeyReader();same(reader,input);

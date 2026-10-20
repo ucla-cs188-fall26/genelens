@@ -98,7 +98,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const segmentsToken=useMemo(()=>JSON.stringify(state.sequenceRevision?.segments),[state.sequenceRevision?.segments]);
   const keyReader=useRef(null);
   if(!keyReader.current)keyReader.current=createPrimitiveExecutionKeyReader();
-  const key=useMemo(()=>keyReader.current.read(input).executionKey,localExecutionDependencies(input,segmentsToken)),[completed,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
+  const key=useMemo(()=>keyReader.current.readExecutionKey(input),localExecutionDependencies(input,segmentsToken)),[completed,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
   const queueRef=useRef(null);
   const refreshNonce=useRef(nonce);
   useEffect(()=>{
