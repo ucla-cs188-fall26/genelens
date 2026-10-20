@@ -68,7 +68,9 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: range owner survives
   await page.reload();await expect(canvas).toHaveAttribute('data-interaction-ready','true');await page.getByRole('button',{name:'Select DNA in 3D',exact:true}).first().click();
   await expect(page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.lod-switch button.active')).toHaveText('Sequence overview');
   const coarseBefore=await read(),coarseBox=await canvas.boundingBox();expect(coarseBefore.state.view.span).toBe(4000);
-  const coarseStart=await inspect([(50.5-60)/4000*22,.025,0]),coarseEnd=await inspect([(80.5-60)/4000*22,1,0]),coarseBlank=await inspect([(50.5-60)/4000*22,.8,0]);
+  // Fixed prospective points above retained boundary chrome (y <= 2), not a
+  // search that relocates a failed ray. Keep the existing [50,69] selection.
+  const coarseStart=await inspect([(50.5-60)/4000*22,.025,0]),coarseEnd=await inspect([(80.5-60)/4000*22,3.5,0]),coarseBlank=await inspect([(90.5-60)/4000*22,3.5,0]);
   for(const shot of [coarseStart,coarseEnd,coarseBlank]){expect(shot.geometry.truncated).toBe(false);expect(shot.geometry.hits).toHaveLength(shot.geometry.total);expect(shot.geometry.hits.some(hit=>hit.genomicTarget==='sequence'&&Number.isInteger(hit.instanceId))).toBe(false);}
   const lineHit=coarseStart.geometry.hits.find(hit=>hit.genomicTarget);expect(lineHit?.genomicTarget).toBe('sequence');expect(lineHit?.type).toBe('Line2');expect(Math.floor(60+lineHit.point[0]/22*4000)).toBe(50);
   for(const shot of [coarseBlank,coarseEnd])for(const hit of shot.geometry.hits)expect(hit.diagnosticRole).toBe('decorative-grid');
