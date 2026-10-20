@@ -5,6 +5,11 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Recovery3670f13 original17 TERMINAL1:15PASS2FAIL, failedarchive fixture canonical
+members before initialsave; both lostgenerationACK nowPASS. Independent source/
+attempt/traceCRC auditPASS, cleanup0owned0ports/envrestored. See generation-
+recovery17-3670f13-terminal-audit-20261020.txt. Successor history/source fix
+remains unverified; native launcher pure17PASS is not native latency acceptance.
 Candidate0a926d5 unchanged benchmark100ops proxyPASS with independent integrity/
 traceCRC/functional auditPASS; Studio/Immersive editDOMp95=35/30.6ms, allRAF
 within33ms fractions1. Strict native gate NOT rerun/closed. See completion-

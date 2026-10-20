@@ -19,6 +19,28 @@ EMBEDDED_DIST_PATHS=frozenset(('index.html','third-party/hash-wasm.txt',*( 'asse
     'LocalComputationPolicyControls-CaR4PnTb.js','OptimizationPanel-Bes4f2PV.js','ResearchPanel-D4CgAKGO.js',
     'TrainingPanel-nZZidU9T.js','use-submission-identity-DegO5Nqz.js'))))
 TITLE='AUT42 trusted discrete interactions: Event Timing rendering-update observations'
+RECOVERY_EMBEDDED_BUILD='3670f13a539d89575483073679cc47dd3fffe5d8'
+# Read-only inventory of the already-built recovery candidate. This declaration
+# grants no build/capture authority; independently pinned receipts remain required.
+RECOVERY_DIST_FILES={name:{'bytes':size,'sha256':digest} for name,size,digest in (
+ ('index.html',475,'844091713092e3805e2373734da2df54ffb058318a223c930f943cf423afdb1b'),
+ ('assets/AlphaFoldPanel-DeuR84-o.js',43773,'e35ad82a3d157a6c9d4dd45dae8c45020c5a52634118a7442951da87c2ae91bd'),
+ ('assets/automatic-analysis.worker-CGH8shVf.js',62528,'a2f5e6be38d87413f183d250005c502113b94a1f6cb4d012330c8aae2e76c45e'),
+ ('assets/ComputationPolicyControls-ldtOJ4_W.js',5573,'98485ce9e344ff99e0727abaf0b8b348ea64fef620d41907cbafe8a568e27908'),
+ ('assets/editor-draft-hash-wasm-C3Z5Vkzd.js',18196,'1f8353b82ae714457667619e2dea60a7a4d5c447097a7ee1cc92b30903b872dd'),
+ ('assets/GenomeScene-D9PLXH-n.js',1063246,'730c5c6af71eb987e7bea544f222e9f582d036b3af0374b4add11561784f620c'),
+ ('assets/historical-tool-snapshot-Dc1hfuF3.js',601,'e44b35af9b57dc737044c63726784c179ce45f08062ac2115f717b6589261914'),
+ ('assets/import-worker-_CY4ygXw.js',127281,'81b385611c724f0c8b9dc3fe5cc157172a6fc1aa5746f2fac14953fc59be617c'),
+ ('assets/index-8KQkhcIP.js',1097374,'ac0fa5aae4ccaa7e78b29b081bd03f2d1e08981676626509aa4156908dae4846'),
+ ('assets/index-DUTIOwQG.css',75101,'88b37f488811c0f8dd66eaaff65d38c07907cfbe4c39585b5fdb7cd50da660c0'),
+ ('assets/jaspar-vertebrates-2026-data-DjgNOPvL.js',128354,'194cbc6d37a9ab2c0a2cd51d716497f3df904aa3233dae044d21bc9a166a44b9'),
+ ('assets/LocalComputationPolicyControls-e1_OSBY9.js',4228,'525a800046b4936d8038161af9c5d903eb2f580dfc9a8b872e8ffb46bd83bd5c'),
+ ('assets/OptimizationPanel-CVJ1Ms27.js',53417,'578e950f9e0edafc76732333699b015617d95c737923aa6f08d24c4cbd13194a'),
+ ('assets/ResearchPanel-BnmofyoR.js',20465,'2a0aa643f884c79db5b2a024e95f26b1b4861c18438060993bf49a183794e342'),
+ ('assets/TrainingPanel-AaluPAnv.js',42822,'35592542030c5a6e0835d1fa9a8b384e79a77018c8a0386bad0cdac4591b62e3'),
+ ('assets/use-submission-identity-DF9ydVe6.js',565,'1bb23e2f6202c9f671e5355a067cf4754e1e7eaeb728d7a67d9e8d6a54569365'),
+ ('third-party/hash-wasm.txt',2658,'39475db0c7dd43df486fd905cdf1fb0a2238892e8a475560763157682d515c04'),
+)}
 CASE='v4-event-timing.spec.js'
 HASH=re.compile('[0-9a-f]{64}')
 COMMIT=re.compile('[0-9a-f]{40}')
@@ -60,8 +82,11 @@ def validate_inventory(value,baseline,receipt_sha):
         if type(item) is not dict or set(item)!={'sha256','bytes'} or type(item['bytes']) is not int or item['bytes']<0: raise ValueError('Literal whole-asset inventory required')
         authorized(item['sha256'],'asset')
     if 'index.html' not in value['files']: raise ValueError('Full HTML/worker/WASM asset closure required')
+    if baseline==RECOVERY_EMBEDDED_BUILD and 'embeddedWasmAsset' not in value: raise ValueError('Exact recovery embedded WASM declaration required')
     if 'embeddedWasmAsset' in value:
-        if baseline!=EMBEDDED_BUILD or set(value['files'])!=EMBEDDED_DIST_PATHS or value['embeddedWasmAsset']!=EMBEDDED_WASM or value['files'].get(EMBEDDED_WASM['path'])!={k:EMBEDDED_WASM[k] for k in ('sha256','bytes')}: raise ValueError('Exact current17 root-pinned embedded WASM asset closure required')
+        valid_legacy=baseline==EMBEDDED_BUILD and set(value['files'])==EMBEDDED_DIST_PATHS
+        valid_recovery=baseline==RECOVERY_EMBEDDED_BUILD and value['files']==RECOVERY_DIST_FILES
+        if not (valid_legacy or valid_recovery) or value['embeddedWasmAsset']!=EMBEDDED_WASM or value['files'].get(EMBEDDED_WASM['path'])!={k:EMBEDDED_WASM[k] for k in ('sha256','bytes')}: raise ValueError('Exact current17 root-pinned embedded WASM asset closure required')
     elif not any(n.startswith('assets/') and n.endswith('.wasm') for n in value['files']): raise ValueError('Full HTML/worker/WASM asset closure required')
     return value
 

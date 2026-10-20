@@ -1,0 +1,24 @@
+Original recovery17 terminal and independent audit — 2026-10-20
+
+Runtime3670f13a539d89575483073679cc47dd3fffe5d8
+Capture D:/BioLens-Verification-Archive/captures/generation-recovery17-3670f13-v1
+Plan29cab486330a497f96dcf5e50234da32fbab05dbfc8de9073a2854c9dc8db3c5
+Original54938 TERMINAL1:15PASS2FAIL/17,117050.824ms, retries/skipped/flaky0.
+Failedarchive2before initialsave: canonicalmemberIDs fixture mismatch; corrected
+only in separate successor checkout. Original2failures/contexts/traces retained.
+Both lostgenerationACK cases PASS now, alongside remaining originalcompletion13.
+
+Independent root audit TERMINAL1 due functional failures, integrity not failed:
+D:/BioLens-Verification-Archive/audits/generation-recovery17-3670f13-final-96f5b6ddd8be47f28f29e40d64da3454/audit.log
+Source2613/dist17/identity-and-attempts/alltraceCRCsPASS; functional=false,
+cleanupRecorded=true, launcherPassed=false.2212ZIPentries,107954450expandedB,
+407295593accountedreadB; originalcaps unchanged. Root separately inspected receipt:
+phasebrowser, remainingOwned0,ports0,reportingFailureCount0; callerenvrestored.
+Periodic ownership-sampling limitation remains, not proof of every transientchild.
+
+Successor history fixes/fixture updates unverified in generation-history-followthrough.
+No claim archival browserworkflow or allv4 acceptance. Native setup only:
+root pure17PASS0.068s on current launcher/plan prerequisite/asset/metadata changes:
+D:/BioLens-Verification-Archive/audits/native-phase-3670f13-source-tests-b81dbe01d6014ec4b629745e8ffac01d/test.log
+Unittest emits progress onstderr renderedPowerShellNativeCommandError; actual
+process0 and final17OK. No nativebrowser/diagnostic launched, all5authorityNone.

@@ -13,12 +13,17 @@ import time
 
 HERE=pathlib.Path(__file__).resolve().parent
 REPO=HERE.parents[1]
+DEFAULT_PYTHON=REPO/'.venv'/'Scripts'/'python.exe'
+PYTHON=DEFAULT_PYTHON
+DEFAULT_DEPENDENCY_ROOT=REPO/'node_modules'
+DEPENDENCY_ROOT=DEFAULT_DEPENDENCY_ROOT
 ARCHIVE=pathlib.Path('D:/BioLens-Verification-Archive')
 CAPTURES=ARCHIVE/'captures'
 ROOT_PLAN=ARCHIVE/'native-phase-root-plan-v1.json'
 BUILD_INVENTORY=ARCHIVE/'native-phase-full-dist-inventory-v1.json'
 BUILD_RECEIPT=ARCHIVE/'native-phase-build-receipt-v1.txt'
 EXPECTED_DISCOVERY=ARCHIVE/'native-phase-full-discovery-v1.json'
+DEFAULT_METADATA_PATHS={'rootPlan':ROOT_PLAN,'buildInventory':BUILD_INVENTORY,'buildReceipt':BUILD_RECEIPT,'expectedDiscovery':EXPECTED_DISCOVERY}
 CLOSURE=('src','shared','server','e2e','package.json','package-lock.json','vite.config.js','playwright.config.js')
 ORIGINAL_MEASUREMENT=('e2e/v4-event-timing.spec.js','e2e/helpers/benchmark-acknowledgment.js',
                       'e2e/helpers/benchmark-orientation.js','e2e/helpers/benchmark-editor-target.js',
@@ -60,6 +65,53 @@ def git(*args):
     result=subprocess.run(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=120,shell=False)
     if result.returncode or len(result.stdout)>8*1024*1024: raise ValueError('Git preflight failed: '+result.stderr.decode(errors='replace')[:1000])
     return result.stdout.decode().strip()
+
+def configure_runtime(repository=None,python_executable=None,dependency_root=None):
+    """Resolve explicit prerequisites before capture creation, never install."""
+    global REPO,PYTHON,DEPENDENCY_ROOT
+    requested=pathlib.Path(repository) if repository is not None else REPO
+    python=pathlib.Path(python_executable) if python_executable is not None else DEFAULT_PYTHON
+    dependencies=pathlib.Path(dependency_root) if dependency_root is not None else DEFAULT_DEPENDENCY_ROOT
+    # Validate the supplied physical dependency path BEFORE resolution too: do
+    # not silently follow a checkout's node_modules junction or another reparse.
+    safe(requested);safe(python);safe(dependencies)
+    selected=requested.resolve(strict=True);python=python.resolve(strict=True)
+    dependencies=dependencies.resolve(strict=True);safe(dependencies)
+    if not selected.is_dir() or not dependencies.is_dir() or not python.is_file() or python.suffix.lower()!='.exe': raise ValueError('Existing repository/dependency directories and Python executable file required')
+    result=subprocess.run([shutil.which('git') or 'git','-C',str(selected),'rev-parse','--show-toplevel'],stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=120,shell=False)
+    if result.returncode or len(result.stdout)>32768: raise ValueError('Cannot establish canonical selected git root')
+    root=result.stdout.decode().strip()
+    if not root or pathlib.Path(root).resolve(strict=True)!=selected: raise ValueError('Repository must equal its canonical git root, not a nested directory')
+    REPO=selected;PYTHON=python;DEPENDENCY_ROOT=dependencies
+    return selected,python
+
+def validate_prepared_runtime(prepared):
+    if prepared.get('repository')!=str(REPO) or prepared.get('pythonExecutable')!=str(PYTHON) or prepared.get('dependencyRoot')!=str(DEPENDENCY_ROOT): raise ValueError('Prepared repository/Python/dependency identity changed; fresh preparation required')
+    if prepared.get('metadataPaths')!=metadata_identity(): raise ValueError('Prepared metadata path identity changed; fresh preparation required')
+
+def metadata_identity():
+    return {'rootPlan':str(ROOT_PLAN),'buildInventory':str(BUILD_INVENTORY),'buildReceipt':str(BUILD_RECEIPT),'expectedDiscovery':str(EXPECTED_DISCOVERY)}
+
+def configure_metadata(paths=None):
+    """Select existing evidence only; never create/replace historical metadata."""
+    global ROOT_PLAN,BUILD_INVENTORY,BUILD_RECEIPT,EXPECTED_DISCOVERY
+    selected=dict(DEFAULT_METADATA_PATHS)
+    if paths is not None:
+        if type(paths) is not dict or set(paths)!=set(selected): raise ValueError('Exact four metadata paths required')
+        selected={key:pathlib.Path(value) for key,value in paths.items()}
+    resolved={}
+    for key,path in selected.items():
+        if not path.is_absolute(): raise ValueError('Metadata paths must be explicit absolute existing files')
+        safe(path);physical=path.resolve(strict=True);safe(physical)
+        if not physical.is_file(): raise ValueError('Metadata paths must be existing files')
+        resolved[key]=physical
+    ROOT_PLAN=resolved['rootPlan'];BUILD_INVENTORY=resolved['buildInventory'];BUILD_RECEIPT=resolved['buildReceipt'];EXPECTED_DISCOVERY=resolved['expectedDiscovery']
+    return metadata_identity()
+
+def validate_snapshot_dependencies(snapshot):
+    safe(snapshot);safe(DEPENDENCY_ROOT)
+    junction=snapshot/'node_modules'
+    if not junction.is_junction() or junction.is_symlink() or junction.resolve(strict=True)!=DEPENDENCY_ROOT: raise ValueError('Only the owned snapshot dependency junction to the pinned physical dependency root is permitted')
 
 def verify_root():
     anchor=policy.authorized(AUTHORITY.PREPARE_PLAN_SHA256,'Preparation')
@@ -113,18 +165,20 @@ def owned_command(arguments,snapshot,environment,stdout,seconds):
     return result
 
 def dependency_identity():
-    node=shutil.which('node');python=REPO/'.venv'/'Scripts'/'python.exe'
+    node=shutil.which('node');python=PYTHON
     if not node or not python.is_file(): raise ValueError('Existing verified Node/Python required; no install')
     node=pathlib.Path(node);safe(node);safe(python)
     # Full dependency tree identity is not fabricated from package-lock alone.
     # Root must ensure unchanged installed dependencies; exact CLI/config files
     # are additionally pinned here before/after snapshot use.
-    files=[REPO/'package-lock.json',REPO/'node_modules'/'@playwright'/'test'/'cli.js',
-           REPO/'node_modules'/'playwright'/'lib'/'program.js',REPO/'node_modules'/'playwright-core'/'package.json']
+    files=[REPO/'package-lock.json',DEPENDENCY_ROOT/'@playwright'/'test'/'cli.js',
+           DEPENDENCY_ROOT/'playwright'/'lib'/'program.js',DEPENDENCY_ROOT/'playwright-core'/'package.json']
     return node,python,{str(p):sha(p) for p in files}
 
-def prepare():
+def prepare(repository=None,python_executable=None,dependency_root=None,metadata_paths=None):
     policy.authorized(AUTHORITY.PREPARE_PLAN_SHA256,'Preparation') # Before IO/process.
+    configure_runtime(repository,python_executable,dependency_root)
+    configure_metadata(metadata_paths)
     plan,capture,inventory,expected=verify_root();port_clear()
     if capture.exists(): raise ValueError('New exclusive capture only; no retry/resume')
     verify_source(plan['commit'],plan['baseline'],native_fixture_blob=plan['nativeFixtureBlob']);verify_dist(REPO/'dist',inventory)
@@ -141,9 +195,10 @@ def prepare():
         # Node resolution needs a real directory junction, so use native mklink
         # only in this fixed validated NEW snapshot, never string-built deletes.
         junction=snapshot/'node_modules'
-        command=[shutil.which('cmd') or 'cmd.exe','/d','/c','mklink','/J',str(junction),str(REPO/'node_modules')]
+        command=[shutil.which('cmd') or 'cmd.exe','/d','/c','mklink','/J',str(junction),str(DEPENDENCY_ROOT)]
         result=subprocess.run(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=30,shell=False)
         if result.returncode: raise RuntimeError('Fixed snapshot dependency junction creation failed')
+        validate_snapshot_dependencies(snapshot)
         sources=verify_source(plan['commit'],plan['baseline'],snapshot,native_fixture_blob=plan['nativeFixtureBlob']);verify_dist(snapshot/'dist',inventory)
         environment=policy.environment(os.environ,capture,python,capture/'full-discovery.json')
         cli=snapshot/'node_modules'/'@playwright'/'test'/'cli.js'
@@ -154,7 +209,7 @@ def prepare():
         receipt={'schema':'biolens-native-phase-prepared/1','rootPlanSha256':AUTHORITY.PREPARE_PLAN_SHA256,'commit':plan['commit'],
                  'source':sources,'distInventorySha256':plan['buildInventorySha256'],'dependencies':dependencies,'selectedId':selected,
                  'fullDiscoverySha256':sha(capture/'full-discovery.json'),'nativeDiscoverySha256':sha(capture/'native-discovery.json'),
-                 'snapshot':str(snapshot),'capture':str(capture),'captureStarted':False,'diagnosticOnly':True,
+                 'snapshot':str(snapshot),'capture':str(capture),'repository':str(REPO),'pythonExecutable':str(python),'dependencyRoot':str(DEPENDENCY_ROOT),'metadataPaths':metadata_identity(),'captureStarted':False,'diagnosticOnly':True,
                  'environment':{k:environment.get(k) for k in policy.TOUCHED}}
         value=publish(capture/'prepared.json',receipt)
         print('PREPARED ONLY no browser/server launched; preparedSha256='+value,flush=True)
@@ -162,11 +217,15 @@ def prepare():
     except Exception as error:
         publish(capture/'prepare-rejected.json',{'captureStarted':False,'error':repr(error)[:20000]});raise
 
-def capture_once():
+def capture_once(repository=None,python_executable=None,dependency_root=None,metadata_paths=None):
     approved=policy.authorized(AUTHORITY.CAPTURE_PREPARED_SHA256,'Capture') # Before IO/process.
+    configure_runtime(repository,python_executable,dependency_root)
+    configure_metadata(metadata_paths)
     plan,capture,inventory,expected=verify_root();snapshot=capture/'snapshot'
     if sha(capture/'prepared.json')!=approved: raise ValueError('Root has not approved this exact prepared receipt')
     prepared=json.loads(raw(capture/'prepared.json'))
+    validate_prepared_runtime(prepared)
+    validate_snapshot_dependencies(snapshot)
     if (capture/'prepare-rejected.json').exists() or prepared.get('rootPlanSha256')!=AUTHORITY.PREPARE_PLAN_SHA256 or prepared.get('commit')!=plan['commit']: raise ValueError('Invalid prepared identity')
     if prepared['source']!=verify_source(plan['commit'],plan['baseline'],snapshot,native_fixture_blob=plan['nativeFixtureBlob']): raise ValueError('Prepared source changed')
     verify_dist(REPO/'dist',inventory);verify_dist(snapshot/'dist',inventory)
@@ -228,6 +287,17 @@ def capture_once():
         publish(capture/'capture-rejected.json',{'diagnosticOnly':True,'strictAcceptance':False,'error':repr(error)[:20000]});raise
 
 if __name__=='__main__':
-    if sys.argv[1:]==['--prepare-only']: prepare()
-    elif sys.argv[1:]==['--capture-once']: capture_once()
-    else: raise SystemExit('Explicit separately approved --prepare-only or --capture-once required')
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    mode=parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--prepare-only',action='store_true');mode.add_argument('--capture-once',action='store_true')
+    parser.add_argument('--repository-path',default=str(REPO));parser.add_argument('--python-executable',default=str(DEFAULT_PYTHON))
+    parser.add_argument('--dependency-root',default=str(DEFAULT_DEPENDENCY_ROOT))
+    parser.add_argument('--root-plan',default=str(DEFAULT_METADATA_PATHS['rootPlan']))
+    parser.add_argument('--build-inventory',default=str(DEFAULT_METADATA_PATHS['buildInventory']))
+    parser.add_argument('--build-receipt',default=str(DEFAULT_METADATA_PATHS['buildReceipt']))
+    parser.add_argument('--expected-discovery',default=str(DEFAULT_METADATA_PATHS['expectedDiscovery']))
+    args=parser.parse_args()
+    paths={'rootPlan':args.root_plan,'buildInventory':args.build_inventory,'buildReceipt':args.build_receipt,'expectedDiscovery':args.expected_discovery}
+    if args.prepare_only: prepare(args.repository_path,args.python_executable,args.dependency_root,paths)
+    else: capture_once(args.repository_path,args.python_executable,args.dependency_root,paths)

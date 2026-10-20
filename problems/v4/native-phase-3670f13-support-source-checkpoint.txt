@@ -1,0 +1,48 @@
+SOURCE ONLY / UNRUN — native40 phase diagnostic support, 2026-10-20
+
+Root launcher/plan/pure tests only; no runtime app, collectors, workload,
+thresholds, diagnostic caps or authority fields changed. All five authority
+fields remain None. No preparation/discovery/browser/test/build executed.
+
+--repository-path and independent --python-executable are resolved before any
+capture creation; selected directory must equal git --show-toplevel, Python
+must be an existing .exe file. Default Python remains original-root venv.
+Selected repository owns source git checks, dist and dependency pins. Prepared
+receipt binds repository/Python explicitly; capture rejects changed identities.
+This prerequisite checks file identity/location, not scientific Python imports.
+Independent --dependency-root defaults to original-root physical node_modules.
+It must be an existing directory with no reparse ancestors before/after
+resolution. The checkout's convenience node_modules junction is NOT silently
+followed. Dependency file pins and snapshot junction target use this physical
+root, which is bound in prepared receipt; changed root requires fresh prep.
+The one owned snapshot node_modules junction is separately validated as a real
+junction (not symlink) with exact pinned resolved target before use/capture.
+Pure mocked tests cover independent root, changed root, unexpected input
+reparse and changed/nonjunction snapshot link. No tests executed.
+
+Exact 3670f13a539d89575483073679cc47dd3fffe5d8 build closure was read/hash-only
+from generation-recovery-archive/dist: 17 files, including index-8KQkhcIP.js,
+GenomeScene-D9PLXH-n.js and embedded editor-draft-hash-wasm-C3Z5Vkzd.js.
+All current file paths/bytes/SHA256 are declared, not just entry basenames.
+Old a9355a9 embedded tuple and legacy external-WASM validation remain intact.
+This declaration is not build/capture authorization: fresh independent build
+receipt, full inventory/discovery691/172, launcher pins, plan and separate
+exact prepared-receipt GO remain required from root.
+
+Pure tests: problems/v4/test-native-phase-launcher.py covers current inventory,
+missing/extra/wrong asset hashes/sizes/runtime/WASM declaration, explicit repo
+and independent Python binding, wrong repo/Python refusal before plan/capture.
+Tests are authored but UNRUN.
+Explicit --root-plan/--build-inventory/--build-receipt/--expected-discovery
+select existing safe absolute files, before capture creation; historical v1
+defaults are preserved, never overwritten or relabeled. Exact selected physical
+path identities are receipt-bound and checked before GO. Existing authority and
+all original content hash/schema/inventory/discovery checks remain unchanged.
+Pure tests add valid path selection and missing/relative/reparse refusal before
+plan/capture, plus switched prepared metadata path rejection. All UNRUN.
+
+Historical c2f9dd5 diagnostic remains rejected: 1023 render attempts exceed the
+unchanged 1000 cap. No replay, reset, sampling, cap increase or first-key omission.
+Source support cannot guarantee current render count. A future overflow must
+remain rejected. Diagnostic completeness never implies strict quiet latency
+acceptance or physical presentation/minimum-device certification.

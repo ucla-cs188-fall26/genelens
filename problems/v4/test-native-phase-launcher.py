@@ -4,6 +4,7 @@ import importlib.util
 import pathlib
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 
 HERE=pathlib.Path(__file__).parent
 def load(name):
@@ -13,6 +14,79 @@ def load(name):
 policy=load('native-phase-plan');launcher=load('run-native-phase-frozen')
 
 class Tests(unittest.TestCase):
+    def recovery_inventory(self):
+        return {'schema':'biolens-full-dist-inventory/1','buildSourceCommit':policy.RECOVERY_EMBEDDED_BUILD,'buildReceiptSha256':'d'*64,'files':copy.deepcopy(policy.RECOVERY_DIST_FILES),'embeddedWasmAsset':dict(policy.EMBEDDED_WASM)}
+
+    def test_recovery_build_exact17_inventory_not_generic_embedded_admission(self):
+        value=self.recovery_inventory()
+        self.assertEqual(len(value['files']),17)
+        self.assertIs(policy.validate_inventory(value,policy.RECOVERY_EMBEDDED_BUILD,'d'*64),value)
+        for change in ('missing','extra','digest','size','runtime','declaration','external_bypass'):
+            bad=copy.deepcopy(value)
+            if change=='missing':bad['files'].pop('assets/TrainingPanel-AaluPAnv.js')
+            elif change=='extra':bad['files']['assets/unreviewed.js']={'sha256':'a'*64,'bytes':1}
+            elif change=='digest':bad['files']['assets/index-8KQkhcIP.js']['sha256']='a'*64
+            elif change=='size':bad['files']['index.html']['bytes']+=1
+            elif change=='runtime':bad['buildSourceCommit']='c'*40
+            elif change=='declaration':bad['embeddedWasmAsset']['sha256']='b'*64
+            else:
+                bad.pop('embeddedWasmAsset');bad['files']['assets/fake.wasm']={'sha256':'a'*64,'bytes':1}
+            with self.subTest(change=change),self.assertRaises(ValueError):policy.validate_inventory(bad,policy.RECOVERY_EMBEDDED_BUILD,'d'*64)
+        with self.assertRaises(ValueError):policy.validate_inventory(value,'c'*40,'d'*64)
+
+    def test_explicit_repository_and_independent_python_bind_selected_source_commands(self):
+        repo=pathlib.Path('/fixture/recovery');python=pathlib.Path('/fixture/original/python.exe')
+        calls=[]
+        def run(command,**kwargs):calls.append(command);return SimpleNamespace(returncode=0,stdout=(str(repo)+'\n').encode(),stderr=b'')
+        deps=pathlib.Path('/fixture/physical/node_modules')
+        with patch.object(launcher,'REPO',pathlib.Path('/old')),patch.object(launcher,'PYTHON',pathlib.Path('/old/python.exe')),patch.object(launcher,'DEPENDENCY_ROOT',pathlib.Path('/old/deps')),patch.object(launcher,'safe'),patch.object(pathlib.Path,'resolve',lambda self,strict=False:self),patch.object(pathlib.Path,'is_dir',return_value=True),patch.object(pathlib.Path,'is_file',return_value=True),patch.object(launcher.subprocess,'run',side_effect=run):
+            self.assertEqual(launcher.configure_runtime(repo,python,deps),(repo,python))
+            launcher.git('rev-parse','HEAD')
+            self.assertEqual(calls[0][1:3],['-C',str(repo)])
+            self.assertEqual(calls[1][1:3],['-C',str(repo)])
+            self.assertEqual(launcher.PYTHON,python)
+            self.assertEqual(launcher.DEPENDENCY_ROOT,deps)
+            receipt={'repository':str(repo),'pythonExecutable':str(python),'dependencyRoot':str(deps),'metadataPaths':launcher.metadata_identity()}
+            launcher.validate_prepared_runtime(receipt)
+            with self.assertRaisesRegex(ValueError,'dependency identity'):launcher.validate_prepared_runtime({**receipt,'dependencyRoot':'/different'})
+            changed=copy.deepcopy(receipt);changed['metadataPaths']['rootPlan']='/different/plan.json'
+            with self.assertRaisesRegex(ValueError,'metadata path'):launcher.validate_prepared_runtime(changed)
+
+    def test_metadata_selection_is_existing_absolute_safe_and_failure_precedes_capture(self):
+        paths={key:HERE/(key+'-new.json') for key in launcher.DEFAULT_METADATA_PATHS}
+        originals=launcher.metadata_identity()
+        with patch.object(launcher,'ROOT_PLAN',launcher.ROOT_PLAN),patch.object(launcher,'BUILD_INVENTORY',launcher.BUILD_INVENTORY),patch.object(launcher,'BUILD_RECEIPT',launcher.BUILD_RECEIPT),patch.object(launcher,'EXPECTED_DISCOVERY',launcher.EXPECTED_DISCOVERY),patch.object(launcher,'safe'),patch.object(pathlib.Path,'resolve',lambda self,strict=False:self),patch.object(pathlib.Path,'is_file',return_value=True):
+            self.assertEqual(launcher.configure_metadata(paths),{key:str(value) for key,value in paths.items()})
+        self.assertEqual(launcher.metadata_identity(),originals)
+        for invalid in ('missing','relative','reparse'):
+            selected=dict(paths)
+            if invalid=='relative':selected['rootPlan']=pathlib.Path('relative.json')
+            with self.subTest(invalid=invalid),patch.object(launcher.AUTHORITY,'PREPARE_PLAN_SHA256','a'*64),patch.object(launcher,'configure_runtime'),patch.object(launcher,'safe',side_effect=ValueError('Reparse forbidden') if invalid=='reparse' else None),patch.object(pathlib.Path,'resolve',lambda self,strict=False:self),patch.object(pathlib.Path,'is_file',return_value=invalid!='missing'),patch.object(launcher,'verify_root',side_effect=AssertionError('Capture/plan IO reached')):
+                with self.assertRaises(ValueError):launcher.prepare(metadata_paths=selected)
+
+    def test_unexpected_dependency_reparse_fails_before_git_or_capture(self):
+        requested=pathlib.Path('/fixture/recovery/node_modules')
+        def safe(path):
+            if path==requested:raise ValueError('Reparse runtime/evidence path forbidden')
+        with patch.object(launcher.AUTHORITY,'PREPARE_PLAN_SHA256','a'*64),patch.object(launcher,'safe',side_effect=safe),patch.object(launcher.subprocess,'run',side_effect=AssertionError('Git reached')),patch.object(launcher,'verify_root',side_effect=AssertionError('Capture reached')):
+            with self.assertRaisesRegex(ValueError,'Reparse'):launcher.prepare('/fixture/recovery','/fixture/python.exe',requested)
+
+    def test_owned_snapshot_junction_only_targets_independently_pinned_dependencies(self):
+        deps=pathlib.Path('/fixture/physical/node_modules')
+        with patch.object(launcher,'DEPENDENCY_ROOT',deps),patch.object(launcher,'safe'),patch.object(pathlib.Path,'is_junction',return_value=True),patch.object(pathlib.Path,'is_symlink',return_value=False),patch.object(pathlib.Path,'resolve',return_value=deps):
+            launcher.validate_snapshot_dependencies(pathlib.Path('/fixture/snapshot'))
+            with patch.object(pathlib.Path,'resolve',return_value=pathlib.Path('/unexpected')):
+                with self.assertRaises(ValueError):launcher.validate_snapshot_dependencies(pathlib.Path('/fixture/snapshot'))
+            with patch.object(pathlib.Path,'is_junction',return_value=False):
+                with self.assertRaises(ValueError):launcher.validate_snapshot_dependencies(pathlib.Path('/fixture/snapshot'))
+
+    def test_wrong_repository_or_python_fails_before_capture_or_plan_io(self):
+        repo=pathlib.Path('/fixture/recovery');python=pathlib.Path('/fixture/original/python.exe')
+        for invalid in ('nested','missing_python','not_exe','git_failure'):
+            result=SimpleNamespace(returncode=1 if invalid=='git_failure' else 0,stdout=b'/fixture\n' if invalid=='nested' else (str(repo)+'\n').encode(),stderr=b'')
+            with self.subTest(invalid=invalid),patch.object(launcher.AUTHORITY,'PREPARE_PLAN_SHA256','a'*64),patch.object(launcher,'safe'),patch.object(pathlib.Path,'resolve',lambda self,strict=False:self),patch.object(pathlib.Path,'is_dir',return_value=True),patch.object(pathlib.Path,'is_file',return_value=invalid!='missing_python'),patch.object(launcher.subprocess,'run',return_value=result),patch.object(launcher,'verify_root',side_effect=AssertionError('Plan/capture reached')):
+                with self.assertRaises(ValueError):launcher.prepare(repo,python.with_suffix('.txt') if invalid=='not_exe' else python)
+
     def plan(self):
         return {'schema':'biolens-native-phase-root-plan/1','approvedFor':'one-native40-phase-timeline-diagnostic-not-acceptance',
                 'commit':'c'*40,'baseline':'b'*40,'captureName':'v4-phasetimeline-EXAMPLE-ccccccc-v1',
