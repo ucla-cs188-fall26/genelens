@@ -54,6 +54,15 @@ Candidate50ce6b0 adds only reviewed explicit original-history inspection to
 invocation-race2; previous2cb299d cleanbuildPASS19.05s, not matching50ceassets.
 Exact candidate build, actual discovery/preflight/GO/final audit remain required.
 
+Matching50ce6b04193cbfd3164fbd12a8ae1b202990a11a clean build38183 EXIT0:
+PASS42.76s; fresh D: TEMP/TMP restored, no candidate changes before build.
+D:/BioLens-Verification-Archive/node/50ce6b0-clean-build-721e5eb7385440bea045ae43c24b0598/build.log
+Entries index-DfnpaO_-.js, GenomeScene-BFQ7E3uH.js,
+import-worker-DPtXKm3G.js. Build duration is not native latency acceptance.
+Focused prepare intentionally awaits existing full695 port3114 ownership;
+launcher rejects an occupied port even in prepare-only mode. No bypass or
+second browser launched. Actual discovery/preflight/GO/final audit pending.
+
 Root verification after explicit user authorization to parallelize tests:
 independent pure suites ran concurrently with original full695, each using
 distinct fresh D: TEMP/TMP and finally restoring environment. PS329 checks PASS;
