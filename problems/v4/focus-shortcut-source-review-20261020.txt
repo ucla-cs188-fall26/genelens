@@ -1,0 +1,27 @@
+Source review only; implementation and runtime verification remain pending.
+
+Confirmed source mismatch on runtime04dcf4d:
+src/use-workspace-keyboard.js F computes state.start + midpoint(range).
+src/App.jsx supplies displayed browsing state and retained working range.
+src/workspace-navigation.js preserves the working target across reference browse.
+Thus displayed reference B can be framed using offsets belonging to construct A.
+This bypasses the source rejection in shared/selection-state.js and the canonical
+record focus handlers. A successful camera change alone would not prove correct
+focus; tests must assert source identity and exact biological target together.
+
+Required successor policy: F frames the actual selected target using the same
+typed authority as explicit focus controls (v4 LAY07/AUT10). Saved annotations
+resolve current canonical coverage; declared reference records retain their own
+assembly/contig; automatic records retain applicability/provenance guards. A
+genuine B selection must never fall back to A merely because focus was refused.
+Native project caret/range handling requires verified original project identity.
+No manufactured B.start + original A offsets. Preserve all existing keyboard
+text/control/composition/modifier/modal/history/ownership guards, and capture
+selection changes in the hook lifetime rather than retaining an old callback.
+
+Required regression cases: same-source selection and boundary; A working range
+while B is displayed; actual B evidence inspection; edited saved annotation;
+automatic result with incompatible source/stale applicability; changed workspace
+or auth before passive cleanup. Verify no DNA edits, annotations or jobs occur.
+
+No runtime/e2e edit made during frozen regression18-04dcf4d-v1 verification.

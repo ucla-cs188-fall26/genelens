@@ -5,6 +5,29 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Frozen04dcf4d regression18 original74083 TERMINAL0:18PASS/18,64669.77ms,
+zero skipped/unexpected/flaky,cleanup0listeners/environmentrestored.
+Independent COMPLETE archivedaudit TERMINAL0:integrity2450sources17dist,
+exact18identities/singleattempts/all18traceCRCsPASS,functional+launchertrue,
+cleanupRecordedtrue. See regression18-root-verification-20261020.txt for pins.
+This closes focused18 on04dcf4d only; full672/current-successor acceptance and
+remaining scientific/external/physical gates are still OPEN. F-shortcut source
+identity bug identified separately; successor implementation pending.
+Runtime04dcf4d committed/pushed: layout-only resize preserves highlight focus;
+real pointer/camera/genomic navigation still updates it. Captured Drag origin
+is visible and native assertions now read that origin, not interval minimum.
+Live savedmark Ctrl resolves the canonical edited annotation. Focused53PASS;
+standardnpm2277PASS0FAIL29318.3913ms,0skip/cancel/todo. Postcommit build PASS
+9.21s: index-By2uLgid.js / GenomeScene-BCtCcoNR.js. Fresh regression18 capture
+preparation started; no successor native acceptance yet. Original b05 failures
+and full520354f failures remain retained; full672 acceptance is still open.
+Frozenb05b407 regression18 TERMINAL66299:16PASS2FAIL/18,1.1min. Independent
+archivedaudit integrity2450source17dist/exactidentities/singleattempts/all18CRCs
+PASS,cleanupRecordedtrue; functionalfalse2/launcherfalseoriginalexit1. Immersive
+crosslevelcases reach save/persistence but fail incorrectly sampled interval-min
+asanchor. Actualcapturedorigin oracle and separate layout-only focus-extension
+repair pending. Broadlive savedmark Ctrl canonicaltargetfix focused26PASS.
+No fullNode/build/native acceptance of these newer source changes yet.
 Frozen520354f full672 TERMINAL27522 exit1:662PASS10FAIL/672originalattempts.
 Seven failures concern older hidden-working-editor expectations; actualreadonlyA
 editor retained. Successororacles authored for retention+identity+readOnly+Return,
