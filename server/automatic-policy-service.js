@@ -8,6 +8,7 @@ import {sequenceRevision} from '../shared/coordinate-model.js';
 import {optimizationExecutionContext,verifiedOptimizationSource} from '../shared/optimization-source.js';
 import {captureOptimizationInvocation} from '../shared/optimization-invocation.js';
 import {markPreDispatchRejection} from './execution-rejection.js';
+import {af3ReservationPersist} from './alphafold-reservation-guard.js';
 const reject=(message,status=409)=>{throw Object.assign(new Error(message),{status});};
 /** Server-owned execution: no panel lifecycle or mutable draft participates. */
 export function createAutomaticPolicyService({isStopping=()=>false,getUser,config,submitAlphaFold,train,validateTraining,submitProtein,solve,research,generate,validateGeneration,persist}) {
@@ -37,7 +38,7 @@ export function createAutomaticPolicyService({isStopping=()=>false,getUser,confi
       if(context?.automaticModelIdentity&&context.automaticModelIdentity!==modelIdentity(model))reject('The explicitly prepared generation model identity has changed.');
     }else reject('No automatic adapter is registered for this action.',400);
   }
-  async function execute({workspace,policy,input,userId,consent,context}){
+  async function execute({workspace,policy,run,input,userId,consent,context}){
     // Only synchronous checks before entering any scientific adapter prove no
     // submission occurred. Never include adapter execution in this catch.
     try {
@@ -54,7 +55,15 @@ export function createAutomaticPolicyService({isStopping=()=>false,getUser,confi
       validate(workspace,userId,policy.action,policy.provider,input,context);
       if(consent!==true)reject('Automatic execution consent is absent.',400);
     } catch(error) { throw markPreDispatchRejection(error); }
-    if(policy.action==='alphafold3')return submitAlphaFold(workspace,{input:input.input,providerIdentity:input.providerIdentity,providerContractHash:input.providerContractHash,consent:true},userId,()=>persist(workspace.id));
+    if(policy.action==='alphafold3'){
+      const policyId=policy.id,activationId=policy.activation?.id,requestId=policy.activation?.requestId,inputHash=computationInputHash(input);
+      return submitAlphaFold(workspace,{input:input.input,providerIdentity:input.providerIdentity,providerContractHash:input.providerContractHash,consent:true},userId,af3ReservationPersist({workspace,userId,run,persist:()=>persist(workspace.id),validate:()=>{
+        if(isStopping())reject('Server shutdown prevents a new automatic dispatch.',503);
+        const matches=(workspace.computationPolicies||[]).filter(current=>current.id===policyId),current=matches[0],activation=current?.activation;
+        if(matches.length!==1||current.userId!==userId||current.action!=='alphafold3'||current.provider!=='configured-af3'||current.enabled!==true||!(current.expiresAt>Date.now())||activation?.id!==activationId||activation?.requestId!==requestId||current.inputHash!==inputHash||computationInputHash(activation.input)!==inputHash||activation.consent?.granted!==true||activation.consent.userId!==userId)reject('Automatic AlphaFold authorization changed before dispatch.');
+        validate(workspace,userId,'alphafold3','configured-af3',input,context);
+      }}));
+    }
     if(policy.action==='protein-similarity')return submitProtein(workspace,{...input,consent:true},userId,()=>persist(workspace.id));
     if(policy.action==='optimization')return solve(input.kind,input.input);
     if(policy.action==='research')return research(input.kind,input.input,{workspaceId:workspace.id,runId:policy.activation.requestId});

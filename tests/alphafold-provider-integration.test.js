@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { alphaFoldConfig, submitAlphaFoldJob, pollAlphaFoldJob, cancelAlphaFoldJob } from '../server/alphafold.js';
 import { jobInputHash } from '../server/job-history.js';
+import { createAutomaticPolicyService } from '../server/automatic-policy-service.js';
+import { computationInputHash, dispatchComputation, addComputationPolicy } from '../server/computation-policy.js';
+import { installStructureRoutes } from '../server/structure-routes.js';
 
 function manifest() { return {schema:'biolens-af3-provider-capabilities/1',provider:{id:'fixture',name:'Generated fixture only'},model:{name:'Fixture model',version:null},modelVersionStatus:'unknown',adapterVersion:'biolens-af3-http-jobs/1',input:{dialect:'alphafold3',versions:[1]},entities:['dna'],limits:{maxChains:1,maxTotalResidues:4,maxResiduesPerChain:{dna:4}},cancellation:{supported:true},declaration:{source:'Generated test, not an actual provider',reviewedAt:'2026-10-20T00:00:00.000Z',accessAndLicense:'operator-confirmed'}}; }
 async function configured(fn) {
@@ -88,4 +91,70 @@ test('initial cancellation persistence failure never claims a durable refusal re
   const workspace={id:crypto.randomUUID(),alphafoldJobs:[{id:'cancel-initial-failure',status:'running',remoteId:'original',backendKey:original.providerIdentity,providerContract:original.providerContract,input:{},createdAt:0}]};
   await assert.rejects(cancelAlphaFoldJob(workspace,'cancel-initial-failure',async()=>{saves++;throw primary;},async()=>{calls++;}),error=>error===primary);
   assert.equal(saves,1);assert.equal(calls,0);assert.equal(workspace.alphafoldJobs[0].cancellation.status,'not-dispatched');assert.equal(workspace.alphafoldJobs[0].cancellation.persistenceError,undefined);
+}));
+
+for(const reason of ['revocation','expiry','owner','shutdown','activation','input','consent'])test(`automatic AF3 rechecks ${reason} after deferred adapter reservation persistence`,{timeout:5000},async()=>configured(async()=>{
+  let enter,release,stopping=false,calls=0,held=false;
+  const entered=new Promise(resolve=>enter=resolve),gate=new Promise(resolve=>release=resolve);
+  const workspace={id:crypto.randomUUID(),owner:'u',members:['u'],state:{sequence:'ATG'}};
+  const service=createAutomaticPolicyService({isStopping:()=>stopping,getUser:id=>({id}),config:alphaFoldConfig,
+    submitAlphaFold:(w,b,u,persist)=>submitAlphaFoldJob(w,b,u,persist,async()=>{calls++;return Response.json({id:'remote',status:'queued'});}),
+    persist:async()=>{if(workspace.alphafoldJobs?.length&&!held){held=true;enter();await gate;}}});
+  const prepared=body(),input={input:prepared.input,providerIdentity:prepared.providerIdentity,providerContractHash:prepared.providerContractHash};
+  const policy=await service.arm(workspace,'u',{name:'Deferred authorization',mode:'automatic-exact-once',action:'alphafold3',provider:'configured-af3',input,inputHash:computationInputHash(input),consent:true,confirmAutomatic:true,expiresAt:Date.now()+60000});
+  try{
+    await entered;
+    if(reason==='revocation')policy.enabled=false;
+    if(reason==='expiry')policy.expiresAt=0;
+    if(reason==='owner')workspace.members=[];
+    if(reason==='shutdown')stopping=true;
+    if(reason==='activation')policy.activation.id=crypto.randomUUID();
+    if(reason==='input')policy.activation.input.input.sequence='AAAA';
+    if(reason==='consent')policy.activation.consent.granted=false;
+  }finally{release();}
+  await service.wait();assert.equal(calls,0);assert.equal(workspace.alphafoldJobs[0].submissionState,'not-dispatched');assert.equal(workspace.computationRuns[0].status,'failed');
+}));
+
+test('automatic AF3 persists a dispatched response even when policy is revoked during HTTP',async()=>configured(async()=>{
+  const workspace={id:crypto.randomUUID(),owner:'u',members:['u'],state:{sequence:'ATG'}};let calls=0,durable;
+  const service=createAutomaticPolicyService({getUser:id=>({id}),config:alphaFoldConfig,
+    submitAlphaFold:(w,b,u,persist)=>submitAlphaFoldJob(w,b,u,persist,async()=>{calls++;workspace.computationPolicies[0].enabled=false;return Response.json({id:'remote',status:'queued'});}),
+    persist:async()=>{durable=structuredClone(workspace);}});
+  const prepared=body(),input={input:prepared.input,providerIdentity:prepared.providerIdentity,providerContractHash:prepared.providerContractHash};
+  const policy=await service.arm(workspace,'u',{name:'Post-send revocation',mode:'automatic-exact-once',action:'alphafold3',provider:'configured-af3',input,inputHash:computationInputHash(input),consent:true,confirmAutomatic:true,expiresAt:Date.now()+60000});
+  await service.wait();assert.equal(calls,1);assert.equal(policy.activation.status,'acknowledged');assert.equal(durable.alphafoldJobs[0].remoteId,'remote');assert.equal(durable.alphafoldJobs[0].status,'queued');assert.equal(durable.computationPolicies[0].enabled,false);
+}));
+
+test('poll rejects another remote ID without changing bound results and accepts omitted ID',async()=>configured(async()=>{
+  const original=alphaFoldConfig(),contract=original.providerContract,results={original:true};
+  const job={id:'poll-id',remoteId:'original',backendKey:original.providerIdentity,status:'running',results,providerContract:contract,cancellation:{status:'requested'}};
+  const workspace={id:crypto.randomUUID(),alphafoldJobs:[job]};let saves=0;
+  await assert.rejects(pollAlphaFoldJob(workspace,job.id,async()=>{saves++;},async()=>Response.json({id:'other',status:'completed',results:{foreign:true}})),error=>error.status===502);
+  assert.equal(job.status,'running');assert.strictEqual(job.results,results);assert.strictEqual(job.providerContract,contract);assert.equal(job.remoteId,'original');assert.equal(job.cancellation.status,'requested');assert.match(job.pollError,/original remote job/);assert.equal(saves,1);
+  job.lastPolledAt=0;
+  await pollAlphaFoldJob(workspace,job.id,async()=>{saves++;},async()=>Response.json({status:'completed',results:{accepted:true}}));
+  assert.equal(job.status,'completed');assert.deepEqual(job.results,{accepted:true});assert.equal(job.pollError,null);assert.equal(saves,2);
+}));
+
+for(const phase of ['revocation','expiry','postdispatch'])test(`installed manual AF3 route reservation fence: ${phase}`,{timeout:5000},async()=>configured(async()=>{
+  const workspace={id:crypto.randomUUID(),owner:'u',members:['u']},routes=[];
+  const prepared=body(),input={input:prepared.input,providerIdentity:prepared.providerIdentity,providerContractHash:prepared.providerContractHash};
+  const policy=addComputationPolicy(workspace,'u',{name:'One manual run',action:'alphafold3',provider:'configured-af3',inputHash:computationInputHash(input),maxRuns:1,maxConcurrent:1,expiresAt:Date.now()+60000});
+  let enter,release,held=false,calls=0,durable;
+  const entered=new Promise(resolve=>enter=resolve),gate=new Promise(resolve=>release=resolve);
+  installStructureRoutes({get:()=>{},post:(path,...handlers)=>routes.push({path,handler:handlers.at(-1)})},{authorize:()=>{},limited:()=>{},workspace:()=>workspace,alphaFoldConfig,dispatchComputation,
+    submitAlphaFoldJob:(w,b,u,persist)=>submitAlphaFoldJob(w,b,u,persist,async()=>{calls++;policy.enabled=false;return Response.json({id:'manual_remote',status:'queued'});}),
+    save:async()=>{if(workspace.alphafoldJobs?.length&&!held){held=true;enter();await gate;}durable=structuredClone(workspace);}});
+  const handler=routes.find(route=>route.path==='/api/workspaces/:id/alphafold/jobs').handler;
+  const req={auth:{userId:'u'},body:{...prepared,computation:{trigger:'policy',policyId:policy.id,requestId:crypto.randomUUID()}}},res={status(){return this;},json(value){this.body=value;return this;}};
+  const flight=handler(req,res);
+  // Attach a rejection observer before releasing the deferred save.
+  const outcome=flight.then(()=>null,error=>error);
+  try{await entered;if(phase==='revocation')policy.enabled=false;if(phase==='expiry')policy.expiresAt=0;}finally{release();}
+  const error=await outcome;
+  if(phase==='postdispatch'){
+    assert.equal(error,null);assert.equal(calls,1);assert.equal(durable.alphafoldJobs[0].remoteId,'manual_remote');assert.equal(durable.computationRuns[0].status,'submitted');assert.equal(res.body.remoteId,'manual_remote');
+  }else{
+    assert.equal(error.status,409);assert.equal(calls,0);assert.equal(workspace.alphafoldJobs[0].submissionState,'not-dispatched');assert.equal(workspace.computationRuns[0].status,'failed');
+  }
 }));
