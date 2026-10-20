@@ -1,0 +1,19 @@
+ROOT prospective source review, 2026-10-20. All fifteen pure tests UNRUN.
+
+Reviewed the generic launcher's measured-source fingerprint additions, prepared
+and capture-start binding, historical quiet-attempt checks, and pure regressions.
+Reviewed the root index.html correction: the private source closure and required
+measured paths now include this actual Vite input; changed/missing HTML has an
+explicit regression. Historical launchers and failed quiet evidence remain
+unchanged. No measurement or metadata publication occurred in this review.
+
+Identity is sorted committed path/mode/blob tuples, excluding commit ID and
+unrelated documentation/tests. Historical commits are resolved once per unique
+repository/commit and compared, with a bounded directory inventory. This prevents
+a docs-only commit from authorizing a reroll of the same measured sources.
+It does not establish a performance improvement or causality for any app change.
+
+Next root step: execute pure tests serially after original full browser 76990
+is terminal and actual ownership cleanup verified. A future native measurement
+still needs independent exact source/build/discovery and plan/prepared review;
+this note grants no launch authority and changes no strict latency threshold.

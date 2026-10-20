@@ -1,0 +1,27 @@
+NCBI allele-aware remapping alternative: primary-source review, 2026-10-20.
+Research only. No endpoint execution, variant submission, file acquisition,
+conversion, fitting, licensing decision, or scientific acceptance.
+
+Root directly read:
+https://www.ncbi.nlm.nih.gov/variation/services/remapping/
+https://www.ncbi.nlm.nih.gov/variation/notation/
+
+NCBI describes independently generated assembly alignments and SPDI methods
+all_equivalent_contextual/canonical_representative for allele remapping.
+The documented alignment dataset updates nightly; results may change with it.
+This is a substantive alternative producer, not an immutable mapping artifact.
+No reviewed historical ADS-version selection contract or exact downloadable
+assembly-pair manifest/checksum/size has been established. No UCSC HOLD change.
+
+SPDI uses accession-specific zero-based boundaries and positive-strand literal
+deleted/inserted alleles. It is not coordinate-only conversion or rsID matching.
+NCBI's gap examples show that projected allele lengths/representations can
+change, an identity allele can result, or a target can be absent. Therefore a
+future experiment must explicitly validate source reference, target accession,
+allele/strand semantics, ambiguity, reciprocal behavior, and raw provenance.
+Sending variant alleles to a remote service is an external disclosure; this
+review did not submit private or public cohort alleles to any endpoint.
+
+Not yet an acceptable replacement for the ancestry pipeline's immutable mapping
+authority. Do not enable ancestry percentages, claim donor independence, infer
+commercial clearance, or silently substitute this service for held chain data.

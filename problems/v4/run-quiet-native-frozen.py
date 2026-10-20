@@ -1,0 +1,251 @@
+"""One fresh quiet native40 for an explicitly root-approved immutable candidate. Import grants no process authority."""
+import argparse
+import base64
+import hashlib
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import tarfile
+import importlib.util
+
+HERE=pathlib.Path(__file__).resolve().parent
+def load(name):
+    spec=importlib.util.spec_from_file_location('quiet_generic_'+name.replace('-','_'),HERE/(name+'.py'))
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+base=load('run-native-phase-frozen');policy=base.policy
+# Extend only this private imported launcher instance. The original phase
+# launcher file/behavior/authority are never modified.
+base.CLOSURE=(*base.CLOSURE,'public','index.html','problems/v4/check-event-timing-budget.mjs')
+COMMIT=None
+FULL_CASES=None
+FULL_FILES=None
+CAPTURE_NAME=None
+GOLDEN_GATE_BLOB='43e02740a21d0ae4adcc12c2cd20738a4ed6d5c0'
+CLOSURE=('run-quiet-native-frozen.py','run-native-phase-frozen.py','native-phase-plan.py','native-phase-windows-job.py','native-phase-authority.py')
+ROLE_NAMES=frozenset(('html','mainScript','sceneScript','importWorker','automaticWorker','embeddedWasm','stylesheet'))
+MEASURED_PATHS=('src','shared','server','public','index.html','package.json','package-lock.json','vite.config.js','playwright.config.js',*base.ORIGINAL_MEASUREMENT,'problems/v4/check-event-timing-budget.mjs')
+_measured_identities={}
+
+def measured_source_identity(commit):
+    """Committed measured inputs, not docs/tests/commit IDs/build stamps."""
+    if type(commit)is not str or not policy.COMMIT.fullmatch(commit):raise ValueError('Quiet history has no exact resolvable runtime commit')
+    cache_key=(str(base.REPO),commit)
+    if cache_key in _measured_identities:return dict(_measured_identities[cache_key])
+    # Exactly one tree read per unique immutable commit (within this invocation).
+    tree=base.git('ls-tree','-r','-z','--full-tree',commit,'--',*MEASURED_PATHS)
+    entries=[];seen=set()
+    for row in tree.split('\0'):
+        if not row:continue
+        try:header,path=row.split('\t',1);mode,kind,blob=header.split(' ')
+        except ValueError:raise ValueError('Unresolvable measured-source tree metadata')from None
+        policy.relative(path)
+        if mode not in ('100644','100755')or kind!='blob'or not policy.COMMIT.fullmatch(blob)or path in seen:raise ValueError('Measured-source tree must contain unique literal blob files')
+        seen.add(path);entries.append((path,mode,blob))
+    required={'index.html','package.json','package-lock.json','vite.config.js','playwright.config.js',*base.ORIGINAL_MEASUREMENT,'problems/v4/check-event-timing-budget.mjs'}
+    if not required.issubset(seen)or any(not any(path.startswith(prefix+'/')for path in seen)for prefix in ('src','shared','server','public')):raise ValueError('Incomplete measured-source closure in quiet history')
+    payload=json.dumps({'schema':'biolens-quiet-measured-source/1','files':sorted(entries)},separators=(',',':'),ensure_ascii=True).encode('ascii')
+    identity={'schema':'biolens-quiet-measured-source/1','sha256':hashlib.sha256(payload).hexdigest(),'files':len(entries)}
+    _measured_identities[cache_key]=identity
+    return dict(identity)
+
+def configure_expectations(args):
+    global COMMIT,FULL_CASES,FULL_FILES,CAPTURE_NAME
+    if type(args.expected_commit)is not str or not policy.COMMIT.fullmatch(args.expected_commit):raise ValueError('Explicit immutable expected commit required')
+    if type(args.expected_full_cases)is not int or args.expected_full_cases<1 or type(args.expected_full_files)is not int or args.expected_full_files<1 or args.expected_full_files>args.expected_full_cases:raise ValueError('Explicit positive full manifest dimensions required')
+    COMMIT=args.expected_commit;FULL_CASES=args.expected_full_cases;FULL_FILES=args.expected_full_files
+    CAPTURE_NAME='v4-quiet-native-'+COMMIT[:7]+'-v1'
+
+def validate_plan(value):
+    if type(COMMIT)is not str or not policy.COMMIT.fullmatch(COMMIT)or type(FULL_CASES)is not int or type(FULL_FILES)is not int:raise ValueError('Independent explicit candidate/census expectations required before plan validation')
+    keys={'schema','approvedFor','commit','baseline','captureName','buildInventorySha256','buildReceiptSha256','fullDiscoverySha256','fullCaseCount','fullFileCount','launcherSourceSha256','nativeFixtureBlob'}
+    if type(value)is not dict or set(value)!=keys or value['schema']!='biolens-quiet-native-root-plan/1' or value['approvedFor']!='one-original-native40-quiet-strict-gate' or value['commit']!=COMMIT or value['baseline']!=COMMIT or value['captureName']!=CAPTURE_NAME: raise ValueError('Exact one-shot quiet candidate plan required')
+    if type(value['fullCaseCount'])is not int or value['fullCaseCount']!=FULL_CASES or type(value['fullFileCount'])is not int or value['fullFileCount']!=FULL_FILES or value['nativeFixtureBlob']!=policy.CURRENT_NATIVE_FIXTURE_BLOB: raise ValueError('Original native fixture and explicit full manifest dimensions required')
+    if type(value['launcherSourceSha256'])is not dict or set(value['launcherSourceSha256'])!=set(CLOSURE): raise ValueError('Complete quiet launcher source closure required')
+    for pin in [value[k] for k in ('buildInventorySha256','buildReceiptSha256','fullDiscoverySha256')]+list(value['launcherSourceSha256'].values()):policy.authorized(pin,'Metadata')
+    return value
+
+def validate_inventory(value,receipt):
+    keys={'schema','buildSourceCommit','buildReceiptSha256','files','embeddedWasmAsset','assetRoles'}
+    if type(value)is not dict or set(value)!=keys or value['schema']!='biolens-full-dist-inventory/1' or value['buildSourceCommit']!=COMMIT or value['buildReceiptSha256']!=receipt or type(value['files'])is not dict or len(value['files'])!=17 or value['embeddedWasmAsset']!=policy.EMBEDDED_WASM:raise ValueError('Exact root-reviewed complete17 build inventory required')
+    for name,item in value['files'].items():
+        policy.relative(name)
+        if type(item)is not dict or set(item)!={'sha256','bytes'} or type(item['bytes'])is not int or item['bytes']<0:raise ValueError('Literal whole asset inventory required')
+        policy.authorized(item['sha256'],'Asset')
+    roles=value['assetRoles']
+    if type(roles)is not dict or set(roles)!=ROLE_NAMES or any(type(path)is not str or path not in value['files'] for path in roles.values()) or len(set(roles.values()))!=len(roles):raise ValueError('Exact unique required asset roles must belong to complete inventory')
+    if roles['html']!='index.html' or roles['embeddedWasm']!=policy.EMBEDDED_WASM['path'] or 'third-party/hash-wasm.txt'not in value['files']:raise ValueError('HTML, embedded WASM and license closure required')
+    for role,prefix,suffix in (('mainScript','assets/index-','.js'),('sceneScript','assets/GenomeScene-','.js'),('importWorker','assets/import-worker-','.js'),('automaticWorker','assets/automatic-analysis.worker-','.js'),('stylesheet','assets/index-','.css')):
+        if not roles[role].startswith(prefix) or not roles[role].endswith(suffix):raise ValueError('Required asset role has wrong type')
+    if value['files'][policy.EMBEDDED_WASM['path']]!={key:policy.EMBEDDED_WASM[key] for key in ('bytes','sha256')}:raise ValueError('Exact embedded WASM bytes/hash required')
+    return value
+
+def verify_asset_roles(directory,inventory):
+    # Validate declared entry roles against actual pinned HTML, not just names.
+    html=base.raw(directory/'index.html',1024*1024).decode('utf-8')
+    for role in ('mainScript','stylesheet'):
+        if '"/'+inventory['assetRoles'][role]+'"'not in html:raise ValueError('Actual pinned HTML does not reference declared entry role')
+
+def environment(original,capture,python,report):
+    env=dict(original)
+    for name in policy.TOUCHED:env.pop(name,None)
+    env.update(TEMP=str(capture/'temp'),TMP=str(capture/'temp'),BIOLENS_DATA=str(capture/'data'),BIOLENS_PYTHON=str(python),BIOLENS_ACK_MODE='production-compact',BIOLENS_BENCHMARK_STRAND='forward',BIOLENS_E2E_PRODUCTION='1',BIOLENS_E2E_PORT='3114',BIOLENS_NATIVE_GPU='1',PLAYWRIGHT_JSON_OUTPUT_FILE=str(report))
+    return env
+
+def verify(plan_sha):
+    policy.authorized(plan_sha,'Explicit quiet preparation plan')
+    raw=base.raw(base.ROOT_PLAN)
+    if hashlib.sha256(raw).hexdigest()!=plan_sha:raise ValueError('Quiet root plan changed')
+    plan=validate_plan(json.loads(raw))
+    for name,pin in plan['launcherSourceSha256'].items():
+        if base.sha(HERE/name)!=pin:raise ValueError('Quiet launcher source changed')
+    for path,key in ((base.BUILD_INVENTORY,'buildInventorySha256'),(base.BUILD_RECEIPT,'buildReceiptSha256'),(base.EXPECTED_DISCOVERY,'fullDiscoverySha256')):
+        if base.sha(path)!=plan[key]:raise ValueError('Quiet original metadata changed')
+    inventory=validate_inventory(json.loads(base.raw(base.BUILD_INVENTORY)),plan['buildReceiptSha256'])
+    capture=base.CAPTURES/CAPTURE_NAME;base.safe(base.CAPTURES);base.safe(capture)
+    return plan,capture,inventory,json.loads(base.raw(base.EXPECTED_DISCOVERY))
+
+def configure(args):
+    configure_expectations(args)
+    base.configure_runtime(args.repository_path,args.python_executable,args.dependency_root)
+    base.configure_metadata({'rootPlan':args.root_plan,'buildInventory':args.build_inventory,'buildReceipt':args.build_receipt,'expectedDiscovery':args.expected_discovery})
+    if base.git('rev-parse','HEAD')!=COMMIT:raise ValueError('Exact expected checkout HEAD required')
+    if base.git('rev-parse',COMMIT+':problems/v4/check-event-timing-budget.mjs')!=GOLDEN_GATE_BLOB:raise ValueError('Original strict native budget gate changed')
+
+def reject_prior_quiet_attempt(exclude=None):
+    # Bridge historical quiet capture naming too. A fresh wrapper/name must not
+    # authorize a second measurement of unchanged measured source. Functional
+    # full-census captures are intentionally not scanned as quiet attempts.
+    candidate=measured_source_identity(COMMIT)
+    directories=list(base.CAPTURES.glob('v4-quiet*'))
+    if len(directories)>512:raise ValueError('Quiet evidence inventory exceeds bounded review limit')
+    for directory in directories:
+        base.safe(directory)
+        if directory==exclude:continue
+        pinned_commit=None
+        for name in ('capture-start.json','preflight.json'):
+            path=directory/name
+            if path.exists():
+                value=json.loads(base.raw(path))
+                if type(value)is not dict:raise ValueError('Malformed historical quiet metadata requires review')
+                commit=value.get('commit',value.get('runtimeCommit'))
+                if pinned_commit is not None and pinned_commit!=commit:raise ValueError('Historical quiet runtime pins contradict each other')
+                pinned_commit=commit
+                previous=measured_source_identity(commit)
+                if 'measuredSourceIdentity'in value and value['measuredSourceIdentity']!=previous:raise ValueError('Historical quiet measured-source receipt contradicts its pinned commit')
+                if previous==candidate:raise ValueError('This measured source already has a quiet attempt; no docs-only reroll')
+        if pinned_commit is None:raise ValueError('Historical quiet directory lacks resolvable runtime metadata; review required')
+    return candidate
+
+def owned(arguments,snapshot,env,stdout,receipt,seconds):
+    before=(os.environ.get('TEMP'),os.environ.get('TMP'))
+    try:
+        result=base.load('native-phase-windows-job').run_owned(arguments,snapshot,env,stdout,seconds)
+    except Exception as error:
+        base.publish(receipt,{'error':repr(error),'callerTempTmpUnchanged':before==(os.environ.get('TEMP'),os.environ.get('TMP')),'ownershipAbsenceProven':False});raise
+    result={**result,'callerTempTmpUnchanged':before==(os.environ.get('TEMP'),os.environ.get('TMP'))}
+    base.publish(receipt,result)
+    if not result['callerTempTmpUnchanged']or result.get('ownedJobActiveProcessesAfterCleanup')!=0:raise ValueError('Owned cleanup or caller environment restoration failed')
+    base.port_clear()
+    return result
+
+def prepare(args):
+    policy.authorized(args.plan_sha256,'Explicit quiet preparation plan') # Before IO.
+    configure(args);plan,capture,inventory,expected=verify(args.plan_sha256);base.port_clear()
+    if capture.exists():raise ValueError('Fresh one-shot capture only; no reroll/overwrite')
+    measured_identity=reject_prior_quiet_attempt()
+    base.verify_source(COMMIT,COMMIT,native_fixture_blob=policy.CURRENT_NATIVE_FIXTURE_BLOB);base.verify_dist(base.REPO/'dist',inventory);verify_asset_roles(base.REPO/'dist',inventory)
+    node,python,dependencies=base.dependency_identity()
+    capture.mkdir();snapshot=capture/'snapshot';snapshot.mkdir();(capture/'temp').mkdir();(capture/'data').mkdir()
+    try:
+        archive=capture/'runtime.tar';base.git('archive','--format=tar','--output='+str(archive),COMMIT)
+        with tarfile.open(archive,'r:')as source:
+            if any(m.issym()or m.islnk()or m.isdev()or m.name.startswith('/')or '..'in pathlib.PurePosixPath(m.name).parts for m in source.getmembers()):raise ValueError('Unsafe source archive')
+            source.extractall(snapshot,filter='data')
+        shutil.copytree(base.REPO/'dist',snapshot/'dist')
+        result=subprocess.run([shutil.which('cmd')or 'cmd.exe','/d','/c','mklink','/J',str(snapshot/'node_modules'),str(base.DEPENDENCY_ROOT)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=30,shell=False)
+        if result.returncode:raise ValueError('Owned snapshot dependency junction failed')
+        base.validate_snapshot_dependencies(snapshot)
+        sources=base.verify_source(COMMIT,COMMIT,snapshot,native_fixture_blob=policy.CURRENT_NATIVE_FIXTURE_BLOB);base.verify_dist(snapshot/'dist',inventory);verify_asset_roles(snapshot/'dist',inventory)
+        env=environment(os.environ,capture,python,capture/'full-discovery.json');cli=snapshot/'node_modules/@playwright/test/cli.js'
+        full_job=owned([node,cli,'test','--list','--reporter=json'],snapshot,env,capture/'full-discovery-stdout.txt',capture/'full-discovery-job.json',120)
+        if full_job['timedOut']or full_job['exitCode']!=0:raise ValueError('Actual full discovery failed')
+        env['PLAYWRIGHT_JSON_OUTPUT_FILE']=str(capture/'native-discovery.json')
+        native_job=owned([node,cli,'test','e2e/v4-event-timing.spec.js','--list','--reporter=json'],snapshot,env,capture/'native-discovery-stdout.txt',capture/'native-discovery-job.json',120)
+        if native_job['timedOut']or native_job['exitCode']!=0:raise ValueError('Actual selected discovery failed')
+        selected=policy.validate_manifests(json.loads(base.raw(capture/'full-discovery.json')),json.loads(base.raw(capture/'native-discovery.json')),expected,plan)
+        receipt={'schema':'biolens-quiet-native-prepared/1','rootPlanSha256':args.plan_sha256,'commit':COMMIT,'measuredSourceIdentity':measured_identity,'source':sources,'dependencies':dependencies,'selectedId':selected,'fullDiscoverySha256':base.sha(capture/'full-discovery.json'),'nativeDiscoverySha256':base.sha(capture/'native-discovery.json'),'repository':str(base.REPO),'pythonExecutable':str(python),'dependencyRoot':str(base.DEPENDENCY_ROOT),'metadataPaths':base.metadata_identity(),'captureStarted':False,'quietNativeOnly':True,'environment':{key:env.get(key)for key in policy.TOUCHED}}
+        print('PREPARED ONLY SHA256='+base.publish(capture/'prepared.json',receipt),flush=True)
+    except Exception as error:
+        base.publish(capture/'prepare-rejected.json',{'error':repr(error),'captureStarted':False});raise
+
+def validate_observation(value):
+    import math,re
+    if value.get('instrumented')is True or any(value.get(key,{}).get('enabled')for key in ('cpuInstrumentation','timelineInstrumentation','commitInstrumentation','phaseInstrumentation')):raise ValueError('Quiet evidence must not be instrumented')
+    if value.get('scientific')!=0 or type(value.get('scientific'))is not int or any(value.get(key)!=[]for key in ('errors','unexpected','protocolFailures')):raise ValueError('Workload/protocol errors')
+    if value.get('acknowledgmentProtocol',{}).get('mode')!='production-compact'or value['acknowledgmentProtocol'].get('postEventWorkspaceGets')!=0 or value.get('orientation')!={'name':'forward','strand':'+'}:raise ValueError('Original compactACK/forward required')
+    device=value.get('device',{})
+    if not re.search('Intel.*Iris.*D3D11',device.get('gpu',''))or device.get('viewport')!=[1440,1000]or device.get('dpr')!=1:raise ValueError('Actual IrisXeD3D11/1440x1000/dpr1 required')
+    if any(value.get('scope',{}).get(k)!=v for k,v in {'bases':100000,'genes':400,'signals':2000,'profiles':5,'externalScientificSubmissions':0}.items())or not all(value.get(k,{}).get('delivered')is True for k in ('calibrationBefore','calibrationAfter')):raise ValueError('Original workload and calibrations required')
+    operations=value.get('operations');expected=[f'{layout}-{kind}-{i}'for layout in ('Studio','Immersive')for kind in ('key','click')for i in range(10)]
+    if type(operations)is not list or [op.get('id')for op in operations]!=expected:raise ValueError('Exact original40 order including first key required')
+    for op in operations:
+        duration=op.get('duration')
+        if op.get('status')!='observed'or op.get('visibleVerified')is not True or len(op.get('events',[]))!=1 or op['events'][0].get('trusted')is not True or len(op.get('entries',[]))!=1 or type(duration)not in (int,float)or not math.isfinite(duration)or duration<0 or duration!=op['entries'][0].get('duration'):raise ValueError('All40 trusted completed uncensored observations required')
+        if '-key-'in op['id']:
+            edit=op.get('editTarget',{})
+            if edit.get('strand')!='+'or type(edit.get('start'))is not int or edit['start']<0 or edit.get('end')!=edit['start']+1 or edit.get('sequence')not in ('A','C','G','T'):raise ValueError('Original one-base key replacement required')
+
+def capture_once(args):
+    policy.authorized(args.plan_sha256,'Explicit quiet preparation plan');policy.authorized(args.prepared_sha256,'Explicit quiet GO prepared receipt') # Before IO.
+    configure(args);plan,capture,inventory,expected=verify(args.plan_sha256);snapshot=capture/'snapshot'
+    if base.sha(capture/'prepared.json')!=args.prepared_sha256:raise ValueError('Exact reviewed quiet prepared receipt required')
+    prepared=json.loads(base.raw(capture/'prepared.json'));base.validate_prepared_runtime(prepared);base.validate_snapshot_dependencies(snapshot)
+    measured_identity=reject_prior_quiet_attempt(exclude=capture)
+    if prepared.get('measuredSourceIdentity')!=measured_identity:raise ValueError('Prepared measured-source identity changed; fresh review required')
+    if prepared.get('schema')!='biolens-quiet-native-prepared/1'or prepared.get('rootPlanSha256')!=args.plan_sha256 or prepared.get('commit')!=COMMIT or (capture/'prepare-rejected.json').exists():raise ValueError('Prepared quiet identity invalid')
+    if prepared['source']!=base.verify_source(COMMIT,COMMIT,snapshot,native_fixture_blob=policy.CURRENT_NATIVE_FIXTURE_BLOB):raise ValueError('Prepared source closure changed')
+    base.verify_dist(base.REPO/'dist',inventory);base.verify_dist(snapshot/'dist',inventory);node,python,dependencies=base.dependency_identity()
+    if dependencies!=prepared['dependencies']or any(base.sha(capture/name)!=prepared[key]for name,key in (('full-discovery.json','fullDiscoverySha256'),('native-discovery.json','nativeDiscoverySha256'))):raise ValueError('Dependencies/discovery changed')
+    policy.validate_manifests(json.loads(base.raw(capture/'full-discovery.json')),json.loads(base.raw(capture/'native-discovery.json')),expected,plan);base.port_clear()
+    for name in ('capture-start.json','native-report.json','native-output','native-stdout.txt','capture-terminal.json','capture-rejected.json','strict-gate-stdout.txt','strict-gate-result.json'):
+        if(capture/name).exists():raise ValueError('Single-use evidence exists; no reroll')
+    env=environment(os.environ,capture,python,capture/'native-report.json');cli=snapshot/'node_modules/@playwright/test/cli.js'
+    base.publish(capture/'capture-start.json',{'preparedSha256':args.prepared_sha256,'commit':COMMIT,'measuredSourceIdentity':measured_identity,'quietNativeOnly':True,'originalOperations':40})
+    try:
+        result=owned([node,cli,'test','e2e/v4-event-timing.spec.js','--retries=0','--trace=off','--reporter=line,json','--output='+str(capture/'native-output')],snapshot,env,capture/'native-stdout.txt',capture/'capture-terminal.json',360)
+        if result['timedOut']or result['exitCode']!=0 or result.get('ownedJobActiveProcessesAfterCleanup')!=0:raise ValueError('Native functional/ownership terminal failed')
+        report=json.loads(base.raw(capture/'native-report.json',64*1024*1024));specs=policy.manifest(report);results=[]
+        def walk(suite):
+            for spec in suite.get('specs',[]):
+                for test in spec['tests']:results.extend(test.get('results',[]))
+            for child in suite.get('suites',[]):walk(child)
+        walk(report)
+        if len(specs)!=1 or specs[0][0]!=prepared['selectedId']or len(results)!=1 or results[0].get('status')!='passed'or results[0].get('retry')!=0:raise ValueError('Exact one nonretried native result required')
+        attachments=[a for a in results[0].get('attachments',[])if a.get('name')=='event-timing-observations']
+        if len(attachments)!=1 or type(attachments[0].get('body'))is not str:raise ValueError('One retained original observation required')
+        observation=json.loads(base64.b64decode(attachments[0]['body'],validate=True));validate_observation(observation)
+        from urllib.parse import urlsplit,unquote
+        if not observation.get('assets'):raise ValueError('Actual loaded assets missing')
+        for asset in observation['assets']:
+            address=urlsplit(asset)
+            if address.hostname!='127.0.0.1'or address.port!=3114 or unquote(address.path).lstrip('/')not in inventory['files']:raise ValueError('Loaded asset outside pinned dist')
+        # The unchanged gate is captured separately; functional PASS never masks
+        # its failure. No automatic schema100 or second browser attempt follows.
+        gate=owned([node,snapshot/'problems/v4/check-event-timing-budget.mjs',capture/'native-report.json'],snapshot,env,capture/'strict-gate-stdout.txt',capture/'strict-gate-result.json',30)
+        if gate['timedOut']or gate['exitCode']!=0 or gate.get('ownedJobActiveProcessesAfterCleanup')!=0:raise ValueError('Original strict native<50 gate FAILED; retained, never retried')
+        base.publish(capture/'quiet-validation.json',{'strictDiscreteGatePassed':True,'originalOperations':40,'reportSha256':base.sha(capture/'native-report.json'),'device':observation['device'],'physicalPresentationCertified':False,'minimumHardwareCertified':False})
+    except Exception as error:
+        base.publish(capture/'capture-rejected.json',{'error':repr(error),'quietNativeOnly':True});raise
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__);mode=parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--prepare-only',action='store_true');mode.add_argument('--capture-once',action='store_true')
+    parser.add_argument('--plan-sha256',required=True);parser.add_argument('--prepared-sha256')
+    parser.add_argument('--repository-path',required=True);parser.add_argument('--python-executable',default=str(base.DEFAULT_PYTHON));parser.add_argument('--dependency-root',default=str(base.DEFAULT_DEPENDENCY_ROOT))
+    for name in ('root-plan','build-inventory','expected-discovery'):parser.add_argument('--'+name,required=True)
+    parser.add_argument('--build-receipt',required=True)
+    parser.add_argument('--expected-commit',required=True);parser.add_argument('--expected-full-cases',required=True,type=int);parser.add_argument('--expected-full-files',required=True,type=int);args=parser.parse_args()
+    if args.prepare_only:prepare(args)
+    else:capture_once(args)

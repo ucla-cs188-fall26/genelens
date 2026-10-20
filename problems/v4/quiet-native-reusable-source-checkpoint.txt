@@ -1,0 +1,60 @@
+SOURCE ONLY / ALL UNRUN — reusable quiet native40 launcher, 2026-10-20
+
+Subsequent ROOT execution: all15 pure tests PASS0.012s/exit0 after full691
+browser+audit terminal success. Fresh D: TEMP/TMP restored. No native launch,
+discovery, metadata publication or authority change. Original source-only notes
+below are chronological, not current test status.
+Log D:/BioLens-Verification-Archive/audits/quiet-generic-pure-9490f90fb003434c90ad1c9e6ebe9a70/test.log
+
+New ROOT files only: run-quiet-native-frozen.py, test-quiet-native-frozen.py,
+and this checkpoint. Existing quiet44, phase launcher/policy/authority, frozen
+runtime/full runner and historical evidence/pins remain unchanged.
+
+Required independent CLI expected-commit/expected-full-cases/expected-full-files
+are checked against an exact biolens-quiet-native-root-plan/1 schema. The plan
+cannot supply its own acceptance expectations. Exact root-plan SHA authorizes
+preparation; exact separate prepared-receipt SHA is required for one GO.
+Capture basename is deterministically v4-quiet-native-{commit7}-v1. Existing
+capture refuses prepare; bounded historical quiet attempt metadata is inspected
+to reject the same full commit under older naming too. No retry or auto100.
+
+Full17 inventory is independently root-reviewed, complete paths/bytes/SHA256,
+with seven unique assetRoles: html/mainScript/sceneScript/importWorker/
+automaticWorker/embeddedWasm/stylesheet. Required roles must be in inventory,
+typed, with pinned HTML referencing the declared JS/CSS entries. Embedded WASM
+exact known bytes/hash/path and license remain required. No per-candidate
+fingerprinted filename table or build-receipt fabrication. Existing safe
+absolute build receipt is content-hashed against the approved plan.
+
+Reuses reviewed private base source/snapshot/dependency/path/Windows Job helpers.
+Runtime/public and original budget gate are source-pinned; measurement diff
+remains original fixture/helpers/config golden contract (sole guest:false).
+Strict checker additionally requires original git blob
+43e02740a21d0ae4adcc12c2cd20738a4ed6d5c0, never plan-defined relaxed thresholds.
+All8OFF/compactACKforward/nativeIrisXeD3D11/1440x1000dpr1/traceOFF/retries0,
+original40 order and first key/calibrations remain unchanged. Independent
+functional and strict-gate verdicts, per-job exit/ownership0/ports/TEMP-TMP
+receipts, child-only environment and original failure preservation retained.
+
+Fifteen pure tests authored: prior quiet44 policy/observations/env/job checks plus
+explicit expectation/future candidate, role/HTML, golden gate and historical
+same-commit attempt rejection. No tests/build/discovery/browser/runtime or
+metadata publication/authority edits performed. Root must review/test serially
+after current frozen full census, then independently pin metadata and GO.
+
+No-reroll correction (SOURCE ONLY / UNRUN): stable measured-source SHA256 over
+sorted committed path/mode/blob tuples covering runtime src/shared/server/public,
+root index.html/package+lock/config and exact native fixture/helpers/original strict gate.
+No raw commit ID/build stamp or unrelated docs/unit tests/full functional
+EventTiming census result enters this identity. Both prepared/start receipts
+bind it. Historical quiet runtime commits are resolved by one git ls-tree per
+unique commit with per-invocation cache; <=512 quiet directories, malformed,
+missing/unresolvable/contradictory pins or incomplete tree fail closed. Exact
+measured source under a docs-only successor is rejected; actual app blob change
+can proceed to independent root review, not automatic performance authority.
+Old quiet44 metadata without a fingerprint is derived from its pinned commit,
+never modified. New tests cover docs-only rejection, real source eligibility,
+tree-order/commit independence, caching, malformed history and missing objects.
+Root index.html is also in the private generic snapshot/source closure. A new
+pure regression requires it and proves a changed HTML Git blob changes identity.
+Historical base/quiet44 launchers unchanged; all tests remain UNRUN.
