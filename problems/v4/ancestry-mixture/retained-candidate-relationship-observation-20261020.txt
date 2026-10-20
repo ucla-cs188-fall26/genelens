@@ -1,0 +1,49 @@
+Retained candidate relationship metadata observation, 2026-10-20
+
+ROOT local-only reads, serialized after original browser/audit and merged
+unit/build terminal success. Fresh D: TEMP/TMP finally restored. No network,
+genotype acquisition, cohort modification, fitting, split or eligibility change.
+
+Original interpretation.json checked at68627bytes and SHA256
+7b4100134da7e846bfd342f81e0567574acfa20293fb860c70dbc9cb402e5204.
+Preserved all62 candidate rows' sourceSampleId/project/population/related/
+relatedSamples/technicalMetadata, including technical/noncanonical references:
+D:/BioLens-Verification-Archive/audits/hgdp-related-metadata-58565c42ddb44affbfc15b33883d840b/metadata-fields.json
+Raw derived-reportSHAfb3e90c896f4ea844ad9e481de5d809ac2390db7ec3c10ceca3025996ebdb78a.
+
+Observed23rows with nonempty relatedSamples,19of them canonical HGDP IDs.
+Eight of those19 have source related=false despite nonempty relationship arrays.
+Therefore the boolean must not replace inspection of retained positive edges.
+No degree/kinship cutoff or biological relationship classification was inferred.
+Raw kin/ibd values, including negatives, remain unmodified in retained report.
+
+Six canonical rows have explicit relationship entries naming technical IDs:
+HGDP00704/HGDP00708/HGDP00710 -> LP6005441-DNA_B04
+HGDP00970 -> LP6005441-DNA_A04
+HGDP01013 -> SS6004476
+HGDP01043 -> LP6005441-DNA_F10
+Existing gnomad-candidate-sgdp-overlap-observation-20261020.json separately
+joins those four technical IDs to SGDP:S_Piapoco-2.DG/S_Piapoco-1.DG/
+B_Karitiana-3.DG/S_Pima-2.DG respectively. Do not drop excluded/background
+bridges when constructing a future full closure. These are unadjudicated
+source metadata observations, not newly certified donor identity/relatedness.
+Counts/edges:
+D:/BioLens-Verification-Archive/audits/related-metadata-counts-03058ef59f894e8ea0601ca869768a98/counts.json
+
+Independently reread51 retained exact-name IGSR HTTP200 response bodies from
+igsr-candidates-20261020-b182004cf8b04c59bf877f1fa29ddb5a. Checked each raw
+body<=65536bytes, per-ID retained length/SHA, complete-body receipt, exact
+requestedId and raw _source.name. No new requests or alias following.
+All51 have empty relatedSample arrays and null biosampleId in these raw bodies.
+That adds NO positive identity/relationship resolution and does NOT negate
+the gnomAD positive edges or establish absent aliases/relatives/independence.
+D:/BioLens-Verification-Archive/audits/igsr-retained-relationships-3e4bb101eea54b0080bcdf83c72f7c11/relationships.json
+Derived-reportSHAb65de2ea7690877dae4493ada771d89137934c69cc94e8a6b436d1a6117fff27.
+
+Next scientific dependency: preserve and adjudicate full label-blind duplicate/
+relationship closure, including original excluded/background components, before
+any expanded fixed-algorithm split. Canonical51 presence is not51 independent
+eligible donors; no manual CAL->TEST transfers or subset hunting. Original
+Native TRAIN10/CAL9/TEST1 failure remains unchanged. Mapping/license, assembly/
+allele/callability, rights, original TEST minimum and calibration gates remain.
+No fit, scientific acceptance or ancestry-percentage validation granted.

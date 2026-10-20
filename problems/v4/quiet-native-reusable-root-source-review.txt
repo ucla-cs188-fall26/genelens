@@ -17,3 +17,13 @@ Next root step: execute pure tests serially after original full browser 76990
 is terminal and actual ownership cleanup verified. A future native measurement
 still needs independent exact source/build/discovery and plan/prepared review;
 this note grants no launch authority and changes no strict latency threshold.
+
+Subsequent root execution receipts (supersede prospective UNRUN text):
+Original15purePASS0.012s:
+D:/BioLens-Verification-Archive/audits/quiet-generic-pure-9490f90fb003434c90ad1c9e6ebe9a70/test.log
+Current unchanged policy15purePASS0.016s/exit0 after corrected focused21 final
+audit and merged2560unit/build terminal success, serialized fresh D: TEMP/TMP:
+D:/BioLens-Verification-Archive/audits/quiet-current-policy-pure-cb73246953ea4255bd752ae4d554a078/test.log
+No quiet metadata/prepare/GO or native latency acceptance follows from pure tests.
+The intended measured application source is verified1cdb74f (same runtime closure
+as merged3a04411), not a new candidate inferred from later docs-only commits.
