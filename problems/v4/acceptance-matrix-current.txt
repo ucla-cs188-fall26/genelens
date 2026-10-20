@@ -5,6 +5,16 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Refresh candidate b72434ef3d9498c43c0f63390c38f0c9b0e57c7e committed/pushed;
+complete standard suite2531PASS0FAIL, skipped/cancelled/todo0, 30591.8077ms.
+Clean committed production buildPASS9.22s; focused36PASS. Browser preparation
+78133 TERMINAL0:691cases/172files census,17cases/9files selected,2623source/
+17dist pins. Independent preflightPASS; ownedcleanup0/ports0/envrestored.
+Original prepared browser verification89796 LIVE for generation-refresh17-
+b72434e-v1, retries0, originaldeadlines. Browser result remains pending.
+These Node/build results do not establish browser recovery or native performance.
+See candidate generation-history-refresh-root-verification-20261020.txt and
+D:/BioLens-Verification-Archive/node/generation-history-refresh-b72434e-clean-build-af0fdcd223904e729c8f3543f0e5817d/build.log.
 Baseline3670 native diagnostic79417 TERMINAL1 REJECTED:actual40workload1PASS,
 phase attribution incomplete because47render rows dropped at unchanged1000cap.
 Privatejobcleanup0/callerenvrestored, allauthorityresetNone. Not nativebudget

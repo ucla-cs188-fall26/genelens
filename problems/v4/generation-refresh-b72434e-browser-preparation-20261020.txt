@@ -1,0 +1,25 @@
+Generation history refresh committed candidate browser preparation, 2026-10-20
+
+Candidate b72434ef3d9498c43c0f63390c38f0c9b0e57c7e, clean isolated checkout:
+problems/v4/generation-history-refresh, feature/v4-generation-history-refresh.
+Root rechecked HEAD and clean status before preparation. Standard2531PASS and
+clean production build9.22s are separately recorded, not browser acceptance.
+
+Preparation original78133 TERMINAL0. Actual census691cases/172files; exact
+generation-recovery17-v1 selection17cases/9wholefiles,2623committed sources and
+17compiled assets. Receipt remainingOwned=[]/remainingPortListeners0,
+reportingFailureCount0, executionFailedfalse; caller TEMP/TMP restored.
+D:/BioLens-Verification-Archive/audits/generation-refresh17-prepare-26f721814e624998b68c297ee94a1db5/prepare.log
+
+Capture generation-refresh17-b72434e-v1 plan SHA256:
+c3ba44db2118b50016889694f969cbca2b3b2f56b80af95d8147b5266ab1b93d
+Independent root preflight0 PASS source/dist pins and exact case identity/census.
+D:/BioLens-Verification-Archive/audits/generation-refresh17-preflight-709f31bd13d6405cb143d98b514a5172/audit.log
+Explicitly no functional/attempt/traceCRC/browsercleanup acceptance at preflight.
+
+Prepared verification original89796 LIVE at this checkpoint. Same capture and
+exact reviewed plan hash; retries0/traceON/all8diagnosticsOFF/SwiftShader,
+1440x1000dpr1, original ACK and deadlines. No competing verification launched.
+Poll original handle; never restart because observation expires. Terminal result,
+independent audit of all reports/traces, actual ownership/port cleanup pending.
+No browser archive PASS, strict native performance PASS or full v4 completion.
