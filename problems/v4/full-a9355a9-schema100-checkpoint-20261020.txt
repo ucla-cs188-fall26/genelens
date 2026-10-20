@@ -1,0 +1,21 @@
+Current frozen full census: schema100 proxy observation, not native acceptance
+2026-10-20
+
+Original session2864 remains live. Partition08 browser stdout records20PASS,
+including AUT42 dense100kb attributed DOM feedback and RAF windows. Root read
+the retained AUT42_RESULT JSON directly without launching another workload:
+D:/BioLens-Verification-Archive/captures/full-a9355a9-674-v1/partition08/browser-stdout.log
+Schema biolens-local-feedback-benchmark/2;100operations;0protocolFailures and
+0budgetFailures. All eight summary groups have exact expected operation counts
+and0timeouts. Studio/Immersive edit p95 DOM feedback34.400000002235174ms /
+33.099999997764826ms; edit RAF<=33ms fractions1/1 (317/321samples).
+Studio selection fraction0.961038961038961 (154samples); other groups1.
+
+Headless Chrome156.0.8078.4, SwiftShader,1440x1000,dpr1. Explicit warm five-profile
+fixture,499900modelwindows,100kb; legacy-full-snapshot mocked HTTP, not real
+disk/network latency. Demand identity/sequence probe overhead is included.
+DOM-ready feedback and RAF intervals are not physical presentation. This does
+NOT pass the separate native Event Timing acknowledgment gate, physical-device
+certification, human pilot, or entire674case census. Original quiet56ms strict
+native p95 failure remains open. Final archived source/identity/trace/cleanup
+audit is still required after this same run becomes terminal.
