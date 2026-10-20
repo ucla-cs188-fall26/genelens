@@ -118,3 +118,11 @@ assertions. No product change, no deadline relaxation; original failures retaine
 Observed functional failures now11. Part23 launched; full audit still pending.
 Combined2cb299d clean committed build70359 EXIT0/PASS19.05s/TEMP restored:
 D:/BioLens-Verification-Archive/node/2cb299d-clean-build-c74be3b8dc6149c0906035e388ee8904/build.log
+
+Official independent DOM/RAF proxy gate now executed under user's later parallel
+authorization against retained partition08/report.json, NOT benchmark rerun.
+Original unchanged check-local-feedback-budget.mjs EXIT1 confirms exact five
+conditions listed above; schema label legacy-full-snapshot/forward. Fresh D:
+TEMP/TMP restored. Actual log:
+D:/BioLens-Verification-Archive/audits/baseline-local-feedback-gate-81361d020d3346dbac62c105e3f156dc/gate.log
+This supersedes deferred-CLI status only, not original full/native evidence.
