@@ -1,0 +1,21 @@
+Completion intent repair: isolated root verification, 2026-10-20.
+Base7f6faa9; ten implementation/test files, seven added Node cases.
+Primary and independent source reviews found no outstanding concrete defect.
+
+Original focused command TERMINAL0:28PASS/0FAIL/0skip/0cancel/0todo,
+3677.9861ms. Includes actual mounted consumers/history, current-owner original-ID
+GET reconciliation, actor/replay/input/source/tool ABA, pause/resume, bad identity,
+unavailable GET, explicit refresh retry/coalescing, lost response and record error.
+Authorized original A still executes once if only newer presentation B intervenes;
+immutable A is retained without replacing B's displayed/exported scientific data.
+Status reconciliation copies exact original lifecycle metadata only, never output.
+Focused log D:/BioLens-Verification-Archive/node/completion-intent-focused-e875ef5b29eb48408f2cebb7bfdf5c2b/test.log
+
+Original standard/build session90381 TERMINAL0:2553PASS/0FAIL/0skip/0cancel/0todo,
+38893.2532ms; production build PASS26.36s. Fresh D: TEMP/TMP restored.
+Logs D:/BioLens-Verification-Archive/node/completion-intent-standard-fc8009f6ffe9477bbbfe8c5884aec992/test.log
+and build.log. This build was before commit; no clean-commit build claim yet.
+
+Full691 browser PASS belongs to frozen7f6faa9 and does NOT verify this successor.
+Real browser late-result scenario coverage remains to be added and executed.
+Native latency/scientific/external/human gates remain OPEN. No v4 completion.

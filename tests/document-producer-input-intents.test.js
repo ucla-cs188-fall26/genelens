@@ -24,7 +24,7 @@ test('actual simulation read choice signals deliberate intent while proposal its
 test('actual permitted human Run consumes newer producer intent before asynchronous computation starts',async()=>{
  for(const source of [research,optimization]){
   const start=source.indexOf('  async function run()'),end=source.indexOf('    setBusy(true);',start);assert.ok(start>=0&&end>start);const prefix=source.slice(start,end)+'\n}';
-  const calls=[],env={mutationBlocked:false,busy:false,binding:{preparing:false},kind:'codon',capturePermission:()=>()=>true,runManifest:null,input:'{}',unresolvedRunBlocksSubmission:()=>false,onInputIntent:()=>calls.push('intent')};
+  const calls=[],env={mutationBlocked:false,busy:false,binding:{preparing:false},kind:'codon',capturePermission:()=>()=>true,runManifest:null,input:'{}',unresolvedRunBlocksSubmission:()=>false,onInputIntent:()=>calls.push('intent'),historyIntent:{capture:()=>()=>true,captureOwner:()=>()=>true}};
   const run=Function('env',`with(env){${prefix};return run;}`)(env);await run();assert.deepEqual(calls,['intent']);
   env.mutationBlocked=true;await run();assert.deepEqual(calls,['intent']);env.mutationBlocked=false;env.unresolvedRunBlocksSubmission=()=>true;await run();assert.deepEqual(calls,['intent']);
  }
