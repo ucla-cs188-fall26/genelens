@@ -28,3 +28,32 @@ test('actual mounted automatic controller computes and invalidates while hidden;
   const raw=JSON.stringify({id:'pending-collection',version:'1',source:'Declared profile fixture',taxon:'Synthetic',motifs:[{id:'pending-motif',version:'1',pfm:{A:[10],C:[1],G:[1],T:[1]},threshold:0}]});let release;const pending=new Promise(resolve=>release=resolve),input=find(globalThis.__automaticPresentationTree,node=>node.type==='input'&&node.props.type==='file');assert.ok(input);const importing=input.props.onChange({target:{files:[{size:raw.length,text:()=>pending}]}});await render({presentationVisible:false});release(raw);await act(async()=>importing);assert.equal(globalThis.__automaticPresentationTree,null);assert.equal(JSON.parse(values.get('biolens:automatic-local:v1')).collection,'pending-collection');await render({presentationVisible:true});assert.equal(find(globalThis.__automaticPresentationTree,node=>node.type==='select'&&node.props.value==='pending-collection').props.value,'pending-collection');assert.equal(workers.length,1);
  }finally{await act(async()=>root.unmount());for(const [key,value]of Object.entries(prior)){const name=key==='act'?'IS_REACT_ACT_ENVIRONMENT':key;if(value===undefined)delete globalThis[name];else globalThis[name]=value;}delete globalThis.__automaticPresentationTree;}
 });
+
+test('computed reference motif presentation never claims an edited baseline; project comparison and scanner outputs remain intact',async()=>{
+ const names=['Worker','window','localStorage','fetch','IS_REACT_ACT_ENVIRONMENT','__automaticPresentationTree'],previous=Object.fromEntries(names.map(name=>[name,globalThis[name]]));
+ const flatten=node=>typeof node==='string'?node:node&&typeof node==='object'?(node.children||[]).map(flatten).join(' '):'';
+ try{for(const layout of ['studio','immersive'])for(const domain of ['project','reference']){
+  const workers=[],published=[],values=new Map();
+  class Worker{constructor(){workers.push(this);}postMessage(task){this.task=task;}terminate(){}complete(){const task=this.task,result=runAutomaticAnalysis(task.input);this.onmessage({data:{id:task.id,key:task.key,result}});}}
+  globalThis.Worker=Worker;globalThis.window=new EventTarget();globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
+  globalThis.fetch=async address=>{assert.ok(address.startsWith('/api/region?'),'Only generated boundary-halo metadata is requested');const query=new URL(address,'https://generated.invalid').searchParams,start=Number(query.get('start')),end=Number(query.get('end'));return {ok:true,json:async()=>({genome:query.get('genome'),chrom:query.get('chrom'),start,end,sequence:'C'.repeat(end-start)})};};
+  values.set('biolens:automatic-local:v1',JSON.stringify({motifs:true,collection:'restriction-v1',orfs:false,guides:false,primers:false}));
+  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'project-A',start:100,sequence:'GAATTCCCCCCC',source:'SIMULATED',tracks:[]}}),reference={genome:'hg38',chrom:'chr2',start:100,end:112,sequence:state.sequence,source:'SIMULATED'},canvas={width:20,height:20},root=createRoot(canvas);
+  try{
+   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+   const props={state,owner:`motif-provenance-${layout}-${domain}`,layout,tracks:[],range:null,selected:null,reference:domain==='reference'?reference:state,browsingReference:domain==='reference',onResults:(result,status)=>published.push({result,status})};
+   await act(async()=>root.render(React.createElement(Mounted,props)));
+   // Reference halo arrival may supersede the first worker task. Complete the
+   // actual latest-only queue, not a manufactured bound result or comparison.
+   for(let attempt=0;attempt<3&&published.at(-1)?.status!=='ready';attempt++)await act(async()=>workers[0].complete());
+   const result=published.at(-1).result;assert.equal(published.at(-1).status,'ready');assert.equal(result.source.domain,domain);assert.ok(result.motifs.hits.length>0);
+   const motifDetails=find(globalThis.__automaticPresentationTree,node=>node.type==='details'&&node.children.some(child=>child?.type==='summary'&&flatten(child).startsWith('Motifs')));assert.ok(motifDetails);
+   const prose=flatten(motifDetails),group=find(motifDetails,node=>typeof node.type==='function'&&node.type.name==='MotifGroupedResults');assert.equal(group.props.layer,result.motifs,'Presentation receives the unchanged computed scanner output');
+   if(domain==='reference'){assert.ok(prose.includes('Reference predictions only; no edited-baseline comparison was performed.'));assert.doesNotMatch(prose,/Compared with immutable baseline|\d+ (?:gained|lost|retained|changed-score|not-evaluable)/);assert.ok(flatten(globalThis.__automaticPresentationTree).includes('Changing fixed background rescans the loaded reference sequence and available boundary halo.'));assert.doesNotMatch(flatten(globalThis.__automaticPresentationTree),/rescans both baseline and current sequence/);assert.ok(result.motifs.comparison.changes.every(change=>change.type==='retained'),'Existing reference scanner schema was not rewritten');}
+   else{assert.ok(prose.includes('Compared with immutable baseline:'));for(const type of ['gained','lost','retained','changed-score','not-evaluable'])assert.ok(prose.includes(`${result.motifs.comparison.changes.filter(change=>change.type===type).length} ${type}`));assert.ok(!prose.includes('Reference predictions only;'));assert.ok(flatten(globalThis.__automaticPresentationTree).includes('Changing fixed background rescans both baseline and current sequence.'));}
+   await act(async()=>root.render(React.createElement(Mounted,{...props,reference:domain==='reference'?state:reference,browsingReference:domain!=='reference'})));
+   assert.equal(find(globalThis.__automaticPresentationTree,node=>typeof node.type==='function'&&node.type.name==='MotifGroupedResults'),null,'A new source/domain cannot relabel the previous admitted result while pending');
+   assert.equal(published.at(-1).result,null);
+  }finally{await act(async()=>root.unmount());}
+ }}finally{for(const name of names)if(previous[name]===undefined)delete globalThis[name];else globalThis[name]=previous[name];}
+});
