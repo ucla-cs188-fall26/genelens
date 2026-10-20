@@ -1,0 +1,29 @@
+Combined history/execution-key/science-metadata integration, 2026-10-20
+
+Normalbranch merges: b17generationintent/browser17;7cdeexecution-onlykey;
+8edallremaininghistoryconsumers;c1d4inertCALmetadata contract. Finalmergeb17f395
+committed/pushed without conflicts, userdirtyscreenshots/research preserved.
+Sourceonly7cdecleanbuild actual32718TERMINAL0 9.57s:
+D:/BioLens-Verification-Archive/node/execution-key-only-7cde1be-clean-build-ebdf59215c6247a298181e6aaeded93c/build.log
+8edcleanbuild actual32130TERMINAL0 9.37s:
+D:/BioLens-Verification-Archive/node/history-consumer-intent-8ed5641-clean-build-419a0c7844a7430dba31b26dc94bcbc9/build.log
+
+First normalcombined71561TERMINAL1:2545PASS1FAIL/2546,30173.7941ms; build/pure
+did not run after failure. Originalfailure retained:
+D:/BioLens-Verification-Archive/node/v4-merged-b17f395-standard-15d880a2f5dc4a538c747abc11b1d7dc/test.log
+OnlyResearchreverseinspection fixture failed awaiting its controlledgate using
+100setImmediate turns before actual asyncWebCrypto restore finished. Source
+review found no intervening input/owner intent in that flow; cannot prove past
+scheduler causality from source alone. Testonly replaces spin count with exact
+per-record reachedPromise signaled after real manifest restoration; explicit10s
+testtimeout prevents missingpath from hanging. Original1/2gatecount, reversal,
+source/export/notification assertions retained. No productionguard modification.
+Root reviewed actualdiff, focused11PASS0FAIL618.0905ms:
+D:/BioLens-Verification-Archive/node/history-consumer-barrier-focused-56ba6ceb0de94c149923e1725a72c5c8/test.log
+Full combined successor/build/pure verification pending, not currentfullPASS.
+
+Root read whole existing run-full-census-frozen.ps1: existinggeneric691/172,
+ordinalwholefile24partitions/no retry/no overwrite/originaldeadlines/SwiftShader/
+traceON/all8OFF; perpartitionprocess identity cleanup/freshdata and finalaudit
+remain required. Next fullbrowser census must use cleanverifiedsuccessor build,
+exactassets/planSHA and independentpreflight beforeGO; no newcensus run yet.

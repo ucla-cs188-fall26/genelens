@@ -48,14 +48,14 @@ test('actual pretrained clear, prompt and mode ABA retire an earlier history GET
 });
 
 async function tool(action,run){
- const workspaceId='tool-history-'+(++serial),kind=action==='optimization'?'motif':'rare',file=action==='optimization'?'OptimizationPanel.jsx':'ResearchPanel.jsx',state=source(),errors=[],inspected=[],recorded=[],exports=[],reads=[],manifests=[],requests=[];
+ const workspaceId='tool-history-'+(++serial),kind=action==='optimization'?'motif':'rare',file=action==='optimization'?'OptimizationPanel.jsx':'ResearchPanel.jsx',state=source(),errors=[],inspected=[],recorded=[],exports=[],reads=[],manifests=[],requests=[],manifestReached=new Map(['old-A','old-B'].map(id=>[id,deferred()]));
  const runs=['old-A','old-B'].map(id=>({id,action,status:'completed',createdAt:1})),snapshots=Object.fromEntries(runs.map(record=>[record.id,{...record,workspaceId,userId:'actor',provider:action==='optimization'?'local-optimizer':'local-research',input:{kind,input:{sequence:'ACGTACGT',pattern:'AC',marker:record.id}},output:{status:'completed',marker:record.id,metrics:{}}}]));
  let holdReads=true,holdManifests=false,notices=0;
- const services={initialFields:{kind},api:async(path,body)=>{requests.push({path,body});if(path==='/research/artifacts')return [];if(path.endsWith('/computation-policies'))return {runs:[]};const record=runs.find(record=>path.endsWith('/'+record.id));if(record){if(holdReads){const gate=deferred();reads.push({id:record.id,...gate});return gate.promise;}return snapshots[record.id];}if(path.startsWith('/optimize/')||path.includes('/research/'))return {status:'completed',marker:'new-run',metrics:{}};throw Error('Unexpected controlled request '+path);},restoreComputationManifest:async record=>{const actual=await restoreComputationManifest(record);if(holdManifests){const gate=deferred();manifests.push({id:record.id,...gate});await gate.promise;}return actual;},download:(name,data)=>exports.push({name,data}),workspaceJobs:{async refresh(){}},useWorkspaceJobs:()=>({computations:runs})};
+ const services={initialFields:{kind},api:async(path,body)=>{requests.push({path,body});if(path==='/research/artifacts')return [];if(path.endsWith('/computation-policies'))return {runs:[]};const record=runs.find(record=>path.endsWith('/'+record.id));if(record){if(holdReads){const gate=deferred();reads.push({id:record.id,...gate});return gate.promise;}return snapshots[record.id];}if(path.startsWith('/optimize/')||path.includes('/research/'))return {status:'completed',marker:'new-run',metrics:{}};throw Error('Unexpected controlled request '+path);},restoreComputationManifest:async record=>{const actual=await restoreComputationManifest(record);if(holdManifests){const gate=deferred();manifests.push({id:record.id,...gate});manifestReached.get(record.id).resolve();await gate.promise;}return actual;},download:(name,data)=>exports.push({name,data}),workspaceJobs:{async refresh(){}},useWorkspaceJobs:()=>({computations:runs})};
  const props={state,workspaceId,workspaceRevision:1,historyToken:{eventCount:1,headEventId:'source'},annotationUserId:'actor',actorId:'actor',onError:message=>errors.push(message),onRecord:async(...args)=>{recorded.push(args);},onInputIntent:()=>{notices++;},onInspectRun:(manifest,result)=>inspected.push({manifest,result})};
  await mountedProviderUI(file,props,services,async parent=>{
   const childProps=()=>parent.find(node=>node.props.action===action&&node.props.onRestore).props;
-  await mountedProviderUI('RecoveredComputationRuns.jsx',childProps(),services,async child=>run({parent,child,childProps,snapshots,reads,manifests,inspected,recorded,errors,exports,requests,notices:()=>notices,kind,choices:action==='optimization'?tools:researchProjects,runName:action==='optimization'?'Run optimization':'Run research model',readNow:()=>{holdReads=false;},holdManifests:()=>{holdManifests=true;}}));
+  await mountedProviderUI('RecoveredComputationRuns.jsx',childProps(),services,async child=>run({parent,child,childProps,snapshots,reads,manifests,manifestReached:id=>manifestReached.get(id).promise,inspected,recorded,errors,exports,requests,notices:()=>notices,kind,choices:action==='optimization'?tools:researchProjects,runName:action==='optimization'?'Run optimization':'Run research model',readNow:()=>{holdReads=false;},holdManifests:()=>{holdManifests=true;}}));
  });
 }
 
@@ -79,16 +79,16 @@ for(const action of ['optimization','research']){
   });
  });
 
- test(`actual ${action} rechecks reverse inspections after real manifest restoration and normally publishes newest original`,async()=>{
+ test(`actual ${action} rechecks reverse inspections after real manifest restoration and normally publishes newest original`,{timeout:10000},async()=>{
   await tool(action,async f=>{
    f.readNow();const controls=f.child.all(node=>node.type==='button'&&label(node)==='Inspect recorded output');let first,second;
    await f.child.act(async()=>controls[1].props.onClick());assert.deepEqual(f.inspected.map(item=>item.result.marker),['old-A'],'Normal original inspection remains usable');f.inspected.length=0;f.holdManifests();
-   await f.child.act(async()=>{first=controls[1].props.onClick();await Promise.resolve();});
+   await f.child.act(async()=>{first=controls[1].props.onClick();await f.manifestReached('old-A');});
    // The wrapper gates completion only AFTER the real manifest hash/source
    // restoration, never substitutes a fabricated ownership outcome.
-   for(let turn=0;!f.manifests.length&&turn<100;turn++)await f.child.act(async()=>{await new Promise(resolve=>setImmediate(resolve));});assert.equal(f.manifests.length,1,'First real manifest restoration reached its controlled completion gate');
-   await f.child.act(async()=>{second=controls[0].props.onClick();});
-   for(let turn=0;f.manifests.length<2&&turn<100;turn++)await f.child.act(async()=>{await new Promise(resolve=>setImmediate(resolve));});assert.equal(f.manifests.length,2,'Second real manifest restoration reached its controlled completion gate');
+   assert.equal(f.manifests.length,1,'First real manifest restoration reached its controlled completion gate');
+   await f.child.act(async()=>{second=controls[0].props.onClick();await f.manifestReached('old-B');});
+   assert.equal(f.manifests.length,2,'Second real manifest restoration reached its controlled completion gate');
    f.manifests.find(item=>item.id==='old-B').resolve();await f.child.act(async()=>second);f.manifests.find(item=>item.id==='old-A').resolve();await f.child.act(async()=>first);
    assert.deepEqual(f.inspected.map(item=>item.result.marker),['old-B']);assert.equal(f.inspected[0].manifest.id,'old-B');assert.equal(f.inspected[0].manifest.inputs.marker,'old-B');assert.equal(f.notices(),3,'Each deliberate history click notifies once, including the already-inspected A to B flow');assert.deepEqual(f.errors,[]);
    const exporting=f.parent.find(node=>node.type==='button'&&node.props['aria-label']===(action==='optimization'?'Export solution':'Export research result'));assert.ok(exporting);exporting.props.onClick();assert.equal(JSON.parse(f.exports[0].data).manifest.id,'old-B');
