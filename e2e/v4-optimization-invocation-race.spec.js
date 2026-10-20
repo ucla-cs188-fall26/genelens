@@ -37,6 +37,15 @@ for(const layout of ['studio','immersive'])test(`${layout}: held real motif disp
   const bView=structuredClone(b.state.view),bAnnotations=structuredClone(b.state.annotations);
   release();const response=await responsePending;expect(response.ok(),await response.text()).toBeTruthy();const actual=await response.json();expect(actual.hits.length).toBeGreaterThan(0);
   await expect.poll(async()=>(await read()).events.filter(event=>event.type==='analysis'&&event.payload.manifest?.id===requestId).length).toBe(1);
+  // Newer B context retires A's automatic presentation, not its completed
+  // computation or immutable invocation. Reopen A only by deliberate history.
+  await expect(page.getByRole('heading',{name:'Original run completed — no result open',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Export solution',exact:true})).toHaveCount(0);
+  await expect(page.getByText(/^Field ownership:/)).toContainText(`Source: custom / ${bChrom}`);expect(JSON.parse(await page.locator('#solver-input').inputValue())).toEqual(input);
+  await expect(page.locator('.region-summary strong')).toContainText(bChrom);
+  const originalHistory=page.locator('details').filter({has:page.locator('summary').filter({hasText:/^Durable computation history/})}).first();await originalHistory.locator('summary').first().click();
+  await expect(originalHistory.getByRole('button',{name:'Inspect recorded output',exact:true})).toHaveCount(1);
+  const originalRun=originalHistory.locator(':scope > div').filter({hasText:requestId});await expect(originalRun).toHaveCount(1);await originalRun.getByRole('button',{name:'Inspect recorded output',exact:true}).click();
   const exported=await exportSolution(page);expect(exported.input).toEqual(input);expect(exported.manifest.id).toBe(requestId);expect(exported.manifest.inputs).toEqual(input);
   expect(exported.manifest.source).toMatchObject({assembly:'custom',contig:work.state.chrom,start0:0,sequence:populationFixtureSequence});
   const ledgerResponse=await page.request.get(`/api/workspaces/${work.id}/computation-runs/${requestId}`);expect(ledgerResponse.ok(),await ledgerResponse.text()).toBeTruthy();const ledger=await ledgerResponse.json();
