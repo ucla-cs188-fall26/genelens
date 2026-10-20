@@ -5,6 +5,36 @@ import React from 'react';
 import {mountedHighlight} from './helpers/highlight-controller.js';
 
 function nodes(tree){if(!tree||typeof tree!=='object')return [];return [tree,...React.Children.toArray(tree.props?.children).flatMap(nodes)];}
+function origin(f){const node=nodes(f.statusPortalProps().children).find(node=>node.props?.['aria-label']==='Drag origin');assert.ok(node);return {anchor:node.props['data-highlight-anchor'],domain:node.props['data-highlight-domain'],assembly:node.props['data-highlight-assembly'],contig:node.props['data-highlight-contig'],text:React.Children.toArray(node.props.children).join('')};}
+function intervalText(f){const text=nodes(f.statusPortalProps().children).filter(node=>node.type==='div').map(node=>React.Children.toArray(node.props.children).filter(child=>typeof child!=='object').join('')).find(text=>text.includes(' bp · '));assert.ok(text,'visible interval is present');return text;}
+
+test('stationary real contact saves exactly one base after layout-only resize for project and reference',{timeout:60000},async()=>{
+ for(const reference of [false,true])await mountedHighlight(async f=>{
+  const point=f.clientPoint(reference?0:-5.05,reference?5.05:0);await f.pointerClient('pointerdown',point);const captured=origin(f),interval=intervalText(f);
+  await f.resize({top:90,width:1000,height:710});await f.frame();assert.equal(intervalText(f),interval);assert.deepEqual(origin(f),captured);
+  await f.pointerClient('pointermove',point);assert.equal(intervalText(f),interval);await f.pointerClient('pointerup',point);assert.equal(f.requests.length,1);const saved=f.requests[0].payload.anchor;assert.equal(saved.end-saved.start,1);assert.equal(saved.start+(reference?0:100),captured.anchor);
+ },reference?{genome:'hg38',chrom:'chr1',sceneChrom:'chr2',origin:1000,length:20,level:'genome'}:{});
+});
+
+test('layout preserves a dragged endpoint while later real camera zoom still reprojects the held contact',{timeout:60000},()=>mountedHighlight(async f=>{
+ await f.pointer('pointerdown',-5.05);const captured=origin(f);const point=f.clientPoint(3.05);await f.pointerClient('pointermove',point);const dragged=intervalText(f);
+ await f.resize({top:45,width:1000,height:710});await f.frame();assert.equal(intervalText(f),dragged);await f.pointerClient('pointermove',point);assert.equal(intervalText(f),dragged);
+ f.camera.zoom=2;f.camera.updateProjectionMatrix();await f.frame();assert.notEqual(intervalText(f),dragged);assert.deepEqual(origin(f),captured);const zoomed=intervalText(f);
+ await f.pointerClient('pointerup',point);assert.equal(f.requests.length,1);const saved=f.requests[0].payload.anchor;assert.ok([saved.start+100,saved.end-1+100].includes(captured.anchor));assert.ok(zoomed);
+}));
+
+test('actual project controller retains visible captured origin through tray resize, camera and sequence navigation',{timeout:60000},()=>mountedHighlight(async f=>{
+ await f.pointer('pointerdown',-5.05);const captured=origin(f);assert.equal(captured.domain,'project');assert.equal(captured.assembly,'custom');assert.equal(captured.contig,'local');assert.equal(captured.text,`Drag origin: project · custom · local:${(captured.anchor+1).toLocaleString()}`);
+ await f.resize({top:90,width:1000,height:710});await f.frame();assert.deepEqual(origin(f),captured);
+ await f.pointer('pointermove',3.05);await f.pointer('pointermove',4.05,.3,{buttons:3});await f.wheel(-120);await f.transition({sceneLevel:'sequence',view:{center:110,span:20}});await f.frame();assert.deepEqual(origin(f),captured);
+ await f.pointer('pointermove',3.05);await f.pointer('pointerup',3.05);assert.equal(f.requests.length,1);const saved=f.requests[0].payload.anchor;assert.ok([saved.start+100,saved.end-1+100].includes(captured.anchor));
+}));
+
+test('actual off-selected reference controller retains visible origin through resize and frozen browse ACK',{timeout:60000},()=>mountedHighlight(async f=>{
+ const navigation=f.holdNavigation();await f.pointer('pointerdown',0,5.05);const captured=origin(f);assert.equal(captured.domain,'reference');assert.equal(captured.assembly,'hg38');assert.equal(captured.contig,'chr2');assert.equal(captured.text,`Drag origin: reference · hg38 · chr2:${(captured.anchor+1).toLocaleString()}`);
+ await f.resize({top:90,width:1000,height:710});await f.frame();assert.deepEqual(origin(f),captured);await f.pointer('pointermove',0,3.05);await f.wheel(-120);await f.render();await f.pointer('pointerup',0,3.05);assert.deepEqual(origin(f),captured);assert.equal(f.requests.length,0);
+ navigation.resolve();await f.render();await f.frame();await f.resize({width:390,height:360});await f.frame();assert.deepEqual(origin(f),captured);assert.equal(f.requests.length,0);await f.click('Save highlight');assert.equal(f.requests.length,1);const saved=f.requests[0].payload.anchor;assert.ok([saved.start,saved.end-1].includes(captured.anchor));
+},{genome:'hg38',chrom:'chr1',sceneChrom:'chr2',origin:1000,length:20,level:'genome'}));
 
 test('mounted highlight keeps explicit reserved portal and native Save/Cancel ownership',{timeout:60000},()=>{
  const host={current:{id:'reserved-app-status-host'}};

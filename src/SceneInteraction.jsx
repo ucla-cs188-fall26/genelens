@@ -36,6 +36,12 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   const projected = useRef("");
   const projectedPublisher = useRef(null);
   const direction=()=>latest.current.strand==="-"?-1:1;
+  // Canvas aspect and dock view offsets describe layout, not a request to move
+  // a biological endpoint. Camera pose and optical zoom remain navigation.
+  function highlightNavigationKey(){
+    const data=latest.current;
+    return JSON.stringify([data.sceneLevel,data.view.center,data.view.span,data.state.genome,data.state.chrom,data.state.start,data.state.sequenceRevision?.id,camera.matrixWorld.elements,camera.zoom,camera.fov,camera.filmOffset,camera.filmGauge]);
+  }
   const pixelsPerBase = () => {
     const a = new THREE.Vector3(-11, 0, 0).project(camera), b = new THREE.Vector3(11, 0, 0).project(camera);
     return Math.hypot((b.x-a.x)*size.width/2, (b.y-a.y)*size.height/2) / latest.current.view.span;
@@ -225,11 +231,15 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       clearHighlight();
       const snapshot={owner:'highlight',context:pick.context,anchor:pick.base,focus:pick.base,sourceStart,referenceFallback,workspaceId:owner.workspaceId,userId:owner.userId,generation:owner.generation,strand:data.strand,color:data.annotationColor,pointerId:event.pointerId,lastPointer:{clientX:event.clientX,clientY:event.clientY,pointerId:event.pointerId,buttons:event.buttons,pointerType:event.pointerType},navigationPending:false};
       gesture.current=snapshot;
+      snapshot.focusPointer={clientX:event.clientX,clientY:event.clientY};snapshot.focusNavigationKey=highlightNavigationKey();
       if(controls.current)controls.current.enabled=false;
       canvas.setPointerCapture(event.pointerId);data.onGestureState?.('highlight');
       showHighlight(snapshot,{status:'dragging',reason:'Highlighting — hold right button to pan; wheel to zoom. Not saved yet.'});block(event);return true;
     }
     function focusHighlight(snapshot,event){
+      const navigationKey=highlightNavigationKey(),pointer=snapshot.focusPointer;
+      if(pointer?.clientX===event.clientX&&pointer?.clientY===event.clientY&&snapshot.focusNavigationKey===navigationKey)return;
+      snapshot.focusPointer={clientX:event.clientX,clientY:event.clientY};snapshot.focusNavigationKey=navigationKey;
       const data=latest.current,owner=highlightOwner(),status=highlightOwnerStatus(snapshot,owner);
       if(status.status==='invalid'){release(undefined,true);clearHighlight(status.reason);return;}
       let focus=null;
@@ -553,7 +563,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   },[previewBoundary,interactionMode,state.start,state.sequence.length,view.center,view.span,strand]);
   useFrame(()=>{
     const data=latest.current;
-    const projectionKey=JSON.stringify([data.sceneLevel,data.view.center,data.view.span,data.state.genome,data.state.chrom,data.state.start,data.state.sequenceRevision?.id,camera.matrixWorld.elements,camera.projectionMatrix.elements]);
+    const projectionKey=highlightNavigationKey();
     const reproject=projectionKey!==highlightProjectionKey.current;highlightProjectionKey.current=projectionKey;
     updateHighlight.current(reproject);
     const highlighted=gesture.current?.owner==='highlight'?gesture.current:pendingHighlight.current;
@@ -588,6 +598,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     {highlightUI&&<Html portal={highlightStatusPortal} wrapperClass="highlight-status-portal" style={{position:'static',pointerEvents:'none',width:'100%'}}><section aria-label="Highlight status" className="highlight-status-tray">
       <div className="highlight-status-body">
       <div role="status">{highlightUI.reason}</div>
+      {highlightUI.snapshot&&<div aria-label="Drag origin" data-highlight-anchor={(highlightUI.snapshot.context.domain==='project'?highlightUI.snapshot.context.start:0)+highlightUI.snapshot.anchor} data-highlight-domain={highlightUI.snapshot.context.domain} data-highlight-assembly={highlightUI.snapshot.context.genome} data-highlight-contig={highlightUI.snapshot.context.chrom}>Drag origin: {highlightUI.snapshot.context.domain} · {highlightUI.snapshot.context.genome} · {highlightUI.snapshot.context.chrom}:{((highlightUI.snapshot.context.domain==='project'?highlightUI.snapshot.context.start:0)+highlightUI.snapshot.anchor+1).toLocaleString()}</div>}
       {highlightUI.snapshot&&<div>{highlightUI.snapshot.context.genome} · {highlightUI.snapshot.context.chrom}:{((highlightUI.snapshot.context.domain==='project'?highlightUI.snapshot.context.start:0)+highlightUI.start+1).toLocaleString()}–{((highlightUI.snapshot.context.domain==='project'?highlightUI.snapshot.context.start:0)+highlightUI.end).toLocaleString()} · {highlightUI.end-highlightUI.start} bp · {highlightUI.snapshot.context.domain==='project'?'Working construct':'Reference interval'}</div>}
       </div>
       <div className="highlight-status-actions">

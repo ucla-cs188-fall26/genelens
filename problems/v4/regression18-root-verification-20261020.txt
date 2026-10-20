@@ -25,3 +25,94 @@ D:/BioLens-Verification-Archive/python/regression18-profile-1eac6dbe1d344421b94c
 Source inventory limited to four focused harness/audit/test files. This does NOT
 prove browser regression18 or full672 acceptance. Harness commit/rebuild and
 fresh archived-byte PrepareOnly/preflight/explicit pinned GO still required.
+
+Harness COMMITTED/PUSHEDb05b407d512c210240309a7276365893adacaa4a.
+Root git diff --quiet044aa95 b05b407 over src/shared/server/public/e2e/tests/
+package/config scopes returned0: application and standard-test code unchanged.
+Fresh postcommit build79867 TERMINAL0:2500modules9.27s; exact assets now
+index-CWIFN869.js / GenomeScene-BLAI5CSE.js / import-worker-CVr_ISi_.js.
+Log D:/BioLens-Verification-Archive/build/regression18-b05b407-405b1a4c000542fa9153e287a8fb44c9/build.log
+Build-embedded commit can change chunk hashes despite unchanged application code;
+use these NEW actual basenames for the frozen b05 capture, not old044 assets.
+
+Fresh PrepareOnly98870 active, capture regression18-b05b407-v1, using exact
+git-archived b05 launcher bytes from
+D:/BioLens-Verification-Archive/launchers/regression18-b05b407-08377ad03bb844528a291d7bdb19bbcc/problems/v4/run-focused-regressions-frozen.ps1
+Same session repeatedly polled live; no terminal planSHA/preflight/GO/native
+result at this entry. Do not duplicate/restart because output is temporarily quiet.
+
+Same98870 TERMINAL0: actualfull672/165, selected18,2450source17dist,
+cleanup0portlisteners/environmentrestored, no server/browser launched.
+ExactplanSHA086a4335f814310bc44cc3fabd67ca5156eeea2c5e1c20cc975b2e4f879066a0.
+Root read settings/profile/census and ran unchanged archived auditor function's
+complete prefix through raw source/assets/manifests and exact discovery identity
+checks, stopping BEFORE report read. AST boundary matched unique report assignment;
+only appended return declares preparationIntegrity, NOT browser acceptance.
+Preflight terminal0/PASS2450source17dist,49222103accountedbytes,18selected/672full:
+D:/BioLens-Verification-Archive/audits/regression18-preflight-b6fa510be2f94997b492703bf88d95fa/preflight.log
+First invocation via Windows -c quoting failed SyntaxError before checks; its
+retained log regression18-preflight-9603a71208f8453084d7f9849f766855 is NOT a pass.
+Corrected stdin-code invocation avoids shell quote loss; no capture files changed.
+
+Separate pinned PreparedGO66299 launched using exact frozen snapshot launcher,
+above runtime/assets/profile/planSHA. Same66299 repeatedly polled active while
+revalidating closure. No browser LAUNCH or result observed yet; no duplicateGO.
+Full native audit must later execute original archived auditor, NOT preflight
+prefix, after original18attempts terminate with traces/cleanup evidence.
+
+Same66299 LAUNCH observed, originalbrowser884 observedlive; later TERMINAL1:
+16PASS2FAIL18cases1.1min, retries0, cleanup0portlisteners/environmentrestored.
+Both failures Immersive crosslevel endpoint-containment oracles, NOT Save click:
+project firstsample21299 vs savedendpoints22727/34093;
+reference firstsample14561304 vs savedendpoints60515007/60548400.
+Referencecase reached successful real native Save after all1440x900/390x844/
+844x390/390x360 actionhit-size/reachability/frozenrange/zeroannotations checks.
+Latercancel assertion NOT reached, no wholecasepass inferred. Originalcapture
+allreports/screenshots/traces retained; no retry/overwrite.
+
+Independent COMPLETE archived audit TERMINAL1: integrityPASS2450source17dist,
+exact18identities/singleattemptsPASS,all18traceCRCsPASS,cleanupRecordedtrue,
+functionalfalse2failures,launcherfalseoriginalexit1. ReportSHA:
+59ca9a6e4f3630a4a8d7573491097a8ff53db88eb674360ec6c91d57fa287cdc
+Log D:/BioLens-Verification-Archive/audits/regression18-final-82800c16e69c4e4c860d552688071dc2/audit.log
+Periodicownershipsampling limitation remains, not universalabsence proof.
+
+Source diagnosis: actual snapshot.anchor unchanged in custom/reference paths;
+e2e incorrectly sampled minimum(interval) as origin AFTER tray resize already
+reprojects focus. Successor displays actual captured Drag origin/source and
+requires same value as savedendpoint, not currentmin. No expectation changed to
+the savedrange. Separate REAL UX concern confirmed: layout-only projection and
+unchanged pointerup can extend focus without deliberate move. Semantic-navigation
+vs layout-only reprojection repair approved source-only; execution pending.
+
+Separate source-backed broad savedmark Ctrl bug repaired: live marks explicitly
+resolveSaved:true (pinnedcomparisons unchanged). New actualproducer→App→adapter
+case verifies preceding insertion and both split reference fragments frame whole
+canonical working annotation. Initial focused26:25PASS1FAIL false fixtureclaim
+that EVERYfragment start must differ (one legitimately coincides108). Corrected
+test requires exact producerintervals105..115 then105..108/108..115 plus at least
+one fullinterval mismatch, all canonicalframe/source assertions preserved.
+Fresh actual focused26PASS0FAIL357.1535ms0skip/cancel/todo:
+D:/BioLens-Verification-Archive/node/broad-highlight-canonical-289845c66d3849228b739eb61343f43a/test.log
+Initialfailure retained in sibling315b90b9647d44b9b2572c1f5eafdb35/test.log.
+No successor fullNode/build/nativepass yet; controller repair stillinprogress.
+
+Successor root verification (subsequent evidence, not a rewrite of prior runs):
+Layout-only aspect/dock changes no longer reproject an unchanged highlight
+contact; actual pointer motion, camera pose/optical zoom and genomic navigation
+still update focus. Release uses the same guard. Visible Drag origin records
+the captured biological anchor and source, independently of interval minimum.
+Four mounted cases cover stationary project/reference contacts, dragged focus
+with real camera zoom, and frozen reference navigation acknowledgement.
+Initial focused53:52PASS1FAIL, missing requestAnimationFrame in test resize:
+root.configure omitted frameloop and enabled an animation loop. Helper now
+explicitly preserves its original manual frameloop; production was unchanged
+by that correction. Original failed log retained:
+D:/BioLens-Verification-Archive/node/highlight-layout-d02957cb30284b3a8d7ba67943573d2a/test.log
+Corrected focused53PASS0FAIL546.5943ms, zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/node/highlight-layout-dcea3c2ed2404d09a58e0d58988b7e76/test.log
+Actual full standard npm test:2277PASS0FAIL,2269top-level,29318.3913ms,
+zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/node/v4-highlight-full-61ab99435b4145f48640d040d554e10d/test.log
+These passes do not establish successor native/browser acceptance. Fresh build,
+focused native18 and eventual full native672 verification remain required.

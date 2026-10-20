@@ -7,6 +7,9 @@ import React,{act} from 'react';
 import {createRoot,extend} from '@react-three/fiber';
 import {transform} from 'esbuild';
 import {geneColor} from '../src/scene-gene-color.js';
+import {initialState,applyAction} from '../shared/model.js';
+import {createEvidenceRecordCommands} from '../src/workspace-evidence-record-commands.js';
+import {savedAnnotationCard} from '../src/saved-annotation-card.js';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 const source=await readFile(new URL('../src/SceneChromosomeRenderers.jsx',import.meta.url),'utf8');
 const isolated=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`).replace("from '@react-three/fiber'",`from ${JSON.stringify(pathToFileURL(require.resolve('@react-three/fiber')).href)}`).replace("import * as THREE from 'three';",`import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};`).replace("import {Html} from './ScenePresentationContext.jsx';",'const Html="test-html";').replace("import Line from './StableLine.jsx';",'const Line="test-line";').replace("import AtlasGeneBands from './AtlasGeneBands.jsx';",'const AtlasGeneBands="test-atlas-bands";').replace("import {useAtlasGenes} from './use-atlas-genes.js';",'const useAtlasGenes=()=>({});').replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL('../src/'+path,import.meta.url).href)}`);
@@ -15,6 +18,33 @@ const presenterSource=isolated.replace('useLayoutEffect,useMemo','useLayoutEffec
 const {code}=await transform(presenterSource,{loader:'jsx',format:'esm'}),{Chromosomes,ChromosomeOverview,ChromosomeGeneBands}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 const state=()=>({genome:'hg38',chrom:'chr2',start:100,sequence:'ACGT',annotations:[]});
+
+test('live broad project marks resolve the canonical whole annotation after indels and across split reference fragments',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),body=app.slice(app.indexOf('  async function focusSceneRecord('),app.indexOf('  function showInspectedProject('));
+ let current=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'hg38',chrom:'chr2',start:100,sequence:'A'.repeat(30),source:'SIMULATED'}});
+ current=applyAction(current,{id:'highlight',type:'annotation',payload:{kind:'highlight',start:5,end:15,strand:'-',label:'Whole original target'}});
+ current=applyAction(current,{id:'before',type:'edit',payload:{start:2,end:2,sequence:'AAA'}});
+ for(const split of [false,true]){
+  if(split)current=applyAction(current,{id:'inside',type:'edit',payload:{start:11,end:11,sequence:'TT'}});
+  const work={id:'w',state:current,revision:0,events:[]},workRef={current:work},frames=[],errors=[],inspected=[],options=[],readSceneCardContext=()=>({workspaceId:'w',documentState:current});
+  const commands=createEvidenceRecordCommands({work,user:{id:'u'},historyIndex:null,documentState:current,displayState:current,workingStrand:'-',workRef,statusIdentity:{current:{userId:'u'}},loadGeneration:{current:0},readCommittedHistory:()=>null,readSceneCardContext,isCurrentInteraction:()=>true,selectFeature:record=>{inspected.push(record);return true;},sceneSelectFeature:record=>{inspected.push(record);return true;},frameWorkingDNA:(...args)=>frames.push(args),updateView:()=>assert.fail('Project annotation must not frame reference coordinates'),navigate:()=>assert.fail('Project annotation must not navigate reference source'),fail:message=>errors.push(message)});
+  const env={readSceneCardContext,savedAnnotationCard,workRef,committedDraftAcceptance:{current:{historyIndex:null}},inspectionDocument:current,fail:message=>errors.push(message),evidenceRecordCommands:commands},names=Object.keys(env),focus=Function(...names,body+';return focusSceneRecord;')(...names.map(name=>env[name]));
+  const tree=ChromosomeOverview({state:current,chromosomes:[{name:'chr2',size:1000}],workspaceId:'w',view:{center:110},onSelect:(record,opts)=>commands.select(record,opts),onFocusRecord:(record,opts)=>{options.push(opts);return focus(record,opts);}}),mark=nodes(tree).find(node=>typeof node.type==='function'&&node.type.name==='ReferenceHighlightMarks'),meshes=nodes(mark.type(mark.props)).filter(node=>node.type==='mesh');
+  assert.equal(meshes.length,split?2:1,'Actual stable-source projection supplies the expected fragment count');
+  const before=structuredClone(current),annotation=current.annotations[0];assert.equal(annotation.anchor.domain,'project');assert.equal(annotation.anchor.strand,'-');assert.equal(annotation.anchor.assembly,'hg38');assert.equal(annotation.anchor.contig,'chr2');
+  const projectedIntervals=[];
+  for(const mesh of meshes){
+   const previous=frames.length;mesh.props.onClick({ctrlKey:false,point:new THREE.Vector3(),stopPropagation(){}});assert.equal(frames.length,previous);assert.equal(inspected.at(-1).inspectionTarget.annotationId,annotation.id);
+   projectedIntervals.push([inspected.at(-1).start,inspected.at(-1).end]);
+   await mesh.props.onClick({ctrlKey:true,stopPropagation(){}});
+   assert.deepEqual(options.at(-1),{resolveSaved:true});assert.equal(frames.length,previous+1);
+   const [patch,frameOptions]=frames.at(-1);assert.equal(patch.center,current.start+(annotation.start+annotation.end)/2);assert.equal(patch.span,Math.max(24,(annotation.end-annotation.start)*1.2));assert.equal(patch.strand,'-');assert.equal(patch.geneView,false);assert.deepEqual(frameOptions,{restoreTarget:false});
+  }
+  assert.deepEqual(projectedIntervals,split?[[105,108],[108,115]]:[[105,115]],'Actual stable reference fragments remain immutable after both insertions');
+  assert.ok(projectedIntervals.some(([start,end])=>start!==current.start+annotation.start||end!==current.start+annotation.end),'At least one projected fragment disagrees with the whole working target; an individual endpoint may coincide');
+  assert.deepEqual(errors,[]);assert.deepEqual(current,before,'Framing never rewrites the source, anchor or annotation fragments');
+ }
+});
 
 test('atlas label owns bounded column presentation and ordinary inspect exposes full size and current gene status',async()=>{
  const selected=[],opened=[],current=state(),tree=Chromosomes({state:current,chromosomes:[{name:'chr2',size:243199373}],workingGeneOverview:{genes:[{name:'observed'}],truncated:true},onHover(){},onSelect:record=>selected.push(record),onChromosome:record=>opened.push(record)}),button=nodes(tree).find(node=>node.type==='button'&&node.props['aria-label']==='Select chr2');

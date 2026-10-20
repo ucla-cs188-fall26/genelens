@@ -21,7 +21,7 @@ function ReferenceHighlightMarks({state,chrom,size,length,vertical=false,positio
     const start=Math.max(0,Math.min(size,from)),end=Math.max(start,Math.min(size,to));
     if(end<=start)return null;
     const center=((start+end)/2/size-.5)*length,width=Math.max(.025,(end-start)/size*length);
-    return <mesh key={`${annotation.id}:${index}`} position={vertical?[0,-center,0]:[center,0,0]} onClick={event=>{event.stopPropagation();const record={...markAnnotationInspection(annotation,workspaceId),name:annotation.label||'Highlight',genome:state.genome,chrom,start:absoluteStart,end:absoluteEnd,kind:"Annotation"};if(event.ctrlKey)onFocusRecord?.(record);else onSelect?.(record,{world:event.point.toArray()});}}><boxGeometry args={vertical?[.65,width,.02]:[width,.8,.02]}/><meshBasicMaterial color={annotation.color||"#f3b776"} transparent opacity={.7}/></mesh>;
+    return <mesh key={`${annotation.id}:${index}`} position={vertical?[0,-center,0]:[center,0,0]} onClick={event=>{event.stopPropagation();const record={...markAnnotationInspection(annotation,workspaceId),name:annotation.label||'Highlight',genome:state.genome,chrom,start:absoluteStart,end:absoluteEnd,kind:"Annotation"};if(event.ctrlKey)onFocusRecord?.(record,{resolveSaved:true});else onSelect?.(record,{world:event.point.toArray()});}}><boxGeometry args={vertical?[.65,width,.02]:[width,.8,.02]}/><meshBasicMaterial color={annotation.color||"#f3b776"} transparent opacity={.7}/></mesh>;
   })}</group>;
 }
 function ReferenceHighlightSurface({state,workspaceId,genome,chrom,size,length,vertical=false,position=[0,0,.9],metadataAssembly=genome,onReferenceHighlight}) {
