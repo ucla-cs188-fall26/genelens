@@ -22,7 +22,11 @@ for(const layout of ['studio','immersive'])test(`${layout}: saved annotation car
  await expect.poll(async()=>(await read()).state.view.center).toBe(1035);
  await card.getByRole('button',{name:'Pin comparison',exact:true}).click();
  const pinned=page.getByRole('article',{name:'Pinned comparison details',exact:true});await expect(pinned.locator('header strong')).toHaveText('Accepted renamed note');await expect(pinned).toContainText('Boundary 35');await expect(page.locator('.studio-statusbar .save-state')).toContainText('all changes saved');
- await command('updateAnnotation',{id,label:'Later canonical note',anchor:{kind:'boundary',boundary:50}});
+ // Focus above narrows the viewport around boundary35. Keep this later edit
+ // inside that viewport: collaboration must not move the camera to reveal it.
+ const focusedView=(await read()).state.view;
+ expect(focusedView.center-focusedView.span/2).toBeLessThan(1040);expect(focusedView.center+focusedView.span/2).toBeGreaterThan(1040);
+ await command('updateAnnotation',{id,label:'Later canonical note',anchor:{kind:'boundary',boundary:40}});
  await expect(page.locator('.scene-annotation-label').filter({hasText:'Later canonical note'})).toBeVisible();await expect(pinned.locator('header strong')).toHaveText('Accepted renamed note');await expect(pinned).toContainText('Boundary 35');
- const final=await read();expect(final.state.sequence).toBe(sequence);expect(final.state.annotations).toHaveLength(1);expect(final.state.annotations[0]).toMatchObject({id,label:'Later canonical note',start:50,end:50});
+ const final=await read();expect(final.state.view.center).toBe(focusedView.center);expect(final.state.view.span).toBe(focusedView.span);expect(final.state.sequence).toBe(sequence);expect(final.state.annotations).toHaveLength(1);expect(final.state.annotations[0]).toMatchObject({id,label:'Later canonical note',start:40,end:40});
 });

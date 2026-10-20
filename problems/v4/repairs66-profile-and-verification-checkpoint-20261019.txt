@@ -74,3 +74,25 @@ rawSHA A97EE88B9D3B952FEEC4948C8F6EF6B4F9D2CF0FDCA593D5B60DA824421609FF,
 line-ending-normalized equal to worktree source. For a later full666/163 run,
 use that reviewed archived source for Prepare to keep actual executing rawSHA
 equal to its archived source pin. No full-census preparation/GO issued yet.
+
+Terminal successor receipt (supersedes live status above): session7567 exit1,
+61PASS5FAIL/66, retries0. Three responsive failures: both390x520 layouts still
+have atlas labels covered by existing scene HUD; default mobile scene height
+550.031 is below633 (75%844). Two saved-card cases fail at line26 because the
+fixture moves the later note to boundary50 outside the focused1023..1047 view.
+No production auto-framing fix is justified by that fixture failure.
+Source-only fixture successor uses boundary40, verifies it lies inside the
+focused viewport, and preserves visible canonical update/frozen pin/DNA checks;
+also asserts background update leaves center/span unchanged. Successor UNRUN.
+
+Original archived auditor terminal1: integrity/sourcepins/identity/attempts/
+all66 trace CRCs PASS; functionalPassed=false,launcherPassed=false,
+cleanupRecorded=true. Expanded390428652/accountedRead972843617 bytes under
+unchanged2GiB caps. audits/repairs66-c737342-v1/audit-v1.json SHA256
+5C025913B70CE014C6B97B630C22340CD9FE884A4EE2D1092855A368DB3B2102.
+Launcher warned18940 identity mismatch, did not kill it. Subsequent independent
+OS query: all107 tracked identities absent,0known-owned remaining,0listeners
+on4173,0query uncertainty,0processes killed. Receipt post-cleanup-owned-identity-v1.json.
+This cannot prove absence of unsampled short-lived orphans. Original failure
+evidence retained; neither source corrections nor prior2127 NodePASS make the
+browser suite accepted. Responsive successor and complete666 regression OPEN.

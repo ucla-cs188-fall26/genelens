@@ -5,6 +5,13 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Latest successor repairs66-c737342-v1 terminal61PASS5FAIL/66 (retries0).
+Official audit integrity/pins/attempts/all66CRCs PASS; functional/launcher false.
+Three responsive layout failures and two offscreen-fixture failures retained;
+fixture correction source-only UNRUN. Supplemental OS check107/107 tracked
+absent,0known-owned,0port4173listeners,0query uncertainty; no process killed.
+Exact receipts: repairs66-profile-and-verification-checkpoint-20261019.txt.
+Complete666 regression and physical/human/scientific acceptance remain OPEN.
 Current frozen successor browser result: repairs60-cc2883e-v1 terminal48PASS/
 12FAIL of60, original retries0. Official audit integrity/identity/attempts/CRCs
 PASS, functional false; supplemental OS identity check0known-owned/0listeners,
