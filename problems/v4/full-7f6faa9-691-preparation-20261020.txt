@@ -22,11 +22,30 @@ Ordinalsorted wholefiles/target24/originaldeadlines/retries0/traceON/all8OFF/
 SwiftShader1440x1000dpr1/originalACK and fresh partitiondata retained. No new
 launcher behavior, testthreshold, retry or workload relaxation.
 
-Actual originalprepare86783LIVE for capturefull-7f6faa9-691-v1. No browser/server
-launched yet. Poll originalhandle; observationtimeout is not terminal. After
-terminal0 inspect actualownership/ports/envreceipt, hashplan and run independent
-audit-full-census.py --preflight-only with expected691/172 and exactplanSHA.
-Only then separateGO; all finalreports/attempts/traceCRCs/cleanup/performance
+Actual originalprepare86783TERMINAL0 for capturefull-7f6faa9-691-v1: discovered
+actual691/172/30wholefilepartitions,2675committedsource/17distpins. Actualreceipt
+phasepreparation-or-verification/exit0/68samples/remainingOwned[]/ports0/
+reportingfailures0; callerTEMP-TMPrestored. No browser/server launched inprep.
+D:/BioLens-Verification-Archive/audits/full-7f6faa9-691-prepare-be68f945eec84bb180a7ae3f11d999e2/prepare.log
+ExactplanSHAd4ab57d28f529798ebe6561aaad421b8f8f2e81d974f004912c2a7d9dcab0be4.
+Independentrootpreflight0: preparationIntegrityPASS/allDiscoveryAndPartitions
+PASS/sourcepins2675/dist17/preparationCleanupRecordedtrue;53,390,170readbytes.
+No browserattempt/functional/traceCRC acceptance evaluated at preflight.
+D:/BioLens-Verification-Archive/audits/full-7f6faa9-691-preflight-83a861de959f4015bec2c26fd172d10b/audit.log
+Exact-metered-buffer-v1 trace method chosen prospectively, allcaps unchanged.
+OriginalfullGO76990LIVE after audit with exactplanSHA; sourcechecks before first
+partition, no competingverification. Poll samehandle, never restart ontimeout.
+D:/BioLens-Verification-Archive/audits/full-7f6faa9-691-go-4c2a031c581046bba8ddab3d2c423b4f/go.log
+All finalreports/attempts/traceCRCs/cleanup/performance
 budget evaluation remain pending. Original failed historicalfull683 and quiet44
 64/72ms typing evidence remain intact. No currentfullbrowser/scientific/native/
 physical/minhardware/humanpilot/liveprovider/fullv4 acceptance inferred.
+
+Separate source-only next work: isolated computation-completion-intent repairs
+the converse lateRunA->newerhistoryB publication race, preserving durableA and
+exact-originalID terminalstatus convergence without overwriting B. Prospective
+genericquietrunner preserves originalgate/workload/historicalfiles, currently
+UNRUN/source review. IsolatedHGDP firstGT parser reuses existingBGZF codec with
+synthetic tests authored only; actual retaineddata not read, no acquisition or
+crossassemblyjoin/ancestryfit. These are not part of frozen7f runtime and not
+accepted by this census. Root keeps actualverification serialized throughGO.

@@ -10,8 +10,10 @@ productionbuildPASS9.55s and syntheticCALcontract9PASS1.274s, serialized.
 Includes generation/browser17verified initialGETguard, all3remainingconsumer
 intent guards, execution-onlykey and inertCALmetadata adapter. Firstcombined
 2545PASS1fixtureFAIL retained; deterministic realmanifestbarrier focused11PASS.
-Fullbrowserpreparation86783LIVE, predeclared691cases/172files; no fullbrowserGO
-or result yet. See full-7f6faa9-691-preparation-20261020.txt. Native typing and
+Fullbrowserpreparation86783TERMINAL0:actual691cases/172files/30partitions,
+2675source/17distpins,0owned/0ports/envrestored. IndependentpreflightPASS;
+originalfullGO76990LIVE, no functional result yet.
+See full-7f6faa9-691-preparation-20261020.txt. Native typing and
 scientific/external/human gates remain OPEN; no fullv4completion claim.
 Historyb17 original49896TERMINAL0:17PASS0FAIL129177.185ms, retries0/skip0/flaky0.
 Independent source2657/dist17/identity/attempts/alltraceCRCs/functional/cleanup/
