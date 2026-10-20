@@ -1,0 +1,29 @@
+Frozen a9355a9 full census: TERMINAL and independently audited, 2026-10-20
+
+Original session2864 closed exit1:672PASS2FAIL/674cases166files30partitions.
+No retries; original partition reports/traces remain retained. Cleanup recorded
+0port listeners/0known-owned processes and original environment restored.
+Both failures are v4-alphafold-history exact input-export expectations omitting
+providerContract:null and providerMetadataStatus:unrecorded. Fixture successor
+d9a61bc remains a separate change, not a relabelled original pass.
+
+Capture D:/BioLens-Verification-Archive/captures/full-a9355a9-674-v1
+Runtime a9355a9fd80c71a1544a2b2575376789aceb5a79
+Plan SHA256fd0a6615f532a93d4d7ceb2c418f010e236db25d98fb15f8c2608dd8f3177a34
+Independent ORIGINAL archived exact-metered auditor session34425 TERMINAL1:
+D:/BioLens-Verification-Archive/audits/full-a9355a9-complete-3da76b2d82ad4f2598d94ba43536c6ab/audit.log
+Integrity PASS;2509source/17dist pins;674exact identities and single attempts;
+all30partitions launched; all trace CRCs PASS;0source pin violations;
+cleanupRecorded=true.56,956ZIPentries,3,659,916,028expanded bytes,
+7,531,517,290accounted read-budget bytes. Functional/launcher remainfalse for
+the2actual original failures. No full green acceptance inferred.
+
+Full runtime slot is now released after recorded cleanup and audit. New changes
+on separate integration source2e29639 have actual57focused tests PASS1450.3043ms,
+0fail/skip/cancel/todo. This covers new annotation undo/legacy recovery, source
+labels/reference motif copy and AF3 reservation/poll fixes at component/model/
+installed-route scope, not new browser/build or real-provider inference.
+D:/BioLens-Verification-Archive/node/followthrough-focused-2e29639-9d00a8549a13465f963a9309960ea5f0/test.log
+Fresh D TEMP/TMP restored. Standard suite currently live session49503; no result
+claimed here. Native phase policy/source verification and diagnostic remain next;
+scientific calibration, human/physical and actual-provider gates remain OPEN.
