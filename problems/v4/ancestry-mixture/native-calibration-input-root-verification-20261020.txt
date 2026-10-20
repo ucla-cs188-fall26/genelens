@@ -1,0 +1,24 @@
+Inert native CAL metadata input contract, ROOT review 2026-10-20
+
+Root read fullcontract/tests and actual authoredTRAIN artifact/schema/metadata
+parsing source. Requested source-lineage correction before verification: replace
+unconnected reconstructed samples document with original referenceSamples and
+publicAuthority bytes, bind both hashes to actual frozen TRAIN metadata lineage.
+Pure sourceparser reproduces original2504+278metadata shape; no genotype access.
+Explicit marker commitment is originalVCFPOS1, LD usesPOS1minus1, retained row
+indices0based. Original basis/order/wholecomponents/10-3-3/markerpartition/rank/
+frozenfrequencies preserved, no resealing/borrowed donors/refit/approval request.
+
+Root actual synthetic9PASS0FAIL1.267s, terminal0. Sourceoracles are committed
+purecohort/protocol modules, not useruntracked helpers. Testsource data are
+synthetic producer-shaped metadata, never scientific/donor acceptance.
+D:/BioLens-Verification-Archive/audits/native-calibration-contract-pure-e0daefa1f1ec496686a2d013d8e3f2a3/test.log
+PowerShell renders unitteststderr dots as NativeCommandError text; actualexit0/
+final9OK inspected. FreshDtemp/callerTEMP-TMPrestored, after app81814terminal0.
+No archive data, model fitting, CAL/TEST dosage, acquisition or authority changes.
+
+Contract has no CLI/filesystemIO/readerexecution and returns explicit unapproved
+metadata only. Supplied hashes authenticate suppliedbytes, not scientific or
+rootauthorization. Existing originalNative TEST1 still fails>=3; no independent
+donor or reference/crossassembly licensing gate resolved. No runtime percentage
+enablement, modelapproval or fullv4completion is implied by these puretests.

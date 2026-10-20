@@ -1,0 +1,56 @@
+Native CAL metadata admission -- SOURCE ONLY, UNRUN, 2026-10-20
+
+Isolated feature/v4-native-calibration-contract from630cc11. Two new source/test
+files plus this checkpoint; existing root user-untracked scientific files not
+copied, modified, imported or granted authority. No scientific/runtime execution.
+
+native-calibration-input.py has no CLI, filesystem/data IO, local source-loader,
+NumPy, process/network launch, genotype acceptance, training/fitting or approval.
+Consumes in-memory original UTF8 document bytes and separate expected byte SHA256
+pins: actual authored biolens-train-panel-only/1, cohort seal, approved QC protocol,
+original QC report, original referenceSamples ASCII panel, publicAuthority UTF8
+JSON and original marker order. Reconstructs the source-qualified sample map
+using the actual authored TRAIN producer conventions:2504original1KG rows plus
+278explicit FullyPublic/X SGDP rows; no independently repinnable derived samples
+document. Both original source byte hashes must match TRAIN.metadataSha256,
+so changing source labels plus their independent caller pins is insufficient.
+Biological authority is not independently proved here.
+
+Uses actual authored TRAIN fields (metadataSha256 lineage, trainRowSha256,
+panel retained/rejected, frozen frequency models, contrast rank) rather than
+proposing a second fitting protocol. Protocol config is exact-type mirrored from
+committed protocol-qc.py and source-oracle test compares the actual constant.
+Validates complete already-pinned original component membership/partition claims;
+does NOT rerun cohort allocation, independently infer family/kinship relationships
+or certify donor independence. Checks all source/background bridges remain whole,
+original lexical eligible representatives, no borrowing/splitting, count evidence
+and unchanged10/3/3 minima. Original seal bytes/pins bind allocation choices.
+
+Metadata output identifies CAL IDs/components, TEST-component commitment (not
+TEST dosage), ordered native basis, frozen marker/frequency identities, original
+document pins and false fit/calibration/finalTEST/genotype-read flags. No caller
+reader is invoked: supplying one or any execution/TEST/refit/approval option is
+rejected before document access. SGDP-America-metadata is not relabeled pure
+Native ancestry. Rank is only checked against original artifact, not recomputed
+or represented as empirical accuracy.
+
+Authored synthetic tests use actual committed cohort/protocol source helpers
+solely as metadata fixture oracle. They test positive original shape, exact
+protocol parity, reader-first refusal, byte pin/lineage refusal, donor borrowing,
+hidden background bridges, changed models/labels/frequency shape, frozen markers,
+rank, namespace and genuine synthetic TEST shortage without quota relaxation.
+Added original source-label changes with stale TRAIN lineage as rejection
+regressions. Synthetic metadata fixture matches actual2504+278producer shape.
+Output retainedMarkerSha256 explicitly commits original VCF POS1 site tuples;
+TRAIN LD uses POS1 minus1, while retainedMarkers are zero-based original row
+indices. This is labeled in output, not an implicit coordinate conversion.
+These are contract tests, NOT scientific ancestry acceptance or model validation.
+
+Suggested ROOT-SERIALIZED pure verification (not executed by author):
+python -B problems/v4/ancestry-mixture/test-native-calibration-input.py
+
+Remaining gates unchanged: original Native TEST1 fails>=3; HGDP header/index only
+is not parsed genotype evidence;62IDs include51canonical+11knownSGDPoverlap;
+chain/reference licensing HOLD and missing external acquisition authority remain.
+No actual CAL driver/fit, independent held-out validation, runtime percentage
+endpoint or product release is enabled by this inert contract.
