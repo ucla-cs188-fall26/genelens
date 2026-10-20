@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Actual retained metadata localreplayPASS:4151fullrows,2488directed relationship
+observations incl1218related=false,0missing referenced endpoints. Exact raw,
+inflated and graph pins verified with existing4helperclosure; no network or
+genotypes. Only local raw-to-row derivation established, NOT complete scientific
+closure/origin/eligibility/calibration. See ancestry-mixture/
+relationship-derivation-verification-20261020.txt actualaddendum.
 Latest actual native17018ba original7315 TERMINAL1:40functionalPASS but strict
 discrete acknowledgment FAIL Studio keys p9564ms/upper68ms (requires<50).
 Studio dock24ms; Immersivekeys32ms/dock24ms. Both privatejobsowned0/ports0/

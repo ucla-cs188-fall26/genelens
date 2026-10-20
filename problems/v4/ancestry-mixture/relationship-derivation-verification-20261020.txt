@@ -15,3 +15,33 @@ Generated tests use real pinned parser/reconcile and real bounded BGZF decoder;
 the immutable actual-table-specific hash identity is explicitly replaced ONLY
 inside the generated fixture. No actual cohort, fit, calibration, independent
 donors, source rights or fixed TEST minimum has been validated by these tests.
+
+Actual retained-data ROOT replay addendum (2026-10-20): terminal exit0.
+D:/BioLens-Verification-Archive/audits/related-derivation-actual-614d60233660408f87dc703dfae0fa09/replay.log
+Read-only, no network/genotype interpretation/acquisition or retained writes;
+fresh D: TEMP/TMP restored finally. Bounded regular-file/nonreparse reads.
+Executed exact graph tool rawSHA
+bdde2dc60aa7c7feca8daa1d9799fefbbb1de77b7d11b94cc1e4f6737152affb.
+Retained completed-marker rawSHA
+bdb2d69f93d5930356e2ffe509680b4688736ff1f1a54a50a18d329a19f3bfc5;
+graph gzip694804bytes SHA948c03524abf9a844b62da69cedba7e7ef429ce5fea70ff3c8239936485a6db7,
+decoded7664562bytes SHA83debec1dab5d41d291743e307c430525a83728bcbe3f09b9ebe96b980d0dcec.
+Exact original compressed metadata3409856bytes
+SHAd5c212dd6534fbaf6deb1110cc70a6e9fd0322b97f27d6f0acde2a3fa6cb52a9;
+existing pinned parser validates inflated11716888bytes
+SHA8b80395598420c2b7847557363d34d8d5e6146cf2df40c8c001a5659925f1479.
+All four helper closure pins verified before interpretation.
+
+Actual full4151rows exactly match original graph source inventories, including
+metadata-only/background rows and original partner arrays/types/line numbers.
+Local parsedRowDerivationIndependentlyVerified:true; sourceOriginVerified:false.
+Identity graph23888nodes/19545edges preserved. Separate relationship section:
+2488directed observations;1218sourceRelatedFlag:false; external endpoints0;
+conservative evidence connectivity3105components. Components include original
+unadjudicated identity edges and are NOT certified donor/kinship components.
+No full normalized artifact was published or output cap enlarged; retained
+receipt summarizes verified processing, not a complete exported edge ledger.
+ScientificAcceptance/relatednessClosureProved/eligibilityGranted/fitApproved
+remain false. This removes the actual raw-to-full-row derivation uncertainty;
+remote source authority, complete relationship adjudication, cohort independence,
+rights/assembly/alleles/callability, original TEST minimum and calibration remain.
