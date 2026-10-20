@@ -11,16 +11,18 @@ Manual structure route uses canonical execute(run); automatic service adds its
 original activation/input/consent, current user/config and shutdown checks.
 Already-dispatched response persistence deliberately remains ungated, preserving
 original provider identity and outcomes after subsequent revocation.
-Manual shutdown would require an additional lifecycle dependency; not wired or
-claimed here. No generic cancellation or authorization policy is redefined.
+Follow-through adds the existing shutdown.isStopping dependency from server
+index to structure routes. The manual first-reservation guard checks it before
+HTTP too; response saves remain ungated. No generic cancellation or authorization
+policy is redefined. This additional source path is also UNRUN.
 
 Poll now rejects a supplied mismatched/nonstring provider result.id before
 changing status/results/cancellation state. Omitted id remains compatible.
 Existing polling errors retain last-known job state and recorded provider input.
 
-Twelve regression cases authored in alphafold-provider-integration.test.js:
+Thirteen regression cases authored in alphafold-provider-integration.test.js:
 seven deferred automatic changes, postdispatch revocation, mismatched/omitted
-poll ID, and installed manual route revoke/expiry/postdispatch persistence.
+poll ID, and installed manual route revoke/expiry/shutdown/postdispatch persistence.
 Existing structure route boundary fixture migrated to canonical execute(run),
 retaining provider body/callback assertions. All tests remain UNRUN while original
 frozen full2864 owns runtime. No actual provider request, build or native result.

@@ -136,13 +136,13 @@ test('poll rejects another remote ID without changing bound results and accepts 
   assert.equal(job.status,'completed');assert.deepEqual(job.results,{accepted:true});assert.equal(job.pollError,null);assert.equal(saves,2);
 }));
 
-for(const phase of ['revocation','expiry','postdispatch'])test(`installed manual AF3 route reservation fence: ${phase}`,{timeout:5000},async()=>configured(async()=>{
+for(const phase of ['revocation','expiry','shutdown','postdispatch'])test(`installed manual AF3 route reservation fence: ${phase}`,{timeout:5000},async()=>configured(async()=>{
   const workspace={id:crypto.randomUUID(),owner:'u',members:['u']},routes=[];
   const prepared=body(),input={input:prepared.input,providerIdentity:prepared.providerIdentity,providerContractHash:prepared.providerContractHash};
   const policy=addComputationPolicy(workspace,'u',{name:'One manual run',action:'alphafold3',provider:'configured-af3',inputHash:computationInputHash(input),maxRuns:1,maxConcurrent:1,expiresAt:Date.now()+60000});
-  let enter,release,held=false,calls=0,durable;
+  let enter,release,held=false,calls=0,durable,stopping=false;
   const entered=new Promise(resolve=>enter=resolve),gate=new Promise(resolve=>release=resolve);
-  installStructureRoutes({get:()=>{},post:(path,...handlers)=>routes.push({path,handler:handlers.at(-1)})},{authorize:()=>{},limited:()=>{},workspace:()=>workspace,alphaFoldConfig,dispatchComputation,
+  installStructureRoutes({get:()=>{},post:(path,...handlers)=>routes.push({path,handler:handlers.at(-1)})},{authorize:()=>{},limited:()=>{},workspace:()=>workspace,alphaFoldConfig,dispatchComputation,isStopping:()=>stopping,
     submitAlphaFoldJob:(w,b,u,persist)=>submitAlphaFoldJob(w,b,u,persist,async()=>{calls++;policy.enabled=false;return Response.json({id:'manual_remote',status:'queued'});}),
     save:async()=>{if(workspace.alphafoldJobs?.length&&!held){held=true;enter();await gate;}durable=structuredClone(workspace);}});
   const handler=routes.find(route=>route.path==='/api/workspaces/:id/alphafold/jobs').handler;
@@ -150,11 +150,11 @@ for(const phase of ['revocation','expiry','postdispatch'])test(`installed manual
   const flight=handler(req,res);
   // Attach a rejection observer before releasing the deferred save.
   const outcome=flight.then(()=>null,error=>error);
-  try{await entered;if(phase==='revocation')policy.enabled=false;if(phase==='expiry')policy.expiresAt=0;}finally{release();}
+  try{await entered;if(phase==='revocation')policy.enabled=false;if(phase==='expiry')policy.expiresAt=0;if(phase==='shutdown')stopping=true;}finally{release();}
   const error=await outcome;
   if(phase==='postdispatch'){
     assert.equal(error,null);assert.equal(calls,1);assert.equal(durable.alphafoldJobs[0].remoteId,'manual_remote');assert.equal(durable.computationRuns[0].status,'submitted');assert.equal(res.body.remoteId,'manual_remote');
   }else{
-    assert.equal(error.status,409);assert.equal(calls,0);assert.equal(workspace.alphafoldJobs[0].submissionState,'not-dispatched');assert.equal(workspace.computationRuns[0].status,'failed');
+    assert.equal(error.status,phase==='shutdown'?503:409);assert.equal(calls,0);assert.equal(workspace.alphafoldJobs[0].submissionState,'not-dispatched');assert.equal(workspace.computationRuns[0].status,'failed');
   }
 }));

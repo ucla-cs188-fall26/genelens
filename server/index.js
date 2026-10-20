@@ -161,7 +161,7 @@ const automaticPolicyService=createAutomaticPolicyService({isStopping:shutdown.i
   await recordModelEvent(w,user,'training',{...created,status:'loading'});return {...created,status:'loading'};
 }});
 installComputationPolicyRoutes(app, { authorize, workspace, persist: id => save({workspaceIds:[id]}),createAutomatic:(w,userId,body)=>automaticPolicyService.arm(w,userId,body) });
-installStructureRoutes(app,{authorize,limited,workspace,alphaFoldConfig,lookupAlphaFold,lookupAlphaFoldCoordinates,recordStructureCorrespondence,retrieveStructureEvidence,dispatchComputation,submitAlphaFoldJob,pollAlphaFoldJob,reconcileComputationJob,save,cancelAlphaFoldJob,submitProteinSearch,pollProteinSearch,getDatabase:()=>db});
+installStructureRoutes(app,{authorize,limited,workspace,alphaFoldConfig,lookupAlphaFold,lookupAlphaFoldCoordinates,recordStructureCorrespondence,retrieveStructureEvidence,dispatchComputation,submitAlphaFoldJob,pollAlphaFoldJob,reconcileComputationJob,save,cancelAlphaFoldJob,submitProteinSearch,pollProteinSearch,getDatabase:()=>db,isStopping:shutdown.isStopping});
 installResearchArtifactRoutes(app,{authorize,limited,researchArtifacts,artifactPath,runResearch});
 const recordModelEvent=createWorkspaceModelEventRecorder({applyAction,reconcileComputationJob,save,broadcast,randomUUID:()=>crypto.randomUUID(),now:()=>Date.now()});
 installModelRoutes(app,{authorize,limited,workspace,progress,reconcileComputationJob,save,cancelTraining,recordModelEvent,dispatchComputation,startTraining,runPretrainedRecorded,broadcast,generate,checkpointDirectory});
