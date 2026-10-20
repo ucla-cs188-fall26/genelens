@@ -11,14 +11,14 @@ let source=await readFile(new URL('../src/SceneInteraction.jsx',import.meta.url)
 source=source.replace(/^import .* from ['"](.+)['"];$/gm,(line,spec)=>spec.includes('StableLine')?'const Line=()=>null;':line.replace(spec,spec.startsWith('.')?new URL('../src/'+spec,import.meta.url).href:pathToFileURL(require.resolve(spec)).href));
 const {code}=await transform(source,{loader:'jsx',format:'esm'});
 const {default:SceneInteraction}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
-class Pointer extends Event{constructor(type,data={}){const {bubbles=true,...fields}=data;super(type,{cancelable:true,bubbles});Object.assign(this,{pointerType:'touch',button:0,buttons:type==='pointerup'?0:1,...fields});}}
+class Pointer extends Event{constructor(type,data={}){const {bubbles=true,cancelable=true,...fields}=data;super(type,{cancelable,bubbles});Object.assign(this,{pointerType:'touch',button:0,buttons:type==='pointerup'?0:1,...fields});}}
 test('mounted production pinch cancels unfinished selection, drains contacts and recovers after source/blur without annotations',async()=>{
  const oldWindow=globalThis.window,oldPointer=globalThis.PointerEvent,oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.window=new EventTarget();globalThis.PointerEvent=Pointer;
  const canvas=new EventTarget(),captured=new Set();Object.assign(canvas,{width:1000,height:800,style:{},dataset:{},getBoundingClientRect:()=>({left:0,top:0,width:1000,height:800}),setPointerCapture:id=>captured.add(id),hasPointerCapture:id=>captured.has(id),releasePointerCapture:id=>captured.delete(id)});
  const root=createRoot(canvas),ranges=[],views=[],barriers=[],annotations=[],controls={current:{enabled:true,target:new THREE.Vector3()}},cancelled=[];
  canvas.addEventListener('pointercancel',e=>{if(e.biolensControlCleanup)cancelled.push(e.pointerId);});
  let state={genome:'custom',chrom:'a',start:0,sequence:'A'.repeat(1000),sequenceRevision:{id:'one'}};
- const render=()=>act(async()=>root.render(React.createElement(SceneInteraction,{state,view:{center:500,span:200},workspaceId:'owner',layout:'studio',sceneLevel:'sequence',controls,selectedRange:{start:10,end:12},onRange:(...args)=>ranges.push(args),onPinchView:v=>views.push(v),onGestureState:v=>barriers.push(v),onPinPlace:v=>annotations.push(v),onSketchCreate:v=>annotations.push(v),Html:()=>null})));
+ const render=()=>act(async()=>root.render(React.createElement(React.Fragment,null,React.createElement('mesh',{userData:{genomicTarget:'sequence'}},React.createElement('planeGeometry',{args:[22,.6]}),React.createElement('meshBasicMaterial',{side:THREE.DoubleSide})),React.createElement(SceneInteraction,{state,view:{center:500,span:200},workspaceId:'owner',layout:'studio',sceneLevel:'sequence',controls,selectedRange:{start:10,end:12},onRange:(...args)=>ranges.push(args),onPinchView:v=>views.push(v),onGestureState:v=>barriers.push(v),onPinPlace:v=>annotations.push(v),onSketchCreate:v=>annotations.push(v),Html:()=>null}))));
  const send=(type,id,x,y=400)=>act(async()=>canvas.dispatchEvent(new Pointer(type,{pointerId:id,clientX:x,clientY:y})));
  try{
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},camera:{position:[0,0,28]},size:{width:1000,height:800,top:0,left:0},frameloop:'never',dpr:1});await render();

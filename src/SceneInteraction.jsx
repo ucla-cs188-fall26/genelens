@@ -96,6 +96,10 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       for(let node=hit.object;node;node=node.parent) if(!node.visible) return false;
       return true;
     });
+    // Idle navigation must not turn nearby empty space into DNA. Only an
+    // already captured range (or an explicit annotation placement tool) may
+    // project onto the extensible drag plane without visible sequence geometry.
+    if(!captured&&["orbit","inspect","select",undefined].includes(data.interactionMode)&&!geometryHit)return null;
     const normalComponents=sequenceDragPlaneNormal(camera.getWorldDirection(new THREE.Vector3()).toArray());
     if(!normalComponents)return null;
     const normal = new THREE.Vector3(...normalComponents);
