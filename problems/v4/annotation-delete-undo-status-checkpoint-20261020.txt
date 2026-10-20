@@ -1,0 +1,41 @@
+Resolved annotation delete/undo — source-only successor UNRUN
+
+Confirmed original defect: removeAnnotation retained status'deleted'; its
+generated inverse held onlyid; restoreAnnotation always setopen. Undoing deletion
+of a resolved note thus changed its independent resolution state.
+
+Bounded source repair:
+shared/model.js inverseAction(removeAnnotation) records restoreStatus open or
+resolved from the pre-delete canonical annotation. restoreAnnotation validates
+that enum when present; absent meansopen as before. Hidden/color/anchor/label/
+author/provenance and mapping remain untouched. Deleted-target restoration
+still requires its explicit anchor. Existing undo conflict checks unchanged.
+server/workspace-mutation-routes.js strips restoreStatus from client event
+payloads alongside restoreAnnotations/restoreSegments. Only server-derived
+inverse metadata can carry the new status through normal mutation routes.
+
+Authored tests, NOT EXECUTED:
+tests/model.test.js: generated open/resolved x hidden/shown delete/undo/redo/undo,
+exact original annotation equality, deterministic replay, unchanged DNA/reference/
+revision, manualRestore defaultsopen, invalid enum and deletedtarget reject.
+tests/workspace-mutation-routes.test.js: real installed event/undo handlers
+derive inverse resolved metadata; strip forged status on delete and ordinary
+restore; preserve exact fields through undo/redo/replay and original sequence.
+
+Approved compatibility follow-through: prepareUndo accepts optional initialState;
+server undo supplies w.initial. Only when the chosen inverse contains a legacy
+restoreAnnotation without restoreStatus does it replay canonical pre-target
+state. It walks actual removed records, including batch children and redo
+removals, and enriches only a cloned generated inverse. Multiple removals of
+one identity in a batch, absent/unknown prior status or failed reconstruction
+produce explicit review rather than a guessed status. Existing stored events,
+initial state and inverse objects are not mutated. Existing conflict checks
+remain authoritative after reconstruction. Old callers without initialState
+retain prior compatibility and are NOT claimed to repair legacy history.
+
+Additional UNRUN tests cover initial-resolved and update-then-delete legacy
+histories, legacy redo-removal, per-annotation batch status, ambiguous batch
+explicit rejection, recorded-history/initial immutability and actual installed
+server undo passing its canonical initial document.
+
+No runtime/tests/build/browser/network/commit; original frozen source untouched.

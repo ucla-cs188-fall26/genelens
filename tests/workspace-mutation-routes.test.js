@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {installWorkspaceMutationRoutes,installWorkspaceConflictRoutes} from '../server/workspace-mutation-routes.js';
-import {initialState,applyAction,inverseAction} from '../shared/model.js';
+import {initialState,applyAction,inverseAction,replay} from '../shared/model.js';
 
 function fixture(overrides={}){
  const initial=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'x',start:0,sequence:'ACGT'}}),w={id:'A',initial,state:structuredClone(initial),events:[],revision:0,conflicts:[]},calls=[],routes=[];
@@ -48,6 +48,23 @@ test('actual trusted load rereads provider data and rejects changed head after e
 
 test('actual undo uses canonical own inverse and preserves save/broadcast/response order',async()=>{
  const f=fixture();f.append({start:1,end:2,sequence:'T'});const h=f.invoke('/undo',{redo:false});await h.run();assert.equal(f.w.state.sequence,'ACGT');assert.equal(f.w.revision,2);assert.deepEqual(f.calls.filter(c=>['save','broadcast','json'].includes(c[0])).map(c=>c[0]),['save','broadcast','json']);const empty=fixture(),rejected=empty.invoke('/undo');await rejected.run();assert.equal(rejected.res.statusCode,409);assert.equal(empty.w.revision,0);
+});
+
+test('canonical delete undo restores resolved status while client restoreStatus cannot change ordinary Restore',async()=>{
+ const f=fixture();let serial=0;
+ const issue=async(type,payload)=>{const h=f.invoke('/events',request({revision:f.w.revision,id:`annotation-op-${serial++}`,type,payload}));await h.run();assert.equal(h.res.statusCode,200);return f.w.events.at(-1);};
+ const created=await issue('annotation',{start:1,end:3,label:'Resolved note',color:'#123456',strand:'-'}),id=created.id;
+ await issue('updateAnnotation',{id,status:'resolved',hidden:true});const original=structuredClone(f.w.state.annotations[0]),source=structuredClone(f.w.state);
+ const deletion=await issue('removeAnnotation',{id,restoreStatus:'open'});assert.equal(Object.hasOwn(deletion.payload,'restoreStatus'),false);assert.deepEqual(deletion.inverse,{type:'restoreAnnotation',payload:{id,restoreStatus:'resolved'}});
+ for(const redo of [false,true,false]){const h=f.invoke('/undo',{redo});await h.run();assert.equal(h.res.statusCode,200);if(redo)assert.equal(f.w.state.annotations.length,0);else assert.deepEqual(f.w.state.annotations,[original]);}
+ assert.deepEqual(replay(f.w.initial,f.w.events),f.w.state);assert.equal(f.w.state.sequence,source.sequence);assert.deepEqual(f.w.state.sequenceRevision,source.sequenceRevision);
+ await issue('removeAnnotation',{id});const restored=await issue('restoreAnnotation',{id,restoreStatus:'resolved'});assert.equal(Object.hasOwn(restored.payload,'restoreStatus'),false);assert.deepEqual(f.w.state.annotations,[{...original,status:'open'}]);assert.deepEqual(replay(f.w.initial,f.w.events),f.w.state);
+});
+
+test('installed undo route supplies canonical initial state for legacy resolved deletion without changing recorded inverse',async()=>{
+ const f=fixture();let initial=applyAction(f.w.initial,{id:'legacy-note',userId:'u',type:'annotation',payload:{start:1,end:3,label:'Legacy resolved'}});initial=applyAction(initial,{type:'updateAnnotation',payload:{id:'legacy-note',status:'resolved'}});f.w.initial=initial;
+ const event={id:'legacy-delete',type:'removeAnnotation',payload:{id:'legacy-note'},userId:'u',revision:1,inverse:{type:'restoreAnnotation',payload:{id:'legacy-note'}}};f.w.state=applyAction(initial,event);f.w.events=[event];f.w.revision=1;
+ const recorded=structuredClone(event),before=structuredClone(initial),h=f.invoke('/undo');await h.run();assert.equal(h.res.statusCode,200);assert.deepEqual(f.w.events[0],recorded);assert.deepEqual(f.w.initial,before);assert.deepEqual(f.w.state.annotations,initial.annotations);assert.equal(f.w.events[1].payload.restoreStatus,'resolved');assert.deepEqual(replay(initial,f.w.events),f.w.state);
 });
 
 test('actual reviewed conflict resolution awaits durability before original edit/resolution broadcasts',async()=>{

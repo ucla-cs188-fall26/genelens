@@ -1,7 +1,53 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initialState,applyAction,replay,transformEdit,reverseComplement,dna,gestureView} from '../shared/model.js';
+import {initialState,applyAction,replay,transformEdit,reverseComplement,dna,gestureView,inverseAction,prepareUndo} from '../shared/model.js';
 const load={id:'load',type:'load',payload:{sequence:'AACCGGTT',genome:'custom',chrom:'sequence',start:0,source:'Custom sequence'}};
+
+test('legacy delete and redo-removal inverses recover canonical prior status without rewriting history',()=>{
+ for(const updated of [false,true]){
+  let initial=applyAction(applyAction(initialState(),load),{id:'note',userId:'u',type:'annotation',payload:{start:1,end:4,label:'Legacy note'}});
+  if(!updated)initial=applyAction(initial,{type:'updateAnnotation',payload:{id:'note',status:'resolved'}});
+  const events=[];let state=initial;
+  const append=operation=>{const event={...operation,id:`legacy-${events.length}`,userId:'u',revision:events.length+1};event.inverse=inverseAction(state,event);if(event.type==='removeAnnotation')delete event.inverse.payload.restoreStatus;state=applyAction(state,event);events.push(event);};
+  if(updated)append({type:'updateAnnotation',payload:{id:'note',status:'resolved'}});
+  const original=structuredClone(state.annotations[0]);append({type:'removeAnnotation',payload:{id:'note'}});
+  const legacy=prepareUndo(events,'u');assert.equal(legacy.payload.restoreStatus,undefined,'Old callers without initial state retain compatibility');
+  for(const redo of [false,true,false]){
+   const history=structuredClone(events),baseline=structuredClone(initial),operation=prepareUndo(events,'u',{redo,initialState:initial});
+   assert.deepEqual(events,history);assert.deepEqual(initial,baseline);
+   if(!redo)assert.equal(operation.payload.restoreStatus,'resolved');append(operation);
+   assert.deepEqual(state.annotations,redo?[]:[original]);assert.deepEqual(replay(initial,events),state);
+  }
+ }
+});
+
+test('legacy grouped removal recovers each original status and refuses ambiguous removal histories',()=>{
+ let initial=applyAction(initialState(),load);
+ for(const [id,status] of [['a','resolved'],['b','open']]){initial=applyAction(initial,{id,userId:'u',type:'annotation',payload:{start:1,end:3,label:id}});initial=applyAction(initial,{type:'updateAnnotation',payload:{id,status}});}
+ const event={id:'legacy-batch',userId:'u',type:'batch',payload:{actions:[{type:'removeAnnotation',payload:{id:'a'}},{type:'removeAnnotation',payload:{id:'b'}}]}};event.inverse=inverseAction(initial,event);for(const child of event.inverse.payload.actions)delete child.payload.restoreStatus;
+ const history=structuredClone([event]),operation=prepareUndo([event],'u',{initialState:initial});assert.deepEqual([event],history);assert.deepEqual(applyAction(applyAction(initial,event),operation).annotations.map(note=>[note.id,note.status]).sort(),[['a','resolved'],['b','open']]);
+ const ambiguous={id:'ambiguous',userId:'u',type:'batch',payload:{actions:[{type:'removeAnnotation',payload:{id:'a'}},{type:'restoreAnnotation',payload:{id:'a'}},{type:'removeAnnotation',payload:{id:'a'}}]}};ambiguous.inverse=inverseAction(initial,ambiguous);for(const child of ambiguous.inverse.payload.actions)if(child.type==='restoreAnnotation')delete child.payload.restoreStatus;
+ assert.throws(()=>prepareUndo([ambiguous],'u',{initialState:initial}),/Legacy annotation status.*Review/);
+});
+
+test('generated delete undo and redo retain prior annotation status, anchor and metadata without changing DNA',()=>{
+ for(const status of ['open','resolved'])for(const hidden of [false,true]){
+  const initial=applyAction(initialState(),load),events=[];let state=initial;
+  const append=operation=>{const event={...operation,id:`event-${events.length}`,userId:'u',revision:events.length+1};event.inverse=inverseAction(state,event);state=applyAction(state,event);events.push(event);return event;};
+  append({type:'annotation',payload:{start:1,end:4,label:'Source note',color:'#123456',strand:'-',provenance:{source:{genome:'custom',chrom:'sequence',start:0,sequenceLength:8},engine:'SIMULATED'}}});
+  const id=state.annotations[0].id;append({type:'updateAnnotation',payload:{id,status,hidden}});
+  const original=structuredClone(state.annotations[0]),source=structuredClone(state);
+  const deletion=append({type:'removeAnnotation',payload:{id}});assert.equal(deletion.inverse.payload.restoreStatus,status);assert.equal(state.annotations.length,0);
+  append(prepareUndo(events,'u'));assert.deepEqual(state.annotations,[original]);
+  append(prepareUndo(events,'u',{redo:true}));assert.equal(state.annotations.length,0);
+  append(prepareUndo(events,'u'));assert.deepEqual(state.annotations,[original]);
+  assert.equal(state.sequence,source.sequence);assert.equal(state.reference,source.reference);assert.deepEqual(state.sequenceRevision,source.sequenceRevision);assert.deepEqual(replay(initial,events),state);
+  const deleted=applyAction(source,{type:'removeAnnotation',payload:{id}}),manual=applyAction(deleted,{type:'restoreAnnotation',payload:{id}});assert.equal(manual.annotations[0].status,'open');
+  assert.throws(()=>applyAction(deleted,{type:'restoreAnnotation',payload:{id,restoreStatus:'deleted'}}),/Invalid annotation restoration status/);
+  const removedTarget=applyAction(source,{id:'delete-bases',type:'edit',payload:{start:1,end:4,sequence:''}});
+  assert.throws(()=>applyAction(removedTarget,{type:'restoreAnnotation',payload:{id,restoreStatus:status}}),/Deleted target requires an explicit new anchor/);
+ }
+});
 test('navigation load atomically frames its destination with validated view data',()=>{
   const event={...load,payload:{...load.payload,view:{center:50000000,span:100000000,sceneLevel:'chromosome',camera:null}}};
   const result=applyAction(initialState(),event);

@@ -26,6 +26,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   let p = { ...(payload || {}) };
   delete p.restoreAnnotations;
   delete p.restoreSegments;
+  delete p.restoreStatus;
   delete p.bookmarkId;
   if (type === 'bookmark' && (!Number.isSafeInteger(p.revision) || p.revision < 0 || p.revision > w.revision)) throw new Error('Choose an existing revision for the named version.');
   if (type === "restore") {
@@ -161,7 +162,7 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
 app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
   const w = workspace(req);
   try {
-    const operation = prepareUndo(w.events, req.auth.userId, { redo: req.body.redo === true });
+    const operation = prepareUndo(w.events, req.auth.userId, { redo: req.body.redo === true, initialState:w.initial });
     const event = { ...operation, id: crypto.randomUUID(), userId: req.auth.userId, userName: req.auth.user.name,
       color: req.auth.user.color, time: Date.now(), revision: w.revision + 1 };
     event.inverse = inverseAction(w.state, event);
