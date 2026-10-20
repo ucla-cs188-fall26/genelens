@@ -115,9 +115,15 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const [pretrainedMode, setPretrainedMode] = field('pretrainedMode',"chat"), [pretrainedPrompt, setPretrainedPrompt] = field('pretrainedPrompt',"Explain what a gene is in two sentences."),
     [pretrainedResult, setPretrainedResult] = field('pretrainedResult',null), [pretrainedBusy, setPretrainedBusy] = field('pretrainedBusy',false), [pretrainedMessages, setPretrainedMessages] = field('pretrainedMessages',[]);
   const pretrainedSubmission=useSubmissionIdentity(work.id,'pretrained');
-  const pretrainedOwnerKey=`${work.id}:${readOnly?replaySnapshot?.key:'live'}`,pretrainedOwner=useRef({key:pretrainedOwnerKey,mounted:true,generation:0});
+  const pretrainedOwnerKey=JSON.stringify([userId,work.id,readOnly?replaySnapshot?.key:'live']),pretrainedOwner=useRef({key:pretrainedOwnerKey,mounted:true,generation:0});
   if(pretrainedOwner.current.key!==pretrainedOwnerKey){pretrainedOwner.current.mounted=false;pretrainedOwner.current={key:pretrainedOwnerKey,mounted:true,generation:0};}
   useEffect(()=>{const owner=pretrainedOwner.current;owner.mounted=true;return()=>{owner.mounted=false;setPretrainedBusy(false);};},[pretrainedOwnerKey]);
+  useLayoutEffect(()=>{pretrainedOwner.current.generation++;},[pretrainedOwnerKey,mutationBlocked,pretrainedMode,pretrainedPrompt,pretrainedMessages]);
+  function pretrainedInputIntent(){pretrainedOwner.current.generation++;}
+  function beginPretrainedInspection(){
+    const owner=pretrainedOwner.current,generation=++owner.generation;
+    return()=>owner.mounted&&pretrainedOwner.current===owner&&owner.generation===generation;
+  }
   const storedPretrained=pretrainedHistory(work.state);
   async function runPretrained() {
     if (mutationBlocked || !capturePermission()() || pretrainedBusy) return;
@@ -132,7 +138,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         if(input.mode==='chat'&&response.text)setPretrainedMessages(previous=>canonicalInput(previous)===canonicalInput(input.messages)?[...input.messages,{role:'user',content:input.prompt},{role:'assistant',content:response.text}]:previous);
       }
     } catch (error) { if(isCurrent()){pretrainedSubmission.rejected(error);onError(error.message);} }
-    finally { if(isCurrent()){setPretrainedBusy(false);try{await workspaceJobs.refresh(work.id);}catch(error){if(isCurrent())onError(error.message);}} }
+    finally { if(owner.mounted&&pretrainedOwner.current===owner){setPretrainedBusy(false);try{await workspaceJobs.refresh(work.id);}catch(error){if(isCurrent())onError(error.message);}} }
   }
   useEffect(() => {
     if (readOnly) {
@@ -219,17 +225,17 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         <h3>Pretrained model playground · no training required</h3>
         <p>Run the original pretrained weights locally on the server. Chat uses SmolLM2-135M-Instruct; base completion uses SmolLM2-135M. These are small language models, not DNA design validators.</p>
         <label className="field-label" htmlFor="pretrained-mode">Pretrained mode</label>
-        <select id="pretrained-mode" value={pretrainedMode} disabled={pretrainedBusy} onChange={event => { setPretrainedMode(event.target.value); setPretrainedResult(null); setPretrainedMessages([]); }}>
+        <select id="pretrained-mode" value={pretrainedMode} disabled={pretrainedBusy} onChange={event => { pretrainedInputIntent();setPretrainedMode(event.target.value); setPretrainedResult(null); setPretrainedMessages([]); }}>
           <option value="chat">Pretrained chat · SmolLM2-135M-Instruct</option><option value="base">Base text completion · SmolLM2-135M</option>
         </select>
         <label className="field-label" htmlFor="pretrained-prompt">Pretrained model prompt</label>
-        <textarea id="pretrained-prompt" aria-label="Pretrained model prompt" rows={4} maxLength={12000} value={pretrainedPrompt} disabled={pretrainedBusy || readOnly} onChange={event => setPretrainedPrompt(event.target.value)} />
+        <textarea id="pretrained-prompt" aria-label="Pretrained model prompt" rows={4} maxLength={12000} value={pretrainedPrompt} disabled={pretrainedBusy || readOnly} onChange={event => {pretrainedInputIntent();setPretrainedPrompt(event.target.value);}} />
         <button type="button" disabled={mutationBlocked || busy || active || pretrainedBusy || !pretrainedPrompt.trim() || (pretrainedMode === "chat" && pretrainedMessages.length > 16)} onClick={runPretrained}>{pretrainedBusy ? "Loading / generating pretrained response…" : "Run pretrained model"}</button>
-        {pretrainedMode === "chat" && pretrainedMessages.length > 0 && <><button type="button" disabled={pretrainedBusy} onClick={() => { setPretrainedMessages([]); setPretrainedResult(null); }}>Clear pretrained conversation</button>
+        {pretrainedMode === "chat" && pretrainedMessages.length > 0 && <><button type="button" disabled={pretrainedBusy} onClick={() => { pretrainedInputIntent();setPretrainedMessages([]); setPretrainedResult(null); }}>Clear pretrained conversation</button>
           <small>{pretrainedMessages.length / 2} turns in the local conversation draft. Successful runs are recorded separately with their exact input history; clearing this draft does not delete recorded runs.</small></>}
         <p>First use downloads and caches public Hugging Face weights; later runs reuse them. CUDA is used if available, otherwise CPU. One model job runs at a time, with a five-minute limit. Prompts exceeding model context are rejected, never silently truncated.</p>
         {pretrainedResult && <PretrainedResponse result={pretrainedResult} manifest={pretrainedResult.manifest}/>}
-        <RecoveredComputationRuns workspaceId={work.id} action="pretrained" onError={onError} onRestore={record=>{if(pretrainedOwner.current.mounted&&pretrainedOwner.current.key===pretrainedOwnerKey)setPretrainedResult(record.output||{text:'No recorded output for this status.',limitations:record.error});}}/>
+        <RecoveredComputationRuns workspaceId={work.id} actorId={userId} action="pretrained" onError={onError} onInspectStart={beginPretrainedInspection} onRestore={(record,{inspectionCurrent}={})=>{const current=inspectionCurrent||beginPretrainedInspection();if(current()&&pretrainedOwner.current.mounted&&pretrainedOwner.current.key===pretrainedOwnerKey)setPretrainedResult(record.output||{text:'No recorded output for this status.',limitations:record.error});}}/>
       </section>}
       {storedPretrained.length>0&&<section aria-label="Recorded pretrained runs"><h3>Recorded pretrained runs</h3>{storedPretrained.map(record=><details key={record.id}><summary>{record.manifest.inputs.mode} · {record.manifest.modelVersion} · {record.manifest.finishedAt}</summary><PretrainedResponse result={record.result} manifest={record.manifest}/></details>)}</section>}
       {readOnly && <p role="status">Historical inputs: {historical.config===null?'training dataset unavailable in this snapshot.':'recorded training dataset.'} {historical.input===null?'Generation request unavailable; example defaults are not substituted.':'Recorded generation request.'}</p>}

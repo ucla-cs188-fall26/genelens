@@ -25,6 +25,7 @@ import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurr
 import { useWorkspaceField,useWorkspaceToolField,setWorkspaceToolFields } from './use-workspace-field.js';
 import { useAnalysisBinding } from './use-analysis-binding.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
+import {useHistoryInspectionIntent} from './use-history-inspection-intent.js';
 import { workspaceJobs } from './use-workspace-jobs.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
 import SequenceProposal from './SequenceProposal.jsx';
@@ -53,7 +54,7 @@ export default function OptimizationPanel({
   transcript,
   onApplyProposal,
   onCreateProposal,
-  onInputIntent,
+  onInputIntent:notifyInputIntent,
   importedSourceTracks = [],
   annotationUserId,readAnnotationContext,readAnnotationEvidence,onOpenAnnotationRecovery,
 }) {
@@ -104,6 +105,8 @@ export default function OptimizationPanel({
   const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
     resultInput=readOnly?historical.input:storedResultInput,resultSource=readOnly?historical.source:storedResultSource,
     runManifest=readOnly?historical.manifest:storedManifest;
+  const historyIntent=useHistoryInspectionIntent([annotationUserId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent);
+  const onInputIntent=historyIntent.invalidate;
   const recordedQualityReview=useMemo(()=>classifierQualityReview(result?.qualityReview),[result]);
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
@@ -479,7 +482,14 @@ export default function OptimizationPanel({
         </div>
       </div>
       <div className="saved-analyses">
-        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="optimization" readOnly={readOnly} onError={onError} onRestore={async record=>{onInputIntent?.();const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);if(!activeTool.current.matches(owner))return;classifierChoice.current++;importJson.invalidate();importAncestryPanel.invalidate();setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{inspecting:true,input:JSON.stringify(manifest.inputs,null,manifest.module==='ancestry-classifier'?0:2),result:record.output,resultInput:manifest.inputs,runManifest:manifest,resultSource:analysisResultSource(manifest)});setKind(manifest.module);onInspectRun?.(manifest,record.output);}} />}
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} actorId={annotationUserId} action="optimization" readOnly={readOnly} onError={onError} onInspectStart={historyIntent.begin} onRestore={async(record,{inspectionCurrent}={})=>{
+          const current=inspectionCurrent||historyIntent.begin();if(!current())return;
+          const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);
+          if(!current()||!activeTool.current.matches(owner))return;
+          classifierChoice.current++;importJson.invalidate();importAncestryPanel.invalidate();
+          setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{inspecting:true,input:JSON.stringify(manifest.inputs,null,manifest.module==='ancestry-classifier'?0:2),result:record.output,resultInput:manifest.inputs,runManifest:manifest,resultSource:analysisResultSource(manifest)});
+          setKind(manifest.module);onInspectRun?.(manifest,record.output);
+        }} />}
         <h3>
           Saved runs <span className="count">{state.analyses.length}</span>
         </h3>

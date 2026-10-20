@@ -12,7 +12,7 @@ const require=createRequire(import.meta.url);
 export async function mountedProviderUI(file,props,services,run){
  const url=new URL('../../src/'+file,import.meta.url);let source=await readFile(url,'utf8');
  const state={React,useState,useEffect,useLayoutEffect,useRef,useMemo,...services};
- state.field=(_id,_panel,_key,initial)=>useState(initial);
+ state.field=(_id,_panel,key,initial)=>useState(services.initialFields&&Object.hasOwn(services.initialFields,key)?services.initialFields[key]:initial);
  state.useSubmissionIdentity=(...args)=>{
   const real=useSubmissionIdentity(...args);
   return {...real,begin:(input,auth)=>{services.begins?.push({input,auth});return real.begin(input,auth);}};
@@ -21,7 +21,8 @@ export async function mountedProviderUI(file,props,services,run){
   if(path==='react')return 'const {React,useState,useEffect,useLayoutEffect,useRef,useMemo}=globalThis.__providerUI;';
   if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
   if(path==='./api.js')return 'const {api,download}=globalThis.__providerUI;';
-  if(path==='./use-workspace-field.js')return 'const useWorkspaceField=globalThis.__providerUI.field;';
+  if(path==='./use-workspace-field.js')return `const useWorkspaceField=globalThis.__providerUI.field;import {useWorkspaceToolField,setWorkspaceToolFields} from ${JSON.stringify(new URL(path,url).href)};`;
+  if(path==='../shared/analysis-run.js'&&services.restoreComputationManifest)return `import * as analysisRunActual from ${JSON.stringify(new URL(path,url).href)};const ${binding}={...analysisRunActual,restoreComputationManifest:globalThis.__providerUI.restoreComputationManifest};`;
   if(path==='./use-workspace-jobs.js')return 'const {useWorkspaceJobs,workspaceJobs}=globalThis.__providerUI;';
   if(path==='./use-submission-identity.js')return 'const {useSubmissionIdentity}=globalThis.__providerUI;';
   return `import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`;

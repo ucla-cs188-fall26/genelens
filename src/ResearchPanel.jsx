@@ -16,6 +16,7 @@ import {nanoporeSceneWindow,suppliedResearchAnchor} from '../shared/research-out
 import {researchSolverWarning} from '../shared/research-solver-warning.js';
 import { useWorkspaceField,useWorkspaceToolField,setWorkspaceToolFields } from './use-workspace-field.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
+import {useHistoryInspectionIntent} from './use-history-inspection-intent.js';
 import { workspaceJobs } from './use-workspace-jobs.js';
 import ToolDraftStatus from './ToolDraftStatus.jsx';
 import LocalComputationPolicyControls from './LocalComputationPolicyControls.jsx';
@@ -71,7 +72,7 @@ function LinePlot({ rows, xKey, yKey, label }) {
 }
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
-export default function ResearchPanel({ state, onRecord, onError, workspaceId, onPublishSimulation, onInputIntent, onFocus, onInspectRun, readOnly = false,mutationsAllowed=true,replayRevision=null }) {
+export default function ResearchPanel({ state, onRecord, onError, workspaceId, actorId=null, onPublishSimulation, onInputIntent:notifyInputIntent, onFocus, onInspectRun, readOnly = false,mutationsAllowed=true,replayRevision=null }) {
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
   const [authorization, setAuthorization] = useState({trigger:'user'});
@@ -92,6 +93,8 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
     [showPlots, setShowPlots] = useState(false);
   const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
     runManifest=readOnly?historical.manifest:storedManifest;
+  const historyIntent=useHistoryInspectionIntent([actorId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent);
+  const onInputIntent=historyIntent.invalidate;
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
   const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>setInput(text),onError});
@@ -429,7 +432,13 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, o
         )}
       </section>
       <div className="saved-analyses">
-        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} action="research" readOnly={readOnly} onError={onError} onRestore={async record=>{onInputIntent?.();const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);if(!activeTool.current.matches(owner))return;importJson.invalidate();setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{input:JSON.stringify(manifest.inputs,null,2),result:record.output,runManifest:manifest});setKind(manifest.module);onInspectRun?.(manifest,record.output);}} />}
+        {workspaceId&&<RecoveredComputationRuns workspaceId={workspaceId} actorId={actorId} action="research" readOnly={readOnly} onError={onError} onInspectStart={historyIntent.begin} onRestore={async(record,{inspectionCurrent}={})=>{
+          const current=inspectionCurrent||historyIntent.begin();if(!current())return;
+          const owner=JSON.stringify([workspaceId,kind]),manifest=await restoreComputationManifest(record);
+          if(!current()||!activeTool.current.matches(owner))return;
+          importJson.invalidate();
+          setWorkspaceToolFields(workspaceId,panelScope,manifest.module,{input:JSON.stringify(manifest.inputs,null,2),result:record.output,runManifest:manifest});setKind(manifest.module);onInspectRun?.(manifest,record.output);
+        }} />}
         <h3>Saved research runs</h3>
         {(state.researchRuns || [])
           .slice()

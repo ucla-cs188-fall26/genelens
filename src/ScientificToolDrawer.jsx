@@ -18,7 +18,7 @@ export default function ScientificToolDrawer({open,toolsWidth,shownPanel,onClose
       </Suspense>
     ) : shownPanel === 'research' ? (
       <Suspense fallback={<div className="loading-panel">Loading research prototypes…</div>}>
-        <ResearchPanel mutationsAllowed={mutationsAllowed} replayRevision={replayRevision} workspaceId={workspaceId} state={panelState}
+        <ResearchPanel actorId={annotationUserId} mutationsAllowed={mutationsAllowed} replayRevision={replayRevision} workspaceId={workspaceId} state={panelState}
           onRecord={onRecord} onError={onError} readOnly={readOnly} onInspectRun={onInspectRun} onPublishSimulation={onPublishSimulation} onInputIntent={onInputIntent} onFocus={onFocus}/>
       </Suspense>
     ) : shownPanel === 'training' ? (
