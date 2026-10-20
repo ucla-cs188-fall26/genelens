@@ -196,11 +196,14 @@ def validate_json_depth(value):
 
 
 class Audit:
-    def __init__(self, root, exact_metered_traces=False, exact_metered_file_traces=False):
+    def __init__(self, root, exact_metered_traces=False, exact_metered_file_traces=False, approved_expanded_cap_5gib=False):
         require(not (exact_metered_traces and exact_metered_file_traces), 'Choose one exact trace read method')
         self.root = Path(os.path.abspath(root))
         self.read_bytes = 0
         self.expanded_bytes = 0
+        require(type(approved_expanded_cap_5gib) is bool, 'Expanded-budget approval must be explicit boolean')
+        self.approved_expanded_cap_5gib = approved_expanded_cap_5gib
+        self.expanded_cap = 5 * 1024**3 if approved_expanded_cap_5gib else GLOBAL_EXPANDED_CAP
         self.zip_entries = 0
         self.traversal_entries = 0
         self.partition_active = False
@@ -316,7 +319,7 @@ class Audit:
         names = [member.filename for member in members]
         require(len(names) == len(set(names)), 'Duplicate ZIP member names')
         prospective = sum(member.file_size for member in members)
-        require(self.expanded_bytes + prospective <= GLOBAL_EXPANDED_CAP
+        require(self.expanded_bytes + prospective <= self.expanded_cap
                 and self.part_expanded_bytes + prospective <= PARTITION_CAP, 'Prospective expansion cap exceeded')
         self.can_read(prospective)
         for member in members:
@@ -331,7 +334,7 @@ class Audit:
                     self.consume(len(block))
                     self.expanded_bytes += len(block)
                     self.part_expanded_bytes += len(block)
-                    require(count <= member.file_size and self.expanded_bytes <= GLOBAL_EXPANDED_CAP
+                    require(count <= member.file_size and self.expanded_bytes <= self.expanded_cap
                             and self.part_expanded_bytes <= PARTITION_CAP, 'Actual ZIP expansion cap exceeded')
             require(count == member.file_size, 'ZIP member size mismatch')
             # ZipExtFile verifies each member CRC on complete EOF traversal.
@@ -512,17 +515,21 @@ def preparation_cleanup_status(record):
     return exact_zero(record['launcherExitCode']) and exact_zero(record['remainingPortListeners']) and record['samples'] >= 2 and not record['remainingOwned']
 
 
-def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_files, progress, diagnose_pins=False, preflight_only=False, exact_metered_traces=False, exact_metered_file_traces=False):
+def audit_capture(capture, runtime_commit, plan_sha, expected_cases, expected_files, progress, diagnose_pins=False, preflight_only=False, exact_metered_traces=False, exact_metered_file_traces=False, approved_expanded_cap_5gib=False):
     require(not (diagnose_pins and preflight_only), 'Preparation cannot diagnose away a failed source pin')
     require(integer(expected_cases, 1) and expected_cases <= ENTRY_CAP
             and integer(expected_files, 1) and expected_files <= 10000, 'Invalid predeclared census')
     require(re.fullmatch(r'[0-9a-f]{40}', runtime_commit) is not None, 'Invalid runtime commit')
     require(re.fullmatch(r'[0-9a-f]{64}', plan_sha) is not None, 'Invalid plan hash')
-    audit = Audit(CAPTURE_BASE / capture_name(capture), exact_metered_traces=exact_metered_traces, exact_metered_file_traces=exact_metered_file_traces)
+    audit = Audit(CAPTURE_BASE / capture_name(capture), exact_metered_traces=exact_metered_traces, exact_metered_file_traces=exact_metered_file_traces, approved_expanded_cap_5gib=approved_expanded_cap_5gib)
+    progress.update({'expandedBudgetBytes': audit.expanded_cap, 'approvedExpandedCap5GiB': audit.approved_expanded_cap_5gib,
+                     'expandedBudgetAuthority': 'Explicit user-approved CLI opt-in; separately recorded audit, not a replacement for prior failures.' if approved_expanded_cap_5gib else 'Original default 4 GiB; no expansion-budget opt-in.'})
     progress['traceReadMethod'] = 'exact-metered-file-v1' if exact_metered_file_traces else 'exact-metered-buffer-v1' if exact_metered_traces else 'conservative-reservation-v1'
     progress['readBudgetSemantics'] = ('Every returned original-file ZIP byte including rereads + uncovered original bytes for complete SHA + EOF probe + expanded member bytes; unchanged caps.' if exact_metered_file_traces else
                                      'Compressed acquisition + every returned seekable-buffer byte + expanded member bytes; unchanged caps.'
                                      if exact_metered_traces else 'Two compressed archive lengths reserved for CRC container reads + separate digest + expanded bytes.')
+    if approved_expanded_cap_5gib:
+        progress['readBudgetSemantics'] += ' Explicit exception: global expansion is user-approved 5 GiB for this separate audit; all other caps remain unchanged.'
     require(audit.digest(audit.root / 'plan.json') == plan_sha, 'Root-reviewed plan hash mismatch')
     plan = audit.load('plan.json')
     require(plan['profile'] == 'full-census-v1' and plan['runtimeCommit'] == runtime_commit, 'Runtime/profile mismatch')
@@ -705,6 +712,8 @@ def main():
     parser.add_argument('--plan-sha', required=True)
     parser.add_argument('--expected-cases', required=True, type=positive)
     parser.add_argument('--expected-files', required=True, type=positive)
+    parser.add_argument('--approved-expanded-cap-5gib', action='store_true',
+                        help='Explicit user-approved separate audit with 5 GiB global expansion only; original 4 GiB default and every other cap/gate remain unchanged.')
     trace_modes = parser.add_mutually_exclusive_group()
     trace_modes.add_argument('--exact-metered-traces', action='store_true',
                         help='Opt in to one bounded compressed acquisition/SHA and exactly metered seekable-buffer ZIP/CRC reads, with all existing budgets unchanged.')
@@ -719,7 +728,7 @@ def main():
     progress = {'integrity': 'FAIL', 'functionalPassed': False, 'cleanupRecorded': False, 'launcherPassed': False,
                 'allPartitionsLaunched': False, 'failures': [], 'reportErrors': [], 'partitions': []}
     try:
-        code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha, args.expected_cases, args.expected_files, progress, args.diagnose_after_pin_failure, args.preflight_only, args.exact_metered_traces, args.exact_metered_file_traces)
+        code = audit_capture(args.capture_name, args.runtime_commit, args.plan_sha, args.expected_cases, args.expected_files, progress, args.diagnose_after_pin_failure, args.preflight_only, args.exact_metered_traces, args.exact_metered_file_traces, args.approved_expanded_cap_5gib)
     except Exception as error:
         progress.update({'integrity': 'FAIL', 'errorType': type(error).__name__, 'error': str(error)})
         code = 2

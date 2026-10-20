@@ -154,5 +154,41 @@ class FileMeterTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError,'changed during file'):audit.Audit(folder,exact_metered_file_traces=True).exact_file_trace(path)
                     else:self.assertEqual(audit.Audit(folder,exact_metered_file_traces=True).exact_file_trace(path)['sha256'],hashlib.sha256(raw).hexdigest())
 
+    def test_explicit_five_gib_only_changes_instance_global_expansion(self):
+        raw,payload=archive_bytes(payload=b'ACGT')
+        for approved in [False,True]:
+            meter=audit.Audit(Path.cwd(),approved_expanded_cap_5gib=approved);meter.begin_partition();meter.expanded_bytes=4*1024**3-1
+            with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                if approved:
+                    meter.validate_members(archive);self.assertEqual(meter.expanded_bytes,4*1024**3+3)
+                else:
+                    with self.assertRaisesRegex(ValueError,'Prospective expansion'):meter.validate_members(archive)
+            self.assertEqual(meter.expanded_cap,(5 if approved else 4)*1024**3)
+            self.assertFalse(meter.exact_metered_traces);self.assertFalse(meter.exact_metered_file_traces)
+        self.assertEqual(audit.GLOBAL_EXPANDED_CAP,4*1024**3)
+        self.assertEqual(audit.Audit(Path.cwd()).expanded_cap,4*1024**3,'No global mutation or inherited approval')
+        with self.assertRaises(ValueError):audit.Audit(Path.cwd(),approved_expanded_cap_5gib=1)
+
+    def test_approved_expansion_still_rejects_above_five_and_partition_two_and_read_eight(self):
+        raw,_=archive_bytes(payload=b'ACGT')
+        for kind in ['global','partition','read']:
+            meter=audit.Audit(Path.cwd(),approved_expanded_cap_5gib=True);meter.begin_partition()
+            if kind=='global':meter.expanded_bytes=5*1024**3-1
+            elif kind=='partition':meter.part_expanded_bytes=2*1024**3-1
+            else:meter.read_bytes=8*1024**3-1
+            with zipfile.ZipFile(io.BytesIO(raw)) as archive,self.assertRaises(ValueError):meter.validate_members(archive)
+            self.assertEqual(meter.expanded_bytes,5*1024**3-1 if kind=='global' else 0)
+        self.assertEqual(audit.PARTITION_CAP,2*1024**3);self.assertEqual(audit.GLOBAL_READ_CAP,8*1024**3);self.assertEqual(audit.TRACE_CAP,256*1024**2)
+
+    def test_output_reports_explicit_authority_and_budget_without_switching_trace_method(self):
+        for approved in [False,True]:
+            progress={}
+            with patch.object(audit.Audit,'digest',side_effect=ValueError('stop before synthetic IO')),self.assertRaisesRegex(ValueError,'stop before'):
+                audit.audit_capture('synthetic','a'*40,'b'*64,1,1,progress,approved_expanded_cap_5gib=approved)
+            self.assertEqual(progress['expandedBudgetBytes'],(5 if approved else 4)*1024**3)
+            self.assertIs(progress['approvedExpandedCap5GiB'],approved)
+            self.assertEqual(progress['traceReadMethod'],'conservative-reservation-v1')
+            self.assertIn('separately recorded audit' if approved else 'Original default 4 GiB',progress['expandedBudgetAuthority'])
+
 
 if __name__=='__main__':unittest.main()

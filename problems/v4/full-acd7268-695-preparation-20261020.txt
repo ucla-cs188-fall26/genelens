@@ -175,3 +175,23 @@ D:/BioLens-Verification-Archive/audits/test-audit-full-census-metered-a4ca54c05c
 D:/BioLens-Verification-Archive/audits/test-audit-full-census-57eefbe75530457282de131cce6c2e34/test.log
 This tooling verification does NOT close original expanded cap or functional
 failures; no full retained-corpus rerun is authorized by this checkpoint.
+
+Explicit subsequent USER authority: "Yes—allow a separately recorded 5 GiB audit"
+(expansion limit only). Prospective --approved-expanded-cap-5gib opts one Audit
+instance into global expansion 5 GiB; DEFAULT remains 4 GiB. Output records
+expandedBudgetBytes, approvedExpandedCap5GiB and the explicit authority scope.
+Global reads 8 GiB, partition reads/expansion 2 GiB, compressed trace 256 MiB,
+all identity/CRC/member/entry checks remain unchanged. No test-case assertions,
+retries, deadlines, workload or performance thresholds change. Old failures
+remain original evidence, not relabeled or replaced. Separate actual audit
+using exact-metered-file-v1 plus this approval is PENDING root execution and
+review; author ran nothing. Three additional synthetic budget/authority tests
+are authored UNRUN; no global mutation or implicit trace-mode switch.
+
+Root explicit5 option verification: complete diff independently/root reviewed;
+newfile12PASS0.101s/existingbuffer8PASS0.216s/existingaudit10PASS0.001s, fresh
+D: TEMP/TMP restored. All default/read/partition/trace caps retained except
+the explicitly opted-in global expansion. Actual logs:
+D:/BioLens-Verification-Archive/audits/approved5-test-audit-full-census-file-metered-3003e8d77d5844a29e7b443832c16e88/test.log
+D:/BioLens-Verification-Archive/audits/approved5-test-audit-full-census-metered-a6873f26bf7943eab333df7ae4d0f281/test.log
+D:/BioLens-Verification-Archive/audits/approved5-test-audit-full-census-c956c3646b104e5291cf8239c1074682/test.log
