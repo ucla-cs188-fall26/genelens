@@ -118,7 +118,11 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   // Keys bind owner/source/chromosome; missing coverage retains loading semantics.
   const waitingTracks=result.key===key&&result.intentsKey===intentsKey?null:intents.map(cachedViewportTrack);
   const rendered=!enabled||location.genome==='custom'?state.tracks:waitingTracks||result.tracks;
-  return { tracks: rendered.map(track=>track.vcfDataset?localCompact.tracks.find(item=>item.id===track.id)||track:track),
+  // Preserve unchanged immutable evidence through caret/status renders. Keep
+  // fresh waiting/retrieval arrays and compact completions as real invalidations;
+  // this memo owns only the final materialization, never retrieval or permission.
+  const materializedTracks=useMemo(()=>rendered.map(track=>track.vcfDataset?localCompact.tracks.find(item=>item.id===track.id)||track:track),[rendered,localCompact.tracks,key,enabled]);
+  return { tracks: materializedTracks,
     cancel:enabled&&location.genome!=='custom'?id=>{if(active.current?.key!==key)return;const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.add(sourceKeys.get(intent.id));active.current.cancel(target);}:undefined,
     retry: id => {const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.delete(sourceKeys.get(intent.id));retrySource.current=target;setRetry(value => value + 1);}, hasIntent: enabled && intents.length > 0 };
 }
