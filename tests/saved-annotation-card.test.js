@@ -78,10 +78,11 @@ test('actual App canonical reader fences workspace, actor, replay and document A
  // Returning to equal values does not revive the earlier committed scope.
  env.committedSceneCardContext.current={...context};await handlers.focusSceneRecord(f.record);assert.equal(calls.length,1);assert.deepEqual(errors,[]);
  env.committedSceneCardContext.current=context;
- let reject;env.navigate=()=>{env.loadGeneration.current++;return new Promise((_resolve,failure)=>{reject=failure;});};
- let next=make(...names.map(name=>env[name])),pending=next.focusSceneRecord({...f.record,chrom:'other'});env.statusIdentity.current.userId='other';reject(Error('Retired failure'));await pending;assert.deepEqual(errors,[]);
- env.statusIdentity.current.userId='u';env.loadGeneration.current=4;next=make(...names.map(name=>env[name]));pending=next.focusSceneRecord({...f.record,chrom:'other'});reject(Error('Current failure'));await pending;assert.deepEqual(errors,['Current failure']);
- env.loadGeneration.current=4;next=make(...names.map(name=>env[name]));pending=next.focusSceneRecord({...f.record,chrom:'other'});
+ const generic={id:'ordinary-source-record',kind:'Gene',genome:f.state.genome,chrom:'other',start:102,end:105},navigations=[];
+ let reject;env.navigate=target=>{navigations.push(target);env.loadGeneration.current++;return new Promise((_resolve,failure)=>{reject=failure;});};
+ let next=make(...names.map(name=>env[name])),pending=next.focusSceneRecord(generic);assert.equal(navigations.length,1);assert.deepEqual(navigations[0],{chrom:'other',start:102,end:105});assert.equal(typeof reject,'function');env.statusIdentity.current.userId='other';reject(Error('Retired failure'));await pending;assert.deepEqual(errors,[]);
+ env.statusIdentity.current.userId='u';env.loadGeneration.current=4;reject=undefined;next=make(...names.map(name=>env[name]));pending=next.focusSceneRecord(generic);assert.equal(navigations.length,2);assert.equal(typeof reject,'function');reject(Error('Current failure'));await pending;assert.deepEqual(errors,['Current failure']);
+ env.loadGeneration.current=4;reject=undefined;next=make(...names.map(name=>env[name]));pending=next.focusSceneRecord(generic);assert.equal(navigations.length,3);assert.equal(typeof reject,'function');
  const issuedGeneration=env.loadGeneration.current,head=env.workRef.current.state;
  env.committedDraftAcceptance.current.historyIndex=2;env.committedSceneCardLifetime.current={};
  env.committedDraftAcceptance.current.historyIndex=null;env.committedSceneCardLifetime.current={};

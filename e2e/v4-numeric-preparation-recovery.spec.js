@@ -17,7 +17,7 @@ async function setup(page,layout){
  const inspect=async name=>{await menu('Annotate','Search and manage annotations');await page.getByRole('region',{name:'Project annotations',exact:true}).getByRole('button',{name,exact:true}).click();};
  const open=async()=>{await menu('Annotate','Locus sketch');const details=page.locator('.annotation-help details').filter({has:page.locator('summary').filter({hasText:/^Create sketch without dragging$/})});if(!await details.evaluate(node=>node.open))await details.locator('summary').click();return details.getByRole('form',{name:'Numeric locus sketch',exact:true});};
  const read=async()=>{const response=await page.request.get(`/api/workspaces/${a.id}`);expect(response.ok()).toBeTruthy();return response.json();};
- const switchTo=async work=>{await menu('File','Open workspace controls');await page.getByLabel('Select workspace',{exact:true}).selectOption(work.id);await expect(page.locator('.studio-project-name')).toHaveText(work.name);await page.getByRole('button',{name:'Close workspace controls',exact:true}).click();};
+ const switchTo=async work=>{await menu('File','Open workspace controls');await page.getByLabel('Select workspace',{exact:true}).selectOption(work.id);await expect(page.locator('.studio-project-name')).toHaveText(work.state.name);await page.getByRole('button',{name:'Close workspace controls',exact:true}).click();};
  await inspect('Original target');return {a,b,user,menu,inspect,open,read,switchTo};
 }
 

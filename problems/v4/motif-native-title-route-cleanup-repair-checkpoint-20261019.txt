@@ -1,0 +1,43 @@
+Native fixture repair — SOURCE ONLY, UNRUN
+
+Original repairs60-cc2883e-v1 case41 Studio motif owner test fails primary title
+expectation: f.b.name undefined. Canonical detail/create workspace DTO is full
+workspace with state.name (collection summary has name, not this detail shape).
+Secondary finally error route.fulfill alreadyhandled arose releasing held event
+and immediately removing route while handler was still completing. Both original
+errors/capture preserved. Later ACK/owner/no-B-mutation assertions UNREACHED.
+
+Test-only motif expected title now f.b.state.name, numeric helper expected title
+work.state.name. Exact title assertion retained, no production/timeout weakening.
+Only matching canonical work.name assertions in those two nativefiles audited.
+Owned route helper tracks actual handler completion/errors, releases original
+gate, awaits owned tasks BEFORE unroute; route handler rethrows original errors.
+Cleanup bounded5s (no test timeout extension); on cleanup failure preserve primary
+assertion and attach cleanupcause, otherwise cleanup failure rejects. No swallowing
+route error to manufacture success. Same ownership discipline applied to motif
+lostACK event +temporary detail routes; no retry/payload/ID assertion changed.
+
+Separate original lostACK cases42/44: expected phase acknowledged after reload,
+received unconfirmed. Those are NOT reclassified as title/cleanup fixture failure.
+Read-only source/evidence: snapshot after reload shows Saved runs1 / Motif
+detection Complete but no current result/batch surface. Result/runManifest fields
+are intentionally not persisted as live tool fields; MotifAnnotationBatch only
+mounts under result.hits, so its reconcile effect is absent before saved-run
+restoration. Need root policy verdict whether native must explicitly restore the
+recorded run via existing ordinary Saved runs action or canonical metadata should
+reconcile independently of result component. No lostACK assertion or production
+code changed from that failure. No actualreplay/Continue success established.
+
+Root subsequently approved test-only ordinary Saved runs restoration before the
+postreload ACK/Continue expectations. Successor explicitly clicks exact scoped
+Motif detection Complete savedrun, verifies onlyone canonical motifrecord with
+original manifestID and preparation batchrunID, and records optimization request
+IDs before initialrun: exactly one original /api/optimize/motif throughout reload,
+restore and Continue. No newrun/recompute/result/state injection. All original
+itemID/replaycount/phase/threeannotation/DNA assertions and deadlines retained.
+This corrects absent restoredrecipe workflow; it is NOT proof that canonical
+ACK reconciliation or Continue now works until root executes the successor.
+
+Owned e2e/v4-motif-annotation-batch.spec.js,
+e2e/v4-numeric-preparation-recovery.spec.js (titleonly), this checkpoint.
+No runtime/tests/build/network/commits/capturewrites by author.

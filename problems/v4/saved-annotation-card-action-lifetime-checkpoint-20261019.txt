@@ -42,3 +42,14 @@ but live->replay->live cannot revive retired failure even with equal head/gen.
 Actual held-rejection test adds exact history ABA while asserting unchanged
 head/generation and preserving the positive current-navigation-error assertion.
 Same6+7 cases, all still UNRUN; no broader ownership/store refactor.
+
+Root actual focus first run34cases:33PASS1FAIL. Failure was the new heldreject
+fixture, not demonstrated product failure: spreading saved pin and changing
+chrom retained canonical anchor.contig=source, which correctly won navigation
+identity and did not call navigate. Original report retained at node/
+post-repairs60-ui-focus1/stdout.tap.txt. Source-only fixture correction uses an
+ordinary crosscontig source Gene DTO with no contradictory saved anchor/marker;
+each of all3 held-rejection scenarios asserts actual navigation count and
+reject callback existence before release. Actor/current/historyABA assertions
+unchanged, current navigate payload asserted exactly. No production changes.
+Corrected case remains UNRUN until root reruns centrally.

@@ -1,0 +1,60 @@
+Actual immutable browser result; full V4 goal remains OPEN
+
+Capture D:/BioLens-Verification-Archive/captures/repairs60-cc2883e-v1.
+Runtime cc2883e79ca1a37aadd866a6617a8ee1687e02f0; plan SHA256
+83a8e222ddd43b5a66b64ca94fd2222f713d448d7d623660f540f7126aa898c0.
+Session89001 terminal1:48PASS12FAIL,60original attempts,0skip/flaky,697629.068ms.
+Cleanup port0/environment restored; PID30008 identity mismatch skipped, not killed.
+Independent post-cleanup OS snapshot:94tracked,93absent,0known-owned remaining,
+1reused-or-identity-mismatched30008,0port listeners, no process killed by check.
+Supplement retained in audits/repairs60-cc2883e-v1/post-cleanup-owned-identity-v1.json.
+These observations do not prove absence of unobserved short-lived descendants.
+
+Archived official focused auditor actual exit1: integrity/identities/attempts/
+all60traceCRCs PASS; cleanupRecordedtrue, functionalPassedfalse/launcherPassedfalse.
+374494104expanded bytes,969807431accounted reads, original2GiBcap unchanged.
+D:/BioLens-Verification-Archive/audits/repairs60-cc2883e-v1/audit-v1.json
+SHA1FAEFF3F65B26136009CE79DF67D5215F4F7292E63131A04A1E14497275855A3.
+stderr0B; executed archived auditor SHA
+0743D90602A1D8534AEC571FC55DF5AB4048176FCD461F2014978F28C67BBC14.
+Integrity is not functional acceptance; selected60 is not complete regression.
+
+Actual failure groups (both layouts unless stated):
+2 first-use help blocks FIRST chr17 label click,120s. Reserved normal-flow
+  guidance successor5d3ab97; expanded native scope pending.
+2 immersive1440/760 final Zoom out hit ownership false after successful metadata
+  Details/Escape/focus-return/GET-only Retry/noPOST. Inspector cascade fix5d3ab97.
+2 narrow390 legend FIRST summary click blocked by view-footer Chromosome button.
+  Both exact traces independently confirmed; compact placement successor ee835d4.
+2 held motif workspace switch: fixture expects undefined f.b.name; secondary held
+  route cleanup error. Canonical state.name/cleanup successor under source review.
+2 motif lostACK reload: expected acknowledged, actual unconfirmed. Batch component
+  not mounted without restoring recorded saved-run recipe; explicit ordinary
+  saved-run restore successor fixture under review, no production bug inferred.
+2 numeric deliberate rebind: helper expects undefined work.name. Fixture correction
+  to canonical state.name pending review. Later assertions not established.
+All original failures retained; successors cannot retroactively green this run.
+
+New root Python synthetic verification after browser cleanup:15PASS, separate
+actual exits0. entry-accounting8(.005s), pinned-reader7(.080s). Evidence
+D:/BioLens-Verification-Archive/python/post-repairs60-entry-focus1/.
+Fresh D TEMP/TMP restored; no retained dataset payloads or actual metadata entry.
+No corpus fit, donor/rights/cohort/ancestry model/seal acceptance follows.
+
+First successor UI focus actual33PASS1FAIL/34,0skip/cancel/todo,380.6226ms:
+D:/BioLens-Verification-Archive/node/post-repairs60-ui-focus1/stdout.tap.txt.
+Failure saved-annotation-card.test.js held rejection fixture never navigates:
+contradictory chrom override loses to retained normalized anchor.contig, leaving
+reject undefined. Correct real cross-contig fixture and prove invocation before
+reject; no production authority guard removed to satisfy it. Rerun pending.
+All current production/native successors require integrated Node/build/fresh
+native verification. Physical/human/performance/scientific gates stay OPEN.
+
+Corrected successor UI focus2 actual34PASS0FAIL0skip/cancel/todo,1712.4421ms,
+exit0, fresh D TEMP/TMP restored. Same six suites and all original assertions,
+cross-contig fixture now proves navigate/reject actually issued before release.
+Report node/post-repairs60-ui-focus2/stdout.tap.txt SHA
+D010BC71C9EE0D8DE387D49A98C227D35426C2E6F95EF6F7414A981F373C20BE.
+Original focus1 SHA
+3C05E17D0E21AA5D4DBB16B2B10E5D8C1B2498AB2C1FA55E276FB8985F2A9998.
+No native or complete integrated acceptance is inferred from the focused pass.
