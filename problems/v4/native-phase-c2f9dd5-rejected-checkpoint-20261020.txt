@@ -1,0 +1,36 @@
+Native phase/timeline capture retained but diagnostic completeness FAILED
+2026-10-20
+
+Preparation45288 terminal0, no browser: prepared SHA256
+85eed2246b9863244ab83ec66c83b670e77059b9e6b3dab1679964714c70958a.
+Root inspected597source records, original selectedcase identity, diagnostic-only
+phase/timeline settings, compact ACK/forward/1440x1000 and original674/166 census.
+Root plan851ae1dafb806eb142c1da280e277353034b1ae8ce472104a94591018108aaf7.
+Separate explicit capture authorization then session13958 TERMINAL1:
+D:/BioLens-Verification-Archive/audits/native-phase-capture-4b00cb944918460580ab80d2d76f957b/capture.log
+Capture D:/BioLens-Verification-Archive/captures/v4-phasetimeline-current-c2f9dd5-v1
+
+Browser workload itself1PASS/0skip/unexpected/flaky17791.542ms, original40 trusted
+operations observed, actual Intel IrisXeD3D11/Chrome156/1440x1000/dpr1.
+Owned child34572 exit0/18.501s; cleanup0active/0.004471s, no timeout; parent
+environment restored. This is not diagnostic acceptance: validation refused
+attributionComplete=false. Runtime render count1023 exceeded unchanged1000 cap,
+23render records dropped; other dropped counts0,8listeners, no recorded errors.
+Last retained render index1000 is Immersive-click-6 at12447.6..12447.7ms.
+Original report/trace/errors remain; no retry or cap relaxation performed.
+
+First Studio-key-0 is earlier: began5436.6, trusted keydown5438.2, verified5559.5;
+instrumented EventTiming120ms bounds116..124. This is NOT comparable as a quiet
+speedup/regression against older56ms result. Earlier first-key trigger spans:
+retain5469.4..5494.4 (~25ms); codec canonical5470.5..5488.6 (~18.1ms);
+hash5489.4..5494 (~4.6ms); prepare5470ish (~0.9ms), storage write~0.2ms.
+These are overlapping wall spans, NOT exclusive CPU or whole-capture attribution.
+First-key hypothesis may be investigated with explicit partial-data limitations;
+do not relabel this failed complete-diagnostic gate as a pass. Shared canonical
+serializer cold Intl initialization is a source candidate, not proven cause.
+
+All5 native-phase-authority fields reset None after terminal; no repeat authority.
+Next: inspect complete timeline/operation evidence and first-key critical path;
+measure any proposed byte-compatible serializer optimization without prewarming,
+omitting first sample, changing integrity/locale/recovery or scientific thresholds.
+Strict quiet native40 acceptance and full diagnostic completeness remain OPEN.
