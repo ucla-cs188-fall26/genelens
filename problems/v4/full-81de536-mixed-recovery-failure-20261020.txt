@@ -24,3 +24,18 @@ Bounded retained-trace review requested before treating the repair as sufficient
 
 Original failure remains failed regardless of any successor result. Separate
 partition08 Studio-selection proxy performance failure also remains open.
+
+Subsequent bounded retained-trace review (no successor execution):
+503 responses at trace monotonic50049.461 before reload,50868.325 after reload,
+and51517.706. Manual Retry click begins51531.201; its before-click snapshot at
+51570.26 already shows RETRYING. Scheduled automatic attempt52531.243 succeeds,
+followed by margin response52534.731. This establishes the release/click race,
+not merely a final-snapshot inference. It does not establish a production bug.
+
+The initial visibility-before-release candidate is insufficient: partial source
+status can coexist with another tile's active retry. Further fixture inspection
+also found record8-16 returned for requested margin1024-2048 outside the96-base
+construct. That is not a valid complete tile response. Correct empty margins
+and keep outage until manual click delivery; retain finite3-attempt behavior,
+initial<=8/per-cycle<=6 request ceilings and all original assertions/deadlines.
+This revised isolated correction is still UNRUN; no acceptance is claimed.
