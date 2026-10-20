@@ -1,5 +1,268 @@
 Independent remaining-work / owner-dependency map — 2026-10-20
 
+FROZEN REVIEW ADDITION: baseline failure -> combined source -> verification
+-------------------------------------------------------------------------
+Baseline is original full-acd7268-695-v1, still executing (part12 LIVE at root
+checkpoint). Four exact known functional failures below are retained originals,
+not retried or relabeled. Combined successor is isolated7f2ebb6, whole UNRUN.
+
+Failure / evidence                     Combined source / required successor proof
+helix-highlights.spec.js:19,            e2e/helix-highlights.spec.js uses
+"ordinary helix clicks and highlight    ray-verified visible DNA contact and exact
+tool preserve scale; Ctrl-click         one-base oracle instead of canvas center.
+explicitly zooms": no selection         Native whole helix3 must prove ordinary
+after center click at span500.          scale preservation, Highlight and Ctrl zoom.
+
+spec2-immersive.spec.js:34,              e2e/spec2-immersive.spec.js delegates to
+"drag sequence in orbit mode, type      visible-sequence-contact.js real-geometry
+in its local lens, and undo without     native drag + exact range. Whole immersive8
+opening the dock": initial lens absent. must reach original typing/undo/no-dock checks.
+
+spec2-immersive.spec.js:138,             Same helper/exact range; must actually close
+"synthetic evidence record opens an     anchored card and open lens while retaining
+anchored readable card without the      all evidence fields/source assertions.
+dock": drag leaves evidence card open.
+
+spec2-immersive.spec.js:174,             Same helper/exact range and native Escape
+"selection endpoint handles resize     cancellation; must reach original endpoints,
+the range and sketch facing is a        sketch persistence and canceled-selection
+saved presentation action": no lens.   assertions. No deadline/timeout weakening.
+
+These four fixture failures are NOT themselves proof of the separate coarse
+product defect. Source confirmed skeleton mode hides all tagged instanced DNA
+while visible backbone Line was untagged. Combined SceneMolecularRenderers.jsx
+adds only its sequence ownership tag. Node tests use actual Line2/controller;
+strengthened v4-cross-geometry-selection.spec.js existing two-layout cases add
+coarse Line2-only hit, nearby blank rejection, captured extension and exact
+stable source/range/pose assertions. Native execution is still required.
+
+Separate budget evidence, not covered by functional fixture repair:
+- Full part08 schema2 attachment: Studio pan RAF fraction; Immersive edit,
+  selection and pan RAF fractions; Immersive layout incomplete attributable
+  windows (five reported conditions). Root separate original budget audit waits
+  full terminal; functional24PASS is not budget PASS.
+- Original quiet17018ba: functional40PASS, strictFAIL Studio keyp95=64/upper68,
+  Immersive keys32, docks24; owned0/ports0/TEMP unchanged. Combined classification
+  reuse + final evidence-array memo are prospective work reductions, not proven
+  causes or native improvements. No reroll unchanged measured source.
+
+Required order/owners: root full695 terminal -> exact failure/attempt/traceCRC/
+cleanup and separate proxy gate audit -> profile pure tests -> combined focused/
+full unit/build + clean committed build -> visible-contact34-v1 exact preflight/
+original GO/final audit (34cases13files, unchanged full695/173) -> integration
+decision -> independently reviewed eligible quiet-native40 if appropriate.
+Author/UI reviewer can source-review disjoint issues; all execution stays root.
+This owned file is now frozen after this addition pending root read/commit;
+further material evidence will be sent as messages until root requests an edit.
+
+LATEST SUPERSEDING SNAPSHOT: exact-gesture17018ba originalGO62158 CLOSED0,
+actual23PASS0FAIL168180.4ms/skipflaky0. Independent final PASS source2717/dist17,
+identity/attempts/all23CRC/functional/launcher/recordedcleanup; owned[]/ports0/
+reporterrors0/environment restored. Mergednormaldea70e2 identical app closure;
+normal6038 actual2562PASS43090.3521ms/build9.96s PASS. Actual normal bundle
+lineage acd7268 (graph/docs commit before build), unchanged app closure vs17018ba.
+Evidence pushed6d96011. Next quiet candidate is existing isolated clean17018ba
+build. Original quiet PREP-v2 91743 CLOSED0; full/native discovery exit0,
+timedOutfalse/private-owned0/callerTEMPunchanged. Prepared SHA:
+bf910adc66b831319c34ce117c5af92c147b7780897bda03eae474731b49a2ed.
+Measured-source436files fingerprint:
+43e9cf3fe8202e167ba50b5984b18c6a5c1d21259e7078207948142e73f64b9a.
+Independent prepared audit PASS; both reviewers honored explicit message/wait
+only quiet hold. Original one-shot7315 TERMINAL1: native functional/private job
+completed but unchanged strict<50 gate FAILED. Hold released; no reroll.
+Root retained summary: Studio-key p95=64ms/upper68 (dock24), Immersive-key32
+(dock24). Studio key0=64/key2=56/key3=56/key4=48; handlers1.4/.4/.8/.3ms are
+not causal CPU attribution. Native job exit0/18.0045s, strict gate exit1/.086s;
+both owned0/callerTEMPunchanged/no3114listeners. Latest actual native FAIL,
+not44, is now17018ba; 1cdb prepared remains withheld/unmeasured. Capture:
+v4-quiet-native-17018ba-v1; log:
+D:/BioLens-Verification-Archive/audits/17018ba-quiet-go-a491073edf8a4341a1613ad096f1eebe/capture.log
+This actual candidate failure supersedes any earlier unmeasured status and
+must remain visible; functional completion is not strict-latency acceptance.
+Evidence pushed d17de9a. Next performance owner author: source-only concrete
+hot-path proposal, no execution/optimization patch until reviewed authority.
+Graph local-derivation wrapper actual6PASS.481s plus8PASS.002s/20PASS1.220s;
+does not grant remote origin/relatedness closure/eligibility/scientific approval.
+Root subsequently completed serialized read-only actual full metadata replay:
+4151rows exact via four pinned helpers; normalization2488 directed observations,
+including1218 related=false; external endpoints0; identity23888nodes/19545edges,
+conservative3105components. This supersedes synthetic-only derivation status,
+but proves only local raw→fullrows binding, not origin/closure/eligibility/fit.
+Summary-only evidence (no full normalized artifact/cap increase):
+D:/BioLens-Verification-Archive/audits/related-derivation-actual-614d60233660408f87dc703dfae0fa09/replay.log
+Next verified-source candidate is isolated import-projection-classification:
+three files, per-invocation positional classification reuse, changed clones
+reclassified to preserve post-filter imported status. Independent/root source
+reviews accepted; six tests/80 seeded comparisons authored, still UNRUN.
+Ordinary fixture provenance visits7200→2400 is source-work count, not latency.
+Concurrent source review is valid while root full695 PREP17377 continues on its
+original handle; actual hashing finished and partition discovery reached03.
+Root candidate focused tests wait until PREP terminal; no competing execution,
+Full695 original PREP17377 subsequently CLOSED0:695/173/30partitions/source2722/
+dist17/68samples/owned[]/ports0/reporterrors0/envrestored. Independent preflight
+PASS packing/pins/read53784293. Plan:
+4a69496ee9c8b41260c52dae6c66c4c0e2d77f8898e8c14381955ffc2dadd7bf.
+Before fullGO root serialized candidate focused6PASS287.2298ms; candidate full
+unit/build59948 now LIVE. No full695 GO outcome or new quiet result accepted.
+First classification candidate subsequently full2568PASS37427.4809ms/build11.08s
+PASS; original dependency/async-test failures retained, deterministic rejection
+barrier test-only repair independently reviewed. Committed3d3d82e, not normal.
+Second final evidence-array materialization memo independently source-reviewed:
+four actual mounted hook/projection/compact/retrieval cases authored UNRUN;
+committed1f826ab. Combined isolated optimization branch clean3cb414718aa3967f9952a93bc0a95e8ec82a5f0d
+merges both; combined tests remain UNRUN until original fullGO42805 terminal.
+No normal app merge or native improvement claim. Original42805 LIVE source
+verification; no final full695 report yet. Frozen full runtime remains acd7268.
+Material full695 failure: part03 first helix-highlights ordinary center click
+at span500 produced no selection/20s assertion timeout; remaining18PASS.
+Part03 cleanup owned[]/ports0/reporterrors0; original full continues part04.
+Retained screenshot/source suggest hardcoded canvas center falls in true gap
+between even180-sample helix bonds, correctly rejected by exact-geometry gate.
+Author/UI reviewer must confirm fixture versus producer before test-only repair;
+ray-verified actual DNA contact/native gesture may replace center, preserving
+original highlight/Ctrl/scientific assertions and three-case census. No forbidden
+production fallback, timeout weakening or original failed-attempt retry.
+Full695 all-green is now disproven for this attempt; final audit still required.
+Further source review confirmed separate genuine coarse-sequence defect: all
+DNA instanced targets hidden in skeleton mode while visible backbone Line lacked
+sequence tag. One-line renderer tag fix independently reviewed; preserves pixel
+Line2 raycast, no broad plane fallback/precision-box change. Two Node tests bind
+actual renderer descriptor and exercise actual Line2 + mounted controller; UNRUN.
+Existing native23 span36 is DETAILED and does not prove coarse fix. Successor
+must explicitly native-test coarse Line2-only contact, nearby blank rejection,
+and held extension (prefer strengthen existing overview case, no unreviewed
+census growth). Original baseline continues part06 after part05 exit0.
+Latest full progress: part06 exit0/24PASS, part07 exit0, part08 exit0/24PASS;
+part09 pending/live. Part08 schema2 local-feedback attachment100operations/
+scientific0/errors[]/unexpected[]/protocolFailures[] has FIVE budget failures:
+Studio pan RAF fraction; Immersive edit/selection/pan RAF fractions;
+Immersive layout incomplete attributable windows. This is a retained proxy
+observation, not native first-key timing or an official separate-gate verdict.
+Root defers actual separate gate audit until full terminal; functional24PASS
+must not mask these failures. Root now reports four functional failures in the
+ongoing full attempt; exact final census/failure identities await terminal audit.
+Prospective visible-contact34 profile four tooling files independently/root
+source-reviewed, committed b6aae63; pure tests explicitly UNRUN. Inherits
+exact23+whole helix3/spec2-immersive8 =>34cases/13files, full695/173 unchanged;
+historical ui34 untouched. Combined app7f2ebb6 clean/pushed, whole candidate
+UNRUN. Original full part10 exit0/part11 LIVE; no competing execution.
+After baseline terminal: final trace/cleanup + separate local-feedback gate,
+profile pure tests, combined focused/full unit/build + clean committed build,
+then focused34 preflight/original GO/final audit before integration or any new
+native performance claim. This is the current concrete serial dependency chain.
+Earlier original1cdb74f GO31623 CLOSED0, actual21PASS
+0FAIL155145.043ms, skip/flaky/retry0. Independent final audit PASS source2688/
+dist17, identity/attempts/all21traceCRC/functional/launcher/recordedcleanup;
+0owned/0ports/0reporterrors/environment restored. Prior65379 and earlier
+failed attempts remain retained. This selected21 is not a full695 census.
+Merged/pushed normal3a0441127a2678e6435157f7cbfcf76545ed3832 with identical
+app/e2e/package/config closure; normal unit/build27078 CLOSED0, actual2560PASS
+0FAIL39332.2581ms/build21.02s. Evidence docs/matrix pushed dce4860; built
+runtime remains3a04411, not that later documentation commit.
+Canonical51 pure9PASS plus bounded first-row/all51-present technical receipt;
+source flags all false, no eligibility/cohort/model authority. Root owns all
+executions; PREP14021 CLOSED0 but quiet GO explicitly withheld for a newly
+confirmed exact-geometry/blank navigation defect. Isolated UI source repair and
+beginner copy are the next dependency, then source verification/new candidate.
+Quiet policy15 pure tests PASS0.016s; publisher eight pure tests PASS0.686s
+and independent source review found no blocking metadata-only defect. Publisher
+source committed f5e7e6b; actual metadata publication89244 CLOSED0 and root
+independent17asset/5source audit PASS. Generic PREP CLOSED1 before capture
+creation/native work: three legacy report-only quiet attempts lack pinned
+runtime identities. Root subsequently found retained archive full-commit
+metadata plus same full40 embedded in retained main bundles, matching observed
+asset URLs for bf31562/ea997cb. Bounded prospective three-record adjudication
+was subsequently implemented/reviewed/verified as detailed immediately below.
+Root selected existing clean1cdb74f build rather than a later docs-only HEAD.
+No GO/hold/measurement claimed. Do not ignore old attempts, infer identity from
+directory names, or weaken measured-source no-reroll to advance preparation.
+Final retrospective source/ten tests/actual three-record JSON independently
+source-reviewed with no blocking finding; root actual10PASS plus prior15PASS
+and publisher8PASS. Source/evidence committed8e2d4cf. Exact attribution SHA
+57f3ce69f6bd8aab06b78ce38a789922d742dae4e9d427f7883bc7beb77abf56.
+Default unresolved history still denies; old evidence remains untouched.
+Fresh metadata-v2 publication44866 CLOSED0; root exact plan/runner-pin review
+complete. Generic PREP14021 CLOSED0, full695/173/native1, both discovery jobs
+owned0/caller TEMP/TMP unchanged. Prepared SHA:
+af6e40004e4c808920ded3b81741b3c7df472a543fc37841f06bf9c997878884.
+Prepared1cdb remains unmeasured/preserved. Root NO-GO: source review found
+SceneInteraction fallback-plane ordinary selection without exact mesh contact
+(lines94-108, ownership399); author owns isolated fix and UI reviewer owns
+4.3 clarification proposal. Do not spend quiet measurement on superseded UI.
+Prospective history guard must recognize valid modern prepared-only identity,
+verify schema/commit/recomputed fingerprint and receipt agreement, conservatively
+reject same-source reuse; no deleting capture or adding legacy exception.
+Proposal sent root; no implementation authorized/performed by this reviewer.
+v1 preserved but no longer valid for this launcher. No capture-once/quiet result.
+Root subsequently implemented prepared-only history guard; independent diff
+review found no blocking issue. Actual17+10+8 pure tests PASS; committed94e4b82.
+Prepared1cdb independent audit also PASS621source/17pins/full695/173/native1/
+all8OFF/owned discovery0, but GO remains WITHHELD and runtime unmeasured.
+Exact-blank-navigation author froze seven files with two added Node cases and
+two strengthened existing native cross-geometry cases, no census growth.
+Next root source review/focused/full unit/build; UI reviewer independently reads.
+Later prospective focused23 must select prior21 plus existing cross-geometry2;
+do not claim that future profile or unchanged full695 has already passed.
+Actual next checkpoint: profile PS269PASS; Python20 original one stale literal
+allowlist expectation failure, three exact expectations corrected source-only
+and frozen, successor UNRUN. UI focused successor31PASS681.6335ms. Root full
+unit/build99286 LIVE at:
+D:/BioLens-Verification-Archive/node/exact-blank-standard-successor-fa27daf2e0de4a6dbf7518a90ea207aa
+Successor full subsequently2562PASS0FAIL30.182s/build18.44s PASS; corrected
+Python profile20PASS and PS269PASS. Root tooling checkpoint0702b8c; isolated UI
+17018baf710365276afcde50d5e65d3f60922c34 committed nine files. Clean committed
+build67490 CLOSED0 PASS9.81s. Original exact23 preparation86375 CLOSED0,
+actual695/173/selected23/source2717/dist17/remainingOwned[]/ports0/envrestored.
+Independent preflight PASS2s/read51360030. Original GO62158 now LIVE for capture
+exact-gesture23-17018ba-v1, exact reviewed plan:
+42194305cec30c01b19013a690a687b22d4d66a0f758cb41c376889c1b7b5d22.
+No functional23 outcome or timing acceptance yet; final audit still required.
+Original62158 subsequently CLOSED0 actual23PASS; independent final audit PASS:
+D:/BioLens-Verification-Archive/audits/17018ba-focused23-final-e960147e80354beba3d97c00eadd0e78/audit.log
+Actual130ownershipSamples/owned[]/ports0/reporterrors0/envrestored. This is
+selected23, not full695 or AC42. Root mergednormaldea70e2 identical app closure;
+normal6038 actual2562PASS43090.3521ms/build9.96s PASS. Source-only relationship opt-in
+normalizer independently reviewed; root new8PASS.002s+old20PASS1.173s, committed
+acd7268. Normalization verification is not scientific acceptance.
+Next bounded science-source readiness is reuse of existing pinned
+inflate_metadata/parse_metadata with exact equality over all inventory.metadata
+plus metadataOnlyRows, rather than treating digest binding as row derivation.
+No fresh parser, pair thresholds, eligibility or science execution authorized
+by this review; root serial verification remains after original GO terminal.
+Native1cdb remains withheld/unmeasured; these checks do not imply native23 PASS.
+Reviewed v2 plan SHA:
+72241d62021bb17f9e8c97f83ce49c372db96e0796ae6d7431e374a837383000.
+Chronological sections below retain earlier states, superseded by this snapshot
+and the named material checkpoints, not rewritten into later-runtime evidence.
+
+Material checkpoint: successor selected21 acceptance and integration
+-------------------------------------------------------------------
+Root reports original31623 terminal0 with original21/zero retries and final
+independent audit PASS. Audit entries3118/expanded166187402/read598624132:
+D:/BioLens-Verification-Archive/audits/1cdb74f-focused21-final-dbda7eba555e4cd19b2b4e3401180575/audit.log
+Normal merge closure equality does not turn prior full7f691 into full695,
+nor imply AC42/scientific/human/live-provider acceptance. Normal unit/build
+27078 subsequently CLOSED0 with2560PASS/build21.02s; log:
+D:/BioLens-Verification-Archive/node/merged-3a04411-standard-e44577669dd44c0a8e5fd07f0b892e0b
+No quiet GO or quiet hold has been signaled. Source-only review can continue;
+future quiet first-key interval requires message/wait-only reviewers.
+
+Material scientific metadata checkpoint (root serialized retained reads)
+-----------------------------------------------------------------------
+See ancestry-mixture/retained-candidate-relationship-observation-20261020.txt.
+Pinned62-row interpretation:23 nonempty relatedSamples,19 canonical, eight
+canonical related=false despite positive edges. Six canonical rows reference
+four technical IDs already bridged to SGDP. Preserve positive edges and
+excluded/background bridges; the boolean is not a substitute for closure.
+Root revalidated all51 retained IGSR exact-name bodies: empty typed relatedSample
+arrays and null BioSampleIDs supply no independence proof and cannot negate
+positive edges. This is metadata evidence, not eligibility/admission authority.
+Next scientific deliverable is source-backed, label-blind duplicate/relationship
+closure adjudication before any fixed split; original Native TEST1 shortage,
+rights/mapping/assembly/callability and calibration gates remain unchanged.
+That scientific review and source-only publisher authoring are independent;
+actual execution remains serialized, and future quiet hold forbids our polling.
+
 SOURCE-ONLY ongoing reviewer checkpoint. This document alone is authored here;
 no test/build/discovery/browser/process/scientific/data/network job was run.
 Authority: original v4 sections1,11,12 (including inherited v2/v3 obligations),
@@ -143,3 +406,254 @@ Traceability maintenance: isolated completion checkpoint already records
 original90381 standard2553PASS/build26.36s as PRECOMMIT evidence. Matrix’s older
 “standard/build pending” line is stale; root accepted updating it alongside the
 terminal checkpoint. Do not promote that run into an unrecorded clean1f0 build.
+
+Source-only monitor delta: completion worktree now pins89e77764054970bc066a0efc00c1ddc8b073bf5c.
+Its four native cases now await the exact POST /events response BEFORE releasing
+the held computation; they verify original manifestID, submitted eventID,
+actor/revision/input/result, acknowledged workspace revision and unchanged DNA.
+Existing selected-B exports, exactly-one event/execution, ledger and persisted
+reload assertions remain. This is a concrete fixture source correction, not a
+new execution outcome. Paused worktree remains source-ready from1f0 in reviewed
+notes; no new runtime result is inferred from either branch ref.
+
+Material checkpoint — paused fix verified; combined source boundary moves
+-----------------------------------------------------------------------
+Root reports paused-focused16PASS/2979.312ms, original59558 terminal0:
+full2554PASS/38682.0324ms and build27.14s PRECOMMIT. Paused source committed/
+pushed8b0d49248498e75edda28ea325caa0a6f0b34f1c. ACK fixture89e7776 remains
+native UNRUN. Combined isolated merge874c38aed64e0e216d090d8a725c03f58a013b2d
+is clean/pushed, not automatically covered by the paused-only precommit run.
+
+New root-approved UI owner work: ui_followthrough implements v4.2 P2
+terminal/no-payload guidance in the SAME combined checkout before final clean
+build. No extra native census growth: successor focused21/full695cases173files
+remains the intended original scope. This is a shared source edit boundary:
+other agents must not independently edit the same history/status components.
+
+Immediate dependency chain: P2 source freeze -> root combined unit/build with
+exact committed assets -> reviewed focused21 preflight/GO -> original21 terminal
+audit. Only then choose further full-census or quiet acceptance boundary based
+on the actual integrated candidate. Avoid an intermediate quiet run on874 before
+approved P2 lands; it would spend a measurement on a candidate already being
+replaced, not resolve final UI acceptance. Root reports no live verification at
+this checkpoint, but retains exclusive ownership of all subsequent executions.
+
+Safe parallel work remains independent source review of P2/contract guidance,
+this requirement/owner map, and non-executing science/provider/human readiness.
+No extra implementation task is inferred. Next checkpoint requested: P2 stable
+source/diff + final merged commit and actual combined unit/build receipts,
+followed by exact native21 plan/prepared identity. Reviewer remains dedicated.
+
+Readiness caveat — final quiet inventory, not a new implementation request
+-----------------------------------------------------------------------
+Focused launcher/auditor already accept the actual dynamic complete asset
+inventory (18-pin regression authored), but reusable quiet validate_inventory
+currently requires exactly17 files. Root explicitly agrees: inspect final P2+
+paused+completion clean-build inventory before quiet metadata/preparation. If
+its helper chunk changes count, prospectively review the generic quiet schema/
+count policy and pure regressions first; never omit the18th asset, silently
+change policy after GO, or reuse mismatched old inventory. Original measurement,
+settings, source/gate contracts and no-reroll protections remain unchanged.
+
+Root also reports postmerge HGDP pure11PASS/0.243s plus3PASS/0.042s. These are
+bounded synthetic/contract verification receipts only; no scientific authority,
+dataset parsing/intake, cohort independence, calibration or ancestry acceptance
+is implied. This does not release the scientific execution/approval dependency.
+
+Material checkpoint — first P2 focused run found a real null-result bug
+--------------------------------------------------------------------
+Root reports first actual P2 focused12:10PASS2FAIL/1359ms. Retained original:
+D:/BioLens-Verification-Archive/node/p2-guidance-focused-cd24c3d4e16f4379a6c31bf6f9a45719/test.log
+New replay-null cases expose a preexisting result.status crash in both saved
+result lists: model accepts absent result and historical snapshot can explicitly
+be null. This is a concrete product failure, not a stale test locator or grounds
+to drop null replay coverage. No green/current-browser claim follows.
+
+UI source owner, approved by root: bounded null-safe truthful status fallback and
+live/replay absent/null regression cases, same combined checkout. No new spec
+version or native census growth is needed for this bug. Terminal lifecycle must
+not imply that a missing payload exists or is scientifically usable.
+Critical path now: finish this bounded fix -> root re-review/focused tests ->
+combined source freeze/unit/clean-build -> original focused21/discovery boundary.
+No native restart or quiet measurement before that source boundary is ready.
+Independent source/remaining-gate review remains safe in parallel; execution
+continues solely through root. Retain these two original failures permanently.
+
+Material checkpoint — bounded null fix focused green; integrated run active
+-----------------------------------------------------------------------
+Root reports successor P2 focused13PASS0FAIL/1202.8161ms, truthful fallback
+“Status unavailable”, including live/replay absent/null cases. Original two
+failures remain retained. Successor evidence:
+D:/BioLens-Verification-Archive/node/p2-guidance-focused-successor-d2dd2926617a40e3a35129689c6065f1/test.log
+Root35304 full standard+build LIVE; logs under
+D:/BioLens-Verification-Archive/node/p2-combined-standard-0335eb2efe2c413f9322ec73b1c3d102.
+No whole-suite/build/clean-commit/native result is inferred yet. Critical path
+has advanced to root's integrated verification; source owners should hold the
+tested source stable. Next actual checkpoint: terminal suite/build, finalcommit,
+complete asset count and clean-build identity, then focused21 preflight/GO.
+
+Material checkpoint — integrated verification terminal; final source committed
+-------------------------------------------------------------------------
+Root35304 CLOSED0:2560PASS0FAIL/37844.4735ms and build9.90s PRECOMMIT.
+Actual dist contains17 files: the prospective quiet asset-count caveat does not
+require a schema/count change for THIS build. Complete per-file pins still must
+come from the ensuing matching clean committed build, not the earlier inventory.
+Source/evidence7files committed/pushed f2e69ae on completion-intent branch.
+Next root-owned steps: clean committed build -> fresh focused21/full695173
+discovery+preflight -> original21 GO/terminal audit. Preserve original55726 and
+P2 null failures. No native21/quiet/human/scientific PASS follows from2560 units.
+Source owners should not add another UI change while this acceptance boundary
+is being frozen. Generic quiet pure-policy verification remains a separate
+root-serialized prerequisite before later final-source performance metadata/GO.
+
+Material checkpoint — clean committed build; preparation only active
+------------------------------------------------------------------
+Root confirms f2e69ae0efc730aff1c8b462a2e7aeffd89b08a6 clean committed build
+PASS12.68s, actual17files. Existing log:
+D:/BioLens-Verification-Archive/node/f2e69ae-clean-build-4575fd76cf234bd7872b7465879957c3/build.log
+Fresh focused21 PREP51253 LIVE; capture computation-intent21-f2e69ae-v1,
+log D:/BioLens-Verification-Archive/audits/f2e69ae-focused21-prepare-66624d27cf454f94b3a8f7d01c265c67/prepare.log.
+No GO or browser outcome yet. Next deliverable is independent exact plan/source/
+17asset/full695173/selected21 preflight and separate GO authority. Functional
+profile uses its original declared defaultACK/SwiftShader/traceON settings;
+it is not a substitute for the later all8OFF/nativeGPU/compactACK quiet gate.
+
+Material checkpoint — exact preflight passed, original successor GO active
+------------------------------------------------------------------------
+Read root-authored computation-intent21-f2e69ae-preflight-20261020.txt:
+PREP51253 CLOSED0, actual695cases173files/selected21/source2687/dist17,
+preparation receipt exit0/remainingOwned[]/ports0/reportingFailureCount0 and
+observed environment restoration. Independent preflight CLOSED0, integrity/
+identity/discovery PASS,51114176accounted read bytes. Exact reviewed plan SHA:
+11a572954a91b8fdc1a525048d53d633ca2ed3dafc0af9321dd6e72c6456a24a.
+Original GO65379 LIVE; no retry or functional PASS yet. Capture remains
+computation-intent21-f2e69ae-v1; final runtime/attempt/traceCRC/cleanup audit
+must follow terminal. Preflight is not browser/latency/scientific acceptance.
+
+Material checkpoint — actual browser launch and parallel science-source output
+--------------------------------------------------------------------------
+Root confirms original65379 actually launched browser pid31676, ownershipSamples11,
+not terminal. Committed closure recheck completed, same f2e/21/profile/capture.
+The independent canonical51 driver author has frozen nine synthetic cases,
+pending root execution AFTER this GO is terminal/clean. This is useful genuine
+parallel source progress, not a simultaneous scientific job: no data intake,
+cohort acceptance, production change, new specification draft or scientific GO.
+Next deliverables: native21 terminal/audit, then root-selected serial ordering
+of canonical51 pure verification, integration and final quiet prerequisites.
+
+Quiet-measurement concurrency refinement: before actual quiet40 GO, request an
+explicit measurement hold for source reviewers too. Reviewer can remain active
+with wait/message-only cadence, suspending even PowerShell source/metadata polls
+until terminal so reviewer child-process IO does not compete with first keys.
+This is a precaution, not attribution of prior latency failures to agents, and
+does not alter first sample/workload/thresholds. Ordinary functional21 permits
+light source-only review; root decides the stronger quiet resource boundary.
+
+Material checkpoint — secondary native fixture failure, original still live
+-------------------------------------------------------------------------
+Root reports all four new cases in original65379 now stop at an idle-name
+disabled expectation while actual button is correctly disabled with its busy
+label. Inherited cases are still running: do not invent final counts/cleanup.
+This is a SECOND distinct fixture barrier uncovered after the exact ACK repair,
+not evidence the first fix passed every later assertion or a new product bug.
+Preserve original failures and final audit. Root approves one TEST-ONLY successor
+using stable run-control identity with exact idle/busy label assertions; keep
+the actual disabled/enabled and scientific/no-duplicate assertions intact.
+No timeout/deadline/gate changes. Root chooses fresh reviewed successor after
+original terminal/cleanup; no retry of current attempt.
+
+Root agrees future quiet40 hold applies to BOTH reviewers and the other author:
+wait/message-only, no shell/metadata polling during first-key measurement.
+Review roles remain active while waiting; no prior-failure causality is claimed.
+
+Material checkpoint — original f2e focused21 failed, audit preserved
+------------------------------------------------------------------
+Root reports original65379 CLOSED1:17PASS4FAIL/253558.906ms. Independent final
+audit integrity/source2687/dist17/identities/attempts/all21traceCRCs/recorded
+cleanup PASS, functionalfalse/launcherfalse. Actual0owned/0ports/reporterrors0,
+environment restored. Accountedread678186961bytes/expanded187469608/entries3428.
+Audit: D:/BioLens-Verification-Archive/audits/f2e69ae-focused21-final-5b5f18893c834118892bdc95efa742ae/audit.log
+All four new cases retain the busy/idle locator failures; no full-green claim.
+
+Root queue now: serialized canonical51 PURE tests while the separate author
+patches only fixture control identity/count1/exact idle+busy labels, preserving
+disabled checks/exactACK/deadlines/scientific assertions. This is real safe
+parallelism: one controlled execution lane plus non-overlapping source edits.
+Then root reviews/commits/builds and runs a fresh successor, not this attempt
+again. No production fix or additional native case is inferred. A test-only
+commit/build stamp is not a different measured app for quiet no-reroll purposes;
+the later one quiet run must use actual measured-source identity and root GO.
+
+Source monitor delta: completion branch now1cdb74f907eb389c100fff9b3717e5253b514500.
+Read computation-intent-busy-locator-successor-checkpoint-20261020.txt and case:
+run is panel-scoped button.run-solver/count1; exact idle names before/after,
+disabled plus exact Solving…/Running research model… during held-summary phase.
+HTTP ACK, selected-B export, no-extra-POST, exact original events/ledger/DNA and
+atomic restart assertions remain. No production/science/census/deadline change.
+This commits the approved fixture correction, not a native or build PASS.
+
+Material checkpoint — successor clean build and first bounded canonical intake
+-------------------------------------------------------------------------
+Root confirms1cdb74f clean committed build PASS10.65s/17files:
+D:/BioLens-Verification-Archive/node/1cdb74f-clean-build-aac4917982964b9990d1826ba6e71e02/build.log
+Fresh PREP13914 LIVE, no GO yet:
+D:/BioLens-Verification-Archive/audits/1cdb74f-focused21-prepare-c2de6dbf41874e9c85b0babee331b5d0/prepare.log
+Normal terminal/successor evidence note committed8d5056c.
+
+Science-source progress is now concrete but narrow: canonical51 pure9PASS/0.050s,
+then root's authorized bounded local prefix inspection found one complete GT
+row/all51 requested IDs present/missing[]. Source flags ALL FALSE; no authority/
+eligibility/model approval. Pure log:
+D:/BioLens-Verification-Archive/audits/hgdp-canonical51-pure-2136fc10cc2346518cecd915a9b1e5f4/test.log
+Technical receipt SHA54d495c3b3d3fece7a65fd8e83ccbea72db4c16437e29d0a736906130fb92646:
+D:/BioLens-Verification-Archive/audits/hgdp-canonical51-first-gt-d41f7d0e53cf4271940c7c80e19eaef8/inspection.json
+Sourceafe9764 merged normal96266c2. Reviewer did NOT read genotype content or
+run this inspection. Header/one-row presence is not whole-VCF coverage, donor
+independence/relatedness, verified build/allele/calling/permissions, accepted
+cohort or calibrated ancestry. Next science deliverable remains explicit review
+of which gates this bounded receipt actually discharges, then separately
+authorized source/cohort proof — not an inferred fitting/CAL/TEST launch.
+
+Independent source checkpoint read (not genotype data): canonical51-retained-
+prefix-checkpoint-20261020.txt confirms exact62-row SHA-bound candidate metadata
+and51 literal IDs, no inferred aliases. The retained first chr22 row is FILTER
+AC0, not an informative marker-aligned panel. Explicit unresolved flags are
+donorIdentitiesVerified/eligibilityAssessed/fitApproved/sourceAssemblyVerified/
+scientificAcceptance=false. Native TEST1 shortage and mapping/license HOLD still
+remain. Hence the next scientifically meaningful deliverable is donor/cohort/
+authority closure or a predeclared valid new universe, not more first-row parser
+features or interpreting51 source-present IDs as51 independent eligible donors.
+
+Root-aligned next science action is now concrete: AFTER current serialized
+prep/GO is terminal, read the already pinned interpretation’s relatedSamples
+and technicalMetadata, cross-check retained IGSR typed relationships/BioSample
+IDs, and preserve every positive relationship edge even when its other endpoint
+is outside the current candidate list. Metadata absence is not independence;
+do not manually move TRAIN/CAL/TEST members or treat a missing field as a
+negative relationship. Source schema/plan review may proceed without data IO;
+the actual retained-metadata read remains root-owned and separately scheduled.
+This queued read is not genotype/network execution or automatic cohort approval.
+Root current acceptance matrix latest superseding deltas committed/pushed
+ee15f06, recording2560units/f2e failure/1cdb preparation/all51-presence limitation;
+the earlier documentary “pending” mismatch is now addressed at the latest layer.
+
+Material checkpoint — successor prepared; independent preflight still running
+-------------------------------------------------------------------------
+Root confirms PREP13914 CLOSED0: actual695cases173files/selected21,
+source2688/dist17, preparation receipt0owned/0ports/0reporterrors and environment
+restored. Exact plan SHA48b4bf80d4c7d8bcf8c31195c34a7280019e365b4364ee09cd87f88a15cf17a2.
+Independent preflight42050 LIVE, NOT PASS; no GO or new browser result yet.
+Current root matrix also clarifies retained f2e cases completed phase0 exactACK/
+newer-B guards, then failed phase1 idle locator. Later phase1 remains unproven;
+this partial progress never changes the original17PASS4FAIL case verdict.
+
+Material checkpoint — successor preflight passed; approved GO in source checks
+-------------------------------------------------------------------------
+Root reports42050 CLOSED0 PASS:source2688/dist17/identity+discovery,
+51117334accounted read bytes. Audit:
+D:/BioLens-Verification-Archive/audits/1cdb74f-focused21-preflight-b67e034e060a47ab842cfe163d21b73c/audit.log
+Exact plan48b4… approved; original GO31623 now LIVE in source-closure phase,
+not yet a browser outcome. Log:
+D:/BioLens-Verification-Archive/audits/1cdb74f-focused21-go-8fdff5d9e36a4a3d97464a73bd6b6a67/go.log
+Normal checkpoint committeddedc5c1. Maintain frozen source/no parallel runtime;
+root will report actual browser launch, terminal case verdicts and final audit.
