@@ -47,3 +47,20 @@ eligible donors; no manual CAL->TEST transfers or subset hunting. Original
 Native TRAIN10/CAL9/TEST1 failure remains unchanged. Mapping/license, assembly/
 allele/callability, rights, original TEST minimum and calibration gates remain.
 No fit, scientific acceptance or ancestry-percentage validation granted.
+
+Primary-source semantics follow-up (ROOT web read, not dataset acquisition):
+https://gnomad.broadinstitute.org/news/2021-10-gnomad-v3-1-2-minor-release/
+The22October2021 release explanation distinguishes recorded pairwise kinship
+from samples removed when constructing the frequency-estimation subset. Its
+within-subset procedure uses kinship>0.05 and independent-set pruning. Thus a
+retained sample may have reported related partners; related=false is not a
+claim that no pairwise relationship exists. This threshold describes upstream
+metadata production, NOT an adopted BioLens cutoff or cohort/split approval.
+
+Current upstream implementation also assigns related using membership in the
+samples-to-drop table and retains related_samples separately:
+https://raw.githubusercontent.com/broadinstitute/gnomad_qc/main/gnomad_qc/v3/create_release/create_hgdp_tgp_subset.py
+Current main is mutable, not an immutable historic execution/source-byte pin.
+Neither web source certifies the retained TSV generation, complete cross-source
+closure, absent relationships, genotype QC, source rights or scientific fitness.
+No production UI consumes these raw fields (root rg shared/src found no uses).

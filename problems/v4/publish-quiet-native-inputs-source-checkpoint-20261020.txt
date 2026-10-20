@@ -1,0 +1,31 @@
+SOURCE-ONLY / UNRUN
+
+New reusable publisher imports the existing generic quiet runner and reuses its
+runtime/source policy, complete17 inventory validator, HTML role verification,
+expectation and plan validators. It does not launch discovery, builds, tests,
+browser, benchmark or dataset work and does not edit any authority.
+
+Caller must supply exact candidate HEAD, full discovery dimensions, existing
+discovery and existing raw build-log paths plus independently expected SHA256s.
+Numeric terminal Vite success output is checked in UTF8/UTF16; this is content
+validation, NOT proof of process exit or consent. Root separately observed the
+1cdb clean-build command CLOSED0, 10.65s, retained at:
+D:/BioLens-Verification-Archive/node/1cdb74f-clean-build-aac4917982964b9990d1826ba6e71e02/build.log
+No receipt was invented or modified. No candidate duration/path is hardcoded.
+
+Publication is fresh/exclusive under the verification archive and contains only
+inventory.json + plan.json, with the original five-source launcher closure.
+Actual complete17 assets, unique roles, actual HTML references, original embedded
+WASM and original license pins are checked; source and bytes are rechecked before
+publication. Partial publication is retained, never overwritten or silently reused.
+
+Eight synthetic authored unittest cases are UNRUN. They mock runtime/git/source
+operations and generate only local fixture bytes, not actual measurement data.
+No execution/authority granted by the resulting metadata; all root authority
+fields, original native40 ordering and schema100/quiet gates remain unchanged.
+
+Subsequent ROOT verification: fully read source/tests/checkpoint. Actual eight
+synthetic tests PASS0.686s/exit0, no retained dataset or browser work:
+D:/BioLens-Verification-Archive/audits/quiet-publisher-pure-547f71437e774dfbb903b0dca63af26e/test.log
+Fresh D: TEMP/TMP finally restored. Independent reviewer source verdict pending;
+no actual metadata publication, preparation, GO or latency result yet.
