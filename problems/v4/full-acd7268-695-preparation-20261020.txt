@@ -195,3 +195,15 @@ the explicitly opted-in global expansion. Actual logs:
 D:/BioLens-Verification-Archive/audits/approved5-test-audit-full-census-file-metered-3003e8d77d5844a29e7b443832c16e88/test.log
 D:/BioLens-Verification-Archive/audits/approved5-test-audit-full-census-metered-a6873f26bf7943eab333df7ae4d0f281/test.log
 D:/BioLens-Verification-Archive/audits/approved5-test-audit-full-census-c956c3646b104e5291cf8239c1074682/test.log
+
+Separate explicitly approved audit63111 TERMINAL1: integrityPASS, source2722/
+dist17/allDiscoveryAndPartitions/full695identities+attempts/all695traceCRCs/
+all30launched/recordedcleanupPASS. Functionalfalse with EXACT12failed cases,
+reportErrors[] and launcherfalse; correct nonzero outcome retained. Mode
+exact-metered-file-v1, expandedBudget5368709120/approvaltrue; actualexpanded
+4421602464/read7052873858/entries69057 inclZIP67522. Original8GiBread and
+allothercaps retained, fresh D: TEMP/TMP restored. Actual separate audit:
+D:/BioLens-Verification-Archive/audits/full695-approved5-final-694d55dfc6c841909748d0a3f8ba1c73/run.log
+This establishes complete retained integrity under user-approved5GiB only;
+it does NOT replace original4GiB rejection or close functional/proxy/native/
+scientific/provider/human gates. Next candidate57a5651 prep42888 remainsLIVE.
