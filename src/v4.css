@@ -157,12 +157,15 @@
  .studio-app.spec2-app .chromosome-metadata-status button { min-height:28px; flex-shrink:0; }
  .chromosome-metadata-badge { max-width:80px; }
 }
-.studio-app > .highlight-status-host { flex:0 0 auto; min-width:0; max-height:max(60px,min(180px,30dvh)); }
-.studio-app > .highlight-status-host:empty { display:none; }
-/* Only this explicit nonmodal portal is in App flow, outside canvas chrome.
+.studio-app > .highlight-status-host { --highlight-status-budget:max(60px,min(180px,30dvh)); flex:0 0 var(--highlight-status-budget); height:var(--highlight-status-budget); min-width:0; overflow:hidden; }
+.studio-app > .highlight-status-host:empty:not([data-highlight-tool-active="true"]) { display:none; }
+.studio-app > .highlight-status-host:empty[data-highlight-tool-active="true"]::before { content:"Highlight interval: drag across DNA. Hold right button to pan; wheel to zoom."; display:block; padding:8px 10px; color:#ffe58a; font-size:12px; }
+/* Reserve the same budget on tool selection, before any contact. Status text,
+   actions, completion and tool exit with retained status never resize the scene.
+   Only this explicit nonmodal portal is in App flow, outside canvas chrome.
    Neutralize Drei's projected outer wrapper, not other scene HTML or z-layers. */
 .highlight-status-host > .highlight-status-portal { display:block!important; position:static!important; inset:auto!important; transform:none!important; width:100%!important; height:auto!important; z-index:auto!important; pointer-events:none; }
 .highlight-status-host .highlight-status-tray { display:flex; flex-direction:column; box-sizing:border-box; min-width:0; max-height:max(60px,min(180px,30dvh)); padding:4px 10px; background:#252a30; color:#ffe58a; border:1px solid #786947; pointer-events:auto; overflow:hidden; }
 .highlight-status-tray .highlight-status-body { min-height:0; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; }
-.highlight-status-tray .highlight-status-actions { display:flex; flex-wrap:wrap; gap:4px; flex:0 0 auto; }
-.highlight-status-tray .highlight-status-actions button { min-height:44px; margin:0; }
+.highlight-status-tray .highlight-status-actions { display:flex; flex-wrap:nowrap; gap:4px; flex:0 0 auto; }
+.highlight-status-tray .highlight-status-actions button { flex:1 1 0; min-width:44px; min-height:44px; margin:0; white-space:normal; overflow-wrap:anywhere; }

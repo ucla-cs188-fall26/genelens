@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {examples} from '../shared/examples.js';
 import {createAnalysisRun,finishRemoteAnalysisRun,inputHash} from '../shared/analysis-run.js';
+import {testAF3ProviderConfiguration,testAF3Capabilities} from '../tests/helpers/alphafold-provider-fixture.js';
 async function json(response){expect(response.ok(),await response.text()).toBeTruthy();return response.json();}
 
 for(const layout of ['studio','immersive'])test(`${layout}: live viewer tool inspection preserves drafts and results without mutation POSTs`,async({page,browser,baseURL})=>{
@@ -20,7 +21,8 @@ for(const layout of ['studio','immersive'])test(`${layout}: live viewer tool ins
    localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));
    const save=(panel,field,value)=>localStorage.setItem('biolens:tool-draft:v1:'+JSON.stringify([id,panel,field]),JSON.stringify({version:1,value}));save('optimization','kind','ancestry');save('optimization:tool:ancestry','input',raw);save('optimization','ownership:ancestry',{dataset:true});
   },{user:user.id,id:work.id,layout,raw});
-  await client.route('**/api/alphafold/config',route=>route.fulfill({json:{configured:true,cancellationSupported:true,providerIdentity:'viewer-readonly-fixture'}}));
+  const capabilities=testAF3Capabilities();capabilities.cancellation.supported=true;
+  await client.route('**/api/alphafold/config',route=>route.fulfill({json:{...testAF3ProviderConfiguration('viewer-readonly-fixture',capabilities),cancellationSupported:true,legacyCancellationSupported:true}}));
   await client.route('**/api/alphafold/database/P04637',route=>route.fulfill({json:[{entryId:'AF-P04637-F1',accession:'P04637',uniprotAccession:'P04637',uniprotDescription:'Viewer public lookup',uniprotStart:1,uniprotEnd:2,latestVersion:6,cifUrl:'https://alphafold.ebi.ac.uk/files/AF-P04637-F1-model_v6.cif'}]}));
   await client.route('**/api/alphafold/database/P04637/structure?*',route=>route.fulfill({json:{coordinateMap:{status:'unavailable',reason:'Fixture has no coordinates',chains:[],provenance:{sha256:'fixture',fetchedAt:'2026-10-13T00:00:00Z'}}}}));
   const posts=[],errors=[];client.on('request',request=>{if(request.method()==='POST')posts.push(new URL(request.url()).pathname);});client.on('pageerror',error=>errors.push(error.message));

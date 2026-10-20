@@ -6,13 +6,16 @@ import {sequenceRevision} from '../shared/coordinate-model.js';
 import {initialState,applyAction} from '../shared/model.js';
 import {optimizationExecutionContext} from '../shared/optimization-source.js';
 import {readFileSync} from 'node:fs';
+import {testAF3Capabilities,testAF3ProviderConfiguration} from './helpers/alphafold-provider-fixture.js';
+import {prepareAF3ProviderSubmission} from '../server/alphafold-submission-preparation.js';
 function fixture({providerError=null}={}){
-  const workspace={id:crypto.randomUUID(),owner:'u',members:['u'],state:{sequence:'ATG'}},calls=[];let backend='original',saved;
-  const service=createAutomaticPolicyService({getUser:id=>id==='u'?{id}:null,config:()=>({configured:true,providerIdentity:backend}),submitAlphaFold:async(w,body,userId)=>{calls.push({body,userId});if(providerError)throw providerError;return {id:'af-job',status:'queued'};},train:async(w,user,input)=>{calls.push({input,user});return {id:'training-job',status:'loading'};},validateTraining:input=>{if(!input.pairs?.length)throw new Error('pairs missing');},
+  const workspace={id:crypto.randomUUID(),owner:'u',members:['u'],state:{sequence:'ATG'}},calls=[];let backend='original',declaration=testAF3Capabilities(),saved;
+  const service=createAutomaticPolicyService({getUser:id=>id==='u'?{id}:null,config:()=>testAF3ProviderConfiguration(backend,declaration),submitAlphaFold:async(w,body,userId)=>{calls.push({body,userId});if(providerError)throw providerError;return {id:'af-job',status:'queued'};},train:async(w,user,input)=>{calls.push({input,user});return {id:'training-job',status:'loading'};},validateTraining:input=>{if(!input.pairs?.length)throw new Error('pairs missing');},
     submitProtein:async(w,body,userId)=>{calls.push({body,userId});return {id:'blast-job',status:'queued'};},solve:async(kind,input)=>{calls.push({kind,input});return {candidate:'ATG'};},research:async(kind,input,context)=>{calls.push({kind,input,context});return {status:'completed',report:'saved'};},generate:async(w,user,model,input)=>{calls.push({model,input});return {sequence:'AAA'};},validateGeneration:(model,input)=>{if(model.status!=='complete'||!input.function)throw new Error('Invalid generation input');},persist:async()=>{saved=structuredClone(workspace);}});
-  const input={input:{name:'Prepared',type:'protein',sequence:'MKL',seed:1,partners:[]},providerIdentity:'original'};
+  const configured=testAF3ProviderConfiguration(backend,declaration),input={input:{name:'Prepared',type:'protein',sequence:'MKL',seed:1,partners:[]},providerIdentity:configured.providerIdentity,providerContractHash:configured.providerContractHash};
+  const providerSnapshot=prepareAF3ProviderSubmission(input.input,configured,input,Date.now()).providerContract;
   const body={mode:'automatic-exact-once',action:'alphafold3',provider:'configured-af3',name:'Pinned one shot',input,inputHash:computationInputHash(input),consent:true,confirmAutomatic:true,expiresAt:Date.now()+60000};
-  return {workspace,service,calls,body,setBackend:value=>backend=value,get saved(){return saved;}};
+  return {workspace,service,calls,body,providerSnapshot,setBackend:value=>backend=value,setCapabilities:value=>declaration=value,get saved(){return saved;}};
 }
 test('automatic route requires explicit consent, executes once off-panel, lists bounded summaries and preserves DNA',async()=>{
   const f=fixture(),app=express();app.use(express.json());
@@ -31,7 +34,7 @@ test('automatic route requires explicit consent, executes once off-panel, lists 
 });
 test('recovery checks current membership and original provider before dispatch, never retries rejected work',async()=>{
   for(const reason of ['membership','provider']){
-    const f=fixture();await armAutomaticPolicy({workspace:f.workspace,userId:'u',body:f.body,persist:async()=>{}});
+    const f=fixture();await armAutomaticPolicy({workspace:f.workspace,userId:'u',body:{...f.body,context:{automaticProviderContract:f.providerSnapshot}},persist:async()=>{}});
     if(reason==='membership')f.workspace.members=[];else f.setBackend('different');
     await f.service.recover(f.workspace);assert.equal(f.calls.length,0);assert.equal(f.workspace.computationPolicies[0].activation.status,'failed');await f.service.recover(f.workspace);assert.equal(f.calls.length,0);
   }
@@ -44,6 +47,31 @@ test('provider-called 503 is not marked as a pre-dispatch validation failure',as
   assert.equal(f.workspace.computationRuns[0].status,'unknown');
   assert.equal(f.workspace.computationPolicies[0].activation.status,'needs-reconciliation');
   await f.service.recover(f.workspace);assert.equal(f.calls.length,1);
+});
+
+test('AF3 automatic activations snapshot server declaration and forward the exact original provider contract',async()=>{
+ const f=fixture();const policy=await f.service.arm(f.workspace,'u',{...f.body,context:{automaticProviderContract:{manifest:'untrusted client context'}}});
+ const captured=structuredClone(policy.activation.context.automaticProviderContract);
+ assert.equal(captured.providerContractHash,f.body.input.providerContractHash);assert.equal(captured.manifest.model.version,null);assert.equal(captured.manifest.modelVersionStatus,'unknown');
+ await f.service.wait();assert.equal(f.calls.length,1);assert.equal(f.calls[0].body.providerIdentity,f.body.input.providerIdentity);assert.equal(f.calls[0].body.providerContractHash,f.body.input.providerContractHash);
+ assert.deepEqual(f.workspace.computationRuns[0].context.automaticProviderContract,captured);
+});
+
+test('changed same-endpoint declarations and malformed original provider provenance never dispatch automatic AF3',async()=>{
+ for(const kind of ['model','limits','unverified','recorded-manifest','missing-record']){
+  const f=fixture(),policy=await f.service.arm(f.workspace,'u',f.body);
+  if(kind==='recorded-manifest')policy.activation.context.automaticProviderContract.manifest.model.name='tampered';
+  else if(kind==='missing-record')delete policy.activation.context.automaticProviderContract;
+  else{const changed=testAF3Capabilities();if(kind==='model'){changed.model.version='next';changed.modelVersionStatus='declared';}if(kind==='limits')changed.limits.maxChains=1;if(kind==='unverified')changed.declaration.accessAndLicense='unverified';f.setCapabilities(changed);}
+  await f.service.wait();assert.equal(f.calls.length,0);assert.equal(policy.activation.status,'failed');assert.equal(f.workspace.computationRuns[0].status,'failed');
+  await f.service.recover(f.workspace);assert.equal(f.calls.length,0);
+ }
+});
+
+test('unversioned legacy AF3 activation inputs are rejected before arming or provider submission',async()=>{
+ const f=fixture(),input={input:f.body.input.input,providerIdentity:f.body.input.providerIdentity};
+ await assert.rejects(f.service.arm(f.workspace,'u',{...f.body,input,inputHash:computationInputHash(input)}),error=>error.status===409);
+ assert.equal(f.workspace.computationPolicies,undefined);assert.equal(f.calls.length,0);
 });
 test('armed training recovers immutable prepared examples independent of current document',async()=>{
   const f=fixture(),input={pairs:[{function:'example',dna:'ATG'}]};

@@ -5,6 +5,22 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+2026-10-20 integration branch feature/v4-provider-contract-followthrough:
+2fb844f implements actual AF3 declarations, server-owned provider contracts,
+manual/automatic exact-input authorization and original-job reconciliation;
+personalized tutorial guidance; Highlight-tool pre-contact tray reservation.
+e4f9c94 documents operator setup/migration. ALL new runtime verification is
+pending. Source implementation is not acceptance. Original frozen f916984 full
+run session22889 is still LIVE: completed partitions01–24 record533PASS2FAIL,
+0skip; partition25 live. The two actual genome-highlight failures in partition11
+remain retained and are not superseded by an untested proposed layout fix.
+See provider-contract-integration-checkpoint-20261020.txt and
+highlight-tool-reservation-checkpoint-20261020.txt. The original current branch
+also has an inert exact IGSR reader with15authored/unrun tests (39e3d3c), not
+present in this separate checkout and not accepted scientific ancestry evidence.
+No current full-census, native-performance, human/physical, actual ancestry
+calibration or real-provider inference completion is claimed by these commits.
+
 Runtime f916984 pushed. Actual production browser first-character checks 2/2
 PASS (Studio and Immersive), retries0, 5.4s. Found and repaired actual startup
 hook-order crash and stale-window caret consumption; original failed captures

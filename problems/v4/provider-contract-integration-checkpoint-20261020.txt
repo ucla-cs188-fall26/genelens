@@ -1,0 +1,48 @@
+Separate worktree SOURCE CHECKPOINT -- ALL NEW VERIFICATION PENDING
+Branch feature/v4-provider-contract-followthrough; base 7fcb340.
+Original full-f916984 browser session22889 continues independently in its
+frozen D: snapshot. Original runtime source/dependencies/dist remain unchanged.
+No tests/build/browser/network/scientific job executed from this worktree.
+
+Actual application integration (not merely an inert patch):
+- Browser-portable capability schema/normalizer/native validator; Node-only
+  crypto facade reexports the SAME validation functions. Shared module has no
+  dependencies. Server canonical hashes unchanged; UTF8 size counts remain exact.
+- Configured endpoint distinct from submission readiness. New explicit operator
+  declaration required; unknown model version remains unknown. Offline native
+  JSON and original-job reconciliation remain available without new readiness.
+- Exact caller provider contract binds manual and automatic inputs. Original
+  legacy/new duplicate envelopes reconcile before consulting current config;
+  unknown/reserved duplicates cannot dispatch another prediction.
+- Server-owned run/activation provenance; immutable job contract captured before
+  persistence and HTTP. Configuration rechecked after durable awaits. Generic
+  native input/hash/wire semantics unchanged. Known local refusals preserve the
+  existing private pre-dispatch boundary; ambiguous outcomes retain identities.
+- Replay allowlist and archive tests retain original provider snapshots without
+  backfilling today's declaration. Legacy polling/cancel paths remain separate;
+  new-contract cancellation requires original/current declared support.
+- AF3 UI declaration/limits/status, same manual+policy envelope, consent/policy
+  retirement including ABA, shared input qualification, recorded-only export,
+  defensive malformed metadata rendering, no automatic submission.
+- Actual skill guidance integration: same stable tutorial IDs/version/setup,
+  concise safety-bearing expert leads and optional original details outside the
+  polite live region. Beginner and unmodified recovery steps remain unchanged.
+
+Original full run identified two actual genome highlight failures in partition11.
+Static traces show tray reflow moves the viewport during the native drag, not
+centromere or save truncation. This worktree reserves bounded tray space when
+Highlight is chosen BEFORE contact. Native declarations retain original targets
+and expected [10,30], adding viewport/projection stability checks. No endpoint
+recomputation to hide the product bug. See highlight-tool-reservation-checkpoint.
+
+Authored/migrated production-import Node/mounted and browser assertions are
+UNRUN. Existing positive browser fixtures now declare real-shaped generated
+capabilities and exact caller contracts; no new browser test declarations were
+intended, but actual discovery remains required. No real provider inference,
+license acceptance, ancestry fitting or calibration is established.
+
+Next: wait SAME original22889 until authoritative terminal/cleanup; complete
+archived independent full report/trace audit (known functional failures retained).
+Then serialized focused tests, standard tests, build and targeted native guards
+for this integrated source. Repair actual failures before merging/cherry-picking
+to the main v4 work branch. Do not treat this checkpoint commit as acceptance.

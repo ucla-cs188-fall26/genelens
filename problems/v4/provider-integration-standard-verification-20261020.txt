@@ -1,0 +1,25 @@
+Integration standard test verification — 2026-10-20
+
+Actual standard npm test:2385PASS0FAIL,0skip/cancel/todo,29710.8099ms.
+D:/BioLens-Verification-Archive/node/provider-integration-full-3a1ecfa12fe94dc5997219e399684cc0/test.log
+Root serialized; fresh archived TEMP/TMP; original explicit Python; environment
+restored. Prior original full failure retained:2369PASS9FAIL2378attempts,
+provider-integration-full-10bacbdd7b104e24869c4a52fc3f0410/test.log.
+Targeted repair closure33PASS347.4965ms:
+provider-full-repairs-545436b65213451298bf7d33c37966ca/test.log.
+All paths above are under D:/BioLens-Verification-Archive/node/.
+
+Repairs preserve assertions and production admission semantics:
+- Four source-mounted tests normalize CRLF only before unchanged extraction.
+- Three AF3 positive test files now declare generated capabilities/exact hashes,
+  retaining disk-failure/no-dispatch, transport-unknown, shutdown and input400.
+- Byte-pinned gnomAD parser restored LF only after confirming those bytes equal
+  the EXISTING reviewed SHA b9d024617e24db88cc190a611dbfc0c5936a34d5325b98365895d272e9ec5a24.
+  New -text rule preserves that exact identity on Windows. No authority/pin was
+  replaced to accept transformed bytes.
+Expanded successful count includes mounted cases that earlier failed to load;
+it does not mean scientific scope/thresholds were relaxed.
+
+Build and current native guards still pending at this checkpoint. Standard Node
+pass alone does not close original668/6 browser failures, full successor browser
+acceptance, strict native latency, scientific calibration or real AF3 inference.

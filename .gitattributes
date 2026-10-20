@@ -21,3 +21,5 @@ problems/v4/ancestry-mixture/supervise-standard-json-v2.ps1 -text
 problems/v4/ancestry-mixture/supervisor-trivia-refactor-before-20261020.ps1.txt -text
 problems/v4/ancestry-mixture/supervisor-trivia-refactor-after-20261020.ps1.txt -text
 problems/v4/ancestry-mixture/supervisor-internal-refactor-before-admission-20261020.ps1.txt -text
+# Preserve the reviewed parser's existing raw SHA on Windows checkouts.
+problems/v4/ancestry-mixture/parse-gnomad-nested-metadata.mjs -text

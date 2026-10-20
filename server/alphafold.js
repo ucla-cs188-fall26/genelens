@@ -2,7 +2,8 @@ import crypto from "node:crypto";
 import {markPreDispatchRejection} from './execution-rejection.js';
 import { jobInputHash } from './job-history.js';
 import {observeProviderReplay} from './provider-replay.js';
-import { buildAlphaFold3 } from "../shared/alphafold.js";
+import {readAF3ProviderDeclaration} from './alphafold-provider-readiness.js';
+import {prepareAF3ProviderSubmission,revalidateAF3ProviderSubmission} from './alphafold-submission-preparation.js';
 
 const cache = new Map();
 const terminal = new Set(["completed", "failed", "cancelled"]);
@@ -23,7 +24,9 @@ function endpoint() {
 }
 export function alphaFoldConfig() {
   const base=endpoint();
-  return { configured: Boolean(base), providerIdentity: base ? crypto.createHash('sha256').update(base).digest('hex') : null, cancellationSupported:process.env.BIOLENS_AF3_CANCEL_SUPPORTED==='true', cancellationContract:'POST /jobs/{original-provider-id}/cancel; response uses normal job status', adapter: "alphafold3-job-adapter", consentRequired: true, database: "AlphaFold Protein Structure Database", pollIntervalMs: 5000 };
+  const providerIdentity=base ? crypto.createHash('sha256').update(base).digest('hex') : null;
+  const declaration=readAF3ProviderDeclaration({providerIdentity,capabilitiesText:process.env.BIOLENS_AF3_CAPABILITIES});
+  return { configured: Boolean(base), providerIdentity, ...declaration, cancellationSupported:declaration.manifest?.cancellation.supported===true, legacyCancellationSupported:process.env.BIOLENS_AF3_CANCEL_SUPPORTED==='true', cancellationContract:'POST /jobs/{original-provider-id}/cancel; response uses normal job status', adapter: "alphafold3-job-adapter", consentRequired: true, database: "AlphaFold Protein Structure Database", pollIntervalMs: 5000 };
 }
 async function jsonRequest(url, options = {}, fetcher = fetch) {
   let response;
@@ -69,21 +72,22 @@ function adapterStatus(result) {
   return result.status;
 }
 export async function submitAlphaFoldJob(workspace, body, userId, persist, fetcher = fetch) {
-  let base,input,job;
+  let base,input,job,prepared;
   try {
   if (body?.consent !== true) fail("Explicit consent is required before sending sequences to the configured AlphaFold3 backend.");
   base = endpoint();
   if (!base) fail("No AlphaFold3 backend is configured. Export an input JSON instead.", 503);
-  try { input=buildAlphaFold3(body.input); }
-  catch(error){fail(error.message,400);}
+  prepared=prepareAF3ProviderSubmission(body.input,alphaFoldConfig(),{providerIdentity:body.providerIdentity,providerContractHash:body.providerContractHash},Date.now());
+  input=prepared.input;
   workspace.alphafoldJobs ||= [];
   if (workspace.alphafoldJobs.filter(job => !terminal.has(job.status)).length >= 5)
     fail("Five AlphaFold3 jobs are already active in this workspace.", 429);
   if (workspace.alphafoldJobs.length >= 200) fail("This workspace has reached its 200-job history limit. Export inputs or use a new workspace.", 409);
-  job = { id: crypto.randomUUID(), status: "submitting", userId, input, backendKey: crypto.createHash("sha256").update(base).digest("hex"), createdAt: Date.now(), updatedAt: Date.now() };
+  job = { id: crypto.randomUUID(), status: "submitting", userId, input, providerContract:prepared.providerContract, backendKey: crypto.createHash("sha256").update(base).digest("hex"), createdAt: Date.now(), updatedAt: Date.now() };
   job.inputHash=jobInputHash(input); observeProviderReplay(workspace,job,{source:'submission-reservation'});
   workspace.alphafoldJobs.push(job);
   await persist();
+  revalidateAF3ProviderSubmission(prepared,alphaFoldConfig());
   } catch(error) {
     if(job){job.status='failed';job.error=error.message;job.submissionState='not-dispatched';observeProviderReplay(workspace,job,{source:'pre-dispatch-rejection'});}
     throw markPreDispatchRejection(error);
@@ -114,13 +118,30 @@ export async function cancelAlphaFoldJob(workspace,id,persist,fetcher=fetch) {
   const key=workspace.id+':'+id;
   if(cancelling.has(key))return cancelling.get(key);
   if(job.cancellation?.status==='requested'||job.cancellation?.status==='unknown')return job;
-  if(!alphaFoldConfig().cancellationSupported)fail('This adapter has not declared cancellation support. Stop refreshing does not cancel a provider job.',409);
+  const supportsCancellation=()=>job.providerContract
+    ? job.providerContract.manifest?.cancellation.supported===true && alphaFoldConfig().manifest?.cancellation.supported===true
+    : process.env.BIOLENS_AF3_CANCEL_SUPPORTED==='true';
+  if(!supportsCancellation())fail('This adapter has not declared cancellation support. Stop refreshing does not cancel a provider job.',409);
   const base=endpoint();
   if(!base||job.backendKey!==crypto.createHash('sha256').update(base).digest('hex'))fail('Restore the original AlphaFold3 backend before cancelling this job.',409);
   if(!job.remoteId||!/^[A-Za-z0-9_-]{1,200}$/.test(job.remoteId))fail('Original provider job identity is unavailable; reconcile it before cancelling.',409);
   const operation=(async()=>{
     job.cancellation={status:'requested',requestedAt:Date.now()};observeProviderReplay(workspace,job,{source:'cancellation-requested'});
     try{await persist();}catch(error){job.cancellation={status:'not-dispatched',error:error.message};observeProviderReplay(workspace,job,{source:'cancellation-persistence-error'});throw error;}
+    try{
+      if(!supportsCancellation())fail('Cancellation support changed before dispatch; no cancellation was sent.',409);
+      const currentBase=endpoint();
+      if(!currentBase||currentBase!==base)fail('Restore the original AlphaFold3 backend before cancelling this job.',409);
+    }catch(error){
+      job.cancellation={status:'not-dispatched',error:error.message};
+      observeProviderReplay(workspace,job,{source:'cancellation-pre-dispatch-rejection'});
+      try{await persist();}catch(persistenceError){
+        // No HTTP was sent, but disk may still say requested. Keep that
+        // uncertainty explicit without replacing the original refusal.
+        job.cancellation.persistenceError={status:'unconfirmed',message:persistenceError.message,at:Date.now()};
+      }
+      throw error;
+    }
     try {
       const result=await jsonRequest(base+'/jobs/'+encodeURIComponent(job.remoteId)+'/cancel',{method:'POST',headers:adapterHeaders(),body:'{}'},fetcher);
       if(result?.id&&result.id!==job.remoteId)fail('Cancellation response refers to a different provider job.',502);

@@ -21,6 +21,7 @@ test("AlphaFold database validates accessions, uses fixed origin and caches resu
 test("AF3 adapter consent, server-only credentials, job persistence and bounded validated polling", async () => {
   const oldUrl = process.env.BIOLENS_AF3_URL;
   const oldToken = process.env.BIOLENS_AF3_TOKEN;
+  const oldCapabilities = process.env.BIOLENS_AF3_CAPABILITIES;
   try {
     delete process.env.BIOLENS_AF3_URL;
     assert.equal(alphaFoldConfig().configured, false);
@@ -32,6 +33,7 @@ test("AF3 adapter consent, server-only credentials, job persistence and bounded 
     assert.throws(alphaFoldConfig, /credentials/);
     process.env.BIOLENS_AF3_URL = "http://127.0.0.1:9909/af3";
     process.env.BIOLENS_AF3_TOKEN = "secret-token";
+    process.env.BIOLENS_AF3_CAPABILITIES = JSON.stringify({schema:'biolens-af3-provider-capabilities/1',provider:{id:'fixture',name:'Generated fixture'},model:{name:'Fixture model',version:null},modelVersionStatus:'unknown',adapterVersion:'biolens-af3-http-jobs/1',input:{dialect:'alphafold3',versions:[1]},entities:['dna'],limits:{maxChains:1,maxTotalResidues:100,maxResiduesPerChain:{dna:100}},cancellation:{supported:false},declaration:{source:'Generated fixture only',reviewedAt:'2026-10-20T00:00:00.000Z',accessAndLicense:'operator-confirmed'}});
     assert.ok(!JSON.stringify(alphaFoldConfig()).includes("9909"));
     const workspace = { id: "workspace", alphafoldJobs: [] };
     let saves = 0, calls = 0;
@@ -50,7 +52,8 @@ test("AF3 adapter consent, server-only credentials, job persistence and bounded 
       assert.equal(url, "http://127.0.0.1:9909/af3/jobs/job_1");
       return Response.json({ status: "completed", results: { downloadUrl: "https://example.test/results.cif" } });
     };
-    const body = { consent: true, input: { name: "Example", type: "dna", sequence: "ACGT", seed: 1, partners: [] } };
+    const config=alphaFoldConfig();
+    const body = { consent: true, providerIdentity:config.providerIdentity,providerContractHash:config.providerContractHash,input: { name: "Example", type: "dna", sequence: "ACGT", seed: 1, partners: [] } };
     const job = await submitAlphaFoldJob(workspace, body, "user", persist, fetcher);
     assert.equal(job.status, "queued");
     assert.match(job.inputHash,/^[a-f0-9]{64}$/);
@@ -78,5 +81,6 @@ test("AF3 adapter consent, server-only credentials, job persistence and bounded 
   } finally {
     if (oldUrl === undefined) delete process.env.BIOLENS_AF3_URL; else process.env.BIOLENS_AF3_URL = oldUrl;
     if (oldToken === undefined) delete process.env.BIOLENS_AF3_TOKEN; else process.env.BIOLENS_AF3_TOKEN = oldToken;
+    if (oldCapabilities === undefined) delete process.env.BIOLENS_AF3_CAPABILITIES; else process.env.BIOLENS_AF3_CAPABILITIES = oldCapabilities;
   }
 });

@@ -128,15 +128,21 @@ export default function SceneInteraction({ state, view, controls, interactionMod
   }
   useEffect(() => {
     const canvas = gl.domElement;
-    const touches=new Map(),cancelledContacts=new Set(),ignoredContacts=new Set();let pinch=null,draining=false,cleaning=false;
+    const touches=new Map(),cancelledContacts=new Set(),ignoredContacts=new Set();let pinch=null,draining=false,cleaning=false,delegatedControl=null;
     const rememberCancelled=id=>{cancelledContacts.delete(id);cancelledContacts.add(id);while(cancelledContacts.size>32)cancelledContacts.delete(cancelledContacts.values().next().value);};
     const cleanupControl=id=>{const event=new PointerEvent('pointercancel',{pointerId:id,pointerType:'touch',bubbles:true});event.biolensControlCleanup=true;withPinchControlCleanup(controls.current,()=>canvas.dispatchEvent(event));};
+    // Only a transient contact identity is retained here. OrbitControls receives
+    // the original down/moves/up and owns all navigation mathematics.
+    const delegateControl=event=>{if(event.pointerType!=='touch'&&latest.current.interactionMode==='select'&&controls.current?.enabled)delegatedControl={pointerId:event.pointerId};};
+    const cancelDelegatedControl=()=>{const contact=delegatedControl;if(!contact)return;delegatedControl=null;const wasCleaning=cleaning;cleaning=true;try{cleanupControl(contact.pointerId);}finally{cleaning=wasCleaning;}if(controls.current)controls.current.enabled=["orbit","inspect","select",undefined].includes(latest.current.interactionMode);};
+    const delegatedUp=event=>{if(delegatedControl?.pointerId===event.pointerId&&event.buttons===0)delegatedControl=null;};
+    const delegatedMove=event=>{if(delegatedControl?.pointerId===event.pointerId&&event.buttons===0)cancelDelegatedControl();};
     const ownerKey=()=>{const d=latest.current;return JSON.stringify([d.workspaceId,d.userId,d.state.genome,d.state.chrom,d.state.start,d.state.sequenceRevision?.id,d.strand]);};
     const block=event=>{event.preventDefault();event.stopImmediatePropagation();};
     function finishPinch(){
       if(!pinch&&!draining)return;
       pinch=null;draining=false;suppressClick.current=performance.now()+500;
-      if(controls.current)controls.current.enabled=["orbit","inspect",undefined].includes(latest.current.interactionMode);
+      if(controls.current)controls.current.enabled=["orbit","inspect","select",undefined].includes(latest.current.interactionMode);
       latest.current.onGestureState?.(null);
     }
     function cancelTouches(){
@@ -296,7 +302,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       setDragRange(null);
       suppressClick.current=performance.now()+300;
       if (canvas.hasPointerCapture?.(active.pointerId)) canvas.releasePointerCapture(active.pointerId);
-      if (controls.current) controls.current.enabled = ["orbit","inspect",undefined].includes(latest.current.interactionMode);
+      if (controls.current) controls.current.enabled = ["orbit","inspect","select",undefined].includes(latest.current.interactionMode);
       latest.current.onGestureState?.(null);
       if(active.owner==='highlight'){
         if(cancel){clearTimeout(active.navigationTimer);clearHighlight('Highlight cancelled — nothing saved.');return;}
@@ -347,7 +353,8 @@ export default function SceneInteraction({ state, view, controls, interactionMod
       // Broad Ctrl picks belong to the actual chromosome/evidence renderer.
       // Highlight is enabled at every LOD, but sequence-plane mathematics is not.
       if(event.ctrlKey&&data.sceneLevel!=='sequence')return;
-      if (event.button !== 0 || event.target !== canvas) return;
+      if(event.target!==canvas)return;
+      if(event.button!==0){if(!gesture.current)delegateControl(event);return;}
       if (gesture.current) { release(undefined,true); return; }
       if(event.ctrlKey){
         // Exact framing is navigation, including readonly/history inspection.
@@ -363,7 +370,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         // A missed navigation pick must never become an authoring gesture.
         return;
       }
-      if(!data.enabled)return;
+      if(!data.enabled){delegateControl(event);return;}
       const origin=gestureOrigin();if(!origin)return;
       setReferenceRange(null);
       // Visible evidence owns its hit before the broad mathematical sequence
@@ -394,7 +401,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
         setStroke({...gesture.current});
       } else {
         const hit=target(event);
-        if(!hit)return;
+        if(!hit){delegateControl(event);return;}
         const owner=data.interactionMode==="pin"||data.interactionMode==="text"?"pin":"selection";
         gesture.current={owner,pointerId:event.pointerId,target:hit,pickPlane:hit.pickPlane,x:event.clientX,y:event.clientY,moved:false,range:{start:hit.start,end:hit.end},initialRange:data.selectedRange?{...data.selectedRange}:null,revision:data.state.sequenceRevision?.id,style:{color:data.annotationColor,width:2},sourceStart:data.state.start,highlightContext:data.interactionMode==='highlight'?sequenceHighlightContext(data.state,data.state.genome==='custom'?data.state.sequence.length:data.chromosomes.find(chromosome=>chromosome.name===data.state.chrom)?.size,data.workspaceId,hit.reference):null};
         if(owner==="pin") {setPreview(hit);data.onPinPreview?.(hit);}
@@ -471,6 +478,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     const mouseup=event=>{if(event.button===0&&gesture.current){event.stopImmediatePropagation();release();}};
     const lostCapture=event=>{
       if(cleaning)return;
+      if(delegatedControl?.pointerId===event.pointerId){cancelDelegatedControl();return;}
       if(draining){cancel();return;}
       const active=gesture.current;
       if(!active||event.pointerId!==active.pointerId)return;
@@ -484,7 +492,7 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     const click=event=>{if(draining||cancelledContacts.has(event.pointerId)||performance.now()<suppressClick.current)event.stopImmediatePropagation();};
     const dragover=event=>{if(latest.current.interactionMode==="pin"){event.preventDefault();const hit=target(event);setPreview(hit);latest.current.onPinPreview?.(hit);}};
     const drop=event=>{if(latest.current.interactionMode==="pin"&&event.dataTransfer?.getData("application/x-biolens-tool")==="pin"){event.preventDefault();const hit=target(event);if(hit)latest.current.onPinPlace?.({offset:hit.offset,strand:latest.current.strand,presentation:{worldPoint:hit.point}});setPreview(null);latest.current.onPinPreview?.(null);}};
-    const cancel=()=>{if(cleaning)return;const highlighted=gesture.current?.owner==='highlight'||pendingHighlight.current;release(undefined,true);if(highlighted)clearHighlight('Highlight cancelled — nothing saved.');cancelTouches();setReferenceRange(null);setPreview(null);latest.current.onPinPreview?.(null);};
+    const cancel=()=>{if(cleaning)return;cancelDelegatedControl();const highlighted=gesture.current?.owner==='highlight'||pendingHighlight.current;release(undefined,true);if(highlighted)clearHighlight('Highlight cancelled — nothing saved.');cancelTouches();setReferenceRange(null);setPreview(null);latest.current.onPinPreview?.(null);};
     const cancelledContactEvent=event=>{
       if(event.biolensControlCleanup===true||!cancelledContacts.has(event.pointerId))return;
       // Stop old contacts reaching a new scene owner, but let other window
@@ -547,9 +555,10 @@ export default function SceneInteraction({ state, view, controls, interactionMod
     window.addEventListener("blur",cancel);window.addEventListener("keydown",key);
     for(const type of ['pointermove','pointerup','pointercancel','click'])window.addEventListener(type,cancelledContactEvent,{capture:true,passive:false});
     window.addEventListener('pointerdown',freshContact,true);
+    window.addEventListener('pointerup',delegatedUp,true);window.addEventListener('pointermove',delegatedMove,true);
     canvas.dataset.interactionReady='true';
     canvas.dispatchEvent(new Event('biolens-interaction-ready'));
-    return()=>{delete canvas.dataset.interactionReady;cancel();refreshSelection.current=()=>{};updateHighlight.current=()=>{};commitPendingHighlight.current=()=>{};window.removeEventListener('pointerdown',freshContact,true);for(const type of ['pointermove','pointerup','pointercancel','click'])window.removeEventListener(type,cancelledContactEvent,true);canvas.removeEventListener("lostpointercapture",lostCapture,true);canvas.removeEventListener("mouseup",mouseup,true);canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move,true);canvas.removeEventListener("pointerup",up,true);canvas.removeEventListener("pointercancel",cancel,true);canvas.removeEventListener("dragover",dragover);canvas.removeEventListener("drop",drop);canvas.removeEventListener("click",click,true);canvas.removeEventListener("wheel",wheel,true);window.removeEventListener("blur",cancel);window.removeEventListener("keydown",key);};
+    return()=>{delete canvas.dataset.interactionReady;cancel();refreshSelection.current=()=>{};updateHighlight.current=()=>{};commitPendingHighlight.current=()=>{};window.removeEventListener('pointerup',delegatedUp,true);window.removeEventListener('pointermove',delegatedMove,true);window.removeEventListener('pointerdown',freshContact,true);for(const type of ['pointermove','pointerup','pointercancel','click'])window.removeEventListener(type,cancelledContactEvent,true);canvas.removeEventListener("lostpointercapture",lostCapture,true);canvas.removeEventListener("mouseup",mouseup,true);canvas.removeEventListener("pointerdown",down,true);canvas.removeEventListener("pointermove",move,true);canvas.removeEventListener("pointerup",up,true);canvas.removeEventListener("pointercancel",cancel,true);canvas.removeEventListener("dragover",dragover);canvas.removeEventListener("drop",drop);canvas.removeEventListener("click",click,true);canvas.removeEventListener("wheel",wheel,true);window.removeEventListener("blur",cancel);window.removeEventListener("keydown",key);};
   },[camera,gl,controls]);
   useEffect(()=>{refreshSelection.current();},[view.center,view.span]);
   useEffect(()=>{const highlight=gesture.current?.owner==='highlight'?gesture.current:pendingHighlight.current;if(highlight){if(interactionMode!=='highlight'||strand!==highlight.strand)retireHighlight.current('Tool or strand changed — highlight not saved.');else updateHighlight.current();return;}cancelGesture.current();setReferenceRange(null);},[interactionMode,enabled,sceneLevel,readOnly,workspaceId,userId,layout,strand,state.genome,state.chrom,state.start,state.sequenceRevision?.id]);

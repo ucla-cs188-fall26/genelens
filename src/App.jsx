@@ -816,7 +816,7 @@ export default function App() {
       <SavedWorkspaceReadStatus status={savedReadStatus} onRetry={retrySavedWorkspace}/>
       {sceneTyping?.capacity?.userId===user.id&&<div role="alert" className="notice">{sceneTyping.capacity.reason}</div>}
       {(sceneTyping?.retained||[]).filter(item=>item.userId===user.id).map(item=><div key={item.id} role="alert" className="notice">{item.reason} Retained scene text: <code>{item.text}</code> · workspace {item.workspaceId}, {item.genome} {item.chrom}. Copy this text before discarding it. <button onClick={()=>{const actor=statusIdentity.current?.userId;if(actor===user.id)sceneTypingController.discard(item.id,actor);}}>Discard retained scene typing</button></div>)}
-      <div className="highlight-status-host" ref={highlightStatusPortal}/>
+      <div className="highlight-status-host" data-highlight-tool-active={interactionMode==='highlight'} ref={highlightStatusPortal}/>
       <div className="app-body">
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
         <section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">

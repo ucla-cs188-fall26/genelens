@@ -9,7 +9,7 @@ import {transform} from 'esbuild';
 import {initialState} from '../shared/model.js';
 import {useWorkspaceKeyboard} from '../src/use-workspace-keyboard.js';
 const require=createRequire(import.meta.url);
-let source=await readFile(new URL('../src/InlineSequenceEditor.jsx',import.meta.url),'utf8');
+let source=(await readFile(new URL('../src/InlineSequenceEditor.jsx',import.meta.url),'utf8')).replace(/\r\n/g,'\n');
 const position=source.indexOf('onKeyDown={event => {'),end=source.indexOf('\n      }}\n      onChange={edit}',position),render=source.indexOf('  return endPhaseRender(phaseRender,<section');
 assert.ok(position>=0&&end>position&&render>0);
 const handler=source.slice(position+'onKeyDown={'.length,end)+'\n      }';

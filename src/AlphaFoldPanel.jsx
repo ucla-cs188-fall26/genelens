@@ -14,6 +14,7 @@ import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
 import {captureStructureQuery,historicalStructureCorrespondences,selectHistoricalStructure} from '../shared/structure-observation.js';
 import {archiveSupplement} from '../shared/archive-format.js';
+import {validateAF3ProviderInput} from '../shared/alphafold-provider-capabilities.js';
 
 export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, onError, onCreate, proteinContext = null, structureEnabled = false, replaySnapshot = null }) {
   const mutationBlocked=readOnly||!mutationsAllowed;
@@ -54,6 +55,22 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   useEffect(()=>{if(!lookupRequests.current.generation&&!records?.length&&structureEvidence.length)setRecords([...new Map(structureEvidence.filter(item=>item.record?.entryId&&(!accession||[item.record.uniprotAccession,item.record.accession].includes(accession))).map(item=>[item.record.entryId,item.record])).values()]);},[structureEvidence]);
   useEffect(()=>{if(readOnly)return;let active=true;setStructureEvidence(work.structureEvidence||[]);api(`/workspaces/${work.id}/structure-evidence`).then(result=>{if(active&&Array.isArray(result))setStructureEvidence(result);}).catch(error=>{if(active)onError(error.message);});return()=>{active=false;};},[work.id,readOnly]);
   const [authorization,setAuthorization]=useState({trigger:'user'});
+  const [consentContract,setConsentContract]=useState(null),[authorizationContract,setAuthorizationContract]=useState(null);
+  // This is the exact caller envelope used by policy hashing, request identity
+  // and admission. Native offline JSON remains buildAlphaFold3(input()).
+  const af3Envelope={input:{name,type,sequence,seed:Number(seed),partners:(()=>{try{return JSON.parse(partners);}catch{return null;}})()},providerIdentity:config?.providerIdentity??null,providerContractHash:config?.providerContractHash??null};
+  const declarationReason=config?.reason==null?null:typeof config.reason==='string'&&config.reason.trim().length>0&&config.reason.length<=2000?config.reason:'Backend declaration details are unavailable. Offline preparation and export remain available.';
+  const providerReady=!readOnly&&config?.configured===true&&config?.submissionReady===true&&af3ManifestDisplayable(config.manifest)&&[af3Envelope.providerIdentity,af3Envelope.providerContractHash].every(value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value));
+  const af3Qualification=React.useMemo(()=>{
+    if(!providerReady)return {ready:false,reason:null};
+    try{validateAF3ProviderInput(buildAlphaFold3(af3Envelope.input),config.manifest);return {ready:true,reason:'Input fits the declared entity and capacity limits. Server admission remains authoritative.'};}
+    catch(error){const reasons={'unsupported-entity':'This input contains an entity not supported by the declared backend.','chain-limit':'This input exceeds the declared chain limit.','per-chain-limit':'A chain exceeds its declared residue limit.','total-residue-limit':'This input exceeds the declared total residue limit.'};return {ready:false,reason:reasons[error?.code]||'This draft is not a valid input for the declared backend. Review the sequence, partner chains and native input requirements. Offline export remains independently available for valid native input.'};}
+  },[providerReady,config?.manifest,name,type,sequence,seed,partners]);
+  const contractKey=JSON.stringify([work.id,replayKey,af3Envelope.providerIdentity,af3Envelope.providerContractHash]);
+  const contractOwner=React.useMemo(()=>({key:contractKey}),[contractKey]),committedContract=useRef(null);
+  useLayoutEffect(()=>{committedContract.current=contractOwner;setConsent(false);setConsentContract(null);setAuthorization({trigger:'user'});setAuthorizationContract(null);return()=>{if(committedContract.current===contractOwner)committedContract.current=null;};},[contractOwner]);
+  const contractConsent=providerReady&&consent&&consentContract===contractKey;
+  const contractAuthorization=providerReady&&authorizationContract===contractKey?authorization:{trigger:'user'};
   const [searchAuthorization,setSearchAuthorization]=useState({trigger:'user'});
   const afSubmission=useSubmissionIdentity(work.id,'alphafold3'), searchSubmission=useSubmissionIdentity(work.id,'protein-similarity');
   const monitored = useWorkspaceJobs(work.id);
@@ -173,28 +190,58 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
       <button disabled={busy || readOnly || type !== "dna"} onClick={() => run(() => { const data = buildAlphaFold3(input()); onCreate(data.sequences[0].dna.sequence, name); })}>Open DNA in sequence editor</button>
       <p>Exports native alphafold3 dialect v1 (not the AlphaFold Server website format). DNA allows only A/C/G/T; ambiguous bases are rejected. No automatic translation or double-strand partner is assumed. Large inputs may exceed GPU capacity.</p>
       <h3>Connected AF3 backend</h3>
-      <p>{readOnly?'Backend configuration is not retrieved in historical replay.':config?.configured ? "Configured server-side job adapter. Submission sends this input to that backend." : "Not connected. Configure BIOLENS_AF3_URL and optional BIOLENS_AF3_TOKEN on the BioLens server; export works without a backend."}</p>
-      <label><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> I agree to send these sequences to the configured AF3 backend and accept its compute costs.</label>
-      {!readOnly&&<ComputationPolicyControls workspaceId={work.id} action="alphafold3" provider="configured-af3" input={{input:{name,type,sequence,seed:Number(seed),partners:(()=>{try{return JSON.parse(partners);}catch{return null;}})()},providerIdentity:config?.providerIdentity??null}} mutationsAllowed={mutationsAllowed} consentGranted={consent} onAuthorization={setAuthorization} onError={onError} />}
-      <button disabled={busy || mutationBlocked || !config?.configured || (!consent && !authorization.policyId)} onClick={() => run(async () => {
-        const data = input(); buildAlphaFold3(data);
-        try { await api(base + "/jobs", { input: data, consent:consent||Boolean(authorization.policyId), computation:afSubmission.begin(data,authorization) }); afSubmission.acknowledged(); setConsent(false); }
+      <section aria-label="AF3 provider declaration">
+        <p role="status" aria-label="AF3 new submission readiness">{readOnly?'Backend configuration is not retrieved in historical replay.':!config?'Checking backend declaration. Offline input preparation and export remain available.':providerReady?'Backend configured; declared contract ready for a new submission. Server admission still validates this input.':config.configured?'Backend configured; new submissions are not ready.':'No backend configured; new submissions are unavailable.'}</p>
+        {!readOnly&&<><p>Offline AlphaFold3 JSON export and original-job inspection remain available independently of new-submission readiness.</p>{config&&<p>Declaration status: {['missing','invalid','unverified','ready'].includes(config.capabilityStatus)?config.capabilityStatus:'unavailable'}.</p>}{declarationReason&&<p>{declarationReason}</p>}{config?.manifest?<AF3ManifestDetails manifest={config.manifest}/>:<p>Provider, model version, entity limits and access declaration are unavailable; no capabilities are inferred from the endpoint.</p>}</>}
+      </section>
+      {providerReady&&<p role="status" aria-label="AF3 input qualification">{af3Qualification.reason}</p>}
+      <label><input id="af3-transmission-consent" type="checkbox" disabled={!providerReady||mutationBlocked} checked={contractConsent} onChange={e => {if(committedContract.current!==contractOwner)return;setConsent(e.target.checked);setConsentContract(contractKey);}} /> I agree to send these sequences to this declared AF3 backend and accept its compute costs.</label>
+      {!readOnly&&<ComputationPolicyControls key={contractKey} workspaceId={work.id} action="alphafold3" provider="configured-af3" input={af3Envelope} mutationsAllowed={mutationsAllowed} consentGranted={contractConsent&&af3Qualification.ready} onAuthorization={value=>{if(committedContract.current!==contractOwner)return;setAuthorization(value);setAuthorizationContract(contractKey);}} onError={onError} />}
+      <button disabled={busy || mutationBlocked || !providerReady || !af3Qualification.ready || (!contractConsent && !contractAuthorization.policyId)} onClick={() => run(async () => {
+        if(committedContract.current!==contractOwner||!providerReady||!af3Qualification.ready||(!contractConsent&&!contractAuthorization.policyId))return;
+        validateAF3ProviderInput(buildAlphaFold3(af3Envelope.input),config.manifest);
+        try { await api(base + "/jobs", { ...af3Envelope, consent:contractConsent||Boolean(contractAuthorization.policyId), computation:afSubmission.begin(af3Envelope,contractAuthorization) }); afSubmission.acknowledged(); setConsent(false); }
         catch(error){afSubmission.rejected(error);throw error;}
         finally { await workspaceJobs.refresh(work.id); }
       },{mutation:true})}>Submit AlphaFold3 job</button>
       <p>Protein-search cancellation is not supported by this BLAST adapter. Stop refreshing only pauses local status checks; it does not stop EMBL-EBI computation.</p>
-      {!readOnly&&!config?.cancellationSupported&&<p>The configured AlphaFold3 adapter has not declared cancellation support. Manage running jobs at the original provider.</p>}
+      {!readOnly&&!config?.cancellationSupported&&<p>The current AlphaFold3 declaration does not enable cancellation for new-contract jobs. Original jobs use their recorded contract or legacy adapter capability; manage unsupported jobs at the original provider.</p>}
       {cancelMessage&&<p role="status">{cancelMessage}</p>}
-      {jobs.map(job => <article key={job.id}><strong>{job.input?.name || "AF3 job"}: {job.status}</strong>
-        {job.input&&<button onClick={()=>download('af3-'+job.id+'-input.json',JSON.stringify({jobId:job.id,input:job.input,inputHash:job.inputHash,historicalObservation:job.historicalObservation},null,2))}>Export stored job input</button>}
+      {jobs.map(job => <article key={job.id} data-af3-job-id={job.id}><strong>{job.input?.name || "AF3 job"}: {job.status}</strong>
+        <section aria-label="Recorded AF3 provider declaration">{af3RecordedContractDisplayable(job.providerContract)?<><AF3ManifestDetails manifest={job.providerContract.manifest}/><p>Contract captured by BioLens: {job.providerContract.declaredAt}. Contract hash: {job.providerContract.providerContractHash}. Provider identity: {job.providerContract.providerIdentity}.</p></>:<p>{job.providerContract!=null?'Recorded provider/model metadata is incomplete or unavailable; export preserves it as recorded.':"Provider/model metadata was not recorded for this job. Today's declaration is not substituted."}</p>}</section>
+        {job.input&&<button onClick={()=>download('af3-'+job.id+'-input.json',JSON.stringify({jobId:job.id,input:job.input,inputHash:job.inputHash,historicalObservation:job.historicalObservation,providerContract:job.providerContract??null,providerMetadataStatus:job.providerContract?.manifest?'recorded':'unrecorded'},null,2))}>Export stored job input</button>}
         {readOnly&&<HistoricalJobNotice job={job}/>}
-        {!['completed','failed','cancelled'].includes(job.status)&&<button disabled={mutationBlocked||!!cancellingJob||!config?.cancellationSupported||['requested','unknown'].includes(job.cancellation?.status)} onClick={()=>cancelJob(job)}>Request cancellation of {job.input?.name||job.id}</button>}
+        {!['completed','failed','cancelled'].includes(job.status)&&<button disabled={mutationBlocked||!!cancellingJob||!(job.providerContract?job.providerContract.manifest?.cancellation?.supported&&config?.cancellationSupported:config?.legacyCancellationSupported)||['requested','unknown'].includes(job.cancellation?.status)} onClick={()=>cancelJob(job)}>Request cancellation of {job.input?.name||job.id}</button>}
         {job.cancellation&&<p>Cancellation {job.cancellation.status}; confirmed cancellation is separate from a request. {job.cancellation.error}</p>}
         {job.error && <p>{job.error}</p>}
         {job.results != null && <><pre className="sequence-result">{JSON.stringify(job.results, null, 2)}</pre><button onClick={() => download("af3-results-" + job.id + ".json", JSON.stringify(job.results, null, 2))}>Download job results</button></>}
       </article>)}
     </div></div>
   </section>;
+}
+export function AF3ManifestDetails({manifest}){
+  if(!af3ManifestDisplayable(manifest))return <p>Recorded or configured provider declaration is incomplete or unavailable. No provider/model capabilities are inferred; export preserves the stored metadata as recorded.</p>;
+  return <div><p>Operator-declared provider: {manifest.provider.name} ({manifest.provider.id}). Model: {manifest.model.name}. Model version: {manifest.modelVersionStatus==='declared'?manifest.model.version:'Unknown — operator did not declare a model version'}.</p><p>Adapter: {manifest.adapterVersion}. Input: {manifest.input.dialect}, versions {manifest.input.versions.join(', ')}. Supported entities: {manifest.entities.join(', ')}.</p><p>Declared limits: {manifest.limits.maxChains} chains; {manifest.limits.maxTotalResidues} total residues. Per chain: {manifest.entities.map(entity=>`${entity} ${manifest.limits.maxResiduesPerChain[entity]}`).join('; ')}.</p><p>Access/license declaration: {manifest.declaration.accessAndLicense==='operator-confirmed'?'Operator-confirmed':'Unverified'}. Declaration source: {manifest.declaration.source}. Operator reviewed: {manifest.declaration.reviewedAt}. These are operator declarations, not independent verification of the model, access rights or available compute.</p></div>;
+}
+// Presentation validation only: imported/historical JSON is not trusted UI
+// structure. Passing this check grants no submission or scientific authority.
+export function af3ManifestDisplayable(value){
+  const object=item=>item!==null&&typeof item==='object'&&!Array.isArray(item),string=(item,max)=>typeof item==='string'&&item.length>0&&item.length<=max,integer=(item,max)=>Number.isSafeInteger(item)&&item>=1&&item<=max;
+  if(!object(value)||!object(value.provider)||!object(value.model)||!object(value.input)||!object(value.limits)||!object(value.limits.maxResiduesPerChain)||!object(value.declaration))return false;
+  if(value.schema!=='biolens-af3-provider-capabilities/1'||value.adapterVersion!=='biolens-af3-http-jobs/1')return false;
+  if(!string(value.provider.name,200)||!string(value.provider.id,128)||!string(value.model.name,200)||!string(value.adapterVersion,128))return false;
+  if(!(value.modelVersionStatus==='unknown'&&value.model.version===null||value.modelVersionStatus==='declared'&&string(value.model.version,200)))return false;
+  if(value.input.dialect!=='alphafold3'||!Array.isArray(value.input.versions)||value.input.versions.length!==1||value.input.versions[0]!==1)return false;
+  if(!Array.isArray(value.entities)||value.entities.length<1||value.entities.length>3||new Set(value.entities).size!==value.entities.length||value.entities.some(entity=>!['protein','dna','rna'].includes(entity)))return false;
+  if(!integer(value.limits.maxChains,26)||!integer(value.limits.maxTotalResidues,100000)||value.entities.some(entity=>!integer(value.limits.maxResiduesPerChain[entity],value.limits.maxTotalResidues)))return false;
+  const declaration=value.declaration;
+  if(!['operator-confirmed','unverified'].includes(declaration.accessAndLicense)||!string(declaration.source,2000)||typeof declaration.reviewedAt!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(declaration.reviewedAt))return false;
+  const timestamp=Date.parse(declaration.reviewedAt);return Number.isFinite(timestamp)&&new Date(timestamp).toISOString()===declaration.reviewedAt;
+}
+export function af3RecordedContractDisplayable(value){
+  if(!value||typeof value!=='object'||Array.isArray(value)||value.schema!=='biolens-af3-provider-contract/1'||!af3ManifestDisplayable(value.manifest))return false;
+  if(!['providerIdentity','capabilityHash','providerContractHash'].every(key=>typeof value[key]==='string'&&/^[a-f0-9]{64}$/.test(value[key])))return false;
+  return typeof value.declaredAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value.declaredAt)&&Number.isFinite(Date.parse(value.declaredAt))&&new Date(value.declaredAt).toISOString()===value.declaredAt;
 }
 function HistoricalJobNotice({job}){return <p role="status">Stored observation at {new Date(job.historicalObservation.observedAt).toISOString()}, workspace revision {job.historicalObservation.workspaceRevision}. This is the last recorded observation before the cutoff, not an inferred provider transition. {job.historicalObservation.omittedSnapshots>0&&`${job.historicalObservation.omittedSnapshots} intermediate snapshots omitted by retention bounds.`} {job.inputUnavailable} {job.outputUnavailable?.reason} {job.observationUnavailable?.reason} {job.pollError}</p>;}
 export function SavedStructureEvidence({evidence,correspondences}){

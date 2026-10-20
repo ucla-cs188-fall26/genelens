@@ -2,7 +2,7 @@ import {observeJobStatus,jobInputHash} from './job-history.js';
 
 const clone=value=>JSON.parse(JSON.stringify(value));
 const pick=(value,fields)=>Object.fromEntries(fields.filter(key=>value[key]!==undefined).map(key=>[key,value[key]]));
-const inputFields=['id','input','inputHash','sequence','database','provider','backendKey','createdAt','userId'];
+const inputFields=['id','input','inputHash','sequence','database','provider','providerContract','backendKey','createdAt','userId'];
 const stateFields=['status','remoteId','results','result','hits','noHits','parsingWarning','resultTruncated','error','pollError','cancellation','submissionState'];
 /** Additive observations only. No backdating of legacy outputs, no execution.
  * Immutable input is stored once; output changes within a status are recorded. */

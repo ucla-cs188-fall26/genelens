@@ -236,12 +236,14 @@ export default function GenomeScene(props) {
           recentering.current=false;
         }}
         onEnd={()=>{
+          const completedGesture=cameraGesture.current;
           cameraGesture.current=false;
           if(controls.current?.[PINCH_CONTROL_CLEANUP]===true)return;
-          if(!["orbit","inspect",undefined].includes(props.interactionMode)||!controls.current)return;
+          if(!completedGesture)return;
+          if(!["orbit","inspect","select",undefined].includes(props.interactionMode)||!controls.current)return;
           props.onCameraChange?.({position:controls.current.object.position.toArray(),target:controls.current.target.toArray()});
         }}
-        enabled={["orbit","inspect",undefined].includes(props.interactionMode)}
+        enabled={["orbit","inspect","select",undefined].includes(props.interactionMode)}
         enableZoom={false}
         enablePan
         enableRotate

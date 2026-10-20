@@ -31,8 +31,11 @@ async function capturedOrigin(status,identity,expected){
  const anchor=Number(await origin.getAttribute('data-highlight-anchor'));expect(Number.isSafeInteger(anchor)).toBe(true);if(expected!==undefined)expect(anchor).toBe(expected);
  await expect(origin).toHaveText(`Drag origin: ${identity.domain} · ${identity.assembly} · ${identity.contig}:${(anchor+1).toLocaleString()}`);return anchor;
 }
-async function trayActionReachable(button){
- await expect(button).toBeVisible();await expect(button).toBeEnabled();
+async function viewportGeometry(canvas){
+ return canvas.evaluate(node=>{const detail={point:[0,0,0]};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const rect=node.getBoundingClientRect();return {rect:{x:rect.x,y:rect.y,width:rect.width,height:rect.height},aspect:detail.snapshot.aspect,projection:detail.snapshot.projectionMatrix,pose:detail.snapshot.matrixWorldInverse};});
+}
+async function trayActionReachable(button,enabled=true){
+ await expect(button).toBeVisible();if(enabled)await expect(button).toBeEnabled();else await expect(button).toBeDisabled();
  await expect.poll(()=>button.evaluate(node=>{const rect=node.getBoundingClientRect(),hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);return rect.width>=44&&rect.height>=44&&rect.left>=0&&rect.top>=0&&rect.right<=innerWidth&&rect.bottom<=innerHeight&&(hit===node||node.contains(hit));})).toBe(true);
 }
 for(const layout of ['studio','immersive']){
@@ -48,19 +51,27 @@ for(const layout of ['studio','immersive']){
   }finally{if(secondary)await page.mouse.up({button:'right'});if(primary)await page.mouse.up();}
  });
  test(`${layout}: real browse ACK during released reference highlight requires explicit Save and Cancel never submits`,async({page},testInfo)=>{
-  const f=await fixture(page,layout,true),originalViewport=page.viewportSize();expect(originalViewport).not.toBeNull();let release;const gate=new Promise(resolve=>{release=resolve;});let browseIssued=false;
-  await page.route(`**/api/workspaces/${f.work.id}/events`,async route=>{if(route.request().method()==='POST'&&route.request().postDataJSON().type==='browse'){browseIssued=true;const response=await route.fetch();await gate;await route.fulfill({response});}else await route.continue();});
+  const f=await fixture(page,layout,true),originalViewport=page.viewportSize();expect(originalViewport).not.toBeNull();let release,releaseSave;const gate=new Promise(resolve=>{release=resolve;}),saveGate=new Promise(resolve=>{releaseSave=resolve;});let browseIssued=false,annotationIssued=0;
+  await page.route(`**/api/workspaces/${f.work.id}/events`,async route=>{if(route.request().method()==='POST'&&route.request().postDataJSON().type==='browse'){browseIssued=true;const response=await route.fetch();await gate;await route.fulfill({response});}else if(route.request().method()==='POST'&&route.request().postDataJSON().type==='annotation'){annotationIssued++;await saveGate;const response=await route.fetch();await route.fulfill({response});}else await route.continue();});
   const from=await projected(f.canvas,[-9.8,.75,1]),to=await projected(f.canvas,[-9.8,-.65,1]);let primary=false;
   try{await page.mouse.move(from.x,from.y);await page.mouse.down();primary=true;await expect(f.status).toContainText('chr2:');const identity={domain:'reference',assembly:'hg38',contig:'chr2'},originalAnchor=await capturedOrigin(f.status,identity);await page.mouse.move(to.x,to.y,{steps:8});await capturedOrigin(f.status,identity,originalAnchor);await page.mouse.wheel(0,-1200);await expect.poll(()=>browseIssued).toBe(true);await capturedOrigin(f.status,identity,originalAnchor);await page.mouse.up();primary=false;
    await expect(f.status).toContainText('Waiting for chr2 navigation');await capturedOrigin(f.status,identity,originalAnchor);const frozen=await shownInterval(f.status);expect((await f.read()).state.annotations).toHaveLength(0);
    const acknowledged=page.waitForResponse(response=>response.request().method()==='POST'&&response.url().endsWith(`/workspaces/${f.work.id}/events`)&&response.request().postDataJSON().type==='browse');release();await(await acknowledged).finished();await expect(f.status.getByRole('button',{name:'Save highlight',exact:true})).toBeVisible();expect((await f.read()).state.annotations).toHaveLength(0);expect(await shownInterval(f.status)).toEqual(frozen);
    await capturedOrigin(f.status,identity,originalAnchor);
-   for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844,height:390},{width:390,height:360}]){
+   for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844,height:390},{width:390,height:360},{width:320,height:240}]){
     await page.setViewportSize(viewport);await trayActionReachable(f.status.getByRole('button',{name:'Save highlight',exact:true}));await trayActionReachable(f.status.getByRole('button',{name:'Cancel highlight',exact:true}));await capturedOrigin(f.status,identity,originalAnchor);expect(await shownInterval(f.status)).toEqual(frozen);expect((await f.read()).state.annotations).toHaveLength(0);
    }
-   await f.status.getByRole('button',{name:'Save highlight',exact:true}).click();await expect.poll(async()=>(await f.read()).state.annotations.length).toBe(1);let saved=await f.read();expect(saved.state.annotations[0].anchor).toMatchObject({domain:'reference',assembly:'hg38',contig:'chr2',start:frozen[0],end:frozen[1]});expect([frozen[0],frozen[1]-1]).toContain(originalAnchor);expect(saved.state.sequence).toBe(f.sequence);expect(saved.state.chrom).toBe(f.chrom);
    await page.setViewportSize(originalViewport);
+   await trayActionReachable(f.status.getByRole('button',{name:'Save highlight',exact:true}));await projected(f.canvas,[-4,0,0]);const beforeSave=await viewportGeometry(f.canvas);
+   const saveAcknowledged=page.waitForResponse(response=>response.request().method()==='POST'&&response.url().endsWith(`/workspaces/${f.work.id}/events`)&&response.request().postDataJSON().type==='annotation');
+   await f.status.getByRole('button',{name:'Save highlight',exact:true}).click();await expect.poll(()=>annotationIssued).toBe(1);await expect(f.status).toContainText('Saving highlight');expect(await viewportGeometry(f.canvas)).toEqual(beforeSave);await trayActionReachable(f.status.getByRole('button',{name:'Cancel highlight',exact:true}),false);
+   // The browser dispatched the real request; the route gate holds it BEFORE
+   // server commit (and thus before any legitimate WS publication). No WS is
+   // suppressed. Tool exit must retain the viewport and honest request notice.
+   await page.getByRole('button',{name:'Orbit molecule',exact:true}).click();await expect(f.status).toContainText('the submitted request may still complete');await trayActionReachable(f.status.getByRole('button',{name:'Dismiss highlight status',exact:true}));expect(await viewportGeometry(f.canvas)).toEqual(beforeSave);expect(annotationIssued).toBe(1);expect((await f.read()).state.annotations).toHaveLength(0);
+   releaseSave();await(await saveAcknowledged).finished();await expect.poll(async()=>(await f.read()).state.annotations.length).toBe(1);expect(await viewportGeometry(f.canvas)).toEqual(beforeSave);await trayActionReachable(f.status.getByRole('button',{name:'Dismiss highlight status',exact:true}));let saved=await f.read();expect(saved.state.annotations[0].anchor).toMatchObject({domain:'reference',assembly:'hg38',contig:'chr2',start:frozen[0],end:frozen[1]});expect([frozen[0],frozen[1]-1]).toContain(originalAnchor);expect(saved.state.sequence).toBe(f.sequence);expect(saved.state.chrom).toBe(f.chrom);
+   await page.getByRole('button',{name:'Highlight interval',exact:true}).click();
    const start=await projected(f.canvas,[-4,0,0]),end=await projected(f.canvas,[4,0,0]);await page.mouse.move(start.x,start.y);await page.mouse.down();primary=true;await page.mouse.move(end.x,end.y);await page.keyboard.press('Escape');await page.mouse.up();primary=false;await expect(f.status).toContainText('cancelled');saved=await f.read();expect(saved.events.filter(event=>event.type==='annotation')).toHaveLength(1);expect(saved.state.sequence).toBe(f.sequence);await f.canvas.screenshot({path:testInfo.outputPath('released-reference-highlight.png')});
-  }finally{release();if(primary)await page.mouse.up();if(originalViewport)await page.setViewportSize(originalViewport);}
+  }finally{release();releaseSave();if(primary)await page.mouse.up();if(originalViewport)await page.setViewportSize(originalViewport);}
  });
 }

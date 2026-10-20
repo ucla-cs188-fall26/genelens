@@ -1,3 +1,5 @@
+import {selectTutorialGuidance} from './tutorial-skill-guidance.js';
+
 export const TUTORIAL_VERSION = 1;
 export const TUTORIAL_LEVELS = ['beginner', 'intermediate', 'advanced'];
 export const TUTORIAL_GOALS = [
@@ -64,7 +66,7 @@ export function tutorialSteps(value) {
   const profile=normalizeTutorialProfile(value);
   const steps=[];
   if(profile.level==='beginner')steps.push({id:'orientation',title:'Start with the 3D workspace',body:'Choose Orbit molecule before dragging empty space to rotate. Scroll to zoom, and use the labeled Studio / Immersive switch to change presentation. Workspace controls opens sources; Toggle sequence dock opens the conventional sequence surface. All advanced tools remain available.'});
-  for(const goal of profile.goals)GOAL_STEPS[goal].forEach(([title,body],index)=>steps.push({id:`${goal}-${index}`,goal,title,body}));
+  for(const goal of profile.goals)GOAL_STEPS[goal].forEach(([title,body],index)=>{const id=`${goal}-${index}`,guidance=selectTutorialGuidance(id,profile.level);steps.push({id,goal,title,body,...(guidance?{guidance}:{})});});
   if(profile.level!=='beginner')steps.push({id:'continuity',title:profile.level==='advanced'?'Verify scope and reproducibility':'Keep context while you work',body:'Both layouts share one working construct, selection and history. Inspect source revisions, result freshness and coverage beside each task. Layout changes are presentation actions; proposals require deliberate application.'});
   return steps;
 }

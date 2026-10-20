@@ -5,6 +5,7 @@ import {parseImport} from '../shared/import-format.js';
 import {parseStructureCoordinates} from '../shared/structure-coordinates.js';
 import {inputHash} from '../shared/analysis-run.js';
 import {parseGappedProteinHsps} from '../shared/protein-alignment.js';
+import {testAF3ProviderConfiguration} from '../tests/helpers/alphafold-provider-fixture.js';
 
 const cif=`data_fixture
 loop_
@@ -47,7 +48,7 @@ async function fixture(page,{verifiedAccession=null,similarityJobs=[]}={}){
     if(path==='/api/auth/me')data={user};
     else if(path==='/api/organisms'||path.endsWith('/chromosomes'))data=[];
     else if(path==='/api/workspaces')data=[work];
-    else if(path==='/api/alphafold/config')data={configured:true,providerIdentity:'fixture-af3'};
+    else if(path==='/api/alphafold/config')data={...testAF3ProviderConfiguration('fixture-af3'),cancellationSupported:false,legacyCancellationSupported:false};
     else if(path.endsWith('/alphafold/similarity'))data=similarityJobs;
     else if(path.endsWith('/models'))data=[{id:'completed-fixture-model',status:'complete',createdAt:'2026-10-09T00:00:00Z',metrics:{steps:1,trainableParameters:8,trainLoss:1,validationLoss:null,losses:[1]},files:[]}];
     else if(path==='/api/research/artifacts'||path==='/api/guides')data=[];
@@ -78,7 +79,9 @@ for(const mode of ['Studio','Immersive'])test(`${mode}: automatic policy arming 
   await page.getByRole('checkbox',{name:/I agree to send these sequences/}).check();
   await policy.getByRole('button',{name:'Arm one immediate automatic run'}).click();
   await expect.poll(()=>policies.length).toBe(1);
-  expect(policies[0]).toMatchObject({mode:'automatic-exact-once',maxRuns:1,confirmAutomatic:true,consent:true,input:{input:{sequence:'GATTACA'},providerIdentity:'fixture-af3'}});
+  const declaration=testAF3ProviderConfiguration('fixture-af3');
+  expect(policies[0]).toMatchObject({mode:'automatic-exact-once',maxRuns:1,confirmAutomatic:true,consent:true,input:{input:{sequence:'GATTACA'},providerIdentity:declaration.providerIdentity,providerContractHash:declaration.providerContractHash}});
+  expect(policies[0].inputHash).toBe(await inputHash(policies[0].input));
   expect(policies[0].inputHash).toMatch(/^[a-f0-9]{64}$/);
   await expect(policy).toContainText('automatic activation dispatched');
   await page.getByRole('button',{name:'Close tool panel'}).click();

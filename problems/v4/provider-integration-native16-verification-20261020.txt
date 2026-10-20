@@ -1,0 +1,28 @@
+Integration native UI16 — actual root production run, 2026-10-20
+
+Source44a448487311c54142f35c2da938281918624b4d, unchanged before/after run.
+Production build2504modules15.04sPASS:
+D:/BioLens-Verification-Archive/build/provider-integration-dfd592df6a3849d5b63c92ccf9b14fe5/build.log
+index-frR5YC7f.js / GenomeScene-B4UoopSh.js / import-worker-CVr_ISi_.js.
+
+Actual targeted native16/5filesPASS,62179.143ms,retries0,0skip/unexpected/flaky:
+D:/BioLens-Verification-Archive/captures/provider-ui-44a4484-3dc5ccc536444fb398072a2051fa110a
+Retained discovery.json/report.json/browser.log/attempt1 traces. One worker,
+1440x1000default; original responsive assertions include320x240. SwiftShader,
+traceON,all8diagnosticsOFF, fresh archived data/TEMP/TMP, explicit original
+Python, isolated port3115/no reuse. Original expect/test deadlines unchanged.
+Terminal0; environment restored; subsequent port3115 inspection has0listeners.
+This was a clean integration-worktree run, not an independently frozen snapshot
+or full census; no separate trace-CRC audit is claimed here.
+
+Cases: custombroad4, crosslevel4, transcriptpicking4, crossgeometryselection2,
+adaptivetutorial2. Closes focused successor regressions including original six
+failed cases; does not relabel the original full668PASS6FAIL capture as green.
+Additional checks cover pending save/tool exit/canvas stability, actionreachability,
+exact DNA drag versus blank navigation and layout pose retention, real native
+tutorial disclosures and untouched scientific state.
+
+AF3/workflow27cases4files now running separately, session88020:
+D:/BioLens-Verification-Archive/captures/provider-af3-44a4484-1f293bfe58df4fdda5d49fa9c4001455
+No terminal result at this checkpoint. Merging/full successor browser/performance/
+scientific/physical/human/real-inference acceptance still pending.
