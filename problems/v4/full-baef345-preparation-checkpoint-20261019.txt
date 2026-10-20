@@ -1,0 +1,85 @@
+Current frozen runtime baef3455e7003683879b2953619271e2a9a838a7.
+Branch feature/v4-automation-layouts pushed origin f1da12b..baef345 successfully.
+No completion claim; retain all original failures and unrelated dirty artifacts.
+
+Full Node second actual session18947 terminal0:2185PASS0FAIL/0skip/cancel/todo,
+2177top-level,49103.393ms, original defaultconcurrency/deadlines unchanged.
+node/post-repairs66-current-full2/stdout.tap.txt SHA256
+8BA22D06CC86C93A884A09EC18954AF18EB64997052ED9B2F263D42ADD06C72C.
+First2168PASS13FAIL retained separately; three original serverstartup failures
+pass unchanged both focused3 and complete second fullsuite. No inferred cause.
+
+Build session26530 terminal0:2497modules,26.24s, freshD TEMP/TMP restored.
+node/post-repairs66-build-baef345/stdout.txt SHA256
+53261E1E4D6034F2962155809A025A8D212012F073B2583CDE92E40DE4782458.
+Actual embedded lineage: revisionbaef345...,sourceDirtyfalse,418sourcefiles,
+sourceTreeSha2567f45bb2b0388d6ad99fdf632381ad46eb845922e186ef8e46a5968176cf1ecbd.
+Compiled assets:
+index-6_Z309fW.js SHA256
+C724EB93465C59B443F647BAF8A92205076F95BD8E8CC81CFB595318EC23E361
+GenomeScene-CfXqGXMH.js SHA256
+1C3BD80729FAC06015CD4B210AFC683F47299E566BC2D0CCDB059D0AD61E74C4
+import-worker-CVr_ISi_.js SHA256
+31A3CCE0F88F34BF839AC173DD22084B55F503BCD58F451CB3F8CE761AE190BB.
+
+Archived exact executing full launcher staged via gitarchive at
+launchers/full-baef345-v1/problems/v4/run-full-census-frozen.ps1, rawSHA256
+1C77DCD226D71C2B09C445C7667EF4FDD0A6FF6EFE802A00D003632D7F3AC6BB.
+Root reviewed reporting diff and normalized full equality against reviewedsource;
+git hash-object --path matches committedblob ec20ddd3513755f4b89b303cd0a5b709ff7a9c06.
+Raw nofilter blob differs due archive attributes/EOL; do not mistake rawhash for
+filteredgitidentity or run another rawlauncher in PreparedGO.
+
+Full666/163 PrepareOnly session46087 currently LIVE (samehandle polled). New
+capture full-baef345-v1, exactassets above, no browserGO yet. Initial runtime.tar
+44339200bytes observed. Do not restart based on quiet sourcehash phase. Need
+authoritative terminal+cleanup, bounded exact preflight via archived fullauditor
+--preflight-only, exactplanSHA and separate PreparedGO. Use original retries0,
+tracesON, all8diagnosticsOFF/defaultACK/SwiftShader/3114. Fullterminal audit should
+use --exact-metered-traces under unchanged8GiBread/4GiBexpanded/perpart2GiB caps.
+
+Queued nextsource defects independently found, not implemented or nativeproved:
+broadLOD dock empty; highlightmode Ctrl plane can intercept broadchromosomehit.
+See broad-lod-editor-and-ctrl-source-review-20261019.txt. Runtime sources MUST
+remain frozen through PreparedGO closurevalidation. Later successor edits cannot
+borrow this frozen build/native outcome. Scientific sourceentry prefix/supervisor
+proposal initially unapproved; actualentry/dataset/model/physical/humangates open.
+
+SUBSEQUENT PREPARATION TERMINAL / PREFLIGHT / PREPARED GO:
+Same46087 authoritatively terminal0:actual666cases163files,29wholefilegroups,
+2398source17compiled paths;0remainingOwned/0configured3114listeners,environment
+restored. Preparationreceipt samples2/reportingFailureCount0; no browserlaunched.
+Plan rawSHA2565dc1465f69006bd4c6e0d3330eb1f062d6b239f8bb573f4e4b200549d595eb2b.
+Unchanged archived audit-full-census.py --preflight-only actualexit0:
+preparationIntegrityPASS/allDiscoveryAndPartitionsPASS/sourcePinViolations[],
+50843567accountedreadbytes; all2398source17distpins and exact identities checked.
+audits/full-baef345-v1/preflight-v1.json SHA256
+790C86B89497C99EDA0A57C5A300E74CBAD562CF49B6198E346C5DEA4A6DC7AB.
+Preflight explicitly NOTEXECUTED browser/trace acceptance, no oldgreenborrowed.
+Separate exact-planhash PreparedGO issued, session56868 LIVE performing source
+closure revalidation. Rawexecutinglauncher SHA rechecked immediately before call.
+LAUNCH not yet observed at this update. Observe SAMEhandle untilauthoritatively
+terminal; no restart on quiet phase or observationtimeout. Root runtime source
+must remain frozen through final sourcevalidation/LAUNCH. Proposed successor
+patches may be authored under problems only, NOT applied untilroot authorizes.
+
+LAUNCH OBSERVED on SAME56868 after sourceclosurevalidation:
+full666/163,29partitions. Partition1pid59904 authoritatively terminal0 with
+22PASS/22 (1.3min); configured ownership cleanup permitted continuing original
+partition2pid43684,23cases. No fullsuite/audit/cleanup completion claim.
+Subsequently root APPLIED reviewed broad-ctrl-highlight-successor-20261019.patch
+to workingtree ONLY: SceneInteraction early broadCtrl fallthrough, optional test
+helpercallback and2new mounted tests. UNRUN whilefrozenbrowseractive. Current
+workingtree now differs from baef; do NOT attribute its browser outcome to these
+successors. Dock continuity remains unapplied patch work. No runtime/test/build
+concurrency during fullbrowser, samehandle must continue through all29+cleanup.
+
+Partition2 terminal0:23PASS58.9s, receipt0remainingOwned/0portlisteners,
+reportingFailureCount0. Partition3 terminal0:19PASS1.8min. First3groups64PASS,
+not full666 acceptance. Partition4pid58476 launched24cases; rootverified OS
+creation1792464021531msUTC/parent47488/executablecmd.exe/exact npx6file command,
+matching capture partition04/attempt1, retries0/traceON. Parent47488 observed
+creation1792463484716msUTC/exact reviewedPreparedGO command. This is a current
+OS observation for monitoring, not proof all past/future processes are owned.
+Root visually inspected actual passed390x900Immersive atlas-label screenshot;
+does not establish physical-device, participant or globalintuitive acceptance.

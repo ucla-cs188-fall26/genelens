@@ -1,0 +1,54 @@
+*** Begin Patch
+*** Update File: src/SceneInteraction.jsx
+@@
+       const data = latest.current;
+       if(beginHighlight(event))return;
+       if(data.interactionMode==='highlight'&&!event.ctrlKey)return;
++      // Broad Ctrl picks belong to the actual chromosome/evidence renderer.
++      // Highlight is enabled at every LOD, but sequence-plane mathematics is not.
++      if(event.ctrlKey&&data.sceneLevel!=='sequence')return;
+       if (!data.enabled || event.button !== 0) return;
+*** Update File: tests/helpers/highlight-controller.js
+@@
+- const render=()=>act(async()=>{await Promise.resolve();root.render(React.createElement(React.Fragment,null,React.createElement(Surface),React.createElement(Interaction,{state:sceneState,view,workspaceId,userId,isLive,sceneLevel,readOnly:!canEdit||!isLive||!!navigation,enabled:true,interactionMode:'highlight',strand,controls,chromosomes:[{name:sceneState.chrom,size:10000}],readHighlightOwner:()=>({...readOwner(),canEdit:canEdit&&readOwner().canEdit}),onCommitHighlight:commit,onHighlightNavigate:navigate,onGenomicPan:(delta,camera)=>{panEvents.push(delta);view={...view,center:Math.max(origin+Math.min(view.span,length)/2,Math.min(origin+length-Math.min(view.span,length)/2,view.center+delta)),camera};},onPinchView:next=>{view={...view,...next};},onCameraChange:camera=>{view={...view,camera};},Html})));});
++ const render=()=>act(async()=>{await Promise.resolve();root.render(React.createElement(React.Fragment,null,React.createElement(Surface),React.createElement(Interaction,{state:sceneState,view,workspaceId,userId,isLive,sceneLevel,readOnly:!canEdit||!isLive||!!navigation,enabled:true,interactionMode:'highlight',strand,controls,chromosomes:[{name:sceneState.chrom,size:10000}],readHighlightOwner:()=>({...readOwner(),canEdit:canEdit&&readOwner().canEdit}),onCommitHighlight:commit,onHighlightNavigate:navigate,onRequestExact:extension.onRequestExact,onGenomicPan:(delta,camera)=>{panEvents.push(delta);view={...view,center:Math.max(origin+Math.min(view.span,length)/2,Math.min(origin+length-Math.min(view.span,length)/2,view.center+delta)),camera};},onPinchView:next=>{view={...view,...next};},onCameraChange:camera=>{view={...view,camera};},Html})));});
+*** Add File: tests/broad-ctrl-highlight-target.test.js
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {act} from 'react';
++import {mountedHighlight} from './helpers/highlight-controller.js';
++
++function ctrlDown(canvas,pointerType='mouse'){
++  const event=new Event('pointerdown',{cancelable:true,bubbles:true});
++  Object.assign(event,{clientX:500,clientY:400,pointerId:41,pointerType,button:0,buttons:1,ctrlKey:true});
++  let stops=0;const stop=event.stopImmediatePropagation.bind(event);
++  event.stopImmediatePropagation=()=>{stops++;stop();};
++  canvas.dispatchEvent(event);
++  return {event,stops};
++}
++
++test('broad highlight Ctrl leaves real canvas target delivery untouched, including first touch',{timeout:60000},async()=>{
++  for(const level of ['genome','chromosome'])for(const pointerType of ['mouse','touch']){
++    const exact=[];
++    await mountedHighlight(async f=>{
++      let delivered=0;const receiver=()=>{delivered++;};f.canvas.addEventListener('pointerdown',receiver);
++      try{
++        let result;await act(async()=>{result=ctrlDown(f.canvas,pointerType);});
++        assert.equal(result.event.defaultPrevented,false);
++        assert.equal(result.stops,0);
++        assert.equal(delivered,1,'capture owner must not steal the renderer target');
++        assert.deepEqual(exact,[]);assert.equal(f.requests.length,0);assert.equal(f.captured,0);
++      }finally{f.canvas.removeEventListener('pointerdown',receiver);}
++    },{level,actionFactory:()=>({onRequestExact:coordinate=>exact.push(coordinate)})});
++  }
++});
++
++test('sequence highlight Ctrl still requests exact coordinate and consumes the mathematical hit',{timeout:60000},async()=>{
++  const exact=[];
++  await mountedHighlight(async f=>{
++    let result;await act(async()=>{result=ctrlDown(f.canvas);});
++    assert.equal(result.event.defaultPrevented,true);assert.equal(result.stops,1);
++    assert.deepEqual(exact,[110]);assert.equal(f.requests.length,0);
++  },{level:'sequence',origin:100,length:20,actionFactory:()=>({onRequestExact:coordinate=>exact.push(coordinate)})});
++});
+*** End Patch

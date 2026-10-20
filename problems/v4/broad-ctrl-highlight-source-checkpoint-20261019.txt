@@ -1,0 +1,34 @@
+Broad Ctrl target ownership successor — SOURCE CHECKED,2 mounted tests UNRUN
+2026-10-19
+
+Root applied reviewed proposal after immutable full56868 LAUNCH/sourcevalidation.
+Reviewer independently inspected actual applied SceneInteraction.jsx guard and
+tests/broad-ctrl-highlight-target.test.js plus helper callback seam.
+
+Cause: highlight enables controller at every LOD. Its capture-phase Ctrl branch
+previously used exact-sequence plane mathematics even in atlas/chromosome view,
+potentially consuming a real different-chromosome target and framing current DNA.
+
+Repair: early Ctrl + sceneLevel!='sequence' return before sequence plane,
+endpoint/target and gesture math. Existing native broad renderer keeps the event.
+Ordinary highlight, sequence Ctrl and actual renderer target source are unchanged.
+Touch first-contact bookkeeping remains before guard; second-contact pinch/drain
+still retains existing ownership. No annotation, camera or navigation store added.
+
+Actual owned files: src/SceneInteraction.jsx; tests/helpers/highlight-controller.js
+(optional onRequestExact forwarding only); tests/broad-ctrl-highlight-target.test.js.
+New2 mounted methods exercise genome/chromosome x mouse/first-touch propagation
+(no preventDefault/stopImmediatePropagation/exact callback/capture/mutation) and
+sequence exact-coordinate110 positive consuming event. Same actual native
+listeners mounted through existing Fiber harness; not injected callback-only.
+
+This does NOT prove GPU raycast chooses actual hovered chromosome B, or native
+browser Ctrl navigation at all camera geometries. Future root-owned native hit
+verification remains required. Existing frozen666 census is a different snapshot
+and cannot retroactively accept this successor. No tests/runtime executed by
+reviewer; no blanket feature, hardware or scientific acceptance claim.
+
+Root focused suggestion:
+node --test tests/broad-ctrl-highlight-target.test.js tests/cross-level-highlight-controller.test.js
+
+Separate broad-LOD editor continuity gap/design remains open; not repaired here.

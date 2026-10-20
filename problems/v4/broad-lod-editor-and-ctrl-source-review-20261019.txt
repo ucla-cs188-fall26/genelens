@@ -1,0 +1,71 @@
+Independent source review — broad LOD editor continuity and Ctrl targets
+SOURCE ONLY. No runtime/tests/network or production edits by reviewer.
+Current frozen preparation/runtime results do not validate these successors.
+
+1. MEDIUM: explicit editor dock becomes empty across broad LOD.
+src/WorkspaceSequenceSurfaces.jsx mounts InlineSequenceEditor only under
+sceneLevel==='sequence' && !browsingOutsideProject (around line37). The dock
+and editor-surface remain present at chromosome/genome LOD but contain no
+editor. Read-only reference preview is likewise sequence-LOD gated (line31).
+Actual App passes sceneLevel and shownView through without an alternative
+editor target (around1025). AUT10 requires opening the dock to reveal the
+current target, and root confirmed always-visible editor intent applies here.
+Existing e2e/v4-editor-selection-zoom.spec.js covers span200->100 only, not
+sequence->chromosome/genome. This is not an assertion of lost persisted DNA.
+
+Proposed bounded successor design (requires root approval before code):
+- Preserve ONE mounted native editor across LOD changes for the same working
+  source, not a duplicate editor or new draft/selection owner. Remove only the
+  presentation LOD unmount condition. Keep existing workspace/strand keys,
+  readonly/history gates and editor-owned draft/queue/recovery lifecycle.
+- At broad LOD explicitly caption 'Working construct editor — broad scene;
+  this text window is not chromosome-wide DNA'. Feed bounded editor viewport
+  from existing canonical local selection when appropriate, otherwise preserve
+  its last compatible sequence window; do not send broad camera midpoint to
+  editor as though that necessarily represented its working source.
+- Source binding must use actual canonical working/inspection document,
+  never browsing B's assembly label attached to A's sequence. For foreign
+  reference browsing retain the preserved A editor/draft with original-source
+  caption and explicit Return to opened DNA, separately show current B's
+  existing bounded read-only reference excerpt if available. No new full-
+  chromosome fetch or allocation. Existing Open region creates working DNA
+  only through its deliberate canonical command.
+- Prefer presentation-only viewport selection helper, no new selection store.
+  Source changes must still retire native handlers; changing camera LOD alone
+  must not remount a dirty or in-flight editor. Existing clipping/recovery
+  controls and active typing-window guards remain authoritative.
+- Tests: same actual textarea survives sequence->chromosome->genome; explicit
+  reopen reveals correct source/window; dirty text and held original ACK remain
+  owned; foreign B preview never edits A using B coordinates; replay read-only;
+  both-layout native unforced controls and exact final DNA/source assertions.
+
+2. HIGH navigation correctness: broad Ctrl hit intercepted by sequence plane
+while Highlight tool is active.
+src/GenomeScene.jsx:212 enables SceneInteraction for highlight at every LOD.
+SceneInteraction.jsx:319 Ctrl pointerdown branch has no sceneLevel condition;
+it intersects mathematical z=0 plane, accepts x within11/y within2.1, calls
+onRequestExact and stopImmediatePropagation. This is a CAPTURE listener at
+line496, preceding actual canvas rod/gene handlers. App onRequestExact at926
+frames current view/chromosome as sequence. Thus a broad hovered B target in
+that rectangle can zoom current A instead of letting B own the Ctrl hit.
+Ordinary orbit mode broad controller is disabled and Html labels have a
+different target, so those positive routes do not disprove this condition.
+
+Proposed narrow fix: require sceneLevel==='sequence' for that mathematical
+exact-sequence Ctrl branch, retaining broad renderer Ctrl handlers and ordinary
+inspection behavior. Verify no other broad fallthrough path starts a sequence
+gesture after the branch; broad enabled-for-highlight is not permission to use
+sequence target math. Actual mounted regressions: atlas/chromosome highlight
+Ctrl pointerdown does not invoke onRequestExact or suppress target delivery;
+current sequence Ctrl still exact-zooms; actual broad B callback receives B.
+Keep ordinary click inspect/nozoom, highlight anchor/pan/wheel and native
+targeted-wheel behavior unchanged. No camera/deadline/workload relaxation.
+
+Reviewed positives, not new runtime acceptance:
+SceneChromosomeRenderers.jsx:62 ordinary click inspects vs Ctrl opens; :39-44
+targeted wheel marks native event to avoid duplicate scene wheel zoom.
+use-viewport-wheel.js checks that mark; SequenceTracks.jsx:48-55 pointer zoom
+and Shift lane scroll are explicit. Cross-level gesture wheel anchors and
+secondary pan branches exist in SceneInteraction; no additional concrete
+mutation failure established in this bounded review. Physical hardware, GPU,
+actual native hit geometry and scientific entry remain independent gates.
