@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Same full683/168 GO5281 now emitted actual original LAUNCH30partitions after
+pin revalidation; partition1 helper38620 LIVE22cases5files. No terminal result
+yet. Exact execution-started receipt14:08:17.8040710Z; source remains frozen.
+Read-only review separately confirmed remaining upstream body-transport/gateway
+classification gap; recorded without runtime edits in upstream-evidence-
+transport-source-gap-20261020.txt. No hypothetical repair acceptance claimed.
 Full successor81de536(actual app0dbd831):683cases168files30partitions prepared,
 2582source17dist;archived original preflightPASS with exact planSHA57e0db5b...
 and cleanup0owned/0ports. Original GO5281 live in prelaunch pin revalidation;
