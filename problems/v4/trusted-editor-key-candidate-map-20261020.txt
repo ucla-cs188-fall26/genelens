@@ -1,0 +1,110 @@
+Trusted textarea key — synchronous candidate map (SOURCE ONLY, UNMEASURED)
+
+Fixture: e2e/v4-event-timing.spec.js16–20 uses100000bases,400gene records,
+2000signal records; span200, dock open, automatic motif layer/five-profile
+preset enabled and ready before measurement. First Studio-key-0 replaces one
+displayed native character after focus/setSelectionRange(0,1); it does not paste
+100kb or select the whole document. Source currently measures10keys/layout.
+Orientation comes from benchmark-orientation; do not silently compare forward
+and reverse workloads. Existing50ms threshold and workload are unchanged.
+
+A. Confirmed synchronous direct input callback, before its return
+
+1. InlineSequenceEditor.jsx248–267 edit -> nativeEditorIntent(visible,newValue,
+before.current), then commit. Visible textarea is bounded200characters
+(jsx74–75); normal input parsing is NOT a100kb diff.
+2. commit271–296 constructs nextFull by slices of the full shadow sequence;
+updates shadow/setSequence/caret/onRange; captures canonical snapshot and
+appends the recovery operation. String concatenation/copy cost depends on JS
+rope/materialization, so source proves whole-string construction, not its CPU
+duration. Reverse path canonicalEditorEditSequences in
+shared/editor-strand-snapshot.js5–7 reverse-complements changed full next DNA;
+forward returns captured primitives. Do not attribute reverse cost to forward.
+3. retain294 is synchronous and precedes analysis preparation and submission.
+shared/editor-draft-storage.js21–25 performs getItem ownership check,
+encoder.encode, then localStorage.setItem. Its status() is cached state, NOT a
+fresh100kb decode on every call. Physical storage completion is not inferred.
+4. shared/editor-draft-codec.js prepareDraft64 onward validates full draft,
+parent and journal base DNA with regex, validates operation chain, and captures
+bounded metadata. First key has one operation; later pending history can grow.
+Prefix reuse avoids reconstruction of verified earlier operations, NOT all
+validation/serialization. encodeDraftSync134 onward canonically serializes
+the bounded body, UTF8-encodes, synchronously hashes, assembles envelope and
+checks serialized JSON depth. O(serialized base DNA + journal metadata), with
+additional operation/sequence comparisons and conditional reconstruction.
+canonicalInput is shared/analysis-run.js22–29 (object-key sorting+JSON), hash
+service shared/editor-draft-hash.js uses validated WASM when ready or noble
+fallback; readiness cannot be assumed without capture evidence. Existing phase
+labels subdivide prepare/canonical/UTF8/hash/envelope and storage read/write.
+5. Inline editor306–313 prepareAnalysisDraft creates another full-sequence splice
+and reviseSequence mapping. shared/automatic-analysis.js15–17;
+shared/coordinate-model.js21–25 slices mapping segments three ways. This scales
+with revision segment count, not every feature in every layer. First fixture
+revision starts simple; do not label it a long-history bottleneck by analogy.
+6. onDraft invokes useEditorDraftAcceptance -> acceptEditorDraft synchronously
+(src/workspace-editor-controller.js17–25; shared/accept-editor-draft.js4–10),
+invalidates current automatic publication then setLocalDraft. No scientific
+worker scan is performed by this callback. Existing editor-prepare and
+editor-draft-publication markers bound this stage.
+
+B. Queued microtasks: potentially same prepaint turn, not input callback body
+
+InlineSequenceEditor.jsx325–335 queues onEdit via Promise.then; editDNA in
+src/workspace-editor-controller.js37–43 verifies source identity and calls
+action('edit'). src/workspace-transport.js128 onward queues another promise.
+Before its first awaited api call (around186), transport processes relevant
+later events, captures request, calls recoveryJournal.enqueue and counts local
+recovery records. src/recovery-journal.js8–19 enumerates localStorage keys,
+parses recovery entries, performs bounded enqueue/copy/serialization and writes
+the operation. This is a second recovery store, not the full-draft codec above.
+Its cost scales with retained recovery entries/bytes, not automatically with
+all acknowledged workspace history. The action payload is a one-base edit.
+Request stringification/network scheduling can join this microtask tail.
+Only a trace can establish which microtasks and React commits precede the first
+visible frame; an async keyword is NOT proof of a yielded frame.
+
+C. React render/commit candidates caused by range + local draft publication
+
+App owns range/localDraft; event changes schedule App and enabled descendants.
+AutomaticAnalysis.jsx167–182 derives source/transcript catalog; cached catalog
+readers and memoization exist, so do not assume all2400features are reparsed.
+Its useAutomaticAnalysis jsx94–102 creates dependency input and execution key.
+shared/primitive-execution-key-reader.js caches primitive sequence/reference
+encodings, but a changed100kb draft invalidates sequence slot and assembled
+keys include the DNA. Other fields are serialized on reads. Segment JSON
+serialization is memoized by immutable segment-array identity. These are
+synchronous render costs IF that render is on the critical prepaint path.
+Worker creation/submission/completion follows effects/messages; actual motif
+scanning runs in automatic-analysis.worker.js, not the textarea event body.
+R3F geometry updates/layout effects may share the visible-frame critical path;
+attribute their actual component/commit/frame slices rather than counting all
+render-body instrumentation as exclusive reconciler CPU.
+
+D. Acknowledgment is a separate response task, not first callback work
+
+Check actual BIOLENS_ACK_MODE in capture. Default historical benchmark is
+legacy-full-snapshot; production-compact explicitly returns{event,revision}.
+e2e/helpers/benchmark-acknowledgment.js applies model mutation in Playwright's
+Node route fixture: that computation is NOT browser main-thread event CPU.
+Browser JSON parsing/accept/application still matters after response arrival.
+Compact application in workspace-transport invokes applyAction(model.js120,
+edit branch): sequence/mapping/annotation handling and t.features.map over
+nonimported tracks are synchronous browser ACK-task work. It visits supplied
+features even when workingEvidenceSource rejects remapping; do not claim all
+records become mapped. Legacy full response carries whole workspace/history
+and differs scientifically in transport shape, not just byte count.
+Both ACK modes are route mocks, not measured server/network/disk persistence.
+
+Next bounded diagnostic, not implementation claim
+
+Correlate trusted key marker -> editor-range -> retain/storage/codec subphases
+-> prepare -> draft publication -> React commit -> queued action/journal -> ACK
+with same-capture task/frame boundaries. Separate callback, microtask drain,
+rendering/layout, worker and response tasks; account for overlaps. Record actual
+hash readiness/ACK mode, first versus later keys, orientation and retained
+journal count. Use existing phase/timeline diagnostics only under root's
+serialized lane and retain quiet matching measurement afterward. No algorithm,
+recovery ordering, integrity validation, workload or threshold relaxation is
+proposed from source alone. No bottleneck ranking, speedup or AC42 pass claimed.
+
+Authored without runtime, tests, builds, browser or network; no app edits/commit.

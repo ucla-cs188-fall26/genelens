@@ -1,0 +1,25 @@
+Immutable SGDP index capture: SOURCE ONLY, 2026-10-20
+
+capture-sgdp-library-index.mjs exposes explicit reader/writer functions, no CLI
+or default transport. Fixed c61334fead2ed63e77aaa0a9855c04a21ea4ee3f URL only;
+GET/identity encoding/no redirects/no retries. One1MiB backing buffer and16384
+read ceiling bound payload and empty/tiny-chunk allocation.20s soft monotonic
+deadline/race, separate wall timestamps, best-effort nonawaited cancellation;
+neither kernel cancellation nor physical I/O completion is certified.
+
+Raw prefixes, length/hash/status/exact URL/bounded selected headers/times survive
+HTTP/body failures. Oversized headers are refused with explicit truncated-prefix
+provenance. EOF/bodyComplete is separate from transportAccepted; complete HTTP
+error or length-mismatched bodies are not relabelled as incomplete raw streams.
+Writer requires explicit call and fresh canonical D archive metadata child;
+exclusive wx/fsync artifacts include STARTED, raw, receipt and terminal marker.
+Caller flags/io/clock are not authenticated authority, path checks are not a
+handle-relative Windows race proof, and no index parser/linked FASTQ is invoked.
+
+Root read both source files. Eight fake transport/filesystem tests authored in
+capture-sgdp-library-index.test.mjs remain UNRUN during frozen census2864. These
+cover exact GET, HTTP/length failures, redirects/range/encoding/header bounds,
+overflow/stream partials, empty-read cap, stalled cancellation, exclusive output
+and publication failure. Actual immutable index has NOT been acquired locally.
+Together with six parser tests, fourteen generated cases await serialized run.
+No new donor, rights, independent cohort, genotype, fit or percentage claim.

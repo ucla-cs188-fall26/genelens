@@ -1,0 +1,86 @@
+Expanded independent-donor matrix: concrete source dependencies
+2026-10-20. SOURCE REVIEW ONLY; no genotype/header/matrix reads, imports,
+network, execution, tests, cohort changes, authority changes or commit.
+Original Native TRAIN10/CAL9/TEST1 seal rejection remains unchanged.
+TRAIN_PANEL_PLAN_SHA256 remains None. No new validator/framework proposed
+for implementation before the actual prospective source product is known.
+
+Current code is intentionally ORIGINAL-INTAKE specific
+----------------------------------------------------
+train-panel-stage.py:63-76 header() accepts only C-order uint8 NPY with exact
+2782x23770 shape. selective_rows():95-127 binds2782 sorted full source IDs,
+23770-byte row strides and exact total extent. Replacing2782 with len(ids)
+would remove a gate, not establish an expanded intake contract.
+
+run-train-panel-only.py:74-103 source_metadata() independently binds original
+Q1 matrix/proof/cohort schemas and pins, shape2782x23770,3868371pair census,
+2504reference identities plus278public SGDP samples and exact row-ID join.
+FILES/MATRIX/PLAN/DEST and reservation():105 also name original evidence trees.
+These cannot safely become expanded paths by changing one dimension constant.
+
+cohort-seal-only.py:10-17 GROUPS/basis() recognizes four1KG bases and only
+SGDP source/region America for its fifth, named SGDP-America-metadata.
+seal():19 onward admits only1KG/SGDP namespaces. An HGDP row would either fail
+namespace validation or remain ineligible. Relabeling it SGDP is not a fix.
+native-panel-candidate.py:38-47 delegates basis/sealing to those same helpers;
+train_panel()/frequencies():46/83 therefore inherit that source interpretation.
+
+Reusable mechanics, not expanded scientific acceptance
+------------------------------------------------------
+train-panel-stage.py marker_sites():18 preserves original VCF-coordinate/allele
+semantics with explicit zero-based conversion. ordinary_identity():79 and
+same_open_file():87 retain ordinary path/descriptor identity, including Windows
+cross-API ctime handling. selective_rows() uses unbuffered exact requests,
+immutable copied TRAIN bytes, row hashes and pre/post identity checks; it makes
+no fresh whole-file rehash or physical disk-sector isolation claim.
+native-panel-candidate.py train_indices():14 isolates validation to TRAIN rows.
+Existing LD/frequency mechanics may be reused only with the unchanged approved
+scientific rules and a separately defined correct expanded basis mapping.
+Numerical rank tolerance and both-prior rank policy remain prospective choices,
+not conclusions supplied by metadata inventory, transport or this review.
+
+Minimal end-to-end migration order
+----------------------------------
+1. Identify and pin the actual expanded source PRODUCT first: release, samples,
+   reference/contigs, called-versus-imputed semantics, per-call quality fields,
+   indexes and explicit reference-callability representation. Preserve all23770
+   original marker slots and missing outcomes. A GRCh38 product needs separately
+   audited allele-aware mapping; variant absence never means homozygous REF.
+   Current notes do not verify a B37 HGDP caller-quality product covering them.
+2. Complete literal source/library/BioSample/canonical alias bridges and applicable
+   rights scope, then freeze full available/candidate/excluded/background source
+   inventories and label-blind duplicate/kinship closure. All62 metadata rows
+   remain accounted for.51canonical IDs absent from current literal row names
+   are not automatically51new independent donors;11technical rows are not new
+   donors merely because IGSR literal-ID lookup returned404.
+3. Prospectively define a NEW source-qualified metadata/basis interpretation that
+   truthfully includes eligible HGDP sources without pretending they are SGDP or
+   that geography is pure ancestry. Freeze representative/source priority before
+   split or model outcomes; preserve excluded/background graph bridges.
+4. Construct and independently QC the complete NEW source universe and matrix
+   under a separately named/pinned product. Derive N from that frozen inventory,
+   not a guessed2782+62; retain exact ordered source-qualified row IDs and fixed
+   marker identity. Recompute full N*(N-1)/2 pair census/unknowns and independent
+   graph proof. Freeze resource bounds against this actual scope, not old caps.
+5. Apply the unchanged whole-component allocation/seed/tie order and five-basis
+   10/3/3 minima ONCE to the complete new universe, with the prospectively approved
+   basis mapping. Publish a separately versioned fixed seal or explicit failure.
+   Do not overwrite v1, reroll, transfer CAL to TEST or narrow populations/sites.
+6. Only after an actually accepted new seal bind NEW matrix receipt/verification,
+   source/caller/build/marker/permission/QC/graph/cohort lineage and per-TRAIN-row
+   provenance. Adapt selective-read header shape/row stride/extent from this exact
+   pinned contract, never a permissive arbitrary shape argument. Preserve raw
+   FileIO range instrumentation and identity/replacement regressions. Separately
+   review plan author/source execution/supervision and resource limits before
+   any TRAIN-row read authority. No CAL/TEST or whole-matrix rehash convenience.
+
+Useful next implementation occurs AFTER steps1-3 establish actual product scope:
+add a narrowly versioned expanded metadata/reader path with generated mismatch
+tests (shape/ID order/marker hash/extent/census/source policy/graph/seal lineage),
+then generated sparse raw-FileIO tests proving only header plus exact sealed
+TRAIN ranges. Keep old2782 path and all v1 denial/regression tests unchanged.
+Do not implement another speculative authority framework now.
+
+An accepted expanded TRAIN panel would still not approve ancestry fitting,
+calibration, held-out TEST, OOD/UNKNOWN behavior, personal percentages, accuracy,
+independence or rights. Those remain distinct required evidence/authority gates.
