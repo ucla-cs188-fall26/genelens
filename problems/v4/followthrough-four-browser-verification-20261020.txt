@@ -1,0 +1,30 @@
+Focused integration browser verification, 2026-10-20
+
+Clean source before and after browser run:
+38634dde19a4c88e71b0a1ba9b57cf63ba5c35c5
+Production build recorded in followthrough-build-verification-20261020.txt.
+
+Actual command: node node_modules/@playwright/test/cli.js test
+e2e/v4-resolved-annotation-undo.spec.js e2e/v4-alphafold-history.spec.js
+--workers=1 --retries=0 --trace=on --reporter=line,json --output <capture>/results
+
+Terminal exit 0: four passed in 22.6 seconds. Both Studio and Immersive covered.
+Annotation cases use real guest/workspace/event/undo routes and UI controls.
+They verify resolved/hidden annotation metadata and exact identity through
+Delete, Undo, reload, Redo, Undo and reload, with unchanged DNA/reference/tracks
+and sequence revision. No page errors. AlphaFold history uses explicitly
+controlled provider fixtures, verifies cutoff-appropriate immutable stored
+exports, and does not claim real-provider execution.
+
+Capture with report.json, browser.log and attempt traces:
+D:/BioLens-Verification-Archive/captures/followthrough-four-38634dd-e0f75f9abc7a4d80ac5aa43775fbfe4c
+
+One worker, 1440x1000, SwiftShader, isolated production port 3115 without reuse,
+fresh archived data/TEMP/TMP, explicit original Python. Environment restored
+in finally. Follow-up port inspection found zero remaining listeners.
+Source remained clean. No independent frozen-source/trace-CRC audit claimed.
+
+Closes these four focused cases only, including the two historical export
+expectation failures from the original full census. Original failed captures
+remain failures. Full successor census, strict latency, scientific calibration,
+human/physical checks and real-provider inference remain open.

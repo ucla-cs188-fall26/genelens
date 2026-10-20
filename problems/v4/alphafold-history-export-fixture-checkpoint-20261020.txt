@@ -1,0 +1,21 @@
+SOURCE-ONLY FIXTURE CLARIFICATION — SUCCESSOR UNRUN
+
+Original frozen full-a9355a9-674-v1 partition04 retains two actual failures in
+e2e/v4-alphafold-history.spec.js26, one per layout. Root inspected report.json:
+only providerContract:null/providerMetadataStatus:'unrecorded' are additional;
+the original historical input and captured observation are unchanged.
+
+Source evidence: AlphaFoldPanel.jsx stored job export reads job.providerContract
+only, emits explicit null if absent and labels missing manifest unrecorded.
+It never substitutes live config.manifest. shared/provider-replay.js reconstructs
+eligible jobs from cloned replayInput plus eligible captured snapshot.state,
+not canonical live job fields. This fixture's replayInput has no contract;
+null/unrecorded are the truthful expected metadata, not a future declaration.
+
+Only change adds those exact two fields to the exact expected stored-job input
+object. Historical cutoff, future-poison exclusions, immutable original input,
+captured results/evidence, stored query export, no POST/no unexpected reads,
+all revision transitions and both layouts remain unchanged.
+
+Original runtime/root source untouched. No tests, runtime, build, network or
+commit performed; root must verify this successor after its frozen run.

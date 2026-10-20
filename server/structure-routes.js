@@ -1,7 +1,8 @@
 import {selectAF3SubmissionEnvelope} from './alphafold-submission-envelope.js';
 import {prepareAF3ProviderSubmission} from './alphafold-submission-preparation.js';
+import {af3ReservationPersist} from './alphafold-reservation-guard.js';
 // Registration is inert until installed; lifecycle and canonical services stay owned by index.
-export function installStructureRoutes(app,{authorize,limited,workspace,alphaFoldConfig,lookupAlphaFold,lookupAlphaFoldCoordinates,recordStructureCorrespondence,retrieveStructureEvidence,dispatchComputation,submitAlphaFoldJob,pollAlphaFoldJob,reconcileComputationJob,save,cancelAlphaFoldJob,submitProteinSearch,pollProteinSearch,getDatabase}){
+export function installStructureRoutes(app,{authorize,limited,workspace,alphaFoldConfig,lookupAlphaFold,lookupAlphaFoldCoordinates,recordStructureCorrespondence,retrieveStructureEvidence,dispatchComputation,submitAlphaFoldJob,pollAlphaFoldJob,reconcileComputationJob,save,cancelAlphaFoldJob,submitProteinSearch,pollProteinSearch,getDatabase,isStopping=()=>false}){
 app.get("/api/alphafold/config", authorize, (req, res) => res.json(alphaFoldConfig()));
 app.get("/api/alphafold/database/:accession", authorize, limited, async (req, res) =>
   res.json(await lookupAlphaFold(req.params.accession)),
@@ -30,7 +31,7 @@ app.post("/api/workspaces/:id/alphafold/jobs", authorize, limited, async (req, r
   // consulted. The reservation owner alone returns output or reconciliation-only
   // refusal; changing configuration can never manufacture a replacement request.
   res.status(202).json(await dispatchComputation({workspace:w,userId:req.auth.userId,action:'alphafold3',provider:'configured-af3',input:selected.envelope,context,authorization:body.computation,persist,
-    execute:()=>submitAlphaFoldJob(w,submissionBody,req.auth.userId,persist)}));
+    execute:run=>submitAlphaFoldJob(w,submissionBody,req.auth.userId,af3ReservationPersist({workspace:w,userId:req.auth.userId,run,persist,validate:()=>{if(isStopping())throw Object.assign(new Error('Server shutdown prevents a new AlphaFold dispatch.'),{status:503});}}))}));
 });
 app.get("/api/workspaces/:id/alphafold/jobs/:jobId", authorize, limited, async (req, res) => {
   const w=workspace(req), job=await pollAlphaFoldJob(w,req.params.jobId,()=>save({workspaceIds:[w.id]}));

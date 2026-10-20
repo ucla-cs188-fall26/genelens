@@ -1,0 +1,21 @@
+Integration production build and codec regression verification, 2026-10-20
+
+Production source: 679109c. The tentative draft-local comparator was removed
+before verification; shared/editor-draft-codec.js has no diff from HEAD.
+Only additional codec tests and the pending annotation E2E file were uncommitted.
+
+Actual command: node --test tests/editor-draft-codec.test.js
+14 passed, zero failed/skipped/cancelled/todo, 441.1273 ms, terminal 0.
+Actual command: npm run build
+2504 modules transformed; production build passed in 11.59 seconds, terminal 0.
+Assets include index-BD14HSTo.js, GenomeScene-1UYRDZNV.js,
+import-worker-B9UENSxc.js and editor-draft-hash-wasm-C3Z5Vkzd.js.
+
+Retained logs:
+D:/BioLens-Verification-Archive/build/followthrough-679109c-a97e9d2a726c470084b604e798645d1b/codec-test.log
+D:/BioLens-Verification-Archive/build/followthrough-679109c-a97e9d2a726c470084b604e798645d1b/build.log
+Fresh D: TEMP/TMP restored in finally. No server/browser was launched.
+
+This proves compilation and the named codec checks only. It does not establish
+native E2E acceptance, strict latency, real-provider inference or scientific
+calibration. The newly authored resolved-annotation E2E remains UNRUN.

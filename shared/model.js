@@ -244,7 +244,8 @@ export function applyAction(state, action) {
       const annotation = (s.deletedAnnotations || []).find(a => a.id === p.id);
       if (!annotation) throw new Error('Deleted annotation is unavailable.');
       if (annotation.mappingStatus === 'deleted-target' && !p.anchor) throw new Error('Deleted target requires an explicit new anchor.');
-      const restored = { ...annotation, status: 'open' };
+      if (p.restoreStatus !== undefined && !['open','resolved'].includes(p.restoreStatus)) throw new Error('Invalid annotation restoration status.');
+      const restored = { ...annotation, status: p.restoreStatus ?? 'open' };
       if (p.anchor) { restored.anchor = annotationAnchor(s, p.anchor, restored.kind, restored.anchor); restored.start = restored.anchor.start; restored.end = restored.anchor.end; restored.mappingStatus = 'mapped'; }
       s.annotations.push(restored);
       s.deletedAnnotations = s.deletedAnnotations.filter(a => a.id !== p.id);
@@ -540,7 +541,7 @@ export function inverseAction(state, event) {
   }
   if (event.type === 'edit') return { type: 'edit', payload: { start: p.start, end: p.start + p.sequence.length, sequence: state.sequence.slice(p.start, p.end), restoreSegments: sliceSegments(sequenceRevision(state).segments, p.start, p.end), restoreAnnotations: structuredClone(state.annotations.filter(a => a.anchor?.domain !== 'reference' && (a.end > p.start && a.start < p.end || a.anchor?.kind === 'boundary' && a.start >= p.start && a.start <= p.end))) } };
   if (event.type === 'annotation') return { type: 'removeAnnotation', payload: { id: event.id } };
-  if (event.type === 'removeAnnotation') return { type: 'restoreAnnotation', payload: { id: p.id } };
+  if (event.type === 'removeAnnotation') return { type: 'restoreAnnotation', payload: { id: p.id, restoreStatus: state.annotations.find(annotation=>annotation.id===p.id)?.status==='resolved'?'resolved':'open' } };
   if (event.type === 'restoreAnnotation') return { type: 'removeAnnotation', payload: { id: p.id } };
   if (event.type === 'updateAnnotation') {
     const annotation = state.annotations.find(a => a.id === p.id);
@@ -557,18 +558,47 @@ function changedTrackTarget(event,id){
   return event.type==='batch'&&(event.payload?.actions||[]).some(child=>changedTrackTarget(child,id));
 }
 /** Choose only the actor's latest undoable document transaction; reject overlapping newer work. */
-export function prepareUndo(events, actor, { redo = false } = {}) {
+export function prepareUndo(events, actor, { redo = false, initialState: undoInitialState } = {}) {
   const undone = new Set(events.filter(event => event.undoOf).flatMap(event => [event.undoOf, ...(event.undoGroup || [])]));
   const redone = new Set(events.filter(event => event.redoOf).map(event => event.redoOf));
   const target = [...events].reverse().find(event => event.userId === actor && event.inverse && (redo ? event.undoOf && !redone.has(event.id) : !event.undoOf && !undone.has(event.id)));
   if (!target) throw new Error(redo ? 'Nothing to redo.' : 'Nothing to undo.');
+  const capturedInverse=event=>{
+    const inverse=structuredClone(event.inverse);
+    const missing=operation=>operation.type==='restoreAnnotation'&&operation.payload?.restoreStatus===undefined||operation.type==='batch'&&(operation.payload?.actions||[]).some(missing);
+    // Old callers retain their existing semantics. The authoritative server
+    // supplies the initial document; do not guess legacy state from last edits.
+    if(undoInitialState===undefined||!missing(inverse))return inverse;
+    const review=()=>{throw new Error('Legacy annotation status could not be recovered safely. Review the original annotation before restoring.');};
+    const index=events.indexOf(event);if(index<0)review();
+    let before;try{before=replay(undoInitialState,events,index);}catch{review();}
+    const removed=new Map();
+    const visit=operation=>{
+      if(operation.type==='batch'){
+        if(!Array.isArray(operation.payload?.actions))review();
+        operation.payload.actions.forEach((child,childIndex)=>visit({...child,id:`${operation.id}:${childIndex}`,userId:operation.userId}));return;
+      }
+      if(operation.type==='removeAnnotation'){
+        const matches=before.annotations.filter(annotation=>annotation.id===operation.payload?.id);
+        if(matches.length!==1||!['open','resolved'].includes(matches[0].status))review();
+        const values=removed.get(matches[0].id)||[];values.push(matches[0].status);removed.set(matches[0].id,values);
+      }
+      try{before=applyAction(before,operation);}catch{review();}
+    };
+    visit(event);
+    const enrich=operation=>{
+      if(operation.type==='batch'){operation.payload.actions.forEach(enrich);return;}
+      if(operation.type==='restoreAnnotation'&&operation.payload?.restoreStatus===undefined){const values=removed.get(operation.payload.id);if(values?.length!==1)review();operation.payload.restoreStatus=values[0];}
+    };
+    enrich(inverse);return inverse;
+  };
   const transactionId = target.payload?.transactionId;
   const group = !redo && transactionId ? events.filter(event => event.userId === actor && event.payload?.transactionId === transactionId && event.inverse && !undone.has(event.id)) : [target];
   if (group.length > 1 || target.inverse.type === 'batch') {
     const first = events.indexOf(group[0]), last = events.indexOf(group.at(-1));
     if (events.slice(first, last + 1).some(event => event.type === 'edit' && !group.includes(event))) throw new Error('Grouped undo conflicts with interleaved collaborator edits. Review both proposals.');
     let later = structuredClone(events.slice(last + 1));
-    const inverses = group.length > 1 ? [...group].reverse().map(event => structuredClone(event.inverse)) : structuredClone(target.inverse.payload.actions);
+    const inverses = group.length > 1 ? [...group].reverse().map(capturedInverse) : capturedInverse(target).payload.actions;
     const actions = inverses.map(inverse => {
       if (inverse.type !== 'edit') {
         if (later.some(event => !['view','selection','overlay'].includes(event.type))) throw new Error('Transaction undo conflicts with newer document changes.');
@@ -585,7 +615,7 @@ export function prepareUndo(events, actor, { redo = false } = {}) {
     return { type: 'batch', payload: { actions }, [redo ? 'redoOf' : 'undoOf']: target.id, ...(!redo ? { undoGroup: group.map(event => event.id) } : {}) };
   }
   const later = events.slice(events.indexOf(target) + 1);
-  let inverse = structuredClone(target.inverse);
+  let inverse = capturedInverse(target);
   if(['track','removeTrack'].includes(inverse.type)&&later.some(event=>changedTrackTarget(event,inverse.payload.id)))throw new Error('Imported track undo conflicts with newer changes to this record.');
   if (inverse.type === 'edit') {
     const before = inverse.payload.start;

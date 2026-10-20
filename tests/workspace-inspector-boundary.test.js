@@ -17,6 +17,22 @@ function nodes(node){if(!node||typeof node!=='object')return [];return [node,...
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
 function defaults(){return {open:true,width:320,selected:null,annotationInspection:null,isLive:true,decode:value=>String(value||''),assembly:'hg38',chrom:'chr11',annotationLibrary:[],sequenceLength:2000,gcContent:42.5,annotationCount:3,source:'UCSC',user:{id:'u',name:'User',color:'#123456'},peers:[]};}
 
+test('actual inspector labels original fields by source without attributing user imports to UCSC',()=>{
+ const details={transcriptId:'tx-0',phase:0,sourceSegment:{start:120,end:140}},open=()=>{};
+ for(const assembly of ['custom','hg38']){
+  const selected={kind:'Transcript CDS',name:'Imported transcript',start:120,end:140,strand:'-',details},tree=Inspector({...defaults(),assembly,chrom:assembly==='custom'?'transcripts':'chr11',source:assembly==='custom'?'User import':'UCSC',selected,onOpenFeature:open}),all=nodes(tree);
+  assert.ok(all.some(node=>node.type==='summary'&&text(node)==='Source feature details'));
+  assert.ok(!text(tree).includes('UCSC feature details'));
+  const fields=all.find(node=>node.props?.className==='feature-details');
+  assert.deepEqual(nodes(fields).filter(node=>node.type==='code').map(text),['tx-0','0',JSON.stringify(details.sourceSegment,null,2)]);
+  const links=all.filter(node=>node.props?.className==='button ucsc-link');
+  assert.equal(links.length,assembly==='custom'?0:1);
+  if(links.length)assert.match(links[0].props.href,/db=hg38&position=chr11:121-140/);
+  const action=all.find(node=>node.type==='button'&&text(node)==='Open feature sequence');assert.equal(action.props.disabled,false);assert.equal(action.props.onClick,open);
+ }
+ const empty=text(Inspector(defaults()));assert.ok(empty.includes('source metadata'));assert.ok(!empty.includes('coordinates and UCSC metadata'));
+});
+
 test('production inspector preserves host/resize/stats/library and unique collaborator DOM',()=>{
  const props=defaults(),close=()=>{},history=()=>{},region={genome:'hg38',chrom:'chr11',start:999,annotations:[{label:'Saved region'}]};props.annotationLibrary=[region];props.peers=[{user:props.user},{user:{id:'p',name:'Peer',guest:true,color:'#abcdef'}}];
  const tree=Inspector({...props,onClose:close,onHistory:history}),all=nodes(tree);

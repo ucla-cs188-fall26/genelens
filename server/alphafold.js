@@ -165,7 +165,9 @@ export async function pollAlphaFoldJob(workspace, id, persist, fetcher = fetch) 
     if (job.backendKey !== crypto.createHash("sha256").update(base).digest("hex"))
       fail("This job belongs to a different AlphaFold3 backend. Restore the original server configuration to poll it.", 409);
     try {
-      const result = await jsonRequest(base + "/jobs/" + encodeURIComponent(job.remoteId), { headers: adapterHeaders() }, fetcher);
+      const remoteId=job.remoteId;
+      const result = await jsonRequest(base + "/jobs/" + encodeURIComponent(remoteId), { headers: adapterHeaders() }, fetcher);
+      if(result?.id!==undefined&&(typeof result.id!=='string'||result.id!==remoteId))fail('AlphaFold poll response does not match the original remote job.',502);
       const observedStatus=adapterStatus(result);
       if(!terminal.has(job.status))job.status=observedStatus;
       if(job.cancellation&&terminal.has(job.status))job.cancellation={...job.cancellation,status:job.status==='cancelled'?'confirmed':'not-cancelled',observedAt:Date.now()};

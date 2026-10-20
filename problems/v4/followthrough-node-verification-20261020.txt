@@ -1,0 +1,22 @@
+Actual successor Node verification, 2026-10-20
+
+Application source2e29639, branch feature/v4-provider-contract-followthrough.
+Fresh archived D TEMP/TMP for each command, previous environment restored.
+
+Focused6files:57PASS0FAIL,1450.3043ms,0skip/cancel/todo, terminal0:
+D:/BioLens-Verification-Archive/node/followthrough-focused-2e29639-9d00a8549a13465f963a9309960ea5f0/test.log
+Actual model/installed-route/mounted component tests cover resolved-delete undo,
+legacy reconstruction/redo/batches, client restoration-field stripping, reference
+motif versus project comparison/pending handoffs, source details labels, AF3
+manual/automatic reservation-time revocation/expiry/owner/input/consent/shutdown,
+postdispatch durable outcomes and mismatched/omitted poll identity.
+
+Full standard npm test:2405PASS0FAIL,30122.2833ms,0skip/cancel/todo, terminal0:
+D:/BioLens-Verification-Archive/node/followthrough-standard-2e29639-cbe514365f894807bb55b4ebe68043ca/test.log
+No production source edits were made during either test run. This supersedes
+UNRUN statements only for these covered Node paths. Current browser/build and
+actual provider inference are not established. AF3 history E2E fixture correction
+d9a61bc remains not natively verified; original full a9355a9 672PASS2FAIL retained.
+Source fixes remain separate, unmerged into original frozen application pending
+native diagnostic/appropriate successor verification. Scientific calibration,
+strict native latency, physical devices and human usability remain open.

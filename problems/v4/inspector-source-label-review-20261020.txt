@@ -1,0 +1,36 @@
+Intuition/provenance follow-through — source-only successor UNRUN
+
+Concrete contradiction: WorkspaceInspector labeled all selected.details
+"UCSC feature details" and its empty guidance promised "UCSC metadata".
+Custom User-import transcript records, local analyses and other providers also
+flow through this inspector. Those original source fields are not UCSC metadata
+merely because the viewer supports a separate UCSC reference link (AUT07).
+
+Bounded integration-only repair:
+- src/WorkspaceInspector.jsx: Source feature details / source metadata.
+- e2e/workspace.spec.js: exact old-label assertion updated, all other original
+  hover/HBB/click/screenshot/action assertions preserved.
+- tests/workspace-inspector-boundary.test.js: actual production component render
+  through existing JSX harness checks custom import and reference contexts,
+  unchanged transcriptId/phase/sourceSegment values, callback availability and
+  UCSC link only for external reference context. This is component-render
+  evidence when executed, not physical browser layout or pointer proof.
+
+Other source paths reviewed, no additional concrete repair established:
+SceneTooltip is the current quick-hover surface; GenomeScene delays hover300ms,
+checks owner/source freshness and clears on owner change. Tooltip displays
+record/source/value and preserves zero versus unavailable. Chromosome/genome
+ordinary choices inspect; Ctrl explicitly navigates. Transcript alternatives
+retain source identities and counts. EvidenceLanes offers labeled legend details
+and explicit pages/pinning; evidence-legend.js supplies common units/baseline/
+coverage semantics. WorkspaceViewportToolbar exposes pressed-state2D tracks;
+GenomeContext Open genome tracks also sets tracksOpen through scene handoff.
+Source routing does not establish pixel reachability; do not certify it here.
+
+Narrow later manual checks: hover and inspect off-selected chromosome/source;
+read full long provenance; inspect gene/transcript alternatives without implicit
+zoom; find2D tracks from both toolbar and context; read signed/zero/gap legend
+with sidepanels open in narrow Studio and Immersive. No new gates or spec version.
+
+No runtime/tests/build/browser/network/commit. Original frozen census source
+untouched; d9a61bc and unrelated integration work preserved.

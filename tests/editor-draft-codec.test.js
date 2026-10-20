@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {encodeEditorDraft,decodeEditorDraft,EDITOR_DRAFT_LIMITS,prepareEditorDraftBody,finishEditorDraftBody,encodeEditorDraftSync,decodeEditorDraftSync} from '../shared/editor-draft-codec.js';
-import {inputHash} from '../shared/analysis-run.js';
+import {encodeEditorDraft,decodeEditorDraft,EDITOR_DRAFT_LIMITS,prepareEditorDraftBody,finishEditorDraftBody,encodeEditorDraftSync,decodeEditorDraftSync,createEditorDraftEncoder} from '../shared/editor-draft-codec.js';
+import {inputHash,canonicalInput} from '../shared/analysis-run.js';
+import {createHash} from 'node:crypto';
 import {recoverAcknowledgedDraft} from '../shared/editor-draft-recovery.js';
 import {reverseComplement} from '../shared/model.js';
 
@@ -14,6 +15,36 @@ function fixture(base='ACGTACGT',strand='+'){
   const show=value=>strand==='-'?reverseComplement(value):value;
   return {sequence:show(sequence),parentSequence:show(base),time:12,message:'retain me',journal:{baseSequence:base,baseRevision:4,source:{genome:'custom',chrom:'x',start:0},operations}};
 }
+
+// Compatibility checks, NOT performance measurements or locale prewarming.
+// The same suite can be run by root in fresh locale-specific processes.
+function originalSyncEnvelope(draft,strand){
+ const body=prepareEditorDraftBody(draft,{strand}),canonical=canonicalInput(body),digest=createHash('sha256').update(new TextEncoder().encode(canonical)).digest('hex');
+ return {body,digest,raw:`${canonical.slice(0,-1)},"integrity":${JSON.stringify({algorithm:'SHA-256',digest})}}`};
+}
+test('actual synchronous v2 draft bytes match original canonicalInput across Unicode numeric and equivalent-key metadata',()=>{
+ const keys=['z','a','Z','A','é','e\u0301','e','E','10','2','01','_a','-a','a b','a_b','😀','中','ß','ss','İ','i','ı','ch','h','constructor','__proto__','toJSON'];
+ for(const strand of ['+','-'])for(let rotation=0;rotation<keys.length;rotation++){
+  const draft=fixture(undefined,strand),metadata=Object.create(rotation%2?null:Object.prototype);
+  for(const [index,key] of [...keys.slice(rotation),...keys.slice(0,rotation)].entries())Object.defineProperty(metadata,key,{enumerable:true,value:{z:index,a:[null,true,-0,{'é':1,'e\u0301':2}]}});
+  draft.metadata=metadata;draft.journal.source={...draft.journal.source,genome:'genome-İ',chrom:'chrom-é',sourceVersion:'declared-v1'};
+  const expected=originalSyncEnvelope(draft,strand),encoded=encodeEditorDraftSync(draft,{strand});assert.equal(encoded,expected.raw,`${strand}/${rotation}`);assert.equal(JSON.parse(encoded).schema,'biolens-editor-draft/2');assert.equal(JSON.parse(encoded).integrity.digest,expected.digest);assert.deepEqual(decodeEditorDraftSync(encoded,{strand}).draft,JSON.parse(JSON.stringify(draft)));
+ }
+});
+test('long DNA and maximum operation-chain public encoders retain exact original v2 bytes checkpoints and digest',async()=>{
+ for(const strand of ['+','-'])for(const [length,count] of [[100000,1],[32,1000]]){
+  const base='ACGT'.repeat(Math.ceil(length/4)).slice(0,length),operations=[];let current=base;
+  for(let index=0;index<count;index++){const before=current,replacement=current[0]==='A'?'C':'A',payload={start:0,end:1,sequence:replacement,strand,transactionId:'same-transaction'};current=replacement+current.slice(1);operations.push({id:'operation-'+index,payload,expectedSequence:before,nextSequence:current});}
+  const show=value=>strand==='-'?reverseComplement(value):value,draft={sequence:show(current),parentSequence:show(operations[Math.floor((count-1)/2)].nextSequence),metadata:{'2':'two','10':'ten',text:'quotes " braces {} Unicode 💡'},journal:{baseSequence:base,baseRevision:5,source:{genome:'custom',chrom:'x',start:100},operations}};
+  const expected=originalSyncEnvelope(draft,strand),encoder=createEditorDraftEncoder();for(const encoded of [encodeEditorDraftSync(draft,{strand}),encoder.encode(draft,{strand}),encoder.encode(draft,{strand})]){assert.equal(encoded,expected.raw);assert.equal(JSON.parse(encoded).integrity.digest,await inputHash(expected.body));assert.deepEqual(decodeEditorDraftSync(encoded,{strand}).draft,draft);}
+  assert.deepEqual(JSON.parse(await encodeEditorDraft(draft,{strand})),JSON.parse(expected.raw));
+ }
+});
+test('synchronous encoding preserves corruption strand source and bounded-data validation',()=>{
+ const draft=fixture(),encoded=encodeEditorDraftSync(draft),corrupted=JSON.parse(encoded);corrupted.journal.source.chrom='foreign';const raw=JSON.stringify(corrupted),decoded=decodeEditorDraftSync(raw);assert.equal(decoded.status,'invalid');assert.equal(decoded.raw,raw);assert.match(decoded.reason,/checksum/);assert.equal(decodeEditorDraftSync(encoded,{strand:'-'}).status,'invalid');
+ const accessor=fixture();let invoked=false;accessor.metadata={};Object.defineProperty(accessor.metadata,'bad',{enumerable:true,get(){invoked=true;return 'not-data';}});assert.throws(()=>encodeEditorDraftSync(accessor),/accessor/);assert.equal(invoked,false);
+ const invalid=fixture();invalid.journal.operations[0].expectedSequence='WRONG';assert.throws(()=>encodeEditorDraftSync(invalid),/checkpoint/);const cyclic=fixture();cyclic.metadata={};cyclic.metadata.self=cyclic.metadata;assert.throws(()=>encodeEditorDraftSync(cyclic),/acyclic/);
+});
 
 test('compact draft roundtrips exact IDs, payloads, checkpoints and display orientation',async()=>{
   for(const strand of ['+','-']){
