@@ -1,0 +1,26 @@
+AUT23 / AUT27 generation submission identity: confirmed source gap, unverified fix
+
+Reviewed current frozen application0dbd831 source, not a new runtime execution.
+src/TrainingPanel.jsx generate() creates a new analysis manifest on every click
+and sends manifest.id as computation.requestId. Its catch only reports error;
+unlike training/pretrained paths, it retains no submission identity for retry.
+
+server/computation-policy.js reserveComputation() returns the previous run for
+the SAME requestId. Different request IDs with identical input are blocked only
+while an earlier run is outstanding. Therefore a completed, durably recorded
+generation whose HTTP response is lost can be executed again on the next click:
+the client supplies a new ID and the completed earlier run is not outstanding.
+Existing route/history tests are not evidence for this lost-response scenario.
+
+The same client createAnalysisRun call omits workspaceId. The proposal manifest
+therefore lacks originating-workspace provenance used by workspace-creation.js.
+
+Isolated source-only repair assigned: retain original generation request and
+immutable manifest across ambiguous failure; reconcile/retrieve original result;
+keep intentional rerun separate after outcome reconciliation. Preserve policy,
+source/input ownership, permission, asynchronous-result and newer-draft guards.
+Investigate actual persistence before claiming reload durability. Add regression
+coverage for completed-ledger/lost-response retry and correct source provenance.
+
+No fix accepted, tests executed, provider submitted, or root application changed
+by this review. Original frozen census5281 remains the sole live workload.

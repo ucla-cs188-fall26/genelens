@@ -5,6 +5,11 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+AUT23/AUT27 source gap confirmed: inverse-design generation assigns a fresh
+request identity after ambiguous failure, permitting duplicate execution if
+the original job completed but its response was lost; original workspaceId is
+also omitted from its client manifest. Isolated repair UNRUN. See
+generation-ambiguous-response-source-gap-20261020.txt. No acceptance inferred.
 Frozen full81de536: partitions01-11 report247 functional PASS0FAIL; original
 session5281 remains active. Partition08 AUT42 independently FAILS Studio
 selection RAF budget:143/151 within33ms=0.9470198675496688, below0.95.
