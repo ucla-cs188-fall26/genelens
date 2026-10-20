@@ -6,7 +6,9 @@ Detailed execution provenance: full-completion-ledger.txt and named reports/docs
 
 Latest verified deltas (supersede earlier execution checkpoints below)
 InitialhistoryGET repair b17e656 committed/pushed isolatedbranch, focused10PASS/
-standard2539PASS0FAIL, cleancommittedbuildPASS9.44s. Browserpreparation55454LIVE
+standard2539PASS0FAIL, cleancommittedbuildPASS9.44s. Browserpreparation55454PASS,
+independentpreflightPASS2657source/17dist/identities,0owned/0ports/envrestored.
+Preparedverification49896LIVE
 for history-intent17-b17e656-v1; strengthened original17cases/9files, full691/172.
 No successor browserPASS yet. See history-intent-b17e656-preparation-20261020.txt.
 Latest quiet44native original83327 TERMINAL1:actual40functional1PASS15089.401ms,

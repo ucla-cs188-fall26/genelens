@@ -9,12 +9,18 @@ D:/BioLens-Verification-Archive/node/history-inspection-intent-b17e656-clean-bui
 Assetsindex-DHnouxj0.js/GenomeScene-B6J9ftHq.js/import-worker-DPtXKm3G.js.
 FreshDtemp/callerTEMP-TMPrestored. No concurrentlyrunning verification.
 
-Originalbrowserprepare55454LIVE for capturehistory-intent17-b17e656-v1,
+Originalbrowserprepare55454TERMINAL0 for capturehistory-intent17-b17e656-v1,
 generation-recovery17-v1 unchanged17cases/9wholefiles, expectedcensus691/172.
 Both existingarchivecases now assert oldinitialGET cannot replace completedB.
 Originaldeadlines/retries0/traceON/all8OFF/SwiftShader retained. After terminal
 preparation root must hashplan and independentlyaudit pins/identities/cleanup,
 then GO exactpreparedplanSHA. Not browseracceptance until actualterminalaudit.
+Actualprep2657committedsource/17distpins; receipt0owned/0ports/reportingfailures0,
+callerTEMP-TMPrestored. IndependentrootpreflightPASS, exact691/172and17selection:
+D:/BioLens-Verification-Archive/audits/history-intent17-preflight-8117a25e69f4415399b13e05a46b78b8/audit.log
+PlanSHA061af90149408cb5336c2317a8c677609abb4f46bbbee829fd1cee7cdf189b27.
+Preparedoriginal49896LIVE afteraudit with exactplanSHA/originalsettings. No
+browserresult/attempt/traceCRC/functionalcleanup acceptance yet.
 
 Latestquiet44 strictnative failure64/72ms retained separately; no reroll/cap/
 thresholdchange or passinglatency claim. Source-only nextcandidate review found
