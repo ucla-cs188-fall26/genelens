@@ -1,0 +1,34 @@
+Original3670 native phase diagnostic REJECTED — 2026-10-20
+
+Original GO79417 TERMINAL1, original capture preserved:
+D:/BioLens-Verification-Archive/captures/v4-phasetimeline-recovery-3670f13-v1
+D:/BioLens-Verification-Archive/audits/native-phase-3670f13-go-931fd544c4b04dd3967f93d8bccad6f7/go.log
+Actual nativecase1PASS16539.381ms, retries/skipped/flaky0; all40operations and
+protocolFailures0. Original workload's functional completion is NOT diagnostic
+completeness, strict latency or scientific acceptance.
+
+Launcher rejects ValueError Complete original phase diagnostic required.
+Root decoded retained original inline attachments with bounded64MiB reportread:
+phase.attributionComplete=false, combinedTimelineDiagnostic=true,listeners8,
+inputevents dropped0/errors0/incompletefalse; runtime.dropped.render=47,
+runtime.errors0.2957mixed runtime records retained. Unchanged1000-per-type cap
+means entire phase capture is incomplete. Do not raise cap/filter/reset/replay,
+discard firstkey, or rerun same build to manufacture a completecapture.
+Prior c2f9 diagnostic1023render rejection remains separately preserved.
+
+Timeline metadata declares complete/eoftrue,17283907bytes (<20MiB), no truncation/
+dataLoss/captureError/incompleteWorkload. Launcher stopped at phase completeness,
+so subsequent fulltrace/120marker acceptance was NOT completed by this run.
+Metadata alone is not root independent fulltrace acceptance. Actual device:
+HeadlessChrome156.0.8078.4 IntelIrisXe ANGLED3D11,1440x1000dpr1,20cores16GB.
+CompactmockACK,3instrumentation switchesON, traceOFF. Not quietacceptance.
+
+Actual capture-terminal.json: process exit0,timedOutfalse,17.2596162s,
+privatejobactiveAfterCleanup0,cleanup0.0033661s under5sbound. Launcher terminal1
+is validationrejection, not process failure. CallerTEMP/TMPrestored. All5root
+authority fields resetNone afterterminal; git reports no authoritydiff.
+No secondcapture authorized; use retained boundedprefix only as explicitly
+partial hypothesis evidence, not wholeworkload causal/completeness claims.
+
+Separate refreshfix36focusedPASS; fullstandard/build98141LIVE after nativecleanup.
+No competing runtime during measurement. Current goal/performance remainOPEN.
