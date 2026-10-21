@@ -1,0 +1,57 @@
+React render-profiler candidate verification -- isolated diagnostic, NOT speedup
+
+Isolated problems/v4/react-render-profiler, branchfeature/v4-react-render-profiler,
+candidate35996d4. Nine files: explicit default-OFF Vite build flag/exact DOM
+client alias, diagnostic HTML marker, fixed numeric bounded collector, six
+stable boundary IDs, pure and real custom-renderer wrapper tests. No original
+native40 workload/config/gate edits or new scientific behavior. Not integrated.
+
+Root read full source/tests; independent parallel reviewer found no source
+blocker. DefaultOFF returns exact component identity/no global collector;
+diagnostic callbacks record inclusive overlapping render durations only.
+Canvas internals unmeasured; React commitTime is not commit duration. Actual
+production-browser callback support is still unverified. No sums/subtractions
+of overlapping subtree times or claim browser residual equals React cost.
+
+Root provisioned only validated candidate/node_modules junction to existing
+root dependencies, no install. Focused5PASS219.6017ms, freshD/restored:
+D:/BioLens-Verification-Archive/audits/react-profiler-focused-0f3f8d447e794f3e86cc2a6d55c3cd67/test.log
+
+Full98963 TERMINAL1:2615PASS/2FAIL/2617counted30762.5592ms, no skips/cancelled/
+todos; no build launched after failure. Original log retained:
+D:/BioLens-Verification-Archive/audits/react-profiler-full-builds-16f0b737225846fc9644443e50a3c273/test.log
+Both failures are test dataURL loader import adapters before declarations:
+workspace-sequence-surfaces cannot resolve new ./react-render-profile.js;
+workspace-sidebar-header-boundaries old exact EvidenceStatus import stub no
+longer matches renamed EvidenceStatusComponent and leaves JSX import unresolved.
+Author assigned narrow adapter repair: resolve actual disabled profiling module,
+preserve native host stubs under renamed alias and EVERY existing assertion.
+Failure does not establish an actual application regression or justify weakening
+tests. Full successor/default+profile builds and real browser proof remain needed.
+
+Test-only adapter repair c43f1c620e7d8ea47ab1a7b765dac867f54a8714 read by root
+and independently reviewed: only actual disabled profiling module fileURL in
+two dataURL fixtures and existing evidence host stub under renamed import.
+All existing assertions unchanged; production remains identical to35996d4.
+Repaired full successor2727 TERMINAL0:2624PASS30354.8909ms, no fail/skips/
+cancelled/todos; default build EXIT0/10.36s, profile build EXIT0/10.70s.
+Fresh D TEMP/TMP/profile-build environment restored. Both dist directories
+retained separately; no overwritten original build or failed evidence.
+D:/BioLens-Verification-Archive/audits/react-profiler-repaired-full-builds-aea5d15a10a543e2ac079de92f2f6f16/test.log
+D:/BioLens-Verification-Archive/audits/react-profiler-repaired-full-builds-aea5d15a10a543e2ac079de92f2f6f16/default-build.log
+D:/BioLens-Verification-Archive/audits/react-profiler-repaired-full-builds-aea5d15a10a543e2ac079de92f2f6f16/profile-build.log
+Actual emitted default main index-D7sB38hO.js SHA
+26ee612e11af153025920fb7549022b9353411e02c8efe322faedba6ddc859c9;
+HTML diagnostic marker absent AND collector global name absent from main.
+Actual profile main index-DbicxepQ.js SHA
+f4700c3c539c7bcd5046970763330fd103188a0e9e8fe6f538976637199ae160;
+HTML marker and collector global name present. Both embed fullc43f1c6 revision.
+First ad-hoc static inspection command had Windows quote syntax error and read
+no artifact; corrected read-only command EXIT0 produced these facts. This is
+static build evidence, not browser callback execution or timing acceptance.
+Next source task is explicitly non-benchmark owned functional browser smoke;
+no original40 repeated, no diagnostic capture or quiet acceptance authorized.
+
+Main quiet admission guard ac17adf independently reviewed and58purePASS;
+explicit profiling HTML marker cannot enter existing quiet/native launcher.
+Historical b05 strictFAIL remains unchanged, source cannot reroll for acceptance.
