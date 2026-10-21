@@ -1,0 +1,20 @@
+SOURCE ONLY: e2e/v4-compact-source-recovery.spec.js adds exactly two native UI
+cases, Studio and Immersive. Both UNRUN. Prospective full census 697/174;
+no prior 695-case profile or retained result is redefined.
+
+Actual VCF dataset/context builders seed two distinct immutable sources. A has
+one variant in the loaded viewport; B has one source variant outside it, so its
+ready-empty result is viewport-limited, not a genome-wide absence claim.
+One FIRST-A worker protocol error is controlled at postMessage. All successful
+outputs are computed by actual workers, independently checked against the actual
+materializer/projector. Every vcf-region request/range is recorded (bounded32),
+including extra calls that must fail the expected A2/B1 ownership oracle rather
+than being hidden. Initial view bounds equal the legitimate loaded reference
+interval; no prewarm/cache population or owner/locus manipulation is used.
+
+The actual scoped EvidenceStatus Retry this source button must cause A recovery
+at unchanged actor/workspace/locus/view while B metadata and original DNA/source
+intent/overlays remain unchanged. Expected A attempt counts before and after the
+button establish a new real worker submission rather than claiming cache reuse.
+Controlled HTTP workspace fixtures do not certify real-server collaboration or
+scientific calibration. No production files, timeouts, retries or gates changed.
