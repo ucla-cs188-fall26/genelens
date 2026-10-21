@@ -64,3 +64,10 @@ profile commit was excluded. Exact application/test/public/package/config
 closure comparison against a04e2c7 EXIT0; unrelated workspace dirt preserved.
 Normal integrated fullunit/build7989 LIVE, outcome PENDING:
 D:/BioLens-Verification-Archive/node/compact-integrated-full-e11c7255e0134d129d938ab8f2c8489c
+
+Normal integrated7989 TERMINAL0:2601PASS0FAIL74793.6117ms, two workers,
+no skips/cancellations/todos; buildPASS10.18s. Same directory test.log/build.log.
+Integrated assets index-BKB5_V84.js/GenomeScene-fEWlRQL_.js. Application/test
+working paths remain clean; source equivalence does not assert identical built
+bytes across worktree paths. Full697/browser for later disclosure/native gates
+remain OPEN. No unchanged a7 latency reroll performed.
