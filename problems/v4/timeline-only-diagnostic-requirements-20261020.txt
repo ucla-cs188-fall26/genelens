@@ -1,0 +1,45 @@
+Prospective timeline-only diagnostic requirements -- no capture approval
+
+Reason: originalee70 strictkeyboard56/upper60FAIL; completeCPU40 diagnostic
+did not establish a dominant exclusive CPU source. Sourcepinned mountedproof
+rejects duplicate model eligibility work in tested client chain. Existing
+timeline helper can observe tasks/layout/paint/frame work separately; combined
+phase launcher is unsuitable (retained original render-record overflow risk).
+No performance acceptance, physical presentation or compositor claim follows.
+
+Implementation isolated in problems/v4/timeline-native-diagnostic from643b188;
+source-only authoring by agent. Root and parallel/UI reviewers active. No fixture,
+application, retry/deadline/threshold/firstsample/warm-policy change permitted.
+Existing nativefixture supplies exact40IDs, workloadbegin/end and each operation
+begin/trusted-event/visible-verified marks; do not add fabricated marks or replace
+missing/censored EventTiming with trace estimates.
+
+Typed mode must be explicitly mutually exclusive with CPUdiagnostic. Distinct
+timeline rootplan/prepared/start/validation schemas and capture namespace;
+TIMELINE1, other7diagnosticsOFF (including compositor+explicit). Existing quiet
+history/strictgate and CPU contracts remain unchanged. Timeline never executes
+strictgate or publishes quietacceptance. Genericpublisher metadata-only mode
+must not confer capture authority. Fresh immutable plan/prepared pins and
+independent source/assets/dependency/discovery/cleanup readiness required.
+
+Dedicated validator requires exactoriginal40 observed/trusted/visibleverified,
+compactACK/GPU/fixture/error/nonmutation invariants, complete bounded actual
+tracebytes and matching metadata, EOF/noerror/noloss/notruncated/notincomplete.
+Existing20MiB stream limit unchanged. Reject duplicate/unknown/partial diagnostic
+attachments, missing/duplicate/out-of-order/out-of-window marks or false metadata.
+Do not infer absent browser work as zero from unrecorded categories/events.
+
+Clock discipline: mark detail.now is sampled BEFORE performance.mark, not an
+exact simultaneous cross-clock anchor. Derive conservative offset constraints
+only from genuine report intervals/causal mark placement; require nonempty
+intersection. Examples: begin mark afterop.began/beforetrusted event timestamp;
+trusted mark aftereventtimestamp/beforeverifiedAt; verified mark afterverifiedAt/
+beforenextop.began (last bounded by workload-end detail.now if available). Record
+actual assumptions and uncertainty; never invent symmetric precision from
+offsetspread or label sampledtrace phase CPU-exclusive/photons.
+
+Regression-first puretests must cover unchangedquiet+CPU positives and all
+crossmode plans/prepared/flags, conflicting diagnostics, missing/duplicate/
+out-of-order/nonfinite/out-of-window marks, partial/loss/cap/attachment errors.
+Source review and root-run tests before any metadata/preparation/capture; all
+active reviewer quiet ACKs required before one original diagnostic measurement.
