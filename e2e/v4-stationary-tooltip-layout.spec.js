@@ -40,7 +40,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: stationary tooltip f
  });
  const assertPlaced=async()=>{
   await expect.poll(async()=>{const g=await geometry();return Math.abs(g.actualWidth-g.maxWidth)<.1&&Math.abs(g.actualHeight-g.maxHeight)<.1;}).toBe(true);
-  const g=await geometry();expect(g.same).toBe(true);expect(g.moves).toBe(0);expect(g.resizes).toBe(0);expect(g.box.right).toBeLessThanOrEqual(g.right+1);expect(g.box.bottom).toBeLessThanOrEqual(g.bottom+1);await expect(tooltip).toHaveText(text);return g;
+  const g=await geometry();expect(g.same).toBe(true);expect(g.moves).toBe(0);expect(g.resizes).toBe(0);expect(g.box.right).toBeLessThanOrEqual(g.right+1);expect(g.box.bottom).toBeLessThanOrEqual(g.bottom+1);await expect(tooltip).toHaveText(text,{useInnerText:true});return g;
  };
  try{
   const before=await assertPlaced();
