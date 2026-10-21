@@ -1,0 +1,40 @@
+Installed Fiber profiler capability -- TEST ONLY, not workload cost
+
+Frozen isolated tool506647cda1728b00d098caced3bab2388b1622cc;
+problems/v4/probe-fiber-profiler-capability.mjs. Root read full source and
+independent parallel reviewer found no scope blocker. No app/vendor changes.
+Actual installed React/Fiber selected production/development CJS branches,
+minimal GL native host/frameloopnever, child layout-effect completion barriers
+prove real mount/update, stable instance/no remount, actual unmount callback
+and Fiber roots absence. Call-return timing is deliberately NOT measured.
+Separate hidden bounded Node children:5s operation barriers/15s child deadline/
+5s termination observation,1MiB output cap; failures retained/no overwrites.
+
+Root original syntaxEXIT0 and paired functional probe TERMINAL0, fresh D TEMP/
+TMP restored. Retained original output:
+D:/BioLens-Verification-Archive/audits/fiber-profiler-capability-8851f7edcbd8497ba3cd869f4881062e/proof/result.json
+Both children exit0/no signal/no timeout/no overflow; mount1/unmount1 and
+commits values1,2/sameInstance true; cleanupRootAbsenttrue. Production Profiler
+callbacks[] despite proven commits. Development callbacks mount+update.
+Exact Node/package/selected entry/wrapper/vendor/React branch hashes retained.
+Installed ESM entry/vendor separately source-inspected+hashed; prod branch
+contains no onRender path. This is NOT ESM/browser execution/equivalence proof.
+
+The DOM profiling alias cannot be treated as Canvas production cost evidence.
+Bundled reconciler not external module alias; public updateContainer schedules
+work, its return is NOT reconciliation time. Host commit hooks are captured
+inside renderer configuration, not public replaceable hooks. Source references:
+node_modules/@react-three/fiber/dist/events-9ce18a08.esm.js production1774-7660,
+development onRender12265-12266, selection16441, host config16871-16937,
+frame subscribers then renderer invocation17400-17423 (exact pinned vendor
+hash is in the retained probe; line numbers are explanatory, not authority).
+
+Next isolated source scope: opt-in default-OFF direct scene-call timing with
+distinct diagnostic marker/mutual exclusion; numeric2048/startup/no reset,
+existing matrix+bounds/color/glyph effect bodies and actual owned gl.render
+invocation only. Preserve original bodies/dependencies/call return+throw+this/
+arguments/cleanup; no frame forcing, vendorpatch or speculative optimization.
+Not Canvas reconciliation/GPU completion/host layout/paint or speedup proof.
+No such measurement build/capture has been run yet; strict b05 latency remains
+FAILED and same source may not reroll. Scientific/device/human/provider gates
+and full699 storage HOLD remain separate and OPEN.
