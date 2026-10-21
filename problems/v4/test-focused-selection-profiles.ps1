@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -314,4 +314,18 @@ Assert-FocusedPlanHash 'visible-contact69-v1' ('a'*64) ('A'*64);$checks++
 Reject {Assert-FocusedPlanHash 'visible-contact69-v1' ('a'*64) ('a'*63)} 'Malformed actual touch pin accepted.'
 $changed=New-Plan $touch;$changed.expectedDiscovery.caseCounts.'v4-touch-pinch-continuity.spec.js'=2;Reject {Assert-FocusedPreparedProfile $changed $touch} 'Reduced touch whole-file scope accepted.'
 $changed=New-Plan $touch;$changed.fullFiles=172;Reject {Assert-FocusedPreparedProfile $changed $touch} 'Wrong full touch file census accepted.'
+$compact=Get-FocusedSelectionProfile 'compact-recovery71-v1'
+Check ($compact.fullCases -eq 697 -and $compact.fullFiles -eq 174 -and $compact.selectedCases -eq 71 -and $compact.caseCounts.Count -eq 17) 'Compact recovery census changed.'
+Check ($compact.caseCounts['v4-compact-source-recovery.spec.js'] -eq 2) 'Compact layout coverage missing.'
+foreach($file in $touch.caseCounts.Keys){Check ($compact.caseCounts[$file] -eq $touch.caseCounts[$file]) "Compact successor lost inherited case: $file"}
+Check ($touch.fullCases -eq 695 -and $touch.fullFiles -eq 173 -and $touch.selectedCases -eq 69 -and !$touch.caseCounts.Contains('v4-compact-source-recovery.spec.js')) 'Compact successor mutated historical scope.'
+Assert-FocusedPreparedProfile (New-Plan $compact) $compact;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $touch) $compact} 'Historical touch plan accepted as compact successor.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $compact) $touch} 'Compact successor accepted as historical touch.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $compact $true) $compact} 'Unprofiled compact successor accepted.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'compact-recovery71-v1' $hash ('a'*64)} 'Missing, malformed or wrong compact pin accepted.'}
+Assert-FocusedPlanHash 'compact-recovery71-v1' ('a'*64) ('A'*64);$checks++
+$compactPlan=New-Plan $compact;$compactPlan.expectedDiscovery.caseCounts.'v4-compact-source-recovery.spec.js'=1
+Reject {Assert-FocusedPreparedProfile $compactPlan $compact} 'Reduced compact whole-file selection accepted.'
+Reject {Get-FocusedSelectionProfile 'COMPACT-RECOVERY71-V1'} 'Nonexact compact profile accepted.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."

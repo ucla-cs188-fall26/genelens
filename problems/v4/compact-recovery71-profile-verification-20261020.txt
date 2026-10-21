@@ -1,0 +1,18 @@
+Prospective compact recovery71 profile -- 2026-10-20
+
+New compact-recovery71-v1 inherits unchanged visible-contact69-v1 plus exactly
+two Studio/Immersive cases from whole e2e/v4-compact-source-recovery.spec.js.
+Prospective census697cases/174files, selected71/17. Old695/173/69 profiles remain
+unchanged, not relabeled; old prepared captures cannot authorize this closure.
+All three launcher allowlist/exact prepared-plan guards include new profile.
+Retry0/traceON/originaldeadlines/ACK/defaultGPUsettings/process and byte limits
+unchanged. Python auditor dimensions/identities and common preflight pin scope
+extended; historical tests still assert all old profile values unchanged.
+
+Root actual pure425PowerShellPASS +24PythonPASS0.078s, freshD TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/compact-profile-pure-dcd465c268ab4f55aaae886dc6da3e9a/powershell.log
+Same directory python.log. Independent four-file source review found no blocker.
+This is tooling-only proof; actual697discovery/runtime/browser acceptance UNRUN.
+New2case browser source independently reviewed for real worker outputs, exact
+source/range/count oracle and no biological writes. No human comprehension or
+strict native latency certification follows from source review.

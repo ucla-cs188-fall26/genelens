@@ -117,6 +117,10 @@ PROFILES['visible-contact69-v1'] = (695, 173, {
     **PROFILES['visible-contact66-v1'][2],
     'v4-touch-pinch-continuity.spec.js': 3,
 })
+PROFILES['compact-recovery71-v1'] = (697, 174, {
+    **PROFILES['visible-contact69-v1'][2],
+    'v4-compact-source-recovery.spec.js': 2,
+})
 
 
 def require(condition, message):
