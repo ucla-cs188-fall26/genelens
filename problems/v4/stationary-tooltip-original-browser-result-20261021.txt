@@ -34,3 +34,16 @@ matcher/types verifying option. Both sides now use same original accessor;
 all geometry/invariant/deadline assertions and production bytes unchanged.
 Successor syntaxEXIT0; fresh build34822 still live at this entry, no successor
 browser outcome. Never rerun unchanged original source/namespace.
+
+SUPERSEDING successor checkpoint:34822 TERMINAL0, default buildEXIT0/9.70s,
+D:/BioLens-Verification-Archive/audits/tooltip-innertext-source-build-0d2360daca0b4b3a881f114ca298fb81/dist
+Fresh D TEMP/TMP and both build flags restored. Independent UI reviewer accepts
+exact one-line accessor correction; original rendered casing as well as block
+linebreaks differs from default textContent, hence same-accessor comparison.
+New clean worktree problems/v4/tooltip-innertext-browser at exact86e46c7;
+provisioned existing physical dependency junction and copied/hash-verified17
+new compiled assets. Original working-copy dist and retained failed snapshot
+remain untouched; no artifact deletion/overwrite to prepare the successor.
+Assets index-IZbcl7x0.js/GenomeScene-C2QghwY8.js/import-worker-CXw7Ua1J.js.
+Fresh successor capture stationary-tooltip2-86e46c7-v1 PREP52239 confirmedlive;
+poll same handle, do not restart from this note. No successor GO/result yet.
