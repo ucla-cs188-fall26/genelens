@@ -39,7 +39,10 @@ Candidateb05c75bf417dfac1f2563faa67198e326a0b64d9 full2619unitPASS/buildEXIT0;
 normal integrated23focusedPASS and complete application/test closure matched.
 New mounted3PASS versus SAMEtests original0PASS3FAIL; original full setup
 ENOENT failure retained separately. See viewport-note-layout-demand-verification-
-20261020.txt. Browser82 and fresh native performance remain PENDING; no speedup.
+20261020.txt. Browser82 selected regression PASS on frozenb05:82single attempts,
+no retries/skips/flaky/unexpected/errors; independent source/asset/identity/trace
+CRC audit PASS, cleanup0listeners/environment restored. See viewport-note82-
+b05c75b-readiness-20261020.txt. Fresh native performance remains PENDING; no speedup.
 
 Prior verified browser/native application/test closure: frozen
 ee70e2fb515dbb28bd35b59d3b6a6f419cc36cf0,

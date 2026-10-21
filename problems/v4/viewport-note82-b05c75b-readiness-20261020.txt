@@ -1,4 +1,4 @@
-Viewport-note browser82 -- preparation/readiness, NOT browser acceptance
+Viewport-note browser82 -- selected functional and integrity PASS, NOT release acceptance
 
 Frozen runtime b05c75bf417dfac1f2563faa67198e326a0b64d9, clean
 problems/v4/viewport-note-layout-demand; full2619unitPASS/build13.59s.
@@ -23,6 +23,18 @@ selected82/identity-discovery, accounted52283739bytes; fresh D TEMP/TMP restored
 D:/BioLens-Verification-Archive/audits/viewport-note82-preflight-249f4c85bbdb4e8080e4863630893648/audit.log
 Attempts/traceCRCs/runtime cleanup/functionality NOT_EVALUATED by preflight.
 
-No browser GO or browser outcome recorded yet. Need separate original single-use
-GO and independent final attempt/trace/cleanup audit. No full699/performance/
-scientific/provider/device/human gate is closed by these preparation facts.
+Original single-use GO91092 TERMINAL0: 82 passed in 4.8m; report duration
+290894.741ms. Retries0; skipped/unexpected/flaky0; reportErrors[]; failures[].
+Cleanup remainingPortListeners0; launcher and caller TEMP/TMP restored.
+D:/BioLens-Verification-Archive/audits/viewport-note82-go-8d193cc94a1049f5a751f405e4993514/go.log
+
+Independent final bounded audit EXIT0: integrity PASS,2799source/17asset pins,
+identityAndAttempts PASS, allTraceCRCs PASS,82functional PASS, cleanupRecordedtrue,
+launcherPassedtrue.7246entries/331033614expanded bytes; accounted read budget
+1104652265bytes, within unchanged audit caps. No 5GiB exception used here.
+ReportSHA0aba73ae11dd7146ba39ed46dfe969773fa13ada9c1d61086153298946f2066b.
+D:/BioLens-Verification-Archive/audits/viewport-note82-final-e99335b61e9a4802be832e559cc291aa/audit.log
+
+Selected browser regression only. No full699/performance/scientific/provider/
+device/human gate is closed; new candidate native latency remains unmeasured.
+Recorded process sampling cannot establish absence of every short-lived orphan.
