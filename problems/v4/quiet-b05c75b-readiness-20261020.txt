@@ -41,6 +41,28 @@ Output D:/BioLens-Verification-Archive/native-quiet-b05c75b-authority-inputs-v1/
 PlanSHA367f306bcff6e32e3d069be1ea0ee563343fa38badaa85f010f7ffd415de1420
 InventorySHAd6d590a7cb6cbabb1896eefb9aac3246690f86034f569579b7a957d33923e103
 
-Original PREPONLY33921 LIVE; discovery/preparation only, no native capture:
+Original PREPONLY33921 TERMINAL0; discovery/preparation only, no native capture:
 D:/BioLens-Verification-Archive/audits/b05-quiet-prepare-f113ce9d39be4f949555bcaf0038ef90/prepare.log
-Must observe terminal and independently audit actual prepared pins before GO.
+PreparedSHA71d333b081143825093b77e9d2cad45ebb4e969b412aa5bbb156c9430b0e5aac.
+Independent bounded readiness26089 TERMINAL0 PASS626raw+filteredGit sources,
+17assets/full699175/native1/all8OFF/history/dependencies/cleanup0/environment
+restored; accounted11376690bytes. Measurement NOT_RUN by readiness audit.
+D:/BioLens-Verification-Archive/audits/b05-quiet-prepared-audit-df9ff618628c4e99a33add4077ee61c0/audit.log
+Explicit all-active-agent quiet holds requested before single original GO.
+
+Both running reviewers explicitly ACK WAIT/MESSAGE-ONLY; author completed/idle.
+Root performed no unrelated work during original GO3832, TERMINAL1. Holds
+released only after terminal. Fresh D caller TEMP/TMP restored; no reroll.
+D:/BioLens-Verification-Archive/audits/b05-quiet-go-69703d326a664faba73c7aa62e3d886c/capture.log
+Capture D:/BioLens-Verification-Archive/captures/v4-quiet-native-b05c75b-v1/
+Native one-case functional PASS17.1s; all40operations observed/completed,
+missing/censored0, errors[]/unexpected[]/protocolFailures[], scientific0.
+Strict gate FAIL: Studio keyboardp9596ms/upper100; Immersive64/upper68.
+Studio dock24/upper28 and Immersive dock16/upper20 PASS. All first samples kept:
+Studio keys96,24,32,32,24,16,24,24,24,16;
+Immersive keys64,16,16,16,16,24,32,24,16,24.
+Native owned job exit0/17.7813529s; gate exit1/.1116357s; timedOutfalse,
+ownedJobActiveProcessesAfterCleanup0/callerTempTmpUnchangedtrue for both.
+No quiet-validation artifact or performance acceptance. Same source MUST NOT
+reroll; hidden-layout correctness and selected82 PASS do not prove lag fixed.
+Numerical differences versus ee70 do not prove a cause or regression alone.

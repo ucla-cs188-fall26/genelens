@@ -42,7 +42,11 @@ ENOENT failure retained separately. See viewport-note-layout-demand-verification
 20261020.txt. Browser82 selected regression PASS on frozenb05:82single attempts,
 no retries/skips/flaky/unexpected/errors; independent source/asset/identity/trace
 CRC audit PASS, cleanup0listeners/environment restored. See viewport-note82-
-b05c75b-readiness-20261020.txt. Fresh native performance remains PENDING; no speedup.
+b05c75b-readiness-20261020.txt. Fresh original b05 native40 functional PASS but
+strict latency FAIL: Studio keyboardp9596/upper100ms, Immersive64/upper68ms;
+dock24/upper28 and16/upper20 PASS. All40firstsamples retained, no retries;
+errors/protocol[]/ownedcleanup0. See quiet-b05c75b-readiness-20261020.txt.
+No speedup or lag-resolution claim; unchanged-source reroll prohibited.
 
 Prior verified browser/native application/test closure: frozen
 ee70e2fb515dbb28bd35b59d3b6a6f419cc36cf0,
