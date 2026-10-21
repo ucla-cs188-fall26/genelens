@@ -55,3 +55,17 @@ Frozen successor5697c0a, base test6b4df26; production onlyEvidenceStatus changed
 exactJSON/native details/status/retry retained. Fullunit/build56740 LIVE:
 D:/BioLens-Verification-Archive/node/evidence-disclosure-full-1647d49c566a4d908a8790cb922f0011
 Outcome pending; no normal production integration or native speedup claim yet.
+
+Original full56740 TERMINAL1:2614PASS2FAIL78703.1455ms/buildnotrun. Exact
+remaining failures were THIRD capture-only parent-retry harness, not content
+assertions waived. Same faithful helper adaptationa5378f7 retained all assertions.
+Focused14PASS537.6472ms (directory label focused13 was prospective, actual14):
+D:/BioLens-Verification-Archive/audits/evidence-disclosure-focused13-48e0ce92d8424fb59fc67bdaebd4f72d/test.log
+Successor full13378 TERMINAL0:2616PASS0FAIL68340.1733ms/build10.57s, two workers,
+no skips/cancelled/todos. Exact logs:
+D:/BioLens-Verification-Archive/node/evidence-disclosure-full-v2-4e1638536af842348e699850daa5b1b3/test.log
+Same directory build.log. Independent finaldiff/harness review accepted scope.
+Scoped integration now normal3a3bb35, exact application/test closure comparisona5378f7
+EXIT0; unrelated dirt preserved. Normal integrated83182 LIVE, result PENDING:
+D:/BioLens-Verification-Archive/node/evidence-disclosure-integrated-83b9118584dd402e9a82577abab17afe
+No updated browser/native acceptance asserted; frozenf1 priorresults unchanged.

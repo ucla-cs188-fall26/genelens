@@ -1,0 +1,21 @@
+Test-only first edit source proof, not full App or native latency acceptance
+
+Frozen proof12c5b59 on isolated feature/v4-first-edit-source-proof, basef1af134.
+Original run0PASS1FAIL598.0286ms retained: final control used index0 after actual
+model track replacement appends replaced genes after signal. Earlier oracles ran.
+D:/BioLens-Verification-Archive/audits/first-edit-source-proof-bc328d7ac12f41ccb055406f00e9a704/test.log
+ID-based corrected control retains/asserts ['signal','genes'] order, genes newly
+importedtrue/signalfalse, unchanged range and source output checks. Successor
+1PASS362.5868ms, no skips/cancelled/todos:
+D:/BioLens-Verification-Archive/audits/first-edit-source-proof-v2-6a071b6bdcd84e22b28241324d1229dc/test.log
+Actual editor/draft/transport/compactACK/model/automatic component chain, scoped
+restriction preset/held worker output, no fullApp/fiveJASPAR/native timing claim.
+Range sync NEGATIVE:initial plus one legitimate caret change, no unchanged replay.
+ModelACK mapping necessary; raw/projected authorities must not be combined.
+Draft/view ACK allocates new final projected arrays with same ordinary entries,
+causing additional catalog classification under CURRENT [tracks] memo contract.
+This establishes allocation-driven work, not incorrect memo or latency causality.
+Independent reviewer accepted ONLY further test-only post-validation sharing
+oracle with mutable/stateful/context controls; proposal may correctly be rejected.
+No production cache, classifier eligibility reuse or measured-source rerun allowed
+by this evidence. Current normal production fix is separately verified JSONlaziness.
