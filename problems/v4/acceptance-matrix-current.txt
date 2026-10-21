@@ -31,6 +31,11 @@ Real parent retry baseline5a024f5 additionally fails initial status: unavailable
 instead of failed because intent drops compact metadata and final merge misses
 authoritative local result. Exact initial assertion retained; single-owner local
 retry/cancel/metadata repair in progress, no completion claim.
+Single-owner successorff6d3fb now26focusedPASS/full2590PASS74205.4952ms/
+build10.15s; original same-owner empty/nonempty retry assertions pass unchanged.
+Still isolated/unaccepted: review found missing exact compact ownership-ID
+membership dependency on parent effect. Add/remove same DTO and no-restart
+same-membership regression required; broad map identity would refetch on edits.
 See cpu-a7dc513-readiness-20261020.txt. Both review agents remain source-active.
 Full695 successor772017f PREP+independentpreflightPASS archive retained, but GO
 retired after normal app closure changed. Fresh full prep/storage readiness
