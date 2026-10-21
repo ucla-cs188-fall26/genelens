@@ -64,3 +64,16 @@ when lossy intent DTO remains unchanged. Do NOT add broad map-identity dependenc
 that restarts remote retrieval on every ordinary immutable DNA/track update.
 Require dynamic add/remove + no-restart same-membership regressions before close.
 No browser/native acceptance or normal integration claimed by this checkpoint.
+
+Exact membership regressionfca4756: root baseline1PASS2FAIL220.6686ms, both
+removal-before/after-debounce cases remained waiting instead of ready; unchanged
+membership pending/ready remote control passed. Fresh per-fixture source IDs
+prevent unrelated service-cache reuse across cases. Original log retained:
+D:/BioLens-Verification-Archive/audits/compact-membership-baseline-c6e9a61bc5f24656ac252a00024c2b82/test.log
+Root added stable sorted compact ownership-ID key to parent effect dependencies,
+not broad Map/object identity. Actual successor17PASS297.9538ms includes unchanged
+baseline assertions, original sameowner retries/lifecycle/status/evidence-array
+controls; no skipped/cancelled/todo, freshD TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/compact-membership-successor-994233ebc20644aea80d7d19eced5332/test.log
+Final full suite/build and independent final source review pending. No browser
+or native acceptance, and source remains isolated until verified integration.

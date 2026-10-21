@@ -33,6 +33,9 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     for(const intent of intents){const track=canonicalCompactSources.get(intent.id);if(track&&evidenceRetrievalIdentity(track,location.genome,owner)===evidenceRetrievalIdentity(intent,location.genome,owner)&&(!intent.vcfDatasetIdentity||intent.vcfDatasetIdentity===track.vcfDatasetIdentity))accepted.set(track.id,track);}
     return accepted;
   },[canonicalCompactSources,intentsKey,location.genome,owner]);
+  // Remote routing reads membership only. Immutable DNA/metadata replacements
+  // must not restart remote work when compact ownership itself is unchanged.
+  const compactOwnershipKey=JSON.stringify([...compactSources.keys()].sort());
   const localRoutingSources=!enabled||location.genome==='custom'?canonicalCompactSources:compactSources;
   const localInputs=useMemo(()=>!enabled||location.genome==='custom'?state.tracks||[]:(state.tracks||[]).filter(track=>!track.vcfDataset||compactSources.get(track.id)===track),[state.tracks,enabled,location.genome,compactSources]);
   const localCompact=useCompactVcfTracks(localInputs,{genome:location.genome,chrom:location.chrom,start,end},owner,state.overlays||{});
@@ -123,7 +126,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
       }));
     }, 100);
     return () => { dead = true;for(const controller of sourceControllers.values())controller.abort();clearTimeout(timer);if(active.current===session)active.current=null; };
-  }, [key,intentsKey, enabled, retry]);
+  }, [key,intentsKey, enabled, retry,compactOwnershipKey]);
   // Zoom often stays within already fetched tiles. Project those exact pages
   // immediately instead of blanking the overlays until the retrieval effect runs.
   // Keys bind owner/source/chromosome; missing coverage retains loading semantics.
