@@ -74,3 +74,24 @@ a reconstruction, not actual App; R3F/native host substitution does not model
 browser DOM commit/layout or GPU presentation. Pending scientific workers use
 real requests but no fabricated completions. All original native/full-suite/
 scientific/device/provider/human acceptance gates remain OPEN as applicable.
+
+Final isolated proof committed/pushed as 4334f91 on
+feature/v4-first-input-render-proof; two test/helper files only, not integrated
+into the normal application branch. Independent final review confirmed all
+four unchanged-prop JSON executions are FOUR DISTINCT instances, not four
+repeated renders of one. No production memo/cache change follows.
+
+Next diagnostic boundary, source inspected in actual App.jsx:
+sceneState lines413-415 depends on draftPending and sceneAnalyses;
+evidenceProjection line486 depends on sceneState.analyses; actual GenomeScene
+receives sceneState, projected trackData and view at lines952 onward. These
+App/scene derivations are outside the reconstructed proof Parent. This proves
+a reachable dependency path, not expensive work, duplication or an unsafe cache.
+Existing phase hooks cover App/GenomeScene function bodies and layout-commit
+markers, plus Molecule/BasePairs/Inline/Automatic. They do NOT directly measure
+exclusive child reconciliation, complete DOM commit, GPU or presented frames.
+A source-only plan is evaluating whether unchanged-binary phase-only evidence
+can answer a concrete question before adding any new profiling build. Original
+40 operations, first samples, deadlines, assertions, strict gate and 1000-per-type
+diagnostic cap remain unchanged. Prior truncated phase attempts remain rejected;
+no in-workload reset/filter or cap increase is authorized.

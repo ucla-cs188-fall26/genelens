@@ -1,0 +1,47 @@
+Prospective phase-only diagnostic -- source plan, NOT capture authority
+20 October 2026
+
+Question: on exact ee70 application/assets, how much recorded main-thread
+function-body span lies in actual App/GenomeScene/Molecule/BasePairs versus
+InlineSequenceEditor/AutomaticAnalysis during the unchanged original40?
+The scoped real-child proof4334f91 does not execute App/Canvas dependencies.
+
+Use existing opt-in phase hooks and original e2e/v4-event-timing.spec.js.
+No application/fixture/helper/build changes or new profiling renderer.
+Existing native17 assets, all40 operations, first samples, assertions, retries,
+deadlines, strict targets and diagnostic1000-per-type caps remain unchanged.
+PHASE_TRACE=1, all other seven instrumentation flags OFF, including timeline
+and compositor. Separate mutually exclusive --phase-diagnostic plan/prepared/
+start/result mode, namespace and schemas; never quiet acceptance or CPU/timeline
+artifact relabeling. Exactly one native job, no strict-gate/quiet-validation output.
+
+Source implementation authorized only in isolated
+problems/v4/phase-only-native-diagnostic, branch feature/v4-phase-only-diagnostic,
+basee243432; generic runner/publisher and their two pure-test files only.
+No runtime/capture authority until root review, pure tests, frozen metadata,
+source/dist/dependency/discovery/readiness audit and all-agent quiet ACKs.
+
+Validation must retain original40/trusted/visible/protocol requirements and
+require one actual input-phase attachment with eight installed listeners,
+attributionComplete, finite valid ordered event/runtime intervals, consistent
+per-type counts/indices and operation identities, no drops/errors/incomplete.
+Preserve untagged/background records. Retain rejection if any cap overflows;
+no reset/filter/replay/cap increase to manufacture completeness. Existing
+startWorkload resets startup ONCE into setupSummary before measured operations;
+that unchanged behavior is not permission to discard a measured first sample.
+Reject cross-mode artifacts and incompatible flags prospectively. Test invalid
+artifacts and preserved one-job failure/cleanup behavior; don't weaken other modes.
+
+Coverage actually inspected: App.jsx164/710/780, GenomeScene.jsx89/167,
+SceneMolecularRenderers.jsx75/220/237/310, InlineSequenceEditor.jsx24/410,
+AutomaticAnalysis.jsx146/224/235. begin/end hooks bracket function bodies;
+App/GenomeScene/Inline/Automatic layout hooks mark commit timestamps only.
+No claim of complete child reconciliation or whole DOM commit duration.
+No exact GPU/presentation/photons evidence. Overlapping/nested intervals cannot
+be summed as exclusive CPU. Worker clocks remain separate. Missing capture/
+bubble pairs remain unknown, not zero-duration handlers. Instrumentation adds
+overhead; phase timing cannot replace the original failed strict native gate.
+
+Independent reviewer accepted this bounded plan. Prior old-source combined
+phase/timeline overflow rejections remain retained and are not authorized retries.
+No new UX specification version or production optimization follows this plan.
