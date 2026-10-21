@@ -1,0 +1,21 @@
+Separately typed f1 CPU diagnostic -- NOT quiet performance acceptance
+
+Latest original strictnativef1 failed keyboard64/72ms; all40functionalPASS.
+Firstsamples/failedgate unchanged and retained. A new CPU-only original40 on
+frozenf1af134 will investigate changed production since retaineda7CPU, not reroll
+quiet acceptance. No production tuning justified without causal evidence.
+
+Typed metadata publisher58105 LIVE, no browser authority:
+D:/BioLens-Verification-Archive/audits/f1af134-cpu-metadata-7501f1136165490285c6d1bebd5eea67/publisher.log
+Intended fresh inputs native-cpu-f1af134-authority-inputs-v1; actual verified
+candidate build/discovery same exact pins as quiet-f1af134-readiness note.
+Need terminal metadata, pinned CPU-only prepare, independent mode/source/deps/
+asset/discovery audit and explicit ALL reviewer holds before instrumented GO.
+Only CPU sampling may be enabled; other seven flags OFF, no strict gate claim.
+
+Independent source leads: actual textarea onChange/commit includes retained
+recovery read/prepare/canonical/UTF8/hash/setItem and downstream draft/model/ACK
+render work beyond keydown processing. Olda7 showed no duplicate successful
+retention path; do not skip/defer/warm it or infer exclusive CPU from event timing.
+Retained attribution must compare first-vs-later profile ancestry with clock
+uncertainty, keeping GC/idle/program/browser/automation and all signed samples.
