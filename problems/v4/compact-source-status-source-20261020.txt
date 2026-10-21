@@ -1,0 +1,26 @@
+Source-only AUT06 repair; authored targeted tests UNRUN.
+
+Compatible compact sources with zero materialized records retain explicit local
+retrieval lifecycle/error instead of flattening failure/loading to waiting.
+Ready/complete/empty declarations need a materializedRange with matching declared
+assembly/contig and safe nonnegative ordered bounds; otherwise remain waiting.
+This marker is presentation metadata, not authority to place any source record.
+Foreign assembly/contig stays unavailable. Original stored records remain intact.
+
+New tests use actual VCF builders/materialization, real compact hook with deferred
+transport, actual projectEvidenceData/projectImportedTracks and EvidenceStatus.
+They verify targeted retry forwarding, not App retry scheduling, and distinguish
+ready-empty from a source declaration without claiming genome-wide absence.
+AutomaticAnalysis independently scopes compact sources; this does not certify
+all automatic genotype-analysis error/recovery paths.
+
+Root actual initial focused10PASS466.0022ms, freshD TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/compact-status-focused-378ec0b58a8041149f6f6e8ff26b1834/test.log
+This proves lifecycle visibility and callback forwarding only. Root and UI reviewer
+found actual parent Retry does not refresh localCompact; its oldfailed result
+overrides fresh parent retrieval. Parent and local hook also duplicate compact
+retrieval ownership. Initial repair is an INCOMPLETE checkpoint, not acceptance.
+Required successor: sole local owner, source-targeted retry/cancel preserving
+siblings, bounded scheduling and stale-owner/range/unmount retirement, actual
+same-owner/same-viewport EvidenceStatus click→worker→ready test (no owner spoof).
+No original source records or worker budgets may change to satisfy this test.

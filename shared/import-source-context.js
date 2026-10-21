@@ -42,7 +42,15 @@ function sourceScopedClassifiedTracks(tracks,scope,imported){
  const blockedDatasets=new Set(tracks.filter((track,index)=>imported[index]).filter(track=>recordsOf(track).some(f=>f.details?.variantRecords&&!importedRecordIdentity(track,f).resolved)).map(track=>track.importDataset?.id||track.id));
  return tracks.map((track,index)=>{
   if(!imported[index])return track;
-  if(track.vcfDataset&&!track.features?.length){const compatible=track.assembly===scope.genome&&track.vcfDataset.contigs.includes(scope.chrom);return {...track,features:[],status:compatible?'waiting':'unavailable',error:compatible?undefined:'Compact genotype source belongs to another assembly/contig; original source remains stored.',sourceRecordCount:track.vcfDataset.recordCount};}
+  if(track.vcfDataset&&!track.features?.length){
+   const compatible=track.assembly===scope.genome&&track.vcfDataset.contigs.includes(scope.chrom);
+   const range=track.materializedRange;
+   // A saved declaration may say ready before any viewport was materialized.
+   // Lifecycle failures/loading are evidence, not an empty-result assertion.
+   const materialized=range?.genome===scope.genome&&range?.chrom===scope.chrom&&Number.isSafeInteger(range.start)&&range.start>=0&&Number.isSafeInteger(range.end)&&range.end>=range.start;
+   const declaredOnly=track.status===undefined||['ready','complete','empty'].includes(track.status)&&!materialized;
+   return {...track,features:[],status:compatible?(declaredOnly?'waiting':track.status):'unavailable',error:compatible?track.error:'Compact genotype source belongs to another assembly/contig; original source remains stored.',sourceRecordCount:track.vcfDataset.recordCount};
+  }
   const all=recordsOf(track);
   const features=all.flatMap(feature=>{const id=importedRecordIdentity(track,feature);if(blockedDatasets.has(track.importDataset?.id||track.id)||!id.resolved||id.assembly!==scope.genome||id.contig!==scope.chrom)return [];
    const {mappedSegments,referenceStart,referenceEnd,mappingStatus,...original}=feature;
