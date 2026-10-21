@@ -1,0 +1,19 @@
+SOURCE ONLY; targeted authored tests UNRUN. No native cases/census changes.
+
+Successful actual local VCF materialization records a versioned original-query
+receipt with source SHA/context/parser identity, reference (or custom project-
+source) coordinates and actual returned record count. Existing worker consumers,
+bounded cache and compact hook propagate that receipt; metadata byte accounting
+includes it. It does not authorize placement or certify scientific absence.
+
+Readable messages require ready/error-free zero-return receipt and consistent
+dataset, declared assembly/contig, exact materialized range and domain. Unknown,
+legacy, partial/truncated and malformed bindings remain unresolved. The parser
+hard-fails its row/sample/byte caps; its advisory warnings are retained, not
+silently treated as omitted observations. The sentence says only what the query
+returned, expressly not current display coverage or genome-wide absence.
+
+GenomeContext, SequenceTracks coverage labels and EvidenceStatus share the same
+qualified message. A real deletion mapping a NONEMPTY source query to no visible
+fragments cannot become a zero-return source query. Tests use actual builders,
+materializer, model, projector, service/cache and mounted component bodies.

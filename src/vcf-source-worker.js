@@ -16,7 +16,7 @@ export function vcfSourceWork(operation,payload,{signal}={}){
   if(count>=MAX_JOBS||bytes>MAX_JOB_BYTES-jobBytes)return Promise.reject(Error('Compact VCF region processing budget is busy; retry this source.'));
   const controller=new AbortController();job={dataset:structuredClone(dataset),controller,consumers:new Set(),bytes};
   if(!jobs.has(key))jobs.set(key,new Set());jobs.get(key).add(job);jobBytes+=bytes;
-  job.promise=executeVcfSourceWork(operation,payload,{signal:controller.signal}).then(result=>({features:result.features,status:result.status,sourceRecordCount:result.sourceRecordCount,materializedRange:result.materializedRange}));
+  job.promise=executeVcfSourceWork(operation,payload,{signal:controller.signal}).then(result=>({features:result.features,status:result.status,sourceRecordCount:result.sourceRecordCount,materializedRange:result.materializedRange,localQuery:result.localQuery}));
   job.promise.finally(()=>{jobs.get(key)?.delete(job);if(!jobs.get(key)?.size)jobs.delete(key);jobBytes-=bytes;}).catch(()=>{});
  }
  return new Promise((resolve,reject)=>{
@@ -40,6 +40,6 @@ async function executeVcfSourceWork(operation,payload,{signal}={}){
   signal?.addEventListener('abort',abort,{once:true});worker.onmessage=({data})=>{if(data.id===id)finish(data.error?Error(data.error):null,data.result);};worker.onerror=event=>finish(Error(event.message||'Source materialization failed.'));timer=setTimeout(()=>finish(Error('Genotype source processing timed out.')),30000);worker.postMessage({id,operation,...payload});
  });
  if(signal?.aborted)throw new DOMException('Cancelled','AbortError');
- if(key&&JSON.stringify(result.features).length<=4000000){const {features,status,sourceRecordCount,materializedRange}=result;const bytes=new TextEncoder().encode(JSON.stringify([payload.track.vcfDataset,features])).length;if(bytes<=32_000_000){cacheBytes-=cache.get(key)?.bytes||0;cache.set(key,{bytes,dataset:structuredClone(payload.track.vcfDataset),scientific:{features,status,sourceRecordCount,materializedRange}});cacheBytes+=bytes;while(cache.size>8||cacheBytes>32_000_000){const oldest=cache.keys().next().value;cacheBytes-=cache.get(oldest).bytes;cache.delete(oldest);}}}
+ if(key&&JSON.stringify(result.features).length<=4000000){const {features,status,sourceRecordCount,materializedRange,localQuery}=result;const bytes=new TextEncoder().encode(JSON.stringify([payload.track.vcfDataset,features,localQuery])).length;if(bytes<=32_000_000){cacheBytes-=cache.get(key)?.bytes||0;cache.set(key,{bytes,dataset:structuredClone(payload.track.vcfDataset),scientific:{features,status,sourceRecordCount,materializedRange,localQuery}});cacheBytes+=bytes;while(cache.size>8||cacheBytes>32_000_000){const oldest=cache.keys().next().value;cacheBytes-=cache.get(oldest).bytes;cache.delete(oldest);}}}
  return result;
 }

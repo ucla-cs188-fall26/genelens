@@ -1,7 +1,7 @@
 import {recordFingerprint} from './evidence.js';
 import {importContentHash} from './import-source-context.js';
-export const VCF_SOURCE_SCHEMA='biolens-vcf-source-dataset/1';
-export const VCF_PARSER_VERSION='biolens-vcf-parser/2';
+import {VCF_SOURCE_SCHEMA,VCF_PARSER_VERSION} from './vcf-source-contract.js';
+export {VCF_SOURCE_SCHEMA,VCF_PARSER_VERSION} from './vcf-source-contract.js';
 export function createVcfSourceDataset(text,options,metadata){
  return {schema:VCF_SOURCE_SCHEMA,parserVersion:VCF_PARSER_VERSION,sourceVersion:recordFingerprint(text),sourceChunks:text.match(/[\s\S]{1,250000}/g)||[],options:structuredClone({assembly:options.assembly??null,allowUnresolved:!!options.allowUnresolved,name:options.name??'import-vcf',contigs:options.contigs??null,minimums:options.minimums??null,reference:options.reference??null}),...metadata};
 }

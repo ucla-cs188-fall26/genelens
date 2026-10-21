@@ -66,7 +66,7 @@ export function useCompactVcfTracks(tracks,range,owner,overlays={}){
   if(!track.vcfDataset||!active(track))return track;
   const entry=registry.current.entries.get(track.id);
   const result=entry?.key===identity(track)&&entry.authority===desiredSources.get(track.id)?.token?entry.result:null;
-  return result?{...track,features:result.features,status:result.status,error:result.error,materializedRange:result.materializedRange,sourceRecordCount:result.sourceRecordCount,retrievalCancelled:result.retrievalCancelled,retrievalMessage:result.retrievalMessage}:{...track,features:[],status:'loading',sourceRecordCount:track.vcfDataset.recordCount};
+  return result?{...track,features:result.features,status:result.status,error:result.error,materializedRange:result.materializedRange,sourceRecordCount:result.sourceRecordCount,localQuery:result.localQuery,retrievalCancelled:result.retrievalCancelled,retrievalMessage:result.retrievalMessage}:{...track,features:[],status:'loading',sourceRecordCount:track.vcfDataset.recordCount};
  }),[tracks,key,version,overlays]);
  return {status:compact.some(track=>{const entry=registry.current.entries.get(track.id);return entry?.key!==identity(track)||entry.authority!==desiredSources.get(track.id)?.token||entry.pending;})?'pending':'ready',tracks:materialized,retry:id=>command(id,false),cancel:id=>command(id,true)};
 }

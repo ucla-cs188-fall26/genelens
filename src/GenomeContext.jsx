@@ -49,7 +49,7 @@ export default function GenomeContext({ state, view, data, level, overview, load
           return <div className="context-track-row" key={track.id}>
             <i style={{ background: TRACK_COLORS[track.kind] || TRACK_COLORS.custom }} />
             <span title={track.label || track.id}>{track.label || track.id}</span>
-            <small>{evidenceDisplayStatus(track)} · {features.length ? `${features.length} ${isSignalTrack(track) ? "signal bins" : track.kind === "methylation" ? "sites" : "regions"}` : emptyEvidenceMessage(track)}</small>
+            <small>{evidenceDisplayStatus(track)} · {features.length ? `${features.length} ${isSignalTrack(track) ? "signal bins" : track.kind === "methylation" ? "sites" : "regions"}` : emptyEvidenceMessage(track,state)}</small>
           </div>;
         })}
         {!tracks.length && <small>{state.genome === "custom" ? "No evidence tracks attached to this project sequence." : "Reference tracks are loading or unavailable. DNA alone does not show gene activity."}</small>}

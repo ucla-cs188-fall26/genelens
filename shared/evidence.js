@@ -1,3 +1,4 @@
+import {compactEmptyQueryMessage} from './compact-query-presentation.js';
 // Versioned source semantics shared by the broker, imports, and both renderers.
 export const EVIDENCE_VERSION = 1;
 const restTypes = new Set('altGraphX barChart bigBarChart bed bigBed bigChain bigGenePred bigLolly bigNarrowPeak bigMethyl bigMaf bigNet bigPsl bigWig chain ctgPos expRatio factorSource genePred gvf interact bigInteract narrowPeak netAlign peptideMapping pgSnp psl rmsk wiggle wig'.split(' '));
@@ -19,6 +20,8 @@ export function evidenceCoverageLabel(track) {
   if(track.status==='failed')return `Failed: ${track.error||'source unavailable'}; coverage unknown`;
   if(['unavailable','unsupported'].includes(track.status))return `${track.status}: ${track.error||'source adapter unavailable'}`;
   if(track.status==='partial'||track.truncated||track.completeness?.complete===false)return 'Partial coverage; missing observations are not evaluated absence';
+  const query=compactEmptyQueryMessage(track);if(query)return query;
+  if(track.vcfDataset&&!track.features?.length)return 'Coverage unresolved · no loaded records';
   return track.features?.length?'':'No returned observations in the displayed interval';
 }
 function canonical(value) {

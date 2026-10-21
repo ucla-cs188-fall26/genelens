@@ -3,6 +3,7 @@ import {parseVcfImport} from './vcf-import.js';
 import {prepareClassifierInput,packClassifierInput} from './ancestry-classifier-input.js';
 import {prepareAncestryInput} from './ancestry-input.js';
 import {collectImportedVariants,prepareVariantRequest} from './variant-consequences.js';
+import {COMPACT_QUERY_SCHEMA} from './compact-query-presentation.js';
 
 /** Consequences require whole-chromosome phase membership, not display clipping. */
 export async function prepareCompactVariantRequest({tracks,overlays={},state,sample}){
@@ -22,7 +23,8 @@ export async function materializeVcfRegion(track,range){
  const text=await verifyVcfSourceDataset(track.vcfDataset);
  if(track.assembly!==range.genome)return {...track,features:[],status:'unavailable',error:'Compact source assembly differs; no liftover.'};
  const result=parseVcfImport(text,{...track.vcfDataset.options,vcfStorage:'expanded',vcfRange:range});
- return {...track,features:result.records,status:'ready',sourceRecordCount:track.vcfDataset.recordCount,materializedRange:range};
+ const localQuery={schema:COMPACT_QUERY_SCHEMA,sourceSha256:track.vcfDataset.sourceSha256,sourceVersion:track.vcfDataset.sourceVersion,parserVersion:track.vcfDataset.parserVersion,domain:range.genome==='custom'?'project-source':'reference',genome:range.genome,chrom:range.chrom,start:range.start,end:range.end,returnedRecords:result.records.length,partial:result.partial===true||result.completeness?.complete===false,truncated:result.truncated===true,warnings:result.warnings||[]};
+ return {...track,features:result.records,status:'ready',sourceRecordCount:track.vcfDataset.recordCount,materializedRange:range,localQuery};
 }
 
 export async function prepareImportedGenotypeAnalysis({tracks,overlays={},metadata,panel,sample}){
