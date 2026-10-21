@@ -1,0 +1,17 @@
+Prospective stationary-tooltip2-v1 functional profile -- pure verification
+
+Exactly new e2e/v4-stationary-tooltip-layout.spec.js whole-file2case selection;
+prospective full701cases/176files. This is not discovery or a browser result.
+Historical viewport-note82-v1 remains699/175/82/21; no profile silently rebased.
+Launcher mandatory exact reviewed plan pin retained at all3admission sites;
+auditor has distinct profile/count map. No deadline/retry/trace/ACK/renderer/
+diagnostic/byte/entry limits or original40 workload changed.
+
+Root read complete four-file tooling/test diff; author froze source before run.
+Root fresh D TEMP/TMP pure523PowerShell checksPASS +27Python testsPASS0.134s:
+D:/BioLens-Verification-Archive/audits/tooltip-profile-pure-beda4d00e3b64bb193cc1ce5b914bfa4/{profiles,auditor}.log
+Both actual child exits0; Python stderr dots cause PowerShell NativeCommandError
+display wrapper but unittest says OK. TEMP/TMP restored; no capture/discovery/
+browser/build/provider runtime authorized or executed by these pure tests.
+Negative guards cover profile/census/pin/settings/source/wholefile substitutions.
+Native test source/fresh build/actual discovery/readiness/audit remain separate.

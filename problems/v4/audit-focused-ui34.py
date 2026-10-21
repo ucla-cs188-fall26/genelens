@@ -127,6 +127,8 @@ PROFILES['af-intent73-v1'] = (699, 175, {
     'v4-alphafold-manual-intent.spec.js': 2,
 })
 
+PROFILES['stationary-tooltip2-v1'] = (701, 176, {'v4-stationary-tooltip-layout.spec.js': 2})
+
 PROFILES['viewport-note82-v1'] = (699, 175, {
     **PROFILES['af-intent73-v1'][2],
     'v4-viewport-note-edge-preparation.spec.js': 4,

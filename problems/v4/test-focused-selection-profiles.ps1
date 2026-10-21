@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -369,4 +369,24 @@ $viewportPlan=New-Plan $viewport;$viewportPlan.fullFiles=174
 Reject {Assert-FocusedPreparedProfile $viewportPlan $viewport} 'Wrong viewport full census accepted.'
 Reject {Get-FocusedSelectionProfile 'VIEWPORT-NOTE82-V1'} 'Nonexact viewport profile accepted.'
 Reject {Get-FocusedSelectionProfile 'viewport-note81-v1'} 'Invalid miscounted viewport81 draft accepted.'
+$tooltip=Get-FocusedSelectionProfile 'stationary-tooltip2-v1'
+Check ($tooltip.fullCases -eq 701 -and $tooltip.fullFiles -eq 176 -and $tooltip.selectedCases -eq 2 -and $tooltip.caseCounts.Count -eq 1) 'Stationary tooltip census changed.'
+Check ($tooltip.caseCounts['v4-stationary-tooltip-layout.spec.js'] -eq 2) 'Stationary tooltip whole-file scope changed.'
+Check ($viewport.fullCases -eq 699 -and $viewport.fullFiles -eq 175 -and $viewport.selectedCases -eq 82 -and !$viewport.caseCounts.Contains('v4-stationary-tooltip-layout.spec.js')) 'Stationary tooltip mutated historical viewport scope.'
+Assert-FocusedPreparedProfile (New-Plan $tooltip) $tooltip;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $viewport) $tooltip} 'Viewport plan accepted as stationary tooltip.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $tooltip) $viewport} 'Stationary tooltip accepted as viewport plan.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $tooltip $true) $tooltip} 'Unprofiled stationary tooltip plan accepted.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'stationary-tooltip2-v1' $hash ('a'*64)} 'Missing, malformed or wrong tooltip pin accepted.'}
+Assert-FocusedPlanHash 'stationary-tooltip2-v1' ('a'*64) ('A'*64);$checks++
+Reject {Assert-FocusedPlanHash 'stationary-tooltip2-v1' ('a'*64) ('a'*63)} 'Malformed actual tooltip pin accepted.'
+$tooltipPlan=New-Plan $tooltip;$tooltipPlan.expectedDiscovery.caseCounts.'v4-stationary-tooltip-layout.spec.js'=1
+Reject {Assert-FocusedPreparedProfile $tooltipPlan $tooltip} 'Reduced tooltip whole-file scope accepted.'
+$tooltipPlan=New-Plan $tooltip;$tooltipPlan.expectedDiscovery.caseCounts|Add-Member -NotePropertyName 'extra.spec.js' -NotePropertyValue 1
+Reject {Assert-FocusedPreparedProfile $tooltipPlan $tooltip} 'Extra tooltip whole-file scope accepted.'
+$tooltipPlan=New-Plan $tooltip;$tooltipPlan.fullCases=699
+Reject {Assert-FocusedPreparedProfile $tooltipPlan $tooltip} 'Old tooltip full census accepted.'
+$tooltipPlan=New-Plan $tooltip;$tooltipPlan.fullFiles=175
+Reject {Assert-FocusedPreparedProfile $tooltipPlan $tooltip} 'Old tooltip full file census accepted.'
+Reject {Get-FocusedSelectionProfile 'STATIONARY-TOOLTIP2-V1'} 'Nonexact stationary tooltip profile accepted.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."
