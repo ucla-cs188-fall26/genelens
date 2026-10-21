@@ -1,0 +1,25 @@
+Scene-call diagnostic functional browser verification — 2026-10-20
+
+Frozen tools: 0bb6f812a8c449cda656bd5221d9cf0ff9f59fdf.
+Retained default/scene build source: aef1fde445d5a45a4c34432ecd897f788d9eecff.
+Independent source reviewer found no blocker before root execution.
+Root pure mode tests: 2 PASS; Node child syntax EXIT 0.
+
+ONE owned dual-build functional smoke, EXIT 0:
+D:/BioLens-Verification-Archive/audits/scene-call-browser-smoke-1f18f4cf930c45f5b7aa8023d456bdd8/smoke/
+Result schema biolens-scene-call-functional-smoke/1; acceptanceEligible false.
+Default and scene-profile checks passed, including native held-ACK edit,
+durable journal/request identity, consumed draft, stable editor/caret, and
+natural scene callback availability. No forced frames or performance gate.
+Errors/unexpected requests absent; no scientific/provider submissions.
+Optional Google Fonts stylesheet attempted, explicitly aborted and recorded;
+this is NOT zero external attempts or full offline compliance.
+
+Private Windows Job child exit 0, timedOut false, cleanup active processes 0.
+Elapsed through cleanup 2.9921323 seconds is supervision, NOT a benchmark.
+Build bytes unchanged; caller TEMP/TMP unchanged and root finally restored.
+Fresh D caller temporary directory and all outputs retained.
+Headless SwiftShader synthetic fixture; NOT native hardware/latency acceptance,
+GPU timing, total reconciler/paint timing, exclusive CPU, or causal attribution.
+Original b05 strict native failure remains unresolved. Full699 storage HOLD
+remains separate; the old full695 5 GiB audit permission is not reused here.
