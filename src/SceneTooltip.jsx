@@ -9,18 +9,24 @@ export default function SceneTooltip({feature,chrom,sceneRef,pointerRef}) {
   useLayoutEffect(()=>{
     const scene=sceneRef.current,node=tooltip.current;
     if(!scene||!node)return;
-    let frame;
+    let frame=null,retired=false;
     const place=()=>{
       frame=null;
+      if(retired)return;
       const bounds=scenePopupBounds(scene),point=pointerRef.current||{x:bounds.rect.left+bounds.rect.width/2,y:bounds.rect.top+bounds.rect.height/2};
       node.style.maxWidth=`${Math.max(80,Math.min(280,bounds.right-bounds.left))}px`;
       node.style.maxHeight=`${Math.max(40,bounds.bottom-bounds.top)}px`;
       const position=popupPosition({...bounds,x:point.x-bounds.rect.left,y:point.y-bounds.rect.top,width:node.offsetWidth,height:node.offsetHeight,gap:20});
       node.style.transform=`translate(${position.left}px,${position.top}px)`;
     };
-    const schedule=()=>{if(!frame)frame=requestAnimationFrame(place);};
+    const schedule=()=>{if(!retired&&frame===null)frame=requestAnimationFrame(place);};
+    // Match scenePopupBounds' ownership scope. Workspace chrome remains mounted
+    // when closed; observing its dimensions also catches deliberate reopening.
+    const root=scene.closest('[data-scene-popup-root]')||scene.ownerDocument||document;
+    const observer=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;
+    for(const target of new Set([scene,node,root.querySelector('.studio-bottom-dock'),root.querySelector('.inspector')].filter(Boolean)))observer?.observe(target);
     place();scene.addEventListener('pointermove',schedule);window.addEventListener('resize',schedule);
-    return()=>{cancelAnimationFrame(frame);scene.removeEventListener('pointermove',schedule);window.removeEventListener('resize',schedule);};
+    return()=>{retired=true;if(frame!==null)cancelAnimationFrame(frame);frame=null;observer?.disconnect();scene.removeEventListener('pointermove',schedule);window.removeEventListener('resize',schedule);};
   },[feature,sceneRef,pointerRef]);
   return <div ref={node=>{tooltip.current=node;return gateRef(node);}} className="molecule-tooltip" role="tooltip" style={{top:0,left:0,right:'auto',overflow:'hidden'}}>
     <span>{feature.trackLabel||feature.kind}</span><strong>{feature.name||feature.label||feature.id||'Evidence record'}</strong>
