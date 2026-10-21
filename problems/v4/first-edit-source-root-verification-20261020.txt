@@ -19,3 +19,14 @@ Independent reviewer accepted ONLY further test-only post-validation sharing
 oracle with mutable/stateful/context controls; proposal may correctly be rejected.
 No production cache, classifier eligibility reuse or measured-source rerun allowed
 by this evidence. Current normal production fix is separately verified JSONlaziness.
+
+Actual bounded proposal tests3PASS87.8429ms, no skips/cancelled/todos:
+D:/BioLens-Verification-Archive/audits/projected-sharing-proposal-9d010a6c969c4bb29d7921d5a968da86/test.log
+Passing NEGATIVE control REJECTS general post-validation reference-only sharing.
+Real projector runs every invocation; ordinary in-place mutation invalidates
+correctly, yet stateful source getter causes downstream catalog baseline
+['ordinary'] versus shared-array[] (actual isImportedTrack, independent fixtures).
+Fresh array is an observable dependency boundary; same entry refs alone cannot
+establish unchanged eligibility. No production adapter/cache will be promoted.
+Pure dependency-contract counterexample, not mounted React or latency measurement.
+All original first-key failures and incomplete40 diagnostic remain authoritative.
