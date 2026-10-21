@@ -71,3 +71,15 @@ basea7, mounted actual compact-source transition with unchanged projected tracks
 to determine whether catalog memo repeats ordinary classification. Must prove
 baseline read count/output/context before proposing split memo; no fabricated
 rerender, cross-input cache or claim this explains first-only latency.
+
+Actual TESTONLY baseline: initial2FAIL missing required fixturevcfDataset.samples
+retained audits/automatic-catalog-baseline-e2ebe14f67dc47b7ac6b34b30a7eeda8/test.log.
+Fixture rebuilt with actual createVcfSourceDataset/createImportContext and real
+materializeVcfRegion, no production guard or classifier outcome changed.
+Corrected2PASS371.6162ms (freshD TEMP/TMP restored):
+D:/BioLens-Verification-Archive/audits/automatic-catalog-baseline-v2-4b1b1537bc5249c1a2a71a500ae0fd34/test.log
+Real compact completion and failure reclassify unchanged projected tracks1to2;
+working-state counter remains1, inert rerender unchanged, new projected array
+increments3. Catalog order/transcript/source context stable. Independent source
+review accepted mechanism scope; requested finalstatus/records/immutability
+assertions before successor optimization oracle. No production memo patch yet.

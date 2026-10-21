@@ -58,3 +58,11 @@ D:/BioLens-Verification-Archive/node/evidence-fold-integrated-beda731d76ed44f79d
 Prior full772017f prospectiveGO RETIRED for changed normal application closure;
 prepared archive retained, never deleted/reused/relabelled. Fresh full preparation
 and storage readiness required. Candidatea7 remains frozen for retained evidence.
+
+Normal integrated77574 TERMINAL0:2580PASS0FAIL74232.4836ms, two workers,
+skipped/cancelled/todo0; productionbuildPASS10.34s. Source/test closure unchanged
+from verifieda7 throughout; only root evidence docs committed during execution.
+D:/BioLens-Verification-Archive/node/evidence-fold-integrated-beda731d76ed44f79ddef35677f287c9/test.log
+Same directory build.log. FreshD TEMP/TMP restored. Compiled normalassets
+index-BdRdDF1Y.js,GenomeScene-CsKIYiY0.js; not substituted for frozen candidate
+assets/receipts. Native64FAIL remains actual; no new acceptance capture.

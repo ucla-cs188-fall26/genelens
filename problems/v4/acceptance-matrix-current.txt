@@ -9,8 +9,8 @@ Latest actual quietnativea7dc513 original53103 TERMINAL1:40functionalPASS,
 STRICTkeyboardFAIL Studio64/upper68 and Immersive64/upper68ms; both docks
 24/upper28PASS. Firstsamples retained; no unchanged-source reroll. Nativejob
 0/gate1, bothowned0/ports0/environment restored. Candidate source/test closure
-now integrated normalff31d3f; normalfull/build77574 LIVE, no new normal result
-yet. Frozena7 evidence retained; native gate remains OPEN.
+now integrated normalff31d3f; normalfull/build77574 TERMINAL0:2580PASS0FAIL
+74232.4836ms/build10.34s. Frozena7 evidence retained; native gate remains OPEN.
 Actual candidate2580unitPASS68385.9266ms/build10.39s and selected69PASS
 269103.311ms, independent final2744source/17assets/all69singleattempts+trace
 CRCs/functional/launcher/recordedcleanupPASS. See evidence-source-fold-readiness
