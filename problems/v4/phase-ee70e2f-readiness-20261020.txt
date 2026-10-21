@@ -36,3 +36,44 @@ no measurement launched. Prospective preparation log:
 D:/BioLens-Verification-Archive/audits/ee70e2f-phase-prepare-12f1d49444bf41e6b5d4265bcb8dcce0/prepare.log
 Await terminal preparation and independent pinned readiness audit. Do not
 restart on observation timeout or infer readiness from this LIVE checkpoint.
+
+Preparation9360 TERMINAL0, preparedSHA
+78b6963106419e3155ee1f79e620ccea54116266395ae2fc770d6465de203d27.
+Independent readiness78531 TERMINAL0 PASS626raw/filteredGit source pins,
+17assets/699cases175files/native1/dependencies/PHASEonlyother7OFF/owned0/
+environment restored/read11377101bytes:
+D:/BioLens-Verification-Archive/audits/ee70e2f-phase-prepared-audit-ba3b923f32734a13b621fafb1bbcbb3c/audit.log
+Reviewer separately inspected actual prepared mode/flags/discovery receipts.
+All THREE active agents explicitly ACKed WAIT/MESSAGE-ONLY; root no unrelated
+work through original GO6679. All holds released after terminal.
+
+Original phase GO6679 TERMINAL1 -- DIAGNOSTIC REJECTED, no reroll:
+D:/BioLens-Verification-Archive/audits/ee70e2f-phase-go-7950fa8aad6646828889ed92779b709b/capture.log
+Native case1PASS14673ms, report17268.128ms, retry0/skipped0/unexpected0/flaky0;
+all40observed/protocolFailures[]/errors[]. These do NOT repair phase completeness.
+Actual phase attributionCompletefalse: render1040 attempted,40dropped by
+unchanged1000/type cap;2947mixed rows retained. Other counts: commit617,
+trigger856,publication435,worker39. Input160rows/listeners8/no drops/errors;
+incompletefalse/combinedfalse. Launcher correctly rejects, not a valid full40
+phase capture, not strict/native/scientific acceptance. Do NOT increase cap,
+filter/reset/replay or rerun unchanged source to manufacture completeness.
+Native jobexit0/timedOutfalse/17.9396063s/ownedAfterCleanup0,
+cleanup.0060781s within5s/callerTEMP unchanged. Root observed no3114listener.
+Fresh caller TEMP/TMP restored. Original files remain untouched.
+Bounded read-only root inspection EXIT0:
+D:/BioLens-Verification-Archive/audits/ee70e2f-phase-rejection-inspect-e27f23ed606c4f898365abf5dd3a3740/inspection.log
+
+Reviewer approved PARTIAL retained-prefix source leads ONLY; no complete phase
+attributor or retrospective flag changes. Root separately inspected first keys,
+verified retained render indices1..1000 and both inspected possible windows
+precede last retained render end12737.3ms. Partial read-only inspection EXIT0:
+D:/BioLens-Verification-Archive/audits/ee70e2f-phase-partial-firstkeys-eedfa91e972745308427358f212e3654/partial.log
+Studio firstkey instrumented72ms; observed App body1/.4ms, GenomeScene1/0ms
+(timer-resolution zero, not absence of cost); all observed body clipped UNION
+1.7ms. Immersive firstkey instrumented64ms; App6bodies/union2.4ms,
+GenomeScene4/union.2ms; all observed body clipped UNION6.7ms with untagged rows
+retained. These are partial instrumented function-body observations, not whole
+React/DOM commit or exclusiveCPU and NOT causal accounting against quiet56ms.
+Nested component times are never summed. Missing runtime coverage stays unknown.
+No production memo/cache patch follows. Earlier CPU/timeline results remain
+separate captures, never fused into exact accounting or quiet acceptance.
