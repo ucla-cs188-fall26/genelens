@@ -5,6 +5,14 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Normal lazy evidence-inspector integration3a3bb35 verified83182 TERMINAL0:
+2616PASS0FAIL68505.4843ms/buildEXIT0, no skips/cancelled/todos. Exacta5378f7
+application/testclosure; candidate2616PASS68340.1733/build10.57s. Corrected
+source-local JSON proof original1PASS4FAIL vs lazy5PASS; focused14PASS. Closed
+disclosures no longer serialize heavy JSON; exactdata/status/retry preserved.
+Native keyboard/browser successor being authored, no latency speedup claimed.
+Separate firsteditproof12c5b59PASS: no redundant rangesync, repeated classification
+comes from new projected arrays; proposed sharing remains TESTONLY, not approved.
 Latest original strictnativef1af13418949 TERMINAL1:40functionalPASS but strict
 keyboardFAIL Studio64/upper68ms,Immersive72/upper76;bothdocks24/upper28PASS.
 All4x10observed/completed,errors/protocolfailures empty,owned0/ports0/envrestored.

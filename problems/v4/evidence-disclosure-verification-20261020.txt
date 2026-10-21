@@ -69,3 +69,11 @@ Scoped integration now normal3a3bb35, exact application/test closure comparisona
 EXIT0; unrelated dirt preserved. Normal integrated83182 LIVE, result PENDING:
 D:/BioLens-Verification-Archive/node/evidence-disclosure-integrated-83b9118584dd402e9a82577abab17afe
 No updated browser/native acceptance asserted; frozenf1 priorresults unchanged.
+
+Normal integrated83182 TERMINAL0:2616PASS0FAIL68505.4843ms, two workers,
+no skips/cancelled/todos; productionbuild EXIT0. Same directory test.log/build.log.
+Application/test paths remain clean. Browser test-only disclosure-browser branch
+created froma5378f7, extending existing2compact cases with actual native summary
+keyboard close/reopen while sibling retry completes. No new cases/census or
+production behavior change; future699/175/73 profile unchanged. Native/browser
+acceptance for this production remains pending, oldf1FAIL still authoritative.
