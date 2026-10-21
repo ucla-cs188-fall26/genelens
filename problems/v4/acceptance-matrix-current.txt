@@ -36,6 +36,11 @@ build10.15s; original same-owner empty/nonempty retry assertions pass unchanged.
 Still isolated/unaccepted: review found missing exact compact ownership-ID
 membership dependency on parent effect. Add/remove same DTO and no-restart
 same-membership regression required; broad map identity would refetch on edits.
+Actual membership baselinefca4756:1PASS2FAIL, removalbefore/afterdebounce stuck
+waiting; same-membership remote controlPASS. Fix1592688 uses exact sorted-ID
+ownership key; successor17focusedPASS297.9538ms. Finalfull/build94942 LIVE.
+Separate2-case Studio/Immersive compact recovery browser regression being authored;
+future census/profile must expand prospectively, never relabel old695 profiles.
 See cpu-a7dc513-readiness-20261020.txt. Both review agents remain source-active.
 Full695 successor772017f PREP+independentpreflightPASS archive retained, but GO
 retired after normal app closure changed. Fresh full prep/storage readiness
