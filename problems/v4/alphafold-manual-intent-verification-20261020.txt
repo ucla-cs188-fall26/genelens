@@ -39,3 +39,12 @@ captured-owner busy leases; general submissions remain busy until completion.
 Committed candidate14b6c5f (baselinef5907bf), no normal app integration yet.
 Fullunit/build72632 LIVE, result PENDING:
 D:/BioLens-Verification-Archive/node/af-manual-full-1c1f56e1d0344c979275b980491a7bf0
+
+Candidate full72632 TERMINAL0:2611PASS0FAIL78205.1055ms, two workers,
+skips/cancelled/todo0; buildPASS10.33s. Same directory test.log/build.log.
+Both final independent source/UX reviews accepted bounded ownership repair.
+Integrated normal60cac88 via scoped baseline+fix cherry-picks; application/test
+closure comparison against14b6c5f EXIT0. Normal fullunit/build launched separately,
+outcome PENDING. Actual browser tests for both layouts now being authored in
+disjoint af-intent-browser; prospective full699/175 selected73/18 profile planned.
+No historical capture relabeling or live-provider/scientific proof asserted.
