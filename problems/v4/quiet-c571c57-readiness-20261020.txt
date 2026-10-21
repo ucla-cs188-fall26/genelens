@@ -21,3 +21,37 @@ no docs-only reroll, retries, warmup/drop or schema100 execution authorized.
 Must independently audit prepared receipt/source/dependencies/assets/manifests/
 diagnostic environment/owned cleanup and get ALL agents quiet hold before GO.
 Original17018 nativeFAIL and fullbaseline proxyFAIL remain authoritative.
+Actual preparation57699 TERMINAL0, prepared
+6148e2e4ef5ac12195f2f963626d357b6939e81ac9d8376cf51b3ca66a24e2fa.
+D:/BioLens-Verification-Archive/audits/c571c57-quiet-prepare-12d8414a17f94fa1826f72020bc38d4e/prepare.log
+First independent audit rejected audit invocation's attribution slash spelling:
+D:/BioLens-Verification-Archive/audits/c571c57-quiet-prepared-audit-2f7832af2edc400baf44a473d4614928/audit.log
+Second rejected extra direct-raw SHA1 assumption on112CRLF alphafold.spec.js;
+rawSHA matched and actual Git hash-object --path matched canonical committed
+3caf1bb19c19441089d90ebe2d7bb63a5923994f. core.autocrlf=true. Raw-byte SHA1
+is not interchangeable with Git's filter-aware canonical blob identity.
+D:/BioLens-Verification-Archive/audits/c571c57-quiet-prepared-audit-v2-102ee405765046858038a84eaf7fe3cd/audit.log
+Corrected separate audit73299 TERMINAL0 PASS622rawSHA+per-path authoritative
+Git hash-object/treepins/17assets/dependencies/695173native1/manifests/history/
+all8OFF/compactACKforward/jobs0/portclear/no capture-start; read11311001bytes.
+D:/BioLens-Verification-Archive/audits/c571c57-quiet-prepared-audit-v3-47ee112605bb4e68ab6e893a516c3972/audit.log
+Earlier audit failures retained; no corpus/prepared source changed to pass.
+
+Both active reviewers explicitly acknowledged WAIT/MESSAGE-ONLY hold, author
+completed/idle. No parallel root shell/test work during original measurement.
+Original one-shot14026 TERMINAL1, quiet hold then released:
+D:/BioLens-Verification-Archive/audits/c571c57-quiet-go-f7f2e3234629449f97845f18b4a83bb0/capture.log
+Functional native40PASS, all original operations observed/completed/trusted;
+scientific0/errors[]/unexpected[]/protocolFailures[], compactACKfallbackGET0.
+STRICT discrete acknowledgment FAIL: Studio keys p95112ms/upper116; Studio
+dock32ms/upper36; Immersivekeys64ms/upper68; Immersivedock48ms/upper52.
+Original Studio firstkey112 retained; subsequentkeys48,48,48,72,48,48,40,64,48.
+Original operations/order/firstsample/gate unchanged; NO retry/reroll/warmup/drop.
+Actual IrisXe ANGLED3D11/Chrome156/1440x1000dpr1/20cores16GB. Functionaljob
+exit0/23.2725013s; strictgateexit1/0.091025s; both timedOutfalse/privatejob0/
+callerTEMPunchangedtrue, rootfinallyTEMP/TMP restored, no3114listener.
+This candidate is now latest actual FAILED latency evidence. Memo/classifier
+changes cannot be claimed to improve native latency from this observation;
+causal instrumented diagnosis is needed before another genuine app candidate.
+No full695/proxy/minimumhardware/physical/human/scientific acceptance inferred.
+
