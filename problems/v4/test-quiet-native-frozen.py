@@ -53,6 +53,22 @@ class Tests(unittest.TestCase):
             else:bad['files']['index.html']['bytes']=True
             with self.subTest(change=change),self.assertRaises(ValueError):runner.validate_inventory(bad,'b'*64)
 
+    def test_profiling_build_marker_cannot_enter_quiet_or_existing_diagnostic_modes(self):
+        roles=self.roles();inventory={'assetRoles':roles}
+        entries='<script src="/'+roles['mainScript']+'"></script><link href="/'+roles['stylesheet']+'">'
+        markers=(
+            '<meta name="biolens-build-mode" content="react-render-profile-v1">',
+            "<META CONTENT='react-render-profile-v1' NAME='BIOLENS-BUILD-MODE' />",
+            '<meta name="biolens-build&#45;mode" content="react-render-profile-v1">',
+            '<meta name=" biolens-build-mode " content="unknown">',
+            '<meta name="other" name="biolens-build-mode">',
+        )
+        for marker in markers:
+            with self.subTest(marker=marker),patch.object(runner.base,'raw',return_value=(entries+marker).encode()):
+                with self.assertRaisesRegex(ValueError,'diagnostic build mode'):runner.verify_asset_roles(pathlib.Path('fixture'),inventory)
+        with patch.object(runner.base,'raw',return_value=(entries+'<!-- <meta name="biolens-build-mode"> -->').encode()):
+            runner.verify_asset_roles(pathlib.Path('fixture'),inventory)
+
     def test_all8off_both_ackaliases_reset_no_parent_environment_mutation(self):
         original={key:'1'for key in runner.policy.TOUCHED};before=dict(original)
         env=runner.environment(original,pathlib.Path('capture'),pathlib.Path('python.exe'),pathlib.Path('report'))

@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tarfile
 import importlib.util
+from html.parser import HTMLParser
 
 HERE=pathlib.Path(__file__).resolve().parent
 def load(name):
@@ -197,6 +198,13 @@ def validate_inventory(value,receipt):
 def verify_asset_roles(directory,inventory):
     # Validate declared entry roles against actual pinned HTML, not just names.
     html=base.raw(directory/'index.html',1024*1024).decode('utf-8')
+    class BuildModeMarker(HTMLParser):
+        def handle_starttag(self,tag,attrs):
+            if tag=='meta' and any(key=='name' and (value or '').strip().lower()=='biolens-build-mode' for key,value in attrs):
+                raise ValueError('Explicit diagnostic build mode cannot enter the quiet/native launcher')
+    # A profiling renderer is a separately identified diagnostic, even if no
+    # runtime collector was enabled. Never treat its overhead as quiet evidence.
+    BuildModeMarker(convert_charrefs=True).feed(html)
     for role in ('mainScript','stylesheet'):
         if '"/'+inventory['assetRoles'][role]+'"'not in html:raise ValueError('Actual pinned HTML does not reference declared entry role')
 

@@ -1,0 +1,32 @@
+React profiling build exclusion -- tooling only, not a performance improvement
+
+Actual b05 original strict native failure remains retained; unchanged source
+must not reroll. Separately identified React render profiling implementation
+is being developed in an isolated worktree, default OFF. No profiling capture
+or performance acceptance has been performed.
+
+Agreed diagnostic build marker:
+<meta name="biolens-build-mode" content="react-render-profile-v1">
+run-quiet-native-frozen.py actual asset-role admission now parses pinned HTML
+and rejects any real meta with that name, independent of value. Applies to
+quiet and existing diagnostic modes; profiling renderer needs separate typed
+authority. Case/character references/duplicate attrs/selfclosing handled;
+commented text is not a declaration. No original workload/assertion/deadline/
+threshold/retry or cap changed. This is explicit marker enforcement, not
+automatic identification of arbitrary unmarked profiling code.
+
+Independent parallel reviewer read exact two-file diff, no blocker. Root pure
+runner41PASS/.266s plus publisher17PASS/1.637s, both EXIT0, fresh D TEMP/TMP
+restored. Original retained logs:
+D:/BioLens-Verification-Archive/audits/profiler-quiet-admission-pure-a3a8203c47c341b49c4240a1490c2f73/runner-test.log
+D:/BioLens-Verification-Archive/audits/profiler-quiet-admission-pure-a3a8203c47c341b49c4240a1490c2f73/publisher-test.log
+
+Current launcher raw bytes change prospectively. Existing b05/ee70 retained
+plans and results still refer to their ORIGINAL exact raw launcher pins; no
+historical receipt is repinned or reinterpreted using the new source.
+
+Profiler semantics authority: https://react.dev/reference/react/Profiler
+actualDuration is subtree render duration; commitTime is a timestamp, not
+commit duration. Nested boundaries overlap and must not be summed. Installed
+ReactDOM profiling onCommit receives effectDuration, not full host mutation/
+layout/paint. Canvas custom-renderer internals remain explicitly unattributed.
