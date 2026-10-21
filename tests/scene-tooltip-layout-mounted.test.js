@@ -6,9 +6,12 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
+import {createAutomaticPublisher} from '../shared/automatic-presentation.js';
+import {createAutomaticProjectionReader} from '../shared/automatic-projection-reader.js';
+import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automatic-scene-gate.js';
 
 const require=createRequire(import.meta.url);let serial=0;
-async function fixture(run,{embedded=false}={}){
+async function fixture(run,{embedded=false,automatic=false}={}){
  const keys=['window','document','ResizeObserver','requestAnimationFrame','cancelAnimationFrame','IS_REACT_ACT_ENVIRONMENT','__tooltipNative'],previous=Object.fromEntries(keys.map(key=>[key,globalThis[key]]));
  const observers=[],frames=new Map(),oldFrames=[],listeners=new Map(),writes=[];let nextFrame=1,root,unmounted=false,documentQueries=0;
  const rect=(left,top,width,height)=>({left,top,width,height,right:left+width,bottom:top+height});
@@ -24,7 +27,7 @@ async function fixture(run,{embedded=false}={}){
   removeEventListener(type,callback,...rest){listeners.get(type)?.delete(callback);return super.removeEventListener(type,callback,...rest);}
  }
  const window=new HostWindow(),scene=new EventTarget();scene.getBoundingClientRect=boundedNode('scene').getBoundingClientRect;scene.ownerDocument=document;scene.closest=selector=>selector==='[data-scene-popup-root]'&&embedded?popupRoot:null;
- const node={style:new Proxy({},{set(target,key,value){writes.push({key,value});target[key]=value;return true;}}),offsetWidth:180,offsetHeight:90,hidden:false,attributes:new Map(),getAttribute(key){return this.attributes.get(key)??null;},setAttribute(key,value){this.attributes.set(key,String(value));},removeAttribute(key){this.attributes.delete(key);}};
+ const node={style:new Proxy({},{set(target,key,value){writes.push({key,value});target[key]=value;return true;}}),get offsetWidth(){readers.tooltip++;return 180;},get offsetHeight(){readers.tooltip++;return 90;},hidden:false,attributes:new Map(),getAttribute(key){return this.attributes.get(key)??null;},setAttribute(key,value){this.attributes.set(key,String(value));},removeAttribute(key){this.attributes.delete(key);}};
  globalThis.window=window;globalThis.document=document;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  globalThis.ResizeObserver=class{
   constructor(callback){this.callback=callback;this.targets=new Set();this.disconnected=false;observers.push(this);}
@@ -37,7 +40,21 @@ async function fixture(run,{embedded=false}={}){
   return React.createElement(React.Fragment,null,...React.Children.toArray(props.children).filter(React.isValidElement));
  });
  globalThis.__tooltipNative=(tag,props,...children)=>React.createElement(typeof tag==='string'?Native:tag,typeof tag==='string'?{...props,tag}:props,...children);
- let props={feature:Object.freeze({id:'unchanged-record',kind:'Evidence',name:'Stationary record',start:10,end:20,source:'Controlled source metadata'}),chrom:'chr1',sceneRef:{current:scene},pointerRef:{current:{x:850,y:610}}};
+ let automaticControl=null,feature={id:'unchanged-record',kind:'Evidence',name:'Stationary record',start:10,end:20,source:'Controlled source metadata'};
+ if(automatic){
+  // Real publication capability and real projected automatic track. A held
+  // local draft revokes it without changing authoritative source/ref/feature.
+  const context={owner:'tooltip-work',historyIndex:null,domain:'project',genome:'custom',chrom:'chr1',start:0,sequence:'ACGT'.repeat(30),revision:'original-revision',sourceVersion:'source-1'};
+  const state={genome:context.genome,chrom:context.chrom,start:0,sequence:context.sequence,reference:context.sequence,tracks:[],overlays:{}};
+  const publisher=createAutomaticPublisher({setPresentation(){},transition:apply=>apply(),readContext:()=>context});
+  const source={...context},result={owner:context.owner,source,motifs:{hits:[{id:'automatic-hit',name:'Original automatic motif',start:10,end:20}]}};
+  publisher.publish(result,'ready');
+  const projected=createAutomaticProjectionReader(publisher)({sourceData:state,state,historyIndex:null,draftPending:false,workspaceId:context.owner,analyses:[],evidenceTracks:[],hasEvidenceIntent:false},result);
+  const track=projected.tracks.find(track=>track.id==='automatic-motifs');assert.ok(track);
+  feature={...track.features[0],track:track.id,kind:'Motif prediction',source:track.source,[AUTOMATIC_PRESENTATION_GATE]:track[AUTOMATIC_PRESENTATION_GATE]};
+  automaticControl={publisher,context,result,gate:feature[AUTOMATIC_PRESENTATION_GATE],invalidateDraft:()=>publisher.invalidateDraft({...context,sequence:'T'+context.sequence.slice(1),revision:'held-draft-revision'})};
+ }
+ let props={feature:Object.freeze(feature),chrom:'chr1',sceneRef:{current:scene},pointerRef:{current:{x:850,y:610}}};
  const originalFeature=structuredClone(props.feature),pointer=props.pointerRef.current;
  try{
   const url=new URL('../src/SceneTooltip.jsx',import.meta.url);let source=await readFile(url,'utf8');
@@ -52,8 +69,8 @@ async function fixture(run,{embedded=false}={}){
   const resize=async targets=>{await act(async()=>{for(const observer of observers)if(!observer.disconnected){const entries=targets.filter(target=>observer.targets.has(target)).map(target=>({target}));if(entries.length)observer.callback(entries);}});await flush();};
   const unmount=async()=>{await act(async()=>root.unmount());unmounted=true;};
   await render({});const originalCamera={position:camera.position.toArray(),quaternion:camera.quaternion.toArray()};
-  await run({render,resize,flush,unmount,node,scene,dock,inspector,geometry,readers,writes,observers,frames,oldFrames,listeners,popupRoot,outsideDock,outsideInspector,get props(){return props;},get documentQueries(){return documentQueries;}});
-  assert.deepEqual(props.feature,originalFeature);assert.equal(props.pointerRef.current,pointer);assert.equal(document.activeElement,activeElement);assert.deepEqual({position:camera.position.toArray(),quaternion:camera.quaternion.toArray()},originalCamera);
+  await run({render,resize,flush,unmount,node,scene,dock,inspector,geometry,readers,writes,observers,frames,oldFrames,listeners,popupRoot,outsideDock,outsideInspector,automatic:automaticControl,get props(){return props;},get documentQueries(){return documentQueries;}});
+  assert.deepEqual(Object.fromEntries(Object.entries(props.feature)),originalFeature);if(automaticControl)assert.equal(props.feature[AUTOMATIC_PRESENTATION_GATE],automaticControl.gate);assert.equal(props.pointerRef.current,pointer);assert.equal(document.activeElement,activeElement);assert.deepEqual({position:camera.position.toArray(),quaternion:camera.quaternion.toArray()},originalCamera);
  }finally{try{if(root&&!unmounted)await act(async()=>root.unmount());}finally{for(const[key,value]of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}}
 }
 
@@ -83,3 +100,21 @@ test('embedded popup scope observes only its own chrome and ignores unrelated do
  f.geometry.dock={left:100,top:400,width:800,height:200,right:900,bottom:600};await f.resize([f.dock]);assert.equal(f.node.style.transform,'translate(550px,262px)');assert.equal(f.documentQueries,0);
  for(const observer of f.observers){assert.equal(observer.targets.has(f.outsideDock),false);assert.equal(observer.targets.has(f.outsideInspector),false);}
 },{embedded:true}));
+
+test('held draft revocation keeps the same mounted automatic tooltip hidden without geometry work',()=>fixture(async f=>{
+ const feature=f.props.feature,sceneRef=f.props.sceneRef,pointerRef=f.props.pointerRef,gate=f.automatic.gate;
+ assert.equal(automaticGateCurrent(gate),true);assert.equal(f.node.hidden,false);
+ const resizeListener=[...f.listeners.get('resize')][0];await act(async()=>resizeListener());assert.equal(f.frames.size,1);const pending=f.oldFrames.at(-1);
+ await act(async()=>assert.equal(f.automatic.invalidateDraft(),true));
+ assert.equal(automaticGateCurrent(gate),false);assert.equal(f.node.hidden,true);assert.equal(f.node.style.display,'none');
+ // Gate hide/display/aria writes are legitimate. Only subsequent placement
+ // reads/writes are forbidden; no claim of stale scientific content exposure.
+ const beforeReads={...f.readers},placement=()=>f.writes.filter(row=>['transform','maxWidth','maxHeight'].includes(row.key)).length,beforeWrites=placement();
+ await f.resize([f.node,f.scene,f.dock,f.inspector]);await act(async()=>{pending();resizeListener();});await f.flush();
+ assert.deepEqual(f.readers,beforeReads,'Revoked mounted tooltip must not read hidden scene/chrome/tooltip geometry');assert.equal(placement(),beforeWrites,'Revoked mounted tooltip must not update placement styles');
+ assert.equal(f.props.feature,feature);assert.equal(f.props.sceneRef,sceneRef);assert.equal(f.props.pointerRef,pointerRef);assert.equal(f.node.hidden,true);assert.equal(f.node.style.display,'none');assert.equal(automaticGateCurrent(gate),false);
+ // A different current publication cannot resurrect the original capability.
+ const next={...f.automatic.result,source:{...f.automatic.result.source},motifs:{hits:[]}};await act(async()=>f.automatic.publisher.publish(next,'ready'));
+ assert.equal(automaticGateCurrent(gate),false);assert.equal(f.node.hidden,true);
+ await f.resize([f.node,f.scene,f.dock,f.inspector]);assert.deepEqual(f.readers,beforeReads);assert.equal(placement(),beforeWrites);
+},{automatic:true}));
