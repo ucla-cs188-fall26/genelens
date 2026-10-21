@@ -30,3 +30,18 @@ Fresh array is an observable dependency boundary; same entry refs alone cannot
 establish unchanged eligibility. No production adapter/cache will be promoted.
 Pure dependency-contract counterexample, not mounted React or latency measurement.
 All original first-key failures and incomplete40 diagnostic remain authoritative.
+
+ee70 full40 CPU diagnostic is separately complete; its Qj compatibility sample
+lead prompted TESTONLY mounted proof extensionb52f3cc (isolated branch/pushed).
+Root+independent source review accepted actual delegating eligibility counter,
+all three exercised core source blobs pinned equalee70, exact action/track/
+record/state/revision identity tuples. Existing model/server-output, draft,
+transport/range/classification/provenance assertions retained.
+Actual focused4PASS0FAIL645.298ms (mounted435.6969), no skips/cancelled/todos:
+D:/BioLens-Verification-Archive/audits/ee70e2f-first-edit-eligibility-proof-ebee1a24c944483d8e5409fedc8b7aed/test.log
+Held draft0eligibility, actual compacteditACK2400alltrueunique decisions (one per
+feature, exactoriginaloperation), actual viewACKnoincrease. This is NEGATIVE
+duplicate-work evidence for this fixture's client chain, not totalserver+client
+cost or fullApp/native attribution. Separate original server oracle uninstrumented.
+Existing3sharing testsPASS and counterexample still REJECTS generic reference
+reuse. No sourceeligibility cache or production optimization justified/promoted.

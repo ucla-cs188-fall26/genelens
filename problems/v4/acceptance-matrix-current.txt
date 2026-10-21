@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Separate ee70 CPUdiagnostic59757 passed original40validator; all5227samples/
+all40operations retained in uncertainty-aware attribution, NOT strictacceptance.
+Mounted sourcepinned eligibilityproofb52f3cc focused4PASS: helddraft0, actual
+editACK2400uniquefeaturedecisions, viewACKnoincrease. No redundant eligibility
+lead or production cache justified. Prior sharing adapter remains rejected.
+See cpu-ee70e2f-readiness and first-edit-source-root-verification notes.
 Latest original strictnativeee70e2f12801 TERMINAL1:40functionalPASS/all4x10
 observed, but strictkeyboardFAIL56/upper60ms in both layouts; Studio dock16/
 upper20,Immersivedock24/upper28PASS. Firstsamples retained, errors/protocol[];
