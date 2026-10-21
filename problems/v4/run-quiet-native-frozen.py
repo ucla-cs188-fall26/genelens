@@ -24,6 +24,7 @@ FULL_FILES=None
 CAPTURE_NAME=None
 CPU_DIAGNOSTIC=False
 TIMELINE_DIAGNOSTIC=False
+PHASE_DIAGNOSTIC=False
 GOLDEN_GATE_BLOB='43e02740a21d0ae4adcc12c2cd20738a4ed6d5c0'
 CLOSURE=('run-quiet-native-frozen.py','run-native-phase-frozen.py','native-phase-plan.py','native-phase-windows-job.py','native-phase-authority.py')
 ROLE_NAMES=frozenset(('html','mainScript','sceneScript','importWorker','automaticWorker','embeddedWasm','stylesheet'))
@@ -135,34 +136,38 @@ def measured_source_identity(commit):
     return dict(identity)
 
 def configure_expectations(args):
-    global COMMIT,FULL_CASES,FULL_FILES,CAPTURE_NAME,CPU_DIAGNOSTIC,TIMELINE_DIAGNOSTIC
+    global COMMIT,FULL_CASES,FULL_FILES,CAPTURE_NAME,CPU_DIAGNOSTIC,TIMELINE_DIAGNOSTIC,PHASE_DIAGNOSTIC
     mode=getattr(args,'cpu_diagnostic',False)
     timeline=getattr(args,'timeline_diagnostic',False)
-    if type(mode)is not bool or type(timeline)is not bool or mode and timeline:raise ValueError('Exclusive explicit boolean CPU/timeline diagnostic mode required')
+    phase=getattr(args,'phase_diagnostic',False)
+    if any(type(value)is not bool for value in (mode,timeline,phase))or sum((mode,timeline,phase))>1:raise ValueError('Exclusive explicit boolean CPU/timeline/phase diagnostic mode required')
     if type(args.expected_commit)is not str or not policy.COMMIT.fullmatch(args.expected_commit):raise ValueError('Explicit immutable expected commit required')
     if type(args.expected_full_cases)is not int or args.expected_full_cases<1 or type(args.expected_full_files)is not int or args.expected_full_files<1 or args.expected_full_files>args.expected_full_cases:raise ValueError('Explicit positive full manifest dimensions required')
     COMMIT=args.expected_commit;FULL_CASES=args.expected_full_cases;FULL_FILES=args.expected_full_files
-    CPU_DIAGNOSTIC=mode;TIMELINE_DIAGNOSTIC=timeline
-    CAPTURE_NAME=('v4-timeline-diagnostic-'if TIMELINE_DIAGNOSTIC else 'v4-cpu-diagnostic-'if CPU_DIAGNOSTIC else 'v4-quiet-native-')+COMMIT[:7]+'-v1'
+    CPU_DIAGNOSTIC=mode;TIMELINE_DIAGNOSTIC=timeline;PHASE_DIAGNOSTIC=phase
+    CAPTURE_NAME=('v4-phase-diagnostic-'if PHASE_DIAGNOSTIC else 'v4-timeline-diagnostic-'if TIMELINE_DIAGNOSTIC else 'v4-cpu-diagnostic-'if CPU_DIAGNOSTIC else 'v4-quiet-native-')+COMMIT[:7]+'-v1'
 
-def diagnostic_mode():return CPU_DIAGNOSTIC or TIMELINE_DIAGNOSTIC
+def diagnostic_mode():return CPU_DIAGNOSTIC or TIMELINE_DIAGNOSTIC or PHASE_DIAGNOSTIC
 
 def mode_contract():
+    if PHASE_DIAGNOSTIC:return {'schema':'biolens-native-phase-only-root-plan/1','approvedFor':'one-original-native40-phase-only-diagnostic-not-acceptance','preparedSchema':'biolens-native-phase-only-prepared/1'}
     if TIMELINE_DIAGNOSTIC:return {'schema':'biolens-native-timeline-diagnostic-root-plan/1','approvedFor':'one-original-native40-timeline-diagnostic-not-acceptance','preparedSchema':'biolens-native-timeline-diagnostic-prepared/1'}
     return {'schema':'biolens-native-cpu-diagnostic-root-plan/1','approvedFor':'one-original-native40-cpu-diagnostic-not-acceptance','preparedSchema':'biolens-native-cpu-diagnostic-prepared/1'}if CPU_DIAGNOSTIC else {'schema':'biolens-quiet-native-root-plan/1','approvedFor':'one-original-native40-quiet-strict-gate','preparedSchema':'biolens-quiet-native-prepared/1'}
 
 def mode_fields():
+    if PHASE_DIAGNOSTIC:return {'phaseDiagnosticOnly':True,'diagnosticOnly':True,'quietNativeOnly':False,'strictAcceptance':False}
     if TIMELINE_DIAGNOSTIC:return {'timelineDiagnosticOnly':True,'diagnosticOnly':True,'quietNativeOnly':False,'strictAcceptance':False}
     return {'cpuDiagnosticOnly':True,'diagnosticOnly':True,'quietNativeOnly':False,'strictAcceptance':False}if CPU_DIAGNOSTIC else {'quietNativeOnly':True}
 
 def validate_mode_record(value):
     if type(value)is not dict or any(type(value.get(key))is not bool or value[key]is not expected for key,expected in mode_fields().items()):raise ValueError('Capture diagnostic/quiet mode changed')
-    forbidden=('cpuDiagnosticOnly',)if TIMELINE_DIAGNOSTIC else ('timelineDiagnosticOnly',)if CPU_DIAGNOSTIC else ('cpuDiagnosticOnly','timelineDiagnosticOnly','diagnosticOnly','strictAcceptance')
+    forbidden=tuple(key for key,selected in (('cpuDiagnosticOnly',CPU_DIAGNOSTIC),('timelineDiagnosticOnly',TIMELINE_DIAGNOSTIC),('phaseDiagnosticOnly',PHASE_DIAGNOSTIC))if not selected)
+    if not diagnostic_mode():forbidden+=('diagnosticOnly','strictAcceptance')
     if any(key in value for key in forbidden):raise ValueError('Cross-mode diagnostic record cannot enter selected mode')
 
 def validate_owned_result_mode(value):
     if diagnostic_mode():validate_mode_record(value)
-    elif any(key in value for key in ('cpuDiagnosticOnly','timelineDiagnosticOnly','diagnosticOnly','strictAcceptance'))or value.get('quietNativeOnly',True)is not True:raise ValueError('Diagnostic terminal cannot enter quiet mode')
+    elif any(key in value for key in ('cpuDiagnosticOnly','timelineDiagnosticOnly','phaseDiagnosticOnly','diagnosticOnly','strictAcceptance'))or value.get('quietNativeOnly',True)is not True:raise ValueError('Diagnostic terminal cannot enter quiet mode')
 
 def validate_plan(value):
     if type(COMMIT)is not str or not policy.COMMIT.fullmatch(COMMIT)or type(FULL_CASES)is not int or type(FULL_FILES)is not int:raise ValueError('Independent explicit candidate/census expectations required before plan validation')
@@ -201,12 +206,13 @@ def environment(original,capture,python,report):
     env.update(TEMP=str(capture/'temp'),TMP=str(capture/'temp'),BIOLENS_DATA=str(capture/'data'),BIOLENS_PYTHON=str(python),BIOLENS_ACK_MODE='production-compact',BIOLENS_BENCHMARK_STRAND='forward',BIOLENS_E2E_PRODUCTION='1',BIOLENS_E2E_PORT='3114',BIOLENS_NATIVE_GPU='1',PLAYWRIGHT_JSON_OUTPUT_FILE=str(report))
     if CPU_DIAGNOSTIC:env['BIOLENS_CPU_PROFILE']='1'
     if TIMELINE_DIAGNOSTIC:env['BIOLENS_TIMELINE_TRACE']='1'
+    if PHASE_DIAGNOSTIC:env['BIOLENS_PHASE_TRACE']='1'
     validate_mode_environment(env)
     return env
 
 def validate_mode_environment(env):
     for key in policy.SWITCHES:
-        if env.get(key)!=('1'if CPU_DIAGNOSTIC and key=='BIOLENS_CPU_PROFILE'or TIMELINE_DIAGNOSTIC and key=='BIOLENS_TIMELINE_TRACE'else None):raise ValueError('Diagnostic environment mode changed')
+        if env.get(key)!=('1'if CPU_DIAGNOSTIC and key=='BIOLENS_CPU_PROFILE'or TIMELINE_DIAGNOSTIC and key=='BIOLENS_TIMELINE_TRACE'or PHASE_DIAGNOSTIC and key=='BIOLENS_PHASE_TRACE'else None):raise ValueError('Diagnostic environment mode changed')
     for key,value in {'BIOLENS_ACK_MODE':'production-compact','BIOLENS_BENCHMARK_STRAND':'forward','BIOLENS_NATIVE_GPU':'1','BIOLENS_E2E_PRODUCTION':'1','BIOLENS_E2E_PORT':'3114','BIOLENS_E2E_ACK_MODE':None}.items():
         if env.get(key)!=value:raise ValueError('Native/ACK/orientation environment changed')
 
@@ -326,10 +332,12 @@ def prepare(args):
     except Exception as error:
         base.publish(capture/'prepare-rejected.json',{'error':repr(error),'captureStarted':False,**(mode_fields()if diagnostic_mode() else {})});raise
 
-def validate_observation(value,cpu_diagnostic=False,timeline_diagnostic=False):
+def validate_observation(value,cpu_diagnostic=False,timeline_diagnostic=False,phase_diagnostic=False):
     import math,re
-    if type(cpu_diagnostic)is not bool or type(timeline_diagnostic)is not bool or cpu_diagnostic and timeline_diagnostic:raise ValueError('Exclusive typed observation mode required')
-    if timeline_diagnostic:
+    if any(type(mode)is not bool for mode in (cpu_diagnostic,timeline_diagnostic,phase_diagnostic))or sum((cpu_diagnostic,timeline_diagnostic,phase_diagnostic))>1:raise ValueError('Exclusive typed observation mode required')
+    if phase_diagnostic:
+        if value.get('instrumented')is not True or value.get('phaseInstrumentation',{}).get('enabled')is not True or any(value.get(key,{}).get('enabled')for key in ('cpuInstrumentation','timelineInstrumentation','commitInstrumentation'))or 'diagnosticCombination'in value:raise ValueError('Phase-only evidence required')
+    elif timeline_diagnostic:
         if value.get('instrumented')is True or value.get('timelineInstrumentation',{}).get('enabled')is not True or any(value.get(key,{}).get('enabled')for key in ('cpuInstrumentation','commitInstrumentation','phaseInstrumentation')):raise ValueError('Timeline-only evidence required')
     elif cpu_diagnostic:
         if value.get('instrumented')is True or value.get('cpuInstrumentation',{}).get('enabled')is not True or any(value.get(key,{}).get('enabled')for key in ('timelineInstrumentation','commitInstrumentation','phaseInstrumentation')):raise ValueError('CPU-only evidence required')
@@ -344,12 +352,96 @@ def validate_observation(value,cpu_diagnostic=False,timeline_diagnostic=False):
     for op in operations:
         duration=op.get('duration')
         if op.get('status')!='observed'or op.get('visibleVerified')is not True or len(op.get('events',[]))!=1 or op['events'][0].get('trusted')is not True or len(op.get('entries',[]))!=1 or type(duration)not in (int,float)or not math.isfinite(duration)or duration<0 or duration!=op['entries'][0].get('duration'):raise ValueError('All40 trusted completed uncensored observations required')
-        if cpu_diagnostic or timeline_diagnostic:
+        if cpu_diagnostic or timeline_diagnostic or phase_diagnostic:
             entry=op['entries'][0]
             if not all(type(entry.get(key))in(int,float)and math.isfinite(entry[key])for key in ('startTime','processingStart','processingEnd'))or not 0<=entry['startTime']<=entry['processingStart']<=entry['processingEnd']:raise ValueError('Finite original Event Timing attribution fields required')
         if '-key-'in op['id']:
             edit=op.get('editTarget',{})
             if edit.get('strand')!='+'or type(edit.get('start'))is not int or edit['start']<0 or edit.get('end')!=edit['start']+1 or edit.get('sequence')not in ('A','C','G','T'):raise ValueError('Original one-base key replacement required')
+
+def validate_phase(attachments,observation):
+    """Original collector only, complete retained rows, unchanged per-type1000 cap."""
+    import math
+    finite=lambda value:type(value)in(int,float)and math.isfinite(value)
+    integer=lambda value:type(value)is int and value>=0
+    allowed={'event-timing-observations','input-phase-observations'}
+    if type(attachments)is not list or any(type(item)is not dict or item.get('name')not in allowed for item in attachments):raise ValueError('Extra/unknown attachment in phase-only capture')
+    found=[item for item in attachments if item.get('name')=='input-phase-observations']
+    if len(found)!=1 or found[0].get('contentType')!='application/json'or type(found[0].get('body'))is not str or len(found[0]['body'])>4*((8*1024*1024+2)//3):raise ValueError('One bounded inline phase attachment required')
+    raw=base64.b64decode(found[0]['body'],validate=True)
+    if len(raw)>8*1024*1024:raise ValueError('Phase attachment byte cap exceeded')
+    def unique(pairs):
+        value={}
+        for key,item in pairs:
+            if key in value:raise ValueError('Duplicate phase JSON key')
+            value[key]=item
+        return value
+    phase=json.loads(raw.decode('utf-8'),object_pairs_hook=unique,parse_constant=lambda value:(_ for _ in ()).throw(ValueError('Nonfinite phase JSON')))
+    if type(phase)is not dict or phase!=observation.get('phaseInstrumentation'):raise ValueError('Phase attachment/observation mismatch')
+    expected={'enabled':True,'attributionComplete':True,'combinedTimelineDiagnostic':False,'targetCertification':False,'incomplete':False,'installedListeners':8,'limitPerType':1000,'droppedErrors':0}
+    if any(type(phase.get(key))is not type(value)or phase[key]!=value for key,value in expected.items())or phase.get('errors')!=[]:raise ValueError('Incomplete/combined/error phase capture')
+    if not all(finite(phase.get(key))for key in ('startedAt','workloadStartedAt','endedAt','timeOrigin','listenerTimeMs'))or not 0<=phase['startedAt']<=phase['workloadStartedAt']<=phase['endedAt']or phase['timeOrigin']<0 or phase['listenerTimeMs']<0 or not integer(phase.get('listenersCalled')):raise ValueError('Invalid phase clock/count metadata')
+    setup=phase.get('setupSummary')
+    if type(setup)is not dict or setup.get('startedAt')!=phase['startedAt']or setup.get('endedAt')!=phase['workloadStartedAt']:raise ValueError('Original one-time startup reset summary required')
+    operations=observation['operations'];ids={op['id']for op in operations};windows={};previous_end=phase['workloadStartedAt']
+    for op in operations:
+        began,verified=op.get('began'),op.get('verifiedAt');native=op.get('events',[])
+        if len(native)!=1 or not all(finite(value)for value in (began,verified,native[0].get('startTime')))or not previous_end<=began<=native[0]['startTime']<=verified<=phase['endedAt']:raise ValueError('Finite ordered original operation/native event windows required')
+        windows[op['id']]=(began,verified,native[0]['startTime']);previous_end=verified
+    def tagged_time(operation_id,*times):
+        if operation_id is not None:
+            began,verified,_=windows[operation_id]
+            if any(not began<=time<=verified for time in times):raise ValueError('Tagged main-thread record outside its original operation')
+    event_types=('keydown','beforeinput','input','keyup')
+    events,dropped=phase.get('events'),phase.get('dropped')
+    if type(events)is not dict or set(events)!=set(event_types)or type(dropped)is not dict or set(dropped)!=set(event_types)or any(type(value)is not int or value!=0 for value in dropped.values()):raise ValueError('Input event cap/drop contract changed')
+    event_count=0;unpaired=0;key_captures={op['id']:0 for op in operations if '-key-'in op['id']}
+    for kind,rows in events.items():
+        if type(rows)is not list or len(rows)>1000:raise ValueError('Input event1000 cap exceeded')
+        pairs={}
+        for row in rows:
+            if type(row)is not dict or type(row.get('id'))is not int or row['id']<=0 or row.get('type')!=kind or row.get('phase')not in ('capture','bubble')or type(row.get('eventPhase'))is not int or row['eventPhase']not in (1,2,3)or not finite(row.get('at'))or not phase['workloadStartedAt']<=row['at']<=phase['endedAt']or not finite(row.get('eventTime'))or row['eventTime']<0 or row['eventTime']>row['at']or any(type(row.get(key))is not bool for key in ('trusted','editorTarget','defaultPrevented'))or row.get('operationId')not in ids|{None}:raise ValueError('Malformed phase input event')
+            tagged_time(row.get('operationId'),row['at'])
+            expected_phase=1 if row['phase']=='capture'else 3
+            if row['eventPhase']!=expected_phase and not(row['eventPhase']==2 and row.get('operationId')is None and row['editorTarget']is False):raise ValueError('Unexpected document native event phase')
+            if kind=='keydown'and row['phase']=='capture'and row.get('operationId')in key_captures and row['trusted']and row['editorTarget']and row['eventTime']==windows[row['operationId']][2]:key_captures[row['operationId']]+=1
+            pair=pairs.setdefault(row['id'],{})
+            if row['phase']in pair:raise ValueError('Duplicate native event phase')
+            pair[row['phase']]=row
+        for pair in pairs.values():
+            if len(pair)!=2:unpaired+=1;continue
+            first,last=pair['capture'],pair['bubble']
+            if first['at']>last['at']or any(first[key]!=last[key]for key in ('eventTime','trusted','operationId','editorTarget')):raise ValueError('Inconsistent native event identity/order')
+        event_count+=len(rows)
+    if event_count!=phase['listenersCalled']:raise ValueError('Input listener count/retained rows mismatch')
+    if any(count!=1 for count in key_captures.values()):raise ValueError('One matching trusted editor keydown capture per original key operation required')
+    runtime=phase.get('runtime');types=('render','commit','worker','trigger','publication')
+    if type(runtime)is not dict or runtime.get('enabled')is not False or runtime.get('errors')!=[]or type(runtime.get('errorsDropped',0))is not int or runtime.get('errorsDropped',0)!=0 or runtime.get('retention')!='first 1000 records per type; later records counted as dropped':raise ValueError('Runtime incomplete/error/retention contract changed')
+    records,counts,lost=runtime.get('records'),runtime.get('counts'),runtime.get('dropped')
+    if type(records)is not list or len(records)>5000 or type(counts)is not dict or not set(counts)<=set(types)or any(not integer(value)or value>1000 for value in counts.values())or type(lost)is not dict or not set(lost)<=set(types)or any(type(value)is not int or value!=0 for value in lost.values()):raise ValueError('Runtime cap/drop contract changed')
+    seen={kind:0 for kind in types};components={};untagged=0
+    for row in records:
+        if type(row)is not dict or row.get('type')not in types or row.get('operationId')not in ids|{None}:raise ValueError('Malformed runtime record identity')
+        kind=row['type'];seen[kind]+=1
+        if type(row.get('index'))is not int or row['index']!=seen[kind]:raise ValueError('Runtime record ordinal gap/duplicate')
+        if row.get('operationId')is None:untagged+=1
+        if kind=='render':
+            if not all(finite(row.get(key))for key in ('start','end','duration'))or not phase['workloadStartedAt']<=row['start']<=row['end']<=phase['endedAt']or row['duration']!=row['end']-row['start']:raise ValueError('Invalid component render span')
+            tagged_time(row.get('operationId'),row['start'],row['end'])
+        elif kind=='worker':
+            if type(row.get('requestId'))is not int or row['requestId']<0 or not all(finite(row.get(key))for key in ('mainReceive','workerTimeOrigin','received','computeStart','computeEnd','postStart','duration'))or not phase['workloadStartedAt']<=row['mainReceive']<=phase['endedAt']or not 0<=row['received']<=row['computeStart']<=row['computeEnd']<=row['postStart']or row['duration']!=row['computeEnd']-row['computeStart']:raise ValueError('Invalid worker phase clock (not main-thread time)')
+            if row.get('operationId')is not None and row['mainReceive']<windows[row['operationId']][0]:raise ValueError('Worker response precedes its originating operation')
+        elif not finite(row.get('time'))or not phase['workloadStartedAt']<=row['time']<=phase['endedAt']:raise ValueError('Invalid runtime browser timestamp')
+        else:tagged_time(row.get('operationId'),row['time'])
+        if kind in ('render','commit'):
+            if row.get('component')not in ('App','GenomeScene','Molecule','BasePairs','InlineSequenceEditor','AutomaticAnalysis')or row.get('instance')not in ('main','lens','dock'):raise ValueError('Unknown component/instance label')
+            key=row['component']+':'+kind;components[key]=components.get(key,0)+1
+        if kind=='trigger'and(type(row.get('label'))is not str or not 1<=len(row['label'])<=128):raise ValueError('Invalid fixed trigger label')
+        if kind=='publication'and row.get('stage')not in ('enqueue','updater','commit','worker','bind'):raise ValueError('Invalid publication stage')
+    if any(seen[kind]!=counts.get(kind,0)for kind in types):raise ValueError('Runtime count/retained rows mismatch')
+    if not all(components.get(component+':render',0)>0 for component in ('App','GenomeScene')):raise ValueError('Actual App and scene component spans required')
+    return {'phaseBytes':len(raw),'phaseSha256':hashlib.sha256(raw).hexdigest(),'inputEventRows':event_count,'unpairedNativeEventIds':unpaired,'runtimeCounts':seen,'runtimeComponentCounts':components,'untaggedRuntimeRows':untagged,'retentionPerType':1000,'clockMeaning':'Browser event/component timestamps share performance.now clock; worker timestamps retain separate origin. Capture/bubble gaps are unknown, not zero. Function-body spans include called work/interruption but exclude subsequent React child execution; nested spans must not be summed. Layout-effect commits are timestamps, not whole commit durations.'}
+
 
 def validate_timeline(attachments,observation):
     """Complete original-workload trace; ordering bounds, never exact clock equality."""
@@ -510,7 +602,7 @@ def capture_once(args):
     base.verify_dist(base.REPO/'dist',inventory);base.verify_dist(snapshot/'dist',inventory);node,python,dependencies=base.dependency_identity()
     if dependencies!=prepared['dependencies']or any(base.sha(capture/name)!=prepared[key]for name,key in (('full-discovery.json','fullDiscoverySha256'),('native-discovery.json','nativeDiscoverySha256'))):raise ValueError('Dependencies/discovery changed')
     policy.validate_manifests(json.loads(base.raw(capture/'full-discovery.json')),json.loads(base.raw(capture/'native-discovery.json')),expected,plan);base.port_clear()
-    for name in ('capture-start.json','native-report.json','native-output','native-stdout.txt','capture-terminal.json','capture-rejected.json','strict-gate-stdout.txt','strict-gate-result.json','cpu-diagnostic-validation.json','timeline-diagnostic-validation.json','quiet-validation.json'):
+    for name in ('capture-start.json','native-report.json','native-output','native-stdout.txt','capture-terminal.json','capture-rejected.json','strict-gate-stdout.txt','strict-gate-result.json','cpu-diagnostic-validation.json','timeline-diagnostic-validation.json','phase-only-diagnostic-validation.json','quiet-validation.json'):
         if(capture/name).exists():raise ValueError('Single-use evidence exists; no reroll')
     env=environment(os.environ,capture,python,capture/'native-report.json');cli=snapshot/'node_modules/@playwright/test/cli.js'
     start={'preparedSha256':args.prepared_sha256,'commit':COMMIT,'measuredSourceIdentity':measured_identity,**mode_fields(),'originalOperations':40};validate_mode_record(start);base.publish(capture/'capture-start.json',start)
@@ -527,12 +619,16 @@ def capture_once(args):
         if len(specs)!=1 or specs[0][0]!=prepared['selectedId']or len(results)!=1 or results[0].get('status')!='passed'or results[0].get('retry')!=0:raise ValueError('Exact one nonretried native result required')
         attachments=[a for a in results[0].get('attachments',[])if a.get('name')=='event-timing-observations']
         if len(attachments)!=1 or type(attachments[0].get('body'))is not str:raise ValueError('One retained original observation required')
-        observation=json.loads(base64.b64decode(attachments[0]['body'],validate=True));validate_observation(observation,cpu_diagnostic=CPU_DIAGNOSTIC,timeline_diagnostic=TIMELINE_DIAGNOSTIC)
+        observation=json.loads(base64.b64decode(attachments[0]['body'],validate=True));validate_observation(observation,cpu_diagnostic=CPU_DIAGNOSTIC,timeline_diagnostic=TIMELINE_DIAGNOSTIC,phase_diagnostic=PHASE_DIAGNOSTIC)
         from urllib.parse import urlsplit,unquote
         if not observation.get('assets'):raise ValueError('Actual loaded assets missing')
         for asset in observation['assets']:
             address=urlsplit(asset)
             if address.hostname!='127.0.0.1'or address.port!=3114 or unquote(address.path).lstrip('/')not in inventory['files']:raise ValueError('Loaded asset outside pinned dist')
+        if PHASE_DIAGNOSTIC:
+            details=validate_phase(results[0].get('attachments',[]),observation)
+            base.publish(capture/'phase-only-diagnostic-validation.json',{**mode_fields(),'originalOperations':40,'reportSha256':base.sha(capture/'native-report.json'),'device':observation['device'],**details,'limitation':'Actual component-body elapsed spans and layout-effect timestamps only; nested spans cannot be summed, no exclusive CPU, host-commit duration, quiet latency acceptance or physical presentation claim.'})
+            return
         if TIMELINE_DIAGNOSTIC:
             details=validate_timeline(results[0].get('attachments',[]),observation)
             base.publish(capture/'timeline-diagnostic-validation.json',{**mode_fields(),'originalOperations':40,'reportSha256':base.sha(capture/'native-report.json'),'device':observation['device'],**details,'limitation':'Instrumented browser trace only; no quiet latency acceptance, exclusive CPU, physical presentation or compositor certification.'})
@@ -560,6 +656,7 @@ if __name__=='__main__':
     diagnostics=parser.add_mutually_exclusive_group()
     diagnostics.add_argument('--cpu-diagnostic',action='store_true',help='Explicit separately approved CPU-only diagnostic; never quiet acceptance.')
     diagnostics.add_argument('--timeline-diagnostic',action='store_true',help='Explicit separately approved timeline-only diagnostic; never quiet acceptance.')
+    diagnostics.add_argument('--phase-diagnostic',action='store_true',help='Explicit separately approved existing phase hooks only; never combined tracing or quiet acceptance.')
     parser.add_argument('--repository-path',required=True);parser.add_argument('--python-executable',default=str(base.DEFAULT_PYTHON));parser.add_argument('--dependency-root',default=str(base.DEFAULT_DEPENDENCY_ROOT))
     for name in ('root-plan','build-inventory','expected-discovery'):parser.add_argument('--'+name,required=True)
     parser.add_argument('--build-receipt',required=True)

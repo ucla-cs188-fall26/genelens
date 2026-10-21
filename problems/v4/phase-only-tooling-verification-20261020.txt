@@ -1,0 +1,45 @@
+Phase-only diagnostic tooling -- root verification, 20 October 2026
+
+Isolated branch feature/v4-phase-only-diagnostic, commitd4d8f04, pushed;
+exact4files: generic runner/publisher and their two pure tests. Root reviewed
+complete changed source; independent reviewer also reviewed mode/validator/tests.
+No application, fixture, helper, collector, limits, build or gate changes.
+
+Root found known-ID-only association gap before any execution: a row tagged
+another EXISTING operation could pass. Author corrected prospective validator
+to check actual began/native-event/verifiedAt windows, tagged main-thread
+timestamps, pair owner/editorTarget and exactly20 matching trusted editor
+keydown captures. Missing bubbles remain unknown; late origin-tagged workers
+remain valid after originating operation finishes. New negatives and positive
+late-worker control cover the gap. No browser attempt was spent on this issue.
+
+Root pure execution TERMINAL EXIT0,57PASS:
+runner40tests/.263s, publisher17tests/1.647s; all original mode tests retained.
+Fresh D TEMP/TMP restored in finally; python -B, no browser/build/discovery.
+Original logs:
+D:/BioLens-Verification-Archive/audits/phase-only-pure-b891da2bb3e449de9084f79fe96b0c1a/runner.log
+D:/BioLens-Verification-Archive/audits/phase-only-pure-b891da2bb3e449de9084f79fe96b0c1a/publisher.log
+PowerShell labels unittest stderr as NativeCommandError in redirected text;
+both actual Python process exit codes were0 and unittest summaries are OK.
+
+Integrated exact4files via apply_patch. Root compared filtered Git blobs for
+all4plus four unchanged imported launcher/authority helpers: every normal vs
+isolated file matched, EXIT0; targeted git diff --check EXIT0. Runner blob
+4edca19f56de5ab62e0fa31fd05040aac0c233bd; publisher blob
+e3f8f576e250d002495c0d002f210cd6d69a0293. Exact code/dependency closure makes
+these pure results applicable to integrated tooling; no app build needed for
+tooling-only change. This is NOT a native runtime or performance result.
+
+New mode exclusively PHASE1/other7OFF, own plan/prepared/capture schemas and
+namespace, exactly one original native40 job, no gate or quiet-validation file.
+All old quiet/CPU/timeline contracts remain distinct. Phase attachment<=8MiB,
+original1000records/type, no errors/drops/truncation. Required actual App and
+GenomeScene body spans. Untagged/background rows preserved. No nested-span
+summing, exclusive CPU, whole DOM commit, GPU/presentation or acceptance claim.
+
+Still required before capture: fresh metadata with actual current launcher
+raw hashes, exact frozenee70source17assets/buildreceipt699/175discovery pins,
+preparation, independent readiness audit and all-active-agent quiet ACKs.
+No capture launched by this verification. Prior rejected/truncated diagnostics
+remain rejected; original strictnative56ms failure/fullstorage/science/provider/
+device/human gates remain OPEN. See phase-only-diagnostic-requirements note.

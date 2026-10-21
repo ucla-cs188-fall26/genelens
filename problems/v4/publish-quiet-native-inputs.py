@@ -161,6 +161,7 @@ def main():
     diagnostics = parser.add_mutually_exclusive_group()
     diagnostics.add_argument('--cpu-diagnostic', action='store_true', help='Publish typed CPU-diagnostic metadata only; no quiet acceptance or execution authority.')
     diagnostics.add_argument('--timeline-diagnostic', action='store_true', help='Publish typed timeline-diagnostic metadata only; no quiet acceptance or execution authority.')
+    diagnostics.add_argument('--phase-diagnostic', action='store_true', help='Publish typed phase-only diagnostic metadata; no combined tracing, quiet acceptance or execution authority.')
     parser.add_argument('--expected-full-cases', required=True, type=int)
     parser.add_argument('--expected-full-files', required=True, type=int)
     print(json.dumps(publish_inputs(parser.parse_args()), indent=2))

@@ -172,6 +172,33 @@ class PublisherTests(unittest.TestCase):
         m.publish_inputs(self.args)
         with self.assertRaises(ValueError):m.publish_inputs(self.args)
 
+    def test_phase_only_metadata_is_typed_with_original_inventory_and_no_authority(self):
+        self.args.phase_diagnostic=True;result=m.publish_inputs(self.args)
+        self.assertFalse(result['executionAuthorized']);self.assertFalse(result['browserLaunched'])
+        plan=json.loads((pathlib.Path(self.args.output)/'plan.json').read_bytes())
+        self.assertEqual(plan['schema'],'biolens-native-phase-only-root-plan/1');self.assertEqual(plan['approvedFor'],'one-original-native40-phase-only-diagnostic-not-acceptance');self.assertEqual(plan['captureName'],'v4-phase-diagnostic-1111111-v1')
+        self.assertEqual(plan['buildReceiptSha256'],self.args.expected_build_receipt_sha256);self.assertEqual(plan['fullDiscoverySha256'],self.args.expected_full_discovery_sha256);self.assertEqual(set(plan['launcherSourceSha256']),set(m.runner.CLOSURE));m.runner.validate_plan(plan)
+        self.args.phase_diagnostic=False
+        for mode in ('cpu_diagnostic','timeline_diagnostic',None):
+            self.args.cpu_diagnostic=mode=='cpu_diagnostic';self.args.timeline_diagnostic=mode=='timeline_diagnostic';m.runner.configure_expectations(self.args)
+            with self.subTest(mode=mode),self.assertRaises(ValueError):m.runner.validate_plan(plan)
+
+    def test_phase_only_conflicts_fail_before_runtime_metadata_io(self):
+        for cpu,timeline,phase in ((True,False,True),(False,True,True),(False,False,1),(False,False,'true')):
+            self.args.cpu_diagnostic=cpu;self.args.timeline_diagnostic=timeline;self.args.phase_diagnostic=phase
+            with self.subTest(cpu=cpu,timeline=timeline,phase=phase),self.assertRaises(ValueError):m.publish_inputs(self.args)
+            self.runtime.assert_not_called();self.assertFalse(pathlib.Path(self.args.output).exists())
+
+    def test_phase_only_keeps_source_census_pins_and_fresh_publication(self):
+        self.args.phase_diagnostic=True;self.source.side_effect=ValueError('changed original phase source')
+        with self.assertRaises(ValueError):m.publish_inputs(self.args)
+        self.assertFalse(pathlib.Path(self.args.output).exists());self.source.side_effect=None
+        self.args.expected_full_cases=2
+        with self.assertRaises(ValueError):m.publish_inputs(self.args)
+        self.assertFalse(pathlib.Path(self.args.output).exists());self.args.expected_full_cases=1
+        m.publish_inputs(self.args)
+        with self.assertRaises(ValueError):m.publish_inputs(self.args)
+
 
 if __name__ == '__main__':
     unittest.main()

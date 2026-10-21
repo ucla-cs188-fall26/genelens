@@ -396,13 +396,136 @@ class Tests(unittest.TestCase):
             else:observation['calibrationAfter']['entries']=[]
             with self.subTest(mutation=mutation),self.assertRaises(ValueError):runner.validate_timeline(encode(),observation)
 
-    def capture_flow(self,cpu=True,mutation=None,timeline=False):
+    def phase_mode(self):
+        runner.configure_expectations(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172,phase_diagnostic=True))
+
+    def phase_evidence(self):
         import base64
-        if timeline:self.timeline_mode()
+        _,observation,_=self.cpu_evidence();observation.pop('cpuInstrumentation');observation['instrumented']=True
+        event_types=('keydown','beforeinput','input','keyup')
+        phase={'enabled':True,'attributionComplete':True,'combinedTimelineDiagnostic':False,'targetCertification':False,'incomplete':False,'installedListeners':8,'limitPerType':1000,'droppedErrors':0,'errors':[],'startedAt':0,'workloadStartedAt':1,'endedAt':1000,'timeOrigin':100000,'listenerTimeMs':1,'listenersCalled':0,'events':{kind:[]for kind in event_types},'dropped':{kind:0 for kind in event_types},'setupSummary':{'startedAt':0,'endedAt':1}}
+        runtime={'enabled':False,'records':[],'counts':{},'dropped':{},'errors':[],'retention':'first 1000 records per type; later records counted as dropped'};phase['runtime']=runtime
+        def row(kind,**fields):
+            runtime['counts'][kind]=runtime['counts'].get(kind,0)+1
+            runtime['records'].append({'type':kind,'index':runtime['counts'][kind],**fields})
+        native_id=0
+        for operation in observation['operations']:
+            timestamp=operation['entries'][0]['startTime']
+            operation.update(began=timestamp-.5,verifiedAt=timestamp+10);operation['events'][0].update(startTime=timestamp,name='keydown'if '-key-'in operation['id']else 'click')
+            for component in ('App','GenomeScene','InlineSequenceEditor','AutomaticAnalysis'):
+                row('render',component=component,instance='main',operationId=operation['id'],start=timestamp+1,end=timestamp+1.5,duration=.5)
+                row('commit',component=component,instance='main',operationId=operation['id'],time=timestamp+2)
+            if '-key-'in operation['id']:
+                for kind in event_types:
+                    native_id+=1
+                    for edge,at,event_phase in (('capture',timestamp+.1,1),('bubble',timestamp+.5,3)):
+                        phase['events'][kind].append({'id':native_id,'type':kind,'phase':edge,'eventPhase':event_phase,'at':at,'eventTime':timestamp,'trusted':True,'editorTarget':True,'defaultPrevented':False,'operationId':operation['id']});phase['listenersCalled']+=1
+        row('worker',requestId=1,operationId=None,mainReceive=900,workerTimeOrigin=100100,received=1,computeStart=2,computeEnd=4,postStart=5,duration=2)
+        row('publication',operationId=None,time=910,stage='enqueue')
+        def encode():
+            observation['phaseInstrumentation']=copy.deepcopy(phase)
+            return [{'name':'input-phase-observations','contentType':'application/json','body':base64.b64encode(json.dumps(phase).encode()).decode()}]
+        return phase,observation,encode
+
+    def test_phase_only_mode_cross_mode_records_and_original_eight_flags(self):
+        quiet=self.plan();self.phase_mode();plan={**self.plan(),**{key:runner.mode_contract()[key]for key in ('schema','approvedFor')}};runner.validate_plan(plan)
+        self.assertTrue(runner.CAPTURE_NAME.startswith('v4-phase-diagnostic-'))
+        env=runner.environment({key:'1'for key in runner.policy.TOUCHED},pathlib.Path('capture'),pathlib.Path('python.exe'),pathlib.Path('report'))
+        self.assertEqual({key:env.get(key)for key in runner.policy.SWITCHES},{key:'1'if key=='BIOLENS_PHASE_TRACE'else None for key in runner.policy.SWITCHES})
+        prepared={'schema':runner.mode_contract()['preparedSchema'],'captureStarted':False,'environment':env,**runner.mode_fields()};runner.validate_prepared_mode(prepared)
+        for key in runner.policy.SWITCHES:
+            with self.subTest(flag=key),self.assertRaises(ValueError):runner.validate_mode_environment({**env,key:None if key=='BIOLENS_PHASE_TRACE'else '1'})
+        for mutation in ({'cpuDiagnosticOnly':True},{'timelineDiagnosticOnly':True},{'quietNativeOnly':True},{'strictAcceptance':True},{'phaseDiagnosticOnly':False}):
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):runner.validate_prepared_mode({**prepared,**mutation})
+        for configure in (self.cpu_mode,self.timeline_mode,lambda:runner.configure_expectations(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172))):
+            configure()
+            with self.assertRaises(ValueError):runner.validate_plan(plan)
+            with self.assertRaises(ValueError):runner.validate_owned_result_mode(prepared)
+        runner.validate_plan(quiet);self.assertFalse(runner.PHASE_DIAGNOSTIC)
+        for values in ({'phase_diagnostic':True,'cpu_diagnostic':True},{'phase_diagnostic':True,'timeline_diagnostic':True},{'phase_diagnostic':1}):
+            with patch.object(runner.base,'configure_runtime')as runtime,self.assertRaises(ValueError):runner.configure(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172,**values))
+            runtime.assert_not_called()
+
+    def test_phase_only_complete_rows_preserve_all40_untagged_and_separate_worker_clock(self):
+        phase,observation,encode=self.phase_evidence();attachments=encode();runner.validate_observation(observation,phase_diagnostic=True)
+        details=runner.validate_phase(attachments,observation)
+        self.assertEqual(details['retentionPerType'],1000);self.assertEqual(details['runtimeCounts']['render'],160);self.assertEqual(details['untaggedRuntimeRows'],2);self.assertEqual(details['inputEventRows'],160);self.assertEqual(details['unpairedNativeEventIds'],0)
+        # A missing bubble can legitimately mean stopped propagation. It is
+        # retained as unknown, not invented as zero handler CPU or lost rows.
+        phase['events']['keydown'].pop();phase['listenersCalled']-=1
+        self.assertEqual(runner.validate_phase(encode(),observation)['unpairedNativeEventIds'],1)
+        for values in ({},{'cpu_diagnostic':True},{'timeline_diagnostic':True},{'phase_diagnostic':True,'cpu_diagnostic':True}):
+            with self.subTest(mode=values),self.assertRaises(ValueError):runner.validate_observation(observation,**values)
+
+    def test_phase_only_rejects_caps_drops_errors_partial_combination_and_extra_attachments(self):
+        for mutation in ('incomplete','combined','error','runtime-error','runtime-drop','event-drop','limit','count','duplicate','clock','unknown-operation','no-summary'):
+            phase,observation,encode=self.phase_evidence()
+            if mutation=='incomplete':phase['incomplete']=True
+            elif mutation=='combined':phase['combinedTimelineDiagnostic']=True
+            elif mutation=='error':phase['errors']=['failed']
+            elif mutation=='runtime-error':phase['runtime']['errors']=['failed']
+            elif mutation=='runtime-drop':phase['runtime']['dropped']['render']=1
+            elif mutation=='event-drop':phase['dropped']['keydown']=1
+            elif mutation=='limit':phase['limitPerType']=1001
+            elif mutation=='count':phase['runtime']['counts']['render']=1001
+            elif mutation=='duplicate':phase['runtime']['records'][1]['index']=0
+            elif mutation=='clock':phase['runtime']['records'][0]['start']=-1
+            elif mutation=='unknown-operation':phase['runtime']['records'][0]['operationId']='invented'
+            else:phase.pop('setupSummary')
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):runner.validate_phase(encode(),observation)
+        for name in ('input-phase-partial','browser-timeline-trace','main-thread-cpu-profile','component-commit-observations'):
+            phase,observation,encode=self.phase_evidence()
+            with self.subTest(name=name),self.assertRaises(ValueError):runner.validate_phase(encode()+[{'name':name,'body':'e30='}],observation)
+        phase,observation,encode=self.phase_evidence();attachments=encode();attachments[0]['body']='A'*(4*((8*1024*1024+2)//3)+1)
+        with self.assertRaises(ValueError):runner.validate_phase(attachments,observation)
+
+    def test_phase_only_rejects_retained_record_gaps_count_mismatch_and_input_duplicates(self):
+        for mutation in ('record-gap','count-gap','input-duplicate','input-order','phase-mismatch','missing-operation'):
+            phase,observation,encode=self.phase_evidence()
+            if mutation=='record-gap':phase['runtime']['records'].pop(0)
+            elif mutation=='count-gap':phase['listenersCalled']+=1
+            elif mutation=='input-duplicate':phase['events']['keydown'].append(copy.deepcopy(phase['events']['keydown'][0]));phase['listenersCalled']+=1
+            elif mutation=='input-order':phase['events']['keydown'][1]['at']=phase['events']['keydown'][0]['at']-.1
+            elif mutation=='missing-operation':observation['operations'].pop(0)
+            attachments=encode()
+            if mutation=='phase-mismatch':observation['phaseInstrumentation']['listenerTimeMs']+=1
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):
+                runner.validate_observation(observation,phase_diagnostic=True);runner.validate_phase(attachments,observation)
+
+    def test_phase_only_exact_operation_association_and_native_timestamp_not_duration(self):
+        for mutation in ('retag-render','retag-commit','retag-input','pair-owner','pair-target','event-phase','missing-capture','native-window','render-after','quantized-not-native'):
+            phase,observation,encode=self.phase_evidence()
+            if mutation=='retag-render':phase['runtime']['records'][0]['operationId']='Studio-key-1'
+            elif mutation=='retag-commit':phase['runtime']['records'][1]['operationId']='Studio-key-1'
+            elif mutation=='retag-input':phase['events']['keydown'][0]['operationId']='Studio-key-1'
+            elif mutation=='pair-owner':phase['events']['keydown'][1]['operationId']=None
+            elif mutation=='pair-target':phase['events']['keydown'][1]['editorTarget']=False
+            elif mutation=='event-phase':phase['events']['keydown'][0]['eventPhase']=3
+            elif mutation=='missing-capture':phase['events']['keydown'].pop(0);phase['listenersCalled']-=1
+            elif mutation=='native-window':observation['operations'][0]['events'][0]['startTime']=100
+            elif mutation=='render-after':phase['runtime']['records'][0].update(start=21,end=21.5)
+            else:phase['events']['keydown'][0]['eventTime']=observation['operations'][0]['duration']
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):runner.validate_phase(encode(),observation)
+        phase,observation,encode=self.phase_evidence()
+        worker=next(row for row in phase['runtime']['records']if row['type']=='worker');worker['operationId']='Studio-key-0'
+        self.assertGreater(worker['mainReceive'],observation['operations'][0]['verifiedAt'])
+        self.assertEqual(runner.validate_phase(encode(),observation)['runtimeCounts']['worker'],1,'Late origin-tagged worker preserved, not forced into synchronous operation window')
+        # Entry timestamps/durations are not the authority for native capture
+        # matching: the original event object owns that exact native timestamp.
+        observation['operations'][0]['entries'][0]['startTime']+=.01
+        runner.validate_phase(encode(),observation)
+
+    def capture_flow(self,cpu=True,mutation=None,timeline=False,phase=False):
+        import base64
+        if phase:self.phase_mode()
+        elif timeline:self.timeline_mode()
         elif cpu:self.cpu_mode()
         else:runner.configure_expectations(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172))
         profile,observation,attachments=self.cpu_evidence()
-        if timeline:
+        if phase:
+            phase_data,observation,encode=self.phase_evidence();attachments=encode()
+            if mutation=='phase':attachments.append({'name':'input-phase-partial','body':'e30='})
+        elif timeline:
             trace,observation,metadata,encode=self.timeline_evidence();attachments=encode()
             if mutation=='timeline':attachments.append({'name':'browser-timeline-trace-partial','body':'e30='})
         elif not cpu:observation=self.observations();observation['assets']=['http://127.0.0.1:3114/assets/example.js'];attachments=[]
@@ -414,14 +537,14 @@ class Tests(unittest.TestCase):
         args=SimpleNamespace(plan_sha256='a'*64,prepared_sha256='b'*64);capture=pathlib.Path('synthetic-cpu');identity={'sha256':'c'*64};env=runner.environment({},capture,pathlib.Path('python.exe'),capture/'native-discovery.json')
         prepared={'schema':runner.mode_contract()['preparedSchema'],'rootPlanSha256':args.plan_sha256,'commit':runner.COMMIT,'captureStarted':False,**runner.mode_fields(),'environment':env,'measuredSourceIdentity':identity,'source':{},'dependencies':{},'fullDiscoverySha256':'f'*64,'nativeDiscoverySha256':'f'*64,'selectedId':'native-id','historicalAttribution':None}
         def raw(path,*unused):return json.dumps(prepared if path.name=='prepared.json'else report if path.name=='native-report.json'else {}).encode()
-        published=[];result={'exitCode':0,'timedOut':False,'ownedJobActiveProcessesAfterCleanup':0,**(runner.mode_fields()if cpu or timeline else {})}
+        published=[];result={'exitCode':0,'timedOut':False,'ownedJobActiveProcessesAfterCleanup':0,**(runner.mode_fields()if cpu or timeline or phase else {})}
         if mutation=='result':result['quietNativeOnly']=True
         if mutation=='cleanup':result['ownedJobActiveProcessesAfterCleanup']=1
         with patch.object(runner,'configure'),patch.object(runner,'HISTORICAL_ATTRIBUTION',None),patch.object(runner,'verify',return_value=({},capture,{'files':{'assets/example.js':{}}},{})),patch.object(runner.base,'raw',side_effect=raw),patch.object(runner.base,'sha',side_effect=lambda path:args.prepared_sha256 if path.name=='prepared.json'else 'f'*64),patch.object(runner.base,'validate_prepared_runtime'),patch.object(runner.base,'validate_snapshot_dependencies'),patch.object(runner.base,'verify_source',return_value={}),patch.object(runner.base,'verify_dist'),patch.object(runner.base,'dependency_identity',return_value=('node.exe',pathlib.Path('python.exe'),{})),patch.object(runner.base,'port_clear'),patch.object(runner,'measured_source_identity',return_value=identity),patch.object(runner,'reject_prior_quiet_attempt',side_effect=AssertionError('CPU cannot bypass/reuse quiet acceptance')if cpu else None,return_value=identity)as history,patch.object(runner.policy,'validate_manifests'),patch.object(runner.policy,'manifest',return_value=[('native-id',runner.policy.CASE,runner.policy.TITLE)]),patch.object(pathlib.Path,'exists',return_value=False),patch.object(runner,'owned',return_value=result)as owned,patch.object(runner.base,'publish',side_effect=lambda path,value:published.append((path.name,value))):
             if mutation:
                 with self.assertRaises(ValueError):runner.capture_once(args)
             else:runner.capture_once(args)
-        self.assertEqual(history.call_count,0 if cpu or timeline else 1)
+        self.assertEqual(history.call_count,0 if cpu or timeline or phase else 1)
         return published,owned
 
     def test_cpu_actual_capture_control_flow_is_one_job_and_never_runs_quiet_gate(self):
@@ -455,6 +578,20 @@ class Tests(unittest.TestCase):
         for mutation in ('timeline','asset','result','cleanup','window'):
             with self.subTest(mutation=mutation):
                 published,owned=self.capture_flow(cpu=False,timeline=True,mutation=mutation)
+                self.assertEqual(owned.call_count,1);self.assertEqual([name for name,_ in published],['capture-start.json','capture-rejected.json'])
+                for _,value in published:runner.validate_mode_record(value)
+
+    def test_phase_only_actual_capture_one_job_no_gate_and_no_quiet_validation(self):
+        published,owned=self.capture_flow(cpu=False,phase=True)
+        self.assertEqual(owned.call_count,1);self.assertEqual(owned.call_args.args[-1],360);self.assertIn('--retries=0',owned.call_args.args[0]);self.assertIn('--trace=off',owned.call_args.args[0])
+        self.assertEqual([name for name,_ in published],['capture-start.json','phase-only-diagnostic-validation.json'])
+        for _,value in published:runner.validate_mode_record(value);self.assertFalse(value['strictAcceptance'])
+        self.assertNotIn('strictDiscreteGatePassed',published[-1][1])
+
+    def test_phase_only_actual_rejection_retains_original_attempt_and_cleanup(self):
+        for mutation in ('phase','asset','result','cleanup'):
+            with self.subTest(mutation=mutation):
+                published,owned=self.capture_flow(cpu=False,phase=True,mutation=mutation)
                 self.assertEqual(owned.call_count,1);self.assertEqual([name for name,_ in published],['capture-start.json','capture-rejected.json'])
                 for _,value in published:runner.validate_mode_record(value)
 
