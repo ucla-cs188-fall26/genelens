@@ -1,0 +1,17 @@
+AlphaFold manual intent -- regression evidence; repair NOT verified
+
+Disjoint branch feature/v4-alphafold-manual-intent, base8cc4f08.
+Original production unchanged while mounted actual component/input/button tests
+run with real workspace-field/submission-identity hooks and delayed API boundary.
+
+Original baseline:2PASS6FAIL469.2007ms. Four genuine product failures, two hit/
+alignment selectors failed early on rendered JSX whitespace. Retained:
+D:/BioLens-Verification-Archive/audits/af-manual-baseline-1ac87931c817499885cfbc77bcc2a0cc/test.log
+Test-only exact-label matcher normalized whitespace; actions/assertions intact.
+Corrected original baselinev2:2PASS6FAIL386.0377ms. All six genuine: stale success,
+stale error, A-B-A result, blocked explicit B, stale hit lookup, stale explicit
+alignment lookup. Unrelated similarity busy and workspace ownership controls pass.
+D:/BioLens-Verification-Archive/audits/af-manual-baseline-v2-993f5a87ae3e4465ad0b012a09b77a66/test.log
+Test-only baseline committed f5907bf; production fix now being authored.
+Fresh D: TEMP/TMP restored in finally; no retries/skips/cancelled/todos.
+No successor pass, browser proof or broader provider/scientific claim yet.
