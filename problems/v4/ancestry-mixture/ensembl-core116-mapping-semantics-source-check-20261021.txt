@@ -1,0 +1,14 @@
+Ensembl core116 mapping metadata semantics -- NOT producer/rights closure
+
+Root and independent reviewer opened official primary schema documentation:
+https://grch37-mart.ensembl.org/info/docs/api/core/core_schema.html
+Page explicitly identifies core schema version116 (line59 at retrieval).
+Meta table description (line1453) says:
+"Also stores (via assembly.mapping keys) the relationships between co-ordinate systems in the assembly table."
+This supports semantic interpretation of previously retained37#38 metadata,
+not exact release116 interval artifact producer, provenance or thirdparty rights.
+Historical Ensembl2014 producer statement and current publisher disclaimer remain
+separate evidence; no binding to exact assembly rows was established here.
+No chain/interval/reference/genotype acquisition, UCSC HEAD/request, mapping API,
+scientific job, donor admission, fitting or split/calibration changes.
+Exact mapping/thirdparty rights HOLD remains; no ancestry percentage acceptance.

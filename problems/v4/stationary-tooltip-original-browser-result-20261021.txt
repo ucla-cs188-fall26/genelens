@@ -1,0 +1,36 @@
+Original stationary-tooltip2 browser result -- FUNCTIONAL FAIL retained
+
+Frozenba7bf9f343c36b6a6f13e4f1c3e648947c1b6c5d, test-only addition atop
+unit/build-verified tooltip5758236; actual new full discovery701cases/176files.
+Root syntaxEXIT0/fresh defaultbuildEXIT0/10.60s:
+D:/BioLens-Verification-Archive/audits/tooltip-native-source-build-25a77c577c1d4f9986b96bfcb9e803b0/
+Whole2case/1file profile reviewed by both source reviewers; nativehover then
+keyboard-only chrome controls, no synthetic resize/pointer update or performance
+claim. Initial source test saved innerText but compared default textContent.
+
+Original PREP14166 TERMINAL0:2824committedpaths/17compiledpaths/no browser,
+cleanup0/environmentrestored; fresh D TEMP/TMP restored.
+D:/BioLens-Verification-Archive/audits/stationary-tooltip2-prepare-c62e9892e62e41b6889dde81fb068b64/prepare.log
+Capture D:/BioLens-Verification-Archive/captures/stationary-tooltip2-ba7bf9f-v1/
+PlanSHAe7db48707e5062add0951237ba84370eb78dc70eee9c3bcb53da999dbf6a7f02.
+Root actualplan read; independent reviewer sameplan read; preflightPASS2824source/
+17assets/discovery701176/selected2,52,266,135accountedreadbytes:
+D:/BioLens-Verification-Archive/audits/stationary-tooltip2-preflight-05411e952a4d452484f002bea3589399/audit.log
+
+ONE original GO22284 TERMINAL1:0PASS2FAIL, both at INITIAL before geometry
+actions: toHaveText(text) compares concatenated textContent to saved innerText's
+block line breaks. Native actual evidence hover, same tooltip and initial
+geometry prechecks passed; dock/inspector actions NOT REACHED, not certified.
+D:/BioLens-Verification-Archive/audits/stationary-tooltip2-go-8b9fd9cc4a06449c95fb666999564ff4/go.log
+Launcher terminal1/cleanup remainingPortListeners0/environmentrestored.
+Final auditor EXIT1, integrityPASS2824source/17assets/2singleattempts/alltraceCRCs,
+functionalPassedfalse/cleanupRecordedtrue/launcherPassedfalse:
+D:/BioLens-Verification-Archive/audits/stationary-tooltip2-original-final-69250784e5ef434b8144d8b536525577/audit.log
+No retries/overwrites/cap/deadline changes; all original screenshots/traces retained.
+
+Test-only successor86e46c7d539a0ae758d66ee74d1f9bebb7f07733 changes ONLY
+toHaveText(text,{useInnerText:true}); root read exactdiff and installed Playwright
+matcher/types verifying option. Both sides now use same original accessor;
+all geometry/invariant/deadline assertions and production bytes unchanged.
+Successor syntaxEXIT0; fresh build34822 still live at this entry, no successor
+browser outcome. Never rerun unchanged original source/namespace.
