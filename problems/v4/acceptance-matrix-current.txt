@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Latest original strictnativeee70e2f12801 TERMINAL1:40functionalPASS/all4x10
+observed, but strictkeyboardFAIL56/upper60ms in both layouts; Studio dock16/
+upper20,Immersivedock24/upper28PASS. Firstsamples retained, errors/protocol[];
+bothjobsowned0/timedOutfalse/envrestored/portclear. Independent readinessPASS
+and allreviewersquietheld through original capture. No unchanged-source retry
+or inferred causality. See quiet-ee70e2f-readiness-20261020.txt.
 Lazy keyboard/browser original15937 TERMINAL0:73PASS272693.62ms, no retries/
 skips/unexpected/flaky. Independent final auditPASS2772sources17assets/all73
 singleattempts+traceCRCs/functional/launcher/recordedcleanup,errors[]ports0/

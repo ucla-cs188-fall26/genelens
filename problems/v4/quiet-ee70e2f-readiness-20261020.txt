@@ -59,3 +59,25 @@ D:/BioLens-Verification-Archive/audits/ee70e2f-quiet-prepare-fa92b3e51b5a494584f
 Must observe terminal then independently audit pinned source/dist/dependencies/
 discovery/history/cleanup/environment. Both reviewers source-only; quiet holds
 not requested yet. Earlier strict failure and all samples remain retained.
+
+Preparation78802 TERMINAL0, preparedSHA
+4d81246d7424749356ce842bd8289f944c0d3c72186f653b71cba57f48fd45e9.
+Independent readiness46549 TERMINAL0 PASS626raw/filterGitpins17assets/full699/
+175/native1/all8OFF/historyguard/dependencies/discoveryowned0/envrestored,
+read11376514bytes:
+D:/BioLens-Verification-Archive/audits/ee70e2f-quiet-prepared-audit-6a1e6f5c91e846a6b9986b65898f15ab/audit.log
+Both active reviewers explicitly ACK WAIT/MESSAGE-ONLY; root did no unrelated
+work during ONE original capture12801, TERMINAL1. Holds released after terminal.
+D:/BioLens-Verification-Archive/audits/ee70e2f-quiet-go-1c1b39dc764a4b55800fd460ea126ee9/capture.log
+
+Native40functionalPASS/all4x10completed+observed/missing+censored0; strictgate
+FAIL: Studio keyboardp9556ms/upper60, Immersivekeyboard56/upper60. Studio dock
+16/upper20, Immersivedock24/upper28 PASS. Firstsamples retained:
+Studio keys56,24,16,24,24,24,24,16,40,16;
+Immersive keys56,16,16,24,16,16,24,24,32,16.
+Errors[]/unexpected[]/protocolFailures[]. IrisXeANGLE D3D11/Chrome156/1440x1000
+dpr1/20cores16GB. Nativejob0/16.4214718s, strictgate1/.0881349s; both
+timedOutfalse/ownedJobActiveProcessesAfterCleanup0/callerTempTmpUnchangedtrue.
+Wrapper restored TEMP/TMP and no3114listener. No quiet-validation artifact or
+performance acceptance; same measured source MUST NOT reroll. Earlier f1 failure
+and rejected CPU40 remain retained; numerical difference alone proves no cause.
