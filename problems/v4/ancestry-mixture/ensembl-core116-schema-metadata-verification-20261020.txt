@@ -1,0 +1,48 @@
+Ensembl core116 metadata/schema -- primary-source verification, 20 October 2026
+
+Previously web-tool-inaccessible exact directory now retrieved with standard
+HTTPS curl, without TLS bypass, credentials, terms acceptance or API mapping job:
+https://ftp.ensembl.org/pub/grch37/release-116/mysql/homo_sapiens_core_116_37/
+Web browser tool still reports inaccessible; direct HTTP response is200 HTML.
+
+Retained evidence directory:
+D:/BioLens-Verification-Archive/audits/ensembl-core-metadata-736b6dd760d847779ee1bc4ad31b7b51/
+directory.html18598bytes SHA256
+5543d45188ff9cb2f79c3dbab9e0a1143a7f407b94e3ab9ac13b8011f424256d
+CHECKSUMS2470bytes SHA256
+080f10b6f2afc05b908fa486fcfc4515b9d59cb730aabc962d3a30ef52ec9920
+homo_sapiens_core_116_37.sql.gz7059bytes SHA256
+42e32bb476c318b8cf688db8b161f91794ba41a4e83fbd797cf06c830936dcfb
+Separate response headers retained for each. Directory fetch cap262144bytes;
+manifest/schema fetch cap131072bytes each,25second per-request deadlines.
+
+Exact metadata URLs are the directory above plus CHECKSUMS and
+homo_sapiens_core_116_37.sql.gz, respectively. The schema was read in memory
+through bounded GZipStream/StreamReader (262144character cap); actual62057chars.
+SQL was NOT executed. No INSERT INTO observed; this is database DDL, not rows.
+Compressed schema BSD sum32836 /7KiB blocks reproduces publisher manifest
+entry32836 7. That legacy checksum is NOT a cryptographic publisher signature;
+the SHA256 values above fingerprint our exact observed response bytes only.
+
+Observed schema, not conjectured names:
+assembly fields: asm_seq_region_id,cmp_seq_region_id,asm_start,asm_end,cmp_start,
+cmp_end,ori; composite unique key across those fields and region indexes.
+coord_system: species_id,name,version,rank,default_version/sequence_level flags.
+seq_region: seq_region_id,name,coord_system_id,length.
+assembly_exception: region intervals,orientation and HAP/PAR/PATCH_FIX/PATCH_NOVEL.
+meta: species_id,meta_key,meta_value (structure only, no metadata rows fetched).
+
+Directory lists assembly.txt.gz (~2.2M),assembly_exception.txt.gz (~4.8K),
+meta.txt.gz (~3.9K); manifest has corresponding entries. NONE of these data
+tables were downloaded, nor coord_system/seq_region rows, mapping/chain media,
+reference bases, alignments or genotypes. No cohort intake/join/training.
+
+What changed: exact release-specific schema bytes and manifest are now observed;
+the earlier cache-miss is no longer the only evidence for these resources.
+What did NOT change: DDL cannot establish that assembly rows encode complete
+GRCh37/GRCh38 relationships, alternative/reciprocal uniqueness, row provenance,
+third-party rights, deployed REST database identity or exact reference alleles.
+The schema contains no per-row mapping-producer/rights field in assembly.
+UCSC-chain license HOLD is unchanged; this is not an accepted workaround.
+Frozen23770marker order, donor independence, TRAIN/CAL/TEST and calibration
+requirements remain untouched. No ancestry percentages or gate closure claimed.
