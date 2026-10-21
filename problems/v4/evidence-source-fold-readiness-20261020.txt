@@ -47,3 +47,14 @@ PASS, failures[]/reportErrors[]. Expanded275463623/read949902774/entries6333.
 D:/BioLens-Verification-Archive/audits/a7dc513-visible69-final-25a7bddebb404387856f338805d5bcf0/audit.log
 This closes selected69 functional verification on a7dc513 only; no new full695,
 native/proxy latency, scientific, provider, hardware or human acceptance.
+
+Scoped normal integration: independent reviewer accepted functional integration
+without pretending native gate passed. Cherry-picked ONLY oracleee7d6a5 and
+corec801139 into normal commits77a30f9/ff31d3f; exact normal app/test closure
+diff versus frozena7dc513 EXIT0 forsrc/shared/server/e2e/tests/public/package/
+lock/Vite/Playwright/index. User dirty artifacts/research files preserved.
+Normal full2worker suite/build77574 LIVE, no integrated acceptance claimed yet:
+D:/BioLens-Verification-Archive/node/evidence-fold-integrated-beda731d76ed44f79ddef35677f287c9/test.log
+Prior full772017f prospectiveGO RETIRED for changed normal application closure;
+prepared archive retained, never deleted/reused/relabelled. Fresh full preparation
+and storage readiness required. Candidatea7 remains frozen for retained evidence.
