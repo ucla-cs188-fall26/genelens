@@ -1,0 +1,33 @@
+Timeline-only diagnostic tooling verification -- no capture/acceptance
+
+Isolated candidate2a4a69c pushed on feature/v4-timeline-native-diagnostic.
+Root read complete four-file diff and independent parallel source review found
+no blocker. Explicit timeline mode has distinct plan/prepared/start/validation
+namespace/flags, TIMELINE1-other7OFF, no gate or quiet acceptance publication.
+Original40fixture/firstsamples/workload/threshold/retries/deadlines/traceOFF
+unchanged. Old quiet and CPU contracts/validators remain separate.
+
+Dedicated validator requires complete<=20MiB EOF/no loss/no truncation/errors,
+metadata/rawbyte agreement, exact40 trustedobserved operations, exact122unique
+ordered same-thread marks and nonempty conservative causal clockintersection.
+No serialized mark-detail simultaneity, median-offset precision, physical
+presentation or absent-category-as-zero claims. Existing analyzer not changed
+or approved for future uncertainty-aware attribution.
+
+Actual freshD TEMP/TMP puretest execution EXIT0:
+D:/BioLens-Verification-Archive/audits/timeline-mode-pure-ffa54c20c78c4e7691bf0263d0329e02/
+test-quiet-native-frozen.py.log:33PASS0.092s.
+test-publish-quiet-native-inputs.py.log:14PASS1.407s.
+All47PASS; existing quiet/CPU tests retained. New controls cover crossmode/
+schema/prepared/environment conflicts, incomplete/extra attachments/caps,
+missing/duplicate/unknown/thread/order/clock/operation/calibration negatives,
+and actual mocked one-job capture/no gate/single-attempt rejection retention.
+These are pure tooling regressions, not actual browser/trace evidence.
+
+Four-file tooling integrated normal9c392fb/pushed. Exact candidate-tooling
+closure comparison EXIT0; application/shared/server/public/e2e/tests/package/
+config integration diff EMPTY. No new application build needed for tooling-only
+change; frozen ee70 actual build remains separately pinned and unmodified.
+No timeline metadata/preparation/capture launched. Need exact fresh metadata,
+independent readiness audit/storage and ALL active reviewer quiet holds before
+one prospective original40 diagnostic. Original ee70 strictFAIL remains OPEN.
