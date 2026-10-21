@@ -1,0 +1,38 @@
+UI intuition review -- AC08/AUT08 import staging, source-only
+Source inspected: main82e099239556a329070a0264811cee008ea24dc6.
+No tests, builds, browsers, provider requests or scientific datasets executed.
+This bounded no-defect finding is not acceptance promotion or a new specification.
+
+Authority: v4 AUT08/AC08, AUT03/19/22/27, shared-layout LAY07/08, and existing
+v4.1-v4.3 ownership clarifications. AC08 remains I/P in the current evidence map.
+
+Actual shared user path in both layouts:
+- App.jsx801 opens import; App.jsx1229 renders the same WorkspaceImportDialog
+  with working reference, displayed assembly, workspace and exact revision.
+- WorkspaceImportDialog.jsx embeds ImportPreview and warns that closing does
+  not cancel records already being saved. Parsing/staging alone creates none.
+- ImportPreview.jsx inputKey includes workspace/revision, full original source,
+  detected or explicitly selected format, name, assembly/contig metadata and
+  relevant immutable reference context. Preview is exposed only for that key.
+- Generation checks and AbortController reject obsolete parser results/errors.
+  Parser errors explicitly retain original input; bounded read-only prefix copy
+  is not an editable replacement and can export the complete retained source.
+- Deliberate Import previewed data passes original text plus prepared context,
+  not the clipped source/record display. UI duplicate submission is blocked.
+- workspace-creation.js106-126 snapshots input. FASTA iterates separate records
+  into custom workspaces. Interval import checks current workspace/revision and
+  viewer permission, and sends original source/context to import-tracks.
+- Document actor/intent checks guard acceptance and navigation after completion;
+  a late original import does not automatically take a newer active destination.
+
+No concrete implementation defect was established by this source trace.
+In particular, separate FASTA records, explicit unresolved assembly, original
+reference checks, latest-only preview and intentional commit are visible paths,
+not missing features inferred from the old baseline description in the spec.
+
+Existing regression families for root verification: import staging/continuity,
+source safety, typed import detection and document-creation ownership tests.
+This review did not run or recertify them, nor cover every parser/dataset,
+partial remote-save outcome, OS file/drop behavior or assistive technology.
+No v4.4 draft is warranted by this no-defect pass. Scientific/provider/device/
+human, strict performance and fresh full-suite gates remain unchanged.
