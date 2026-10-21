@@ -23,6 +23,7 @@ FULL_CASES=None
 FULL_FILES=None
 CAPTURE_NAME=None
 CPU_DIAGNOSTIC=False
+TIMELINE_DIAGNOSTIC=False
 GOLDEN_GATE_BLOB='43e02740a21d0ae4adcc12c2cd20738a4ed6d5c0'
 CLOSURE=('run-quiet-native-frozen.py','run-native-phase-frozen.py','native-phase-plan.py','native-phase-windows-job.py','native-phase-authority.py')
 ROLE_NAMES=frozenset(('html','mainScript','sceneScript','importWorker','automaticWorker','embeddedWasm','stylesheet'))
@@ -134,28 +135,34 @@ def measured_source_identity(commit):
     return dict(identity)
 
 def configure_expectations(args):
-    global COMMIT,FULL_CASES,FULL_FILES,CAPTURE_NAME,CPU_DIAGNOSTIC
+    global COMMIT,FULL_CASES,FULL_FILES,CAPTURE_NAME,CPU_DIAGNOSTIC,TIMELINE_DIAGNOSTIC
     mode=getattr(args,'cpu_diagnostic',False)
-    if type(mode)is not bool:raise ValueError('CPU diagnostic mode must be an explicit boolean')
+    timeline=getattr(args,'timeline_diagnostic',False)
+    if type(mode)is not bool or type(timeline)is not bool or mode and timeline:raise ValueError('Exclusive explicit boolean CPU/timeline diagnostic mode required')
     if type(args.expected_commit)is not str or not policy.COMMIT.fullmatch(args.expected_commit):raise ValueError('Explicit immutable expected commit required')
     if type(args.expected_full_cases)is not int or args.expected_full_cases<1 or type(args.expected_full_files)is not int or args.expected_full_files<1 or args.expected_full_files>args.expected_full_cases:raise ValueError('Explicit positive full manifest dimensions required')
     COMMIT=args.expected_commit;FULL_CASES=args.expected_full_cases;FULL_FILES=args.expected_full_files
-    CPU_DIAGNOSTIC=mode
-    CAPTURE_NAME=('v4-cpu-diagnostic-'if CPU_DIAGNOSTIC else 'v4-quiet-native-')+COMMIT[:7]+'-v1'
+    CPU_DIAGNOSTIC=mode;TIMELINE_DIAGNOSTIC=timeline
+    CAPTURE_NAME=('v4-timeline-diagnostic-'if TIMELINE_DIAGNOSTIC else 'v4-cpu-diagnostic-'if CPU_DIAGNOSTIC else 'v4-quiet-native-')+COMMIT[:7]+'-v1'
+
+def diagnostic_mode():return CPU_DIAGNOSTIC or TIMELINE_DIAGNOSTIC
 
 def mode_contract():
+    if TIMELINE_DIAGNOSTIC:return {'schema':'biolens-native-timeline-diagnostic-root-plan/1','approvedFor':'one-original-native40-timeline-diagnostic-not-acceptance','preparedSchema':'biolens-native-timeline-diagnostic-prepared/1'}
     return {'schema':'biolens-native-cpu-diagnostic-root-plan/1','approvedFor':'one-original-native40-cpu-diagnostic-not-acceptance','preparedSchema':'biolens-native-cpu-diagnostic-prepared/1'}if CPU_DIAGNOSTIC else {'schema':'biolens-quiet-native-root-plan/1','approvedFor':'one-original-native40-quiet-strict-gate','preparedSchema':'biolens-quiet-native-prepared/1'}
 
 def mode_fields():
+    if TIMELINE_DIAGNOSTIC:return {'timelineDiagnosticOnly':True,'diagnosticOnly':True,'quietNativeOnly':False,'strictAcceptance':False}
     return {'cpuDiagnosticOnly':True,'diagnosticOnly':True,'quietNativeOnly':False,'strictAcceptance':False}if CPU_DIAGNOSTIC else {'quietNativeOnly':True}
 
 def validate_mode_record(value):
     if type(value)is not dict or any(type(value.get(key))is not bool or value[key]is not expected for key,expected in mode_fields().items()):raise ValueError('Capture diagnostic/quiet mode changed')
-    if not CPU_DIAGNOSTIC and any(key in value for key in ('cpuDiagnosticOnly','diagnosticOnly','strictAcceptance')):raise ValueError('CPU diagnostic record cannot enter quiet acceptance')
+    forbidden=('cpuDiagnosticOnly',)if TIMELINE_DIAGNOSTIC else ('timelineDiagnosticOnly',)if CPU_DIAGNOSTIC else ('cpuDiagnosticOnly','timelineDiagnosticOnly','diagnosticOnly','strictAcceptance')
+    if any(key in value for key in forbidden):raise ValueError('Cross-mode diagnostic record cannot enter selected mode')
 
 def validate_owned_result_mode(value):
-    if CPU_DIAGNOSTIC:validate_mode_record(value)
-    elif any(key in value for key in ('cpuDiagnosticOnly','diagnosticOnly','strictAcceptance'))or value.get('quietNativeOnly',True)is not True:raise ValueError('Diagnostic terminal cannot enter quiet mode')
+    if diagnostic_mode():validate_mode_record(value)
+    elif any(key in value for key in ('cpuDiagnosticOnly','timelineDiagnosticOnly','diagnosticOnly','strictAcceptance'))or value.get('quietNativeOnly',True)is not True:raise ValueError('Diagnostic terminal cannot enter quiet mode')
 
 def validate_plan(value):
     if type(COMMIT)is not str or not policy.COMMIT.fullmatch(COMMIT)or type(FULL_CASES)is not int or type(FULL_FILES)is not int:raise ValueError('Independent explicit candidate/census expectations required before plan validation')
@@ -193,12 +200,13 @@ def environment(original,capture,python,report):
     for name in policy.TOUCHED:env.pop(name,None)
     env.update(TEMP=str(capture/'temp'),TMP=str(capture/'temp'),BIOLENS_DATA=str(capture/'data'),BIOLENS_PYTHON=str(python),BIOLENS_ACK_MODE='production-compact',BIOLENS_BENCHMARK_STRAND='forward',BIOLENS_E2E_PRODUCTION='1',BIOLENS_E2E_PORT='3114',BIOLENS_NATIVE_GPU='1',PLAYWRIGHT_JSON_OUTPUT_FILE=str(report))
     if CPU_DIAGNOSTIC:env['BIOLENS_CPU_PROFILE']='1'
+    if TIMELINE_DIAGNOSTIC:env['BIOLENS_TIMELINE_TRACE']='1'
     validate_mode_environment(env)
     return env
 
 def validate_mode_environment(env):
     for key in policy.SWITCHES:
-        if env.get(key)!=('1'if CPU_DIAGNOSTIC and key=='BIOLENS_CPU_PROFILE'else None):raise ValueError('Diagnostic environment mode changed')
+        if env.get(key)!=('1'if CPU_DIAGNOSTIC and key=='BIOLENS_CPU_PROFILE'or TIMELINE_DIAGNOSTIC and key=='BIOLENS_TIMELINE_TRACE'else None):raise ValueError('Diagnostic environment mode changed')
     for key,value in {'BIOLENS_ACK_MODE':'production-compact','BIOLENS_BENCHMARK_STRAND':'forward','BIOLENS_NATIVE_GPU':'1','BIOLENS_E2E_PRODUCTION':'1','BIOLENS_E2E_PORT':'3114','BIOLENS_E2E_ACK_MODE':None}.items():
         if env.get(key)!=value:raise ValueError('Native/ACK/orientation environment changed')
 
@@ -270,14 +278,14 @@ def reject_prior_quiet_attempt(exclude=None):
     return candidate
 
 def owned(arguments,snapshot,env,stdout,receipt,seconds):
-    if CPU_DIAGNOSTIC:validate_mode_environment(env)
+    if diagnostic_mode():validate_mode_environment(env)
     before=(os.environ.get('TEMP'),os.environ.get('TMP'))
     try:
         result=base.load('native-phase-windows-job').run_owned(arguments,snapshot,env,stdout,seconds)
     except Exception as error:
-        base.publish(receipt,{'error':repr(error),'callerTempTmpUnchanged':before==(os.environ.get('TEMP'),os.environ.get('TMP')),'ownershipAbsenceProven':False,**(mode_fields()if CPU_DIAGNOSTIC else {})});raise
+        base.publish(receipt,{'error':repr(error),'callerTempTmpUnchanged':before==(os.environ.get('TEMP'),os.environ.get('TMP')),'ownershipAbsenceProven':False,**(mode_fields()if diagnostic_mode() else {})});raise
     result={**result,'callerTempTmpUnchanged':before==(os.environ.get('TEMP'),os.environ.get('TMP'))}
-    if CPU_DIAGNOSTIC:
+    if diagnostic_mode():
         if any(key in result and result[key]is not expected for key,expected in mode_fields().items()):
             base.publish(receipt,{**result,'modeMismatch':True});raise ValueError('Owned diagnostic result mode mismatch')
         result.update(mode_fields());validate_mode_record(result)
@@ -291,7 +299,7 @@ def prepare(args):
     policy.authorized(args.plan_sha256,'Explicit quiet preparation plan') # Before IO.
     configure(args);plan,capture,inventory,expected=verify(args.plan_sha256);base.port_clear()
     if capture.exists():raise ValueError('Fresh one-shot capture only; no reroll/overwrite')
-    measured_identity=measured_source_identity(COMMIT)if CPU_DIAGNOSTIC else reject_prior_quiet_attempt()
+    measured_identity=measured_source_identity(COMMIT)if diagnostic_mode() else reject_prior_quiet_attempt()
     base.verify_source(COMMIT,COMMIT,native_fixture_blob=policy.CURRENT_NATIVE_FIXTURE_BLOB);base.verify_dist(base.REPO/'dist',inventory);verify_asset_roles(base.REPO/'dist',inventory)
     node,python,dependencies=base.dependency_identity()
     capture.mkdir();snapshot=capture/'snapshot';snapshot.mkdir();(capture/'temp').mkdir();(capture/'data').mkdir()
@@ -316,12 +324,14 @@ def prepare(args):
         receipt['historicalAttribution']=HISTORICAL_ATTRIBUTION
         print('PREPARED ONLY SHA256='+base.publish(capture/'prepared.json',receipt),flush=True)
     except Exception as error:
-        base.publish(capture/'prepare-rejected.json',{'error':repr(error),'captureStarted':False,**(mode_fields()if CPU_DIAGNOSTIC else {})});raise
+        base.publish(capture/'prepare-rejected.json',{'error':repr(error),'captureStarted':False,**(mode_fields()if diagnostic_mode() else {})});raise
 
-def validate_observation(value,cpu_diagnostic=False):
+def validate_observation(value,cpu_diagnostic=False,timeline_diagnostic=False):
     import math,re
-    if type(cpu_diagnostic)is not bool:raise ValueError('Typed observation mode required')
-    if cpu_diagnostic:
+    if type(cpu_diagnostic)is not bool or type(timeline_diagnostic)is not bool or cpu_diagnostic and timeline_diagnostic:raise ValueError('Exclusive typed observation mode required')
+    if timeline_diagnostic:
+        if value.get('instrumented')is True or value.get('timelineInstrumentation',{}).get('enabled')is not True or any(value.get(key,{}).get('enabled')for key in ('cpuInstrumentation','commitInstrumentation','phaseInstrumentation')):raise ValueError('Timeline-only evidence required')
+    elif cpu_diagnostic:
         if value.get('instrumented')is True or value.get('cpuInstrumentation',{}).get('enabled')is not True or any(value.get(key,{}).get('enabled')for key in ('timelineInstrumentation','commitInstrumentation','phaseInstrumentation')):raise ValueError('CPU-only evidence required')
     elif value.get('instrumented')is True or any(value.get(key,{}).get('enabled')for key in ('cpuInstrumentation','timelineInstrumentation','commitInstrumentation','phaseInstrumentation')):raise ValueError('Quiet evidence must not be instrumented')
     if value.get('scientific')!=0 or type(value.get('scientific'))is not int or any(value.get(key)!=[]for key in ('errors','unexpected','protocolFailures')):raise ValueError('Workload/protocol errors')
@@ -334,12 +344,86 @@ def validate_observation(value,cpu_diagnostic=False):
     for op in operations:
         duration=op.get('duration')
         if op.get('status')!='observed'or op.get('visibleVerified')is not True or len(op.get('events',[]))!=1 or op['events'][0].get('trusted')is not True or len(op.get('entries',[]))!=1 or type(duration)not in (int,float)or not math.isfinite(duration)or duration<0 or duration!=op['entries'][0].get('duration'):raise ValueError('All40 trusted completed uncensored observations required')
-        if cpu_diagnostic:
+        if cpu_diagnostic or timeline_diagnostic:
             entry=op['entries'][0]
             if not all(type(entry.get(key))in(int,float)and math.isfinite(entry[key])for key in ('startTime','processingStart','processingEnd'))or not 0<=entry['startTime']<=entry['processingStart']<=entry['processingEnd']:raise ValueError('Finite original Event Timing attribution fields required')
         if '-key-'in op['id']:
             edit=op.get('editTarget',{})
             if edit.get('strand')!='+'or type(edit.get('start'))is not int or edit['start']<0 or edit.get('end')!=edit['start']+1 or edit.get('sequence')not in ('A','C','G','T'):raise ValueError('Original one-base key replacement required')
+
+def validate_timeline(attachments,observation):
+    """Complete original-workload trace; ordering bounds, never exact clock equality."""
+    import math
+    limit=20*1024*1024
+    allowed={'event-timing-observations','browser-timeline-trace','browser-timeline-capture-metadata'}
+    if type(attachments)is not list or any(type(item)is not dict or item.get('name')not in allowed for item in attachments):raise ValueError('Unknown/extra attachment in timeline-only capture')
+    def attachment(name,cap):
+        found=[item for item in attachments if item.get('name')==name]
+        if len(found)!=1 or found[0].get('contentType')!='application/json' or type(found[0].get('body'))is not str or len(found[0]['body'])>4*((cap+2)//3):raise ValueError('One bounded complete inline timeline attachment required: '+name)
+        raw=base64.b64decode(found[0]['body'],validate=True)
+        if len(raw)>cap:raise ValueError('Timeline attachment byte cap exceeded')
+        def unique(pairs):
+            value={}
+            for key,item in pairs:
+                if key in value:raise ValueError('Duplicate timeline JSON key')
+                value[key]=item
+            return value
+        return raw,json.loads(raw.decode('utf-8'),object_pairs_hook=unique,parse_constant=lambda value:(_ for _ in ()).throw(ValueError('Nonfinite timeline JSON')))
+    raw,trace=attachment('browser-timeline-trace',limit)
+    _,metadata=attachment('browser-timeline-capture-metadata',65536)
+    if type(metadata)is not dict or metadata!=observation.get('timelineInstrumentation'):raise ValueError('Timeline metadata/observation mismatch')
+    required={'enabled':True,'targetCertification':False,'combinedPhaseDiagnostic':False,'maxBytes':limit,'bytes':len(raw),'truncated':False,'eof':True,'incompleteWorkload':False,'captureError':None,'complete':True,'dataLossOccurred':False}
+    if any(type(metadata.get(key))is not type(value)or metadata[key]!=value for key,value in required.items())or 'compositor'in metadata:raise ValueError('Incomplete/combined/compositor timeline metadata')
+    categories=['devtools.timeline','blink.user_timing','input','latencyInfo','disabled-by-default-devtools.timeline','disabled-by-default-devtools.timeline.frame']
+    if metadata.get('categories')!=categories:raise ValueError('Original timeline-only categories required')
+    if type(trace)is not dict or type(trace.get('traceEvents'))is not list or any(trace.get(key)for key in ('incomplete','truncated','dataLossOccurred','error')):raise ValueError('Complete timeline trace JSON required')
+    finite=lambda value:type(value)in(int,float)and math.isfinite(value)
+    operations=observation.get('operations',[])
+    expected=[f'{layout}-{kind}-{i}'for layout in ('Studio','Immersive')for kind in ('key','click')for i in range(10)]
+    if type(operations)is not list or [op.get('id')for op in operations]!=expected:raise ValueError('All40 exact original operation IDs required')
+    names=['biolens-workload:begin']+[f'biolens-operation:{identity}:{phase}'for identity in expected for phase in ('begin','trusted-event','visible-verified')]+['biolens-workload:end']
+    marks={}
+    for event in trace['traceEvents']:
+        if type(event)is not dict:raise ValueError('Malformed timeline event')
+        name=event.get('name','')
+        if type(name)is not str:raise ValueError('Invalid timeline event name')
+        if not name.startswith(('biolens-operation:','biolens-workload:')):continue
+        if name not in names or name in marks or not finite(event.get('ts'))or event['ts']<0 or event.get('ph')not in ('R','I','i')or 'blink.user_timing'not in event.get('cat','').split(',')or type(event.get('pid'))is not int or type(event.get('tid'))is not int:raise ValueError('Missing/duplicate/unknown or malformed original User Timing mark')
+        marks[name]=event
+    if set(marks)!=set(names):raise ValueError('Incomplete original timeline workload marks')
+    thread={(event['pid'],event['tid'])for event in marks.values()}
+    timestamps=[marks[name]['ts']/1000 for name in names]
+    if len(thread)!=1 or timestamps!=sorted(timestamps):raise ValueError('Timeline workload marks out of order/thread')
+    before=observation.get('calibrationBefore',{}).get('entries',[])
+    after=observation.get('calibrationAfter',{}).get('entries',[])
+    if not before or not after or not all(type(entry)is dict and finite(entry.get('processingEnd'))for entry in before)or not all(type(entry)is dict and finite(entry.get('startTime'))for entry in after):raise ValueError('Real calibration clock bounds required')
+    before_end=max(entry['processingEnd']for entry in before);after_start=min(entry['startTime']for entry in after)
+    low,high=-math.inf,math.inf
+    def constrain(name,browser_low,browser_high):
+        nonlocal low,high
+        if not finite(browser_low)or not finite(browser_high)or not 0<=browser_low<=browser_high:raise ValueError('Invalid browser ordering interval')
+        timestamp=marks[name]['ts']/1000
+        low=max(low,timestamp-browser_high);high=min(high,timestamp-browser_low)
+        if low>high:raise ValueError('Timeline/browser ordering clock constraints do not intersect')
+    for index,operation in enumerate(operations):
+        began,verified=operation.get('began'),operation.get('verifiedAt')
+        events=operation.get('events',[]);entries=operation.get('entries',[])
+        if len(events)!=1 or events[0].get('trusted')is not True or not finite(events[0].get('startTime'))or len(entries)!=1:raise ValueError('Original trusted native event and Event Timing required')
+        event_time=events[0]['startTime'];entry=entries[0]
+        if not finite(began)or not finite(verified)or not before_end<=began<=event_time<=verified<=after_start:raise ValueError('Operation outside real workload/calibration bounds')
+        if not all(finite(entry.get(key))for key in ('startTime','processingStart','processingEnd'))or not began<=entry['startTime']<=entry['processingStart']<=entry['processingEnd']<=verified:raise ValueError('Event Timing outside original operation interval')
+        next_begin=operations[index+1].get('began')if index+1<len(operations)else after_start
+        if not finite(next_begin)or verified>next_begin:raise ValueError('Overlapping original operation intervals')
+        duration=operation.get('duration')
+        if not finite(duration)or duration<0 or entry.get('duration')!=duration or entry['startTime']+duration-4>next_begin or entry['startTime']+duration+4<entry['processingEnd']:raise ValueError('Quantized Event Timing completion outside workload coverage')
+        prefix='biolens-operation:'+operation['id']+':'
+        constrain(prefix+'begin',began,event_time)
+        constrain(prefix+'trusted-event',event_time,verified)
+        constrain(prefix+'visible-verified',verified,next_begin)
+    constrain('biolens-workload:begin',before_end,operations[0]['began'])
+    constrain('biolens-workload:end',operations[-1]['verifiedAt'],after_start)
+    return {'traceBytes':len(raw),'traceSha256':hashlib.sha256(raw).hexdigest(),'traceEvents':len(trace['traceEvents']),'originalMarks':len(marks),'traceMainThread':list(next(iter(thread))),'inferredTraceClockOffsetMs':[low,high],'clockMapping':'Conservative intersection from actual fixture ordering: begin before trusted event; trusted before visible verification; verification before next begin, or post-trace calibration. No simultaneous detail.now/mark assumption, symmetric padding, exact offset or exclusive CPU claim.','operationCompletionQuantizationMs':4}
+
 
 def validate_cpu_profile(attachments,observation):
     import math
@@ -419,14 +503,14 @@ def capture_once(args):
     if base.sha(capture/'prepared.json')!=args.prepared_sha256:raise ValueError('Exact reviewed quiet prepared receipt required')
     prepared=json.loads(base.raw(capture/'prepared.json'));validate_prepared_mode(prepared);base.validate_prepared_runtime(prepared);base.validate_snapshot_dependencies(snapshot)
     validate_prepared_attribution(prepared)
-    measured_identity=measured_source_identity(COMMIT)if CPU_DIAGNOSTIC else reject_prior_quiet_attempt(exclude=capture)
+    measured_identity=measured_source_identity(COMMIT)if diagnostic_mode() else reject_prior_quiet_attempt(exclude=capture)
     if prepared.get('measuredSourceIdentity')!=measured_identity:raise ValueError('Prepared measured-source identity changed; fresh review required')
     if prepared.get('rootPlanSha256')!=args.plan_sha256 or prepared.get('commit')!=COMMIT or (capture/'prepare-rejected.json').exists():raise ValueError('Prepared quiet/CPU identity invalid')
     if prepared['source']!=base.verify_source(COMMIT,COMMIT,snapshot,native_fixture_blob=policy.CURRENT_NATIVE_FIXTURE_BLOB):raise ValueError('Prepared source closure changed')
     base.verify_dist(base.REPO/'dist',inventory);base.verify_dist(snapshot/'dist',inventory);node,python,dependencies=base.dependency_identity()
     if dependencies!=prepared['dependencies']or any(base.sha(capture/name)!=prepared[key]for name,key in (('full-discovery.json','fullDiscoverySha256'),('native-discovery.json','nativeDiscoverySha256'))):raise ValueError('Dependencies/discovery changed')
     policy.validate_manifests(json.loads(base.raw(capture/'full-discovery.json')),json.loads(base.raw(capture/'native-discovery.json')),expected,plan);base.port_clear()
-    for name in ('capture-start.json','native-report.json','native-output','native-stdout.txt','capture-terminal.json','capture-rejected.json','strict-gate-stdout.txt','strict-gate-result.json','cpu-diagnostic-validation.json','quiet-validation.json'):
+    for name in ('capture-start.json','native-report.json','native-output','native-stdout.txt','capture-terminal.json','capture-rejected.json','strict-gate-stdout.txt','strict-gate-result.json','cpu-diagnostic-validation.json','timeline-diagnostic-validation.json','quiet-validation.json'):
         if(capture/name).exists():raise ValueError('Single-use evidence exists; no reroll')
     env=environment(os.environ,capture,python,capture/'native-report.json');cli=snapshot/'node_modules/@playwright/test/cli.js'
     start={'preparedSha256':args.prepared_sha256,'commit':COMMIT,'measuredSourceIdentity':measured_identity,**mode_fields(),'originalOperations':40};validate_mode_record(start);base.publish(capture/'capture-start.json',start)
@@ -443,12 +527,16 @@ def capture_once(args):
         if len(specs)!=1 or specs[0][0]!=prepared['selectedId']or len(results)!=1 or results[0].get('status')!='passed'or results[0].get('retry')!=0:raise ValueError('Exact one nonretried native result required')
         attachments=[a for a in results[0].get('attachments',[])if a.get('name')=='event-timing-observations']
         if len(attachments)!=1 or type(attachments[0].get('body'))is not str:raise ValueError('One retained original observation required')
-        observation=json.loads(base64.b64decode(attachments[0]['body'],validate=True));validate_observation(observation,cpu_diagnostic=CPU_DIAGNOSTIC)
+        observation=json.loads(base64.b64decode(attachments[0]['body'],validate=True));validate_observation(observation,cpu_diagnostic=CPU_DIAGNOSTIC,timeline_diagnostic=TIMELINE_DIAGNOSTIC)
         from urllib.parse import urlsplit,unquote
         if not observation.get('assets'):raise ValueError('Actual loaded assets missing')
         for asset in observation['assets']:
             address=urlsplit(asset)
             if address.hostname!='127.0.0.1'or address.port!=3114 or unquote(address.path).lstrip('/')not in inventory['files']:raise ValueError('Loaded asset outside pinned dist')
+        if TIMELINE_DIAGNOSTIC:
+            details=validate_timeline(results[0].get('attachments',[]),observation)
+            base.publish(capture/'timeline-diagnostic-validation.json',{**mode_fields(),'originalOperations':40,'reportSha256':base.sha(capture/'native-report.json'),'device':observation['device'],**details,'limitation':'Instrumented browser trace only; no quiet latency acceptance, exclusive CPU, physical presentation or compositor certification.'})
+            return
         if CPU_DIAGNOSTIC:
             details=validate_cpu_profile(results[0].get('attachments',[]),observation)
             base.publish(capture/'cpu-diagnostic-validation.json',{**mode_fields(),'originalOperations':40,'reportSha256':base.sha(capture/'native-report.json'),'device':observation['device'],**details,'limitation':'Instrumented sampling only; no quiet latency acceptance, exclusive CPU or physical presentation claim. Use existing uncertainty-aware per-operation attributor.'})
@@ -469,7 +557,9 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);mode=parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--prepare-only',action='store_true');mode.add_argument('--capture-once',action='store_true')
     parser.add_argument('--plan-sha256',required=True);parser.add_argument('--prepared-sha256')
-    parser.add_argument('--cpu-diagnostic',action='store_true',help='Explicit separately approved CPU-only diagnostic; never quiet acceptance.')
+    diagnostics=parser.add_mutually_exclusive_group()
+    diagnostics.add_argument('--cpu-diagnostic',action='store_true',help='Explicit separately approved CPU-only diagnostic; never quiet acceptance.')
+    diagnostics.add_argument('--timeline-diagnostic',action='store_true',help='Explicit separately approved timeline-only diagnostic; never quiet acceptance.')
     parser.add_argument('--repository-path',required=True);parser.add_argument('--python-executable',default=str(base.DEFAULT_PYTHON));parser.add_argument('--dependency-root',default=str(base.DEFAULT_DEPENDENCY_ROOT))
     for name in ('root-plan','build-inventory','expected-discovery'):parser.add_argument('--'+name,required=True)
     parser.add_argument('--build-receipt',required=True)

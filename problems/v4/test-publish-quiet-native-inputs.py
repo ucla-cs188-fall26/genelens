@@ -141,6 +141,37 @@ class PublisherTests(unittest.TestCase):
         with self.assertRaises(ValueError):m.publish_inputs(self.args)
         self.runtime.assert_not_called();self.assertFalse(pathlib.Path(self.args.output).exists())
 
+    def test_timeline_metadata_has_distinct_schema_and_original_pins_without_execution(self):
+        self.args.timeline_diagnostic=True;result=m.publish_inputs(self.args)
+        self.assertFalse(result['executionAuthorized']);self.assertFalse(result['browserLaunched'])
+        plan=json.loads((pathlib.Path(self.args.output)/'plan.json').read_bytes())
+        self.assertEqual(plan['schema'],'biolens-native-timeline-diagnostic-root-plan/1')
+        self.assertEqual(plan['approvedFor'],'one-original-native40-timeline-diagnostic-not-acceptance')
+        self.assertEqual(plan['captureName'],'v4-timeline-diagnostic-1111111-v1')
+        self.assertEqual(plan['buildReceiptSha256'],self.args.expected_build_receipt_sha256)
+        self.assertEqual(plan['fullDiscoverySha256'],self.args.expected_full_discovery_sha256)
+        self.assertEqual(set(plan['launcherSourceSha256']),set(m.runner.CLOSURE));m.runner.validate_plan(plan)
+        self.args.timeline_diagnostic=False;self.args.cpu_diagnostic=True;m.runner.configure_expectations(self.args)
+        with self.assertRaises(ValueError):m.runner.validate_plan(plan)
+        self.args.cpu_diagnostic=False;m.runner.configure_expectations(self.args)
+        with self.assertRaises(ValueError):m.runner.validate_plan(plan)
+
+    def test_timeline_conflicts_and_nonboolean_fail_before_runtime_io(self):
+        for cpu,timeline in ((True,True),(False,1),(False,'true')):
+            self.args.cpu_diagnostic=cpu;self.args.timeline_diagnostic=timeline
+            with self.subTest(cpu=cpu,timeline=timeline),self.assertRaises(ValueError):m.publish_inputs(self.args)
+            self.runtime.assert_not_called();self.assertFalse(pathlib.Path(self.args.output).exists())
+
+    def test_timeline_metadata_keeps_source_census_and_one_shot_admission(self):
+        self.args.timeline_diagnostic=True;self.source.side_effect=ValueError('changed original timeline source')
+        with self.assertRaises(ValueError):m.publish_inputs(self.args)
+        self.assertFalse(pathlib.Path(self.args.output).exists());self.source.side_effect=None
+        self.args.expected_full_cases=2
+        with self.assertRaises(ValueError):m.publish_inputs(self.args)
+        self.assertFalse(pathlib.Path(self.args.output).exists());self.args.expected_full_cases=1
+        m.publish_inputs(self.args)
+        with self.assertRaises(ValueError):m.publish_inputs(self.args)
+
 
 if __name__ == '__main__':
     unittest.main()

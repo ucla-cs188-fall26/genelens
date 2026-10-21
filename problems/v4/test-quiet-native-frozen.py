@@ -313,12 +313,99 @@ class Tests(unittest.TestCase):
         last=observation['operations'][-1];last['entries'][0].update(startTime=791,processingStart=791.2,processingEnd=791.4,duration=212);last['duration']=212
         details=runner.validate_cpu_profile(attachments,observation);self.assertEqual(details['operationCompletionQuantizationMs'],4)
 
-    def capture_flow(self,cpu=True,mutation=None):
+    def timeline_mode(self):
+        runner.configure_expectations(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172,timeline_diagnostic=True))
+
+    def timeline_evidence(self):
         import base64
-        if cpu:self.cpu_mode()
+        observation=self.observations();observation['assets']=['http://127.0.0.1:3114/assets/example.js']
+        observation['calibrationBefore']['entries']=[{'processingEnd':10}]
+        observation['calibrationAfter']['entries']=[{'startTime':4500}]
+        marks=[]
+        def mark(name,time):marks.append({'name':name,'ts':(50000+time)*1000,'pid':1,'tid':2,'ph':'R','cat':'blink.user_timing'})
+        mark('biolens-workload:begin',50)
+        for index,operation in enumerate(observation['operations']):
+            began=100+index*100;operation.update(began=began,verifiedAt=began+70)
+            operation['events'][0]['startTime']=began+1
+            operation['entries'][0].update(startTime=began+1,processingStart=began+1.2,processingEnd=began+1.4)
+            for phase,time in (('begin',began+.1),('trusted-event',began+1.5),('visible-verified',began+70.1)):mark('biolens-operation:'+operation['id']+':'+phase,time)
+        mark('biolens-workload:end',4100)
+        trace={'traceEvents':marks}
+        metadata={'enabled':True,'targetCertification':False,'combinedPhaseDiagnostic':False,'categories':['devtools.timeline','blink.user_timing','input','latencyInfo','disabled-by-default-devtools.timeline','disabled-by-default-devtools.timeline.frame'],'maxBytes':20*1024*1024,'bytes':0,'truncated':False,'eof':True,'incompleteWorkload':False,'captureError':None,'complete':True,'dataLossOccurred':False}
+        def attachments():
+            raw=json.dumps(trace).encode();metadata['bytes']=len(raw);observation['timelineInstrumentation']=copy.deepcopy(metadata)
+            return [{'name':name,'contentType':'application/json','body':base64.b64encode(body).decode()}for name,body in (('browser-timeline-trace',raw),('browser-timeline-capture-metadata',json.dumps(metadata).encode()))]
+        return trace,observation,metadata,attachments
+
+    def test_timeline_mode_is_exclusive_typed_and_all_other_seven_flags_off(self):
+        quiet=self.plan();self.timeline_mode();timeline={**self.plan(),**{key:runner.mode_contract()[key]for key in ('schema','approvedFor')}}
+        runner.validate_plan(timeline);self.assertTrue(runner.CAPTURE_NAME.startswith('v4-timeline-diagnostic-'))
+        env=runner.environment({key:'1'for key in runner.policy.TOUCHED},pathlib.Path('capture'),pathlib.Path('python.exe'),pathlib.Path('report'))
+        self.assertEqual({key:env.get(key)for key in runner.policy.SWITCHES},{key:'1'if key=='BIOLENS_TIMELINE_TRACE'else None for key in runner.policy.SWITCHES})
+        prepared={'schema':runner.mode_contract()['preparedSchema'],'captureStarted':False,'environment':env,**runner.mode_fields()};runner.validate_prepared_mode(prepared)
+        for key in runner.policy.SWITCHES:
+            bad={**env,key:None if key=='BIOLENS_TIMELINE_TRACE'else '1'}
+            with self.subTest(flag=key),self.assertRaises(ValueError):runner.validate_mode_environment(bad)
+        for mutation in ({'cpuDiagnosticOnly':True},{'quietNativeOnly':True},{'strictAcceptance':True},{'timelineDiagnosticOnly':False}):
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):runner.validate_prepared_mode({**prepared,**mutation})
+        with self.assertRaises(ValueError):runner.validate_plan(quiet)
+        self.cpu_mode()
+        with self.assertRaises(ValueError):runner.validate_plan(timeline)
+        with self.assertRaises(ValueError):runner.validate_mode_record(prepared)
+        runner.configure_expectations(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172))
+        self.assertFalse(runner.TIMELINE_DIAGNOSTIC);runner.validate_plan(quiet)
+        with self.assertRaises(ValueError):runner.validate_owned_result_mode(prepared)
+        for values in ({'cpu_diagnostic':True,'timeline_diagnostic':True},{'timeline_diagnostic':1}):
+            with patch.object(runner.base,'configure_runtime')as runtime,self.assertRaises(ValueError):runner.configure(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172,**values))
+            runtime.assert_not_called()
+
+    def test_timeline_complete_real_mark_contract_and_conservative_clock_bounds(self):
+        trace,observation,metadata,encode=self.timeline_evidence();attachments=encode()
+        runner.validate_observation(observation,timeline_diagnostic=True)
+        details=runner.validate_timeline(attachments,observation)
+        self.assertEqual(details['originalMarks'],122);self.assertEqual(details['traceBytes'],metadata['bytes'])
+        low,high=details['inferredTraceClockOffsetMs'];self.assertLessEqual(low,50000);self.assertGreaterEqual(high,50000);self.assertLess(low,high)
+        for cpu,timeline in ((False,False),(True,False),(True,True)):
+            with self.subTest(cpu=cpu,timeline=timeline),self.assertRaises(ValueError):runner.validate_observation(observation,cpu_diagnostic=cpu,timeline_diagnostic=timeline)
+
+    def test_timeline_rejects_incomplete_stream_extra_diagnostics_and_caps(self):
+        for key,value in (('complete',False),('truncated',True),('eof',False),('dataLossOccurred',True),('incompleteWorkload',True),('captureError','failed'),('maxBytes',21*1024*1024),('combinedPhaseDiagnostic',True),('compositor',{})):
+            trace,observation,metadata,encode=self.timeline_evidence();metadata[key]=value
+            with self.subTest(key=key),self.assertRaises(ValueError):runner.validate_timeline(encode(),observation)
+        for name in ('browser-timeline-trace-partial','browser-timeline-unknown','main-thread-cpu-profile','input-phase-observations','component-commit-observations','arbitrary-extra'):
+            trace,observation,metadata,encode=self.timeline_evidence();attachments=encode()+[{'name':name,'body':'e30='}]
+            with self.subTest(name=name),self.assertRaises(ValueError):runner.validate_timeline(attachments,observation)
+        trace,observation,metadata,encode=self.timeline_evidence();attachments=encode();attachments[0]['body']='A'*(4*((20*1024*1024+2)//3)+1)
+        with self.assertRaises(ValueError):runner.validate_timeline(attachments,observation)
+        trace,observation,metadata,encode=self.timeline_evidence();attachments=encode();observation['timelineInstrumentation']['bytes']+=1
+        with self.assertRaises(ValueError):runner.validate_timeline(attachments,observation)
+
+    def test_timeline_rejects_missing_duplicate_unknown_outside_and_misordered_marks(self):
+        for mutation in ('missing','duplicate','unknown','order','outside','thread','timestamp','operation','clock','calibration'):
+            trace,observation,metadata,encode=self.timeline_evidence();marks=trace['traceEvents']
+            if mutation=='missing':marks.pop(3)
+            elif mutation=='duplicate':marks.append(copy.deepcopy(marks[3]))
+            elif mutation=='unknown':marks[3]['name']='biolens-operation:invented:visible-verified'
+            elif mutation=='order':marks[1]['ts'],marks[2]['ts']=marks[2]['ts'],marks[1]['ts']
+            elif mutation=='outside':marks[0]['ts']=marks[-1]['ts']+1
+            elif mutation=='thread':marks[3]['tid']=3
+            elif mutation=='timestamp':marks[3]['ts']=None
+            elif mutation=='operation':observation['operations'][0]['entries'][0]['processingEnd']=5000
+            elif mutation=='clock':
+                for event in marks[4:7]:event['ts']+=4000000
+            else:observation['calibrationAfter']['entries']=[]
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):runner.validate_timeline(encode(),observation)
+
+    def capture_flow(self,cpu=True,mutation=None,timeline=False):
+        import base64
+        if timeline:self.timeline_mode()
+        elif cpu:self.cpu_mode()
         else:runner.configure_expectations(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172))
         profile,observation,attachments=self.cpu_evidence()
-        if not cpu:observation=self.observations();observation['assets']=['http://127.0.0.1:3114/assets/example.js'];attachments=[]
+        if timeline:
+            trace,observation,metadata,encode=self.timeline_evidence();attachments=encode()
+            if mutation=='timeline':attachments.append({'name':'browser-timeline-trace-partial','body':'e30='})
+        elif not cpu:observation=self.observations();observation['assets']=['http://127.0.0.1:3114/assets/example.js'];attachments=[]
         if mutation=='profile':attachments.append({'name':'main-thread-cpu-profile-incomplete','body':'e30='})
         if mutation=='asset':observation['assets']=['http://127.0.0.1:3114/assets/unpinned.js']
         if mutation=='window':observation['operations'][-1]['entries'][0]['processingEnd']=1000
@@ -327,14 +414,14 @@ class Tests(unittest.TestCase):
         args=SimpleNamespace(plan_sha256='a'*64,prepared_sha256='b'*64);capture=pathlib.Path('synthetic-cpu');identity={'sha256':'c'*64};env=runner.environment({},capture,pathlib.Path('python.exe'),capture/'native-discovery.json')
         prepared={'schema':runner.mode_contract()['preparedSchema'],'rootPlanSha256':args.plan_sha256,'commit':runner.COMMIT,'captureStarted':False,**runner.mode_fields(),'environment':env,'measuredSourceIdentity':identity,'source':{},'dependencies':{},'fullDiscoverySha256':'f'*64,'nativeDiscoverySha256':'f'*64,'selectedId':'native-id','historicalAttribution':None}
         def raw(path,*unused):return json.dumps(prepared if path.name=='prepared.json'else report if path.name=='native-report.json'else {}).encode()
-        published=[];result={'exitCode':0,'timedOut':False,'ownedJobActiveProcessesAfterCleanup':0,**(runner.mode_fields()if cpu else {})}
+        published=[];result={'exitCode':0,'timedOut':False,'ownedJobActiveProcessesAfterCleanup':0,**(runner.mode_fields()if cpu or timeline else {})}
         if mutation=='result':result['quietNativeOnly']=True
         if mutation=='cleanup':result['ownedJobActiveProcessesAfterCleanup']=1
         with patch.object(runner,'configure'),patch.object(runner,'HISTORICAL_ATTRIBUTION',None),patch.object(runner,'verify',return_value=({},capture,{'files':{'assets/example.js':{}}},{})),patch.object(runner.base,'raw',side_effect=raw),patch.object(runner.base,'sha',side_effect=lambda path:args.prepared_sha256 if path.name=='prepared.json'else 'f'*64),patch.object(runner.base,'validate_prepared_runtime'),patch.object(runner.base,'validate_snapshot_dependencies'),patch.object(runner.base,'verify_source',return_value={}),patch.object(runner.base,'verify_dist'),patch.object(runner.base,'dependency_identity',return_value=('node.exe',pathlib.Path('python.exe'),{})),patch.object(runner.base,'port_clear'),patch.object(runner,'measured_source_identity',return_value=identity),patch.object(runner,'reject_prior_quiet_attempt',side_effect=AssertionError('CPU cannot bypass/reuse quiet acceptance')if cpu else None,return_value=identity)as history,patch.object(runner.policy,'validate_manifests'),patch.object(runner.policy,'manifest',return_value=[('native-id',runner.policy.CASE,runner.policy.TITLE)]),patch.object(pathlib.Path,'exists',return_value=False),patch.object(runner,'owned',return_value=result)as owned,patch.object(runner.base,'publish',side_effect=lambda path,value:published.append((path.name,value))):
             if mutation:
                 with self.assertRaises(ValueError):runner.capture_once(args)
             else:runner.capture_once(args)
-        self.assertEqual(history.call_count,0 if cpu else 1)
+        self.assertEqual(history.call_count,0 if cpu or timeline else 1)
         return published,owned
 
     def test_cpu_actual_capture_control_flow_is_one_job_and_never_runs_quiet_gate(self):
@@ -355,5 +442,20 @@ class Tests(unittest.TestCase):
         self.assertEqual(owned.call_count,2);self.assertEqual(owned.call_args.args[-1],30);self.assertTrue(str(owned.call_args.args[0][1]).endswith('check-event-timing-budget.mjs'))
         self.assertEqual([name for name,_ in published],['capture-start.json','quiet-validation.json']);self.assertTrue(published[-1][1]['strictDiscreteGatePassed'])
         self.assertNotIn('cpuDiagnosticOnly',published[0][1]);self.assertFalse(runner.CPU_DIAGNOSTIC)
+
+    def test_timeline_actual_capture_control_flow_never_runs_quiet_gate(self):
+        published,owned=self.capture_flow(cpu=False,timeline=True)
+        self.assertEqual(owned.call_count,1);self.assertEqual(owned.call_args.args[-1],360)
+        self.assertIn('--retries=0',owned.call_args.args[0]);self.assertIn('--trace=off',owned.call_args.args[0])
+        self.assertEqual([name for name,_ in published],['capture-start.json','timeline-diagnostic-validation.json'])
+        for _,value in published:runner.validate_mode_record(value);self.assertFalse(value['strictAcceptance'])
+        self.assertNotIn('strictDiscreteGatePassed',published[-1][1])
+
+    def test_timeline_actual_capture_rejection_retains_single_attempt(self):
+        for mutation in ('timeline','asset','result','cleanup','window'):
+            with self.subTest(mutation=mutation):
+                published,owned=self.capture_flow(cpu=False,timeline=True,mutation=mutation)
+                self.assertEqual(owned.call_count,1);self.assertEqual([name for name,_ in published],['capture-start.json','capture-rejected.json'])
+                for _,value in published:runner.validate_mode_record(value)
 
 if __name__=='__main__':unittest.main()
