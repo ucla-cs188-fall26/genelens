@@ -27,3 +27,27 @@ Original preparation95863 LIVE, no capture yet:
 D:/BioLens-Verification-Archive/audits/f1af134-quiet-prepare-ab6a842a04f245c9b5cc7929e4ec444a/prepare.log
 Capture namespace v4-quiet-native-f1af134-v1. Root is adapting independent
 readiness audit, not changing original launcher/fixture/gate/production sources.
+
+Preparation95863 TERMINAL0; preparedSHA
+fc126a976010082139240bb20b30e9f078a4abec3e589ce9e4ab0e20356e48b1.
+Independent full audit21272 TERMINAL0 PASS626raw/filter-awareGitpins17assets,
+full699/175/native1,all8OFF/historyguard/dependencies/discoveryowned0/envrestored;
+read11369688bytes. Exact audit:
+D:/BioLens-Verification-Archive/audits/f1af134-quiet-prepared-audit-8070b51c05b043f6a87c1236d0b9abfe/audit.log
+Both active reviewers explicitly ACK WAIT/MESSAGE-ONLY; root no other work
+during original capture. Original18949 TERMINAL1 strictgateFAIL, holds released.
+D:/BioLens-Verification-Archive/audits/f1af134-quiet-go-3d552249cfb746d39579e5ada2a86017/capture.log
+Native functional40PASS; all4buckets completed/observed10, no missing/censored.
+StrictkeyboardFAIL Studio64/upper68ms,Immersive72/upper76; bothdocks24/upper28PASS.
+Studio keys64,24,24,24,24,16,32,16,16,24;
+Immersive keys72,16,24,16,32,24,24,24,24,16. Firstsamples retained.
+Errors[]/unexpected[]/protocolFailures[]; original IrisXeANGLE D3D11/Chrome156,
+1440x1000dpr1/20cores16GB. No CPU or other diagnostic flags enabled.
+Nativejob0/16.1591588s;strictgate1/.0815992s; both timedOutfalse/owned0/
+callerTempTmpUnchangedtrue. Rootfinally restored TEMP/TMP;3114clear.
+No quiet-validation artifact/gate acceptance; no unchanged source reroll.
+Firstkey dispatch/keydownprocessing6.4/.6msStudio and .1/5.4Immersive;
+after-keydown quantizedlower53/62.5ms. These include rendering/other tasks,
+NOT exclusive ReactCPU or proven cause. Catalogmemo functional/source value
+does not establish firstkey performance improvement. Further production tuning
+requires causal evidence; any diagnostic must be separately typed, not acceptance.

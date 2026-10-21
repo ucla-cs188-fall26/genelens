@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Latest original strictnativef1af13418949 TERMINAL1:40functionalPASS but strict
+keyboardFAIL Studio64/upper68ms,Immersive72/upper76;bothdocks24/upper28PASS.
+All4x10observed/completed,errors/protocolfailures empty,owned0/ports0/envrestored.
+Firstsamples retained, no unchanged-source retry. Both reviewers quiet-held
+through measurement/released after terminal. See quiet-f1af134-readiness note.
+Selected73 integrity/functionalPASS and2611unit/build do NOT close latency.
 Original af73 GO56279 TERMINAL0:73PASS271930.521ms, no retries/skips/flaky.
 Independent final auditPASS2770sources17assets/all73attempts+traceCRCs/
 functional/launcher/recordedcleanup;failures[]/reportErrors[],ports0/envrestored.
