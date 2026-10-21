@@ -1,0 +1,25 @@
+Separately labeled CPU diagnosis, a7dc513 -- 2026-10-20
+
+Purpose: attribute retained quiet first-key64ms in both layouts (later16..32),
+not rerun unchanged quiet acceptance. No duplicate successful retain/encode/hash
+or storage write found by root/independent/source-author inspections. Existing
+c571CPU predates predicate fold; no blind projection/canonical/warmup patch.
+Root approves original40 CPU-only diagnosis, NEVER strict acceptance.
+
+Runtime frozen a7dc5137030c97181d1cca40863c8643ee4f35bc, isolated
+problems/v4/canonical-shape-cache, branch feature/v4-evidence-source-fold.
+Same actual2580unit/build/selected69PASS lineage as quiet-a7 readiness note.
+Typed mode diagnosticOnly/cpuDiagnosticOnly=true,strictAcceptance=false,
+quietNativeOnly=false,CPU1other7OFF; original40/ACK/GPU/retry0/traceOFF unchanged.
+
+Metadata publisher7342 TERMINAL0 (no browser or execution authority):
+D:/BioLens-Verification-Archive/audits/a7dc513-cpu-metadata-779876dec97b433c81f05be8b2ff37a4/publisher.log
+Inputs native-cpu-a7dc513-authority-inputs-v1
+plan57151cae89942397ad9ccc2de67423ff38f37c0818942b5001978b0c7f2ac5d9
+inventoryc9ba6ebcf24b5df56487e73f7829e88c763fbf25ce20bda5eab41dbaffbe1927.
+Preparation52952 launched once; result PENDING, no measured capture approved:
+D:/BioLens-Verification-Archive/audits/a7dc513-cpu-prepare-f7f4cc3d98eb41b2b5ab62c9f72c2e7b/prepare.log
+Before diagnostic GO: independent typedprepared/source/assets/dependency/Git/
+discovery/environment/cleanup audit, fresh capacity and ALL agent quiet holds.
+Original faileda7 quiet64 and earlier failedc571112 remain retained. No strict
+gate is invoked by CPU mode and no quiet-validation/acceptance may be emitted.
