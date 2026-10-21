@@ -1,0 +1,25 @@
+Evidence source fold actual verification -- 2026-10-20
+
+Isolated candidate feature/v4-evidence-source-fold frozen HEAD
+a7dc5137030c97181d1cca40863c8643ee4f35bc, worktree
+problems/v4/canonical-shape-cache (historical directory name only).
+Core c801139, semantic oracle ee7d6a5; no canonical/cache/warmup change.
+Root and independent source review accepted exact getter/error/eligibility order.
+Focused22PASS155.2213ms; full initial failure and corrected dependency-junction
+lineage retained in candidate evidence-source-fold-verification-20261020.txt.
+
+Corrected actual full suite12645 TERMINAL0:2580PASS/0FAIL,68385.9266ms,
+two workers, skipped/cancelled/todo0. Production buildPASS10.39s.
+D:/BioLens-Verification-Archive/node/evidence-fold-full-linked-7b8ef10f3a604c1b81f863ffb9fa2554/test.log
+D:/BioLens-Verification-Archive/node/evidence-fold-full-linked-7b8ef10f3a604c1b81f863ffb9fa2554/build.log
+Fresh D: TEMP/TMP restored in finally. Built exact a7dc513 HEAD; clean checkout.
+Assets index-oTn-DyER.js,GenomeScene-DoWBsUwW.js,import-worker-Caz5FvaY.js.
+Candidate committed-tree helper SHA34b4dab656c296e0f7a764a2109aa93fdf2b23609f22876ae3178fb5c48943e9.
+
+Prospective selected69 preparation49260 launched with original visible-contact69-v1,
+explicit isolated RepositoryPath, original Python, exact a7dc513+asset pins.
+D:/BioLens-Verification-Archive/audits/a7dc513-visible69-prepare-12c18b385b6a4880a35724d96c04b722/prepare.log
+Preparation terminal result remains pending observation. No browser GO approved;
+exact plan/source/dist/discovery/cleanup independent audit required first.
+No new native latency measurement or acceptance. Previous c571 strict112FAIL
+and full695 storage hold remain authoritative; all original evidence retained.
