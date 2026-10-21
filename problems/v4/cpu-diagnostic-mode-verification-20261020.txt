@@ -50,3 +50,18 @@ for storage/user direction, not authorized by these small metadata/prep writes.
 Full695 PREP9871 remains a separate live discovery-only job; CPU capture must
 wait for competing preparation jobs terminal and explicit all-agent quiet hold.
 
+CPU preparation76169 TERMINAL0; exact prepared
+f6a7771da685d62c1f29344fac6e4d1642023402392d43114e576402bfe614ea.
+Independent root audit82089 TERMINAL0 PASS622rawSHA+filter-aware per-path Git/
+treepins/17assets/dependencies/full695173native1/manifests/typedCPUprepared+
+ownedjob modeflags/CPU1other7OFF/jobs0/portclear/no capture-start. DiagnosticOnly
+true/strictAcceptancefalse; measured identity recomputed without invoking quiet
+duplicate-source rejection, because CPU admission cannot certify quiet success.
+All original quiet no-reroll rules remain, and failedc571 quiet is retained.
+Audit reads11311452bytes; each fresh D: TEMP/TMP restored. Exact retained audit:
+D:/BioLens-Verification-Archive/audits/c571c57-cpu-prepared-audit-b31da530e9284c78bab0a242da5f054c/audit.log
+Readiness ONLY, CPU actual capture/clock/profile/sample attribution NOT_RUN.
+Full695 PREP9871 remains LIVE22/30 partitionmanifests; CPU GO waits that job
+terminal and fresh all-agent quiet acknowledgments. D: free4216135680bytes;
+full browserGO still held for storage, no deletion or trace/cap weakening.
+
