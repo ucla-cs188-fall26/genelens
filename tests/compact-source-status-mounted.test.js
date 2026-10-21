@@ -60,6 +60,7 @@ for(const position of [11,1001])test(`actual hook projection and EvidenceStatus 
   assert.ok(hook.includes("import {vcfSourceWork} from './vcf-source-worker.js';"));
   hook=hook.replace("import {vcfSourceWork} from './vcf-source-worker.js';",'const vcfSourceWork=(...args)=>globalThis.__compactStatus.work(...args);');
   hook=hook.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`);
+  hook=hook.replace("from '../shared/evidence-retrieval-state.js'",`from ${JSON.stringify(new URL('../shared/evidence-retrieval-state.js',hookURL).href)}`);
   const {useCompactVcfTracks}=await import('data:text/javascript;base64,'+Buffer.from(hook).toString('base64')+'#status-hook-'+(++serial));
   const statusURL=new URL('../src/EvidenceStatus.jsx',import.meta.url);
   let source=await readFile(statusURL,'utf8');

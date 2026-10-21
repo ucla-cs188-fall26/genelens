@@ -14,6 +14,22 @@ ready-empty from a source declaration without claiming genome-wide absence.
 AutomaticAnalysis independently scopes compact sources; this does not certify
 all automatic genotype-analysis error/recovery paths.
 
+Successor source (UNRUN): useCompactVcfTracks is the sole compact request owner,
+with one FIFO active request per hook, source-scoped retry/cancel, committed
+per-source authority and exact-entry publication guards. Parent remote retrieval
+does not create a duplicate compact consumer. Canonical unique dataset membership
+plus existing retrieval identity admits local results even when intent DTOs omit
+vcfDataset; direct replay/custom membership is independent of remote intentions.
+No worker service budget or network policy changes.
+
+Parent retry baseline was retained as 0 PASS / 2 FAIL before this successor:
+the stripped intent dataset marker caused projected unavailable before reaching
+the intended stale-failed retry assertion. Three parent regressions now cover
+same-owner ready-empty/nonempty retry and local replay with remote-only intents.
+Four additional real-hook lifecycle cases cover FIFO/siblings, source-set commit
+completion, cancellation/stale commands, overlays, and current metadata retention.
+All successor code/tests remain UNRUN pending root serialized verification.
+
 Root actual initial focused10PASS466.0022ms, freshD TEMP/TMP restored:
 D:/BioLens-Verification-Archive/audits/compact-status-focused-378ec0b58a8041149f6f6e8ff26b1834/test.log
 This proves lifecycle visibility and callback forwarding only. Root and UI reviewer
@@ -34,3 +50,17 @@ generic empty-import projection rewrites failure as unavailable. This is a real
 additional integration defect, not permission to relax failed/error assertion.
 Single local owner must preserve canonical compact source metadata/identity even
 when rendered retrieval intent lacks its dataset marker. Original baseline kept.
+
+Successor root focused26PASS333.1702ms; real parent same-owner retry now reaches
+ready for empty/nonempty VCF results, without weakening original assertions.
+FIFO/sibling/source-set/ABA/metadata/overlay/replay controls included.
+D:/BioLens-Verification-Archive/audits/compact-retry-successor-focused-f7c22ea8affb446f999c253d5d8fe32f/test.log
+Full27415 TERMINAL0:2590PASS74205.4952ms, skipped/cancelled/todo0, two workers;
+production buildPASS10.15s. FreshD TEMP/TMP restored. Source held fixed throughout.
+D:/BioLens-Verification-Archive/node/compact-retry-successor-full-5c747abdadd148d1b862e1e4a0846687/test.log
+Same directory build.log. This checkpoint still has a source-review OPEN issue:
+parent effect must observe exact compact ownership-ID membership changes even
+when lossy intent DTO remains unchanged. Do NOT add broad map-identity dependency
+that restarts remote retrieval on every ordinary immutable DNA/track update.
+Require dynamic add/remove + no-restart same-membership regressions before close.
+No browser/native acceptance or normal integration claimed by this checkpoint.

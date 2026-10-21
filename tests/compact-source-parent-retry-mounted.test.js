@@ -69,3 +69,23 @@ for(const position of [11,1001])test(`actual EvidenceStatus retry recovers compa
   try{if(root)await act(async()=>root.unmount());}finally{for(const [key,value] of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
  }
 });
+
+test('replay local materialization and targeted retry do not depend on remote intent membership',async()=>{
+ const input='##fileformat=VCFv4.3\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS\n1\t11\tv\tA\tG\t50\tPASS\t.\tGT\t0/1\n';
+ const options={assembly:'hg38',name:'Replay local source',contigs:{chr1:100000}};
+ const dataset=createVcfSourceDataset(input,options,{samples:['S'],recordCount:1,variantCount:1,contigs:['chr1']});
+ dataset.context=await createImportContext({workspaceId:'replay-local',revision:0,format:'vcf',text:input,...options});dataset.sourceSha256=dataset.context.textHash;
+ const source={id:'replay-compact',kind:'custom',assembly:'hg38',source:'User VCF import',features:[],vcfDataset:dataset};
+ const state={...initialState(),genome:'hg38',chrom:'chr1',start:0,end:60,sequence:'A'.repeat(60),reference:'A'.repeat(60),tracks:[source],trackIntents:[{id:'remote-only',source:'UCSC',kind:'genes'}],overlays:{}};
+ const previous={Worker:globalThis.Worker,fetch:globalThis.fetch,act:globalThis.IS_REACT_ACT_ENVIRONMENT};const workers=[];let root,current;
+ class Worker{constructor(){workers.push(this);}postMessage(message){this.message=message;}terminate(){}}
+ try{
+  globalThis.Worker=Worker;globalThis.fetch=()=>{throw Error('Replay cannot fetch live evidence');};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  function Mounted(){current=useEvidenceTracks(state,{genome:'hg38',chrom:'chr1',size:100000},{center:30,span:60},false,'replay-local');return null;}
+  const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Mounted)));
+  assert.equal(workers.length,1);await act(async()=>workers[0].onerror({message:'Replay decode failure'}));assert.equal(current.tracks[0].status,'failed');assert.equal(current.cancel,undefined);
+  await act(async()=>current.retry(source.id));assert.equal(workers.length,2);
+  const request=workers[1].message,output=await materializeVcfRegion(request.track,request.range);
+  await act(async()=>workers[1].onmessage({data:{id:request.id,result:output}}));assert.equal(current.tracks[0].status,'ready');assert.deepEqual(current.tracks[0].features,output.features);
+ }finally{try{if(root)await act(async()=>root.unmount());}finally{if(previous.Worker===undefined)delete globalThis.Worker;else globalThis.Worker=previous.Worker;if(previous.fetch===undefined)delete globalThis.fetch;else globalThis.fetch=previous.fetch;if(previous.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous.act;}}
+});
