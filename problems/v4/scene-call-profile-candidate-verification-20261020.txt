@@ -1,0 +1,42 @@
+Scene-call profiling candidate -- isolated diagnostic, NOT optimization/acceptance
+
+Candidate aef1fde445d5a45a4c34432ecd897f788d9eecff, nine files in isolated
+problems/v4/react-render-profiler. Distinct defaultOFF scene-call-profile-v1;
+mutually exclusive DOM profiling build. Numeric fixed2048/no reset/startup,
+pending/invalid/drop completeness. Three existing BasePairs effect bodies and
+dependency arrays unchanged: matrix/bounds, bond colors, glyphs. Canvas-only
+null component appended only when explicit flag enabled, no frame scheduling.
+Renderer instance wrapper uses Reflect.apply, preserves receiver/args/return/
+original exception even failing diagnostics; descriptor-aware own cleanup,
+no inherited getter invocation, duplicate installation refused, foreign
+replacement preserved and detected loss invalidates measurement. No vendor patch.
+
+Root read complete source/tests; independent parallel and UI source reviews
+found no blocker. Existing test changed ONLY actual disabled helper import in
+extraction adapter; original assertions unchanged. Pure cases plus actual
+mounted BasePairs and renderer component cover resources/geometry/selection/
+glyphs/throws/swaps/retired wrappers/foreign replacement/unmount/defaultOFF.
+Interval complete does not mean work succeeded: full workload admission must
+still reject application errors. Synchronous elapsed only, render includes
+driver CPU, not GPU completion/reconciliation/DOM layout/paint/exclusive CPU.
+
+Root focused18PASS965.9442ms, freshD/restored:
+D:/BioLens-Verification-Archive/audits/scene-call-focused-aca60ea1fd2d4964807905323fdcfd04/test.log
+Root full15142 TERMINAL0:2634PASS30235.3676ms, no failures/skips/cancelled/todos;
+defaultbuildEXIT0/10.23s, scenebuildEXIT0/9.98s, ReactprofilebuildEXIT0/10.50s.
+D:/BioLens-Verification-Archive/audits/scene-call-full-builds-eb5c67401b1b4b1fba3757d2b61c7fac/
+test.log/default-build.log/scene-build.log/react-build.log and each retained
+separate {default,scene,react}-dist. FreshTEMP/TMP and BOTH build flags restored.
+All emitted JS scanned: default has neither collector and no HTML marker;
+scene has only scene collector/meta; React has only DOM collector/meta.
+All actual builds embed fullaef commit. Main asset SHA256 pins:
+default index-CMPPhRZZ.js 4092b8dec175bce2599e0e53d134909d78531d51f4e91a0c436846efefd76208
+scene index-DJqSYt_B.js 5478ce990d25291223865d734083c05e4a61955476f0a6cbd3a3bf4ef4e2a8b9
+react index-CPZfEpBn.js b5627b62a1f974814e72942d102d3dafad78c208687c19ecbbcd8f8b5fdbaa11
+
+No browser wiring check or original40 scene-call capture yet. Next scoped tools
+extend existing owned functional smoke with explicit kind instead of duplicate
+harness. Build bytes remain frozen. Main quiet admission ac17adf rejects ANY
+biolens-build-mode meta, including scene mode; candidate older quiet tool is not
+authority to bypass this guard. Diagnostic/defaultOFF source edits alone do
+NOT authorize another strict native reroll. Original b05 latencyFAIL retained.
