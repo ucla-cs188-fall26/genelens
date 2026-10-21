@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Lazy keyboard/browser original15937 TERMINAL0:73PASS272693.62ms, no retries/
+skips/unexpected/flaky. Independent final auditPASS2772sources17assets/all73
+singleattempts+traceCRCs/functional/launcher/recordedcleanup,errors[]ports0/
+envrestored. Browser-only ee70e2f integrated29239ca/pushed; exactapplication/
+testclosure EXIT0. Selectedscope closes, not strictnative/full699/science/
+provider/device/human acceptance. See disclosure73-readiness-20261020.txt.
 Normal lazy evidence-inspector integration3a3bb35 verified83182 TERMINAL0:
 2616PASS0FAIL68505.4843ms/buildEXIT0, no skips/cancelled/todos. Exacta5378f7
 application/testclosure; candidate2616PASS68340.1733/build10.57s. Corrected

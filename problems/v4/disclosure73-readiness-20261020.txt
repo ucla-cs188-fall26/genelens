@@ -34,3 +34,15 @@ Original functional GO15937 launched once and independently polled live:
 D:/BioLens-Verification-Archive/audits/ee70e2f-disclosure73-go-ee8dfc037fc64d16ba4766395cda993f/go.log
 Both reviewers remain source/message-only; no competing runtime job. No result
 or browser acceptance claimed until terminal plus independent final audit.
+
+Original15937 now TERMINAL0:73PASS272693.62ms, skipped/unexpected/flaky0,
+remainingPortListeners0 and environment restored. Independent final EXIT0:
+D:/BioLens-Verification-Archive/audits/ee70e2f-disclosure73-final-0fa57fad0ca3464aa1d786b7833b7e78/audit.log
+IntegrityPASS2772sources17assets; all73identities/singleattempts/traceCRCsPASS;
+functionalPassed/launcherPassed/cleanupRecorded true, failures[]reportErrors[].
+6632entries,expanded289988881/read999837582bytes under unchanged defaultlimits.
+ReportSHA be03efa59c39318ee2e95456dfd7966482341a03c6996376967d9f8b1a1e3e71.
+Browser-only ee70e2f integrated normal29239ca/pushed. Exactsrc/shared/server/
+public/tests/e2e/package/config closure comparison EXIT0 to frozen candidate.
+This closes selected keyboard/lazy-disclosure functional browser scope only;
+strictnative/full699/scientific/provider/device/human gates remain OPEN.
