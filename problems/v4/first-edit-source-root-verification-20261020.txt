@@ -45,3 +45,21 @@ duplicate-work evidence for this fixture's client chain, not totalserver+client
 cost or fullApp/native attribution. Separate original server oracle uninstrumented.
 Existing3sharing testsPASS and counterexample still REJECTS generic reference
 reuse. No sourceeligibility cache or production optimization justified/promoted.
+
+Further synchronous-chain TESTONLY extension root+independently source-reviewed:
+actual retain/codec/canonicalInput/hash/storage/prepareAnalysisDraft/onDraft/
+queuedonEdit delegate results unchanged, source-local facades and ee70 coreblob
+pins. No globalJSON/toJSON observers or hash startup/prewarm introduced.
+Actual focused4PASS0FAIL1225.4025ms (mounted1008.9688), no skips/cancelled/todos:
+D:/BioLens-Verification-Archive/audits/ee70e2f-first-input-chain-proof-cb59cd1e91374dd99cb438570f68e087/test.log
+Exactly1retain/encode/canonical/hash/prepare/onDraft/queuedonEdit. Actual canonical
+output100395characters, encodedowner-draft100507characters. One synchronous
+biolens:draft owner write; real decoder confirms exact sequence/onejournalentry/
+original operation ID. Durable write and publication finish before inputcallback
+returns; actual onEdit begins in later queue. A separate399character pending-action
+recovery write belongs to transport after queuedonEdit, not duplicate ownerdraft.
+ACK/view do not repeat retain or encoding; all previous eligibility/range/model/
+transport/provenance and3rejected-sharing controls retained and PASS.
+Counts/order only: fixture does not mount fullApp or certify native taskduration,
+exclusive Reactcost/coldWASM/performancecause. Negative duplication lead; no
+deferred durability, removed hash or production cache justified by this evidence.
