@@ -1,0 +1,23 @@
+Ensembl historical mapping producer -- source lead, NOT release116 admission
+
+Primary accessible official source, independently read by reviewer and root:
+https://www.ensembl.info/2014/03/
+11March2014 article: GRCh38 Assembly Mapping - Updating Coordinates in the New
+Human Genome. Archive lines90-121 contain full article. Linked permalink
+https://www.ensembl.info/2014/03/11/grch38-assembly-mapping-updating-coordinates-in-the-new-human-genome/
+returned403 to root web fetch; do not claim its bytes were fetched.
+
+Historical producer account explicitly identifies the Ensembl core team as
+generating37-to38 mapping. Shared ordered contigs are mapped directly; remaining
+regions use lastz. The account discusses approximate chr17 mapping, changed
+chr9 regions, and special patch treatment. This is primary historical method/
+producer evidence, not a guarantee of unique reciprocal coordinate conversion.
+
+It does NOT bind archived core116_37 assembly rows or a specific current mapping
+artifact/checksum to that2014 pipeline. It supplies no release116 rights clearance,
+allele/reference/callability validation, independent donors or calibrated TEST
+cohort. Existing exact artifact provenance/rights/mapping/scientific gates remain
+OPEN, including requiredTEST>=3 versus frozenTEST1. No table intervals, chain,
+reference/genotype data, submission, mapping job, training or split change here.
+UCSCchainlicenseHOLD unchanged. Research only; no biological percentage or
+scientific admission inferred from this historical documentation.
