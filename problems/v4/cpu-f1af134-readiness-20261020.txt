@@ -59,3 +59,13 @@ FirstStudio idle8.162/9.777,program3.398/5.025; firstImmersive idle22.586/30.408
 program4.961/8.067. Distributed JS leaves, no dominant exclusive app cause or
 GPU/compositor conclusion established. Independent ancestry/source review pending;
 no production optimization justified by these top-leaf weights alone.
+
+Independent partial-profile/source review: firstStudio imported provenance.some
+1.973ms and editor range-sync layout effect1.917ms are leads, not dominantcause.
+FirstImmersive React commit traversal3.487/propertysetting3.219ms are vendor
+rendering, not biological solver evidence. Browser getClientRects may include
+automation. First-vs-later differences do not authorize blind memo/cache changes.
+TESTONLY first-edit-source-proof branch/worktree created fromf1af134 to inspect
+actual firstedit/draft/model/ACK count+output/context behavior under unchanged
+inputs; author must report sourceplan and retain invalidation controls before
+execution. No production changes or further native capture authorized.
