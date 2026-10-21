@@ -48,3 +48,26 @@ clock uncertainty3.298000007867813ms,before13/after12marker samples bothused.
 D:/BioLens-Verification-Archive/audits/a7dc513-cpu-attribution-36e9d89c58b94a2caebe82ca04c75b92/attribution.json
 Operation caller interpretation remains pending. No measured latency gain or
 exclusive CPU cause inferred; failed quiet64ms remains authoritative.
+
+Offline first-key interpretation: raw5113samples all retained, negative0,
+outsidebounds0. Instrumented Studiofirst56/Immersivefirst72 are NOT acceptance.
+After-keydown sample weights certain/possible48.453/62.946Studio,
+58.464/73.048Immersive; these are uncertain window memberships, not execution.
+Leaf categories (certain/possible): Studio page-bundles incl vendors33.393/41.297,
+idle5.038/5.038,program3.501/3.501,GC1.661/4.997,WASM1.506/1.506,
+other-unclassified3.354/6.607. Immersive bundles21.275/22.971,
+idle21.625/29.642,program9.815/14.686,other-unclassified5.749/5.749.
+No dominant exclusive app leaf or proven GPU/compositor cause follows.
+
+Pinned main50:71777 anonymous maps to isImportedTrack.recordsOf.some, not
+coordinate projection; actual callers include AutomaticAnalysis rawImportedTracks
+and catalogTracks memos, plus App projection. N1 279:39794=useCompactVcfTracks;
+de.onmessage279:79446=AutomaticAnalysis worker completion publication. Distinct
+workingState.tracks vs projected tracks cannot safely share classification.
+Source review found no duplicate successful draft encoding or justified canonical
+change. No production patch authorized by these samples alone.
+Bounded next proof: TESTONLY isolated automatic-catalog-proof branch/worktree,
+basea7, mounted actual compact-source transition with unchanged projected tracks
+to determine whether catalog memo repeats ordinary classification. Must prove
+baseline read count/output/context before proposing split memo; no fabricated
+rerender, cross-input cache or claim this explains first-only latency.
