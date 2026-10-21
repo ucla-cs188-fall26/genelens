@@ -83,3 +83,22 @@ working-state counter remains1, inert rerender unchanged, new projected array
 increments3. Catalog order/transcript/source context stable. Independent source
 review accepted mechanism scope; requested finalstatus/records/immutability
 assertions before successor optimization oracle. No production memo patch yet.
+
+Successor isolated memo6d3e75e: ordinaryCatalogTracks memo[projectedtracks]
+separate from source-scoped concat. Independent review accepted no cross-input
+authority sharing and context invalidation. Focused8PASS341.0602ms includes
+actual owner request/source mismatch/immutable provenance replacement controls.
+Full40598 TERMINAL0:2582PASS76540.0274ms/build10.34s, no skips/cancels/todos,
+freshD TEMP/TMP restored. Candidate remains frozen, not integrated or native
+measured; no first-key speedup inferred. Exact logs:
+D:/BioLens-Verification-Archive/node/automatic-catalog-memo-full-52dd2405e3cf4d83828f6eee8d30cf00/test.log
+Same directory build.log; assetsindex-DkcV325c.js/GenomeScene-C7TH1Ogo.js.
+
+Separate AUT06 lifecycle bug fix source preserves compatible failed/loading and
+verifiedready-empty. First targeted10PASS466.0022ms establishes hook→projection→
+EvidenceStatus error visibility/targetedcallback, NOT actual App retry scheduling:
+D:/BioLens-Verification-Archive/audits/compact-status-focused-378ec0b58a8041149f6f6e8ff26b1834/test.log
+Root/independentUI review found parent retry does not invalidate localCompact;
+oldfailed local result overrides fresh retrieval. Same-owner/sameviewport actual
+useEvidenceTracks→projection→EvidenceStatus retry proof and authoritative local
+retry lifecycle remain required before repair can close. No fakeowner refresh.
