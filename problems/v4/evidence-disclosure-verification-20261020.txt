@@ -24,3 +24,14 @@ Three older capture-only consumer/status harnesses leave new child components
 unevaluated; must faithfully mount children, never weaken original status/retry/
 query assertions. Author and independent reviewer diagnosing source/key/harness
 before further changes. Production successor remains uncommitted/unintegrated.
+
+TESTONLY keyed-reconciliation diagnostic CLOSED1:4PASS1FAIL220.1274ms,
+assertions unchanged; no production edits. Retained:
+D:/BioLens-Verification-Archive/audits/evidence-disclosure-key-diagnostic-d0e3ee4388b44369bb9706fff58a6528/test.log
+Actual keys differ,Aunmount/Bmountcorrect; B sourceopenfalse/JSONchildactivefalse.
+B toJSON stack instead enters R3F DEV renderer Rn/lo at events-21d8cd92.cjs.dev.js
+8300, which serializes arrays while formatting reconciliation props. This is a
+test-probe contamination, NOT demonstrated production source-reset failure.
+No source-key/cache fix authorized. Harness correction will count SOURCE-LOCAL
+actual JSON builders via delegated native stringify+value identities, excluding
+renderer/debug calls without weakening five behavior/exact-payload assertions.
