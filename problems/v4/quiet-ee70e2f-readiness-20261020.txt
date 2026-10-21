@@ -39,3 +39,13 @@ Proposed metadata-only remedy under independent review: require BOTH checkouts'
 filtered immutable blobs and byte-exact equality after CRLF-to-LF conversion,
 while preserving the actual execution launcher's exact raw SHA256 plan pins.
 No preparation or measurement launched; original failed publication log retained.
+
+Narrow publisher correction independently reviewed: both filtered blob IDs
+must equal immutable expected blob; only strict UTF8 uniform LF/CRLF equivalence
+accepted, BOM/loneCR/mixed/invalidencoding/content differences rejected. Actual
+CURRENT execution raw hashes remain plan pins, never normalized. Frozen checkout
+and retained evidence unchanged. Four pure guard tests EXIT0 (4PASS):
+D:/BioLens-Verification-Archive/audits/ee70e2f-publisher-guards-152496ad55dd451088f2ea93c84a41c0/test.log
+Output/capture still absent before corrected metadata-only publication4810 LIVE:
+D:/BioLens-Verification-Archive/audits/ee70e2f-quiet-metadata-v2-604e755944f54b35abbdb75c39a8967f/publisher.log
+Fresh separate execution log; original failed metadata attempt retained.

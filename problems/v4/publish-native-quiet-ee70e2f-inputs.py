@@ -36,6 +36,23 @@ def read_json(raw):
                       parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite JSON')))
 
 
+def validate_launcher_pair(current, candidate, expected_blob, current_blob, candidate_blob):
+    """Permit only Git-filter-equivalent, uniform UTF-8 LF/CRLF representations."""
+    if current_blob != expected_blob or candidate_blob != expected_blob:
+        raise ValueError('Launcher immutable blob mismatch')
+
+    def normalized(raw):
+        text = raw.decode('utf-8', errors='strict')
+        if text.startswith('\ufeff') or '\r' in text.replace('\r\n', ''):
+            raise ValueError('Launcher BOM or lone CR')
+        if '\r\n' in text and '\n' in text.replace('\r\n', ''):
+            raise ValueError('Mixed launcher line endings')
+        return text.replace('\r\n', '\n')
+
+    if normalized(current) != normalized(candidate):
+        raise ValueError('Launcher content differs beyond uniform line endings')
+
+
 def verify_inputs():
     for path in (OUTPUT, CAPTURE):
         base.safe(path)
@@ -77,8 +94,8 @@ def verify_inputs():
         expected = base.git('rev-parse', COMMIT + ':problems/v4/' + name)
         actual = base.git('hash-object', '--path=problems/v4/' + name,
                           str(REPOSITORY / 'problems/v4' / name))
-        if actual != expected or current != candidate:
-            raise ValueError('Current/candidate archived launcher closure differs: ' + name)
+        current_blob = base.git('hash-object', '--path=problems/v4/' + name, str(HERE / name))
+        validate_launcher_pair(current, candidate, expected, current_blob, actual)
         closure[name] = publisher.digest(current)
     return inventory, closure
 
