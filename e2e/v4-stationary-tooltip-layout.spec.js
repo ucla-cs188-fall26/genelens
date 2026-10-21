@@ -9,16 +9,20 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: stationary tooltip f
  const auth=await page.request.post('/api/auth/guest',{data:{}});expect(auth.ok()).toBe(true);const {user}=await auth.json();
  const created=await page.request.post('/api/workspaces',{data:{name:`Stationary tooltip ${layout}`}});expect(created.ok()).toBe(true);let work=await created.json();
  const record={id:'stationary-record',name:'Stationary source record',start:65,end:73,value:1,description:'Synthetic layout fixture, not biological evidence.'};
- for(const [type,payload] of [['load',{genome:'custom',chrom:'tooltip-layout',start:0,sequence:'ACGT'.repeat(30),source:'SIMULATED',tracks:[{id:'stationary-track',label:'Stationary fixture',kind:'signal',type:'bigWig',source:'Synthetic fixture',scaleLock:[0,1],features:[record]}]}],['view',{center:60,span:36,sceneLevel:'sequence',dockOpen:false,dockHeight:40,camera:null,reducedMotion:true}]]){
+ for(const [type,payload] of [['load',{genome:'custom',chrom:'tooltip-layout',start:0,sequence:'ACGT'.repeat(30),source:'SIMULATED',tracks:[{id:'stationary-track',label:'Stationary fixture',kind:'signal',type:'bigWig',source:'Synthetic fixture',scaleLock:[0,1],features:[record]}]}],['view',{center:60,span:36,sceneLevel:'sequence',dockOpen:false,dockHeight:20,camera:null,reducedMotion:true}]]){
   const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});expect(response.ok(),await response.text()).toBe(true);work=(await response.json()).workspace;
  }
  const original=structuredClone(work.state),read=async()=>{const response=await page.request.get(`/api/workspaces/${work.id}`);expect(response.ok()).toBe(true);return response.json();};
- await page.addInitScript(({id,userId,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${userId}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${userId}`,JSON.stringify({layout:layout.toLowerCase(),arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{id:work.id,userId:user.id,layout});
+ // Dock height belongs to the actor's local layout arrangement. At the default
+ // 28%, opening it covered this fixture's hover point and legitimately ended
+ // hover; the minimum normal control value keeps that point on the canvas.
+ await page.addInitScript(({id,userId,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${userId}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${userId}`,JSON.stringify({layout:layout.toLowerCase(),arrangements:{studio:{dockOpen:false,dockHeight:20},immersive:{dockOpen:false,dockHeight:20}}}));},{id:work.id,userId:user.id,layout});
  page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/'))writes.push({path:new URL(request.url()).pathname,body:request.postDataJSON()});});
  await page.goto('/');const canvas=page.locator('.scene canvas');await expect(canvas).toHaveAttribute('data-interaction-ready','true');
  await expect(page.locator('.app')).toHaveAttribute('data-layout',layout.toLowerCase());
  const dock=page.getByRole('button',{name:'Toggle sequence dock',exact:true}).first(),properties=page.getByRole('button',{name:'Toggle properties',exact:true}).first();
  await expect(dock).toHaveAttribute('aria-pressed','false');await expect(properties).toHaveAttribute('aria-pressed','false');
+ await expect(page.getByLabel('Conventional browser height',{exact:true})).toHaveValue('20');
  // Fixed source-coordinate X and bounded known signal-lane Y candidates. A
  // nearer unrelated genomic target is not accepted as the intended hover.
  let contact;
@@ -45,12 +49,17 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: stationary tooltip f
  try{
   const before=await assertPlaced();
   await dock.focus();await page.keyboard.press('Enter');await expect(dock).toHaveAttribute('aria-pressed','true');await expect(page.locator('.studio-bottom-dock')).toBeVisible();
+  await expect(page.getByLabel('Conventional browser height',{exact:true})).toHaveValue('20');
+  const dockBox=await page.locator('.studio-bottom-dock').boundingBox(),sceneBox=await page.locator('.scene').boundingBox();
+  expect(dockBox.y).toBeGreaterThan(contact.screen.y);expect(contact.screen.x).toBeGreaterThan(sceneBox.x);expect(contact.screen.x).toBeLessThan(sceneBox.x+sceneBox.width);expect(contact.screen.y).toBeGreaterThan(sceneBox.y);expect(contact.screen.y).toBeLessThan(sceneBox.y+sceneBox.height);
   await expect.poll(async()=>(await geometry()).bottom).not.toBe(before.bottom);const opened=await assertPlaced();expect(opened.maxHeight).not.toBe(before.maxHeight);
   await properties.focus();await page.keyboard.press('Enter');await expect(properties).toHaveAttribute('aria-pressed','true');await expect(page.locator('.inspector')).toBeVisible();
   await assertPlaced();const inspectorBefore=await page.locator('.inspector').boundingBox(),beforeResize=await geometry();
+  expect(inspectorBefore.x).toBeGreaterThan(contact.screen.x);
   const resize=page.getByRole('button',{name:'Resize properties',exact:true});await resize.focus();await page.keyboard.press('Shift+ArrowRight');
   await expect.poll(async()=>(await page.locator('.inspector').boundingBox()).width).toBeGreaterThan(inspectorBefore.width);
   await expect.poll(async()=>(await geometry()).right).not.toBe(beforeResize.right);const resized=await assertPlaced();
+  expect((await page.locator('.inspector').boundingBox()).x).toBeGreaterThan(contact.screen.x);
   expect(pose(await inspectSequencePoint(canvas,contact.point))).toEqual(camera);
   const saved=await read();expect(saved.id).toBe(work.id);expect(saved.state.genome).toBe(original.genome);expect(saved.state.chrom).toBe(original.chrom);expect(saved.state.start).toBe(original.start);expect(saved.state.sequence).toBe(original.sequence);expect(saved.state.tracks).toEqual(original.tracks);expect(saved.state.annotations).toEqual(original.annotations);expect(saved.state.view.center).toBe(original.view.center);expect(saved.state.view.span).toBe(original.view.span);
   for(const write of writes){expect(write.path).toBe(`/api/workspaces/${work.id}/events`);expect(write.body.type).toBe('view');for(const key of ['center','span','camera'])if(Object.hasOwn(write.body.payload,key))expect(write.body.payload[key]).toEqual(original.view[key]);}
