@@ -122,8 +122,9 @@ def publish_inputs(args):
     validate_discovery(discovery_raw)
     inventory = inventory_for(base.REPO / 'dist', args.expected_build_receipt_sha256)
     closure = {name: digest(base.raw(HERE / name, MAX_BYTES)) for name in runner.CLOSURE}
-    plan = {'schema': 'biolens-quiet-native-root-plan/1',
-            'approvedFor': 'one-original-native40-quiet-strict-gate',
+    contract = runner.mode_contract()
+    plan = {'schema': contract['schema'],
+            'approvedFor': contract['approvedFor'],
             'commit': runner.COMMIT, 'baseline': runner.COMMIT, 'captureName': runner.CAPTURE_NAME,
             'buildInventorySha256': digest(encoded(inventory)),
             'buildReceiptSha256': args.expected_build_receipt_sha256,
@@ -157,6 +158,7 @@ def main():
                  'expected-build-receipt-sha256', 'full-discovery', 'expected-full-discovery-sha256', 'output'):
         parser.add_argument('--' + name, required=True)
     parser.add_argument('--python-executable', default=str(base.DEFAULT_PYTHON))
+    parser.add_argument('--cpu-diagnostic', action='store_true', help='Publish typed CPU-diagnostic metadata only; no quiet acceptance or execution authority.')
     parser.add_argument('--expected-full-cases', required=True, type=int)
     parser.add_argument('--expected-full-files', required=True, type=int)
     print(json.dumps(publish_inputs(parser.parse_args()), indent=2))

@@ -114,6 +114,33 @@ class PublisherTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'reparse'): m.publish_inputs(self.args)
         self.assertFalse(pathlib.Path(self.args.output).exists())
 
+    def test_cpu_metadata_is_typed_distinct_same_inventory_and_never_authority(self):
+        self.args.cpu_diagnostic=True;result=m.publish_inputs(self.args)
+        self.assertFalse(result['executionAuthorized']);self.assertFalse(result['browserLaunched'])
+        plan=json.loads((pathlib.Path(self.args.output)/'plan.json').read_bytes())
+        self.assertEqual(plan['schema'],'biolens-native-cpu-diagnostic-root-plan/1');self.assertEqual(plan['approvedFor'],'one-original-native40-cpu-diagnostic-not-acceptance');self.assertEqual(plan['captureName'],'v4-cpu-diagnostic-1111111-v1')
+        self.assertEqual(plan['buildReceiptSha256'],self.args.expected_build_receipt_sha256);self.assertEqual(plan['fullDiscoverySha256'],self.args.expected_full_discovery_sha256);self.assertEqual(set(plan['launcherSourceSha256']),set(m.runner.CLOSURE))
+        self.assertIs(m.runner.validate_plan(plan),plan)
+        self.args.cpu_diagnostic=False;m.runner.configure_expectations(self.args)
+        with self.assertRaises(ValueError):m.runner.validate_plan(plan)
+        self.assertEqual(m.runner.CAPTURE_NAME,'v4-quiet-native-1111111-v1')
+
+    def test_cpu_metadata_does_not_bypass_original_source_pins_census_or_freshness(self):
+        self.args.cpu_diagnostic=True
+        self.source.side_effect=ValueError('dirty CPU source')
+        with self.assertRaises(ValueError):m.publish_inputs(self.args)
+        self.assertFalse(pathlib.Path(self.args.output).exists());self.source.side_effect=None
+        self.args.expected_full_cases=2
+        with self.assertRaises(ValueError):m.publish_inputs(self.args)
+        self.assertFalse(pathlib.Path(self.args.output).exists());self.args.expected_full_cases=1
+        m.publish_inputs(self.args)
+        with self.assertRaises(ValueError):m.publish_inputs(self.args)
+
+    def test_cpu_mode_must_be_boolean_before_runtime_metadata_io(self):
+        self.args.cpu_diagnostic='true'
+        with self.assertRaises(ValueError):m.publish_inputs(self.args)
+        self.runtime.assert_not_called();self.assertFalse(pathlib.Path(self.args.output).exists())
+
 
 if __name__ == '__main__':
     unittest.main()

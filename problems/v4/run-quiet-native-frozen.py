@@ -22,6 +22,7 @@ COMMIT=None
 FULL_CASES=None
 FULL_FILES=None
 CAPTURE_NAME=None
+CPU_DIAGNOSTIC=False
 GOLDEN_GATE_BLOB='43e02740a21d0ae4adcc12c2cd20738a4ed6d5c0'
 CLOSURE=('run-quiet-native-frozen.py','run-native-phase-frozen.py','native-phase-plan.py','native-phase-windows-job.py','native-phase-authority.py')
 ROLE_NAMES=frozenset(('html','mainScript','sceneScript','importWorker','automaticWorker','embeddedWasm','stylesheet'))
@@ -133,16 +134,34 @@ def measured_source_identity(commit):
     return dict(identity)
 
 def configure_expectations(args):
-    global COMMIT,FULL_CASES,FULL_FILES,CAPTURE_NAME
+    global COMMIT,FULL_CASES,FULL_FILES,CAPTURE_NAME,CPU_DIAGNOSTIC
+    mode=getattr(args,'cpu_diagnostic',False)
+    if type(mode)is not bool:raise ValueError('CPU diagnostic mode must be an explicit boolean')
     if type(args.expected_commit)is not str or not policy.COMMIT.fullmatch(args.expected_commit):raise ValueError('Explicit immutable expected commit required')
     if type(args.expected_full_cases)is not int or args.expected_full_cases<1 or type(args.expected_full_files)is not int or args.expected_full_files<1 or args.expected_full_files>args.expected_full_cases:raise ValueError('Explicit positive full manifest dimensions required')
     COMMIT=args.expected_commit;FULL_CASES=args.expected_full_cases;FULL_FILES=args.expected_full_files
-    CAPTURE_NAME='v4-quiet-native-'+COMMIT[:7]+'-v1'
+    CPU_DIAGNOSTIC=mode
+    CAPTURE_NAME=('v4-cpu-diagnostic-'if CPU_DIAGNOSTIC else 'v4-quiet-native-')+COMMIT[:7]+'-v1'
+
+def mode_contract():
+    return {'schema':'biolens-native-cpu-diagnostic-root-plan/1','approvedFor':'one-original-native40-cpu-diagnostic-not-acceptance','preparedSchema':'biolens-native-cpu-diagnostic-prepared/1'}if CPU_DIAGNOSTIC else {'schema':'biolens-quiet-native-root-plan/1','approvedFor':'one-original-native40-quiet-strict-gate','preparedSchema':'biolens-quiet-native-prepared/1'}
+
+def mode_fields():
+    return {'cpuDiagnosticOnly':True,'diagnosticOnly':True,'quietNativeOnly':False,'strictAcceptance':False}if CPU_DIAGNOSTIC else {'quietNativeOnly':True}
+
+def validate_mode_record(value):
+    if type(value)is not dict or any(type(value.get(key))is not bool or value[key]is not expected for key,expected in mode_fields().items()):raise ValueError('Capture diagnostic/quiet mode changed')
+    if not CPU_DIAGNOSTIC and any(key in value for key in ('cpuDiagnosticOnly','diagnosticOnly','strictAcceptance')):raise ValueError('CPU diagnostic record cannot enter quiet acceptance')
+
+def validate_owned_result_mode(value):
+    if CPU_DIAGNOSTIC:validate_mode_record(value)
+    elif any(key in value for key in ('cpuDiagnosticOnly','diagnosticOnly','strictAcceptance'))or value.get('quietNativeOnly',True)is not True:raise ValueError('Diagnostic terminal cannot enter quiet mode')
 
 def validate_plan(value):
     if type(COMMIT)is not str or not policy.COMMIT.fullmatch(COMMIT)or type(FULL_CASES)is not int or type(FULL_FILES)is not int:raise ValueError('Independent explicit candidate/census expectations required before plan validation')
     keys={'schema','approvedFor','commit','baseline','captureName','buildInventorySha256','buildReceiptSha256','fullDiscoverySha256','fullCaseCount','fullFileCount','launcherSourceSha256','nativeFixtureBlob'}
-    if type(value)is not dict or set(value)!=keys or value['schema']!='biolens-quiet-native-root-plan/1' or value['approvedFor']!='one-original-native40-quiet-strict-gate' or value['commit']!=COMMIT or value['baseline']!=COMMIT or value['captureName']!=CAPTURE_NAME: raise ValueError('Exact one-shot quiet candidate plan required')
+    contract=mode_contract()
+    if type(value)is not dict or set(value)!=keys or value['schema']!=contract['schema'] or value['approvedFor']!=contract['approvedFor'] or value['commit']!=COMMIT or value['baseline']!=COMMIT or value['captureName']!=CAPTURE_NAME: raise ValueError('Exact one-shot typed quiet/CPU candidate plan required')
     if type(value['fullCaseCount'])is not int or value['fullCaseCount']!=FULL_CASES or type(value['fullFileCount'])is not int or value['fullFileCount']!=FULL_FILES or value['nativeFixtureBlob']!=policy.CURRENT_NATIVE_FIXTURE_BLOB: raise ValueError('Original native fixture and explicit full manifest dimensions required')
     if type(value['launcherSourceSha256'])is not dict or set(value['launcherSourceSha256'])!=set(CLOSURE): raise ValueError('Complete quiet launcher source closure required')
     for pin in [value[k] for k in ('buildInventorySha256','buildReceiptSha256','fullDiscoverySha256')]+list(value['launcherSourceSha256'].values()):policy.authorized(pin,'Metadata')
@@ -173,7 +192,20 @@ def environment(original,capture,python,report):
     env=dict(original)
     for name in policy.TOUCHED:env.pop(name,None)
     env.update(TEMP=str(capture/'temp'),TMP=str(capture/'temp'),BIOLENS_DATA=str(capture/'data'),BIOLENS_PYTHON=str(python),BIOLENS_ACK_MODE='production-compact',BIOLENS_BENCHMARK_STRAND='forward',BIOLENS_E2E_PRODUCTION='1',BIOLENS_E2E_PORT='3114',BIOLENS_NATIVE_GPU='1',PLAYWRIGHT_JSON_OUTPUT_FILE=str(report))
+    if CPU_DIAGNOSTIC:env['BIOLENS_CPU_PROFILE']='1'
+    validate_mode_environment(env)
     return env
+
+def validate_mode_environment(env):
+    for key in policy.SWITCHES:
+        if env.get(key)!=('1'if CPU_DIAGNOSTIC and key=='BIOLENS_CPU_PROFILE'else None):raise ValueError('Diagnostic environment mode changed')
+    for key,value in {'BIOLENS_ACK_MODE':'production-compact','BIOLENS_BENCHMARK_STRAND':'forward','BIOLENS_NATIVE_GPU':'1','BIOLENS_E2E_PRODUCTION':'1','BIOLENS_E2E_PORT':'3114','BIOLENS_E2E_ACK_MODE':None}.items():
+        if env.get(key)!=value:raise ValueError('Native/ACK/orientation environment changed')
+
+def validate_prepared_mode(prepared):
+    validate_mode_record(prepared)
+    if prepared.get('schema')!=mode_contract()['preparedSchema']or prepared.get('captureStarted')is not False:raise ValueError('Prepared diagnostic/quiet schema changed')
+    validate_mode_environment(prepared.get('environment',{}))
 
 def verify(plan_sha):
     policy.authorized(plan_sha,'Explicit quiet preparation plan')
@@ -238,12 +270,18 @@ def reject_prior_quiet_attempt(exclude=None):
     return candidate
 
 def owned(arguments,snapshot,env,stdout,receipt,seconds):
+    if CPU_DIAGNOSTIC:validate_mode_environment(env)
     before=(os.environ.get('TEMP'),os.environ.get('TMP'))
     try:
         result=base.load('native-phase-windows-job').run_owned(arguments,snapshot,env,stdout,seconds)
     except Exception as error:
-        base.publish(receipt,{'error':repr(error),'callerTempTmpUnchanged':before==(os.environ.get('TEMP'),os.environ.get('TMP')),'ownershipAbsenceProven':False});raise
+        base.publish(receipt,{'error':repr(error),'callerTempTmpUnchanged':before==(os.environ.get('TEMP'),os.environ.get('TMP')),'ownershipAbsenceProven':False,**(mode_fields()if CPU_DIAGNOSTIC else {})});raise
     result={**result,'callerTempTmpUnchanged':before==(os.environ.get('TEMP'),os.environ.get('TMP'))}
+    if CPU_DIAGNOSTIC:
+        if any(key in result and result[key]is not expected for key,expected in mode_fields().items()):
+            base.publish(receipt,{**result,'modeMismatch':True});raise ValueError('Owned diagnostic result mode mismatch')
+        result.update(mode_fields());validate_mode_record(result)
+    validate_owned_result_mode(result)
     base.publish(receipt,result)
     if not result['callerTempTmpUnchanged']or result.get('ownedJobActiveProcessesAfterCleanup')!=0:raise ValueError('Owned cleanup or caller environment restoration failed')
     base.port_clear()
@@ -253,7 +291,7 @@ def prepare(args):
     policy.authorized(args.plan_sha256,'Explicit quiet preparation plan') # Before IO.
     configure(args);plan,capture,inventory,expected=verify(args.plan_sha256);base.port_clear()
     if capture.exists():raise ValueError('Fresh one-shot capture only; no reroll/overwrite')
-    measured_identity=reject_prior_quiet_attempt()
+    measured_identity=measured_source_identity(COMMIT)if CPU_DIAGNOSTIC else reject_prior_quiet_attempt()
     base.verify_source(COMMIT,COMMIT,native_fixture_blob=policy.CURRENT_NATIVE_FIXTURE_BLOB);base.verify_dist(base.REPO/'dist',inventory);verify_asset_roles(base.REPO/'dist',inventory)
     node,python,dependencies=base.dependency_identity()
     capture.mkdir();snapshot=capture/'snapshot';snapshot.mkdir();(capture/'temp').mkdir();(capture/'data').mkdir()
@@ -274,15 +312,18 @@ def prepare(args):
         native_job=owned([node,cli,'test','e2e/v4-event-timing.spec.js','--list','--reporter=json'],snapshot,env,capture/'native-discovery-stdout.txt',capture/'native-discovery-job.json',120)
         if native_job['timedOut']or native_job['exitCode']!=0:raise ValueError('Actual selected discovery failed')
         selected=policy.validate_manifests(json.loads(base.raw(capture/'full-discovery.json')),json.loads(base.raw(capture/'native-discovery.json')),expected,plan)
-        receipt={'schema':'biolens-quiet-native-prepared/1','rootPlanSha256':args.plan_sha256,'commit':COMMIT,'measuredSourceIdentity':measured_identity,'source':sources,'dependencies':dependencies,'selectedId':selected,'fullDiscoverySha256':base.sha(capture/'full-discovery.json'),'nativeDiscoverySha256':base.sha(capture/'native-discovery.json'),'repository':str(base.REPO),'pythonExecutable':str(python),'dependencyRoot':str(base.DEPENDENCY_ROOT),'metadataPaths':base.metadata_identity(),'captureStarted':False,'quietNativeOnly':True,'environment':{key:env.get(key)for key in policy.TOUCHED}}
+        receipt={'schema':mode_contract()['preparedSchema'],'rootPlanSha256':args.plan_sha256,'commit':COMMIT,'measuredSourceIdentity':measured_identity,'source':sources,'dependencies':dependencies,'selectedId':selected,'fullDiscoverySha256':base.sha(capture/'full-discovery.json'),'nativeDiscoverySha256':base.sha(capture/'native-discovery.json'),'repository':str(base.REPO),'pythonExecutable':str(python),'dependencyRoot':str(base.DEPENDENCY_ROOT),'metadataPaths':base.metadata_identity(),'captureStarted':False,**mode_fields(),'environment':{key:env.get(key)for key in policy.TOUCHED}}
         receipt['historicalAttribution']=HISTORICAL_ATTRIBUTION
         print('PREPARED ONLY SHA256='+base.publish(capture/'prepared.json',receipt),flush=True)
     except Exception as error:
-        base.publish(capture/'prepare-rejected.json',{'error':repr(error),'captureStarted':False});raise
+        base.publish(capture/'prepare-rejected.json',{'error':repr(error),'captureStarted':False,**(mode_fields()if CPU_DIAGNOSTIC else {})});raise
 
-def validate_observation(value):
+def validate_observation(value,cpu_diagnostic=False):
     import math,re
-    if value.get('instrumented')is True or any(value.get(key,{}).get('enabled')for key in ('cpuInstrumentation','timelineInstrumentation','commitInstrumentation','phaseInstrumentation')):raise ValueError('Quiet evidence must not be instrumented')
+    if type(cpu_diagnostic)is not bool:raise ValueError('Typed observation mode required')
+    if cpu_diagnostic:
+        if value.get('instrumented')is True or value.get('cpuInstrumentation',{}).get('enabled')is not True or any(value.get(key,{}).get('enabled')for key in ('timelineInstrumentation','commitInstrumentation','phaseInstrumentation')):raise ValueError('CPU-only evidence required')
+    elif value.get('instrumented')is True or any(value.get(key,{}).get('enabled')for key in ('cpuInstrumentation','timelineInstrumentation','commitInstrumentation','phaseInstrumentation')):raise ValueError('Quiet evidence must not be instrumented')
     if value.get('scientific')!=0 or type(value.get('scientific'))is not int or any(value.get(key)!=[]for key in ('errors','unexpected','protocolFailures')):raise ValueError('Workload/protocol errors')
     if value.get('acknowledgmentProtocol',{}).get('mode')!='production-compact'or value['acknowledgmentProtocol'].get('postEventWorkspaceGets')!=0 or value.get('orientation')!={'name':'forward','strand':'+'}:raise ValueError('Original compactACK/forward required')
     device=value.get('device',{})
@@ -293,29 +334,105 @@ def validate_observation(value):
     for op in operations:
         duration=op.get('duration')
         if op.get('status')!='observed'or op.get('visibleVerified')is not True or len(op.get('events',[]))!=1 or op['events'][0].get('trusted')is not True or len(op.get('entries',[]))!=1 or type(duration)not in (int,float)or not math.isfinite(duration)or duration<0 or duration!=op['entries'][0].get('duration'):raise ValueError('All40 trusted completed uncensored observations required')
+        if cpu_diagnostic:
+            entry=op['entries'][0]
+            if not all(type(entry.get(key))in(int,float)and math.isfinite(entry[key])for key in ('startTime','processingStart','processingEnd'))or not 0<=entry['startTime']<=entry['processingStart']<=entry['processingEnd']:raise ValueError('Finite original Event Timing attribution fields required')
         if '-key-'in op['id']:
             edit=op.get('editTarget',{})
             if edit.get('strand')!='+'or type(edit.get('start'))is not int or edit['start']<0 or edit.get('end')!=edit['start']+1 or edit.get('sequence')not in ('A','C','G','T'):raise ValueError('Original one-base key replacement required')
+
+def validate_cpu_profile(attachments,observation):
+    import math
+    for item in attachments:
+        name=item.get('name','')
+        if name.startswith(('main-thread-cpu-profile','cpu-profile-capture'))and name!='main-thread-cpu-profile':raise ValueError('Incomplete/unknown CPU profile attachment')
+        if name.startswith(('input-phase-','browser-timeline-','component-commit-','long-animation-frame-','compositor-')):raise ValueError('Unexpected additional diagnostic attachment in CPU-only capture')
+    matches=[item for item in attachments if item.get('name')=='main-thread-cpu-profile']
+    if len(matches)!=1 or type(matches[0].get('body'))is not str or len(matches[0]['body'])>24*1024*1024:raise ValueError('One bounded complete inline CPU profile required')
+    raw=base64.b64decode(matches[0]['body'],validate=True)
+    if len(raw)>16*1024*1024:raise ValueError('CPU profile byte cap exceeded')
+    profile=json.loads(raw)
+    finite=lambda value:type(value)in(int,float)and math.isfinite(value)
+    if type(profile)is not dict or any(profile.get(key)for key in ('incomplete','truncated','dataLossOccurred'))or not all(finite(profile.get(key))for key in ('startTime','endTime'))or not 0<=profile['startTime']<profile['endTime']:raise ValueError('Invalid/incomplete CPU profile clock bounds')
+    nodes,samples,deltas=(profile.get(key)for key in ('nodes','samples','timeDeltas'))
+    if type(nodes)is not list or not 1<=len(nodes)<=100000 or type(samples)is not list or not 1<=len(samples)<=1000000 or type(deltas)is not list or len(samples)!=len(deltas):raise ValueError('Incomplete/oversized CPU nodes/samples/deltas')
+    ids=set()
+    for node in nodes:
+        if type(node)is not dict or type(node.get('id'))is not int or node['id']<=0 or node['id']in ids or type(node.get('callFrame'))is not dict:raise ValueError('Invalid/duplicate CPU node')
+        ids.add(node['id'])
+    if any(type(sample)is not int or sample not in ids for sample in samples)or any(not finite(delta)for delta in deltas):raise ValueError('Unknown sample node or invalid signed CPU delta')
+    timestamp=profile['startTime']
+    for delta in deltas:
+        timestamp+=delta
+        if not finite(timestamp)or not profile['startTime']<=timestamp<=profile['endTime']:raise ValueError('Signed CPU sample timestamp outside capture bounds')
+    parents={};edges=0
+    for node in nodes:
+        children=node.get('children',[])
+        if type(children)is not list or any(type(child)is not int or child not in ids for child in children):raise ValueError('Unknown CPU child node')
+        edges+=len(children)
+        if edges>1000000:raise ValueError('CPU tree edge cap exceeded')
+        for child in children:
+            if child in parents:raise ValueError('CPU child has duplicate parents')
+            parents[child]=node['id']
+    settled=set()
+    for identity in ids:
+        pending=set();current=identity
+        while current in parents and current not in settled:
+            if current in pending:raise ValueError('Cyclic CPU profile tree')
+            pending.add(current);current=parents[current]
+        settled.update(pending)
+    instrumentation=observation.get('cpuInstrumentation',{});anchor=instrumentation.get('clockAnchor',{})
+    if instrumentation.get('enabled')is not True or instrumentation.get('samplingIntervalUs')!=1000 or instrumentation.get('targetCertification')is not False:raise ValueError('Original CPU diagnostic contract required')
+    keys=('browserBeforeStartMs','browserAfterStartMs','browserBeforeStopMs','browserAfterStopMs','profileStartUs','profileEndUs')
+    if not all(finite(anchor.get(key))for key in keys)or not anchor['browserBeforeStartMs']<=anchor['browserAfterStartMs']<=anchor['browserBeforeStopMs']<=anchor['browserAfterStopMs']or anchor['profileStartUs']!=profile['startTime']or anchor['profileEndUs']!=profile['endTime']:raise ValueError('Incomplete CPU clock anchor')
+    low=max(profile['startTime']/1000-anchor['browserAfterStartMs'],profile['endTime']/1000-anchor['browserAfterStopMs']);high=min(profile['startTime']/1000-anchor['browserBeforeStartMs'],profile['endTime']/1000-anchor['browserBeforeStopMs'])
+    if low>high:raise ValueError('CPU CDP clock brackets do not intersect')
+    markers=anchor.get('markers')
+    if type(markers)is not list or len(markers)!=2:raise ValueError('Original before/after CPU clock-marker metadata required')
+    for marker,phase,name in zip(markers,('before','after'),('biolensCpuClockBeforeWorkload','biolensCpuClockAfterWorkload')):
+        if type(marker)is not dict or marker.get('phase')!=phase or marker.get('functionName')!=name or not all(finite(marker.get(key))for key in ('browserBeforeMs','browserAfterMs'))or marker['browserBeforeMs']>marker['browserAfterMs']:raise ValueError('Invalid CPU clock-marker metadata')
+    before,after=markers
+    if not anchor['browserAfterStartMs']<=before['browserBeforeMs']<=before['browserAfterMs']<=after['browserBeforeMs']<=after['browserAfterMs']<=anchor['browserBeforeStopMs']:raise ValueError('CPU markers do not bracket the profiled workload')
+    workload_start,workload_end=before['browserAfterMs'],after['browserBeforeMs']
+    operations=observation.get('operations')
+    if type(operations)is not list or len(operations)!=40:raise ValueError('All40 original operations required for CPU coverage')
+    for operation in operations:
+        entries=operation.get('entries',[]);duration=operation.get('duration')
+        if len(entries)!=1 or not finite(duration)or duration<0:raise ValueError('One finite original Event Timing entry required for CPU coverage')
+        entry=entries[0]
+        if not all(finite(entry.get(key))for key in ('startTime','processingStart','processingEnd'))or not workload_start<=entry['startTime']<=entry['processingStart']<=entry['processingEnd']<=workload_end:raise ValueError('Original operation lies outside CPU workload markers')
+        # Event Timing duration is quantized to 8 ms. Its completion interval
+        # [duration-4,duration+4] must intersect the honest workload window and
+        # not finish wholly before native processing. Do not treat +/-4 as CPU
+        # clock alignment, trim operations, or require the uncertain upper edge
+        # to precede the after-marker when the true finish may still be inside.
+        finish_low=entry['startTime']+max(0,duration-4)
+        finish_high=entry['startTime']+duration+4
+        if finish_low>workload_end or finish_high<entry['processingEnd']:raise ValueError('Quantized operation completion is outside CPU workload coverage')
+    # Signed deltas remain verbatim; absent/inconsistent named STACK samples are
+    # handled by the existing attributor's conservative CDP-bracket fallback.
+    return {'profileBytes':len(raw),'profileSha256':hashlib.sha256(raw).hexdigest(),'nodes':len(nodes),'samples':len(samples),'signedDeltasPreserved':True,'cdpClockOffsetMs':[low,high],'namedStackSamplesRequired':False,'browserWorkloadWindowMs':[workload_start,workload_end],'operationCompletionQuantizationMs':4}
 
 def capture_once(args):
     policy.authorized(args.plan_sha256,'Explicit quiet preparation plan');policy.authorized(args.prepared_sha256,'Explicit quiet GO prepared receipt') # Before IO.
     configure(args);plan,capture,inventory,expected=verify(args.plan_sha256);snapshot=capture/'snapshot'
     if base.sha(capture/'prepared.json')!=args.prepared_sha256:raise ValueError('Exact reviewed quiet prepared receipt required')
-    prepared=json.loads(base.raw(capture/'prepared.json'));base.validate_prepared_runtime(prepared);base.validate_snapshot_dependencies(snapshot)
+    prepared=json.loads(base.raw(capture/'prepared.json'));validate_prepared_mode(prepared);base.validate_prepared_runtime(prepared);base.validate_snapshot_dependencies(snapshot)
     validate_prepared_attribution(prepared)
-    measured_identity=reject_prior_quiet_attempt(exclude=capture)
+    measured_identity=measured_source_identity(COMMIT)if CPU_DIAGNOSTIC else reject_prior_quiet_attempt(exclude=capture)
     if prepared.get('measuredSourceIdentity')!=measured_identity:raise ValueError('Prepared measured-source identity changed; fresh review required')
-    if prepared.get('schema')!='biolens-quiet-native-prepared/1'or prepared.get('rootPlanSha256')!=args.plan_sha256 or prepared.get('commit')!=COMMIT or (capture/'prepare-rejected.json').exists():raise ValueError('Prepared quiet identity invalid')
+    if prepared.get('rootPlanSha256')!=args.plan_sha256 or prepared.get('commit')!=COMMIT or (capture/'prepare-rejected.json').exists():raise ValueError('Prepared quiet/CPU identity invalid')
     if prepared['source']!=base.verify_source(COMMIT,COMMIT,snapshot,native_fixture_blob=policy.CURRENT_NATIVE_FIXTURE_BLOB):raise ValueError('Prepared source closure changed')
     base.verify_dist(base.REPO/'dist',inventory);base.verify_dist(snapshot/'dist',inventory);node,python,dependencies=base.dependency_identity()
     if dependencies!=prepared['dependencies']or any(base.sha(capture/name)!=prepared[key]for name,key in (('full-discovery.json','fullDiscoverySha256'),('native-discovery.json','nativeDiscoverySha256'))):raise ValueError('Dependencies/discovery changed')
     policy.validate_manifests(json.loads(base.raw(capture/'full-discovery.json')),json.loads(base.raw(capture/'native-discovery.json')),expected,plan);base.port_clear()
-    for name in ('capture-start.json','native-report.json','native-output','native-stdout.txt','capture-terminal.json','capture-rejected.json','strict-gate-stdout.txt','strict-gate-result.json'):
+    for name in ('capture-start.json','native-report.json','native-output','native-stdout.txt','capture-terminal.json','capture-rejected.json','strict-gate-stdout.txt','strict-gate-result.json','cpu-diagnostic-validation.json','quiet-validation.json'):
         if(capture/name).exists():raise ValueError('Single-use evidence exists; no reroll')
     env=environment(os.environ,capture,python,capture/'native-report.json');cli=snapshot/'node_modules/@playwright/test/cli.js'
-    base.publish(capture/'capture-start.json',{'preparedSha256':args.prepared_sha256,'commit':COMMIT,'measuredSourceIdentity':measured_identity,'quietNativeOnly':True,'originalOperations':40})
+    start={'preparedSha256':args.prepared_sha256,'commit':COMMIT,'measuredSourceIdentity':measured_identity,**mode_fields(),'originalOperations':40};validate_mode_record(start);base.publish(capture/'capture-start.json',start)
     try:
         result=owned([node,cli,'test','e2e/v4-event-timing.spec.js','--retries=0','--trace=off','--reporter=line,json','--output='+str(capture/'native-output')],snapshot,env,capture/'native-stdout.txt',capture/'capture-terminal.json',360)
+        validate_owned_result_mode(result)
         if result['timedOut']or result['exitCode']!=0 or result.get('ownedJobActiveProcessesAfterCleanup')!=0:raise ValueError('Native functional/ownership terminal failed')
         report=json.loads(base.raw(capture/'native-report.json',64*1024*1024));specs=policy.manifest(report);results=[]
         def walk(suite):
@@ -326,19 +443,23 @@ def capture_once(args):
         if len(specs)!=1 or specs[0][0]!=prepared['selectedId']or len(results)!=1 or results[0].get('status')!='passed'or results[0].get('retry')!=0:raise ValueError('Exact one nonretried native result required')
         attachments=[a for a in results[0].get('attachments',[])if a.get('name')=='event-timing-observations']
         if len(attachments)!=1 or type(attachments[0].get('body'))is not str:raise ValueError('One retained original observation required')
-        observation=json.loads(base64.b64decode(attachments[0]['body'],validate=True));validate_observation(observation)
+        observation=json.loads(base64.b64decode(attachments[0]['body'],validate=True));validate_observation(observation,cpu_diagnostic=CPU_DIAGNOSTIC)
         from urllib.parse import urlsplit,unquote
         if not observation.get('assets'):raise ValueError('Actual loaded assets missing')
         for asset in observation['assets']:
             address=urlsplit(asset)
             if address.hostname!='127.0.0.1'or address.port!=3114 or unquote(address.path).lstrip('/')not in inventory['files']:raise ValueError('Loaded asset outside pinned dist')
+        if CPU_DIAGNOSTIC:
+            details=validate_cpu_profile(results[0].get('attachments',[]),observation)
+            base.publish(capture/'cpu-diagnostic-validation.json',{**mode_fields(),'originalOperations':40,'reportSha256':base.sha(capture/'native-report.json'),'device':observation['device'],**details,'limitation':'Instrumented sampling only; no quiet latency acceptance, exclusive CPU or physical presentation claim. Use existing uncertainty-aware per-operation attributor.'})
+            return
         # The unchanged gate is captured separately; functional PASS never masks
         # its failure. No automatic schema100 or second browser attempt follows.
         gate=owned([node,snapshot/'problems/v4/check-event-timing-budget.mjs',capture/'native-report.json'],snapshot,env,capture/'strict-gate-stdout.txt',capture/'strict-gate-result.json',30)
         if gate['timedOut']or gate['exitCode']!=0 or gate.get('ownedJobActiveProcessesAfterCleanup')!=0:raise ValueError('Original strict native<50 gate FAILED; retained, never retried')
         base.publish(capture/'quiet-validation.json',{'strictDiscreteGatePassed':True,'originalOperations':40,'reportSha256':base.sha(capture/'native-report.json'),'device':observation['device'],'physicalPresentationCertified':False,'minimumHardwareCertified':False})
     except Exception as error:
-        base.publish(capture/'capture-rejected.json',{'error':repr(error),'quietNativeOnly':True});raise
+        base.publish(capture/'capture-rejected.json',{'error':repr(error),**mode_fields()});raise
 
 def validate_prepared_attribution(prepared):
     if prepared.get('historicalAttribution')!=HISTORICAL_ATTRIBUTION:raise ValueError('Prepared retrospective attribution path/raw pin changed')
@@ -348,6 +469,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);mode=parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--prepare-only',action='store_true');mode.add_argument('--capture-once',action='store_true')
     parser.add_argument('--plan-sha256',required=True);parser.add_argument('--prepared-sha256')
+    parser.add_argument('--cpu-diagnostic',action='store_true',help='Explicit separately approved CPU-only diagnostic; never quiet acceptance.')
     parser.add_argument('--repository-path',required=True);parser.add_argument('--python-executable',default=str(base.DEFAULT_PYTHON));parser.add_argument('--dependency-root',default=str(base.DEFAULT_DEPENDENCY_ROOT))
     for name in ('root-plan','build-inventory','expected-discovery'):parser.add_argument('--'+name,required=True)
     parser.add_argument('--build-receipt',required=True)

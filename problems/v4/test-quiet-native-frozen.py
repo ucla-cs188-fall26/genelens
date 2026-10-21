@@ -216,4 +216,144 @@ class Tests(unittest.TestCase):
         with patch.object(runner.base,'git',return_value=missing):
             with self.assertRaisesRegex(ValueError,'Incomplete'):runner.measured_source_identity('c'*40)
 
+    def cpu_mode(self):
+        runner.configure_expectations(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172,cpu_diagnostic=True))
+
+    def cpu_evidence(self):
+        profile={'startTime':1000000,'endTime':2000000,'nodes':[{'id':1,'callFrame':{'functionName':'root'},'children':[2]},{'id':2,'callFrame':{'functionName':'ordinaryApplicationFrame'}}],'samples':[2,2,2],'timeDeltas':[1000,-10,999010]}
+        observation=self.observations();observation['assets']=['http://127.0.0.1:3114/assets/example.js']
+        for index,operation in enumerate(observation['operations']):operation['entries'][0].update(startTime=10+index*20,processingStart=10+index*20+.2,processingEnd=10+index*20+.4)
+        observation['cpuInstrumentation']={'enabled':True,'targetCertification':False,'samplingIntervalUs':1000,'clockAnchor':{'browserBeforeStartMs':0,'browserAfterStartMs':1,'browserBeforeStopMs':1000,'browserAfterStopMs':1001,'profileStartUs':1000000,'profileEndUs':2000000,'markers':[{'phase':'before','functionName':'biolensCpuClockBeforeWorkload','browserBeforeMs':1.1,'browserAfterMs':1.2},{'phase':'after','functionName':'biolensCpuClockAfterWorkload','browserBeforeMs':999,'browserAfterMs':999.1}]}}
+        import base64
+        attachments=[{'name':'main-thread-cpu-profile','body':base64.b64encode(json.dumps(profile).encode()).decode()}]
+        return profile,observation,attachments
+
+    def test_cpu_mode_typed_plan_is_disjoint_and_reset_does_not_leak_to_quiet(self):
+        quiet=self.plan();self.cpu_mode();cpu={**self.plan(),**{key:runner.mode_contract()[key]for key in ('schema','approvedFor')}}
+        self.assertIs(runner.validate_plan(cpu),cpu);self.assertTrue(cpu['captureName'].startswith('v4-cpu-diagnostic-'))
+        with self.assertRaises(ValueError):runner.validate_plan(quiet)
+        for key in ('schema','approvedFor','captureName'):
+            with self.subTest(key=key),self.assertRaises(ValueError):runner.validate_plan({**cpu,key:quiet[key]})
+        runner.configure_expectations(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172))
+        self.assertFalse(runner.CPU_DIAGNOSTIC);self.assertIs(runner.validate_plan(quiet),quiet)
+        with self.assertRaises(ValueError):runner.validate_plan(cpu)
+        with patch.object(runner.base,'configure_runtime')as runtime,self.assertRaises(ValueError):
+            runner.configure(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172,cpu_diagnostic=1))
+        runtime.assert_not_called()
+
+    def test_cpu_environment_only_cpu_and_prepared_start_result_modes_are_exact(self):
+        self.cpu_mode();original={key:'1'for key in runner.policy.TOUCHED};env=runner.environment(original,pathlib.Path('capture'),pathlib.Path('python.exe'),pathlib.Path('report'))
+        self.assertEqual({key:env.get(key)for key in runner.policy.SWITCHES},{key:'1'if key=='BIOLENS_CPU_PROFILE'else None for key in runner.policy.SWITCHES});self.assertTrue(all(value=='1'for value in original.values()))
+        prepared={'schema':runner.mode_contract()['preparedSchema'],'captureStarted':False,'environment':env,**runner.mode_fields()};runner.validate_prepared_mode(prepared)
+        for mutation in ({'schema':'biolens-quiet-native-prepared/1'},{'quietNativeOnly':True},{'cpuDiagnosticOnly':False},{'strictAcceptance':True},{'captureStarted':True}):
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):runner.validate_prepared_mode({**prepared,**mutation})
+        for mutation in ({'BIOLENS_CPU_PROFILE':None},{'BIOLENS_PHASE_TRACE':'1'},{'BIOLENS_ACK_MODE':'legacy-full-snapshot'},{'BIOLENS_BENCHMARK_STRAND':'reverse'}):
+            with self.assertRaises(ValueError):runner.validate_prepared_mode({**prepared,'environment':{**env,**mutation}})
+        runner.validate_mode_record(runner.mode_fields())
+        with self.assertRaises(ValueError):runner.validate_mode_record({'quietNativeOnly':True})
+        cpu_record=runner.mode_fields();runner.configure_expectations(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172))
+        with self.assertRaises(ValueError):runner.validate_mode_record(cpu_record)
+        with self.assertRaises(ValueError):runner.validate_owned_result_mode(cpu_record)
+        with self.assertRaises(ValueError):runner.validate_prepared_mode(prepared)
+
+    def test_cpu_profile_signed_deltas_and_absent_named_stacks_use_cdp_fallback(self):
+        profile,observation,attachments=self.cpu_evidence();details=runner.validate_cpu_profile(attachments,observation)
+        self.assertEqual(profile['timeDeltas'],[1000,-10,999010]);self.assertTrue(details['signedDeltasPreserved']);self.assertFalse(details['namedStackSamplesRequired']);self.assertEqual(details['cdpClockOffsetMs'],[999,1000]);self.assertEqual(details['browserWorkloadWindowMs'],[1.2,999])
+        runner.validate_observation(observation,cpu_diagnostic=True)
+        with self.assertRaises(ValueError):runner.validate_observation(observation)
+        with self.assertRaises(ValueError):runner.validate_observation(self.observations(),cpu_diagnostic=True)
+        for key in ('phaseInstrumentation','timelineInstrumentation','commitInstrumentation'):
+            with self.assertRaises(ValueError):runner.validate_observation({**observation,key:{'enabled':True}},cpu_diagnostic=True)
+
+    def test_cpu_profile_rejects_incomplete_unknown_oversized_and_invalid_clock_tree(self):
+        import base64
+        profile,observation,attachments=self.cpu_evidence()
+        for mutation in ('missing','incomplete','unknown','samples','signed_nan','outside','node','cycle','truncated','anchor','markers','clock'):
+            p=copy.deepcopy(profile);o=copy.deepcopy(observation);a=copy.deepcopy(attachments)
+            if mutation=='missing':a=[]
+            elif mutation=='incomplete':a.append({'name':'main-thread-cpu-profile-incomplete','body':'e30='})
+            elif mutation=='unknown':a.append({'name':'cpu-profile-capture-unknown','body':'e30='})
+            elif mutation=='samples':p['timeDeltas'].pop()
+            elif mutation=='signed_nan':p['timeDeltas'][0]=float('nan')
+            elif mutation=='outside':p['timeDeltas'][0]=-1
+            elif mutation=='node':p['samples'][0]=999
+            elif mutation=='cycle':p['nodes'][1]['children']=[1]
+            elif mutation=='truncated':p['truncated']=True
+            elif mutation=='anchor':o['cpuInstrumentation']['clockAnchor'].pop('browserBeforeStartMs')
+            elif mutation=='markers':o['cpuInstrumentation']['clockAnchor']['markers'].pop()
+            else:o['cpuInstrumentation']['clockAnchor'].update(browserBeforeStopMs=2000,browserAfterStopMs=2001)
+            if mutation not in ('missing','incomplete','unknown'):a=[{'name':'main-thread-cpu-profile','body':base64.b64encode(json.dumps(p).encode()).decode()}]
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):runner.validate_cpu_profile(a,o)
+        with self.assertRaises(ValueError):runner.validate_cpu_profile([{'name':'main-thread-cpu-profile','body':'A'*(24*1024*1024+1)}],observation)
+        for key in ('startTime','processingStart','processingEnd'):
+            bad=copy.deepcopy(observation);bad['operations'][0]['entries'][0].pop(key)
+            with self.subTest(event_field=key),self.assertRaises(ValueError):runner.validate_observation(bad,cpu_diagnostic=True)
+
+    def test_cpu_owned_job_rejects_conflicting_result_mode_and_retains_cleanup(self):
+        self.cpu_mode();env=runner.environment({},pathlib.Path('capture'),pathlib.Path('python.exe'),pathlib.Path('report'));receipts=[]
+        fake=SimpleNamespace(run_owned=lambda *args:{'exitCode':0,'timedOut':False,'ownedJobActiveProcessesAfterCleanup':0,'quietNativeOnly':True})
+        with patch.object(runner.base,'load',return_value=fake),patch.object(runner.base,'publish',side_effect=lambda path,value:receipts.append(value)),self.assertRaisesRegex(ValueError,'mode mismatch'):runner.owned([],None,env,None,None,360)
+        self.assertTrue(receipts[0]['modeMismatch']);self.assertEqual(receipts[0]['ownedJobActiveProcessesAfterCleanup'],0)
+
+    def test_cpu_marker_order_and_all_operation_coverage_are_required_with_quantized_finish(self):
+        profile,observation,attachments=self.cpu_evidence()
+        for mutation in ('before_start','overlap','after_stop','early_operation','late_processing','late_finish','truncated_operations'):
+            value=copy.deepcopy(observation);anchor=value['cpuInstrumentation']['clockAnchor']
+            if mutation=='before_start':anchor['markers'][0]['browserBeforeMs']=.5
+            elif mutation=='overlap':anchor['markers'][1]['browserBeforeMs']=1.15
+            elif mutation=='after_stop':anchor['markers'][1]['browserAfterMs']=1001
+            elif mutation=='early_operation':value['operations'][0]['entries'][0].update(startTime=0,processingStart=.1,processingEnd=.2)
+            elif mutation=='late_processing':value['operations'][-1]['entries'][0]['processingEnd']=1000
+            elif mutation=='late_finish':value['operations'][-1]['duration']=220;value['operations'][-1]['entries'][0]['duration']=220
+            else:value['operations'].pop()
+            with self.subTest(mutation=mutation),self.assertRaises(ValueError):runner.validate_cpu_profile(attachments,value)
+        # Browser duration may put the nominal finish four milliseconds after
+        # the after-marker; retain it when the documented completion interval
+        # still intersects the actual bracket. This is not a latency threshold.
+        last=observation['operations'][-1];last['entries'][0].update(startTime=791,processingStart=791.2,processingEnd=791.4,duration=212);last['duration']=212
+        details=runner.validate_cpu_profile(attachments,observation);self.assertEqual(details['operationCompletionQuantizationMs'],4)
+
+    def capture_flow(self,cpu=True,mutation=None):
+        import base64
+        if cpu:self.cpu_mode()
+        else:runner.configure_expectations(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172))
+        profile,observation,attachments=self.cpu_evidence()
+        if not cpu:observation=self.observations();observation['assets']=['http://127.0.0.1:3114/assets/example.js'];attachments=[]
+        if mutation=='profile':attachments.append({'name':'main-thread-cpu-profile-incomplete','body':'e30='})
+        if mutation=='asset':observation['assets']=['http://127.0.0.1:3114/assets/unpinned.js']
+        if mutation=='window':observation['operations'][-1]['entries'][0]['processingEnd']=1000
+        attachments.append({'name':'event-timing-observations','body':base64.b64encode(json.dumps(observation).encode()).decode()})
+        report={'specs':[{'tests':[{'results':[{'status':'passed','retry':0,'attachments':attachments}]}]}]}
+        args=SimpleNamespace(plan_sha256='a'*64,prepared_sha256='b'*64);capture=pathlib.Path('synthetic-cpu');identity={'sha256':'c'*64};env=runner.environment({},capture,pathlib.Path('python.exe'),capture/'native-discovery.json')
+        prepared={'schema':runner.mode_contract()['preparedSchema'],'rootPlanSha256':args.plan_sha256,'commit':runner.COMMIT,'captureStarted':False,**runner.mode_fields(),'environment':env,'measuredSourceIdentity':identity,'source':{},'dependencies':{},'fullDiscoverySha256':'f'*64,'nativeDiscoverySha256':'f'*64,'selectedId':'native-id','historicalAttribution':None}
+        def raw(path,*unused):return json.dumps(prepared if path.name=='prepared.json'else report if path.name=='native-report.json'else {}).encode()
+        published=[];result={'exitCode':0,'timedOut':False,'ownedJobActiveProcessesAfterCleanup':0,**(runner.mode_fields()if cpu else {})}
+        if mutation=='result':result['quietNativeOnly']=True
+        if mutation=='cleanup':result['ownedJobActiveProcessesAfterCleanup']=1
+        with patch.object(runner,'configure'),patch.object(runner,'HISTORICAL_ATTRIBUTION',None),patch.object(runner,'verify',return_value=({},capture,{'files':{'assets/example.js':{}}},{})),patch.object(runner.base,'raw',side_effect=raw),patch.object(runner.base,'sha',side_effect=lambda path:args.prepared_sha256 if path.name=='prepared.json'else 'f'*64),patch.object(runner.base,'validate_prepared_runtime'),patch.object(runner.base,'validate_snapshot_dependencies'),patch.object(runner.base,'verify_source',return_value={}),patch.object(runner.base,'verify_dist'),patch.object(runner.base,'dependency_identity',return_value=('node.exe',pathlib.Path('python.exe'),{})),patch.object(runner.base,'port_clear'),patch.object(runner,'measured_source_identity',return_value=identity),patch.object(runner,'reject_prior_quiet_attempt',side_effect=AssertionError('CPU cannot bypass/reuse quiet acceptance')if cpu else None,return_value=identity)as history,patch.object(runner.policy,'validate_manifests'),patch.object(runner.policy,'manifest',return_value=[('native-id',runner.policy.CASE,runner.policy.TITLE)]),patch.object(pathlib.Path,'exists',return_value=False),patch.object(runner,'owned',return_value=result)as owned,patch.object(runner.base,'publish',side_effect=lambda path,value:published.append((path.name,value))):
+            if mutation:
+                with self.assertRaises(ValueError):runner.capture_once(args)
+            else:runner.capture_once(args)
+        self.assertEqual(history.call_count,0 if cpu else 1)
+        return published,owned
+
+    def test_cpu_actual_capture_control_flow_is_one_job_and_never_runs_quiet_gate(self):
+        published,owned=self.capture_flow()
+        self.assertEqual(owned.call_count,1);self.assertEqual(owned.call_args.args[-1],360);self.assertIn('--retries=0',owned.call_args.args[0]);self.assertIn('--trace=off',owned.call_args.args[0]);self.assertEqual([name for name,_ in published],['capture-start.json','cpu-diagnostic-validation.json'])
+        for _,value in published:runner.validate_mode_record(value);self.assertFalse(value['strictAcceptance'])
+        self.assertNotIn('strictDiscreteGatePassed',published[-1][1])
+
+    def test_cpu_capture_failure_retained_without_quiet_acceptance_or_second_job(self):
+        for mutation in ('profile','asset','result','cleanup','window'):
+            with self.subTest(mutation=mutation):
+                published,owned=self.capture_flow(mutation=mutation)
+                self.assertEqual(owned.call_count,1);self.assertEqual([name for name,_ in published],['capture-start.json','capture-rejected.json'])
+                for _,value in published:runner.validate_mode_record(value);self.assertFalse(value['strictAcceptance'])
+
+    def test_original_quiet_capture_still_runs_gate_and_only_quiet_validation(self):
+        published,owned=self.capture_flow(cpu=False)
+        self.assertEqual(owned.call_count,2);self.assertEqual(owned.call_args.args[-1],30);self.assertTrue(str(owned.call_args.args[0][1]).endswith('check-event-timing-budget.mjs'))
+        self.assertEqual([name for name,_ in published],['capture-start.json','quiet-validation.json']);self.assertTrue(published[-1][1]['strictDiscreteGatePassed'])
+        self.assertNotIn('cpuDiagnosticOnly',published[0][1]);self.assertFalse(runner.CPU_DIAGNOSTIC)
+
 if __name__=='__main__':unittest.main()
