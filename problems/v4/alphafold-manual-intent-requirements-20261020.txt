@@ -1,0 +1,25 @@
+Existing AUT19/AUT22 acceptance clarification -- source reviewed, UNIMPLEMENTED
+
+Manual accession input must retire the previous database lookup synchronously.
+Old success/error cannot become current after A-to-B or A-to-B-to-A edits.
+Clear only transient database records/selected alignment; retain saved structure
+evidence, correspondences and deliberate user inputs. No automatic submission.
+
+All explicit database lookup entry points share this boundary: accession button,
+similarity-hit lookup, explicit alignment lookup. Linked automatic lookup retains
+its separate verified-context ownership and commit-time invalidation.
+
+Retiring a database lookup may release only that lookup's busy lease, allowing
+an explicit lookup of the new accession. Old completion/finally cannot release a
+newer lookup's lease. Editing accession cannot release BLAST or AF3 task busy.
+Captured workspace-field setters refer to their original owner: cleanup must
+release an owned old lease without publishing results into the new workspace or
+leaving the old workspace permanently busy when the user returns.
+
+Evidence needed: original failing mounted input/button/delayed-GET regressions,
+unchanged successor assertions, stale success/error/finally and ABA, current
+explicit lookup, unrelated task busy and saved evidence retention controls;
+workspace ownership handoff coverage. Full unit/build and appropriately scoped
+browser verification remain separate gates. This clarifies existing requirements,
+not a new spec version or a completion claim. Both independent source reviewers
+confirmed the gap; author baseline is being prepared in a disjoint worktree.
