@@ -1,0 +1,78 @@
+BioLens UI follow-through -- stationary contextual placement
+Version4.4 clarification |21October2026 PDT |root source-reviewed addendum
+
+1. Authority and unchanged scope
+
+Supplement v4AUT26/AC26/AC35/AC42, LAY04/07/10 and section9.5, alongside
+reviewed v4.1-v4.3. Canonical addendum path:
+problems/v4/biolens-ui-followthrough-review-v4.4.txt. Every original AUT01-27,LAY01-10,AC01-44 and inherited
+v3/v2 requirement remains binding. No numerical target, coordinate convention,
+scientific policy, privacy/permission condition or acceptance gate changes.
+Original specifications take precedence over any interpretation that weakens them.
+This clarifies existing readable contextual presentation, not a new popup tool,
+new navigation gesture or requirement for continuous polling/layout measurement.
+
+2. Stationary pointer is not a frozen presentation context
+
+Visible contextual tooltips must use the current bounds of their actual scene
+and relevant overlapping chrome. Opening or resizing the conventional dock,
+inspector or scene can change available space without moving the pointer,
+changing the selected biological feature or generating a browser window resize.
+Do not require the user to move the mouse to make already visible context readable.
+
+Re-clamp/reposition the existing tooltip after a relevant geometry change while
+retaining its source record, assembly/contig, coordinate domain and content.
+The scene's own embedded popup root, where declared, scopes its obstacles;
+unrelated document panels behind that root must not reposition its tooltip.
+Both Studio and Immersive retain their existing bounds and controls.
+
+Placement updates are presentation only. They must not change camera, zoom,
+selection, feature identity, edit focus, working DNA or scientific inputs, nor
+create annotations, restart analysis or submit external work. Existing hover
+delay, stale-result gates, explicit Ctrl/named framing, captured gesture ownership
+and keyboard/non-drag alternatives remain unchanged.
+
+3. Retired placement work has no current authority
+
+After replacement or unmount, queued placement callbacks from the retired
+tooltip lifetime cannot measure or mutate its former scene/DOM target.
+Disconnect owned observers/listeners and cancel queued work; an already captured
+callback must still be inert if delivered late. Do not install a permanent
+measurement loop or make hidden/unmounted context perform work to satisfy this.
+New owners retain their own current geometry and existing presentation semantics.
+This clause does not authorize discarding drafts or cancelling shared computation.
+
+4. Concrete source finding and bounded evidence
+
+Source SceneTooltip.jsx places in a layout effect and subscribes only to scene
+pointermove and window resize, with feature/ref-object dependencies. Actual
+scenePopupBounds additionally depends on dock and inspector rectangles, so
+those relevant layout changes can occur without a subscribed placement trigger.
+
+Root executed original TESTONLY regression45e458a:0PASS3FAIL366.706ms at the
+intended stationary-bounds,retired-callback and embedded-root oracles. The tests
+mount actual Tooltip hooks and actual popup-position helpers with controlled
+native geometry/ResizeObserver/RAF; they do not drive a real browser. The owner
+replacement case uses a new ref object, not a same-ref.current replacement claim.
+Original baseline and failed artifacts remain retained. Root separately verified
+fixed candidate5758236 against SAME tests:16focusedPASS328.4947ms. Full unit/build
+and browser verification remain separately scoped; this specification is not
+implementation or acceptance promotion.
+
+Required repair evidence: current dock/inspector/scene geometry with stationary
+pointer and same feature; correct clamped position/size; no source/focus/camera/
+selection changes; embedded root isolation; stale callbacks inert; owned cleanup.
+Preserve exact text/styles, native controls, original deadlines/retries and all
+prior failed attempts. Native both-layout verification remains separate from
+mounted tests, physical-input/accessibility checks and the original human pilot.
+
+5. Gates not closed by this clarification
+
+Latest selected browser82 and prior unit/build results keep their exact source/
+workload scope. They do not prove this newly identified tooltip boundary.
+Fresh full699/175, strict native latency, minimum hardware/presented frames,
+physical IME/touch/assistive technology, >=8-person usability pilot, scientific
+ancestry/calibration and live-provider gates remain open under original criteria.
+No latency speedup, dominant causal attribution or performance acceptance follows
+from the source gap or baseline failures. No unchanged-source measurement reroll,
+threshold relaxation or larger diagnostic cap is authorized by this wording.

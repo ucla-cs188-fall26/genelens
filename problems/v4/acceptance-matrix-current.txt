@@ -4,7 +4,8 @@ Current evidence index, NOT release acceptance or a completion declaration.
 1. Authority, scope and evidence conventions
 
 Authority: specs/v4/biolens-automation-and-layout-spec-v4.txt sections1-12,
-biolens-ui-followthrough-review-v4.1.txt, v4.2.txt and v4.3.txt; original v3/v2
+biolens-ui-followthrough-review-v4.1.txt, v4.2.txt and v4.3.txt; stationary-popup
+clarification problems/v4/biolens-ui-followthrough-review-v4.4.txt; original v3/v2
 coordinate, editing, data fidelity, accessibility and research requirements
 remain binding unless expressly refined. No requirement or target changes here.
 The original specifications take precedence over this compact evidence index.
