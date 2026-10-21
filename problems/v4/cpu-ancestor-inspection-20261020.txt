@@ -1,0 +1,52 @@
+Accepted ee70 CPU -- bounded offline ancestor inspection, 20 October 2026
+
+No new browser/capture. Read-only root inspection EXIT0, fresh D TEMP/TMP
+restored; full result (including representative complete ancestor paths):
+D:/BioLens-Verification-Archive/audits/ee70e2f-cpu-ancestor-inspection-3470479bf02f480fab41fc0380180c15/ancestors.json
+
+Original CPU report rawSHA840707ebae6cfb24687d43c513908d5d82162eb6b1fa2205e7dc0cb5c58e095a
+and profileSHA27665696e3c1482ac56fdc9861051288655ddfe214118c179a2c31807b141cfe
+verified before analysis. Snapshot main/scene bytes match accepted inventory
+aa8afd3d5d0ffd9a52c9a1384c3d24826ce97ab8d37573f0e59d05337ce541fd /
+5f60c505d59def6fcca02d8209e5e73cd85459398f94619c8c2e532f1cd60a66.
+
+Existing lock-installed Babel parser locates actual nearest function owners of
+six explicit beginPhaseRender(globalThis.window,label) calls. CPU frame identity
+must match bundle/name and function-signature location (not arbitrary lexical
+proximity). Parent graph rejects missing/multiple parents/cycles. Actual component
+owners: InlineSequenceEditor=l1,AutomaticAnalysis=KM,App=sR in main; BasePairs=MF,
+Molecule=wF,GenomeScene=BF in scene. Missing sampled owner is NOT absence of work.
+All original5227 samples retained through existing chronologicalCpuSamples;
+same accepted clock offset interval85772235.915..85772239.744ms/3.829mswidth.
+Only first Studio/Immersive post-native-event windows inspected, not new all40
+attribution. Certain/possible are timestamp-membership weights, NOT CPU bounds.
+
+Studio firstkey: explicit AutomaticAnalysis ancestry4samples/4.024msweight,
+App2samples/.814certain/2.696possible; unresolved-component90samples/
+41.862certain/56.848possible. Sum reproduces prior46.7/63.568membership weights.
+Immersive firstkey: AutomaticAnalysis1sample/1.837ms; unresolved27samples/
+30.81certain/44.747possible. Sum reproduces prior32.647/46.584weights.
+Unresolved paths retain program/idle/GC/browser/automation/framework frames;
+they are not silently assigned to App or a chosen subtree. Most work remains
+unattributed to a specific React component. No cross-capture clock fusion or
+quiet latency accounting; sparse samples do not establish a dominant cause.
+
+Concrete source lead independently inspected:
+Studio getClientRects leaf1.762msmembershipweight has ancestor dt at accepted
+main273:86102, beneath repeated React commit traversal/oj dispatch wrapper.
+Exact pinned bundle text maps dt to AnnotationOverlay.jsx's viewport-note
+measure callback (getComputedStyle/toolrail.getClientRects/bounds/setProperty).
+Root rg found the inset CSS variable's ONLY consumers under showPreparation.
+Current overlay measures on EVERY commit even showPreparationfalse; its setup
+also measures before the following unconditional layout effect repeats it.
+This is source-proven unnecessary hidden layout work, NOT proven whole-lag cause.
+
+Independent reviewer accepted narrow correction: observer/resize setup gated
+by showPreparation (not active), setup dependency[showPreparation], no hidden
+DOM reads/writes/listeners; following layout effect measures once before first
+visible paint and still each visible commit; retire queued callbacks on hide/
+unmount, remeasure current geometry on reveal. Read-only visible preparations
+remain measured. No draft/ownership/coordinate/gesture/save/provider changes.
+Implementation authorized SOURCE-ONLY in isolated viewport-note-layout-demand
+worktree (basee704d16), with actual mounted regression; no tests/build/capture
+or integration result yet. No new UX spec version, memo/cache or speedup claim.
