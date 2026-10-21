@@ -1,0 +1,66 @@
+Original full695 failures: exact-ID successor reconciliation (2026-10-20)
+
+Scope: read-only retained JSON reconciliation, not a new test execution or full
+suite PASS. Original approved5GiB audit remains integrity PASS / functional FAIL.
+Source: D:/BioLens-Verification-Archive/audits/full695-approved5-final-694d55dfc6c841909748d0a3f8ba1c73/run.log
+Successor: D:/BioLens-Verification-Archive/captures/disclosure73-ee70e2f-v1/report.json
+Authority: that capture's plan.json and independent final audit
+audits/ee70e2f-disclosure73-final-0fa57fad0ca3464aa1d786b7833b7e78/audit.log.
+
+Every original failure ID below matches exactly ONE successor test, status passed.
+The independent final audit verifies single attempts and all73 trace CRCs, source
+2772/dist17, functional/launcher/cleanup PASS. This is stronger than filename-only
+profile inclusion. Original fixture errors remain retained, not overwritten.
+
+helix-highlights.spec.js:19:71 -- selection.kind undefined after canvas-center click
+de6b96af11bd070ef5da-b3ea4bc591676493083f
+  ordinary helix clicks and highlight tool preserve scale; Ctrl-click explicitly zooms
+  Repair: exact visible DNA contact fixture plus separately verified coarse
+  backbone selection target; original scale/highlight/Ctrl semantics retained.
+
+spec2-immersive.spec.js -- exact visible-contact fixture repair
+7cf50cfc961a887e1ffe-461b6b62fdc715bb2c63 (40:22; Local sequence lens absent)
+  drag sequence in orbit mode, type in its local lens, and undo without opening the dock
+7cf50cfc961a887e1ffe-cab7ea909a6430310aba (148:77; anchored details still visible)
+  synthetic evidence record opens an anchored readable card without the dock
+7cf50cfc961a887e1ffe-a6f91dc96afc3afb7486 (180:22; Local sequence lens absent)
+  selection endpoint handles resize the range and sketch facing is a saved presentation action
+
+v4-gesture-matrix.spec.js:35:65 -- expected one selection event, received zero
+27719e9a95a2a596545b-d8f825ad092b51a43ec2
+  Studio selection: release with latest queued layout
+27719e9a95a2a596545b-6f6b1cd1369dafb6ff4c
+  Studio selection: lostcapture with latest queued layout
+27719e9a95a2a596545b-ab40eb83a5a22b61dfbe
+  Immersive selection: release with latest queued layout
+27719e9a95a2a596545b-cfaa431c951c28f967c4
+  Immersive selection: lostcapture with latest queued layout
+  Repair: exact DNA contact and actual transient selection proof for all endings;
+  original event counts, queued layout, cancellation and DNA assertions retained.
+
+v4-mixed-resource-recovery.spec.js:90:613 -- request delta7 exceeded original<=6
+ed53b6b35630f0cbd044-fb96c8fa9e7828c76ce7
+  AC43 mixed bounded session retains failed-save drafts, recovers evidence, and bounds live resources
+  Repair: deterministic manual recovery request-boundary fixture handoff, not a
+  higher request ceiling or suppressed manual retry.
+
+v4-optimization-invocation-race.spec.js:40:24 -- stale automatic presentation expectation
+3b12e2ee923822437f5b-498dcd0bfb64c9f5e9f2
+  studio: held real motif dispatch retains verified invocation A after same-DNA locus B and durable recovery
+3b12e2ee923822437f5b-d2b88ddfc7450f58e8cb
+  immersive: held real motif dispatch retains verified invocation A after same-DNA locus B and durable recovery
+  Repair: explicit no-auto-payload/B-owner assertions, then exact saved history
+  ID inspection, retaining real held dispatch and durable recovery checks.
+
+v4-touch-pinch-continuity.spec.js:74:46 -- fixture ended owner contact rather than ignored contact
+531898a653162f3e5b00-cff79587f55e37d80320
+  ignored annotation second contact releases outside canvas and its reused ID can pinch afterward
+  Repair: actual Chromium CDP contact-ID semantics, distinct ignored ID/native
+  identity observer; no invented mouseup or weakened continuity assertion.
+
+Conclusion: none of the original12 functional failures remains unreverified in
+the latest audited73. No additional narrow rerun is needed solely for these12.
+This does NOT close fresh full699/175, five original local-feedback proxy budget
+failures, latest ee70 strict native keyboard56/upper60 failure, scientific,
+provider, physical-device or human gates. Source changes since original full
+still require the prospective full suite once storage/authority permits.

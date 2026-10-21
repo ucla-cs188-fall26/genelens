@@ -5,6 +5,11 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Original full695 twelve functional failures reconciled by exactcaseIDs/titles
+to latestee70 audited73:12unique matches, each1passed attempt/retry0. Root
+independently checked retainedJSON. No original12 remains unreverified, but
+freshfull699/175 and all performance/scientific/provider/human gates stay OPEN.
+See original-full695-failure-reverification-20261020.txt; original failures retained.
 Separate ee70 CPUdiagnostic59757 passed original40validator; all5227samples/
 all40operations retained in uncertainty-aware attribution, NOT strictacceptance.
 Mounted sourcepinned eligibilityproofb52f3cc focused4PASS: helddraft0, actual
