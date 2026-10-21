@@ -14,8 +14,8 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: stationary tooltip f
  }
  const original=structuredClone(work.state),read=async()=>{const response=await page.request.get(`/api/workspaces/${work.id}`);expect(response.ok()).toBe(true);return response.json();};
  // Dock height belongs to the actor's local layout arrangement. At the default
- // 28%, opening it covered this fixture's hover point and legitimately ended
- // hover; the minimum normal control value keeps that point on the canvas.
+ // 28%, opening it covered this fixture's hover point and did not retain a
+ // visible hover target; the minimum normal value keeps that point on canvas.
  await page.addInitScript(({id,userId,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${userId}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${userId}`,JSON.stringify({layout:layout.toLowerCase(),arrangements:{studio:{dockOpen:false,dockHeight:20},immersive:{dockOpen:false,dockHeight:20}}}));},{id:work.id,userId:user.id,layout});
  page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/'))writes.push({path:new URL(request.url()).pathname,body:request.postDataJSON()});});
  await page.goto('/');const canvas=page.locator('.scene canvas');await expect(canvas).toHaveAttribute('data-interaction-ready','true');
