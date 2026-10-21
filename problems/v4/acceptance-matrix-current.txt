@@ -111,13 +111,26 @@ builds PASS. Owned functional dual-build smoke4d832b1 PASS: actual DOM callbacks
 and retained edit/caret/journal/ACK preserved; default collector absent. Exact
 optional font stylesheet attempt recorded and blocked, not zeroexternalattempts.
 See react-render-profiler-candidate-verification-20261020.txt. Offline window
-association helper98d23c4 has4purePASS, no actual rich-workload attribution yet.
+association helper98d23c4 has4purePASS; actual original40 association below.
 Nested render durations overlap; Canvas/host layout/paint remain unattributed.
 Original40 profiler-only capture PASS diagnostic admission:1154records retained,
 no drops/invalid; source/runtime/assets postchecks/ownedcleanup0 passed. Offline
 association preserves all1154,482within/672outside/0ambiguous. Firstkey largest
 individual App inclusive render3.6msStudio/2.5Immersive; not dominant-cause proof
 or subtraction from EventTiming. See react-profiler-c43-readiness-20261020.txt.
+
+Separate scene-call candidateaef1fde:2634unitPASS and independent default,
+scene-profile and React-profile builds PASS. Frozen smoke tool0bb6f81 passed
+owned default/scene functional check and separate React compatibility check;
+natural effects/render callbacks and edit/caret/journal/ACK preserved, owned0,
+build bytes unchanged. Default has neither collector. Optional font stylesheet
+aborted/recorded, not zeroexternalattempts. See scene-call-profile-candidate-
+verification-20261020.txt and scene-call-browser-smoke-verification-20261020.txt.
+Synchronous scene call timing only: no original40 scene capture yet, no GPU,
+total reconciler, paint, exclusive CPU or latency acceptance. Production Fiber
+capability probe confirms actual production commits without Profiler callbacks;
+absence is a measurement limit, NOT zero Canvas cost. See fiber-profiler-
+capability-verification-20261020.txt. These isolated tools are not product fixes.
 
 3. Workflow acceptance -- all AC01-27 retain their AUT01-27 requirement
 
