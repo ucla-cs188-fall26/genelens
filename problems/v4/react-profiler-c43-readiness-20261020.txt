@@ -1,0 +1,40 @@
+Original40 React render profiling readiness -- NOT performance acceptance
+
+Frozen tools ada523d3524648f3bed8dd52e1017c116803965e in isolated
+problems/v4/react-render-profiler; retained profiling build c43f1c620e7d8ea47ab1a7b765dac867f54a8714.
+Application/workload closure unchanged between tools/build; original fixture
+remains immutable. New derived sibling has ONLY three unique exact insertions;
+removal reproduces original raw bytes LF/CRLF. All original40/order/firstsamples/
+ACK protocol/scientific100kb400genes2000signals5profiles/assertions/deadlines
+remain. Export explicitly instrumentedtrue/targetCertificationfalse, snapshot
+attached before completeness validation. Existing quiet gate still rejects it.
+
+Separate diagnostic schema/namespace/prepare-and-pinnedGO, full17assetroles/
+WASM/license/rawbuildreceipt/discovery/source/dependencies/helper inventories,
+snapshot rechecks, original one-case/no retry reporter admission, strict JSON,
+complete2048/no drops/startup/no reset, sequential browserwindows checked.
+Existing8diagnosticsOFF. Actual DOM inclusive render duration only, not host
+mutation/layout/paint/Canvas/exclusiveCPU or a speedup claim. Static pinned
+build server plus unchanged mocked original API, no liveprovider/serverlatency.
+
+Root read complete source/helper/tests and independent reviewer found no
+remaining blocker after strict sequential-window and JSONroundtrip correction.
+Root10purePASS/.008s and Node childsyntaxEXIT0, freshD/restored; original log:
+D:/BioLens-Verification-Archive/audits/react-profiler-diagnostic-pure-8421ee11959348b7847a3bd2ea5ec00e/test.log
+No capture/runtime measurement was performed by these synthetic/source checks.
+
+Root-authored exact metadata plan, independently read by reviewer:
+D:/BioLens-Verification-Archive/native-react-render-c43f1c6-authority-inputs-v1/plan.json
+rawSHAb1e9b2e3ba6645a271b57c7c91a9e12d6b73adfcac0c0a7c41ce48def85c1e45.
+Profile buildreceiptSHA dafb363162b95ce868bcbf1e793925aeaf23a4ae1a803cd1999aab8c9bf69fca;
+original candidate specrawSHA2951bf0092a241c334270d475736b5b5592f73b1827a75f22a619b6919f1c7cd.
+Actual17inventory embeds index-DbicxepQ.js/GenomeScene-AHl-w_9g.js plus original
+import worker/WASM. Existing audited699/175 manifeste0a8ada0d5818d9f20210c649de19ac52a018cda5b2c0aa63075d126e71fa477
+reused as explicit retained discovery, NOT newly executed. Entire e2e/package/
+lock/playwright closure b05-to-c43 diffEXIT0. Dfree1234657280bytes before prep;
+fresh full699 storage HOLD unchanged, no data deletion/new storage assumed.
+
+Original PREPONLY97526 LIVE, no native measurement:
+D:/BioLens-Verification-Archive/audits/react-profiler-c43-prepare-e979a9dfd21a41b78534d07bc98be6b1/prepare.log
+Need terminal prepared pin, independent full readiness and ALL running agents'
+explicit quiet WAIT/MESSAGE-ONLY ACK before one original diagnostic GO.
