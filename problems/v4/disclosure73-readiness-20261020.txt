@@ -1,0 +1,22 @@
+Native keyboard/lazy-disclosure focused73 readiness -- not browser acceptance
+
+Frozen/pushed ee70e2fb515dbb28bd35b59d3b6a6f419cc36cf0 on isolated
+feature/v4-disclosure-browser. Production/unit closure equalsa5378f7 EXIT0,
+candidate2616unitPASS/build10.57s; normal2616PASS/build9.85s. Only existing
+two compact native UI cases strengthened; full699/175 selected73 unchanged.
+Root+independent source review accepted same real worker result/ID scheduling
+hold, native Space/Enter keyboard controls, exact data/noextra retrieval/noDNA
+oracles. No fabricated worker result, test count/retry/deadline/threshold change.
+
+Actual candidate build EXIT0 in10.11s:
+D:/BioLens-Verification-Archive/audits/disclosure-browser-build-f063815c895c4d9e94ed342816fd9932/build.log
+Assets index-BC9RZQDK.js,GenomeScene-ePssE8q0.js,import-worker-CXw7Ua1J.js.
+FreshD TEMP/TMP restored; Dfree2628820992before preparation. Fullsuite storage
+hold/user direction remains separate; no retained evidence deleted/moved.
+
+Preparation96087 LIVE, no browser launched; capturedisclosure73-ee70e2f-v1:
+D:/BioLens-Verification-Archive/audits/ee70e2f-disclosure73-prepare-5e60e8ef9bad4ed8812f6d52c86920ec/prepare.log
+Must observe terminal and independently audit exact plan/source/assets/discovery/
+ownership/environment before original GO. All other root runtime jobs terminal.
+This is functional keyboard/lazy-disclosure evidence, NOT native latency timing.
+Latest f1strictkeyboard64/72FAIL remains; rejected partialCPU remains rejected.
