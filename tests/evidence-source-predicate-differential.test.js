@@ -71,3 +71,48 @@ test('real model edit maps eligible source evidence and preserves foreign/unreso
  assert.equal(edited.tracks[0].features[0].mappingStatus,'source-evidence-mapped-to-draft');
  assert.strictEqual(edited.tracks[0].features[1],loaded.tracks[0].features[1]);assert.strictEqual(edited.tracks[0].features[2],loaded.tracks[0].features[2]);
 });
+
+test('stateful reference getters, proxies and variant getters retain exact observable order',()=>{
+ function run(predicate,{mismatchAt=Infinity,throwAt=null,invalidDomain=false}={}){
+  const reads=[];let assemblyReads=0;
+  const observe=(label,object)=>new Proxy(object,{get(target,key,receiver){
+   if(typeof key==='string'){const event=label+'.'+key;reads.push(event);if(event===throwAt)throw Error(event);}
+   return Reflect.get(target,key,receiver);
+  }});
+  const variant=observe('variant',{genome:'custom',chrom:'predicate'});
+  const details=observe('details',{genome:'custom',chrom:'predicate',variantRecords:[variant],transcriptModel:observe('transcript',{domain:'reference'})});
+  const track=observe('track',{genome:'custom',assembly:'custom',chrom:'predicate',scope:observe('scope',{domain:invalidDomain?'foreign':'project',coordinateDomain:'reference'})});
+  const record=observe('record',{assembly:'custom',chrom:'predicate',details,anchor:observe('anchor',{domain:'project-source'})});
+  const reference={get assembly(){reads.push('reference.assembly');return ++assemblyReads===mismatchAt?'foreign':'custom';},get contig(){reads.push('reference.contig');return 'predicate';}};
+  let result,error;try{result=predicate(track,record,state,{reference});}catch(caught){error=[caught.name,caught.message];}
+  return {reads,result,error};
+ }
+ const cases=[{}, {invalidDomain:true}, ...[1,2,3,4,5,6,7].map(mismatchAt=>({mismatchAt})),
+  ...['track.genome','record.contig','details.genome','variant.genome','scope.domain','anchor.coordinateDomain'].map(throwAt=>({throwAt}))];
+ for(const options of cases)assert.deepEqual(run(workingEvidenceSource,options),run(originalWorkingEvidenceSource,options),JSON.stringify(options));
+});
+
+test('all domain reads occur even after a disallowed earlier domain',()=>{
+ function run(predicate){
+  const reads=[];const track={domain:'foreign'},record={};
+  Object.defineProperty(record,'coordinateDomain',{get(){reads.push('late domain');throw Error('late domain must be read');}});
+  let error;try{predicate(track,record,state,revision);}catch(caught){error=caught.message;}
+  return {reads,error};
+ }
+ assert.deepEqual(run(workingEvidenceSource),run(originalWorkingEvidenceSource));
+ assert.equal(run(workingEvidenceSource).error,'late domain must be read');
+});
+
+test('stateful contig and repeated variant collection reads preserve results and errors',()=>{
+ function run(predicate,{contigMismatch=Infinity,contigThrow=Infinity,variantThrow=Infinity,changingVariants=false}={}){
+  const reads=[];let contigs=0,variantGets=0,genomeGets=0;
+  const variant={get genome(){reads.push('variant.genome');if(++genomeGets===variantThrow)throw Error('variant collection');return 'custom';},get chrom(){reads.push('variant.chrom');return 'predicate';}};
+  const details={get variantRecords(){reads.push('variantRecords');variantGets++;return changingVariants&&variantGets===4?[{genome:'foreign',chrom:'predicate'}]:[variant];}};
+  const reference={get assembly(){reads.push('reference.assembly');return 'custom';},get contig(){reads.push('reference.contig');if(++contigs===contigThrow)throw Error('contig comparison');return contigs===contigMismatch?'foreign':'predicate';}};
+  let result,error;try{result=predicate({assembly:'custom',chrom:'predicate'},{chrom:'predicate',details},state,{reference});}catch(caught){error=[caught.name,caught.message];}
+  return {reads,result,error};
+ }
+ for(const options of [{},{changingVariants:true},{variantThrow:1},{variantThrow:2},...[1,2,3,4].flatMap(n=>[{contigMismatch:n},{contigThrow:n}])]){
+  assert.deepEqual(run(workingEvidenceSource,options),run(originalWorkingEvidenceSource,options),JSON.stringify(options));
+ }
+});
