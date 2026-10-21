@@ -24,3 +24,13 @@ Required successor: sole local owner, source-targeted retry/cancel preserving
 siblings, bounded scheduling and stale-owner/range/unmount retirement, actual
 same-owner/same-viewport EvidenceStatus click→worker→ready test (no owner spoof).
 No original source records or worker budgets may change to satisfy this test.
+
+Actual real-parent retry baseline0PASS2FAIL238.2376ms, freshD TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/compact-parent-retry-baseline-ecedb26a92624428aa3d7e3019854d8c/test.log
+Both cases failed earlier than retry: projected status unavailable, expected
+failed. Exact source trace: enabledTrackIntents stripsvcfDataset, parenterror
+tracks lack dataset marker, finalmap marker gate skips authoritative localCompact,
+generic empty-import projection rewrites failure as unavailable. This is a real
+additional integration defect, not permission to relax failed/error assertion.
+Single local owner must preserve canonical compact source metadata/identity even
+when rendered retrieval intent lacks its dataset marker. Original baseline kept.
