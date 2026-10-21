@@ -1,0 +1,23 @@
+Prospective native readiness, a7dc513 -- 2026-10-20
+
+Frozen feature/v4-evidence-source-fold HEAD
+a7dc5137030c97181d1cca40863c8643ee4f35bc, isolated canonical-shape-cache.
+Actual2580unitPASS/build10.39s and independently audited selected69PASS.
+See evidence-source-fold-readiness-20261020.txt for original failure lineage.
+Root/independent review: genuine production predicate diff versus failedc571,
+native fixture/helpers/config/strict gate unchanged. No expected speed claim.
+
+Actual metadata publisher98962 TERMINAL0, metadata only/no browser authority:
+D:/BioLens-Verification-Archive/audits/a7dc513-quiet-metadata-581151bf317a42f0b64b4ca0200b2a9e/publisher.log
+Inputs D:/BioLens-Verification-Archive/native-quiet-a7dc513-authority-inputs-v1
+plan fede2b644f5bf8b9445ef9de34968f0b6c3506318d27cf91e6c32b8851d45be9
+inventory c9ba6ebcf24b5df56487e73f7829e88c763fbf25ce20bda5eab41dbaffbe1927
+Actual build receipt7409292858e1dc8aea732eb1e3b6baeb9a33fcf5f4c6112008150a4d73a9dc7c
+full discoveryf55e163b7516f3eb4d826b4dbf715062ff2e9eeff1cdf3fba931ae4e38a2a044.
+Preparation45554 launched once, result pending; capture namespace
+v4-quiet-native-a7dc513-v1, CPU diagnostic flag absent.
+D:/BioLens-Verification-Archive/audits/a7dc513-quiet-prepare-f5bb841b266743b3bc8eeae444925027/prepare.log
+Before GO: independent prepared/source/dependency/assets/manifests/history and
+environment/cleanup audit, fresh capacity check and ALL active reviewer explicit
+quiet acknowledgment. No capture/strict acceptance yet. Originalc571112FAIL,
+proxyFAIL and full695 storage hold retained; scientific/external gates open.
