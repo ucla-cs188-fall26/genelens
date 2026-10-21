@@ -38,7 +38,8 @@ membership dependency on parent effect. Add/remove same DTO and no-restart
 same-membership regression required; broad map identity would refetch on edits.
 Actual membership baselinefca4756:1PASS2FAIL, removalbefore/afterdebounce stuck
 waiting; same-membership remote controlPASS. Fix1592688 uses exact sorted-ID
-ownership key; successor17focusedPASS297.9538ms. Finalfull/build94942 LIVE.
+ownership key; successor17focusedPASS297.9538ms. Finalfull/build94942 TERMINAL0:
+2593PASS68363.8538ms/build9.89s; independent finalsource review no blocker.
 Separate2-case Studio/Immersive compact recovery browser regression being authored;
 future census/profile must expand prospectively, never relabel old695 profiles.
 See cpu-a7dc513-readiness-20261020.txt. Both review agents remain source-active.

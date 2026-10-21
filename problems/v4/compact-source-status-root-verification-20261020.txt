@@ -1,0 +1,23 @@
+Compact source retrieval ROOT verification -- 2026-10-20
+
+Frozen candidate1592688f674dd6b967bb13c2827a7d3d83604c2c on isolated
+feature/v4-compact-source-status. Prior baseline failures/status-only checkpoints
+retained in candidate compact-source-status-source-20261020.txt.
+Single local retrieval owner, FIFO1, per-source committed authority, targeted
+retry/cancel and canonical metadata admission reviewed independently. Parent
+routing depends on exact compact ownership-ID membership, not broad array/Map
+identity. No VCF parser/worker budgets/source placement or scientific changes.
+
+Actual focused17PASS297.9538ms after exact ownership key fix. Final full94942
+TERMINAL0:2593PASS0FAIL68363.8538ms, two workers, skipped/cancelled/todo0;
+production buildPASS9.89s. FreshD TEMP/TMP restored, candidate source held fixed.
+D:/BioLens-Verification-Archive/node/compact-membership-full-ad85b2c9ddc34127bb6aaa665fe51277/test.log
+Same directory build.log. Assetsindex-DBBh76eV.js/GenomeScene-ougF-DHS.js.
+Independent final source review found no blocking ownership-key/invalidation
+issue; real baseline assertions preserved, source fixture IDs avoid cache masking.
+
+NOT integrated or browser/native accepted. New2-case Studio/Immersive browser
+source-failure/targeted-recovery proof being authored separately from frozen
+runtime. Any future697/174 census profile must expand prospectively; original
+695/173 capture/profile history is unchanged. Prior nativea7 keyboard64FAIL,
+full695storage hold and scientific/provider/hardware/human gates remain OPEN.
