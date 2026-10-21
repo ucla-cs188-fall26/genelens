@@ -26,3 +26,30 @@ Intended fresh capturev4-cpu-diagnostic-ee70e2f-v1; Dfree2.01GiB before metadata
 Need terminal preparation, independent pinned source/dist/dependencies/discovery/
 CPU1-other7OFF/readiness/cleanup audit and ALL reviewers' quiet ACK before GO.
 CPU capture cannot close strictgate, full699, scientific/provider/human gates.
+
+Preparation19837 TERMINAL0, preparedSHA
+bbc3d92b7586995dee20db2ae3fa74362ce2a0dc8c8564dac919155b515d2803.
+Independent readiness81237 TERMINAL0 PASS626raw/filterGit17assets699/175/
+native1/CPUonly-other7OFF/diagnosticOnlytrue/strictAcceptancefalse/deps/
+discoveryowned0/envrestored/read11377004:
+D:/BioLens-Verification-Archive/audits/ee70e2f-cpu-prepared-audit-285b6464a4bb4a898a2dc8bd2b5f22a3/audit.log
+Both active reviewers explicitly ACK WAIT/MESSAGE-ONLY; root no unrelated work
+through original59757, TERMINAL0. Holds released after terminal.
+D:/BioLens-Verification-Archive/audits/ee70e2f-cpu-go-0630d5dc713d43118c060c19eee39296/capture.log
+Unchanged CPUvalidator PASSoriginal40; profile5227samples1910nodes406748bytes,
+profileSHA27665696e3c1482ac56fdc9861051288655ddfe214118c179a2c31807b141cfe,
+reportSHA840707ebae6cfb24687d43c513908d5d82162eb6b1fa2205e7dc0cb5c58e095a.
+Nativejob0/16.6460373s/timedOutfalse/owned0/envrestored/no3114listener;
+diagnosticOnlytrue/strictAcceptancefalse, no strictgate/quietvalidation emitted.
+
+Existing uncertainty-aware offline attributor EXIT0 directly on originalreport:
+D:/BioLens-Verification-Archive/audits/ee70e2f-cpu-attribution-55de202e8a3b44148236754bc288f24a/attribution.json
+All40operations/all5227samples retained, negative/outside/moved0; namedmarkers
+before12/after13 used, clockuncertainty3.828999996ms. Instrumented firstkeys
+56Studio/40Immersive NOT quietacceptance. Postnative-event sampleweights
+certain/possible46.7/63.568Studio,32.647/46.584Immersive; these are membership
+weights, NOT rigorous exclusive CPU durations. Idle/program/GC/browser/
+automation frames retained. No giant leaf or causal GPU/React conclusion.
+StudioQj50:76943 ~3.202ms and provenance.some50:71769 ~2.078ms are source
+investigation leads only; independent agent mapping repeated-work proof plan.
+No production patch or same-source quiet retry authorized by these samples.
