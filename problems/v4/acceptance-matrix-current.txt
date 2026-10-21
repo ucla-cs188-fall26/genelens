@@ -5,6 +5,26 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Latest actual quietnativea7dc513 original53103 TERMINAL1:40functionalPASS,
+STRICTkeyboardFAIL Studio64/upper68 and Immersive64/upper68ms; both docks
+24/upper28PASS. Firstsamples retained; no unchanged-source reroll. Nativejob
+0/gate1, bothowned0/ports0/environment restored. Candidate remains isolated
+feature/v4-evidence-source-fold, NOT merged into normal application checkout.
+Actual candidate2580unitPASS68385.9266ms/build10.39s and selected69PASS
+269103.311ms, independent final2744source/17assets/all69singleattempts+trace
+CRCs/functional/launcher/recordedcleanupPASS. See evidence-source-fold-readiness
+and quiet-a7dc513-readiness-20261020.txt for original failure/verification logs.
+Separate CPU diagnostic28933 TERMINAL0:40operations/5113samples, no strict
+acceptance. Offline clockuncertainty3.298ms; no dominant exclusive app leaf or
+proven cause of first-key delay. No blind canonical/projection/cache patch.
+TESTONLY automatic-catalog-proof task pending real transition/count evidence.
+See cpu-a7dc513-readiness-20261020.txt. Both review agents remain source-active.
+Full695 successor772017f PREP+independentpreflightPASS only; browserGO remains
+storage-held. Original full695 failed12 retains approved5GiB integrityPASS.
+DOM/RAF proxy, native latency, ancestry scientific admission/calibration, live
+AF3 provider, minimumhardware/physicaldevice and humanpilot gates remain OPEN.
+
+Earlier chronological checkpoints (superseded where newer evidence above applies)
 Latest actual quietnativec571 original14026 TERMINAL1:40functionalPASS but
 STRICTdiscreteFAIL Studio keys112/upper116ms, Immersivekeys64/upper68 and
 Immersivedock48/upper52 (requires<50); Studio dock32/upper36. Originalcold40
