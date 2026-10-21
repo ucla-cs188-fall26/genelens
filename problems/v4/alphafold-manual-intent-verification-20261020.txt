@@ -31,3 +31,11 @@ blocked after reopen; unrelated submission remount control PASS. Retained:
 D:/BioLens-Verification-Archive/audits/af-remount-baseline-cd7a9673e26b4444abcaf966242d609c/test.log
 Author now applying lookup-only layout-unmount cleanup; existing10manual and
 7linked assertions retained. No final successor or full verification yet.
+
+Final narrow cleanup successor17PASS0FAIL423.6551ms, assertions unchanged:
+D:/BioLens-Verification-Archive/audits/af-remount-successor-32ead342c38e4868b110873bfb329223/test.log
+Final independent source review accepted lookup-only layout retirement and exact
+captured-owner busy leases; general submissions remain busy until completion.
+Committed candidate14b6c5f (baselinef5907bf), no normal app integration yet.
+Fullunit/build72632 LIVE, result PENDING:
+D:/BioLens-Verification-Archive/node/af-manual-full-1c1f56e1d0344c979275b980491a7bf0
