@@ -31,3 +31,20 @@ true/strictAcceptancefalse/discoveryowned0/environment restored; read11313573.
 D:/BioLens-Verification-Archive/audits/a7dc513-cpu-prepared-audit-1917943b866b400f9df7dac7a9d47f8e/audit.log
 All root jobs terminal; both active reviewers asked explicit quiet hold before
 single original CPU diagnostic. No capture/latency acceptance claimed yet.
+
+Both reviewers explicitly acknowledged WAIT/MESSAGE-ONLY; no parallel root
+workspace work during actual diagnostic. One original28933 TERMINAL0, holds
+released after terminal; no retries. Actual CPU-only profile validation:
+40operations,2084nodes,5113samples,438417bytes,signed deltas preserved.
+ProfileSHAfdf66e0e5a473168d3ca6d8da9dfd5fce35e394eeaa50142823708e69ce0c2da
+reportSHAc9cfefb50bd9b0085909ffcc5e4cbb2cd4e134950ec342048806f6945a484f0e.
+diagnosticOnlytrue/strictAcceptancefalse, workload[2233,10099]ms.
+Jobexit0/13.7885235s,timedOutfalse/ownedJobAfterCleanup0/TEMPunchanged,
+rootfinally restored TEMP/TMP and3114clear. Actual IrisXeD3D11/Chrome156,
+1440x1000dpr1/20cores16GB. No strict gate or quiet acceptance emitted.
+D:/BioLens-Verification-Archive/audits/a7dc513-cpu-go-7c3c088aec2040b69c8dec8d88e6b935/capture.log
+Unchanged uncertainty-aware offline attributor TERMINAL0:40operations,
+clock uncertainty3.298000007867813ms,before13/after12marker samples bothused.
+D:/BioLens-Verification-Archive/audits/a7dc513-cpu-attribution-36e9d89c58b94a2caebe82ca04c75b92/attribution.json
+Operation caller interpretation remains pending. No measured latency gain or
+exclusive CPU cause inferred; failed quiet64ms remains authoritative.
