@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Independent UI/source reviews confirmed existing AUT19/AUT22 AlphaFold manual
+accession race: editing input does not retire pending lookup generation, so an
+old response can appear under the new accession. Regression-first repair OPEN
+in disjoint alphafold-manual-intent worktree. Shared busy-finalization ownership,
+hit/alignment lookup paths and saved evidence retention must be preserved; see
+alphafold-manual-intent-requirements-20261020.txt. No new acceptance claimed.
 Normal integrated7989 TERMINAL0:2601PASS0FAIL74793.6117ms/build10.18s,
 no skips/cancelled/todos. Source closure equivalent to a04e2c7; integrated
 application/test working paths clean. This closes normal unit/build verification
