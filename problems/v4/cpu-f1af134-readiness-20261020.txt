@@ -46,3 +46,16 @@ Raw CPU attachment retained (575012base64chars); no CPUvalidation artifact,
 strict gate or quietvalidation emitted. No reroll or validator weakening.
 Any later observed-keyboard offline analysis must separately record incomplete
 coverage and remain lead-only, never replacement40/strict acceptance.
+
+Independent review accepted bounded ORIGINAL-report offline lead analysis only,
+without a filtered/edited surrogate or validator change. Unchanged attributor
+EXIT0, partial39observed operations/20keyboard observed,Studio-click-3 unknown:
+D:/BioLens-Verification-Archive/audits/f1af134-cpu-partial39-leads-5c1f37cb59cd430b96888e512d486bac/partial39-attribution.json
+All5191raw samples retained;negative0/outside0;clockuncertainty2.354999989ms,
+before12/after15sampledmarkersused. Original40diagnostic validation remainsFAIL.
+Instrumented firstkeys56/72ms are NOT quiet timing acceptance. After-keydown
+certain/possible sampleweight48.149/62.511msStudio,60.027/74.24Immersive.
+FirstStudio idle8.162/9.777,program3.398/5.025; firstImmersive idle22.586/30.408,
+program4.961/8.067. Distributed JS leaves, no dominant exclusive app cause or
+GPU/compositor conclusion established. Independent ancestry/source review pending;
+no production optimization justified by these top-leaf weights alone.
