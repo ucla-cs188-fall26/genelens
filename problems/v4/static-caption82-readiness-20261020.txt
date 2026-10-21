@@ -1,0 +1,34 @@
+Static caption selected browser82 -- prepared; browser result NOT established
+
+Frozen7c8cbe42a9a8af27407ddff5f2b091b3de0b2336, clean isolated
+problems/v4/static-scene-caption. Candidate full2621unitPASS/defaultbuild11.72s;
+normalbfafb25 exact source/test/config closure matched and18focusedPASS.
+Retained build from static-caption-repaired-full-build-98b8554c8abc43d7928533f6efd8cc74
+copied into candidate ignored dist without rebuilding/relabelling; all17byte
+hashes independently compared. All14JS chunks and HTML checked: no diagnostic
+collector/global/meta; main embeds exact7c8cbe4 full revision.
+Assets index-DA-SKVrq.js/GenomeScene-CbuRC5LY.js/import-worker-CXw7Ua1J.js.
+
+Unchanged viewport-note82-v1 whole-file profile82cases/21files/full699/175.
+Original deadlines/defaultACK/all8diagnosticsOFF/SwiftShader/1440x1000/3114,
+traceon/retries0. No test, assertion, latency threshold or cap modification.
+Prior82 capture footprint371,136,558bytes excluding dependency junction;
+observed D870,125,568bytes free before GO, not worst-case storage guarantee.
+No deletion, archive relocation or full699 storage approval inferred.
+
+Original PREP89138 TERMINAL0:2817committedpaths/17compiledpaths, no server or
+browser launched; cleanup remainingPortListeners0/environment restored.
+D:/BioLens-Verification-Archive/audits/static-caption82-prepare-63d43a44ea334f90a01464a93d1c52d4/prepare.log
+Capture D:/BioLens-Verification-Archive/captures/static-caption82-7c8cbe4-v1/
+PlanSHA013574c7cfa5c0596ef9109e63000ab4081efb9f15a230920871c551285470b4.
+Root read actual21wholefile list/counts/settings; independent reviewer read
+same actual plan and found no scope/settings blocker to one original GO.
+
+Independent bounded preflight EXIT0 PASS2817sources/17assets/actualdiscovery
+699175/selected82;52,387,925accountedreadbytes, no runtime acceptance:
+D:/BioLens-Verification-Archive/audits/static-caption82-preflight-faefb663d57e49a4afef8db70f90af9b/audit.log
+Root original GO10337 confirmed live; MUST poll same handle, never restart
+based on this note. Browser report/attempts/trace CRC/cleanup/functional outcome
+remain unestablished at this entry. No competing test runtime authorized.
+Caller fresh D TEMP/TMP wrapper restores finally after original process exits.
+Functional scope only; not latency/full699/scientific/device/human acceptance.
