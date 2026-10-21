@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -328,4 +328,22 @@ Assert-FocusedPlanHash 'compact-recovery71-v1' ('a'*64) ('A'*64);$checks++
 $compactPlan=New-Plan $compact;$compactPlan.expectedDiscovery.caseCounts.'v4-compact-source-recovery.spec.js'=1
 Reject {Assert-FocusedPreparedProfile $compactPlan $compact} 'Reduced compact whole-file selection accepted.'
 Reject {Get-FocusedSelectionProfile 'COMPACT-RECOVERY71-V1'} 'Nonexact compact profile accepted.'
+$af=Get-FocusedSelectionProfile 'af-intent73-v1'
+Check ($af.fullCases -eq 699 -and $af.fullFiles -eq 175 -and $af.selectedCases -eq 73 -and $af.caseCounts.Count -eq 18) 'AF intent census changed.'
+Check ($af.caseCounts['v4-alphafold-manual-intent.spec.js'] -eq 2 -and (($af.caseCounts.Values|Measure-Object -Sum).Sum) -eq 73) 'AF intent whole-file count changed.'
+foreach($file in $compact.caseCounts.Keys){Check ($af.caseCounts[$file] -eq $compact.caseCounts[$file]) "AF intent lost inherited case: $file"}
+$oldCompact=Get-FocusedSelectionProfile 'compact-recovery71-v1'
+Check ($oldCompact.fullCases -eq 697 -and $oldCompact.fullFiles -eq 174 -and $oldCompact.selectedCases -eq 71 -and $oldCompact.caseCounts.Count -eq 17 -and !$oldCompact.caseCounts.Contains('v4-alphafold-manual-intent.spec.js')) 'AF intent mutated historical compact scope.'
+Assert-FocusedPreparedProfile (New-Plan $af) $af;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $compact) $af} 'Compact plan accepted as AF intent.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $af) $compact} 'AF intent plan accepted as compact.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $af $true) $af} 'Unprofiled AF intent plan accepted.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'af-intent73-v1' $hash ('a'*64)} 'Missing, malformed or wrong AF intent pin accepted.'}
+Assert-FocusedPlanHash 'af-intent73-v1' ('a'*64) ('A'*64);$checks++
+Reject {Assert-FocusedPlanHash 'af-intent73-v1' ('a'*64) ('a'*63)} 'Malformed actual AF intent pin accepted.'
+$afPlan=New-Plan $af;$afPlan.expectedDiscovery.caseCounts.'v4-alphafold-manual-intent.spec.js'=1
+Reject {Assert-FocusedPreparedProfile $afPlan $af} 'Reduced AF intent whole-file selection accepted.'
+$afPlan=New-Plan $af;$afPlan.fullFiles=174
+Reject {Assert-FocusedPreparedProfile $afPlan $af} 'Wrong AF intent full census accepted.'
+Reject {Get-FocusedSelectionProfile 'AF-INTENT73-V1'} 'Nonexact AF intent profile accepted.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."

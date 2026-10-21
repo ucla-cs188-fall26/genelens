@@ -1,0 +1,16 @@
+Prospective af-intent73-v1 profile -- tooling proof, not browser execution
+
+Extends exact historical compact-recovery71-v1 with whole-file
+e2e/v4-alphafold-manual-intent.spec.js (two layouts). Prospective full699cases/
+175files, selected73cases/18files. Historical profiles remain unchanged.
+All three launcher profile/plan-pin guards include the new profile; settings,
+trace/retries/deadlines/thresholds/default audit limits are unchanged.
+
+Actual pure verification EXIT0:459PowerShell checks +25Python tests0.089s.
+Fresh D: TEMP/TMP restored; no discovery/capture/browser launched:
+D:/BioLens-Verification-Archive/audits/af73-profile-pure-356720fe101c48d2a00a9c5015b48ef2/powershell.log
+Same directory python.log. Root source review found no scope/guard weakening;
+independent full tooling diff review ACCEPT (reviewer executed nothing).
+Browser author separately strengthening
+actual response-consumption barrier before negative late-result assertions.
+No browser source/census/discovery/build acceptance implied by these pure tests.

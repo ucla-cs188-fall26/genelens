@@ -122,6 +122,11 @@ PROFILES['compact-recovery71-v1'] = (697, 174, {
     'v4-compact-source-recovery.spec.js': 2,
 })
 
+PROFILES['af-intent73-v1'] = (699, 175, {
+    **PROFILES['compact-recovery71-v1'][2],
+    'v4-alphafold-manual-intent.spec.js': 2,
+})
+
 
 def require(condition, message):
     if not condition:
