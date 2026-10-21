@@ -54,3 +54,26 @@ reconstruct40/122/clockbounds, retain originalquantization, report certain/
 possible clipped mainthreadX unions without categorysumming, excluded/unrecorded
 work unknown notidle, no exclusiveCPU/GPU/photons/acceptance. Existing medianpoint
 analyzer untouched/unapproved. No attribution execution yet; source+puretests first.
+
+New attributor8fe0b72 source root+independently reviewed, six puretestsPASS
+0.014s in freshD/restoredTEMP:
+D:/BioLens-Verification-Archive/audits/timeline-attributor-pure-cefcae9d159d4162b98a33d99efffd61/test.log
+Actual OFFLINE pinnedoriginalreport+validation replay EXIT0/all40retained:
+D:/BioLens-Verification-Archive/audits/ee70e2f-timeline-attribution-4bcd3e64a7b24bb99d81e795ae1439a8/attribution.json
+ValidationrawSHA5fcc089b2b6bf9ada4404f7bae696c50428d9f9c7dabb74266ab7436f7c6bfec;
+same122marks/tracehash/clockinterval independently reconstructed. Integrated
+normald49573f/pushed, exactanalyzer/test/validatorclosure EXIT0. No browser rerun.
+
+Instrumentedfirstkeys80Studio/88Immersive NOTquietlatency. Postnativeprocessing
+mainthread complete-X unions certain/possibleStudio67.094/71.843ms in window
+68.772/78.028ms, uncovered1.678/6.185ms; Imm43.295/48.871 in77.172/86.428ms,
+uncovered33.877/37.557ms. Uncovered is unknown selected-event coverage, NOTidle.
+Studio FunctionCall category51.056/54.953ms, largest recordedoj44.465ms at
+index-BC9RZQDK.js50:42924. Independent trace nesting identifies ReactDOM
+discrete input-event dispatch wrapper, not an exclusive app leaf or automation
+script. It sits inside input/textInput/keypress inclusive spans following keydown.
+Imm FunctionCall category25.572/27.933ms, largest recordedanonymous5.082ms at
+49:138997. Categories/nestedspans overlap; NEVER add them as exclusiveCPU.
+Observed layout1.388Studio/2.313Immms proves neither absentworkzero nor a
+GPU/compositor cause. No dominant exclusive app cause or production patch yet;
+source-only input callback-chain/count proof review continues.
