@@ -42,6 +42,10 @@ ownership key; successor17focusedPASS297.9538ms. Finalfull/build94942 TERMINAL0:
 2593PASS68363.8538ms/build9.89s; independent finalsource review no blocker.
 Separate2-case Studio/Immersive compact recovery browser regression being authored;
 future census/profile must expand prospectively, never relabel old695 profiles.
+Combinedba826e3 catalog+compactruntime+new2case+profile now2595unitPASS/
+build9.99s; compact71 preparation91659 LIVE, actualbrowser/discovery pending.
+Additional AUT06readyempty graph message still incorrectly unresolved; separate
+scoped presentation design underway, no genomewide/assayabsence inference.
 See cpu-a7dc513-readiness-20261020.txt. Both review agents remain source-active.
 Full695 successor772017f PREP+independentpreflightPASS archive retained, but GO
 retired after normal app closure changed. Fresh full prep/storage readiness

@@ -1,0 +1,27 @@
+Combined compact71 candidate readiness -- 2026-10-20
+
+Frozen runtimeba826e3a4c98e139364740d8ae9952ef30fe534c, isolated
+feature/v4-compact-browser-regression, includes catalogmemo +compactretrieval
+repair +2newnativeUIcases +prospectiveprofile. Normal app not yet integrated.
+Actual combinedfocused20PASS398.6641ms; initial2harness import failures retained.
+Full52061 TERMINAL0:2595PASS0FAIL75219.4207ms, two workers, no skips/cancels/
+todos; productionbuildPASS9.99s. FreshD TEMP/TMP restored; source held fixed.
+D:/BioLens-Verification-Archive/node/compact-combined-full-f91f5fc62189453789df241b34137f04/test.log
+Same directory build.log. Assetsindex-D4LbUo8F.js,GenomeScene-BA-Saduq.js,
+import-worker-Caz5FvaY.js. Candidate clean before prep, D:3598569472bytes free.
+Root and independent source reviews accepted newbrowser/source/test/profile
+scope, not acceptance. Toolingpure425PS+24PythonPASS documented separately.
+
+Original prospective compact71 preparation91659 LIVE, no browser launched:
+D:/BioLens-Verification-Archive/audits/ba826e3-compact71-prepare-0764134a07bd410c8fa9ba31465e91c5/prepare.log
+Capturecompact-recovery71-ba826e3-v1, expectedactual697/174 selected71/17;
+zeroRetry/traceON/originaldeadlines/defaultACK/SwiftShader/all8OFF/1440x1000.
+Must observe terminal and independently audit exact plan/source/dist/discovery/
+cleanup before browserGO. Old695profiles/archives never relabeled or reused.
+
+Remaining AUT06 presentation issue separately source-confirmed: GenomeContext
+emptyEvidenceMessage treats verifiedcompactreadyempty as unresolved; EvidenceStatus
+scope detail is only metadataJSON. Separate compact-empty-presentation design
+requested, no source/behavior changes to this frozen capture candidate. No local
+empty query can establish genomewide/assay absence. Nativea7 keyboard64FAIL and
+full-suite storage/science/provider/device/human gates remain OPEN.
