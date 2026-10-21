@@ -1,0 +1,31 @@
+TEST-ONLY proof harness; root actual baseline verification recorded below.
+
+tests/automatic-catalog-classification-proof-mounted.test.js mounts the complete
+AutomaticAnalysis component and real compact hook, replacing only the local
+materialization transport with an explicitly deferred success/failure boundary.
+Classifier and catalog reader wrappers delegate unchanged actual implementations.
+Distinct working/projected track objects have independent counts. No classifier
+result, catalog outcome, hook state transition, or scientific output is stubbed.
+
+Two cases propose demonstrating repeated projected classification on actual compact
+publication while the projected array stays fixed, versus unchanged rerender and
+new-array controls. Source scope/catalog input order/DNA remain checked. This is
+not measured latency evidence and does not establish a first-key latency cause.
+No optimization or production source changes are included.
+
+Root first actual run0PASS2FAIL: incomplete hand-shaped VCF fixture lacked
+required samples metadata. Original failure retained, no app guard weakened:
+D:/BioLens-Verification-Archive/audits/automatic-catalog-baseline-e2ebe14f67dc47b7ac6b34b30a7eeda8/test.log
+Fixture replaced with actual createVcfSourceDataset/createImportContext and
+materializeVcfRegion. Root corrected baseline2PASS371.6162ms:
+D:/BioLens-Verification-Archive/audits/automatic-catalog-baseline-v2-4b1b1537bc5249c1a2a71a500ae0fd34/test.log
+Independent source review requested stronger status/records/immutability checks;
+real compact hook publication is captured via delegating wrapper, actual ready
+records/range and failed/error outcomes inspected, prior input snapshots equal.
+Strengthened root baseline2PASS331.8692ms, fresh D:TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/automatic-catalog-baseline-v3-3c02128705614a8e9b9fa3b62f24c4b0/test.log
+Projected classifier1to2 after actual completion/failure, working classifier1;
+inert rerender unchanged, new projected array increments3. Exact transcript,
+source context and catalog ordering preserved. No latency cause established.
+Failure branch also records current source adapter waiting/error-clearing output;
+that behavior is under separate UI truthfulness review, not certified correct.
