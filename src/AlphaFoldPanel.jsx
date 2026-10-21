@@ -37,8 +37,16 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   const [structureCorrespondences,setStructureCorrespondences]=field('structureCorrespondences',work.structureCorrespondences||[]);
   useEffect(()=>{if(!readOnly)setStructureCorrespondences(work.structureCorrespondences||[]);},[work.id,readOnly]);
   const lookupOwner=`${work.id}:${replayKey}`,lookupRequests=useRef({owner:lookupOwner,generation:0});
+  // Busy is a workspace-field lease, not permission for an old task to clear
+  // a newer task. Retired owners still release their own captured field.
+  const runLeases=useRef(new Map());
   if(lookupRequests.current.owner!==lookupOwner)lookupRequests.current={owner:lookupOwner,generation:0};
-  useEffect(()=>()=>{lookupRequests.current.generation++;},[]);
+  useLayoutEffect(()=>()=>{
+    lookupRequests.current.generation++;
+    for(const [owner,lease] of runLeases.current)if(lease.kind==='lookup'){
+      runLeases.current.delete(owner);lease.release();
+    }
+  },[]);
   function beginLookup(){const owner=lookupRequests.current,generation=++owner.generation;return()=>lookupRequests.current===owner&&owner.generation===generation;}
   const committedLinkedAccession=useRef(null);
   useLayoutEffect(()=>{
@@ -97,11 +105,21 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     if (!readOnly) workspaceJobs.ensure(work.id);
     return () => { alive = false; };
   }, [work.id, readOnly]);
-  async function run(task,{allowReplay=false,mutation=false}={}) {
-    if (busy || readOnly&&!allowReplay || mutation&&(mutationBlocked||!capturePermission()())) return;
+  async function run(task,{allowReplay=false,mutation=false,kind='task'}={}) {
+    if (busy || runLeases.current.has(lookupOwner) || readOnly&&!allowReplay || mutation&&(mutationBlocked||!capturePermission()())) return;
     const owner=lookupRequests.current;
+    const lease={kind,release:()=>setBusy(false)},leases=runLeases.current;
+    leases.set(lookupOwner,lease);
     setBusy(true);
-    try { await task(); } catch (e) { if(lookupRequests.current===owner)onError(e.message); } finally { setBusy(false); }
+    try { await task(); } catch (e) { if(lookupRequests.current===owner&&(kind!=='lookup'||leases.get(lookupOwner)===lease))onError(e.message); }
+    finally { if(leases.get(lookupOwner)===lease){leases.delete(lookupOwner);lease.release();} }
+  }
+  function changeAccession(value){
+    lookupRequests.current.generation++;
+    setAccessionLinked(false);setAccession(value);setRecords(null);setSelectedAlignment(null);
+    const lease=runLeases.current.get(lookupOwner);
+    // Editing this field retires only a lookup, never an unrelated submission.
+    if(lease?.kind==='lookup'){runLeases.current.delete(lookupOwner);lease.release();}
   }
   function input() { return { name, type, sequence, seed: Number(seed), partners: JSON.parse(partners) }; }
   async function lookup(id = accession,alignment=null) {
@@ -129,11 +147,11 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     <div className="studio-grid"><div className="studio-input">
       <h3>Existing protein structures</h3>
       <label className="field-label" htmlFor="af-accession">UniProt accession</label>
-      <input id="af-accession" value={accession} onChange={e => {setAccessionLinked(false);setAccession(e.target.value);}} />
+      <input id="af-accession" value={accession} onChange={e => changeAccession(e.target.value)} />
       {proteinContext && <p role="status">Annotated protein context: {proteinContext.status}. {proteinContext.verifiedAccession !== true && 'No verified protein accession; a transcript or gene name is not enough for accession lookup.'}</p>}
       {proteinContext&&<p role="status">{preparedProtein.reason}</p>}
       {proteinContext?.verifiedAccession&&<p>Accession {proteinContext.accession} · {proteinContext.accessionProvenance?.source} · {proteinContext.accessionProvenance?.verification}. Context: {proteinContext.origin?.genome}/{proteinContext.origin?.chrom}, transcript {proteinContext.origin?.transcriptId}.</p>}
-      <button disabled={busy||readOnly} onClick={() => run(() => lookup())}>Look up AlphaFold database</button>
+      <button disabled={busy||readOnly} onClick={() => run(() => lookup(),{kind:'lookup'})}>Look up AlphaFold database</button>
       <p>Lookup fetches existing protein predictions—not predictions of your edited DNA. Results may have multiple fragments.</p>
       {displayedRecords && (displayedRecords.length ? displayedRecords.map((record, i) => <article key={(record.entryId || record.modelEntityId || i) + "-" + i}>
         <h4>{record.uniprotDescription || record.entryId || record.modelEntityId || accession}</h4>
@@ -165,8 +183,8 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
         {job.noHits && <p>No significant hits reported by BLAST.</p>}
         {job.parsingWarning && <p>{job.parsingWarning}</p>}
         {(job.hits || []).map((hit, i) => <div key={hit.accession || i}>
-          <button disabled={busy||readOnly} onClick={() => run(() => lookup(hit.accession))}>Look up {hit.accession} in AlphaFold DB</button>
-          {(hit.alignments||[]).map(hsp=><button key={hsp.id} disabled={busy||readOnly||hsp.status!=='parsed'} onClick={()=>run(()=>lookup(hit.accession,{jobId:job.id,querySequence:job.sequence,accession:hit.accession,hsp}))}>Map explicit alignment {hsp.id+1} to {hit.accession}{hsp.status!=='parsed'?' · incomplete':''}</button>)}
+          <button disabled={busy||readOnly} onClick={() => run(() => lookup(hit.accession),{kind:'lookup'})}>Look up {hit.accession} in AlphaFold DB</button>
+          {(hit.alignments||[]).map(hsp=><button key={hsp.id} disabled={busy||readOnly||hsp.status!=='parsed'} onClick={()=>run(()=>lookup(hit.accession,{jobId:job.id,querySequence:job.sequence,accession:hit.accession,hsp}),{kind:'lookup'})}>Map explicit alignment {hsp.id+1} to {hit.accession}{hsp.status!=='parsed'?' · incomplete':''}</button>)}
           {hit.alignmentsTruncated&&<small>First 100 HSPs retained for this hit; additional alignments are not mapped.</small>}
           <p>{hit.identityPercent != null ? `${hit.identityPercent}% identity` : "Identity unavailable"} · alignment {hit.alignmentLength ?? "?"} aa · E-value {hit.evalue ?? "?"}. First alignment segment, not whole-query identity.</p>
         </div>)}

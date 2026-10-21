@@ -36,11 +36,15 @@ async function mounted(run){
   const {Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#manual-intent-'+(++serial));
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Mounted,props)));};await render({});
+  const remount=async()=>{
+   await act(async()=>root.unmount());
+   const nextCanvas={width:20,height:20};root=createRoot(nextCanvas);await root.configure({gl:{domElement:nextCanvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});
+  };
   const all=predicate=>nodes(services.tree,predicate),find=predicate=>all(predicate)[0],button=name=>find(node=>node.type==='button'&&text(node).replace(/\s+/g,' ').trim()===name),input=()=>find(node=>node.type==='input'&&node.props.id==='af-accession');
   const change=async value=>act(async()=>input().props.onChange({target:{value}}));
   const click=async name=>{const node=button(name);assert.ok(node,name);assert.equal(Boolean(node.props.disabled),false,name+' must be enabled');let task;await act(async()=>{task=node.props.onClick();});return {task};};
   const settle=async(index,value,reject=false)=>act(async()=>{lookups[index][reject?'reject':'resolve'](value);});
-  await run({render,all,find,button,input,change,click,settle,lookups,submissions,errors,savedEvidence,savedCorrespondences,work,get tree(){return services.tree;}});
+  await run({render,remount,all,find,button,input,change,click,settle,lookups,submissions,errors,savedEvidence,savedCorrespondences,work,get tree(){return services.tree;}});
  }finally{
   try{for(const request of [...lookups,...submissions])request.resolve([]);if(root)await act(async()=>root.unmount());}finally{for(const [key,value]of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
  }
@@ -88,4 +92,20 @@ test('workspace ABA settles only the captured owner busy lease while a newer own
  await f.change('P00001');await f.click('Look up AlphaFold database');assert.equal(f.lookups.length,3);
  await f.settle(1,[{entryId:'retired-B'}]);assert.equal(f.button('Look up AlphaFold database').props.disabled,true,'Retired B finally cannot release new A lease');
  await f.settle(2,[{entryId:'current-A'}]);assert.equal(f.button('Look up AlphaFold database').props.disabled,false);assert.equal(f.all(node=>node.type==='h4'&&text(node)==='current-A').length,1);assert.deepEqual(f.errors,[]);savedIntact(f);
+}));
+test('same-owner remount retires pending lookup lease without letting its old finally release new manual lookup',()=>mounted(async f=>{
+ await f.change('P12345');await f.click('Look up AlphaFold database');assert.equal(f.lookups.length,1);
+ await f.remount();await f.change('Q99999');assert.equal(f.input().props.value,'Q99999');
+ await f.click('Look up AlphaFold database');assert.equal(f.lookups.length,2,'Remounted current user can issue the deliberate replacement lookup');
+ await f.settle(0,[{entryId:'old-unmounted-A'}]);assert.equal(f.button('Look up AlphaFold database').props.disabled,true,'Old unmounted finally cannot release current B');assert.equal(f.all(node=>node.type==='h4'&&text(node)==='old-unmounted-A').length,0);
+ await f.settle(1,[{entryId:'remounted-B'}]);assert.equal(f.button('Look up AlphaFold database').props.disabled,false);assert.equal(f.all(node=>node.type==='h4'&&text(node)==='remounted-B').length,1);savedIntact(f);
+}));
+test('same-owner remount retains unrelated similarity busy until its original task settles',()=>mounted(async f=>{
+ await act(async()=>f.find(node=>node.props.id==='af-protein').props.onChange({target:{value:'MKT'}}));
+ await act(async()=>f.find(node=>node.props.id==='af-email').props.onChange({target:{value:'controlled@example.org'}}));
+ const label=f.find(node=>node.type==='label'&&text(node).includes('Send this protein sequence and email'));
+ await act(async()=>nodes(label,node=>node.type==='input'&&node.props.type==='checkbox')[0].props.onChange({target:{checked:true}}));
+ await f.click('Find similar proteins');assert.equal(f.submissions.length,1);
+ await f.remount();await f.change('Q99999');assert.equal(f.button('Look up AlphaFold database').props.disabled,true);assert.equal(f.lookups.length,0);
+ await act(async()=>f.submissions[0].resolve({id:'recorded-original-search'}));assert.equal(f.button('Look up AlphaFold database').props.disabled,false);assert.deepEqual(f.errors,[]);savedIntact(f);
 }));

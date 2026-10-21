@@ -1,0 +1,26 @@
+SOURCE ONLY successor, production verification UNRUN by author.
+
+Original unchanged production baseline v2: 2 PASS / 6 FAIL, 386.0377 ms.
+Retained root evidence: audits/af-manual-baseline-v2-
+993f5a87ae3e4465ad0b012a09b77a66/test.log under D archive. All six failing
+cases reached actual stale-input or lookup busy assertions; original test-only
+baseline committed f5907bf. Earlier harness whitespace failures remain retained.
+
+Manual accession edits now advance the existing lookup generation, clear only
+transient active lookup records/alignment, and preserve saved evidence and
+correspondences. Main, similarity-hit and explicit-alignment lookup actions use
+typed lookup busy leases. Editing retires only that kind, not BLAST/AF3/general
+work. Each run finally releases only its exact captured workspace-field lease;
+old owner cleanup can finish without clearing a newer same-owner/other-owner
+task. No additional lookup, provider execution, DNA edit or evidence deletion
+is triggered by typing. Existing eight real mounted assertions are unchanged.
+
+Same-owner remount baseline: 16 PASS / 1 FAIL including seven linked-context
+controls, retained audits/af-remount-baseline-
+cd7a9673e26b4444abcaf966242d609c/test.log. Added two actual remount assertions;
+lookup remount failed while unrelated similarity remount correctly stayed busy.
+Successor layout-unmount cleanup retires lookup generation and deletes/releases
+only lookup leases before passive cleanup. General submissions retain their
+captured lease until actual completion. Deletion precedes release so an old
+finally cannot unlock a remounted new lookup. Cleanup is idempotent for StrictMode.
+All ten original mounted assertions remain unchanged; successor UNRUN by author.
