@@ -29,7 +29,7 @@ async function mountedProof(run){
   const seam="import {vcfSourceWork} from './vcf-source-worker.js';";
   assert.ok(hook.includes(seam));
   hook=hook.replace(seam,'const vcfSourceWork=(...args)=>globalThis.__catalogProof.work(...args);');
-  hook=hook.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`);
+  hook=hook.replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,hookURL).href:pathToFileURL(require.resolve(specifier)).href)}`);
   const hookModule=await import('data:text/javascript;base64,'+Buffer.from(hook).toString('base64')+'#compact-proof-'+(++serial));
   owner.useCompactVcfTracks=(...args)=>{const result=hookModule.useCompactVcfTracks(...args);compactSnapshots.push(result);return result;};
   const url=new URL('../src/AutomaticAnalysis.jsx',import.meta.url);let source=await readFile(url,'utf8');
@@ -75,7 +75,7 @@ for(const disposition of ['complete','failed'])test(`actual compact ${dispositio
   assert.deepEqual(pending[0].payload.range,{genome:'hg38',chrom:'chr1',start:0,end:60});
   assert.equal(counts.get(workingOrdinary),1);assert.equal(counts.get(projectedOrdinary),1);
   const first=catalogs.at(-1);assert.deepEqual(first.tracks.map(track=>track.id),['projected-only','compact-source']);
-  assert.equal(first.tracks[0],projectedOrdinary);assert.equal(first.tracks[1].status,'waiting');assert.deepEqual(first.result,[transcript]);
+  assert.equal(first.tracks[0],projectedOrdinary);assert.equal(first.tracks[1].status,'loading');assert.deepEqual(first.result,[transcript]);
   await render({presentationVisible:false});
   assert.equal(counts.get(projectedOrdinary),1,'ordinary unchanged rerender alone does not reclassify');
   let materialized;
@@ -98,9 +98,10 @@ for(const disposition of ['complete','failed'])test(`actual compact ${dispositio
    assert.deepEqual(last.tracks[1].features,materialized.features,'Scoped catalog retains actual verified materialization records');
    assert.deepEqual(last.tracks[1].materializedRange,materialized.materializedRange);
   }else{
-   // The real source-scope adapter intentionally presents an empty compact
-   // source as waiting, but must retain the hook's failed status/error first.
-   assert.equal(last.tracks[1].status,'waiting');
+   // Scoped presentation must retain the failed lifecycle, not flatten it
+   // into an unmaterialized declaration while catalog classification is reused.
+   assert.equal(last.tracks[1].status,'failed');
+   assert.equal(last.tracks[1].error,'controlled materialization failure');
    assert.deepEqual(last.tracks[1].features,[]);
    assert.equal(compactSnapshots.at(-1).tracks[0].status,'failed');
    assert.equal(compactSnapshots.at(-1).tracks[0].error,'controlled materialization failure');

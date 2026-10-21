@@ -1,0 +1,21 @@
+Combined compact recovery + catalog memo readiness -- 2026-10-20
+
+Isolated feature/v4-compact-browser-regression combines verified1592688 status/
+retrieval ownership repair, verified6d3e75e catalog memo, new2case real browser
+recovery regression, and prospective compact-recovery71-v1 tooling.
+Source/profile tests independently reviewed. Normal application not integrated.
+Historical baseline branches/failed audits and old695profiles remain unchanged.
+
+Combined catalog test now requires actual loading and retained failed+error,
+not old bug's waiting lifecycle; classification/output/immutability oracle stays.
+First combinedfocused18PASS2FAIL due real added helper import unresolved from
+dataURL test harness (not app failure). Original log retained:
+D:/BioLens-Verification-Archive/audits/compact-combined-focused-d881e49fae604db79f4d8ea18e505f84/test.log
+Harness resolves ALL real imports against source URL; no helper mocked or guard
+weakened. Corrected actual20PASS398.6641ms, freshD TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/compact-combined-focused-v2-81914129231e498db6e8333163da1a90/test.log
+
+New browser2cases and prospective697/174 full census still UNRUN. Must verify
+whole combined unit/build, actual discovery, source/assets/plan preflight and
+trace/attempt/cleanup before accepting browser result. Original strict native
+a7 keyboard64FAIL remains retained; no performance gain/quiet retry inferred.
