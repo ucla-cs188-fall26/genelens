@@ -52,6 +52,50 @@ static build evidence, not browser callback execution or timing acceptance.
 Next source task is explicitly non-benchmark owned functional browser smoke;
 no original40 repeated, no diagnostic capture or quiet acceptance authorized.
 
+Owned functional smoke tooling frozen1cbfb16805d1de652775d279d1c0475920616955
+independently reviewed; application/build closure c43-to-1cb diff EXIT0. Exact
+retained c43 builds, synthetic400bp workspace/API, one held-ACK edit per mode,
+actual DOM/value/caret/journal/ACK checks, exact8switchesOFF, explicitSwiftShader,
+runtime identity, bounded120s/5s private Windows job cleanup. This is NOT native40.
+Original source syntax check EXIT0. Original smoke TERMINAL1 before profilemode:
+D:/BioLens-Verification-Archive/audits/react-profiler-browser-smoke-15d7d6700c714e12bb9c62ba8895fe03/
+Default edit workflow reached final unexpected-request assertion; actual
+src/styles.css @import attempted GoogleFonts CSS, aborted by external-route ban.
+Failure is retained, not a profiling callback result. Child2.7655495s/exit1,
+timedOutfalse/ownedcleanup0/buildsUnchangedtrue/callerTempUnchangedtrue;
+caller wrapper restored TEMP/TMP. No science/provider request was allowed.
+Independent reviewer recommends narrow successor fixture policy: record+abort
+ONLY exact known fontCSS GET/stylesheet separately, all other external traffic
+continues to fail; explicitly unavailable optional font, not zeroexternalattempts
+or full offline compliance. No application/CSS/build-byte change to pass smoke.
+
+Frozen narrow fixture successor4d832b1a50481c795bc39dfbec46c19e60eb5009,
+same application/build bytes as c43. ExactfontURL+GET+stylesheet only is aborted
+and recorded separately; anyotherexternal stays unexpected, scientificPOST0
+asserted. In-progress failure scope now retained. Root read exact repair diff;
+independent reviewer approved narrow blocked dependency policy, UI reviewer
+found no binding spec requirement that font attempt implies scientific consent
+violation. No full offline/privacy certification or unrecorded external attempt.
+
+Owned successor TERMINAL0 (functional only):
+D:/BioLens-Verification-Archive/audits/react-profiler-browser-smoke-font-policy-3ee7851350844ae884c7617d5b8621f8/
+smoke/result.json:passedtrue, BOTHmode statuspassed, errors[]/unexpected[],
+exactly1edit each, scientificProviderSubmissions0, blockedOptionalDependency1
+each. Real editor held-ACK retained journal operation ID matches request/event;
+owner journal removal proves client consumed ACK; same DOM node/value/caret
+before/after ACK. Default collector absent. Profile schema/diagnosticOnly/
+acceptanceEligiblefalse correct; first33startuprecords prefix preserved within
+79finalrecords, complete true; actual App+Editor.dock mount/update callbacks
+asserted. Also IDs AutomaticAnalysis/EvidenceStatus/GenomeScene.DOM observed;
+closed lens not required and Canvas internals remain unknown.
+smoke/supervision.json:exit0/3.6580392s, timedOutfalse/ownedcleanup0,
+buildsUnchangedtrue/callerTempUnchangedtrue; wrapper restored TEMP/TMP.
+Node22.11.0 executableSHA7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d;
+Chromium156.0.8078.4/SwiftShader1440x1000, actual package version/hash records
+retained for Playwright1.64.0/React+ReactDOM19.3.0/R3F9.8.1.
+This proves production DOM profiling wiring and controlled edit preservation,
+NOT render-cost attribution/native latency/real provider/full699 acceptance.
+
 Main quiet admission guard ac17adf independently reviewed and58purePASS;
 explicit profiling HTML marker cannot enter existing quiet/native launcher.
 Historical b05 strictFAIL remains unchanged, source cannot reroll for acceptance.
