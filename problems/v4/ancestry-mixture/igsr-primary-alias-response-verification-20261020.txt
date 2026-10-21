@@ -1,0 +1,42 @@
+Primary IGSR donor-alias metadata: two direct responses verified
+
+Read-only metadata research, not genotype acquisition/intake/model acceptance.
+The web tool could not open the two official API URLs. A direct standard HTTPS
+client (no certificate bypass/auth/login/license acceptance) returned successful
+responses for the source-declared routes. Fresh D TEMP/TMP restored; no payload
+from any genotype/FASTQ/alignment link or mapping-chain server was requested.
+
+Retained raw response bodies and HTTP headers:
+D:/BioLens-Verification-Archive/audits/igsr-donor-metadata-e61b538eb0254cc688a16d51396a4326/
+
+https://www.internationalgenome.org/api/beta/sample/HGDP00855
+HGDP00855.json rawSHA256
+2c9193e589dc9ecb27f21294e6bcda6b3c0fe3119eca29efd5a539d1e3ca5a50
+Actual JSON _source.name=HGDP00855, biosampleId=SAMEA3302866,
+synonyms=[SAMEA3302866,simons_data_sample_189,S_Mayan-1]. Population metadata
+contains Mayan(SGDP) and Maya(HGDP); collection is Simons Genome Diversity
+Project. This now supplies retained primary API row bytes for the earlier
+official indexed alias lead; it is not a newly discovered independent donor.
+
+https://www.internationalgenome.org/api/beta/sample/HGDP01012
+HGDP01012.json rawSHA256
+f68bdeb9a8108c371cc1e340d5deb46d1ba761d3bf577f4e7712d7e4fa891449
+Actual JSON _source.name=HGDP01012, biosampleId=SAMEA3302790,
+synonyms=[SAMEA3302790,simons_data_sample_190,S_Karitiana-1]. Population metadata
+is Karitiana(SGDP); collection is Simons Genome Diversity Project. This resolves
+the previously missing explicit HGDP01012<->S_Karitiana-1 semantic alias edge.
+It links the earlier technical SAMEA3302790/ERS1042261/library/run evidence,
+not an additional independent person or genotype representation.
+
+Both responses have relatedSample=[]; that is NOT a kinship/independence
+certificate. Both link the SGDP data-reuse-policy URL, but no agreement was
+accepted and the link alone is not per-donor reuse eligibility or signed-letter
+clearance. Population labels are not ancestry percentages or truth labels.
+
+Scope: two named alias edges only. No complete HGDP<->SGDP crosswalk, donor/
+component independence or cohort admission established; frozen TRAIN/CAL/TEST
+and original Native TEST1(required>=3) unchanged. No sample reshuffle, double
+count, fitting/calibration, assembly conversion, chain-license acquisition or
+new scientific acceptance. Existing research notes remain historical evidence;
+this direct-response checkpoint supersedes only their missing-row-byte finding
+for these exact two routes/records.
