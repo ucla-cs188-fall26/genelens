@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Prospective af-intent73-v1 frozenf1af134 original56279 now actualbrowser LIVE
+(pid18752 observed by launcher). Prep19404 TERMINAL0 actual699/175 selected73,
+2770sources/17assets/cleanup0; independent preflightPASS exact plan/source/
+assets/discovery. Native new2cases plus readable compact emptyquery assertions
+remain UNVERIFIED until original runtime/final trace audit. See af-intent73-
+readiness-20261020.txt. Defaults/retries/deadlines/thresholds unchanged.
 Normal AlphaFold integration64860 TERMINAL0:2611PASS0FAIL69913.6391ms,
 no skips/cancelled/todos; productionbuild EXIT0. Unit/build integration verified,
 browser successor/strictnative/fullsuite/scientific/provider/human gates OPEN.
