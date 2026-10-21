@@ -24,3 +24,10 @@ persistent busy remount gap. Unmount pending lookupA, remount same workspace,
 editB: new instance cannot retire A lease, so B remains blocked until A settles.
 Actual remount regression requested before bounded lookup-only cleanup repair.
 Unrelated BLAST/AF3 lease lifetime must not be shortened by lookup retirement.
+
+Added actual unmount/new-canvas same-owner remount with persistent real field
+store: original remount baseline17cases16PASS1FAIL420.1641ms. Lookup remains
+blocked after reopen; unrelated submission remount control PASS. Retained:
+D:/BioLens-Verification-Archive/audits/af-remount-baseline-cd7a9673e26b4444abcaf966242d609c/test.log
+Author now applying lookup-only layout-unmount cleanup; existing10manual and
+7linked assertions retained. No final successor or full verification yet.
