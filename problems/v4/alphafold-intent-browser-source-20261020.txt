@@ -1,0 +1,21 @@
+SOURCE ONLY, UNRUN: e2e/v4-alphafold-manual-intent.spec.js exactly two layout
+cases. Prospective full699/175, selected73 profile handled separately by root.
+
+Actual native input/button actions hold controlled database GET A, manually
+prepare/issue B, then admit A response while B remains held. A cannot publish or
+clear B busy. A second pending lookup is closed/unmounted and reopened; current
+manual lookup works and old unmounted completion stays retired. Actual downloads
+preserve saved original structure evidence/correspondence exactly. HTTP fixture
+responses are controlled lookup metadata, not real provider/scientific acceptance.
+No provider submission, DNA/track/overlay writes, fake online state or timing gate
+changes. Pending routes always released in cleanup; bounded evidence attached.
+
+Late-response assertions also wait for a transparent database-only native fetch
+JSON-consumption acknowledgement in the next task, after api/lookup/run promise
+continuations drain. Parsed values/errors remain unchanged; no fixed sleep or
+production hook is introduced. Network completion alone is not the barrier.
+
+Existing two compact-source-recovery cases gain readable actual original-query
+empty-result/nonclaim assertions and source receipt binding; their existing
+worker counts/ranges/metadata/biological invariants remain intact. No additional
+compact cases, production changes, retries or timeouts.

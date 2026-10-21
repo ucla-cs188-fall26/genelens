@@ -74,6 +74,9 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: targeted compact sou
   await metadata('A').locator(':scope > summary').click();await metadata('B').locator(':scope > summary').click();
   const readMetadata=async id=>JSON.parse(await metadata(id).locator('pre').innerText());
   const beforeB=await readMetadata('B');
+  await expect(sourceRow('B').getByRole('status')).toContainText('Local VCF query returned no records for hg38 chr1:[1450,1570) (reference coordinates).');
+  await expect(sourceRow('B').getByRole('status')).toContainText('Current display coverage and genome-wide absence are not established.');
+  expect(beforeB.localQuery.returnedRecords).toBe(0);expect(beforeB.localQuery.sourceSha256).toBe(tracks[1].vcfDataset.sourceSha256);
   expect(beforeB.status).toBe('ready');expect(beforeB.materializedRange).toEqual(range);expect(beforeB.sourceRecordCount).toBe(1);expect(beforeB.vcfDataset.recordCount).toBe(1);expect(beforeB.vcfDataset.context).toEqual(tracks[1].vcfDataset.context);
   await expect(sourceRow('B').getByText(/^Original source record inspector/)).toHaveCount(0);
   proof=await page.evaluate(()=>({requests:window.__compactRecoveryProof.requests,overflow:window.__compactRecoveryProof.overflow,injected:window.__compactRecoveryProof.injected}));
@@ -89,6 +92,8 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: targeted compact sou
   expect(JSON.parse(await records.locator('pre').innerText())).toEqual(expectedA.features.slice(0,100).map(feature=>({id:feature.id,anchor:feature.anchor,measurement:feature.measurement,original:feature.details})).map(value=>JSON.parse(JSON.stringify(value))));
   const afterA=await readMetadata('A');expect(afterA.status).toBe('ready');expect(afterA.materializedRange).toEqual(range);expect(afterA.vcfDataset).toEqual(tracks[0].vcfDataset);
   expect(await readMetadata('B')).toEqual(beforeB);
+  await expect(sourceRow('B').getByRole('status')).toContainText('Local VCF query returned no records for hg38 chr1:[1450,1570) (reference coordinates).');
+  await expect(sourceRow('B').getByRole('status')).toContainText('Current display coverage and genome-wide absence are not established.');
   proof=await page.evaluate(()=>({requests:window.__compactRecoveryProof.requests,overflow:window.__compactRecoveryProof.overflow,injected:window.__compactRecoveryProof.injected}));
   expect(proof.requests.filter(request=>request.sourceId===tracks[0].id)).toHaveLength(2);expect(proof.requests.filter(request=>request.sourceId===tracks[1].id)).toHaveLength(1);expect(proof.requests.filter(request=>request.injected)).toHaveLength(1);expect(proof.overflow).toBe(false);
   for(const request of proof.requests)expect(request.range).toEqual(range);
