@@ -36,3 +36,18 @@ fixture-only repair requested, production unchanged. Successor full verification
 not run yet. Independent UI reviewer accepts bounded source preservation.
 No browser regression, strict native capture, speedup, dominant cause
 or release acceptance yet. Candidate not integrated into normal application.
+
+SUPERSEDING terminal checkpoint: successor7c8cbe42a9a8af27407ddff5f2b091b3de0b2336
+fixture-only repair compiles actual shared contexts and preserves data-URL
+rebasing; assertions and production unchanged. Root read full repair diff.
+Full49348 TERMINAL0:2621PASS30934.7059ms, zero fail/skip/cancel/todo;
+default buildEXIT0/11.72s.
+D:/BioLens-Verification-Archive/audits/static-caption-repaired-full-build-98b8554c8abc43d7928533f6efd8cc74/{test,build}.log
+Build retained in same directory/dist, no diagnostic flags. Fresh D TEMP/TMP
+and both build-mode variables restored. Original failures remain retained.
+Integrated normalbfafb25 (three cherry-picked commits), complete source/test/
+configuration closure matches frozen candidate7c8cbe4, no overlapping source.
+Normal integrated18focusedPASS734.4506ms, no separate normal full/build claim:
+D:/BioLens-Verification-Archive/audits/static-caption-integrated-focused-bbb00bcf443947de890b72bf10df44ce/test.log
+Normal and candidate branches pushed. Browser/native performance still unrun
+for this production change; older b05 strict failure is not a current result.

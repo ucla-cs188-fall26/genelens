@@ -32,7 +32,16 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
-Newest implementation747ab3f: demand-driven viewport-note layout; hidden
+Newest implementationbfafb25: static scene-window caption memo preserves
+display inputs/context/portal/frame behavior while skipping unchanged native
+HTML-root submissions on held draft/model ACK. SAMEtest original1PASS1FAIL,
+candidate7focusedPASS; successor7c8cbe4 full2621PASS/defaultbuildEXIT0, complete
+integrated source/test/config closure matched and normal18focusedPASS.
+See static-caption-source-verification-20261020.txt. No current browser/native
+measurement yet; no speedup/latency-resolution claim. Prior evidence below is
+version-scoped and does NOT certify this newer production change.
+
+Prior implementation747ab3f: demand-driven viewport-note layout; hidden
 preparation no longer measures DOM or retains resize observers/listeners.
 Visible/read-only preparation still measures current geometry before reveal.
 Candidateb05c75bf417dfac1f2563faa67198e326a0b64d9 full2619unitPASS/buildEXIT0;
@@ -126,7 +135,11 @@ natural effects/render callbacks and edit/caret/journal/ACK preserved, owned0,
 build bytes unchanged. Default has neither collector. Optional font stylesheet
 aborted/recorded, not zeroexternalattempts. See scene-call-profile-candidate-
 verification-20261020.txt and scene-call-browser-smoke-verification-20261020.txt.
-Synchronous scene call timing only: no original40 scene capture yet, no GPU,
+Synchronous scene call timing only: original scene40 capture REJECTED because
+Studio-click-2 is censored (entries[],durationnull). Functional reporterPASS,
+186complete scene rows/ownedcleanup0 do NOT admit full40 or invent click timing.
+See scene-original40-preparation-20261020.txt; no reroll or admitted association.
+No GPU,
 total reconciler, paint, exclusive CPU or latency acceptance. Production Fiber
 capability probe confirms actual production commits without Profiler callbacks;
 absence is a measurement limit, NOT zero Canvas cost. See fiber-profiler-

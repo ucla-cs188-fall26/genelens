@@ -29,3 +29,24 @@ Pythonb70275ad94210fce7548761143be5e177769721045e287bb6c80aac3f928c65b.
 This does not turn either failed audit into PASS. Complete independently
 recorded readiness still required before all-agent quiet holds and ONE GO.
 No capture-started.json, timing workload or latency acceptance authorized here.
+
+SUPERSEDING terminal preparation/capture checkpoint (historical text retained):
+Separate partitioned readiness15592 TERMINAL0, source/assets auditor retains
+64MiB/file and256MiB cumulative bounds (58,132,683bytes actually read); runtime
+digests independently recorded using native Get-FileHash against exact same pins.
+631source raw+Git pins/8helpers/17assets/derivation/deps/absentcapture PASS.
+D:/BioLens-Verification-Archive/audits/scene-partitioned-readiness-598afba82e924813a774ad43b7739acb/{source-assets,runtime}.log
+Prior failed audit attempts remain failed/retained; no collector cap increased.
+All3reviewers explicit WAIT/MESSAGE-ONLY ACK; root no unrelated work during GO.
+ONE original scene GO42298 TERMINAL1, no reroll:
+D:/BioLens-Verification-Archive/audits/scene-original40-go-e63a722daae8485facdb344c99682791/capture.log
+Original validator correctly rejects Studio-click-2: censored-candidate,
+entries[],durationnull, despite trusted click and visibleVerifiedtrue.
+Reporter1expectedPASS/0unexpected/flaky/skipped/errors is functional only.
+Scene snapshot186records/limit2048/drop0/invalid0/pending0/complete true does
+NOT establish full original40 diagnostic admission or measured click latency.
+Owned childexit0/15.9635513s, timedOutfalse/ownedcleanup0/callerTEMPunchanged;
+wrapper restored TEMP/TMP. Holds released only after terminal. Root and peer
+independently inspected actual rejection and retained report/cleanup/snapshot.
+No successful scene-call-validation.json, no admitted offline association,
+strict acceptance, speedup, GPU/reconciler/paint or exclusive CPU proof.
