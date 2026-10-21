@@ -28,3 +28,29 @@ Need terminalpreparation/exactpreparedSHA/independent sourceassetsdepsdiscovery/
 TIMELINE1-other7OFF/readinesscleanup audit and ALL active quiet ACKs before GO.
 Intended capturev4-timeline-diagnostic-ee70e2f-v1; unchanged20MiB tracecap,
 exact40operations/122realmarks/completeEOF/no loss required. No acceptance inferred.
+
+Preparation32431 TERMINAL0 preparedSHA
+0121ee2938de5bc0f9a8aaba9d535aa5cdaed99c96ad1be70d44aa27bd86b0c5.
+Independent readiness55918 TERMINAL0 PASS626raw/filterGit17assets699/175/
+native1/TIMELINEonly-other7OFF/deps/diagnosticOnlytrue/strictAcceptancefalse/
+discoveryowned0/envrestored/read11377284:
+D:/BioLens-Verification-Archive/audits/ee70e2f-timeline-prepared-audit-4328624412bb43ccadcb8698e9bd9c16/audit.log
+Both active reviewers explicitly ACK WAIT/MESSAGE-ONLY; root no unrelated work
+through original13550, TERMINAL0. Holds released after terminal.
+D:/BioLens-Verification-Archive/audits/ee70e2f-timeline-go-a840798a89a4460780e1b20593f7abe8/capture.log
+
+Actual timelinevalidatorPASSoriginal40/122marks/complete17204759bytes87957events,
+traceSHA1a364e413cea883198614494ec201fd73826b67e2128d1c37a6515db76aa8dac,
+reportSHAc2905ebba12596e5ddcb1dea4a78b42529adb53eeb099d42a5640e4563733c25.
+Mainthread[1160,43600], inferredtrace-minus-browserclockoffset
+[86843750.89199999,86843751.52]ms (orderinginterval width~.628ms, not exactclock).
+Actual capture-terminal exit0/18.9895302s/timedOutfalse/owned0/envrestored/
+no3114listener. No strictgate or quietacceptance artifact. Complete trace+marks
+does not prove every taskcategory emitted; missingevents cannot be zero work.
+
+Prospective OFFLINE uncertainty-aware attributor authoring in isolatedtimeline
+worktree. It must pin originalreport/validation/rawtrace and independently
+reconstruct40/122/clockbounds, retain originalquantization, report certain/
+possible clipped mainthreadX unions without categorysumming, excluded/unrecorded
+work unknown notidle, no exclusiveCPU/GPU/photons/acceptance. Existing medianpoint
+analyzer untouched/unapproved. No attribution execution yet; source+puretests first.
