@@ -35,3 +35,15 @@ test-probe contamination, NOT demonstrated production source-reset failure.
 No source-key/cache fix authorized. Harness correction will count SOURCE-LOCAL
 actual JSON builders via delegated native stringify+value identities, excluding
 renderer/debug calls without weakening five behavior/exact-payload assertions.
+
+Corrected minimal v2 harness removes lifecycle/debug injection and fixturetoJSON
+side effects. Only compiled actual component's lexical JSON.stringify delegates
+native serialization and counts exact metadata/record object identities. Global
+JSON unchanged. Optional sourcefile chooses verified original for paired control.
+Actual corrected pair:original1PASS4FAIL215.2555ms/successor5PASS204.1653ms,
+same five behavior/exact-payload assertions, no skips/cancelled/todos:
+D:/BioLens-Verification-Archive/audits/evidence-disclosure-v2-pair-10868fe3af8b40b8b30a7ae67a164d27/original.log
+Same directory successor.log. Root ran sequentially with freshD TEMP/TMP restored.
+Source-proven closed JSON work eliminated by successor; no native speedup claim.
+Two older captured-component harnesses now require actual nested child mounting,
+preserving all original status/error/retry/query assertions before fullverification.
