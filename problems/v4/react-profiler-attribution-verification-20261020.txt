@@ -1,0 +1,28 @@
+Independent offline render-window association -- NOT capture admission
+
+react-profiler-attribution.mjs consumes marked diagnostic snapshot+original
+40operation report; no browser/process/file IO and no code or scientific change.
+Exact snapshot schema/2048/no drops/invalid/complete, fixed numeric labels, full
+40trusted visible-completed ordered nonoverlapping windows and original rich
+100kb/400gene/2000signal/5profile scope checked. Original input remains untouched.
+
+Every record preserved once with original1based index, no dedup/sort/filter.
+Startup/background outside windows remain present. Strict interior of one
+operation labels window membership, separately before/after/spanning native
+event; exact edges or multiple windows remain ambiguous. Never sum inclusive
+nested durations, clip elapsed windows, subtract from EventTiming, infer causal
+ownership/exclusive CPU/host mutation/layout/paint or Canvas renderer cost.
+
+This helper DOES NOT validate observed EventTiming status/entries/duration,
+device/ACK protocol/build/source/dependency provenance or cleanup. The separate
+diagnostic admission validator MUST establish those first. Its structural
+40window checks are NOT full40 measurement validation or performance acceptance.
+
+Root pure4PASS67.9921ms, no failures/skips/cancelled/todos, fresh D TEMP/TMP
+restored; exact original log:
+D:/BioLens-Verification-Archive/audits/react-profiler-attribution-pure-b091828fec954b619401bb4e53170a90/test.log
+Fixtures exercise nested/startup retention, cross-window/exactedge/native spans,
+immutability, payload/malformed/overflow rejection, missingcallbacks, altered
+mode/scope, reordered/untrusted/partial/overlapping operation rejection.
+Independent parallel reviewer read helper/tests, no blocker subject to explicit
+non-admission scope above. No actual profiling40 capture analyzed or run yet.
