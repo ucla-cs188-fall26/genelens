@@ -1,0 +1,28 @@
+Separate CPU-only original40 diagnostic -- NOT strict performance acceptance
+
+Frozenruntime ee70e2fb515dbb28bd35b59d3b6a6f419cc36cf0, existing build and
+audited73 functional browser closure. Its original strictnative40 FAILED both
+keyboard56/upper60ms; all40observed. Offline phases show firstkey posthandler
+51.1–59.1msStudio/51.7–59.7Immersive, not exclusiveCPU or causal source proof.
+Reviewer supports ONE separatelytyped CPU-only diagnostic to seek attribution
+leads. Original40 completeness/markers/profile validators remain unchanged.
+Earlier f1 CPU40 rejection/partial39 stays rejected; no surrogate acceptance.
+
+Exact existing generic publisher CPU invocation independently source-reviewed.
+Original metadata83623 TERMINAL0 metadataOnlytrue/browserLaunchedfalse/
+executionAuthorizedfalse, freshD TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/ee70e2f-cpu-metadata-5e559e8c30e14dc1b2ed7a6ac42e46d9/publisher.log
+Actual CPUplanSHA84d672a3f7054d747217376b5a37c847eb341d6fc72d5a6613ccf7efe631df42;
+inventorySHAe0b8517faf5e462d91528d99286c7cc9cde6aadc7ad7500ba9e54f9d4fc4249d.
+Read actualplan: typedCPU-not-acceptance schema/approvedFor, exacteecommit,
+existingbuildraw0cce30fc6531e7b57c9c5a0568f9dd9eb2e97d28b474e5ccd14b6d7cf3638f7e,
+actualfull699/175discoveryrawd1d407c8f175109be60d9568d0de6ffb24c05bacc311a73e1b55f045c7c82236,
+all5actual current raw launcher pins and original native fixture unchanged.
+CPU inventory bytehash identical to quiet candidate17asset inventory.
+
+Original CPU PREPONLY19837 LIVE, no measurement launched:
+D:/BioLens-Verification-Archive/audits/ee70e2f-cpu-prepare-efb5723d14b24f3081f0d1e812e99d9c/prepare.log
+Intended fresh capturev4-cpu-diagnostic-ee70e2f-v1; Dfree2.01GiB before metadata.
+Need terminal preparation, independent pinned source/dist/dependencies/discovery/
+CPU1-other7OFF/readiness/cleanup audit and ALL reviewers' quiet ACK before GO.
+CPU capture cannot close strictgate, full699, scientific/provider/human gates.
