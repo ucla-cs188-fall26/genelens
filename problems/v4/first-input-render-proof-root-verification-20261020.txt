@@ -35,3 +35,42 @@ This is another proof-host capability gap, not an application defect.
 Author assigned source-pinned handling of that real JS function child/native
 output while preserving its real context/hook identity; no stub permitted.
 No completed chain counts or performance inference from this attempt.
+
+Third root execution: EXIT1, 6 cases / 5 PASS / 1 FAIL, 1885.4524ms.
+Log:
+D:/BioLens-Verification-Archive/audits/first-input-render-proof-context-63f65e423d4f43a3b61b5a7403e5dc7d/test.log
+Real-chain case PASSED (1405.745ms), but context-only instrumentation returned
+Array.push's integer from its injected layout-effect callback. React correctly
+rejected that integer as a cleanup function. Root changed the injected callback
+to a brace body with no return; the actual application's effects are untouched.
+
+Final changed-proof root execution: TERMINAL EXIT0, 6 PASS / 0 FAIL,
+1980.3499ms, no skips/cancelled/todos. Fresh D TEMP/TMP restored in finally.
+Original final log:
+D:/BioLens-Verification-Archive/audits/first-input-render-proof-final-639e4b488561477f8d6ba472b8e00e08/test.log
+Parser/cycle/concurrent-singleton/native-ref/context-value controls all pass.
+All exercised JSX and explicit JS child modules retain exact ee70 blob pins.
+Full src/shared/package/lock diff from ee70 is checked before compilation.
+
+Observed held-first-input phase (counts, NOT timing): editor body 2 / commit1;
+AutomaticAnalysis body1 / commit1; EvidenceStatus body1 / commit1; its two
+EvidenceSourceStatus children body2 / commit2 total; four closed JSON children
+body4 / commit4 total with unchanged props and no JSON output subtrees.
+Automatic layer controls body1 / commit1; six actual AutomaticDetails body6 /
+commit6 total. One scientific worker request across the full recorded chain.
+Only one legitimate caret dependency change; eligibility0 before compact ACK,
+2400 unique eligibility decisions at ACK, no new decisions on view ACK.
+Seven parent projection commits cover initial/draft/ACK/view/provenance phases.
+Every observed real child context read equals its actual Provider's object.
+
+Offline diagnostic parsing must decode Node TAP's escaped hash (backslash-hash)
+before JSON parsing. An initial PowerShell JSON parse rejected that TAP escape;
+corrected read-only parsing succeeded, without changing or rerunning the test.
+
+Interpretation: no duplicate AutomaticAnalysis commit during held first input
+was demonstrated in this scoped parent. Unchanged closed JSON child execution
+does not prove substantial CPU cost or justify blanket memoization. Parent is
+a reconstruction, not actual App; R3F/native host substitution does not model
+browser DOM commit/layout or GPU presentation. Pending scientific workers use
+real requests but no fabricated completions. All original native/full-suite/
+scientific/device/provider/human acceptance gates remain OPEN as applicable.
