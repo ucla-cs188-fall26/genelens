@@ -47,3 +47,11 @@ Same directory successor.log. Root ran sequentially with freshD TEMP/TMP restore
 Source-proven closed JSON work eliminated by successor; no native speedup claim.
 Two older captured-component harnesses now require actual nested child mounting,
 preserving all original status/error/retry/query assertions before fullverification.
+
+Faithful nested host harness adaptations complete; actual combined11PASS0FAIL
+486.1773ms, no skips/cancelled/todos:
+D:/BioLens-Verification-Archive/audits/evidence-disclosure-combined-v2-2370e3fc08f94342a946675dc601c540/test.log
+Frozen successor5697c0a, base test6b4df26; production onlyEvidenceStatus changed,
+exactJSON/native details/status/retry retained. Fullunit/build56740 LIVE:
+D:/BioLens-Verification-Archive/node/evidence-disclosure-full-1647d49c566a4d908a8790cb922f0011
+Outcome pending; no normal production integration or native speedup claim yet.
