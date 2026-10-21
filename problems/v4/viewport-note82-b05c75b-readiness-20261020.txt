@@ -1,0 +1,28 @@
+Viewport-note browser82 -- preparation/readiness, NOT browser acceptance
+
+Frozen runtime b05c75bf417dfac1f2563faa67198e326a0b64d9, clean
+problems/v4/viewport-note-layout-demand; full2619unitPASS/build13.59s.
+Assets index-Dm05HVOh.js/GenomeScene-DU4lJ7oD.js/import-worker-CXw7Ua1J.js.
+Profile viewport-note82-v1: af73 plus WHOLE edge-note4/freeform1/gesture4,
+82cases/21files, actual full699/175. No fixture/assertion/threshold change.
+
+Original preparation11826 TERMINAL0, no server/browser launched;2799committed
+paths/17compiled paths. Cleanup remainingPortListeners0, environment restored.
+Fresh D caller TEMP/TMP restored. Original preparation log:
+D:/BioLens-Verification-Archive/audits/viewport-note82-prepare-6bb80e50e5ef4cc28e883034bce6375d/prepare.log
+Capture directory:
+D:/BioLens-Verification-Archive/captures/viewport-note82-b05c75b-v1/
+Exact planSHA:
+aa51f02b99f264151ea5c46092b45d8882684f4446fbf58debadeafaffc5988a
+
+Root read actual plan selection/expectedDiscovery/21whole-file list/settings:
+frozenb05/three exact assets/retries0/traceon/all8diagnosticsOFF/SwiftShader/
+1440x1000/original ACK/default deadlines/port3114. Candidate remains clean.
+Independent bounded preflight EXIT0 PASS2799source/17asset pins/actual699175/
+selected82/identity-discovery, accounted52283739bytes; fresh D TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/viewport-note82-preflight-249f4c85bbdb4e8080e4863630893648/audit.log
+Attempts/traceCRCs/runtime cleanup/functionality NOT_EVALUATED by preflight.
+
+No browser GO or browser outcome recorded yet. Need separate original single-use
+GO and independent final attempt/trace/cleanup audit. No full699/performance/
+scientific/provider/device/human gate is closed by these preparation facts.
