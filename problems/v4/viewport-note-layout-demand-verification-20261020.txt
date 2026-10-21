@@ -1,7 +1,8 @@
 Viewport-note demand-driven layout -- root checkpoint, 20 October 2026
 
 Candidate isolated worktree viewport-note-layout-demand, branch
-feature/v4-viewport-note-layout-demand, basee704d16. Not integrated yet.
+feature/v4-viewport-note-layout-demand, basee704d16. Initial checkpoint;
+final integration and verification evidence follows below.
 Concrete source finding/accepted CPU ancestor evidence recorded separately in
 cpu-ancestor-inspection-20261020.txt. No dominant-lag or speedup claim.
 
@@ -28,3 +29,52 @@ new hidden-zero-DOM/reveal-beforepaint/late-callback lifecycle oracle, which is
 still being authored. No new full unit/build/browser/native result yet.
 UI intuition review found this already required by AUT26/AC42/section9.3;
 no new spec version warranted solely for this implementation correction.
+
+Final candidate b05c75bf417dfac1f2563faa67198e326a0b64d9, clean and pushed.
+Root read full new actual-component/native-ref regression; independent reviewer
+accepted all three cases without annotation/recovery/hook stubs.
+Candidate3PASS261.2443ms:
+D:/BioLens-Verification-Archive/audits/viewport-note-demand-mounted-9332aee628634842b013aa670e4e765b/test.log
+Root temporarily inverted ONLY approved three hunks via apply_patch in isolated
+checkout, verified source exactly matched HEAD baseline, ran SAME three tests:
+baseline0PASS3FAIL277.7794ms (expected hidden work/live observer failures):
+D:/BioLens-Verification-Archive/audits/viewport-note-demand-original-baseline-1cada4b46a4141b8a2e8c93ad5ef9706/test.log
+Root restored candidate source and confirmed filtered blob
+0da09689b4005496b661dee1c1f014813853dc17. Independent reviewer inspected each
+baseline failure: actual hidden measurements/missing retirement, not harness errors.
+
+First full attempt86852 EXIT1 retained:2616PASS/2FAIL/2618counted31937.9544ms.
+Both failures were ENOENT reading literal candidate/node_modules paths in
+highlight-status-tray and scene-publication-feasibility. Ordinary Node imports
+had resolved parent dependencies, but the isolated local dependency junction
+had not been provisioned. Build was NOT run after that failure. Original log:
+D:/BioLens-Verification-Archive/audits/viewport-note-demand-full-6b7b4cdcdad2487d917c008277053b71/test.log
+Root validated exact absolute candidate/root dependency paths and created ONLY
+the missing candidate/node_modules junction to existing root node_modules,
+confirmed both dependency files and clean checkout. No install/test/assertion
+change. Reviewer agreed checkout provisioning, not a hidden app fix/retry.
+
+Provisioned successor95564 TERMINAL0: full2619PASS30294.2944ms, no fail/skips/
+cancelled/todos; production build EXIT0 in13.59s. Fresh D TEMP/TMP restored.
+D:/BioLens-Verification-Archive/audits/viewport-note-demand-provisioned-full-8e205323ed694507888664ce33fdd9ae/test.log
+D:/BioLens-Verification-Archive/audits/viewport-note-demand-provisioned-full-8e205323ed694507888664ce33fdd9ae/build.log
+Build receipt rawSHAeb1de94a364944de6bed44cf866ebb2b78747ad7caa6a8dfcb74f98dc59112d8.
+Exact assets index-Dm05HVOh.js / GenomeScene-DU4lJ7oD.js; actual main embeds
+fullb05commit/sourceDirtyfalse/sourceTreeSHA
+ecc075a7c488d4f55ef7562a6fe270ba49823c9e6b028b3846b3d3716fd1d793.
+
+Integrated exact production/test files via apply_patch; each Git blob matches
+b05. Entire src/shared/server/public/tests/e2e/package/lock/config/HTML closure
+comparison versus b05 EXIT0 and targeted diff --check EXIT0. Normal integrated
+focused four-file run23PASS435.4663ms, no fail/skips/cancelled/todos:
+D:/BioLens-Verification-Archive/audits/viewport-note-demand-integrated-669e762cf3cd43b6b7807de9e1df2269/test.log
+Candidate full unit/build evidence and normal focused execution are distinct
+scopes; no assertion that a second normal full suite/build ran.
+
+Browser verification still pending: exact existing73 plus full edge-note4,
+freeform1 and gesture-cancellation4 files =82 across21 files, full699/175.
+Root initially miscounted gestures as3; author reported actual4, root confirmed
+all source declarations and approved82 without dropping a case. Separate new
+profile tooling is being reviewed; no browser outcome yet. Fresh performance,
+full699 storage, scientific/provider/device/human gates remain OPEN. This fix
+eliminates proved unnecessary hidden DOM measurement; no native speedup claimed.

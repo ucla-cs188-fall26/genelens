@@ -28,6 +28,7 @@ export default function AnnotationOverlay({ annotations = [], active = false, sh
   const currentCancel=useRef(null);currentCancel.current=cancel;
   const measureLayout=useRef(null);
   useLayoutEffect(()=>{
+    if(!showPreparation)return;
     const svg=surface.current,container=svg?.parentElement;
     if(!container?.style?.setProperty)return;
     const rail=svg.closest?.('.studio-app')?.querySelector('.studio-toolrail');
@@ -39,13 +40,13 @@ export default function AnnotationOverlay({ annotations = [], active = false, sh
       const inset=viewportNoteBottomInset(svg.getBoundingClientRect(),visible?rail.getBoundingClientRect():null);
       container.style.setProperty('--viewport-note-bottom-inset',`${inset}px`);
     };
-    measureLayout.current=measure;measure();
+    measureLayout.current=measure;
     const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
     observer?.observe(svg);if(rail)observer?.observe(rail);
     window.addEventListener('resize',measure);
     return()=>{retired=true;if(measureLayout.current===measure)measureLayout.current=null;observer?.disconnect();window.removeEventListener('resize',measure);};
-  },[]);
-  useLayoutEffect(()=>{measureLayout.current?.();});
+  },[showPreparation]);
+  useLayoutEffect(()=>{if(showPreparation)measureLayout.current?.();});
   useEffect(()=>{const blur=()=>currentCancel.current?.();window.addEventListener('blur',blur);return()=>window.removeEventListener('blur',blur);},[]);
   const visible = annotations.filter(annotation => sameAnchor(annotation.anchor, anchor));
   function point(event) {
