@@ -105,6 +105,16 @@ reuse an obsolete source snapshot. Fresh storage/source/assets/plan/readiness
 checks are required before any new original full GO. No retained data deletion
 or acquisition authorization is inferred by this map.
 
+ISOLATED PROFILING TOOLING (not integrated product/performance acceptance):
+React render profiling candidatec43 full2624unitPASS, separate default/profile
+builds PASS. Owned functional dual-build smoke4d832b1 PASS: actual DOM callbacks
+and retained edit/caret/journal/ACK preserved; default collector absent. Exact
+optional font stylesheet attempt recorded and blocked, not zeroexternalattempts.
+See react-render-profiler-candidate-verification-20261020.txt. Offline window
+association helper98d23c4 has4purePASS, no actual rich-workload attribution yet.
+Nested render durations overlap; Canvas/host layout/paint remain unattributed.
+Original40 profiler-only diagnostic admission is under source review, NOT_RUN.
+
 3. Workflow acceptance -- all AC01-27 retain their AUT01-27 requirement
 
 AC01 / AUT01 -- I/D. Resume deliberately active workspace, mapped target,
