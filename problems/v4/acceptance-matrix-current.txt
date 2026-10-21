@@ -32,12 +32,22 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
-Application/test closure: frozen ee70e2fb515dbb28bd35b59d3b6a6f419cc36cf0,
+Newest implementation747ab3f: demand-driven viewport-note layout; hidden
+preparation no longer measures DOM or retains resize observers/listeners.
+Visible/read-only preparation still measures current geometry before reveal.
+Candidateb05c75bf417dfac1f2563faa67198e326a0b64d9 full2619unitPASS/buildEXIT0;
+normal integrated23focusedPASS and complete application/test closure matched.
+New mounted3PASS versus SAMEtests original0PASS3FAIL; original full setup
+ENOENT failure retained separately. See viewport-note-layout-demand-verification-
+20261020.txt. Browser82 and fresh native performance remain PENDING; no speedup.
+
+Prior verified browser/native application/test closure: frozen
+ee70e2fb515dbb28bd35b59d3b6a6f419cc36cf0,
 including lazy evidence JSON and native keyboard disclosure regression changes;
 test-only integration29239ca matched the frozen application/test closure EXIT0.
 Later documentation or diagnostic-tool commits are not new application evidence.
 
-UNIT/BUILD: normal lazy integration3a3bb35 root83182 TERMINAL0,2616PASS0FAIL,
+PRIOR UNIT/BUILD: normal lazy integration3a3bb35 root83182 TERMINAL0,2616PASS0FAIL,
 68505.4843ms/buildEXIT0; no skips/cancelled/todos. Candidate2616PASS68340.1733ms
 and build10.57s. Same application/test closure as frozena5378f7 before the
 test-only keyboard strengthening. See lazy evidence disclosure source notes
