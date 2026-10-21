@@ -65,3 +65,37 @@ Full695 PREP9871 remains LIVE22/30 partitionmanifests; CPU GO waits that job
 terminal and fresh all-agent quiet acknowledgments. D: free4216135680bytes;
 full browserGO still held for storage, no deletion or trace/cap weakening.
 
+Full PREP9871 subsequently TERMINAL0, independent full preflight PASS; all
+competing root jobs closed. Both active reviewers explicitly acknowledged
+WAIT/MESSAGE-ONLY hold, author idle; no parallel root shell/tests during capture.
+Root capacity precheck required >=2GiB for ONE small CPU diagnostic, NOT full695.
+Original CPU69241 TERMINAL0; quiet hold released only afterward:
+D:/BioLens-Verification-Archive/audits/c571c57-cpu-go-fcf64eff5c984d41986ebc93710537bb/capture.log
+Actual privatejob exit0/18.7727613s/timedOutfalse/owned0/callerTEMPunchanged,
+rootfinallyTEMP/TMP restored, no3114listener. CPU validation full40 accepted,
+2135nodes/5492samples/452245profilebytes, profileSHA
+e936c8ac5478d0adebde0121f9d4e8141ed542c8bba11d4643110424c4126517.
+Explicit diagnosticOnlytrue/quietNativeOnlyfalse/strictAcceptancefalse; NO
+quiet gate executed or quiet validation emitted. Native IrisXeD3D11/1440x1000.
+
+Actual offline existing attribute-event-cpu --per-operation EXIT0;40windows,
+all5492samples retained/no negative deltas/no outsidebounds; before/after named
+markers14samples each bothused, clock uncertainty3.706ms. Actual output:
+D:/BioLens-Verification-Archive/audits/c571c57-cpu-attribution-59d4d6d83d33409eb51617b8f60ac6f3/attribution.json
+Instrumented Studio-key0 duration64ms is NOT improvement over quiet112FAIL.
+Its post-native-event window has52.045certain/66.351possible sample weights;
+10.824certain weight in canonicalInput sort callback (analysis-run.js mapped
+from pinned mainbundle50:124463),4.82in recovery WASMhash. Recurring reference
+feature predicate/track map and viewportnote layout measurements are separate
+leads. Idle/program/automation/native work remain, not exclusive React time.
+Sample membership/weights are diagnostic leads, not causality or exact CPU time.
+
+Separate retained quiet-report phase analysis, no browser/retry: Studio-key0
+112ms splits dispatch4/nativekeydown3.3/after-native quantized100.7..108.7ms;
+Studio-key4 72 splits7.1/.7/60.2..68.2; key8 64 splits.5/.6/58.9..66.9;
+Immersive-key0 64 splits3.9/.4/55.7..63.7. Post-keydown also includes later
+input handlers/render/other tasks; these values do not isolate React CPU.
+D:/BioLens-Verification-Archive/audits/c571c57-retained-native-phases-8166a045657048de9ce9bce617638b5d/analysis.log
+Next genuine production optimization must preserve scientific canonical hashes
+and provenance semantics; no warmup/drop/quiet-reroll or scope substitution.
+
