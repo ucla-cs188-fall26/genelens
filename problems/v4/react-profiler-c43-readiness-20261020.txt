@@ -34,7 +34,36 @@ reused as explicit retained discovery, NOT newly executed. Entire e2e/package/
 lock/playwright closure b05-to-c43 diffEXIT0. Dfree1234657280bytes before prep;
 fresh full699 storage HOLD unchanged, no data deletion/new storage assumed.
 
-Original PREPONLY97526 LIVE, no native measurement:
+Original PREPONLY97526 TERMINAL0, no native measurement:
 D:/BioLens-Verification-Archive/audits/react-profiler-c43-prepare-e979a9dfd21a41b78534d07bc98be6b1/prepare.log
-Need terminal prepared pin, independent full readiness and ALL running agents'
-explicit quiet WAIT/MESSAGE-ONLY ACK before one original diagnostic GO.
+PreparedSHAd62fc61cd021614f1053d190d16e0a03dfe4a87e34a657882b3f7c3579430efd.
+Independent bounded readiness99907 TERMINAL0 PASS628source raw+filteredGit,
+8snapshothelpers/17assets/Node+Python+deps/sourcearchive/originalderivedbyte
+proof/cleanbuildlineage/absentcapture; manuallyaccounted139776075bytes.
+D:/BioLens-Verification-Archive/audits/react-profiler-c43-prepared-audit-ec0259e299134558a111721e0dfaf92c/audit.log
+Actual prepared lightweight review also passed. Both running reviewers explicitly
+ACK WAIT/MESSAGE-ONLY; author completed/idle. One original diagnostic GO next;
+no result or performance acceptance is established by readiness.
+
+ONE original GO64837 TERMINAL0; root performed no unrelated work during capture,
+both active reviewers quiet-held and released only after terminal. Original log:
+D:/BioLens-Verification-Archive/audits/react-profiler-c43-go-403131f8862e49fcbb90e97281faee0d/capture.log
+Capture D:/BioLens-Verification-Archive/captures/v4-react-render-diagnostic-c43f1c6-v1/
+Typed diagnostic admission PASS40originaloperations/1154numericrecords,
+startupRetainedtrue/no drops/invalid, acceptanceEligiblefalse/Canvasunmeasured.
+ReportSHA15616c14095dd3b43bff42c141c75b244f3b400f344adac4d33bd7116dbc4ac5.
+Native child exit0/15.5623938s, timedOutfalse/ownedcleanup0/TEMPunchanged;
+staticErrors[]; all post-run source/dependency/build checks PASS, wrapper restored.
+No quiet gate run, latency acceptance or speedup established by this diagnostic.
+
+Independent offline helper on pinned admitted report EXIT0; all1154rows retained
+exactly once:482strictly within operation windows,672outside,0overlap/boundary.
+D:/BioLens-Verification-Archive/audits/react-profiler-c43-attribution-5e6eaae9a5804ae78d1da9b6c1d6910c/attribution.json
+Generated stdout evidence is UTF16; later read decodes BOM. First PowerShell
+summary display emitted no rows; separate Node parse verified actual artifact.
+FirstStudio key App11callbacks, maxinclusive render3.600000009ms; firstImmersive
+App8callbacks/max2.500000015ms. These are individual inclusive records, NOT sums.
+Auto maxima .8/.6ms; editor .3/.2; Scene.DOM .3/.1; no single dominant DOM render
+cause proved. No subtraction from EventTiming or inference that unknown cost
+is zero. Next source-only investigation targets actual Canvas/R3F renderer and
+host commit/layout/Three work; no speculative optimization or capture yet.

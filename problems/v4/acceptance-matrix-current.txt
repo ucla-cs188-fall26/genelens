@@ -113,7 +113,11 @@ optional font stylesheet attempt recorded and blocked, not zeroexternalattempts.
 See react-render-profiler-candidate-verification-20261020.txt. Offline window
 association helper98d23c4 has4purePASS, no actual rich-workload attribution yet.
 Nested render durations overlap; Canvas/host layout/paint remain unattributed.
-Original40 profiler-only diagnostic admission is under source review, NOT_RUN.
+Original40 profiler-only capture PASS diagnostic admission:1154records retained,
+no drops/invalid; source/runtime/assets postchecks/ownedcleanup0 passed. Offline
+association preserves all1154,482within/672outside/0ambiguous. Firstkey largest
+individual App inclusive render3.6msStudio/2.5Immersive; not dominant-cause proof
+or subtraction from EventTiming. See react-profiler-c43-readiness-20261020.txt.
 
 3. Workflow acceptance -- all AC01-27 retain their AUT01-27 requirement
 
