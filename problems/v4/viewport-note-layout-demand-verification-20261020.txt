@@ -1,0 +1,30 @@
+Viewport-note demand-driven layout -- root checkpoint, 20 October 2026
+
+Candidate isolated worktree viewport-note-layout-demand, branch
+feature/v4-viewport-note-layout-demand, basee704d16. Not integrated yet.
+Concrete source finding/accepted CPU ancestor evidence recorded separately in
+cpu-ancestor-inspection-20261020.txt. No dominant-lag or speedup claim.
+
+Root and independent reviewer read actual three-hunk production diff:
+observer/resize setup early returns on !showPreparation, dependency becomes
+[showPreparation], setup stores measure without duplicate immediate call;
+following layout effect measures if showPreparation. Existing geometry formula,
+retired callback guard/null-ref cleanup, gestures/storage/save/ownership intact.
+Use showPreparation, NOT active: visible read-only preparation still needs inset.
+Both actual CSS variable consumers require showPreparation; hidden stale inset
+is unconsumed and reveal recomputes current geometry before paint.
+
+Root executed only three fixed existing files while author added separate new
+mounted test; production file remained frozen during execution:
+tests/viewport-note-layout.test.js
+tests/sketch-completion-ownership.test.js
+tests/viewport-note-help-composition.test.js
+TERMINAL EXIT0,20PASS712.342ms, no fail/skips/cancelled/todos.
+Fresh D TEMP/TMP restored in finally. Original log:
+D:/BioLens-Verification-Archive/audits/viewport-note-demand-legacy-e8b3347030234f11b02fd42dc40230fd/test.log
+
+This protects prior geometry/composition/draft/save/ownership checks, not the
+new hidden-zero-DOM/reveal-beforepaint/late-callback lifecycle oracle, which is
+still being authored. No new full unit/build/browser/native result yet.
+UI intuition review found this already required by AUT26/AC42/section9.3;
+no new spec version warranted solely for this implementation correction.
