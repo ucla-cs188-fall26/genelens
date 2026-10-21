@@ -66,3 +66,13 @@ ownedJobActiveProcessesAfterCleanup0/callerTempTmpUnchangedtrue for both.
 No quiet-validation artifact or performance acceptance. Same source MUST NOT
 reroll; hidden-layout correctness and selected82 PASS do not prove lag fixed.
 Numerical differences versus ee70 do not prove a cause or regression alone.
+
+Independent reviewer confirms terminal workload/gate/cleanup scope. Offline
+original first-key decomposition EXIT0 (no new browser observation), raw report
+SHA8148b1652cc334a9f70d40d9c41fb72e57b8880a049a1a18c9acbc239084791a:
+Studio dispatch-to-event2.9ms/inputdelay6.8/handler5.6; quantized post-handler
+residual79.6-87.6ms. Immersive .6/.2/4.6; residual55.2-63.2ms.
+Residual includes scheduling/rendering/browser work, NOT exclusive React CPU.
+D:/BioLens-Verification-Archive/audits/b05-first-key-offline-09fd7115cfe145128697d77f0c69fe73/analysis.log
+Fresh D TEMP/TMP restored. Next source-only design: actual React subtree/commit
+attribution, not speculative memo changes or known-overflow phase repetition.
