@@ -48,3 +48,9 @@ closure comparison against14b6c5f EXIT0. Normal fullunit/build launched separate
 outcome PENDING. Actual browser tests for both layouts now being authored in
 disjoint af-intent-browser; prospective full699/175 selected73/18 profile planned.
 No historical capture relabeling or live-provider/scientific proof asserted.
+
+Normal integrated64860 TERMINAL0:2611PASS0FAIL69913.6391ms, two workers,
+no skips/cancelled/todos; productionbuild EXIT0. Exact retained logs:
+D:/BioLens-Verification-Archive/node/af-integrated-full-fc804502aaec4923b0126483320057a0/test.log
+Same directory build.log. Application/test paths unchanged during this run.
+Browser successor and prospective73 profile remain source-only in progress.
