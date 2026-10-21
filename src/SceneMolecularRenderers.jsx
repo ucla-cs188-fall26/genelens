@@ -1,7 +1,7 @@
 import React,{useContext,useMemo,useRef,useState,useLayoutEffect} from 'react';
 import {useFrame,useThree} from '@react-three/fiber';
 import * as THREE from 'three';
-import {Html,PresentationBudgetContext} from './ScenePresentationContext.jsx';
+import {Html,HtmlPortalContext,PresentationBudgetContext} from './ScenePresentationContext.jsx';
 import Line from './StableLine.jsx';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {sequenceBase} from '../shared/sequence-navigation.js';
@@ -234,6 +234,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
   </group>);
 }
 function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId }) {
+  const captionPortal=useContext(HtmlPortalContext);
   const phaseRender=beginPhaseRender(globalThis.window,'Molecule');
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const group = useRef();
@@ -400,9 +401,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
         labels={detail.labels && Boolean(data?.sequence)} chrom={state.chrom}
         onSelect={onSelect} onHover={onHover} interactionMode="inspect" onRange={onRange}
         selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>
-      <Html position={[0,-2.35,0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:12,color:view.theme==="light"?"#435669":"#a5b6c3"}}>
-        {Math.round(span).toLocaleString()} bp window · {skeleton?"coarse coordinate backbone; individual turns not rendered":detail.labels?`Sequence layout · ${strand} strand · 5′ → 3′ · schematic`:"idealized DNA helix, not predicted conformation"}
-      </Html>
+      <SceneWindowCaption span={span} skeleton={skeleton} labels={detail.labels} strand={strand} theme={view.theme} portalTarget={captionPortal?.current}/>
       {prioritizeTranscripts(geneMarkers,selectedFeature,6).map((gene,index)=><GeneSpanMarker key={transcriptSourceIdentity(gene)} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand}/>)}
       {geneMarkers.length>1&&<Html position={[0,5.8,.4]} center><OverflowChoice records={geneMarkers} recordLabel={transcriptDisplayLabel} label={`${geneMarkers.length} transcripts · up to 6 displayed`} onSelect={onSelect} onNavigate={onNavigate}/></Html>}
       {guideComplexes.total>guideComplexes.displayed.length&&<Html position={[0,4.1,0]} center style={{pointerEvents:'none',fontSize:11,whiteSpace:'nowrap'}}>Guide complexes {guideComplexes.displayed.length}/{guideComplexes.total}; remaining verified sites available in tracks, all results in the analysis panel.</Html>}
@@ -469,4 +468,12 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
   ));
 }
 
+// Primitive presentation inputs plus the current portal target identity cross
+// this boundary. The target is an invalidation token only: Html still consumes
+// its original context and runs Drei's camera/frame subscriptions normally.
+const SceneWindowCaption=React.memo(function SceneWindowCaption({span,skeleton,labels,strand,theme}){
+  return <Html position={[0,-2.35,0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:12,color:theme==="light"?"#435669":"#a5b6c3"}}>
+    {Math.round(span).toLocaleString()} bp window · {skeleton?"coarse coordinate backbone; individual turns not rendered":labels?`Sequence layout · ${strand} strand · 5′ → 3′ · schematic`:"idealized DNA helix, not predicted conformation"}
+  </Html>;
+});
 export {GeneStructure,BasePairs,Molecule};
