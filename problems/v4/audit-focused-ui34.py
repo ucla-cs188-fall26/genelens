@@ -127,6 +127,13 @@ PROFILES['af-intent73-v1'] = (699, 175, {
     'v4-alphafold-manual-intent.spec.js': 2,
 })
 
+PROFILES['viewport-note82-v1'] = (699, 175, {
+    **PROFILES['af-intent73-v1'][2],
+    'v4-viewport-note-edge-preparation.spec.js': 4,
+    'freeform-annotations.spec.js': 1,
+    'v4-gesture-cancellation.spec.js': 4,
+})
+
 
 def require(condition, message):
     if not condition:

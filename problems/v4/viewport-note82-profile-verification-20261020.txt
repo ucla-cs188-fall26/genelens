@@ -1,0 +1,29 @@
+Viewport-note browser82 selection -- root tooling verification
+
+Exact profile viewport-note82-v1: unchanged af-intent73-v1 plus WHOLE files
+v4-viewport-note-edge-preparation.spec.js4,freeform-annotations.spec.js1,
+v4-gesture-cancellation.spec.js4 =82cases/21files; full census699/175 unchanged.
+Root's initial gesture3 miscount corrected after author reported four actual
+declarations; no case/fixture/assertion removed. Invalid81 draft not registered.
+
+Root and independent reviewer read all four source diffs; additive profile,
+three mandatory launcher allowlist/plan-pin sites, independent auditor mapping
+and pure tests. Historical profiles/settings/caps/deadlines/ownership unchanged.
+Root original pure execution EXIT0:504PSchecks +26Python tests/.104s.
+Fresh D TEMP/TMP restored. No browser/build/discovery by these pure tests.
+D:/BioLens-Verification-Archive/audits/viewport-note82-profile-pure-44a1935df56643b996b92d555e2770ff/profile.log
+D:/BioLens-Verification-Archive/audits/viewport-note82-profile-pure-44a1935df56643b996b92d555e2770ff/audit-test.log
+
+Author commitf1e3840 on feature/v4-viewport-note-browser-profile, pushed;
+exact4tooling/testfiles. Root integrated same four via apply_patch, compared
+every filtered Git blob to immutablef1e3840 and targeted diff --check EXIT0.
+An initial mechanical diff-read found empty working diff because author had
+already committed; precheck stopped before writes. Integration used immutable
+commit diff instead; no lost/overwritten evidence or source changes.
+
+Runtime remains clean frozen b05c75bf417dfac1f2563faa67198e326a0b64d9 in
+viewport-note-layout-demand, full2619unitPASS/build13.59s, normalfocused23PASS.
+This tooling verification does NOT imply browser82/native latency acceptance.
+Need preparation, independent exact-plan/source/dist/dependency/discovery audit,
+functional browser run and independent final trace/result/cleanup audit.
+No full699, science/provider/device/human gate closure or budget change.

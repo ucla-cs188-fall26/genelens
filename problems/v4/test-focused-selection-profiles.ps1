@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -346,4 +346,27 @@ Reject {Assert-FocusedPreparedProfile $afPlan $af} 'Reduced AF intent whole-file
 $afPlan=New-Plan $af;$afPlan.fullFiles=174
 Reject {Assert-FocusedPreparedProfile $afPlan $af} 'Wrong AF intent full census accepted.'
 Reject {Get-FocusedSelectionProfile 'AF-INTENT73-V1'} 'Nonexact AF intent profile accepted.'
+$viewport=Get-FocusedSelectionProfile 'viewport-note82-v1'
+Check ($viewport.fullCases -eq 699 -and $viewport.fullFiles -eq 175 -and $viewport.selectedCases -eq 82 -and $viewport.caseCounts.Count -eq 21) 'Viewport note census changed.'
+Check ((($viewport.caseCounts.Values|Measure-Object -Sum).Sum) -eq 82) 'Viewport note selected case sum changed.'
+foreach($file in $af.caseCounts.Keys){Check ($viewport.caseCounts[$file] -eq $af.caseCounts[$file]) "Viewport note lost inherited case: $file"}
+$addedViewport=[ordered]@{'v4-viewport-note-edge-preparation.spec.js'=4;'freeform-annotations.spec.js'=1;'v4-gesture-cancellation.spec.js'=4}
+foreach($file in $addedViewport.Keys){Check ($viewport.caseCounts[$file] -eq $addedViewport[$file]) "Viewport note whole-file count changed: $file"}
+$oldAf=Get-FocusedSelectionProfile 'af-intent73-v1'
+Check ($oldAf.fullCases -eq 699 -and $oldAf.fullFiles -eq 175 -and $oldAf.selectedCases -eq 73 -and $oldAf.caseCounts.Count -eq 18) 'Viewport note mutated historical AF scope.'
+foreach($file in $addedViewport.Keys){Check (!$oldAf.caseCounts.Contains($file)) "Viewport note mutated historical AF files: $file"}
+Assert-FocusedPreparedProfile (New-Plan $viewport) $viewport;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $af) $viewport} 'Old AF plan accepted as viewport note.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $viewport) $af} 'Viewport note plan accepted as old AF.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $viewport $true) $viewport} 'Unprofiled viewport note plan accepted.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'viewport-note82-v1' $hash ('a'*64)} 'Missing, malformed or wrong viewport pin accepted.'}
+Assert-FocusedPlanHash 'viewport-note82-v1' ('a'*64) ('A'*64);$checks++
+Reject {Assert-FocusedPlanHash 'viewport-note82-v1' ('a'*64) ('a'*63)} 'Malformed actual viewport pin accepted.'
+foreach($file in $addedViewport.Keys){$viewportPlan=New-Plan $viewport;$viewportPlan.expectedDiscovery.caseCounts.$file=$addedViewport[$file]-1;Reject {Assert-FocusedPreparedProfile $viewportPlan $viewport} "Reduced viewport whole-file selection accepted: $file"}
+$viewportPlan=New-Plan $viewport;$viewportPlan.expectedDiscovery.caseCounts|Add-Member -NotePropertyName 'extra.spec.js' -NotePropertyValue 1
+Reject {Assert-FocusedPreparedProfile $viewportPlan $viewport} 'Extra viewport whole-file selection accepted.'
+$viewportPlan=New-Plan $viewport;$viewportPlan.fullFiles=174
+Reject {Assert-FocusedPreparedProfile $viewportPlan $viewport} 'Wrong viewport full census accepted.'
+Reject {Get-FocusedSelectionProfile 'VIEWPORT-NOTE82-V1'} 'Nonexact viewport profile accepted.'
+Reject {Get-FocusedSelectionProfile 'viewport-note81-v1'} 'Invalid miscounted viewport81 draft accepted.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."
