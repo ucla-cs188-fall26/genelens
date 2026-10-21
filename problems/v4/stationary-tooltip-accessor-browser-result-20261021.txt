@@ -1,0 +1,46 @@
+Accessor-corrected stationary-tooltip2 -- FUNCTIONAL FAIL, retained diagnosis
+
+Frozen86e46c7d539a0ae758d66ee74d1f9bebb7f07733; new clean worktree
+problems/v4/tooltip-innertext-browser retains prior provisioning/evidence.
+Original ba7 failures remain unchanged in separate namespace. Root fresh default
+buildEXIT0/9.70s/syntaxEXIT0, seventeen copied assets hash-verified.
+Original successor PREP52239 TERMINAL0:2824source/17assets/discovery701/176/2,
+cleanup0/environmentrestored; no browser launched by PREP.
+D:/BioLens-Verification-Archive/audits/stationary-tooltip2-successor-prepare-70dff2e9419c434398cf64497677045a/prepare.log
+PlanSHA9b08f485e6e27ec83a740e7b0a170c6094c82e79a4b5d0cbac4f017e82c77a89,
+D:/BioLens-Verification-Archive/captures/stationary-tooltip2-86e46c7-v1/plan.json
+Actualplan/settings read by root+independent reviewer. PreflightPASS2824source/
+17assets/actual701176/2,52,266,155accountedreadbytes:
+D:/BioLens-Verification-Archive/audits/stationary-tooltip2-successor-preflight-2b3fbc510a814e5a8fb774ce6e4cfec5/audit.log
+
+ONE successor GO24434 TERMINAL1:0PASS2FAIL/report50017.985ms. Corrected initial
+text/geometry assertions pass; after keyboard dock activation the tooltip is no
+longer present, so line48 predicate never obtains a post-dock geometry value.
+This is NOT evidence that bounds.bottom numerically stayed unchanged.
+D:/BioLens-Verification-Archive/audits/stationary-tooltip2-successor-go-47bf40e6abf449688c9289ab8216ae36/go.log
+Final bounded auditorEXIT1: integrityPASS2824source/17assets/2singleattempts/
+alltraceCRC,100entries/3089851expandedbytes/62145632accountedreadbytes;
+functionalfalse,cleanupRecordedtrue,launcherPassedfalse.
+ReportSHA7af71c759035681a5c0ca1a5321804c4f96f1b5d67968b5dd977703418e4c1a8.
+D:/BioLens-Verification-Archive/audits/stationary-tooltip2-successor-final-3014b3cf887c47c48135b77afda280a2/audit.log
+Launcher cleanup remainingPortListeners0/environmentrestored; fresh D caller
+TEMP/TMP restored. No retries, threshold/deadline/cap changes or evidence deletion.
+
+Independent retained-trace diagnosis: initial native pointer1018.3855,672.0608;
+actual local dock28%, scene top82/height870, dock top approximately671.4.
+Dock activation therefore covers original pointer; tooltip absent afterward.
+No raw pointerout log exists, so exact callback path remains unproven. Source
+evidence mesh pointerout clears hover; ordinary dock owner key does not clear it.
+Root inspected failure screenshot and actual local layout authority source:
+layout-preferences presentationKeys/default28/savedarrangements, App shownView
+overlays local presentation over document view. Seeded state.view40 was NOT
+the rendered dock height. Do not change app to honor wrong fixture authority.
+
+Approved TEST-only successor7eb7897dad2338e5a98963a7ca2d1ca596649fbe seeds actual
+both local arrangements20% and explicitly checks rendered value, pointer above
+actual dock and left of actual inspector before/after resizing. ALL prior
+sameDOM/text/stationary/nativekeyboard/fullbounds/pose/source/write assertions
+and deadlines preserved, no fake rehover or resize. Production unchanged.
+Root read entire diff; no new fixture runtime/build/GO at this entry. Comment
+precision requested separately to avoid claiming unrecorded native callback.
+Native stationary retained-hover placement and latency remain UNPROVEN.
