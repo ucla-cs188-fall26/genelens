@@ -27,6 +27,12 @@ D:/BioLens-Verification-Archive/audits/static-caption-original-negative-718e33cf
 Corrected UTF8 copy and exact Gitblob comparison preceded the valid negative.
 Fresh D TEMP/TMP restored for all terminal focused/negative executions.
 
-Full unit/build original session48142 is still live at this entry; no result
-claimed. No browser regression, strict native capture, speedup, dominant cause
+Full unit original48142 TERMINAL1:2607PASS3FAIL/2610counted,31627.9769ms;
+build NOT RUN. Retained static-caption-full-build-2125e8f0cd804611ac753a8e9527ef25/test.log.
+Two failures are missing candidate-local physical dependency paths; root then
+provisioned node_modules junction to existing root dependencies without install.
+Third is old exact import test adapter missing added canonical HtmlPortalContext;
+fixture-only repair requested, production unchanged. Successor full verification
+not run yet. Independent UI reviewer accepts bounded source preservation.
+No browser regression, strict native capture, speedup, dominant cause
 or release acceptance yet. Candidate not integrated into normal application.

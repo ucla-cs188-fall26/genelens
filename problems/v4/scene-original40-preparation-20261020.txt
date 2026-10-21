@@ -1,0 +1,31 @@
+Scene original40 preparation -- NO MEASUREMENT EXECUTED
+
+Root-authored plan:
+D:/BioLens-Verification-Archive/native-scene-call-aef1fde-authority-inputs-v1/plan.json
+SHA25660847c2dcf53af893ae8b3153d75c262a74738b6fea3f40cbdbb909b10bcaf42.
+Tools86290b8d31a01e7fc19dd8fd2f1711563ebff7e4, retained scene-buildaef1fde.
+Actual17assets, scene-build receipt624c20256c45cca30bdc9602e4720e64e17edc69c6e072388b25bd5358c36a38;
+original audited699/175 discovery retained, no new discovery run.
+Independent reviewer read plan and source closure equivalence before PREP.
+
+Original PREP26407 terminal0, fresh D TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/scene-original40-prepare-255c6b1c1ee843889bd2e6dce5a04a2e/prepare.log
+Prepared22d4ef0fdf118e393bec92f1c6a82e86b67ae80e3f78e02e1b972d3909909e18,
+D:/BioLens-Verification-Archive/captures/v4-scene-call-diagnostic-aef1fde-v1/prepared.json
+Independent reviewer read actual prepared scope/closure; no scope blocker.
+
+Root independent audit attempts remain retained and are NOT claimed PASS:
+scene-prepared-audit-3ce2230f81e74e4090aba95b0bda091c: audit code incorrectly
+equated archive LF helper raw hashes to clean checkout CRLF raw hashes.
+scene-prepared-git-audit-4ab6bb89619d4db783bbb743ef26c9d8: fixed by validating
+both raw pins separately and committed filtered Gitblob for each helper;
+source/helper/assets/derivation/dependency checks reached runtime hashing, where
+auditor's64MiB single-file read limit rejected actual80,511,640byte Node binary.
+No capture/test/collector cap was increased. Both errors are audit-code scope
+issues, not evidence that immutable prepared pins changed. Runtime hashes were
+separately compared via read-only PowerShell Get-FileHash: both match prepared;
+Node7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d,
+Pythonb70275ad94210fce7548761143be5e177769721045e287bb6c80aac3f928c65b.
+This does not turn either failed audit into PASS. Complete independently
+recorded readiness still required before all-agent quiet holds and ONE GO.
+No capture-started.json, timing workload or latency acceptance authorized here.
