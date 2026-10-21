@@ -32,3 +32,21 @@ D:/BioLens-Verification-Archive/audits/cpu-mode-integrated-test-quiet-native44-f
 All execution in these tests mocked/generated; actual CPU profile is UNRUN.
 Fresh mode-specific metadata/preparation/audit/storage+quiet readiness/exact GO
 required before diagnostic. Original quietc571 strictFAIL remains authoritative.
+Actual CPU metadata publisher13638 TERMINAL0, metadata ONLY:
+D:/BioLens-Verification-Archive/audits/c571c57-cpu-metadata-e792c2ac604b4961afc0d730fc4f5e63/publisher.log
+Destination native-cpu-c571c57-authority-inputs-v1; root reviewed exactplan
+d28bc23e92522421f6d00d7db75fc8ea34412dca4a7ef5dea998fca82be2ca2c,
+schema biolens-native-cpu-diagnostic-root-plan/1, approvedFor explicitly
+one-original-native40-cpu-diagnostic-not-acceptance. Immutablec571 candidate,
+same17 inventoryc6229d35fb9fdcaf0d916257e47be0c4d9d589ff67cf628af2c6925cb5f542d4,
+same separately verified build/discovery and original nativefixture/gate blobs.
+Fresh CPU preparation76169 confirmedLIVE, NO measurement yet:
+D:/BioLens-Verification-Archive/audits/c571c57-cpu-prepare-b4efb70848f94254983d847dab7bb49d/prepare.log
+Actual retained quietc571 capture3319files totals109143407bytes; D: free
+4336553984bytes before CPU preparation (4232896512 after snapshot acquisition).
+Single CPU diagnostic profile16MiB raw/read validation and native report64MiB
+read limit are NOT disk quotas. Recheck space before GO; full695 still held
+for storage/user direction, not authorized by these small metadata/prep writes.
+Full695 PREP9871 remains a separate live discovery-only job; CPU capture must
+wait for competing preparation jobs terminal and explicit all-agent quiet hold.
+
