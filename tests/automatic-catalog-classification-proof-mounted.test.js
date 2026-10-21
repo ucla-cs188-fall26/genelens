@@ -56,7 +56,7 @@ async function mountedProof(run){
  }
 }
 
-for(const disposition of ['complete','failed'])test(`actual compact ${disposition} publication reclassifies unchanged projected catalog tracks`,async()=>{
+for(const disposition of ['complete','failed'])test(`actual compact ${disposition} publication preserves unchanged projected catalog classification`,async()=>{
  await mountedProof(async({render,pending,counts,catalogs,compactSnapshots,props})=>{
   const workingOrdinary={id:'working-only',kind:'gene',features:[{name:'working',start:0,end:10}]};
   const transcript={schema:'biolens-transcript-model/1',id:'projected-transcript',genome:'hg38',chrom:'chr1',strand:'+',exons:[{start:20,end:30}],cdsStart:20,cdsEnd:29,geneticCode:1,sourceVersion:'controlled-source',version:'1'};
@@ -87,7 +87,7 @@ for(const disposition of ['complete','failed'])test(`actual compact ${dispositio
   else await act(async()=>pending[0].reject(new Error('controlled materialization failure')));
   assert.equal(props().tracks,projected);assert.equal(props().state,state);assert.equal(pending.length,1);
   assert.equal(counts.get(workingOrdinary),1,'working-state classification stays memoized');
-  assert.equal(counts.get(projectedOrdinary),2,'real compact publication invalidates catalog concatenation and repeats ordinary classification');
+  assert.equal(counts.get(projectedOrdinary),1,'real compact publication updates catalog without repeating unchanged ordinary classification');
   const last=catalogs.at(-1);assert.deepEqual(last.tracks.map(track=>track.id),['projected-only','compact-source']);
   assert.equal(last.tracks[0],projectedOrdinary);assert.deepEqual(last.result,first.result);
   assert.equal(last.tracks[1].assembly,'hg38');assert.deepEqual(last.tracks[1].vcfDataset.context,dataset.context);
@@ -107,7 +107,22 @@ for(const disposition of ['complete','failed'])test(`actual compact ${dispositio
   }
   assert.deepEqual(state,originalState);assert.deepEqual(projected,originalProjected);
   assert.equal(props().state.sequence,'A'.repeat(60));
-  await render({tracks:[...projected]});assert.equal(counts.get(projectedOrdinary),3,'new projected array is an independent invalidation');
+  await render({tracks:[...projected]});assert.equal(counts.get(projectedOrdinary),2,'new projected array is an independent invalidation');
   assert.equal(counts.get(workingOrdinary),1);
+  await render({owner:'next-owner'});
+  assert.equal(pending.length,2,'Owner transition uses actual compact request lifecycle');
+  assert.equal(counts.get(projectedOrdinary),2,'Owner transition does not reclassify unchanged projected inputs');
+  assert.deepEqual(catalogs.at(-1).result,[transcript]);
+  const otherScope={...state,genome:'hg19',chrom:'chr2'};
+  await render({state:otherScope,reference:otherScope});
+  assert.equal(counts.get(projectedOrdinary),2,'Source-scope transition does not invalidate context-independent classification');
+  assert.equal(catalogs.at(-1).tracks[1].status,'unavailable','Imported scope is independently re-evaluated');
+  assert.match(catalogs.at(-1).tracks[1].error,/another assembly\/contig/);
+  const changedProjected={...projectedOrdinary,features:projectedOrdinary.features.map(feature=>({...feature,provenance:{source:'User import'}}))};
+  await render({tracks:[changedProjected]});
+  assert.equal(counts.get(changedProjected),1,'Immutable provenance replacement is freshly classified');
+  assert.deepEqual(catalogs.at(-1).tracks.map(track=>track.id),['compact-source']);
+  assert.deepEqual(catalogs.at(-1).result,[],'Previously ordinary transcript does not survive import reclassification');
+  assert.deepEqual(state,originalState);assert.deepEqual(projected,originalProjected);
  });
 });

@@ -176,7 +176,8 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   const importedSourceTracks=useMemo(()=>sourceScopedImportedTracks(compactSources.tracks,state),[compactSources.tracks,state.genome,state.chrom]);
   const importedVariants=useMemo(()=>collectImportedVariants(importedSourceTracks,workingState.overlays||{}),[importedSourceTracks,workingState.overlays]);
   const readCatalog=useMemo(()=>createTranscriptCatalogReader(transcriptModel),[]);
-  const catalogTracks=useMemo(()=>[...tracks.filter(track=>!isImportedTrack(track)),...importedSourceTracks],[tracks,importedSourceTracks]);
+  const ordinaryCatalogTracks=useMemo(()=>tracks.filter(track=>!isImportedTrack(track)),[tracks]);
+  const catalogTracks=useMemo(()=>[...ordinaryCatalogTracks,...importedSourceTracks],[ordinaryCatalogTracks,importedSourceTracks]);
   const catalogModels=readCatalog(catalogTracks);
   const selectedModel=useMemo(()=>transcriptModel(selected),[selected]);
   const transcripts=useMemo(()=>selectTranscriptCatalog(catalogModels,selectedModel,{genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.sequence.length}),[catalogModels,selectedModel,state.genome,state.chrom,state.start,state.sequence.length]);

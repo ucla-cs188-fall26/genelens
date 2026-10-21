@@ -1,0 +1,23 @@
+Automatic catalog memo candidate -- 2026-10-20
+
+Baseline TESTONLY6687cb8 preserved on feature/v4-automatic-catalog-proof.
+Candidate feature/v4-automatic-catalog-memo in same historical directory.
+Root2line AutomaticAnalysis split: ordinary projected classification memo[tracks]
+separate from concat[ordinaryCatalogTracks,importedSourceTracks]. No cross-input
+classification sharing; raw working-state and projected scopes remain separate.
+Independent source review found no blocking invalidation issue under existing
+immutable tracks contract. No source placement, permission or scientific change.
+
+Original actual strengthened baseline2PASS331.8692ms proves projected classifier
+1to2 on actual compact completion/failure, new arrayto3. Successor count1 stays
+on completion/failure, newarrayto2; status/features/context/order/immutability
+assertions preserved. Added actual owner request lifecycle and foreign-source
+scope transition, unchanged ordinary classification plus importedunavailable;
+new immutable import provenance replacement reclassifies/excludes old transcript.
+Root focused8PASS341.0602ms, no skipped/cancelled/todo, freshD TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/automatic-catalog-memo-focused-8542c4af8a654153ae49be204c985d62/test.log
+
+This demonstrates eliminated repeated classification, NOT first-key latency
+causality or strict acceptance. Prior quieta7 first64/upper68FAIL retained.
+Separate compact-source lifecycle flattening is under independent bug repair;
+candidate intentionally does not silently alter that behavior.
