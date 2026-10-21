@@ -1,0 +1,17 @@
+Evidence inspector laziness -- regression-first source proof, not latency claim
+
+Independent source review found eager metadata/first100record JSON evaluation
+inside closed native details. Compact dataset metadata retains sourceChunks;
+CSS/native hiding does not defer JSX computation. Preserve exact inspectable
+payload, source/status/retry controls and source ownership, not strip evidence.
+
+Original mounted baseline CLOSED1:1PASS4FAIL291.9776ms, no skips/cancelled/todos:
+D:/BioLens-Verification-Archive/audits/evidence-disclosure-baseline-88f2dcb058bb43159830540278ef5e55/test.log
+Test-only6b4df26 in isolated feature/v4-evidence-disclosure-proof basef1af134.
+Actual component/children/hooks mounted; only native hosts replaced. Serialization
+probes show closed source/record payload work; open same-source liveupdate control
+passes. Exact JSON, each ancestor close, replacement source and workspace remount
+controls retained; no mocked scientific eligibility or fabricated speed metric.
+UI reviewer now authoring bounded lazy-inspector repair, tests unchanged.
+Root+independent review/full verification required before integration. No claim
+this source-proven unnecessary work explains strict first-key latency failure.
