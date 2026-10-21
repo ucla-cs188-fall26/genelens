@@ -20,3 +20,17 @@ Must observe terminal and independently audit exact plan/source/assets/discovery
 ownership/environment before original GO. All other root runtime jobs terminal.
 This is functional keyboard/lazy-disclosure evidence, NOT native latency timing.
 Latest f1strictkeyboard64/72FAIL remains; rejected partialCPU remains rejected.
+
+Preparation96087 now TERMINAL0: actual699/175 selected73,2772committedPaths/
+17compiledPaths, remainingPortListeners0 and environment restored. Exact plan
+b1c0dd04671db0789951f1c4391090cad05618d1bf042a485ef8617bea213b8d.
+Independent preflight EXIT0 integrityPASS, identity/discoveryPASS; read52026930:
+D:/BioLens-Verification-Archive/audits/ee70e2f-disclosure73-preflight-c259a049455242e48ddc1f477fbab46c/audit.log
+Current/archive launcher and tree-helper raw SHA256 pairs match exactly.
+Dfree2505781248 and no3114listener before original GO. Browser acceptance,
+attempts/traceCRCs and finalcleanup explicitly NOT evaluated by preflight.
+
+Original functional GO15937 launched once and independently polled live:
+D:/BioLens-Verification-Archive/audits/ee70e2f-disclosure73-go-ee8dfc037fc64d16ba4766395cda993f/go.log
+Both reviewers remain source/message-only; no competing runtime job. No result
+or browser acceptance claimed until terminal plus independent final audit.
