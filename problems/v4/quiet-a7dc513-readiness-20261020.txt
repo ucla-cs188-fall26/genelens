@@ -45,3 +45,15 @@ No quiet-validation artifact is emitted on failed gate; original rejection and
 terminal receipts retained. This is latest actual native failure; NO unchanged
 source retry, warmup, dropped first sample or weakened strict threshold allowed.
 Selected69/unit/build PASS does not close native,proxy,full695 or other gates.
+
+Read-only retained phase inspection (no new measurement): Studio key durations
+64,16,24,24,16,24,16,24,24,24; Immersive64,32,16,32,24,16,16,16,16,16.
+First dispatch/keydown-processing .2/5.9msStudio,1.2/.1msImmersive.
+Quantized after-keydown lower bounds53.9/58.7ms respectively; laterStudio
+11.5..19.8ms,Immersive11.5..26.4ms. After-keydown includes later input handlers,
+rendering and other tasks; NOT exclusive ReactCPU. First samples stay included.
+Recurring projection allocation is a source lead, not established remaining
+first-only cause. Existing CPU c571 trace predates fold; no blind leaf patch.
+Next evidence requirement: separately labeled a7 CPU-only diagnostic to attribute
+first-only residual before authorizing another production optimization. Such a
+diagnostic cannot satisfy strict quiet acceptance or replace this failed run.
