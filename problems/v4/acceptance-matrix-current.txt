@@ -18,7 +18,12 @@ and quiet-a7dc513-readiness-20261020.txt for original failure/verification logs.
 Separate CPU diagnostic28933 TERMINAL0:40operations/5113samples, no strict
 acceptance. Offline clockuncertainty3.298ms; no dominant exclusive app leaf or
 proven cause of first-key delay. No blind canonical/projection/cache patch.
-TESTONLY automatic-catalog-proof task pending real transition/count evidence.
+Actual automatic-catalog baseline6687cb8 proves repeated classification after
+real compact publication. Isolated memo6d3e75e removes that repeat; focused8PASS,
+fullunit/build40598 LIVE, not integrated or native measured. No latency claim.
+UI review found AUT06 compact-status bug: failed/loading/ready-empty records
+flatten to waiting, hiding failed error/retry. Separate isolated repair underway;
+not yet verified/closed, no artificial new specification version required.
 See cpu-a7dc513-readiness-20261020.txt. Both review agents remain source-active.
 Full695 successor772017f PREP+independentpreflightPASS archive retained, but GO
 retired after normal app closure changed. Fresh full prep/storage readiness
