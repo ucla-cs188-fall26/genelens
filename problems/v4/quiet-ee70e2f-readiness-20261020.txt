@@ -28,3 +28,14 @@ wrapper finally. Dfree2.12GiB; larger fullsuite storage hold remains separate.
 Need terminal metadata, actual plan/inventory pins, original preparation,
 independent readiness audit and ALL active reviewers' explicit quiet holds
 before capture. Workload40/firstsamples/no warmup/strictgate/all8OFF unchanged.
+
+Original metadata16193 TERMINAL1 before output creation: strict cross-checkout
+raw equality rejected run-native-phase-frozen.py. No metadata/capture directory
+created. Root investigation: expected and candidate Git-filtered blob identical
+3663ee69f420014ac09f9d859f8ecf624ca07480; main-to-ee source diff empty. Quiet
+runner raw identical; other4launcher files differ ONLY LF(main)/CRLF(candidate),
+with exact byte length/CRLF deltas303/147/88/6. No frozen source/evidence edits.
+Proposed metadata-only remedy under independent review: require BOTH checkouts'
+filtered immutable blobs and byte-exact equality after CRLF-to-LF conversion,
+while preserving the actual execution launcher's exact raw SHA256 plan pins.
+No preparation or measurement launched; original failed publication log retained.
