@@ -28,3 +28,21 @@ D:/BioLens-Verification-Archive/audits/f1af134-cpu-prepare-53896d6495604c468a639
 Independent typed readiness audit template adapted for actual699/175/17assets;
 execution waits terminal preparation and exact prepared pin. Strict gate is not
 part of diagnostic approval; latest quiet failure remains authoritative.
+
+Preparation13226 TERMINAL0 prepared57d6c0ef4c56e674e62913c84a12de8ffaf2489909189b65289a1f50a3ff5ac9.
+Independent typed audit34673 TERMINAL0 PASS626raw/filteredGit17assets699/175/
+native1/CPUonlyother7OFF/diagnosticOnlytrue/strictAcceptancefalse/deps/manifests/
+owned0/envrestored/read11370161. Exact audit:
+D:/BioLens-Verification-Archive/audits/f1af134-cpu-prepared-audit-ab408e584b264afcad868c28c09a170c/audit.log
+Both active reviewers explicitly quiet-held; root no other workspace work during
+capture. Original9437 TERMINAL1 rejected All40 trusted uncensored observations.
+D:/BioLens-Verification-Archive/audits/f1af134-cpu-go-02b2da8982264bcb8cd9acb750b2e32b/capture.log
+Exact missing Event Timing:Studio-click-3, trustedclick/visibleVerifiedtrue but
+censored-candidate/entries[]/durationnull. All40 completed;39observed,keyboard20
+all observed,Studio docks9/10. No fabricated duration or complete40 certification.
+Nativejob0/16.4933916s/timedOutfalse/owned0/callerTempTmpUnchangedtrue;
+errors[]/unexpected[]/protocolFailures[]. Rootenv restored, holds released.
+Raw CPU attachment retained (575012base64chars); no CPUvalidation artifact,
+strict gate or quietvalidation emitted. No reroll or validator weakening.
+Any later observed-keyboard offline analysis must separately record incomplete
+coverage and remain lead-only, never replacement40/strict acceptance.
