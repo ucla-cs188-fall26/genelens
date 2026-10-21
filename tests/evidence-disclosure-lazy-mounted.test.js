@@ -5,12 +5,24 @@ import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
 import {transform} from 'esbuild';
 
 // Mount the ACTUAL component and every React child (including future lazy
 // children/hooks). Only native DOM hosts are replaced for this no-browser root.
 // No component-return capture which could skip evaluating inspector children.
 const require=createRequire(import.meta.url),hosts=new Set();
+const serializationOwners=new WeakMap(),jsonMarker='__evidenceDisclosureJSON';
+// Delegates native JSON unchanged, but observes only calls made by the actual
+// compiled EvidenceStatus module. Renderer diagnostics can stringify props too;
+// they must not be mistaken for source inspector work.
+globalThis[jsonMarker]={stringify(value,...args){
+ const metadata=value&&typeof value==='object'&&!Array.isArray(value)?serializationOwners.get(value.vcfDataset):null;
+ const records=Array.isArray(value)?serializationOwners.get(value[0]?.original):null;
+ if(metadata)metadata.counts.metadata++;
+ if(records)records.counts.records++;
+ return JSON.stringify(value,...args);
+}};
 function Host({tag,...props}){
  const ref=useRef(null);if(!ref.current)ref.current={tag,open:!!props.open};
  const node=ref.current;node.props=props;if(props.open!==undefined)node.open=!!props.open;
@@ -20,13 +32,16 @@ function Host({tag,...props}){
 function create(type,props,...children){return React.createElement(typeof type==='string'?Host:type,typeof type==='string'?{...props,tag:type}:props,...children);}
 const marker='__evidenceDisclosureHost';
 globalThis[marker]=create;
-const url=new URL('../src/EvidenceStatus.jsx',import.meta.url);
+// Root may select a retained ORIGINAL source for the counter baseline control.
+// This affects only source reading/relative import resolution, not expectations.
+const url=process.env.BIOLENS_DISCLOSURE_SOURCE_FILE?pathToFileURL(resolve(process.env.BIOLENS_DISCLOSURE_SOURCE_FILE)):new URL('../src/EvidenceStatus.jsx',import.meta.url);
 let source=await readFile(url,'utf8');
 source=source.replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,url).href:pathToFileURL(require.resolve(specifier)).href)}`);
-source+=`\nconst create=globalThis.${marker};`;
+source+=`\nconst create=globalThis.${marker};const JSON=globalThis.${jsonMarker};`;
 const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'create'});
 const {default:EvidenceStatus}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 delete globalThis[marker];
+delete globalThis[jsonMarker];
 const text=value=>typeof value==='string'||typeof value==='number'?String(value):Array.isArray(value)?value.map(text).join(''):React.isValidElement(value)?text(value.props.children):'';
 const summary=node=>React.Children.toArray(node.props.children).filter(React.isValidElement).find(child=>child.type===Host&&child.props.tag==='summary');
 const detail=label=>{const found=[...hosts].filter(node=>node.tag==='details'&&text(summary(node))===label);assert.equal(found.length,1,`One real disclosure ${label}`);return found[0];};
@@ -35,10 +50,10 @@ const preTexts=()=>[...hosts].filter(node=>node.tag==='pre').map(node=>text(node
 function fixture(id='A'){
  const counts={metadata:0,records:0};
  const chunks=['inert bounded source '+id];
- Object.defineProperty(chunks,'toJSON',{value:()=>{counts.metadata++;return [...chunks];},enumerable:false});
  const original={literal:'original variant '+id};
- Object.defineProperty(original,'toJSON',{value:()=>{counts.records++;return {literal:original.literal};},enumerable:false});
- return {counts,track:{id:'same-source',label:'Source '+id,source:'User VCF import',type:'vcf',kind:'custom',status:'failed',error:'Controlled failure '+id,vcfDataset:{sourceSha256:id.repeat(64),sourceChunks:chunks},features:[{id:'record-'+id,anchor:{assembly:'hg38',contig:'chr1',start0:4,end0:5},details:original}]}};
+ const dataset={sourceSha256:id.repeat(64),sourceChunks:chunks};
+ serializationOwners.set(dataset,{counts,id});serializationOwners.set(original,{counts,id});
+ return {counts,track:{id:'same-source',label:'Source '+id,source:'User VCF import',type:'vcf',kind:'custom',status:'failed',error:'Controlled failure '+id,vcfDataset:dataset,features:[{id:'record-'+id,anchor:{assembly:'hg38',contig:'chr1',start0:4,end0:5},details:original}]}};
 }
 async function mounted(body){
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;

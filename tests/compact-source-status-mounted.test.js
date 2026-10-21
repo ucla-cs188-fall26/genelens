@@ -11,6 +11,7 @@ import {createImportContext,sourceScopedImportedTracks,projectImportedTracks} fr
 import {materializeVcfRegion} from '../shared/vcf-materialization.js';
 import {projectEvidenceData} from '../shared/automatic-presentation.js';
 import {initialState} from '../shared/model.js';
+import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 
 const require=createRequire(import.meta.url);
 const scope={genome:'hg38',chrom:'chr1',start:0,end:60};
@@ -53,7 +54,8 @@ for(const position of [11,1001])test(`actual hook projection and EvidenceStatus 
  const prior=Object.fromEntries(['__compactStatus','IS_REACT_ACT_ENVIRONMENT'].map(key=>[key,globalThis[key]]));
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  globalThis.__compactStatus={work:(_operation,payload)=>new Promise((resolve,reject)=>pending.push({payload,resolve,reject}))};
- let root,current,tree,props={owner:'status-owner'};
+ const native=createMountedNativeHost(),tree={get children(){return native.snapshot().children;}};
+ let root,current,props={owner:'status-owner'};
  try{
   const hookURL=new URL('../src/use-compact-vcf-tracks.js',import.meta.url);
   let hook=await readFile(hookURL,'utf8');
@@ -65,7 +67,8 @@ for(const position of [11,1001])test(`actual hook projection and EvidenceStatus 
   const statusURL=new URL('../src/EvidenceStatus.jsx',import.meta.url);
   let source=await readFile(statusURL,'utf8');
   source=source.replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,statusURL).href:pathToFileURL(require.resolve(specifier)).href)}`);
-  source+='\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}';
+  globalThis.__compactStatus.capture=native.create;
+  source+='\nconst capture=globalThis.__compactStatus.capture;';
   const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'});
   const {default:EvidenceStatus}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#status-ui-'+(++serial));
   const state={...initialState(),...scope,sequence:'A'.repeat(60),reference:'A'.repeat(60),tracks:[track]};
@@ -73,7 +76,7 @@ for(const position of [11,1001])test(`actual hook projection and EvidenceStatus 
   function Mounted(){
    const compact=useCompactVcfTracks(tracks,range,props.owner,overlays);
    const data=projectEvidenceData({sourceData:state,state,historyIndex:null,draftPending:false,workspaceId:props.owner,analyses:[],evidenceTracks:compact.tracks,hasEvidenceIntent:true},null);
-   current={compact,data};tree=EvidenceStatus({tracks:data.tracks,onRetry:id=>retried.push(id)});return null;
+   current={compact,data};return React.createElement(EvidenceStatus,{tracks:data.tracks,onRetry:id=>retried.push(id)});
   }
   const canvas={width:20,height:20};root=createRoot(canvas);
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
@@ -94,6 +97,6 @@ for(const position of [11,1001])test(`actual hook projection and EvidenceStatus 
   assert.equal(all(tree,node=>node.type==='button'&&text(node)==='Retry this source').length,0);
   assert.match(text(tree),/Controlled compact source · ready/);assert.deepEqual(track,snapshot);
  }finally{
-  try{if(root)await act(async()=>root.unmount());}finally{for(const [key,value] of Object.entries(prior)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
+  try{if(root)await act(async()=>root.unmount());assert.equal(native.size,0);}finally{for(const [key,value] of Object.entries(prior)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
  }
 });

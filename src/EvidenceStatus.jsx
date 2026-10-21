@@ -1,4 +1,4 @@
-import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {isSignalTrack} from './track-projection.js';
 import {signalScaleGroups,validateSharedSignalScale} from '../shared/shared-signal-scale.js';
 import {evidenceDisplayStatus} from '../shared/evidence-display-status.js';
@@ -56,14 +56,20 @@ export function SharedScaleControl({group,onSharedScale}){
     {error&&<p role="alert">{error}</p>}
   </fieldset>;
 }
-export default function EvidenceStatus({tracks,onRetry,onCancel,onScale,onSharedScale,readOnly=false}){
-  if(readOnly){onScale=undefined;onSharedScale=undefined;}
-  return <details><summary>Evidence sources and coverage ({tracks.length})</summary>
-    {readOnly&&tracks.some(isSignalTrack)&&<p role="status">Signal scales are read-only in this workspace. Create an editable copy to change individual or shared scale locks; evidence inspection and retrieval remain available.</p>}
-    <button onClick={onRetry}>Retry enabled evidence</button>
-    {onCancel&&<><button onClick={()=>onCancel()}>Stop evidence retrieval</button><small>Stops this view's pending retrieval and further publication, not shared server work already issued. Enabled sources and loaded evidence remain. Retry resumes retrieval.</small></>}
-    {onSharedScale&&<details><summary>Shared scales for comparable signal tracks</summary><p>Only identical declared units are grouped. Unknown or arbitrary units never establish comparability.</p>{signalScaleGroups(tracks.filter(isSignalTrack)).map(group=><SharedScaleControl key={group.units} group={group} onSharedScale={onSharedScale}/>)}</details>}
-    {tracks.map(track=><details key={track.id}><summary>{track.label||track.id} · {evidenceDisplayStatus(track)}</summary>
+// Only bounded source identity metadata participates in presentation ownership.
+// Never serialize the source itself merely to decide whether to inspect it.
+function disclosureSourceIdentity(track){
+  const text=value=>typeof value==='string'?value.slice(0,1024):null;
+  return JSON.stringify([track.id,track.source,track.sourceVersion,track.assembly,track.contig,track.chrom,track.hubUrl,track.importDataset?.id,track.vcfDataset?.sourceSha256,track.vcfDataset?.parserVersion,track.vcfDataset?.context?.workspaceId,track.vcfDataset?.context?.textHash].map(text));
+}
+function EvidenceJsonDisclosure({label,track,records=false,active}){
+  const [open,setOpen]=useState(false);
+  const value=useMemo(()=>active&&open?JSON.stringify(records?track.features.slice(0,100).map(feature=>({id:feature.id,anchor:feature.anchor,measurement:feature.measurement,original:feature.details})):{...track,features:undefined},null,2):null,[active,open,track,records]);
+  return <details onToggle={event=>{if(event.target===event.currentTarget)setOpen(event.currentTarget.open);}}><summary>{label}</summary>{value!==null&&<pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{value}</pre>}</details>;
+}
+function EvidenceSourceStatus({track,active,onRetry,onCancel,onScale}){
+  const [open,setOpen]=useState(false);
+  return <details onToggle={event=>{if(event.target===event.currentTarget)setOpen(event.currentTarget.open);}}><summary>{track.label||track.id} · {evidenceDisplayStatus(track)}</summary>
       <p>{track.source||'Source unspecified'} · {track.type||'Schema unspecified'} · Units: {track.units||track.metadata?.units||'unspecified'}</p>
       {compactEmptyQueryMessage(track)&&<p role="status">{compactEmptyQueryMessage(track)}</p>}
       {track.fetchedAt&&<small>Retrieved {track.fetchedAt}; displayed {track.displayedAt||track.fetchedAt}</small>}
@@ -77,9 +83,19 @@ export default function EvidenceStatus({tracks,onRetry,onCancel,onScale,onShared
         <table><thead><tr><th>Reference interval (0-based)</th><th>Records</th><th>Observed bases</th><th>Value</th><th>Range</th></tr></thead><tbody>{track.summary.bins.map(bin=><tr key={bin.start}><td>{bin.start}–{bin.end}</td><td>{bin.recordCount}</td><td>{bin.coveredBases} / {bin.end-bin.start}</td><td>{bin.value===null?'unavailable':bin.value}</td><td>{bin.minimum??'—'} to {bin.maximum??'—'}</td></tr>)}</tbody></table>
       </details>}
       {track.completeness?.tiles&&<details><summary>Tile coverage and recovery</summary><ul>{track.completeness.tiles.map(tile=><li key={tile.start}>{tile.start}–{tile.end}: {tile.status}{tile.error?` — ${tile.error}`:''}</li>)}</ul></details>}
-      {!!track.features?.length&&<details><summary>Original source record inspector (first 100; zoom to inspect others)</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(track.features.slice(0,100).map(feature=>({id:feature.id,anchor:feature.anchor,measurement:feature.measurement,original:feature.details})),null,2)}</pre></details>}
+      {!!track.features?.length&&<EvidenceJsonDisclosure label="Original source record inspector (first 100; zoom to inspect others)" track={track} records active={active&&open}/>}
       {isSignalTrack(track)&&onScale&&<ScaleControl track={track} onScale={scale=>onScale(track,scale)}/>}
-      <details><summary>Source metadata and completeness</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify({...track,features:undefined},null,2)}</pre></details>
-    </details>)}
+      <EvidenceJsonDisclosure label="Source metadata and completeness" track={track} active={active&&open}/>
+    </details>;
+}
+export default function EvidenceStatus({tracks,onRetry,onCancel,onScale,onSharedScale,readOnly=false}){
+  const [open,setOpen]=useState(false);
+  if(readOnly){onScale=undefined;onSharedScale=undefined;}
+  return <details onToggle={event=>{if(event.target===event.currentTarget)setOpen(event.currentTarget.open);}}><summary>Evidence sources and coverage ({tracks.length})</summary>
+    {readOnly&&tracks.some(isSignalTrack)&&<p role="status">Signal scales are read-only in this workspace. Create an editable copy to change individual or shared scale locks; evidence inspection and retrieval remain available.</p>}
+    <button onClick={onRetry}>Retry enabled evidence</button>
+    {onCancel&&<><button onClick={()=>onCancel()}>Stop evidence retrieval</button><small>Stops this view's pending retrieval and further publication, not shared server work already issued. Enabled sources and loaded evidence remain. Retry resumes retrieval.</small></>}
+    {onSharedScale&&<details><summary>Shared scales for comparable signal tracks</summary><p>Only identical declared units are grouped. Unknown or arbitrary units never establish comparability.</p>{signalScaleGroups(tracks.filter(isSignalTrack)).map(group=><SharedScaleControl key={group.units} group={group} onSharedScale={onSharedScale}/>)}</details>}
+    {tracks.map(track=><EvidenceSourceStatus key={disclosureSourceIdentity(track)} track={track} active={open} onRetry={onRetry} onCancel={onCancel} onScale={onScale}/>)}
   </details>;
 }
