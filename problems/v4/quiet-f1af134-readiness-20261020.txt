@@ -1,0 +1,21 @@
+New original strict-native40 readiness -- not execution/acceptance
+
+Frozenf1af13492e8d81167bc89536440a2a8b70d52f36 production differs from
+faileda7: source-proven catalog memo plus compact lifecycle/disclosure and AF
+lookup intent fixes. Independent reviewer accepted eligibility for ONE new
+strict evaluation after selected73 final integrity/functional/cleanup PASS.
+No first-key speedup/causal claim; olda7 keyboard64/upper68FAIL retained.
+
+Original native fixture/config/strictgate diff a7-to-f1af EXIT0. Candidate
+production+unit closure matches14b6c5f EXIT0,2611unitPASS; candidatebuild10.26s,
+actual full699/175 discovery and selected73PASS finalaudit retained separately.
+Existing build rawSHA cff025ccb78a80d85955af4210d5c34ebf76692ee0205c5e4ae61b8e937e2afb;
+full discoverySHA f7dfe65fbd92ba8ba0110614a45832c46a0a6bfbe6ac3f7b03553843ae969c21.
+
+Metadata-only publisher33282 LIVE; no browser/preparation launched:
+D:/BioLens-Verification-Archive/audits/f1af134-quiet-metadata-bc0ba32225f4431bba952e3d90a3adf3/publisher.log
+Fresh intended inputs native-quiet-f1af134-authority-inputs-v1 on D archive.
+Need terminal metadata, pinned prepare, independent full readiness audit and ALL
+active reviewers' explicit quiet hold before original capture. Workload40,
+first samples, no warmup, strict thresholds, no retries and all8OFF unchanged.
+No CPU diagnostic flag requested. Fullsuite storage/user direction separate.
