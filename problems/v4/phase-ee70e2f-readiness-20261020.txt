@@ -29,3 +29,10 @@ No capture authority follows from this metadata publication alone.
 Unchanged1000/type caps; incomplete/overflowed capture must remain rejected.
 No source/App/fixture/collector change, no strictgate/quietvalidation output,
 no exclusiveCPU/wholeDOMcommit/GPU/presentation/scientific acceptance claim.
+
+Independent reviewer read actual complete plan/inventory and accepted PREP-only
+scope. Original preparation9360 started and last tool poll confirms LIVE;
+no measurement launched. Prospective preparation log:
+D:/BioLens-Verification-Archive/audits/ee70e2f-phase-prepare-12f1d49444bf41e6b5d4265bcb8dcce0/prepare.log
+Await terminal preparation and independent pinned readiness audit. Do not
+restart on observation timeout or infer readiness from this LIVE checkpoint.
