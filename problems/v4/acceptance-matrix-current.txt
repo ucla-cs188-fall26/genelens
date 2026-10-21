@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+AlphaFold manual lookup repair14b6c5f integrated normal60cac88; exact source/test
+closure comparison EXIT0. Candidate2611unitPASS78205.1055ms/build10.33s;
+focused17PASS423.6551ms includes original stale-result/error/ABA, hit/alignment,
+busy-owner and actual remount regression. Both independent reviews accepted.
+Normal integrated64860 LIVE; browser2case/expanded73profile being authored,
+no browser/live-provider acceptance yet. Original failures retained separately.
 Independent UI/source reviews confirmed existing AUT19/AUT22 AlphaFold manual
 accession race: editing input does not retire pending lookup generation, so an
 old response can appear under the new accession. Regression-first repair OPEN
