@@ -33,7 +33,16 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
-Newest implementationbfafb25: static scene-window caption memo preserves
+Newest implementationc0d8156: stationary contextual tooltip follows scoped
+scene/dock/inspector/tooltip resize; retired callbacks inert. SAME original
+baseline0PASS3FAIL; fixed16focusedPASS, candidate5758236 full2624PASS/buildEXIT0,
+integrated exact app/test/config closure and normal16focusedPASS. See tooltip-
+layout-fix-verification-20261021.txt. Explicit two-layout browser test unrun;
+no current native/performance/full-suite acceptance. v4.4 clarifies original
+contextual readability, never weakens scope/targets. Prior evidence below does
+NOT certify this newer tooltip behavior.
+
+Prior implementationbfafb25: static scene-window caption memo preserves
 display inputs/context/portal/frame behavior while skipping unchanged native
 HTML-root submissions on held draft/model ACK. SAMEtest original1PASS1FAIL,
 candidate7focusedPASS; successor7c8cbe4 full2621PASS/defaultbuildEXIT0, complete

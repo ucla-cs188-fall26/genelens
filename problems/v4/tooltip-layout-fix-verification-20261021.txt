@@ -1,0 +1,34 @@
+Tooltip stationary layout repair -- source/mounted/full unit/build evidence
+
+Frozen candidate575823661a2a73921e7ee7116040af4aa5e01dc2, isolated
+problems/v4/tooltip-layout-continuity. Root read complete one-fileproduction
+diff and SAME baseline tests45e458a; independent UI reviewer accepts source.
+Scoped ResizeObserver(scene,tooltip,current popup-root dock+inspector), oneRAF
+batch/nullsentinel and retired guard; initial synchronous placement unchanged.
+Cleanup retires before cancelling/disconnecting/removing listeners. No broad
+mutation observer/polling/frame forcing/scientific/navigation/focus changes.
+Exact text/styles/feature/gates/dependencies preserved. Embedded root excludes
+background document panels. Same-ref.current target replacement not certified.
+
+Original unchanged-source baseline0PASS3FAIL366.706ms retained separately:
+tooltip-layout-baseline-verification-20261021.txt. SAME three tests untouched.
+Fixed focused16PASS328.4947ms, fresh D TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/tooltip-fixed-focused-a66177cc429e4fa4a5a149932ba6f762/test.log
+Root provisioned candidate node_modules junction to existing physical root
+dependencies before full run, no install/download/dependency change.
+Full60496 TERMINAL0:2624PASS36170.4302ms, zero fail/skip/cancel/todo;
+default productionbuildEXIT0/10.91s:
+D:/BioLens-Verification-Archive/audits/tooltip-full-build-3faf3559ff304c13ab67175e03556993/{test,build}.log
+Retained dist in same directory; fresh D TEMP/TMP and both diagnostic build
+flags restored. No competing browser/test workload during these executions.
+
+Integrated normalc0d8156, exact entire app/test/config closure matches5758236;
+only test+production commits cherry-picked, no overlap with user dirt.
+Normal integrated16focusedPASS295.0602ms:
+D:/BioLens-Verification-Archive/audits/tooltip-integrated-focused-470940045c26479b9898a0a6efa806b1/test.log
+Both branches pushed. No separate normal full/build claim.
+Narrow v4.4 stationary-context clarification reviewed/promoted separately;
+all original requirements/targets/gates preserved. Explicit two-layout native
+browser regression is being authored, not executed at this entry.
+Older captionbrowser82 PASS does not certify this newer tooltip boundary.
+No strict-native latency, full699, human/device/science/provider acceptance.
