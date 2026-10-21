@@ -33,9 +33,10 @@ assembly_exception: region intervals,orientation and HAP/PAR/PATCH_FIX/PATCH_NOV
 meta: species_id,meta_key,meta_value (structure only, no metadata rows fetched).
 
 Directory lists assembly.txt.gz (~2.2M),assembly_exception.txt.gz (~4.8K),
-meta.txt.gz (~3.9K); manifest has corresponding entries. NONE of these data
-tables were downloaded, nor coord_system/seq_region rows, mapping/chain media,
-reference bases, alignments or genotypes. No cohort intake/join/training.
+meta.txt.gz (~3.9K); manifest has corresponding entries. At this initial
+schema-only step none of these rows were retrieved; see subsequent limited
+metadata-only follow-up below. No mapping/chain media, reference bases,
+alignments or genotypes. No cohort intake/join/training.
 
 What changed: exact release-specific schema bytes and manifest are now observed;
 the earlier cache-miss is no longer the only evidence for these resources.
@@ -46,3 +47,31 @@ The schema contains no per-row mapping-producer/rights field in assembly.
 UCSC-chain license HOLD is unchanged; this is not an accepted workaround.
 Frozen23770marker order, donor independence, TRAIN/CAL/TEST and calibration
 requirements remain untouched. No ancestry percentages or gate closure claimed.
+
+Subsequent bounded metadata-only follow-up (same retained audit directory)
+Exact directory-listed coord_system.txt.gz and meta.txt.gz retrieved over
+standard HTTPS, cap65536bytes/deadline25s each, separate headers retained;
+in-memory expansion cap262144characters each. No SQL/database execution.
+coord_system compressed296bytes / expanded309characters; rawSHA256
+5e7fa395fa3c922a403b23be2aebef9778fcb11c798c723fc1fbb60933ceeea4.
+meta compressed3988bytes retained with rawSHA256
+962db4bfc825ce48d6cb4867e7f59072fc5887c4c8095cdeba70d6981e0b1bf2;
+expanded13911characters. These are coordinate-system labels and key/value
+metadata, NOT interval mapping rows or reference/genotype payloads.
+Observed compressed BSD sums24947/1block and23189/4blocks respectively match
+the retained publisher manifest (legacy integrity check, not rights/signature).
+
+Observed coordinate-system rows explicitly include chromosome GRCh37 (id2,
+default) and chromosome GRCh38 (id10004, nondefault), not just inferred names.
+Observed metadata: schema_version116/schema_typecore; assembly.defaultGRCh37;
+assembly.nameGRCh37.p13; assembly.accessionGCA_000001405.14;
+meta_id2302 assembly.mapping chromosome:GRCh37#chromosome:GRCh38;
+meta_id2311 liftover.mapping chromosome:GRCh37#chromosome:GRCh38.
+Thus this release archive DECLARES a37/38 mapping path. This narrows the earlier
+DDL-only uncertainty but does not prove actual row coverage/reciprocal semantics.
+annotation.provider_nameEnsembl is NOT mapping-producer evidence;
+assembly.provider_name and assembly.provider_url have empty values. No specific
+mapping-source/license/third-party rights declaration was established by these
+metadata. No seq_region or assembly interval rows, reference bases, held chain,
+mapping API job or cohort acquisition performed. The UCSC license HOLD and all
+mapping/allele/independence/calibration requirements remain unchanged.
