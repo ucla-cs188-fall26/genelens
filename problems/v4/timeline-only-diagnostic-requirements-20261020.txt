@@ -43,3 +43,13 @@ crossmode plans/prepared/flags, conflicting diagnostics, missing/duplicate/
 out-of-order/nonfinite/out-of-window marks, partial/loss/cap/attachment errors.
 Source review and root-run tests before any metadata/preparation/capture; all
 active reviewer quiet ACKs required before one original diagnostic measurement.
+
+Source-refined clock plan (prospective, not captured evidence): use exact122
+unique original marks on one pid/tid. Final verified mark and workload-end mark
+can be bounded above by calibrationAfter click startTime because unchanged
+fixture starts that calibration after timeline.stop. Workload-begin lowerbound
+is calibrationBefore processingEnd; first operation.began is its upperbound.
+Intersect genuine causal intervals for trace-minus-browser offset; serialized
+mark detail need not be assumed simultaneous or even used. Parallel reviewer
+checking these bounds. Existing analyze-interaction-timeline.mjs uses a median
+point offset; do not reuse that as authority for new uncertainty-bounded analysis.
