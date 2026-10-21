@@ -49,3 +49,13 @@ D:/BioLens-Verification-Archive/audits/ee70e2f-publisher-guards-152496ad55dd4510
 Output/capture still absent before corrected metadata-only publication4810 LIVE:
 D:/BioLens-Verification-Archive/audits/ee70e2f-quiet-metadata-v2-604e755944f54b35abbdb75c39a8967f/publisher.log
 Fresh separate execution log; original failed metadata attempt retained.
+
+Corrected metadata4810 TERMINAL0 metadataOnlytrue/browserLaunchedfalse/
+executionAuthorizedfalse. Actual planSHA
+6182540b9a7d7cbf70ff4109976d2416d88e3046c88da6ab9b2780886803701e;
+inventorySHAe0b8517faf5e462d91528d99286c7cc9cde6aadc7ad7500ba9e54f9d4fc4249d.
+Original PREPONLY78802 now LIVE, no measurement launched:
+D:/BioLens-Verification-Archive/audits/ee70e2f-quiet-prepare-fa92b3e51b5a494584ff730f6526b874/prepare.log
+Must observe terminal then independently audit pinned source/dist/dependencies/
+discovery/history/cleanup/environment. Both reviewers source-only; quiet holds
+not requested yet. Earlier strict failure and all samples remain retained.
