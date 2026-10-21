@@ -1,0 +1,32 @@
+Static scene caption candidate -- bounded source/functional proof, not latency
+
+Frozen8f6820b75ade078cc8dc40baf09b25ca7251c8b5, isolated worktree
+problems/v4/static-scene-caption, based on normalc3408ca.
+Root read complete production diff and both changed/new test files.
+Only static window caption extracted into React.memo leaf; primitive displayed
+inputs and portal.current identity invalidate naturally, no custom comparator.
+Actual Html still consumes canonical context and retains Drei frame hooks.
+No geometry, science, draft, ownership, camera or forced-frame implementation
+change. Boundary assertion migration only adds canonical HtmlPortalContext.
+
+Root focused7 PASS852.5946ms, including actual Molecule/real installed Drei
+Html layout effect and useFrame; native DOM output boundary adapted, not Html:
+D:/BioLens-Verification-Archive/audits/static-caption-focused-8309135954674ae2af476bdf7264e6b3/test.log
+Model ACK and projected held-draft changes preserve caption submission count;
+all displayed modes/theme/strand, camera frame positioning, same-ref portal
+target changes, context replacement, remount and cleanup covered.
+
+SAME new tests against unchanged originalc3408ca implementation:1PASS1FAIL,
+failure specifically unchanged held-draft native root submission3 versus2:
+D:/BioLens-Verification-Archive/audits/static-caption-original-exact-negative-7004e374080541338252ea76450f3973/test.log
+New test Gitblob matches candidate exactly498dbb298ad92bc5c76f110f8aa0520aec9a93e3.
+Separate original-proof worktree retained under problems/v4. Initial copy via
+PowerShell default encoding corrupted Unicode expected strings and failed both
+tests; NOT a redundancy proof. That attempt remains retained separately:
+D:/BioLens-Verification-Archive/audits/static-caption-original-negative-718e33cf04a942ea8e56568a152f30dc/test.log
+Corrected UTF8 copy and exact Gitblob comparison preceded the valid negative.
+Fresh D TEMP/TMP restored for all terminal focused/negative executions.
+
+Full unit/build original session48142 is still live at this entry; no result
+claimed. No browser regression, strict native capture, speedup, dominant cause
+or release acceptance yet. Candidate not integrated into normal application.
