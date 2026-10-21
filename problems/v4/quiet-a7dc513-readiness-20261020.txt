@@ -30,3 +30,18 @@ dependencies/manifests,discoveryowned0/callerTEMPrestored; read11313094bytes.
 D:/BioLens-Verification-Archive/audits/a7dc513-quiet-prepared-audit-v3-11b334d81a9446c19c8a4ce6972951f7/audit.log
 All root runtimejobs terminal; both active reviewers asked explicit quiet hold.
 No capture result claimed. Actual one-shot waits for both acknowledgments.
+
+Both reviewers explicitly acknowledged WAIT/MESSAGE-ONLY; root ran no parallel
+workspace work during one original capture. Quiet53103 TERMINAL1, holds released.
+D:/BioLens-Verification-Archive/audits/a7dc513-quiet-go-cbd028c37c8648b192a7a3eb983c4af0/capture.log
+Native functional40PASS; all four10-operation buckets completed/observed10.
+Strict original gateFAIL: Studio keys64ms/upper68,Immersivekeys64/upper68;
+both dock buckets24ms (upper28). First keys64 in both layouts retained.
+errors[]/unexpected[]/protocolFailures[]. Actual IrisXe ANGLED3D11/Chrome156,
+1440x1000dpr1/20cores16GB; no CPU diagnostic. Functionaljobexit0/13.4503197s,
+strictgateexit1/0.0876847s; both timedOutfalse/ownedJobAfterCleanup0/
+callerTempTmpUnchangedtrue. Rootfinally restored TEMP/TMP,3114clear.
+No quiet-validation artifact is emitted on failed gate; original rejection and
+terminal receipts retained. This is latest actual native failure; NO unchanged
+source retry, warmup, dropped first sample or weakened strict threshold allowed.
+Selected69/unit/build PASS does not close native,proxy,full695 or other gates.
