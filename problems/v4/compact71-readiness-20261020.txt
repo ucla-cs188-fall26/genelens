@@ -53,3 +53,14 @@ and UX reviews accepted; six actual targeted tests PASS484.9924ms, no skips.
 D:/BioLens-Verification-Archive/audits/compact-empty-focused-0820cb70d2ff4bc0ab82b6e42d28823f/test.log
 Full unit/build successor launched separately after GO and audit terminal;
 outcome PENDING. No historical corpus or gate was relabeled.
+
+Empty-query full45557 TERMINAL0:2601PASS0FAIL72901.4067ms, two workers,
+skipped/cancelled/todo0; productionbuildPASS10.66s.
+D:/BioLens-Verification-Archive/node/compact-empty-full-21c301803981457b9c7a4d2ed779de5c/test.log
+Same directory build.log. Native browser71 above remains ba826e3 evidence;
+it does not certify later a04e2c7 production rendering.
+Ordered scoped integration now normal7b137b0; duplicate already-integrated
+profile commit was excluded. Exact application/test/public/package/config
+closure comparison against a04e2c7 EXIT0; unrelated workspace dirt preserved.
+Normal integrated fullunit/build7989 LIVE, outcome PENDING:
+D:/BioLens-Verification-Archive/node/compact-integrated-full-e11c7255e0134d129d938ab8f2c8489c

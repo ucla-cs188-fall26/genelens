@@ -5,6 +5,20 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Normal integrated7b137b0 now includes catalog memo/compact single-owner retry,
+status/membership and original-query disclosure. Exact application/test closure
+matches frozena04e2c7 EXIT0. Candidate full45557 TERMINAL0:2601PASS0FAIL
+72901.4067ms/build10.66s; normal integrated full7989 LIVE, not yet verified.
+Browser71 below remains evidence for earlierba826e3, not a04 rendering changes.
+Combinedba826e3 original focusedGO16932 TERMINAL0:71PASS270917.41000000003ms,
+no retries/skips/flaky/unexpected. Independent final audit PASS2758sources/
+17assets/all71identities-singleattempts/traceCRCs/functional/launcher/cleanup;
+remainingPortListeners0, environment restored. This closes the selected
+compact recovery functional run, NOT full697 or strict native performance.
+See compact71-readiness-20261020.txt for retained exact audit/log/plan.
+Separate original-query disclosure a04e2c7 frozen/pushed; source+UX reviewers
+accepted bounded nonclaims; six focused tests PASS484.9924ms. Full45557 live;
+no browser proof for this later source yet. Normal integration still pending.
 Latest actual quietnativea7dc513 original53103 TERMINAL1:40functionalPASS,
 STRICTkeyboardFAIL Studio64/upper68 and Immersive64/upper68ms; both docks
 24/upper28PASS. Firstsamples retained; no unchanged-source reroll. Nativejob
