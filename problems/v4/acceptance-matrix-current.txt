@@ -324,7 +324,7 @@ Both layouts pass every applicable exit; science refresh never precedes identity
 
 FULL CURRENT remains storage-held; root must obtain adequate declared workspace
 or user-directed capacity, fresh original699/175 capture+independent full audit.
-Retained failures are not removed or renamed to pass; selected73 is not full699.
+Retained failures are not removed or renamed to pass; selected82 is not full699.
 AC42 unchanged: p95 visible acknowledgment<50ms; local short-edit feedback<100ms;
 >=95% frame intervals within33ms on declared minimum profile; aim60FPS where able.
 Declare device/browser/GPU/viewport/DPR/source hashes/layers/cache/network.

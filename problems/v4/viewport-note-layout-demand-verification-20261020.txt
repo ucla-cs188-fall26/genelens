@@ -71,10 +71,13 @@ D:/BioLens-Verification-Archive/audits/viewport-note-demand-integrated-669e762cf
 Candidate full unit/build evidence and normal focused execution are distinct
 scopes; no assertion that a second normal full suite/build ran.
 
-Browser verification still pending: exact existing73 plus full edge-note4,
+Browser selection: exact existing73 plus full edge-note4,
 freeform1 and gesture-cancellation4 files =82 across21 files, full699/175.
 Root initially miscounted gestures as3; author reported actual4, root confirmed
 all source declarations and approved82 without dropping a case. Separate new
-profile tooling is being reviewed; no browser outcome yet. Fresh performance,
+profile tooling subsequently verified. Original browser82 now TERMINAL0:82PASS,
+retries0, independent source/asset/identity/single-attempt/traceCRC audit PASS.
+See viewport-note82-b05c75b-readiness-20261020.txt for original logs and scope.
+Fresh performance,
 full699 storage, scientific/provider/device/human gates remain OPEN. This fix
 eliminates proved unnecessary hidden DOM measurement; no native speedup claimed.

@@ -1,0 +1,46 @@
+Fresh strict-native40 candidate readiness -- NOT measurement or acceptance
+
+Candidate b05c75bf417dfac1f2563faa67198e326a0b64d9, clean frozen checkout
+problems/v4/viewport-note-layout-demand. Real production AnnotationOverlay
+hidden-layout measurement/observer fix; source proof3PASS versus original3FAIL,
+full2619unitPASS/buildEXIT0, selected browser82 and independent final integrity
+auditPASS. Prior ee70 keyboard p9556/upper60 FAIL remains retained unchanged.
+This is changed measured source, not an unchanged-source reroll or speedup proof.
+
+Existing build receipt observed EXIT0/13.59s:
+D:/BioLens-Verification-Archive/audits/viewport-note-demand-provisioned-full-8e205323ed694507888664ce33fdd9ae/build.log
+rawSHA eb1de94a364944de6bed44cf866ebb2b78747ad7caa6a8dfcb74f98dc59112d8.
+Existing audited actual full699/175 discovery:
+D:/BioLens-Verification-Archive/captures/viewport-note82-b05c75b-v1/full-discovery.json
+rawSHA e0a8ada0d5818d9f20210c649de19ac52a018cda5b2c0aa63075d126e71fa477.
+Focused planSHA aa51f02b99f264151ea5c46092b45d8882684f4446fbf58debadeafaffc5988a.
+Assets index-Dm05HVOh.js/GenomeScene-DU4lJ7oD.js/import-worker-CXw7Ua1J.js.
+
+Existing generic publish-quiet-native-inputs.py already admits explicit frozen
+repository/commit/census/build receipt/discovery pins, inventory and fresh
+output; quiet mode is default. No new publisher wrapper or policy is required.
+Independent author review confirms all17dist bytes/hashes match focused plan,
+all5current/candidate launcher Git blobs identical (four uniform LF/CRLF raw
+representations differ only); measured-source diff ee70-to-b05 is ONLY actual
+AnnotationOverlay production change. Original fixture/config/gate unchanged.
+Need admitted metadata, original preparation, independent complete prepared
+readiness audit and explicit quiet holds from ALL running agents before GO.
+All8diagnosticsOFF/traceOFF/original40/firstsamples/retries0/deadlines/strictgate
+must remain unchanged. Fresh D TEMP/TMP and original terminal logs retained.
+D free1368399872bytes at readiness inspection; full699 storage HOLD separate.
+
+No current native speedup or numerical acceptance claimed. Scientific/provider/
+physical-device/human gates remain independent and OPEN.
+
+Root generic publisher pure17PASS/1.721s, fresh D TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/b05-quiet-publisher-pure-fc75d894cd4c4bf498f8d3194cf79428/test.log
+Original metadata96483 TERMINAL0 metadataOnlytrue/browserLaunchedfalse/
+executionAuthorizedfalse, actual plan read and reviewed by root:
+D:/BioLens-Verification-Archive/audits/b05-quiet-metadata-059253bcefe241d2bd2c3ce1acdbc6c5/publisher.log
+Output D:/BioLens-Verification-Archive/native-quiet-b05c75b-authority-inputs-v1/
+PlanSHA367f306bcff6e32e3d069be1ea0ee563343fa38badaa85f010f7ffd415de1420
+InventorySHAd6d590a7cb6cbabb1896eefb9aac3246690f86034f569579b7a957d33923e103
+
+Original PREPONLY33921 LIVE; discovery/preparation only, no native capture:
+D:/BioLens-Verification-Archive/audits/b05-quiet-prepare-f113ce9d39be4f949555bcaf0038ef90/prepare.log
+Must observe terminal and independently audit actual prepared pins before GO.
