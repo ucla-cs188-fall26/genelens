@@ -12,6 +12,7 @@ import {createImportContext} from '../shared/import-source-context.js';
 import {materializeVcfRegion} from '../shared/vcf-materialization.js';
 import {projectEvidenceData} from '../shared/automatic-presentation.js';
 import {initialState} from '../shared/model.js';
+import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 
 const require=createRequire(import.meta.url);
 const all=(node,predicate)=>!node||typeof node!=='object'?[]:[...(predicate(node)?[node]:[]),...(node.children||[]).flatMap(child=>all(child,predicate))];
@@ -25,8 +26,9 @@ for(const position of [11,1001])test(`actual EvidenceStatus retry recovers compa
  const source={id:'parent-compact-'+position,label:'Parent compact fixture',kind:'custom',type:'vcf',assembly:'hg38',source:'User VCF import',features:[],status:'ready',vcfDataset:dataset};
  const state={...initialState(),genome:'hg38',chrom:'chr1',start:0,end:60,sequence:'A'.repeat(60),reference:'A'.repeat(60),tracks:[source],trackIntents:[],overlays:{}};
  const snapshot=structuredClone(state),owner='parent-retry-'+position,location={genome:'hg38',chrom:'chr1',size:100000},view={center:30,span:60};
- const previous=Object.fromEntries(['Worker','fetch','setTimeout','clearTimeout','IS_REACT_ACT_ENVIRONMENT'].map(key=>[key,globalThis[key]]));
- const workers=[],timers=new Map(),network=[];let current,tree,root;
+ const previous=Object.fromEntries(['Worker','fetch','setTimeout','clearTimeout','IS_REACT_ACT_ENVIRONMENT','__compactParentNative'].map(key=>[key,globalThis[key]]));
+ const native=createMountedNativeHost(),tree={get children(){return native.snapshot().children;}};
+ const workers=[],timers=new Map(),network=[];let current,root;
  class ControlledWorker{
   constructor(){this.terminated=false;workers.push(this);}
   postMessage(message){this.message=message;}
@@ -39,13 +41,14 @@ for(const position of [11,1001])test(`actual EvidenceStatus retry recovers compa
   globalThis.clearTimeout=id=>timers.delete(id)||previous.clearTimeout(id);
   const url=new URL('../src/EvidenceStatus.jsx',import.meta.url);let sourceCode=await readFile(url,'utf8');
   sourceCode=sourceCode.replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,url).href:pathToFileURL(require.resolve(specifier)).href)}`);
-  sourceCode+='\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}';
+  globalThis.__compactParentNative=native.create;
+  sourceCode+='\nconst capture=globalThis.__compactParentNative;';
   const {code}=await transform(sourceCode,{loader:'jsx',format:'esm',jsxFactory:'capture'});
   const {default:EvidenceStatus}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#parent-status-'+(++serial));
   function Mounted(){
    const evidence=useEvidenceTracks(state,location,view,true,owner);
    const data=projectEvidenceData({sourceData:state,state,historyIndex:null,draftPending:false,workspaceId:owner,analyses:[],evidenceTracks:evidence.tracks,hasEvidenceIntent:evidence.hasIntent},null);
-   current={evidence,data};tree=EvidenceStatus({tracks:data.tracks,onRetry:evidence.retry,onCancel:evidence.cancel});return null;
+   current={evidence,data};return React.createElement(EvidenceStatus,{tracks:data.tracks,onRetry:evidence.retry,onCancel:evidence.cancel});
   }
   const canvas={width:20,height:20};root=createRoot(canvas);
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
@@ -66,7 +69,7 @@ for(const position of [11,1001])test(`actual EvidenceStatus retry recovers compa
   assert.equal(all(tree,node=>node.type==='button'&&text(node)==='Retry this source').length,0);
   assert.deepEqual(state,snapshot);assert.equal(network.length,0);assert.equal(workers.length,2);
  }finally{
-  try{if(root)await act(async()=>root.unmount());}finally{for(const [key,value] of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
+  try{if(root)await act(async()=>root.unmount());assert.equal(native.size,0);}finally{for(const [key,value] of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
  }
 });
 
