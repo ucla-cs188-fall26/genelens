@@ -1,0 +1,26 @@
+Scene diagnostic tooling verification, not capture or performance acceptance
+
+Root read all four files of isolated scene-original40-tooling candidate86290b8.
+Separate scene schema, approval and namespace; exact three insertion-only original
+fixture derivation, same workload/order/nativeGPU/compactACK/first samples.
+2048 startup-retained collector, pending/drop/invalid zero, four fixed labels.
+Original quiet validator reused only on local functional projection; exported
+report remains instrumented and is NOT eligible for quiet performance acceptance.
+No generic quiet launcher admission changes. Existing React tools unchanged.
+
+Root pure12 PASS/0.062s, child Node syntax EXIT0:
+D:/BioLens-Verification-Archive/audits/scene-tooling-pure-ec1790cd6279460884db94db7c103819/
+PowerShell displayed Python stderr dots as NativeCommandError; exit0 and OK.
+Fresh D TEMP/TMP restored. No browser, preparation, discovery or capture here.
+
+MAIN offline scene-call-attribution.mjs independently retains all input records
+and completion order; strict interior membership only, exact edges/crossing
+intervals ambiguous, outside/startup preserved. No sums/clipping/causality,
+exclusive CPU/GPU/reconciler/paint or latency acceptance. NOT capture admission.
+Reviewer caught same canonical sceneCallInstrumentation mismatch root corrected
+on full runner read; helper and fixtures aligned before latest pure run.
+Latest three pure tests PASS98.6761ms in same directory association.log.
+Additional canonical-field regression then verified separately:4 PASS68.7009ms,
+D:/BioLens-Verification-Archive/audits/scene-association-contract-fea9dcecf49d40b08495be7159175fd9/test.log
+Fresh D TEMP/TMP restored; no browser/capture in either pure test execution.
+No actual admitted scene workload association yet.
