@@ -5,6 +5,12 @@ Original chronological content is preserved in acceptance-matrix-history-2026100
 Detailed execution provenance: full-completion-ledger.txt and named reports/docs.
 
 Latest verified deltas (supersede earlier execution checkpoints below)
+Original af73 GO56279 TERMINAL0:73PASS271930.521ms, no retries/skips/flaky.
+Independent final auditPASS2770sources17assets/all73attempts+traceCRCs/
+functional/launcher/recordedcleanup;failures[]/reportErrors[],ports0/envrestored.
+Browser-only regressions integrated normal with exactf1af134 app/testclosure.
+Selected73 closes current compactdisclosure+AFmanual browser scope, not full699
+or strictnative/scientific/provider/device/human acceptance. See af-intent73 note.
 Prospective af-intent73-v1 frozenf1af134 original56279 now actualbrowser LIVE
 (pid18752 observed by launcher). Prep19404 TERMINAL0 actual699/175 selected73,
 2770sources/17assets/cleanup0; independent preflightPASS exact plan/source/
