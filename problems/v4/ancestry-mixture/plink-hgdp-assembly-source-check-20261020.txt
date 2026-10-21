@@ -1,0 +1,23 @@
+PLINK HGDP conversion metadata check -- 20 October 2026
+
+Read-only primary publisher documentation:
+https://www.cog-genomics.org/plink/2.0/resources
+Section Human Genome Diversity Project (HGDP) - CEPH Panel, notes.
+
+Both offered HGDP callsets explicitly declare alignment to GRCh38, 929
+samples and no first-degree relations. One includes autosomes/X/Y; the
+statistically phased alternative includes autosomes only. This source does
+NOT establish a direct GRCh37 alternative to the frozen 23770-marker panel.
+The page's hs37d5 reference-genome download elsewhere is not evidence that
+either HGDP callset uses that assembly. No genotype/reference download made.
+
+Consequences: this candidate does not bypass the assembly-mapping/license
+HOLD. The publisher's relationship statement is not a complete cross-cohort
+HGDP/SGDP donor crosswalk or a second-degree independence certificate. No new
+donor admission, marker substitution, split reshuffle, calibration or ancestry
+percentage is authorized or established. Existing exact two IGSR alias-row
+observations remain separate and do not make the full crosswalk complete.
+
+All original scientific acceptance requirements remain binding. This bounded
+negative source check closes only the question whether the PLINK resource
+page itself supplies a declared GRCh37 HGDP callset: it does not.
