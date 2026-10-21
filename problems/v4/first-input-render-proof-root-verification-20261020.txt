@@ -20,3 +20,18 @@ module memoization review (pending import is not necessarily an import cycle).
 Repair is test-only. A changed proof requires fresh root execution and review;
 the failed evidence remains retained. No production optimization authorized by
 this result, and all current acceptance gates remain unchanged.
+
+Changed-proof successor root execution: TERMINAL EXIT1, 5 cases / 4 PASS /
+1 FAIL, 1754.9385ms, no skips/cancelled/todos. Fresh D TEMP/TMP restored.
+Retained log:
+D:/BioLens-Verification-Archive/audits/first-input-render-proof-repair-7cc7927ddb7545d7a6761fe28b2e3d91/test.log
+
+Parser regression and shared-child/true-cycle graph regressions now pass,
+as does the native adapter lifecycle oracle. The chain reaches actual child
+rendering but fails because automatic-result-presentation-context.js returns
+React.createElement('details') outside the JSX-only native-host adapter.
+R3F correctly rejects that DOM tag as absent from the THREE namespace.
+This is another proof-host capability gap, not an application defect.
+Author assigned source-pinned handling of that real JS function child/native
+output while preserving its real context/hook identity; no stub permitted.
+No completed chain counts or performance inference from this attempt.
