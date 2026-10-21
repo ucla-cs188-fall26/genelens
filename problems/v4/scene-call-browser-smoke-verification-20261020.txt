@@ -23,3 +23,11 @@ Headless SwiftShader synthetic fixture; NOT native hardware/latency acceptance,
 GPU timing, total reconciler/paint timing, exclusive CPU, or causal attribution.
 Original b05 strict native failure remains unresolved. Full699 storage HOLD
 remains separate; the old full695 5 GiB audit permission is not reused here.
+
+Backward compatibility check of the same frozen smoke tool, separate owned run:
+D:/BioLens-Verification-Archive/audits/scene-tool-react-compatibility-cb62236e0cda4fc3acf056040d41a560/smoke/
+Explicit react kind used retained aef default and React-profile builds.
+EXIT 0, schema biolens-react-profiler-functional-smoke/1; both builds passed.
+Owned processes after cleanup 0, no timeout, build bytes and caller environment
+unchanged. Root restored TEMP/TMP. Same synthetic/font-abort limitations apply.
+Frozen tool commit0bb6f81 pushed on feature/v4-react-render-profiler.
