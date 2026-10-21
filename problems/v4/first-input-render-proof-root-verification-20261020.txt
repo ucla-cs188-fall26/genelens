@@ -1,0 +1,22 @@
+First-input real-child render proof -- root verification, 20 October 2026
+
+Scope: isolated problems/v4/first-input-render-proof, frozen application source
+ee70e2fb515dbb28bd35b59d3b6a6f419cc36cf0. This is a test-host diagnostic,
+not full App, native timing, worker-result or scientific acceptance.
+
+Original root execution: TERMINAL EXIT1, 2 cases / 1 PASS / 1 FAIL,
+1718.4811ms, no skips/cancelled/todos. Fresh D TEMP/TMP restored in finally.
+Retained original log:
+D:/BioLens-Verification-Archive/audits/first-input-render-proof-f4cd222c392c4060b18b28d0afad8d65/test.log
+
+The independent host adapter ref/focus/selection/unmount case passed.
+The chain failed BEFORE application mount: the proof compiler's unanchored
+import regex consumed ordinary string contents and passed non-module text
+to require.resolve (MODULE_NOT_FOUND). No chain render counts or causal
+performance conclusion may be inferred from this failed attempt.
+
+Author assigned a parser repair with regression coverage, and concurrent
+module memoization review (pending import is not necessarily an import cycle).
+Repair is test-only. A changed proof requires fresh root execution and review;
+the failed evidence remains retained. No production optimization authorized by
+this result, and all current acceptance gates remain unchanged.
