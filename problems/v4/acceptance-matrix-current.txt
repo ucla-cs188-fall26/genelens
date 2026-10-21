@@ -37,7 +37,9 @@ display inputs/context/portal/frame behavior while skipping unchanged native
 HTML-root submissions on held draft/model ACK. SAMEtest original1PASS1FAIL,
 candidate7focusedPASS; successor7c8cbe4 full2621PASS/defaultbuildEXIT0, complete
 integrated source/test/config closure matched and normal18focusedPASS.
-See static-caption-source-verification-20261020.txt. No current browser/native
+See static-caption-source-verification-20261020.txt. Selected browser82 on frozen
+7c8cbe4 PASS with independent2817source/17asset/82singleattempt/traceCRC/cleanup
+audit PASS. See static-caption82-readiness-20261020.txt. No current native
 measurement yet; no speedup/latency-resolution claim. Prior evidence below is
 version-scoped and does NOT certify this newer production change.
 

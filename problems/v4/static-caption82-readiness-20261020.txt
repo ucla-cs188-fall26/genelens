@@ -32,3 +32,20 @@ based on this note. Browser report/attempts/trace CRC/cleanup/functional outcome
 remain unestablished at this entry. No competing test runtime authorized.
 Caller fresh D TEMP/TMP wrapper restores finally after original process exits.
 Functional scope only; not latency/full699/scientific/device/human acceptance.
+
+SUPERSEDING terminal checkpoint, 2026-10-21:
+Original GO10337 TERMINAL0:82PASS4.8minutes/report290571.178ms, retries0,
+skipped/unexpected/flaky0/errors[]; cleanup remainingPortListeners0 and caller/
+launcher environment restored. No competing browser/test runtimes.
+D:/BioLens-Verification-Archive/audits/static-caption82-go-3bafd9663369467087e0c9466aa9bb3f/go.log
+Independent final bounded audit EXIT0: integrity/source2817/asset17/identity/
+all82singleattempts/traceCRCs PASS; functionalPassedtrue/failures[]/reportErrors[],
+cleanupRecordedtrue/launcherPassedtrue.7222entries/328745016expandedbytes,
+1095973767accountedreadbytes within unchanged caps; no5GiB exception used.
+ReportSHA73946bcbefc6f2841bc207a3ab5b1a5fb44be231406825bec8cec41d65366d17.
+D:/BioLens-Verification-Archive/audits/static-caption82-final-4fbe239a29c14a199d1bd633b8b36a66/audit.log
+Independent reviewer actualreport confirms82unique IDs,1PASS/retry0 each,
+errors[] and remainingOwned[]/remainingPortListeners0. Its capacity failure
+was retried as review work only, never as a browser/test capture.
+This establishes selected82 scope on frozen7c8cbe4, not full699, minimum-device
+or latency acceptance. Recorded sampling cannot rule out every transient orphan.

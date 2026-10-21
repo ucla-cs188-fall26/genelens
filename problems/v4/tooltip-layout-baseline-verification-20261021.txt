@@ -1,0 +1,25 @@
+Tooltip stationary layout defect -- original-source mounted baseline
+
+Frozen test-only45e458ac54434373fa486d0244d0f4781e220b21 in isolated
+problems/v4/tooltip-layout-continuity; SceneTooltip production unchanged.
+Root read full new test and actual SceneTooltip/scene-popup source. Independent
+UI reviewer confirmed oracle geometry, actual hooks/helper and scope isolation.
+Three mounted cases use native bounds/ref/ResizeObserver/RAF boundaries only;
+actual Tooltip, popup helper and automatic DOM gate hook remain exercised.
+
+After captionbrowser10337 terminal, root baseline EXIT1/0PASS3FAIL366.706ms:
+D:/BioLens-Verification-Archive/audits/tooltip-original-baseline-3bb51504d342464586158fbec8b9aae5/test.log
+1 Stationary scene/dock/inspector geometry changes leave old550,470 transform
+instead of clamped362,262. No pointermove/windowresize fired by fixture.
+2 Retired RAF/listener can still write after fresh sceneRef ownership;12writes
+instead of6. Explicitly captured old callbacks expose missing retirement guard.
+3 Embedded local dock resize leaves old550,470 instead of550,262. Background
+document chrome remains out of scope; no fake coordinate/selection change.
+Failures are intended assertions, not setup/import errors. All original evidence
+retained, fresh D TEMP/TMP restored. Tests hold same feature/pointer/focus/camera.
+Fresh ref replacement is tested; same-ref.current target mutation is NOT proved.
+
+Author asked to implement minimal scoped scene/dock/inspector/tooltip observer,
+RAF batching and retired guard against SAME tests. No production fix or passing
+successor claimed here. No broad document subtree/style observation authorized.
+No new latency or all-features correctness claim follows from this defect proof.
