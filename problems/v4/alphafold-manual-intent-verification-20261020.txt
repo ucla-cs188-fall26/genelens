@@ -15,3 +15,12 @@ D:/BioLens-Verification-Archive/audits/af-manual-baseline-v2-993f5a87ae3e4465ad0
 Test-only baseline committed f5907bf; production fix now being authored.
 Fresh D: TEMP/TMP restored in finally; no retries/skips/cancelled/todos.
 No successor pass, browser proof or broader provider/scientific claim yet.
+
+First successor focused run:15PASS0FAIL376.3823ms, original8 plus existing
+linked-context7; original baseline assertions unchanged. Retained:
+D:/BioLens-Verification-Archive/audits/af-manual-successor-86a3105b46c34db6b7c5bdc31ab0d159/test.log
+NOT final closure: independent review found component-local leaseMap versus
+persistent busy remount gap. Unmount pending lookupA, remount same workspace,
+editB: new instance cannot retire A lease, so B remains blocked until A settles.
+Actual remount regression requested before bounded lookup-only cleanup repair.
+Unrelated BLAST/AF3 lease lifetime must not be shortened by lookup retirement.
