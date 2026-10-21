@@ -1,0 +1,24 @@
+Prospective AlphaFold intent73 capture -- not browser acceptance
+
+Frozen/pushed runtimef1af13492e8d81167bc89536440a2a8b70d52f36,
+feature/v4-af-intent-browser. Production+unit sources match verified14b6c5f
+EXIT0 (2611unitPASS/build10.33s; normal integration2611PASS/build10.02s).
+Only new2browser cases plus stronger existing compact2 assertions and profile
+tooling differ. Candidate build EXIT0 in10.26s:
+D:/BioLens-Verification-Archive/audits/af73-browser-build-1330590d6e97488e828c89a2df65b663/build.log
+Assets index-C0jh2gf9.js,GenomeScene-R8wBaKai.js,import-worker-CXw7Ua1J.js.
+Profile pure459PS+25PythonPASS; root+independent source/tooling reviews accepted.
+
+Browser consumer barrier transparently retains native fetch/JSON, waits bounded
+accession-specific next-task ACK after API/lookup/run microtasks; no network-only
+negative oracle, fixed sleep, test retry/deadline change or production test hook.
+This is not a generic React commit/paint/performance certificate. Actual DOM
+assertions and real mounted ownership regressions are separate evidence.
+Controlled DB fixtures do not establish live AlphaFold provider acceptance.
+
+Preparation19404 LIVE, no browser launched, captureaf-intent73-f1af134-v1:
+D:/BioLens-Verification-Archive/audits/f1af134-af73-prepare-c49be05223334da99607bb95da943de4/prepare.log
+Prospective full699/175 selected73/18; traceON,zeroRetry,original deadlines and
+default audit limits unchanged. Need terminal preparation, exact plan pin,
+independent preflight/cleanup and fresh storage readiness before original GO.
+Dfree3233800192before preparation; fullsuite storage hold remains in force.
