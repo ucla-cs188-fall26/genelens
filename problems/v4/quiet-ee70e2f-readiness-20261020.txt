@@ -81,3 +81,15 @@ timedOutfalse/ownedJobActiveProcessesAfterCleanup0/callerTempTmpUnchangedtrue.
 Wrapper restored TEMP/TMP and no3114listener. No quiet-validation artifact or
 performance acceptance; same measured source MUST NOT reroll. Earlier f1 failure
 and rejected CPU40 remain retained; numerical difference alone proves no cause.
+
+Offline original40 phase decomposition (no new browser observation):
+D:/BioLens-Verification-Archive/audits/ee70e2f-offline-phases-v2-2946a36b4d3e40b4963930e457e5c9e1/analysis.log
+OriginalreportSHAbed1b8b428c8cdafdf6e2f8e13eed0a5b80fdd29521444ff3c45b439ce05f596.
+Studiofirst dispatch-to-event1.3ms/inputdelay.2/handler.7; originalquantized
+posthandler residual51.1–59.1ms. Immersivefirst .9/.1/.2, residual51.7–59.7ms.
+All40observed/visibleverified retained, original +/-4ms bounds. Residual includes
+scheduling/rendering/other work, not exclusive ReactCPU or causal source proof.
+Earlier offlinev1 log retained but superseded: Math.Max integeroverload rounded
+residuals; v2 explicit double arithmetic preserves decimals before displayrounding.
+No product patch or reroll justified by phases alone. Separatelytyped CPU-only
+diagnostic eligibility under source review; original40validator must not weaken.
