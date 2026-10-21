@@ -23,3 +23,18 @@ Preparation terminal result remains pending observation. No browser GO approved;
 exact plan/source/dist/discovery/cleanup independent audit required first.
 No new native latency measurement or acceptance. Previous c571 strict112FAIL
 and full695 storage hold remain authoritative; all original evidence retained.
+
+Preparation49260 TERMINAL0:695/173 selected69,2744source/17assets,
+remainingOwned[]/portListeners0/18ownership samples/environment restored.
+Exact plan9fe5dfdeabf139c0eda2ac77ce556c54844db6c91e865e8245feb521aa6f0c4f.
+Independent read-only preflight TERMINAL0 PASS source/dist/discovery,
+accountedRead51805881; no attempts/traces/functional acceptance evaluated.
+D:/BioLens-Verification-Archive/audits/a7dc513-visible69-preflight-59ee299e40de4b789fab94381d68c0b1/audit.log
+Root also inspected preparation cleanup, port clear and matching raw launcher
+2349d96c9e654f7d5b15e65afc7e165d394a6743adac0082b10686a71dfb64d9
+and helper34b4dab656c296e0f7a764a2109aa93fdf2b23609f22876ae3178fb5c48943e9
+between current and archived candidate. D:4080828416bytes free, selected69
+historical traces fit; this is NOT authority for storage-held full695.
+Original selected69 GO95105 launched once with exact prepared plan/settings;
+terminal result PENDING, no retry or acceptance claim:
+D:/BioLens-Verification-Archive/audits/a7dc513-visible69-go-5b34ffe1eec5489f850ad46b779e43fb/go.log
