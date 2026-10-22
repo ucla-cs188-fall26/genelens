@@ -1,0 +1,37 @@
+import {test,expect} from '@playwright/test';
+import {inspectSequencePoint} from './helpers/visible-sequence-contact.js';
+
+// Real saved annotations/API and production scene. Native keyboard selection
+// exercises the HTML alternative; no injected picks, view/camera setters or
+// scientific submissions. This is functional coverage, not latency/GPU proof.
+for(const layout of ['studio','immersive'])test(`${layout}: dense annotation count exposes omitted pin with exact boundary and deliberate framing`,async({page},testInfo)=>{
+ const auth=await page.request.post('/api/auth/guest',{data:{}});expect(auth.ok()).toBe(true);const {user}=await auth.json();
+ const created=await page.request.post('/api/workspaces',{data:{name:`Dense annotations ${layout}`}});expect(created.ok()).toBe(true);let work=await created.json();
+ const command=async(type,payload)=>{const id=crypto.randomUUID(),response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id,revision:work.revision,type,payload}});expect(response.ok(),await response.text()).toBe(true);const ack=await response.json();expect(ack.event).toMatchObject({id,type});work=ack.workspace;return id;};
+ const sequence='ACGT'.repeat(30);await command('load',{genome:'custom',chrom:'dense-native',start:100,sequence,source:'SIMULATED',tracks:[]});
+ const ids=[];for(let boundary=1;boundary<=51;boundary++)ids.push(await command('annotation',{kind:'pin',start:boundary,end:boundary,boundary,label:`Dense pin ${boundary}`,color:'#66dfb1'}));
+ await command('view',{center:130,span:60,sceneLevel:'sequence',dockOpen:false,camera:null,reducedMotion:true});
+ const original=structuredClone(work.state),errors=[],requests=[];
+ page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname.startsWith('/api/'))requests.push({path:new URL(request.url()).pathname,body:request.postDataJSON()});});
+ await page.addInitScript(({userId,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${userId}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${userId}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false,tracksOpen:false},immersive:{dockOpen:false,tracksOpen:false}}}));},{userId:user.id,id:work.id,layout});
+ const read=async()=>{const response=await page.request.get(`/api/workspaces/${work.id}`);expect(response.ok()).toBe(true);return response.json();};
+ await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);const canvas=page.locator('.scene canvas');await expect(canvas).toHaveAttribute('data-interaction-ready','true');
+ const labels=page.locator('.scene-annotation-label');await expect(labels).toHaveCount(50);await expect(labels.filter({hasText:/^Dense pin 51$/})).toHaveCount(0);
+ const disclosure=page.locator('.scene-annotation-overflow'),summary=disclosure.locator(':scope > summary');await expect(summary).toHaveText('51 locus annotations in view · 50 rendered · 1 not rendered');await summary.click();
+ const picker=disclosure.getByRole('combobox',{name:'Inspect all locus annotations (51)',exact:true});await expect(picker).toBeVisible();await expect(picker.locator('option')).toHaveCount(52);
+ for(let boundary=1;boundary<=51;boundary++)await expect(picker.locator(`option[value="${boundary-1}"]`)).toHaveText(`Dense pin ${boundary} · Boundary ${100+boundary}`);
+ const pose=({position,quaternion,target})=>({position,quaternion,target}),before=pose(await inspectSequencePoint(canvas,[0,0,0]));
+ await picker.focus();await page.keyboard.press('End');
+ const card=page.getByRole('article',{name:'Anchored feature details',exact:true});await expect(card.locator('header strong')).toHaveText('Dense pin 51');await expect(card).toContainText('Boundary 51');
+ expect(pose(await inspectSequencePoint(canvas,[0,0,0]))).toEqual(before);const ordinary=await read();expect(ordinary.state.view.center).toBe(130);expect(ordinary.state.view.span).toBe(60);expect(ordinary.state.sequence).toBe(sequence);expect(ordinary.state.annotations).toEqual(original.annotations);await expect(labels).toHaveCount(50);await expect(summary).toHaveText('51 locus annotations in view · 50 rendered · 1 not rendered');
+ // A real Ctrl+End on the same native select is deliberate source framing.
+ // The exact source boundary is 100+51, not the pin's one-based base interval.
+ const framedAck=page.waitForResponse(response=>{if(response.request().method()!=='POST'||new URL(response.url()).pathname!==`/api/workspaces/${work.id}/events`)return false;const body=response.request().postDataJSON();return body.type==='view'&&body.payload.center===151&&body.payload.span===24;});
+ await picker.focus();await page.keyboard.press('Control+End');const response=await framedAck;expect(response.ok()).toBe(true);expect(await response.finished()).toBeNull();const ack=await response.json();expect(ack.event).toMatchObject({type:'view',userId:user.id,payload:{center:151,span:24}});
+ await expect.poll(async()=>{const saved=await read();return {center:saved.state.view.center,span:saved.state.view.span};}).toEqual({center:151,span:24});
+ await expect(card.locator('header strong')).toHaveText('Dense pin 51');await card.getByRole('button',{name:'All source fields',exact:true}).click();
+ const inspection=page.getByLabel('Saved annotation inspection',{exact:true});await expect(inspection).toBeVisible();await expect(inspection.getByRole('heading',{name:'Dense pin 51',exact:true})).toBeVisible();await expect(inspection).toContainText('Working construct (project-local)');
+ const final=await read();expect(final.state.genome).toBe('custom');expect(final.state.chrom).toBe('dense-native');expect(final.state.start).toBe(100);expect(final.state.sequence).toBe(sequence);expect(final.state.tracks).toEqual(original.tracks);expect(final.state.annotations).toEqual(original.annotations);expect(final.events.filter(event=>event.type==='annotation').map(event=>event.id)).toEqual(ids);expect(final.events.filter(event=>['edit','removeAnnotation','updateAnnotation'].includes(event.type))).toEqual([]);
+ for(const request of requests){expect(request.path).toBe(`/api/workspaces/${work.id}/events`);expect(['view','selection']).toContain(request.body.type);}expect(errors).toEqual([]);
+ await testInfo.attach('dense-annotation-native-inspection',{body:JSON.stringify({layout,annotationIds:ids,source:{genome:'custom',chrom:'dense-native',start:100},omittedBoundary:151,originalView:{center:130,span:60},ordinaryView:ordinary.state.view,finalView:final.state.view,requests,errors},null,2),contentType:'application/json'});
+});
