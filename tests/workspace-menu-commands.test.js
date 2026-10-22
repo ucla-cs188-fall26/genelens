@@ -9,7 +9,14 @@ test('immutable route table covers every actual menubar callback and resolves ex
  const actual=new Set(),source=await readFile(new URL('../src/WorkspaceMenubar.jsx',import.meta.url),'utf8'),{parse}=createRequire(import.meta.url)('@babel/parser');
  function calls(node){if(!node||typeof node!=='object')return;if(node.type==='CallExpression'&&/^on[A-Z]/.test(node.callee?.name||''))actual.add(node.callee.name);for(const [key,value]of Object.entries(node))if(key!=='loc'&&value&&typeof value==='object')Array.isArray(value)?value.forEach(calls):calls(value);}
  function visit(node){if(!node||typeof node!=='object')return;if(node.type==='JSXAttribute'&&node.name?.name==='onClick'){const expression=node.value?.expression;if(expression?.type==='Identifier')actual.add(expression.name);else calls(expression);}for(const [key,value]of Object.entries(node))if(key!=='loc'&&value&&typeof value==='object')Array.isArray(value)?value.forEach(visit):visit(value);}
- visit(parse(source,{sourceType:'module',plugins:['jsx']}));assert.deepEqual([...actual].sort(),[...new Set(workspaceMenuRoutes.map(route=>route.prop))].sort());
+ const shellOnly=new Map([['workspace.menu','onWorkspaceMenu'],['settings.open','onSettings'],['view.evidence-controls','onEvidenceControls']]);
+ assert.deepEqual(workspaceMenuRoutes.filter(route=>shellOnly.has(route.id)).map(route=>[route.id,route.prop]),[...shellOnly]);
+ visit(parse(source,{sourceType:'module',plugins:['jsx']}));assert.deepEqual([...actual].sort(),[...new Set(workspaceMenuRoutes.filter(route=>!shellOnly.has(route.id)).map(route=>route.prop))].sort());
+ // Exact named partition, not an arbitrary subset of a growing inventory.
+ for(const prop of shellOnly.values())assert.equal(actual.has(prop),false);
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),popup=await readFile(new URL('../src/WorkspaceMenuDialog.jsx',import.meta.url),'utf8');
+ assert.match(app,/<WorkspaceCommandButton\s+commandId="workspace\.menu"/);
+ for(const id of ['settings.open','view.evidence-controls'])assert.ok(popup.includes("'"+id+"'"),id+' actual popup destination');
 });
 test('resolver retains original references and fixed arguments without executing during registration',()=>{
  const calls=[],callbacks=Object.fromEntries([...new Set(workspaceMenuRoutes.map(route=>route.prop))].map(prop=>[prop,(...args)=>{calls.push({prop,args});return prop;}])) ,handlers=createWorkspaceMenuCommandHandlers(callbacks);assert.deepEqual(calls,[]);

@@ -9,6 +9,7 @@ import {transform} from 'esbuild';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 import {workspaceMenuRoutes,createWorkspaceMenuCommandHandlers} from '../shared/workspace-menu-commands.js';
 import {resolveWorkspaceCommand} from '../shared/workspace-command-registry.js';
+import {mountedChrome} from './helpers/mounted-workspace-chrome.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
 async function fixture(run){
  const key='__menuAvailabilityFixture',prior=globalThis[key],priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,host=createMountedNativeHost(),calls=[];let root;
@@ -29,10 +30,20 @@ async function fixture(run){
  }finally{if(root)await act(async()=>root.unmount());if(prior===undefined)delete globalThis[key];else globalThis[key]=prior;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}
 }
 test('every actual fixed and dynamic menu item uses shared ID metadata and preserves original arguments',()=>fixture(async f=>{
- assert.deepEqual(new Set(f.buttons().map(node=>node.props['data-workspace-command'])),new Set(workspaceMenuRoutes.map(route=>route.id)));assert.ok(f.all().some(node=>node.type==='details'&&node.props.className==='studio-menu'));assert.equal(f.all().some(node=>node.props.role==='menubar'||node.props.role==='menu'),false,'native disclosure pattern retained');
+ const shellOnly=['workspace.menu','settings.open','view.evidence-controls'];
+ assert.deepEqual(workspaceMenuRoutes.filter(route=>shellOnly.includes(route.id)).map(route=>route.id),shellOnly);
+ assert.deepEqual(new Set(f.buttons().map(node=>node.props['data-workspace-command'])),new Set(workspaceMenuRoutes.filter(route=>!shellOnly.includes(route.id)).map(route=>route.id)));for(const id of shellOnly)assert.equal(f.button(id),undefined);assert.ok(f.all().some(node=>node.type==='details'&&node.props.className==='studio-menu'));assert.equal(f.all().some(node=>node.props.role==='menubar'||node.props.role==='menu'),false,'native disclosure pattern retained');
  for(const [id,expected]of [['edit.undo',{prop:'onUndo',args:[false]}],['annotate.pin',{prop:'onChooseTool',args:['pin']}],['models.open',{prop:'onActivatePanel',args:['training']}],['layout.studio',{prop:'onRequestLayout',args:['studio']}],['collaboration.follow',{prop:'onFollow',args:['peer-A']}]]){await f.click(f.button(id));assert.deepEqual(f.calls.at(-1),expected);}
  assert.equal(f.calls.length,5);assert.equal(f.button('collaboration.follow').props['aria-pressed'],true);
 }));
+
+test('actual shell popup covers its two non-menubar destinations through the existing invocation API',()=>{
+ const calls=[],commands={resolve:id=>({id,enabled:true,label:id}),invoke:id=>calls.push(id)};
+ return mountedChrome('WorkspaceMenuDialog',{commands,onClose:()=>{}},({all})=>{
+  const destinations=all.filter(node=>node.type==='button'&&['settings.open','view.evidence-controls'].includes(node.props.children));assert.equal(destinations.length,2);
+  for(const button of destinations)button.props.onClick();assert.deepEqual(calls,['settings.open','view.evidence-controls']);
+ });
+});
 test('viewer replay items retain focusable unavailable reason and cannot invoke while inspection works',()=>fixture(async f=>{
  f.setContext({canEdit:false,readOnly:true,replaying:true,commandState:{'view.frame':{enabled:false,reason:'Wait for verified DNA.'},'layout.immersive':{checked:true}}});await f.render({});
  for(const id of ['edit.dna','edit.undo','annotate.pin','view.frame']){const button=f.button(id);assert.equal(button.props.disabled,undefined);assert.equal(button.props['aria-disabled'],true);assert.equal(button.props.tabIndex,undefined);const reason=f.all().find(node=>node.props.id===button.props['aria-describedby']);assert.ok(reason);assert.ok(reason.children[0].length>0);await f.click(button);}
