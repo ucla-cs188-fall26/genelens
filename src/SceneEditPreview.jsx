@@ -1,16 +1,17 @@
 import React,{useMemo} from 'react';
 import Line from './StableLine.jsx';
 import {Html} from './ScenePresentationContext.jsx';
-import {projectIntendedEdit} from '../shared/edit-presentation-projection.js';
+import {projectIntendedEditOnAcknowledgedScene} from '../shared/edit-presentation-projection.js';
 import {broadSceneFeaturePosition} from '../shared/scene-chromosome-layout.js';
 import {localXAtCoordinate} from './scene-targets.js';
 import {reverseComplement} from '../shared/model.js';
 
 const noRaycast=()=>null;
 const empty=label=>({position:[0,0,0],labelPosition:[0,2.4,.6],label,lines:[]});
-export function planSceneEditPreview({projection,view,state,chromosomes=[],level='sequence'}){
+export function planSceneEditPreview({projection,intendedEdit,view,state,chromosomes=[],level='sequence'}){
+ if(projection?.status==='ready'&&intendedEdit)projection=projectIntendedEditOnAcknowledgedScene(intendedEdit,state);
  if(!projection||['none','unavailable'].includes(projection.status))return empty('');
- if(projection.status==='nonspatial')return empty('Intended edit mapping unavailable; inspect the retained editor explanation.');
+ if(projection.status==='nonspatial')return empty(`Intended edit mapping unavailable: ${projection.reason||'intended coordinates require verified acknowledged scene mapping'}`);
  const counts=projection.counts,summary=`${counts.removed} removed / ${counts.inserted} inserted · ${projection.persistence}`;
  if(level!=='sequence'){
   const interval=projection.afterInterval;
@@ -37,7 +38,7 @@ export function planSceneEditPreview({projection,view,state,chromosomes=[],level
 }
 
 export default React.memo(function SceneEditPreview({intendedEdit,view,state,chromosomes,level,strand='+'}){
- const projection=useMemo(()=>projectIntendedEdit(intendedEdit||{}),[intendedEdit]);
+ const projection=useMemo(()=>projectIntendedEditOnAcknowledgedScene(intendedEdit||{},state),[intendedEdit,state]);
  const plan=useMemo(()=>planSceneEditPreview({projection,view,state,chromosomes,level}),[projection,view,state,chromosomes,level]);
  const bases=useMemo(()=>{
   if(projection.status!=='ready'||!projection.counts.inserted)return '';

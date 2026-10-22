@@ -13,7 +13,7 @@ import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {transcriptDisplayLabel,transcriptSourceIdentity} from '../shared/transcript-display.js';
 import {recordReferenceAnchor} from '../shared/record-reference-anchor.js';
 import {createSequenceBaseLookup,referenceCoordinateAvailable} from '../shared/sequence-navigation.js';
-import {projectIntendedEdit} from '../shared/edit-presentation-projection.js';
+import {projectIntendedEditOnAcknowledgedScene} from '../shared/edit-presentation-projection.js';
 import {TrackEditPreview,editPreviewLabel} from './TrackEditPreview.js';
 function GatedTrackRow({track,children}){
   const gate=track[AUTOMATIC_PRESENTATION_GATE],ref=useAutomaticDOMGate(gate);
@@ -60,7 +60,7 @@ function SequenceTracks({
   sequenceLabel,
   intendedEdit,
 }) {
-  const editProjection=useMemo(()=>projectIntendedEdit(intendedEdit||{}),[intendedEdit]);
+  const editProjection=useMemo(()=>projectIntendedEditOnAcknowledgedScene(intendedEdit||{},state),[intendedEdit,state]);
   const editLabel=editPreviewLabel(editProjection);
   const scroll=useRef(),zoom=useRef(onZoom),windowView=useRef(view);
   zoom.current=onZoom;windowView.current=view;

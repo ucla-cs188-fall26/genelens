@@ -1,4 +1,5 @@
 import React from 'react';
+import {projectIntendedEditOnAcknowledgedScene} from '../shared/edit-presentation-projection.js';
 
 export function editPreviewLabel(projection){
  if(!projection||['none','unavailable'].includes(projection.status))return '';
@@ -8,7 +9,8 @@ export function editPreviewLabel(projection){
 
 /** Same fixed SVG ruler as SequenceTracks. Display strand does not reverse its
  * canonical x axis; this overlay never becomes a base selection target. */
-export function trackEditPreviewGeometry({projection,view,left=144,right=980}){
+export function trackEditPreviewGeometry({projection,intendedEdit,state,view,left=144,right=980}){
+ if(projection?.status==='ready'&&intendedEdit)projection=projectIntendedEditOnAcknowledgedScene(intendedEdit,state);
  if(projection?.status!=='ready'||!Number.isFinite(view?.center)||!Number.isFinite(view?.span)||view.span<=0)return [];
  const min=view.center-view.span/2,max=view.center+view.span/2,x=coordinate=>left+(coordinate-min)/view.span*(right-left),shapes=[];
  for(const mark of projection.marks){

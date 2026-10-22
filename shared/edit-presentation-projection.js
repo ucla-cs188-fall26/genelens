@@ -1,5 +1,7 @@
 import {canonicalInput} from './analysis-run.js';
 import {createEditDescriptor} from './edit-operation-descriptor.js';
+import {sequenceRevision} from './coordinate-model.js';
+import {undoSource} from './retained-undo.js';
 
 const DNA=/^[ACGTRYSWKMBDHVN]*$/;
 const withoutStatus=descriptor=>({...descriptor,persistence:{state:'local-change'}});
@@ -35,4 +37,19 @@ export function projectIntendedEdit({descriptor,draft,context}={}){
   ];
   return {status:'ready',operationId:descriptor.operationId,coordinateDomain:'working',kind,displayStrand:descriptor.display.strand,persistence:descriptor.persistence.state,counts,beforeInterval,afterInterval,marks};
  }catch{return unavailable('Exact intended edit presentation evidence is unavailable.');}
+}
+
+/** Interim alignment proof for an acknowledged-DNA underlay. A valid local
+ * working projection is not automatically a position in that different scene.
+ * Full queued/OT intended geometry remains a separate requirement. */
+export function projectIntendedEditOnAcknowledgedScene(input,state){
+ const projection=projectIntendedEdit(input);
+ if(projection.status!=='ready')return projection;
+ const nonspatial=()=>({status:'nonspatial',reason:'Intended working coordinates have no verified mapping to the acknowledged scene.',operationId:projection.operationId,counts:projection.counts,persistence:projection.persistence,marks:[]});
+ try{
+  const {descriptor,draft,context}=input,edit=draft.sequenceRevision.edit;
+  const before=draft.sequence.slice(0,edit.start)+edit.removed+draft.sequence.slice(edit.start+edit.sequence.length);
+  if(!state||canonicalInput(context.source)!==canonicalInput(undoSource(state))||descriptor.baseline.sequenceRevision!==sequenceRevision(state).id||before!==state.sequence)return nonspatial();
+  return projection;
+ }catch{return nonspatial();}
 }
