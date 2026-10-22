@@ -1,0 +1,83 @@
+Retained undo EDIT10 — isolated candidate verification
+Date: 2026-10-22
+Branch: feature/v5-retained-undo
+Application/test checkpoint: bba8bf0
+Parent checkpoint before EDIT10: e962d30
+Status: candidate for complete root source review and atomic integration.
+
+Final focused run
+node --test over the following 23 files, unchanged original assertions retained:
+recovery-effect-lifetime, recovery-retry-controller, workspace-recovery-hook,
+retained-undo-app-mounted, retained-undo-controller, retained-undo-editor-mounted,
+retained-undo-recovery-routing, retained-undo-route, workspace-transport-factory,
+workspace-revision-commands, editor-select-all-mounted,
+retained-undo-target-mapping, retained-undo-target-recovery,
+workspace-view-commands, app-action-permission, never-issued-operation,
+transport-inspection-selection, transport-replay-error-ownership,
+working-target-app-handlers, workspace-command-app-wiring,
+editor-draft-storage, recovery-journal, workspace-sequence-surfaces.
+Each name denotes tests/<name>.test.js.
+Actual: 196 PASS, 0 FAIL, 0 skipped/cancelled, Node exit 0, 1607.0815 ms.
+This was not a full-suite, build, browser, physical keyboard, or scientific run.
+
+Qualified regression evidence
+8d48e51/70121a9: actual App/editor baseline 1 PASS / 7 FAIL, 536.0397 ms:
+two intended missing-target-publication failures after actual inverse sequence
+restoration; five missing-module failures prove capability absent, not OT math.
+78cad20: initial mapping successor 3 PASS / 2 FAIL (missing boundary kind), then
+5 PASS after the narrow kind fix and original-evidence revalidation.
+16926ce corrected actual-dispatch retirement barrier: 1 PASS / 4 FAIL,
+109.6089 ms; the initial retirement case had stopped before actual dispatch.
+9af6a2e strand-intent baseline: 21 PASS / 1 FAIL, 101.5151 ms.
+ce8a3dd saved undo/redo baseline: 6 PASS / 2 FAIL, 167.7884 ms.
+727f31c stale enabled restore action baseline: 10 PASS / 3 FAIL, 214.374 ms.
+342f8a4 partial deletion baseline: 7 PASS / 1 FAIL, 112.8136 ms.
+bed361f interior insertion baseline: 8 PASS / 1 FAIL, 107.7985 ms; blanket
+partially-mapped refusal was replaced with actual stable-identity-loss proof.
+5a57db1 actual controller/transport prior-group baseline: 13 PASS / 1 FAIL,
+136.7534 ms; the earlier group was rejected while final target was issued.
+The later fixture correction 959bb18 supplies inverse data before transport's
+dependency capture; it does not weaken the original scheduling assertion.
+9331115 stale editor waiting-status baseline: 1 PASS / 18 FAIL, 984.0167 ms.
+015f7e3 empty-construct prerequisite baseline: 9 PASS / 1 FAIL, 258.8738 ms.
+Other retained setup failures: oversized budget fixture exceeded the real 100kb
+DNA limit; corrected to eight valid 100kb draft operations plus ten valid 50kb
+retained requests. Actual recovery component initially bypassed the mounted HTML
+adapter; its actual source now uses the same faithful native host factory.
+
+Implemented boundaries
+- FIRST immutable selection and strand retained; coalescing never replaces them.
+- Raw complete draft operation prefix and acknowledged baseline are validated.
+- Stable identities, not sequence differences, map local draft into canonical
+  coordinates; actual inverse/batch/later events use shared canonical mapping.
+- Canonical prerequisite ACKs prove actor, order and exact transformed raw body.
+  Missing earlier journal entries cannot be skipped; altered same-ID input and
+  unrelated later input cannot cross the reserved inverse position.
+- Captured identity loss/disjoint coverage is unavailable; legitimate interior
+  insertion follows the exact authoritative mapping. Chosen caret neighbor loss
+  never falls back to the opposite neighbor. Empty-construct insertion proof
+  uses its unique operation boundary, not a fictional restoration neighbor.
+- Newer selection or strand intent (including strand ABA) wins over late ACK.
+- Reloaded retained intent requires explicit restoration. Saved undo/redo uses
+  actual committed editor selection; no live editor means explicit unavailable,
+  never automatic selection zero. Already dispatched inverse durability stands.
+- Real Restore undo target button revalidates owner, source, complete history,
+  mapping and mount. Later deletion/load/missing history removes enabled action.
+- One latest offered restoration keeps capture evidence and inverse event only,
+  not a full response workspace. Existing journal aggregate budget is unchanged;
+  refusal preserves original input. No new hidden operation queue is introduced.
+- Both editor surfaces consume controller-owned status, avoiding stale waiting
+  announcements. Standalone legacy callback reasons remain supported.
+
+Atomic merge / outstanding acceptance
+The entire retained undo chain from a6b0f39 remains one integration obligation;
+do not cherry-pick editor hooks without protocol, journal, dispatcher and App.
+Root must merge the narrow App undo blocks, both surface props, recovery UI and
+view-command strand callback while preserving newer root settings, reference,
+scene/status providers and provider-share route changes.
+Complete dense canonical history is required for these proofs. No compact or
+missing-history restoration acceptance is claimed. Native DOM/actionability,
+full default suite, build and original V5 acceptance remain root-owned/open.
+Inherited strict performance, scientific/provider/rights/human/device gates are
+not closed. LOAD02 P2/P3/P4 subclass ordering and LOAD14 progressive completion
+remain explicit OPEN work; coarse broker foreground/background is not full LOAD.
