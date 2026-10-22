@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -409,4 +409,24 @@ Reject {Assert-FocusedPreparedProfile $densePlan $dense} 'Old full case census a
 $densePlan=New-Plan $dense;$densePlan.fullFiles=176
 Reject {Assert-FocusedPreparedProfile $densePlan $dense} 'Old full file census accepted as dense.'
 Reject {Get-FocusedSelectionProfile 'DENSE-ANNOTATIONS2-V1'} 'Nonexact dense profile accepted.'
+$exon=Get-FocusedSelectionProfile 'exon-overflow2-v1'
+Check ($exon.fullCases -eq 705 -and $exon.fullFiles -eq 178 -and $exon.selectedCases -eq 2 -and $exon.caseCounts.Count -eq 1) 'Exon overflow exact census changed.'
+Check ($exon.caseCounts['v4-exon-overflow.spec.js'] -eq 2) 'Exon overflow whole-file scope changed.'
+Check ($dense.fullCases -eq 703 -and $dense.fullFiles -eq 177 -and !$dense.caseCounts.Contains('v4-exon-overflow.spec.js')) 'Exon profile mutated historical dense census.'
+Assert-FocusedPreparedProfile (New-Plan $exon) $exon;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $dense) $exon} 'Old dense plan accepted as exon.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $exon) $dense} 'Exon plan accepted as old dense.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $exon $true) $exon} 'Unprofiled exon plan accepted.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'exon-overflow2-v1' $hash ('a'*64)} 'Missing malformed or wrong exon pin accepted.'}
+Assert-FocusedPlanHash 'exon-overflow2-v1' ('a'*64) ('A'*64);$checks++
+Reject {Assert-FocusedPlanHash 'exon-overflow2-v1' ('a'*64) ('a'*63)} 'Malformed actual exon pin accepted.'
+$exonPlan=New-Plan $exon;$exonPlan.expectedDiscovery.caseCounts.'v4-exon-overflow.spec.js'=1
+Reject {Assert-FocusedPreparedProfile $exonPlan $exon} 'Reduced exon scope accepted.'
+$exonPlan=New-Plan $exon;$exonPlan.expectedDiscovery.caseCounts|Add-Member -NotePropertyName 'extra.spec.js' -NotePropertyValue 1
+Reject {Assert-FocusedPreparedProfile $exonPlan $exon} 'Extra exon file accepted.'
+$exonPlan=New-Plan $exon;$exonPlan.fullCases=703
+Reject {Assert-FocusedPreparedProfile $exonPlan $exon} 'Old full case census accepted as exon.'
+$exonPlan=New-Plan $exon;$exonPlan.fullFiles=177
+Reject {Assert-FocusedPreparedProfile $exonPlan $exon} 'Old full file census accepted as exon.'
+Reject {Get-FocusedSelectionProfile 'EXON-OVERFLOW2-V1'} 'Nonexact exon profile accepted.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."
