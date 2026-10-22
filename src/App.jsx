@@ -461,8 +461,10 @@ export default function App() {
   const chromosomeOverview=chromosomeOverviewRead.overview,loadingOverview=chromosomeOverviewRead.loading;
   const toolOpen = ["alphafold", "research", "training", "analysis"].includes(shownPanel);
   const workspaceRoot=useRef(null),surfaceSession=authIdentity.current,surfaceGeneration=loadGeneration.current,surfaceActor=user?.id,surfaceWorkspace=work?.id;
+  const surfaceFocusOwner=useMemo(()=>({}),[scientificTaskOwner,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),state.browsingReference]);
+  const surfaceFocusGuard=useMemo(()=>createSettingsSourceGuard(work),[surfaceFocusOwner]);
   const ordinarySurfaces=useWorkspaceSurfaces({owner:scientificTaskOwner,layout,modal,toolKey:shownPanel,
-    rootRef:workspaceRoot,openStates:{collection:menuOpen,automatic:automationOpen,inspector:propertiesOpen,tool:toolOpen,history:shownPanel==='history'},runLocalPresentation,onBlocked:setNotice,
+    rootRef:workspaceRoot,focusOwner:surfaceFocusOwner,isFocusCurrent:()=>surfaceFocusGuard(workRef.current),openStates:{collection:menuOpen,automatic:automationOpen,inspector:propertiesOpen,tool:toolOpen,history:shownPanel==='history'},runLocalPresentation,onBlocked:setNotice,
     isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex});
   const collectionVisible=ordinarySurfaces.visible('collection',menuOpen),automaticVisible=ordinarySurfaces.visible('automatic',automationOpen),inspectorVisible=ordinarySurfaces.visible('inspector',propertiesOpen),scientificVisible=ordinarySurfaces.visible('tool',toolOpen),historyVisible=ordinarySurfaces.visible('history',shownPanel==='history');
   useEffect(() => {

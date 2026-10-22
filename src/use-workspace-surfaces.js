@@ -9,7 +9,7 @@ const entryPriority=Object.freeze(['history','tool','inspector','automatic','col
 
 /** Private presentation arbitration. Never changes selected tool, saved DNA,
  * field stores, jobs, deliberate dock or pinned cards. No frame polling. */
-export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPresentation,onBlocked,toolKey='',openStates={},rootRef}){
+export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPresentation,onBlocked,toolKey='',openStates={},rootRef,focusOwner=owner,isFocusCurrent=()=>true}){
  const token=useMemo(()=>({owner,layout}),[owner,layout]),lifetime=useRef(null),committed=useRef(null),intent=useRef(null),pendingWrites=useRef(new Map()),[claim,setClaim]=useState(null),positions=useRef(new WeakMap()),ownerClaims=useRef(new WeakMap());
  const [closed,setClosed]=useState(null),closedMemory=useRef(new WeakMap()),renderClosed=closed?.token===token?closed.ids:closedMemory.current.get(owner)?.get(layout);
  const remembered=ownerClaims.current.get(owner),entryOwner=remembered?.has(layout)?remembered.get(layout):entryPriority.find(id=>openStates[id])??null;
@@ -22,8 +22,8 @@ export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPrese
  const detach=record=>{if(record.listen)record.node?.removeEventListener?.('scroll',record.listen);record.node=null;record.listen=null;record.visible=false;record.key=null;};
  const focus=useRef(null);
  useInsertionEffect(()=>{lifetime.current=token;return()=>{for(const record of registrations.values())detach(record);if(lifetime.current===token)lifetime.current=null;if(committed.current?.token===token)committed.current=null;};},[token,registrations]);
- useLayoutEffect(()=>{committed.current={token,layout,modal,isCurrent,runLocalPresentation,onBlocked,toolKey,openStates};pendingWrites.current.clear();if(intent.current?.token!==token)intent.current={token,id:renderOwner};if(layout==='immersive'&&current()&&!ownerClaims.current.get(owner)?.has(layout)){let layouts=ownerClaims.current.get(owner);if(!layouts){layouts=new Map();ownerClaims.current.set(owner,layouts);}layouts.set(layout,renderOwner);}});
- useLayoutEffect(()=>{const value=createOrdinarySurfaceFocus({document:globalThis.document,isCurrent:current,mayRestore:()=>!committed.current.modal,readRoot:()=>rootRef?.current,readSurface:id=>registrations.get(id)?.node});focus.current=value;return()=>{value.dispose();if(focus.current===value)focus.current=null;};},[token,registrations,rootRef]);
+ useLayoutEffect(()=>{committed.current={token,layout,modal,isCurrent,isFocusCurrent,runLocalPresentation,onBlocked,toolKey,openStates};pendingWrites.current.clear();if(intent.current?.token!==token)intent.current={token,id:renderOwner};if(layout==='immersive'&&current()&&!ownerClaims.current.get(owner)?.has(layout)){let layouts=ownerClaims.current.get(owner);if(!layouts){layouts=new Map();ownerClaims.current.set(owner,layouts);}layouts.set(layout,renderOwner);}});
+ useLayoutEffect(()=>{const value=createOrdinarySurfaceFocus({document:globalThis.document,isCurrent:()=>current()&&committed.current.isFocusCurrent()===true,mayRestore:()=>!committed.current.modal,readRoot:()=>rootRef?.current,readSurface:id=>registrations.get(id)?.node});focus.current=value;return()=>{value.dispose();if(focus.current===value)focus.current=null;};},[token,registrations,rootRef,focusOwner]);
  const refs=useMemo(()=>Object.fromEntries([...registrations].map(([id,record])=>[id,node=>{
   if(record.node===node)return;
   detach(record);if(!node||lifetime.current!==token)return;record.node=node;
