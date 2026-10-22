@@ -48,8 +48,8 @@ class Tests(unittest.TestCase):
             if args[0]=='hash-object':return blob
             return ''
         with patch.object(launcher,'git',side_effect=git),patch.object(launcher,'safe'),patch.object(launcher,'sha',return_value='d'*64):
-            self.assertEqual(launcher.verify_source(commit,'b'*40),{})
-            result=launcher.verify_source(commit,'b'*40,pathlib.Path('snapshot'))
+            self.assertEqual(launcher.verify_source(commit,'b'*40,native_fixture_blob=launcher.policy.LEGACY_NATIVE_FIXTURE_BLOB),{})
+            result=launcher.verify_source(commit,'b'*40,pathlib.Path('snapshot'),native_fixture_blob=launcher.policy.LEGACY_NATIVE_FIXTURE_BLOB)
         self.assertEqual(result,{'src/a space.jsx':{'gitBlob':blob,'rawSha256':'d'*64}})
         self.assertEqual(sum(args[0]=='ls-tree' for args in calls),2)
         self.assertFalse(any(args==('rev-parse',commit+':src/a space.jsx') for args in calls))
