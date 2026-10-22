@@ -22,3 +22,22 @@ correction so growth cannot revive it; retain valid page on growth; committed
 source/view pagination authority rejects retired callbacks including ABA/unmount.
 Do not change record filtering, original data, hidden-layer/gate rules or
 ordinary/Ctrl feature selection. No fixed/native/full-suite result claimed.
+
+Successorc06e8f3 integratede984f28: root and independent reviewer read complete
+FeatureList-only diff. Immediate bounded currentPage supplies slice/copy/IDs,
+layout effect retains only invalid-page correction. Pagination token keyed by
+data/view center/span/filter is installed at layout commit; strict index/current
+token guards reject retired paging handlers, including source/view ABA/unmount.
+Existing row/filter handler semantics and scientific gate subscriptions unchanged;
+this is not a new universal ownership claim for every FeatureList interaction.
+
+Root actual focused4file integration23PASS0FAIL878.5909ms,NodeEXIT0,
+skip/cancel/todo zero:
+D:/BioLens-Verification-Archive/audits/feature-page-fixed-54b7feeb2f3a4c3cbd764cc224445f80/test.log
+Files feature-list-page-ownership-mounted, feature-list-loaded-status,
+evidence-surface-ctrl-mounted, workspace-utility-dialog-boundaries (tests/*.test.js).
+All three original regressions now reach their downstream assertions; retained
+original-record/nozoom inspection, empty/growth, current callback/ABA/unmount
+checks pass. Hidden-layer readable access and automatic same-event invalidation
+controls pass. Fresh D TEMP/TMP restored. Native layout/AT/full-suite acceptance
+and default build on this exact source are not established by this focused run.
