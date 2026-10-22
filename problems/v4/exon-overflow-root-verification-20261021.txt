@@ -35,3 +35,14 @@ Not integrated into root app/test closure yet: dense-annotations2 browser
 preparation/GO must retain frozen cf71754 source. Full-unit/default-build and
 native exon workflow verification of this successor remain unestablished.
 All original rendering budgets, scientific data and acceptance gates remain.
+
+Latest isolated23be692 (includes truthful gene/transcript RECORD count copy
+64fcfd0 and authored native2) rootactual6PASS0FAIL1972.1047ms EXIT0:
+D:/BioLens-Verification-Archive/audits/exon-overflow-final-487bb7b0ef4b4cb594f3b80162c7b008/test.log
+Native source read completely, but cases UNRUN. Source-only reviewer confirmed
+same-name identity/source-version/interval labels and render-local sharing;
+camera-snapshot and inspector selectors checked against actual implementation.
+Integrated original sequence through69af719 only AFTER denseGOterminal.
+Root production/unit/native-file diff vs isolated23be692 empty. Combined normal
+full-unit/default-build started79753 at62790a3 with integrated guide fix;
+await actualterminal, no full-pass/native-exon claim yet.

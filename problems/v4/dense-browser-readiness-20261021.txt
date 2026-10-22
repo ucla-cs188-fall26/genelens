@@ -65,3 +65,24 @@ functional/performance acceptance. One functionalGO started82239 with SAME
 frozen runtime/profile/capture/exactplan, fresh D TEMP/TMP; all reviewers
 source-only, isolated exon candidate not integrated. Await sameprocess terminal
 before final independent trace/attempt/source/asset/cleanup audit. No reroll.
+
+ActualGO82239 TERMINAL1: BOTHcases timedOut at unchanged120000ms while
+awaiting exact view151/24 response after nativeControl+End. All preceding
+ordinary inspection/card/count/coordinate/pose/DNA assertions reached/passed;
+subsequent framing/source-inspection/final-invariant assertions NOT reached.
+Outer audit D:/BioLens-Verification-Archive/audits/dense-browser-go-f56d3826a35746498b54605b71999a39/
+Recorded remainingPortListeners0/environmentrestored. Root final read-only
+audit EXIT1: integrityPASS/2873source17assets/2singleattempts/alltraceCRCsPASS,
+functionalfalse/cleanupRecordedtrue/launcherPassedfalse/reportErrors[].
+13,790,876expandedbytes/318entries; no audit cap increase:
+D:/BioLens-Verification-Archive/audits/dense-browser-final-audit-1857a5591e8c4e96801c83f436caa5e6/audit.json
+ReportSHA256bda00edcaa1a4c8925cebfe4f942ad9aa42df33913abf24e80173a507a9fdf1e.
+
+Independent bounded offline trace review: each trace has ordinary saved-pin
+selectionPOST at sourceboundary151 and NOviewPOST afterCtrlEnd. Current
+source framing arithmetic supports151/24. Trace lacks trusted nativechange
+and resolvedselectvalue observations, so no-native-change versus lostmodifier
+or another preframing guard cannot yet be distinguished. No numeric oracle,
+deadline, retries or firstsamples changed. Passive-observer test-only successor
+being prepared separately from original capture, not an unchanged reroll or
+functional acceptance claim. Original failed evidence retained intact.

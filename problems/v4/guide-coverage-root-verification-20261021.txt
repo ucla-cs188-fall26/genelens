@@ -34,3 +34,23 @@ and actual displayed/total counts without scanner/scoring/input/cap changes.
 No complete windows, all windows skipped, evaluated no-match and unknown
 legacy coverage remain distinct. Successor not yet verified/integrated.
 Main runtime/test closure stays frozen for existing dense browserGO82239.
+
+Source successor350b020 changes only guide disclosure, not scanner/input/PAM/
+ownership. Root and independent full diff review no supported-contract blocker.
+9b835d2 refines retained count versus20visible paginated rows and adds sixth
+case exercising actual existing Show50more. Initial corrected-source test run
+4PASS2FAIL985.4574ms retained; failures from capture's invented spaces:
+D:/BioLens-Verification-Archive/audits/guide-coverage-fixed-7679aebdb8574671971638ff5b800bb7/test.log
+Test-only9052e5c normalizes summary: root5PASS1FAIL868.9701ms; same artificial
+spaces in remaining-button capture, retained:
+D:/BioLens-Verification-Archive/audits/guide-coverage-whitespace-fixed-c53487e75e87433b91994fa7533f5154/test.log
+Final test-onlyca54a96 uses DOM-style child text concatenation; all scientific,
+count and page assertions unchanged. Root actual6PASS0FAIL353.446ms EXIT0:
+D:/BioLens-Verification-Archive/audits/guide-coverage-final-c6d85c063ecf4f988c412041719dc0f0/test.log
+Fresh D TEMP/TMP restored finally. A preliminary source-show command in that
+launch used an invalid nested relative checkout path and failed before tests;
+explicit HEAD guard and actual tests succeeded. Root separately read exact
+ca54a96 diff afterward. Production/scientific contracts unchanged.
+Integrated through62790a3 after denseGOterminal; root actualproduction/test
+diff vs isolatedca54a96 empty. Combined fullunit/defaultbuild79753 started,
+not yet terminal. No native guide/physical-AT/scientific acceptance inferred.
