@@ -1,0 +1,24 @@
+Test-only correction after original native reference attempt
+Root original36146 terminal1, both layouts20s inspector assertion failure;
+evidence v5-reference-native-root-20261022-a. Earlier exact C/G hover while
+genes held, ready DNA, camera/canvas/ray-hit persistence all reached/passed.
+Retained error contexts show Anchored feature details reference selection card
+hg38 chr1:1,019–1,019; automatic .inspector selection h2 was absent.
+
+Actual SceneInteraction native down starts selection for ordinary orbit/inspect
+when a reference exact target is hit; release forwards onReferenceRange. Actual
+App sets a source-qualified reference interval selected record, without opening
+Inspector. SceneAnnotations SceneRecordCard exposes deliberate All source fields
+to onInspect; actual App's callback then opens canonical Inspector. BasePairs
+literal tooltip/read-only ray hit remains independent prior exact-base evidence.
+Thus fixture assumed the wrong automatic-inspector contract, not evidence that
+the selected base/source was wrong. No product/spec change justified here.
+
+Correction preserves original hover literal C/G, source hg38/chr1 and exact
+derived one-base coordinate; adds card kind/title/full reference interval check,
+then native All source fields and same canonical Assembly/Chromosome/Start/End
+assertions. Inspector title truthfully Selected reference region, not C/G.
+No altered coordinates, deadlines, cases, retries, cache/cancel/auth/science or
+working DNA guards. Later A→B→A/cancellation/auth assertions were unreached in
+original attempt and remain unproven until reviewed successor execution.
+Source-only authored; no test/browser/server run, no production/pin changes.
