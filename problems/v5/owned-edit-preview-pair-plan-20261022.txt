@@ -1,0 +1,38 @@
+Owned intended-edit pair at useEditFeedback boundary; TESTFIRST / UNRUN.
+
+Proposed optional hook input acceptDraft is the EXISTING acceptance delegate.
+New commands.acceptDraft(draft) is bound to the same opaque slot as publish,
+dismiss and readEvidence. It checks current committed authority BEFORE calling
+the delegate. Delegate returns false => no pair. Delegate succeeds => preserve
+its exact invalidation/setDraft behavior. A missing/mismatched descriptor does
+NOT reject an otherwise accepted edit: clear preview pair, return delegate's
+acceptance result. No submission, DNA transformation, new journal or ACK here.
+
+Only after successful acceptance AND exact current latest descriptor/op/body
+match may the actual draft object be paired with this slot. No retroactive
+pairing of drafts accepted before descriptor publication. Different latest op
+retires pair. Same-op status publication may update pair descriptor but never
+admit a new draft or certify Saved. Dismiss removes pair and explanation;
+late old status cannot revive either. Null draft cleanup removes pair only;
+Saved adjacent explanation remains. Actual ACK proof remains existing API.
+
+Return intendedEdit:null or {descriptor,draft,context:{workspaceId,actorId,
+verified:true,historyIndex:null,source:undoSource(current workspace.state)}}.
+Only current slot/context/source accepted; equal serialized actor/workspace
+IDs cannot restore an old callback after opaque lifetime replacement. Slot
+and authority are committed in layout, never written during render. Returned
+pair must not expose stale authority during null auth/live/history transition.
+App supplies real verified readContext as it already does, and binds original
+onEditorDraft as optional acceptance delegate. No App wiring in this slice.
+
+Mounted tests use actual useEditFeedback under StrictMode and actual pure
+acceptEditorDraft delegate (no fake acceptance output). Check half-pairs,
+newer/late status, missing/mismatched feedback with acceptance preserved,
+original delegate rejection, dismissal, Saved explanation surviving null
+draft cleanup, literal retired callback across actor/session/source/history
+opaque ABA and unmount. Source changes and live-context refusal revoke pair.
+No scene, GPU, native geometry, clipboard or browser acceptance claim.
+
+This enables one shared intendedEdit bridge, NOT queued/OT preview completion.
+Before-anchor capture and truthful canonical identity projection / separate
+intended-working-context rendering remain separate reviewed obligations.
