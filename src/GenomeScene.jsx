@@ -247,7 +247,7 @@ export default function GenomeScene(props) {
       ) : (
         <Molecule {...props} onHover={delayedHover} onSelect={selectFeature} />
       )}
-      <SceneEditPreview intendedEdit={props.intendedEdit} view={props.view} state={props.state} chromosomes={props.chromosomes} level={level} strand={props.strand}/>
+      {props.intendedEdit&&<SceneEditPreview intendedEdit={props.intendedEdit} view={props.view} state={props.state} chromosomes={props.chromosomes} level={level} strand={props.strand}/>}
       </group>
       <SceneInteraction {...props} sceneLevel={level} controls={controls} Html={Html} enabled={level==="sequence"&&!props.readOnly||props.interactionMode==='highlight'}/>
       {level==='sequence'&&<AnnotationIntervalHandles {...props} Html={Html}/>}
