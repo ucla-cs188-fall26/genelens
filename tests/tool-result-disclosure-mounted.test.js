@@ -9,7 +9,9 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
-const pins={ResearchPanel:'a38f7dbd5df3703eedf95d2a65fda234aac9d502',OptimizationPanel:'794a0caba6b3dad9fbf284f936c6bfc8e577ad2a'};
+// Reviewed classifier metadata retry delta: extracted result disclosures and
+// export handler, and the independently pinned disclosure child, are unchanged.
+const pins={ResearchPanel:'a38f7dbd5df3703eedf95d2a65fda234aac9d502',OptimizationPanel:'9583130cb419c500b36fefc664d22469ba64eca8'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
