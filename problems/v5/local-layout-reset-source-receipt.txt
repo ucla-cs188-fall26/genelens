@@ -1,0 +1,35 @@
+V5 named local arrangement reset -- scoped implementation candidate
+Worktree D:/BioLens-Verification-Archive/worktrees/v5-local-layout-reset-20261022
+Base8b773d8; root owns App wiring. No App/source/science/transport edits here.
+
+Actual useLayoutPreferences now exposes resetArrangement('studio'|'immersive').
+Only verified-by-hook current actor identity key plus opaque committed render
+lifetime can reset; old account/reentry/ABA/unmounted callbacks return false.
+Auth/source/permission guards on the public command remain root adapter duties.
+The hook itself receives only user identity, not the full authentication phase.
+
+Existing runLocalPresentation barrier rejects active pointers/composition or
+pending layout switch, preserving all current preferences. On an admitted
+explicit reset, initialLayoutPreferences defaults replace only the named
+arrangement. The actual selected layout and other arrangement are retained;
+old scheduled focus restoration is retired. No shared view/action callback,
+document event, source/camera/DNA change or scientific setting reset exists.
+Resetting the active named arrangement may close its explicitly opened local
+panels/pins as the deliberate reset action; their underlying records are not
+deleted. This is distinct from silently enforcing minimalism on custom layouts.
+
+Focused author command (per explicit Node authorization):
+node --test tests/local-layout-reset-mounted.test.js tests/layout-setter-identity-mounted.test.js tests/layout-focus-mounted.test.js
+18 PASS /0 FAIL /0 skipped/cancelled,221.6778ms. Actual React hook, EventTarget
+gesture/composition and localStorage boundaries; test source/camera object is
+unchanged. Four new cases pin other-layout/default/no-switch/local-write,
+gesture/composition/pending rejection, actor ABA/unmount, storage failure with
+local memory reset and honest persistence error. Existing14 assertions retained.
+No App integration/shared-event observer/browser/nativeMac/human/latency claim.
+
+Capacity note: earlier C worktree checkout failed before author edits and was
+automatically removed; root verified build had completed before that event.
+This D worktree uses one explicit node_modules junction to the existing physical
+root dependencies. No dependencies copied/installed or junction targets removed.
+No build/server/browser/full-suite run by this author. Await root source review
+before committing; App reset command still requires deliberate root wiring.

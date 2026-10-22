@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { initialLayoutPreferences, layoutNames, readLocal, splitPresentation, releaseLayoutPointer,mergeArrangement,mayRestoreLayoutFocus } from '../shared/layout-preferences.js';
 
 export function assertLocalPresentationIdle({pointerCount=0,composing=false,pendingLayout=false}={}) {
@@ -12,6 +12,8 @@ export function useLayoutPreferences(user, legacyView) {
   const storageStatus=useRef('');
   const reportStorage=useCallback(message=>{if(storageStatus.current===message)return;storageStatus.current=message;setStorageError(message);},[]);
   const identity = useRef(null), pointers = useRef(new Set()), composing = useRef(false), requested = useRef(null);
+  const resetLifetime=useMemo(()=>({}),[user?.id]),resetOwner=useRef(null);
+  useLayoutEffect(()=>{resetOwner.current=resetLifetime;return()=>{if(resetOwner.current===resetLifetime)resetOwner.current=null;};},[resetLifetime]);
   const pointerButtons=useRef(new Map());
   const focusGeneration=useRef(0),focusRequest=useRef(null);
   // Includes persisted focus metadata, which does not itself change visible UI.
@@ -98,5 +100,16 @@ export function useLayoutPreferences(user, legacyView) {
     assertLocalPresentationIdle({pointerCount:pointers.current.size,composing:composing.current,pendingLayout:!!requested.current});
     return callback();
   },[]);
-  return { layout: value.layout, presentation: value.arrangements[value.layout], requestLayout, setPresentation, setPresentationForLayout, runLocalPresentation, pending, storageError };
+  const resetArrangement=useCallback(layout=>{
+    const owns=()=>!!user?.id&&resetOwner.current===resetLifetime&&identity.current===`biolens:layout:${user.id}`;
+    if(!layoutNames.includes(layout)||!owns())return false;
+    return runLocalPresentation(()=>{
+      if(!owns())return false;
+      const current=latest.current,defaults=initialLayoutPreferences(null).arrangements[layout];
+      focusRequest.current=null;focusGeneration.current++;
+      save({...current,arrangements:{...current.arrangements,[layout]:defaults}});
+      return true;
+    });
+  },[user?.id,resetLifetime,runLocalPresentation,save]);
+  return { layout: value.layout, presentation: value.arrangements[value.layout], requestLayout, setPresentation, setPresentationForLayout, runLocalPresentation, resetArrangement, pending, storageError };
 }
