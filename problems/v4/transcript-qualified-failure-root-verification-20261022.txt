@@ -1,0 +1,36 @@
+Qualified native Ctrl framing -- retained root failure22October2026
+
+Runtimef9c8234ef3c4927a5d6ea01c37375ce6034e368b, corrected initiating Ctrl
+held BEFORE exact native picker opening throughEnd/Enter; no alternate gesture.
+Capturetranscript-qualified2-f9c8234-v1/profiletranscript-context2-v2/full713181.
+Plan27a0f9fab6d37e276e366dce5f341a17bb937d3b1f9ed87e262c3fc41f3acd7a.
+Prepare26831 terminal0/2951sources17assets/ports0/environmentrestored.
+RootpreflightEXIT0 plus independent actualmetadata review no blocker.
+
+All3agents explicitWAIT-only; rootquiet through originalGO99313 terminal1.
+0PASS2FAIL73608.807ms,retry0/skipflaky0; same final613/24 vs357/616.8.
+Prior lastpart/exactselection+1 reached; final postframing immutability assertions
+NOTreached. Cleanupports0/environmentrestored; holds released after terminal.
+Final auditorEXIT1 integrityPASS2951/17/attemptidentities/alltraceCRCs/
+cleanuprecorded; functionalfalse/launcherfalse; expanded15275923bytes:
+D:/BioLens-Verification-Archive/audits/transcript-qualified-final-bfeb1cf5ee494590b04991a5eb90702e/audit.json
+ReportSHAed25f7af545edc6a28c384f2487ecb2146e4672b5016ad0b738d755255b99b83.
+
+Root and independent reviewer decoded both passiveattachments:
+21rows/oneDOMnode/drop0/errors[]/alltrusted. ActualControlkeydowntrue AND
+pointerdowntrue capture/bubble precede input128/change128, then Enterkeyuptrue.
+No intervening blur/cancel/otherkeydown observed in exactchooser scope.
+Thus qualifier delivery IS established. Earlier unqualified-popup explanation
+does not explain this new failure; no gesturehunt or unchanged rerun authorized.
+
+Concrete source lead, not proven nativecause: useTranscriptAuthority constructs
+fresh model/part handlers eachrender. OverflowChoice token includes onSelect;
+same-authority parent rerender can therefore clear captured intent while DOMnode
+stays stable. Root requested regression-first actual composed mounted test
+with begin→same-authority rerender/newdelivery→change, plus genuine owner/ABA/
+unmount rejection controls. No productionfix authorized before baseline evidence.
+Keep original frame oracle and all scientific/ownership policy unchanged.
+
+Separately reviewed new native pager file76c3df7 integrated afterwards; future
+census is715cases182files. Historical713profiles must remain unchanged; new
+additive profiles/discovery/preflight needed before that scope can execute.
