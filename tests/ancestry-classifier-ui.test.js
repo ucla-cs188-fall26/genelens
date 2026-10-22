@@ -9,8 +9,8 @@ test('catalog exposes separate classifier without fabricating a genotype sample'
  assert.ok(tools.some(([kind])=>kind==='ancestry-classifier'));assert.ok(tools.some(([kind])=>kind==='ancestry'));assert.equal(examples['ancestry-classifier'].sample,'');assert.deepEqual(examples['ancestry-classifier'].genotypes,[]);
 });
 test('production metadata effect makes no live request during historical replay',async()=>{
- const effect=source.split(/\r?\n/).find(line=>line.includes("api('/ancestry/classifier')"));let requests=0;
- const invoke=readOnly=>Function('useEffect','readOnly','kind','api','setClassifierMetadata','setClassifierError',effect)(callback=>callback(),readOnly,'ancestry-classifier',async()=>{requests++;return {};},()=>{},()=>{});
+ const {createRequire}=await import('node:module'),{parse}=createRequire(import.meta.url)('@babel/parser'),effects=[];function visit(node){if(!node||typeof node!=='object')return;if(node.type==='CallExpression'&&node.callee?.name==='useEffect'&&source.slice(node.start,node.end).includes("api('/ancestry/classifier')"))effects.push(node);for(const value of Object.values(node))if(value&&typeof value==='object')Array.isArray(value)?value.forEach(visit):visit(value);}visit(parse(source,{sourceType:'module',plugins:['jsx']}));assert.equal(effects.length,1);const effect=source.slice(effects[0].start,effects[0].end);let requests=0;
+ const invoke=readOnly=>{const owner={};return Function('useEffect','readOnly','kind','api','classifierReadOwner','committedClassifierRead','classifierRequest','setClassifierRead','classifierRetry',effect)(callback=>callback(),readOnly,'ancestry-classifier',async()=>{requests++;return {};},owner,{current:owner},{current:null},()=>{},0);};
  invoke(true);await Promise.resolve();assert.equal(requests,0);
  invoke(false);await Promise.resolve();assert.equal(requests,1);
 });

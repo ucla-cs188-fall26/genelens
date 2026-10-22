@@ -80,10 +80,26 @@ export default function OptimizationPanel({
     [showModel, setShowModel] = useState(false);
   const [ancestryPanel,setAncestryPanel]=field('ancestryPanel',null);
   const [ancestrySample,setAncestrySample]=field('ancestrySample','');
-  const [classifierMetadata,setClassifierMetadata]=useState(null),[classifierError,setClassifierError]=useState('');
+  const [classifierRead,setClassifierRead]=useState(null),[classifierRetry,setClassifierRetry]=useState(0);
+  const classifierReadOwner=useMemo(()=>({}),[workspaceId,panelScope,kind,readOnly,replayRevision]),committedClassifierRead=useRef(null),classifierRequest=useRef(null);
+  useLayoutEffect(()=>{committedClassifierRead.current=classifierReadOwner;return()=>{if(committedClassifierRead.current===classifierReadOwner)committedClassifierRead.current=null;};},[classifierReadOwner]);
+  const currentClassifierRead=classifierRead?.owner===classifierReadOwner?classifierRead:null;
+  const classifierMetadata=currentClassifierRead?.status==='ready'?currentClassifierRead.metadata:null,classifierError=currentClassifierRead?.status==='failed'?currentClassifierRead.error:'';
+  function retryClassifierMetadata(){
+    const request=classifierRequest.current;
+    if(readOnly||kind!=='ancestry-classifier'||committedClassifierRead.current!==classifierReadOwner||request!==currentClassifierRead?.request||request?.status!=='failed')return;
+    request.status='retired';setClassifierRead({owner:classifierReadOwner,status:'pending'});setClassifierRetry(value=>value+1);
+  }
   const classifierChoice=useRef(0),classifierScope=useRef(null);
   useLayoutEffect(()=>{classifierScope.current=JSON.stringify([workspaceId,panelScope,kind,readOnly]);return()=>{classifierScope.current=null;classifierChoice.current++;};},[workspaceId,panelScope,kind,readOnly]);
-  useEffect(()=>{if(readOnly||kind!=='ancestry-classifier')return;let cancelled=false;setClassifierMetadata(null);setClassifierError('');api('/ancestry/classifier').then(value=>{if(!cancelled)setClassifierMetadata(value);}).catch(error=>{if(!cancelled)setClassifierError(error.message);});return()=>{cancelled=true;};},[kind,readOnly]);
+  useEffect(()=>{
+    if(readOnly||kind!=='ancestry-classifier')return;
+    const request={owner:classifierReadOwner,status:'pending'};classifierRequest.current=request;
+    const current=()=>committedClassifierRead.current===classifierReadOwner&&classifierRequest.current===request&&request.status==='pending';
+    setClassifierRead({owner:classifierReadOwner,status:'pending',request});
+    api('/ancestry/classifier').then(metadata=>{if(current()){request.status='ready';setClassifierRead({owner:classifierReadOwner,status:'ready',request,metadata});}}).catch(error=>{if(current()){request.status='failed';setClassifierRead({owner:classifierReadOwner,status:'failed',request,error:error.message});}});
+    return()=>{request.status='retired';if(classifierRequest.current===request)classifierRequest.current=null;};
+  },[classifierReadOwner,classifierRetry]);
   const ancestryData=useMemo(()=>collectImportedVariants(importedSourceTracks,state.overlays||{}),[importedSourceTracks,state.overlays]);
   const [compactGenotypeSnapshot,setCompactGenotypePreparation]=useState(null);
   const hasCompactGenotypes=importedSourceTracks.some(track=>track.vcfDataset&&state.overlays?.[track.id]!==false&&state.overlays?.[track.kind]!==false&&track.enabled!==false&&track.visible!==false);
@@ -255,6 +271,7 @@ export default function OptimizationPanel({
           {kind==='ancestry-classifier'&&!readOnly&&<fieldset><legend>Validated genetic ancestry classifier</legend>
             <p>Local categorical reference-group prediction from imported GRCh37 genotypes. Classifier confidence is not ancestry percentages, admixture, ethnicity or genealogy. No external DNA upload; no user training required.</p>
             <p role="status">{classifierError?`Classifier unavailable: ${classifierError}`:classifierMetadata?`${classifierMetadata.model.id} v${classifierMetadata.model.version} · ${classifierMetadata.markers.length} declared GRCh37 markers · minimum 90% complete calls`:'Loading declared classifier metadata…'}</p>
+            {currentClassifierRead?.status==='failed'&&<button type="button" onClick={retryClassifierMetadata}>Retry classifier metadata</button>}
             {classifierMetadata&&<small>{classifierMetadata.validationScope} Model SHA256 {classifierMetadata.model.artifactSha256}</small>}
             <label>Classifier genotype sample <select value={ancestryData.samples.includes(ancestrySample)?ancestrySample:''} onChange={event=>{onInputIntent?.();classifierChoice.current++;setAncestrySample(event.target.value);}}><option value="">Choose an imported sample</option>{ancestryData.samples.map(sample=><option key={sample} value={sample}>{sample}</option>)}</select></label>
             <p>{ancestryData.recordCount??ancestryData.records.length} enabled imported genotype records across the imported dataset, not just the viewport. Reference DNA alone cannot establish personal ancestry. Variant-only VCFs without explicit reference-homozygous panel calls may yield UNKNOWN: missing calls are never imputed as zero.</p>

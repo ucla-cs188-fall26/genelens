@@ -31,7 +31,7 @@ async function mounted(run){
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Mounted,props)));};await render({});
   const find=predicate=>nodes(services.tree).find(predicate),button=name=>find(node=>node.type==='button'&&text(node).replace(/\s+/g,' ').trim()===name);
   await act(async()=>button('Genetic ancestry classifier').props.onClick());assert.equal(reads.length,1);
-  await run({reads,calls,errors,render,props:()=>props,find,button,text:()=>text(services.tree),settle:async(index,value,reject=false)=>act(async()=>reads[index][reject?'reject':'resolve'](value))});
+  await run({reads,calls,errors,render,unmount:async()=>{await act(async()=>root.unmount());root=null;},props:()=>props,find,button,text:()=>text(services.tree),settle:async(index,value,reject=false)=>act(async()=>reads[index][reject?'reject':'resolve'](value))});
  }finally{try{for(const read of reads)read.reject(Error('fixture retired'));if(root)await act(async()=>root.unmount());}finally{for(const key of keys)if(prior[key]===undefined)delete globalThis[key];else globalThis[key]=prior[key];}}
 }
 test('classifier declaration failure can retry the same metadata without editing input or submitting inference',()=>mounted(async f=>{
@@ -43,4 +43,18 @@ test('classifier declaration failure can retry the same metadata without editing
 }));
 test('leaving classifier task retires a late failed metadata read without live replay requests',()=>mounted(async f=>{
  await f.render({readOnly:true,replayRevision:0});await f.settle(0,new Error('late live read'),true);assert.equal(f.reads.length,1);assert.doesNotMatch(f.text(),/late live read/);assert.equal(f.button('Retry classifier metadata'),undefined);assert.ok(f.calls.every(call=>call.body===undefined));
+}));
+test('classifier retry is single-use and retired controls cannot restart a newer failed read',()=>mounted(async f=>{
+ await f.settle(0,new Error('first failure'),true);const old=f.button('Retry classifier metadata');assert.ok(old);
+ await act(async()=>{old.props.onClick();old.props.onClick();});assert.equal(f.reads.length,2);
+ await f.settle(1,new Error('second failure'),true);await act(async()=>old.props.onClick());assert.equal(f.reads.length,2,'old failure control owns only its original attempt');
+ const current=f.button('Retry classifier metadata');await f.unmount();await act(async()=>current.props.onClick());assert.equal(f.reads.length,2);assert.ok(f.calls.every(call=>call.body===undefined));
+}));
+test('same-kind workspace ABA retires old metadata success and failure without losing saved manual input',()=>mounted(async f=>{
+ const a=f.props().workspaceId,draft=JSON.stringify({schema:'biolens-ancestry-classifier-input/1',sample:'retained A',assembly:'hg19',genotypes:[]});
+ await act(async()=>f.find(node=>node.props.id==='solver-input').props.onChange({target:{value:draft}}));
+ await f.render({workspaceId:a+'-B'});await act(async()=>f.button('Genetic ancestry classifier').props.onClick());assert.equal(f.reads.length,2);
+ await f.render({workspaceId:a});assert.equal(f.reads.length,3,'same stored classifier task needs current workspace read owner');assert.equal(f.find(node=>node.props.id==='solver-input').props.value,draft);
+ const metadata=await ancestryClassifierMetadata();await f.settle(1,metadata);assert.match(f.text(),/Loading declared classifier metadata/);await f.settle(0,new Error('late A original'),true);assert.doesNotMatch(f.text(),/late A original/);
+ await f.settle(2,metadata);assert.ok(f.text().includes(metadata.model.id));assert.equal(f.find(node=>node.props.id==='solver-input').props.value,draft);assert.ok(f.calls.every(call=>call.body===undefined));
 }));
