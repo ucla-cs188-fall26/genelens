@@ -1,10 +1,15 @@
-import {useEffect} from 'react';
+import {useEffect,useLayoutEffect,useRef} from 'react';
 import {api} from './api.js';
 import * as recoveryJournal from './recovery-journal.js';
 import {isSyncPaused} from './sync-pause.js';
 import {createRecoveryRetryController} from '../shared/recovery-retry-controller.js';
 
 export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,syncPaused,canDispatch=()=>true,readUndoDispatchers=()=>undefined,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration}){
+  const committedUndoReader=useRef(null);
+  useLayoutEffect(()=>{
+    const reader={read:readUndoDispatchers};committedUndoReader.current=reader;
+    return()=>{if(committedUndoReader.current===reader)committedUndoReader.current=null;};
+  },[readUndoDispatchers]);
   useEffect(() => {
     if (!workspaceId || !userId) {setRecoveryCount(0,statusIdentity.current);return;}
     const identity = { workspaceId, userId };
@@ -15,7 +20,7 @@ export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,
       try {
         setRecoveryCount(recoveryJournal.list(identity).length,identity);
         if (!canRun()) return {status:'paused'};
-        const replayOptions={ ...identity, dispatchers:readUndoDispatchers(), shouldContinue:canRun, send: async request => {
+        const replayOptions={ ...identity, dispatchers:committedUndoReader.current?.read(), shouldContinue:canRun, send: async request => {
           const response = await api(`/workspaces/${request.workspaceId}/events`, { id: request.id, revision: request.revision, type: request.type, payload: request.payload });
           // Pausing cancels future dispatch, not an already-sent acknowledgment.
           if (workRef.current?.id === request.workspaceId && statusIdentity.current?.userId === identity.userId && response.workspace?.revision >= workRef.current.revision) accept(response.workspace);
