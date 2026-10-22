@@ -41,3 +41,17 @@ for(const [id,file,key]of cases)test(`${id} resolves to its actual existing fiel
 test('disabled pretrained field uses only its matching heading',()=>fixture(...cases[0],{disabled:true}));
 test('intervening user intent cancels actual lazy destination focus',()=>fixture(...cases[4],{interrupt:true}));
 test('controlled StrictMode lazy mount consumes destination once',()=>fixture(...cases[1],{strict:true}));
+test('actual Drawer owner keeps equivalent fresh history props but retires real owner changes and ABA',async()=>{
+ const source=await readFile(new URL('../src/ScientificToolDrawer.jsx',import.meta.url),'utf8'),declarations=all(parse(source,{sourceType:'module',plugins:['jsx']})).filter(node=>node.type==='VariableDeclaration'&&node.declarations.some(item=>item.id.name==='destinationOwner'));
+ assert.equal(declarations.length,1);const body=source.slice(declarations[0].start,declarations[0].end);
+ let observed;const Component=Function('useMemo','useLayoutEffect','capture',`return function View({keyedPanelIdentity,annotationUserId,workspaceId,replayRevision,historyToken}){${body};useLayoutEffect(()=>capture(destinationOwner));return null;};`)(React.useMemo,React.useLayoutEffect,value=>{observed=value;});
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const canvas={width:20,height:20},root=createRoot(canvas),base={keyedPanelIdentity:'panel-A',annotationUserId:'actor-A',workspaceId:'workspace-A',replayRevision:null,historyToken:{eventCount:5,headEventId:'event-5'}};
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  const render=async props=>act(async()=>root.render(React.createElement(Component,props)));await render(base);const first=observed;
+  await render({...base,historyToken:{...base.historyToken}});assert.equal(observed,first,'ordinary App render reconstructs history object without changing owner');
+  for(const patch of [{keyedPanelIdentity:'panel-B'},{annotationUserId:'actor-B'},{workspaceId:'workspace-B'},{replayRevision:2},{historyToken:{eventCount:6,headEventId:'event-5'}},{historyToken:{eventCount:5,headEventId:'event-6'}}]){
+   const old=observed;await render({...base,...patch});assert.notEqual(observed,old);await render({...base,historyToken:{...base.historyToken}});assert.notEqual(observed,first,'return to same scalar values does not revive original committed owner');
+  }
+ }finally{await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});
