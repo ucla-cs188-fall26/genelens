@@ -1,0 +1,125 @@
+BioLens V5.5 PROPOSAL — actual minimal shell and owned return to the locus
+2026-10-22. Implementation follow-through for IMM01–10, LAY01/02 and MENU03/13.
+Original V5 and all scientific, durability, privacy, performance, device and human
+gates remain authoritative. This does not replace V5, reduce its26 families,
+invent a passing version, or treat source/mounted tests as native acceptance.
+
+E01 Actual visual contradiction, not merely an unverified design aspiration
+Personally viewed retained1440×1000 failure frame:
+D:/BioLens-Verification-Archive/audits/v5-reference-native-root-20261022-a/v5-reference-pipeline-imme-d319b-es-cancelled-account-demand/test-failed-1.png
+SHA25677ef3915d311bd6a24cb99fe499c21e3779f32991135ea711a12262823e6f846.
+The selected Immersive button and combined reference-location line are visible,
+but six-menu bar, two layout buttons, mode strip, vertical tools, viewport and
+scale/rotation bars, persistent legend and footer also remain. This is a selected,
+hovered, keyboard-focused reference state: its record card and focus hint are
+contextual content, not proof of a clean resting-state budget measurement.
+Nevertheless the persistent Studio-style shell is directly visible, contrary to
+the requested IMM01–03 default. No rectangle-union percentage was calculated from
+this image; the screenshot alone cannot certify either pointer actionability or
+any latency/biological/provider claim. The original failed test remains failed.
+
+E02 Real progress does not substitute for composition
+Shared command/menu/settings inventories, exact field arrival, navigation,
+combined location and ordinary-surface preservation are prerequisites. They do
+not themselves remove resting menubar/modes/rail/bars. Current source inventory
+is explicitly not runtime26-family parity. New labels or parent-module routes
+must not be called minimal-shell completion while these controls remain.
+
+E03 Owned dismissal counterexamples and scope
+Frozen actual App/hook baseline d303c518415febe5194ac3d49ff3aecf870334eb:
+7 PASS / 3 FAIL456.6461ms. Escape replaced retained training family with Explore;
+explicit Drawer close did likewise; first Escape over a context menu also hid
+the underlying tool. These contradict IMM05/06 without requiring a new product
+workflow. Successor d2d1b1087e3e5f0d8ebb55aaad176554dc49e08d has71 focused passes
+543.7769ms in controlled React/DOM-like hosts, not native focus/scroll acceptance.
+Root review/integration/native confirmation remain separate. V5 requires owned
+dismissal in BOTH layouts; standalone legacy hook callers are not proof that
+actual Studio should retain close-all behavior.
+
+MS01 Rebuild the actual resting composition, not a cosmetic hide flag
+Implement one compact Menu + SAME actual GenomeSearch cluster, with one edge
+Frame view action using the existing guarded shared command. Keep the SAME query,
+IME, coordinate-preview, outcome and navigation state; do not mount hidden/search
+duplicates. Retain actual input focus/ref identity and current assembly/domain/
+visible interval/display strand; atlas says no single interval and replay remains
+explicit. An input query is not overwritten merely because the camera moves.
+Do not leave permanent account avatars, share controls, layout toggles, tool rail,
+mode strip, every-scale buttons, routine footer or legend beside those entries.
+Studio keeps its familiar arrangement; switching is presentation only.
+
+MS02 Same commands and controls, not parallel permissive wrappers
+Menu reuses the actual WorkspaceMenubar, command descriptors, permission readers,
+settings registry and literal callbacks. File/Edit/View/Tools/Annotate/Help plus
+clear Tracks/Settings/Account/Share and layout routes remain discoverable there.
+No copied scientific forms, cloned settings state, fake Execute handlers or second
+source/session store. Disabled commands remain focusable with truthful reasons;
+viewer/history/account/source eligibility matches both layouts at dispatch.
+An exact settings query reveals the actual required disclosure and actual field,
+not merely its parent module and not an automatically enabled scientific option.
+
+MS03 Prove parity before calling hidden chrome complete
+For ALL26 families, retain a ledger of original actual control/command, stable ID,
+Studio route, Immersive route, pointer count, exact focus target, permission/scope,
+state persistence and evidence. Source templates and OPEN dynamic bindings cannot
+be relabeled runtime-complete. Top-level routes: <=3 pointer activations or one
+command-search invocation plus query; common actions<=2; deep settings may require
+the original extra field choice. Explicitly exercise dynamic tracks/JASPAR/profile,
+history/recovery, models, account/share and conditional controls. No implicit
+scientific requests, selection/source changes or loss of draft/job ownership.
+
+MS04 One owner at a time; Return to minimal is not Return to Explore
+Use ordinary presentation arbitration for Escape and explicit close, preserving
+scientific family, field instance/draft and scroll. Close only innermost current
+menu/context/modal/surface. Composition, native widgets, saving, gesture and
+recovery barriers remain. A note close must not bypass its save/persistence path.
+Do not implement Return to minimal by generic panel navigation or document view
+events. Deliberately opened conventional dock and pinned comparison cards are
+not silently closed to achieve a count. Define/test which optional presentation
+surfaces the explicit minimal-return action hides; preserve underlying data.
+
+MS05 Focus returns to the current locus, not a retired account or hidden node
+Record the actual invoker on explicit open without focusing during opening.
+On intentional dismissal, return only to a connected, visible, current-root,
+same actor/layout/source invoker; otherwise use an eligible selected-locus action
+or visible Menu. New user focus/modal, owner/source replacement, ABA and unmount
+retire queued return. Existing modal-focus stack owns modal containment/return;
+palette input is not retained as an invoker after that modal is disconnected.
+Native pointer/keyboard/IME/select and queued-source-change cases remain required.
+
+MS06 Quiet is not hidden failure or false Saved
+Remove routine success chrome without discarding the actual ActionStatus/store
+authority. Unsaved draft, read-only/follow state, failed/incomplete evidence and
+blocked source/navigation remain short, truthful, persistent and actionable.
+Existing status/details/retry commands must reach the original store/callbacks.
+Scientific content may aggregate with counts/coverage and full inspection; do
+not erase selected/pinned records or infer absence from disabled/unknown layers.
+
+MS07 Actual native geometry and operability acceptance
+At>=1280×800 CSS pixels, record current complete workspace bounds and the actual
+union of visible chrome rectangles, counting control hit regions and opaque
+bars/panels without double-counting overlaps. Do not substitute a bounding toolbar
+rectangle, source inventory, screenshot estimate or sum of overlapping boxes.
+Classify scientific coordinate/record content separately before measurement; no
+post-hoc exclusion of inconvenient UI. Verify proposed<=5% resting chrome and
+>=95% unobscured workspace. Also test small/touch screens with the SAME3 entry
+points and usable hit regions; invisible oversized overlays are not minimalism.
+Record hover/selection/edit/recovery additions separately and ensure critical
+states remain actionable rather than censoring them from a passing sample.
+
+MS08 Sequencing and non-claims
+1) Finish reviewed owned dismissal/focus, retaining original red evidence.
+2) Build actual three-control composition and shared Menu with registry-backed
+   routes, preserving old controls until their actual equivalent routes exist.
+3) Verify all26-family parity/permissions/field arrival/persistence and actual
+   route counts; close OPEN inventory gaps rather than lowering the denominator.
+4) Native union geometry, readability, focus and touch/device cases, plus original
+   full units/build/browser/science/input/human gates. No speedup, provider
+   availability, trained-model, biological correctness or human-pilot result is
+   inferred from this UI proposal. V5.1–4 remain additive and unchanged.
+
+Existing coordinate-search note for later evaluation, not a policy change:
+The current plain-Enter coordinate path publishes a local preview; selecting the
+suggestion (click or ArrowDown+Enter) performs navigation. Existing tests pin this
+two-stage safety contract. The menu audit's command-Enter behavior must not be
+silently applied to genomic search. Evaluate clarity after the actual shell;
+preserve no-navigation-on-preview unless a separate reviewed requirement changes.
