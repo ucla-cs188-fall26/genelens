@@ -1,0 +1,56 @@
+EDIT04/05 exact descriptor foundation — isolated candidate
+Date: 2026-10-22
+Base: cd629296756811659ff514e4de2811b1d09d67a6
+Branch: feature/v5-edit-descriptor
+Product/test checkpoint: 885dd4f
+
+Scope
+One pure module and focused tests; no editor, App, renderer, persistence or
+server call-site changes. Existing V5 EDIT04/05 are the authority. No new V5.6
+requirements are necessary merely to introduce this implementation foundation.
+
+Contract
+createEditDescriptor consumes exact canonical splice coordinates and canonical
+before/inserted DNA, operation/group ID, explicit account/workspace/source,
+acknowledged baseline plus working sequence revision, display strand, draft
+generation and declared mapping evidence. It never discovers a target by string
+diff, normalizes invalid raw input, or invents a reference mapping.
+Removed/inserted DNA and length delta remain exact. Canonical working offsets
+are retained; summaries label working coordinates using the declared origin.
+Minus display complements sequence presentation once without converting the
+canonical splice again. Aligned comparison data retains the full changed strings
+and bounds only surrounding context to 16 bases per side. Large UI consumers
+still need bounded/virtualized rendering; this module does not render a scene.
+Missing mapping remains explicitly unavailable. A declared mapped beforeRevision
+must match the supplied working baseline; no biological correctness is inferred.
+Returned evidence is copied and deeply frozen without mutating producer inputs.
+The existing 100kb DNA and recovery metadata byte budgets remain binding.
+
+Persistence boundary (intentionally incomplete)
+Descriptors begin as local-change. withEditStatus permits local/saving/paused/
+unconfirmed/conflict labels but deliberately refuses Saved. A future canonical
+ACK adapter must prove the original operation, actor/workspace, revision and
+legitimate transformed target relation. Connectivity is not proof. This helper
+does not confer permission or replace the retained operation journal.
+
+Actual focused verification
+e0ac16e baseline: 0 PASS / 7 FAIL, 85.0036 ms, Node exit 1; all were missing
+module errors, so this establishes absent capability, not a production algorithm
+counterexample. Initial successor: 7 PASS, 91.2061 ms.
+ca93e1b added overflow/mapping mismatch and minus-flank controls: 7 PASS / 1 FAIL,
+78.5856 ms. The first invalid case reached was source-coordinate overflow; later
+mapping mismatch assertion was not reached until the successor guard.
+885dd4f final exact test file: 8 PASS / 0 FAIL, 80.2589 ms, Node exit 0,
+no skipped/cancelled tests. No full suite/build/browser/scientific run.
+
+Next coordinated producer/consumer work (not implemented)
+Wire direct and advanced editor producers only after root approval; preserve the
+undo capture/ownership and native word-command changes. Publish one descriptor
+through the committed draft owner, retain after-change text until the next
+transaction/dismissal, and add an aligned Expand surface. Root owns App bridge;
+separate scene leaf consumes read-only bounded draft feedback without replacing
+canonical source measurements. History/activity reconstruct exact descriptors
+from canonical event plus replayed before-state, never comparison-string guesses.
+EDIT06 scene markers, EDIT08 accessible transaction announcements, EDIT11 native
+word/line commands and all native/full/scientific/performance acceptance remain
+open; EDIT12 existing truthful comparison paths must be preserved.
