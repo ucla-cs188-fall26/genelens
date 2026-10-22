@@ -8,6 +8,7 @@ import {createRoot,extend} from '@react-three/fiber';
 import {transform} from 'esbuild';
 import {initialState,applyAction} from '../shared/model.js';
 import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
+import {createReferenceSequenceStore} from '../shared/reference-sequence-store.js';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 const reactURL=JSON.stringify(pathToFileURL(require.resolve('react')).href);
 async function compile(source){return 'data:text/javascript;base64,'+Buffer.from((await transform(source,{loader:'jsx',format:'esm'})).code).toString('base64');}
@@ -56,6 +57,15 @@ test('actual unknown scaffold retains authorized range highlight without adding 
  const point={coord:0,x:0,a:[0,1,0],b:[0,-1,0],base:null},props={points:[point],detailed:true,skeleton:false,labels:true,radialScale:1,chrom:'chr1',onSelect:record=>calls.push(record),onHover(){},selectedRange:{start:0,end:1},editableStart:0,editableLength:0};
  try{await f.render(BasePairs,props);let bond,letter;f.scene.traverse(node=>{if(node.isInstancedMesh&&node.geometry.type==='CylinderGeometry')bond=node;if(node.isInstancedMesh&&node.material.isShaderMaterial)letter=node;});assert.ok(bond);assert.ok(letter);const color=new THREE.Color();bond.getColorAt(0,color);const expected=new THREE.Color('#fff19c');for(const channel of ['r','g','b'])assert.ok(Math.abs(color[channel]-expected[channel])<1e-6,'authorized range color is independent of exact letter readiness');assert.equal(letter.geometry.attributes.glyph.array[0],-1);assert.equal(bond.userData.readyBases[0],false);bond.__r3f.handlers.onClick({instanceId:0,stopPropagation(){}});assert.deepEqual(calls,[]);
  }finally{await f.close();if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+test('actual3D partial coverage keeps source picks exact, gap picks absent and geometry stable on completion',async()=>{
+ const previous=globalThis.document;globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({fillText(){}})})};const f=await fixture(),source={provider:'UCSC',assembly:'hg38',hubUrl:null,version:null},store=createReferenceSequenceStore({actorId:'actor',sessionToken:{},request:async args=>({genome:'hg38',chrom:'chr1',start:args.start,end:args.end,sequence:args.start===0?'NR':args.start===4?'YA':'CG',source:'UCSC'})});
+ const acquire=async(start,end)=>{const lease=store.acquire({source,chrom:'chr1',start,end,consumerId:'test',generation:{},purpose:'visible-sequence'});await lease.ready;lease.release();};
+ await acquire(0,2);await acquire(4,6);let tree;function Capture(props){tree=Molecule(props);return React.createElement(BasePairs,nodes(tree).find(node=>node.type===BasePairs).props);}
+ const state={...initialState(),genome:'hg38',chrom:'chr1',start:100,sequence:'',annotations:[]},calls=[],props={userId:'actor',state,view:{...state.view,center:3,span:6,reducedMotion:true},data:{genome:'hg38',chrom:'chr1',start:0,end:6,tracks:[],referenceCoverage:store.coverage({source,chrom:'chr1',start:0,end:6})},peers:[],strand:'-',onSelect:record=>calls.push(record),onHover(){},onRange(){}};
+ try{await f.render(Capture,props);const first=nodes(tree).find(node=>node.type===BasePairs);assert.deepEqual(first.props.points.map(point=>point.base),['N','R',null,null,'Y','A']);let mesh;f.scene.traverse(node=>{if(node.isInstancedMesh&&node.material.isShaderMaterial)mesh=node;});mesh.__r3f.handlers.onClick({instanceId:4,stopPropagation(){}});assert.equal(calls.length,0);mesh.__r3f.handlers.onClick({instanceId:2,stopPropagation(){}});assert.equal(calls[0].name,'R · Y');assert.equal(calls[0].domain,'reference');assert.equal(calls[0].anchor.start,1);
+  await acquire(2,4);await f.render(Capture,{...props,data:{...props.data,referenceCoverage:store.coverage({source,chrom:'chr1',start:0,end:6})}});const complete=nodes(tree).find(node=>node.type===BasePairs);assert.equal(complete.props.points.map(point=>point.base).join(''),'NRCGYA');assert.equal(complete.props.geometryPoints,first.props.geometryPoints);store.dispose();mesh.__r3f.handlers.onClick({instanceId:0,stopPropagation(){}});assert.equal(calls.length,1);
+ }finally{store.dispose();await f.close();if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
 });
 
 test('molecular module keeps canonical contexts and renderer assembly outside the resource family',async()=>{

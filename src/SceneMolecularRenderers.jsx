@@ -29,7 +29,7 @@ const INSTANCE_CAPACITY = 384;
 const BASE_GLYPHS="ACGTRYSWKMBDHVN";
 // Three's raycaster does not exclude invisible objects automatically.
 // Hidden precision targets must never occlude a visible evidence object.
-function visibleInstanceRaycast(raycaster,hits){if(this.visible){const first=hits.length;THREE.InstancedMesh.prototype.raycast.call(this,raycaster,hits);if(this.userData.readyBases)for(let i=hits.length-1;i>=first;i--)if(!this.userData.readyBases[Math.floor(hits[i].instanceId/2)])hits.splice(i,1);}}
+function visibleInstanceRaycast(raycaster,hits){if(this.visible){const first=hits.length;THREE.InstancedMesh.prototype.raycast.call(this,raycaster,hits);if(this.userData.readyBases)for(let i=hits.length-1;i>=first;i--){const ready=this.userData.readyBases[Math.floor(hits[i].instanceId/2)];if(!(typeof ready==='function'?ready():ready))hits.splice(i,1);}}}
 function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,workspaceId,peers=[],strand="+",transcriptScope,canInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels}){
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const min=view.center-view.span/2,max=view.center+view.span/2;
@@ -70,12 +70,18 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
   </group>;
 }
 function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, selectedIntervals, editableStart, editableLength, displayedStrand="+", theme="dark" }) {
-  const readyBases=useMemo(()=>points.map(point=>!!point.base),[points]);
+  const readyBases=useMemo(()=>points.map(point=>point.base?(point.isCurrent??true):false),[points]);
+  const referenceCurrent=useMemo(()=>points.find(point=>point.isCurrent)?.isCurrent,[points]);
   const phaseRender=beginPhaseRender(globalThis.window,'BasePairs');
   const bonds=useRef(),sugars=useRef(),letters=useRef(),pickTargets=useRef();
   const {camera,size}=useThree();
   const projection=useMemo(()=>[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],[]);
   useFrame(()=>{
+    const current=!referenceCurrent||referenceCurrent();
+    if(bonds.current)bonds.current.visible=current&&!skeleton;
+    if(sugars.current)sugars.current.visible=current&&detailed;
+    if(pickTargets.current)pickTargets.current.visible=current&&interactionMode==='select'&&detailed;
+    if(!current){if(letters.current)letters.current.visible=false;return;}
     if(!letters.current||points.length<2)return;
     const [a,b,c]=projection,scale=Math.min(3,72/Math.max(1,points.length));
     a.set(points[0].x,1.8*radialScale,0).applyMatrix4(letters.current.matrixWorld).project(camera);
@@ -173,7 +179,8 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
   },[points,labelGeometry,displayedStrand,theme]);
   const feature=(event)=>{
     const point=points[Math.floor(event.instanceId/2)];
-    return point?.base?{kind:"Base pair",name:`${point.base} · ${complement(point.base)}`,start:Math.floor(point.coord),end:Math.floor(point.coord)+1,
+    return point?.base&&point.isCurrent?.()!==false?{kind:"Base pair",name:`${point.base} · ${complement(point.base)}`,start:Math.floor(point.coord),end:Math.floor(point.coord)+1,
+      ...(point.domain?{domain:point.domain,genome:point.genome,chrom:point.chrom,...(point.domain==='reference'?{anchor:{kind:'interval',domain:'reference',assembly:point.genome,contig:point.chrom,start:Math.floor(point.coord),end:Math.floor(point.coord)+1}}:{})}:{}),
       description:`Watson–Crick pairing · ${chrom}:${Math.floor(point.coord)+1}`}:null;
   };
   const publishRange=(offset,final=false)=>{
@@ -198,7 +205,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
       event?.stopPropagation?.();
       const point=points[Math.floor(event.instanceId/2)];
       const offset=point?Math.floor(point.coord)-editableStart:-1;
-      if(!point?.base||offset<0||offset>=editableLength)return;
+      if(!point?.base||point.isCurrent?.()===false||offset<0||offset>=editableLength)return;
       selectionDrag.current={start:offset,end:offset,x:event.clientX,y:event.clientY,moved:false};publishRange(offset);
       event.target.setPointerCapture?.(event.pointerId);
     },
@@ -232,7 +239,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
     <instancedMesh ref={letters} args={[labelGeometry,labelMaterial,INSTANCE_CAPACITY]} visible={labels} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence",readyBases}} {...interaction}/>
   </group>);
 }
-function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,transcriptScope,canInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels }) {
+function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,userId,transcriptScope,canInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels }) {
   const captionPortal=useContext(HtmlPortalContext);
   const phaseRender=beginPhaseRender(globalThis.window,'Molecule');
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
@@ -274,8 +281,8 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
       }),
     [count, step, min, span, view.center, detailed, skeleton,radialScale,transition],
   );
-  const lookupBase=useMemo(()=>createSequenceBaseLookup(state,data),[state.genome,state.chrom,state.start,state.sequence,state.browsingReference,data?.genome,data?.chrom,data?.start,data?.end,data?.sequence,data?.sequenceStatus,data?.sequenceError,data?.chromosomeSize]);
-  const points=useMemo(()=>geometryPoints.map(point=>{const readiness=lookupBase(point.coord);return {...point,base:readiness.base??null,sequenceStatus:readiness.status,index:Math.floor(point.coord-state.start)};}),[geometryPoints,lookupBase,state.start]);
+  const lookupBase=useMemo(()=>createSequenceBaseLookup(state,data,{actorId:userId}),[userId,state.genome,state.chrom,state.start,state.sequence,state.browsingReference,data?.genome,data?.chrom,data?.start,data?.end,data?.sequence,data?.sequenceStatus,data?.sequenceError,data?.chromosomeSize,data?.referenceCoverage]);
+  const points=useMemo(()=>geometryPoints.map(point=>{const readiness=lookupBase(point.coord);return {...point,base:readiness.base??null,sequenceStatus:readiness.status,isCurrent:readiness.isCurrent,domain:readiness.domain,genome:readiness.domain==='project'?state.genome:data?.genome,chrom:readiness.domain==='project'?state.chrom:data?.chrom,index:Math.floor(point.coord-state.start)};}),[geometryPoints,lookupBase,state.start,state.genome,state.chrom,data?.genome,data?.chrom]);
   const lines = useMemo(
     () => [geometryPoints.map((p) => p.a), geometryPoints.map((p) => p.b)],
     [geometryPoints],

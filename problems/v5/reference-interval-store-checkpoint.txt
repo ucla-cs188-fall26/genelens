@@ -1,0 +1,35 @@
+Reference interval store review checkpoint (not full LOAD completion)
+
+Corrected pre-product viewport baseline b26f6b7 used a genuinely required
+100kb visible interval: 0 passed / 7 failed. Six failures concerned the new
+missing store contract, not old-product defects; actual viewport contained
+zoom performed three visible DNA requests instead of one.
+
+Focused successor command (no build/browser/server/full-suite):
+node --test --test-concurrency=1 tests/v5-reference-sequence-store.test.js tests/v5-reference-store-viewport.test.js tests/v5-sequence-readiness-mounted.test.js tests/scene-molecular-boundary.test.js tests/reference-viewport-hook.test.js tests/v5-reference-science-authority.test.js tests/automatic-analysis-hook.test.js tests/selection-binding-mounted.test.js
+Prior combined result: 43 passed, 0 failed, 1820.8338ms. Subsequently added
+held halo/flank completion control: science-authority file 3 passed, 0 failed,
+186.476ms. These are controlled transport/renderer checks, not native proof.
+
+Store ownership is explicit actor/session, with consumer leases and last-
+subscriber abort. Actual App must supply verified actor and session to the
+viewport and actor to AutomaticAnalysis before integration. Workspace owner
+is not user identity. Standard UCSC route only is connected; explicit hubs
+fail unavailable rather than silently falling back. Unknown upstream release
+remains version-unverified. SHA256 covers normalized validated sequence.
+
+Cache bytes, tasks, active consumers, conservative active snapshot reservation
+and chunk count are bounded independently. Active consumers retain their
+verified target across dormant LRU eviction. Caller-retained snapshots after
+release are caller-owned; these bounds are not a total JavaScript heap claim.
+Private immutable coverage survives ordinary object spread but not cloning;
+gaps remain unloaded, real N/IUPAC remains ready. Interval highlight authority
+does not invent exact letters. Stale callbacks and science publications are
+fenced; source replacement is independent of equal sequence bytes.
+
+Legacy optional gene context remains a separate byte-bounded metadata read;
+ready DNA never waits for it. LOAD14 duplicate acquisition migration, shared
+halo/flank consumers, scheduler/broker policies, native rendering and complete
+LOAD acceptance remain OPEN. Existing whole-source pins require root full-
+delta review before updates. No camera/layout reset or scientific algorithm,
+worker queue policy, request deadline, inference limit or acceptance change.

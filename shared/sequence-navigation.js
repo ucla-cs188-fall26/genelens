@@ -1,3 +1,4 @@
+import {readReferenceSequenceCoverage} from './reference-sequence-store.js';
 /** Sequence scenes map one visible genomic window to 22 world units. */
 export function genomicPan(worldX, span, strand = '+') {
   return worldX * span / 22 * (strand === '-' ? -1 : 1);
@@ -13,7 +14,7 @@ export function referenceTile(center, span, chromosomeSize = 1e12) {
 }
 
 /** Validate each immutable sequence input once, not once per displayed base. */
-export function createSequenceBaseLookup(project,reference){
+export function createSequenceBaseLookup(project,reference,{actorId}={}){
  const dna=value=>typeof value==='string'&&/^[ACGTRYSWKMBDHVN]*$/i.test(value);
  const working=Number.isSafeInteger(project?.start)&&project.start>=0&&dna(project?.sequence)&&!project.browsingReference;
  const compatible=!!project&&['genome','chrom'].every(key=>typeof project[key]==='string'&&project[key].length&&reference?.[key]===project[key]);
@@ -23,6 +24,12 @@ export function createSequenceBaseLookup(project,reference){
   if(!Number.isFinite(coordinate))return {status:'unloaded',reason:'No exact coordinate.'};
   const position=Math.floor(coordinate),local=position-project?.start;
   if(working&&local>=0&&local<project.sequence.length)return {status:'ready',base:project.sequence[local].toUpperCase(),domain:'project'};
+  if(reference&&Object.hasOwn(reference,'referenceCoverage')){
+   const covered=compatible?readReferenceSequenceCoverage(reference.referenceCoverage,{genome:project?.genome,chrom:project?.chrom,actorId}):null;
+   if(!covered||reference.start!==covered.snapshot.start||reference.end!==covered.snapshot.end)return {status:'unloaded',reason:'No compatible current coverage authority.'};
+   const slice=covered?.snapshot.slices.find(slice=>slice.start<=position&&position<slice.end);
+   return slice?{status:'ready',base:slice.sequence[position-slice.start],domain:'reference',isCurrent:covered.isCurrent}:{status:'unloaded',reason:'No current verified reference slice at this coordinate.'};
+  }
   if(compatible&&Number.isSafeInteger(reference.chromosomeSize)&&reference.chromosomeSize>=0&&(position<0||position>=reference.chromosomeSize))return {status:'out-of-bounds'};
   if(declared&&position>=reference.start&&position<reference.end){
    if(reference.sequenceStatus==='failed')return {status:'failed',reason:reference.sequenceError||'Sequence request failed.'};
@@ -31,9 +38,17 @@ export function createSequenceBaseLookup(project,reference){
   return {status:'unloaded',reason:'Exact sequence is not loaded for this source and coordinate.'};
  };
 }
-export function lookupSequenceBase(coordinate,project,reference){return createSequenceBaseLookup(project,reference)(coordinate);}
+export function lookupSequenceBase(coordinate,project,reference,options){return createSequenceBaseLookup(project,reference,options)(coordinate);}
 /** Legacy callers receive a real source base or null, never invented ambiguity. */
-export function sequenceBase(coordinate,project,reference){return lookupSequenceBase(coordinate,project,reference).base??null;}
+export function sequenceBase(coordinate,project,reference,options){return lookupSequenceBase(coordinate,project,reference,options).base??null;}
+
+/** Reference interval authority does not depend on filling missing bases. */
+export function referenceCoordinateAvailable(coordinate,project,reference,{actorId}={}){
+ if(!Number.isFinite(coordinate)||!['genome','chrom'].every(key=>typeof project?.[key]==='string'&&project[key].length>0)||reference?.start<0||reference?.end<reference?.start)return false;
+ if(reference?.genome==='custom'||reference?.genome!==project?.genome||reference?.chrom!==project?.chrom||!Number.isSafeInteger(reference?.start)||!Number.isSafeInteger(reference?.end)||coordinate<reference.start||coordinate>=reference.end)return false;
+ if(Object.hasOwn(reference,'referenceCoverage')){const covered=readReferenceSequenceCoverage(reference.referenceCoverage,{genome:project.genome,chrom:project.chrom,actorId});return !!covered&&covered.snapshot.start===reference.start&&covered.snapshot.end===reference.end;}
+ return typeof reference.sequence==='string'&&reference.sequence.length===reference.end-reference.start;
+}
 
 /** Bounded reference excerpt for the genomic viewport, never an editable target. */
 export function referenceExcerpt(reference, view, limit = 200) {

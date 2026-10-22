@@ -12,7 +12,7 @@ import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {transcriptDisplayLabel,transcriptSourceIdentity} from '../shared/transcript-display.js';
 import {recordReferenceAnchor} from '../shared/record-reference-anchor.js';
-import {createSequenceBaseLookup} from '../shared/sequence-navigation.js';
+import {createSequenceBaseLookup,referenceCoordinateAvailable} from '../shared/sequence-navigation.js';
 function GatedTrackRow({track,children}){
   const gate=track[AUTOMATIC_PRESENTATION_GATE],ref=useAutomaticDOMGate(gate);
   const guard=event=>{if(!automaticGateCurrent(gate)){event.stopPropagation();event.preventDefault();}};
@@ -145,9 +145,9 @@ function SequenceTracks({
         );
   };
   const workingAt=p=>!state.browsingReference&&p>=state.start&&p<state.start+state.sequence.length;
-  const referenceAt=p=>data?.genome!=='custom'&&[data?.genome,data?.chrom].every(value=>typeof value==='string'&&/^[\w.-]{1,80}$/.test(value))&&data.genome===state.genome&&data.chrom===state.chrom&&Number.isSafeInteger(data.start)&&data.start>=0&&typeof data.sequence==='string'&&p>=data.start&&p<data.start+data.sequence.length;
+  const referenceAt=p=>referenceCoordinateAvailable(p,state,data,{actorId:userId});
   const sourceAt=p=>workingAt(p)?'project':referenceAt(p)?'reference':null;
-  const lookupBase=useMemo(()=>createSequenceBaseLookup(state,data),[state.genome,state.chrom,state.start,state.sequence,state.browsingReference,data?.genome,data?.chrom,data?.start,data?.end,data?.sequence,data?.sequenceStatus,data?.sequenceError,data?.chromosomeSize]);
+  const lookupBase=useMemo(()=>createSequenceBaseLookup(state,data,{actorId:userId}),[userId,state.genome,state.chrom,state.start,state.sequence,state.browsingReference,data?.genome,data?.chrom,data?.start,data?.end,data?.sequence,data?.sequenceStatus,data?.sequenceError,data?.chromosomeSize,data?.referenceCoverage]);
   const workingVisible=!state.browsingReference&&state.sequence.length&&Math.max(min,state.start)<Math.min(max,state.start+state.sequence.length);
   const referenceFlanks=[Math.ceil(min),Math.ceil(max)-1].some(p=>referenceAt(p)&&!workingAt(p));
   const publishRange = (event, final = false) => {
@@ -241,7 +241,7 @@ function SequenceTracks({
                 fill={b?BASE_COLORS[b]:'#8596a6'}
                 fontFamily="monospace"
                 fontSize={view.span < 75 ? 13 : 10}
-                onPointerOver={!b?undefined:() =>
+                onPointerOver={!b?undefined:() => readiness.isCurrent?.()===false?undefined:
                   onHover({
                     name: `${b} · ${complement(b)}`,
                     kind: "Base pair",
@@ -250,7 +250,7 @@ function SequenceTracks({
                   })
                 }
                 onPointerOut={() => onHover(null)}
-                onClick={!b?undefined:event =>
+                onClick={!b?undefined:event => readiness.isCurrent?.()===false?undefined:
                   onSelect({ name: b, kind: "Base pair", start: p, end: p + 1,
                     domain:sourceAt(p)||'unresolved',genome:workingAt(p)?state.genome:data.genome,chrom:workingAt(p)?state.chrom:data.chrom,
                     ...(sourceAt(p)==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:data.genome,contig:data.chrom,start:p,end:p+1}}:{})
