@@ -26,3 +26,17 @@ parts, foreign/changed part rejection, locus/overlay and automatic gate controls
 They do NOT establish layout, report lifecycle, native fallback actionability,
 contrast, unchanged-frame cost or full-suite compatibility. Legacy loader,
 composed mounted presenter and native adaptations are separate author work.
+
+Root then read full test-only6ed80a3a56db7c86537f7f914497595c3e54670f
+six-case actual hook parent/child fixture. Exact isolatedHEAD before/after:
+pure4 + ownership6 =10PASS0FAIL192.3839ms,NodeEXIT0,skip/cancel/todo zero.
+D:/BioLens-Verification-Archive/audits/transcript-ownership-hooks-e42dafa455af45d3890a533f123a61d5/test.log
+Fresh D TEMP/TMP restored. Real report-hook parent and child layout effects now
+prove firstmount delivery, same-owner publisher replacement/oldrelease, equal
+counts deduplication, actor/source/replay/ABA, strict child cleanup, null clear
+and invalid count rejection. Actual selection hook reaches full129th original
+part, source/version/owner ABA rejection, ordinary/Ctrl flags, dynamic permission
+and automatic gate revocation without rerender, and unmount retirement.
+External layout classification is DECLARED fixture input, not actual presenter
+placement, native no-room App access, browser contrast or human proof. Core is
+still isolated while composed presenter/Inspector and legacy/native tests adapt.
