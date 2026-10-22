@@ -7,6 +7,8 @@ import {createPendingActionIdentities} from '../shared/pending-action-identities
 import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
 import * as actualRecoveryJournal from '../src/recovery-journal.js';
 import {undoSource} from '../shared/retained-undo.js';
+import {createRetainedUndoController} from '../src/retained-undo-controller.js';
+import {inverseAction} from '../shared/model.js';
 const source=await readFile(new URL('../src/workspace-transport.js',import.meta.url),'utf8');
 const isolated=source.replace("import {api} from './api.js';",'').replace("import * as recoveryJournal from './recovery-journal.js';",'').replace("import {isSyncPaused} from './sync-pause.js';",'').replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL('../src/'+path,import.meta.url).href)}`).replace('  function accept(w) {','  const {api,recoveryJournal,isSyncPaused}=environment;\n  function accept(w) {');
 const {createWorkspaceTransport,setup}=await import('data:text/javascript;base64,'+Buffer.from('let environment;export function setup(value){environment=value;}\n'+isolated).toString('base64'));
@@ -34,6 +36,27 @@ test('actual transport and journal retain later input behind undo without sendin
   await transport.action('edit',{start:0,end:1,sequence:'G',transactionId:'typing'},false,null,'original-target');
   assert.deepEqual(f.requests.map(value=>value.request.id),['original-target']);assert.deepEqual(actualRecoveryJournal.list(identity).map(entry=>entry.request.id),['intent','later-input']);assert.equal(f.status.getSnapshot().pending,0);
  }finally{if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+});
+
+test('actual controller reservation admits earlier pending typing group before final target even before either journals',async()=>{
+ const previous=globalThis.localStorage,values=new Map();globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index],getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
+ let controller;
+ try{
+  const gate=deferred(),f=fixture({gate:gate.promise});f.environment.recoveryJournal=actualRecoveryJournal;
+  const transport=f.create(),owner={},base=f.refs.workRef.current,operations=[];let draft=base.state;
+  for(const [id,payload]of [['earlier-group',{start:0,end:1,sequence:'T',transactionId:'first'}],['final-target',{start:2,end:3,sequence:'A',transactionId:'last'}]]){const expectedSequence=draft.sequence;draft=applyAction(draft,{id,type:'edit',payload});operations.push({id,payload,expectedSequence,nextSequence:draft.sequence});}
+  const pending=operations.map(operation=>transport.action('edit',operation.payload,false,null,operation.id));
+  const acknowledged=[];
+  controller=createRetainedUndoController({readCanonical:()=>({...f.refs.workRef.current,workspaceId:'A',userId:'u',owner,isLive:true,canEdit:true}),journal:actualRecoveryJournal,makeId:()=> 'inverse',accept:result=>transport.accept(result.workspace),sendOperation:async request=>{const response=await f.environment.api('/workspaces/A/events',request);transport.accept(response.workspace);return response;},sendUndo:async body=>{const current=f.refs.workRef.current,original=current.events.at(-1),event={...original.inverse,id:body.id,userId:'u',revision:current.revision+1,undoOf:original.id,retainedUndo:{schema:'biolens-undo-intent/1',request:{revision:body.revision,redo:body.redo,payload:body.payload}}};acknowledged.push(body.id);return {event,workspace:{...current,events:[...current.events,event],revision:event.revision,state:applyAction(current.state,event)}};}});
+  controller.registerUndoTargetProvider(()=>({targetOperationIds:['final-target'],transactionId:'last',baselineRevision:0,display:{strand:'+',selection:{start:4,end:5}},journal:{baseRevision:0,baseSequence:base.state.sequence,source:base.state,operations}}),{});
+  assert.equal(controller.request().status,'waiting-for-target');assert.deepEqual(actualRecoveryJournal.list({workspaceId:'A',userId:'u'}).map(entry=>entry.request.id),['inverse']);
+  const originalApi=f.environment.api;f.environment.api=async(url,request)=>{const current=f.refs.workRef.current,response=await originalApi(url,request);response.event.inverse=inverseAction(current.state,response.event);return response;};
+  const later=transport.action('edit',{start:5,end:6,sequence:'C',transactionId:'unrelated'},false,null,'later-input');
+  gate.resolve();const settled=await Promise.allSettled([...pending,later]);
+  assert.deepEqual(settled.slice(0,2).map(result=>result.status),['fulfilled','fulfilled'],'captured earlier group must not deadlock behind its own final-group inverse');
+  assert.equal(settled[2].status,'rejected');assert.equal(settled[2].reason.waitingUndo,true);assert.deepEqual(f.requests.map(value=>value.request.id),['earlier-group','final-target']);
+  assert.equal((await controller.reconcile()).status,'saved');assert.deepEqual(acknowledged,['inverse']);assert.deepEqual(f.requests.map(value=>value.request.id),['earlier-group','final-target','later-input']);
+ }finally{controller?.dispose();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
 });
 
 test('real factory is inert and fresh render closures share queue while preserving captured payload and parent revision',async()=>{
