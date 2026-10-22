@@ -1,0 +1,25 @@
+IMM05/IMM06 owned dismissal baseline, base e9755c2
+
+Actual App declarations/commands/activatePanel/Drawer close and actual
+useWorkspaceKeyboard mounted together with real useWorkspaceSurfaces,
+layout preferences, actor field store, controlled keyboard events/native host.
+No renderer/browser/CSS/native popup or complete scientific panel claim.
+
+node --test tests/ordinary-surface-app-mounted.test.js
+7 PASS / 3 FAIL, 456.6461 ms, skip/cancel0, exit1.
+Existing seven surface/Studio/layout/palette controls pass unchanged. New reds:
+Escape over collection replaces hidden retained scientific family with explore;
+actual Drawer close replaces training with explore; first Escape over context
+menu also hides ordinary scientific owner. All reach their intended assertions.
+Later form/source/no-action assertions after those first reds remain unproven.
+
+Authority: existing V5 IMM05 preserves draft/scroll and selected family while
+hiding presentation; IMM06 requires innermost-only Escape and current-invoker
+focus restoration without discarding draft/native composition. No new spec.
+
+Before source changes, read full use-modal-focus.js/modal-focus-owner.js:
+keep modal stack ownership, top-only closing, newer focus handoff, current
+invoker/fallback and composition checks. Do not replace that owner globally.
+Keep existing editable cancellation, native-control/modifier/IME guards and
+Studio legacy behavior explicit; new owned App path must not become a new
+unconditional all-input Escape handler. Root/undo agent own retained undo work.
