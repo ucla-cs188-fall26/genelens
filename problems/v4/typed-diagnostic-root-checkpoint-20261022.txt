@@ -48,3 +48,13 @@ nonfinite/tail and retired-request/duplicate-finish corrections. Root integrated
 checkpoints were not integrated describes the first-run state only.
 This module proof does not establish actual IO/path/tool-pin/process ownership;
 the typed capture runner and browser execution remain unfinished/unrun.
+
+Root read-only retained-capture replay after integration at da567e2:
+original af3-atlas-detail6-cbb21c2-canonical-v1, unchanged runtime/plan/profile,
+root Python -I -S -B, fresh D TEMP/TMP restored, no browser/server rerun.
+Actual audit exit1: integrityPASS, functionalFalse, cleanupTrue, launcherFalse,
+accountedReadBudgetBytes90090461. Report SHA256 remains
+b7fc25c7b2b3d1ff125b50066f62fe4f1659782ecddfa74de17a14a27526ca7c.
+The original AF3Studio failure remains a failure, not masked by refactoring.
+Evidence D:/BioLens-Verification-Archive/audits/
+shared-auditor-retained-replay-29bbb702951a4923866d32d933d7943d/audit.json
