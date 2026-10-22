@@ -1,0 +1,39 @@
+Chromosome-detail halo successor -- root native evidence, 22 October2026
+
+Exact runtime d1a84259f4686154bbbadba38417ca97dce386b8, capture
+af3-atlas-detail6-d1a8425-halo-v1, profile af3-atlas-detail6-v1.
+Plan SHA256 f0245a5239fd6ba192f3874bd1f4b051950226543bd8f4f707928064ab568454.
+Actual full725/187, selected6 whole3files,3004 sources/17 assets.
+Preparation original57314 terminal0/ports0/environment restored;
+independent metadata review and root full-pin preflight PASS.
+All3 explicit WAIT/MESSAGE-ONLY acknowledgements before ONE GO71507;
+root no unrelated work until terminal. Holds then explicitly released.
+
+GO runner exit1,4 PASS/2 FAIL,32526.328ms,retries/skipped/flaky0.
+AF3 both and atlas both PASS. Detail both FAIL final first navigation-payload
+exact equality, not a successful full detail regression. Expected sparse
+toolbar patch differs from actual full merged view plus two gesture samples.
+Independent source review identifies existing createWorkspaceViewCommands
+transport contract; no product regression established by this mismatch.
+Earlier recovery/empty/nonempty/pose/fullstate/prefix/count/type assertions
+were reached; assertions after first payload equality were NOT reached.
+Attachments report5 overview reads,4 tiles/4 expected halos,3 ownworkspace
+POSTs,errors[]/overflowfalse. Do not omit full navigation equality in successor.
+
+Original71507 terminal; wrapper0 but recorded goExit1, remaining ports0,
+environment restored. Final audit exit1, integrity PASS3004/17, exact identity
+and single attempts PASS, all trace CRCs PASS, cleanupRecordedtrue;
+functional/launcherfalse, accounted read101379481 bytes.
+Report SHA256 4fb5c3e170bf0ee6421137539de97e3c1fa39514db76366fc841859d7eacb3e6.
+Evidence under D:/BioLens-Verification-Archive/audits/:
+detail-halo-successor-prepare-4bc657460534415e9e9d480454522c59/prepare.log
+detail-halo-successor-preflight-8a5f0fb933f54fc89ec012c9793d64c5/audit.json
+detail-halo-successor-go-7c706405a5884d2884ed66a4bece65d3/go.log
+detail-halo-successor-final-c92c2931c0d444079a4bba0d9e7e52ba/audit.json
+
+Separately integrated peer-reviewed read-only timeline inventory b9f94b2.
+Five generated-fixture tests PASS0.021s, explicit root Python/freshD/restored;
+timeline-inventory-pure-a15d0768704e44c98f08ea5abb9893b4/test.log.
+This is tooling proof only; no retained capture replay or performance gain yet.
+All27 source-only verification map and measured-pilot proposal also integrated;
+neither is release, scientific, dataset acquisition or human acceptance.
