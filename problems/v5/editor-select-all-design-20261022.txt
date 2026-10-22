@@ -1,0 +1,27 @@
+V5 EDIT11 / AC22 logical Select All — TESTONLY checkpoint UNRUN
+Scope approved: focused direct editor selects ALL current intended sequence,
+explicit full count and working/recorded scope, displayed orientation copy via
+native event.clipboardData. DOM remains bounded200. No App/navigation edits.
+
+Actual original Ctrl/Cmd+A clears logicalTarget and permits native default on
+the200-character textarea. No onCopy/onCut handlers exist. Original targetContext,
+editorTargetMatches and commit(fullTarget=true) already provide owner/source/
+revision/orientation checks and explicit bulk review for clipped targets. Reuse
+them; never widen render budget or silently mutate off-window DNA.
+
+Baseline mounts actual full editor JSX with native-host-only DOM adapter, refs,
+focus/selection and actual callbacks/hooks. ToolDraftStatus alone is omitted as
+an unrelated recovery-status child; editor's own recovery/storage guards remain.
+This is not a browser/system clipboard/IME proof. Bothstrand cases expect actual
+SelectAll interception/fullcount/copy while preserving200window/no edit requests.
+All provider/network/science APIs remain unexecuted.
+
+Successor controls: logical selection retirement on pointer/arrows/Escape/owner/
+source/revision/orientation/unmount; literal retired handlers cannot select/copy
+new owner data. Read-only copy allowed with explicit recorded scope, never edit.
+IME/native system modifiers/ordinary window selection stay native. Cut or typed/
+pasted replacement/deletion of clipped target must use existing retained bulk
+preview; no onEdit before explicit Apply. Invalid raw input stays retained, no
+normalization beyond existing policy. Pending/unconfirmed ownership barriers win.
+Clipboard write failure must not silently claim full copy or mutate data.
+Word deletion/navigation across windows remains a separate open EDIT11 obligation.
