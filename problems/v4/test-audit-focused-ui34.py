@@ -352,6 +352,33 @@ class AuditHelpers(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Unknown exact focused profile'):
             audit.audit_capture('unused','0'*40,'a'*64,'ANNOTATION-EXON4-V1',preflight_only=True)
 
+    def test_readable_annotation_exon_exact_prospective_scope(self):
+        profile='readable-annotation-exon8-v1'
+        counts={'v4-dense-scene-annotations.spec.js':2,'v4-exon-overflow.spec.js':2,'v4-annotation-caption-density.spec.js':2,'v4-exon-overflow-scroll.spec.js':2}
+        self.assertEqual(audit.PROFILES[profile],(709,180,counts))
+        self.assertEqual(audit.PROFILES['annotation-exon4-v1'],(705,178,{'v4-dense-scene-annotations.spec.js':2,'v4-exon-overflow.spec.js':2}))
+        documents=self.completion_fixture(profile)
+        with patch.object(audit.Audit,'load',side_effect=lambda name:copy.deepcopy(documents[name])),patch.object(audit.Audit,'digest',return_value='a'*64):
+            audit.audit_capture('unused','0'*40,'a'*64,profile,preflight_only=True)
+        for pin in ('','a'*63,'invalid'):
+            with self.assertRaises(ValueError):audit.audit_capture('unused','0'*40,pin,profile,preflight_only=True)
+        for mutation in ('old_profile','missing','redistributed','extra','wrong_name','full_cases','full_files','selected_title','source_pin','retry','diagnostics'):
+            documents=self.completion_fixture(profile);plan=documents['plan.json']
+            if mutation=='old_profile':plan['selectionProfile']='annotation-exon4-v1'
+            elif mutation=='missing':plan['expectedDiscovery']['caseCounts'].pop('v4-annotation-caption-density.spec.js')
+            elif mutation=='redistributed':plan['expectedDiscovery']['caseCounts'].update({'v4-dense-scene-annotations.spec.js':1,'v4-exon-overflow.spec.js':3})
+            elif mutation=='extra':plan['caseFiles'].append('e2e/extra.spec.js')
+            elif mutation=='wrong_name':plan['caseFiles'][2]='e2e/wrong.spec.js'
+            elif mutation=='full_cases':plan['fullCases']=705
+            elif mutation=='full_files':plan['fullFiles']=178
+            elif mutation=='selected_title':documents['selected-discovery.json']['specs'][0]['title']='wrong title'
+            elif mutation=='source_pin':plan['sources']['src/example.js']['sha256']='b'*64
+            elif mutation=='retry':plan['settings']['retries']=1
+            else:plan['settings']['diagnostics']='phase'
+            with self.subTest(mutation=mutation),patch.object(audit.Audit,'load',side_effect=lambda name:copy.deepcopy(documents[name])),patch.object(audit.Audit,'digest',return_value='a'*64),self.assertRaises(ValueError):
+                audit.audit_capture('unused','0'*40,'a'*64,profile,preflight_only=True)
+        with self.assertRaises(ValueError):audit.audit_capture('unused','0'*40,'a'*64,'READABLE-ANNOTATION-EXON8-V1',preflight_only=True)
+
     def test_exon_overflow_exact_scope_and_preflight_guards(self):
         profile='exon-overflow2-v1'
         for pin in ('','a'*63,'not-a-pin'):
@@ -476,9 +503,9 @@ class AuditHelpers(unittest.TestCase):
         block = re.search(r"'editor4-v1'\s*\{\s*return @\{name=\$name;fullCases=670;fullFiles=164;selectedCases=4;caseCounts=\[ordered\]@\{(.*?)\}\}\s*\}", launcher, re.S)
         self.assertIsNotNone(block)
         self.assertEqual(re.findall(r"'([^']+\.spec\.js)'\s*=\s*(\d+)", block.group(1)), [('v4-broad-lod-working-editor.spec.js', '4')])
-        self.assertIn("[ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1')]", launcher)
-        self.assertIn("if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$')", launcher)
-        self.assertIn("if($profileName -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1') -or $expected)", launcher)
+        self.assertIn("[ValidateSet('original16-v1','endpoint28-v1','ui34-v1','ownership26-v1','interaction30-v1','repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1')]", launcher)
+        self.assertIn("if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$')", launcher)
+        self.assertIn("if($profileName -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1') -or $expected)", launcher)
         self.assertEqual(audit.PROFILES['repairs66-v1'][:2], (666, 163))
         self.assertEqual(sum(audit.PROFILES['repairs66-v1'][2].values()), 66)
         with self.assertRaises(ValueError):

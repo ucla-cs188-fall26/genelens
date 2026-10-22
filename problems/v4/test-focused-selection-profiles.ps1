@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -449,4 +449,25 @@ Reject {Assert-FocusedPreparedProfile $combinedPlan $combined} 'Old full case ce
 $combinedPlan=New-Plan $combined;$combinedPlan.fullFiles=177
 Reject {Assert-FocusedPreparedProfile $combinedPlan $combined} 'Old full file census accepted as combined.'
 Reject {Get-FocusedSelectionProfile 'ANNOTATION-EXON4-V1'} 'Nonexact combined profile accepted.'
+$readable=Get-FocusedSelectionProfile 'readable-annotation-exon8-v1'
+Check ($readable.fullCases -eq 709 -and $readable.fullFiles -eq 180 -and $readable.selectedCases -eq 8 -and $readable.caseCounts.Count -eq 4) 'Readable annotation/exon exact prospective census changed.'
+foreach($file in @('v4-dense-scene-annotations.spec.js','v4-exon-overflow.spec.js','v4-annotation-caption-density.spec.js','v4-exon-overflow-scroll.spec.js')){Check ($readable.caseCounts[$file] -eq 2) 'Readable whole-file pair missing.'}
+Check ($combined.fullCases -eq 705 -and $combined.selectedCases -eq 4 -and $dense.fullCases -eq 703 -and $exon.selectedCases -eq 2) 'Readable profile mutated historical scopes.'
+Assert-FocusedPreparedProfile (New-Plan $readable) $readable;$checks++
+Reject {Assert-FocusedPreparedProfile (New-Plan $combined) $readable} 'Old combined plan accepted as readable.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $readable) $combined} 'Readable plan accepted as old combined.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'readable-annotation-exon8-v1' $hash ('a'*64)} 'Readable missing or mismatched pin accepted.'}
+Assert-FocusedPlanHash 'readable-annotation-exon8-v1' ('a'*64) ('A'*64);$checks++
+foreach($file in $readable.caseCounts.Keys){$p=New-Plan $readable;$p.expectedDiscovery.caseCounts.$file=1;Reject {Assert-FocusedPreparedProfile $p $readable} 'Readable reduced file accepted.'}
+$p=New-Plan $readable;$p.expectedDiscovery.caseCounts.'v4-dense-scene-annotations.spec.js'=1;$p.expectedDiscovery.caseCounts.'v4-exon-overflow.spec.js'=3
+Reject {Assert-FocusedPreparedProfile $p $readable} 'Readable redistributed counts accepted.'
+$p=New-Plan $readable;$p.expectedDiscovery.caseCounts|Add-Member -NotePropertyName 'extra.spec.js' -NotePropertyValue 2
+Reject {Assert-FocusedPreparedProfile $p $readable} 'Readable extra file accepted.'
+$p=New-Plan $readable;$p.caseFiles[2]='e2e/wrong.spec.js'
+Reject {Assert-FocusedPreparedProfile $p $readable} 'Readable wrong file accepted.'
+$p=New-Plan $readable;$p.fullCases=705
+Reject {Assert-FocusedPreparedProfile $p $readable} 'Readable wrong full case census accepted.'
+$p=New-Plan $readable;$p.fullFiles=178
+Reject {Assert-FocusedPreparedProfile $p $readable} 'Readable wrong full file census accepted.'
+Reject {Get-FocusedSelectionProfile 'READABLE-ANNOTATION-EXON8-V1'} 'Nonexact readable profile accepted.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."

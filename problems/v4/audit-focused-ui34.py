@@ -131,6 +131,7 @@ PROFILES['stationary-tooltip2-v1'] = (701, 176, {'v4-stationary-tooltip-layout.s
 PROFILES['dense-annotations2-v1'] = (703, 177, {'v4-dense-scene-annotations.spec.js': 2})
 PROFILES['exon-overflow2-v1'] = (705, 178, {'v4-exon-overflow.spec.js': 2})
 PROFILES['annotation-exon4-v1'] = (705, 178, {'v4-dense-scene-annotations.spec.js': 2, 'v4-exon-overflow.spec.js': 2})
+PROFILES['readable-annotation-exon8-v1'] = (709, 180, {'v4-dense-scene-annotations.spec.js': 2, 'v4-exon-overflow.spec.js': 2, 'v4-annotation-caption-density.spec.js': 2, 'v4-exon-overflow-scroll.spec.js': 2})
 
 PROFILES['viewport-note82-v1'] = (699, 175, {
     **PROFILES['af-intent73-v1'][2],
