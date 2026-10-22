@@ -50,6 +50,10 @@ def verified(name,pin):
     return owner,plan,original_owner,original
 def port_clear():
     with socket.socket()as probe:contract.require(probe.connect_ex(('127.0.0.1',3114))!=0,'Isolated port occupied')
+def driver_request(owner,plan,original_owner,original):
+    snapshot=original_owner.root/'snapshot';cli=snapshot/'node_modules/@playwright/test/cli.js'
+    pins=[{'path':str(REPO/key),'sha256':value['sha256']}for key,value in plan['toolPins'].items()]
+    return {'schema':'biolens-socket-driver-request/1','diagnosticOnly':True,'acceptance':False,'port':3114,'output':str(owner.root),'snapshot':str(snapshot),'bootstrap':str(snapshot/'problems/v4/private-socket-server-bootstrap.js'),'playwrightCLI':str(cli),'config':str(HERE/'socket-diagnostic-playwright.config.js'),'caseFiles':original['caseFiles'],'pins':pins}
 def go(args):
     owner,plan,original_owner,original=verified(args.capture_name,args.plan_sha)
     contract.require(os.environ.get('BIOLENS_SERVER_SOCKET_DIAGNOSTIC')is None,'Do not inherit diagnostic flag')
@@ -57,8 +61,7 @@ def go(args):
     contract.require(not owner.exists('attempt-started.json'),'One original typed attempt only')
     node=Path(plan['node']['path']).resolve(strict=True);contract.require(str(node)==plan['node']['path'] and base.Audit(node.parent).digest(node,plan['node']['bytes'])==plan['node']['sha256'],'Pinned Node changed')
     snapshot=original_owner.root/'snapshot';cli=snapshot/'node_modules/@playwright/test/cli.js';contract.require(cli.is_file(),'Actual snapshot Playwright CLI absent')
-    pins=[{'path':str(REPO/key),'sha256':value['sha256']}for key,value in plan['toolPins'].items()]
-    request={'schema':'biolens-socket-driver-request/1','diagnosticOnly':True,'acceptance':False,'port':3114,'output':str(owner.root),'snapshot':str(snapshot),'bootstrap':str(snapshot/'problems/v4/private-socket-server-bootstrap.js'),'playwrightCLI':str(cli),'config':str(HERE/'socket-diagnostic-playwright.config.js'),'caseFiles':original['caseFiles'],'pins':pins}
+    request=driver_request(owner,plan,original_owner,original)
     publish(owner.root/'driver-request.json',request);request_sha=owner.digest(owner.root/'driver-request.json');publish(owner.root/'attempt-started.json',{'schema':'biolens-socket-attempt/1','planSha256':args.plan_sha,'requestSha256':request_sha,'diagnosticOnly':True,'acceptance':False})
     env=dict(os.environ)
     for key in list(env):
@@ -73,9 +76,12 @@ def go(args):
     publish(owner.root/'job-receipt.json',job)
     return {'diagnosticOnly':True,'acceptance':False,'job':job}
 def audit(args):
-    owner,plan,_,original=verified(args.capture_name,args.plan_sha)
+    owner,plan,original_owner,original=verified(args.capture_name,args.plan_sha)
     selected=base.identities(plan['selected'],6);report,failures,traces=base.audit_report_attempts(owner,selected,6)
     driver=owner.load('driver-receipt.json');job=owner.load('job-receipt.json');cleanup=owner.load('port-cleanup.json')
+    request=owner.load('driver-request.json');request_sha=owner.digest(owner.root/'driver-request.json');attempt=owner.load('attempt-started.json')
+    contract.require(request==driver_request(owner,plan,original_owner,original),'Driver request paths/source authority changed')
+    contract.require(attempt=={'schema':'biolens-socket-attempt/1','planSha256':args.plan_sha,'requestSha256':request_sha,'diagnosticOnly':True,'acceptance':False}and driver.get('requestSha256')==request_sha,'Attempt/request/driver identity mismatch')
     contract.require(driver.get('schema')=='biolens-socket-driver/1' and driver.get('diagnosticOnly')is True and driver.get('acceptance')is False and driver.get('healthRead')is True,'Driver identity changed')
     server=driver['server'];contract.require(server['admitted']is True and server['failed']is False and server['partial']is False and server['pipeEOF']is True and server['cleanupFailed']is False,'Server retained evidence incomplete')
     for label in ('stdout','stderr'):
@@ -84,7 +90,9 @@ def audit(args):
     socket_evidence=contract.admit_socket_stream(raw,server['exit'],server['pipeEOF'])
     contract.require(type(job.get('exitCode'))is int and type(job.get('ownedJobActiveProcessesAfterCleanup'))is int and job['ownedJobActiveProcessesAfterCleanup']==0 and job.get('timedOut')is False and job.get('supervisedDeadlineSeconds')==780 and job.get('ownedCleanupDeadlineSeconds')==5,'Owned Job cleanup incomplete')
     contract.require(cleanup=={'port':3114,'remainingListeners':0} and not owner.exists('port-cleanup-error.json')and not owner.exists('supervisor-error.json'),'Port/Job uncertainty retained')
-    functional=not failures and not report['errors'];driver_browser=driver['browser'];contract.require(type(driver_browser['exitCode'])is int and driver_browser['signal']is None,'Browser actual exit unproven')
+    functional=not failures and not report['errors'];driver_browser=driver['browser'];contract.require(type(driver_browser['exitCode'])is int and driver_browser['signal']is None and driver_browser.get('pipeEOF')is True,'Browser actual exit/EOF unproven')
+    for label in ('stdout','stderr'):
+        pin=driver_browser[label];contract.require(type(pin['bytes'])is int and 0<=pin['bytes']<=4194304 and owner.digest(owner.root/('browser-'+label+'.log'),pin['bytes'])==pin['sha256'],'Browser retained stream hash mismatch')
     return {'diagnosticOnly':True,'strictAcceptance':False,'acceptance':False,'integrity':'PASS','functionalPassed':functional,'failures':failures,'reportErrors':report['errors'],'browserExitCode':driver_browser['exitCode'],'jobExitCode':job['exitCode'],'socket':socket_evidence,'traces':traces,'cleanupVerified':True,'limitation':'One instrumented six-case attempt; not reset cause, performance, full725 or provider/scientific certification.'}
 def main():
     parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='mode',required=True)
