@@ -11,12 +11,19 @@ export function useViewerKeyboard({elementRef,context,applyView,onUnavailable}) 
     return()=>{committed.current=null;controller.current?.cancel();};
   },[context,applyView,onUnavailable]);
   useLayoutEffect(()=>{
-    const element=elementRef.current;if(!element)return;
+    // The same object ref can be null during boot and gain/replace its DOM
+    // element at a later commit. Reconcile that identity, not only the ref.
+    const element=elementRef.current;
+    if(controller.current?.element===element)return;
+    controller.current?.dispose();controller.current=null;
+    if(!element)return;
     const current=createViewerKeyboardController({element,
       readContext:()=>committed.current?.context,
       applyView:(view,owner)=>committed.current?.applyView(view,owner),
       onUnavailable:(reason,owner)=>committed.current?.onUnavailable?.(reason,owner)});
-    controller.current=current;
-    return()=>{current.dispose();if(controller.current===current)controller.current=null;};
-  },[elementRef]);
+    controller.current={...current,element};
+  });
+  useLayoutEffect(()=>()=>{
+    controller.current?.dispose();controller.current=null;
+  },[]);
 }

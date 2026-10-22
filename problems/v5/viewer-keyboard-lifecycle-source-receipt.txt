@@ -1,0 +1,46 @@
+V5 VIEWER KEYBOARD ELEMENT LIFETIME — 2026-10-22
+Base 1dcc424; isolated D worktree feature/v5-viewer-keyboard-lifecycle.
+No App edits; leaf-settings checkpoint remains in its separate frozen tree.
+
+Actual useViewerKeyboard layout effect depended only on the object ref. App
+boot may leave that ref null; a later committed viewer element does not change
+the ref object. Baseline c6755a8 actual focused run: 0 PASS / 3 FAIL / 239.9052ms.
+Each failed at committed late target with zero listeners, expected four.
+Replacement/Strict cleanup assertions later in those cases were not reached;
+do not call the original run independent proof of those later counterexamples.
+
+Fix: reconcile actual ref.current identity after each layout commit. Dispose
+old registration on replacement/removal; install on late appearance. Same
+element does not reattach. Separate layout cleanup disposes current registration
+on unmount and controlled StrictMode effect replay. Existing insertion-phase
+committed callback authority and queued-key cancellation remain unchanged.
+No new state, timers, renderer context or camera/projection policy was added.
+Imperative ref replacement without any React commit is not observed; normal
+App/DOM mounting/replacement commits are the supported integration contract.
+
+Focused command:
+node --test tests/v5-viewer-keyboard-lifecycle-mounted.test.js
+tests/v5-viewer-keyboard-mounted.test.js
+tests/v5-viewer-keyboard-controller.test.js
+Successor: 9 PASS / 0 FAIL / 0 skipped/cancelled / 645.5526ms. Node EXIT0.
+New tests now reach replacement and old literal callback/queued-key rejection,
+stable-render no-reattach, current-key success, hide/reappear/owner ABA, balanced
+listener removal and controlled StrictMode replay. Existing real R3F projection
+reader/owner controls and native-control/IME/no-op tests remain intact. This is
+controlled host/hook evidence, not native browser or hardware acceptance.
+
+UI/integration review (not changed here):
+Caller must make the actual viewer focusable and named, provide a visible
+focus indicator and concise hint while viewer-focused (native fields keep their
+arrows). Do not put a global arrow handler on document. Horizontal movement
+continues to derive screen direction from actual committed camera projection,
+not plus/minus strand guesses. Edge-on/unavailable axes need the existing
+unavailable reason and useful reset action, not a misleading left/right promise.
+Other levels with no sequence-axis projection must say so rather than advertise
+horizontal navigation that cannot work. Unmodified focused arrows only; IME,
+modifiers, native controls, menus, modal/active-gesture ownership stay local.
+App should supply stable committed context/callback identities as appropriate:
+existing insertion dependency changes intentionally cancel queued work.
+Actual keyboard focus restoration/Tab order, browser scroll interference, Mac
+keys/VoiceOver and pointer-to-viewer focus still require native verification.
+No NAV-complete, minimal-shell, performance or physical-device claim.
