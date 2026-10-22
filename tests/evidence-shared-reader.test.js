@@ -33,3 +33,8 @@ test('default factory uses actual fetch and strict reader once for two aliases, 
 test('same-factory last-release/reacquire ABA cannot publish an old resource into a new subscriber',async()=>{
  const {createEvidenceSharedReader}=await library(),f=transport(),factory=createEvidenceSharedReader({actorId:'actor',sessionToken:{},request:f.request}),a=factory.acquire(input()),seen=[];a.release();await assert.rejects(a.ready,{name:'AbortError'});const b=factory.acquire(input(first,{onRoot:value=>seen.push(value)}));assert.equal(f.calls.length,2);assert.equal(f.calls[0].input.isCurrent(),false);await assert.rejects(f.calls[0].input.onRoot({features:[],status:'partial'}),{name:'AbortError'});f.calls[0].resolve({features:[],status:'empty'});assert.deepEqual(seen,[]);f.calls[1].resolve({features:[],status:'empty'});assert.equal((await b.ready).id,'alias-a');factory.dispose();
 });
+
+test('retired subscriber receives AbortError rather than a late provider failure while current alias retains failure',async()=>{
+ const {createEvidenceSharedReader}=await library(),f=transport(),factory=createEvidenceSharedReader({actorId:'actor',sessionToken:{},request:f.request});let current=true;
+ const a=factory.acquire(input(first,{isCurrent:()=>current})),b=factory.acquire(input({...first,id:'alias-b'}));current=false;f.calls[0].reject(Error('Current provider failure'));await assert.rejects(a.ready,{name:'AbortError'});await assert.rejects(b.ready,/Current provider failure/);assert.equal(factory.diagnostics().resources,0);factory.dispose();
+});
