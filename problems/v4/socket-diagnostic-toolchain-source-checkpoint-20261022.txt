@@ -5,7 +5,7 @@ auditor refactor already separately root-pure/replayed exact retained capture.
 New typed plan/GO/audit module uses OFF base preflight and immutable snapshot,
 separate diagnostic-plan, fresh distinct ON-output directory; NEVER calls
 ordinary GO or writes report/legacycleanup into OFF base capture.
-Exact10role tool inventory, base preparation+selected identities, Node binary
+Exact11role tool inventory, base preparation+selected identities, Node binary
 rawSHA/bytes and runtime/assets/source preflight bind distinct authority.
 CapacityNone allows metadata preparation but blocks GO before port/process/
 attempt writes. Approved archive must match existing declared archive authority;
@@ -38,8 +38,8 @@ Prior actual canonical retained inventory rootprovided3661files240dirs,
 Current Dfree675160064 does NOT establish unknown peak temp/browser allocation.
 Capacity HOLD remains; no GO from these estimates or puretest success.
 
-New Python owner mocked3, Node driverflow3/config1 authored UNRUN; earlier
-contract scalar/lifecycle8 and shared3 have separate root receipts. Final exact
+New Python owner mocked5, Node driverflow3/config1/ownedchild4 authored UNRUN;
+contract scalar/lifecycle8 and shared3 have separate prior root receipts. Final exact
 inventory/Nodepin schema extends contract; successor tests must be rerun byroot.
 No browser/appfork/discovery/build/execution by author; no actual typedcapture
 created. Root+peer must read full new driver/owner/audit before any execution.

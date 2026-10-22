@@ -1,6 +1,7 @@
 """Pure typed authority and socket-stream admission; no process or artifact IO."""
 import hashlib
 import json
+import math
 import re
 
 SCHEMA='biolens-socket-recovery6-diagnostic/1'
@@ -19,7 +20,9 @@ def exact_json(raw):
             require(key not in result,'Duplicate JSON key');result[key]=value
         return result
     def nonfinite(_):raise ValueError('Nonfinite JSON number')
-    return json.loads(raw,object_pairs_hook=unique,parse_constant=nonfinite)
+    def finite(value):
+        result=float(value);require(math.isfinite(result),'Nonfinite JSON number');return result
+    return json.loads(raw,object_pairs_hook=unique,parse_constant=nonfinite,parse_float=finite)
 def hex64(value):return isinstance(value,str) and re.fullmatch('[0-9a-f]{64}',value) is not None
 def validate_plan(plan,base_plan,base_sha):
     keys={'schema','baseCapture','basePlanSha256','basePreparationSha256','runtimeCommit','captureName','diagnosticOnly','strictAcceptance','acceptance','serverSocketDiagnostic','originalDiagnostics','attempts','retries','fullCases','fullFiles','caseCounts','selected','toolPins','capacity','node'}
@@ -105,7 +108,7 @@ def admit_socket_stream(raw,exit_record,eof):
             require(not(requests[rid]['request']and requests[rid]['response']),'Event after retired request')
             if event=='response-finish':require(not requests[rid]['finished'] and not requests[rid]['response'],'Duplicate or late response finish');requests[rid]['finished']=True
             if event=='request-close':require(not requests[rid]['request'] and type(row['complete'])is bool,'Duplicate request close');requests[rid]['request']=True
-            if event=='response-close':require(not requests[rid]['response'] and type(row['finished'])is bool and type(row['writableFinished'])is bool,'Duplicate response close');requests[rid]['response']=True
+            if event=='response-close':require(not requests[rid]['response'] and type(row['finished'])is bool and row['finished']==requests[rid]['finished']and type(row['writableFinished'])is bool,'Duplicate/inconsistent response close');requests[rid]['response']=True
         if 'code'in row:require(row['code']in codes,'Unqualified error code')
         if 'status'in row:require(row['status']is None or type(row['status'])is int and 100<=row['status']<=599,'Invalid response status')
     require(type(summary['elapsedMs'])in(int,float) and elapsed<=summary['elapsedMs']<1e12,'Invalid final clock')

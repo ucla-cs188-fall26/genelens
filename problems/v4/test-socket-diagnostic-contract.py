@@ -14,7 +14,7 @@ class Tests(unittest.TestCase):
         return plan,base
     def rows(self):
         common={'schema':contract.SOCKET_SCHEMA,'diagnosticOnly':True,'strictAcceptance':False}
-        events=[('socket-open',{'socketId':1}),('request-ingress',{'socketId':1,'requestId':1,'method':'GET','routeClass':'health'}),('response-close',{'socketId':1,'requestId':1,'status':200,'finished':True,'writableFinished':True}),('socket-close',{'socketId':1,'hadError':False}),('request-close',{'socketId':1,'requestId':1,'complete':True})]
+        events=[('socket-open',{'socketId':1}),('request-ingress',{'socketId':1,'requestId':1,'method':'GET','routeClass':'health'}),('response-close',{'socketId':1,'requestId':1,'status':200,'finished':False,'writableFinished':False}),('socket-close',{'socketId':1,'hadError':False}),('request-close',{'socketId':1,'requestId':1,'complete':False})]
         rows=[{**common,'kind':'event','sequence':i,'event':event,'elapsedMs':i,**extra}for i,(event,extra)in enumerate(events,1)]
         rows.append({**common,'kind':'summary','enabled':True,'accepted':False,'records':len(events),'droppedRecords':0,'overflow':False,'sinkFailed':False,'reasons':[],'socketsObserved':1,'requestsObserved':1,'remainingSockets':0,'remainingRequests':0,'finishReason':'server-close','elapsedMs':6,'captureComplete':True,'deliveryConfirmed':False})
         return rows
@@ -52,7 +52,7 @@ class Tests(unittest.TestCase):
             rows=self.rows();rows[-1][field]=False if rows[-1][field]==0 else True
             with self.subTest(field=field),self.assertRaises(ValueError):self.admit(rows)
         with self.assertRaises(ValueError):self.admit(self.rows(),exit={'code':False,'signal':None})
-        for raw in ('NaN','Infinity','-Infinity'):
+        for raw in ('NaN','Infinity','-Infinity','1e999'):
             with self.subTest(raw=raw),self.assertRaises(ValueError):contract.exact_json(raw)
         for raw in (b'[biolens-socket',b'[biolens-socket-broken]\n',b'[biolens-socket-lifecycle]{\n'):
             with self.subTest(raw=raw),self.assertRaises(ValueError):contract.admit_socket_stream(raw,{'code':0,'signal':None},True)
