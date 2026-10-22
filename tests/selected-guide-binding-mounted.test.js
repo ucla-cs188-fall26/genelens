@@ -9,12 +9,14 @@ import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 
 const sequence='A'.repeat(20)+'AGG'+'T'.repeat(24)+'CCT'+'T'.repeat(20)+'ACGT'.repeat(10);
 const state={sequence,start:1000,chrom:'chrSynthetic',genome:'custom',source:'SIMULATED',sequenceRevision:{id:'synthetic-revision-A'}};
+let fixtureSerial=0;
 
 async function fixture(kind,body){
  const previous={act:globalThis.IS_REACT_ACT_ENVIRONMENT,storage:globalThis.localStorage,fetch:globalThis.fetch};
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const storage=new Map();globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value)};
- const actor=createVerifiedToolActor(`selected-guide-${kind}`),requests=[];let current,root;
+ const identity=`selected-guide-${kind}-${++fixtureSerial}`;
+ const actor=createVerifiedToolActor(identity),requests=[];let current,root;
  globalThis.fetch=async(url,options)=>{
   assert.equal(url,'/api/guides','no solver/provider/document mutation is authorized');
   const input=JSON.parse(options.body);requests.push(input);
@@ -23,7 +25,7 @@ async function fixture(kind,body){
  };
  function Consumer({selection,currentState=state}){
   const [input,setInput]=useState('{}');
-  const binding=useAnalysisBinding({workspaceId:`guide-scope-${kind}`,kind,state:currentState,selection,input,setInput});
+  const binding=useAnalysisBinding({workspaceId:identity,kind,state:currentState,selection,input,setInput});
   current={input:JSON.parse(input),text:input,binding};return null;
  }
  const render=async(selection,currentState=state)=>{await act(async()=>root.render(React.createElement(Consumer,{selection,currentState})));};
