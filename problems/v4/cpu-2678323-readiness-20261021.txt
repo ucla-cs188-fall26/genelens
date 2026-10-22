@@ -32,3 +32,46 @@ audit and explicit all-running-agent quiet holds. Any censor/incomplete/error
 rejects without reroll, cap increase, altered markers or removed first samples.
 No prospective leaf/timing result or optimization inferred; a coarse profile
 may still yield no actionable bottleneck. Overall v4/strict latency remain open.
+
+Original PREP81415 now TERMINAL0:
+D:/BioLens-Verification-Archive/audits/current-cpu-prepare-ca66e112244f406b8dc3562c5a77f805/prepare.log
+PreparedSHAfa2eda6c9929e090768a30291eaed60a299ed59c0050da4dc7f22a7520d1837b.
+Root independent69543 TERMINAL0 readinessPASS627raw/filterGit sources/
+17assets701176/native1/deps/runtime/CPU1other7OFF/owneddiscovery0;
+11391743accountedbytes plus separate streaming runtime hashes, unchanged caps.
+D:/BioLens-Verification-Archive/audits/current-cpu-prepared-audit-1b897d2b38bd41ddb91625fb4e04a926/audit.log
+Independent reviewer read actual prepared typedmode/pins/owned receipts.
+
+Both running reviewers ACK WAIT/MESSAGE-ONLY; root no unrelated work during
+ONE GO63774 TERMINAL0. Holds released only after terminal.
+D:/BioLens-Verification-Archive/audits/current-cpu-go-e91bdcb2398f46a596a548b7c1a0803e/capture.log
+Capture D:/BioLens-Verification-Archive/captures/v4-cpu-diagnostic-2678323-v1/.
+Actual CPUvalidatorPASS40ops/profile394329bytes/1856nodes5138samples;
+signed deltas preserved. ProfileSHA9183b3cb74de33fd893afc3503274c001e7a2af8fc581e4d0f902e76e86c98ee.
+ReportSHAb8ac91012d5eda4e60f076bb46cebfe5a368ea01db0551d959d4b8267e86a0f0.
+Native1PASS/report13282.029ms,zero skip/unexpected/flaky; ownedexit0/
+13.9548014s/timedOutfalse/ownedAfterCleanup0/callerTEMPunchanged; fresh D
+caller TEMP/TMP restored. Independent reviewer confirms scoped validation.
+
+Root OFFLINE original-report attributionEXIT0/all40/all5138samples retained:
+D:/BioLens-Verification-Archive/audits/current-cpu-attribution-c30a3d79b0d141259d03536f78573fb5/attribution.json
+Both named markers13samples/accepted; initial26.1ms CDP clock bracket refines
+to [175607068.20100003,175607072.094]ms,width3.892999976873398ms. No negative,
+moved,duplicate or outside-profile timestamps. Membership weights, NOT exact
+execution durations/exclusiveCPU/confidence intervals. Actual raw data intact.
+Instrumented first Studio112ms postkeydown weights85.959certain/100.934possible;
+anonymous index-Cl7KLSrS50:125068 weight17.646 both, program19.847/24.809,
+fetch6.58, Qj3.659, MN3.221. First Immersive80ms weights64.976/79.775;
+idle28.878,program6.65/13.214,GC1.714/9.949,geometryread3.087. Keep all frames,
+not just proposed app leaves. Do not compare these as quiet latency changes.
+
+Root inspected exact retained bundle and raw profile parent chain: node141
+comparison callback -> JSONreplacer140 -> Kt/canonicalInput139 -> MN/encode138
+-> encoder137 -> retain136 -> editor callbacks -> ReactDOMdp/oj -> root.
+Lazy explicit Intl.Collator creation is inside that actual canonical callback.
+This identifies a sampled path, not proof constructor alone took17.646ms or
+explains Immersive's distinct profile. Prior Nodecold localeCompare experiment
+remains negative; no replacement/ship/speedup follows merely from this sample.
+Reviewer supports only an isolated draft-local differential/browser experiment
+as a new browser-specific inquiry, keeping scientific serializer, exact recovery
+bytes/hash/durability/locale behavior and original benchmark protocol intact.
