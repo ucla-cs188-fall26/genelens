@@ -72,3 +72,11 @@ at index-Cl7KLSrS.js50:42924. First instrumented Immersive64ms: windows54.759/
 Uncovered is unknown selected-event coverage, not idle/GPU. These are not
 exclusive app CPU or exact accounting against separate quiet96/64ms. Actual
 bundle/trace nesting review is needed before any input-wrapper/leaf attribution.
+
+Root directly inspected exact retained index-Cl7KLSrS compiled source: oj is
+ReactDOM's discrete-event wrapper saving transition/priority, setting priority2,
+delegating dp and restoring in finally, not an exclusive application leaf.
+Independent trace/source review locates Studiooj32.013ms nested inside
+input42.784/textInput51.876/keypress53.136/RunTask59.182; Immersiveoj3.987 inside
+input6.480/textInput7.047/keypress7.159/RunTask14.581. Inclusive nesting is not
+additive CPU and identifies no single expensive downstream app callback.

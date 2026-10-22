@@ -1,0 +1,34 @@
+Current CPU-only attribution readiness | 21 October 2026
+
+Reason: current timeline localizes inclusive framework input dispatch, not its
+downstream application leaves. Older ee70CPU explicitly found no giant leaf,
+and later count proofs found legitimate unique eligibility/retention work,
+not a decisive fix. Caption/tooltip measured source changed since that profile.
+One separately typed current CPU-only original40 is justified for leaf leads,
+not another quiet trial or a repeat of old same-source captures.
+
+Same clean frozen2678323f300587799b8c8320d983b7e55e5f7fd8/default17build and
+actual701/176 discovery as quiet267 readiness. Existing unchanged CPU sampler
+1000us/two20ms named clock markers outside operations, original40/firstsamples/
+window+profile validators/caps preserved; CPU1other7OFF, no combined mode.
+Do not fuse this profile's timestamps or sampled costs with separate phase/
+timeline/scene runs. Own event windows and ancestry only; idle/program/GC/
+browser/automation preserved, uncertainty retained, no exact exclusiveCPU claim.
+
+Publisher4533 TERMINAL0 metadataOnlytrue/browserLaunchedfalse/
+executionAuthorizedfalse, fresh D caller TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/current-cpu-metadata-df97df1f47984316b2022276beab12cf/publisher.log
+Actual plan root+independent reviewer read, typed CPU-notacceptance:
+D:/BioLens-Verification-Archive/native-cpu-2678323-authority-inputs-v1/plan.json
+RawSHA242f1ec3c35be33e814c7315b26426612bda4e7080719b56fda6f6ed4ed82458.
+Inventoryc14cdf7cf5269a5b0868540a6fb9cce3545358a464dd20d3bffc169bb86a3627.
+Root read existing CPU capture/window/attributor sources; pure7PASS817.9606ms/
+EXIT0, fresh D TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/current-cpu-attributor-pure-fda8e138e7414238a10a9b53da44395c/test.log
+
+Original PREP81415 active at this entry. Before GO: actual successful prep,
+independent complete prepared source/assets/runtime/dependency/mode/owned
+audit and explicit all-running-agent quiet holds. Any censor/incomplete/error
+rejects without reroll, cap increase, altered markers or removed first samples.
+No prospective leaf/timing result or optimization inferred; a coarse profile
+may still yield no actionable bottleneck. Overall v4/strict latency remain open.
