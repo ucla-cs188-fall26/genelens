@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {parse} from '@babel/parser';
+import React,{act,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {bindLocalResult,transcriptModel,runAutomaticAnalysis} from '../shared/automatic-analysis.js';
+import {createLatestOnlyController} from '../shared/latest-only-controller.js';
+import {createPrimitiveExecutionKeyReader} from '../shared/primitive-execution-key-reader.js';
+import {localExecutionDependencies} from '../shared/local-execution-memo.js';
+import {transcriptSelectionKey} from '../shared/transcript-selection.js';
+import {transcriptReferenceIntervals,localReferenceRequestIdentities} from '../shared/transcript-reference.js';
+import {bindSelectionOnlyResult} from '../shared/selection-only-binding.js';
+import {phaseDiagnosticTask,recordWorkerPhase,recordPhasePublication} from '../shared/phase-diagnostic.js';
+
+// Actual exported hook, extracted by AST. Only browser Worker delivery and the
+// native host renderer are controlled; controller/key/science bindings are real.
+const source=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8');
+const declaration=parse(source,{sourceType:'module',plugins:['jsx']}).program.body
+ .filter(node=>node.type==='ExportNamedDeclaration'&&node.declaration?.id?.name==='useAutomaticAnalysis');
+assert.equal(declaration.length,1);
+const bindings={useEffect,useLayoutEffect,useMemo,useRef,useState,bindLocalResult,transcriptModel,
+ createLatestOnlyController,createPrimitiveExecutionKeyReader,localExecutionDependencies,
+ transcriptSelectionKey,transcriptReferenceIntervals,localReferenceRequestIdentities,
+ bindSelectionOnlyResult,phaseDiagnosticTask,recordWorkerPhase,recordPhasePublication,
+ EMPTY_MODELS:[],EMPTY_SEGMENTS:[]};
+const body=source.slice(declaration[0].declaration.start,declaration[0].declaration.end)
+ .replaceAll('import.meta.url',JSON.stringify(new URL('../src/AutomaticAnalysis.jsx',import.meta.url).href));
+const useActualHook=new Function(...Object.keys(bindings),body+';return useAutomaticAnalysis;')(...Object.values(bindings));
+const settings={motifs:true,collection:'restriction-v1',orfs:false,guides:false,primers:false,suppressTranscriptLayer:true};
+const initial=()=>({state:{genome:'custom',chrom:'construct',start:0,sequence:'GAATTCACGT',reference:'GAATTCACGT',sourceVersion:'v1'},owner:'actorA:workspace',settings,isSourceCurrent:()=>true});
+async function fixture(run){
+ const prior={Worker:globalThis.Worker,window:globalThis.window,act:globalThis.IS_REACT_ACT_ENVIRONMENT},workers=[];
+ let latest,closed=false;const canvas={width:10,height:10},root=createRoot(canvas);
+ class ControlledWorker{
+  constructor(){this.posts=[];this.terminated=false;workers.push(this);}
+  postMessage(message){assert.equal(this.terminated,false,'no posting to retired Worker');this.posts.push(structuredClone(message));}
+  terminate(){this.terminated=true;}
+  deliver(message){this.onmessage?.({data:message});}
+ }
+ function Harness(props){latest=useActualHook(props);return null;}
+ try{
+  globalThis.Worker=ControlledWorker;globalThis.window={};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});
+  const render=async props=>{await act(async()=>root.render(React.createElement(Harness,props)));};
+  await run({workers,render,get value(){return latest;},async deliver(worker,message){await act(async()=>worker.deliver(message));},async close(){await act(async()=>root.unmount());closed=true;}});
+ }finally{
+  try{if(!closed)await act(async()=>root.unmount());for(const worker of workers)assert.equal(worker.terminated,true,'all owned worker incarnations terminate');}
+  finally{for(const [key,value]of Object.entries({Worker:prior.Worker,window:prior.window,IS_REACT_ACT_ENVIRONMENT:prior.act})){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
+ }
+}
+const requests=worker=>worker.posts.filter(message=>message.type!=='cancel');
+test('actual hook requests one matching cancellation, ignores unknown/stale ACK, and publishes newest real science only',()=>fixture(async f=>{
+ const props=initial();await f.render(props);const worker=f.workers[0],old=requests(worker)[0];assert.ok(old);
+ const next={...props,state:{...props.state,sequence:'GAATTCACGA'}};await f.render(next);
+ assert.deepEqual(worker.posts.filter(message=>message.type==='cancel'),[{type:'cancel',id:old.id}]);
+ assert.equal(requests(worker).length,1,'replacement waits for matching ACK');
+ await f.deliver(worker,{id:999,cancelled:true});assert.equal(requests(worker).length,1);
+ await f.deliver(worker,{id:old.id,key:old.key,cancelled:true});const newest=requests(worker)[1];assert.ok(newest);
+ await f.deliver(worker,{id:old.id,key:old.key,cancelled:true});assert.equal(requests(worker).length,2);
+ await f.deliver(worker,{id:newest.id,key:newest.key,result:runAutomaticAnalysis(newest.input)});
+ assert.equal(f.value.status,'ready');assert.equal(f.value.result.source.sequence,next.state.sequence);
+}));
+test('actual owner/source-session retirement terminates private worker cache and captured old delivery cannot publish into new incarnation',()=>fixture(async f=>{
+ const props=initial();await f.render(props);const old=f.workers[0],request=requests(old)[0],captured=old.onmessage;
+ await f.render({...props,owner:'actorB:workspace',isSourceCurrent:()=>true});
+ assert.equal(old.terminated,true,'actor/session private cache cannot survive owner replacement');assert.equal(f.workers.length,2);
+ await act(async()=>captured({data:{id:request.id,key:request.key,result:runAutomaticAnalysis(request.input)}}));
+ assert.equal(f.value.status,'pending');assert.equal(f.value.result,null);
+ const current=f.workers[1],task=requests(current)[0];await f.deliver(current,{id:task.id,key:task.key,result:runAutomaticAnalysis(task.input)});assert.equal(f.value.status,'ready');
+ const currentDelivery=current.onmessage;await f.close();await act(async()=>currentDelivery({data:{id:task.id,key:task.key,cancelled:true}}));
+}));
+test('same actor new verified source predicate retires private worker, including equal-key ABA',()=>fixture(async f=>{
+ const props=initial();await f.render(props);const old=f.workers[0];
+ await f.render({...props,isSourceCurrent:()=>true});assert.equal(old.terminated,true);assert.equal(f.workers.length,2);
+ await f.render(props);assert.equal(f.workers[1].terminated,true);assert.equal(f.workers.length,3);
+}));
+test('presentation/layout/containment and compatible coverage changes do not cancel or restart exact scientific input',()=>fixture(async f=>{
+ const props=initial();await f.render(props);const worker=f.workers[0],task=requests(worker)[0];
+ await f.render({...props,layout:'immersive',containment:'secondary',coverage:{scope:'compatible cached viewport'}});
+ assert.equal(f.workers.length,1);assert.equal(worker.terminated,false);assert.deepEqual(worker.posts,[task]);
+ await f.deliver(worker,{id:task.id,key:task.key,result:runAutomaticAnalysis(task.input)});assert.equal(f.value.status,'ready');
+ await f.render({...props,layout:'studio',containment:'primary'});assert.equal(worker.posts.length,1);assert.equal(f.value.status,'ready');
+}));

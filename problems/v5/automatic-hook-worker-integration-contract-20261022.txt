@@ -1,0 +1,33 @@
+Actual automatic-analysis hook/worker incarnation integration baseline
+2026-10-22; TEST ONLY, no App, hook source, or pin changes.
+
+Frozen worker/science successor fab5d8 remains separate. The new fixture extracts
+the exact exported useAutomaticAnalysis function via AST, imports real React
+hooks/controller/key/source/binding/science dependencies, and controls only the
+native host renderer and browser Worker message boundary. The worker driver itself
+is independently exercised by automatic-analysis-worker-protocol.test.js.
+
+Required hook adapter: optional cancel posts finite {type:'cancel',id}; queue slot
+retained until matching ACK; unknown/stale ACK cannot free a newer task. Worker
+private cache lifetime is actor/source incarnation, not mere workspace ownership.
+The hook has an actual owner string and opaque isSourceCurrent predicate supplied
+by the verified caller; WORKSPACE owner alone is not a user identity. Changed
+verified predicate retires worker even for equal-key ABA. Production caller
+plumbing and actual native Worker behavior remain distinct proof obligations.
+
+Current source lifetime [] retains one private worker cache across owner/predicate
+replacement. These tests demand retirement, fresh worker and reject old captured
+delivery. A layout/containment/compatible coverage positive demands no scientific
+restart. No camera/layout dependencies may be added to numerical keys.
+
+No test execution yet at initial freeze; root reviews/runs baseline before hook
+product. Proposed next product restricted to optional cancellation adapter and
+worker-incarnation effect lifetime, preserving exact scientific input/results,
+real source readiness guards, worker failure reset, and one pending task.
+
+Dated dependency status: root reported source40d0408; full32 is NOT green (18
+native-undo offset fixture failures; corrected focused19PASS863.0746ms). Long
+native word4PASS12726.74ms does not close full acceptance. Worker fab5d8 focused
+56PASS is pending root source review; no App cancellation integration claimed.
+Other synchronous analysis loops/import fallback and aggregate LOAD budgets
+remain separate open requirements, as do original numerical/native/human gates.
