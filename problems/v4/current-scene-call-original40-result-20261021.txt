@@ -1,0 +1,49 @@
+Admitted current scene-call original40 diagnostic | 21 October 2026
+
+Source/build/tool/functional smoke authority in current-scene-call-source-
+verification-20261021.txt and current-scene-call-browser-and-plan-20261021.txt.
+Application7e9073b; tools46a127f. Source genuinely differs from rejected oldaef
+capture; that censor failure remains retained. No quiet retry or acceptance.
+
+Original PREP71739 TERMINAL0:
+D:/BioLens-Verification-Archive/audits/current-scene-call-prepare-c4c7bf8437964e7da9dd3eb080d44038/prepare.log
+PreparedSHA9d6e65c5a907b301e410d431eb98319039c3da2368de66d0b3298406cd72d834.
+PlanSHA4f268525a240b147c78d6b5c7dc60cb9d087d9fc7f8172f5776b70f52e735054.
+Root independent audit62035 TERMINAL0 PASS630raw+filteredGit source pins,
+sourcearchive/8helpers/17assets/actualderive/deps/runtime identity,58277167
+accountedsourcebytes under unchanged64MiB/file256MiBtotal. Executables checked
+separately via bounded streaming256MiB each, no source-cap increase.
+D:/BioLens-Verification-Archive/audits/current-scene-call-prepared-audit-9a47cdc3ab634a8c9ac8976083049e68/audit.log
+Independent reviewer checked actual prepared mode/census/identity bindings.
+
+Both running reviewers explicitly ACK WAIT/MESSAGE-ONLY; root no unrelated
+work during ONE GO58964. Terminal0; holds released only after terminal.
+D:/BioLens-Verification-Archive/audits/current-scene-call-go-1b610e2a78b4488abe900b72d127ac6f/capture.log
+Capture D:/BioLens-Verification-Archive/captures/v4-scene-call-diagnostic-7e9073b-v1/.
+Actual typed validatorPASS40original observed operations/183scene records/
+startupRetainedtrue/diagnosticOnlytrue/acceptanceEligiblefalse. No dropped,
+invalid or pending intervals. Original native1PASS/retry0/errors[]; no
+skipped/unexpected/flaky result. ReportSHA:
+f86d172679530bba036af31b6ae73533071d7cb754a8b465f93bef4c332a166b.
+Ownedjobexit0/15.0854784s/timedOutfalse/ownedAfterCleanup0/callerTEMP unchanged;
+post-run source/dependency/build identity checks passed. Fresh D caller
+TEMP/TMP restored. Independent reviewer confirms validator/report/owned scope.
+
+Existing offline association helper unchanged. Root pure4PASS72.8466ms/EXIT0;
+actual pinned report replayEXIT0, all183records retained:55within original
+operation windows/128outside/0ambiguous. Startup/background never discarded.
+D:/BioLens-Verification-Archive/audits/current-scene-call-association-11e3c262f7d14d7694b35a09228e2fb6/test.log
+D:/BioLens-Verification-Archive/audits/current-scene-call-association-11e3c262f7d14d7694b35a09228e2fb6/association.json
+First Studio window contains renderer .4/.6ms, bondcolors .3/.3ms, glyph .1ms;
+first Immersive renderer .4ms/colors .2/.1ms. These are individual synchronous
+intervals, not nested sums or exclusiveCPU; nativeRelation preserved per row.
+Global renderer maximum124.5ms is outside operation windows and needs actual
+placement review, not automatic first-edit attribution.
+
+Important: operation verifiedAt is DOM/ACK verification, not presentation.
+Calls outside those windows may overlap quantized Event Timing endpoints.
+These first window values alone cannot rule out every later render invocation.
+No clipping/subtraction/causal or GPU-completion/DOM-layout/reconciler/paint/
+quiet-latency claim. Next offline read must preserve that window distinction.
+Overall v4 and strict performance remain unachieved; diagnostic not merged
+into normal app. No cap/deadline/retry/workload/assertion change or reroll.
