@@ -26,3 +26,19 @@ word/line/document scope has not been migrated to a full-context textarea.
 Do not interpret this receipt as full-context, Mac, IME or latency acceptance.
 Next: default full-context native value/global offsets with retained named
 context interval for offscreen bulk review, not an opt-in alternate editor.
+
+Full25 root integrated unit verification at eeccfd2, terminal:
+D:/BioLens-Verification-Archive/audits/v5-twentyfifth-integration-units-40ea6b0bf6ce4bbcb0607731a6256342
+Root read original test.log and result.json.3456PASS0FAIL,0skip/cancel,
+78566.302ms. Original node --test tests/*.test.js selection; explicit existing
+.venv/Scripts/python.exe; fresh external TEMP/TMP; caller diagnostic variables
+removed/restored. Node/wrapperexit0,signalnull,passedtrue,environmentRestoredtrue.
+No root source/test edits while this run was live. Concurrent agent source and
+focused-test work makes this unsuitable for quiet performance acceptance.
+Stage1/2 dynamic settings and streamed client integration are not in this
+snapshot. Full V5 remains active and unproven requirement by requirement.
+
+Also verified root merger integration65afa34/5a16025:
+node --test tests/evidence-viewport.test.js tests/evidence-completion.test.js
+18PASS140.099ms,exit0. Explicit relevant zero-row partial coverage stays partial,
+not empty/failed; ordinary acquisition states and unknown absence remain distinct.
