@@ -1,0 +1,27 @@
+EDIT04–08 consumers B/C — regression-first, no App wiring
+
+B: SceneEditPreview.jsx + one optional GenomeScene leaf inside its EXISTING
+canonical strand group. Shared projector admits actual intended pair. Lines
+show substitution outline, insertion chevron/new-base excerpt, deletion ghost
+cross at its after-edit boundary; no claim deleted old interval still occupies
+current DNA. Full replacement has both marks. Sequence positions use existing
+22-world-unit ruler; broad count uses broadSceneFeaturePosition. No framing,
+selection, handlers, camera writes, evidence changes, frame/DOM measurements.
+Nonspatial mapping and off-window change get explicit noninteractive status,
+not a fabricated mark. Html labels use existing portal/context and none pointer
+events; Line raycast disabled so decoration cannot steal ordinary DNA picks.
+
+C: TrackEditPreview.js + one SequenceTracks overlay. Parent computes shared
+projection once, adds normal-flow status OUTSIDE SVG (no overlapping track
+label), and SVG marks use existing144..980 /1000 ruler at canonical coordinates.
+Current 2D renderer does not mirror x for strand; do not add a second flip.
+Substitution outline is dashed/color-distinct from selection, insertion is a
+chevron, deletion cross is a boundary ghost. No data-base or handlers.
+
+Both keep canonical sequence/base lookup/reference/evidence untouched, bounded
+<=2 marks independent of inserted length and bounded new-base label excerpt.
+No App prop wiring or live lifetime authority is established by these leaves;
+root must supply current committed accepted pair under its actual owner.
+Tests exercise real helper and actual leaf geometry/source/SSR boundaries.
+Symbolic Scene Line/Html test aliases are NOT GPU/portal/paint/visibility proof.
+No claim physical UI nonocclusion/contrast/accessibility or EDIT06 acceptance.

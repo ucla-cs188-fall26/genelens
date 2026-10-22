@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
+import {intendedEditFixture} from './helpers/intended-edit-fixture.js';
+import {projectIntendedEdit} from '../shared/edit-presentation-projection.js';
+
+// Geometry-only leaf adapter. Actual JSX/hooks/projection stay real; Line/Html
+// boundaries are symbolic here, not GPU, portal layout or visibility proof.
+const aliases=new Map([
+ [new URL('../src/StableLine.jsx',import.meta.url).href,'data:text/javascript,export default "test-line";'],
+ [new URL('../src/ScenePresentationContext.jsx',import.meta.url).href,'data:text/javascript,export const Html="test-html";'],
+]);
+const {planSceneEditPreview}=await import(await actualJsxCompiler({aliases})(new URL('../src/SceneEditPreview.jsx',import.meta.url)));
+for(const strand of ['+','-'])test(`${strand}: scene preview plans exact bounded shapes, no canonical mutation or interaction ownership`,()=>{
+ const f=intendedEditFixture(undefined,strand),before=JSON.stringify(f),projection=projectIntendedEdit(f.intendedEdit),plan=planSceneEditPreview({...f,projection,level:'sequence'});
+ assert.equal(plan.lines.length,1);assert.equal(plan.lines[0].kind,'substitution');assert.deepEqual(plan.lines[0].points[0],[-5.5,-1.5,.6]);assert.deepEqual(plan.lines[0].points[1],[0,-1.5,.6]);
+ assert.match(plan.label,/Intended substitution/);assert.match(plan.label,/2.*2/);assert.equal(JSON.stringify(f),before);assert.ok(plan.lines.every(line=>line.points.length<=5));
+});
+test('insertions/deletions use distinct shapes and labels; broad LOD count follows actual source geometry without framing',()=>{
+ for(const [kind,payload]of [['insertion',{start:2,end:2,sequence:'TT'}],['deletion',{start:2,end:4,sequence:''}]]){
+  const f=intendedEditFixture(payload),projection=projectIntendedEdit(f.intendedEdit),plan=planSceneEditPreview({...f,projection,level:'sequence'});assert.equal(plan.lines[0].kind,kind);assert.match(plan.label,new RegExp(kind));
+ }
+ const f=intendedEditFixture({start:2,end:2,sequence:'TT'}),projection=projectIntendedEdit(f.intendedEdit);
+ const chrom=planSceneEditPreview({...f,projection,level:'chromosome'});assert.deepEqual(chrom.position,[-2.75,0,.85]);assert.equal(chrom.lines.length,1);assert.match(chrom.label,/1 intended edit/);
+ const genome=planSceneEditPreview({...f,projection,level:'genome'});assert.deepEqual(genome.position,[-9.799999999999999,.375,.85]);
+});
+test('unavailable mapping/outside window never invents a target; large insertion stays constant-size',()=>{
+ const f=intendedEditFixture(),nonspatial=planSceneEditPreview({...f,projection:{status:'nonspatial',counts:{removed:2,inserted:2,delta:0},marks:[]},level:'sequence'});assert.equal(nonspatial.lines.length,0);assert.match(nonspatial.label,/mapping unavailable/i);
+ const outside=planSceneEditPreview({...f,projection:projectIntendedEdit(f.intendedEdit),view:{center:1000,span:8},level:'sequence'});assert.equal(outside.lines.length,0);assert.match(outside.label,/outside/i);
+ const large=intendedEditFixture({start:2,end:4,sequence:'A'.repeat(50000)}),plan=planSceneEditPreview({...large,projection:projectIntendedEdit(large.intendedEdit),level:'sequence'});assert.ok(plan.lines.length<=2);assert.ok(JSON.stringify(plan).length<4096);
+});
+test('actual scene assembly adds one optional leaf inside the existing canonical strand group, no App wiring',async()=>{
+ const scene=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');assert.equal((scene.match(/<SceneEditPreview /g)||[]).length,1);assert.match(scene,/intendedEdit=\{props.intendedEdit\}/);
+ const leaf=await readFile(new URL('../src/SceneEditPreview.jsx',import.meta.url),'utf8');assert.match(leaf,/projectIntendedEdit/);assert.doesNotMatch(leaf,/onClick|onPointer|useFrame|invalidate\(|setRange|updateView/);assert.match(leaf,/pointerEvents:'none'/);assert.match(leaf,/raycast=\{noRaycast\}/);
+});
