@@ -1,6 +1,6 @@
 import React, {useState,useRef,useMemo,useLayoutEffect} from 'react';
 
-export default function OverflowChoice({records,label,onSelect,onNavigate,recordLabel=record=>record.name||record.kind||"Record"}){
+export default function OverflowChoice({records,label,onSelect,onNavigate,recordLabel=record=>record.name||record.kind||"Record",recordLocation=record=>`${record.start+1}–${record.end}`}){
   const [page,setPage]=useState(0),pageCount=Math.max(1,Math.ceil(records.length/100)),current=Math.min(page,pageCount-1);
   const owner=useRef(null),interaction=useRef(null);
   // A native select change event need not carry modifier keys. Capture intent
@@ -16,5 +16,5 @@ export default function OverflowChoice({records,label,onSelect,onNavigate,record
     const record=records[index];if(!record)return;
     const feature={...record,start:record.recordStart??record.start,end:record.recordEnd??record.end};
     onSelect(feature,{zoom:intent?.owner===token&&intent.zoom===true});
-  }}><option value="">Choose record to inspect</option>{records.slice(current*100,(current+1)*100).map((record,index)=><option key={index+current*100} value={index+current*100}>{recordLabel(record)} · {record.start+1}–{record.end}</option>)}</select>{pageCount>1&&<span><button disabled={current===0} aria-label="Previous overflow records" onClick={()=>setPage(current-1)}>Previous</button> {current+1}/{pageCount} <button disabled={current>=pageCount-1} aria-label="Next overflow records" onClick={()=>setPage(current+1)}>Next</button></span>}</label>;
+  }}><option value="">Choose record to inspect</option>{records.slice(current*100,(current+1)*100).map((record,index)=><option key={index+current*100} value={index+current*100}>{recordLabel(record)} · {recordLocation(record)}</option>)}</select>{pageCount>1&&<span><button disabled={current===0} aria-label="Previous overflow records" onClick={()=>setPage(current-1)}>Previous</button> {current+1}/{pageCount} <button disabled={current>=pageCount-1} aria-label="Next overflow records" onClick={()=>setPage(current+1)}>Next</button></span>}</label>;
 }

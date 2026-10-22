@@ -38,7 +38,7 @@ export function SceneAnnotations({state,view,Html,onSelect,workspaceId,strand="+
     </group>;
   })}{annotations.length>50&&<Html position={[0,3.4,2.4]} center><details className="scene-annotation-overflow"><summary>{annotations.length} locus annotations in view · 50 rendered · {annotations.length-50} not rendered</summary>
     <p>Scene labels are bounded to avoid clutter. All eligible saved records remain available for inspection; ordinary inspection does not frame the view.</p>
-    <OverflowChoice records={annotations} label={`all locus annotations (${annotations.length})`} recordLabel={annotation=>annotation.label||annotation.kind||'Untitled annotation'} onSelect={(annotation,options)=>selectAnnotation(annotation,{ctrlKey:options?.zoom===true})}/>
+    <OverflowChoice records={annotations} label={`all locus annotations (${annotations.length})`} recordLabel={annotation=>annotation.label||annotation.kind||'Untitled annotation'} recordLocation={annotation=>annotation.kind==='pin'||annotation.anchor?.kind==='boundary'?`Boundary ${state.start+(annotation.boundary??annotation.start??annotation.anchor?.boundary??annotation.anchor?.start??0)}`:`${state.start+(annotation.start??annotation.anchor?.start??0)+1}–${state.start+(annotation.end??annotation.anchor?.end??annotation.start??0)}`} onSelect={(annotation,options)=>selectAnnotation(annotation,{ctrlKey:options?.zoom===true})}/>
   </details></Html>}</group>;
 }
 
