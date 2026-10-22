@@ -1,0 +1,31 @@
+Research artifact catalog root verification, 22 October 2026
+
+Existing AUT04/06/07/27 and v4.11 read-state truth/recovery apply; no new spec
+version or solver capability is implied. Published catalog is synthetic
+experiment snapshots, not patient observations/current-engine validation.
+
+Root read actual ResearchPanel mount GET, post-run GET, benchmark section and
+server artifact routes, plus complete initial test-only checkpoint3a11f54e.
+Actual frozen3a11f54ebd9915825a3f39cdcb3691a6554f9320 before/after run:
+node --test tests/research-artifact-read-recovery-mounted.test.js
+0PASS3FAIL590.8402ms, original exit1, fresh D TEMP/TMP restored, serial.
+Evidence D:/BioLens-Verification-Archive/audits/
+research-artifact-read-baseline-1c223936370443449b5a30e0619214ed/test.log.
+
+Reached counterexamples: no local pending status; successful empty array leaves
+blank inventory; actor A->B->A issues only1read instead of new owned reads.
+Failure/retry/late completion/unmount assertions after those failures were NOT
+reached. Do not claim the baseline executed those boundaries successfully or
+independently established every prospective failure.
+
+Fixture executes actual panel hooks/real workspace fields and target JSX;
+unrelated child tool UI and job-monitoring are inert boundaries. This is not
+native DOM/full App/server/provider/scientific execution acceptance.
+
+Root authorized a narrow owned auxiliary catalog read controller/status/retry,
+with mount/post-run reads sharing authority and catalog failure isolated from
+completed scientific run/record status. Required successor controls include
+invalid payload, global-empty vs module-empty, actor/workspace/replay/unmount,
+manual JSON/results/export preservation, single-use GET retry and post-run
+ordering. These remain pending, not accepted by the initial3case baseline.
+No production fix integrated yet. Frozen ff4b diagnostic artifacts untouched.
