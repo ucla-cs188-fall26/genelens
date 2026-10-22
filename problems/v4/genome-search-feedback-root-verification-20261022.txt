@@ -1,0 +1,30 @@
+Genome search feedback root verification, 22 October 2026
+
+Existing AUT04/06 and v4.11 scoped discovery/read truth apply. No new spec
+version, biological absence inference or navigation/scientific authority.
+Root read actual GenomeSearch and App effect/submit/keyboard/IME handlers,
+complete AST-composed baseline fixture and receipt, then icon-only correction.
+Independent reviewer approved fixture boundaries without executing runtimes.
+
+Original frozen4e4a69ef4e0134c46d6beffae81c09b2836e10a4 before/after:
+0PASS4FAIL538.2565ms, exit1. All are setup failures: decorative lucide SVG
+Circle reached R3F namespace. No product assertion reached in this run.
+Evidence audits/search-feedback-baseline-a0d896e371f642a781b58382538805ce/test.log.
+
+Fixture-only bf054d51a06acdee2a783a8bfcfc369cbccadc28 before/after:
+1PASS3FAIL336.1444ms, exit1, fresh D TEMP/TMP restored, serial.
+Evidence audits/search-feedback-corrected-baseline-dc33309cde274711a04da5a8918db408/test.log.
+Reached two successful-empty feedback failures (effect and explicit submit),
+not a network failure or assertion that the genome has no such biological gene.
+Explicit retry assertions after its missing-feedback failure were not reached.
+Stale-query result rejection and actual IME submit guard passed.
+Separate obsolete debounce delivered after completed submit issues stale read;
+after every delivered read settles, actual Search button remains disabled.
+This demonstrates controlled lifecycle failure, not native incidence/timing.
+
+Actual App effect, submit and full GenomeSearch JSX/keyboard/IME source are
+uniquely AST extracted; actual component/hooks/location parser execute with
+controlled lexical clock/API and recorded navigation. Decorative icons inert.
+This is not full App/native DOM/browser/server/physical IME/science acceptance.
+Root authorized minimal owned query/assembly feedback and obsolete callback
+guard; production and successor verification remain pending, not accepted.
