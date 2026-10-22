@@ -52,3 +52,36 @@ Integration boundaries / remaining work:
   performance/scientific/human gates are not closed by this checkpoint.
 - No native run, build, full unit suite, scientific job, network or dataset
   acquisition was performed by this author for this checkpoint.
+
+ACK binding correction / newer-failure withdrawal, subsequent source review:
+- 86f8e9b actual 1 PASS / 8 FAIL159.7719ms: wrong descriptor start, inserted,
+  removed, acknowledged/working baseline, source, context and display all
+  incorrectly inherited Saved from a valid same-ID raw operation.
+- 4a06b05 actual producer controls3PASS2FAIL394.99ms: valid newer mutation
+  and explicit failure reason reached, but older local summary stayed visible.
+- 5ac6a6b adds registered-wrong-capture controls, actual both-strand two-edit
+  held-ACK producers and legitimate remote-OT positive/wrong-body negative.
+  Initial expanded successor16PASS1FAIL442.5372ms found a genuine no-op-first
+  edit mapping issue on minus display: string equality did not mean no prior
+  pending operation. Fixed using the actual raw operation-prefix length, not
+  changing the assertion or inventing a canonical revision.
+- 4526003 uses a private WeakSet of original immutable producer captures.
+  No new journal/schema or copied full sequence is retained by that receipt.
+  Registration alone cannot prove Saved: reconstruct the exact descriptor
+  from the raw last operation.expectedSequence/splice, replayed baseline
+  source, checked acknowledged baseline and captured transient mapping;
+  compare all fields, then retain original canonical prefix/actor/OT proof.
+  Unregistered clones/status clones cannot inherit capture authority. Pure
+  createEditDescriptor remains side-effect free. Both actual producers call
+  the capture factory. Genuine queued draft:* identities remain accepted.
+- 0161d99 actual advanced failure baseline0PASS1FAIL254.9476ms after one
+  valid original mutation: old shared feedback was not withdrawn. Narrow
+  guarded App dismissal callback and actual factory failure notification fix
+  that without making descriptor construction necessary to issue valid DNA.
+- Final focused command adds tests/edit-feedback-evidence.test.js and
+  tests/edit-operation-descriptor.test.js to the earlier six-file command:
+  8 files,44PASS0FAIL477.1947ms, Node exit0, no skip/cancel.
+
+These scoped tests do not close retry/recovery feedback reconciliation,
+native clipboard/input behavior, EDIT11 semantic deletion or full acceptance.
+Root's separately owned readCanonical boot-null guard remains untouched.
