@@ -20,6 +20,12 @@ export function parseJaspar(text){
   return records;
 }
 let cached;
+const verifiedCatalogs=new WeakMap();
+/** UI identity provenance only; does not load, parse or evaluate any model. */
+export function verifiedJasparCatalog(library){
+  const record=library&&verifiedCatalogs.get(library);
+  return record&&library.sha256===record.sha256&&library.motifs===record.motifs&&library.motifs.length===record.rows.length?record:null;
+}
 export function loadJasparVertebrates(){
   if(!cached)cached=(async()=>{
     const {default:data}=await import('./jaspar-vertebrates-2026-data.js');
@@ -30,7 +36,9 @@ export function loadJasparVertebrates(){
     if(digest!==data.sha256||buffer.byteLength!==data.byteLength)throw new Error('Pinned JASPAR collection checksum mismatch.');
     const motifs=parseJaspar(new TextDecoder().decode(buffer));
     if(motifs.length!==data.count)throw new Error('Pinned JASPAR collection is incomplete.');
-    return {...JASPAR_LIBRARY,motifs,sha256:data.sha256,retrievedAt:data.retrievedAt};
+    const library={...JASPAR_LIBRARY,motifs,sha256:data.sha256,retrievedAt:data.retrievedAt};
+    verifiedCatalogs.set(library,Object.freeze({sha256:data.sha256,motifs,rows:Object.freeze(motifs.map(motif=>Object.freeze({original:motif,id:motif.id,name:motif.name,width:motif.width,supported:motif.supported,version:motif.version})))}));
+    return library;
   })().catch(error=>{cached=null;throw error;});
   return cached;
 }

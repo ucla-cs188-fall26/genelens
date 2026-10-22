@@ -2,6 +2,7 @@ import {tools} from './examples.js';
 import {researchProjects} from './research-examples.js';
 import {workspaceSettingsLeaves} from './workspace-settings-destinations.js';
 import {workspaceCommandSurface} from './workspace-command-surfaces.js';
+import {PROFILE_SETTINGS_HANDLER,parseProfileSettingsId,resolveProfileSetting,searchProfileSettings} from './profile-settings.js';
 const rows=[
  ['workspace.menu','Workspace menu','View','menu all commands'],
  ['settings.open','Find a setting','View','settings preferences exact controls'],
@@ -72,19 +73,21 @@ function descriptor([id,label,category,keywords,permission=null]){
 export const workspaceCommands=Object.freeze([...rows.map(descriptor),...tools.map(([id,label])=>descriptor([`design.${id}`,label,'Tools',`design optimize ${id}`])),...researchProjects.map(([id,label])=>descriptor([`research.${id}`,label,'Tools',`research simulation ${id}`])),...settings.map(([id,label,keywords])=>descriptor([`settings.${id}`,label,'Settings',keywords])),...workspaceSettingsLeaves.map(leaf=>Object.freeze({...leaf,path:`Settings > ${leaf.label}`,shortcut:null,surface:workspaceCommandSurface(leaf.id)}))]);
 const byId=new Map(workspaceCommands.map(command=>[command.id,command]));
 export function resolveWorkspaceCommand(id,context={},handlers={}){
- const command=byId.get(id);if(!command)return null;const declared=context.commandState?.[id];
- const reason=command.permission==='edit'&&(context.canEdit!==true||context.readOnly||context.replaying)?'Editing authority is unavailable or this construct is read-only. Return to live editing or create an editable copy.':declared?.enabled===false?(declared.reason||'This command is unavailable in the current context.'):typeof handlers[id]!=='function'?'This destination is not connected in this presentation yet.':null;
+ const command=byId.get(id)||resolveProfileSetting(id,context.profileSettingsCatalog,byId.get('settings.jaspar.query'));if(!command)return null;const declared=context.commandState?.[id];
+ const reason=command.permission==='edit'&&(context.canEdit!==true||context.readOnly||context.replaying)?'Editing authority is unavailable or this construct is read-only. Return to live editing or create an editable copy.':declared?.enabled===false?(declared.reason||'This command is unavailable in the current context.'):typeof commandHandler(command,handlers)!=='function'?'This destination is not connected in this presentation yet.':null;
  return {...command,enabled:reason===null,disabledReason:reason,checked:declared?.checked??null};
 }
 export function searchWorkspaceCommands(query='',context={},handlers={}){
  const words=String(query).slice(0,256).toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
- return workspaceCommands.filter(command=>{const haystack=[command.label,command.path,...command.keywords].join(' ').toLocaleLowerCase();return words.every(word=>haystack.includes(word));}).map(command=>resolveWorkspaceCommand(command.id,context,handlers));
+ const fixed=workspaceCommands.filter(command=>{const haystack=[command.label,command.path,...command.keywords].join(' ').toLocaleLowerCase();return words.every(word=>haystack.includes(word));}),profiles=searchProfileSettings(query,context.profileSettingsCatalog,byId.get('settings.jaspar.query'));
+ const results=[...fixed,...profiles.rows].map(command=>resolveWorkspaceCommand(command.id,context,handlers));Object.defineProperty(results,'profileSummary',{value:Object.freeze({matching:profiles.matching,shown:profiles.shown})});return results;
 }
+function commandHandler(command,handlers){return handlers[command.id]||(parseProfileSettingsId(command.id)?handlers[PROFILE_SETTINGS_HANDLER]:undefined);}
 // Readers MUST expose committed state. UI captures an opaque owner, not a
 // workspace string; returning to the same account/workspace must mint a token.
 export function dispatchWorkspaceCommand(id,{readContext,readHandlers,expectedOwner,args=[]}={}){
  const context=readContext?.()||{},handlers=readHandlers?.()||{};
  if(expectedOwner!==undefined&&context.ownerToken!==expectedOwner)return {executed:false,reason:'The command belongs to a retired workspace or account.'};
  const command=resolveWorkspaceCommand(id,context,handlers);if(!command?.enabled)return {executed:false,reason:command?.disabledReason||'Unknown workspace command.'};
- return {executed:true,value:handlers[id]({command,context,args})};
+ return {executed:true,value:commandHandler(command,handlers)({command,context,args})};
 }

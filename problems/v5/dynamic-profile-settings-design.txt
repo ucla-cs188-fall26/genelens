@@ -53,3 +53,22 @@ adaptation, retaining real scientific/settings context identities. Successor
 0 pass/2 fail345.0185ms: missing registry target MA0795.1 and missing actual
 checkbox after nonmatching query preservation/selection/library preconditions.
 No product edits. Later checkbox-type/checked assertions are not yet reached.
+
+First staged source checkpoint (not App integration or row-window completion)
+Actual verified loader now records presentation identity provenance in WeakMap
+after its unchanged checksum/count/parser path. No eager data import, download,
+threshold/model selection or execution change. Descriptor resolution requires
+that actual returned object/array/hash and exact current row identity/metadata;
+an object copying its JSON/checksum is not verified provenance. This is not a new
+scientific PFM rehash on each keypress and makes no timing claim.
+Descriptors cached per actual verified catalog; search emits at most40 dynamic
+rows and retains matching/shown totals. Empty query emits no1019-row DOM. Generic
+focus-only handler dispatch revalidates current claim and opaque command owner.
+Actual hook claim channel captures incarnation, not reusable owner string/object;
+late old release/claim cannot clear/borrow new owner after ABA, no render writes.
+Four pure authority tests + one actual parent/child lifecycle test + six original
+registry controls pass11/0,237.8659ms. Descriptor baseline now passes; actual row
+window baseline still intentionally fails (not implemented). Current App does
+not yet publish the claim or wire the generic settings handler, and palette
+must render the bounded-result qualifier before dynamic claims become reachable.
+Next source checkpoint must preserve root's latest feedback/boot/rootRef edits.
