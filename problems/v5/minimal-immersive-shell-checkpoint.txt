@@ -1,0 +1,18 @@
+Actual minimal shell first implementation, base d08aa4d.
+Source composition regression first; retained screenshot SHA77ef3915d311bd6a24cb99fe499c21e3779f32991135ea711a12262823e6f846 already establishes persistent shell contradiction.
+
+Keep ONE actual GenomeSearch/query/IME/navigation state and one actual shared
+WorkspaceMenubar. Studio uses that menu inline; Immersive uses it in an owned
+menu surface. No hidden duplicate search or cloned scientific/settings state.
+Menu adds guarded direct common actions (<=2 activations), six original menu
+categories (<=3), Tracks/Settings/Account/Share and existing layout commands.
+One edge Frame primary reuses view.frame. Source composition tests cannot prove
+native5% union, touch geometry, all26 runtime parity, or complete acceptance.
+
+Actual old viewport controls remain accessible through existing Scene controls
+modal using SAME toolbar/footer/context element/callbacks. Deliberate dock and
+pinned content remain. Routine footer is replaced with original-store-backed
+critical-only contextual status; no false new Saved authority. Synthetic/unknown
+source, read-only/follow/errors/drafts and incomplete evidence remain truthful.
+All26-family parity and actual native route counts/union rectangles are still
+required; no source-template-complete claim. No browser run by author.
