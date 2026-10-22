@@ -25,7 +25,7 @@ function resolveTree(node,resolveCommand,readCommand){
  return React.cloneElement(node,{},React.Children.map(node.props.children,child=>resolveTree(child,resolveCommand,readCommand)));
 }
 
-export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,activeStrand,theme,reducedMotion,nav,busy,onNew,onOpenControls,onImport,onCopy,onExportWorkspace,onExportFasta,onExportAnnotations,onExportVcf,onEditDNA,onUndo,onConflicts,onAdvancedEditor,onActivatePanel,onFollow,onRequestLayout,onCommands,onArrange,onFrame,onResetHeadOn,onToggleProperties,onToggleDock,onToggleCollection,onReverseComplement,onToggleTheme,onToggleMotion,onConventional,onImmersive,onFeatures,onToggleAutomatic,onSelect,onChooseTool,onAnnotations,onTutorial,onHints,resolveCommand,readCommand=resolveCommand}) {
+export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,activeStrand,theme,reducedMotion,nav,busy,onNew,onOpenControls,onImport,onCopy,onExportWorkspace,onExportFasta,onExportAnnotations,onExportVcf,onEditDNA,onUndo,onConflicts,onAdvancedEditor,onActivatePanel,onFollow,onRequestLayout,onCommands,onArrange,onFrame,onResetHeadOn,onToggleProperties,onToggleDock,onToggleCollection,onReverseComplement,onToggleTheme,onToggleMotion,onConventional,onImmersive,onFeatures,onSceneControls,onWorkspaceStatus,onToggleAutomatic,onSelect,onChooseTool,onAnnotations,onTutorial,onHints,resolveCommand,readCommand=resolveCommand}) {
   const tree=(
         <div className="studio-menubar">
           <StudioMenu label="File">
@@ -63,6 +63,8 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
             <button {...menuRoute('onConventional')} onClick={onConventional}>Conventional preset</button>
             <button {...menuRoute('onImmersive')} onClick={onImmersive}>Reset this Immersive arrangement</button>
             <button {...menuRoute('onFeatures')} onClick={onFeatures}>Accessible feature list</button>
+            {onSceneControls&&<button {...menuRoute('onSceneControls')} onClick={onSceneControls}>Scene controls</button>}
+            {onWorkspaceStatus&&<button {...menuRoute('onWorkspaceStatus')} onClick={onWorkspaceStatus}>Workspace save and synchronization status</button>}
           </StudioMenu>
           <StudioMenu label="Tools">
             <button {...menuRoute('onToggleAutomatic')} onClick={onToggleAutomatic}>Automatic local context</button>

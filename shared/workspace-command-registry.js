@@ -33,6 +33,8 @@ const rows=[
  ['view.conventional','Conventional preset','View','presentation dock tracks'],
  ['layout.reset-immersive','Reset this Immersive arrangement','View','reset local layout'],
  ['view.features','Accessible feature list','View','features in view evidence records'],
+ ['view.scene-controls','Scene controls','View','navigation scale rotation tracks metadata'],
+ ['workspace.status','Workspace save and synchronization status','View','status save sync offline pending retry recovery'],
  ['tracks.open','Evidence source catalog','View','tracks ucsc hub source schema'],
  ['collaboration.follow','Follow collaborator','View','peer following camera'],
  ['automatic.open','Automatic local context','Tools','motifs orf transcripts guides primers'],
@@ -59,7 +61,7 @@ const rows=[
  ['protein.similarity','Protein similarity search','Tools','blast alignment'],
  ['protein.predict','New structure prediction','Tools','af3 alphafold provider'],
 ];
-const settings=[['navigation','Navigation profile','trackpad mouse wheel direction'],['layers','Evidence layers','enabled visible aggregated pinned'],['motifs','Motif settings','collection threshold background jaspar'],['orfs','ORF settings','genetic code frames strands'],['guides','Guide settings','pam nuclease target'],['primers','Primer settings','template length'],['transcript','Transcript preference','isoform source genetic code'],['appearance','Appearance settings','theme motion'],['layout','Layout settings','width dock arrangement']];
+const settings=[['navigation','Scene navigation settings','scale rotation camera metadata 2d tracks'],['layers','Evidence layers','enabled visible aggregated pinned'],['motifs','Motif settings','collection threshold background jaspar'],['orfs','ORF settings','genetic code frames strands'],['guides','Guide settings','pam nuclease target'],['primers','Primer settings','template length'],['transcript','Transcript preference','isoform source genetic code'],['status','Workspace save status settings','sync retry recovery pending saves'],['appearance','Appearance settings','theme motion'],['layout','Layout settings','width dock arrangement']];
 function descriptor([id,label,category,keywords,permission=null]){
  return Object.freeze({id,label,category,path:`${category} > ${label}`,keywords:Object.freeze(keywords.split(' ')),permission,scope:permission==='edit'?'Current working construct':'Current workspace / local presentation',sideEffect:'delegated-existing-command',destination:id,focusTarget:null,shortcut:id==='commands.open'?'Mod+K':null});
 }

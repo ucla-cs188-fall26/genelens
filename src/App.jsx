@@ -62,6 +62,7 @@ import {createPendingActionIdentities} from '../shared/pending-action-identities
 import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import SceneBoundary from './SceneBoundary.jsx';
 import WorkspaceStatusbar from './WorkspaceStatusbar.jsx';
+import WorkspaceStatusDialog from './WorkspaceStatusDialog.jsx';
 import {historyPosition} from '../shared/history-position.js';
 import {
   Dna,
@@ -748,7 +749,7 @@ export default function App() {
     onReverseComplement:()=>{const strand=activeStrand==='+'?'-':'+';if(historyIndex!==null)setReplayView({...shownView,strand});else updateView({strand});},onToggleTheme:()=>setPresentation({theme:shownView.theme==='light'?'dark':'light'}),onToggleMotion:()=>setPresentation({reducedMotion:!shownView.reducedMotion}),
     onConventional:()=>{setDockOpen(true);setPresentation({tracksOpen:true});},
     onImmersive:()=>{try{if(!resetArrangement('immersive'))setNotice('The local arrangement could not be reset in this session.');}catch(error){setNotice(error.message);}},
-    onFeatures:()=>setModal('features'),onToggleAutomatic:()=>setAutomationOpen(value=>!value),onSelect:()=>setInteractionMode('select'),onChooseTool:chooseTool,
+    onFeatures:()=>setModal('features'),onSceneControls:()=>setModal('scene-controls'),onWorkspaceStatus:()=>setModal('workspace-status'),onToggleAutomatic:()=>setAutomationOpen(value=>!value),onSelect:()=>setInteractionMode('select'),onChooseTool:chooseTool,
     onAnnotations:()=>setModal('annotations'),onTutorial:openTutorial,onHints:()=>{setHintOpen(true);setModal('workspace-hints');},
   };
   const commandGeneration=loadGeneration.current,commandActor=user?.id,commandWorkspace=work?.id;
@@ -761,7 +762,7 @@ export default function App() {
   const settingsDestinationLatest=useRef(null),[settingsDestinationRequest,setSettingsDestinationRequest]=useState(null);
   useLayoutEffect(()=>{
     const request=settingsDestinationLatest.current;
-    if(request&&(!request.isCurrent()||!(request.panel==='automatic'?automationOpen:request.panel==='collection'?menuOpen:modal==='layout-arrangement')))retireSettingsDestination();
+    if(request&&(!request.isCurrent()||!(request.panel==='automatic'?automationOpen:request.panel==='collection'?menuOpen:modal===request.panel)))retireSettingsDestination();
   },[automationOpen,menuOpen,modal,settingsSourceOwner,work?.revision]);
   useLayoutEffect(()=>()=>{scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;scientificTaskPanelLatest.current=null;settingsDestinationLatest.current=null;},[scientificTaskOwner]);
   function retireSettingsDestination(){settingsDestinationLatest.current=null;setSettingsDestinationRequest(null);}
@@ -772,7 +773,7 @@ export default function App() {
     settingsDestinationLatest.current=request;setSettingsDestinationRequest(request);setContextMenu(null);
     if(panel==='automatic')setAutomationOpen(true);
     else if(panel==='collection')setMenuOpen(true);
-    else if(panel==='layout-arrangement')setModal('layout-arrangement');
+    else if(['layout-arrangement','scene-controls','workspace-status'].includes(panel))setModal(panel);
   }
   function showScientificTaskPanel(panel){
     if(!isCommandOwnerCurrent())return;
@@ -882,6 +883,7 @@ export default function App() {
       ...(label==="Chromosome"?{center:span/2,sceneLevel:"chromosome"}:{sceneLevel:label==="Genome"?"genome":"sequence"}),
     })} onRotationChange={e=>updateView({rotation:Number(e.target.value)})}/>;
   const sceneControlContext=<GenomeContext state={state} view={shownView} data={trackData} level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} overviewStatus={chromosomeOverviewRead.status} overviewError={chromosomeOverviewRead.error} onRetryOverview={chromosomeOverviewRead.retry} workingGeneOverview={workingGeneOverview} onTracks={() => handoffSceneControl(()=>setPresentation({tracksOpen:true}))} embedded={modal==='scene-controls'}/>;
+  const workspaceStatusProps={actionStatus,statusIdentity:statusIdentity.current,draftPending,busy,viewDirty,online,syncPaused:syncPause.paused,syncError:syncPause.error,canToggleSync:!!syncIdentity,onToggleSync:()=>setSyncPaused(syncIdentity,!syncPause.paused),retryState:recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus.status:null,retryAttempt:recoveryRetryStatus?.attempt,retryNextDelay:recoveryRetryStatus?.nextDelay,onRetry:()=>recoveryRetry.current?.controller.start(),onReviewRejected:()=>setModal('conflicts'),source:state.source,unknownSequence:state.syntheticReference?.unknownSequence,genome:state.genome,chrom:state.chrom,sequenceLength:state.sequence.length};
   return endPhaseRender(phaseRender,(
     <WindowArrangementContext.Provider value={windowArrangement}><div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
       <header className="topbar">
@@ -968,7 +970,7 @@ export default function App() {
             <div className="browser-layout" style={{'--sequence-dock-height':`${Number.isFinite(shownView.dockHeight||28)&&(shownView.dockHeight||28)>0?Math.min(50,shownView.dockHeight||28):50}%`}}>
               <div className="browser-main">
                 <section className="browser-card">
-                  <ShortSceneHud genome={state.genome} chrom={state.chrom} mode={interactionMode} replaying={historyIndex!==null} onOpen={()=>setModal('scene-controls')}/>
+                  <ShortSceneHud genome={state.genome} chrom={state.chrom} mode={interactionMode} replaying={historyIndex!==null} onOpen={()=>workspaceCommands.invoke('view.scene-controls')}/>
                   {modal!=='scene-controls'&&sceneControlToolbar}
                   <div
                     className={`scene${dockOpen ? " scene-with-dock" : ""}`}
@@ -1277,11 +1279,7 @@ export default function App() {
             </div>
         </main>
       </div>
-          <WorkspaceStatusbar actionStatus={actionStatus} statusIdentity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirty={viewDirty} online={online}
-            syncPaused={syncPause.paused} syncError={syncPause.error} canToggleSync={!!syncIdentity} onToggleSync={()=>setSyncPaused(syncIdentity,!syncPause.paused)}
-            retryState={recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus.status:null} retryAttempt={recoveryRetryStatus?.attempt} retryNextDelay={recoveryRetryStatus?.nextDelay}
-            onRetry={()=>recoveryRetry.current?.controller.start()} onReviewRejected={()=>setModal('conflicts')}
-            source={state.source} unknownSequence={state.syntheticReference?.unknownSequence} genome={state.genome} chrom={state.chrom} sequenceLength={state.sequence.length}/>
+          <WorkspaceStatusbar {...workspaceStatusProps}/>
       <StudioContextMenu position={contextMenu} onClose={() => setContextMenu(null)}
         onFrame={frameOpenedDNA} onSelect={() => setInteractionMode("select")}
         onEdit={() => activatePanel("edit")}
@@ -1314,8 +1312,9 @@ export default function App() {
             if(workRef.current?.id!==work.id || browsingState(workRef.current.state).genome!==state.genome)return Promise.reject(new Error('The workspace or assembly changed. Reopen the source catalog for the intended context.'));
             return action('track',payload);
           }}/>}
-      {modal === 'scene-controls' && <SceneControlsDialog onClose={()=>setModal(null)} toolbar={sceneControlToolbar} footer={sceneControlFooter} context={sceneControlContext} caption={sceneLevel==='genome'?atlasCaption(state,sceneChromosomeLayout(state,chromosomes)):null}
-        location={<WorkspaceHeaderNotices organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>{setNewName(state.name);setModal('rename');}} replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}/>}/>}
+      {modal === 'scene-controls' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="scene-controls" open={true}><SceneControlsDialog onClose={()=>{retireSettingsDestination();setModal(null);}} toolbar={sceneControlToolbar} footer={sceneControlFooter} context={sceneControlContext} caption={sceneLevel==='genome'?atlasCaption(state,sceneChromosomeLayout(state,chromosomes)):null}
+        location={<WorkspaceHeaderNotices organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>{setNewName(state.name);setModal('rename');}} replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}/>}/></SettingsDestinationProvider>}
+      {modal === 'workspace-status' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="workspace-status" open={true}><WorkspaceStatusDialog statusProps={workspaceStatusProps} onClose={()=>{retireSettingsDestination();setModal(null);}}/></SettingsDestinationProvider>}
       {modal === 'workspace-hints' && <NavigationHintsDialog onClose={()=>setModal(null)} onDismiss={()=>{setHintOpen(false);localStorage.setItem("biolens:hints-dismissed","1");setModal(null);}}/>}
       {modal === 'chromosome-metadata' && <ChromosomeMetadataDialog message={chromosomeMetadataMessage(state.genome,currentChromosomeMetadataStatus,chromosomes.length>0)} pending={currentChromosomeMetadataStatus.status==='pending'} onRetry={retryChromosomeMetadata} onClose={()=>setModal(null)}/>}
       {modal === "restore-preview" && restorePreview && <VersionRestoreDialog preview={restorePreview} current={restorePreviewCurrent()} readOnly={readOnlyProject} onClose={()=>setModal(null)} onConfirm={confirmVersionRestore}/>}

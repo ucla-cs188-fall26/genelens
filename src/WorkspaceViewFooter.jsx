@@ -1,15 +1,18 @@
 import React from 'react';
+import {SettingsControl,useSettingsDestination} from './settings-destination-context.js';
+const scaleKeys={'Bases':'bases','Helix':'helix','Sequence overview':'sequence','Gene':'gene','Chromosome':'chromosome','Genome':'genome'};
 
 export default function WorkspaceViewFooter({chromosomeSpan,sceneLevel,geneView,span,rotation,onDetail,onRotationChange}) {
-  return <div className="view-footer">
+  const destination=useSettingsDestination('settings.navigation');
+  return <div className="view-footer" ref={destination.fieldRef} tabIndex={-1} data-settings-destination="settings.navigation" aria-label="Scene navigation controls">
     <div className="lod-switch">
       {[
         ['Bases',72],['Helix',500],['Sequence overview',100000],['Gene',20000],['Chromosome',chromosomeSpan],['Genome',300000000],
-      ].map(([label,targetSpan])=><button key={label}
+      ].map(([label,targetSpan])=><SettingsControl key={label} id={'settings.navigation.scale.'+scaleKeys[label]} unavailableReason="Current chromosome size is unavailable; inspect metadata details or retry metadata."><button
         disabled={label==='Chromosome'&&(!Number.isSafeInteger(targetSpan)||targetSpan<=0)}
         className={(label==='Genome'&&sceneLevel==='genome')||(label==='Chromosome'&&sceneLevel==='chromosome')||(label==='Bases'&&!geneView&&sceneLevel==='sequence'&&span<=180)||(label==='Helix'&&!geneView&&sceneLevel==='sequence'&&span>180&&span<=3000)||(label==='Sequence overview'&&!geneView&&sceneLevel==='sequence'&&span>3000)||(label==='Gene'&&!!geneView)?'active':''}
-        onClick={()=>{if(label==='Chromosome'&&(!Number.isSafeInteger(targetSpan)||targetSpan<=0))return;onDetail(label,targetSpan);}}>{label}</button>)}
+        onClick={()=>{if(label==='Chromosome'&&(!Number.isSafeInteger(targetSpan)||targetSpan<=0))return;onDetail(label,targetSpan);}}>{label}</button></SettingsControl>)}
     </div>
-    <label className="rotate-control">Rotation{' '}<input aria-label="Rotate DNA" type="range" min="-3.14" max="3.14" step=".03" value={rotation} onChange={onRotationChange}/></label>
+    <label className="rotate-control">Rotation{' '}<SettingsControl id="settings.navigation.rotation"><input aria-label="Rotate DNA" type="range" min="-3.14" max="3.14" step=".03" value={rotation} onChange={onRotationChange}/></SettingsControl></label>
   </div>;
 }
