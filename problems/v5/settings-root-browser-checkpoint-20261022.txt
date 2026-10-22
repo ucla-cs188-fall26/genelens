@@ -1,0 +1,49 @@
+Settings reveal integration and focused real-browser evidence
+
+Root integrated b935774/06ea9f9/eeb7ddd (author6a05188/9059cdb/24da7d9),
+then161476e exact two approved AutomaticAnalysis pins. Full final production
+diff, metadata, mounted tests and source-prefix authority reviewed before
+integration. App canvas lifecycle pin updated after full settings-only delta
+review; actual Canvas callbacks are unchanged.
+Root author11file command76PASS0FAIL1252.8434ms. Root canvas+NAV14PASS
+0FAIL1669.3754ms. Author exact two transcript pin cases9PASS818.1901ms;
+root rerun of those two files plus config2cases11PASS845.8695ms. These are
+scoped controlled tests.
+
+New focused Playwright cases use actual App/DOM/command palette/disclosures
+and native focus in Studio and Immersive. API reads are controlled local
+fixture data, all non-GET API operations fail and are counted; no actual
+account/document/scientific execution. WebSocket backend is deliberately not
+started, so Vite reports expected local socket proxy refusals. This is not
+collaboration/server/network/native Mac/AT/hardware acceptance.
+
+Initial original-deadline browser run A terminal0PASS2FAIL before assertions:
+page.goto waited until120000ms in both cases; blank failure screenshot.
+D:/BioLens-Verification-Archive/audits/v5-settings-browser-20261022-a
+Read-only local diagnostics:140 embedded C worktrees (163 totalregistered),
+installed Vite6.4.4 computeEntries defaults glob**/*.html; default glob ignores
+node_modules/buildoutdir/testcoverage, not problems worktrees. Isolated Vite
+process45800 used308.046875CPU seconds and1137008640 working-set bytes after
+about4minutes; independent localhostGET also timed out5s. No per-phase startup
+trace exists, so do not claim a quantified performance attribution/speedup.
+
+Actual config regression0PASS2FAIL514.4876ms: no explicit dependencyentry or
+historical/evidence watch exclusions. Fix optimizeDeps.entries=['index.html']
+and watch ignored problems/artifacts/test-results/data/.venv. React plugin,
+API/socket proxies and ordinary app sources retained. No historical outputs,
+worktrees, user data or dependency caches removed. Config2PASS479.1091ms.
+
+Same two browser cases/deadlines/assertions, fresh B evidence after configfix:
+2PASS23.1s, terminalexit0; no skips/retries/deadline changes.
+D:/BioLens-Verification-Archive/audits/v5-settings-browser-20261022-b
+Actual file import field, nested ORF Why disclosures, global Pause and JASPAR
+query all revealed+focused; file/query/pause values unchanged, no non-GET API
+requests and no pageerrors. Whole exact settings parity/minimal Immersive shell,
+other26inventory families and full V5 native/performance gates remain OPEN.
+
+Command:
+node node_modules/@playwright/test/cli.js test e2e/v5-settings-disclosure-arrival.spec.js --config problems/v5/settings-browser.config.mjs --output FRESH_D_EVIDENCE_DIRECTORY --reporter line
+Original default120000 test/20000 expect deadlines and one-worker renderer
+policy inherited, output/screenshots outside C. This focused configuration
+does not change default full-browser selection or acceptance thresholds.
+Last normal full3076PASS at2556a98 PREDATES settings/config integration.
