@@ -44,3 +44,11 @@ test('unsupported native caret is explicit failure, never guessed metrics or sel
  const result=await revealNativeOffset(f.node,500,{isCurrent:()=>true,signal:new AbortController().signal});
  assert.equal(result.revealed,false);assert.match(result.reason,/unsupported/i);assert.equal(f.writes,0);assert.equal(f.frames.size,0);
 }));
+
+test('manual native scroll during pending search cancels instead of overriding newer user viewport',()=>fixture(async f=>{
+ const pending=revealNativeOffset(f.node,500,{isCurrent:()=>true,signal:new AbortController().signal});
+ assert.equal(f.frames.size,1);f.node.scrollTop=123;
+ const writes=f.writes,reads=f.reads;f.flush();
+ const result=await pending;assert.equal(result.revealed,false);assert.match(result.reason,/scroll|viewport|native-state/i);
+ assert.equal(f.writes,writes);assert.equal(f.reads,reads);assert.equal(f.node.scrollTop,123);
+}));

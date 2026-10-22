@@ -14,7 +14,7 @@ test('viewport target is global displayed canonical offset, independent of200con
 
 test('actual hook admits only enabled committed current owner, cancels superseded requests and never replays consumed same target',async()=>{
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- const root=createRoot({width:20,height:20}),node={value:'A'.repeat(100000),isConnected:true},inputRef={current:node};
+ const root=createRoot({width:20,height:20}),node=Object.assign(new EventTarget(),{value:'A'.repeat(100000),isConnected:true}),inputRef={current:node};
  let owner={},target=50000,enabled=false,current=true,commands;const calls=[],results=[];
  function reveal(node,target,options){let finish;const promise=new Promise(resolve=>{finish=resolve;});calls.push({node,target,...options,finish});return promise;}
  function View(){commands=useNativeEditorViewport({owner,inputRef,target,enabled,value:node.value,readCurrent:()=>current,reveal,onResult:result=>results.push(result)});return null;}
@@ -27,5 +27,22 @@ test('actual hook admits only enabled committed current owner, cancels supersede
   commands.cancel();assert.equal(calls[1].signal.aborted,true);enabled=false;await render();enabled=true;await render();assert.equal(calls.length,2,'user cancellation does not replay consumed camera target');
   owner={};await render();assert.equal(calls.length,3);const old=calls[2];current=false;await render();assert.equal(old.isCurrent(),false);assert.equal(old.signal.aborted,true);
   await act(async()=>root.unmount());assert.equal(old.signal.aborted,true);old.finish({revealed:true,target:60000});await Promise.resolve();assert.deepEqual(results,[]);
+ }finally{try{await act(async()=>root.unmount());}catch{}globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});
+
+test('real node focus/pointer/key/nativeinput/composition/wheel events cancel pending owner work without replay',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const node=Object.assign(new EventTarget(),{value:'AAAA',isConnected:true}),inputRef={current:node},owner={},calls=[];
+ const root=createRoot({width:20,height:20});let target=0;
+ function View(){useNativeEditorViewport({owner,inputRef,target,enabled:true,value:node.value,readCurrent:()=>true,reveal:(node,target,options)=>{calls.push(options);return new Promise(()=>{});}});return null;}
+ const render=()=>act(async()=>root.render(React.createElement(View)));
+ try{
+  await root.configure({gl:{render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  for(const event of ['focus','pointerdown','keydown','beforeinput','compositionstart','wheel']){
+   target++;await render();const pending=calls.at(-1);assert.equal(pending.signal.aborted,false);
+   node.dispatchEvent(new Event(event));assert.equal(pending.signal.aborted,true,event);
+   const count=calls.length;await render();assert.equal(calls.length,count,'same target cannot replay after user intent');
+  }
+  await act(async()=>root.unmount());const count=calls.length;node.dispatchEvent(new Event('wheel'));assert.equal(calls.length,count);
  }finally{try{await act(async()=>root.unmount());}catch{}globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 });
