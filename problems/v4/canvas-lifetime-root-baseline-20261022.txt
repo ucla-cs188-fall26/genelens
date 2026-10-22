@@ -25,3 +25,24 @@ No observed native R3F disposal, hardware, camera/resource or performance proof.
 Root authorized narrow callback-ownership/cleanup fix on the two reproduced
 lifetime failures; scientific state, fallback/draft preferences and current
 legitimate loss/readiness behavior must remain unchanged. Fix not integrated.
+
+Test-only ddf27be9d619c9f1ef5dd6977e9e7d2ee2b04030 replaces the unsupported
+StrictMode replay assumption with explicit controlled onCreated re-registration
+under the same wrapper. This does not establish native renderer replay.
+Root fully reviewed the correction and executed it against unchanged product
+in a separate clean detached checkout, while author fix work remained untouched.
+Actual1PASS3FAIL1507.371ms, original exit1: positive control passes; retained
+listener and retired loss failures remain; explicit re-registration now reaches
+its assertion and finds2 listeners versus required1 (valid controlled-boundary
+counterexample, not the earlier fixture prerequisite failure).
+Evidence D:/BioLens-Verification-Archive/audits/
+canvas-reregistration-baseline-ec60f1be4ee94be4b9cd08f22e8bca63/test.log.
+Fresh D TEMP/TMP restored. Root-only clean temporary checkout removed afterward
+with non-force git worktree remove, after clean status including ignored files;
+commits and external logs retained. No user/author work or evidence removed.
+
+Root reviewed proposed production blob0c176df19948926cc0642c5b5925d8915989e89e:
+per-registration identity/lifetime guards, exact handler removal before outward
+loss publication, ref-only insertion cleanup, and committed latest callback.
+Authorized test-pin update for this exact reviewed change only. Independent
+review and successor tests still pending; not integrated/accepted by this note.
