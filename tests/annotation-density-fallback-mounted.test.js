@@ -4,14 +4,23 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {transform} from 'esbuild';
+import {createRequire} from 'node:module';
 import {useAnnotationDensityReport} from '../src/use-annotation-density-report.js';
 
 // Actual App fallback JSX and production ownership hook, not a full App mount.
 // Existing annotation-manager behavior is covered by its own mounted tests.
 const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),scene=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');
-const start=app.indexOf('{annotationDensity.report&&<aside'),end=app.indexOf('\n      <SavedWorkspaceReadStatus',start);assert.ok(start>0&&end>start);assert.ok(start<app.indexOf('<div className="app-body">'),'fallback is in conventional document flow outside3D scene');
+const {parse}=createRequire(import.meta.url)('@babel/parser'),fallbacks=[];
+function findFallback(node){
+ if(!node||typeof node!=='object')return;
+ if(node.type==='LogicalExpression'&&node.operator==='&&'&&node.left?.type==='MemberExpression'&&node.left.object?.name==='annotationDensity'&&node.left.property?.name==='report'&&node.right?.type==='JSXElement'&&node.right.openingElement.name?.name==='aside')fallbacks.push(node);
+ for(const [key,value]of Object.entries(node))if(key!=='loc'&&value&&typeof value==='object')Array.isArray(value)?value.forEach(findFallback):findFallback(value);
+}
+findFallback(parse(app,{sourceType:'module',plugins:['jsx']}));
+assert.equal(fallbacks.length,1,'Compile exactly the actual annotation fallback expression, not neighboring JSX');
+const {start,end}=fallbacks[0];assert.ok(start>0&&end>start);assert.ok(start<app.indexOf('<div className="app-body">'),'fallback is in conventional document flow outside3D scene');
 assert.match(app,/onAnnotationDensityReport=\{annotationDensity\.publish\}/);assert.match(scene,/<SceneAnnotations \{\.\.\.props\}/,'actual GenomeScene forwards report through the existing presenter props');assert.match(app,/AnnotationManagerDialog[^\n]+state=\{inspectionDocument\}/,'existing manager retains original document records');
-const expression=app.slice(start+1,end).trim().slice(0,-1),previous=globalThis.__densityFallbackBindings;let Slot;
+const expression=app.slice(start,end),previous=globalThis.__densityFallbackBindings;let Slot;
 try{
  globalThis.__densityFallbackBindings={React,useAnnotationDensityReport};
  const {code}=await transform(`const {React,useAnnotationDensityReport}=globalThis.__densityFallbackBindings;function capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}
