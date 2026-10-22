@@ -68,7 +68,9 @@ export function inspectUndoPrerequisites(captured,workspace,userId){
    if(event){
     if(nextOperation||event.revision<=last||event.userId!==userId||event.type!=='edit')throw Error('Original prerequisite acknowledgment order or actor changed.');
     const before=replay(workspace.initial,events,event.revision-1),anchor=createAnchor(draft,{start:operation.payload.start,end:operation.payload.end,kind:operation.payload.start===operation.payload.end?'boundary':'interval',boundary:operation.payload.start,affinity:'right',strand:captured.strand});
-    const target=projectAnchor(anchor,before),expected={...operation.payload,start:target.start,end:target.end};
+    // An original insertion into an empty construct has one exact operation
+    // boundary (0), not a surviving-neighbor caret restoration policy.
+    const target=draft.sequence.length===0&&before.sequence.length===0?{start:0,end:0}:projectAnchor(anchor,before),expected={...operation.payload,start:target.start,end:target.end};
     if(canonicalInput(expected)!==canonicalInput(event.payload))throw Error('Original prerequisite acknowledgment does not match its raw operation after canonical mapping.');
     last=event.revision;acknowledgedIds.push(event.id);
    }else if(!nextOperation)nextOperation={id:operation.id,payload:structuredClone(operation.payload)};
