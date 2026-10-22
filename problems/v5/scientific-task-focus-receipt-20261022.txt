@@ -30,7 +30,7 @@ First successor 3 passed /1 failed,73.9198ms: fake event omitted event.type;
 fixture corrected to carry actual event type (no product inference).
 node --test tests/scientific-destination-focus.test.js tests/scientific-destination-fields-mounted.test.js
 14 passed /0 failed,378.9305ms before final no-retry token-placement cleanup.
-Final result recorded by follow-up verification.
+Final exact successor:14 passed /0 failed,384.3626ms,exit0.
 
 Mounted fixtures compile the exact six source field/heading JSX fragments and
 the exact panel hook declaration; real destination context/hooks run under a
