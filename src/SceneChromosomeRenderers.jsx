@@ -97,6 +97,7 @@ export function Chromosomes({ chromosomes, state, onChromosome, onHover,onSelect
             {interactionMode==="highlight"&&c.size>0&&<ReferenceHighlightSurface state={state} workspaceId={workspaceId} genome={state.genome} metadataAssembly={highlightChromosomeAssembly} chrom={c.name} size={c.size} length={height} vertical position={[0,(3-height)/2,1]} onReferenceHighlight={onReferenceHighlight}/>}
             <Html position={[0, -2.05, 0]} center style={{ color: selected ? "#a1f5d1" : "#b7c3d2", fontSize: 12, textAlign:"center" }}>
               <button className="atlas-chromosome-label" aria-label={`Select ${c.name}`} aria-description={labelDescription} title={`${labelDescription}. Click to inspect; Ctrl-click or scroll in to open chromosome`} onClick={choose} onWheelCapture={event => zoomInto(event, c)} style={{pointerEvents:"auto",background:"transparent",border:0,color:"inherit",font:"inherit",cursor:"pointer"}}><strong>{c.name.replace("chr", "")}</strong><span className="atlas-chromosome-size" style={{opacity:.85}}>{c.size>=1000000?`${(c.size/1e6).toFixed(1)} Mb`:`${(c.size/1000).toFixed(1)} kb`}</span><span className="atlas-chromosome-status" style={{fontSize:10,opacity:.8}}>{geneStatus}</span></button>
+              {atlasGenes[c.name]?.status==='unavailable'&&<button type="button" style={{pointerEvents:'auto'}} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();atlasGenes[c.name].retry?.();}}>Retry genes for {c.name}</button>}
             </Html>
           </group>
         );
@@ -211,7 +212,7 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
     <Html position={[0, -3, 0]} center style={{ whiteSpace: "nowrap", pointerEvents: "none", color: "#a9bbc8", fontSize: 12 }}>
       Ctrl-click chromosome to explore · {project?'orange bracket: opened working DNA':'orange marker: opened DNA locus'} · schematic, not physical folding
       <br/><span style={{display:"block",textAlign:"center",marginTop:8,color:"#8acfb6"}}>
-        {overview?.genes?.length?`${overview.truncated?"PARTIAL · ":""}Colored regions: annotated gene spans · color = gene identity, not expression · neutral = no displayed annotation`:project?"No displayed working gene annotation; neutral does not imply absent genes":"Gene annotation overview loading or unavailable; neutral rod does not imply absent genes"}
+        {overview?.genes?.length?`${overview.truncated?"PARTIAL · ":""}Colored regions: annotated gene spans · color = gene identity, not expression · neutral = no displayed annotation`:project?"No displayed working gene annotation; neutral does not imply absent genes":overview&&!(overview.warnings?.length)?"0 returned gene regions; neutral rod does not imply absent genes":"Gene annotation overview loading or unavailable; neutral rod does not imply absent genes"}
       </span>
       {project&&overview?.bins?.length>0&&<span style={{display:'block'}}>Lower strip: full observed gene/transcript source-record coverage bins, not individual gene intervals{overview.counts?.omittedFragments?` · ${overview.counts.omittedFragments} exact fragments omitted by display budget`:''}</span>}
     </Html>
