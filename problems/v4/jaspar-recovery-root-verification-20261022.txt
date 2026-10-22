@@ -25,6 +25,20 @@ actual edf7a3aa91e16860412544889817a31ce342dd81. Independent review of
 the exercised transcript extraction and JASPAR delta is required before
 updating that guard. This run is NOT a full-unit pass; do not discard it.
 
+Successor: independent full harness/delta review confirmed transcript JSX,
+handler and scientific producers unchanged. Commit 3e194d9562e4b9b1dca509770ea60383e7bba5ae
+updates only the exact source pin with a review comment (plus this receipt).
+Focused transcript+JASPAR: 11 PASS, 0 FAIL, 752.1508 ms; audit
+jaspar-transcript-adapter-fe42024a0ab843bb9f384361d96135ec.
+Full unchanged-command successor: 2779 PASS, 0 FAIL, 64071.8005 ms;
+audit jaspar-reconciled-units-e9885eca4a5a48399e5772ed1fd6348f.
+Original process 38976 terminal; runner/result.json exit 0 and restored
+environment. Outer PowerShell handle reported exit 1, so retained result and
+original runner exit, not that wrapper status, establish the test outcome.
+Same exact HEAD build: exit 0, 18.47 s; audit
+jaspar-integrated-build-8e1e55a1127e43c1b398545b6a0e2345/build.log.
+Both runs held HEAD unchanged and did not overlap other runtime checks.
+
 Mounted extracted-controller/execution-expression coverage does not prove
 full native UI behavior, scientific motif validation, or full v4 completion.
 Browser halo successor, full browser suite, strict performance, ancestry
