@@ -36,6 +36,22 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
+Compact literal intake integrated b3adc70: requested first-record FORMAT values,
+QUAL/INFO and header FORMAT declarations retained without QC interpretation.
+Original11 synthetic tests PASS; new5 PASS including large-key shape and
+unknown-identity/key controls. Unsafe intermediate resource-amplifying design
+was never executed/integrated. See ancestry-mixture/hgdp-literal-root-verification-20261021.txt.
+This is not cohort admission, fitting or ancestry/scientific acceptance.
+
+Isolated annotation-density successor4563b54 with corrected test-only13d92f8:
+all39 focused tests PASS (1508.0468ms), no skips/retries. Actual JSX aria-hidden
+string and declared controlled camera repaired two fixture assumptions; earlier
+failures remain retained, not presented as proven production late-portal bugs.
+Source-reviewed external fallback reuses the existing annotation manager.
+Not integrated yet; full unit/build and real browser geometry remain pending.
+See annotation-density-root-verification-20261021.txt. These mounted results
+do not supersede the failed original native framing/latency evidence below.
+
 V4.6 new source-backed clarification313bb39: root personally inspected BOTH
 retained dense screenshots; adjacent saved-pin captions overlap unreadably.
 SceneAnnotations unchanged from cf71754 through currenta9. Marker50 ceiling
