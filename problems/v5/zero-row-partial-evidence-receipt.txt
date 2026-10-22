@@ -1,0 +1,23 @@
+Zero-row partial evidence merger correction
+
+Base: 6b30c69. Test-only baseline: 6de42bb.
+Actual baseline: node --test tests/evidence-viewport.test.js
+9 PASS / 2 FAIL, 126.1613 ms. Explicit relevant zero-row partial pages
+were reported failed, despite no failure receipt. Mixed partial/failed coverage
+had the same error. This is not a claim that any incomplete query is empty.
+
+Correction only adds explicit relevant partial status to the existing partial
+status branch. Complete-empty, retry precedence, loading, failed, unavailable,
+irrelevant margin behavior, source-version conflict and lower-bound semantics
+remain tested. Input feature/provenance arrays are not rewritten.
+
+Successor: node --test tests/evidence-viewport.test.js tests/evidence-completion.test.js
+18 PASS / 0 FAIL, 101.9019 ms. No browser, server, build or full-suite execution.
+
+LOAD02/LOAD14 remain open beyond this helper correction. Progressive client
+transport/publication is not implemented here. The server still assigns fixed
+background demand: trusted P2 gene / P3 selected evidence / P4 optional context,
+promotion/demotion, fairness and foreground reservation are not certified.
+Per-stream finite wire limits do not prove aggregate hook/heap bounds, shared
+subscriber accounting or alias coalescing. Durable JSON acquisition is unchanged.
+Root must review the separate client integration plan before product changes.
