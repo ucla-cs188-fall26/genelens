@@ -122,6 +122,20 @@ export function genomeId(id) {
     throw new Error("Unsupported organism.");
   return id;
 }
+// A response stream's cancel promise is not guaranteed to settle. Cleanup uses
+// the SAME attempt deadline/aggregate cancellation, never a new timeout budget.
+function cancelProviderBody(body,signal){
+  return new Promise((resolve,reject)=>{
+    const finish=(settle,value)=>{signal.removeEventListener('abort',abort);settle(value);};
+    const abort=()=>finish(reject,signal.reason||new DOMException('Provider demand was released.','AbortError'));
+    if(signal.aborted){abort();return;}
+    signal.addEventListener('abort',abort,{once:true});
+    Promise.resolve().then(()=>{
+      if(signal.aborted)throw signal.reason;
+      return body?.cancel();
+    }).then(value=>finish(resolve,value),error=>finish(reject,error));
+  });
+}
 export async function ucsc(endpoint, params, ttl = 86400000, demand = {}) {
   if(demand.signal?.aborted)throw new DOMException('Provider demand was released.','AbortError');
   const url =
@@ -179,7 +193,7 @@ export async function ucsc(endpoint, params, ttl = 86400000, demand = {}) {
         const retry=r.headers?.get('retry-after');
         const delay=retry&&Number.isFinite(Number(retry))?Number(retry)*1000:retry?Math.max(0,Date.parse(retry)-Date.now()):2000*2**attempt;
         providerBroker.deferUntil(Date.now()+Math.min(60000,Math.max(1050,Number.isFinite(delay)?delay:2000)));
-        if(attempt<2){try{await r.body?.cancel();}catch{}ensureCurrent();continue;}
+        if(attempt<2){try{await cancelProviderBody(r.body,signal);}catch{}ensureCurrent();continue;}
       }
       try { j = await r.json(); } catch(error) {
         ensureCurrent();
