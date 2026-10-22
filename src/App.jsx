@@ -551,7 +551,6 @@ export default function App() {
     if((current.events.findLast(event=>event.type==='load'||event.type==='restore')?.id??null)!==undoLifetime.sourceEvent)return null;
     return {workspaceId:current.id,userId:actor,workspace:current,isLive:committedDraftAcceptance.current.historyIndex===null,canEdit:canDispatchWorkspaceRecovery()};
   }});
-  const intendedEdit=editFeedback.intendedEdit?.draft===localDraft&&authPhase==='verified'&&historyIndex===null&&!readOnlyProject&&!browsingOutsideProject&&!state.browsingReference?editFeedback.intendedEdit:null;
   const retainedUndo=useRetainedWorkspaceUndo({lifetime:undoLifetime,revision:work?.revision,
     captureSelectionIntent:()=>({selection:selectionIntent.capture(),strand:viewRef.current.strand||'+'}),
     isSelectionIntentCurrent:token=>selectionIntent.isCurrent(token.selection)&&(viewRef.current.strand||'+')===token.strand,
@@ -575,6 +574,7 @@ export default function App() {
   const browsingOutsideProject = historyIndex === null && state.genome !== 'custom' &&
     (!state.sequence.length || shownView.center < state.start ||
       shownView.center >= state.start + state.sequence.length);
+  const intendedEdit=editFeedback.intendedEdit?.draft===localDraft&&authPhase==='verified'&&historyIndex===null&&!readOnlyProject&&!browsingOutsideProject&&!state.browsingReference?editFeedback.intendedEdit:null;
   useAutomaticDraftContext({work,historyIndex,browsingOutsideProject,sourceData,draftPending,localDraft,automaticPublicationContext,automaticPublisher});
   const canOpenStream = historyIndex===null && !!stream && stream.genome===state.genome && stream.chrom===state.chrom && shownView.center>=stream.start && shownView.center<stream.end;
   const visibleReference=canOpenStream?referenceExcerpt(stream,shownView):null;
