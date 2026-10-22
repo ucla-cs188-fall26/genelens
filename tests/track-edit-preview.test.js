@@ -4,7 +4,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {readFile} from 'node:fs/promises';
 import {projectIntendedEdit} from '../shared/edit-presentation-projection.js';
-import {intendedEditFixture} from './helpers/intended-edit-fixture.js';
+import {intendedEditFixture,queuedShiftedEditFixture} from './helpers/intended-edit-fixture.js';
 import {TrackEditPreview,trackEditPreviewGeometry,editPreviewLabel} from '../src/TrackEditPreview.js';
 
 for(const strand of ['+','-'])test(`${strand}: SVG change outline uses existing ruler transform, not strand double-flip or evidence mutation`,()=>{
@@ -23,4 +23,10 @@ test('all edit kinds have bounded distinct SVG marks; no offscreen or unmapped r
 test('actual track assembly uses the shared projector once and a normal-flow status, keeping base/evidence handlers unchanged',async()=>{
  const source=await readFile(new URL('../src/SequenceTracks.jsx',import.meta.url),'utf8');assert.match(source,/projectIntendedEdit/);assert.equal((source.match(/<TrackEditPreview /g)||[]).length,1);assert.match(source,/edit-preview-status/);
  const leaf=await readFile(new URL('../src/TrackEditPreview.js',import.meta.url),'utf8');assert.doesNotMatch(leaf,/onClick|onPointer|setSelection|setRange|requestAnimationFrame|getBoundingClientRect/);
+});
+
+for(const strand of ['+','-'])test(`${strand}: queued local insertion cannot silently shift a change outline onto acknowledged track bases`,()=>{
+ const f=queuedShiftedEditFixture(strand),projection=projectIntendedEdit(f.intendedEdit);
+ assert.deepEqual(projection.afterInterval,{start:104,end:106});
+ assert.deepEqual(trackEditPreviewGeometry({...f,projection}),[]);
 });

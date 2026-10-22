@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
-import {intendedEditFixture} from './helpers/intended-edit-fixture.js';
+import {intendedEditFixture,queuedShiftedEditFixture} from './helpers/intended-edit-fixture.js';
 import {projectIntendedEdit} from '../shared/edit-presentation-projection.js';
 
 // Geometry-only leaf adapter. Actual JSX/hooks/projection stay real; Line/Html
@@ -33,4 +33,11 @@ test('unavailable mapping/outside window never invents a target; large insertion
 test('actual scene assembly adds one optional leaf inside the existing canonical strand group, no App wiring',async()=>{
  const scene=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');assert.equal((scene.match(/<SceneEditPreview /g)||[]).length,1);assert.match(scene,/intendedEdit=\{props.intendedEdit\}/);
  const leaf=await readFile(new URL('../src/SceneEditPreview.jsx',import.meta.url),'utf8');assert.match(leaf,/projectIntendedEdit/);assert.doesNotMatch(leaf,/onClick|onPointer|useFrame|invalidate\(|setRange|updateView/);assert.match(leaf,/pointerEvents:'none'/);assert.match(leaf,/raycast=\{noRaycast\}/);
+});
+
+for(const strand of ['+','-'])test(`${strand}: prior queued insertion does not paint latest intended offsets over different acknowledged bases`,()=>{
+ const f=queuedShiftedEditFixture(strand),projection=projectIntendedEdit(f.intendedEdit);
+ assert.equal(projection.status,'ready');assert.deepEqual(projection.afterInterval,{start:104,end:106});
+ assert.equal(f.state.sequence.slice(2,4),'CC');assert.equal(f.intendedEdit.draft.sequence.slice(4,6),'AA');
+ const plan=planSceneEditPreview({...f,projection,level:'sequence'});assert.deepEqual(plan.lines,[]);assert.match(plan.label,/intended.*coordinate|acknowledged.*mapping/i);
 });
