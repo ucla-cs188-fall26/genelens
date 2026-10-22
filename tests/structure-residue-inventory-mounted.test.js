@@ -59,12 +59,12 @@ test('shared deliberate paging exposes every original coordinate and genomic cor
 }));
 
 test('new mapping owner resets shared page and retired callbacks cannot advance its records',()=>fixture(129,async f=>{
- const oldNext=f.findButton('Next residue mappings');assert.ok(oldNext);await act(async()=>oldNext.props.onClick());
+ const oldNext=f.findButton('Next residue mappings');assert.ok(oldNext);const oldNextClick=oldNext.props.onClick;await act(async()=>oldNextClick());
  const changed=input(101,'SIMULATED-B');await f.render({...changed,workspaceId:'workspace-B'});
- assert.deepEqual(f.lists().map(rows=>rows.length),[100,100]);await act(async()=>oldNext.props.onClick());assert.deepEqual(f.lists().map(rows=>rows.length),[100,100]);
- const current=f.findButton('Next residue mappings');assert.ok(current);await act(async()=>current.props.onClick());assert.deepEqual(f.lists().map(rows=>rows.length),[1,1]);assert.match(f.lists()[0][0],/^Query 101: missing/);
- await f.render({context:{status:'unresolved',reason:'No current transcript'}});assert.deepEqual(f.lists(),[]);await act(async()=>current.props.onClick());assert.deepEqual(f.lists(),[]);
- await f.render({...f.original,workspaceId:'workspace-A'});await act(async()=>oldNext.props.onClick());assert.deepEqual(f.lists().map(rows=>rows.length),[100,100],'ABA does not revive original page capability');
+ assert.deepEqual(f.lists().map(rows=>rows.length),[100,100]);await act(async()=>oldNextClick());assert.deepEqual(f.lists().map(rows=>rows.length),[100,100]);
+ const current=f.findButton('Next residue mappings');assert.ok(current);const currentClick=current.props.onClick;await act(async()=>currentClick());assert.deepEqual(f.lists().map(rows=>rows.length),[1,1]);assert.match(f.lists()[0][0],/^Query 101: missing/);
+ await f.render({context:{status:'unresolved',reason:'No current transcript'}});assert.deepEqual(f.lists(),[]);await act(async()=>currentClick());assert.deepEqual(f.lists(),[]);
+ await f.render({...f.original,workspaceId:'workspace-A'});await act(async()=>oldNextClick());assert.deepEqual(f.lists().map(rows=>rows.length),[100,100],'ABA does not revive original page capability');
 }));
 
 test('later original atom chain author insertion model and altloc remain exact across both inventories and export',()=>fixture(129,async f=>{
@@ -72,7 +72,7 @@ test('later original atom chain author insertion model and altloc remain exact a
  const row=f.lists()[0][0];assert.match(row,/^Query 101: available/);assert.match(row,/chain A, label 101, author 9001B, available, models \[2\], altlocs \[A\]/);
  const exported=f.exported();assert.deepEqual(exported.mapping.mapped[100].coordinates.chains[0].models,[2]);assert.deepEqual(exported.mapping.mapped[100].coordinates.chains[0].alternateLocations,['A']);assert.equal(exported.mapping.mapped[100].coordinates.chains[0].insertionCode,'B');
  assert.deepEqual(exported.coordinateMap,changed.record.coordinateMap);assert.deepEqual(exported.mapping.mapped[100].bases,changed.context.residues[100].bases);
- const retired=f.findButton('Previous residue mappings');await f.unmount();await act(async()=>retired.props.onClick());assert.equal(f.nodes.size,0,'retired unmounted paging action cannot republish native inventory');
+ const retiredClick=f.findButton('Previous residue mappings').props.onClick;await f.unmount();await act(async()=>retiredClick());assert.equal(f.nodes.size,0,'retired unmounted paging action cannot republish native inventory');
 }));
 
 test('exact100-residue control retains complete lists and immutable complete export without network',()=>fixture(100,async f=>{
