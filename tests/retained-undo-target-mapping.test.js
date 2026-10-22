@@ -40,6 +40,10 @@ for(const strand of ['+','-'])test(`${strand}: original earlier group and disjoi
  const missing={...next,events:next.events.filter(event=>event.id!=='earlier')};
  assert.equal(resolveUndoTarget(captured,missing,'actor',inverse).status,'unavailable','missing original operation must not be guessed');
  assert.equal(resolveUndoTarget(captured,next,'another',inverse).status,'unavailable');
+ const foreign={...next,events:next.events.map(event=>event.id==='earlier'?{...event,userId:'peer'}:event)};
+ assert.equal(resolveUndoTarget(captured,foreign,'actor',inverse).status,'unavailable','foreign ACK cannot prove an original prerequisite');
+ const wrongBody={...next,events:next.events.map(event=>event.id==='target'?{...event,payload:{...event.payload,start:event.payload.start-1,end:event.payload.end-1}}:event)};
+ assert.equal(resolveUndoTarget(captured,wrongBody,'actor',inverse).status,'unavailable','same ID and inserted text cannot prove incorrect transformed coordinates');
 });
 
 for(const strand of ['+','-'])test(`${strand}: boundary affinity never falls back to opposite neighbor after deletion`,async()=>{
