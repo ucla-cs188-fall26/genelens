@@ -65,6 +65,30 @@ report lifetime/slot tests and retain all original source/readOnly contracts.
 Late-ref attach measurement must be guarded and batched; avoid per-frame DOM
 reads, ref-remount loops or reading all unchanged intrinsic sizes on pan.
 Targeted source/fixture successors and native707/179 BOTHlayout proof pending.
+Integrated normal full verification (22 October, subsequent checkpoint)
+Integrated net81583f5 matched all16 intended reviewed source/test/spec files;
+existing corrected native dense file was not overwritten. First normal full
+run on81583f5: 2671 PASS,3 FAIL,62211.4229ms; build deliberately NOT RUN.
+Two fixture data-URL loaders lacked rebasing of the new actual singleton JS
+context import; a third source-regex required the original first-prop order.
+D:/BioLens-Verification-Archive/audits/annotation-density-full-build-4bec140974b349a9846928cb59d04e17/unit/
+Root8de6299 rebases both imports to the actual singleton file and merely
+reorders App props, preserving all test assertions and production semantics.
+Independent review no blocker; affected17 tests PASS,357.6182ms:
+D:/BioLens-Verification-Archive/audits/density-integration-fixtures-568a4ae1b1494186a5bec9e562b9f12c/test.log
+Normal full on exact8de6299: 2680 PASS,0 FAIL,63380.6192ms; skip/cancel/todo0.
+Default build PASS,19.14s. Same HEAD before/after; explicit root Python,
+fresh D temporary environment restored. No browser/latency acceptance inferred.
+D:/BioLens-Verification-Archive/audits/annotation-density-full-fixed-0cfbdeda0c4748b8b692d5f8f8329f52/
+Assets index-C-6I41Ne.js, GenomeScene-Def60b3I.js; native cases still pending.
+
+Corrected red late-portal proof: test-only7b31ee6 changes solely actual aria
+attribute detection atopfeccd. Actual8 PASS,2 FAIL,1287.8487ms: initial zero
+labels PASS; explicit late-ref reveal still admitted no labels (intended fail).
+Crowded fallback oracle also failed. This establishes the corrected old-path
+failure; earlier boolean-only fixtures remain qualified, never relabelled.
+D:/BioLens-Verification-Archive/audits/corrected-density-and-exon-baselines-af3a5001518f4ceeb71d0536a293da98/density.log
+
 Corrected fixture verification (21 October, subsequent checkpoint)
 Test-only 13d92f8e5cca57dda0897e49065388ba17457148 fixes two setup
 assumptions without changing production or assertions: actual JSX aria-hidden

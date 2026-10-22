@@ -1,0 +1,22 @@
+Exon disclosure wheel ownership -- root verification,22 October2026 PDT
+
+Actual SequenceTracks native wheel listener previously cancelled the default
+scroll on nested long exon lists and zoomed the genome. Root read complete
+mounted fixture/production path and retained failing baselinea789dc4:
+1 PASS,1 FAIL,383.0873ms, intended defaultPrevented true instead of false;
+outside chart wheel/Shift control passed.
+D:/BioLens-Verification-Archive/audits/corrected-density-and-exon-baselines-af3a5001518f4ceeb71d0536a293da98/wheel.log
+
+Source52ffe330 exempts only actual overflowing UL within exon disclosure and
+contained by the current track scroll root, including either scroll edge.
+No manual scroll mutation, chart zoom change, data change or blanket event
+exemption. Root and independent source review found no blocker.
+Finalbffc06 retains original2 and adds edge/nonoverflow/unrelated/foreign
+controls: actual4 PASS,0 FAIL,363.0502ms, exit0, no retries/skips.
+D:/BioLens-Verification-Archive/audits/exon-wheel-fixed-32bbbc465b034d4ca16e0765e4fdb69b/test.log
+Fresh D TEMP/TMP restored. Mounted EventTarget/native-host scope only;
+controlled default-scroll surrogate is NOT real browser scrolling proof.
+
+Integrated four exact commits throughff177ad. Full normal unit/build evidence
+for preceding8de6299 does NOT certify this later wheel change. New native
+long-list cases and integrated full verification remain pending.
