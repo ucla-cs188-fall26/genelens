@@ -63,8 +63,11 @@ Corrected normal full2643PASS0FAIL/defaultbuildEXIT0 (35.24s), with original
 three fixture-import failures retained. See dense-browser-readiness-20261021.txt
 and evidence-lane-ref-root-verification-20261021.txt. Selected dense native2
 bothcases FAILED original120s CtrlEnd framing wait; source/asset/2attempt/trace
-integrity and recordedcleanupPASS. Cause not yet established, passive observer
-preparation separate. No full703-suite pass or current nativeacceptance.
+integrity and recordedcleanupPASS. Passive observer confirmed CtrlEnd reached
+native select but generated no immediate input/change; lateeventabsence is not
+proved. Corrected nativefixture161afdc preserves named15124 and adds realCtrl
+click distinct-target ACK, source/syntax reviewed, UNRUN. See
+annotation-exon-browser-readiness-20261021.txt. No full703/nativeacceptance.
 All scientific, human and numerical performance gates remain separate/open.
 
 Prior UI implementation40d0592: deliberate same-source catalog reload works;

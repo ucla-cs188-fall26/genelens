@@ -1,0 +1,36 @@
+Annotation/exon native follow-through -- source checkpoint,21October2026 PDT
+
+Corrected dense51 native fixture authoredbbdb1e7+450d419, integratedb7d3279
+and161afdc. Root complete diffs and independent source review no scopeweakening.
+OrdinarynativeEnd omitted51/card/boundary/pose/nozoom13060/data checks retained.
+NamedFocus now requires actualuser-owned view151/24 ACK. A separate REALCtrl
+click targets FIRST rendered label excludingcurrent51, bound through its exact
+name to originalfixture/canonicalID/localboundary/sourceorigin; exactdistinct
+center100+N/span24 ACK and canonical source fields required. No forceclick,
+retry/targethunt, event/value/pick injection, or deadline/numeric weakening.
+Prior unsupported-native-CtrlEnd assumption and failedcaptures remain retained.
+Root node--check450 EXIT0 only; no browser/native correctness claim:
+D:/BioLens-Verification-Archive/audits/dense-focus-syntax-7eea1f0a294a4946833d6af6392178a0/
+Root nativefile diff vs450 empty. Root app/shared/server/public/unit/package/
+config closure vs normalfulla9d88b6 empty; prior2661unit/defaultbuild11.69s
+evidence is version-bridged app/unit scope, NOT execution of changednativecases.
+
+Combined annotation-exon4-v1 profile authoredf54e24c, integratedd81d131:
+exact705/178/selected4, twoWHOLEfiles dense2+exon2. Root complete4filediffread
+and independent source review no blocker. Historicaldense703/exon705 profiles,
+alllimits/settings/retries/deadlines preserved. Root584PowerShellpurechecksPASS
+and30PythonpuretestsPASS.145s EXIT0 withfreshDtemp/finallyrestoration:
+D:/BioLens-Verification-Archive/audits/annotation-exon-profile-pure-87d3dbafa8f94268aed11a26db0dac9c/
+Root integrated4file diff vsf54 empty. No preparation/capture/GO by these tests.
+
+Nativeverification is held for the evidence-backedv4.6 caption-density fix,
+not a releasepass: oldfixture50caption assertion must become separate STRONG
+50marker-ceiling/actualcaption-budget/nonoverlap/currentbounds/fullrecord
+oracles. Original151/24/ordinarynozoom/source/scientific invariants persist.
+Existing3mounted densitybaseline assertions fail as recorded separately.
+UI reviewer approved TWOadditional nativecases in a separate futurefile for
+<=50dense/sparse/narrowviewport/camera readability in BOTHlayouts without
+increasing original per-case deadlines. Prospectivecensus707/179, combined6
+over3WHOLEfiles, NOT actualdiscovery yet. A NEWtypedprofile/fresh sourcebuild/
+discovery/plan/preflight will be needed; never reinterpret705profile as707.
+New nativefile must be frozen and source reviewed before profileauthority.
