@@ -28,3 +28,25 @@ No capture/discovery/browser by these purefixtures; source and test guards are
 not native acceptance. Future preparation requires actual newbuild/fullcensus,
 17assets/sourcepins/exactplan, independent preflight and ownedcleanup evidence.
 All runtime checks used fresh D TEMP/TMP with finally restoration.
+
+Test-only loader successor4cf18a0 compiles/rebases actual new OverflowChoice
+dependency in allthree failedfixtures; original assertions/adapters unchanged.
+Root read complete diff, actual29focusedPASS1464.1362ms EXIT0:
+D:/BioLens-Verification-Archive/audits/annotation-fixture-imports-167619ec6756490c8888f181bf8a0b65/test.log
+Integratedcf7175480f06eb28c8d97c4d118b842e229d57b3. Actual correctedfull49617
+TERMINAL0:2643PASS0FAIL91164.1204ms, no skipped/cancelled/todo; originalfull
+failure retained. Build defaultEXIT0/35.24s; app/test/config diff versuscf71754
+EXIT0. No scientific deadline or selection/assertion change.
+D:/BioLens-Verification-Archive/audits/dense-lane-corrected-full-c20be7bb70c643fb91fd787c401f6eda/{test.log,result.json,build.log}
+Actual entryassets index-Cd4JBcsx.js / GenomeScene-BiRqIzKK.js /
+import-worker-CXw7Ua1J.js. This covers integrated dense disclosure and stable
+evidence-panel ref fixes at unit/build scope, not native/latency acceptance.
+
+One selected-browser preparation started, actuallive81693, using original
+focused launcher/new typedprofile, frozenruntimecf71754, freshcapture
+dense-annotations2-cf71754-v1. No GO/browser launched by root yet. CurrentDfree
+3,479,216,128bytes beforepreparation: scopedtwo-case trace allowed within original
+bounds; full703 browser evidence remains separate storageHOLD. Preparation must
+return actualterminal/703177/selected2/committedsource17asset/exactplan before
+independentpreflight and a separateGO. Do not infer readiness from directories
+or restart because observing the originalhandle times out.
