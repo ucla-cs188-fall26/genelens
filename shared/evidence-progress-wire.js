@@ -1,0 +1,93 @@
+import {recordFingerprint} from './evidence.js';
+export const EVIDENCE_PROGRESS_LIMITS=Object.freeze({maxFrameBytes:8*1024*1024,maxTotalBytes:32*1024*1024,terminalReserveBytes:64*1024,maxPageFrames:7,maxRowsPerPage:5000,maxObservedRows:35000,maxFinalRows:20000});
+const SCHEMA='biolens-evidence-progress/1',textEncoder=new TextEncoder(),abort=()=>new DOMException('Evidence stream owner retired.','AbortError');
+function limitsOf(overrides={}){const limits={...EVIDENCE_PROGRESS_LIMITS};for(const [key,value]of Object.entries(overrides)){if(!Object.hasOwn(limits,key)||!Number.isSafeInteger(value)||value<1||value>limits[key])throw Error('Invalid or increased evidence wire limit.');limits[key]=value;}return limits;}
+const fail=message=>{throw Error(message);};
+const integer=value=>Number.isSafeInteger(value)&&value>=0;
+const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
+function frozen(value){if(value&&typeof value==='object'){Object.values(value).forEach(frozen);Object.freeze(value);}return value;}
+function canonical(value){if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';if(object(value))return '{'+Object.keys(value).sort().map(key=>JSON.stringify(key)+':'+canonical(value[key])).join(',')+'}';return JSON.stringify(value);}
+const same=(a,b)=>canonical(a)===canonical(b);
+
+// Linear structural scan with per-object key sets, followed by one native parse.
+// No whole-document regexp/backtracking or repeated substring parsing of values.
+function strictJSON(text){
+ let offset=0;const white=()=>{while(offset<text.length&&[' ','\r','\n','\t'].includes(text[offset]))offset++;};
+ function string(key=false){const start=offset++;while(offset<text.length){const code=text.charCodeAt(offset++);if(code===34)return key?JSON.parse(text.slice(start,offset)):undefined;if(code===92){if(offset>=text.length)fail('Invalid JSON escape.');offset++;}else if(code<32)fail('Invalid JSON string.');}fail('Unterminated JSON string.');}
+ function value(depth){if(depth>64)fail('Evidence JSON nesting bound exceeded.');white();const char=text[offset];if(char==='"'){string();return;}if(char==='{'||char==='['){offset++;const close=char==='{'?'}':']',keys=char==='{'?new Set():null;white();if(text[offset]===close){offset++;return;}for(;;){white();if(keys){if(text[offset]!=='"')fail('Invalid JSON key.');const key=string(true);if(keys.has(key))fail('Duplicate JSON key.');keys.add(key);white();if(text[offset++]!==':')fail('Invalid JSON object.');}value(depth+1);white();const token=text[offset++];if(token===close)return;if(token!==',')fail('Invalid JSON separator.');}}
+  for(const literal of ['true','false','null'])if(text.startsWith(literal,offset)){offset+=literal.length;return;}
+  const start=offset;while(offset<text.length&&'-+0123456789.eE'.includes(text[offset]))offset++;if(start===offset)fail('Invalid JSON value.');
+ }
+ value(0);white();if(offset!==text.length)fail('Trailing JSON data.');return JSON.parse(text);
+}
+function boundedJSON(value,maximum){
+ const parts=[],ancestors=new Set();let bytes=1; // terminal LF
+ function append(part){const size=textEncoder.encode(part).byteLength;if(bytes+size>maximum)fail('Evidence frame byte bound exceeded.');bytes+=size;parts.push(part);}
+ function string(value){if(value.length>maximum)fail('Evidence frame byte bound exceeded.');append(JSON.stringify(value));}
+ function visit(value,depth){if(depth>64)fail('Evidence JSON nesting bound exceeded.');if(value===null){append('null');return;}if(typeof value==='string'){string(value);return;}if(typeof value==='number'){if(!Number.isFinite(value))fail('Nonfinite JSON scalar.');append(JSON.stringify(value));return;}if(typeof value==='boolean'){append(String(value));return;}if(!object(value)&&!Array.isArray(value))fail('Non-JSON frame value.');if(ancestors.has(value))fail('Cyclic JSON frame.');const array=Array.isArray(value),proto=Object.getPrototypeOf(value);if(!array&&proto!==Object.prototype&&proto!==null)fail('Nonplain JSON frame.');ancestors.add(value);append(array?'[':'{');const keys=array?null:Object.keys(value),count=array?value.length:keys.length;if(count>maximum-bytes)fail('Evidence frame member bound exceeded.');for(let index=0;index<count;index++){if(index)append(',');const key=array?String(index):keys[index],descriptor=Object.getOwnPropertyDescriptor(value,key);if(!descriptor||!Object.hasOwn(descriptor,'value'))fail('Accessor or sparse JSON frame.');if(!array){string(key);append(':');}visit(descriptor.value,depth+1);}append(array?']':'}');ancestors.delete(value);}
+ visit(value,0);return parts.join('')+'\n';
+}
+export function encodeEvidenceFrame(frame,{limits}={}){const bound=limitsOf(limits);if(frame?.schema!==SCHEMA)fail('Unsupported evidence stream schema.');return textEncoder.encode(boundedJSON(frame,bound.maxFrameBytes));}
+function owned(value,signal){const observed=Promise.resolve(value);if(!signal)return observed;if(signal.aborted){observed.catch(()=>{});return Promise.reject(abort());}return new Promise((resolve,reject)=>{const stop=()=>{signal.removeEventListener('abort',stop);reject(abort());};signal.addEventListener('abort',stop,{once:true});observed.then(result=>{signal.removeEventListener('abort',stop);if(signal.aborted)reject(abort());else resolve(result);},error=>{signal.removeEventListener('abort',stop);reject(error);});});}
+function baseIdentity(frame,expected,streamId){if(!object(frame)||frame.schema!==SCHEMA)fail('Unsupported evidence stream schema.');if(frame.streamId!==streamId)fail('Evidence stream identity mismatch.');for(const key of ['source','chrom','start','end','requestedSourceVersion'])if(!same(frame[key],expected[key]))fail('Evidence source/bounds/version mismatch.');if(!integer(frame.seq))fail('Invalid evidence frame sequence.');}
+function sourceVersion(value){if(value!==null&&(typeof value!=='string'||!value||value.length>256))fail('Invalid provider version.');return value;}
+function validatePage(page,expected,limits){
+ if(!object(page)||!integer(page.start)||!integer(page.end)||page.start<expected.start||page.end>expected.end||page.end<=page.start||!integer(page.depth)||page.depth>2)fail('Invalid evidence page bounds.');
+ if(!Array.isArray(page.features)||!Array.isArray(page.rowProvenance)||page.rowProvenance.length!==page.features.length||!integer(page.returnedRows)||page.returnedRows<page.features.length||page.returnedRows>limits.maxRowsPerPage||typeof page.truncated!=='boolean')fail('Invalid evidence page row bound.');
+ sourceVersion(page.sourceVersion);if(expected.requestedSourceVersion!==null&&page.sourceVersion!==expected.requestedSourceVersion)fail('Pinned provider version mismatch.');
+ if(page.returnedRows!==page.features.length&&!page.mappingIncomplete)fail('Unqualified missing mapped evidence rows.');
+ if(page.fetchedAt!==null&&(typeof page.fetchedAt!=='string'||!page.fetchedAt||page.fetchedAt.length>256))fail('Invalid retrieval timestamp.');
+ for(const feature of page.features)if(!object(feature)||typeof feature.id!=='string'||!feature.id||!Number.isSafeInteger(feature.start)||!Number.isSafeInteger(feature.end)||feature.start<0||feature.end<feature.start||!object(feature.provenance)||!object(feature.details))fail('Invalid source feature.');
+ for(const origin of page.rowProvenance)if(!object(origin)||origin.start!==page.start||origin.end!==page.end||sourceVersion(origin.sourceVersion)!==page.sourceVersion||origin.fetchedAt!==page.fetchedAt)fail('Invalid row provenance.');
+ const observation={start:page.start,end:page.end,sourceVersion:page.sourceVersion,fetchedAt:page.fetchedAt};
+ for(const feature of page.features){
+  const provenance=feature.provenance,anchor=feature.anchor;
+  if(provenance.source!==expected.source.source||provenance.track!==expected.source.catalogId||provenance.sample!==(expected.source.sample??null)||provenance.sourceVersion!==(page.sourceVersion??'not supplied')||provenance.fetchedAt!==page.fetchedAt)fail('Feature provenance differs from admitted source.');
+  if(!same(provenance.retrievals,[observation]))fail('Feature retrieval provenance differs from observed page.');
+  if(!object(anchor)||anchor.coordinateDomain!=='reference'||anchor.assembly!==expected.source.assembly||anchor.contig!==expected.chrom||anchor.start0!==feature.start||anchor.end0!==feature.end||anchor.kind!==(feature.start===feature.end?'boundary':'interval')||anchor.revision!==(page.sourceVersion??'reference')||anchor.sample!==(expected.source.sample??null)||!['+','-','.'].includes(feature.strand)||anchor.strand!==feature.strand)fail('Feature anchor differs from admitted source/bounds.');
+ }
+}
+function withoutOrigin(feature){const {provenance,anchor,...rest}=feature,{revision,...fixedAnchor}=anchor;return canonical({...rest,anchor:fixedAnchor});}
+function mergeChildren(children){const groups=new Map();for(const child of children){const occurrences=new Map();for(const feature of child){const key=recordFingerprint(feature.details),index=occurrences.get(key)||0;occurrences.set(key,index+1);const group=groups.get(key)||[];if(group[index]){
+ // Raw-row fingerprint/occurrence matches the producer. A collision or changed
+ // biological/normalized field is NOT resolved by discarding it. Only origin-
+ // derived provenance and already page-validated anchor.revision may differ.
+ if(!same(group[index].details,feature.details)||withoutOrigin(group[index])!==withoutOrigin(feature))fail('Conflicting normalized rows for one source occurrence.');
+ group[index]={...group[index],provenance:{...group[index].provenance,retrievals:[...group[index].provenance.retrievals,...feature.provenance.retrievals]}};
+ }else group[index]=feature;groups.set(key,group);}}return [...groups.values()].flat();}
+function completeRows(pages,start,end,depth=0){const page=pages.find(page=>page.start===start&&page.end===end&&page.depth===depth);if(!page)fail('Missing compatible gap-free page coverage.');if(page.mappingIncomplete)fail('Unmapped evidence rows remain incomplete.');if(!page.truncated)return page.features;if(depth>=2||end-start<=1)fail('Capped page remains incomplete.');const mid=Math.floor((start+end)/2);return mergeChildren([completeRows(pages,start,mid,depth+1),completeRows(pages,mid,end,depth+1)]);}
+function incompleteSnapshot(root){return frozen({features:root.features,status:'partial',truncated:true,sourceVersion:root.sourceVersion,rowProvenance:root.rowProvenance,completeness:{complete:false,returned:root.returnedRows}});}
+
+export async function readEvidenceProgress(response,{expected,signal,isCurrent=()=>true,onPage=()=>{},limits:overrides}={}){
+ const limits=limitsOf(overrides);if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native evidence AbortSignal required.');
+ const current=()=>{let live=false;try{live=isCurrent()===true;}catch{}if(!live||signal?.aborted)throw abort();};current();
+ if(!object(expected)||!object(expected.source)||typeof expected.chrom!=='string'||!expected.chrom||expected.chrom.length>256||!integer(expected.start)||!integer(expected.end)||expected.end<=expected.start||!Object.hasOwn(expected,'requestedSourceVersion'))fail('Invalid expected evidence authority.');
+ sourceVersion(expected.requestedSourceVersion);expected=frozen(strictJSON(boundedJSON(expected,limits.maxFrameBytes)));
+ if(!response?.ok||!/^application\/x-ndjson(?:\s*;.*)?$/i.test(response.headers?.get('content-type')||''))fail('Evidence content type/header unavailable.');
+ const streamId=response.headers.get('x-biolens-evidence-stream');if(!streamId||streamId.length>128||!response.body)fail('Evidence stream header unavailable.');
+ const reader=response.body.getReader(),buffer=new Uint8Array(limits.maxFrameBytes),pages=[],versions=new Set();let used=0,total=0,rows=0,seq=0,terminal=null,root=null,cleanEOF=false;
+ async function frame(raw){current();if(terminal)fail('Frame after evidence terminal.');const value=strictJSON(new TextDecoder('utf-8',{fatal:true}).decode(raw));baseIdentity(value,expected,streamId);if(value.seq!==seq++)fail('Noncontiguous evidence frame sequence.');
+  if(value.type==='page'){
+   if(pages.length>=limits.maxPageFrames)fail('Evidence page limit exceeded.');validatePage(value.page,expected,limits);const page=value.page;
+   if(!pages.length&&(page.start!==expected.start||page.end!==expected.end||page.depth!==0))fail('Initial page does not cover requested source bounds.');if(pages.some(prior=>prior.start===page.start&&prior.end===page.end&&prior.depth===page.depth))fail('Duplicate evidence page bounds.');
+   if(pages.length&&!pages.some(parent=>{const mid=Math.floor((parent.start+parent.end)/2);return parent.truncated&&page.depth===parent.depth+1&&((page.start===parent.start&&page.end===mid)||(page.start===mid&&page.end===parent.end));}))fail('Page is not an observed capped parent child.');
+   if(page.sourceVersion!==null)versions.add(page.sourceVersion);if(versions.size>1)fail('Conflicting provider versions.');rows+=page.returnedRows;if(rows>limits.maxObservedRows)fail('Evidence observed row bound exceeded.');
+   const immutable=frozen(page);pages.push(immutable);root??=immutable;await owned(onPage(immutable),signal);current();return;
+  }
+  if(!root)fail('Terminal without original partial page.');
+  if(value.type==='incomplete'){if(value.lastPageSeq!==seq-2||!object(value.error)||typeof value.error.message!=='string')fail('Invalid incomplete terminal.');terminal={status:'incomplete',snapshot:incompleteSnapshot(root),error:value.error};return;}
+  if(value.type!=='complete')fail('Unknown evidence frame type.');const snapshot=value.snapshot;
+  if(!object(snapshot)||!Array.isArray(snapshot.features)||snapshot.features.length>limits.maxFinalRows||snapshot.completeness?.complete!==true||snapshot.truncated!==false||!['ready','empty','complete'].includes(snapshot.status))fail('Invalid complete terminal row bound/status.');
+  const features=completeRows(pages,expected.start,expected.end);if(!same(features,snapshot.features))fail('Terminal features/provenance do not match observed compatible pages.');
+  const unknown=pages.some(page=>page.sourceVersion===null),version=unknown?null:[...versions][0]??null;if(snapshot.sourceVersion!==version||!same(snapshot.sourceVersions||[],[...versions])||snapshot.versionStatus!==(unknown?'unverified':'consistent')||snapshot.completeness.returned!==features.length)fail('Terminal source version/count differs from observations.');
+  const retrievals=pages.map(page=>({start:page.start,end:page.end,sourceVersion:page.sourceVersion,fetchedAt:page.fetchedAt}));if(!same(snapshot.retrievals,retrievals))fail('Terminal retrieval ledger differs from observed pages.');
+  terminal={status:'complete',snapshot:frozen(snapshot)};
+ }
+ try{
+  for(;;){current();const next=await owned(reader.read(),signal);current();if(next.done){cleanEOF=true;break;}if(!(next.value instanceof Uint8Array))fail('Evidence reader returned non-byte data.');total+=next.value.byteLength;if(total>limits.maxTotalBytes)fail('Evidence total byte bound exceeded.');
+   for(const byte of next.value){if(used+1>limits.maxFrameBytes)fail('Evidence frame byte bound exceeded.');if(byte===10){if(!used)fail('Blank evidence frame.');await frame(buffer.subarray(0,used));used=0;}else buffer[used++]=byte;}
+  }
+  if(used||!terminal)fail('Incomplete evidence frame or premature EOF.');current();return frozen(terminal);
+ }catch(error){if(error?.name==='AbortError'||signal?.aborted)throw abort();if(!root)throw error;return frozen({status:'incomplete',snapshot:incompleteSnapshot(root),error:{code:'INVALID_OR_INCOMPLETE_STREAM',message:String(error?.message??error)}});}
+ finally{if(!cleanEOF){try{Promise.resolve(reader.cancel()).catch(()=>{});}catch{}}reader.releaseLock();}
+}

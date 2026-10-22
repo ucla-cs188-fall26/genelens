@@ -1,0 +1,43 @@
+TESTONLY follow-on to1e06659, 2026-10-22, UNRUN at freeze.
+Root source review found two concrete reader contract gaps before integration:
+mutable caller expected object can redefine held stream identity; canonical
+normalizeEvidence provenance does not contain query start/end and declares
+unknown feature version as 'not supplied', while wire page version is null.
+
+Four additive cases: two held native streams mutate nested source and chromosome
+after original page delivery (original tail must remain valid; forged replacement
+tail must remain invalid); two actual completeEvidence→normalizeEvidence composed
+positives for knownv1 and unknown version. Normalization copies actual server/
+genome.js row occurrence/origin procedure, uses actual completeEvidence callbacks
+and terminal merged row provenance; no hand-fabricated feature provenance.
+Both complete capped root using compatible children, no rows dropped; producer
+source/track/sourceVersion/fetchedAt fields and original retrievals retained.
+No production change or pins, no route/client/server/browser execution.
+Root may execute node --test tests/v5-evidence-progress-wire.test.js for red proof
+before approving authority snapshot/canonical-feature compatibility correction.
+
+Root approved exactred execution and correction. Actuala771 red11PASS4FAIL
+172.3525ms reached both identity inversions and known/unknown provenance failures.
+Correction snapshots bounded plainJSON authority immutably before first await;
+canonical features keep source/track/sample/version/fetchedAt and exact retrievals,
+not fabricated provenance.start/end fields. Anchor assembly/contig/start0/end0/
+coordinateDomain/kind/revision/strand/sample must match admitted request+feature.
+Synthetic positive fixtures now explicitly carry that canonical anchor/source
+shape. Actual producer positives retain all before/after identity/provenance
+assertions plus11 forged-anchor/provenance refusals EACH, no onPage publication.
+Final focused author run15PASS0FAIL458.7055ms exit0. No route/client edits.
+Known+unknown mixed-version normalized-row reconciliation remains next explicit
+compatibility investigation, not covered by these homogeneous positives.
+
+Follow-on TESTONLYd06fa313 actual15PASS1FAIL194.933ms: actual mixed unknown-left/
+known-v1-right children were incorrectly refused while completeEvidence merges
+the same raw row and reports globalunverified. Root approved narrow raw-row
+fingerprint/per-child-occurrence correction. Reader now uses actual producer
+recordFingerprint(details), collision-checks full original details, requires all
+other normalized fields equal except ONLY page-verified anchor.revision and
+origin provenance. Keeps FIRST feature/origin/anchor revision and concatenates
+retrieval lists exactly as producer. Does not strip biological differences;
+same-raw changed name/geometry and changed raw details are explicit refusal
+controls for known, unknown and mixed producer positives. Synthetic features now
+carry explicit original details. Limits/ordinary JSON remain unchanged.
+Final focused author run16PASS0FAIL296.9611ms exit0, no routes/clients/browser.

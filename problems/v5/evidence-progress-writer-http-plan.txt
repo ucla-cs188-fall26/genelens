@@ -1,0 +1,34 @@
+Real NodeHTTP writer-only controls, TESTONLY/UNRUN, 2026-10-22
+Root approved authoring only, explicitly NO author server execution before review.
+tests/v5-evidence-progress-writer-http.test.js targets frozenpurewriter42223f8,
+NOT any production route. Two actual loopback HTTP servers run serially in one
+focused testfile, ephemeral OS-assigned port127.0.0.1, native client agent:false,
+one own request each, maxConnections2/maxRequestsPerSocket1. No process/fork,
+internet/browser/provider or production server. Server/request/response timeout,
+keepalive, flowcontrol unchanged; new owned testtimeout10s is not product budget.
+
+Case1: actual root512KiBnote deliberately exceeds native writablehighwater;
+observe REAL res.write boolean via Reflect.apply wrapper, REAL drain and await
+settlement order; no fabricated write return/drain. Collect actual response with
+2MiB/256chunk refusal, strict reader verifies actual cleanEOF+exact terminal,
+local writerbytes equals actual received bytes. Not a performance claim.
+Case2: client destroys its actual IncomingMessage/request after received rootLF;
+actual responseclose retires signal, next writer handoff rejectsAbortError with
+no second write/terminal. Explicitly NOT a claim client interrupted a HELD native
+drain; pure EventEmitter tests cover that race, first HTTP test covers actual
+backpressure. Root may request a separate controlled helddrain experiment later.
+
+Ownership/cleanup: every accepted native socket gets its OWN close promise;
+finally aborts ONLY owned controllers, destroys ONLY owned clients/incoming/
+sockets, awaits owned handler settlement and server.close callback, then awaits
+ALL actual socket-close observations (callbackalone not sufficient). No directory,
+file/runtime export side effects. No sleeps/polling/retries. Testtimeout signal
+also stops owned resources and races runpromise; late rejection remains observed.
+Request/response errors before deliberateabort reject evidence promise; after
+intentional localdestroy they do not become false completion. Handler errors
+collected independently and assertedempty, cancellation caught by explicit oracle.
+
+No implementation or production route changes in this checkpoint. Purewriter
+and codec were already root-approved for implementation, not integrated native
+proof. This HTTP checkpoint needs root resource cleanup review before execution.
+Prospective command:node --test tests/v5-evidence-progress-writer-http.test.js

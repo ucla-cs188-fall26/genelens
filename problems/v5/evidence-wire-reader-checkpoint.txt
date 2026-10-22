@@ -1,0 +1,56 @@
+Pure evidence-progress framing/reader checkpoint, 2026-10-22
+
+Scope: new shared/evidence-progress-wire.js only, focused contract tests, and
+this receipt. No HTTP route, production client/hook, App, durable JSON, provider
+request policy, deadline, or browser workload changes. This is a prerequisite
+for LOAD02/14 progressive evidence, not completion of those requirements.
+
+Baseline: commit46022ab had ten contract tests and no new module. Actual focused
+run exited1:0PASS/10FAIL80.9787ms, all missing-module failures. This is evidence
+of a newly proposed API contract, NOT a pre-existing product counterexample.
+
+Implementation: UTF8/LF encoder; bounded byte reader; fatal UTF8; duplicate-key
+structural JSON scan with maximum depth64 and per-object key sets; exact source,
+bounds, pinned version, stream header/schema/sequence checks. Complete admission
+requires observed binary capped-parent subdivisions with compatible gap-free
+uncapped leaves, exact row reconciliation/multiplicity, row/retrieval provenance,
+version ledger, counts, explicit status and clean EOF. A truthy complete flag is
+insufficient. Metadata timestamps remain literal observations, not attestation.
+
+Finite defaults remain8MiB/frame32MiB/response7pages5000rawrows/page35000observed
+rows20000terminalrows; only downward test limits accepted. Bounded serializer
+rejects huge sparse lengths before allocating index arrays, cycles, nonfinite
+numbers, accessors, nonplain objects and excess depth. Parser scans structural
+tokens linearly, no unbounded backtracking regex; native JSON.parse validates
+scalar grammar once after duplicate-key scan. These are finite payload/operation
+refusals, not a measured heap guarantee. Existing held input objects/chunks are
+not claimed to be allocated by the reader.64KiB terminal reserve is a future
+writer obligation; this stateless encoder does not enforce stream total/reserve.
+
+onPage receives deeply frozen validated pages and is awaited. Native signal
+races held read and sink; synchronous sink abort still observes its late rejected
+promise. Failure/cancellation cancels the owned reader without awaiting an
+untrusted cancellation promise, observes rejection, then releases its lock.
+Owner retirement always rejects AbortError. Invalid later frames or explicit
+failure return INCOMPLETE with the EXACT ORIGINAL compatible root snapshot,
+never a child-only replacement or fabricated gap-filled array. No initial valid
+page means rejection. This deliberately clarifies the earlier API doc's loose
+phrase 'last compatible partial': each child callback is a source-scoped page,
+not itself a replacement snapshot covering the requested root.
+
+Focused command:
+node --test tests/v5-evidence-progress-wire.test.js
+Latest final-source author run:11PASS/0FAIL138.6507ms, exit0. Tests use native
+Response/ReadableStream, controlled bytes and
+AbortController, no network/browser/server. Positive capped-root completion,
+identical duplicate occurrences, provenance merging, fragmented UTF8, exact
+terminal ledger, nonvacuous row/page bounds and late rejecting sink are covered.
+No real HTTP writer/backpressure, route authentication, provider provenance
+verification, trusted purpose/P2/P3/P4 broker demand or production hook proof.
+
+Next integration order: root source review/pure replay; separately regression-
+first finite route writer/backpressure/cancellation and opt-in delivery; then
+actual client hook incremental immutable publication and identity retirement.
+Ordinary JSON/durable consumers remain unchanged throughout. Server priority,
+coalesced demand promotion/demotion/aging/fairness and resource bounds remain
+separate required integration work, not established by these parser tests.

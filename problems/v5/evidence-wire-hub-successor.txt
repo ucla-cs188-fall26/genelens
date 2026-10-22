@@ -1,0 +1,8 @@
+Hub wire comparison successor, 2026-10-22
+Root approved after actual baseline16PASS1FAIL203.5893ms at4ab7e06 (receipt30174e4).
+ONE production comparison: feature.provenance.track must equal admitted catalogId.
+Provider sourceTrack remains a DISTINCT exact source-envelope identity, never
+substituted into biological feature provenance. No fallback/alias acceptance.
+Final focused command node --test tests/v5-evidence-progress-wire.test.js:
+EXIT0:17PASS0FAIL197.9568ms, including reached hub sourceTrack-forgery rejection.
+No routes/clients/producer/defaultJSON/caps/deadlines/browser/provider changes.

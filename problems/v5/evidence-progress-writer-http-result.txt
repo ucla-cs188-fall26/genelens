@@ -1,0 +1,19 @@
+Owned real NodeHTTP writer result, 2026-10-22
+Root FULLreviewed45410ba source/resources and authorized EXACT two cases once.
+Command node --test tests/v5-evidence-progress-writer-http.test.js
+Exactbefore/after45410ba55b5517ac6462fde72e61b46126bf265f, terminalEXIT0:
+2PASS0FAIL166.4624ms; cases56.8617ms/7.0586ms. No timeout/retry/restart.
+
+Actual native res.write false observed before native drain before page settlement;
+bounded actual receivedbody strictreader cleanEOF/exactterminal/localbyte equality
+passed. Explicit ownedclientdestroy after rootLF caused actualresponseclose,
+native signal retirement and next writerAbortError/no secondwrite/no terminal.
+All finally assertions reached for BOTH: native socketSet0, clientrequestSet0,
+incomingresponseSet0 and controllerSet0 after actual ownedclose promises and
+server.close barrier. No execsession remained and no unrelatedprocess touched.
+
+Scoped real transport proof ONLY: not production route/client integration,
+not interruption of a held realnative drain, provider/broker fairness, latency
+threshold, scientific correctness or browser acceptance. Purewriter tests remain
+separate13PASS158.4112ms. Actualproducer/access contract effe54 stillUNRUN pending
+root sourceapproval. Production routes/defaultJSON remain unchanged here.

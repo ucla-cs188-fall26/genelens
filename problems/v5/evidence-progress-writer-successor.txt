@@ -1,0 +1,33 @@
+Pure response writer successor, 2026-10-22
+Scope: server/evidence-progress-writer.js only, NOT imported by production routes.
+Contract file tests/v5-evidence-progress-writer.test.js now13cases. Separate route
+wiring/actualproducer files remain UNRUN/expectedAPIred pending route review.
+Do not describe whole branch as green or integrate those tests alone as passing.
+
+Approved purewriter API: lazy firstcanonicalpage header; bounded encoded exact
+authority snapshot; serial methods reject overlap (no queue); native writebool,
+drain/error/close/abort listeners installed BEFORE write; sync events observed;
+cleanup only owned listeners; no sleeps/deadlines/keepalive changes. Localbyte
+handoff counters are not client-delivery/EOF attestation. Endthrow marksfailed,
+does not report terminal state; only successful localend call admits terminal.
+Late transport events belong to existing listeners after owned call cleanup.
+
+Finite defaults unchanged8MiBframe32MiBtotal7pages5000rows/page35000observed and
+20000final. Only downward limits allowed. All pagewrites leave64KiB terminal
+reserve; firstauthority preflights the exact bounded constant incomplete frame
+beforeheaders, so longidentity cannot invalidate reserve guarantee. Complete
+overflow refuses; caller can explicitly send sanitized incomplete using reserve.
+No rawprovider exception/query/privatepath included, no rows silently dropped.
+Writer is mechanical transport layer, not canonicalpage truth validator:
+production trackData/catalog adapter and strict reader retain that responsibility.
+
+Retained baselines: newmodule absent0/10FAIL92.0973ms (not oldproductbug);
+candidate hiddenmetadata/endthrow10PASS2FAIL136.6845ms (commit730ccbe);
+candidate reserveauthority12PASS1FAIL142.9509ms (commit5b6f505).
+Narrow successor finalfocused13PASS0FAIL158.4112ms exit0:
+node --test tests/v5-evidence-progress-writer.test.js
+Actual completeEvidence observer initial write(false) prevents childproviderstart
+until actual drain event; all source requests still governed by original core.
+No realNodeHTTP/browser/liveprovider proof; realHTTP integration remainsrequired.
+Actual route/canonicaltrackData sixcase contract effe54 still unexecuted awaiting
+root sourceapproval; NO route product, trustedpriority or client publication edit.

@@ -1,0 +1,10 @@
+Hub wire compatibility baseline, 2026-10-22
+Exact TESTONLY4ab7e068d9172897aecbdec7cdbbfa4ab48f7e67 actual focused run:
+node --test tests/v5-evidence-progress-wire.test.js
+EXIT1:16PASS1FAIL203.5893ms. Hub actual completeEvidence→normalizeEvidence
+positive fails Feature provenance differs from admitted source before publication.
+Prior16cases pass. Negative forged provider sourceTrack assertion not yet reached.
+Source authority: actual catalog builds distinct hub-hash catalogId and provider
+sourceTrack; actual trackData passes selected catalog id as normalizeEvidence
+context.track. Its provenance.track therefore equals catalogId, not sourceTrack.
+No HTTP/provider/browser run; root approved narrow comparison correction after red.

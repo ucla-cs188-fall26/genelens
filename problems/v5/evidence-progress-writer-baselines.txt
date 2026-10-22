@@ -1,0 +1,21 @@
+Pure writer contract/candidate red receipts, 2026-10-22
+Root approved pure writer implementation only, route product remains UNAPPROVED.
+Exactf74618c focused writer contract baseline:0PASS10FAIL92.0973ms exit1, all
+new-module missing. Not an oldproduct counterexample. Writer test file separate
+from route wiring case. New producer/access tests still UNRUN pending review.
+
+Initial newwriter candidate10PASS126.7534ms; then two stronger focused controls
+exposed actual WIP defects before final source freeze: mutable caller page row
+count adopted AFTER held drain35000vs0; response.end throw leaves terminalphase
+instead of failed. Actual10PASS2FAIL136.6845ms exit1. Both source fixes narrow:
+snapshot scalar counters before await; end throw marks failed before admitting
+localterminal. No browser/server/network or production route enabled.
+Current commit is intentionally NOT green or integration-ready; successor follows.
+
+Narrow scalar/end corrections actual12PASS125.7953ms. Additional reservation
+counterexample then reached: large admitted authority can itself make a bounded
+incomplete terminal larger than reserved512bytes. Actual12PASS1FAIL142.9509ms:
+firstpage admitted but expected early refusal beforeheaders. Requires preflighting
+the exact constant incomplete terminal BEFORE firstpage/header adoption, not
+raising reserve or dropping identity fields. Receipt remains newwriter WIP proof,
+not olddefaultproduct defect or actualHTTP delivery guarantee.
