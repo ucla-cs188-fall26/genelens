@@ -1,0 +1,30 @@
+Publisher / mounted gate count proof | 21 October 2026
+
+Test-only candidatec889a35 in problems/v4/publisher-gate-count-proof; integrated
+77d005f. Root read entire test before execution; independent source review
+found no blocker. Actual pinned publisher, projection reader and DOM gate hook,
+real Fiber callback refs/two Object3D native-property hosts. No source changes.
+
+Candidate four-file focused12PASS302.64ms/EXIT0:
+D:/BioLens-Verification-Archive/audits/publisher-gate-count-focused-db599a6d661e48cf97fc5e608244e57b/test.log
+Integrated same four files12PASS291.6885ms/EXIT0:
+D:/BioLens-Verification-Archive/audits/publisher-gate-count-integrated-d4d38de1f4c742ddb1d57aab818161a8/test.log
+Both used fresh D TEMP/TMP and restored the caller environment.
+
+Ready->draft1 enqueues one literal null presentation clear and synchronously
+notifies/hides each mounted subscriber once before any React act/flush. Draft2
+under unchanged authoritative context enqueues no second clear, but still
+notifies/hides each subscriber once. Changed committed context/new ready resets
+clear dedup; draft3 synchronously revokes the new capability and clears again.
+Old capabilities cannot revive. Unmount restores native state/unsubscribes;
+later invalidation performs no host writes. Counts distinguish setter enqueue,
+notifications and hidden/display/aria writes; initial binding applies twice.
+
+These assertions demonstrate intended behavior, not a cause for first-key
+96/64ms, actual App reconciliation, transport ACK or GPU/browser cost. The
+context replacement is explicitly ACK-shaped input only. No notification or
+stale-scientific-result revocation is removed/deferred, no optimization or new
+spec justified by this proof, no unchanged-source strict capture retry allowed.
+Together with composed molecular proof, next attribution must inspect actual
+native timing/scheduling evidence rather than assume either tested lead caused
+the failed threshold. Overall v4 remains active; all independent gates remain.
