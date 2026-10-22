@@ -1,3 +1,4 @@
+import {isModalReturnFocus} from './modal-return-focus.js';
 const panels=Object.freeze({'models.pretrained':'training','models.train':'training','models.generate':'training','protein.existing':'alphafold','protein.similarity':'alphafold','protein.predict':'alphafold'});
 export function scientificDestinationPanel(id){return panels[id]||null;}
 /** One pending focus request, no polling, deferred timers, or scientific actions. */
@@ -12,7 +13,7 @@ export function createScientificDestinationFocus({destinationPanel=scientificDes
   if(!current(record))return()=>{};
   tokenScopes.set(request.token,scope);
   active=record;
-  const interrupt=event=>{if(event.isTrusted!==true)return;if(event.type==='focusin'&&event.target===record.originalFocus)return;consumedTokens.add(record.request.token);retire(record);};
+  const interrupt=event=>{if(event.isTrusted!==true)return;if(isModalReturnFocus(document,event)||event.type==='focusin'&&event.target===record.originalFocus)return;consumedTokens.add(record.request.token);retire(record);};
   // In tests and non-DOM renderers there is deliberately no global document.
   if(document?.addEventListener)for(const type of ['pointerdown','keydown','focusin']){record.listeners.push([type,interrupt]);document.addEventListener(type,interrupt,true);}
   return()=>retire(record);

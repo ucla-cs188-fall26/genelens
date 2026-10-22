@@ -1,3 +1,4 @@
+import {focusModalReturn} from '../shared/modal-return-focus.js';
 const selector='button,input,textarea,select,summary,a[href],[tabindex],[contenteditable]:not([contenteditable="false"])';
 const visible=node=>{
  if(!node?.isConnected||!node.getClientRects?.().length||node.closest?.('[inert],[hidden]'))return false;
@@ -50,8 +51,8 @@ export function createModalFocusOwner(doc,{schedule=callback=>requestAnimationFr
       const active=doc.activeElement;
       // An explicit child focus destination or a new modal owns focus now.
       if(active&&active!==doc.body&&visible(active)&&!active.matches?.(':disabled')&&!element.contains(active))return;
-      const parent=layers.at(-1);if(parent){if(returnable(target)&&parent.element.contains(target))target.focus();else focusInside(parent);return;}
-      const destination=returnable(target)?target:fallback();destination?.focus();
+      const parent=layers.at(-1);if(parent){if(returnable(target)&&parent.element.contains(target))focusModalReturn(doc,target);else focusInside(parent);return;}
+      const destination=returnable(target)?target:fallback();if(destination)focusModalReturn(doc,destination);
      });
     }
    };
