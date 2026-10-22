@@ -1,0 +1,36 @@
+Retained undo SERVER checkpoint only — client/controller/App incomplete
+2026-10-22; follows original route1PASS6FAIL526.0295ms and actual editor
+0PASS2FAIL326.9903ms. Baseline commitsdd17a6a/3e83f59 remain retained.
+
+Strict new body id/revision/redo/payload validates schema, finite bounded JSON,
+unique<=1000 original IDs, known metadata fields and display interval/orientation.
+Existing journal2MB bound reused. No new replay event-count cap: actual full
+acknowledged prefix must exist with contiguous original revisions including load,
+and replay(initial,prefix) must reproduce declared source/version. A current locus
+cannot replace a missing or different original baseline. Actual >10000 prefix
+regression preserves correct behavior without truncation. Runtime performance
+budget remains separate; no event-history limit is imposed by this change.
+
+Existing prepareUndo remains inverse/group/transform/conflict authority. Its exact
+eligible ID/group must equal request target in chronological order; different
+target refuses409 before state changes. Current actor and typing group validated.
+Legacy {redo} remains unchanged; it is not claimed conditional or idempotent.
+
+New event.id is original intent ID. Canonical complete request +actor identity
+stored beside existing undoOf/undoGroup/redoOf in original document history.
+Different body/actor ID reuse rejects. An ephemeral map joins same-event ORIGINAL
+save promise while pending; not a second durable journal or idempotency table.
+Matching retry after failure saves original event before ACK. Restart looks up
+persisted original event and cannot create another inverse. Existing save/broadcast/
+captureEventAck pipeline retained. No acknowledgment from mere in-memory presence.
+
+Focused actual route command:
+node --test tests/retained-undo-route.test.js
+8PASS0FAIL163.3753ms NodeEXIT0. Earlier successor7PASS109.7956ms precedes
+strict request bounds, original-save count and >10000 event controls. No full
+suite/build/browser/HTTP/server process/scientific execution. Route fixtures invoke
+actual registered handler/model/replay, controlled authenticated request/res/save.
+This is not independent physical disk/restart/process/native acceptance evidence.
+
+Shared client journal/controller, opaque editor evidence provider and App wiring
+are NOT implemented by this checkpoint. V5.3 remains PROPOSAL; EDIT09/10 NOT closed.

@@ -3,9 +3,19 @@ import {applyAction,replay,transformEdit,dna,inverseAction,prepareUndo} from '..
 import {trackSettings} from './track-settings.js';
 import {evidenceSourceIdentity,sameEvidenceSource} from '../shared/evidence-source-identity.js';
 import {captureWorkspaceAck,captureEventAck} from './workspace-ack.js';
+import {validateUndoIntent,prepareRetainedUndo,sameUndoRequest} from '../shared/retained-undo.js';
 
 export function installWorkspaceMutationRoutes(app,{authorize,workspace,save,data,broadcast,catalog,trackData,chromosomes,region,demonstration,durableReads}){
 const savedError=(req,res,status,message,options)=>durableReads?durableReads.error(req,res,status,message,options):res.status(status).json({error:message});
+// Ephemeral original-save barriers only; identity and recovery live in events.
+const undoWrites=new Map();
+async function persistUndo(w,event){
+  const key=JSON.stringify([w.id,event.id]),original=undoWrites.get(key);
+  if(original)return original;
+  const pending=Promise.resolve().then(()=>save({workspaceIds:[w.id]}));
+  undoWrites.set(key,pending);
+  try{return await pending;}finally{if(undoWrites.get(key)===pending)undoWrites.delete(key);}
+}
 app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
   const w = workspace(req),
     { revision, type, payload, id } = req.body;
@@ -167,13 +177,25 @@ app.post("/api/workspaces/:id/events", authorize, async (req, res) => {
 app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
   const w = workspace(req);
   try {
-    const operation = prepareUndo(w.events, req.auth.userId, { redo: req.body.redo === true, initialState:w.initial });
-    const event = { ...operation, id: crypto.randomUUID(), userId: req.auth.userId, userName: req.auth.user.name,
+    const retained=req.body.payload!==undefined||req.body.id!==undefined;
+    if(retained){
+      validateUndoIntent(req.body);
+      const existing=w.events.find(event=>event.id===req.body.id);
+      if(existing){
+        if(!sameUndoRequest(existing,req.body,req.auth.userId))return savedError(req,res,409,'An undo intent ID cannot be reused for different actor or content.');
+        const ack=captureEventAck(w,existing,false,data);
+        await persistUndo(w,existing);
+        return res.json(ack);
+      }
+    }
+    const operation = retained?prepareRetainedUndo(w,req.body,req.auth.userId):prepareUndo(w.events, req.auth.userId, { redo: req.body.redo === true, initialState:w.initial });
+    const event = { ...operation, id: retained?req.body.id:crypto.randomUUID(), userId: req.auth.userId, userName: req.auth.user.name,
       color: req.auth.user.color, time: Date.now(), revision: w.revision + 1 };
+    if(retained)event.retainedUndo={schema:'biolens-undo-intent/1',request:structuredClone({revision:req.body.revision,redo:req.body.redo,payload:req.body.payload})};
     event.inverse = inverseAction(w.state, event);
     w.state = applyAction(w.state, event); w.events.push(event); w.revision++; w.updatedAt = event.time;
     const ack=captureEventAck(w,event,false,data),packet={type:'event',event:structuredClone(event),revision:event.revision};
-    await save({ workspaceIds: [w.id] }); broadcast(w.id,packet);
+    if(retained)await persistUndo(w,event);else await save({ workspaceIds: [w.id] }); broadcast(w.id,packet);
     res.json(ack);
   } catch (error) { return savedError(req,res,409,error.message); }
 });

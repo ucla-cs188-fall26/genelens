@@ -44,16 +44,25 @@ test('new retained intent never substitutes a newer eligible actor transaction',
 
 test('same intent delivered concurrently waits for original save and applies exactly one inverse',async()=>{
  let release,entered;const held=new Promise(resolve=>{release=resolve;}),saving=new Promise(resolve=>{entered=resolve;});
- const f=fixture({save:async()=>{entered();await held;}});let firstDone=false,secondDone=false;
+ let saves=0;const f=fixture({save:async()=>{saves++;entered();await held;}});let firstDone=false,secondDone=false;
  const first=f.invoke(body()).then(value=>{firstDone=true;return value;});await saving;
  const second=f.invoke(body()).then(value=>{secondDone=true;return value;});
  try{
   await Promise.resolve();assert.equal(firstDone,false);assert.equal(secondDone,false,'event presence is not original durable ACK');
   assert.equal(f.work.events.filter(event=>event.undoOf).length,1,'duplicate must not undo an older transaction');
+  assert.equal(saves,1,'duplicate joins ORIGINAL save barrier, not a second potentially earlier write');
  }finally{release();await Promise.allSettled([first,second]);}
  const [a,b]=await Promise.all([first,second]);assert.equal(a.statusCode,200);assert.equal(b.statusCode,200);
  assert.equal(a.value.event.id,'undo-intent-B');assert.deepEqual(b.value.event,a.value.event);
  assert.equal(f.work.state.sequence,'TACCGGTT');
+});
+
+test('acknowledged source prefix beyond10000 events remains correct without arbitrary truncation',async()=>{
+ const work=originalWorkspace(),load=work.events[0],edits=work.events.slice(1);
+ const views=Array.from({length:10001},(_,index)=>({id:`view-${index}`,type:'view',payload:{center:index+1},userId:'other',revision:index+2}));
+ work.events=[load,...views,...edits.map((event,index)=>({...event,revision:views.length+index+2}))];work.revision=work.events.length;
+ const request=body();request.revision=views.length+1;request.payload.baselineRevision=request.revision;
+ const f=fixture({work}),response=await f.invoke(request);assert.equal(response.statusCode,200);assert.equal(response.value.event.id,request.id);assert.equal(f.work.state.sequence,'TACCGGTT');
 });
 
 test('intent identity refuses changed metadata and foreign actor instead of another inverse',async()=>{
