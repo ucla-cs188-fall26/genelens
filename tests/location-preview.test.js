@@ -23,3 +23,6 @@ for(const [label,size]of[['missing',undefined],['NaN',NaN]])test(`explicit local
  assert.equal(locationPreviewIssue('chr11:1-10',metadata),null,'no invented known-bound error from a non-finite size');
  assert.deepEqual(locationPreview('chr11:1-10',metadata).map(({chrom,start,end})=>({chrom,start,end})),[{chrom:'chr11',start:0,end:10}],'preserve original explicit-interval sentinel behavior');
 });
+for(const [label,size]of[['missing',undefined],['NaN',NaN]])test(`zero start remains invalid with ${label} size without manufacturing a numeric bound`,()=>{
+ const metadata=[{name:'chr11',size}];assert.deepEqual(locationPreview('chr11:0-10',metadata),[]);assert.deepEqual(locationPreviewIssue('chr11:0-10',metadata),{chrom:'chr11'});assert.equal(Object.hasOwn(locationPreviewIssue('chr11:0-10',metadata),'size'),false);
+});

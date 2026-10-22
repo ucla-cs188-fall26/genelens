@@ -29,8 +29,8 @@ async function fixture(run){
   const url=new URL('../src/GenomeSearch.jsx',import.meta.url);let source=await readFile(url,'utf8');source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>path==='lucide-react'?'const Search=()=>null,Loader2=()=>null;':`import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`);
   source=source.replace('export default function GenomeSearch','function GenomeSearch');
   source+=`\nconst {locationPreview,locationPreviewIssue,create,api,fail,navigate,setTimeout,clearTimeout}=globalThis.${key};const {useState,useRef,useEffect}=React;
- export function Mounted({assembly='SIMULATED'}){
- const state={genome:assembly},chromosomes=React.useMemo(()=>[{name:'chr1',size:1000}],[]),chromosomeAssembly=assembly;
+ export function Mounted({assembly='SIMULATED',metadata=null}){
+ const state={genome:assembly},chromosomes=React.useMemo(()=>metadata||[{name:'chr1',size:1000}],[metadata]),chromosomeAssembly=assembly;
  ${names.map(name=>'const '+slice(declarations.get(name))+';').join('\n')}
  const decode=value=>String(value??'');
  ${slice(effects[0])}\n${slice(submits[0])}
@@ -80,4 +80,8 @@ test('valid local displayed interval retains exact half-open suggestion and ordi
  await act(async()=>f.input().props.onChange({target:{value:'chr1:10-20'}}));await f.flush();const option=()=>f.all().find(n=>n.props.role==='option');assert.ok(option());assert.match(content(option()),/chr1:10.*20/);assert.equal(f.reads.length,0);assert.deepEqual(f.navigations,[]);
  await act(async()=>{await f.form().props.onSubmit({preventDefault(){}});});assert.equal(f.reads.length,0);assert.deepEqual(f.navigations,[],'preview submit does not invent automatic navigation');assert.doesNotMatch(f.text(),/Invalid.*coordinate|No matches|Search unavailable/);
  await act(async()=>option().props.onClick());assert.equal(f.navigations.length,1);assert.deepEqual({chrom:f.navigations[0].chrom,start:f.navigations[0].start,end:f.navigations[0].end},{chrom:'chr1',start:9,end:20});assert.equal(f.navigations[0].source,'Local coordinate preview');
+}));
+for(const [label,size]of[['missing',undefined],['NaN',NaN]])test(`invalid zero-start with ${label} size renders generic coordinate guidance without guessed bounds`,()=>fixture(async f=>{
+ await f.render({metadata:[{name:'chr1',size}]});await act(async()=>f.input().props.onChange({target:{value:'chr1:0-20'}}));await act(async()=>{await f.form().props.onSubmit({preventDefault(){}});});await f.flush();
+ assert.equal(f.reads.length,0);assert.deepEqual(f.navigations,[]);assert.deepEqual(f.errors,[]);assert.match(f.text(),/Invalid coordinates/);assert.match(f.text(),/chr1:0-20/);assert.match(f.text(),/SIMULATED/);assert.match(f.text(),/start at least 1 and no greater than end/);assert.doesNotMatch(f.text(),/within chr1:1|undefined|NaN|No matches|Search unavailable/);
 }));

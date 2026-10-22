@@ -42,3 +42,14 @@ end<=size is false. Root initial equivalence approval was too broad. Two new
 TESTONLY explicit-interval cases require original behavior and no fabricated
 bounds issue. Production remains unchanged for root to run this counterexample
 first. This is a source-contract edge, not an observed native metadata defect.
+
+Root exact7a91936 compatibility baseline: 2 PASS / 2 FAIL, 66.0663 ms.
+audits/coordinate-predicate-baseline-2e1690b139ba4bc99fcc9d0653ee21d5/test.log
+Both failed first on issue expected null vs malformed-size object; later valid
+preview assertions were not reached. Root-reviewed0c3d76d restores literal
+original rejection negation and guards issue/formatter positive-safeinteger
+bounds. Final separate tests add zero-start plus undefined/NaN size at helper
+and actual mounted GenomeSearch paths: still invalid/no API/navigation, generic
+guidance and no guessed bound/format exception. Metadata is the fixture's
+controlled source boundary, not a changed App admission policy. Original14
+mounted tests and pure assertions retained; successor author-UNRUN.
