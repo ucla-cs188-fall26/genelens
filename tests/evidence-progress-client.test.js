@@ -34,6 +34,7 @@ test('valid clean EOF terminal preserves exact empty result and independently ve
 
 test('root publication retains raw mapping loss and unknown version provenance before terminal',()=>fixture(async()=>response(bytes({...page,page:{...page.page,returnedRows:3,mappingIncomplete:true,sourceVersion:null}})),async acquire=>{
  let root;const result=await acquire({onRoot:value=>root=value});assert.equal(root.completeness.returned,3);assert.equal(root.completeness.invalidRows,3);assert.equal(root.completeness.mappingIncomplete,true);assert.equal(root.versionStatus,'unverified');assert.deepEqual(root.sourceVersions,[]);assert.deepEqual(root.retrievals,[{...tile,sourceVersion:null,fetchedAt:'observed'}]);assert.equal(result.status,'partial');assert.equal(result.completeness.complete,false);
+ assert.deepEqual(result.retrievals,root.retrievals);assert.equal(result.versionStatus,root.versionStatus);assert.deepEqual(result.sourceVersions,root.sourceVersions);assert.equal(result.fetchedAt,root.fetchedAt);assert.equal(result.mappingIncomplete,true);assert.deepEqual(result.completeness,root.completeness);
 }));
 
 test('HTTP refusal cleanup cannot await a hostile body cancellation promise',()=>fixture(async()=>({ok:false,status:503,headers:new Headers(),body:{cancel:()=>new Promise(()=>{})}}),async acquire=>{await assert.rejects(acquire({}),error=>error.status===503); }));
