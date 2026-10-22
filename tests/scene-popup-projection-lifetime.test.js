@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import React,{act,useCallback,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import React,{act,useCallback,useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {broadSceneFeaturePosition,sceneChromosomeLayout} from '../shared/scene-chromosome-layout.js';
 import {cardPlacementKey} from '../shared/layout-preferences.js';
@@ -17,7 +17,7 @@ let inspection;
 // consumer expressions. Canvas/portal rendering is excluded, not simulated as
 // native visual proof. Re-extraction follows the eventual production repair.
 const body=source.slice(begin,end).replace('export default function GenomeScene','return function GenomeScene');
-const GenomeScene=Function('useState','useRef','useLayoutEffect','useCallback','useMemo','savedAnnotationCard','beginPhaseRender','useCommitDiagnostic','cardPlacementKey','automaticGateCurrent','broadSceneFeaturePosition','sceneChromosomeLayout','localXAtCoordinate','publish',body+`\n publish({record,selectFeature,pinRecord,close:${close},selectedPosition:record?(${selectedPosition}):null,pins:comparisons.map(item=>({...item,location:(${pinnedPosition}),available:(${available}),placement:cardPlacementProps(item.record,{genome:item.assembly,chrom:item.chrom}).placement}))});return null;};`)(useState,useRef,useLayoutEffect,useCallback,useMemo,savedAnnotationCard,()=>null,()=>{},cardPlacementKey,automaticGateCurrent,broadSceneFeaturePosition,sceneChromosomeLayout,localXAtCoordinate,value=>{inspection=value;});
+const GenomeScene=Function('useState','useRef','useLayoutEffect','useCallback','useMemo','useInsertionEffect','savedAnnotationCard','beginPhaseRender','useCommitDiagnostic','cardPlacementKey','automaticGateCurrent','broadSceneFeaturePosition','sceneChromosomeLayout','localXAtCoordinate','publish',body+`\n publish({record,selectFeature,pinRecord,close:${close},selectedPosition:record?(${selectedPosition}):null,pins:comparisons.map(item=>({...item,location:(${pinnedPosition}),available:(${available}),placement:cardPlacementProps(item.record,{genome:item.assembly,chrom:item.chrom}).placement}))});return null;};`)(useState,useRef,useLayoutEffect,useCallback,useMemo,useInsertionEffect,savedAnnotationCard,()=>null,()=>{},cardPlacementKey,automaticGateCurrent,broadSceneFeaturePosition,sceneChromosomeLayout,localXAtCoordinate,value=>{inspection=value;});
 async function fixture(){
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const canvas={width:20,height:20},root=createRoot(canvas);let closed=false;
  let props={workspaceId:'w',userId:'u',isLive:true,state:{genome:'custom',chrom:'local',start:100,sequence:'A'.repeat(20),sequenceRevision:{id:'revision'},overlays:{}},view:{center:110,span:20,pinnedCards:[],cardPositions:{}},sceneLevel:'chromosome',layout:'studio',strand:'+',chromosomes:[],data:{tracks:[]},onSelect(){},onHover(){},onPinnedCardsChange(){}};

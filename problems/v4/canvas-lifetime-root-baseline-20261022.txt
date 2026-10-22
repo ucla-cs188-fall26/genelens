@@ -58,3 +58,21 @@ D:/BioLens-Verification-Archive/audits/
 canvas-old-created-baseline-2f39b444d01c4eab840bb1d5255af0ea/test.log.
 Fresh D TEMP/TMP restored, no browser/WebGL. Candidate remains unintegrated;
 root authorized captured branch-incarnation correction and further review.
+
+Root successor8f5d675e49f64469c554a823007f3fbaedaa1d91 all6PASS1853.9962ms,
+original exit0; exact reviewed sourcef1cd8240f0b10502a154a7214f56543306e15cc7.
+Independent peer approved captured-incarnation guard before root integration.
+Evidence audits/canvas-incarnation-successor-6c269268c6fd424dadf7b6bd46190629/
+test.log under D:/BioLens-Verification-Archive. All baseline failures retained.
+Integrated root171245e contains final canvas and typed diagnostic toolchains.
+
+First default full integrated run:2800PASS6FAIL64466.121ms, original runner1,
+result passedfalse/environmentRestoredtrue, exact171245e before/after. All six
+failures are older popup extraction harness missing newly used real React
+useInsertionEffect binding, not failed lifecycle/card-position assertions.
+Evidence audits/canvas-integrated-units-07a2a6303b624af186e4cb6414d61dfb/.
+Test-only harness correction imports/injects actual React hook; no assertion,
+source, settings or timeout changed. Focused popup+canvas12PASS1655.6951ms,
+original exit0, fresh D TEMP/TMP restored; evidence audits/
+canvas-popup-harness-successor-762f94a6066e433f8061701a4b2fa497/test.log.
+Full successor/default build still required; native graphics acceptance open.

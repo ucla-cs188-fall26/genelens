@@ -71,3 +71,9 @@ shared.log, contract.log, owner.log, node.log.
 Root Python -I -S -B, fresh D TEMP/TMP plus socket environment restored; no
 browser/server, model/data IO, discovery or capture. Capacity hold unchanged.
 27 passing pure/mocked checks do not establish real process/EOF/Job behavior.
+
+Final independent source review approved4f0bb formatting and error-path changes
+after the above pure run. Root integrated the11-commit toolchain successor at
+171245e alongside the canvas change. This supersedes earlier not-integrated
+wording only for source integration; actual typed preparation/GO remain unrun,
+and capacity authority/ordinary OFF base/source/discovery pins remain required.
