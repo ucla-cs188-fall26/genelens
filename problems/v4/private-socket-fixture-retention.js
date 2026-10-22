@@ -9,5 +9,5 @@ export function retainedFixture({stdout,stderr,nonce,stage,exit,eof=false,partia
   const bytes=Buffer.from(redacted?text.split(nonce).join('[PRIVATE_NONCE_REDACTED]'):text,'utf8');
   logs[name]={bytes,receipt:{retainedBytes:bytes.length,retainedSha256:sha(bytes),observedPrefixBytes:raw.length,observedPrefixSha256:sha(raw),redacted}};
  }
- return {logs,receipt:{schema:'biolens-private-bootstrap-retention/1',diagnosticOnly:true,strictAcceptance:false,stage,failed:failed===true,cleanupFailed:cleanupFailed===true,partial:partial===true,exit:exit?{code:exit.code,signal:exit.signal}:null,pipeEOF:eof===true,admitted:stage==='admitted'&&!failed&&!partial&&eof===true,stdout:logs.stdout.receipt,stderr:logs.stderr.receipt}};
+ return {logs,receipt:{schema:'biolens-private-bootstrap-retention/1',diagnosticOnly:true,strictAcceptance:false,stage,failed:failed===true,cleanupFailed:cleanupFailed===true,partial:partial===true,exit:exit?{code:exit.code,signal:exit.signal}:null,pipeEOF:eof===true,admitted:stage==='admitted'&&!failed&&!cleanupFailed&&!partial&&eof===true,stdout:logs.stdout.receipt,stderr:logs.stderr.receipt}};
 }
