@@ -1,0 +1,68 @@
+Existing overlay-toggle exact settings — TESTONLY design, 2026-10-22
+
+Authority: original IMM09/MENU09/MENU13, not a new source/scientific workflow.
+Scope ONLY existing WorkspaceCollectionSidebar69–97 native layer-toggle buttons.
+No retry/scale/pin/source-catalog/library completeness claim. No product yet.
+
+Actual source semantics
+Sidebar enumerates Object.entries(overlays), finds saved tracks by exact id and
+calls original onToggleOverlay(key,enabled). App delegates the existing overlay
+action with enabled:!enabled. Model rejects unknown new keys but permits existing
+saved keys. initialState built-ins: genes,acetylation,methylation,conservation,
+crispr. enabledTrackIntents checks BOTH overlays[track.id] and overlays[track.kind].
+Thus genes is a CATEGORY filter, not automatically the provider lookup id
+ncbiRefSeqCurated. resolveEvidenceSourceIntents may independently acquire an
+implicit compatible gene-context source; never advertise that as this saved row.
+Built-in/category and saved source IDs can coincide; classify that honestly as
+one existing row with category + same-ID source effects, not two new controls.
+
+Canonical source reference must use current inspectionDocument (live work.state
+or actual replay snapshot), NOT fetched trackData rows, projected fragments, or
+browsingState.tracks (which becomes[] outside the working construct). Sidebar
+currently receives state.tracks; additive canonical metadata wiring may be needed
+without changing which overlay button exists or its callback semantics.
+
+Proposed stable ID protocol (subject to review):
+settings.layers.overlay:<encodeURIComponent(JSON.stringify([workspaceId,key,role]))>
+role=['category',key] for a pure built-in; role=['ucsc',evidenceSourceIdentity(track),
+sourceVersion??null] for a saved UCSC track. Use actual existing identity helper
+(assembly/source/hub/catalogId/sourceTrack/sample/snapshotId), not label/index.
+For imports, use original saved dataset/context hash+assembly/contig/sourceVersion
+metadata, not rendered features. Same-name sources remain distinct. Legacy or
+missing source identity must explicitly say unavailable; do not manufacture a
+provider identity or certify fetched coverage. Ambiguous duplicate same-id records
+and oversized/malformed identity are unavailable, never truncated into collisions.
+Final imported/legacy/category+sameID protocol needs review before implementation.
+Bound ID fields/total bytes and require canonical roundtrip; no arbitrary-prefix
+dispatch or client-supplied JSON authority. No scientific content in IDs.
+
+Readonly contextual publication proposal
+App owns an opaque actor/session/document/history/source/layout claim and reads
+CURRENT canonical overlay membership/source metadata at invocation. Metadata only,
+no second overlay/store/copy of features, no network or compute. Visible checked
+state comes from the same current overlay value. Keep metadata discoverable while
+ordinary Collection is hidden, as learned from actual JASPAR native failure.
+Generic settings handler validates exact current key+source identity then opens
+existing Collection and focuses SAME original native button. Arrival never calls
+onToggleOverlay, switches assembly, changes selection, acquires data or runs science.
+Current original mutation authority still governs explicit toggle; merely focusing
+an unavailable/readonly target must not grant edit permission. Unknown/deleted or
+replaced source/row must show a reason instead of focusing another same-name row.
+Per-row checked changes, canonical track replacement/removal, actor/source/history/
+layout ABA, unmount and late handlers require actual App lifecycle tests. Existing
+settingsSourceGuard alone does NOT detect track/overlay changes: add scoped current
+membership proof instead of assuming its DNA-only guard is sufficient.
+
+Bounded search: at most40 dynamic overlay destinations, explicit shown/matching
+qualifier if truncated, exact key/source query reaches omitted rows. This is not
+permission to cap the original sidebar list or raise any scientific cap.
+
+Baseline tests use actual model track actions and evidenceSourceIdentity to form
+two SIMULATED same-name UCSC metadata records with different hub/sample identity;
+not fetched or biologically verified data. Registry receives proposed readonly
+context (currently ignored). Actual mounted complete Sidebar and child hooks run
+with native output captured. Assert original exact labels/aria-pressed/buttons and
+zero callbacks, then missing stable data-settings-control binding. Pure registry
+case separately asserts two distinct source-qualified destinations. No actual DOM
+focus/visibility/keyboard, App publication, permissions, ABA or native acceptance
+is established by these baseline cases; those remain successor proof obligations.
