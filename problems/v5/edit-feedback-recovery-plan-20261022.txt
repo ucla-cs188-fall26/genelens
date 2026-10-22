@@ -55,3 +55,19 @@ older retry ACK after actual newer edit, missing canonical prefix and wrong
 canonical body with no extra request. Raw journal:null also remains covered
 by the existing exact ACK adapter negative in edit-feedback-evidence.test.js.
 No recovery production changes were made before these frozen test results.
+
+Approved product successor e811ca9:
+One private pointer to the original immutable descriptor is set by the actual
+producer, retired with its opaque owner/dismissal/new failure, and released
+on exact Saved proof. No journal or DNA copy is added. Existing canonical
+adoption clear points and exact retry ACK use the same acknowledgeEditFeedback
+proof before clearing the existing journal. Shared controlled dismissal is
+committed before an older async continuation can use the capture again.
+18 original recovery cases PASS514.175ms after the successor. Broader original
+and producer regression command:11files74PASS1047.3852ms, Node exit0; includes
+the 18-case file, descriptor/evidence/owner/App/producer/surface/controller
+and original retained-undo/readonly/owner-handler controls.
+7927cbb then adds both-strand shared-owner dismissal controls. Final recovery
+file20PASS1616.0265ms, Node exit0, skip/cancel0. These two extra tests were not
+included in the earlier74-test command; no combined76-test claim is made.
+No native/full-suite/build/scientific/performance acceptance follows.
