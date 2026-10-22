@@ -1,0 +1,43 @@
+Existing overlay exact settings checkpoint — 2026-10-22
+
+Original TESTONLYf15/e2a baseline0PASS3FAIL471.9828ms remains: missing two source
+commands and original-control bindings after original Sidebar controls reached.
+Actual App test source70e58 was frozen UNRUN before implementation; do not call
+its later lifecycle assertions preimplementation behavioral counterexamples.
+Productiona624220 implements seven reviewed files; checked-state review adds
+de363ac0PASS2FAIL76.9874ms→cf2b3c0 same2PASS77.3096ms. Explicit central checked
+declarations retain precedence and static/profile defaults are unchanged.
+
+Expanded actual App AST-hook cases prove first commit admission, harmless view/
+selection, track/overlay eventABA before rerender, complete prefix, owner/session/
+history/layout/load/unmount, actual historical/outside-working canonical snapshot,
+real import producer origin/unresolved metadata, legacy and category+source roles.
+Original unchanged buttons/handlers are mounted; actual settings provider waits
+for visible Collection, focuses same native host once in both layouts and rejects
+retired source. Actual App generic route and original overlay action expression
+are executed under a callback recorder. No server/scientific action is fabricated.
+Pure bounds/forgery/ambiguity tests include scientific features getter0, malformed
+primitive refusal,45→40 truthful palette qualifier and current-owner dispatch.
+
+Fixture qualifications, not product failures:
+Initial new ten-case run9PASS1FAIL437.2569ms used wrong parseImport options shape;
+subsequent unknown-assembly setup failed too. Corrected to actual server contract
+{format,assembly,allowUnresolved:context.coordinatePolicy==='unresolved'}; no
+producer/guards changed. Same10PASS443.85ms. Expanded field route then needed
+actual OVERLAY_SETTINGS_HANDLER injection (37PASS1setupFAIL919.8138ms); fixed.
+Old App extraction fixtures initially3PASS29FAIL419.5915ms at missing new hook.
+They now bind REAL helper/hook and actual AST inspectionDocument/replay. Initial
+adapter placed work.initial after snapshot causing11fixture immutable failures;
+moving original initial to construction before snapshot preserved all assertions.
+Same32PASS456.2111ms. Sidebar old loader only rebases its actual new helper import.
+
+Final current14-file focused command,88PASS0FAIL2431.7046ms, Node0 skip/cancel0:
+node --test tests/overlay-settings-destinations-mounted.test.js tests/overlay-settings-app-owner-mounted.test.js tests/overlay-settings-protocol.test.js tests/overlay-settings-field-mounted.test.js tests/overlay-command-checked.test.js tests/workspace-sidebar-header-boundaries.test.js tests/settings-destination-fields-mounted.test.js tests/evidence-scale-permissions.test.js tests/app-scientific-destination-mounted.test.js tests/ordinary-surface-app-mounted.test.js tests/workspace-command-registry.test.js tests/workspace-commands-mounted.test.js tests/command-palette-foundation-mounted.test.js tests/profile-settings-authority.test.js
+
+No browser/server/full-suite/build/discovery or source-pin edits by author.
+Controlled native refs/focus are NOT native CSS/keyboard geometry proof. Same
+source fields do not certify available/complete scientific data. Full evidence
+retry/scale/source-control inventory and full26-family/native/human/performance
+acceptance remain open. Root's later editor/App blocks must merge additively;
+this branch changes only settings-adjacent App context/handler and Sidebar prop.
+Counted per-query header-work regression/refinement is a separate next checkpoint.

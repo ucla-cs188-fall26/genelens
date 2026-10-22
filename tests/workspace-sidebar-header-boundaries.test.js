@@ -12,6 +12,7 @@ async function load(name,replacements){
  source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`);
  for(const [before,after] of replacements)source=source.replace(before,after);
  if(name==='WorkspaceCollectionSidebar')source=source.replace("from './settings-destination-context.js'",`from ${JSON.stringify(new URL('../src/settings-destination-context.js',import.meta.url).href)}`)+'\nconst native=(...args)=>globalThis.__sidebarBoundaryCapture.create(...args);';
+ source=source.replace(/from\s+(['"])(\.[^'"]+)\1/g,(_all,_quote,path)=>`from ${JSON.stringify(new URL(path,new URL(`../src/${name}.jsx`,import.meta.url)).href)}`);
  const {code}=await transform(source,{loader:'jsx',format:'esm',...(name==='WorkspaceCollectionSidebar'?{jsxFactory:'native'}:{})});
  return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 }
