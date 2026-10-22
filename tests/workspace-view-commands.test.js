@@ -10,9 +10,15 @@ function fixture(){const timers=new Map(),frames=new Map(),calls=[];let id=0,tim
 test('real view factory is inert and preserves one RAF, trailing350ms sample path and captured action owner',()=>{
  const f=fixture(),commands=f.create();assert.equal(f.calls.length,0);commands.updateView({center:120});commands.updateView({center:130});assert.equal(f.frames.size,1);assert.equal(f.timers.size,1);assert.equal(f.input.gestureSamples.current.length,3);assert.equal(f.input.viewDirty.current,true);const latest=f.input.viewRef.current;f.frame();assert.equal(f.calls.at(-1)[1],latest);assert.equal(f.input.viewFrame.current,null);const other=[];f.create({action:async(...args)=>other.push(args)});f.flush();const saved=f.calls.find(c=>c[0]==='action');assert.equal(saved[1],'view');assert.equal(saved[2].center,130);assert.deepEqual(saved[2].samples.map(s=>s.center),[100,120,130]);assert.deepEqual(f.input.gestureSamples.current,[]);assert.equal(other.length,0);
 });
+test('unchanged or clamped no-op camera requests schedule no frame timer sample or view action',()=>{
+ const f=fixture(),commands=f.create();commands.updateView({center:100,span:100});commands.zoom(1);commands.panGenome(0,f.input.viewRef.current.camera);
+ assert.deepEqual(f.calls,[]);assert.equal(f.frames.size,0);assert.equal(f.timers.size,0);assert.deepEqual(f.input.gestureSamples.current,[]);assert.equal(f.input.viewDirty.current,false);
+ f.input.viewRef.current={...f.input.viewRef.current,center:50};commands.updateView({center:-100});assert.equal(f.timers.size,0,'clamping cannot create an identical view transaction');
+ commands.updateView({center:100});const timer=f.input.viewTimer.current,samples=f.input.gestureSamples.current.length;commands.updateView({center:100});assert.equal(f.input.viewTimer.current,timer);assert.equal(f.input.gestureSamples.current.length,samples,'no-op must not extend an active gesture');
+});
 
 test('real view command preserves all256 samples and full chunk flush rather than truncating gestures',()=>{
- const f=fixture(),commands=f.create();for(let n=0;n<255;n++)commands.updateView({center:100+n});assert.equal(f.calls.filter(c=>c[0]==='action').length,1);assert.equal(f.calls.find(c=>c[0]==='action')[2].samples.length,256);assert.equal(f.timers.size,0);assert.equal(f.frames.size,1);commands.updateView({center:400});assert.equal(f.input.gestureSamples.current.length,2);f.flush();assert.equal(f.calls.filter(c=>c[0]==='action').at(-1)[2].samples.length,2);
+ const f=fixture(),commands=f.create();for(let n=1;n<=255;n++)commands.updateView({center:100+n});assert.equal(f.calls.filter(c=>c[0]==='action').length,1);assert.equal(f.calls.find(c=>c[0]==='action')[2].samples.length,256);assert.equal(f.timers.size,0);assert.equal(f.frames.size,1);commands.updateView({center:400});assert.equal(f.input.gestureSamples.current.length,2);f.flush();assert.equal(f.calls.filter(c=>c[0]==='action').at(-1)[2].samples.length,2);
 });
 
 test('real view command keeps replay barrier, local presentation split and read-only preview camera semantics',()=>{

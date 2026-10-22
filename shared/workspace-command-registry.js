@@ -74,9 +74,9 @@ export function searchWorkspaceCommands(query='',context={},handlers={}){
 }
 // Readers MUST expose committed state. UI captures an opaque owner, not a
 // workspace string; returning to the same account/workspace must mint a token.
-export function dispatchWorkspaceCommand(id,{readContext,readHandlers,expectedOwner}={}){
+export function dispatchWorkspaceCommand(id,{readContext,readHandlers,expectedOwner,args=[]}={}){
  const context=readContext?.()||{},handlers=readHandlers?.()||{};
  if(expectedOwner!==undefined&&context.ownerToken!==expectedOwner)return {executed:false,reason:'The command belongs to a retired workspace or account.'};
  const command=resolveWorkspaceCommand(id,context,handlers);if(!command?.enabled)return {executed:false,reason:command?.disabledReason||'Unknown workspace command.'};
- return {executed:true,value:handlers[id]({command,context})};
+ return {executed:true,value:handlers[id]({command,context,args})};
 }

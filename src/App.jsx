@@ -29,6 +29,8 @@ import {useReferenceViewport} from './use-reference-viewport.js';
 import {matchingChromosomeMetadata,ownsChromosomeDescriptor} from '../shared/chromosome-metadata.js';
 import {useWorkspacePlayback} from './use-workspace-playback.js';
 import {useViewportWheel} from './use-viewport-wheel.js';
+import {useWorkspaceCommands} from './use-workspace-commands.js';
+import {createWorkspaceMenuCommandHandlers,bindWorkspaceMenuCommands} from '../shared/workspace-menu-commands.js';
 import {genomeControlOwnsInput} from '../shared/genome-input-ownership.js';
 import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
 import {createWorkspaceAuthTransitions} from './workspace-auth-transitions.js';
@@ -721,6 +723,31 @@ export default function App() {
     onNameChange={e=>changeAuthField('name',e.target.value)} onEmailChange={e=>changeAuthField('email',e.target.value)} onPasswordChange={e=>changeAuthField('password',e.target.value)}/>;
   const [sceneTyping,setSceneTyping]=useState(null),[sceneTypingController]=useState(()=>createSceneTypingHandoff(setSceneTyping));
   useLayoutEffect(()=>{sceneTypingController.reconcile();});
+  const menuCallbacks={
+    onNew:()=>{setNewSequence('');setModal('new');},onOpenControls:()=>setMenuOpen(true),onImport:()=>setModal('import'),onCopy:copyDocument,
+    onExportWorkspace:exportWorkspaceArchive,onExportFasta:()=>download('sequence.fasta',projectFastaExport(work,historyIndex)),
+    onExportAnnotations:()=>{try{download('annotations.bed',exportAnnotationBed(projectExportState(work,historyIndex),work.id));}catch(error){fail(error.message);}},
+    onExportVcf:()=>{try{download('working-copy-difference.vcf',exportVariantVcf(projectExportState(work,historyIndex)),'text/plain');}catch(error){fail(error.message);}},
+    onEditDNA:openLens,onUndo:undo,onConflicts:()=>setModal('conflicts'),onAdvancedEditor:()=>{activatePanel('edit');setAdvancedEditing(true);},onActivatePanel:activatePanel,
+    onFollow:peerId=>{if(!peers.some(peer=>peer.user.id===peerId&&peerId!==user?.id)){setNotice('Choose a collaborator from the View menu to follow.');return;}setFollowing(peerId);},
+    onRequestLayout:requestLayout,onCommands:()=>setModal('commands'),onArrange:()=>setModal('layout-arrangement'),onFrame:frameOpenedDNA,onResetHeadOn:resetHeadOn,
+    onToggleProperties:()=>setPropertiesOpen(open=>!open),onToggleDock:()=>setDockOpen(open=>!open),onToggleCollection:()=>setMenuOpen(open=>!open),
+    onReverseComplement:()=>updateView({strand:activeStrand==='+'?'-':'+'}),onToggleTheme:()=>updateView({theme:shownView.theme==='light'?'dark':'light'}),onToggleMotion:()=>updateView({reducedMotion:!shownView.reducedMotion}),
+    onConventional:()=>{setDockOpen(true);setPresentation({tracksOpen:true});},
+    // The legacy reset wrote a shared view.layout event. Leave it unavailable
+    // until the named local arrangement reset API is connected.
+    onFeatures:()=>setModal('features'),onToggleAutomatic:()=>setAutomationOpen(value=>!value),onSelect:()=>setInteractionMode('select'),onChooseTool:chooseTool,
+    onAnnotations:()=>setModal('annotations'),onTutorial:openTutorial,onHints:()=>{setHintOpen(true);setModal('workspace-hints');},
+  };
+  const commandGeneration=loadGeneration.current,commandActor=user?.id,commandWorkspace=work?.id;
+  const commandHandlers=createWorkspaceMenuCommandHandlers(menuCallbacks);
+  Object.assign(commandHandlers,{'tracks.open':()=>setModal('tracks'),'view.search':()=>document.querySelector('[aria-label="Search genome"]')?.focus(),'share.open':()=>share(),'account.open':()=>{setAuthMode(user?.guest?'register':'login');setModal('auth');}});
+  const workspaceCommands=useWorkspaceCommands({actorId:commandActor,workspaceId:commandWorkspace,historyIndex,sessionToken:authIdentity.current,verified:authPhase==='verified',
+    context:{canEdit:!readOnlyProject&&historyIndex===null&&!navigationPreview&&!busy,readOnly:readOnlyProject,replaying:historyIndex!==null,commandState:{'layout.reset-immersive':{enabled:false,reason:'The local-only arrangement reset is not connected yet.'},'share.open':{enabled:work?.owner===commandActor,reason:'Only the workspace owner can manage invitation links.'}}},
+    handlers:Object.fromEntries(Object.entries(commandHandlers).map(([id,handler])=>[id,metadata=>{if(modal==='commands')setModal(null);return handler(metadata);}])),
+    isCurrent:()=>authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===commandActor&&workRef.current?.id===commandWorkspace&&loadGeneration.current===commandGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex,
+    onUnavailable:setNotice});
+  const boundMenuCommands=bindWorkspaceMenuCommands(workspaceCommands.invoke);
   if (!work)
     return endPhaseRender(phaseRender,(
       <div className="boot">
@@ -813,40 +840,7 @@ export default function App() {
         </div>
         <WorkspaceMenubar replaying={historyIndex!==null} conflictCount={(work.conflicts||[]).filter(c=>c.status==="open").length} peers={peers} userId={user.id}
           activeStrand={activeStrand} theme={shownView.theme} reducedMotion={shownView.reducedMotion} nav={nav} busy={busy}
-          onNew={() => { setNewSequence(""); setModal("new"); }}
-          onOpenControls={() => setMenuOpen(true)}
-          onImport={() => setModal("import")}
-          onCopy={copyDocument}
-          onExportWorkspace={exportWorkspaceArchive}
-          onExportFasta={() => download("sequence.fasta", projectFastaExport(work, historyIndex))}
-          onExportAnnotations={() => { try { download("annotations.bed", exportAnnotationBed(projectExportState(work,historyIndex),work.id)); } catch(error) { fail(error.message); } }}
-          onExportVcf={()=>{try{download('working-copy-difference.vcf',exportVariantVcf(projectExportState(work,historyIndex)),'text/plain');}catch(error){fail(error.message);}}}
-          onEditDNA={openLens}
-          onUndo={undo}
-          onConflicts={() => setModal("conflicts")}
-          onAdvancedEditor={() => { activatePanel("edit"); setAdvancedEditing(true); }}
-          onActivatePanel={activatePanel}
-          onFollow={setFollowing}
-          onRequestLayout={requestLayout}
-          onCommands={() => setModal('commands')}
-          onArrange={()=>setModal('layout-arrangement')}
-          onFrame={frameOpenedDNA}
-          onResetHeadOn={resetHeadOn}
-          onToggleProperties={() => setPropertiesOpen(open => !open)}
-          onToggleDock={() => setDockOpen(open => !open)}
-          onToggleCollection={() => setMenuOpen(open => !open)}
-          onReverseComplement={() => updateView({ strand: activeStrand === "+" ? "-" : "+" })}
-          onToggleTheme={() => updateView({ theme: shownView.theme === "light" ? "dark" : "light" })}
-          onToggleMotion={() => updateView({ reducedMotion: !shownView.reducedMotion })}
-          onConventional={() => { setDockOpen(true); setPresentation({tracksOpen:true}); updateView({ layout: "conventional", dockOpen: true }); }}
-          onImmersive={() => { setDockOpen(false); setPresentation({tracksOpen:false}); updateView({ layout: "immersive", dockOpen: false, dockHeight: 28 }); }}
-          onFeatures={() => setModal("features")}
-          onToggleAutomatic={()=>setAutomationOpen(value=>!value)}
-          onSelect={() => setInteractionMode("select")}
-          onChooseTool={chooseTool}
-          onAnnotations={() => setModal("annotations")}
-          onTutorial={openTutorial}
-          onHints={() => {setHintOpen(true);setModal('workspace-hints');}}/>
+          {...boundMenuCommands}/>
         <WorkspaceLayoutSwitch layout={layout} pendingLayout={pendingLayout} layoutError={layoutError} onRequestLayout={requestLayout}/>
         <GenomeSearch value={search} matches={matches} suggestionIndex={suggestionIndex} searching={searching} outcome={!searchComposing&&searchOutcome?.query===search.trim()&&searchOutcome?.assembly===state.genome?searchOutcome:null} onSubmit={searchGenome} decode={decode}
           onKeyDown={event=>{
@@ -1225,9 +1219,8 @@ export default function App() {
         onProperties={() => setPropertiesOpen(true)}
         onSearch={() => document.querySelector('[aria-label="Search genome"]')?.focus()} />
       {tutorialOpen&&user?.id&&work&&<TutorialWindow userId={user.id} currentLayout={layout} collapsed={tutorialCollapsed} modalOpen={modal} onToggle={()=>setTutorialCollapsed(value=>!value)} onClose={()=>setTutorialOpen(false)} onApply={applyTutorialSetup}/>}
-      {modal === 'commands' && <CommandPaletteDialog onClose={()=>setModal(null)} onTutorial={()=>{setModal(null);openTutorial();}}
-        onLayout={name=>{requestLayout(name);setModal(null);}} onSearch={()=>{setModal(null);document.querySelector('[aria-label="Search genome"]')?.focus();}}
-        onBrowser={()=>{setDockOpen(true);setModal(null);}} onAnnotations={()=>setModal('annotations')}/>}
+      {modal === 'commands' && <CommandPaletteDialog onClose={()=>setModal(null)} context={workspaceCommands.context} handlers={workspaceCommands.handlers}
+        readContext={workspaceCommands.readContext} readHandlers={workspaceCommands.readHandlers}/>}
       {modal === "new" && <NewWorkspaceDialog name={newName} sequence={newSequence} preview={newSequencePreview} pending={documentCreationPending} pendingLabel={documentSubmission?.label} onNameChange={e=>{documentInputIntent();setNewName(e.target.value);}}
         onSequenceChange={e=>{documentInputIntent();setNewSequence(e.target.value);}} onCreate={newDocument} onClose={()=>setModal(null)}/>}
       {modal === "rename" && <RenameWorkspaceDialog name={newName} onNameChange={e=>setNewName(e.target.value)} onClose={()=>setModal(null)} onSave={async () => {

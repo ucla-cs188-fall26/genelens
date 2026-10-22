@@ -1,0 +1,86 @@
+BioLens v5.1 follow-through -- compound change identity and actor-owned writers
+2026-10-22 | source-backed acceptance clarification; not release acceptance
+
+Authority
+Complements specs/v5/biolens-experience-spec-v5.txt EDIT04/05/07/10/12,
+AUTO04, OWNER01 and MENU04/11/13/14/17, plus its menu audit S13/S15/S24.
+The main v5 specification takes precedence. No new scientific method, biological
+claim, provider, dataset, execution policy, numerical target or feature deletion.
+V4 was stopped incomplete; its passing subsets are not whole-product acceptance.
+
+Why this clarification is distinct
+Correcting retained-source codon alignment changes the meaning of an ordinal.
+A baseline deletion and a current substitution can both be called residue2
+without referring to the same codon. Scientific producer correctness alone
+does not preserve an old consumer's assumed unique-key/label contract.
+Likewise account isolation must reach delayed imperative form writers and the
+fixtures exercising them; adding actor IDs only to visible props/storage keys
+does not establish lifecycle-safe updates. These are observed cross-boundary
+integration requirements under existing v5 goals, not a new workflow taxonomy.
+
+CF01 Comparison rows identify BOTH sides of an aligned change
+Within the exact owning comparison, each retained row has a stable, unique
+presentation identity that does not assume baseline and current ordinals match.
+Show baseline residue -> current residue when correspondence is supported;
+name inserted-current and deleted-baseline codons explicitly. Preserve before/
+after codon/amino-acid/type, source identity and alignment basis in details.
+Do not infer protein homology from ordered inter-anchor codon differences.
+An unavailable/ambiguous correspondence remains unresolved, not zero changes.
+Older saved results lacking correspondence metadata retain qualified legacy
+ordinal labels; never invent a baseline/current mapping for those records.
+
+CF02 Compound edits exercise every actual disclosure consumer
+Test in-frame deletion followed by substitution of the retained downstream
+codon, both strands: two distinct rows even when both legacy ordinals equal2.
+Require both actual working-draft and imported-variant consumers to keep unique
+keys and truthful labels through changed results, paging and owner retirement.
+Preserve exact scientific input/output, phase-disruption and separate-stop
+semantics; adding presentation identity cannot alter the underlying comparison.
+No producer-only pass certifies that the UI retains or explains every row.
+
+OW01 Account lifecycle covers captured imperative writers
+The application singleton requires verified actor authority before durable
+tool-field reads/writes. Auth uncertainty/reentry retires prior setters, writers
+and subscriptions. Returning to the same account/workspace does not revive old
+callbacks. New current callbacks restore only that actor's own retained draft
+and truthful persistence status. Existing permission, source, replay and issued-
+operation recovery guards remain independently mandatory.
+Do not silently adopt ambiguous unowned legacy bytes. Preserve them unchanged
+with an honest unavailable/quarantine status and provide the separately required
+deliberate recovery/export route. Status alone is not full legacy recovery.
+
+OW02 Test adapters obey the real owner contract
+When mounted/source-extraction fixtures seed retained tool fields, explicitly
+activate their declared actor and use the actual epoch-bound writer/hook.
+Retain original no-unauthorized-write assertions; do not switch the production
+singleton back to permissive unowned mode merely to make fixtures pass.
+Generic store backward compatibility is not application account isolation.
+Owner changes without forced test remount, delayed writers, A->B->A, pending
+authentication, storage errors and legacy-byte preservation need controls.
+
+Recorded engineering evidence and limits
+Transcript candidate 5ab2d1c baseline: 3 PASS /8 FAIL,171.7074ms; four edge
+insertions omitted and four retained-stop ordinal comparisons false. Source
+corrections649e8e3/3f4fcc4 use pinned edge neighbors/source-triplet anchors.
+Consumer counterexample c4c669d:0 PASS /4 FAIL,288.3103ms, actual consumers on
+both strands reached duplicate-key assertion (1 unique vs2); later label checks
+were unreached. Presentation correction046fb22 +fixture compatibilitybec091c:
+85 focused PASS/0 FAIL,882.6447ms at that isolated source base. Includes actual
+producer and child controls/pagination/owner guards, not current-root full suite
+or native/biological validation. Earlier source-pin/whole-object fixture failures
+are not additional product counterexamples and remain in the source receipt.
+
+Actor candidate receipt: base42c803c/f3dabb3 actor-store baseline0 PASS/4 FAIL,
+117.7714ms; first3 missing lifecycle capability, fourth unverified persistence.
+Additional mounted saved-status restoration control0 PASS/1 FAIL,166.2196ms,
+followed by reacquire-status correction. Final author-focused11files58 PASS,
+871.769ms. Actual hooks rebind without forced remount; generic compatibility
+and actual application singleton are distinguished. No native cross-account
+email proof/live provider/full legacy recovery is established by that receipt.
+
+These observations come from the retained source receipts under problems/v5
+and their explicit synthetic tests, not participant sessions. No tests or
+scientific executions were performed to author this clarification. Current-root
+integration/full units/build/browser and native Mac/AT remain separate gates.
+Source-version/coordinate correctness, honest unknown states, explicit remote
+execution, input/draft ownership and all v5 performance targets remain unchanged.

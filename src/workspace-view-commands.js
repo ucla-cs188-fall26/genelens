@@ -26,6 +26,7 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
     const v = { ...viewRef.current, ...p };
     if(state.genome==='custom')Object.assign(v,customBounds(v));
     if (readOnlyProject) {
+      if(Object.keys(v).every(key=>Object.is(v[key],viewRef.current[key])))return;
       if (navigationPreviewRef.current) viewDirty.current = true;
       viewRef.current = v; setView(v); return;
     }
@@ -39,6 +40,7 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
         v.center,
       ),
     );
+    if(Object.keys(v).every(key=>Object.is(v[key],viewRef.current[key])))return;
     const sampleTime=Date.now();
     if(!gestureSamples.current.length)gestureSamples.current.push({time:sampleTime-1,center:viewRef.current.center,span:viewRef.current.span,rotation:viewRef.current.rotation});
     viewRef.current = v;

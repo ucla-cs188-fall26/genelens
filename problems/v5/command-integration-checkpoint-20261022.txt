@@ -1,0 +1,48 @@
+V5 committed command integration and continued verification
+
+Studio and command palette now resolve the same actual menu callbacks through
+the registry and committed useWorkspaceCommands adapter. Hook runs before the
+boot early return. Opaque account/workspace/history/session owner and live
+auth, workRef, navigation-generation and committed-history checks reject retired
+invocations. Fixed Undo/Redo/panel/tool/layout and dynamic peer args are retained.
+No scientific Run/Apply is added. executed=true means invocation, not async success.
+Independent UI and source reviews found no blocking ownership defect.
+
+Old reset shared view.layout callback removed; currently explicitly unavailable
+until a local-only named arrangement reset API is integrated. Conventional preset
+now only changes local dock/track presentation. Per-mode tasks, real setting field
+focus, complete availability reasons and minimal Immersive composition remain
+unfinished; this is not complete command/setting parity or native focus proof.
+Root App AST wiring + actual callback controls / menu / mounted hook / view tests:
+28 passed. Build after App wiring but before transcript integration: passed,
+2537 modules, 13.80 seconds. Build is not current full-tree acceptance.
+
+No-op view regression-first: existing20 pass / new1 fail (identical view still
+scheduled work). Bounded Object.is no-op guards now precede publication/timers,
+retaining local presentation handling, source guards and all actual gesture
+samples. 256-sample control now uses 255 real movements plus initial seed,
+not an initial unchanged request. No measured speedup claim.
+
+Second complete unit run: 2781 pass /93 fail /42516.0683 ms, exit1 at
+D:/BioLens-Verification-Archive/audits/v5-second-integration-units-dedd6590eff640128fbc8fb9e9303e09.
+Diagnosis: nineteen fixture files lacked verified actor lifecycle, seeded v1
+bytes as if already actor-owned, or pinned pre-writer panel source. Corrected
+test-only lifecycle/envelopes preserve assertion scope and legacy quarantine
+controls. One intentional contract update rejects a retired A-late setter on
+return to A instead of accepting it. Author focused142 pass, no act warnings.
+Integrated 7e0deb4/f3f3551, including separate transcript bootstrap hunk.
+
+Transcript producer/consumer chain integrated through 8b773d8. Resolved a single
+fixture merge by retaining actor activation/retirement AND new helper imports,
+producer/child pins and explicit baseline/current expectations. Root actual
+working/variant/producer/compound-change focused29 pass,954.0505ms. Biological,
+native UI, strict latency and complete-suite acceptance remain separate.
+
+Storage: new local-layout-reset checkout failed on full C: and Git automatically
+removed its partial directory; branch remains. Root verified old completed
+actor-tool-drafts worktree clean including ignored files, recreated exact
+f3dabb3 at D:/BioLens-Verification-Archive/worktrees/v5-actor-tool-drafts-20261022,
+verified it clean, and removed ONLY the clean original C: copy with non-force
+git worktree remove. About54MB recovered. Original files/history are recoverable
+from that D: copy and Git; no uncommitted data or other worktrees were removed.
+Future worktrees and verification outputs use D:, not additional C: checkouts.

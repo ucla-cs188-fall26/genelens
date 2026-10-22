@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {createWorkspaceMenuCommandHandlers,bindWorkspaceMenuCommands} from '../shared/workspace-menu-commands.js';
+import {dispatchWorkspaceCommand} from '../shared/workspace-command-registry.js';
+const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),{parse}=createRequire(import.meta.url)('@babel/parser'),ast=parse(source,{sourceType:'module',plugins:['jsx']}),declarations=new Map(),elements=[];
+function visit(node){if(!node||typeof node!=='object')return;if(node.type==='VariableDeclarator'&&node.id?.type==='Identifier')declarations.set(node.id.name,node);if(node.type==='JSXOpeningElement')elements.push(node);for(const [key,value]of Object.entries(node))if(key!=='loc'&&value&&typeof value==='object')Array.isArray(value)?value.forEach(visit):visit(value);}visit(ast);
+test('actual App menu and palette share the committed adapter and its owner checks',()=>{
+ const commands=declarations.get('workspaceCommands');assert.equal(commands.init.callee.name,'useWorkspaceCommands');assert.ok(commands.start<source.indexOf('  if (!work)'),'hook is unconditional across boot');
+ const menu=elements.find(node=>node.name.name==='WorkspaceMenubar'),palette=elements.find(node=>node.name.name==='CommandPaletteDialog');
+ assert.ok(menu.attributes.some(node=>node.type==='JSXSpreadAttribute'&&node.argument.name==='boundMenuCommands'));
+ const bindings=Object.fromEntries(palette.attributes.filter(node=>node.type==='JSXAttribute'&&node.value?.expression?.type==='MemberExpression').map(node=>[node.name.name,node.value.expression]));
+ for(const name of ['context','handlers','readContext','readHandlers']){assert.equal(bindings[name].object.name,'workspaceCommands');assert.equal(bindings[name].property.name,name);}
+ const bound=declarations.get('boundMenuCommands').init;assert.equal(bound.callee.name,'bindWorkspaceMenuCommands');assert.equal(bound.arguments[0].object.name,'workspaceCommands');assert.equal(bound.arguments[0].property.name,'invoke');
+});
+test('actual menu callback object preserves exact shared destinations and conventional presentation never writes a document view',()=>{
+ const calls=[],callbacksNode=declarations.get('menuCallbacks').init,callbackSource=source.slice(callbacksNode.start,callbacksNode.end);
+ const environment=new Proxy({},{has:()=>true,get:(_target,name)=>name===Symbol.unscopables?undefined:(...args)=>calls.push([name,...args])});
+ const callbacks=Function('environment',`with(environment){return (${callbackSource});}`)(environment),handlers=createWorkspaceMenuCommandHandlers(callbacks);assert.deepEqual(calls,[]);
+ const context={ownerToken:{},canEdit:true},invoke=(id,...args)=>dispatchWorkspaceCommand(id,{args,expectedOwner:context.ownerToken,readContext:()=>context,readHandlers:()=>handlers}),menu=bindWorkspaceMenuCommands(invoke);
+ menu.onFrame();invoke('view.frame');assert.deepEqual(calls,[['frameOpenedDNA'],['frameOpenedDNA']]);calls.length=0;
+ menu.onUndo(false);invoke('edit.redo');assert.deepEqual(calls,[['undo',false],['undo',true]]);calls.length=0;
+ menu.onActivatePanel('analysis');invoke('protein.open');assert.deepEqual(calls,[['activatePanel','analysis'],['activatePanel','alphafold']]);calls.length=0;
+ menu.onConventional();assert.deepEqual(calls,[['setDockOpen',true],['setPresentation',{tracksOpen:true}]]);
+ assert.equal(handlers['layout.reset-immersive'],undefined,'old shared-view reset is not silently retained');
+});
