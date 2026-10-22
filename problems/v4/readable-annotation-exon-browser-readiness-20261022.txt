@@ -35,3 +35,26 @@ Next authority requires final native source review/integration, actual full
 and selected discovery, fresh pinned preparation and independent preflight,
 one recorded actual execution and independent final integrity/result audit.
 Original deadlines/retries/numerical gates and all failed evidence retained.
+
+Actual full discovery at6266e8c:709 cases,180 files,errors0,process exit0;
+each of the four named files has exactly2 cases. Fresh D TEMP/TMP restored.
+D:/BioLens-Verification-Archive/audits/readable-native-discovery-bb6251944a2a4731b23ae9e7be195557/
+Original discovery.json and stderr.log retained. Discovery does not run tests.
+Later same-title native corrections require fresh preparation discovery/pins.
+
+Native caption sourcec49a682+04307f8 integrated through6266e8c: root complete
+source read and independent review. Uses actual pure DOM bounds readers,
+actual projected8-corner DNA envelope, real stable RAF geometry and admitted
+label/chrome/panel bounds, all33 canonical manager record identities, ordinary
+unchanged camera pose, true toolbar pan and verified blank-space native orbit.
+Independent reviewer added label-vs-actual-panel intersection oracle1536d91,
+integrated8587b48. Existing dense51 adaptation994400e integratedc647a7b;
+root resolved one overlapping count-assertion hunk and verified final file
+diff against author994400e empty. Original named151/24, distinct native Ctrl
+target/exact source ACK and original DNA/record/event guards unchanged.
+Native summary reports50 markers; independent global geometry proof remains
+the mounted real50-sphere assertion, NOT a global native inventory claim.
+
+Additive reviewed profilec0feb9b integrated22fa23f after actual709 discovery.
+Pure controls remain version-scoped; no browser preparation/GO yet. UI author
+is strengthening per-phase collapsed-count/access controls before final pins.
