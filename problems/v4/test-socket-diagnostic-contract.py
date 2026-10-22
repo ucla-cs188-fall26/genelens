@@ -10,6 +10,7 @@ class Tests(unittest.TestCase):
         selected=[{'id':name+str(i),'title':name+str(i),'file':name,'line':i+1}for name,count in contract.COUNTS.items()for i in range(count)]
         base={'serverSocketDiagnostic':'OFF','selectionProfile':'af3-atlas-detail6-v1','settings':copy.deepcopy(contract.SETTINGS),'runtimeCommit':'b'*40,'fullCases':725,'fullFiles':187,'expectedDiscovery':{'fullCases':725,'fullFiles':187,'selectedCases':6,'caseCounts':copy.deepcopy(contract.COUNTS)},'caseFiles':['e2e/'+name for name in contract.COUNTS],'selected':selected}
         plan={'schema':contract.SCHEMA,'baseCapture':'original-base','basePlanSha256':'a'*64,'basePreparationSha256':'c'*64,'runtimeCommit':'b'*40,'captureName':'new-diagnostic','diagnosticOnly':True,'strictAcceptance':False,'acceptance':False,'serverSocketDiagnostic':'ON','originalDiagnostics':'all8OFF','attempts':1,'retries':0,'fullCases':725,'fullFiles':187,'caseCounts':copy.deepcopy(contract.COUNTS),'selected':copy.deepcopy(selected),'toolPins':{'problems/v4/typed.js':{'sha256':'d'*64,'bytes':10}},'capacity':None}
+        plan['toolPins']={name:{'sha256':'d'*64,'bytes':10}for name in contract.REQUIRED_TOOLS};plan['node']={'path':'C:/approved/node.exe','sha256':'e'*64,'bytes':10}
         return plan,base
     def rows(self):
         common={'schema':contract.SOCKET_SCHEMA,'diagnosticOnly':True,'strictAcceptance':False}
@@ -23,7 +24,7 @@ class Tests(unittest.TestCase):
     def test_exact_off_base_and_distinct_on_authority(self):
         plan,base=self.plans();self.assertIs(contract.validate_plan(plan,base,'a'*64),plan);self.assertEqual(base['serverSocketDiagnostic'],'OFF')
     def test_plan_identity_census_mode_retry_title_pin_and_base_negatives(self):
-        for mutate in [lambda p,b:p.update(acceptance=True),lambda p,b:p.update(serverSocketDiagnostic='OFF'),lambda p,b:p.update(retries=1),lambda p,b:p.update(fullCases=724),lambda p,b:p.update(captureName='original-base'),lambda p,b:p['selected'][0].update(title='changed'),lambda p,b:p.update(basePlanSha256='e'*64),lambda p,b:b['settings'].update(trace='off'),lambda p,b:b.update(serverSocketDiagnostic='ON'),lambda p,b:p['toolPins']['problems/v4/typed.js'].update(sha256='bad')]:
+        for mutate in [lambda p,b:p.update(acceptance=True),lambda p,b:p.update(serverSocketDiagnostic='OFF'),lambda p,b:p.update(retries=1),lambda p,b:p.update(fullCases=724),lambda p,b:p.update(captureName='original-base'),lambda p,b:p['selected'][0].update(title='changed'),lambda p,b:p.update(basePlanSha256='e'*64),lambda p,b:b['settings'].update(trace='off'),lambda p,b:b.update(serverSocketDiagnostic='ON'),lambda p,b:p['toolPins']['problems/v4/socket-diagnostic-driver.js'].update(sha256='bad'),lambda p,b:p['toolPins'].pop('problems/v4/socket-diagnostic-driver.js'),lambda p,b:p['node'].update(sha256='bad')]:
             plan,base=self.plans();mutate(plan,base)
             with self.subTest(mutate=mutate),self.assertRaises(ValueError):contract.validate_plan(plan,base,'a'*64)
     def test_capacity_is_explicit_not_inferred_from_retained_bytes(self):

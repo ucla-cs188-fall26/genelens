@@ -8,6 +8,7 @@ COUNTS={'v4-af3-declaration-recovery.spec.js':2,'v4-atlas-gene-recovery.spec.js'
 SETTINGS={'ack':'original default','renderer':'SwiftShader','diagnostics':'all8OFF','retries':0,'trace':'on','port':3114,'viewport':[1440,1000],'deadlines':'original unchanged'}
 PREFIX='[biolens-socket-lifecycle]'
 SOCKET_SCHEMA='biolens-server-socket-lifecycle/1'
+REQUIRED_TOOLS={'problems/v4/'+name for name in ('audit-focused-ui34.py','socket-diagnostic-contract.py','socket-diagnostic-capture.py','socket-diagnostic-driver.js','socket-diagnostic-driver-flow.js','socket-diagnostic-playwright.config.js','native-phase-windows-job.py','private-socket-server-bootstrap.js','private-socket-stop-protocol.js','private-socket-fixture-retention.js')}
 def require(value,label):
     if not value:raise ValueError(label)
 def sha(value):return hashlib.sha256(value).hexdigest()
@@ -21,7 +22,7 @@ def exact_json(raw):
     return json.loads(raw,object_pairs_hook=unique,parse_constant=nonfinite)
 def hex64(value):return isinstance(value,str) and re.fullmatch('[0-9a-f]{64}',value) is not None
 def validate_plan(plan,base_plan,base_sha):
-    keys={'schema','baseCapture','basePlanSha256','basePreparationSha256','runtimeCommit','captureName','diagnosticOnly','strictAcceptance','acceptance','serverSocketDiagnostic','originalDiagnostics','attempts','retries','fullCases','fullFiles','caseCounts','selected','toolPins','capacity'}
+    keys={'schema','baseCapture','basePlanSha256','basePreparationSha256','runtimeCommit','captureName','diagnosticOnly','strictAcceptance','acceptance','serverSocketDiagnostic','originalDiagnostics','attempts','retries','fullCases','fullFiles','caseCounts','selected','toolPins','capacity','node'}
     require(type(plan)is dict and set(plan)==keys,'Typed plan shape changed')
     require(plan['schema']==SCHEMA and plan['diagnosticOnly']is True and plan['strictAcceptance']is False and plan['acceptance']is False,'Not diagnostic-only authority')
     require(plan['serverSocketDiagnostic']=='ON' and plan['originalDiagnostics']=='all8OFF' and type(plan['attempts'])is int and plan['attempts']==1 and type(plan['retries'])is int and plan['retries']==0,'Diagnostic mode/attempt changed')
@@ -40,9 +41,10 @@ def validate_plan(plan,base_plan,base_sha):
     require(counts==COUNTS,'Whole-file counts changed')
     for name in ('baseCapture','captureName'):require(isinstance(plan[name],str) and re.fullmatch('[A-Za-z0-9][A-Za-z0-9._-]{0,120}',plan[name])is not None and '..'not in plan[name],'Unsafe capture name')
     require(plan['baseCapture']!=plan['captureName'],'Base capture must remain immutable')
-    pins=plan['toolPins'];require(type(pins)is dict and 1<=len(pins)<=32,'Invalid typed tool inventory')
+    pins=plan['toolPins'];require(type(pins)is dict and set(pins)==REQUIRED_TOOLS,'Exact typed tool inventory required')
     for name,pin in pins.items():require(isinstance(name,str) and name.startswith('problems/v4/') and '\\'not in name and '..'not in name.split('/') and type(pin)is dict and set(pin)=={'sha256','bytes'} and hex64(pin['sha256']) and type(pin['bytes'])is int and 0<pin['bytes']<=1048576,'Invalid typed tool pin')
     require(plan['capacity']is None or type(plan['capacity'])is dict,'Invalid capacity declaration')
+    node=plan['node'];require(type(node)is dict and set(node)=={'path','sha256','bytes'} and isinstance(node['path'],str) and node['path'] and hex64(node['sha256']) and type(node['bytes'])is int and 0<node['bytes']<=268435456,'Explicit pinned Node binary required')
     return plan
 def capacity_admitted(capacity,free_bytes):
     require(type(capacity)is dict and set(capacity)=={'approvedArchive','minimumFreeBytes','unknownPeakAcknowledged','priorRetainedBytes','priorRoundedUpperBytes','priorSnapshotBytes'},'Explicit capacity authority required')
