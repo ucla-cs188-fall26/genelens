@@ -1,0 +1,48 @@
+V5 Models3 / Protein3 task-specific destination focus
+
+Integration API (root App wiring deliberately excluded)
+ScientificToolDrawer accepts optional destinationRequest={id,token,isCurrent}.
+id is models.pretrained/train/generate or protein.existing/similarity/predict.
+token MUST be a fresh opaque object/function per deliberate command invocation.
+isCurrent is a synchronous boolean guard for the captured root auth lifetime,
+workspace/load generation/history/command intent. Root must retire/clear the
+request on close or newer intent; remounting a completely new Drawer must not
+reuse an old still-admitted request. No action is inferred from the task id.
+
+Drawer commits a local owner scope including key, actor, workspace and history.
+Lazy-loaded panels register the actual existing task fields and corresponding
+focusable headings, without copying values or invoking handlers. Parent layout
+admission precedes child passive focus; one token gets at most one attempt.
+Same-scope effect replay may finish a still-pending request. Consumed/canceled
+tokens cannot rearm; a token cannot migrate to another committed scope.
+
+During lazy wait, trusted pointer/key intent or focusin to a different target
+cancels the request. Only the original committed activeElement/restoration
+target is ignored; the bridge consumes before its own native focus. Disabled
+fields use only their matching heading. Missing/disconnected/throwing targets
+are not retried. Listeners retire on completion, interruption or cleanup.
+There is no polling, timer, scientific callback or provider consent change.
+
+Verification (author-run focused Node, authorized)
+Test-only f14eb73 initial new-helper contract: 0 passed /4 failed,73.8136ms,
+missing new module. This is NOT an existing-product red counterexample.
+First successor 3 passed /1 failed,73.9198ms: fake event omitted event.type;
+fixture corrected to carry actual event type (no product inference).
+node --test tests/scientific-destination-focus.test.js tests/scientific-destination-fields-mounted.test.js
+14 passed /0 failed,378.9305ms before final no-retry token-placement cleanup.
+Final result recorded by follow-up verification.
+
+Mounted fixtures compile the exact six source field/heading JSX fragments and
+the exact panel hook declaration; real destination context/hooks run under a
+controlled React/R3F native-host adapter and controlled lazy resolution. All
+six existing field values remain unchanged; no field/scientific callback runs.
+Also covers disabled pretrained fallback, interruption and controlled StrictMode.
+Pure controls cover request identity, owner/ABA/retirement, default OFF, same-scope
+effect replay, detached/throwing native focus and listener retirement.
+
+Limits
+Not whole TrainingPanel/AlphaFoldPanel execution, real browser focus/scroll,
+platform popup/IME/assistive-tech behavior, native StrictMode lifecycle proof,
+full root App integration, build/full-suite or scientific/provider acceptance.
+No App edits, remote jobs, browser, server, builds or full suite were run.
+Worktree uses a node_modules junction to the existing dependencies; no copies.

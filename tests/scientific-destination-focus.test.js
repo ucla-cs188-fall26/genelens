@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 const load=()=>import('../shared/scientific-destination-focus.js');
-function documentFixture(){const listeners=new Map(),invoker={name:'invoker'};return {activeElement:invoker,addEventListener(type,fn){listeners.set(type,fn);},removeEventListener(type,fn){if(listeners.get(type)===fn)listeners.delete(type);},emit(type,target={},isTrusted=true){listeners.get(type)?.({target,isTrusted});},get listenerCount(){return listeners.size;}};}
+function documentFixture(){const listeners=new Map(),invoker={name:'invoker'};return {activeElement:invoker,addEventListener(type,fn){listeners.set(type,fn);},removeEventListener(type,fn){if(listeners.get(type)===fn)listeners.delete(type);},emit(type,target={},isTrusted=true){listeners.get(type)?.({type,target,isTrusted});},get listenerCount(){return listeners.size;}};}
 function field(disabled=false){return {disabled,isConnected:true,calls:0,focus(){this.calls++;}};}
 test('focus is one-shot and waits for the exact lazy task and committed scope',async()=>{
  const {createScientificDestinationFocus}=await load(),controller=createScientificDestinationFocus(),document=documentFixture(),scope={},target=field(),heading=field(),request={id:'models.train',token:{},isCurrent:()=>true};
@@ -9,6 +9,7 @@ test('focus is one-shot and waits for the exact lazy task and committed scope',a
  assert.equal(controller.focus({},request.id,target,heading),false);assert.equal(controller.focus(scope,'models.generate',target,heading),false);assert.equal(target.calls,0);
  assert.equal(controller.focus(scope,request.id,target,heading),true);assert.equal(target.calls,1);assert.equal(document.listenerCount,0);
  assert.equal(controller.focus(scope,request.id,target,heading),false);release();assert.equal(target.calls,1);
+ controller.begin({request:{...request},scope,panel:'training',document});assert.equal(document.listenerCount,0,'parent rerender must not rearm an already consumed token');
 });
 test('new user intent cancels lazy focus but original restoration and synthetic events do not',async()=>{
  const {createScientificDestinationFocus}=await load();
@@ -32,4 +33,11 @@ test('disabled control focuses only its matching heading and default-off does no
  controller.begin({scope,panel:'training',document,request:null});assert.equal(document.listenerCount,0);
  controller.begin({scope,panel:'training',document,request:{id:'models.generate',token:{},isCurrent:()=>true}});assert.equal(controller.focus(scope,'models.generate',target,heading),true);assert.equal(target.calls,0);assert.equal(heading.calls,1);
  controller.begin({scope,panel:'training',document,request:{id:'models.generate',token:{},isCurrent:()=>{throw Error('retired');}}});assert.equal(document.listenerCount,0);
+});
+test('same-scope effect replay can finish pending focus; a throwing or detached native target is not retried',async()=>{
+ const {createScientificDestinationFocus}=await load(),document=documentFixture(),controller=createScientificDestinationFocus(),scope={},request={id:'protein.existing',token:{},isCurrent:()=>true},target=field();
+ const release=controller.begin({scope,panel:'alphafold',document,request});release();controller.begin({scope,panel:'alphafold',document,request});assert.equal(controller.focus(scope,request.id,target,field()),true);assert.equal(target.calls,1);
+ const thrown={...request,token:{}};controller.begin({scope,panel:'alphafold',document,request:thrown});assert.equal(controller.focus(scope,request.id,{isConnected:true,focus(){throw Error('native focus unavailable');}},field()),false);assert.equal(document.listenerCount,0);
+ controller.begin({scope,panel:'alphafold',document,request:thrown});assert.equal(document.listenerCount,0);
+ controller.begin({scope,panel:'alphafold',document,request:{...request,token:{}}});assert.equal(controller.focus(scope,request.id,{...target,isConnected:false},field()),false);assert.equal(document.listenerCount,0);
 });

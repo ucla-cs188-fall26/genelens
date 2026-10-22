@@ -25,6 +25,7 @@ import GenerationRecoveryQuarantines from './GenerationRecoveryQuarantines.jsx';
 import {refreshGenerationHistory} from '../shared/generation-history-monitor.js';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
+import {useScientificDestination} from './scientific-destination-context.js';
 import {readGenerationSubmission,readGenerationSubmissions,saveGenerationSubmission,prepareGenerationSubmission,executeGenerationSubmission,generationSubmissionRaw,reauthorizePreparedGeneration,archiveGenerationSubmission,quarantineGenerationRecovery,inspectGenerationRun} from '../shared/generation-submission.js';
 const metricText=(value,digits)=>Number.isFinite(value)?value.toFixed(digits):'Unavailable';
 const countText=value=>Number.isSafeInteger(value)&&value>=0?value.toLocaleString():'Unavailable';
@@ -34,6 +35,7 @@ function trainingLossPoints(losses){
   return losses.map((loss,index)=>`${10+(index/Math.max(1,losses.length-1))*340},${80-(loss/maximum)*70}`).join(' ');
 }
 export default function TrainingPanel({ work, userId, onError, onCreate, readOnly = false, mutationsAllowed = true, replaySnapshot = null }) {
+  const destinations={pretrained:useScientificDestination('models.pretrained'),train:useScientificDestination('models.train'),generate:useScientificDestination('models.generate')};
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(work.id,!mutationBlocked);
   const field = (key, value) => useWorkspaceField(work.id, 'training'+(readOnly?':replay:'+replaySnapshot?.key:''), key, value);
@@ -222,14 +224,14 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         independent validation set for your intended task.
       </p>
       {readOnly ? <p role="status">{storedPretrained.length?'Only pretrained results recorded in this historical snapshot are shown below.':'No recorded pretrained result in this snapshot; legacy panel-only conversations are unavailable.'} No current conversation is shown or executed in replay.</p> : <section className="studio-input pretrained-playground" aria-label="Pretrained model playground">
-        <h3>Pretrained model playground · no training required</h3>
+        <h3 ref={destinations.pretrained.headingRef} tabIndex={-1} data-scientific-destination="models.pretrained">Pretrained model playground · no training required</h3>
         <p>Run the original pretrained weights locally on the server. Chat uses SmolLM2-135M-Instruct; base completion uses SmolLM2-135M. These are small language models, not DNA design validators.</p>
         <label className="field-label" htmlFor="pretrained-mode">Pretrained mode</label>
         <select id="pretrained-mode" value={pretrainedMode} disabled={pretrainedBusy} onChange={event => { pretrainedInputIntent();setPretrainedMode(event.target.value); setPretrainedResult(null); setPretrainedMessages([]); }}>
           <option value="chat">Pretrained chat · SmolLM2-135M-Instruct</option><option value="base">Base text completion · SmolLM2-135M</option>
         </select>
         <label className="field-label" htmlFor="pretrained-prompt">Pretrained model prompt</label>
-        <textarea id="pretrained-prompt" aria-label="Pretrained model prompt" rows={4} maxLength={12000} value={pretrainedPrompt} disabled={pretrainedBusy || readOnly} onChange={event => {pretrainedInputIntent();setPretrainedPrompt(event.target.value);}} />
+        <textarea ref={destinations.pretrained.fieldRef} id="pretrained-prompt" aria-label="Pretrained model prompt" rows={4} maxLength={12000} value={pretrainedPrompt} disabled={pretrainedBusy || readOnly} onChange={event => {pretrainedInputIntent();setPretrainedPrompt(event.target.value);}} />
         <button type="button" disabled={mutationBlocked || busy || active || pretrainedBusy || !pretrainedPrompt.trim() || (pretrainedMode === "chat" && pretrainedMessages.length > 16)} onClick={runPretrained}>{pretrainedBusy ? "Loading / generating pretrained response…" : "Run pretrained model"}</button>
         {pretrainedMode === "chat" && pretrainedMessages.length > 0 && <><button type="button" disabled={pretrainedBusy} onClick={() => { pretrainedInputIntent();setPretrainedMessages([]); setPretrainedResult(null); }}>Clear pretrained conversation</button>
           <small>{pretrainedMessages.length / 2} turns in the local conversation draft. Successful runs are recorded separately with their exact input history; clearing this draft does not delete recorded runs.</small></>}
@@ -242,7 +244,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
       <div className="studio-grid">
         <div className="studio-input">
           <div className="panel-header">
-            <h3>Train a model</h3>
+            <h3 ref={destinations.train.headingRef} tabIndex={-1} data-scientific-destination="models.train">Train a model</h3>
             <button
               disabled={readOnly && historical.config===null}
               onClick={() => download("function-dna-dataset.json", config)}
@@ -274,6 +276,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           <label><input type="checkbox" checked={trainingConsent} onChange={event=>setTrainingConsent(event.target.checked)} /> Authorize bounded local training compute for this exact dataset.</label>
           <ComputationPolicyControls workspaceId={work.id} action="training" provider="local-training" input={parsedTrainingConfig} readOnly={readOnly} mutationsAllowed={mutationsAllowed} consentGranted={trainingConsent && Boolean(parsedTrainingConfig)} onAuthorization={setAuthorization} onError={onError} />
           <textarea
+            ref={destinations.train.fieldRef}
             id="training-config"
             className="json-editor"
             spellCheck="false"
@@ -454,7 +457,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         </section>}
         <GenerationRecoveryQuarantines workspaceId={work.id} userId={userId} readOnly={readOnly}/>
         <div className="panel-header">
-          <h2>Generate a DNA candidate</h2>
+          <h2 ref={destinations.generate.headingRef} tabIndex={-1} data-scientific-destination="models.generate">Generate a DNA candidate</h2>
           <Dna size={20} />
         </div>
         <label className="field-label">Trained model</label>
@@ -476,6 +479,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         </select>
         <label className="field-label">Desired function</label>
         <textarea
+          ref={destinations.generate.fieldRef}
           aria-label="Desired function"
           className="dna-input"
           style={{ fontFamily: "inherit" }}

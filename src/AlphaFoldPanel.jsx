@@ -15,8 +15,10 @@ import {useScopedFileImport} from './use-scoped-file-import.js';
 import {captureStructureQuery,historicalStructureCorrespondences,selectHistoricalStructure} from '../shared/structure-observation.js';
 import {archiveSupplement} from '../shared/archive-format.js';
 import {validateAF3ProviderInput} from '../shared/alphafold-provider-capabilities.js';
+import {useScientificDestination} from './scientific-destination-context.js';
 
 export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, onError, onCreate, proteinContext = null, structureEnabled = false, replaySnapshot = null }) {
+  const destinations={existing:useScientificDestination('protein.existing'),similarity:useScientificDestination('protein.similarity'),predict:useScientificDestination('protein.predict')};
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(work.id,!mutationBlocked);
   if(readOnly)proteinContext=null; // Never reinterpret old evidence with a live transcript result.
@@ -161,9 +163,9 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     {readOnly && <p role="status">Historical observations only. Live lookup, submission, policy activation and status polling are disabled. {validReplayCutoff(replaySnapshot)?`Cutoff: revision ${replaySnapshot.revision}, ${new Date(replaySnapshot.at).toISOString()}.`:'Historical cutoff unavailable.'} Equal-millisecond observations are excluded because event ordering is unavailable. {!jobs.length&&!searchJobs.length&&'No eligible stored provider snapshot; legacy or pruned history is unavailable, not reconstructed from current jobs.'} {!evidence.length&&'No structure evidence recorded before this cutoff.'}</p>}
     {!readOnly&&monitored.error && <p role="status">Job monitoring {monitored.status}: {monitored.error} <button onClick={() => workspaceJobs.refresh(work.id)}>Resume status refresh</button></p>}
     <div className="studio-grid"><div className="studio-input">
-      <h3>Existing protein structures</h3>
+      <h3 ref={destinations.existing.headingRef} tabIndex={-1} data-scientific-destination="protein.existing">Existing protein structures</h3>
       <label className="field-label" htmlFor="af-accession">UniProt accession</label>
-      <input id="af-accession" value={accession} onChange={e => changeAccession(e.target.value)} />
+      <input ref={destinations.existing.fieldRef} id="af-accession" value={accession} onChange={e => changeAccession(e.target.value)} />
       {proteinContext && <p role="status">Annotated protein context: {proteinContext.status}. {proteinContext.verifiedAccession !== true && 'No verified protein accession; a transcript or gene name is not enough for accession lookup.'}</p>}
       {proteinContext&&<p role="status">{preparedProtein.reason}</p>}
       {proteinContext?.verifiedAccession&&<p>Accession {proteinContext.accession} · {proteinContext.accessionProvenance?.source} · {proteinContext.accessionProvenance?.verification}. Context: {proteinContext.origin?.genome}/{proteinContext.origin?.chrom}, transcript {proteinContext.origin?.transcriptId}.</p>}
@@ -178,10 +180,10 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
         {record.uniprotSequence && <button onClick={() => { setProtein(record.uniprotSequence); }}>Use protein for similarity search</button>}
       </article>) : <p>{readOnly?'No eligible historical structure observation.':'No database prediction found for this accession.'}</p>)}
       {!readOnly&&<SavedStructureEvidence evidence={evidence} correspondences={correspondences}/>}
-      <h3>Protein similarity search</h3>
+      <h3 ref={destinations.similarity.headingRef} tabIndex={-1} data-scientific-destination="protein.similarity">Protein similarity search</h3>
       <p>BLASTP against UniProtKB/Swiss-Prot. A similar protein is not necessarily an identical structure or function, and may not have an AlphaFold entry.</p>
       <label className="field-label" htmlFor="af-protein">Protein sequence / single-record FASTA</label>
-      <textarea id="af-protein" className="json-editor" value={protein} onChange={e => setProtein(e.target.value)} />
+      <textarea ref={destinations.similarity.fieldRef} id="af-protein" className="json-editor" value={protein} onChange={e => setProtein(e.target.value)} />
       <label className="field-label" htmlFor="af-email">Email required by EMBL-EBI</label>
       <input id="af-email" type="email" value={email} onChange={e => setEmail(e.target.value)} />
       <label><input type="checkbox" checked={searchConsent} onChange={e => setSearchConsent(e.target.checked)} /> Send this protein sequence and email to EMBL-EBI for BLAST.</label>
@@ -208,12 +210,12 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
         {job.resultTruncated && <p>Stored report truncated to 100,000 characters.</p>}
       </article>)}
     </div><div className="studio-output">
-      <h3>New AlphaFold3 input</h3>
+      <h3 ref={destinations.predict.headingRef} tabIndex={-1} data-scientific-destination="protein.predict">New AlphaFold3 input</h3>
       <label className="field-label" htmlFor="af-name">Job name</label><input id="af-name" value={name} onChange={e => setName(e.target.value)} />
       <label className="field-label" htmlFor="af-type">Main chain type</label>
       <select id="af-type" value={type} onChange={e => {importSequence.invalidate();setSequenceLinked(false);setType(e.target.value);}}><option value="dna">DNA</option><option value="protein">Protein</option><option value="rna">RNA</option></select>
       <label className="field-label" htmlFor="af-sequence">Sequence / single-record FASTA</label>
-      <textarea id="af-sequence" className="json-editor" value={sequence} onChange={e => { importSequence.invalidate();setSequenceLinked(false); setSequence(e.target.value); }} />
+      <textarea ref={destinations.predict.fieldRef} id="af-sequence" className="json-editor" value={sequence} onChange={e => { importSequence.invalidate();setSequenceLinked(false); setSequence(e.target.value); }} />
       <p role="status">Sequence: {sequenceLinked ? (type === 'dna' ? 'linked to current working DNA' : sequence ? 'linked to annotated translated protein; not an inferred reference structure identity' : 'annotated protein unavailable or incomplete; choose a valid interpretation') : 'user-supplied; retained when browsing or editing'}.</p>
       <div className="button-row"><button onClick={() => { importSequence.invalidate();setType("dna"); setSequenceLinked('dna'); setSequence(work.state.sequence); }}>Use current edited DNA</button>
         <label>Upload FASTA / text <input type="file" disabled={readOnly} accept=".fa,.fasta,.fna,.faa,.txt" onChange={importSequence} /></label></div>
