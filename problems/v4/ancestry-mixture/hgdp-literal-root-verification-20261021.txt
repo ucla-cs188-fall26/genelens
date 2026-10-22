@@ -1,0 +1,30 @@
+HGDP literal first-record evidence: root verification, 21 October 2026
+
+Scope: synthetic retention fidelity only, not dataset admission, quality
+assessment, donor identity, assembly verification, fitting or ancestry accuracy.
+
+Original test-only baseline 23108366dd6de0958172e14d29d07f2911e74ffa:
+four new methods failed with six missing-field KeyErrors; original eleven
+methods passed. Retained evidence:
+D:/BioLens-Verification-Archive/audits/hgdp-literal-baseline-caf695849af848b5a5bef4db9af2c5c5/
+
+Unsafe intermediate 2cee67c93f9229a3a5b133860807b78a72a588fd was NEVER
+executed or integrated. Source review found FORMAT-key by requested-sample
+object amplification despite bounded input. Compact successor replaces that
+cross-product with shared ordered keys and only provided positional values.
+
+Frozen compact source fa8aa7b415dbbc1ec1b78eded1038fd2d20cebc9:
+root read full parser and both synthetic test files; independent source
+review found no blocker. Five new methods PASS in 0.068 seconds; original
+eleven PASS in 0.238 seconds, both Python exit 0. Includes 10,000 declared
+keys and 1,000 requested short cells retaining only 1,000 provided values.
+D:/BioLens-Verification-Archive/audits/hgdp-literal-compact-1a7787bcd2a74b14a214715233501c61/
+Logs: literal.log and existing.log. PowerShell retained stderr wrappers;
+Python reported OK and both actual process exit codes were zero.
+
+Explicit root .venv Python used -I -S -B. Fresh D TEMP/TMP were restored
+in finally. Checkout HEAD matched frozen commit and tracked diff was empty.
+No real dataset was opened/downloaded; no acquisition or fitting ran.
+The source remains isolated pending final lookup-negative controls and
+integration review. Existing GT dictionaries, validation and scientific
+eligibility flags are unchanged. This is not v4 ancestry acceptance.
