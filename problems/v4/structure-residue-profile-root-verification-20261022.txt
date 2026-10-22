@@ -1,0 +1,24 @@
+Structure residue native profile -- prospective source checkpoint
+22 October 2026
+
+Additive structure-residue2-v1 selects exactly the WHOLE new file
+e2e/v4-structure-residue-inventory.spec.js, two cases Studio/Immersive.
+Prospective complete discovery711 cases/181 files. Actual discovery must match
+before any GO; these are not yet observed discovery results.
+Historical transcript-context2-v1 and readable-annotation-exon8-v1 remain709/180;
+all older profiles unchanged. Mandatory source/plan pin and independent auditor
+scope validation include the new profile. No retry/deadline/trace/diagnostic/
+performance threshold or audit-cap changes.
+
+Pure root executions using fresh D TEMP/TMP restored in finally:
+647 PowerShell checks PASS, EXIT0;33 Python tests PASS,0.167s,EXIT0.
+D:/BioLens-Verification-Archive/audits/residue-profile-pure-187c542a02014e0ba5a223ac9de68e71/
+Files powershell.log and python.log. Python unittest stderr is recorded by
+PowerShell as NativeCommandError text even with actual processEXIT0; original
+log retained, not suppressed or interpreted as browser verification.
+
+Mutation tests reject changed whole-file counts/paths/census, wrong profiles,
+missing/mismatched plan pins, retries/diagnostics, source pins and case identity.
+No capture/discovery/browser/provider execution occurred in these pure checks.
+New native test source is separately authored and still needs root review.
+No native keyboard/actionability, full-suite/scientific/provider acceptance.

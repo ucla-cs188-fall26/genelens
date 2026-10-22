@@ -133,6 +133,7 @@ PROFILES['exon-overflow2-v1'] = (705, 178, {'v4-exon-overflow.spec.js': 2})
 PROFILES['annotation-exon4-v1'] = (705, 178, {'v4-dense-scene-annotations.spec.js': 2, 'v4-exon-overflow.spec.js': 2})
 PROFILES['readable-annotation-exon8-v1'] = (709, 180, {'v4-dense-scene-annotations.spec.js': 2, 'v4-exon-overflow.spec.js': 2, 'v4-annotation-caption-density.spec.js': 2, 'v4-exon-overflow-scroll.spec.js': 2})
 PROFILES['transcript-context2-v1'] = (709, 180, {'v4-exon-overflow.spec.js': 2})
+PROFILES['structure-residue2-v1'] = (711, 181, {'v4-structure-residue-inventory.spec.js': 2})
 
 PROFILES['viewport-note82-v1'] = (699, 175, {
     **PROFILES['af-intent73-v1'][2],
