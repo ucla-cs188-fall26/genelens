@@ -1,0 +1,30 @@
+Phase-only attribution readiness | 21 October 2026 | NOT acceptance
+
+Reason: quiet267 first-key excess lies after keydown handler; this does not
+isolate later beforeinput/input/default action versus presentation scheduling.
+Existing unchanged phase-only original40 records eight capture/bubble trusted
+input listeners, operation/event IDs, actual durability/codec/publication and
+render stages. No new fixture, production hook or measurement workload needed.
+Source reviewer confirmed these boundaries answer a concrete attribution gap.
+
+Same clean frozen2678323/default build/17asset inventory as quiet readiness;
+functional native2 and strict failed40 retain separate evidence scopes.
+New typed metadata publisher23125 TERMINAL0 metadataOnlytrue/no browser/no
+execution authority, fresh D TEMP/TMP restored. Root read actual full plan:
+D:/BioLens-Verification-Archive/audits/tooltip-phase-metadata-228b5de7a047492797f6357237499458/publisher.log
+D:/BioLens-Verification-Archive/native-phase-2678323-authority-inputs-v1/plan.json
+PlanSHAfca9bc6fd48df4c3b207901d5d04ede41a836bd9fdb229e3492896604c5b99e6.
+InventorySHAc14cdf7cf5269a5b0868540a6fb9cce3545358a464dd20d3bffc169bb86a3627.
+Explicit phase-only-diagnostic-not-acceptance schema; original40/701176,
+original fixture/strict gate/launcher closure preserved; all other diagnostics
+off. This is not a fresh quiet trial or permission to retry failed quiet267.
+
+Original preparation38071 active at this entry. Before diagnostic GO: actual
+successful preparation, independent full prepared integrity/mode/dependency/
+manifest/owned cleanup checks and explicit all-running-agent quiet holds.
+Keep first1000/type cap/no reset and validator unchanged. Prior ee70phase
+render1040 attempted/40dropped rejected capture remains intact; new capture
+may also reject. Missing records are not zero work, and no cap increase,
+filtering, selective replay or unchanged-source reroll may force completeness.
+Even a complete instrumented result cannot establish quiet latency, GPU cost,
+exclusive component CPU or end-state v4 acceptance.
