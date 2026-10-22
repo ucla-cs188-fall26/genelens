@@ -26,3 +26,32 @@ No production edits, runtime, tests, browser, network or scientific execution
 performed by author. Root owns first execution and classification of red
 assertions versus harness failures. Original requirements/gates unchanged;
 no new specification version or performance/acceptance claim.
+
+Qualified root execution receipts (author ran nothing):
+1. Exact 3a11f54 initial baseline: 0 PASS / 3 FAIL, 590.8402 ms.
+   audits/research-artifact-read-baseline-1c223936370443449b5a30e0619214ed/test.log
+   Reached missing pending copy, blank settled-empty state and actor ABA
+   request count 1 vs 3. Later retry/failure/unmount assertions not reached.
+2. Exact b31ce53 extended baseline on dd72074/edd3b80 core:
+   5 PASS / 2 FAIL, 639.8811 ms.
+   audits/research-catalog-extended-baseline-d81677f016ec4da0bd3b0805b0ce726d/test.log
+   Original three plus payload/module-empty and replay/workspace controls
+   passed. Actual postrun onRecord count1/refresh-start reached, then failed
+   busy true vs false; later export/failure/retry checks were not reached.
+   Cancellation failed on absent owned signal. No solver/network was run by
+   this controlled fixture; one explicit run uses a SIMULATED API response.
+
+Production checkpoints: dd72074 owned catalog; edd3b80 preserves auxiliary
+GET availability during replay with current-not-historical qualifier;
+a2d68f0 makes postrun refresh nonblocking and aborts retired owned reads
+after revoking attempt identity. Root read each production delta before
+successor test changes. No scientific enumeration, policies, thresholds,
+submission authority or saved result schema changed.
+
+Final unrun checkpoint now has eight cases. Added same-owner pending mount
+superseded by postrun, active retry signal, and ignored-abort late success
+cannot overwrite newer ready-empty state. Existing seven assertions remain.
+Earlier paragraph describing initial-three coverage is historical scope,
+not a claim these additional controls remain absent. Root must execute
+the successor before any passing/acceptance assertion. No full browser,
+provider, solver, patient evidence, performance or human usability proof.

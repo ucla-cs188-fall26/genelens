@@ -75,3 +75,11 @@ test('owned catalog signals abort on owner replacement and unmount while late ab
  const aborted=Object.assign(Error('retired auxiliary abort'),{name:'AbortError'});await f.settle(0,aborted,true);assert.deepEqual(f.errors,[]);assert.match(f.text(),/Loading.*artifact/i);
  await f.unmount();assert.equal(f.reads[1].signal.aborted,true);await f.settle(1,aborted,true);assert.deepEqual(f.errors,[]);assert.ok(f.calls.every(c=>c.body===undefined));
 }));
+test('same-owner postrun refresh supersedes pending mount and current retry remains authoritative',()=>mounted(async f=>{
+ const result={method:'SIMULATED control; no scientific engine execution',feasible:true,metrics:{fixture:2}};
+ await f.enableRun(result);const mount=f.reads.length-1;assert.equal(f.reads[mount].signal.aborted,false);
+ let completion;await act(async()=>{completion=f.find(n=>n.props.className==='primary run-solver').props.onClick();await f.recorded;await Promise.resolve();});await act(async()=>{await completion;});
+ const refresh=mount+1;assert.equal(f.reads.length,refresh+1);assert.equal(f.reads[mount].signal.aborted,true,'same owner scientific completion retires its pending mount read');assert.equal(f.reads[refresh].signal.aborted,false);
+ await f.settle(refresh,Error('current refresh failed'),true);const retry=f.button('Retry artifact catalog');assert.ok(retry);await act(async()=>{retry.props.onClick();retry.props.onClick();});assert.equal(f.reads.length,refresh+2);assert.equal(f.reads[refresh].signal.aborted,true);assert.equal(f.reads[refresh+1].signal.aborted,false,'current recovery GET is not aborted by retired cleanup');
+ await f.settle(refresh+1,[]);assert.match(f.text(),/No published artifacts are available in this catalog/);await f.settle(mount,published());assert.doesNotMatch(f.text(),/cumulative-evidence-review-v2/,'transport ignoring abort cannot overwrite newer ready inventory');assert.match(f.text(),/No published artifacts are available in this catalog/);assert.deepEqual(f.errors,[]);assert.equal(f.records.length,1);assert.equal(f.calls.filter(c=>c.body!==undefined).length,1);
+}));
