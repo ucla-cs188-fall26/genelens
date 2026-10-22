@@ -35,7 +35,8 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
    if(prefix.length!==evidence.baselineRevision||prefix.some((event,index)=>!event||!event.id||event.revision!==index+1))throw Error('Original acknowledged prefix requires recovery.');
    const source=undoSource(replay(value.initial,prefix,evidence.baselineRevision));
    const payload={schema:UNDO_INTENT_SCHEMA,mode:redo?'redo':'undo',targetOperationIds:evidence.targetOperationIds,transactionId:evidence.transactionId??null,baselineRevision:evidence.baselineRevision,source,display:evidence.display};
-   const existing=journal.list(value).find(entry=>entry.request.type===payload.mode&&canonicalInput(entry.request.payload)===canonicalInput(payload));
+   const targetIdentity=intent=>({schema:intent.schema,mode:intent.mode,targetOperationIds:intent.targetOperationIds,transactionId:intent.transactionId,baselineRevision:intent.baselineRevision,source:intent.source});
+   const existing=journal.list(value).find(entry=>entry.request.type===payload.mode&&canonicalInput(targetIdentity(entry.request.payload))===canonicalInput(targetIdentity(payload)));
    const retained=existing||journal.enqueue({workspaceId:value.workspaceId,userId:value.userId,id:makeId(),revision:evidence.baselineRevision,type:payload.mode,payload});
    const count=(presses.get(retained.request.id)||0)+1;presses.set(retained.request.id,count);
    return publish({status:'waiting-for-target',id:retained.request.id,count,message:`Undo requested${count>1?` (${count} presses coalesced)`:''}; waiting for original edit acknowledgment and reconciliation.`});
