@@ -1,0 +1,87 @@
+RETAINED267 -- LITERAL INPUT LATENCY LINKS, NOT PHYSICAL PRESENTATION PROOF
+22 October2026. Additive to timeline-267-lifecycle-source-audit-20261022.txt.
+Same pinned report/trace/validation and40-operation admitted capture; no rerun,
+new capture, analyzer script, emitter-source retry or acceptance promotion.
+
+Raw full args expose stronger links than the inventory identifier allowlist.
+PowerShell ConvertFrom-Json retained the signed64-bit IDs below as integers;
+do not round-trip them through JavaScript Number (absolute values exceed2^53).
+Both stage names and component timestamps below are literal browser fields,
+not independently verified exact-version implementation or hardware timings.
+
+For first/next keyboard input in each layout, raw InputLatency::KeyDown b:
+  pid2688/tid40708; cat benchmark,latencyInfo,rail,input.scrolling;
+  id0x3a REUSED across allfour (not a unique per-input identity).
+It carries args.chrome_latency_info.trace_id and component_info.
+Raw EventLatency b:
+  pid4056/tid31296; cat cc,benchmark,input,input.scrolling;
+  id2.local0x2a REUSED across allfour (likewise not a unique input identity).
+Its args.event_latency.event_latency_id equals the first record's trace_id.
+Allfour contain is_coalesced=false and event_type=KEY_PRESSED.
+
+Exact raw indices and cross-process IDs
+  Studio first71336 ->71339: -3344828189850441613
+  Studio next71702 ->71705: -3344828189850441555
+  Immersive first78681 ->78684: -3344828189850440606
+  Immersive next79152 ->79155: -3344828189850440611
+These are explicit equal identifiers, NOT nearest-timestamp associations.
+They qualify the earlier note's input-link gap: a literal cross-process
+input-latency association EXISTS. They do not yet prove every40operation,
+unique begin/end lifecycle pairing, or exact edit-content inclusion in a frame.
+
+Raw component time_us fields (all values are integers, no inferred clock shift)
+Column order:
+  ORIGINAL / BEGIN_RWH / RENDERER_MAIN / RENDERING_SCHEDULED_MAIN /
+  RENDERER_SWAP / DISPLAY_COMPOSITOR_RECEIVED_FRAME / GPU_SWAP_BUFFER / FRAME_SWAP
+Studio first:
+  175128317764 /175128319193 /175128320984 /175128321974 /
+  175128386807 /175128387174 /175128416916 /175128416917
+Studio next:
+  175128600105 /175128600144 /175128600240 /175128600761 /
+  175128616436 /175128616934 /175128623987 /175128623988
+Immersive first:
+  175132228160 /175132228244 /175132228450 /175132231207 /
+  175132245634 /175132246016 /175132293684 /175132293684
+Immersive next:
+  175132415351 /175132415386 /175132415458 /175132415907 /
+  175132432769 /175132433186 /175132438610 /175132438610
+Stage names in this table have literal prefix COMPONENT_INPUT_EVENT_LATENCY_
+except DISPLAY_COMPOSITOR_RECEIVED_FRAME and INPUT_EVENT_GPU_SWAP_BUFFER,
+whose exact raw names are COMPONENT_DISPLAY_COMPOSITOR_RECEIVED_FRAME and
+COMPONENT_INPUT_EVENT_GPU_SWAP_BUFFER. Preserve original strings on any reader.
+
+Associated EventLatency fields (literal references; not independently resolved)
+  Studio first display_trace_id -8286568154571369635,
+    surface_frame_trace_id -8286568154571369653, high_latency=true.
+  Studio next display_trace_id -8286568154571369718,
+    surface_frame_trace_id -8286568154571369714, high_latency=false.
+  Immersive first display_trace_id -8286568154571368623,
+    surface_frame_trace_id -8286568154571368614, high_latency=false.
+  Immersive next display_trace_id -8286568154571368687,
+    surface_frame_trace_id -8286568154571368683, high_latency=false.
+  Allfour report vsync_interval_ms16.666. high_latency is Chromium metadata,
+  not the application's strict50ms acceptance result (Imm first is still64ms).
+
+Arithmetic leads, not exclusive cost attribution
+  ORIGINAL->FRAME_SWAP: Studio99.153/23.883ms; Imm65.524/23.259ms.
+  SCHEDULED_MAIN->RENDERER_SWAP: Studio64.833/15.675ms;
+    Imm14.427/16.862ms.
+  DISPLAY_RECEIVED->GPU_SWAP_BUFFER: Studio29.742/7.053ms;
+    Imm47.668/5.424ms.
+This separates two literal first-vs-next pipeline patterns. It does not name
+the dominant app function or establish CPU/GPU/driver/exclusive work. The field
+called GPU_SWAP_BUFFER is not measured GPU completion or screen photons.
+Do not add these intervals to overlapping complete-X unions/phase durations.
+The values belong to this instrumented trace, not the separate quiet trial.
+
+Next bounded same-trace investigation
+  A separately reviewed int64-preserving offline reader can validate unique
+  trace_id/event_latency_id joins across ALL40 original input observations,
+  raw event phases/category/process/scope and every reused async track. Retain
+  ambiguity/unmatched cases and compare native-event timestamps using admitted
+  causal clock intervals; do not assign operations by nearest timestamp.
+  Follow exact display/surface IDs in full args/flow records only where present.
+  Preserve absent links as absent; never infer them from a matching timestamp.
+  Exact-revision emitter source remains unavailable (prior429 retained, no
+  retries), so current-source explanations cannot certify field semantics.
+  No production optimization is justified solely by these diagnostic leads.
