@@ -1,0 +1,107 @@
+BioLens UI follow-through v4.11 -- PROPOSAL
+22 October2026 PDT | Auxiliary read state and deliberate recovery boundaries
+
+1. Existing authority and scope
+
+Clarifies original AUT04/06/07 discovery, recovery and truthful presentation;
+AUT19/22 source ownership/freshness; AUT23 execution authority; section9.3
+distinct reference/computation/save identities and9.5 local accessible status.
+Extends the application of v4.5's deliberate same-source catalog-read rule to
+other existing auxiliary reads, not their scientific or provider capabilities.
+All original AUT01-27/LAY01-10/44AC/invariants/inheritedV2/V3 requirements,
+numerical targets, permissions, budgets, retries/deadlines and open gates remain.
+Original specifications take precedence over a weakening interpretation here.
+No new provider, dataset, automatic compute, universal retry or approval policy.
+
+2. Truthful read-model state
+
+Auxiliary reads include already-supported catalogs, provider declarations,
+atlas/chromosome annotation metadata and model/profile inventories. A settled
+transport/read failure must not remain labelled checking/loading indefinitely,
+nor be represented as a successful zero-record or missing/unconfigured result.
+Unavailable/unsupported/access-restricted and successful empty observations
+retain their actual reason and observed query/source scope. A successful empty
+query is not proof of genome-wide absence. A successful missing declaration is
+not permission to infer endpoint capabilities or scientific eligibility.
+
+Show relevant state beside the affected source/task with accessible status and
+useful actionable recovery in both layouts. Do not rely solely on a transient
+global toast. Preserve ordinary offline preparation, export and inspection that
+do not depend on the failed read; do not imply dependent actions are ready.
+
+3. Meaning of an explicit read retry
+
+Where retry is useful and authorized, the visible command deliberately issues
+the same current auxiliary read without requiring workspace/source changes,
+URL invention, navigation or panel remount. Loading and failure feedback must
+describe the actual request. This is not an instruction to retry every invalid,
+unsupported or restricted response. Existing bounded automatic transport policy
+remains distinct from deliberate user retry; neither is expanded here.
+
+Retry owns only its affected read-model lifetime. Preserve entered tool DNA,
+sample/parameters, retained drafts, original run/request identities, deliberate
+source/scale intent and ready sibling records. Do not discard successful sibling
+data or refetch an entire atlas merely to recover one failed chromosome when
+the existing service supports targeted recovery. Repeated activation while the
+same request is pending must not create an uncontrolled duplicate burst.
+
+4. Freshness and authority separation
+
+Publication requires the exact current workspace/source/assembly/query and
+request lifetime, including remount or ABA transitions. Retired success/error,
+finally callbacks and old controls cannot replace or qualify the current owner.
+Do not relabel a retained observation as newly retrieved evidence. Ready/empty/
+partial state continues to carry original source/query/version qualifications.
+
+An auxiliary metadata retry is not a computation submission, a job restart,
+scientific model selection, consent grant, policy authorization, source
+substitution, reference-DNA load or edit/save retry. It cannot change working
+DNA, thresholds, marker/cohort rules, missing-call interpretation or budgets.
+Provider capability readiness alone does not authorize transmission or compute.
+Consent/policy remain bound to the exact applicable contract and user intent.
+Do not reuse a generic retry identity across metadata, scientific jobs and saves.
+
+5. Concrete evidence and its limits at this proposal
+
+Catalog: v4.5 records the enabled same-string reload no-op and corrected red
+mounted baseline; its original specific source/ownership rules remain intact.
+
+AF3 declaration: mounted failed-read recovery is implemented and independently
+reviewed. Original working/AF3 native4 on5c66172 reached declaration recovery,
+offline export and consent assertions but failed an invalid no-navigation-event
+fixture assumption. Corrected exact request/event correlation preserves only
+the deliberate panel-close/reopen view events, not a blanket mutation exemption.
+Latest original54355 on907f5ad: both AF3 native cases PASS with controlled GET
+declaration data. This is UI/read recovery evidence, NOT live AF3 provider,
+submission, model fidelity, scientific result or transmission acceptance.
+
+Atlas/chromosome detail: actual mounted baselines and focused successors expose
+and repair read-state/recovery boundaries. Latest54355 atlas/detail four native
+cases FAIL during setup: SIMULATED working DNA was incorrectly labelledhg38,
+and the actual server correctly refuses that reference identity. Product retry
+oracles were not reached; no native acceptance inferred. Approved fixture
+correction uses custom working DNA plus a separate actual reference browse
+event, never a renamed UCSC source or weakened guard. Successor native pending.
+
+JASPAR: source-backed baselinea8d0959 is authored but author/root-UNRUN at this
+proposal. Its prospective assertion is not observed failure or implementation
+acceptance. Do not generalize a proposed fixture into a proven scientific issue.
+
+These findings justify clarifying a shared interaction boundary, not a claim
+all auxiliary resources have identical retry eligibility or transport behavior.
+
+6. Verification obligations, unchanged broader acceptance
+
+Use actual service/component paths to distinguish failed, pending, successful
+empty/missing, partial and ready states; show targeted repeat request identity,
+ready sibling retention, retired-owner/ABA/unmount rejection and no incidental
+compute/edit/transmission. Native cases must use real accessible controls and
+exact canonical mutation accounting, not fabricated scene inputs or all-view
+filtering. Explicitly qualify controlled metadata versus live provider evidence.
+
+Preserve original failed captures, source/asset pins, deadlines/retries and
+full-census history. Focused/source/mounted/native scopes remain separate.
+Full browser, strict latency, ancestry/cohort/rights, live provider, physical
+device/assistive technology and human usability gates remain OPEN unless their
+own original acceptance is independently established. No new version or green
+test count closes them.
