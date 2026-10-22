@@ -1,0 +1,34 @@
+Pending6 original native result and AF3 successor --22October2026 PDT
+
+Runtime81cb8b4eb6bd71ab21e5e1a6997d625762a95b80, capture
+variant-working-pending6-81cb8b4-v1, profilevariant-working-pending6-v1.
+Plan9873abb053c7d03d475981e34b917dccaea36e0eb3a35b7665a5a93b1d6a7225.
+Actualfull719/184, whole3files6; root+peer actualmetadata reviewed/preflight0,
+all3 explicitWAIT-ONLY/rootquiet throughout originalGO69477 TERMINAL1.
+4PASS2FAIL89512.579ms, retry/skip/flaky0, ports0/envrestored.
+Report SHAef97ac387354dc26c63852507331ca37ac31158e70f881dfb72d665e08815024.
+Originalgo.log under audits/pending6-go-f42a2a0424cf48efaf782c4dc313eed0/.
+FinalauditorEXIT1 integrityPASS2968sources17assets/identity+singleattempts/
+alltraceCRCs/cleanuprecordedtrue; functional/launcherFALSE. Accountedread
+108462214bytes. audits/pending6-final-1200942596bb4c45adb535e9d3df89d8/audit.json.
+All audit paths under D:/BioLens-Verification-Archive/.
+
+PASS: both importedvariant native101-row retainedresult pagination/provenance/
+unchangedworkingDNA; both actualsoftwareWebGLloss→Retry3D WHILEeditheld,
+sameeditor/caret/baseRevision/source/operationID, thenoneACK/journalclear.
+No fullbrowser/scientific/physicalGPU/human/latency acceptance inferred.
+
+FAIL: both working cases24:322 no Local sequence lens textbox. Actualerror
+context shows the already-open conventional200baseeditor with full609base
+logicaltarget. App mounts floatinglens only ifdockclosed; seededpreferences
+keepthedockopen. No nativeAtyping/bulkedit/producer/pager reached. Root+peer
+actualsource diagnosis supports TESTONLY existingdocklocator correction
+authorf784d1e→rootdc77925, allfulltarget/science/pageroracles unchanged.
+Do not claim a production missing-editor or pagination defect from this failure.
+
+SeparateAF3 declaration recovery author4a308e49 exactsameHEADbefore/after:
+4PASS333.0652ms/freshD TEMP/TMP restored/nooverlap. Originalbaseline1PASS1FAIL
+retained separately. Root+peer fullsource reviewed explicitowner pending/failed/
+ready+single-useRetry+lateownerABA/replayguards; no automaticjob or draftchange.
+Log audits/af3-declaration-successor-1d975fccfb9646dc8f1c32d687329e3b/test.log.
+Integratedroot6998c11 with baseline da2bb52; integratedfullunits/build pending.
