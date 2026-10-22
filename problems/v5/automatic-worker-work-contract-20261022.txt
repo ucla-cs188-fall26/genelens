@@ -1,0 +1,84 @@
+LOAD17 automatic motif worker / macrotask / cancel ACK, TESTFIRST 2026-10-22
+
+Goal: production automatic worker actually yields/cancels motif work, not merely
+disconnected pure generators. Freeze this design/tests BEFORE product/rootreview.
+No browser/server/full suite/build or benchmark. Existing scientific thresholds,
+keys/caps and all nonmotif remaining work stay original and explicitly open.
+
+Actual-entry baseline
+Test imports literal current src/automatic-analysis.worker.js with only relative
+ES import URLs resolved, executing actual self.onmessage, actual analysis/scanner/
+DP and actual latest-only controller. Only self.postMessage and setTimeout(0)
+macrotask scheduler are controlled; no calculator/result stub or fake worker
+completion. Old current entry completes a 30000-base motif task synchronously,
+no scheduled boundary; meaningful first worker assertion fails. Separate new
+work API controls fail absence, not a claim original science is wrong.
+Test fixture drains only owned scheduled continuations in finally and restores
+self/timer globals. Original legacy worker does not understand cancel; its extra
+cleanup errors are not counted as new production scientific conclusions.
+
+Shared automatic work API
+runAutomaticAnalysisWork(input,cache=new Map(),
+ {workQuantum=2048,isCurrent=()=>true}={}) returns an iterator. Same orchestration
+core drives synchronous runAutomaticAnalysis by draining, preserving original
+layer plan/dependency key/result/error behavior and exact cache key insertion/
+eviction order12. Motif current scan AND immutable baseline scan yield nested
+scanner work. Cache hits reuse complete results without forced extra scanner
+passes; compatible key/layout changes do not restart scientific work.
+Control cancellation must propagate AbortError out of per-layer catch, NOT be
+converted into layer failed/error result and then committed as a completed task.
+Ordinary bad scientific settings still yield original layer failure/status.
+
+Whole-task cache transaction (important integration boundary)
+Top-level Map copy alone is NOT sufficient: existing scanner values and history
+objects are mutable. Stage layer-history object and private scanner fork/checkpoint
+that starts with exact completed previous/16distribution state but cannot mutate
+the parent scanner. Only complete current task commits staged Map/history/scanner
+instances. Suggested minimal scanner.fork() snapshots private arrays by READONLY
+reference plus copied bounded cache map (arrays never mutated in place by new
+scan); root must review this small scanner API extension with orchestration.
+No fresh-scanner substitution that loses original incremental results/cache.
+No structuredClone of scanner functions or serialized scientific cache.
+If a layer finishes then cancellation occurs while baseline/another layer yields,
+no partially staged full-task state may become committed. Independent immutable
+validated profile metadata may remain reusable, but no task result/history lies.
+
+Macrotask driver / protocol
+Production entry drains one work receipt, then awaits a real worker macrotask
+(setTimeout(...,0), NOT Promise.resolve microtask-only). At resume check active
+request cancellation before next scientific unit; one work quantum bounds old
+motif work between incoming cancel processing opportunities, NOT wall-clock time.
+Run envelope retains original {id,key,input,phaseDiagnostic}; add finite
+{type:'cancel',id}. Matching active cancellation closes iterator, retires owned
+continuation, sends exactly one {id,key,cancelled:true} ACK, never result/error.
+Unknown/stale/duplicate cancel cannot cancel current different request or send
+an ACK that frees a different main-thread slot. One active worker task; unexpected
+overlap is explicit protocol refusal, not an unbounded additional worker queue.
+Keep optional phase diagnostics scoped/count-compatible, no DNA/keys logged.
+
+Latest-only adapter
+createLatestOnlyController accepts optional cancel(activeTask). Existing default
+behavior remains unchanged when absent (original seven tests untouched). New
+submit while active or invalidate requests cancellation once for that active
+ID, retaining the active slot until matching actual cancelled ACK or owned worker
+termination. Latest pending remains replaceable one. Stale ACK cannot release a
+new active task. Cancel ACK is never published as scientific ready/error. Send/
+cancel exceptions must surface bounded infrastructure failure, not a stranded
+slot/retry loop. Dispose clears pending/active and existing worker cleanup still
+terminates; no new worker restart timer or deadline changes.
+
+Actual App hook integration prerequisite
+After worker/controller tests prove source, src/AutomaticAnalysis.jsx must pass
+optional cancel adapter posting only to current worker incarnation and id.
+Current dispatched-input/source owner guards remain; old ACK/completion cannot
+publish across source/actor/session/replay. Actual extracted hook fixture needed
+before claiming production App cutover. Source pins require ROOT full diff review;
+this test/API freeze changes no production/pins.
+
+Limits / next slices
+Summary, key serialization, validation and existing other synchronous layer loops
+remain bounded but not claimed cooperatively sliced. ORF/guide/primer/transcript
+and VCF fallback require separate exact-result work cores; no full LOAD17 claim.
+Native worker message/hardware and strict input latency evidence still required.
+Stage pure API + actual entry/optional controller proof first; ROOT reviews full
+source before hook/pin integration. Preserve actual failed attempts and no reroll.

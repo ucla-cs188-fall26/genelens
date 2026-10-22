@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createLatestOnlyController} from '../shared/latest-only-controller.js';
+import {runAutomaticAnalysis} from './helpers/automatic-analysis-original.js';
+const originalWorker=await readFile(new URL('../src/automatic-analysis.worker.js',import.meta.url),'utf8');
+const workerSource=originalWorker.replace(/from\s+(['"])(\.\.?\/[^'"]+)\1/g,(_match,quote,path)=>'from '+quote+new URL(path,new URL('../src/automatic-analysis.worker.js',import.meta.url)).href+quote);
+const input=sequence=>({owner:'actor:workspace',domain:'project',state:{genome:'custom',chrom:'construct',start:0,sequence,reference:sequence,sourceVersion:'fixture-v1'},settings:{motifs:true,collection:'restriction-v1',orfs:false,guides:false,primers:false,suppressTranscriptLayer:true}});
+async function fixture(run){
+ const prior={self:globalThis.self,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout},timers=new Map(),messages=[],jobs=[];let serial=0,queue;
+ const flush=async()=>{for(let i=0;i<40;i++)await Promise.resolve();};
+ const receive=data=>{const job=globalThis.self.onmessage({data});if(job?.then){job.catch(()=>{});jobs.push(job);}return job;};
+ try{
+  globalThis.setTimeout=(callback,delay,...args)=>{if(delay!==0)return prior.setTimeout(callback,delay,...args);const id=++serial;timers.set(id,()=>callback(...args));return id;};globalThis.clearTimeout=id=>timers.delete(id)||prior.clearTimeout(id);
+  globalThis.self={postMessage:value=>{messages.push(value);queue?.complete(value);}};
+  await import('data:text/javascript;base64,'+Buffer.from(workerSource+'\n// instance '+Math.random()).toString('base64'));
+  await run({messages,timers,receive,flush,setQueue:value=>queue=value,async step(){const entry=timers.entries().next().value;assert.ok(entry,'real worker scheduled an owned macrotask');timers.delete(entry[0]);entry[1]();await flush();},async drain(){for(let i=0;i<1000;i++){await flush();if(!timers.size)return;const [id,callback]=timers.entries().next().value;timers.delete(id);callback();}assert.fail('Worker fixture macrotask bound exceeded');}});
+ }finally{
+  try{receive({type:'cancel',id:1});receive({type:'cancel',id:2});for(let i=0;i<1000&&timers.size;i++){const [id,callback]=timers.entries().next().value;timers.delete(id);callback();await flush();}await Promise.allSettled(jobs);assert.equal(timers.size,0,'all owned scheduled continuations retired');}
+  finally{if(prior.self===undefined)delete globalThis.self;else globalThis.self=prior.self;globalThis.setTimeout=prior.setTimeout;globalThis.clearTimeout=prior.clearTimeout;}
+ }
+}
+test('actual worker entry holds old motif work at real macrotask and matching cancel ACK releases newest controller request',()=>fixture(async f=>{
+ const sent=[],cancelled=[],shown=[],queue=createLatestOnlyController({send:task=>{sent.push(task);f.receive(task);},cancel:task=>{cancelled.push(task.id);f.receive({type:'cancel',id:task.id});},publish:value=>shown.push(value)});f.setQueue(queue);
+ queue.submit({key:'old',input:input('GAATTCACGT'.repeat(3000))});await f.flush();assert.ok(f.timers.size>0,'original production worker must actually yield rather than finish synchronously');assert.equal(f.messages.length,0);queue.submit({key:'new',input:input('GAATTCACGT')});assert.deepEqual(cancelled,[1]);assert.equal(sent.length,1,'active slot retained until actual cancellation ACK');
+ await f.drain();assert.deepEqual(sent.map(task=>task.key),['old','new']);assert.equal(f.messages.filter(message=>message.id===1&&message.cancelled===true).length,1);assert.equal(f.messages.some(message=>message.id===1&&message.result),false);assert.equal(shown.length,1);assert.equal(shown[0].key,'new');assert.deepEqual(shown[0].result,runAutomaticAnalysis(input('GAATTCACGT'),new Map()));assert.equal(queue.snapshot().active,null);queue.dispose();
+}));
+test('optional controller cancellation is one-shot and stale ACK cannot release a different active request',()=>{
+ const sent=[],cancelled=[],shown=[],queue=createLatestOnlyController({send:task=>sent.push(task),cancel:task=>cancelled.push(task.id),publish:value=>shown.push(value)});
+ queue.submit({key:'a'});queue.submit({key:'b'});queue.submit({key:'c'});queue.invalidate();queue.submit({key:'d'});assert.deepEqual(cancelled,[1]);assert.equal(queue.complete({id:999,cancelled:true}),false);assert.equal(sent.length,1);queue.complete({id:1,key:'a',cancelled:true});assert.equal(sent.length,2);assert.equal(sent[1].key,'d');assert.equal(shown.length,0);assert.equal(queue.complete({id:1,cancelled:true}),false);queue.complete({id:4,key:'d',result:'current'});assert.deepEqual(shown,[{id:4,key:'d',result:'current'}]);queue.dispose();
+});
