@@ -26,6 +26,27 @@ Do not describe this candidate as full-suite verified or browser-ready.
 The failed result is retained; no unchanged-source rerun or timeout increase.
 Source-only diagnosis assigned to independent reviewer.
 
+Follow-up source diagnosis: the exception is the classifier's unchanged 30s
+child watchdog, not a draft assertion or Node test deadline. The pipeline had
+already logged its 48,856-byte compact input. Classifier/Python/predictor/test
+sources are unchanged from the retained267 baseline. Runtime selection honors
+BIOLENS_PYTHON, else cwd-local .venv, else Windows py -3.13. Current read-only
+inspection found no candidate .venv, no current BIOLENS_PYTHON, and py resolves
+to C:/Windows/py.exe; root has a separate .venv. These current facts do NOT
+prove the historical child executable or timeout cause: failed evidence lacks
+chosen runtime, stderr on timeout and process timing samples. Current process
+snapshot found no python.exe, python3.exe or py.exe process. This is not proof
+of historical cleanup timing or numerical dependency identity.
+
+A separately recorded default build, NOT a full-suite replacement, then ran
+once with fresh D TEMP/TMP restored finally: exit0, Vite23.02s, terminal99889.
+D:/BioLens-Verification-Archive/audits/draft-local-build-only-be4084abb97e4eeda25af8231480b7ce/build.log
+Actual assets include index-DbI8xhMn.js, GenomeScene-CCE2F7Vn.js and
+import-worker-CXw7Ua1J.js. Build success does not admit browser comparison while
+the full-suite failure is unresolved. A source-only explicit-runtime launcher
+is being authored separately to remove selection ambiguity without downloads,
+retries, altered deadlines or filtering the full test workload.
+
 Retain the prior negative Node cold timing evidence in
 draft-canonical-experiment-checkpoint-20261020.txt. Explicit JS constructor
 counts do not establish absence of internal ICU initialization or speedup.
