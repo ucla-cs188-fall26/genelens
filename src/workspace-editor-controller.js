@@ -3,11 +3,11 @@ import {acknowledgedLocalDraft} from '../shared/acknowledged-local-draft.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import {acceptEditorDraft,editorDraftOrigin} from '../shared/accept-editor-draft.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
-import {createEditDescriptor,withEditStatus} from '../shared/edit-operation-descriptor.js';
+import {withEditStatus} from '../shared/edit-operation-descriptor.js';
 import {prepareAnalysisDraft} from '../shared/automatic-analysis.js';
 import {sequenceRevision} from '../shared/coordinate-model.js';
 import {undoSource} from '../shared/retained-undo.js';
-import {acknowledgeEditFeedback} from './edit-feedback-evidence.js';
+import {acknowledgeEditFeedback,captureEditFeedback} from './edit-feedback-evidence.js';
 
 export function useAcknowledgedEditorDraft({localDraft,work,setLocalDraft}){
   useEffect(()=>{
@@ -57,7 +57,7 @@ export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRe
     let descriptor=null;
     try{
       const draft=prepareAnalysisDraft(current.state,null,payload,`draft:${operationId}`);
-      descriptor=createEditDescriptor({operationId,actorId:user?.id,workspaceId:current.id,source:undoSource(current.state),baseline:{acknowledgedRevision:current.revision,sequenceRevision:sequenceRevision(current.state).id},beforeSequence:current.state.sequence,splice:{...payload,sequence:payload.sequence.toUpperCase()},strand,draftGeneration:++feedbackGeneration,mapping:{status:'mapped',beforeRevision:sequenceRevision(current.state).id,afterRevision:draft.sequenceRevision.id,provenance:{kind:'canonical-working-splice'}}});
+      descriptor=captureEditFeedback({operationId,actorId:user?.id,workspaceId:current.id,source:undoSource(current.state),baseline:{acknowledgedRevision:current.revision,sequenceRevision:sequenceRevision(current.state).id},beforeSequence:current.state.sequence,splice:{...payload,sequence:payload.sequence.toUpperCase()},strand,draftGeneration:++feedbackGeneration,mapping:{status:'mapped',beforeRevision:sequenceRevision(current.state).id,afterRevision:draft.sequenceRevision.id,provenance:{kind:'canonical-working-splice'}}});
       onEditFeedback?.(descriptor);
       onEditorDraft?.({...draft,operationId,owner:current.id,genome:current.state.genome,chrom:current.state.chrom,start:current.state.start,parentSequence:current.state.sequence,status:'pending',editDescriptor:descriptor});
       onEditFeedback?.(withEditStatus(descriptor,'saving'));

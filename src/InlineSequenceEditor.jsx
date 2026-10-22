@@ -18,9 +18,9 @@ import {useSketchPreparation} from './use-sketch-preparation.js';
 import {sketchPayloadDigest,sameSketchBaseline,sketchAcknowledgementMatches} from '../shared/sketch-preparation-draft.js';
 import {sequenceRevision} from '../shared/coordinate-model.js';
 import {createNeverIssuedFailure,isNeverIssuedFailure} from '../shared/never-issued-operation.js';
-import {createEditDescriptor,withEditStatus} from '../shared/edit-operation-descriptor.js';
+import {withEditStatus} from '../shared/edit-operation-descriptor.js';
 import {undoSource} from '../shared/retained-undo.js';
-import {acknowledgeEditFeedback} from './edit-feedback-evidence.js';
+import {acknowledgeEditFeedback,captureEditFeedback} from './edit-feedback-evidence.js';
 import EditFeedback from './EditFeedback.js';
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
@@ -378,7 +378,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     recordDiagnosticTrigger(globalThis.window,'editor-prepare-begin');
     // Recovered journals retain exact DNA, but may not retain a verified mapping.
     // Never invent that mapping when extending a recovered local-only draft.
-    const feedbackBaseline=analysisDraft.current?.sequenceRevision?.id??(canonical.expected===canonicalAuthoritative?sequenceRevision(state).id:null);
+    const feedbackBaseline=recoveryJournal.current.operations.length===1&&canonical.expected===canonicalAuthoritative?sequenceRevision(state).id:analysisDraft.current?.sequenceRevision?.id??null;
     const draft=canonical.expected!==canonicalAuthoritative&&!analysisDraft.current?.sequenceRevision
       ?{sequence:canonical.next,sequenceRevision:null}
       :prepareAnalysisDraft(state,analysisDraft.current,canonicalPayload,`draft:${crypto.randomUUID()}`);
@@ -386,9 +386,9 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     analysisDraft.current=draft;
     let descriptor=null;
     try{
-      descriptor=createEditDescriptor({operationId,transactionId:grouping.id,actorId:userId,workspaceId:recoveryKey,source:undoSource(state),baseline:{acknowledgedRevision,sequenceRevision:feedbackBaseline},beforeSequence:canonical.expected,splice:canonicalPayload,strand,draftGeneration:++feedbackGeneration.current,mapping:feedbackBaseline&&draft.sequenceRevision?{status:'mapped',beforeRevision:feedbackBaseline,afterRevision:draft.sequenceRevision.id,provenance:{kind:'canonical-working-splice'}}:null});
+      descriptor=captureEditFeedback({operationId,transactionId:grouping.id,actorId:userId,workspaceId:recoveryKey,source:undoSource(state),baseline:{acknowledgedRevision,sequenceRevision:feedbackBaseline},beforeSequence:canonical.expected,splice:canonicalPayload,strand,draftGeneration:++feedbackGeneration.current,mapping:feedbackBaseline&&draft.sequenceRevision?{status:'mapped',beforeRevision:feedbackBaseline,afterRevision:draft.sequenceRevision.id,provenance:{kind:'canonical-working-splice'}}:null});
       publishEditFeedback(descriptor,true);
-    }catch(error){if(feedbackCommitted.current===undoProviderOwner)setFeedbackProblem({owner:undoProviderOwner,reason:`Exact edit explanation unavailable: ${error.message} The original edit is still retained and handled normally.`});}
+    }catch(error){if(feedbackCommitted.current===undoProviderOwner){feedbackLatest.current=null;setLocalFeedback(null);if(displayedFeedback)onDismissEditFeedback?.(displayedFeedback.operationId);setFeedbackProblem({owner:undoProviderOwner,reason:`Exact edit explanation unavailable: ${error.message} The original edit is still retained and handled normally.`});}}
     recordDiagnosticTrigger(globalThis.window,'editor-draft-publication');
     onDraft?.({...draft,operationId,owner:recoveryKey,genome:state.genome,chrom:state.chrom,start:state.start,parentSequence:canonicalAuthoritative,status:'pending',...(descriptor?{editDescriptor:descriptor}:{})});
     if(!maySend()||deferred.current){
