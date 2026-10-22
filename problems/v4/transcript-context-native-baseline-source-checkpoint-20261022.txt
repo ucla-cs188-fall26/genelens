@@ -1,0 +1,27 @@
+Transcript context baseline -- SOURCE ONLY / UNRUN
+
+Base exacte1880ef. Sole E2E change extends existing exon2 cases; original titles,
+case census,120s deadlines/retries/scientific/source/ordinary/Ctrl/immutable
+assertions remain. No production edits, new markers, camera/pick/style/event or
+native-value setters. Not integrated into the corrective readable8 pipeline.
+
+Read-only existing20s expect.poll waits for exact2TXnames/2partcontrols and
+stable actual rectangles/styles across3RAF observations before snapshot;
+data-interaction-ready alone is not treated as lateDreiportal readiness.
+Read-only initial3D snapshot records actual two model-name and part-control
+rectangles/text/select option counts/computedstyles/backgroundancestor chains
+and usablepopupbounds. It is attached immediately, before original2D/native
+actions. The initial chooser page contains100parts plus placeholder (101options),
+page1/2 and an enabledNext; this is not a claim all129options mount at once.
+The unchanged original-source inspection still verifies all129intervals.
+No additional native pagination action is added to this readonly baseline;
+full129part native access remains unproven until the readability repair.
+Thus later failures retain original context. New rectangle/action-control
+readability assertions run only after every original scientific/source/native
+assertion, not in place of them. Gene geometry may overlap; the new rule applies
+only independent interactive model captions/part controls.
+
+No invented contrast threshold or ratio: transparent WebGL/composited background
+remains unresolved and must be reviewed under existing WCAG2.2AA policy with
+honest composited evidence. Root owns actual baseline execution; current source
+may fail a precise rectangle/record-access oracle, which must remain retained.

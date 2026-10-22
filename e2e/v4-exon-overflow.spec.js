@@ -21,6 +21,23 @@ for(const layout of ['studio','immersive'])test(`${layout}: conventional exon om
  page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'&&/\/optimize\/|\/research\/(rare|tissue|nanopore)$|\/train$|\/generate$|\/alphafold\/(jobs|similarity)$/.test(new URL(request.url()).pathname))scientific.push(request.url());});
  await page.addInitScript(({userId,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${userId}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${userId}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false,tracksOpen:true,propertiesOpen:true},immersive:{dockOpen:false,tracksOpen:true,propertiesOpen:true}}}));localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({motifs:false,orfs:false,guides:false,primers:false}));},{userId:user.id,id:work.id,layout});
  await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);const canvas=page.locator('.scene canvas');await expect(canvas).toHaveAttribute('data-interaction-ready','true');
+ // Observe the original 3D context before ordinary inspections change it.
+ // No DOM, camera, pick, style, focus or scientific state is modified.
+ const readTranscriptContext=()=>page.evaluate(()=>{
+  const scene=document.querySelector('.scene'),canvas=scene.querySelector('canvas'),rect=node=>{const r=node.getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
+  const capture=(node,kind)=>{const style=getComputedStyle(node),backgrounds=[];let parent=node;for(let i=0;parent&&i<8;i++,parent=parent.parentElement){const css=getComputedStyle(parent);backgrounds.push({tag:parent.tagName,color:css.color,backgroundColor:css.backgroundColor,backgroundImage:css.backgroundImage,opacity:css.opacity});}return {kind,text:node.innerText.slice(0,2000),rect:rect(node),color:style.color,backgroundColor:style.backgroundColor,fontSize:style.fontSize,fontWeight:style.fontWeight,display:style.display,visibility:style.visibility,opacity:style.opacity,backgrounds};};
+  const names=[...scene.querySelectorAll('button')].filter(node=>/SIMULATED shared gene.*TX-[AB]/.test(node.innerText)).slice(0,20).map(node=>capture(node,'model-name'));
+  const parts=[...scene.querySelectorAll('label.scene-user')].filter(node=>/129 transcript parts/.test(node.innerText)).slice(0,20).map(node=>({...capture(node,'part-controls'),pagination:node.querySelector(':scope > span')?.innerText??null,nextDisabled:node.querySelector('button[aria-label="Next overflow records"]')?.disabled??null,selects:[...node.querySelectorAll('select')].map(select=>({name:select.getAttribute('aria-label'),options:select.options.length,first:select.options[1]?.textContent,last:select.options[select.options.length-1]?.textContent}))}));
+  const bounds=rect(canvas),root=scene.closest('[data-scene-popup-root]')||document,dock=root.querySelector('.studio-bottom-dock'),inspector=root.querySelector('.inspector'),d=dock?rect(dock):null,p=inspector?rect(inspector):null;
+  return {scope:'Read-only initial transcript controls; not GPU/paint/contrast certification',canvas:bounds,usable:{left:bounds.left+Math.min(60,bounds.width/5),top:bounds.top+40,right:p?.width&&p.left>bounds.left&&p.left<bounds.right&&p.bottom>bounds.top?p.left-8:bounds.right-12,bottom:d?.width&&d.height&&d.top<bounds.bottom&&d.bottom>bounds.top?Math.max(bounds.top+80,d.top-8):bounds.bottom-40},names,parts,contrast:'Computed styles/ancestor backgrounds retained only. Transparent WebGL/composited backgrounds are unresolved; no invented contrast ratio or acceptance.'};
+ });
+ let transcriptContext=null,previousContext=null,stableContext=0;
+ await expect.poll(async()=>{
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
+  const next=await readTranscriptContext(),ready=next.names.length===2&&next.parts.length===2&&['A','B'].every(suffix=>next.names.some(node=>node.text.includes(`TX-${suffix}`)));
+  const key=JSON.stringify(next);stableContext=ready&&key===previousContext?stableContext+1:0;previousContext=key;transcriptContext=next;return stableContext;
+ }).toBeGreaterThanOrEqual(3);
+ await testInfo.attach('initial-transcript-context-readonly',{body:JSON.stringify({layout,...transcriptContext},null,2),contentType:'application/json'});
  const graph=page.locator('.track-scroll'),svg=graph.locator('svg.sequence-svg'),disclosure=graph.locator('details.exon-omission-details');
  await expect(svg.locator('[data-exon="true"]')).toHaveCount(256);await expect(svg.locator('g.track-feature')).toHaveCount(2);
  await expect(disclosure.locator('summary')).toHaveText('SIMULATED transcript models: 2 omitted in-view exon boxes across 2 gene/transcript records');await expect(disclosure).toBeVisible();
@@ -42,5 +59,13 @@ for(const layout of ['studio','immersive'])test(`${layout}: conventional exon om
  // createEvidenceRecordCommands.focus uses midpoint and max(24,length*1.2).
  await expect.poll(async()=>{const saved=await read();return {center:saved.state.view.center,span:saved.state.view.span};}).toEqual({center:(100+614)/2,span:Math.max(24,(614-100)*1.2)});
  const final=await read();expect(final.state.sequence).toBe(sequence);expect(final.state.reference).toBe(original.reference);expect(final.state.tracks).toEqual(original.tracks);expect(final.state.annotations).toEqual(original.annotations);expect(final.events.slice(before.events.length).filter(event=>event.type==='selection')).toHaveLength(3);expect(final.events.slice(before.events.length).every(event=>['selection','view'].includes(event.type))).toBe(true);expect(final.events.slice(before.events.length).some(event=>event.type==='view'&&event.payload.camera===null)).toBe(true);expect(errors).toEqual([]);expect(scientific).toEqual([]);
+ // New v4.8 baseline assertions come AFTER all original scientific/source,
+ // ordinary/Ctrl and immutability checks above, never replacing their coverage.
+ expect(transcriptContext.names).toHaveLength(2);expect(transcriptContext.parts).toHaveLength(2);
+ for(const suffix of ['A','B'])expect(transcriptContext.names.some(node=>node.text.includes(`TX-${suffix}`))).toBe(true);
+ for(const node of transcriptContext.parts){expect(node.text).toContain('129 transcript parts');expect(node.text).toContain('128 displayed');expect(node.selects).toHaveLength(1);expect(node.selects[0].options).toBe(101);expect(node.pagination).toMatch(/1\s*\/\s*2/);expect(node.nextDisabled).toBe(false);}
+ const controls=[...transcriptContext.names,...transcriptContext.parts];
+ for(const node of controls){expect(node.rect.width).toBeGreaterThan(0);expect(node.rect.height).toBeGreaterThan(0);expect(node.visibility).not.toBe('hidden');expect(node.display).not.toBe('none');expect(node.rect.left).toBeGreaterThanOrEqual(transcriptContext.usable.left);expect(node.rect.top).toBeGreaterThanOrEqual(transcriptContext.usable.top);expect(node.rect.right).toBeLessThanOrEqual(transcriptContext.usable.right);expect(node.rect.bottom).toBeLessThanOrEqual(transcriptContext.usable.bottom);}
+ for(let i=0;i<controls.length;i++)for(let j=i+1;j<controls.length;j++){const a=controls[i].rect,b=controls[j].rect;expect(a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top,`Original transcript controls ${i}/${j} must not overlap`).toBe(false);}
  await page.screenshot({path:testInfo.outputPath(`exon-omission-${layout}.png`)});
 });
