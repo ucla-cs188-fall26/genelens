@@ -24,3 +24,13 @@ keyboard or human usability evidence. No production changes, parser policy,
 thresholds/retries/deadlines or source/scientific requirements changed.
 No author runtime; root first execution must classify reached assertions versus
 setup failures. Existing v4.11 applies, no new spec version or acceptance claim.
+
+Root actual exact e004088 baseline: 8 PASS / 6 FAIL, 389.9415 ms.
+audits/coordinate-feedback-baseline-7beb5063707b44a88eb0d318199e1e22/test.log
+All six known-invalid cases passed no API/navigation/global error/options
+before intended missing-feedback assertions. Valid explicit9..20 navigation
+and original seven controls passed. No mis-navigation is claimed.
+Root reviewed production0d08b92 and approved unchanged sentinel predicate via
+shared knownLocation; fixture adds only actual locationPreviewIssue binding.
+Pure issue tests add unknown/valid/invalid/case/commas/unsafe-integer/absent-
+metadata controls without changing existing sentinel assertions. Author UNRUN.
