@@ -58,3 +58,50 @@ the mounted real50-sphere assertion, NOT a global native inventory claim.
 Additive reviewed profilec0feb9b integrated22fa23f after actual709 discovery.
 Pure controls remain version-scoped; no browser preparation/GO yet. UI author
 is strengthening per-phase collapsed-count/access controls before final pins.
+
+ACTUAL browser8 original run,22 October2026:
+Final captiona61dbee/ef728567 integrated576f817; root complete source review
+and independent peer review preserved all prior controls. Default build exact
+576f817 PASS16.37s, assets index-BwRbzLG8.js/GenomeScene-C70dC5z0.js/import-worker-CXw7Ua1J.js.
+D:/BioLens-Verification-Archive/audits/readable-final-build-9cba7a7538654bb280f75e18e2339c41/
+Application/shared/server/public/unit/package/config closure vs verifiedf764118
+was empty. No later full-unit result invented for native-only changes.
+
+Prepare70612 TERMINAL0:2903 sources,17 assets,actual709/180/selected8.
+Capture readable-annotation-exon8-576f817-v1;
+plan SHA14a934cb56e7661f279d11c6cc5285db2a5ffbae54f040e23f4fa783b4e74950.
+Root independent auditor preflight PASS; peer read actual plan/settings/pins.
+D:/BioLens-Verification-Archive/audits/readable8-prepare-3dfc25fe6aae48c2b395785676cc0c28/
+D:/BioLens-Verification-Archive/audits/readable8-preflight-6e2d30c796074cc38b52426a26a3e7bc/
+All three agents explicit WAIT-ONLY before GO; root no unrelated work through
+original job terminal. Same original GO46461 polled, never restarted.
+
+GO TERMINAL1:6 PASS,2 FAIL,119263.823ms,skip/flaky0,retry0.
+Caption readability2, dense omitted-record/named Focus/native Ctrl2 and long
+exon native scrolling2 PASS in both layouts. Both original exon inspection
+cases failed20s source-header expectation at line22 BEFORE inspection/Focus
+actions; those downstream exon assertions are NOT established.
+D:/BioLens-Verification-Archive/audits/readable8-go-d9011f01c63d48319b04bf649ea8a576/
+Independent final auditor: integrityPASS2903source17asset/8singleattempts/all
+traceCRCs; recordedcleanuptrue,launcherPassedfalse,functionalPassedfalse.
+Expanded47,507,447 bytes; report SHA
+ba1e3e96996ee2ad76c9c36c61c93ee2800b995328f4dcf52d1e8db93f3b8603.
+D:/BioLens-Verification-Archive/audits/readable8-final-audit-0c5b9060e3d148c7a507c7963f4ab897/audit.json
+Root and peer inspected actual report/embedded attachments. Caption phases:
+both layouts6 dense/6 ordinary/3 sparse/3 rotated labels; narrow Studio1,
+Immersive0 with truthful full-record disclosures. ALL phases externalfalse:
+native external-fallback branch remains UNPROVEN (mounted controls only).
+Both native Ctrl targets were canonical Dense pin41/source boundary141,
+distinct from omitted151; exact151/24 named focus and141/24 Ctrl ACK passed.
+Both real exon scroll receipts trustedtrue/defaultPreventedfalse/deltaY120/
+scrollTop120; list clientHeight220/scrollHeight379, exact model/view unchanged.
+
+Failure diagnosis: server/workspace-mutation-routes.js simulated-load branch
+explicitly replaces track.source/provenance.source with SIMULATED; model
+retains normalized tracks. Track catalog version and feature provenance stay
+unchanged. Root read actual producer/model; UI correctly showed SIMULATED,
+not impossible pre-normalization SIMULATED annotation. Test-only05c6d313
+integratedb098c14 asserts actual durable normalized source/provenance plus
+unchanged catalog-v1/all original features, then matching header. All other
+geometry/identity/ordinary/Ctrl616.8/source assertions remain. UNRUN successor;
+no production fix or unchanged reroll justified. Original failed evidence kept.
