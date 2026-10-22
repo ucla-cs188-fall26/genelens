@@ -48,8 +48,21 @@ for(const [name,declare]of Object.entries(declarations))test(`actual proposal ${
  await mounted({manifest,result,state:initial,readOnly:false,onApply:commands.applySequenceProposal,onCreate:()=>{writes.push('create');},onError:error=>errors.push(error)},async f=>{
   assert.equal(f.button('Apply reviewed proposal').props.disabled,false);assert.match(f.status(),/Matches the original sequence/);await f.render({state:changed});
   assert.equal(f.button('Apply reviewed proposal').props.disabled,true,'Release-only context change must revoke visible Apply readiness');assert.match(f.status(),/source version changed/i);assert.equal(f.button('Open proposal as separate construct').props.disabled,false);assert.ok(f.button('Export proposal comparison'));assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+  await f.render({state:{...initial}});assert.equal(f.button('Apply reviewed proposal').props.disabled,false,'Restoring the effective declared source restores applicability');assert.match(f.status(),/Matches the original sequence/);assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
  });
  assert.deepEqual({initial,changed,result,manifest},before,'Readiness inspection cannot mutate source/candidate/run or replacement state');
+});
+
+for(const [name,first,lowerChange]of[
+ ['state overrides manifest',{sourceVersion:'release1',sourceManifest:{sourceVersion:'shadow1',version:'shadow2',release:'shadow3'}},{sourceManifest:{sourceVersion:'different1',version:'different2',release:'different3'}}],
+ ['manifest sourceVersion overrides version and release',{sourceManifest:{sourceVersion:'release1',version:'shadow2',release:'shadow3'}},{sourceManifest:{sourceVersion:'release1',version:'different2',release:'different3'}}],
+ ['manifest version overrides release',{sourceManifest:{version:'release1',release:'shadow3'}},{sourceManifest:{version:'release1',release:'different3'}}],
+])test(`actual proposal effective release precedence: ${name}`,async()=>{
+ const state={...original(),...first},changed={...state,...lowerChange},result=Object.freeze({sequence:'ATGGCCTAG',feasible:true}),manifest=finishAnalysisRun(await createAnalysisRun({module:'codon',input:{sequence:state.sequence,protein:'MA*',geneticCode:1},state,workspaceId:'proposal-owner'})),before=structuredClone({state,changed,result,manifest}),calls=[];
+ assert.equal(declaredSourceVersion(state),'release1');assert.equal(declaredSourceVersion(changed),'release1');assert.equal(prepareSequenceProposal(manifest,result,changed).canApply,true);
+ await mounted({manifest,result,state,readOnly:false,onApply:proposal=>calls.push(proposal),onCreate:()=>calls.push('create'),onError:error=>calls.push(error)},async f=>{
+  const reason=f.status();assert.equal(f.button('Apply reviewed proposal').props.disabled,false);await f.render({state:changed});assert.equal(f.button('Apply reviewed proposal').props.disabled,false,'Shadowed metadata must not falsely stale current source');assert.equal(f.status(),reason);assert.deepEqual(calls,[]);
+ });assert.deepEqual({state,changed,result,manifest},before);
 });
 
 test('irrelevant metadata and read-only presentation preserve actual current proposal science and explicit actions',async()=>{

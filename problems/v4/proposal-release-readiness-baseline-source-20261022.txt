@@ -14,8 +14,14 @@ the prior ready proposal before UI-red assertion; traps record zero document
 or DNA actions, with no external requests or state mutation. Mounted component
 must update visible reason/disabled Apply while retaining separate construct
 and proposal export actions. Original candidate/source/manifests remain intact.
+Restoring each effective declared release must restore applicable readiness.
 Fifth positive control preserves valid readiness under unrelated metadata and
-read-only presentation while keeping all mutations explicit.
+read-only presentation while keeping all mutations explicit. Three further
+positive controls preserve exact existing precedence: state.sourceVersion
+overrides all manifest aliases; manifest.sourceVersion overrides version/release;
+manifest.version overrides release. Lower-precedence-only changes cannot falsely
+stale the source. Candidate/result and producer-frozen manifest identity remain
+unchanged throughout; only immutable current-state props are replaced.
 
 Expected red: component memo omits declared source release dependencies, leaving
 old visible readiness. Real command guard already prevents the wrong-DNA write;
