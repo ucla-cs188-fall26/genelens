@@ -1,0 +1,53 @@
+// Actual App search effect/submit/JSX + actual mounted GenomeSearch. Only native
+// DOM hosts, debounce clock delivery and API/navigation boundaries controlled.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {transform} from 'esbuild';
+import {locationPreview} from '../shared/location-preview.js';
+import {createMountedNativeHost} from './helpers/mounted-native-host.js';
+const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
+const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),ast=parse(app,{sourceType:'module',plugins:['jsx']}),effects=[],submits=[],elements=[];
+function visit(node){if(!node||typeof node!=='object')return;
+ if(node.type==='ExpressionStatement'&&node.expression?.callee?.name==='useEffect'&&app.slice(node.start,node.end).includes('const epoch=++searchEpoch.current'))effects.push(node);
+ if(node.type==='FunctionDeclaration'&&node.id?.name==='searchGenome')submits.push(node);
+ if(node.type==='JSXElement'&&node.openingElement.name?.name==='GenomeSearch')elements.push(node);
+ for(const [key,value]of Object.entries(node))if(key!=='loc'&&value&&typeof value==='object')Array.isArray(value)?value.forEach(visit):visit(value);
+}visit(ast);
+assert.equal(effects.length,1);assert.equal(submits.length,1);assert.equal(elements.length,1);
+const slice=node=>app.slice(node.start,node.end),content=x=>typeof x==='string'||typeof x==='number'?String(x):Array.isArray(x)?x.map(content).join(''):content(x?.children||[]);
+async function fixture(run){
+ const key='__searchEmptyFixture',previous=globalThis[key],priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,host=createMountedNativeHost(),reads=[],errors=[],navigations=[],timers=new Map();let tick=0,root;
+ const env={React,locationPreview,create:host.create,api:path=>new Promise((resolve,reject)=>reads.push({path,resolve,reject})),fail:error=>errors.push(error),navigate:value=>navigations.push(value),setTimeout:fn=>{const id=++tick;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)};globalThis[key]=env;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ try{
+  const url=new URL('../src/GenomeSearch.jsx',import.meta.url);let source=await readFile(url,'utf8');source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>`import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`);
+  source=source.replace('export default function GenomeSearch','function GenomeSearch');
+  source+=`\nconst {locationPreview,create,api,fail,navigate,setTimeout,clearTimeout}=globalThis.${key};const {useState,useRef,useEffect}=React;
+ export function Mounted({assembly='SIMULATED',query='NO_SUCH_SIMULATED_GENE'}){
+ const state={genome:assembly},chromosomes=React.useMemo(()=>[],[]),chromosomeAssembly=assembly;
+ const [search,setSearch]=useState(query),[matches,setMatches]=useState([]),[searching,setSearching]=useState(false),[suggestionIndex,setSuggestionIndex]=useState(-1),[searchComposing,setSearchComposing]=useState(false);
+ const searchEpoch=useRef(0),searchComposition=useRef(false),decode=value=>String(value??'');
+ ${slice(effects[0])}\n${slice(submits[0])}
+ return (${slice(elements[0])});}`;
+  const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'create'}),{Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#search-empty-'+(++serial));
+  const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});let props={};const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Mounted,props)));};await render({});
+  const all=()=>host.snapshot().children,input=()=>all().find(n=>n.type==='input'),form=()=>all().find(n=>n.type==='form'),text=()=>all().map(content).join(' ').replace(/\s+/g,' ').trim();
+  await run({reads,errors,navigations,input,form,text,render,all,flush:async()=>act(async()=>{const queued=[...timers.values()];timers.clear();queued.forEach(fn=>fn());}),settle:async(index,value,reject=false)=>act(async()=>reads[index][reject?'reject':'resolve'](value))});
+ }finally{if(root)await act(async()=>root.unmount());if(previous===undefined)delete globalThis[key];else globalThis[key]=previous;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}
+}
+test('debounced successful empty search exposes exact query and assembly without claiming biological absence',()=>fixture(async f=>{
+ assert.equal(f.reads.length,0);await f.flush();assert.equal(f.reads.length,1);assert.match(f.reads[0].path,/SIMULATED\/search\?q=NO_SUCH_SIMULATED_GENE/);assert.doesNotMatch(f.text(),/No matches/i);await f.settle(0,[]);assert.deepEqual(f.errors,[]);assert.deepEqual(f.navigations,[]);
+ assert.match(f.text(),/No matches/i,'successful empty search must not silently return to unchanged input');assert.match(f.text(),/NO_SUCH_SIMULATED_GENE/);assert.match(f.text(),/SIMULATED/);
+}));
+test('explicit Search successful empty read has scoped feedback and existing command can retry',()=>fixture(async f=>{
+ let pending;await act(async()=>{pending=f.form().props.onSubmit({preventDefault(){}});});assert.equal(f.reads.length,1);await f.settle(0,[]);await act(async()=>{await pending;});assert.deepEqual(f.navigations,[]);assert.match(f.text(),/No matches/i);assert.match(f.text(),/NO_SUCH_SIMULATED_GENE/);assert.match(f.text(),/SIMULATED/);
+ await act(async()=>{pending=f.form().props.onSubmit({preventDefault(){}});});assert.equal(f.reads.length,2);await f.settle(1,[]);await act(async()=>{await pending;});assert.deepEqual(f.navigations,[]);
+}));
+test('retired query results cannot publish and actual composition guard prevents submit',()=>fixture(async f=>{
+ await f.flush();await act(async()=>f.input().props.onChange({target:{value:'CURRENT_QUERY'}}));await f.flush();assert.equal(f.reads.length,2);await f.settle(0,[{name:'RETIRED',chrom:'chr1',start:1,end:2,description:'retired'}]);assert.doesNotMatch(f.text(),/RETIRED/);await f.settle(1,[]);
+ await act(async()=>f.input().props.onCompositionStart());await act(async()=>{await f.form().props.onSubmit({preventDefault(){},nativeEvent:{isComposing:true}});});assert.equal(f.reads.length,2);assert.deepEqual(f.navigations,[]);
+}));
