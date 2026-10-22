@@ -1,0 +1,52 @@
+LOAD05/12/15 regression-first client reference interval store
+Basea6b0f39; TESTONLY checkpoint, no implementation yet.
+
+Actual prior-hook counterexample: source-correct100kb region cached, then
+three contained closer views cause3total visible DNA requests instead of1.
+The first exact five-case run0PASS5FAIL232.3865ms: viewport assertion reached;
+four new-store contract tests fail missing module, NOT existing product bug.
+Additional pure contract cases define byte LRU and ten-locus shared release.
+
+Factory authority:
+createReferenceSequenceStore({actorId,sessionToken,request,maxBytes,maxPending,
+ now,hash}). Explicit nonempty actor plus opaque session required; never
+work.owner-as-user, never account-private singleton. Each factory captures
+its immutable actor/session; disposal retires requests and erases entries.
+Source tuple explicit provider UCSC, assembly, hubUrl(null standard or exact
+declared hub), version(null unknown or exactdeclared). No private/public
+inference. Unknown source versions stay visibly unverified, not guarantees.
+
+lookup({source,chrom,start,end}) synchronous: ready only verified gap-free
+coverage; return immutable slices, missing intervals, sequence only if ready,
+per-chunk original fetchedAt, computed SHA256 and provider version/status.
+Adjacent same-scope unknown-version chunks can assemble with explicit
+unverified limitation, not invented version agreement. Overlapping conflicting
+bases/declared version differences must never silently blend/newest-wins.
+Wronglocus, malformedbounds, short/nonIUPAC responses never admitted.
+
+acquire({...consumerId,generation,purpose,signal}) returns snapshot(),ready,
+release(). Tasks coalesce only compatible interval/scope work; each has live
+subscriber set. Last release removes queued/aborts active demand; late canceled
+completion cannot enter cache. Shared live subscribers preserve request.
+Byte-accounted immutable-chunk LRU (including retained metadata), finite task/
+consumer/request-span budgets. Active consumers retain independent verified
+snapshots if cache evicts; memory pressure does not fabricate ready coverage.
+
+Actual viewport integration proposed after baseline approval:
+Use visible half-open target, not doubled working coverage or every tileplan
+as essential demand. Compatible cached larger tile satisfies smaller zoom;
+missing visible spans request before speculative margins. Retain80ms pacing
+and source-first/no-camera-write behavior. Optionaltracks publication remains
+separate, no enrichment mutation of immutable reference chunks. Actual hook
+gets actorId/sessionToken params; ROOT must wire verified App user/session
+after UImerge BEFORE integration/admission. Missing actor never means shared
+anonymous private cache. Existing tileCache legacy prop not biological source
+authority. Source/generation ownership retires stale React publication.
+
+Tests scope controlledNode API/timer+actual hook; no browser/GPU/latencyclaim.
+Original hook tests forbid owner stores and use short placeholder DNA; those
+need explicit reviewed contract migration preserving unrelated metadata,
+80ms, obsolete-publication and sequence-first assertions. No blanket drops.
+Halo/flanks migration remains required NEXTphase, not claimed from viewport
+only. Server fair broker/LOAD11/LOAD13 scheduling and directional prefetch/
+LOAD06 remain OPEN. Root owns server/genome; this slice never edits it orApp.
