@@ -33,16 +33,43 @@ test("AlphaFold routes enforce workspace membership and retain jobs after restar
     if (response.headers.get("set-cookie")) cookies[who] = response.headers.get("set-cookie").split(";")[0];
     return { status: response.status, body: await response.json() };
   };
+  let starts = 0;
   const start = async () => {
+    const phase = ++starts, began = performance.now();
     child = spawn(process.execPath, ["server/index.js"], { env: { ...process.env, PORT: String(port), BIOLENS_DATA: dir, BIOLENS_AF3_URL: `http://127.0.0.1:${adapter.address().port}`, BIOLENS_AF3_TOKEN: "adapter-test-secret", BIOLENS_AF3_CAPABILITIES:JSON.stringify(testAF3Capabilities()) }, stdio: "pipe" });
-    let logs = "";
-    child.stderr.on("data", chunk => logs += chunk);
+    const tail = () => ({ bytes: 0, data: Buffer.alloc(0) }), stdout = tail(), stderr = tail();
+    const append = (target, chunk) => {
+      const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      target.bytes += bytes.length;
+      target.data = bytes.length >= 4096 ? Buffer.from(bytes.subarray(-4096)) : Buffer.concat([target.data, bytes]).subarray(-4096);
+    };
+    // Consume both pipes continuously; only bounded tails enter failure evidence.
+    child.stdout.on("data", chunk => append(stdout, chunk));
+    child.stderr.on("data", chunk => append(stderr, chunk));
+    const lifecycle = { spawned: false, error: null, exit: null, close: null };
+    child.once("spawn", () => { lifecycle.spawned = true; });
+    child.once("error", error => { lifecycle.error = { name: error.name, code: error.code || null }; });
+    child.once("exit", (code, signal) => { lifecycle.exit = { code, signal }; });
+    child.once("close", (code, signal) => { lifecycle.close = { code, signal }; });
+    let probes = 0, lastProbe = null;
+    const evidence = () => {
+      const describe = target => ({ bytes: target.bytes, droppedBytes: target.bytes - target.data.length,
+        text: target.data.toString("utf8").replaceAll("adapter-test-secret", "[redacted]").replace(/https?:\/\/[^\s<>"']+/gi, "[url redacted]") });
+      return JSON.stringify({ phase, pid: child.pid || null, cwd: process.cwd(), host: String(process.env.HOST || "127.0.0.1").slice(0,200), port,
+        elapsedMs: performance.now() - began, probes, lastProbe, lifecycle, exitCode: child.exitCode, signalCode: child.signalCode,
+        stdout: describe(stdout), stderr: describe(stderr) });
+    };
     for (let n = 0; n < 100; n++) {
-      if(child.exitCode!==null||child.signalCode!==null)throw new Error('Test server exited during startup: '+logs);
-      try { if ((await fetch(base + "/health",{signal:AbortSignal.timeout(500)})).ok) return; } catch {}
+      if(child.exitCode!==null||child.signalCode!==null)throw new Error('Test server exited during startup: '+evidence());
+      probes++;
+      try {
+        const response = await fetch(base + "/health",{signal:AbortSignal.timeout(500)});
+        lastProbe = { kind: "http", status: response.status };
+        if (response.ok) return;
+      } catch (error) { lastProbe = { kind: "error", name: error.name, code: error.code || null, causeCode: error.cause?.code || null }; }
       await new Promise(resolve => setTimeout(resolve, 100));
     }
-    throw new Error("Server startup failed: " + logs);
+    throw new Error("Server startup failed: " + evidence());
   };
   const stop = async () => {
     if (!child) return;
