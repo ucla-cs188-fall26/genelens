@@ -1,0 +1,69 @@
+External ancestry TEST extension decision review -- 22 October 2026
+
+Read-only source/primary-web research. No acquisition, genotype inspection,
+fitting, assembly conversion, manifest change or scientific approval occurred.
+
+Frozen local boundary
+
+approved-native-source-protocol-v1.json retains23770markers, seed20261013,
+coverage.9 and minimum TRAIN10/CAL3/TEST3; approval is source-QC-only-not-fit.
+native-calibration-input.py explicitly validates original sealed allocation,
+source-qualified1KG/SGDP metadata and ordered basis
+AFR/EAS/EUR/SAS/SGDP-America-metadata. It does not approve new source semantics.
+cohort-shortage-actual-root-checkpoint-20261018.txt establishes20 retained
+eligible Native components allocated TRAIN10/CAL9/TEST1. TEST is short by2;
+there is no assertion only one Native donor exists. Moving CAL members, changing
+seed or silently assigning HGDP donors to SGDP would violate the frozen protocol.
+
+Official candidate access, not donor eligibility
+
+Publisher's harmonized HGDP+1KG release paper describes individual-level public
+data and its sample/variant/genotype QC:
+https://genome.cshlp.org/content/genome/early/2024/06/12/gr.278378.123.full.pdf
+Provider release documentation:
+https://gnomad.broadinstitute.org/news/2021-10-gnomad-v3-1-2-minor-release/
+These are leads to additional source-qualified HGDP candidate donors, NOT proof
+that any particular donor supplies independent held-out Native TEST evidence.
+Existing local62candidateIDs/51canonical/11knownSGDPoverlap cannot be promoted
+to eligible TEST identities from a public-access statement or header alone.
+
+Rights require dataset-specific review. IGSR explicitly states different owners
+claim different rights/restrictions and directs users to the accompanying reuse
+statement:
+https://internationalgenome.org/IGSR_disclaimer/
+The SGDP data collection documents overlap with HGDP and1KG:
+https://www.internationalgenome.org/data-portal/data-collection/SGDP/
+Thus a new accession or repository is not automatically a new independent donor.
+Public availability is not a blanket license or a genomic-unrelatedness proof.
+Web pages were researched on22October2026; portal rendering was JS-limited.
+No precise file-level license, checksum or candidate independence was certified.
+
+Exact decision needed before an intake proposal
+
+Approve or reject a separately versioned, prospectively declared external TEST
+extension which preserves every original TRAIN/CAL/TEST assignment and frozen
+TRAIN frequencies/markers. Specifically decide whether HGDP-qualified donors
+can evaluate the existing SGDP-America-metadata basis, or whether that change
+requires a separately designed scientific protocol. Do not silently rename that
+basis, treat AMR as a pure source, or infer ethnicity/genealogical percentages.
+
+If approved in principle, pin exact release objects, source terms and source
+metadata; predeclare the COMPLETE candidate universe and label-blind exclusion
+rules before outcomes. Reconcile aliases against all original1KG/SGDP/HGDP
+identities and whole relatedness components, including excluded/background
+bridges. Require at least two additional independently eligible TEST components
+and unchanged original TEST member, with no donor borrowing or outcome picking.
+If frozen protocol instead requires all three TEST components from its original
+universe, this extension cannot satisfy it without explicit protocol revision.
+
+Prove literal allele/build compatibility across the original23770marker order,
+including actual calls, missingness and QC. Existing GRCh38 header/TBI/prefix
+evidence is insufficient for a GRCh37 marker join. UCSC mapping licensing HOLD
+remains; no alternate mapping or new assembly semantics is authorized here.
+CAL thresholds remain frozen before TEST; TEST cannot select model/rejection
+thresholds. All predeclared error/coverage/UNKNOWN criteria remain unchanged.
+
+Safe current work is design and rights/provenance review only. A bounded intake
+implementation can follow a concrete approved source contract, but adding an
+experimental percentage consumer now would skip the absent scientifically
+validated producer. No three named donors are certified by this review.
