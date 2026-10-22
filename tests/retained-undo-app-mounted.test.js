@@ -46,7 +46,7 @@ test('actual App adapter retains target, reconciles original ACK, and retires au
  }finally{try{await act(async()=>root.unmount());}catch{}for(const [key,descriptor]of previous){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
 });
 
-for(const [strand,selectionMode] of ['+','-'].flatMap(strand=>['current','new-selection','new-strand'].map(mode=>[strand,mode])))test(`${strand}: actual App block and actual editor retain pending undo until held original response becomes canonical${selectionMode==='current'?'':` (${selectionMode})`}`,async()=>{
+for(const [strand,selectionMode] of ['+','-'].flatMap(strand=>['current','new-selection','new-strand','retire-source','retire-history','retire-actor','retire-workspace','unmount'].map(mode=>[strand,mode])))test(`${strand}: actual App block and actual editor retain pending undo until held original response becomes canonical${selectionMode==='current'?'':` (${selectionMode})`}`,async()=>{
  const savedFetch=globalThis.fetch,savedNavigator=Object.getOwnPropertyDescriptor(globalThis,'navigator');
  const calls=[],notices=[],issued=[],restoredTargets=[];let release,releaseInverse;const held=new Promise(resolve=>{release=resolve;}),heldInverse=new Promise(resolve=>{releaseInverse=resolve;});let env;
  const View=Function('env',`return function View({Editor,editorProps}){with(env){${declarations};return React.createElement(React.Fragment,null,React.createElement(Editor,{...editorProps,acknowledgedRevision:work.revision,acknowledgedEvents:work.events,state:work.state,onEdit:submitOriginal,onUndo:()=>retainedUndo.request(false),onRedo:()=>retainedUndo.request(true),registerUndoTargetProvider:retainedUndo.registerUndoTargetProvider}),React.createElement(UndoTargetRecovery,{recovery:retainedUndo.targetRecovery}));}}`);
@@ -79,7 +79,7 @@ for(const [strand,selectionMode] of ['+','-'].flatMap(strand=>['current','new-se
    assert.equal(calls.length,0);assert.match(f.summary(),/undo requested.*waiting/i);assert.equal(recoveryJournal.list({workspaceId:env.work.id,userId:env.user.id}).length,1);
    release();await act(async()=>new Promise(resolve=>setImmediate(resolve)));await f.render({});
    assert.equal(calls.length,1);
-   if(selectionMode==='new-selection')env.selectionIntent.wrap(()=>{})({start:300,end:301});
+   if(selectionMode!=='current'&&selectionMode!=='new-strand')env.selectionIntent.wrap(()=>{})({start:300,end:301});
    if(selectionMode==='new-strand')env.viewRef.current.strand=strand==='+'?'-':'+';
    releaseInverse();await act(async()=>new Promise(resolve=>setImmediate(resolve)));await f.render({});
    assert.equal(calls.length,1);assert.deepEqual(calls[0].body.payload.targetOperationIds,[issued[0].options.operationId]);assert.equal(calls[0].body.payload.transactionId,issued[0].payload.transactionId);assert.equal(calls[0].body.payload.display.strand,strand);assert.equal(issued.length,1,'undo never manufactures another editor edit');assert.equal(recoveryJournal.list({workspaceId:env.work.id,userId:env.user.id}).length,0);
@@ -88,6 +88,16 @@ for(const [strand,selectionMode] of ['+','-'].flatMap(strand=>['current','new-se
    if(selectionMode!=='current'){
     assert.deepEqual(restoredTargets,[],'newer local selection/strand intent wins over late inverse ACK');
     assert.ok(restoreButton(),'actual reachable restore button must be mounted');assert.equal(restoreButton().props.type,'button');
+    const literalRestore=restoreButton().props.onClick;
+    if(selectionMode==='retire-source')env.workRef.current={...env.work,events:[...env.work.events,{id:'replacement',type:'load',revision:env.work.revision+1}]};
+    if(selectionMode==='retire-history')env.committedDraftAcceptance.current={historyIndex:1};
+    if(selectionMode==='retire-actor')env.authIdentity.current={phase:'pending',userId:null};
+    if(selectionMode==='retire-workspace')env.workRef.current={...env.work,id:'another-workspace'};
+    if(selectionMode==='unmount')await f.unmount();
+    if(selectionMode.startsWith('retire-')||selectionMode==='unmount'){
+     assert.equal(literalRestore(),false,'literal old native button cannot restore a retired presentation owner');
+     assert.deepEqual(restoredTargets,[]);assert.equal(calls.length,1,'canonical inverse remains acknowledged without another POST');return;
+    }
     await act(async()=>restoreButton().props.onClick());
    }
    assert.deepEqual(restoredTargets,[calls[0].body.payload.display.selection],'EDIT10 must publish the first captured working target after the real inverse ACK');
