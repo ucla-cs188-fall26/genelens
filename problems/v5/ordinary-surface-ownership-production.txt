@@ -43,3 +43,15 @@ modal suspend/restore, owner replacement/ABA/unmount/retired refs/listeners and
 revoked admission. StrictMode wraps the controlled host but is not a claim of
 browser native StrictMode effect replay, native scroll geometry, focus return,
 all tool forms, or complete IMM05/native acceptance. No source pins refreshed.
+
+LAYOUT ENTRY correction:
+Frozen test-only d2f552e reproduced 11 PASS / 2 FAIL, 357.0739 ms: actual App
+Studio→Immersive and StrictMode hook host both exposed multiple retained raw
+panels. An earlier test attempt lacked the onRequestLayout fixture callback;
+that prerequisite failure was corrected before the cited product counterexample.
+The successor declares finite entry priority history/tool/inspector/automatic/
+collection and remembers explicit Immersive owner (including none) privately per
+opaque owner/layout. It never rewrites Studio arrangement flags. Initial and
+reentry projection therefore admit at most one, independent of host render order.
+Same focused two-file command with all original assertions plus first-commit/
+explicit-none control: 14 PASS / 0 FAIL, 369.1536 ms, skip/cancel 0.

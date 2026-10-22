@@ -1,10 +1,17 @@
 import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {ordinarySurfaceIds} from '../shared/workspace-command-surfaces.js';
 
+// Declared entry policy, not render/mount order: retain an explicit current
+// owner first; otherwise prefer the selected scientific/history task, then
+// inspector, automatic context, collection. Raw Studio flags are never edited.
+const entryPriority=Object.freeze(['history','tool','inspector','automatic','collection']);
+
 /** Private presentation arbitration. Never changes selected tool, saved DNA,
  * field stores, jobs, deliberate dock or pinned cards. No frame polling. */
 export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPresentation,onBlocked,toolKey='',openStates={}}){
- const token=useMemo(()=>({owner,layout}),[owner,layout]),lifetime=useRef(null),committed=useRef(null),intent=useRef(null),pendingWrites=useRef(new Map()),[claim,setClaim]=useState(null),positions=useRef(new WeakMap());
+ const token=useMemo(()=>({owner,layout}),[owner,layout]),lifetime=useRef(null),committed=useRef(null),intent=useRef(null),pendingWrites=useRef(new Map()),[claim,setClaim]=useState(null),positions=useRef(new WeakMap()),ownerClaims=useRef(new WeakMap());
+ const remembered=ownerClaims.current.get(owner),entryOwner=remembered?.has(layout)?remembered.get(layout):entryPriority.find(id=>openStates[id])??null;
+ const renderOwner=claim?.token===token?claim.id:entryOwner;
  const registrations=useMemo(()=>new Map(ordinarySurfaceIds.map(id=>[id,{id,token,node:null,listen:null,visible:false,key:null}])),[token]);
  const current=()=>{try{return lifetime.current===token&&committed.current?.token===token&&committed.current.isCurrent()===true;}catch{return false;}};
  const cache=()=>{let layouts=positions.current.get(owner);if(!layouts){layouts=new Map();positions.current.set(owner,layouts);}if(!layouts.has(layout))layouts.set(layout,new Map());return layouts.get(layout);};
@@ -12,7 +19,7 @@ export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPrese
  const capture=()=>{if(!current())return;for(const record of registrations.values())if(record.node&&record.visible&&record.node.hidden!==true)cache().set(record.key,record.node.scrollTop);};
  const detach=record=>{if(record.listen)record.node?.removeEventListener?.('scroll',record.listen);record.node=null;record.listen=null;record.visible=false;record.key=null;};
  useInsertionEffect(()=>{lifetime.current=token;return()=>{for(const record of registrations.values())detach(record);if(lifetime.current===token)lifetime.current=null;if(committed.current?.token===token)committed.current=null;};},[token,registrations]);
- useLayoutEffect(()=>{committed.current={token,layout,modal,isCurrent,runLocalPresentation,onBlocked,toolKey,openStates};pendingWrites.current.clear();if(intent.current?.token!==token)intent.current={token,id:claim?.token===token?claim.id:undefined};});
+ useLayoutEffect(()=>{committed.current={token,layout,modal,isCurrent,runLocalPresentation,onBlocked,toolKey,openStates};pendingWrites.current.clear();if(intent.current?.token!==token)intent.current={token,id:renderOwner};if(layout==='immersive'&&current()&&!ownerClaims.current.get(owner)?.has(layout)){let layouts=ownerClaims.current.get(owner);if(!layouts){layouts=new Map();ownerClaims.current.set(owner,layouts);}layouts.set(layout,renderOwner);}});
  const refs=useMemo(()=>Object.fromEntries([...registrations].map(([id,record])=>[id,node=>{
   if(record.node===node)return;
   detach(record);if(!node||lifetime.current!==token)return;record.node=node;
@@ -34,10 +41,10 @@ export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPrese
  });
  // Modal suspension is not a user close. Checked/toggle semantics describe
  // the underlying ordinary owner; only the rendered projection is suspended.
- const owned=(id,open)=>layout!=='immersive'?!!open:!!open&&(claim?.token!==token||claim.id===undefined||claim.id===id);
+ const owned=(id,open)=>layout!=='immersive'?!!open:!!open&&renderOwner===id;
  const visible=(id,open)=>owned(id,open)&&(layout!=='immersive'||!modal);
- const readVisible=(id,open)=>layout!=='immersive'?!!open:!!open&&(intent.current?.token!==token||intent.current.id===undefined||intent.current.id===id);
- function writeClaim(id){if(layout!=='immersive')return;const next={token,id};intent.current=next;setClaim(previous=>previous?.token===token&&previous.id===id?previous:next);}
+ const readVisible=(id,open)=>layout!=='immersive'?!!open:!!open&&(intent.current?.token===token?intent.current.id:renderOwner)===id;
+ function writeClaim(id){if(layout!=='immersive')return;let layouts=ownerClaims.current.get(owner);if(!layouts){layouts=new Map();ownerClaims.current.set(owner,layouts);}layouts.set(layout,id);const next={token,id};intent.current=next;setClaim(previous=>previous?.token===token&&previous.id===id?previous:next);}
  function guarded(callback,{idle=true}={}){
   if(!current())return false;
   const apply=()=>{if(!current())return false;capture();callback();return true;};

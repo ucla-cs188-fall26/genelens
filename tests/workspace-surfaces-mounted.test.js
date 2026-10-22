@@ -7,10 +7,10 @@ import {workspaceCommandSurface} from '../shared/workspace-command-surfaces.js';
 
 // Real hook/React lifetimes and bounded controlled scroll hosts, not native DOM
 // scroll geometry, device frames, focus restoration or all scientific forms.
-async function mounted(run){
+async function mounted(run,{initialOpen={}}={}){
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let root,current,props={owner:{},layout:'immersive',modal:null,valid:true,toolKey:'training'},nodes=new Map(),blocked=[];
  const Host=React.forwardRef(function Host({id,hidden},ref){const value=useRef(null);if(!value.current){let offset=0;const listeners=new Set();value.current={id,hidden,reads:0,writes:0,adds:0,removes:0,listeners,addEventListener(type,fn){assert.equal(type,'scroll');this.adds++;listeners.add(fn);},removeEventListener(type,fn){assert.equal(type,'scroll');this.removes++;listeners.delete(fn);},get scrollTop(){this.reads++;return offset;},set scrollTop(v){this.writes++;offset=Math.min(this.maximum??Infinity,v);},peek:()=>offset};}const node=value.current;node.hidden=hidden;useImperativeHandle(ref,()=>node,[]);useLayoutEffect(()=>{nodes.set(id,node);return()=>nodes.delete(id);},[]);return null;});
- function View(){const [open,setOpen]=useState({tool:true,collection:false,automatic:false,inspector:false,history:false}),s=useWorkspaceSurfaces({...props,isCurrent:()=>props.valid,openStates:open,runLocalPresentation:fn=>fn(),onBlocked:reason=>blocked.push(reason)});
+ function View(){const [open,setOpen]=useState({tool:true,collection:false,automatic:false,inspector:false,history:false,...initialOpen}),s=useWorkspaceSurfaces({...props,isCurrent:()=>props.valid,openStates:open,runLocalPresentation:fn=>fn(),onBlocked:reason=>blocked.push(reason)});
   useLayoutEffect(()=>{current={s,open,change:(id,value)=>s.change(id,value,open[id],next=>setOpen(old=>({...old,[id]:next}))),activate:id=>s.activate(workspaceCommandSurface(id))};});
   return React.createElement(React.Fragment,null,...Object.keys(open).map(id=>React.createElement(Host,{key:id,id,hidden:!s.visible(id,open[id]),ref:s.refs[id]})));
  }
@@ -49,3 +49,8 @@ test('initial multiple raw flags and layout reentry have one deterministic owner
  await act(async()=>f.current.change('automatic',true));await f.render({layout:'studio'});assert.equal([...f.nodes.values()].filter(node=>!node.hidden).length,4);
  await f.render({layout:'immersive'});assert.equal(f.nodes.get('automatic').hidden,false,'last private Immersive owner survives layout reentry');assert.equal([...f.nodes.values()].filter(node=>!node.hidden).length,1);
 }));
+
+test('first Immersive commit chooses declared priority independent of raw host order, and remembers explicit none',()=>mounted(async f=>{
+ assert.deepEqual([...f.nodes.values()].filter(node=>!node.hidden).map(node=>node.id),['history']);assert.equal(f.current.open.collection,true);assert.equal(f.current.open.automatic,true);assert.equal(f.current.open.inspector,true);assert.equal(f.current.open.tool,true);
+ await act(async()=>f.current.change('history',false));assert.equal([...f.nodes.values()].filter(node=>!node.hidden).length,0);await f.render({layout:'studio'});assert.equal([...f.nodes.values()].filter(node=>!node.hidden).length,4);await f.render({layout:'immersive'});assert.equal([...f.nodes.values()].filter(node=>!node.hidden).length,0,'explicit none is not replaced by arbitrary retained raw flag');
+},{initialOpen:{collection:true,automatic:true,inspector:true,tool:true,history:true}}));
