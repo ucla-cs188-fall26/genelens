@@ -1,0 +1,59 @@
+Root integration and native successor checkpoint — 2026-10-22
+
+Proven evidence-only net eb36ade/0276fa4 fully source-reviewed and integrated
+as d191ed5/7272c14. Root exact codec/writer/owned-HTTP three-file command:
+35PASS0FAIL275.69ms, Node0,skip/cancel0. Actual native HTTP sockets/requests/
+response/controller cleanup assertions reached. No route/client/broker changes
+in this net. Includes strict finite raw numeric parse correction, unchanged
+duplicate-key/depth bounds, canonical hub identity and original occurrence data.
+
+Modal fix66ab0bf/1883494/744c9d4 reviewed and integrated28c1319/627b7a5/087d0a0.
+Actual registered pointerdown listener no longer collapses in-flow category
+inside same owned Menu dialog before Close activates; current root scope and
+retired/null-root guards preserve original Studio/context behavior.
+Root original ordinary-App + pointer tests20PASS457.0514ms, Node0.
+Reviewed sole App additive rootRef delta; source pin61f39dd8953f4c71c94e074fcb368f54bbe6c453.
+
+Native successor at e58985c, original configuration/renderer/deadlines, one worker:
+appearance2 + ready geometry2 + owned-dismissal2 + reference-pipeline2.
+8PASS0FAIL1.3minutes, exit0. Both layouts now explicitly Close/Escape actual
+appearance Menu and return native Search focus; exact setting arrival does not
+toggle, explicit actions do. Original prompt retention, canonical reference/DNA
+separation, source/account cancellation and geometry oracles stay intact.
+D:/BioLens-Verification-Archive/audits/v5-modal-editor-native-root-20261022-a
+Ran concurrently with full23; NOT a latency/performance measurement.
+Mock API/socket records do not prove real provider/broker/durable save behavior.
+
+Full23 e58985c terminal3378PASS10FAIL86546.014ms,skip/cancel0,exit1:
+D:/BioLens-Verification-Archive/audits/v5-twentythird-integration-units-a93170903d714e06870e591800f152b6
+Failures: diagnostic extracted baseline binding1; actual new feedback child
+native-host/import adapters4; settings cohort/appearance2; exact root dependency1;
+new geometry auth and screenshot calling contracts2. Evidence retained unchanged.
+Root fixed geometry response/screenshot SHAPES to existing strict policies,
+not guard relaxation:4PASS174.9123ms. Independent reviewed adaptersd3c4633 and
+a38c5b2 integratede5c993f/3705fbf, preserve original assertions and exact named
+additive partitions; original six files33PASS550.5546ms. Not a full-suite pass.
+
+Recovery chaincf180fb..2510376 reviewed and integrated through5dd6882.
+One original immutable descriptor pointer, existing raw journal and actual
+canonical receipt reconcile only current undismissed latest summary at existing
+retry/adoption clear points. No additional request/journal/DNA copy or undo
+ordering change. Root five-file43PASS579.3227ms, Node0,skip/cancel0.
+
+New actual native edit cases hold canonical ACK while checking Saving, then
+release exact model/inverse/history receipt, verify Saved revision/explanation,
+working coordinates on both strands, Expand and explicit dismissal, no science
+mutation or extra POST. First run2PASS2FAIL51.7s: PLUS fixture IDs contained '+',
+correctly rejected by saved-workspace path guard BEFORE editor. Minus cases pass.
+Canonical path-safe fixture IDs only corrected1b5dabe; all four successor cases
+PASS11.8s,exit0 (Studio+3.0s/-2.1s,Immersive+1.9s/-1.9s).
+D:/BioLens-Verification-Archive/audits/v5-edit-feedback-native-root-20261022-b
+This is controlled native App/transport evidence, NOT actual server persistence,
+full input/undo/IME/device/performance or scientific acceptance.
+
+Full24 original full selection launched at1b5dabe, session70657, fresh external
+evidence directory v5-twentyfourth-integration-units-<uniqueid>. Pending at this
+checkpoint; no product source edits while that verification is live.
+Original V5 remains active: stream route/client/trusted priorities, dynamic exact
+settings, native default word/line editing, scene/history edit consumers and all
+remaining scientific/hardware/human acceptance are not closed by these results.
