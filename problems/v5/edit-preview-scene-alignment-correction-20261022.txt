@@ -31,3 +31,45 @@ current scene (or a clearly distinct intended-coordinate preview surface)
 is required to render those cases. Keep EDIT06 open explicitly; don't reduce
 the requirement to showing an unavailable label. No timeline, thresholds,
 scientific mapping, event or App authority change is proposed here.
+
+Approved interim correction6c48633:
+Shared projectIntendedEditOnAcknowledgedScene calls the unchanged working
+projector and admits scene marks only when source, canonical beforeRevision
+and exact inverse-splice raw-before sequence match the actual scene state.
+Mismatch returns nonspatial counts/reason without intervals/marks. Both
+consumers use it; original working-domain API remains unchanged.
+2a0e113 adds fresh single-edit positives both strands and actual current ACK,
+same-text/different-history, changed-source/raw-before negatives.
+4files28PASS253.5344ms; full focused9files56PASS544.9483ms, Node0/no skip /
+cancel, including original annotation/exon/wheel/drag/gene-hit controls.
+No App binding/native/paint/full EDIT06 acceptance follows this guard.
+
+Next complete projection design for parent review, NOT product authority:
+1. Substitution after earlier pending indel can use actual intended revision
+   segments: createAnchor over the after-edit target, then anchoredPieces /
+   existing annotation projection into CURRENT acknowledged revision. Require
+   full captured-identity coverage. Render actual resulting fragments; never
+   fill a bounding interval across inserted source gaps. Collapse an excessive
+   visual fragment count explicitly, using established rendering budgets.
+2. Inserted working identities absent from canonical/reference segments have
+   NO invented reference coordinate. An insertion marker needs an explicitly
+   captured before-edit boundary anchor/affinity, projected by its chosen
+   surviving stable neighbor. Deleted chosen neighbor means unavailable,
+   not opposite-neighbor or sequence-diff fallback.
+3. Deletion/replacement needs exact BEFORE target segment identities. Current
+   latest localDraft revision.edit retains removed string but not the removed
+   segment list; parentId alone cannot reconstruct it. Producer can capture
+   actual before-target/boundary anchors at the original edit gesture into
+   existing bounded descriptor.mapping provenance. This is less data than a
+   copied raw journal but requires separate reviewed producer/schema evidence.
+   Do not infer removed identities from current canonical offsets after OT.
+4. A target consisting solely of earlier unacknowledged inserted identities
+   may not project into the acknowledged underlay at all. A clearly labelled
+   bounded 'Intended working context' inset can still show actual draft bases,
+   change shapes/counts and before/after comparison without asserting source
+   positions. Keep canonical scene/evidence untouched; use a distinct domain
+   and never imply predictions/measurements recalculated. This is a completion
+   path to review, not a reason to close full preview with nonspatial text.
+Root owns App/current lifetime and Inline native migration; no producer or
+App delta is authored here. Existing shared mapping functions and original
+scope remain the authority; no new specification version is needed.
