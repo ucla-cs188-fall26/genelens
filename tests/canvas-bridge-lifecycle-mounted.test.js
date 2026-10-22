@@ -40,7 +40,10 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Complete retained undo protocol/journal/controller/editor/App chain reviewed
 // through cd62929, including the actual merged App delta against f621174.
 // Existing Canvas registration, callbacks, source and settings owners retained.
-for(const [source,pin]of[[sceneSource,'9bec458cf85f982eca235df205b75f4e99a1fa1d'],[appSource,'2e748a51d375f6e523be4340a73bea154ac9aa49'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+// Root reviewed the complete merged three-control shell App delta and actual
+// scene evidence context provider/ref lifecycle through e2a12ef. Retained undo,
+// Canvas registration, source guards and modal-return focus remain unchanged.
+for(const [source,pin]of[[sceneSource,'1d66ef29a3699ee0a1cd91b678253b37d8a9e7f4'],[appSource,'c7cdd56e2996ba348d4ff88919690e5b70512cf6'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
