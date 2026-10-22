@@ -1,0 +1,36 @@
+V4 integrated normal unit/build verification -- 22 October 2026
+
+Exact root checkpoint1171b1f8e28db568c1b3dc1d235992344b4ddc81 before/after
+both commands. Classifier diagnostic ENV explicitly disabled for normal units.
+Explicit root .venv interpreter; fresh D evidence/temp directories; normal
+unit launcher restored its environment, receipt exit0/signalnull/passedtrue.
+
+Original full command node --test tests/*.test.js, unchanged selection/deadlines:
+2723 PASS,0 FAIL,0 cancelled,0 skipped,0 todo,62243.5337ms.
+D:/BioLens-Verification-Archive/audits/v4-integrated-default-units-2650c29ef8e44c7b9b0741ced61e9beb
+Original earlier failed full run remains retained; this current full-unit pass
+supersedes non-green unit status, not the historical timeout or its unknown cause.
+
+Normal npm run build EXIT0,17.00s,2527 transformed modules. Fresh D TEMP/TMP
+restored finally; no overlapping runtime checks.
+D:/BioLens-Verification-Archive/audits/v4-current-build-7824bc094e554fb5a63ee5422d9d202a/build.log
+Assets index-Db6mYSW2.js, GenomeScene-DLwICh9D.js,
+import-worker-CXw7Ua1J.js. No native diagnostic run yet on these assets.
+
+Separate original full23770-marker case with diagnostic ENV1 passed once:
+1 PASS,9636.3688ms,EXIT0,same1171 checkpoint,explicitrootPython/freshD/envrestored.
+D:/BioLens-Verification-Archive/audits/classifier-full-vcf-diagnostic-d82381b6d65248788ff5467892e9ba92/test.log
+All original parse/archive/materialization/classification assertions retained.
+Both UI agents explicitly WAIT-only; third reviewer interrupted and authoritative
+status verified stopped; root performed no unrelated work during original run.
+All released afterwards. No timeout stage was surfaced because it succeeded.
+This is not proof of the earlier timeout cause or latency/scientific acceptance.
+
+Independent passive transcript observer source review found no blocker:
+same original native gesture and613/24 oracle, exact chooser filter, bounded200
+rows, explicit truncation/errors, finally attachment, no injected input/state.
+Both retained browser failures remain failed; delivery evidence still pending.
+
+Full713 browser suite remains storage-held. Strict keyboard latency, live AF3,
+scientific ancestry validation, physical accessibility and human pilot remain
+open. This checkpoint establishes normal unit/build only, not full v4 completion.
