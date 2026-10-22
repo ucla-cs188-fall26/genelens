@@ -29,6 +29,17 @@ def mapping_bytes(mapping):
  return json.dumps(mapping,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode('ascii')
 
 
+def literal_format_field(record,requested_id,key):
+ """Look up one declared positional field, without QC interpretation.
+
+Unknown requested samples or undeclared keys raise KeyError; absence only
+describes a trailing field omitted from that requested sample's literal cell.
+"""
+ if key not in record['format']:raise KeyError(key)
+ values=record['formatEvidence'][requested_id]['values'];index=record['format'].index(key)
+ return {'present':index<len(values),'literal':values[index] if index<len(values) else None}
+
+
 def genotype(gt,allele_count):
  """Literal diploid representation; missing is never converted into dosage0."""
  if gt=='.':return {'status':'missing','GT':gt,'dosage':None,'phased':None}
@@ -83,6 +94,8 @@ supplied mapping, not biological donor identity. Missing IDs are reported.
  if len(names)!=EXPECTED_SAMPLES:raise ValueError('Exact original4151sample header required')
  if any(any(c.isspace() for c in name) for name in names):raise ValueError('Invalid source sample ID whitespace')
  result['headerSampleCount']=len(names)
+ # Preserve declarations literally, without interpreting Number/Type or QC.
+ result['formatDeclarations']=[line for line in header['metadata'] if line.startswith('##FORMAT=')]
  result['missingRequestedIds']=[s for s in requested_ids if mapping[s] not in names]
  offset=header['headerBytes'];newline=inflated.find(b'\n',offset)
  if newline<0:
@@ -105,7 +118,17 @@ supplied mapping, not biological donor identity. Missing IDs are reported.
  formats=format_value.split(':')
  if any(not f or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*',f) for f in formats) or len(set(formats))!=len(formats):raise ValueError('Invalid/duplicate FORMAT key')
  record={'chrom':chrom,'position1':int(pos),'coordinateConvention':'VCF POS1, source GRCh38; no mapped position',
-         'sourceAssemblyVerified':False,'id':identifier,'reference':ref,'alternate':alt,'filter':filter_value,'format':formats,'samples':{}}
+         'sourceAssemblyVerified':False,'id':identifier,'reference':ref,'alternate':alt,'quality':qual,'filter':filter_value,'info':info,'format':formats,'samples':{},'formatEvidence':{}}
+ # Parallel evidence only: old genotype dictionaries and their validation stay
+ # unchanged. A whole-cell '.' remains literal in its first positional field;
+ # absent trailing fields are not invented or interpreted as QC/missing calls.
+ source_columns={name:index for index,name in enumerate(names)}
+ for requested in requested_ids:
+  source=mapping[requested]
+  if source not in source_columns:continue
+  cell=fields[9+source_columns[source]];parts=cell.split(':')
+  # Shared FORMAT keys + provided values only: no keys-by-samples expansion.
+  record['formatEvidence'][requested]={'sourceSampleId':source,'rawCell':cell,'values':parts}
  if 'GT' not in formats:
   result.update(status='unsupported-no-GT',recordsParsed=1,record=record)
   return result
