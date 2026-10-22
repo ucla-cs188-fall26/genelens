@@ -1,0 +1,24 @@
+Canonical transcript part navigation -- integrated unit receipt
+22 October 2026 PDT
+
+Root source checkpoint:3229629e1ee2701c6086e7b7b6d28067762c8a36.
+Original unit process27830 terminated EXIT0; root observed identical HEAD
+before and after. No overlapping verification runtime. Classifier diagnostic
+disabled, explicit repository .venv/Scripts/python.exe, fresh D TEMP/TMP;
+caller environment restored. Original default node --test tests/*.test.js:
+2748PASS/0FAIL/0cancelled/0skipped/0todo,60114.0289ms.
+
+Authoritative retained receipt and full log:
+D:/BioLens-Verification-Archive/audits/
+canonical-part-integrated-units-bf4951e9a90b4b9b99d5e4e62897d672/
+result.json and test.log. Root reread both on22October before this record.
+The runner marks acceptanceEligible:false: package identity and unit results
+alone are not complete application, native browser or scientific acceptance.
+
+This checkpoint includes canonical derived-part working-range resolution,
+singleton/gate hardening, corrected producer-backed navigation fixtures,
+working-transcript pagination and expanded-inline-VCF native fixture repair.
+Earlier native failures remain retained and are not superseded by units.
+Current-checkpoint build and native transcript/variant/recovery checks remain
+pending. No full715-case browser pass, physical GPU recovery, human usability,
+performance-target or ancestry scientific acceptance is claimed.
