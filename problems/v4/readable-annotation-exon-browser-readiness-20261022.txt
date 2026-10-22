@@ -105,3 +105,41 @@ integratedb098c14 asserts actual durable normalized source/provenance plus
 unchanged catalog-v1/all original features, then matching header. All other
 geometry/identity/ordinary/Ctrl616.8/source assertions remain. UNRUN successor;
 no production fix or unchanged reroll justified. Original failed evidence kept.
+
+CORRECTIVE ACTUAL browser8, exacte1880ef,22 October2026:
+Source includes authoritative simulated-track assertionb098c14 and short-height
+actual fallback phaseb238a33, plus verified tutorial prose5a77406. Full2688
+PASS60860.8079ms/defaultbuild16.80s EXIT0 on exactly this commit, unchanged
+before/after. New assets index-DdP6IMUP.js/GenomeScene-Dbqx_JzY.js/importCX.
+Prepare34291 TERMINAL0,2906source17asset/709cases180files/selected8.
+Capture readable-annotation-exon8-e1880ef-v1, exact planSHA
+8cfcad7038c6fe460516eb281545a6f89ac521364a93813b3d37b3ba48c2d270.
+D:/BioLens-Verification-Archive/audits/readable8-e188-prepare-6a618bcb72fb40d29485293e0f175ed9/
+Root independent preflight PASS; peer actual metadata/settings/receipt review.
+D:/BioLens-Verification-Archive/audits/readable8-e188-preflight-fe07d0c9497f4cf292bbf7307385690e/
+All three agents explicit WAIT-ONLY, root no unrelated work through original
+GO96175 terminal. No restart, retries, extra deadlines or discarded cases.
+GO TERMINAL0:8 PASS,92706.060ms,skip/unexpected/flaky0,8singleattempts.
+D:/BioLens-Verification-Archive/audits/readable8-e188-go-f8159a772e074aa69ed8ada98c78c9af/
+Independent final audit PASS:2906source17assets/all8identities/attempts/trace
+CRCs/functional/recordedcleanup/launcher. Expanded54,485,226bytes; reportSHA
+aa67778bc1c0fe6f1ceb7e764b2023b7a72ba337723fb2f9e29781b7b5cce21e.
+D:/BioLens-Verification-Archive/audits/readable8-e188-final-audit-e8cbe778630a404f8f38d142601e7b6e/audit.json
+
+Root and independent peer decoded actual attachments: short viewport900x340
+now externaltrue/panelnull in BOTH layouts before AND after ordinary original
+Sparse210 inspection. Stable actual canvas900x153.609375/top138.390625,
+0labels/3markers/3collapsed; all33 original manager IDs/labels retained, no
+model/source/zoom mutation. Previous dense6/sparse3/post-orbit3 still positive.
+Normalized exon2 now reaches and passes all original2D source/pose/ordinary/
+nativeCtrl616.8 assertions; dense named15124/distinct nativeCtrl14124 and
+trusted native exon scroll0to120 remain PASS. No inferred fields not asserted.
+
+UI reviewer personally viewed both exact short-height trace frames. Root also
+extracted/viewed bounded exact Studio frame, unchanged original ZIP, SHA
+d7c5a79d993524c13bfd86fdca668521978536e6ea514063bbeb92a2c7051d89:
+D:/BioLens-Verification-Archive/audits/fallback-visual-root-f0db83f37d2d438c825cfc6097dcbedf/studio-short-fallback.jpeg
+Shows explicit counts/reason and reachable outside-scene inspection button.
+This is selected functional/readability evidence, NOT full709 execution,
+physical device/AT/human pilot, live provider, scientific or numerical latency
+acceptance. Prior failed original capture remains immutable and separate.

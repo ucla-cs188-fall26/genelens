@@ -17,3 +17,14 @@ D:/BioLens-Verification-Archive/audits/annotation-tutorial-baseline-3fc06bb37732
 Copy-only successor pending review: preserve old annotate-3 body as exact
 prefix and historical IDs/version/setup/skill-goal behavior; append concise
 truthful explanation. Root has not claimed an implementation or passing fix.
+
+Subsequent verified successor ed259b4dd4dfe066f2bd5c9f286c367a5edf339c:
+root read full one-line prose delta; independent source review no blocker.
+Original body remains exact prefix, IDs/version/setup/guidance/profile logic
+unchanged. SAME4 plus existing five tutorial files:31 PASS,0 FAIL,389.4505ms.
+D:/BioLens-Verification-Archive/audits/annotation-tutorial-fixed-ab45aa80133d4630b5dcbd75eed9baa1/test.log
+Integrated baseline1ae0972/copy5a77406. Actual full exacte1880ef:
+2688 PASS,0 FAIL,60860.8079ms; skip/cancel/todo0. Defaultbuild16.80s EXIT0.
+Same HEAD before/after; explicit root Python/fresh D TEMP/TMP restored.
+D:/BioLens-Verification-Archive/audits/annotation-guidance-full-build-00e4286663d644dcb4537092ca1cf7b7/
+This verifies code/prose invariants, not novice comprehension or human pilot.

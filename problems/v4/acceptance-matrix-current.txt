@@ -38,6 +38,19 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
+Newest exacte1880ef: normal full2688PASS60860.8079ms/defaultbuild16.80s EXIT0,
+including preserved-ID annotation tutorial inspection/count guidance.
+Corrective selected browser8 ALL PASS92706.060ms, retry/skip/flaky0. Actual
+external fallback now exercised and visually reviewed in BOTH layouts with
+stable small canvas/all33records/ordinary nozoom; original exon2 reaches all
+source/pose/Ctrl616.8 assertions after explicit server-normalization controls.
+Independent2906source17asset/8singleattempt/traceCRC/cleanup/launcher/functional
+audit PASS. See readable-annotation-exon-browser-readiness-20261022.txt and
+annotation-tutorial-guidance-root-verification-20261022.txt. Prior6PASS2FAIL
+capture remains immutable below. This is NOT full709/native latency/science/
+human/device/AT/live-provider acceptance. V4.8 transcript-context proposal is
+source/Studio-screenshot-backed only; precise browser baseline/repair pending.
+
 Actual selected browser8 on frozen576f817:6 PASS,2 FAIL,119263.823ms,
 retry/skip/flaky0. Both layouts PASS caption readability/pan/orbit/resize,
 dense51 ordinary inspection/named15124/native distinctCtrl14124 and actual
