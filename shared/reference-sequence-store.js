@@ -7,7 +7,7 @@ const coverageOwners=new WeakMap();
 export function readReferenceSequenceCoverage(value,{genome,chrom,actorId}={}){
  const owner=value&&coverageOwners.get(value);
  if(!owner||typeof actorId!=='string'||owner.actorId!==actorId||value.source?.assembly!==genome||value.chrom!==chrom||value.status==='failed'||value.status==='cancelled'||!owner.isCurrent())return null;
- return {snapshot:value,isCurrent:owner.isCurrent};
+ return {snapshot:value,isCurrent:owner.isCurrent,acquire:owner.acquire};
 }
 const freeze=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))freeze(child);Object.freeze(value);}return value;};
 const bytes=value=>JSON.stringify(value).length*2;
@@ -37,7 +37,7 @@ export function createReferenceSequenceStore({actorId,sessionToken,request,maxBy
  for(const value of [maxBytes,maxPending,maxConsumers,maxSnapshotBytes,maxRequestBases])if(!Number.isSafeInteger(value)||value<=0)throw Error('Invalid reference store bound.');
  const cache=new Map(),tasks=new Set(),consumers=new Set(),conflicts=new Set(),sourcePredicates=new Map();let cacheBytes=0,reservedBytes=0,serial=0,disposed=false,publicationErrors=0;
  const current=()=>{try{return !disposed&&isCurrent()===true;}catch{return false;}};
- const brand=value=>{const key=value.source?JSON.stringify([value.source,value.chrom]):null;let predicate=sourcePredicates.get(key);if(!predicate){if(sourcePredicates.size>=64)sourcePredicates.delete(sourcePredicates.keys().next().value);predicate=()=>current()&&!conflicts.has(key);sourcePredicates.set(key,predicate);}coverageOwners.set(value,{actorId,isCurrent:predicate});return value;};
+ const brand=value=>{const key=value.source?JSON.stringify([value.source,value.chrom]):null;let predicate=sourcePredicates.get(key);if(!predicate){if(sourcePredicates.size>=64)sourcePredicates.delete(sourcePredicates.keys().next().value);predicate=()=>current()&&!conflicts.has(key);sourcePredicates.set(key,predicate);}coverageOwners.set(value,{actorId,isCurrent:predicate,acquire:input=>{if(!predicate())throw Error('Reference source authority retired.');return acquire({...input,source:value.source,chrom:value.chrom});}});return value;};
  const remove=key=>{const entry=cache.get(key);if(entry){cacheBytes-=entry.bytes;cache.delete(key);}};
  const chunksFor=key=>[...cache.values()].filter(entry=>entry.chunk.key===key).map(entry=>entry.chunk);
  const knownChunks=key=>[...new Set([...chunksFor(key),...[...consumers].flatMap(consumer=>consumer.chunks.filter(chunk=>chunk.key===key))])];

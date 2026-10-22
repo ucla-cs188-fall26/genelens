@@ -33,3 +33,20 @@ halo/flank consumers, scheduler/broker policies, native rendering and complete
 LOAD acceptance remain OPEN. Existing whole-source pins require root full-
 delta review before updates. No camera/layout reset or scientific algorithm,
 worker queue policy, request deadline, inference limit or acceptance change.
+
+Shared halo/flank followthrough:
+Regression c20f91c: 3 passed / 1 failed, 275.6092ms; actual hook issued
+three direct requests despite viewport-owned verified [0,208] coverage.
+Private branded reader now provides a source/chromosome-bound acquisition
+capability, passed internally (never serialized) through automaticSource.
+Halo and flank effects use independent leases/signals and release after
+completion; branded source cannot fall back to direct fetch. Ordinary legacy
+unbranded declared reference remains supported. Existing transport bounds
+and scientific calculations are unchanged. Shared pending halo/flank work
+coalesces in the same store; retirement prevents next sequential flank.
+Focused science-authority plus automatic-hook: 8 passed, 328.5281ms.
+Integration order: review core then async then this acquisition checkpoint;
+root wires explicit App actor/session and analysis actor, reviews source pins,
+then runs integrated focused/full/build/native checks. Broker propagation,
+fair scheduling, speculative prefetch, unified evidence enrichment and worker
+cooperative cancellation remain separate requirements, not proven here.

@@ -42,18 +42,19 @@ test('actual halo and transcript consumers reuse the viewport-owned verified sto
 test('actual hook fences held halo and transcript completion after source retirement and prevents new retired requests',async()=>{
  const previous={fetch:globalThis.fetch,Worker:globalThis.Worker,act:globalThis.IS_REACT_ACT_ENVIRONMENT},requests=[];let live=true,renders=0,root;
  const isSourceCurrent=()=>live;
+ const store=createReferenceSequenceStore({actorId:'actor',sessionToken:{},isCurrent:isSourceCurrent,request:args=>new Promise(resolve=>requests.push({url:'/api/region?'+new URLSearchParams({start:args.start,end:args.end}),options:{signal:args.signal},resolve:data=>resolve(data.json())}))});
  globalThis.fetch=(url,options)=>new Promise(resolve=>requests.push({url:String(url),options,resolve}));
  globalThis.Worker=class{postMessage(){}terminate(){}};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- const props={state:{genome:'hg38',chrom:'chr1',start:100,sequence:'ACGT',reference:'ACGT'},owner:'workspace',domain:'reference',settings:{motifs:true,orfs:false,guides:false,primers:false,layers:{}},transcripts:[{id:'t',genome:'hg38',chrom:'chr1',exons:[{start:90,end:110}],cdsSegments:[{start:90,end:110}]}],isSourceCurrent};
+ const props={state:{genome:'hg38',chrom:'chr1',start:100,sequence:'ACGT',reference:'ACGT'},owner:'workspace',domain:'reference',settings:{motifs:true,orfs:false,guides:false,primers:false,layers:{}},transcripts:[{id:'t',genome:'hg38',chrom:'chr1',exons:[{start:90,end:110}],cdsSegments:[{start:90,end:110}]}],isSourceCurrent,acquireReference:input=>store.acquire({...input,source:sourceIdentity,chrom:'chr1'})};
  function Harness(){useAutomaticAnalysis(props);renders++;return null;}
  try{
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Harness)));
-  assert.equal(requests.length,3,'two halo requests and first sequential missing transcript interval');
+  assert.equal(requests.length,2,'two halo requests share the first missing transcript interval');
   const before=renders;live=false;
   await act(async()=>{for(const request of [...requests]){const url=new URL(request.url,'http://local'),start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));request.resolve({ok:true,json:async()=>({genome:'hg38',chrom:'chr1',start,end,sequence:'N'.repeat(end-start)})});}});
-  assert.equal(renders,before,'retired network completions do not publish React state');assert.equal(requests.length,3,'next sequential flank does not start after retirement');
-  await act(async()=>root.render(React.createElement(Harness)));assert.equal(requests.length,3);
- }finally{if(root)await act(async()=>root.unmount());globalThis.fetch=previous.fetch;globalThis.Worker=previous.Worker;if(previous.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous.act;}
+  assert.equal(renders,before,'retired network completions do not publish React state');assert.equal(requests.length,2,'next sequential flank does not start after retirement');
+  await act(async()=>root.render(React.createElement(Harness)));assert.equal(requests.length,2);
+ }finally{if(root)await act(async()=>root.unmount());store.dispose();globalThis.fetch=previous.fetch;globalThis.Worker=previous.Worker;if(previous.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous.act;}
 });
 test('actual analysis hook consumes retired worker replies, drains latest same-byte session, and does not restart for compatible same-owner reuse',async()=>{
  const previous={Worker:globalThis.Worker,act:globalThis.IS_REACT_ACT_ENVIRONMENT},workers=[],observed=[],sessions=[];let root,current,props;

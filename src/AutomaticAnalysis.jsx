@@ -46,11 +46,20 @@ const defaults={motifs:true,collection:'',backgroundMode:'uniform',background:{A
 function readSettings(key) { try { return restoreAutomaticSettings(localStorage.getItem(key),defaults,localStorage.getItem(key+':quarantined-import')); } catch(error) { return {settings:{...defaults,collection:'quarantined-settings',motifBankQuarantined:true},recovery:{raw:null,status:'quarantined',requestedId:'quarantined-settings',error:'Saved settings storage is unavailable: '+error.message}}; } }
 
 /** The worker owns bounded local compute only; presentation changes are not dependencies. */
-export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',settings,domain='project',coverage,enabled=true,isSourceCurrent=null}) {
+export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',settings,domain='project',coverage,enabled=true,isSourceCurrent=null,acquireReference=null}) {
   const sourceIsCurrent=predicate=>{try{return predicate==null||predicate()===true;}catch{return false;}};
   const sourceScope=useRef(null);
   useLayoutEffect(()=>{const scope={predicate:isSourceCurrent};sourceScope.current=scope;return()=>{if(sourceScope.current===scope)sourceScope.current=null;};},[isSourceCurrent]);
   const ownsSource=()=>!!sourceScope.current&&sourceIsCurrent(sourceScope.current.predicate);
+  const readReference=async(interval,purpose,signal,generation)=>{
+    if(!sourceIsCurrent(isSourceCurrent))throw Error('Reference source retired.');
+    if(acquireReference){
+      const lease=acquireReference({...interval,consumerId:'automatic-'+purpose,generation,purpose,signal});
+      try{const covered=await lease.ready;if(!sourceIsCurrent(isSourceCurrent)||covered.status!=='ready')throw Error(covered.error||'Reference coverage unavailable.');return {genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,sequence:covered.sequence};}finally{lease.release();}
+    }
+    if(isSourceCurrent)throw Error('Current reference store acquisition is unavailable.');
+    const response=await fetch('/api/region?'+new URLSearchParams({genome:state.genome,chrom:state.chrom,...interval,tracks:'false'}),{signal});const data=await response.json();if(!response.ok)throw Error(data.error||'Reference request failed.');return data;
+  };
   const transcript=useMemo(()=>{
     const selectedModel=parsedSelected===undefined?transcriptModel(selected):parsedSelected;
     return transcripts.find(model=>transcriptSelectionKey(model)===preferredTranscript)
@@ -70,7 +79,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     Promise.all(bounds.map(async bound=>{
       if(cancelled||!sourceIsCurrent(isSourceCurrent))return {side:bound.side,sequence:'',unavailable:true};
       if(bound.end===bound.start)return {side:bound.side,sequence:''};
-      try {const response=await fetch('/api/region?'+new URLSearchParams({genome:state.genome,chrom:state.chrom,start:bound.start,end:bound.end,tracks:'false'}),{signal:controller.signal});const data=await response.json();if(!response.ok||data.genome!==state.genome||data.chrom!==state.chrom||data.start!==bound.start||data.end!==bound.end||data.sequence?.length!==bound.end-bound.start)throw new Error('Missing halo');return {side:bound.side,sequence:data.sequence};}catch{return {side:bound.side,sequence:'',unavailable:true};}
+      try {const data=await readReference({start:bound.start,end:bound.end},'motif-halo',controller.signal,controller);if(data.genome!==state.genome||data.chrom!==state.chrom||data.start!==bound.start||data.end!==bound.end||data.sequence?.length!==bound.end-bound.start)throw new Error('Missing halo');return {side:bound.side,sequence:data.sequence};}catch{return {side:bound.side,sequence:'',unavailable:true};}
     })).then(parts=>{if(!cancelled&&sourceIsCurrent(isSourceCurrent))setHalo({identity:haloIdentity,...Object.fromEntries(parts.map(part=>[part.side,part.sequence])),partial:parts.some(part=>part.unavailable)});});
     return()=>{cancelled=true;controller.abort();};
   },[haloIdentity,enabled,settings.paused,settings.motifs,isSourceCurrent]);
@@ -87,8 +96,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       const segments=[];
       for(const interval of missing){
         if(!sourceIsCurrent(isSourceCurrent))return;
-        const response=await fetch('/api/region?'+new URLSearchParams({genome:state.genome,chrom:state.chrom,...interval,tracks:'false'}),{signal:controller.signal});
-        const segment=await response.json();if(!response.ok)throw new Error(segment.error||'Reference completion failed.');
+        const segment=await readReference(interval,'transcript-flank',controller.signal,controller);
         if(segment.genome!==state.genome||segment.chrom!==state.chrom||segment.start!==interval.start||segment.end!==interval.end||segment.sequence?.length!==interval.end-interval.start)throw new Error('Reference completion identity mismatch.');
         segments.push(segment);
       }
@@ -204,7 +212,7 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   const effective=useMemo(()=>({...settings,background:settings.backgroundMode==='custom'?settings.background:undefined,collection:collectionId,catalogPending:collectionId===JASPAR_LIBRARY.id&&!!settings.profileIds&&!catalog,resolvedCollection:collectionId===JASPAR_LIBRARY.id&&settings.profileIds&&catalog?{...catalog,motifs:catalog.motifs.filter(motif=>settings.profileIds.includes(motif.id))}:undefined}),[settings,collectionId,catalog]);
   const activeCollection=effective.motifBankQuarantined?null:effective.resolvedCollection||((effective.importedCollection?.id===effective.collection)?effective.importedCollection:MOTIF_COLLECTIONS.find(collection=>collection.id===effective.collection));
   const executionSettings=useMemo(()=>({...effective,layers:executionLayerControls(effective,layerRequests,owner)}),[effective,layerRequests,owner]);
-  const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,settings:executionSettings,domain,coverage,enabled,isSourceCurrent:source.isCurrent});
+  const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,settings:executionSettings,domain,coverage,enabled,isSourceCurrent:source.isCurrent,acquireReference:source.acquireReference});
   const update=patch=>setSettings(previous=>({...previous,...patch}));
   const importProfiles=useScopedFileImport({scope:storageKey,readOnly:!enabled,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>importProfileCollection(JSON.parse(raw)),onImport:(_raw,collection)=>{if(replaceRecoveredCollection({importedCollection:collection,collection:collection.id}))setImportError('');},onError:setImportError});
   useLayoutEffect(()=>{profileImportRef.current=importProfiles;},[importProfiles]);
