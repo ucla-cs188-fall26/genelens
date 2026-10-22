@@ -98,7 +98,7 @@ for(const [strand,selectionMode] of ['+','-'].flatMap(strand=>['current','new-se
     if(selectionMode==='retire-workspace')env.workRef.current={...env.work,id:'another-workspace'};
     if(selectionMode==='unmount')await f.unmount();
     if(selectionMode.startsWith('retire-')||selectionMode==='unmount'){
-     assert.equal(literalRestore(),false,'literal old native button cannot restore a retired presentation owner');
+     let restored;await act(async()=>{restored=literalRestore();});assert.equal(restored,false,'literal old native button cannot restore a retired presentation owner');
      assert.deepEqual(restoredTargets,[]);assert.equal(calls.length,1,'canonical inverse remains acknowledged without another POST');return;
     }
     await act(async()=>restoreButton().props.onClick());

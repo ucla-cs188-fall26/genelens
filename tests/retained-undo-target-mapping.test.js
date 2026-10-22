@@ -64,6 +64,16 @@ test('capture refuses changed raw sequence chain and incomplete acknowledged bas
  assert.equal(captureUndoTarget({workspace:{...f.work,events:[]},userId:'actor',journal:f.journal,display:f.display}).status,'unavailable');
 });
 
+test('partially deleted captured interval is review-required rather than silently narrowed',async()=>{
+ const {captureUndoTarget,resolveUndoTarget}=await mapping(),f=fixture();
+ const captured=captureUndoTarget({workspace:f.work,userId:'actor',journal:f.journal,display:f.display});
+ let state=f.base,events=[...f.work.events];
+ for(const original of f.journal.operations){const event={id:original.id,userId:'actor',revision:events.length+1,type:'edit',payload:original.payload};state=applyAction(state,event);events.push(event);}
+ const inverse={id:'partial-inverse',userId:'actor',revision:events.length+1,type:'edit',payload:{start:3,end:4,sequence:''}};
+ const next={...f.work,events:[...events,inverse],revision:inverse.revision,state:applyAction(state,inverse)};
+ const result=resolveUndoTarget(captured,next,'actor',inverse);assert.equal(result.status,'unavailable');assert.match(result.reason,/partial|review/i);
+});
+
 for(const strand of ['+','-'])test(`${strand}: surviving endpoint and interior carets preserve captured affinity through actual inverse batch`,async()=>{
  const {captureUndoTarget,resolveUndoTarget}=await mapping(),f=fixture(strand);
  for(const boundary of [0,4,f.draft.sequence.length]){
