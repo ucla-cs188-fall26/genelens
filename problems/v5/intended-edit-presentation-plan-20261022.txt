@@ -1,0 +1,35 @@
+EDIT04–08 intended-edit projector A — API / regression-first checkpoint
+Source-only design; no App/scene/canonical state writes.
+
+Proposed pure function projectIntendedEdit({descriptor,draft,context}).
+context={workspaceId,actorId,verified,historyIndex,source}; source is the exact
+existing undoSource(current canonical state), not a reference locus. The
+caller must supply CURRENT committed accepted feedback/draft under its opaque
+lifetime; this pure function cannot infer actor ABA from equal serialized IDs.
+No preview context is mutation authority or a save receipt.
+
+Actual fields: localDraft has owner,operationId,genome/chrom/start,sequence,
+sequenceRevision,status,parentSequence,editDescriptor. The actual revision
+from prepareAnalysisDraft/reviseSequence has id,parentId and exact edit
+{start,end,sequence,removed,...}. Thus raw removed context can be reconstructed
+by exact inverse splice, not a sequence diff or source-coordinate guess.
+Descriptor mapping supplies actual beforeRevision/afterRevision. Compare
+localDraft.editDescriptor to current descriptor ignoring only persistence.
+
+Statuses: none for absent draft/descriptor; unavailable for mismatched owner,
+source,history,operation/body/revision/bounds; nonspatial for honest unavailable
+mapping after basic ownership/identity checks. Nonspatial may report exact
+counts, never guessed ranges. ready supplies canonical working before/after
+intervals and <=2 shape marks: substitution, insertion, deletion, or deletion
+plus insertion for length-changing replacement. Both strands have identical
+canonical coordinates; consumers apply current view orientation once.
+No per-base output, raw DNA output, browser/THREE geometry, camera events,
+evidence reprojecting or canonical sequence replacement. Large insertions
+produce the same constant-size marker schema with truthful counts.
+
+At ACK, local draft may clear while the adjacent descriptor remains: return
+none rather than applying transient offsets to saved/remote canonical DNA.
+Post-ACK persistent change markers need a later exact canonical-event anchor
+adapter; this initial helper does not invent that mapping or historical draft
+generation. Unknown recovered drafts remain explicit nonspatial, not fake
+mapped intervals. Pure checks do not close EDIT06/native or analysis gates.
