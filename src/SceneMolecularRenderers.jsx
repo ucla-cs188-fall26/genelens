@@ -30,14 +30,14 @@ const BASE_GLYPHS="ACGTRYSWKMBDHVN";
 // Three's raycaster does not exclude invisible objects automatically.
 // Hidden precision targets must never occlude a visible evidence object.
 function visibleInstanceRaycast(raycaster,hits){if(this.visible)THREE.InstancedMesh.prototype.raycast.call(this,raycaster,hits);}
-function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,workspaceId,peers=[],strand="+",transcriptScope,canInspectTranscript,transcriptReportChannel}){
+function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,workspaceId,peers=[],strand="+",transcriptScope,canInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels}){
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const min=view.center-view.span/2,max=view.center+view.span/2;
-  const matches=chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom;
+  const matches=chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom&&state.overlays?.genes!==false&&state.overlays?.[chromosomeOverview.track?.id]!==false;
   const genes=useMemo(()=>{
-    const records=[...(matches?chromosomeOverview.genes||[]:[]).map(gene=>({...gene,transcriptSource:{track:chromosomeOverview.track?.id,source:chromosomeOverview.track?.source,sourceVersion:chromosomeOverview.sourceVersion}})),...(data?.tracks||[]).filter(track=>track.kind==="genes").flatMap(track=>(track.features||[]).map(gene=>({...gene,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion},[AUTOMATIC_PRESENTATION_GATE]:gene[AUTOMATIC_PRESENTATION_GATE]??track[AUTOMATIC_PRESENTATION_GATE]})))];
+    const records=[...(matches?chromosomeOverview.genes||[]:[]).map(gene=>({...gene,transcriptSource:{track:chromosomeOverview.track?.id,source:chromosomeOverview.track?.source,sourceVersion:chromosomeOverview.sourceVersion}})),...(data?.tracks||[]).filter(track=>track.kind==="genes"&&state.overlays?.genes!==false&&state.overlays?.[track.id]!==false).flatMap(track=>(track.features||[]).map(gene=>({...gene,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion},[AUTOMATIC_PRESENTATION_GATE]:gene[AUTOMATIC_PRESENTATION_GATE]??track[AUTOMATIC_PRESENTATION_GATE]})))];
     return mergeTranscriptDisplayRecords(records).filter(gene=>transcriptSpanSegments(gene).some(segment=>segment.end>min&&segment.start<max)).sort((a,b)=>Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
-  },[matches,chromosomeOverview,data?.tracks,min,max,view.center]);
+  },[matches,chromosomeOverview,data?.tracks,min,max,view.center,state.overlays]);
   const displayedGenes=useMemo(()=>prioritizeTranscripts(genes,selectedFeature,2),[genes,selectedFeature]);
   const readProjection=useMemo(()=>createViewportEvidenceReader(),[]);
   const readSelection=useMemo(()=>createEvidenceSelectionReader(),[]);
@@ -46,7 +46,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
   const x=coord=>(coord-view.center)/view.span*22;
   return <group>
     {!genes.length&&<Html position={[0,1.5,0]} center style={{whiteSpace:"nowrap",pointerEvents:"none",color:"#b9c4cd",fontSize:13}}>No gene annotation returned for this window · reference context remains below</Html>}
-    <TranscriptContextPresentation models={genes} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onSelect} channel={transcriptReportChannel} geneView/>
+    <TranscriptContextPresentation models={canonicalTranscriptModels||genes} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onSelect} channel={transcriptReportChannel} geneView/>
     {displayedGenes.map((gene,index)=>{
       const y=2-index*1.6,exons=geneExons(gene),visible=exons.filter(exon=>exon.end>min&&exon.start<max).slice(0,128),color=geneColor(gene.name);
       const spans=transcriptSpanSegments(gene).filter(segment=>segment.end>min&&segment.start<max);
@@ -231,7 +231,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
     <instancedMesh ref={letters} args={[labelGeometry,labelMaterial,INSTANCE_CAPACITY]} visible={labels} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence"}} {...interaction}/>
   </group>);
 }
-function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,transcriptScope,canInspectTranscript,transcriptReportChannel }) {
+function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,transcriptScope,canInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels }) {
   const captionPortal=useContext(HtmlPortalContext);
   const phaseRender=beginPhaseRender(globalThis.window,'Molecule');
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
@@ -402,7 +402,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
         selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>
       <SceneWindowCaption span={span} skeleton={skeleton} labels={detail.labels} strand={strand} theme={view.theme} portalTarget={captionPortal?.current}/>
       {displayedGenes.map((gene,index)=><GeneSpanMarker key={transcriptSourceIdentity(gene)} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand} showControls={false}/>)}
-      <TranscriptContextPresentation models={geneMarkers} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onSelect} channel={transcriptReportChannel}/>
+      <TranscriptContextPresentation models={canonicalTranscriptModels||geneMarkers} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onSelect} channel={transcriptReportChannel}/>
       {guideComplexes.total>guideComplexes.displayed.length&&<Html position={[0,4.1,0]} center style={{pointerEvents:'none',fontSize:11,whiteSpace:'nowrap'}}>Guide complexes {guideComplexes.displayed.length}/{guideComplexes.total}; remaining verified sites available in tracks, all results in the analysis panel.</Html>}
       <EvidenceLanes tracks={projectedTracks} selectedFeature={selectedFeature} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
       {state.annotations

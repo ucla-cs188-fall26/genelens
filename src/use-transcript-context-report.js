@@ -1,8 +1,10 @@
-import {useCallback,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {useCallback,useInsertionEffect,useMemo,useRef,useState} from 'react';
 
 export function useTranscriptContextReport(dependencies){
  const owner=useMemo(()=>({}),dependencies),committed=useRef(null),publisher=useRef(null),[record,setRecord]=useState(null);
- useLayoutEffect(()=>{committed.current=owner;publisher.current=null;return()=>{if(committed.current===owner){committed.current=null;publisher.current=null;}};},[owner]);
+ // Ref-only commit authority is installed before descendant layout effects.
+ // No state, DOM, or publication occurs in this insertion-phase guard.
+ useInsertionEffect(()=>{committed.current=owner;publisher.current=null;return()=>{if(committed.current===owner){committed.current=null;publisher.current=null;}};},[owner]);
  const claim=useCallback(token=>{if(committed.current===owner)publisher.current=token;},[owner]);
  const publish=useCallback((token,value)=>{
   if(committed.current!==owner||publisher.current!==token)return;

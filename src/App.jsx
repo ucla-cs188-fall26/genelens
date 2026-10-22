@@ -966,6 +966,7 @@ export default function App() {
                           onAnnotationDensityReport={annotationDensity.publish}
                           transcriptReportChannel={transcriptPresentation.channel}
                           transcriptScope={transcriptScope}
+                          transcriptModels={transcriptModels}
                           canInspectTranscript={canInspectTranscript}
                           onKeepConventional={()=>setDockOpen(true)}
                           workspaceId={work.id}
