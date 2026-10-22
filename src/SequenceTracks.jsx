@@ -292,6 +292,12 @@ function SequenceTracks({
                         return <rect key={exon.start} data-exon="true" x={x(start)} y={y+4} width={Math.max(.8,x(end)-x(start))} height="10" fill={TRACK_COLORS.genes}
                           onPointerOver={event=>{event.stopPropagation();onHover(feature);}} onClick={event=>{event.stopPropagation();onSelect({...feature,url:t.url},{zoom:event.ctrlKey});}}/>;
                       })}
+                      {exons.length>128&&<text x={right} y={y+25} textAnchor="end" fill="#f3b776" fontSize="10" stroke="#0d171d" strokeWidth="3" paintOrder="stroke"
+                        role="button" tabIndex="0" aria-label={`Inspect ${f.name||'gene'}: ${exons.length} in-view exons, 128 displayed, ${exons.length-128} omitted`}
+                        onClick={select} onKeyDown={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();keyboardSelect(event);}}}>
+                        {exons.length} in-view exons · 128 displayed · {exons.length-128} omitted
+                        <title>Display budget only. Inspect the original gene for its complete source exon intervals; omitted boxes are not absent exons.</title>
+                      </text>}
                       {!["+","-"].includes(f.strand)?null:<text x={Math.min(right-10,fx+fw*.8)} y={y+13} fill={TRACK_COLORS.genes} fontSize="12" pointerEvents="none">{f.strand==="+"?"→":"←"}</text>}
                       {fw>65&&<foreignObject data-gene-label-viewport="true" x={fx+3} y={y+14} width={Math.max(0,geneHitWidth-3)} height={12} pointerEvents="none"><div xmlns="http://www.w3.org/1999/xhtml" style={{color:'#a4dbbe',fontSize:10,lineHeight:'12px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',pointerEvents:'none'}}>{geneLabel}</div></foreignObject>}
                     </>:value===null?<path d={`M ${fx} ${y+8} l 4 8 m -4 0 l 4 -8`} stroke="#82929e"><title>Missing value — unavailable</title></path>:<rect
