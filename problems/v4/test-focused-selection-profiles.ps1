@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1','transcript-context2-v2','variant-changes2-v1','transcript-context2-v3')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1','transcript-context2-v2','variant-changes2-v1','transcript-context2-v3','transcript-variant-recovery10-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1','transcript-context2-v2','variant-changes2-v1','transcript-context2-v3') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1','transcript-context2-v2','variant-changes2-v1','transcript-context2-v3','transcript-variant-recovery10-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -605,4 +605,26 @@ Reject {Get-FocusedSelectionProfile 'TRANSCRIPT-CONTEXT2-V3'} 'Nonexact current 
 Reject {Assert-FocusedPreparedProfile (New-Plan $variantChanges) $transcriptLatest} 'Variant plan accepted as latest transcript.'
 Reject {Assert-FocusedPreparedProfile (New-Plan $transcriptLatest) $variantChanges} 'Latest transcript plan accepted as variant.'
 Check ($transcriptCurrent.fullCases -eq 713 -and $transcriptCurrent.fullFiles -eq 181) 'Historical transcript v2 census changed.'
+$combinedRecovery=Get-FocusedSelectionProfile 'transcript-variant-recovery10-v1'
+Check ($combinedRecovery.fullCases -eq 715 -and $combinedRecovery.fullFiles -eq 182 -and $combinedRecovery.selectedCases -eq 10 -and $combinedRecovery.caseCounts.Count -eq 4) 'Combined recovery census changed.'
+foreach($entry in @(@('v4-exon-overflow.spec.js',2),@('v4-variant-change-disclosure.spec.js',2),@('v4-graphics-draft-recovery.spec.js',2),@('v4-graphics-recovery-reachability.spec.js',4))){Check ($combinedRecovery.caseCounts[$entry[0]] -eq $entry[1]) 'Combined recovery per-file count changed.'}
+Assert-FocusedPreparedProfile (New-Plan $combinedRecovery) $combinedRecovery;$checks++
+foreach($mutation in @('missing','reduced','extra','wrong-file','full-cases','full-files','cross-profile')){
+ $p=New-Plan $combinedRecovery
+ switch($mutation){
+ 'missing' {$p.expectedDiscovery.caseCounts=[ordered]@{}}
+ 'reduced' {$p.expectedDiscovery.caseCounts.'v4-graphics-recovery-reachability.spec.js'=3}
+ 'extra' {$p.caseFiles+=@('e2e/extra.spec.js')}
+ 'wrong-file' {$p.caseFiles[0]='e2e/wrong.spec.js'}
+ 'full-cases' {$p.fullCases=713}
+ 'full-files' {$p.fullFiles=181}
+ 'cross-profile' {$p.selectionProfile='variant-changes2-v1'}
+ }
+ Reject {Assert-FocusedPreparedProfile $p $combinedRecovery} 'Altered combined recovery selection accepted.'
+}
+Reject {Assert-FocusedPreparedProfile (New-Plan $variantChanges) $combinedRecovery} 'Variant-only plan accepted as combined recovery.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $combinedRecovery) $variantChanges} 'Combined recovery accepted as variant-only.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'transcript-variant-recovery10-v1' $hash ('a'*64)} 'Combined recovery missing or wrong pin accepted.'}
+Assert-FocusedPlanHash 'transcript-variant-recovery10-v1' ('a'*64) ('A'*64);$checks++
+Reject {Get-FocusedSelectionProfile 'TRANSCRIPT-VARIANT-RECOVERY10-V1'} 'Nonexact combined recovery name accepted.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."
