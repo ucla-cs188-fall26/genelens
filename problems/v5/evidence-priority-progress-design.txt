@@ -1,0 +1,60 @@
+LOAD02/14 source-backed implementation proposal (UNRUN, no product edits)
+
+Current evidence: server/genome-reference-routes /track uses background for all
+sources; /region motif-halo/transcript-flank also background. Provider broker
+only ranks foreground/background/prefetch. Thus P2/P3/P4 are not separately
+ordered. trackData awaits completeEvidence before res.json. Existing incremental
+client tile publication is not initial capped upstream-page publication.
+
+Regression-first sequence, subject to root agreement before production:
+1. Optional observer in actual completeEvidence (existing four args unchanged;
+   fifth {onProgress(snapshot,context)}). Root initial capped page publishes
+   before first held child. Context identifies phase/depth/original range.
+   Observer data cannot mutate final canonical rows/provenance. Existing final
+   return bytes/semantics remain identical; do not multiply duplicates when
+   spanning child intervals. Preserve max depth2/seven provider reads, original
+   fetched-at and every retrieval/version; source conflict retains original
+   partial snapshot rather than merging incompatible children as complete.
+   New test-only file proposes early red plus unchanged terminal controls.
+2. Opt-in progressive delivery on /track; ordinary JSON /track remains default
+   for legacy durable track acquisition and other existing callers. Prefer one
+   owned HTTP response with bounded NDJSON frames over opaque continuation token
+   state/replay (which needs a separate bounded server cursor authority). Initial
+   frame includes normalized rows/partial coverage/provenance, terminal snapshot
+   supersedes according to existing reconciliation. At most seven page events
+   plus one terminal frame; define byte/frame bounds and disconnect/backpressure
+   behavior explicitly BEFORE implementation, no silently omitted source rows.
+   No provider request runs after owned consumer disconnect without other live
+   broker subscribers. Transport failure retains truthful current partial rows.
+3. New progressive client reader opts in only from source-intent owner. Existing
+   api JSON behavior stays unchanged; actual hook test holds completion after
+   first partial publication and checks usable DNA/current camera unchanged.
+   Targeted retry starts a new finite source request, retains prior raw pages
+   until current response, preserves original three transport attempts and
+   versions/multiplicity. New state-generation/actor controls retire old frames.
+   Test actual byte parsing/fragmented chunks/invalid/truncated EOF and no false
+   complete. Actual Node HTTP chunk delivery test before native browser claim.
+4. Server trusted classification, not client numeric priority or req.kind:
+   P2 gene-context requires canonical catalog renderer=gene and validated exact
+   source/assembly/hub/configured-or-selected context; selected/pinned feature
+   promotion needs current authorized workspace context, not arbitrary client ID.
+   P3 selected-evidence, P4 analysis dependency, lower priority continuation are
+   bounded named purposes with validated endpoint capability. Reject requesting
+   gene priority for signal/mismatched source/unauthorized workspace. Anonymous
+   public reads do not invent private workspace authorization. Version/snapshot
+   constraints remain exact; cached metadata must not confer false permissions.
+5. Broker needs explicit internal ordering below P1 (structure/evidence/analysis/
+   continuation) while preserving existing global1050ms spacing, 429 backoff,
+   max-active/background reservation, fair account share and bounded aging. P2
+   initial does not promote all descendant completion to P2. Deliberate explicit
+   dependencies may promote only their needed live request. Test held ordinary
+   initial + queued completion + newer P1 + other account; next eligible slot
+   picks P1 then required P2 ahead of optional P3/P4 without bypassing backoff.
+
+Open acceptance mapping: LOAD02 independent ready/status partly demonstrated,
+native reference followthrough pending corrected click fixture. LOAD14 client
+source-intent dedup implemented, but initial partial/lower-priority completion
+still OPEN. LOAD02 gene/evidence/analysis readiness display and targeted Retry
+must consume these actual distinct states; no all-ready aggregation. LOAD11/13
+server tests and native HTTP evidence do not imply latency or live provider
+completeness. No new spec/gate/threshold or durable event semantics proposed.
