@@ -159,7 +159,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   return {status:!enabled?'disabled during replay':!sourceIsCurrent(isSourceCurrent)||!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:sourceIsCurrent(isSourceCurrent)?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,runNow:()=>setNonce(value=>value+1)};
 }
 
-export default function AutomaticAnalysis({state:workingState,selected,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,actorId,onSelect,onAnnotate,onResults,reference,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio'}) {
+export default function AutomaticAnalysis({state:workingState,selected,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,actorId,onSelect,onAnnotate,onResults,reference,referenceLocation,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio'}) {
   const phaseRender=beginPhaseRender(globalThis.window,'AutomaticAnalysis');
   useCommitDiagnostic('AutomaticAnalysis');
   const storageKey='biolens:automatic-local:v1';
@@ -184,7 +184,7 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   }});
   const [importError,setImportError]=useState('');
   const [annotationError,setAnnotationError]=useState(null);
-  const source=useMemo(()=>automaticSource({state:workingState,reference,browsingReference,draft,owner,actorId,range:browsingReference?selected?.anchor:workingRange}),[workingState,reference,browsingReference,draft,owner,actorId,selected?.anchor,workingRange]);
+  const source=useMemo(()=>automaticSource({state:workingState,reference,referenceLocation,browsingReference,draft,owner,actorId,range:browsingReference?selected?.anchor:workingRange}),[workingState,reference,referenceLocation?.genome,referenceLocation?.chrom,browsingReference,draft,owner,actorId,selected?.anchor,workingRange]);
   const {state,range,domain,coverage}=source;
   const [preferredTranscript,setPreferredTranscript]=useWorkspaceField(owner,'preferred-transcript','input','');
   const [variantSample,setVariantSample]=useWorkspaceField(owner,'variant-sample','input','');

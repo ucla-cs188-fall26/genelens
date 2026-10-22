@@ -17,12 +17,12 @@ export function prepareAnalysisDraft(state,previous,edit,id='local-draft') {
   const base=previous?.sequence!=null?{...state,sequence:previous.sequence,sequenceRevision:previous.sequenceRevision}:state;
   return {sequence:base.sequence.slice(0,edit.start)+edit.sequence+base.sequence.slice(edit.end),sequenceRevision:reviseSequence(base,edit,id)};
 }
-export function automaticSource({state,reference,browsingReference=false,draft,owner,range,actorId}) {
+export function automaticSource({state,reference,referenceLocation=state,browsingReference=false,draft,owner,range,actorId}) {
   if(browsingReference) {
     const unavailable=()=>({state:{...state,sequence:'',reference:'',sequenceRevision:null},range:null,domain:'reference',status:'unavailable'});
     let authority=null;
     if(reference&&Object.hasOwn(reference,'referenceCoverage')){
-      authority=readReferenceSequenceCoverage(reference.referenceCoverage,{genome:state.genome,chrom:state.chrom,actorId});
+      authority=readReferenceSequenceCoverage(reference.referenceCoverage,{genome:referenceLocation?.genome,chrom:referenceLocation?.chrom,actorId});
       if(!authority||authority.snapshot.status!=='ready'||authority.snapshot.source.assembly!==reference.genome||authority.snapshot.chrom!==reference.chrom||authority.snapshot.start!==reference.start||authority.snapshot.end!==reference.end||authority.snapshot.sequence!==reference.sequence)return unavailable();
     }
     if(!reference||typeof reference.sequence!=='string'||reference.sequence.length!==reference.end-reference.start||!reference.genome||!reference.chrom)return {state:{...state,sequence:'',reference:'',sequenceRevision:null},range:null,domain:'reference',status:'unavailable'};

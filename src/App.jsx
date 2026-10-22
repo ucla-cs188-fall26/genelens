@@ -26,6 +26,7 @@ import SavedWorkspaceReadStatus from './SavedWorkspaceReadStatus.jsx';
 import {createWorkspaceNavigation as buildWorkspaceNavigation} from './workspace-navigation.js';
 import {createWorkspaceViewCommands as buildWorkspaceViewCommands} from './workspace-view-commands.js';
 import {useReferenceViewport} from './use-reference-viewport.js';
+import {useReferenceSourceCatalog} from './use-reference-source-catalog.js';
 import {matchingChromosomeMetadata,ownsChromosomeDescriptor} from '../shared/chromosome-metadata.js';
 import {useWorkspacePlayback} from './use-workspace-playback.js';
 import {useViewportWheel} from './use-viewport-wheel.js';
@@ -438,7 +439,14 @@ export default function App() {
     return {...state,analyses:sceneAnalyses(state,{activeAnalysis,workspaceId:work?.id,draftPending,historyIndex})};
   },[state,activeAnalysis,work?.id,draftPending,historyIndex]);
   const workingGeneOverview=useMemo(()=>['chromosome','genome'].includes(sceneLevel)?customGeneOverview(sceneState):null,[sceneLevel,sceneState.genome,sceneState.chrom,sceneState.start,sceneState.sequence,sceneState.reference,sceneState.sequenceRevision,sceneState.tracks,sceneState.overlays,sceneState.browsingReference]);
-  const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null,work?.id,automaticPublisher.sceneDiagnostics);
+  const referenceAuthority=useMemo(()=>{
+    const actorId=user?.id,workspaceId=work?.id,session=authIdentity.current,generation=loadGeneration.current;
+    const verified=authPhase==='verified'&&session.phase==='verified'&&session.userId===actorId&&!!actorId;
+    return {actorId:verified?actorId:null,sessionToken:{},isCurrent:()=>verified&&authIdentity.current===session&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===actorId&&workRef.current?.id===workspaceId&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex};
+  },[user?.id,work?.id,authPhase,authIdentity.current,loadGeneration.current,historyIndex,state.genome,state.chrom]);
+  const referenceSource=useMemo(()=>({provider:'UCSC',assembly:state.genome,hubUrl:null,version:null}),[state.genome]);
+  const referenceCatalog=useReferenceSourceCatalog({...referenceAuthority,source:referenceSource,enabled:!!work&&historyIndex===null&&state.genome!=='custom'});
+  const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null,work?.id,automaticPublisher.sceneDiagnostics,{...referenceAuthority,catalog:referenceCatalog.catalog});
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
   const chromosomeOverviewRead=useChromosomeOverview({genome:state.genome,chrom:state.chrom,size:chromosomes.find(item=>item.name===state.chrom)?.size,enabled:historyIndex===null&&state.genome!=="custom"&&wideTrackView&&sceneLevel!=="genome",ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),request:api});
   const chromosomeOverview=chromosomeOverviewRead.overview,loadingOverview=chromosomeOverviewRead.loading;
@@ -493,10 +501,15 @@ export default function App() {
   const {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading}=createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery});
   useWorkspaceBootstrap({authController,retireAuthWorkspace,finishAuthSession,setOrganisms,fail});
   useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail,readSavedWorkspace,loadGeneration});
-  useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch:chromosomeMetadataRetry,metadataOwnerToken:chromosomeMetadataToken,setMetadataStatus:setChromosomeMetadataStatus,readMetadataScope:()=>chromosomeMetadataScope.current});
+  useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,...referenceAuthority,referenceSource,evidenceContextOwner:'source-intent',setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch:chromosomeMetadataRetry,metadataOwnerToken:chromosomeMetadataToken,setMetadataStatus:setChromosomeMetadataStatus,readMetadataScope:()=>chromosomeMetadataScope.current});
   useWorkspacePlayback({playing,work,userId:user?.id,readPlaybackOwner:()=>({workspaceId:workRef.current?.id,userId:statusIdentity.current?.userId,historyIndex:committedDraftAcceptance.current?.historyIndex}),historyIndex,speed,state,playTimer,replayClock,setPlaying,setReplayView,setHistoryIndex});
   useViewportWheel({workspaceId:work?.id,sceneElement,zoomHandler,zoom,viewTimer,viewFrame});
-  const sourceData = historyIndex !== null ? state : stream?.genome === state.genome && stream?.chrom === state.chrom ? stream : state;
+  const sourceData=useMemo(()=>{
+    if(historyIndex!==null)return state;
+    const source=stream?.genome===state.genome&&stream?.chrom===state.chrom?stream:state;
+    if(state.genome==='custom')return source;
+    return {...source,tracks:[...(source===state?state.tracks||[]:[]),...evidence.contextTracks],optionalContextStatus:referenceCatalog.status==='ready'?evidence.contextTracks[0]?.status||evidence.contextResolution:referenceCatalog.status,optionalContextError:referenceCatalog.error||evidence.contextReason,optionalContextRetry:referenceCatalog.status==='failed'?referenceCatalog.retry:evidence.retry};
+  },[historyIndex,state,stream,evidence.contextTracks,referenceCatalog.status,referenceCatalog.error,referenceCatalog.retry,evidence.contextResolution,evidence.contextReason,evidence.retry]);
   const transcriptSource = automaticResult?.source;
   const compatibleTranscript = work && !draftPending && historyIndex === null && automaticResult?.owner === work.id && transcriptSource?.domain === 'project' && transcriptSource.sequence === work.state.sequence && transcriptSource.revision === (work.state.sequenceRevision?.id || 'initial') && transcriptSource.start === work.state.start && transcriptSource.genome === work.state.genome && transcriptSource.chrom === work.state.chrom ? automaticResult.transcript : null;
   const evidenceProjection=useMemo(()=>({sourceData,state,historyIndex,draftPending,workspaceId:work?.id,analyses:sceneState.analyses,evidenceTracks:evidence.tracks,hasEvidenceIntent:evidence.hasIntent}),[sourceData,state,historyIndex,draftPending,work?.id,sceneState.analyses,evidence.tracks,evidence.hasIntent]);
@@ -930,7 +943,7 @@ export default function App() {
         <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="automatic" open={automationOpen}><section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
           <WindowResize label="automatic context" anchoredRight resetKey={layout}/>
           <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>{retireSettingsDestination();setAutomationOpen(false);}}>×</button></header>
-          <AutomaticAnalysis layout={layout} enabled={historyIndex===null} presentationVisible={automationOpen} state={historyIndex===null?work.state:state} selected={selected} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
+          <AutomaticAnalysis actorId={referenceAuthority.actorId} referenceLocation={state} layout={layout} enabled={historyIndex===null} presentationVisible={automationOpen} state={historyIndex===null?work.state:state} selected={selected} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
             onResults={automaticPublisher.publish} onSelect={automaticResultCommands.onSelect}
             onAnnotate={historyIndex===null&&!readOnlyProject?hit=>submitPreparedAnnotation('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}):undefined}/>
         </section></SettingsDestinationProvider>

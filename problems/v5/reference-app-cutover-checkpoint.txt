@@ -1,0 +1,45 @@
+Reference authority/App cutover review checkpoint
+
+Base23335a1, isolated v5-reference-app-cutover. Prior reviewed candidate commits
+cherry-picked in original order with test/design prerequisites; no server edits.
+Actual App now supplies verified actor (never workspace owner), opaque lifetime
+token scoped to auth session/workspace/load generation/history/source locus,
+and synchronous existing auth/work/history ref guards to viewport/evidence.
+Camera/layout/caret renders do not create a new source lifetime. Standard UCSC
+assembly/hub-null/version-null is explicit; working manifest version is NOT
+assumed to be reference release evidence. This is unverified upstream version.
+
+No App catalog existed outside modal. New optional standard-source catalog hook
+uses actual /genome/:assembly/tracks API with owned abort/supersession/retry,
+20k entry/16MiB decoded-JSON metadata bound (not predecode transport heap bound).
+Catalog pending/failed never delays DNA. A catalog-derived eligible gene source
+is acquired through evidence owner; implicit contextTracks enters sourceData,
+while selected evidence retains separate overlay intent. Atomic viewport switch
+suppresses combined /region tracks=true. Historical/custom sources unchanged.
+Context metadata exposes status/error/retry independently; no science is run.
+
+AutomaticAnalysis receives verified actor plus explicit current referenceLocation
+from effective browsing state, while preserving work.state as working construct.
+This avoids rejecting a legitimate different-chromosome browse against the
+working chromosome, without trusting payloadheader as current browse authority.
+Private store checks compare both browser location and returned brand/header.
+
+New test extracts six unique actual App AST declarations/call sites, invokes
+actual catalog/evidence/viewport hooks, and checks real AutomaticAnalysis actor
+prop. Controlled transport/native-host adapter only, NOT mounted whole App,
+native browser or actual provider evidence. Catalog held while DNA ready; exact
+gene acquisition and projection; no implicit enabled overlay; camera token
+stability; synchronous auth retirement before next commit; historical source
+identity; catalog failed retry and stale session/retired callback suppression.
+
+Final focused command:
+node --test --test-concurrency=1 tests/v5-reference-app-cutover.test.js tests/v5-evidence-source-intent.test.js tests/v5-reference-science-authority.test.js tests/v5-reference-store-viewport.test.js tests/evidence-retrieval-mounted.test.js tests/v5-reference-sequence-store.test.js tests/v5-sequence-readiness-mounted.test.js tests/scene-molecular-boundary.test.js tests/automatic-analysis-hook.test.js tests/selection-binding-mounted.test.js tests/reference-viewport-hook.test.js
+64 passed, 0 failed, 2810.087ms. No fullsuite/build/server/browser run.
+
+No source pins refreshed. Root must review entire production delta then approve
+affected fixtures explicitly. Settings/scientific owners, document actions,
+undo and future timeline blocks untouched. LOAD11 server broker, LOAD13 server
+subscriber lifecycle, LOAD14 capped first page/continuation and lower priority
+completion, LOAD06 speculative demand and LOAD17 worker cancellation remain
+OPEN. Source catalog display/Retry and native complete pipeline require actual
+integration verification; this checkpoint does not close full LOAD acceptance.

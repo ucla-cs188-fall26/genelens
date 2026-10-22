@@ -13,8 +13,9 @@ import {retryEvidenceTransport} from '../shared/evidence-transport-retry.js';
 
 // One intent list survives all viewport/layout changes. Cache data, never intent.
 export function useEvidenceTracks(state, location, view, enabled = true, owner = null, readAutomaticScene = null, acquisition = null) {
-  const scope=useMemo(()=>({actorId:acquisition?.actorId,sessionToken:acquisition?.sessionToken}),[acquisition?.actorId,acquisition?.sessionToken]),committedScope=useRef(null);
+  const scope=useMemo(()=>({actorId:acquisition?.actorId,sessionToken:acquisition?.sessionToken,isCurrent:acquisition?.isCurrent}),[acquisition?.actorId,acquisition?.sessionToken,acquisition?.isCurrent]),committedScope=useRef(null);
   useInsertionEffect(()=>{committedScope.current=scope;return()=>{if(committedScope.current===scope)committedScope.current=null;};},[scope]);
+  const ownsScope=()=>committedScope.current===scope&&(!scope.isCurrent||scope.isCurrent());
   const acquisitionValid=!acquisition||typeof scope.actorId==='string'&&scope.actorId.length>0&&scope.sessionToken&&typeof scope.sessionToken==='object';
   const resolution=acquisition?resolveEvidenceSourceIntents({state,assembly:location.genome,catalog:acquisition.catalog,geneSource:acquisition.geneSource}):null;
   const cache = useRef(null);
@@ -58,7 +59,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     return pages.some(Boolean)?mergeEvidenceTiles(intent,tiles,pages,{start,end,sourceEnd:location.size}):{...intent,features:[],status:'waiting'};
   };
   useEffect(() => {
-    if (!enabled || !acquisitionValid || location.genome === 'custom') return;
+    if (!enabled || !acquisitionValid || !ownsScope() || location.genome === 'custom') return;
     if(cacheOwner.current!==owner||cacheScope.current!==scope){cache.current=new EvidenceCache();cacheOwner.current=owner;cacheScope.current=scope;published.current=null;activePages.current=null;stopped.current=new Set();}
     const requestCache=cache.current;
     const forceRetry = retry !== lastRetry.current;
@@ -74,12 +75,12 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     const pageSnapshot={key,pages:new Map(activePages.current?[...activePages.current.pages].filter(([pageKey])=>pageKeys.has(pageKey)):[])};activePages.current=pageSnapshot;
     const tracks = initialRetrievalTracks(intents,published.current,{key,retry:forceRetry,source:target,cancelled,identities:sourceKeys}).map((track,index)=>
       track.features.length||cancelled.has(track.id)?track:cachedViewportTrack(intents[index]));
-    const publishAll=()=>{if(dead||committedScope.current!==scope)return;const next={key,intentsKey,scope,identities:sourceKeys,tracks:[...tracks]};published.current=next;setResult(next);};
+    const publishAll=()=>{if(dead||!ownsScope())return;const next={key,intentsKey,scope,identities:sourceKeys,tracks:[...tracks]};published.current=next;setResult(next);};
     const session={key,cancel(id){for(let index=0;index<intents.length;index++)if(!id||intents[index].id===id){cancelled.add(intents[index].id);sourceControllers.get(intents[index].id)?.abort();tracks[index]=cancelledEvidence(tracks[index]);}publishAll();}};
     active.current=session;publishAll();
     const timer = setTimeout(() => {
       Promise.all(intents.map(async (intent, index) => {
-        if(dead||committedScope.current!==scope||cancelled.has(intent.id))return;
+        if(dead||!ownsScope()||cancelled.has(intent.id))return;
         const retryThisSource=forceRetry&&(!target||target===intent.id);
         const sourceIdentity=JSON.stringify([sourceKeys.get(intent.id),location.chrom]);
         const sourceKey = `${sourceIdentity}:${start}:${end}`;
@@ -113,14 +114,14 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
             if(!retryThisSource||!tracks[index].features.length)publish();
             try {
               const signal=sourceControllers.get(intent.id).signal;
-              const data=await retryEvidenceTransport(()=>api('/track?' + new URLSearchParams({genome:location.genome,chrom:location.chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{})}),undefined,{signal}),{signal,onRetry:({attempt,maxAttempts,delay})=>{
+              const data=await retryEvidenceTransport(()=>{if(!ownsScope())throw new DOMException('Evidence owner retired.','AbortError');return api('/track?' + new URLSearchParams({genome:location.genome,chrom:location.chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{})}),undefined,{signal});},{signal,onRetry:({attempt,maxAttempts,delay})=>{
                 if(dead||cancelled.has(intent.id))return;
                 pages[tileIndex]={...pages[tileIndex],status:'retrying'};
                 tracks[index]={...tracks[index],status:'retrying',retrievalMessage:`Retrying evidence transport (${attempt}/${maxAttempts}) in ${delay} ms; loaded observations retained.`};publishAll();
               }});
               // Some transports can still resolve after abort. Never admit an
               // obsolete page into either the active pages or dormant cache.
-              if(dead||committedScope.current!==scope||cancelled.has(intent.id)||signal.aborted)return;
+              if(dead||!ownsScope()||cancelled.has(intent.id)||signal.aborted)return;
               if(!data||!Array.isArray(data.features))throw new Error('Source returned an invalid evidence record list; coverage is unavailable.');
               if(acquisition&&intent.sourceVersion&&intent.sourceVersion!=='not supplied'&&(data.sourceVersion!==intent.sourceVersion||data.versionStatus==='conflicting'||data.sourceVersions?.some(version=>version!==intent.sourceVersion)))throw Error('Evidence context source version differs from the requested source; no coherent context was admitted.');
               requestCache.set(tileKey,data);pages[tileIndex]=data;pageSnapshot.pages.set(tileKey,data);
@@ -150,6 +151,6 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   }),[rendered,localCompact.tracks,key,enabled,compactSources,canonicalCompactSources]);
   return { tracks: resolution?materializedTracks.filter(track=>resolution.enabledIds.includes(track.id)):materializedTracks,
     contextTracks:resolution?materializedTracks.filter(track=>resolution.contextIds.includes(track.id)):[],contextResolution:resolution?.status??'legacy',contextReason:resolution?.reason??null,
-    cancel:enabled&&location.genome!=='custom'?id=>{if(committedScope.current!==scope||active.current?.key!==key)return;const target=typeof id==='string'?id:null;localCompact.cancel(target);for(const intent of intents)if(!target||target===intent.id)stopped.current.add(sourceKeys.get(intent.id));active.current.cancel(target);}:undefined,
-    retry: id => {if(committedScope.current!==scope)return;const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.delete(sourceKeys.get(intent.id));if(!target||localRoutingSources.get(target))localCompact.retry(target);if(target&&localRoutingSources.get(target))return;retrySource.current=target;setRetry(value => value + 1);}, hasIntent: enabled && (resolution?resolution.enabledIds.length:intents.length) > 0 };
+    cancel:enabled&&location.genome!=='custom'?id=>{if(!ownsScope()||active.current?.key!==key)return;const target=typeof id==='string'?id:null;localCompact.cancel(target);for(const intent of intents)if(!target||target===intent.id)stopped.current.add(sourceKeys.get(intent.id));active.current.cancel(target);}:undefined,
+    retry: id => {if(!ownsScope())return;const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.delete(sourceKeys.get(intent.id));if(!target||localRoutingSources.get(target))localCompact.retry(target);if(target&&localRoutingSources.get(target))return;retrySource.current=target;setRetry(value => value + 1);}, hasIntent: enabled && (resolution?resolution.enabledIds.length:intents.length) > 0 };
 }
