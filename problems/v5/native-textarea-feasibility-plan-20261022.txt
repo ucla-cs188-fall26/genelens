@@ -1,0 +1,61 @@
+Native full-context textarea feasibility — SOURCE-ONLY / UNRUN
+2026-10-22; standalone diagnostic outside default unit/e2e census.
+
+Question: can an actual React controlled textarea containing the existing
+maximum100000 synthetic DNA bases preserve trusted native word deletion,
+with a small physical viewport? Compare a200-base value as an intentionally
+different context. Do NOT infer equivalent native scope or speedup from
+different values. This is not the App editor, retention/hash, scene, IME,
+canonical ACK, provider, original40 workload or strict latency acceptance.
+
+Four authored files: fixture, spec, config and this plan. Root source review
+and explicit resource/run authority are required before ANY execution,
+including discovery (spec module bundles the fixture with installed esbuild).
+No server/browser was launched by the author. No product changes.
+
+Execution proposal only after approval:
+BIOLENS_TEXTAREA_DIAGNOSTIC_OUTPUT=<fresh absolute root-owned evidence path>
+npx playwright test -c problems/v5/native-textarea-feasibility.config.mjs
+Root must use the already-installed local binary, never download/install.
+Exactly2cases, bounded then full, each exactly2native semantic actions:
+Control+End then Control+Backspace; reset via actualbutton; Control+Home then
+Control+Delete. Windows/Chromium feasibility only. Actual observed inputType
+must be deleteWordBackward/Forward and isTrusted for beforeinput AND input.
+No guessed removed count/word size; observed native removed length and
+captured caret must exactly explain the post-value. No synthetic key, DOM
+selection injection, key replay, warmup, omitted first sample or retries.
+The explicit reset is a declared fixture step, not reset of original timing
+evidence. Initial mount and reset commits are retained in the report.
+
+Use installed production React controlled onChange/setState, one real native
+textarea, fixed44px physical height, normal wrapping/scrolling. Entire actual
+value is supplied before any gesture. Native node-local listeners capture
+beforeinput and input; React onChange remains the sole value updater. Capture
+actual selection via trusted keyboard navigation; page.evaluate only reads
+observations or initializes this synthetic fixture, never injects a gesture.
+No network requests, workspaces, app state or scientific actions are allowed.
+
+Evidence bounds: synthetic source100000 max,2input records percase expected,
+hard collector32records/32commits with explicit dropped counter (anydrop
+fails), bundle<=1MiB, final JSON attachment<=256KiB percase. Raw synthetic
+before/after text is read once for exact test comparison then summarized by
+SHA256/length; no raw text in attachments. Always preserve each declared
+sample, event types/cancelability/selection/timestamps, all React commit
+records, errors/network and source/bundle pins. Root should retain command,
+source before/after, environment and whole report even onfailure. Missing
+attachment or a test failure is NOT a successful feasibility measurement.
+
+Original timeout120000ms and expect20000ms, singleworker and original browser
+use/settings are inherited; no server because setContent plus local inline
+bundle supplies the fixture. No service/startup or App performance inference.
+Two requestAnimationFrame callbacks provide an explicitly labelled observed
+boundary after each input; they are not physical presentation measurement,
+exclusive layout time, or the native<50ms gate. No pass/fail timing threshold
+is introduced. No extra geometry reads in the input handler.
+
+Pending review risks: actual platform may choose a different inputType or
+caret movement; record failure rather than add a shortcut hunt/retry. Full
+text wrapping/DOM copies may be expensive; tiny plain fixture success does
+not establish real editor feasibility. Actual offscreen Apply, canonical
+strand mapping, journal/undo, IME and retired owners need separate eventual
+product regression/native verification. Existing EDIT11 remains unchanged.
