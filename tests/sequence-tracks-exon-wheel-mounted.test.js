@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act,forwardRef,useLayoutEffect,useRef} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {transform} from 'esbuild';
+
+// Complete actual SequenceTracks and its gated child hooks mount through a
+// native SVG/DOM host adapter. This is not browser paint/hit-testing/AT proof.
+const require=createRequire(import.meta.url);let serial=0;
+const HostParent=React.createContext(null);
+async function fixture(run){
+ const keys=['window','IS_REACT_ACT_ENVIRONMENT','__exonHost'],previous=Object.fromEntries(keys.map(key=>[key,globalThis[key]])),mounted=new Set();let root;
+ const Native=forwardRef(function Native({tag,...props},ref){
+  const stable=useRef(null);if(!stable.current){const attrs=new Map();stable.current=Object.assign(new EventTarget(),{tagName:tag.toUpperCase(),hidden:false,style:{},getAttribute:key=>attrs.get(key)??null,setAttribute:(key,value)=>attrs.set(key,String(value)),removeAttribute:key=>attrs.delete(key)});}
+  const node=stable.current;node.props=props;
+  node.parent=React.useContext(HostParent);node.parentElement=node.parent;
+  node.matches=selector=>selector==='ul'?tag==='ul':selector==='.exon-omission-details'?props.className==='exon-omission-details':false;
+  node.closest=selector=>{for(let current=node;current;current=current.parent)if(current.matches(selector))return current;return null;};
+  node.contains=other=>{for(let current=other;current;current=current.parent)if(current===node)return true;return false;};
+  node.querySelector=selector=>[...mounted].find(other=>node.contains(other)&&other.tagName===selector.toUpperCase())||null;
+  node.getBoundingClientRect=()=>({left:0,top:0,width:1000,height:300});
+  node.clientHeight=tag==='ul'?220:300;node.scrollHeight=tag==='ul'?400:300;if(node.scrollTop===undefined)node.scrollTop=0;
+  useLayoutEffect(()=>{mounted.add(node);return()=>mounted.delete(node);},[]);
+  useLayoutEffect(()=>{const cleanup=typeof ref==='function'?ref(node):undefined;if(ref&&typeof ref==='object')ref.current=node;return()=>{if(typeof cleanup==='function')cleanup();else if(typeof ref==='function')ref(null);else if(ref)ref.current=null;};},[ref]);
+  return React.createElement(HostParent.Provider,{value:node},...React.Children.toArray(props.children).filter(React.isValidElement));
+ });
+ globalThis.__exonHost=(tag,props,...children)=>React.createElement(typeof tag==='string'?Native:tag,typeof tag==='string'?{...props,tag}:props,...children);
+ globalThis.window=new EventTarget();globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ try{
+  const url=new URL('../src/SequenceTracks.jsx',import.meta.url);let source=await readFile(url,'utf8');
+  source=source.replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,url).href:pathToFileURL(require.resolve(specifier)).href)}`);
+  source+='\nconst capture=globalThis.__exonHost;';
+  const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture',jsxFragment:'React.Fragment'});
+  const Component=(await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#exon-overflow-'+(++serial))).default;
+  const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  const exons=Array.from({length:129},(_,index)=>({start:100+index*4,end:102+index*4}));
+  const gene={id:'many-exons',name:'Many exon gene',genome:'hg38',chrom:'chrFixture',start:100,end:614,strand:'+',details:{exonStarts:exons.map(exon=>exon.start),exonEnds:exons.map(exon=>exon.end)}};
+  const track={id:'gene-source',label:'Declared source',kind:'genes',features:[gene]},state={genome:'hg38',chrom:'chrFixture',start:0,sequence:'A'.repeat(800),annotations:[],overlays:{}},data={genome:state.genome,chrom:state.chrom,start:0,sequence:state.sequence,tracks:[track]},selected=[],zoomed=[];
+  let props={workspaceId:'working',userId:'actor',state,data,view:{center:400,span:800},peers:[],onSelect:(record,options)=>selected.push({record,options}),onHover(){},onRange(){},onZoom:(...args)=>zoomed.push(args)};
+  const original=structuredClone({state,data});
+  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Component,props)));};
+  const nodes=()=>[...mounted];
+  const text=value=>Array.isArray(value)?value.map(text).join(''):typeof value==='string'||typeof value==='number'?String(value):React.isValidElement(value)?text(value.props.children):'';
+  const readable=()=>nodes().filter(node=>['TEXT','TITLE','SPAN','P','SMALL','BUTTON','SUMMARY'].includes(node.tagName)).map(node=>text(node.props.children)).join('\n');
+  await render({});await run({render,nodes,readable,selected,zoomed,gene,track,exons,state,data,get props(){return props;}});
+  assert.deepEqual({state,data},original,'Presentation must not change scientific annotations or DNA');
+ }finally{try{if(root)await act(async()=>root.unmount());}finally{for(const[key,value]of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}}
+}
+
+function wheelAt(container,target,{shiftKey=false,deltaY=40}={}){
+ const event=new Event('wheel',{cancelable:true,bubbles:true});
+ Object.defineProperties(event,{target:{value:target},shiftKey:{value:shiftKey},deltaY:{value:deltaY},deltaMode:{value:0},clientX:{value:400}});
+ container.dispatchEvent(event);
+ // Controlled default-scroll surrogate only; this is not browser paint proof.
+ if(!event.defaultPrevented){const list=target.closest('ul');if(list)list.scrollTop+=deltaY;}
+ return event;
+}
+
+test('actual native track listener leaves overflowing exon list wheel to scrolling, not genomic zoom',()=>fixture(async f=>{
+ const genes=Array.from({length:8},(_,index)=>({...f.gene,id:'gene-'+index,name:'Gene '+index}));
+ await f.render({data:{...f.data,tracks:[{...f.track,features:genes}]}});
+ const container=f.nodes().find(node=>node.props.className==='track-scroll');
+ const list=f.nodes().find(node=>node.tagName==='UL'&&node.parent?.props.className==='exon-omission-details');
+ const button=f.nodes().find(node=>node.tagName==='BUTTON'&&node.parent?.parent===list);
+ assert.ok(container&&list&&button);assert.ok(list.scrollHeight>list.clientHeight);assert.equal(list.props.style.maxHeight,220);
+ assert.equal(f.nodes().filter(node=>node.tagName==='BUTTON'&&node.parent?.parent===list).length,8);
+ const event=wheelAt(container,button);
+ assert.equal(event.defaultPrevented,false,'native default scrolling must not be cancelled by genomic zoom listener');
+ assert.equal(list.scrollTop,40);assert.deepEqual(f.zoomed,[]);assert.deepEqual(f.selected,[]);
+}));
+
+test('outside chart wheel still zooms and Shift retains original non-zoom behavior',()=>fixture(async f=>{
+ const container=f.nodes().find(node=>node.props.className==='track-scroll'),svg=f.nodes().find(node=>node.tagName==='SVG');
+ const ordinary=wheelAt(container,svg);assert.equal(ordinary.defaultPrevented,true);assert.equal(f.zoomed.length,1);assert.ok(f.zoomed[0][0]>1);
+ const shifted=wheelAt(container,svg,{shiftKey:true});assert.equal(shifted.defaultPrevented,false);assert.equal(f.zoomed.length,1);
+}));
+
