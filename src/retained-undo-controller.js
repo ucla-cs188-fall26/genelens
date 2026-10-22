@@ -1,13 +1,15 @@
 import {canonicalInput} from '../shared/analysis-run.js';
 import {prepareUndo,replay} from '../shared/model.js';
 import {prepareRetainedUndo,sameUndoRequest,undoSource,UNDO_INTENT_SCHEMA} from '../shared/retained-undo.js';
+import {captureUndoTarget,resolveUndoTarget} from './retained-undo-target.js';
 
 /** One committed actor/workspace lifetime. The existing recovery journal is the
  * only retained request store; the provider is evidence, never a second queue. */
-export function createRetainedUndoController({readCanonical,journal,sendUndo,sendOperation,accept=()=>{},onState=()=>{},makeId=()=>crypto.randomUUID()}){
+export function createRetainedUndoController({readCanonical,journal,sendUndo,sendOperation,accept=()=>{},onState=()=>{},captureSelectionIntent=()=>null,isSelectionIntentCurrent=()=>false,restoreTarget=()=>{},onTargetState=()=>{},makeId=()=>crypto.randomUUID()}){
  const origin=readCanonical();let disposed=false,provider=null;
  const presses=new Map();
- function releaseCompletedPresses(value){const live=new Set(journal.list(value).map(entry=>entry.request.id));for(const id of presses.keys())if(!live.has(id))presses.delete(id);}
+ const selectionTokens=new Map();let recovery=null;
+ function releaseCompletedPresses(value){const live=new Set(journal.list(value).map(entry=>entry.request.id));for(const id of presses.keys())if(!live.has(id))presses.delete(id);for(const id of selectionTokens.keys())if(!live.has(id))selectionTokens.delete(id);}
  function current(){
   const value=readCanonical();
   return !disposed&&origin&&value&&value.owner===origin.owner&&value.workspaceId===origin.workspaceId&&value.userId===origin.userId&&value.isLive===true&&value.canEdit===true?value:null;
@@ -21,26 +23,52 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
   const value=current();if(!value)return {status:'unavailable',message:'Return to the original editable live workspace.'};
   try{
    releaseCompletedPresses(value);
-   let evidence=!redo?provider?.read({closeTransaction:true}):null;
+   const editorEvidence=provider?.read({closeTransaction:!redo});
+   let evidence=!redo&&editorEvidence?.targetOperationIds?editorEvidence:null;
    if(!evidence){
     if(value.hasPendingDraft||journal.list(value).some(entry=>entry.request.type==='edit'))throw Error('The original pending edit target must be recovered before undo can be captured.');
     const operation=prepareUndo(value.events,value.userId,{redo,initialState:value.initial});
     const targets=redo?[operation.redoOf]:operation.undoGroup||[operation.undoOf];
     const first=value.events.find(event=>event.id===targets[0]);
     if(!first)throw Error('Original undo target is unavailable.');
-    evidence={targetOperationIds:targets,transactionId:redo?null:(first.payload?.transactionId??null),baselineRevision:first.revision-1,display:{strand:value.state?.view?.strand||'+',selection:{start:0,end:0}}};
+    const display=editorEvidence?.display||value.editorTarget;
+    evidence={targetOperationIds:targets,transactionId:redo?null:(first.payload?.transactionId??null),baselineRevision:first.revision-1,display:display||{strand:value.state?.view?.strand||'+',selection:{start:0,end:0}},...(display?{journal:{baseRevision:value.revision,baseSequence:value.state.sequence,source:value.state,operations:[]}}:{})};
    }
    if(!current())return {status:'unavailable'};
    const prefix=Array.from(value.events.slice(0,evidence.baselineRevision));
    if(prefix.length!==evidence.baselineRevision||prefix.some((event,index)=>!event||!event.id||event.revision!==index+1))throw Error('Original acknowledged prefix requires recovery.');
    const source=undoSource(replay(value.initial,prefix,evidence.baselineRevision));
-   const payload={schema:UNDO_INTENT_SCHEMA,mode:redo?'redo':'undo',targetOperationIds:evidence.targetOperationIds,transactionId:evidence.transactionId??null,baselineRevision:evidence.baselineRevision,source,display:evidence.display};
+   const target=evidence.journal?captureUndoTarget({workspace:{...value,id:value.workspaceId},userId:value.userId,journal:evidence.journal,display:evidence.display}):null;
+   const payload={schema:UNDO_INTENT_SCHEMA,mode:redo?'redo':'undo',targetOperationIds:evidence.targetOperationIds,transactionId:evidence.transactionId??null,baselineRevision:evidence.baselineRevision,source,display:{...evidence.display,...(target?{target}:{})}};
    const targetIdentity=intent=>({schema:intent.schema,mode:intent.mode,targetOperationIds:intent.targetOperationIds,transactionId:intent.transactionId,baselineRevision:intent.baselineRevision,source:intent.source});
    const existing=journal.list(value).find(entry=>entry.request.type===payload.mode&&canonicalInput(targetIdentity(entry.request.payload))===canonicalInput(targetIdentity(payload)));
    const retained=existing||journal.enqueue({workspaceId:value.workspaceId,userId:value.userId,id:makeId(),revision:evidence.baselineRevision,type:payload.mode,payload});
+   if(!existing)selectionTokens.set(retained.request.id,{token:captureSelectionIntent(),editorOwner:editorEvidence?.editorOwner});
    const count=(presses.get(retained.request.id)||0)+1;presses.set(retained.request.id,count);
    return publish({status:'waiting-for-target',id:retained.request.id,count,message:`Undo requested${count>1?` (${count} presses coalesced)`:''}; waiting for original edit acknowledgment and reconciliation.`});
   }catch(error){return publish({status:'recovery-required',message:error.message});}
+ }
+ function publishTarget(request,result){
+  const value=current();if(!value)return;
+  const captured=request.payload.display.target;
+  if(!captured){onTargetState({status:'unavailable',reason:'The original undo target evidence was not retained.'});return;}
+  const candidate={request,result};recovery=candidate;
+  const resolve=()=>{
+   const live=current();if(!live||recovery!==candidate)return {status:'unavailable',reason:'The original undo target owner retired.'};
+   const workspace={...live,id:live.workspaceId};
+   return resolveUndoTarget(captured,workspace,live.userId,result.event);
+  };
+  const apply=()=>{
+   const resolved=resolve();if(resolved.status!=='available')return false;
+   restoreTarget({range:resolved.range,strand:resolved.strand});
+   onTargetState(null);recovery=null;return true;
+  };
+  const resolved=resolve();
+  if(resolved.status!=='available'){onTargetState(resolved);return;}
+  const capturedIntent=selectionTokens.get(request.id);
+  const editorCurrent=!capturedIntent?.editorOwner||provider?.read({ownerOnly:true})?.editorOwner===capturedIntent.editorOwner;
+  if(capturedIntent?.token&&editorCurrent&&isSelectionIntentCurrent(capturedIntent.token)){apply();return;}
+  onTargetState({status:'available',reason:'Undo was acknowledged. Your newer selection was preserved; restore the original undo target explicitly.',restore:apply});
  }
  function dispatcher(mode){return {
   admit(request){
@@ -56,7 +84,7 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
    prepareRetainedUndo({...value,id:value.workspaceId},body,value.userId);
    const result=await sendUndo(body);
    if(result?.event?.id!==body.id||!sameUndoRequest(result.event,body,value.userId))throw Error('Original conditional inverse acknowledgment is unconfirmed.');
-   if(current())await accept(result);
+   if(current()){await accept(result);publishTarget(request,result);}
    return result;
   }
  };}
@@ -71,5 +99,5 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
   const count=result.entry?(presses.get(result.entry.request.id)||1):undefined;
   return publish({...result,...(count?{count}:{}),message:result.status==='waiting-intent'?`Undo requested${count>1?` (${count} presses coalesced)`:''}; waiting for reconciliation. ${result.reason||''}`:result.status==='saved'?(hadIntent?'Undo and retained operations acknowledged.':undefined):'Original requests remain retained until reconciliation.'});
  }
- return {request,reconcile,registerUndoTargetProvider,dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},dispose(){disposed=true;provider=null;presses.clear();}};
+ return {request,reconcile,registerUndoTargetProvider,dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},dispose(){disposed=true;provider=null;recovery=null;presses.clear();selectionTokens.clear();}};
 }

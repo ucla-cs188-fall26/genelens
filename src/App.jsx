@@ -10,6 +10,7 @@ import React, {
   startTransition,
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
+import UndoTargetRecovery from './UndoTargetRecovery.js';
 import {useChromosomeOverview} from './use-chromosome-overview.js';
 import {useAnnotationDensityReport} from './use-annotation-density-report.js';
 import {useTranscriptContextReport} from './use-transcript-context-report.js';
@@ -409,7 +410,7 @@ export default function App() {
   const [bulkEditPreview,setBulkEditPreview]=useWorkspaceField(work?.id,'native-bulk-preview','input',null);
   const viewerProject = !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
   const readOnlyProject = authPhase!=='verified'||!!navigationPreview||viewerProject;
-  const {updateView,zoom,resetHeadOn,panGenome,pinchView,pinchChromosome}=createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail});
+  const {updateView,zoom,resetHeadOn,panGenome,pinchView,pinchChromosome}=createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,onStrandIntent:()=>selectionIntent.invalidate(),historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail});
   useWorkspaceJobLifecycle(work?.id,historyIndex!==null,user?.id);
   useAcknowledgedEditorDraft({localDraft,work,setLocalDraft});
   useWorkspaceResume({userId:user?.id,work,historyIndex,view,range,selected,localBrowse,unresolvedResume,resumedWorkspace,viewRef,setView,setRange,setSelected,setLocalBrowse,setUnresolvedResume,setNotice});
@@ -535,6 +536,9 @@ export default function App() {
   const undoSourceEvent=useMemo(()=>work?.events?.findLast(event=>event.type==='load'||event.type==='restore')?.id??null,[work?.events]);
   const undoLifetime=useMemo(()=>({workspaceId:work?.id,userId:user?.id,auth:authIdentity.current,generation:loadGeneration.current,historyIndex,sourceEvent:undoSourceEvent}),[work?.id,user?.id,authIdentity.current,loadGeneration.current,historyIndex,readOnlyProject,undoSourceEvent]);
   const retainedUndo=useRetainedWorkspaceUndo({lifetime:undoLifetime,revision:work?.revision,
+    captureSelectionIntent:()=>({selection:selectionIntent.capture(),strand:viewRef.current.strand||'+'}),
+    isSelectionIntentCurrent:token=>selectionIntent.isCurrent(token.selection)&&(viewRef.current.strand||'+')===token.strand,
+    restoreTarget:target=>{setRange(target.range);updateView({strand:target.strand});},
     readCanonical:()=>{
       const current=workRef.current,actor=statusIdentity.current?.userId;
       if(authIdentity.current!==undoLifetime.auth||authIdentity.current.phase!=='verified'||actor!==undoLifetime.userId||current?.id!==undoLifetime.workspaceId||loadGeneration.current!==undoLifetime.generation||committedDraftAcceptance.current?.historyIndex!==undoLifetime.historyIndex)return null;
@@ -1007,6 +1011,7 @@ export default function App() {
             replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}
             error={error} notice={notice} unresolvedResume={unresolvedResume?.workspaceId===work?.id?unresolvedResume:null}
             onDismissError={()=>setError("")} onDismissNotice={()=>setNotice("")} onDismissResume={()=>setUnresolvedResume(null)}/>
+          <UndoTargetRecovery recovery={retainedUndo.targetRecovery}/>
           {documentCreationPending&&<div className="toast notice" role="status" aria-label="Document creation status">{documentSubmission.label} in progress. Closing or changing views does not cancel records already being saved.</div>}
           {historyIndex !== null && <HistoricalPlaybackControls shownPanel={shownPanel} historyIndex={historyIndex} headRevision={work.revision} playing={playing} speed={speed} readOnly={readOnlyProject}
             onTogglePlaying={()=>setPlaying(value=>!value)} onRevisionChange={e=>{setPlaying(false);setHistoryIndex(Number(e.target.value));}} onSpeedChange={e=>setSpeed(Number(e.target.value))}

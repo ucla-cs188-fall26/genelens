@@ -20,7 +20,7 @@ function bounded(value){
 export function captureUndoTarget({workspace,userId,journal,display}){
  try{
   const events=checkedEvents(workspace),revision=journal?.baseRevision;
-  if(typeof userId!=='string'||!workspace.id||!Number.isSafeInteger(revision)||revision<0||revision>events.length||!Array.isArray(journal.operations)||!journal.operations.length)throw Error('Original draft target evidence is unavailable.');
+  if(typeof userId!=='string'||!workspace.id||!Number.isSafeInteger(revision)||revision<0||revision>events.length||!Array.isArray(journal.operations))throw Error('Original draft target evidence is unavailable.');
   const base=replay(workspace.initial,events,revision);
   if(base.sequence!==journal.baseSequence||!['genome','chrom','start'].every(key=>journal.source?.[key]===base[key]))throw Error('Original draft baseline does not match its acknowledged source.');
   let draft=base;const ids=new Set();

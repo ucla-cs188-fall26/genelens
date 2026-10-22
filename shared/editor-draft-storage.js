@@ -17,6 +17,10 @@ export function createEditorDraftStorage({storage,key,strand='+',source}){
  try{raw=key?backend().getItem(key):null;if(raw!==null){const decoded=decodeEditorDraftSync(raw,{strand});if(decoded.status==='ready'){if(source&&decoded.draft.journal&&['genome','chrom','start'].some(field=>source[field]!==decoded.draft.journal.source[field])){blocked=true;message='Persisted draft belongs to a different source locus.';}else{draft=decoded.draft;ownedRaw=raw;}}else{blocked=true;message=decoded.reason;}}}catch(error){blocked=true;message=`Recovery storage cannot be read: ${error.message}`;}
  const status=()=>({raw,draft,blocked,memoryOnly,message,version});
  return {status,
+  isCurrentEmpty(){
+   if(blocked||memoryOnly||draft||raw!==null||!key)return false;
+   try{return backend().getItem(key)===null;}catch{return false;}
+  },
   captureCurrent(){
    if(blocked||memoryOnly||!draft||!key)return null;
    try{if(backend().getItem(key)!==raw||ownedRaw!==raw)return null;return {version,draft:structuredClone(draft)};}catch{return null;}

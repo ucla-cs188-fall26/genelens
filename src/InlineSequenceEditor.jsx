@@ -73,13 +73,14 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   function retain(draft) {const receipt=draftStorage.retain(draft);refreshRecovery(value=>value+1);return receipt;}
   function clearRetained(version){const cleared=draftStorage.clear(version);refreshRecovery(value=>value+1);return cleared;}
   const [undoNotice,setUndoNotice]=useState(null);
+  const undoProviderOwner=useMemo(()=>({}),[recoveryKey,userId,state.genome,state.chrom,state.start,state.source,declaredSourceVersion(state),readOnly,focusEnabled]);
   useLayoutEffect(()=>{
-    const owner={};let active=true;
+    const owner=undoProviderOwner;let active=true;
     if(!focusEnabled||readOnly||!isLive)return()=>{active=false;};
     const unregister=registerUndoTargetProvider?.(({closeTransaction=false}={})=>{
       if(!active||readOnly||!isLive||compositionBlocked())return null;
       const captured=draftStorage.captureCurrent(),journal=captured?.draft?.journal;
-      if(!journal?.operations?.length)return null;
+      if(!journal?.operations?.length)return draftStorage.isCurrentEmpty()?{acknowledgedTarget:true,display:{strand,selection:{start:range?.start??0,end:range?.end??0}}}:null;
       const transactionId=journal.operations.at(-1).payload?.transactionId??null;
       const operations=[];
       for(let index=journal.operations.length-1;index>=0;index--){const operation=journal.operations[index];if((operation.payload?.transactionId??null)!==transactionId)break;operations.unshift(operation);if(transactionId===null)break;}
@@ -87,7 +88,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       if(closeTransaction)transaction.current=null;
       return {targetOperationIds:operations.map(operation=>operation.id),transactionId,baselineRevision:journal.baseRevision,
         source:{...journal.source,source:state.source,sourceVersion:declaredSourceVersion(state)},
-        display:{strand,selection:{start:range?.start??0,end:range?.end??0}},operations:structuredClone(operations),storageVersion:captured.version};
+        display:{strand,selection:{start:range?.start??0,end:range?.end??0}},journal:structuredClone(journal),operations:structuredClone(operations),storageVersion:captured.version};
     },owner);
     return()=>{active=false;unregister?.();};
   });

@@ -12,5 +12,5 @@ export function createSelectionIntent(){
   last={request:{...request},context:{...context},generation};
   return true;
  };
- return {wrap,submit,capture:()=>Object.freeze({owner,generation}),isCurrent:token=>token?.owner===owner&&token.generation===generation};
+ return {wrap,submit,invalidate:()=>{generation++;},capture:()=>Object.freeze({owner,generation}),isCurrent:token=>token?.owner===owner&&token.generation===generation};
 }
