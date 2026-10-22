@@ -90,3 +90,10 @@ test('same-name isoforms retain visible transcript/source identity and exact ori
  assert.match(f.readable(),/Shared gene · TX-A · gene-source · release-A/);assert.match(f.readable(),/Shared gene · TX-B · gene-source · release-B/);assert.match(f.readable(),/Source track gene-source · Declared annotation · version catalog-v1/);assert.match(f.readable(),/101–614 \((?:source|display) interval\)/);
  for(const [index,button]of buttons.entries()){let stopped=false;const before=f.selected.length;button.props.onClick({stopPropagation(){stopped=true;},ctrlKey:false});assert.equal(stopped,true);assert.equal(f.selected.length,before+1);assert.equal(f.selected.at(-1).record.id,index===0?first.id:second.id);assert.equal(f.selected.at(-1).record.details.name,index===0?'TX-A':'TX-B');assert.equal(f.selected.at(-1).record.provenance.sourceVersion,index===0?'release-A':'release-B');assert.deepEqual(f.selected.at(-1).options,{zoom:false});}
 }));
+
+test('hidden gene overlay does not parse its exon metadata for the disclosure',()=>fixture(async f=>{
+ let reads=0;const details={...f.gene.details};Object.defineProperty(details,'exonStarts',{enumerable:true,get(){reads++;return f.gene.details.exonStarts;}});
+ const hidden={...f.track,id:'hidden-genes',features:[{...f.gene,id:'hidden-gene',details}]};
+ await f.render({state:{...f.state,overlays:{'hidden-genes':false}},data:{...f.data,tracks:[hidden]}});assert.equal(reads,0);assert.equal(f.nodes().filter(node=>node.props.className==='exon-omission-details').length,0);
+ await f.render({state:{...f.state,overlays:{'hidden-genes':true}}});assert.ok(reads>0);assert.equal(f.nodes().filter(node=>node.props['data-exon']==='true').length,128);
+}));

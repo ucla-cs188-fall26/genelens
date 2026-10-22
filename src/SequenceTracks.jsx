@@ -116,9 +116,13 @@ function SequenceTracks({
     const projected = signal ? projectSignal(visible, min, max, 140) : projectIntervals(visible,min,max,140);
     const overflow = projected.length > 300 ? projected.length - 300 : 0;
     const displayed=overflow?projected.slice(0,300):projected;
-    const exonsByFeature=new Map(t.kind==='genes'?displayed.filter(feature=>feature.geometry!=='summary').map(feature=>[feature,geneExons(feature).filter(exon=>exon.end>min&&exon.start<max)]):[]);
-    return [t.id, { signal, visible, displayed, overflow, exonsByFeature }];
+    return [t.id, { signal, visible, displayed, overflow, exonsByFeature:null }];
   })), [data?.tracks, min, max]);
+  const displayedGeneExons=track=>{
+    const projection=projectedTracks.get(track.id);
+    if(projection.exonsByFeature===null)projection.exonsByFeature=new Map(projection.displayed.filter(feature=>feature.geometry!=='summary').map(feature=>[feature,geneExons(feature).filter(exon=>exon.end>min&&exon.start<max)]));
+    return projection.exonsByFeature;
+  };
   const rows = (data?.tracks || []).filter(
       (t) => state.overlays[t.kind] !== false && state.overlays[t.id] !== false,
     ),
@@ -287,7 +291,7 @@ function SequenceTracks({
               .map(({feature:f,fx,fw,geneHitWidth,select,keyboardSelect,hover,unhover,title}, i) => {
                 const value = signal ? normalizedSignal(f.value,maxima.get(t.id),t) : 1,
                   y = top + row * rowHeight;
-                const exons=projectedTracks.get(t.id).exonsByFeature.get(f)||[];
+                const exons=t.kind==='genes'&&f.geometry!=='summary'?displayedGeneExons(t).get(f)||[]:[];
                 const geneLabel=t.kind==='genes'?`${f.name} · ${geneWindowContext(f,min,max)}`:null;
                 const exactGene=t.kind==='genes'&&f.geometry!=='summary';
                 return (
@@ -423,7 +427,7 @@ function SequenceTracks({
           ))}
       </svg>
       {rows.filter(track=>track.kind==='genes').map(track=>{
-        const items=[...projectedTracks.get(track.id).exonsByFeature].map(([feature,exons])=>({feature,count:exons.length})).filter(item=>item.count>128);
+        const items=[...displayedGeneExons(track)].map(([feature,exons])=>({feature,count:exons.length})).filter(item=>item.count>128);
         return items.length?<ExonOmissionDetails key={track.id} track={track} items={items} onSelect={onSelect}/>:null;
       })}
       <span className="track-hint">
