@@ -1,0 +1,29 @@
+Corrected stationary-tooltip fixture integration | 21 October 2026
+
+Integrated chain b145c32, eb74c93, 4519138, d1f216f. Final e2e fixture is
+byte-identical to reviewed d7920332656830571db726d967896a6bef4fc9c3.
+Application includes hidden-work fix5fe626a. Independent source review found
+no blocker: actual actor-local20% arrangement avoids covering original hover;
+actual dock/inspector clearance is asserted, not presumed. Same DOM/text,
+stationary pointer/no window resize, native keyboard changes, changed bounds,
+camera pose, scientific source and view-only write assertions remain intact.
+This does not relabel either earlier failed native fixture capture.
+
+Root syntax check EXIT0. Actual Playwright discovery EXIT0:701tests/176files.
+D:/BioLens-Verification-Archive/audits/tooltip-corrected-native-source-fb56aee2b90240cfb94e258da35b555b/discovery.log
+First build in that directory EXIT1 before any modules transformed: npm.ps1
+dropped --outDir, so Vite interpreted the output path as an input root and
+could not resolve its index.html. Original failed build.log retained unchanged.
+
+Separate corrected invocation directly uses node node_modules/vite/bin/vite.js
+build --outDir <fresh-audit>/dist, preserving default production configuration.
+EXIT0,23.35s. Both optional scene/React profiler flags cleared then restored.
+D:/BioLens-Verification-Archive/audits/tooltip-corrected-direct-build-a7c974a25be045ce9bfe539e2db902e4/build.log
+Built index-CANVEe3X.js, GenomeScene-BcaKZYKb.js, import-worker-CXw7Ua1J.js.
+Each command used fresh D: TEMP/TMP and restored the caller environment.
+
+Native2 GO has NOT occurred for this corrected source. A separately frozen
+clean checkout, pinned asset inventory, prepared plan review and independent
+preflight remain necessary before that execution. No test deadline, retry,
+threshold, trace policy or audit cap changed. Full701, strict performance,
+scientific/provider, physical device and human acceptance gates remain open.
