@@ -17,6 +17,8 @@ Residue inspection clarification problems/v4/biolens-ui-followthrough-review-v4.
 requires bounded access to all original mappings; scoped native evidence below.
 Variant/inspection clarification problems/v4/biolens-ui-followthrough-review-v4.10-proposal.txt
 preserves truthful full original consequence access; no scientific cap/target changes.
+Auxiliary read recovery proposal problems/v4/biolens-ui-followthrough-review-v4.11-proposal.txt
+distinguishes pending/failure/unknown/empty and same-source retry from computation.
 Original v3/v2 coordinate, editing, data fidelity, accessibility and research requirements
 remain binding unless expressly refined. No requirement or target changes here.
 The original specifications take precedence over this compact evidence index.
@@ -47,6 +49,34 @@ Detailed execution provenance remains in full-completion-ledger.txt and the
 named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
+
+Current22October checkpoint (supersedes historical LIVE/pending wording below):
+Exact3e194d9562e4b9b1dca509770ea60383e7bba5ae normal full units:
+2779PASS/0FAIL,64071.8005ms; sameHEAD production build EXIT0/18.47s.
+ExplicitrootPython/diagnosticdisabled/freshD/restored/nooverlap. Prior integrated
+2773PASS1FAIL was the transcript harness sourcepin guard, retained and reviewed;
+no assertions dropped. JASPAR single verified chooser/execution catalog and
+explicit guarded retry implemented; focused5PASS466.6809ms plus reviewed
+transcript/JASPAR11PASS752.1508ms. Not native UI or motif scientific acceptance.
+See jaspar-recovery-root-verification-20261022.txt.
+
+Actual browser recovery6 on88061f3ba5f1a47e8fd2f476896f1180a8d53656:
+full discovery725cases/187files, selected6; 4PASS2FAIL27720.529ms.
+AF3bothPASS and atlasbothPASS; detailbothFAIL fixture rejected actual default
+motif halo GET before recovery oracles. Final integrity PASS2995sources17assets,
+identities/singleattempts/traceCRCs; functionalFALSE, original process90435 terminal.
+Test-only exact halo allowance integrated018d025, independently reviewed but
+not rerun. Original907f capture2PASS4FAIL (invalid custom/reference fixture setup)
+is retained, not conflated with product defects or successor acceptance.
+See browse-recovery6-and-jaspar-baseline-root-20261022.txt and
+recovery6-native-root-verification-20261022.txt. No full725case run passed.
+
+New independently reviewed baseline defects awaiting isolated implementation:
+classifier metadata explicitretry absent:1PASS1FAIL442.5605ms on180bc32;
+multiFASTA staging named roster absent:1PASS2FAIL430.243ms on67363021,
+while actual all51-record import preservation passed. These are not fixes yet.
+Strict native latency, full browser, scientific ancestry/motif qualification,
+live provider, physical accessibility/device and real human pilot remain OPEN.
 
 Latest22October exact-source delta (all earlier attempts below retained):
 normal original full units on843bc1ee832081d0140373b3a84727dbbebc1c6d:
