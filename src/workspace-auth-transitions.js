@@ -3,12 +3,14 @@ import {readSavedWorkspaceRequest} from './saved-workspace-request.js';
 import {readLocal} from '../shared/layout-preferences.js';
 import {geneExons} from '../shared/gene-annotation.js';
 import {activateWorkspaceFieldActor} from './workspace-field-owner.js';
+import {retireDocumentOpenRead} from './document-open-read.js';
 
 // Per-render callbacks with canonical shared auth/session/transport owners.
-export function createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery,readWorkspace=readSavedWorkspaceRequest}){
+export function createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery,documentOpenRead,readWorkspace=readSavedWorkspaceRequest}){
   function retireAuthWorkspace(handle,kind){
     if(!authController.current.isCurrent(handle))return null;
     if(handle.joined&&authFlight.current?.handle.token===handle.token)return authFlight.current;
+    retireDocumentOpenRead(documentOpenRead);
     activateWorkspaceFieldActor(null);
     const current=workRef.current,previous=authFlight.current;
     const continuity=current?{workspace:current,actor:authIdentity.current.userId}:previous?.continuity;

@@ -27,6 +27,7 @@ import {createWorkspaceNavigation as buildWorkspaceNavigation} from './workspace
 import {createWorkspaceViewCommands as buildWorkspaceViewCommands} from './workspace-view-commands.js';
 import {useReferenceViewport} from './use-reference-viewport.js';
 import {useReferenceSourceCatalog} from './use-reference-source-catalog.js';
+import {useDocumentOpenReadLifetime} from './use-document-open-read-lifetime.js';
 import {matchingChromosomeMetadata,ownsChromosomeDescriptor} from '../shared/chromosome-metadata.js';
 import {useWorkspacePlayback} from './use-workspace-playback.js';
 import {useViewportWheel} from './use-viewport-wheel.js';
@@ -350,7 +351,7 @@ export default function App() {
     viewFrame = useRef(null),
     viewDirty = useRef(false),
     tileCache = useRef(new Map()),
-    loadGeneration = useRef(0),
+    loadGeneration = useRef(0),documentOpenRead=useRef(null),
     workspaceListRequest = useRef(null),
     navigationPreviewRef = useRef(null);
   workRef.current = work;
@@ -383,7 +384,8 @@ export default function App() {
   const {fetchWorkspaceList,refreshList}=createWorkspaceListController({user,statusIdentity,workspaceListRequest,api,setWorkspaces,fail});
   const {readSavedWorkspace,retrySavedWorkspace,savedReadStatus}=useWorkspaceSavedRead({workRef,statusIdentity,authIdentity,loadGeneration,readAccept:()=>value=>accept(value,{readOnlyRefresh:true}),readHistory:()=>committedDraftAcceptance.current?.historyIndex,workspaceId:work?.id,userId:user?.id,historyIndex});
   const {accept,action}=createWorkspaceTransport({user,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,browsingReference:state.browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace});
-  const {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA}=createWorkspaceNavigation({work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,action,accept,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice});
+  useDocumentOpenReadLifetime(documentOpenRead);
+  const {previewNavigation,finishNavigation,restoreWorkingTarget,loadRegion,navigate,organismChange,frameWorkingDNA,frameOpenedDNA}=createWorkspaceNavigation({documentOpenRead,sourceIntentContextOwned:true,work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,action,accept,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice});
   const sequenceGCContent=useSequenceGC(state.sequence,{owner:work?.id,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:declaredSourceVersion(state),reference:state.reference,historyIndex,domain:state.browsingReference?'reference':'project',revision:state.sequenceRevision});
   const shownView = {...(historyIndex === null ? view : replayView || state.view),...presentation};
   const annotationInspection=useMemo(()=>work?resolveAnnotationInspection(selected,{workspaceId:work.id,documentState:inspectionDocument}):null,[selected,work,inspectionDocument]);
@@ -498,7 +500,7 @@ export default function App() {
     setSyncPaused(identity,true);
     setNotice('Saved workspace opened. Syncing is paused so reading does not resend local operations. Use Resume syncing to send them.');
   }
-  const {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading}=createWorkspaceAuthTransitions({authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery});
+  const {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading}=createWorkspaceAuthTransitions({documentOpenRead,authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery});
   useWorkspaceBootstrap({authController,retireAuthWorkspace,finishAuthSession,setOrganisms,fail});
   useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail,readSavedWorkspace,loadGeneration});
   useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,...referenceAuthority,referenceSource,evidenceContextOwner:'source-intent',setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch:chromosomeMetadataRetry,metadataOwnerToken:chromosomeMetadataToken,setMetadataStatus:setChromosomeMetadataStatus,readMetadataScope:()=>chromosomeMetadataScope.current});

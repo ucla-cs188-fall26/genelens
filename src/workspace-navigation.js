@@ -2,9 +2,10 @@ import {api} from './api.js';
 import {applyAction} from '../shared/model.js';
 import {browsingState} from '../shared/browsing.js';
 import {captureWorkingTarget,resolveWorkingTarget} from '../shared/working-target.js';
+import {retireDocumentOpenRead} from './document-open-read.js';
 
 // Fresh render snapshots; all navigation authority and resources remain supplied.
-export function createWorkspaceNavigation({work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,readCommittedDraftAcceptance,action,accept,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice}){
+export function createWorkspaceNavigation({work,user,state,historyIndex,selected,range,organisms,inspectionDocument,workRef,statusIdentity,loadGeneration,navigationPreviewRef,workingTargets,viewRef,viewDirty,viewTimer,gestureSamples,documentOpenRead,sourceIntentContextOwned=false,readCommittedDraftAcceptance,action,accept,refreshList,fail,setNavigationPreview,setLocalBrowse,setView,setStream,setSelected,setHover,setLensOpen,setRange,setBusy,setMatches,setSearch,setReplayView,setNotice}){
   function previewNavigation(generation, payload, type='load', preserveSelection=false) {
     if(type==='browse'&&!state.browsingReference)workingTargets.current.set(workRef.current.id,captureWorkingTarget(workRef.current,user?.id,selected,range,{strand:viewRef.current?.strand??'+'}));
     const preview = { generation, workspaceId: workRef.current.id,
@@ -53,8 +54,12 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
   async function loadRegion(genome, chrom, start, end, span = end - start) {
     if(historyIndex!==null){setNotice('Return to the current revision before opening a sequence.');return;}
     if(readCommittedDraftAcceptance()?.historyIndex!==null||statusIdentity.current?.userId!==user?.id)return;
+    retireDocumentOpenRead(documentOpenRead);
+    const controller=new AbortController();
     const actor=user?.id;let owner=workRef.current?.id,generation=++loadGeneration.current;
-    const active=()=>generation===loadGeneration.current&&workRef.current?.id===owner&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===null;
+    const active=()=>!controller.signal.aborted&&generation===loadGeneration.current&&workRef.current?.id===owner&&statusIdentity.current?.userId===actor&&readCommittedDraftAcceptance()?.historyIndex===null;
+    const read={controller,isCurrent:active};if(documentOpenRead)documentOpenRead.current=read;
+    let auxiliaryStarted=false;
     try{
     // Opening an editable reference is deliberate, but must not replace another construct.
     if(workRef.current?.state.sequence.length||workRef.current?.owner!==actor&&workRef.current?.roles?.[actor]==='viewer'){
@@ -80,7 +85,9 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
             start: Math.max(0, Math.round(start)),
             end: Math.max(Math.round(start) + 1, Math.round(end)),
             tracks: "false",
+            purpose:'visible-sequence',
           }),
+        undefined,{signal:controller.signal},
       );
       if (!active()) return;
       await action("load", { ...r, view: destinationView }, false, generation);
@@ -91,7 +98,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
       setRange({ start: 0, end: 1 });
       const workspaceId = workRef.current?.id, loadedSequence = r.sequence;
       // Optional tracks must never delay the first usable scene or overwrite edits.
-      api("/region?" + new URLSearchParams({ genome, chrom, start: r.start, end: r.end, tracks: "true" }))
+      if(!sourceIntentContextOwned){auxiliaryStarted=true;api("/region?" + new URLSearchParams({ genome, chrom, start: r.start, end: r.end, tracks: "true" }),undefined,{signal:controller.signal})
         .then(async enriched => {
           for (const track of enriched.tracks) {
             const current = workRef.current;
@@ -99,7 +106,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
             await action("track", track);
           }
           if (active() && enriched.warnings?.length) setNotice("Some tracks unavailable: " + enriched.warnings.join(" · "));
-        }).catch(e => { if (active()) fail(e.message); });
+        }).catch(e => { if (active()) fail(e.message); }).finally(()=>{if(documentOpenRead?.current===read)documentOpenRead.current=null;});}
       if (r.warnings?.length)
         setNotice("Some tracks unavailable: " + r.warnings.join(" · "));
       return true;
@@ -107,12 +114,14 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
       if(active()){finishNavigation(generation, true);fail(e.message);}
     } finally {
       if (active()) setBusy("");
+      if(!auxiliaryStarted&&documentOpenRead?.current===read)documentOpenRead.current=null;
     }
   }
   async function navigate(m,{preserveSelection=false,viewPatch={}}={}) {
     if(readCommittedDraftAcceptance()?.historyIndex!==historyIndex||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
     const ownsNavigation=()=>workRef.current?.id===work.id&&statusIdentity.current?.userId===user?.id;
     if(historyIndex!==null){setNotice('Return to the current revision before navigating.');return;}
+    retireDocumentOpenRead(documentOpenRead);
     let destinationState=null;
     setMatches([]);
     setSearch("");
@@ -149,6 +158,7 @@ export function createWorkspaceNavigation({work,user,state,historyIndex,selected
   function frameWorkingDNA(patch,{restoreTarget=true}={}){
     const current=workRef.current;
     if(historyIndex!==null||readCommittedDraftAcceptance()?.historyIndex!==historyIndex||current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
+    retireDocumentOpenRead(documentOpenRead);
     const generation=++loadGeneration.current,actor=user?.id;clearTimeout(viewTimer.current);gestureSamples.current=[];
     navigationPreviewRef.current=null;setNavigationPreview(null);setBusy('');setStream(null);
     if(restoreTarget&&state.browsingReference)restoreWorkingTarget();

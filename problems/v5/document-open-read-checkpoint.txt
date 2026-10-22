@@ -1,0 +1,30 @@
+Explicit document-opening read ownership (not viewport or durable-write queue)
+
+Baseline6007105: 0 passed / 2 failed, 102.7447ms. Actual replacement lacked
+AbortSignal (undefined vs true); positive open issued second combined read
+(2vs1) despite opted-in shared source context. Subsequent assertions not reached.
+
+App owns persistent documentOpenRead ref. Fresh navigation factories reuse it;
+new explicit open/browse/return retires prior disposable read synchronously.
+Actual auth retirement invokes same bridge ONLY after canonical handle checks.
+Insertion commit/unmount hook retires when stored actual active guard fails;
+not an unconditional dependency-generation cleanup. Mutable own workspace/
+generation handoff remains valid under existing guarded accept/load ACK.
+Native AbortSignal reaches api/fetch; GET visible-sequence purpose explicit.
+No signal is passed to workspace creation POST or durable load event action.
+After dispatch, document mutation/event semantics are not cancelled or retried.
+
+App opts sourceIntentContextOwned=true in same reviewed reference cutover;
+then no optional combined read or persisted default track event is produced.
+Legacy standalone callers retain guarded optional path, now signal-owned until
+it settles. Same-source owner checks and original edited-sequence guard remain.
+Invalidation uses existing actor/workspace/generation/live-history predicates;
+not proof of every possible same-generation remote biological source mutation.
+
+Focused commands:
+node --test tests/v5-document-open-acquisition.test.js tests/workspace-navigation-factory.test.js tests/v5-reference-app-cutover.test.js tests/chromosome-navigation-error-lifetime.test.js tests/pending-navigation-replay-ownership.test.js
+27 passed, 439.6552ms.
+node --test tests/workspace-auth-transition-factory.test.js
+14 passed, 133.0432ms.
+Controlled actual functions/hooks/API only, no browser/server/full/build.
+No source pins changed. Root must review all new bridge args and App blocks.
