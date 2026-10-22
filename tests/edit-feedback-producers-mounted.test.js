@@ -29,3 +29,15 @@ test('advanced exact-splice producer publishes before issue and never infers Sav
  const commands=createWorkspaceDraftCommands({state,work,user:{id:'actor'},workRef,recoveryRetry:{current:null},range:{start:3,end:4},editSequence:'T',strand:'+',onEditFeedback:value=>published.push(value),readEditEvidence:()=>workRef.current,action:async(...args)=>{requests.push(args);return {};},setNotice:value=>notices.push(value),fail:message=>assert.fail(message)});
  await commands.applyEdit('replace');assert.ok(published.length,'advanced producer must use the same exact descriptor');assert.equal(published[0].removed,'A');assert.equal(published[0].target.start,3);assert.equal(requests.length,1);assert.equal(published.at(-1).persistence.state,'outcome-unconfirmed');assert.ok(!notices.some(message=>/saved/i.test(message)),'a fulfilled promise without exact ACK cannot claim saved');
 });
+
+for(const strand of ['+','-'])test(`${strand}: newer descriptor failure withdraws older explanation without dropping the actual edit`,async()=>{
+ await mountedUndoEditor(strand,async f=>{
+  f.input().setSelectionRange(2,3);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
+  assert.equal(f.calls.length,1);assert.ok([...f.nodes].some(node=>node.props['aria-label']==='Last DNA edit'));
+  await f.render({acknowledgedRevision:-1});
+  f.input().setSelectionRange(4,5);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'A'}}));await new Promise(resolve=>setImmediate(resolve));});
+  assert.equal(f.calls.length,2,'descriptor failure must not discard a valid original operation');
+  assert.match(f.summary(),/Exact edit explanation unavailable/);
+  assert.equal([...f.nodes].some(node=>node.props['aria-label']==='Last DNA edit'),false,'an older edit cannot masquerade as the latest explanation');
+ });
+});

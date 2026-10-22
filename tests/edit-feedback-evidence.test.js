@@ -4,11 +4,11 @@ import {initialState,applyAction,inverseAction} from '../shared/model.js';
 import {undoSource} from '../shared/retained-undo.js';
 import {sequenceRevision} from '../shared/coordinate-model.js';
 import {createEditDescriptor} from '../shared/edit-operation-descriptor.js';
-import {acknowledgeEditFeedback} from '../src/edit-feedback-evidence.js';
+import {acknowledgeEditFeedback,captureEditFeedback} from '../src/edit-feedback-evidence.js';
 
 function fixture(){
  const initial=initialState(),load={id:'load',userId:'actor',revision:1,type:'load',payload:{genome:'custom',chrom:'ack',start:0,sequence:'AACG',source:'SIMULATED'}},before=applyAction(initial,load),payload={start:1,end:2,sequence:'T'},event={id:'edit',userId:'actor',revision:2,type:'edit',payload,inverse:inverseAction(before,{type:'edit',payload})},workspace={id:'work',initial,events:[load,event],revision:2,state:applyAction(before,event)};
- const descriptor=createEditDescriptor({operationId:'edit',actorId:'actor',workspaceId:'work',source:undoSource(before),baseline:{acknowledgedRevision:1,sequenceRevision:sequenceRevision(before).id},beforeSequence:before.sequence,splice:payload,strand:'+',draftGeneration:1}),journal={baseRevision:1,baseSequence:before.sequence,source:before,operations:[{id:'edit',payload,expectedSequence:before.sequence,nextSequence:workspace.state.sequence}]};
+ const descriptor=captureEditFeedback({operationId:'edit',actorId:'actor',workspaceId:'work',source:undoSource(before),baseline:{acknowledgedRevision:1,sequenceRevision:sequenceRevision(before).id},beforeSequence:before.sequence,splice:payload,strand:'+',draftGeneration:1}),journal={baseRevision:1,baseSequence:before.sequence,source:before,operations:[{id:'edit',payload,expectedSequence:before.sequence,nextSequence:workspace.state.sequence}]};
  return {descriptor,workspace,event,journal};
 }
 
