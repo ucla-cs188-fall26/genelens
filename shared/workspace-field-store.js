@@ -114,7 +114,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     actorVersion:()=>epoch,
     // Availability is separate from an epoch: null retires strict app authority.
     // Generic stores intentionally retain their pre-actor compatibility contract.
-    actorAvailable:()=>!requireActor||actor!==null,
+    actorAvailable:(expectedActor)=>!requireActor||(actor!==null&&(expectedActor===undefined||actor===expectedActor)),
     subscribeActor(listener){actorListeners.add(listener);return()=>actorListeners.delete(listener);},
     acquire,value:entry=>current(entry)?canonical(entry).value:undefined,
     set(entry,next){if(!current(entry)||requireActor&&actor===null)return;entry=canonical(entry);entry.value=typeof next==='function'?next(entry.value):next;entry.bytes=weight(entry.value);entry.touched=++serial;persist(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);},

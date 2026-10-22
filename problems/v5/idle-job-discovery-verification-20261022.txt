@@ -1,0 +1,55 @@
+V5 AC19 / TOOL03 bounded current-workspace idle discovery, 2026-10-22
+
+Original TESTONLY30f483f/b58333d at basebf671b0: actual lifecycle and service
+baseline0PASS1FAIL157.1902ms NodeEXIT1, same b58333d HEAD before/after. Four
+empty discovery reads completed; expected one discovery timer, actualzero.
+Downstream collaborator-job/close/replay/actor controls were not yet established.
+Exact root dependency target existed and new D junction destination was absent;
+created junction only, no install/copy. Original branch/checkpoints remain retained.
+
+Successor starts from integrated0536083 verified-actor preparation API. Baseline
+test files copied by2bb68a7/b19d236; no unrelated actor/science/App implementation
+is duplicated. Production changes only field-store predicate, existing job service
+and its lifecycle hook. No server/provider route or application command added.
+
+One explicit current-workspace watch owner admits idle work only under bound
+non-null actor matching an injected current availability predicate. Real singleton
+uses canonical strict workspaceFieldStore.actorAvailable(expectedActor); factory
+defaults deny idle ownership unless explicitly injected, while existing factory
+active monitoring contract remains unchanged. Generic field-store compatibility
+remains permissive. No actor identity getter or invented auth state is introduced.
+
+Current empty/terminal workspace reconciles existing job lists once per60000ms;
+this is a new bounded idle-discovery policy, not a changed active polling deadline.
+Original10000ms active poll, error backoff, fivefailure pause, explicit Stop/Resume,
+provider cancellation distinction, snapshot/source validation and LRU protections
+remain. Idle discovery shares the entry's existing single timer, never an extra
+parallel timer. Forty noncurrent cached workspaces produce no idle-timer fanout.
+
+Lifecycle subscribes canonical actor epoch, bindsnull if actual expected actor is
+unavailable, and retires current watch on workspace/replay/owner cleanup. Optional
+bindActor epoch distinguishes rapid A→null→A even when React paints only finalA;
+the same user string alone cannot preserve old held reads. Legacy pure factory
+calls omitting epoch keep their existing identity behavior. Old timer/cleanup
+references cannot remove or dispatch a replacement owner; unauthorized watcher
+attempt cannot retire the valid watcher. Predicate is rechecked at idle dispatch.
+
+Closing Activity unsubscribes its UI, not the App lifecycle owner. No panel opens,
+camera moves, provider jobs submit or scientific cancellation occurs on discovery.
+Current owner unmount cancels its idle timer; existing noncurrent active monitors
+retain their separate original continuity behavior. Cache and job identities stay
+server-authoritative. Stop monitoring remains deliberate and persists as before.
+
+Mounted fixture now explicitly activates/retire verified actors, and its extracted
+actual hook imports canonical workspace-field-owner. Legacy lifecycle fixture
+similarly models real actor transitions instead of trusting a userId string;
+original job/stop/replay/retired-read assertions remain unchanged. Source contract
+assertion now checks null-binding and epoch rather than the superseded direct bind.
+
+Final focused command:
+node --test tests/workspace-idle-discovery.test.js tests/workspace-idle-discovery-mounted.test.js tests/workspace-job-lifecycle-hook.test.js tests/workspace-jobs.test.js tests/workspace-job-continuity.test.js tests/workspace-job-notifications.test.js tests/workspace-field-actor.test.js
+31PASS0FAIL216.5569ms NodeEXIT0; no skips/cancelled/todo. Earlier successor runs
+23PASS196.3328ms and30PASS239.1855ms precede final epoch/availability controls.
+Fake clock proves scheduling/dispatch counts, not a real60s native delay or
+network/service latency. No full suite, build, browser, network, provider or
+scientific execution. No complete Activity UX/native/TOOL03 acceptance claim.
