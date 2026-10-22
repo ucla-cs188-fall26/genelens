@@ -1,0 +1,39 @@
+Canonical alias shared-reader slice (no aggregate numeric budget)
+
+New factory contract5f2c7fb missingmodule baseline0PASS4FAIL72.3557ms; newAPI
+absence, NOT existing product failure. Factory bbdf835 has explicit actor/session
+lifetime and no global private singleton. Canonical source/version/chrom/tile/
+protocol-limits key excludes UI alias ID/kind. Resource owns one native signal;
+each current subscriber owns independent ready/release/current predicate.
+Concurrent compatible refresh joins one live acquisition; no terminal factory
+cache. Original evidence dormant/active caches are unchanged by this slice.
+
+Actual mounted hook baseline fa6f8e2:0PASS1FAIL181.9844ms, twofetches vs one for
+two canonical aliases with actual actor/session and distinct UI IDs. e5f8291
+effect-owned factory cutover preserves every intent/output ID, independent Stop,
+last-reader abort, existing retry/compact/App/DNA/readiness/memo behavior. Actual
+App supplies verified actor/session; legacy standalone caller receives only an
+isolated effectlocal 'isolated-unverified-view' scope, NOT workspace.owner as
+identity, and cannot share private account data across effects or hook instances.
+
+Additional actual factory lateerror baseline1a09def:0PASS1FAIL79.5622ms, retired
+alias received Error instead of AbortError. Narrow rejection guard checks current
+subscriber before exposing failure, surviving current alias still receives exact
+provider error. Same-resource lastrelease/reacquire ABA blocks old callbacks.
+
+Actual final focused40PASS0FAIL505.8412ms exit0:
+node --test tests/evidence-shared-reader.test.js tests/evidence-retrieval-mounted.test.js tests/v5-evidence-source-intent.test.js tests/v5-reference-app-cutover.test.js tests/evidence-track-array-memo-mounted.test.js tests/compact-parent-membership-mounted.test.js tests/compact-source-parent-retry-mounted.test.js
+
+Seven factory tests include actual fetch+strict reader once/shared immutable
+rows for aliases; controlled transport tests cover mismatch separation, current
+retirement and no leaked tasks. Actual mounted test proves same effect aliases,
+not cross-tab/browser or cross-effect reader persistence. A targeted retry may
+retire its hook effect and start a new owner; only concurrently current compatible
+factory leases share. No claim every sequential deliberate Retry is deduplicated.
+
+OPEN: aggregate active payload/private reader workspace accounting, admission
+defaults, source-preserving waiting/resource-limited UI, broader sharedreader
+lifetime, actual HTTP/browser multi-alias capture, selected/pinned dependency
+authority and full LOAD/native/performance gates. No hidden source-count cap,
+source slicing, scientific row truncation or codec budget/cap change introduced.
+Separate scratch-formula review b7d244b is source-only, NOT a numerical default.

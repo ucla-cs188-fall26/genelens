@@ -39,7 +39,7 @@ export function createEvidenceSharedReader({actorId,sessionToken,isCurrent=()=>t
    const live=()=>{for(const member of [...task.subscribers])if(!subCurrent(member))release(member);return current()&&resources.get(key)===task&&task.subscribers.size>0;};
    let pending;
    try{pending=request({intent:{...intent,id:source.catalogId},assembly,chrom,tile:{...tile},signal:task.controller.signal,isCurrent:live,onRoot:async page=>{if(!live())throw abort();task.root=immutable(page);await Promise.all([...task.subscribers].map(member=>deliver(member,task.root)));if(!live())throw abort();}});}catch(error){pending=Promise.reject(error);}
-   Promise.resolve(pending).then(value=>{for(const member of [...task.subscribers])remove(member,subCurrent(member)?null:abort(),value);},error=>{for(const member of [...task.subscribers])remove(member,error);});
+   Promise.resolve(pending).then(value=>{for(const member of [...task.subscribers])remove(member,subCurrent(member)?null:abort(),value);},error=>{for(const member of [...task.subscribers])remove(member,subCurrent(member)?error:abort());});
   }
   return {ready,shared,release:()=>release(sub)};
  }
