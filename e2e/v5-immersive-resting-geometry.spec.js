@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
+import {writeFile} from 'node:fs/promises';
 
 // Native geometry with controlled API/socket records, not live collaboration,
 // physical touch, human usability, scientific or GPU performance evidence.
@@ -32,8 +33,11 @@ for(const viewport of [{width:1280,height:800},{width:390,height:844}])test(`Imm
   for(let i=1;i<xs.length;i++){const ys=rects.filter(r=>r.left<xs[i]&&r.right>xs[i-1]).map(r=>[r.top,r.bottom]).sort((a,b)=>a[0]-b[0]);let start=0,end=0,total=0;for(const [a,b]of ys){if(a>end){total+=end-start;start=a;end=b;}else end=Math.max(end,b);}total+=end-start;union+=(xs[i]-xs[i-1])*total;}
   return {area:{width:area.width,height:area.height},chrome,interactive,union,fraction:union/(area.width*area.height)};
  });
- await info.attach('resting-geometry',{body:JSON.stringify(geometry,null,2),contentType:'application/json'});
- await info.attach('resting-view',{body:await page.screenshot(),contentType:'image/png'});
+ const geometryPath=info.outputPath('resting-geometry.json'),screenshotPath=info.outputPath('resting-view.png');
+ await writeFile(geometryPath,JSON.stringify(geometry,null,2),{flag:'wx'});
+ await page.screenshot({path:screenshotPath});
+ await info.attach('resting-geometry',{path:geometryPath,contentType:'application/json'});
+ await info.attach('resting-view',{path:screenshotPath,contentType:'image/png'});
  expect(geometry.interactive.map(r=>r.label).sort()).toEqual(['Workspace menu','Frame view','Search genome','Search'].sort());
  if(viewport.width>=1280)expect(geometry.fraction).toBeLessThanOrEqual(.05);
  for(const r of geometry.interactive){expect(r.left).toBeGreaterThanOrEqual(0);expect(r.right).toBeLessThanOrEqual(viewport.width);expect(r.top).toBeGreaterThanOrEqual(0);expect(r.bottom).toBeLessThanOrEqual(viewport.height);expect(r.height,`${r.label} hit height`).toBeGreaterThanOrEqual(44);expect(r.width,`${r.label} hit width`).toBeGreaterThanOrEqual(44);}
