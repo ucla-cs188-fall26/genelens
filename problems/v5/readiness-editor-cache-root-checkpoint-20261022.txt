@@ -63,3 +63,13 @@ Same eight-file focused command now40PASS0FAIL4414.2852ms; no assertion relaxed.
 Production build atf2363c7:2552modules,27.92s,exit0. Output:
 D:/BioLens-Verification-Archive/audits/v5-readiness-editor-build-0330933299ed4c3a89f8d9444f8c1788
 Large bundle warning remains. No new full pass yet covers acquisition repair.
+
+Thirteenth ORIGINAL normal full command at2556a98 terminalPASS:
+3076PASS,0FAIL,0cancelled,0skipped,86513.0601ms. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-thirteenth-integration-units-4c32161603c64434bf7ba262ffea6ea0
+Launcher exit0/signalnull/passedtrue/environmentRestoredtrue. Original npm test
+selection/assertions/deadlines/retries/concurrency unchanged; both diagnostic
+flags removed for this run then caller environment restored. Root tracked
+unrelated V4 script changes remained preserved and unchanged during the run.
+This proves this source's normal unit run, not full V5 acceptance, native/GPU/
+browser/hardware/user-pilot/performance gates or future isolated agent changes.
