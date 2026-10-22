@@ -1,0 +1,24 @@
+Current transcript native profile -- source checkpoint, 22 October 2026
+
+Additive transcript-context2-v2 selects exactly the WHOLE existing
+e2e/v4-exon-overflow.spec.js, two original cases. Current prospective census
+713cases181files. Historical transcript-context2-v1 remains709/180, and all
+other historical profiles unchanged. No deadline/retry/trace/diagnostic/auditcap/
+scientific/performance gate changes. Actual discovery must match before GO.
+
+Root685PowerShell purechecksPASS/EXIT0,35Python testsPASS/EXIT0,0.183s:
+D:/BioLens-Verification-Archive/audits/transcript-current-profile-pure-79caf2dcb6e649e68323bcb874176f99/
+Fresh D TEMP/TMP restored, no browser/discovery/capture for these pure checks.
+Tests retain scope/census/file/case/source/plan pins and negative altered
+retry/diagnostic/crossprofile/uppercase acceptance controls.
+
+Native adapter9cea47a retains original2D/source/ordinary/Ctrl/immutability checks
+before new coordinatedpanel-or-conventionalfallback assertions; fixed900x340
+actual App fallback, original129part access and exact lastpart ordinary/Ctrl
+navigation must be proved by real native input, not selectOption/injection.
+Ctrl+Enter native support is a testable input-proof dependency, not assumed.
+
+Root current full suite is NOT green: integratedcce8ee0 had2715PASS2FAIL.
+Annotation fallback fixture extraction repaired; ancestry inference timeout
+remains under diagnosis with unchanged30s/23770marker oracles. A future selected
+native2 pass cannot certify that full suite or scientific/performance acceptance.

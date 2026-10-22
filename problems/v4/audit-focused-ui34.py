@@ -135,6 +135,7 @@ PROFILES['readable-annotation-exon8-v1'] = (709, 180, {'v4-dense-scene-annotatio
 PROFILES['transcript-context2-v1'] = (709, 180, {'v4-exon-overflow.spec.js': 2})
 PROFILES['structure-residue2-v1'] = (711, 181, {'v4-structure-residue-inventory.spec.js': 2})
 PROFILES['feature-inventory6-v1'] = (713, 181, {'v4-native-selection-sync.spec.js': 6})
+PROFILES['transcript-context2-v2'] = (713, 181, {'v4-exon-overflow.spec.js': 2})
 
 PROFILES['viewport-note82-v1'] = (699, 175, {
     **PROFILES['af-intent73-v1'][2],
