@@ -35,3 +35,32 @@ replacement, and add ABA/unmount checks. This failure is retained, not relabelle
 as a pass or asserted to be a production stale-owner defect. Corrected tests
 and independent review remain pending. Root also requested correct ordered-list
 page numbering (page2 starts101), independent of explicit original query indexes.
+
+Successor integrated through01910e6e2ff832d9691942e8c887d99056dd81dd:
+actual retained callback functions are captured before replacement/unmount;
+synthetic parsed atom101 adds exact chainA/author9001/insertionB/model2/altlocA
+and complete coordinate/base export assertions. Ordered inventory starts101 on
+page2. Independent reviewer read full production and corrected test diffs.
+
+First expanded successor run:26 PASS / 1 FAIL,412.7103ms, NodeEXIT1:
+D:/BioLens-Verification-Archive/audits/structure-inventory-successor-e157f051a0304ccb9cc628171f33f371/test.log
+Replacement/retired-function assertions now pass; unresolved-context assertion
+incorrectly required no list container, though preserved sequence-validated
+coordinates correctly permit an empty UL. Test-only01910e6 instead requires zero
+actual rows, no paging action, reference-only query applicability AND separately
+sequence-validated known structure coordinates. This does not hide extra rows.
+
+Corrected actual7file integration:27 PASS / 0 FAIL,423.3572ms, NodeEXIT0,
+skip/cancel/todo zero, including all five inventory cases plus coordinates,
+correspondence export, historical structure, inspection callback, protein context
+and protein alignment tests:
+D:/BioLens-Verification-Archive/audits/structure-inventory-corrected-integration-b000e6126173404a896212ea9cd90f74/test.log
+All original failed attempts retained. No scientific/export logic was changed.
+
+Default npm run build on exact01910e6 before/after:EXIT0,16.41s:
+D:/BioLens-Verification-Archive/audits/residue-inventory-build-6e36cd2808054b6c9e812bf613303bf6/build.log
+Actual assets index-DHBkN1Sc.js, GenomeScene-_mUMk-Kk.js,
+AlphaFoldPanel-CzNFdU7a.js, import-worker-CXw7Ua1J.js.
+All executions used fresh D TEMP/TMP restored in finally. Root build handle53893
+is terminal0. No native browser keyboard/actionability, full suite, performance,
+live-provider or scientific acceptance inferred. Native regression is next work.
