@@ -63,7 +63,9 @@ test('new mapping owner resets shared page and retired callbacks cannot advance 
  const changed=input(101,'SIMULATED-B');await f.render({...changed,workspaceId:'workspace-B'});
  assert.deepEqual(f.lists().map(rows=>rows.length),[100,100]);await act(async()=>oldNextClick());assert.deepEqual(f.lists().map(rows=>rows.length),[100,100]);
  const current=f.findButton('Next residue mappings');assert.ok(current);const currentClick=current.props.onClick;await act(async()=>currentClick());assert.deepEqual(f.lists().map(rows=>rows.length),[1,1]);assert.match(f.lists()[0][0],/^Query 101: missing/);
- await f.render({context:{status:'unresolved',reason:'No current transcript'}});assert.deepEqual(f.lists(),[]);await act(async()=>currentClick());assert.deepEqual(f.lists(),[]);
+ await f.render({context:{status:'unresolved',reason:'No current transcript'}});assert.equal(f.lists().flat().length,0);assert.equal(f.findButton('Next residue mappings'),undefined);
+ const unavailableCopy=[...f.nodes].map(node=>f.text(node.props.children)).join('\n');assert.match(unavailableCopy,/Applicability: reference-only/);assert.match(unavailableCopy,/Coordinate availability: sequence-validated/,'structure identity remains known independently of current query applicability');
+ await act(async()=>currentClick());assert.equal(f.lists().flat().length,0);assert.equal(f.findButton('Next residue mappings'),undefined);
  await f.render({...f.original,workspaceId:'workspace-A'});await act(async()=>oldNextClick());assert.deepEqual(f.lists().map(rows=>rows.length),[100,100],'ABA does not revive original page capability');
 }));
 
