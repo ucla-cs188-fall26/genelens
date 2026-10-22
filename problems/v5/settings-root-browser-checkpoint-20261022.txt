@@ -47,3 +47,20 @@ Original default120000 test/20000 expect deadlines and one-worker renderer
 policy inherited, output/screenshots outside C. This focused configuration
 does not change default full-browser selection or acceptance thresholds.
 Last normal full3076PASS at2556a98 PREDATES settings/config integration.
+
+Fourteenth original normal full at4484fd0 terminal3096PASS2FAIL,
+0cancelled,0skipped,79902.7093ms exit1, original evidence retained:
+D:/BioLens-Verification-Archive/audits/v5-fourteenth-integration-units-5c8176d7fa6945e3a95f2b80bce4c044
+Both failures are fixture integration gaps, not ignored product assertions:
+- automatic-nested-evidence fixture directly called newly hook-owning layer
+  component outside React. It now executes actual outer+Why bodies under the
+  existing mounted hooks, distinct keyed scenario lifetimes; all original
+  open/toggle/hide/reopen/provenance/standalone assertions retained.
+- new e2e fixture used a ternary auth/me response, outside existing strict
+  source guard's explicitly reviewed if-branch grammar. Rewrote fixture to the
+  same if/else grammar/identical response data, NOT a relaxed auth validator.
+Separate actual three cases3PASS215.8169ms; not replacement full acceptance.
+
+Production build at4484fd0:2553modules25.03s terminalexit0, large bundle
+warning remains. Output:
+D:/BioLens-Verification-Archive/audits/v5-settings-reveal-build-b3c313f291d14f6b8a5b5d24953cdb3b

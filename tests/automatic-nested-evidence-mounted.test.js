@@ -10,10 +10,18 @@ test('actual motif provenance, variant and layer explanation disclosures retain 
  const canvas={width:20,height:20},root=createRoot(canvas);let scenario={kind:'motif',show:true,owned:true},tree;
  const longId='variant-i:'+JSON.stringify(['phased','declared-source'.repeat(30),'sample','PS']);
  const variant=modules.VariantConsequenceResults.default({result:{status:'ready',scope:{},interpretations:[{id:longId,phase:{status:'separate-unphased-alternative'},alleles:[{variantId:'v',alleleIndex:1}],status:'ready'}],unresolved:[],records:[]}});
- const layer=modules.AnalysisLayerControls.default({settings:{motifs:true},states:{},onChange(){},onRun(){}});
- const originalVariant=nodes(variant,node=>node.type===AutomaticDetails&&node.props.presentationKey==='variant-item:'+longId)[0],originalLayer=nodes(layer,node=>node.type===AutomaticDetails&&node.props.presentationKey==='layer-why:motifs')[0];assert.ok(originalVariant);assert.ok(originalLayer);
- function Child(){tree=scenario.kind==='motif'?modules.MotifPredictionEvidence.default.type({hit:{id:'original-hit',score:0,source:'declared'}}):AutomaticDetails((scenario.kind==='variant'?originalVariant:originalLayer).props);return null;}
- function Harness(){const [record,setRecord]=useWorkspaceField('nested-owner','automatic-result-presentation:studio','input',{});const presentation=useMemo(()=>({detail:(key,initial=false)=>({open:automaticPresentationValue(record,'detail:'+key,initial),onClick:event=>{if(event.target.closest('summary')?.parentElement!==event.currentTarget)return;event.preventDefault();setRecord(previous=>updateAutomaticPresentation(previous,'detail:'+key,value=>!value,initial));}})}),[record,setRecord]);return React.createElement(AutomaticPresentationContext.Provider,{value:scenario.owned?presentation:null},scenario.show?React.createElement(Child):null);}
+ const originalVariant=nodes(variant,node=>node.type===AutomaticDetails&&node.props.presentationKey==='variant-item:'+longId)[0];assert.ok(originalVariant);
+ function Child(){
+  if(scenario.kind==='layer'){
+   // Execute the actual outer and nested detail bodies under mounted React
+   // hooks. The production layer now owns disclosure/reveal hooks itself.
+   const layer=modules.AnalysisLayerControls.default({settings:{motifs:true},states:{},onChange(){},onRun(){}});
+   const originalLayer=nodes(layer,node=>node.type?.name==='LayerWhy'&&node.props.id==='motifs')[0];assert.ok(originalLayer);
+   tree=originalLayer.type(originalLayer.props);
+  }else tree=scenario.kind==='motif'?modules.MotifPredictionEvidence.default.type({hit:{id:'original-hit',score:0,source:'declared'}}):AutomaticDetails(originalVariant.props);
+  return null;
+ }
+ function Harness(){const [record,setRecord]=useWorkspaceField('nested-owner','automatic-result-presentation:studio','input',{});const presentation=useMemo(()=>({detail:(key,initial=false)=>({open:automaticPresentationValue(record,'detail:'+key,initial),onClick:event=>{if(event.target.closest('summary')?.parentElement!==event.currentTarget)return;event.preventDefault();setRecord(previous=>updateAutomaticPresentation(previous,'detail:'+key,value=>!value,initial));}})}),[record,setRecord]);return React.createElement(AutomaticPresentationContext.Provider,{value:scenario.owned?presentation:null},scenario.show?React.createElement(Child,{key:scenario.kind}):null);}
  const render=async patch=>{scenario={...scenario,...patch};await act(async()=>root.render(React.createElement(Harness)));};const click=async()=>act(async()=>tree.props.onClick({target:{closest:()=>({parentElement:'parent'})},currentTarget:'parent',preventDefault(){}}));
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});for(const kind of ['motif','variant','layer']){await render({kind,show:true});assert.equal(tree.props.open,false);await click();assert.equal(tree.props.open,true);if(kind==='motif')assert.equal(nodes(tree,node=>node.type==='pre').length,1);await render({show:false});await render({show:true});assert.equal(tree.props.open,true);await render({show:false});}await render({kind:'motif',owned:false,show:true});assert.equal(tree.props.open,false);await click();assert.equal(tree.props.open,true);}finally{await act(async()=>root.unmount());actorScope.retire();if(priorStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=priorStorage;globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}
 });

@@ -13,7 +13,12 @@ for(const layout of ['studio','immersive'])test(`${layout}: command search revea
  await page.route('**/api/**',async route=>{
   const request=route.request(),path=new URL(request.url()).pathname;
   if(request.method()!=='GET'){mutations.push({path,body:request.postData()});return route.fulfill({status:500,json:{error:'This settings-arrival case must not mutate or execute science.'}});}
-  const data=path==='/api/auth/me'?{user}:path==='/api/organisms'?[]:path==='/api/workspaces'?[work]:path.endsWith('/computation-policies')?{policies:[],runs:[]}:path.includes('/alphafold/')||path.endsWith('/models')?[]:work;
+  let data=work;
+  if(path==='/api/auth/me')data={user};
+  else if(path==='/api/organisms')data=[];
+  else if(path==='/api/workspaces')data=[work];
+  else if(path.endsWith('/computation-policies'))data={policies:[],runs:[]};
+  else if(path.includes('/alphafold/')||path.endsWith('/models'))data=[];
   await route.fulfill({json:data});
  });
  await page.goto('/');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
