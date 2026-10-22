@@ -1,0 +1,27 @@
+Catalog reload recovery -- root baseline evidence, 21 October2026 PDT
+
+Source finding TrackCatalog on ec0c936: visible Load source catalog sets source
+to the hub input; effect depends only genome/source. Same empty assembly or
+same selected hub after fetch failure therefore does not issue a new GET.
+Direct same-source workspace owner change also lacks its own effect lifetime;
+parent SourceCatalogDialog keys workspace+assembly, so direct owner regression
+is defensive component coverage, not a demonstrated currentApp owner leak.
+
+Root read complete authored four mounted cases + requested v4.5 clarification
+in isolated problems/v4/catalog-reload-intent. Actual component, workspace field
+and draft status hooks mounted through native host adapter; controlled API GET
+promise only, not browser/server/UCSC/human proof. No onAdd or science writes.
+
+Original test-only f073308 root run:1PASS2FAIL1CANCEL828.9507ms, exit1.
+D:/BioLens-Verification-Archive/audits/catalog-reload-baseline-1c19b09eaf344d948053d2a2ec92e247/test.log
+Sameempty1!=2 and samehub2!=3 GET oracles reproduced. Ownercase cancellation
+was fixture act callback adopting deliberately unresolved schema promise, not
+a production failure. Test-only successor1b6e541 uses braced event invocation,
+no assertion/production changes. Original cancellation retained, not erased.
+
+Corrected original baseline1b6e541:1PASS3FAIL495.0797ms, exit1, no skip/cancel.
+D:/BioLens-Verification-Archive/audits/catalog-reload-corrected-baseline-d99bbe259a094673a38a57f4f5d3d53d/test.log
+Sameempty/samehub/directowner expected oracles failed, retired-source control
+passed. Fresh D TEMP/TMP restored finally bothruns. Production fix assigned
+separately, not yet verified/integrated. V4.5 remains authored isolated draft;
+it clarifies existing AUT04/06/ownership, not a relaxed gate or automatic retry.
