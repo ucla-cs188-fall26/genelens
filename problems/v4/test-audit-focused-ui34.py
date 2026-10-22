@@ -510,7 +510,7 @@ class AuditHelpers(unittest.TestCase):
 
     def test_variant_transcript_latest_cross_profile_rejection(self):
         self.assertEqual(audit.PROFILES['transcript-context2-v2'],(713,181,{'v4-exon-overflow.spec.js':2}))
-        for profile,other in [('variant-changes2-v1','transcript-context2-v3','transcript-variant-recovery10-v1'),('transcript-context2-v3','variant-changes2-v1')]:
+        for profile,other in [('variant-changes2-v1','transcript-context2-v3'),('transcript-context2-v3','variant-changes2-v1'),('transcript-variant-recovery10-v1','variant-changes2-v1'),('variant-changes2-v1','transcript-variant-recovery10-v1')]:
             documents=self.completion_fixture(profile)
             documents['plan.json']['selectionProfile']=other
             with self.subTest(profile=profile),patch.object(audit.Audit,'load',side_effect=lambda name:copy.deepcopy(documents[name])),patch.object(audit.Audit,'digest',return_value='a'*64),self.assertRaises(ValueError):
