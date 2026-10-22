@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
 import {createWorkspaceFieldStore} from '../shared/workspace-field-store.js';
 import {makeSketchPreparation,makeSketchSubmission,sketchPayloadDigest} from '../shared/sketch-preparation-draft.js';
@@ -60,11 +61,13 @@ test('no-op acknowledgement and reconcile do not persist or notify, and valid la
  const f=fixture();f.seed();let notifications=0;const unsubscribe=f.store.subscribe(f.entry,()=>notifications++);f.adapter.reconcile({workspaceId:'A',events:[],journalEntries:[]});f.adapter.observeAck(ack('not-submitted'));assert.equal(notifications,0);f.adapter.claimSubmission(metadata(),capability);f.retire();f.adapter.observeAck(ack());assert.equal(f.record().draft,null);assert.equal(f.record().submissions.length,0);unsubscribe();
 });
 async function mountedFields(run){
+ const actorScope=createVerifiedToolActor("mounted-user");
+
  const priorStorage=Object.getOwnPropertyDescriptor(globalThis,'localStorage'),priorAct=Object.getOwnPropertyDescriptor(globalThis,'IS_REACT_ACT_ENVIRONMENT'),map=new Map(),storage={getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value)},mountedIdentity={workspaceId:crypto.randomUUID(),userId:'mounted-user'},owner=JSON.stringify([mountedIdentity.userId,mountedIdentity.workspaceId]),panel='sketch-preparation:'+kind,canvas={width:20,height:20};let root;const surfaces={};
  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:storage});Object.defineProperty(globalThis,'IS_REACT_ACT_ENVIRONMENT',{configurable:true,value:true});
  function Surface({name}){const [value,update]=useWorkspaceField(owner,panel,'input',null);surfaces[name]={value,adapter:createSketchPreparationRecovery({identity:mountedIdentity,kind,read:()=>readWorkspaceToolField(owner,panel,'input',null),update,readStorageStatus:()=>readWorkspaceToolDraftStatus(owner),isCurrent:()=>true})};return null;}
  try{root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(React.Fragment,null,React.createElement(Surface,{name:'one'}),React.createElement(Surface,{name:'two'}))));await run({surfaces,identity:mountedIdentity,owner,panel,map});}
- finally{try{if(root)await act(async()=>root.unmount());}finally{if(priorStorage)Object.defineProperty(globalThis,'localStorage',priorStorage);else delete globalThis.localStorage;if(priorAct)Object.defineProperty(globalThis,'IS_REACT_ACT_ENVIRONMENT',priorAct);else delete globalThis.IS_REACT_ACT_ENVIRONMENT;}}
+ finally{try{if(root)await act(async()=>root.unmount());}finally{actorScope.retire();if(priorStorage)Object.defineProperty(globalThis,'localStorage',priorStorage);else delete globalThis.localStorage;if(priorAct)Object.defineProperty(globalThis,'IS_REACT_ACT_ENVIRONMENT',priorAct);else delete globalThis.IS_REACT_ACT_ENVIRONMENT;}}
 }
 test('actual mounted canonical field supports same-event input then Create without a second click',{timeout:30000},()=>mountedFields(async f=>{
  let result;await act(async()=>{const surface=f.surfaces.one;surface.adapter.setDraft(draft(),capability);result=surface.adapter.claimSubmission(metadata(),capability);});assert.equal(result.canIssue,true);assert.equal(f.surfaces.one.value.submissions[0].operationId,'op');assert.equal(f.surfaces.two.value.submissions.length,1);assert.equal(f.map.size,1);

@@ -1,0 +1,33 @@
+V5 actor lifecycle: faithful mounted fixture integration
+2026-10-22; isolated base 44a912c; no production modifications.
+
+Root original full suite: 2781 PASS / 93 FAIL, 42516 ms, retained at
+D:/BioLens-Verification-Archive/audits/v5-second-integration-units-dedd6590eff640128fbc8fb9e9303e09/test.log.
+Bounded failure inventory found 19 files. Nine result-disclosure failures were
+exact source-pin guards after the reviewed actor-bound writer import/declaration
+change; these extracted JSON and export bodies are unchanged. Remaining affected
+fixtures bypass App/auth and had not activated a verified application actor.
+Examples: disclosure stayed closed, paginated list stayed at20, typed catalog hub
+stayed empty. These were observed failures, not evidence to relax actor guards.
+
+Test-only shared helper has no activation on import. Each affected fixture
+explicitly activates its declared synthetic actor, models account transitions
+where applicable, and retires that lifecycle during cleanup. React act encloses
+those lifecycle notifications. No application compatibility mode or implicit
+global test account was introduced. Scientific/provider assertions are unchanged.
+The result-disclosure fixture only updates its reviewed panel pins; its standalone
+child does not need an actor. Working-transcript fixture bootstrap is a separate
+commit; its producer expectations and source pins are not changed here.
+
+Unknown persisted-preparation fixtures now declare actor-owned v2 storage with
+the SAME original malformed/raw preparation values. This is fixture construction,
+not migration: original v1 quarantine tests remain unchanged. Root approved one
+strengthened original-operation assertion: an A setter captured before A->B may
+not write A-late; B and restored A retain their own original values. Literal late
+function invocation, counts, copy guards and no-submit assertions remain.
+
+Allowed focused19-file execution: 142 PASS / 0 FAIL, 1507.2269 ms, exit0.
+That first successor emitted act warnings at synthetic actor transitions. After
+enclosing lifecycle notifications in act, same142 assertions pass with no emitted
+warnings (dot reporter, exit0). git diff --check passes. No full suite, build,
+server, browser, discovery, scientific work or network execution by this author.

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -25,6 +26,8 @@ assert.ok(callback,'Actual App stable-ID callback must be present');
 const deferred=()=>{let resolve;const promise=new Promise(yes=>{resolve=yes});return {promise,resolve}};
 
 async function fixture(){
+ const actorScope=createVerifiedToolActor("u");
+
  const previous={fetch:globalThis.fetch,storage:globalThis.localStorage,act:globalThis.IS_REACT_ACT_ENVIRONMENT};
  const stored=new Map();globalThis.localStorage={getItem:key=>stored.get(key)??null,setItem:(key,value)=>stored.set(key,String(value)),removeItem:key=>stored.delete(key),key:index=>[...stored.keys()][index]??null,get length(){return stored.size}};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'fixture',start:0,sequence:'ACGTACGT',tracks:[]}}),workspaceId='inline-'+crypto.randomUUID(),serverWork={id:workspaceId,owner:'u',members:['u'],roles:{u:'owner'},initial:state,state,revision:0,events:[]};
@@ -38,7 +41,7 @@ async function fixture(){
  let selectedRange={start:1,end:3};
  function Harness({show=true}){const submitPreparedAnnotation=createPreparedAnnotationSubmitter({work:refs.workRef.current,user:{id:'u'},historyIndex:null,...refs,readCommittedHistory:()=>null,readJournalEntries:identity=>journal.list(identity),action:transport.action}),onAnnotate=Function('submitPreparedAnnotation','return '+callback[1])(submitPreparedAnnotation);return show?React.createElement(React.Fragment,null,...[false,true].map(compact=>React.createElement(editor.default,{key:compact?'lens':'dock',compact,state:refs.workRef.current.state,range:selectedRange,recoveryKey:workspaceId,userId:'u',isLive:true,annotationColor:'#123456',onAnnotate,onEdit:(payload,metadata)=>transport.action('edit',payload,false,null,metadata.operationId),acknowledgedEvents:refs.workRef.current.events,acknowledgedRevision:refs.workRef.current.revision,onError:message=>errors.push(message),readSubmissionEvidence:()=>({workspaceId,events:refs.workRef.current.events,journalEntries:journal.list({workspaceId,userId:'u'})}),submissionVersion:refs.workRef.current.revision}))):null}
  const render=async show=>act(async()=>root.render(React.createElement(Harness,{show})));await render(true);
- return {requests,errors,serverWork,workspaceId,refs,stored,render,transport,get current(){return editor.inspection},selectRange(value){selectedRange=value},loseAck(value){loseAck=value},hold(value){held=value},async close(){if(!mounted)return;mounted=false;if(held)held.resolve();await refs.queue.current.catch(()=>{});await act(async()=>root.unmount());if(previous.fetch===undefined)delete globalThis.fetch;else globalThis.fetch=previous.fetch;if(previous.storage===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous.storage;if(previous.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous.act}};
+ return {requests,errors,serverWork,workspaceId,refs,stored,render,transport,get current(){return editor.inspection},selectRange(value){selectedRange=value},loseAck(value){loseAck=value},hold(value){held=value},async close(){if(!mounted)return;mounted=false;if(held)held.resolve();await refs.queue.current.catch(()=>{});await act(async()=>root.unmount());actorScope.retire();if(previous.fetch===undefined)delete globalThis.fetch;else globalThis.fetch=previous.fetch;if(previous.storage===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous.storage;if(previous.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous.act}};
 }
 
 test('actual mounted lens/dock lost ACK and remount preserve one original journal ID until exact recovery',{timeout:30000},async()=>{

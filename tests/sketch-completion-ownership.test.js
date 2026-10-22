@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -21,6 +22,7 @@ const numeric=await component('NumericSketchTools','return <details>',/<\/detail
 function find(tree,predicate){if(!tree||typeof tree!=='object')return null;if(predicate(tree))return tree;for(const child of [tree.props?.children].flat(Infinity)){const result=find(child,predicate);if(result)return result;}return null;}
 let fixtureSerial=0;
 async function fixture(module,run){
+ const actorScope=createVerifiedToolActor("u");
  const globals={window:globalThis.window,document:globalThis.document,localStorage:globalThis.localStorage,CustomEvent:globalThis.CustomEvent,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT};globalThis.window=new EventTarget();globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.CustomEvent=class extends Event{constructor(type,options){super(type);this.detail=options.detail;}};
  const values=new Map();let denyStorage=false;globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index]??null,getItem:key=>values.get(key)??null,setItem:(key,value)=>{if(denyStorage)throw Error('SIMULATED local quota failure');values.set(key,String(value));},removeItem:key=>values.delete(key)};
  globalThis.document={querySelector:()=>({dispatchEvent:event=>{event.detail.snapshot={quaternion:[0,0,0,1]};}})};
@@ -29,10 +31,10 @@ async function fixture(module,run){
  let props={workspaceId:'sketch-'+(++fixtureSerial),userId:'u',historyIndex:null,state,view:{center:110,span:20},range:{start:2,end:8},strand:'+',shape:'pen',color:'#66dfb1',active:true,anchor:{genome:'custom',chrom:'A',sceneLevel:'sequence',center:110,span:20},sourceRevision:state.sequenceRevision.id,onError:error=>errors.push(error),onCreate:(payload,{operationId})=>{calls.push(payload);const event={id:operationId,userId:props.userId,...(module===numeric?{type:'annotation',payload:locusSketchAnnotationPayload(payload,props.strand)}:{type:'freeformAnnotation',payload})};state=applyAction(state,event);return new Promise((resolve,reject)=>pending.push({resolve:()=>resolve(event),reject,event}));}};
  module.setup(value=>{tree=value;});const target={getBoundingClientRect:()=>({left:0,top:0,width:100,height:100}),setPointerCapture(){},hasPointerCapture:()=>false,releasePointerCapture(){}};
  function FieldHost(input){const [,set]=useWorkspaceField(JSON.stringify([input.userId,input.workspaceId]),'sketch-preparation:'+(module===numeric?'numeric-points':'viewport-note'),'input',null);writeRecord=set;return React.createElement(module.default,input);}
- const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(FieldHost,{...props,key:renderKey})));const svg=find(tree,node=>node.type==='svg');if(svg)svg.props.ref.current=target;};
+ const render=async patch=>{props={...props,...patch};actorScope.activate(props.userId);await act(async()=>root.render(React.createElement(FieldHost,{...props,key:renderKey})));const svg=find(tree,node=>node.type==='svg');if(svg)svg.props.ref.current=target;};
  const lookup=predicate=>find(tree,predicate),event={button:0,detail:1,pointerId:1,clientX:20,clientY:20,currentTarget:target,preventDefault(){},stopPropagation(){}};
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({render,lookup,calls,pending,errors,event,values,denyStorage:value=>{denyStorage=value;},writeRecord:value=>writeRecord(value),remount:async()=>{renderKey++;await render({});},get state(){return state;},get props(){return props;},unmount:async()=>{await act(async()=>root.unmount());unmounted=true;}});}
- finally{if(!unmounted)await act(async()=>root.unmount());for(const [key,value]of Object.entries(globals)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
+ finally{if(!unmounted)await act(async()=>root.unmount());actorScope.retire();for(const [key,value]of Object.entries(globals)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
 }
 const submitNumeric=f=>act(async()=>{void f.lookup(node=>node.type==='form').props.onSubmit(f.event);});
 test('numeric sketch retains original durable payload but suppresses completion over newer owner/replay/source',{timeout:30000},async()=>{

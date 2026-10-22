@@ -1,6 +1,7 @@
 // Actual panel/hooks/fields and metadata request boundary; child tool UIs inert.
 // No Python/inference, provider request, genotype preparation or policy grant.
 import test from 'node:test';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -13,6 +14,7 @@ import {ancestryClassifierMetadata} from '../server/ancestry-classifier.js';
 const require=createRequire(import.meta.url);let serial=0;
 const text=x=>typeof x==='string'||typeof x==='number'?String(x):Array.isArray(x)?x.map(text).join(''):text(x?.children||[]),nodes=x=>!x||typeof x!=='object'?[]:[x,...(x.children||[]).flatMap(nodes)];
 async function mounted(run){
+ const actorScope=createVerifiedToolActor("classifier-fixture");
  const keys=['window','localStorage','IS_REACT_ACT_ENVIRONMENT','__classifierRead'],prior=Object.fromEntries(keys.map(key=>[key,globalThis[key]])),storage=new Map(),reads=[],calls=[],errors=[];let root;
  globalThis.window=new EventTarget();globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const services={api:(path,body)=>{calls.push({path,body});if(path==='/ancestry/classifier')return new Promise((resolve,reject)=>reads.push({resolve,reject}));return Promise.resolve([]);},download(){},useWorkspaceJobs:()=>({jobs:[],runs:[]}),workspaceJobs:{ensure(){},async refresh(){}}};globalThis.__classifierRead=services;
@@ -32,7 +34,7 @@ async function mounted(run){
   const find=predicate=>nodes(services.tree).find(predicate),button=name=>find(node=>node.type==='button'&&text(node).replace(/\s+/g,' ').trim()===name);
   await act(async()=>button('Genetic ancestry classifier').props.onClick());assert.equal(reads.length,1);
   await run({reads,calls,errors,render,unmount:async()=>{await act(async()=>root.unmount());root=null;},props:()=>props,find,button,text:()=>text(services.tree),settle:async(index,value,reject=false)=>act(async()=>reads[index][reject?'reject':'resolve'](value))});
- }finally{try{for(const read of reads)read.reject(Error('fixture retired'));if(root)await act(async()=>root.unmount());}finally{for(const key of keys)if(prior[key]===undefined)delete globalThis[key];else globalThis[key]=prior[key];}}
+ }finally{try{for(const read of reads)read.reject(Error('fixture retired'));if(root)await act(async()=>root.unmount());}finally{actorScope.retire();for(const key of keys)if(prior[key]===undefined)delete globalThis[key];else globalThis[key]=prior[key];}}
 }
 test('classifier declaration failure can retry the same metadata without editing input or submitting inference',()=>mounted(async f=>{
  const state=structuredClone(f.props().state);assert.match(f.text(),/Loading declared classifier metadata/);await f.settle(0,new Error('SIMULATED classifier declaration temporarily offline'),true);assert.match(f.text(),/Classifier unavailable/);

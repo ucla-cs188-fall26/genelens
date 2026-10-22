@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createVerifiedToolActor,ownedToolDraftKey,ownedToolDraftRecord} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -13,18 +14,19 @@ const {code}=await transform('let capture;export function setup(fn){capture=fn;}
 const module=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 let serial=0;
 async function mounted(run,twins=false){
+ const actorScope=createVerifiedToolActor("u");
  const oldStorage=globalThis.localStorage,oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT,values=new Map(),calls=[],pending=[],errors=[];let tree;
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
  const canvas={width:20,height:20},root=createRoot(canvas),captured=[];module.setup(value=>{tree=value;captured.push(value);});
  let props={annotation:{id:'a',kind:'highlight',start:20,end:30},state:{genome:'custom',chrom:'a',start:0,sequence:'A'.repeat(100),sequenceRevision:{id:'r1'}},workspaceId:'endpoint-'+(++serial),userId:'u',isLive:true,onError:value=>errors.push(value),onSave:payload=>{calls.push(payload);return new Promise((resolve,reject)=>pending.push({resolve,reject}));}};
  const find=predicate=>{function visit(node){if(!node||typeof node!=='object')return null;if(predicate(node))return node;for(const child of [node.props?.children].flat(Infinity)){const found=visit(child);if(found)return found;}return null;}return visit(tree);};
- const render=async patch=>{props={...props,...patch};captured.length=0;await act(async()=>root.render(twins?React.createElement(React.Fragment,null,React.createElement(module.default,{...props,key:'manager'}),React.createElement(module.default,{...props,key:'scene'})):React.createElement(module.default,props)));};
+ const render=async patch=>{props={...props,...patch};actorScope.activate(props.userId);captured.length=0;await act(async()=>root.render(twins?React.createElement(React.Fragment,null,React.createElement(module.default,{...props,key:'manager'}),React.createElement(module.default,{...props,key:'scene'})):React.createElement(module.default,props)));};
  const input=part=>find(n=>n.props?.['aria-label']===`${part} base of annotation a`);
  const type=async(part,value)=>act(async()=>input(part).props.onChange({target:{value}}));
  const submit=async()=>act(async()=>{void find(n=>n.type==='form').props.onSubmit({preventDefault(){}});});
  const click=async text=>act(async()=>find(n=>n.type==='button'&&n.props.children===text).props.onClick({preventDefault(){}}));
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({render,input,type,submit,click,find,calls,pending,values,errors,captured});}
- finally{await act(async()=>root.unmount());if(oldStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=oldStorage;globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;}
+ finally{await act(async()=>root.unmount());actorScope.retire();if(oldStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=oldStorage;globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;}
 }
 
 test('numeric endpoint rejected save retains draft but cannot publish error after replay/readOnly ABA',{timeout:30000},async()=>{
@@ -71,8 +73,8 @@ test('numeric endpoint foreign-owner late failure never surfaces in new owner',(
 }));
 test('numeric endpoint unknown persisted record stays recoverable until explicit live discard',()=>mounted(async f=>{
  const workspaceId='malformed-'+(++serial),owner=JSON.stringify(['u',workspaceId]);
- const key='biolens:tool-draft:v1:'+JSON.stringify([owner,'annotation-endpoints:a','input']);
- f.values.set(key,JSON.stringify({version:1,value:{version:99,first:'keep me'}}));
+ const key=ownedToolDraftKey('u',owner,'annotation-endpoints:a','input');
+ f.values.set(key,ownedToolDraftRecord({version:99,first:'keep me'}));
  await f.render({workspaceId,isLive:false});
  const recovery=f.find(n=>n.props?.['aria-label']==='Unrecognized endpoint draft a');assert.match(recovery.props.value,/keep me/);
  await f.click('Discard unrecognized endpoint draft');assert.match(f.values.get(key),/keep me/);

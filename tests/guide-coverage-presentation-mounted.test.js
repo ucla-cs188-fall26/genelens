@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
 import React,{act,useMemo} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -52,6 +53,7 @@ const cases=[
  {name:'legacy missing coverage and total remain unknown',legacy:true,check:result=>{assert.equal(result.coverage,undefined);assert.equal(result.total,undefined);},expected:/coverage (?:unavailable|unknown|not recorded)/i},
 ];
 for(const entry of cases)test('actual guide result presentation: '+entry.name,async()=>{
+ const actorScope=createVerifiedToolActor("guide-fixture");
  const prior={act:globalThis.IS_REACT_ACT_ENVIRONMENT,tree:globalThis.__guideCoverageTree,rows:globalThis.__guideCoverageRows};
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const guides=entry.legacy?{status:'ready',candidates:[],specificity:'Genome-wide uniqueness unknown; no efficiency prediction or optimization performed.'}:guideCandidates(entry.sequence,entry.options),snapshot=structuredClone(guides);entry.check(guides);
@@ -81,5 +83,5 @@ for(const entry of cases)test('actual guide result presentation: '+entry.name,as
   if(guides.candidates.length){assert.ok(button);button.props.onClick({ctrlKey:false});button.props.onClick({ctrlKey:true});assert.equal(picks[0][0],guides.candidates[0]);assert.deepEqual(picks[0][1],{zoom:false});assert.deepEqual(picks[1][1],{zoom:true});}
   else assert.equal(button,undefined);
   assert.deepEqual(guides,snapshot,'display never changes guide science or input scope');
- }finally{await act(async()=>root.unmount());for(const[key,value]of Object.entries({IS_REACT_ACT_ENVIRONMENT:prior.act,__guideCoverageTree:prior.tree,__guideCoverageRows:prior.rows})){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
+ }finally{await act(async()=>root.unmount());actorScope.retire();for(const[key,value]of Object.entries({IS_REACT_ACT_ENVIRONMENT:prior.act,__guideCoverageTree:prior.tree,__guideCoverageRows:prior.rows})){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
 });

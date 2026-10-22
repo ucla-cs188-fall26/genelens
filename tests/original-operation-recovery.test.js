@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
@@ -58,6 +59,7 @@ test('queued originals are view-only until explicit canonical callbacks; unknown
 });
 
 test('actual canonical field subscription reveals missing original even with no journal inventory and sends nothing',async()=>{
+ const actorScope=createVerifiedToolActor(identity.userId);
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  let set,rendered,reads=0,sends=0,entries=[];
  function Harness(){[,set]=useWorkspaceField(JSON.stringify([identity.userId,identity.workspaceId]),'sketch-preparation:inline-highlight','input',null);rendered=Recovery({identity,readLocalEntries:()=>{reads++;return entries;},onRetryExisting:()=>sends++});return null;}
@@ -67,7 +69,7 @@ test('actual canonical field subscription reveals missing original even with no 
   await act(async()=>root.render(React.createElement(Harness)));assert.equal(rendered.props.unknown.length,0);assert.ok(reads>0);
   await act(async()=>set(record()[0][1]));assert.equal(rendered.props.unknown[0].operationId,'op0');assert.equal(sends,0);
   entries=[entry()];await act(async()=>root.render(React.createElement(Harness)));assert.equal(rendered.props.unknown.length,0);assert.equal(rendered.props.queued[0].request.id,'op0');assert.equal(sends,0);
- }finally{await act(async()=>{set?.(null);root.unmount();});globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+ }finally{await act(async()=>{set?.(null);root.unmount();});actorScope.retire();globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 });
 
 test('motif original inventory excludes prepared IDs and preserves exact batch run item references for issued unknown outcomes',()=>{
@@ -75,19 +77,20 @@ test('motif original inventory excludes prepared IDs and preserves exact batch r
 });
 
 test('mounted zero-journal unknown motif field is copyable and never claims an empty original inventory',async()=>{
- const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const owner=JSON.stringify(['motif-unknown-user',crypto.randomUUID()]),[userId,workspaceId]=JSON.parse(owner);let set,rendered,sends=0;const canvas={width:20,height:20},root=createRoot(canvas);
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;const owner=JSON.stringify(['motif-unknown-user',crypto.randomUUID()]),[userId,workspaceId]=JSON.parse(owner);const actorScope=createVerifiedToolActor(userId);let set,rendered,sends=0;const canvas={width:20,height:20},root=createRoot(canvas);
  function Harness(){[,set]=useWorkspaceField(owner,MOTIF_BATCH_PANEL,'input',null);rendered=Recovery({identity:{workspaceId,userId},readLocalEntries:()=>[],events:[],onRetryExisting:()=>sends++});return null;}
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Harness)));await act(async()=>set({schema:'future',keep:'exact'}));const tree=View(rendered.props);assert.match(text(tree),/cannot be fully inventoried/);assert.doesNotMatch(text(tree),/No queued original requests/);const copy=nodes(tree).find(node=>node.type==='textarea'&&node.props['aria-label']==='Unrecognized motif annotation preparation');assert.equal(copy.props.readOnly,true);assert.deepEqual(JSON.parse(copy.props.value),{schema:'future',keep:'exact'});assert.equal(copy.props.autoFocus,undefined);assert.equal(sends,0);
- }finally{try{await act(async()=>{set?.(null);root.unmount();});}finally{if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}}
+ }finally{try{await act(async()=>{set?.(null);root.unmount();});}finally{actorScope.retire();if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}}
 });
 
 async function unknownFixture(callback){
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let currentIdentity={workspaceId:crypto.randomUUID(),userId:crypto.randomUUID()},rendered,setters,entries=[],sends=0,readOnly=false;const canvas={width:20,height:20},root=createRoot(canvas);
+ const actorScope=createVerifiedToolActor(currentIdentity.userId);
  const panels=[['numeric-points','sketch-preparation:numeric-points'],['viewport-note','sketch-preparation:viewport-note'],['inline-highlight','sketch-preparation:inline-highlight'],['motif-match-batch',MOTIF_BATCH_PANEL]];
  function Harness(){const owner=JSON.stringify([currentIdentity.userId,currentIdentity.workspaceId]);setters=new Map();for(const [kind,panel] of panels){const [,set]=useWorkspaceField(owner,panel,'input',null);setters.set(kind,set);}rendered=Recovery({identity:currentIdentity,readLocalEntries:()=>entries,events:[],readOnly,syncPaused:true,onResumeExisting:()=>sends++,onRetryExisting:()=>sends++,onExportEntry:()=>sends++});return null;}
- const render=()=>act(async()=>root.render(React.createElement(Harness)));
+ const render=()=>{actorScope.activate(currentIdentity.userId);return act(async()=>root.render(React.createElement(Harness)));};
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();await callback({render,get identity(){return currentIdentity;},set identity(value){currentIdentity=value;},get setters(){return setters;},set entries(value){entries=value;},set readOnly(value){readOnly=value;},get sends(){return sends;},get props(){return rendered.props;},view:()=>View(rendered.props)});}
- finally{try{await act(async()=>root.unmount());}finally{if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}}
+ finally{try{await act(async()=>root.unmount());}finally{actorScope.retire();if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}}
 }
 
 for(const [variant,label] of [['numeric-points','numeric sketch'],['viewport-note','viewport'],['inline-highlight','highlight']])test(`mounted zero-journal unknown ${variant} remains raw-copyable without an empty-inventory claim or action`,()=>unknownFixture(async f=>{
@@ -105,7 +108,7 @@ test('mixed unknown preparation preserves canonical queued originals and missing
 
 test('mounted unknown preparation subscriptions isolate actor and workspace changes including retained old-store notifications',()=>unknownFixture(async f=>{
  const raw=label=>nodes(f.view()).find(node=>node.type==='textarea'&&node.props['aria-label']===label)?.props.value,copies=()=>nodes(f.view()).filter(node=>node.type==='textarea').map(node=>node.props.value);
- const a=f.identity,oldSetters=f.setters;await act(async()=>{for(const set of oldSetters.values())set({schema:'future',owner:'A'});});assert.equal(f.props.unrecognizedPreparation,true);assert.equal(f.props.unrecognizedPreparations.length,3);assert.equal(JSON.parse(raw('Unrecognized motif annotation preparation')).owner,'A');f.identity={...a,userId:'other-'+a.userId};await f.render();assert.match(text(f.view()),/No queued original requests/);assert.deepEqual(copies(),[]);f.identity={...a,workspaceId:'other-'+a.workspaceId};await f.render();assert.match(text(f.view()),/No queued original requests/);assert.deepEqual(copies(),[]);await act(async()=>f.setters.get('viewport-note')({schema:'future',owner:'B'}));await act(async()=>oldSetters.get('numeric-points')({schema:'future',owner:'A-late'}));assert.deepEqual(f.props.unrecognizedPreparations.map(item=>item.kind),['viewport-note']);assert.equal(JSON.parse(raw('Unrecognized viewport preparation')).owner,'B');assert.ok(copies().every(value=>!value.includes('A-late')));assert.equal(f.props.unrecognizedPreparation,false);assert.equal(f.sends,0);f.identity=a;await f.render();assert.equal(f.props.unrecognizedPreparation,true);assert.equal(f.props.unrecognizedPreparations.length,3);assert.equal(JSON.parse(raw('Unrecognized numeric sketch preparation')).owner,'A-late');assert.equal(JSON.parse(raw('Unrecognized motif annotation preparation')).owner,'A');assert.ok(copies().every(value=>!value.includes('"owner":"B"')));
+ const a=f.identity,oldSetters=f.setters;await act(async()=>{for(const set of oldSetters.values())set({schema:'future',owner:'A'});});assert.equal(f.props.unrecognizedPreparation,true);assert.equal(f.props.unrecognizedPreparations.length,3);assert.equal(JSON.parse(raw('Unrecognized motif annotation preparation')).owner,'A');f.identity={...a,userId:'other-'+a.userId};await f.render();assert.match(text(f.view()),/No queued original requests/);assert.deepEqual(copies(),[]);f.identity={...a,workspaceId:'other-'+a.workspaceId};await f.render();assert.match(text(f.view()),/No queued original requests/);assert.deepEqual(copies(),[]);await act(async()=>f.setters.get('viewport-note')({schema:'future',owner:'B'}));await act(async()=>oldSetters.get('numeric-points')({schema:'future',owner:'A-late'}));assert.deepEqual(f.props.unrecognizedPreparations.map(item=>item.kind),['viewport-note']);assert.equal(JSON.parse(raw('Unrecognized viewport preparation')).owner,'B');assert.ok(copies().every(value=>!value.includes('A-late')));assert.equal(f.props.unrecognizedPreparation,false);assert.equal(f.sends,0);f.identity=a;await f.render();assert.equal(f.props.unrecognizedPreparation,true);assert.equal(f.props.unrecognizedPreparations.length,3);assert.equal(JSON.parse(raw('Unrecognized numeric sketch preparation')).owner,'A','retired actor setter cannot overwrite original A preparation');assert.equal(JSON.parse(raw('Unrecognized motif annotation preparation')).owner,'A');assert.ok(copies().every(value=>!value.includes('"owner":"B"')));
 }));
 
 test('actual App recovery delegates refuse retired actor/workspace/auth/history/navigation and active retries',async()=>{

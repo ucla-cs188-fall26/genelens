@@ -1,6 +1,7 @@
 // Actual panel/hooks and request boundary; captured native output, not browser DOM.
 // Child tool UI and job monitoring are inert; no provider or scientific job runs.
 import test from 'node:test';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -13,6 +14,7 @@ const text=x=>typeof x==='string'||typeof x==='number'?String(x):Array.isArray(x
 const nodes=x=>!x||typeof x!=='object'?[]:[x,...(x.children||[]).flatMap(nodes)];
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
 async function mounted(run){
+ const actorScope=createVerifiedToolActor("af3-fixture");
  const keys=['window','localStorage','IS_REACT_ACT_ENVIRONMENT','__afDeclaration'],prior=Object.fromEntries(keys.map(k=>[k,globalThis[k]]));
  const storage=new Map(),requests=[],calls=[],errors=[];let root;
  globalThis.window=new EventTarget();globalThis.localStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -32,7 +34,7 @@ async function mounted(run){
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Mounted,props)));};await render({});
   const find=p=>nodes(service.tree).find(p),button=name=>find(n=>n.type==='button'&&text(n).replace(/\s+/g,' ').trim()===name),readiness=()=>text(find(n=>n.props['aria-label']==='AF3 new submission readiness'));
   await run({requests,calls,errors,render,props:()=>props,find,button,readiness,settle:async(index,value,reject=false)=>act(async()=>requests[index][reject?'reject':'resolve'](value))});
- }finally{try{for(const request of requests)request.resolve({configured:false});if(root)await act(async()=>root.unmount());}finally{for(const key of keys)if(prior[key]===undefined)delete globalThis[key];else globalThis[key]=prior[key];}}
+ }finally{try{for(const request of requests)request.resolve({configured:false});if(root)await act(async()=>root.unmount());}finally{actorScope.retire();for(const key of keys)if(prior[key]===undefined)delete globalThis[key];else globalThis[key]=prior[key];}}
 }
 test('failed AF3 declaration read is terminal and explicitly retryable without replacing draft or submitting',()=>mounted(async f=>{
  assert.match(f.readiness(),/Checking backend declaration/);assert.equal(f.requests.length,1);

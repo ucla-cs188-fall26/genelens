@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
 import React,{act,forwardRef,useLayoutEffect,useRef} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -9,6 +10,7 @@ import {transform} from 'esbuild';
 
 const require=createRequire(import.meta.url);let serial=0;
 async function fixture(run){
+ const actorScope=createVerifiedToolActor("layout-user");
  const keys=['window','document','localStorage','ResizeObserver','IS_REACT_ACT_ENVIRONMENT','__noteLayoutNative'];
  const previous=Object.fromEntries(keys.map(key=>[key,globalThis[key]])),storage=new Map(),calls=[],observers=[],resizeListeners=new Set(),oldResize=[],hosts=new Set();
  const counts={svgBounds:0,railBounds:0,clientRects:0,computedStyle:0,closest:0,query:0,writes:0};let inset,root,unmounted=false;
@@ -38,7 +40,7 @@ async function fixture(run){
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Overlay,props)));};await render({});
   await run({render,find,counts,copyCounts,storage,calls,observers,resizeListeners,oldResize,svg,rail,get inset(){return inset;},geometry:(nextScene,nextRail)=>{if(nextScene)scene={...scene,...nextScene};if(nextRail)railBounds={...railBounds,...nextRail};},style:patch=>Object.assign(railStyle,patch),resize:async()=>act(async()=>window.dispatchEvent(new Event('resize'))),fire:async observer=>act(async()=>observer.callback()),unmount:async()=>{await act(async()=>root.unmount());unmounted=true;},get props(){return props;}});
- }finally{try{if(root&&!unmounted)await act(async()=>root.unmount());assert.equal(hosts.size,0);}finally{for(const[key,value]of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}}
+ }finally{try{if(root&&!unmounted)await act(async()=>root.unmount());assert.equal(hosts.size,0);}finally{actorScope.retire();for(const[key,value]of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}}
 }
 
 test('hidden preparation performs zero layout work; reveal measures current geometry once before commit returns',()=>fixture(async f=>{

@@ -1,6 +1,7 @@
 // Actual ResearchPanel hooks and workspace fields; only unrelated child JSX and
 // job monitoring are inert. This is not DOM, server, solver or native evidence.
 import test from 'node:test';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -15,6 +16,7 @@ const text=x=>typeof x==='string'||typeof x==='number'?String(x):Array.isArray(x
 const nodes=x=>!x||typeof x!=='object'?[]:[x,...(x.children||[]).flatMap(nodes)];
 function published(){const {set,name}=researchArtifactEntry('rare-v4-f6877fd','rare_manifest.json');return [{...set,setId:set.id,name,url:researchArtifactUrl(set,name),manifestUrl:researchArtifactUrl(set,set.manifest),valueKind:'simulated'}];}
 async function mounted(run){
+ const actorScope=createVerifiedToolActor("actor-A");
  const keys=['window','localStorage','IS_REACT_ACT_ENVIRONMENT','__researchRead'],prior=Object.fromEntries(keys.map(key=>[key,globalThis[key]])),storage=new Map(),reads=[],calls=[],errors=[],exports=[],records=[];let root,scientificResult=null,recordedResolve;const recorded=new Promise(resolve=>{recordedResolve=resolve;});
  globalThis.window=new EventTarget();globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const services={api:(path,body,options)=>{calls.push({path,body,options});if(path==='/research/artifacts')return new Promise((resolve,reject)=>reads.push({resolve,reject,signal:options?.signal}));if(path==='/research/rare'&&body!==undefined&&scientificResult)return Promise.resolve(scientificResult);return Promise.resolve([]);},download:(...args)=>exports.push(args),useWorkspaceJobs:()=>({jobs:[],runs:[]}),workspaceJobs:{ensure(){},async refresh(){}}};globalThis.__researchRead=services;
@@ -30,10 +32,10 @@ async function mounted(run){
   source+='\nconst owner=globalThis.__researchRead;function capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}export function Mounted(props){owner.tree=ResearchPanel(props);return null;}';
   const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'}),{Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#research-read-'+serial);
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
-  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Mounted,props)));};await render({});
+  const render=async patch=>{props={...props,...patch};actorScope.activate(props.actorId);await act(async()=>root.render(React.createElement(Mounted,props)));};await render({});
   const find=predicate=>nodes(services.tree).find(predicate),section=()=>find(n=>n.props.className==='benchmark-section'),button=name=>nodes(section()).find(n=>n.type==='button'&&text(n).replace(/\s+/g,' ').trim()===name);
   await run({reads,calls,errors,exports,records,recorded,render,enableRun:async result=>{scientificResult=result;await render({workspaceId:null,onRecord:(...args)=>{records.push(args);recordedResolve();}});},unmount:async()=>{await act(async()=>root.unmount());root=null;},props:()=>props,find,button,allText:()=>text(services.tree).replace(/\s+/g,' ').trim(),text:()=>text(section()).replace(/\s+/g,' ').trim(),settle:async(index,value,reject=false)=>act(async()=>reads[index][reject?'reject':'resolve'](value))});
- }finally{try{for(const read of reads)read.reject(Error('fixture retired'));if(root)await act(async()=>root.unmount());}finally{for(const key of keys)if(prior[key]===undefined)delete globalThis[key];else globalThis[key]=prior[key];}}
+ }finally{try{for(const read of reads)read.reject(Error('fixture retired'));if(root)await act(async()=>root.unmount());}finally{actorScope.retire();for(const key of keys)if(prior[key]===undefined)delete globalThis[key];else globalThis[key]=prior[key];}}
 }
 test('published synthetic artifact read has local pending/failure and same-source GET retry preserving manual input',()=>mounted(async f=>{
  const before=structuredClone(f.props().state),editor=()=>f.find(n=>n.type==='textarea'&&n.props.className==='json-editor'),draft=JSON.stringify({SIMULATED:'manual research draft retained'});

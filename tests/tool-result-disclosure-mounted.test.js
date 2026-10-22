@@ -1,4 +1,5 @@
 import test from 'node:test';
+
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -11,11 +12,14 @@ import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // Reviewed auxiliary catalog ownership delta: extracted result disclosures and
 // export handler, and the independently pinned disclosure child, are unchanged.
-const pins={ResearchPanel:'78b3022b1ed5a0301b8cc934b81a05affa681d10',OptimizationPanel:'9583130cb419c500b36fefc664d22469ba64eca8'};
+// Reviewed OWNER01 changes only the writer import and one bound-hook declaration;
+// exercised result JSON and export handlers are unchanged.
+const pins={ResearchPanel:'3337f9668d5c992d810bfb9be4ffa5f3b9b7b426',OptimizationPanel:'f0439458697900f9268c97699b79886cd86c5d8b'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
 async function fixture(panel,run,{partKey=panel==='ResearchPanel'?'reads':'coverage'}={}){
+
  const source=await readFile(new URL(`../src/${panel}.jsx`,import.meta.url),'utf8'),nodes=walk(parse(source,{sourceType:'module',plugins:['jsx']}));
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pins[panel],'Review exact exercised panel source before updating pin');
  const details=nodes.filter(node=>node.type==='JSXElement'&&['details','ToolResultDisclosure'].includes(node.openingElement.name.name));

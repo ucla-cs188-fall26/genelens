@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -11,6 +12,7 @@ const nodes=(tree,predicate)=>!tree||typeof tree!=='object'?[]:[...(predicate(tr
 const text=tree=>typeof tree==='string'||typeof tree==='number'?String(tree):!tree||typeof tree!=='object'?'':(tree.children||[]).map(text).join(' ');
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
 async function mounted(run){
+ const actorScope=createVerifiedToolActor("manual-af-fixture");
  const previous=Object.fromEntries(['window','localStorage','IS_REACT_ACT_ENVIRONMENT','__manualAF'].map(key=>[key,globalThis[key]]));
  const storage=new Map(),errors=[],lookups=[],submissions=[];
  const savedEvidence=[{id:'saved-evidence',record:{entryId:'saved-original'},origin:{revision:1}}],savedCorrespondences=[{id:'saved-correspondence',entryId:'saved-original'}];
@@ -46,7 +48,7 @@ async function mounted(run){
   const settle=async(index,value,reject=false)=>act(async()=>{lookups[index][reject?'reject':'resolve'](value);});
   await run({render,remount,all,find,button,input,change,click,settle,lookups,submissions,errors,savedEvidence,savedCorrespondences,work,get tree(){return services.tree;}});
  }finally{
-  try{for(const request of [...lookups,...submissions])request.resolve([]);if(root)await act(async()=>root.unmount());}finally{for(const [key,value]of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
+  try{for(const request of [...lookups,...submissions])request.resolve([]);if(root)await act(async()=>root.unmount());}finally{actorScope.retire();for(const [key,value]of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
  }
 }
 function savedIntact(f){const view=f.find(node=>typeof node.type==='function'&&node.type.name==='SavedStructureEvidence');assert.ok(view);assert.deepEqual(view.props.evidence,f.savedEvidence);assert.deepEqual(view.props.correspondences,f.savedCorrespondences);}

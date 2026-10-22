@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -11,6 +12,7 @@ import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url);let serial=0;
 const row=id=>({id,label:id,description:'Synthetic catalog metadata',type:'bed',compatibility:{state:'available',renderer:'interval'}});
 async function fixture(run){
+ const actorScope=createVerifiedToolActor("catalog-fixture");
  const prior={act:globalThis.IS_REACT_ACT_ENVIRONMENT,api:globalThis.__catalogProofAPI,host:globalThis.__catalogProofNative,storage:globalThis.localStorage};
  const host=createMountedNativeHost(),requests=[],writes=[],storage=new Map();let root;
  try{
@@ -39,7 +41,7 @@ async function fixture(run){
   await render({});assert.equal(requests.length,1);await run({requests,writes,render,submit,hub,text,find,props:()=>props,resolve:async(index,data)=>act(async()=>requests[index].resolve(data)),reject:async index=>act(async()=>requests[index].reject(Error('Controlled catalog transport failure')))});
   assert.deepEqual(writes,[],'Catalog load/inspection never adds evidence or submits scientific work');
  }finally{
-  if(root)await act(async()=>root.unmount());for(const [key,value] of Object.entries({IS_REACT_ACT_ENVIRONMENT:prior.act,__catalogProofAPI:prior.api,__catalogProofNative:prior.host,localStorage:prior.storage})){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}
+  if(root)await act(async()=>root.unmount());actorScope.retire();for(const [key,value] of Object.entries({IS_REACT_ACT_ENVIRONMENT:prior.act,__catalogProofAPI:prior.api,__catalogProofNative:prior.host,localStorage:prior.storage})){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}
  }
 }
 
