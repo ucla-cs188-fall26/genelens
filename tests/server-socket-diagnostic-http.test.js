@@ -17,6 +17,7 @@ function get(port,agent,path){return new Promise((resolve,reject)=>{
  });request.once('error',reject);
 });}
 function assertPrivate(lines){const raw=JSON.stringify(lines);for(const secret of ['PRIVATE_workspace','PRIVATE_query','SECRET_cookie','SECRET_body','headers','remoteAddress'])assert.equal(raw.includes(secret),false);}
+const lifecycleEvidence=(final,lines)=>JSON.stringify({final,events:lines.map(({kind,event,socketId,requestId,complete,finished,writableFinished,captureComplete,accepted})=>({kind,event,socketId,requestId,complete,finished,writableFinished,captureComplete,accepted}))});
 
 test('real two keepalive requests share diagnostic socket identity with unchanged Node timeouts', {timeout:10000},async t=>{
  const lines=[],server=http.createServer((_req,res)=>{res.setHeader('Content-Type','application/json');res.end('{"ok":true}');}),original=timeouts(server);
@@ -24,7 +25,7 @@ test('real two keepalive requests share diagnostic socket identity with unchange
  try{
   const port=await withinTest(listen(server),t.signal),first=await withinTest(get(port,agent,'/api/workspaces/PRIVATE_workspace?token=PRIVATE_query'),t.signal),second=await withinTest(get(port,agent,'/api/workspaces/PRIVATE_workspace?token=PRIVATE_query'),t.signal);
   assert.deepEqual({status:first.status,body:first.body},{status:200,body:'{"ok":true}'});assert.equal(second.status,200);assert.equal(second.reused,true);
-  await close(server,agent);const final=capture.finish();assert.equal(final.localResultOnly,true);assert.equal(final.accepted,true);assert.equal(final.remainingSockets,0);assert.equal(final.remainingRequests,0);
+  await close(server,agent);const final=capture.finish();assert.equal(final.localResultOnly,true);assert.equal(final.accepted,true,lifecycleEvidence(final,lines));assert.equal(final.remainingSockets,0);assert.equal(final.remainingRequests,0);
   const ingress=lines.filter(row=>row.event==='request-ingress');assert.equal(ingress.length,2);assert.deepEqual(ingress.map(row=>row.requestId),[1,2]);assert.equal(ingress[0].socketId,ingress[1].socketId);assert.ok(ingress.every(row=>row.method==='GET'&&row.routeClass==='workspace-read'));
   assert.equal(lines.filter(row=>row.event==='socket-open').length,1);assert.equal(lines.filter(row=>row.event==='response-finish').length,2);assert.equal(lines.filter(row=>row.event==='response-close').length,2);assert.equal(lines.filter(row=>row.event==='socket-close').length,1);
   assert.equal(lines.at(-1).kind,'summary');assert.equal(lines.at(-1).captureComplete,true);assert.equal(lines.at(-1).deliveryConfirmed,false);assert.equal(lines.at(-1).accepted,false);assert.deepEqual(timeouts(server),original);assertPrivate(lines);
@@ -42,7 +43,7 @@ test('real explicitly aborted incomplete client body is observed without inventi
   const aborted=new Promise(resolve=>req.once('aborted',resolve)),responseClosed=new Promise(resolve=>res.once('close',resolve)),socketClosed=new Promise(resolve=>req.socket.once('close',resolve));
   client.destroy(Error('Controlled owned client abort'));await withinTest(Promise.all([clientClosed,aborted,responseClosed,socketClosed]),t.signal);await close(server);
   const final=capture.finish();assert.equal(final.accepted,true,'Only local complete diagnostic observation, not request success');assert.equal(final.localResultOnly,true);assert.equal(lines.at(-1).accepted,false);
-  assert.deepEqual(clientErrors,['Controlled owned client abort']);assert.ok(lines.some(row=>row.event==='request-aborted'));assert.ok(lines.some(row=>row.event==='request-close'&&row.complete===false));assert.ok(lines.some(row=>row.event==='response-close'&&row.finished===false&&row.writableFinished===false));assert.equal(lines.filter(row=>row.event==='response-finish').length,0);
+  assert.deepEqual(clientErrors,['Controlled owned client abort']);assert.ok(lines.some(row=>row.event==='request-aborted'));assert.ok(lines.some(row=>row.event==='request-close'&&row.complete===false),lifecycleEvidence(final,lines));assert.ok(lines.some(row=>row.event==='response-close'&&row.finished===false&&row.writableFinished===false));assert.equal(lines.filter(row=>row.event==='response-finish').length,0);
   assert.equal(final.remainingSockets,0);assert.equal(final.remainingRequests,0);assert.deepEqual(timeouts(server),original);assertPrivate(lines);
   // Literal transport codes, if emitted, are observations only; do not require
   // a particular OS FIN/RST choice or equate this deliberate abort with origin.
