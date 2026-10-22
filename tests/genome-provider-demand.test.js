@@ -26,5 +26,6 @@ test('actual UCSC acquisition aborts one subscriber without aborting another exa
 test('actual UCSC ignored-abort body cannot publish or persist after its last subscriber releases',()=>fixture(async f=>{
  const a=new AbortController(),b=new AbortController(),first=f.read(a.signal),second=f.read(b.signal);await f.waitBody();a.abort();b.abort();f.complete();
  await assert.rejects(first,{name:'AbortError'});await assert.rejects(second,{name:'AbortError'});assert.equal(f.requests[0].signal.aborted,true);
+ const deadline=Date.now()+4000;while(f.module.referenceProviderStats().tasks&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,10));assert.equal(f.module.referenceProviderStats().tasks,0,'ignored-abort callback fully retired before inspecting persistence');
  await f.module.flushReferenceCacheWrites();let files=[];try{files=await fs.readdir(path.join(f.directory,'cache'));}catch(error){if(error.code!=='ENOENT')throw error;}assert.deepEqual(files,[],'obsolete decoded DNA must not enter optional persistence');assert.equal(f.module.stats.upstream,1);
 }));

@@ -17,13 +17,17 @@ function rootResponse(error){let status,body;const response={status(value){statu
 
 async function fixture(run){
  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'biolens-upstream-transport-'));
- const prior={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,data:process.env.BIOLENS_DATA};
+ const prior={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,now:Date.now,data:process.env.BIOLENS_DATA};
  const waits=[],requests=[];
  let responder,flush=async()=>{};
  try{
   process.env.BIOLENS_DATA=directory;
-  // Execute real pacing branches without waiting seconds or making live HTTP.
-  globalThis.setTimeout=(callback,delay,...args)=>{waits.push(delay);queueMicrotask(()=>callback(...args));return {controlledTimer:true};};
+  // Execute real dispatch-time eligibility, including cancellation of an older
+  // scheduled wake. Advancing the clock is required: an instant callback at an
+  // unchanged Date.now() is not an elapsed provider pacing/backoff interval.
+  let virtualNow=prior.now(),timerId=0;const timers=new Map();Date.now=()=>virtualNow;
+  globalThis.setTimeout=(callback,delay,...args)=>{waits.push(delay);const id=++timerId,at=virtualNow+delay;timers.set(id,true);queueMicrotask(()=>{if(timers.delete(id)){virtualNow=Math.max(virtualNow,at);callback(...args);}});return id;};
+  globalThis.clearTimeout=id=>timers.delete(id);
   globalThis.fetch=async(url,options)=>{requests.push({url,options});return responder(requests.length,options);};
   const {ucsc,flushReferenceCacheWrites}=await import(`../server/genome.js?transport=${crypto.randomUUID()}`);flush=flushReferenceCacheWrites;
   const params={genome:'hg38',chrom:'chr1',start:0,end:4};
@@ -33,7 +37,7 @@ async function fixture(run){
   await run({read,requests,waits,cacheFiles,seedCache,respond(fn){responder=fn;}});
  }finally{
   await flush();
-  globalThis.fetch=prior.fetch;globalThis.setTimeout=prior.setTimeout;
+  globalThis.fetch=prior.fetch;globalThis.setTimeout=prior.setTimeout;globalThis.clearTimeout=prior.clearTimeout;Date.now=prior.now;
   if(prior.data===undefined)delete process.env.BIOLENS_DATA;else process.env.BIOLENS_DATA=prior.data;
   await fs.rm(directory,{recursive:true,force:true});
  }
