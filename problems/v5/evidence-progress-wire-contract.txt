@@ -1,0 +1,49 @@
+Proposed finite opt-in wire contract, before product approval
+
+Endpoint /api/track?delivery=progressive; ordinary JSON default unchanged.
+Content-Type application/x-ndjson; UTF-8 fatal decode; LF terminates every frame.
+No heartbeats, blank records, trailing bytes or duplicate JSON keys. Numeric
+positions safe integers, explicit source identity/bounds/stream generation in
+every frame. Sequence0 initial, then contiguous increasing sequence numbers.
+At most7 page frames (one per original provider response) and1 terminal frame.
+Terminal is exactly complete OR incomplete/error; EOF alone never means ready.
+
+Proposed opt-in limits (root approval required, not existing product constants):
+8MiB UTF-8 per encoded LF-terminated frame;32MiB entire response includingterminal;
+reserve64KiB for terminal infrastructure-error frame before allowing data writes.
+Per provider page <=5000 raw rows (existing requested provider cap); <=35000 raw
+row observations across7pages; <=20000 terminal normalized rows (4leaf×5000).
+These are independent from existing32MiB decoded dormant EvidenceCache and are
+not heap bounds. Oversized/invalid provider data rejects explicitly, never drops
+records while labelling complete. If no valid partial delivered, fail resource;
+otherwise retain exact last admitted partial + explicit incomplete/error. Error
+frame references last sequence, not another unbounded copy of its rows. Reader
+validates each frame before publication, counts wire bytes before JSON parsing,
+checks total before buffering and bounds incremental unfinished-frame bytes.
+
+Initial completeEvidence observer runs after root receipt/provenance construction
+but BEFORE any child provider start, awaits successful owned write/drain. It may
+emit already-complete initial if root is uncapped, then terminal. Page snapshots
+must preserve observed multiplicity/original retrieval metadata; terminal alone
+uses existing child reconciliation. Child progress is observations + coverage,
+not a claim that the root span is gap-free. Do not append all row occurrences
+as distinct records: spanning duplicates use existing fingerprint/occurrence
+semantics. Conflict/failure terminal retains original compatible partial exactly.
+
+Native signals: browser AbortController→fetch→reader.cancel/releaseLock finally;
+server req.aborted/res.close→same owned signal→completion observer/provider leases.
+Reader validates current actor/session/source generation before every publication;
+obsolete frames may not become fresh. Backpressure has one pending writer frame,
+no unbounded queue; write(false) waits for drain OR close/error/abort, removing
+all listeners on settle. Existing upstream20s timeout stays separate. No new
+infinite retry or deadline extension. Request closure/observer failure propagates
+as explicit incomplete, never caught into a terminal complete result. Failure to
+deliver terminal leaves client incomplete at EOF, not falsely complete.
+
+Tests next after root agrees API: pure fragmented UTF-8/framing/default limits/
+row counts/source/bounds/generation, invalid EOF/duplicate terminal/seq mismatch;
+controlled actual client hook partial-before-completion/current-generation; real
+Node HTTP held initial/root/child, bounded writer drain and disconnect cleanup.
+Existing JSON routes and durable track creation tests must remain unchanged.
+Current four observer tests are source-only UNRUN and not product bug claims
+for an API that does not yet exist. Root owns execution and production approval.

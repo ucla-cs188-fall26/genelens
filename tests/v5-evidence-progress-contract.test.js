@@ -17,3 +17,12 @@ test('optional progress preserves existing seven-read terminal multiplicity, row
  const result=await completeEvidence(0,16,fetchRows,0,{onProgress:(snapshot,context)=>progress.push({snapshot,context})});assert.deepEqual(result,baseline);assert.equal(result.completionRequests,7);assert.equal(result.rows.length,2);assert.equal(result.rowProvenance.length,2);assert.equal(result.truncated,true);
  let count=0;const conflicting=await completeEvidence(0,16,async()=>({rows:[{name:'original'}],truncated:++count===1,sourceVersion:count===1?'v1':'v2'}),0,{onProgress(){}});assert.equal(conflicting.versionStatus,'conflicting');assert.equal(conflicting.truncated,true);assert.match(conflicting.completionError,/version changed/);assert.deepEqual(conflicting.rows,[{name:'original'}]);
 });
+test('actual completion does not swallow initial observer failure or start children after undeliverable partial',async()=>{
+ let calls=0;const fetchRows=async()=>{calls++;return {rows:[{name:'observed'}],truncated:true,sourceVersion:'v1'};};
+ await assert.rejects(completeEvidence(0,16,fetchRows,0,{onProgress:()=>{throw Error('Owned stream sink unavailable');}}),/Owned stream sink unavailable/);assert.equal(calls,1);
+});
+test('actual completion awaits initial delivery backpressure before starting any child provider demand',async()=>{
+ let release;const delivery=new Promise(resolve=>release=resolve),calls=[];
+ const pending=completeEvidence(0,16,async(start,end)=>{calls.push({start,end});return {rows:[],truncated:start===0&&end===16,sourceVersion:'v1'};},0,{onProgress:(_snapshot,context)=>context.phase==='initial'?delivery:undefined});
+ try{for(let turn=0;turn<20;turn++)await Promise.resolve();assert.equal(calls.length,1,'no child starts before accepted initial write/drain');}finally{release();await pending;}
+});
