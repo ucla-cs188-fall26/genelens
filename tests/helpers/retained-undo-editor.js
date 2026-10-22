@@ -15,12 +15,12 @@ const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'nativ
 const {default:Editor}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 const content=value=>typeof value==='string'||typeof value==='number'?String(value):Array.isArray(value)?value.map(content).join(''):React.isValidElement(value)?content(value.props.children):'';
 
-export async function mountedUndoEditor(strand,run,{length=609}={}){
+export async function mountedUndoEditor(strand,run,{length=609,wrap=null}={}){
  const names=['IS_REACT_ACT_ENVIRONMENT','localStorage','document','window','__undoEditorHost'];
  const previous=new Map(names.map(key=>[key,{exists:Object.hasOwn(globalThis,key),value:globalThis[key]}]));
  const nodes=new Set(),storage=new Map(),calls=[],errors=[];let root;
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,String(value)),removeItem:key=>storage.delete(key)};
+ globalThis.localStorage={get length(){return storage.size;},key:index=>[...storage.keys()][index]??null,getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,String(value)),removeItem:key=>storage.delete(key)};
  globalThis.document=Object.assign(new EventTarget(),{activeElement:null});globalThis.window=new EventTarget();
  function Host({tag,...props}){
   const saved=useRef(null);if(!saved.current)saved.current=Object.assign(new EventTarget(),{tagName:tag.toUpperCase(),isConnected:false,ownerDocument:document,selectionStart:0,selectionEnd:0,value:'',focus(){document.activeElement=this;this.props.onFocus?.({target:this,currentTarget:this});},setSelectionRange(start,end){this.selectionStart=start;this.selectionEnd=end;}});
@@ -32,7 +32,7 @@ export async function mountedUndoEditor(strand,run,{length=609}={}){
  globalThis.__undoEditorHost={create:(type,props,...children)=>React.createElement(typeof type==='string'?Host:type,typeof type==='string'?{...props,tag:type}:props,...children)};
  const dna=('AACGT'.repeat(Math.ceil(length/5))).slice(0,length),load={id:'load',type:'load',payload:{genome:'custom',chrom:'editor-synthetic',start:0,sequence:dna,source:'SIMULATED'}},state=applyAction(initialState(),load);
  let props={state,strand,range:{start:Math.min(250,length),end:Math.min(250,length)},recoveryKey:`select-all-${strand}`,userId:'select-all-actor',isLive:true,onRange(){},onEdit:async(payload,options)=>{calls.push({payload,options});return {};},onError:error=>errors.push(error)};
- const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Editor,props)));};
+ const render=async patch=>{props={...props,...patch};await act(async()=>root.render(wrap?wrap(Editor,props):React.createElement(Editor,props)));};
  const input=()=>[...nodes].find(node=>node.props['aria-label']==='Edit DNA bases directly');
  const summary=()=>[...nodes].map(node=>content(node.props.children)).join(' ');
  const event=(extra={})=>({target:input(),currentTarget:input(),nativeEvent:{},defaultPrevented:false,preventDefault(){this.defaultPrevented=true;},stopPropagation(){},...extra});
