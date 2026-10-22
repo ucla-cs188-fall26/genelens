@@ -39,3 +39,20 @@ Sharing is effect-local and canonical source/version/contig/tile scoped,
 not cross-tab, persistent shared caching or aggregate byte admission.
 Independent alias cancellation and late-owner error suppression are tested.
 Full28 predates this successor; broader verification remains required.
+
+Combined successor at0f52f24: original full29 selection completed unchanged,
+3547 PASS, 0 FAIL/skipped/cancelled/todo, 69577.9779ms. Root read original
+result.json and test.log; launcher/node exit0, passed true, signal null,
+environmentRestored true. acceptanceEligible remains false.
+D:/BioLens-Verification-Archive/audits/v5-twentyninth-integration-units-c91ab0850d2843b6b864881622403c14
+
+Same fixed source, original e2e/v5-reference-pipeline.spec.js via integrated
+browser config: 2 PASS, 34310.492ms overall, expected2, unexpected/flaky/
+skipped0, terminal exit0. Studio19.3s and Immersive12.4s. Root read report
+statistics and original terminal. Controlled API/native App source independence,
+locus reuse and account cancellation coverage; not a new multi-alias native
+case, live provider verification, aggregate-memory proof or latency benchmark.
+Owned Vite logged expected websocket proxy refusals to absent backend3001;
+original controlled browser assertions remained unchanged.
+D:/BioLens-Verification-Archive/audits/v5-shared-reader-native-root-20261022-a
+No root product edits occurred during either run.
