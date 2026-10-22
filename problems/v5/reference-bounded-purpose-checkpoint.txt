@@ -1,0 +1,23 @@
+Bounded client broker purpose forwarding (no server edits)
+Baseline2270c02: 6 passed / 2 failed, 201.7546ms. Actual viewport URL lacked
+visible-sequence; actual unbranded halo/flank fetch URLs lacked own purpose.
+Store already validates exactly four purpose values. Viewport transport now
+forwards the task's actual purpose; direct ordinary-reference fallback forwards
+its own motif-halo or transcript-flank class. No numeric/account priority.
+Actual viewport-owned acquire capability exercised all four URL classes.
+Actual fallback native AbortSignals are live then aborted on hook unmount;
+viewport actor/session cancellation and store last-release/shared-subscriber
+tests retain exact fetch signal propagation through api.js. Evidence retains
+per-source controller through finite retry/api/fetch; no new purpose fabricated
+for /track while root owns trusted server classification.
+
+Command:
+node --test tests/v5-reference-store-viewport.test.js tests/v5-reference-science-authority.test.js tests/v5-reference-app-cutover.test.js tests/v5-reference-sequence-store.test.js tests/evidence-retrieval-mounted.test.js
+
+Separate OPEN observed source boundary: workspace-navigation.loadRegion still
+uses deliberate document-opening /region tracks=false without purpose/signal,
+then optional tracks=true without signal and persists track events. This task
+does not silently change document-loading/event semantics or claim full LOAD14.
+Legacy optional viewport path has signal but no new source-intent purpose; App
+cutover disables that path. Root server broker/route review and whole pipeline
+verification remain prerequisites; no pins changed/build/browser/server run.

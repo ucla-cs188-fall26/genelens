@@ -39,10 +39,10 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
   }, [state.genome,state.genome==='custom'?state.chrom:null,state.genome==='custom'?state.sequence.length:null,metadataRetryEpoch,metadataOwnerToken]);
   useEffect(()=>{
     if(typeof actorId!=='string'||!actorId.length||!sessionToken||typeof sessionToken!=='object')return;
-    const store=createReferenceSequenceStore({actorId,sessionToken,isCurrent:()=>committedScope.current===scope&&(!isCurrent||isCurrent()),request:({source,chrom,start,end,signal})=>{
+    const store=createReferenceSequenceStore({actorId,sessionToken,isCurrent:()=>committedScope.current===scope&&(!isCurrent||isCurrent()),request:({source,chrom,start,end,signal,purpose})=>{
       // The existing standard UCSC endpoint has no verified hub sequence route.
       if(source.hubUrl!==null)throw Error('Hub reference sequence transport is unavailable; no standard-source substitution was made.');
-      return api('/region?'+new URLSearchParams({genome:source.assembly,chrom,start,end,tracks:'false'}),undefined,{signal});
+      return api('/region?'+new URLSearchParams({genome:source.assembly,chrom,start,end,tracks:'false',purpose}),undefined,{signal});
     }});
     const owner={scope,store,optional:new EvidenceCache({maxEntries:6,maxBytes:8*1024*1024})};storeOwner.current=owner;
     return()=>{if(storeOwner.current===owner)storeOwner.current=null;store.dispose();};

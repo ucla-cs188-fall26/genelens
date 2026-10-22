@@ -4,6 +4,7 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {useReferenceViewport} from '../src/use-reference-viewport.js';
 import {createSequenceBaseLookup} from '../shared/sequence-navigation.js';
+import {readReferenceSequenceCoverage} from '../shared/reference-sequence-store.js';
 
 test('pinned DNA version never labels mismatched optional context as the pinned source',async()=>{
  const previous={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT},timers=new Map(),streams=[],errors=[];let serial=0,root;
@@ -29,6 +30,9 @@ test('actual reference viewport reuses a compatible100kb tile for contained clos
   for(const next of [{center:50000,span:72},{center:50025,span:36},{center:49975,span:140}]){await render({view:next});await flush();}
   assert.equal(initialDNA[0].searchParams.get('purpose'),'visible-sequence','actual viewport transport carries bounded demand class');
   assert.equal(requests.filter(url=>url.searchParams.get('tracks')==='false').length,1,'contained views need zero new visible DNA requests');assert.deepEqual(errors,[]);assert.ok(streams.at(-1).sequence.includes('N'));assert.deepEqual(source,{genome:'hg38',chrom:'chr1',start:0,end:4,sequence:'ACGT'});assert.deepEqual(view,{center:50000,span:100000});
+  const authority=readReferenceSequenceCoverage(streams.at(-1).referenceCoverage,{genome:'hg38',chrom:'chr1',actorId:'actor'});let start=100000;
+  for(const purpose of ['motif-halo','transcript-flank','prefetch']){const signal=new AbortController(),lease=authority.acquire({start,end:start+4,consumerId:'proof-'+purpose,generation:{},purpose,signal:signal.signal});await act(async()=>lease.ready);lease.release();assert.equal(requests.at(-1).searchParams.get('purpose'),purpose,'actual viewport-owned transport forwards the acquiring consumer purpose');start+=4;}
+  assert.equal(requests.some(url=>url.searchParams.has('priority')||url.searchParams.has('account')),false);
  }finally{if(root)await act(async()=>root.unmount());globalThis.fetch=previous.fetch;globalThis.setTimeout=previous.setTimeout;globalThis.clearTimeout=previous.clearTimeout;if(previous.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous.act;}
 });
 test('actual viewport actor/session changes abort and reject obsolete data before publication or old coverage reuse',async()=>{
