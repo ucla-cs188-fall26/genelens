@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fetchEvidenceProgress} from '../src/evidence-progress-client.js';
+const intent={id:'genes',source:'UCSC',sourceTrack:'provider',catalogId:'catalog',assembly:'hg38'},tile={start:0,end:16};
+const source={assembly:'hg38',source:'UCSC',hubUrl:null,catalogId:'catalog',sourceTrack:'provider',sample:null,snapshotId:null};
+const common={schema:'biolens-evidence-progress/1',streamId:'client',source,chrom:'chr1',...tile,requestedSourceVersion:null};
+const page={...common,seq:0,type:'page',page:{...tile,depth:0,features:[],returnedRows:0,truncated:false,sourceVersion:'v1',fetchedAt:'observed',rowProvenance:[]}};
+const terminal={...common,seq:1,type:'complete',snapshot:{id:'catalog',features:[],status:'empty',truncated:false,sourceVersion:'v1',sourceVersions:['v1'],versionStatus:'consistent',retrievals:[{...tile,sourceVersion:'v1',fetchedAt:'observed'}],completeness:{complete:true,returned:0}}};
+const bytes=frame=>new TextEncoder().encode(JSON.stringify(frame)+'\n');
+const response=body=>new Response(body,{headers:{'content-type':'application/x-ndjson','x-biolens-evidence-stream':'client'}});
+async function fixture(fetcher,run){const original=globalThis.fetch;globalThis.fetch=fetcher;try{await run(options=>fetchEvidenceProgress({intent,assembly:'hg38',chrom:'chr1',tile,...options}));}finally{globalThis.fetch=original;}}
+
+test('client preserves exact provider/catalog identity and incomplete original root without JSON fallback',()=>fixture(async(url,options)=>{
+ const parsed=new URL(url,'http://test');assert.equal(parsed.searchParams.get('id'),'catalog');assert.equal(parsed.searchParams.get('delivery'),'progressive');assert.equal(options.signal.aborted,false);
+ return response(bytes(page));
+},async acquire=>{const roots=[],result=await acquire({signal:new AbortController().signal,onRoot:root=>roots.push(root)});assert.equal(roots.length,1);assert.equal(result.status,'partial');assert.equal(result.completeness.complete,false);assert.deepEqual(result.features,[]);}));
+
+test('only physical fetch/body read failures carry transport retry classification',async()=>{
+ await fixture(async()=>{throw TypeError('network');},async acquire=>{await assert.rejects(acquire({}),error=>error.transportFailure===true);});
+ await fixture(async()=>response('not JSON\n'),async acquire=>{await assert.rejects(acquire({}),error=>error.transportFailure!==true);});
+ let step=0;await fixture(async()=>({ok:true,headers:response('').headers,body:{getReader:()=>({read:async()=>{if(step++===0)return {value:bytes(page),done:false};throw TypeError('native read failed');},cancel:async()=>{},releaseLock(){}})}}),async acquire=>{let roots=0;await assert.rejects(acquire({onRoot:()=>roots++}),error=>error.transportFailure===true);assert.equal(roots,1);});
+});
+
+test('pinned root mismatch never publishes or launders through incomplete fallback',()=>fixture(async()=>response(bytes({...page,requestedSourceVersion:'v1',page:{...page.page,sourceVersion:'v2'}})),async acquire=>{
+ let roots=0;await assert.rejects(acquire({intent:{...intent,sourceVersion:'v1'},onRoot:()=>roots++}),error=>error.transportFailure!==true);assert.equal(roots,0);
+}));
+
+test('held stream retirement cancels actual reader and does not publish terminal',async()=>{
+ let stream,cancelled=0,current=true,roots=0;const body=new ReadableStream({start(controller){stream=controller;controller.enqueue(bytes(page));},cancel(){cancelled++;}});
+ await fixture(async()=>response(body),async acquire=>{const controller=new AbortController(),pending=acquire({signal:controller.signal,isCurrent:()=>current,onRoot:()=>roots++});for(let i=0;i<40&&!roots;i++)await Promise.resolve();assert.equal(roots,1);current=false;controller.abort();await assert.rejects(pending,{name:'AbortError'});assert.equal(cancelled,1);assert.equal(body.locked,false);});
+});
+
+test('valid clean EOF terminal preserves exact empty result',()=>fixture(async()=>response(new ReadableStream({start(controller){controller.enqueue(bytes(page));controller.enqueue(bytes(terminal));controller.close();}})),async acquire=>{const result=await acquire({});assert.equal(result.status,'empty');assert.equal(result.completeness.complete,true);assert.deepEqual(result.retrievals,terminal.snapshot.retrievals);}));

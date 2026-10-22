@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useRef, useState, useInsertionEffect } from 'react';
 import {resolveEvidenceSourceIntents} from '../shared/evidence-source-intents.js';
-import { api } from './api.js';
 import {isImportedTrack,sourceScopedImportedTracks} from '../shared/import-source-context.js';
 import { enabledTrackIntents } from '../shared/browsing.js';
 import { evidenceTiles, mergeEvidenceTiles } from '../shared/evidence-viewport.js';
 import { EvidenceCache } from '../shared/evidence-cache.js';
-import {evidenceProviderId,evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
+import {evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
 import {useMountedResourceDiagnostics} from './use-resource-snapshot.js';
 import {cancelledEvidence,initialRetrievalTracks,evidenceRetrievalIdentity} from '../shared/evidence-retrieval-state.js';
 import {useCompactVcfTracks} from './use-compact-vcf-tracks.js';
 import {retryEvidenceTransport} from '../shared/evidence-transport-retry.js';
+import {fetchEvidenceProgress} from './evidence-progress-client.js';
 
 // One intent list survives all viewport/layout changes. Cache data, never intent.
 export function useEvidenceTracks(state, location, view, enabled = true, owner = null, readAutomaticScene = null, acquisition = null) {
@@ -114,7 +114,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
             if(!retryThisSource||!tracks[index].features.length)publish();
             try {
               const signal=sourceControllers.get(intent.id).signal;
-              const data=await retryEvidenceTransport(()=>{if(!ownsScope())throw new DOMException('Evidence owner retired.','AbortError');return api('/track?' + new URLSearchParams({genome:location.genome,chrom:location.chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{})}),undefined,{signal});},{signal,onRetry:({attempt,maxAttempts,delay})=>{
+              const data=await retryEvidenceTransport(()=>fetchEvidenceProgress({intent,assembly:location.genome,chrom:location.chrom,tile,signal,isCurrent:()=>!dead&&ownsScope()&&!cancelled.has(intent.id),onRoot:page=>{if(dead||!ownsScope()||cancelled.has(intent.id)||signal.aborted)return;pages[tileIndex]=page;pageSnapshot.pages.set(tileKey,page);publish();}}),{signal,onRetry:({attempt,maxAttempts,delay})=>{
                 if(dead||cancelled.has(intent.id))return;
                 pages[tileIndex]={...pages[tileIndex],status:'retrying'};
                 tracks[index]={...tracks[index],status:'retrying',retrievalMessage:`Retrying evidence transport (${attempt}/${maxAttempts}) in ${delay} ms; loaded observations retained.`};publishAll();
