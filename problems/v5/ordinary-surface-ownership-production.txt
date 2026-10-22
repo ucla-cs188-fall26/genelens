@@ -25,3 +25,21 @@ visibility declarations and actual drawer scrollRef. It has NOT been rerun on
 this source, and no source pins were refreshed. New lifecycle/scroll controls
 and existing legacy fixture compatibility follow separately. No minimal-shell
 chrome is hidden merely to claim parity; all original full-parity gates remain.
+
+FOLLOW-UP executed controlled evidence (supersedes pending-fixture note above):
+The original four unchanged App assertions pass after importing the real new
+hook and actual App declarations/ref scaffolding: 4/4, 325.9524 ms. Test-only
+001a833 adds the actual palette-suspension edge: 5 PASS / 1 FAIL, 345.9332 ms,
+at pre-modal checked-state false versus true. The retained different-panel
+reopen/modal-close positive passed. Production aa9d420 separates the underlying
+ordinary owner (checked and toggle semantics) from modal-suspended visibility.
+
+Final focused command:
+node --test tests/ordinary-surface-app-mounted.test.js tests/workspace-surfaces-mounted.test.js
+11 PASS / 0 FAIL, 364.0899 ms, skip/cancel 0. Six actual App declaration/command
+cases plus five actual hook controls cover same-batch toggles, stable-commit
+no scroll reads/listener churn, one-shot restore and achieved-clamp retention,
+modal suspend/restore, owner replacement/ABA/unmount/retired refs/listeners and
+revoked admission. StrictMode wraps the controlled host but is not a claim of
+browser native StrictMode effect replay, native scroll geometry, focus return,
+all tool forms, or complete IMM05/native acceptance. No source pins refreshed.
