@@ -1,0 +1,168 @@
+Existing overlay settings: proposed canonical protocol / App proof plan
+2026-10-22 — source-only, awaiting root protocol approval; NO product edits
+
+Existing authority and boundary
+IMM09/MENU09/MENU13 remain unchanged. Only the existing Sidebar layer-toggle
+buttons are in this cohort, not all evidence sources/scale/retry controls.
+Sources inspected: WorkspaceCollectionSidebar69–97; App inspectionDocument/state
+construction and actual Sidebar props; model overlay/track/removeTrack actions;
+browsing.enabledTrackIntents; evidenceSourceIdentity; resolveEvidenceSourceIntents;
+createImportContext/partitionImportedRecords; useWorkspaceCommands and existing
+settings source owner/guard/openSettingsDestination. No runtime/network/browser.
+
+1. Canonical ID, no name/index/provider-alias substitution
+Retain baseline protocol:
+settings.layers.overlay:<encodeURIComponent(JSON.stringify([workspaceId,key,role]))>
+Require exact canonical roundtrip on parse, exact tuple arity/types and bounded
+strings/encoded bytes. Proposed total encoded ID bound8192 UTF-8 bytes; individual
+source fields1024 bytes, workspace/key256 bytes. Do not truncate identities.
+If an existing row exceeds bounds, explain unavailable exact routing and retain
+its original Collection control; this is NOT full parity or a scientific cap.
+No arbitrary JSON/prefix authorizes anything: parse only identifies a candidate
+to match against the current committed App-owned canonical row.
+
+Pure built-in category role=['category',key]. Exact keys are genes,acetylation,
+methylation,conservation,crispr from initialState. They filter kind as well as
+id, so never rewrite genes to ncbiRefSeqCurated or an implicit context source.
+Descriptor label must identify a saved layer CATEGORY, not a unique physical
+provider. No need to fetch a provider catalog to focus an existing category row.
+
+UCSC role=['ucsc',evidenceSourceIdentity(track),track.sourceVersion??null].
+This preserves the already-frozen baseline's actual helper object/order exactly:
+assembly,source,hubUrl,catalogId,sourceTrack,sample,snapshotId. This is saved source
+identity, NOT proof that data are fetched/verified/complete. Same-name sources,
+different hubs/samples/catalog IDs remain separate. Do not normalize unknown
+assembly into current browse assembly or substitute label for provider ID.
+
+Import role=['import',datasetId,context.schema,context.workspaceId,
+context.revision,context.assembly,context.coordinatePolicy,context.format,
+context.textHash,context.contigCatalogHash,context.baselineMinimumsHash??null,
+context.referenceBaselineHash??null,track.assembly??null,
+track.contig??track.chrom??null,track.source,track.sourceVersion??null,
+track.vcfDatasetIdentity??null,track.type??null]. Use only original saved metadata,
+never features/projection/variantRows/FASTA content. Actual createImportContext
+hashes are lower64hex; enforce the actual schema/primitive shapes. Preserve the
+original context.workspaceId even if an archive was opened into another current
+workspace: original import origin is provenance, current document ownership is
+the outer tuple/opaque owner. Do not silently rewrite import origin. Unresolved
+assembly remains explicitly unresolved, not guessed; it does not imply that the
+existing saved visibility button is a new scientific operation.
+
+Legacy saved track lacking complete current import/provider metadata:
+role=['legacy',track.id,track.source??null,track.assembly??track.genome??null,
+track.contig??track.chrom??null,track.sourceVersion??null,track.kind??null,
+track.type??null]. Explicitly label legacy/source-version unavailable as needed;
+do NOT call it verified or reinterpret its features. Merely focusing its exact
+existing button is allowed with that qualifier; no new science eligibility.
+Unknown saved overlay key with no track/category: role=['unresolved',key], label
+the exact saved key and source unavailable. The model already permits toggling
+existing keys. Do not invent a provider or remove this existing capability.
+
+Category plus ONE exact same-ID saved track:
+role=['category+source',key,sourceRole], where sourceRole is the UCSC/import/legacy
+role above. ONE existing button; descriptor explicitly identifies both category
+and same-ID source effects. Never split into two controls or imply source-only
+toggle semantics. More than one canonical same-ID track => ambiguous/unavailable
+exact destination, not first-match authority. Other same-kind different-id tracks
+are affected by the category as they already are; no new filtering rules.
+
+2. Exact proposed API (names/signatures)
+shared/overlay-settings.js:
+  OVERLAY_SETTINGS_HANDLER='settings.layers.overlay'
+  overlaySettingsId(workspaceId,key,role) -> strict ID or null
+  parseOverlaySettingsId(id) -> strict candidate tuple or null
+  overlaySettingsSnapshot(workspaceId,documentState) -> readonly bounded metadata
+    {rows,membershipKey}; each row retains key/value, original saved track ref,
+    role/id/label/unavailableReason, but never copies/serializes features.
+  resolveOverlaySetting(id,claim,baseDescriptor) -> descriptor or null
+  searchOverlaySettings(query,claim,baseDescriptor,limit=40)
+    -> {rows,matching,shown}; no empty-query explosion and no capped Sidebar list.
+  currentOverlayTarget(id,claim) -> current original key/value/row or null
+
+src/use-overlay-settings-catalog.js:
+  useOverlaySettingsCatalog({owner,workspaceId,documentState,work,historyIndex,
+    readCurrent,isCurrent}) -> {catalog}
+  catalog={workspaceId,state:documentState,isCurrent,readTarget,...readonly metadata}
+No child publisher is required: App ALREADY owns canonical saved overlay metadata.
+It remains discoverable while ordinary Collection is hidden. No second overlay
+state/store/provider catalog, acquisition or scientific evaluation. A pure render
+incarnation is committed with insertion/layout lifetime guards; no render refwrites.
+Baseline's proposed trusted context shape remains compatible, but actual App
+must mint its guarded claim; serialized state/ID alone cannot supply isCurrent.
+
+App wiring proposal, additive adjacent to existing profile/settings ownership:
+  overlaySettingsOwner=useMemo(()=>({}),[scientificTaskOwner,settingsSourceOwner,layout])
+  overlaySettings=useOverlaySettingsCatalog({owner:overlaySettingsOwner,
+    workspaceId:commandWorkspace,documentState:inspectionDocument,work,historyIndex,
+    readCurrent:()=>({work:workRef.current,
+      historyIndex:committedDraftAcceptance.current?.historyIndex}),
+    isCurrent:()=>committedSettingsSourceOwner.current===settingsSourceOwner
+      &&settingsSourceGuard(workRef.current)&&authIdentity.current===commandSession
+      &&isCommandOwnerCurrent()})
+  command context adds overlaySettingsCatalog:overlaySettings.catalog.
+  generic handler revalidates currentOverlayTarget then calls existing
+    openSettingsDestination(id,'collection',current-target callback).
+  Sidebar gets additive canonical overlay snapshot/catalog metadata for field IDs,
+    NOT a second onToggle handler or fetched/projected source substitution.
+  existing SettingsControl wraps SAME actual button; open=collectionVisible gates
+    readiness. Arrival never invokes the button; explicit click remains original
+    onToggleOverlay(key,enabled). No automatic selection/pan/read/science.
+  registry only exact strict IDs use the generic handler; others keep existing
+    dispatch. New bounded result-summary field must be truthful alongside JASPAR,
+    not label all dynamic result counts as profiles.
+
+3. Additional membership lifetime guard (NOT replacing existing owner)
+Capture complete canonical event prefix and the applicable inspection revision,
+initial-document identity, metadata membershipKey and original overlay booleans.
+Require complete arrays/prefix IDs (no head-only/truncated-prefix shortcut).
+Fresh reads use live workRef.current.state, not captured render state, in live
+mode. Historical mode uses the actual App replay snapshot after verifying same
+selected revision/initial/prefix; never substitute current head overlay values.
+Existing isCommandOwnerCurrent/auth/session/load/history + settingsSourceGuard
+remain mandatory and may conservatively refuse a historical capability.
+
+Mint an inner incarnation when membershipKey OR last relevant canonical receipt
+ID changes, not just when final values differ. Relevant receipt types include
+track/removeTrack/overlay and inherited edit/batch/load/restore. Evaluate the
+applicable prefix (head in live mode, selected prefix in history). This handles
+track A→B→A and overlay true→false→true even when both events arrive before one
+render. New claim can become current after the actual new commit; old claims/
+handlers/releases never revive. A harmless view/selection receipt does not itself
+retire the same metadata. App history transition still changes outer opaque owner.
+
+Every resolve/dispatch/pending focus validates current exact row membership and
+current header metadata/value, including direct changed headers before rerender.
+Do not read features to do so. Failed identity, deleted key, changed version/hub/
+sample, duplicate same-ID track or permission/source retirement cannot redirect
+to a same-name sibling. Native direct-button mutation continues using its existing
+action authority; command arrival does not grant extra mutation permission.
+No claim of detecting impossible unlogged in-place A→B→A between reads: actual
+canonical event identity is the ABA evidence, not timestamp nearest matching.
+
+4. Regression-first actual App cases to author after protocol approval
+Use unique AST ranges from ACTUAL App calls/declarations and actual model events,
+as in profile-settings-app-owner-mounted, not a surrogate permissive owner.
+Current baseline f15/e2a proves missing routes/bindings only, NOT these lifetimes.
+
+A. First committed claim resolves both same-name/hub/sample sources and category;
+   pure render/denied-before-parent-admission cannot authorize. Collection hide/
+   palette does not release metadata. Actual field focuses only after visible.
+B. Model view ACK and selection ACK preserve claim and original toggle value;
+   no callback/GET/POST on search/arrival; original explicit callback once.
+C. Actual track replacement (same id, changed hub/sample/version), removeTrack,
+   overlay flip reject old target synchronously BEFORE React render. Returning
+   original metadata/bit via second canonical event still rejects old claim.
+   Fresh committed claim works; retained old handler/release cannot affect it.
+D. Actor/session/workspace/load generation/layout/source/history A→B→A and
+   unmount retire; current opaque owner remains required in registry dispatch.
+E. Historical snapshot differs from live head and outside-working browse clears
+   displayed tracks: route still names ACTUAL selected saved snapshot, not implicit
+   UCSC context or fetched trackData. Original readonly/replay mutation rejection
+   stays intact; arrival itself is inspection/presentation only.
+F. Actual import producer metadata (including unresolved and re-opened-archive
+   origin), legacy missing metadata, category+sameID collision, ambiguous duplicate,
+   removed/oversized/malformed ID. Explanations truthful; no scientific admission.
+G. >40 sources bounded palette summary and exact source query; original Sidebar
+   list unchanged. Distinct same names/keys/contexts, permissions and both layouts.
+Native focus/keyboard/readability, physical/human/performance and full26-family
+parity remain OPEN; this protocol proposal is not implementation or acceptance.
