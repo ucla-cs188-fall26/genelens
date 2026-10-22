@@ -1,0 +1,28 @@
+Root integration checkpoint 2026-10-22
+
+Previous goal turn: status-only, no progress. This continuation resumed both
+reviewers, polled the original live full-suite handle to terminal, reviewed and
+integrated the location/search product and its tests.
+
+Full normal suite at f3a6db3: 3184 tests, 3161 PASS, 23 FAIL,
+82303.8201 ms. Original selection, deadlines and concurrency unchanged.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-eighteenth-integration-units-b9bdacf9250c422c982d24f1990e484a
+result.json records exit1, no signal and environment restored. Several extracted
+fixtures lack new lifecycle/ordinary-surface dependencies; all failures are
+assigned for source review, not dismissed as product passes. No full-suite
+acceptance claim. Original failed evidence retained.
+
+Reviewed complete product76a2a1c, baseline172ebcb and test adapter05537f8 before
+integration. Root equivalents a596d56, bd6b42c, 5246670. Same query/search/IME/
+navigation owners remain; added description is presentation only, with actual
+visible bounds, explicit domain/strand/replay/unknown extent and atlas exception.
+No old controls hidden. No source pins changed.
+
+Root six-file focused command from combined-location-search-design.txt:
+43 PASS, 0 FAIL, 878.5824 ms, cancelled/skipped0, exit0 at 5246670.
+This is mounted/pure/source-binding evidence, not native readability, focus,
+small-screen, chrome-budget or complete 26-family acceptance.
+
+Undo restoration, progressive scheduling and the full remaining V5 scope stay
+open. UI and parallel reviewers reactivated for next bounded evidence-backed
+work. Native reference proof1c3f90c remains unexecuted pending root review.
