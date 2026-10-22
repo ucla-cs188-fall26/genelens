@@ -1,0 +1,31 @@
+Optional socket lifecycle evidence -- not an ECONNRESET cause or acceptance fix
+
+Original af3-atlas-detail6-cbb21c2-canonical-v1 remains 5PASS/1FAIL. Studio
+failed at APIRequestContext's BEFORE workspace GET, before export/retry. Browser
+same-workspace GET and view POST had succeeded. Retained traces contain no
+socket ID, close reason or server ingress for the failed GET. Pooled-connection
+reuse is an unproved hypothesis, not a product diagnosis or permission to retry.
+
+Proposal: explicit BIOLENS_SERVER_SOCKET_DIAGNOSTIC=1 only, default entirely off.
+Observe server socket connection/end/close/errorMonitor; request ingress/close/
+aborted/errorMonitor and response finish/close/errorMonitor, relative monotonic
+times plus process-local integer IDs. Route CLASS only; never request values,
+query/headers/cookies/auth/bodies/remote addresses, error messages or stack.
+No timers, keepalive changes, retry/deadline changes, sockets killed, new routes
+or provider/scientific actions. ErrorMonitor does not swallow original errors.
+
+Fixed limits: 2048 records, 256 socket identities, 1024 request identities.
+Overflow, invalid clock, missing connection or sink failure invalidates evidence.
+Stream an explicit invalid marker and final accepted=false summary where sink
+permits. Missing final summary is incomplete, never accepted. Successful capture
+means complete DIAGNOSTIC coverage, not HTTP success, causal proof or acceptance.
+Server-close/process-exit finalize; stop observing afterwards. No new process,
+network request, browser capture or activation is authorized by these files.
+
+Regression-first test-only checkpoint exercises new optional contract via pure
+EventEmitter fixtures; missing helper is expected before implementation, not a
+newly proven preexisting product failure. Root owns execution. Runtime activation
+requires a separately reviewed plan/current tool/source pins and all-agent hold.
+This extra flag must be OFF for original quiet/CPU/timeline/phase acceptance or
+diagnostic paths unless separately scoped; never silently inherit it in a quiet
+measurement. No gate/cap changes to existing capture tooling are proposed here.
