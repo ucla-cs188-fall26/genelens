@@ -11,7 +11,7 @@ import {setSyncPaused,isSyncPaused} from '../src/sync-pause.js';
 import {initialState,applyAction} from '../shared/model.js';
 const require=createRequire(import.meta.url),source=await readFile(new URL('../src/use-workspace-recovery.js',import.meta.url),'utf8');
 const hook=source.replace(/^import .*;\r?\n/gm,'').replace(/\n  useEffect\(/,'\n const {window,navigator,recoveryJournal,isSyncPaused,api,createRecoveryRetryController}=environment;\n  useEffect(');
-const moduleSource=`import {useEffect} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};let environment;export function setup(value){environment=value;}${hook}`;
+const moduleSource=`import {useEffect,useLayoutEffect,useRef} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};let environment;export function setup(value){environment=value;}${hook}`;
 const {setup,useWorkspaceRecovery}=await import('data:text/javascript;base64,'+Buffer.from(moduleSource).toString('base64'));
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
 async function fixture(options={}){
@@ -33,6 +33,20 @@ test('production hook keeps render capture and one lifecycle until exact scalar 
  f.replay=async args=>{await args.send({workspaceId:'A',id:'stable',revision:1,type:'edit',payload:{sequence:'T'}});return {status:'saved'};};await act(async()=>f.listeners.get('online')());assert.equal(f.accepted.length,1);assert.notEqual(f.props.accept,oldAccepted);
  f.replay=async()=>({status:'saved'});for(const patch of [{syncPaused:true},{isLive:false},{readOnlyProject:true},{workspaceId:'B'},{userId:'v'}]){const prior=f.controllers.at(-1),count=f.controllers.length;await f.render(patch);assert.equal(prior.disposed,true);assert.equal(f.controllers.length,count+1);assert.equal(f.listeners.size,2);}
  }finally{await f.close();assert.equal(f.listeners.size,0);assert.equal(f.props.recoveryRetry.current,null);assert.ok(f.controllers.every(c=>c.disposed));}
+});
+
+test('same-workspace recovery reads newest committed undo dispatcher without restarting retry budget',async()=>{
+ const seen=[],oldDispatchers={undo:{name:'old-source'}},newDispatchers={undo:{name:'current-source'}};
+ let oldReads=0,newReads=0;
+ const f=await fixture({replay:async options=>{seen.push(options.dispatchers);return {status:'waiting-intent',reason:'Original target missing.'};}});
+ try{
+  await f.render({readUndoDispatchers:()=>{oldReads++;return oldDispatchers;}});const originalController=f.controllers[0];
+  assert.equal(seen[0],oldDispatchers);
+  await f.render({readUndoDispatchers:()=>{newReads++;return newDispatchers;}});
+  assert.equal(f.controllers.length,1,'source/session reader changes must not replenish retry lifecycle');assert.equal(f.controllers[0],originalController);
+  await act(async()=>f.listeners.get('online')());assert.equal(seen.at(-1),newDispatchers,'online activation must not use retired source slot');
+  await act(async()=>originalController.config.run());assert.equal(seen.at(-1),newDispatchers,'explicit retry keeps the same controller but reads committed current dispatcher');assert.equal(oldReads,1);assert.equal(newReads,2);
+ }finally{await f.close();}
 });
 
 test('actual recovery conflict inventory503 retains conflict result and explicit saved read never replays events',async()=>{
