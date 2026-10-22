@@ -1,0 +1,65 @@
+RETAINED UNDO ATOMIC SOURCE-REVIEW CHECKPOINT
+2026-10-22; implementation/test HEAD19d190f; basea6b0f39.
+Isolated D:/BioLens-Verification-Archive/worktrees/v5-retained-undo.
+
+Atomic scope is ALL commits2acd5b8..19d190f, not the editor leaf alone.
+28 files /1002 insertions24 deletions at this checkpoint, including six design
+and evidence documents. Root must merge narrow App changes with its newer
+settingsSourceOwner/scene-controls/workspace-status wiring; do not replace App
+wholesale from this older base. No scientific/settings source block was edited.
+
+Latest focused command (NodeEXIT0;76PASS0FAIL;534.2318ms;skip/cancel0):
+node --test tests/retained-undo-app-mounted.test.js
+ tests/retained-undo-controller.test.js
+ tests/retained-undo-editor-mounted.test.js
+ tests/retained-undo-recovery-routing.test.js
+ tests/retained-undo-route.test.js tests/workspace-transport-factory.test.js
+ tests/workspace-revision-commands.test.js tests/workspace-recovery-hook.test.js
+ tests/editor-select-all-mounted.test.js
+This is nine focused files, NOT the complete normal suite/build/browser.
+
+Actual App declarations are AST-extracted and mounted with real React hooks,
+actual controller/recovery journal, global revision factory, actual editor child
+and its native Host/ref/event adapter. Both strands hold the original edit
+response, press native-shaped CmdZ while saving, show waiting, retain exact intent,
+then expose the original canonical ACK and observe exactly one /undo request with
+the original operation ID/group/baseline/display strand. No extra editor edit.
+Fetch responses are controlled, not real HTTP/disk/OS clipboard/native browser.
+Existing route tests separately exercise actual installed route/model/save gates.
+Actual transport test uses the actual local journal: later independent input is
+retained/no HTTP; exact target dependency may issue; no generic undo sender.
+
+Intermediate observations retained honestly:
+ - server corrected routes11PASS; original scheduling5FAIL at enqueue (unknown
+   type), not proof of unsafe existing replay;
+ - new integrated editor/App test initially1PASS2FAIL because the old Host storage
+   omitted Storage.length/key; implementing actual Storage enumeration fixed it
+   without changing production/assertions (then3PASS422.6388ms);
+ - new transport fixture initially12PASS1FAIL because absent source metadata was
+   undefined; canonical source now explicitly represents absence as null (no
+   invented source identity); source/prefix comparisons use the same helper;
+ - press metadata regression1PASS1FAIL98.8801ms: completed count3 vs1. Successor
+   prunes ONLY IDs no longer retained, clears on dispose, evicts no live intent.
+
+Important review boundaries:
+ - Original editor draft journal remains evidence, existing recovery journal is
+   the only retained request store. A missing pending provider does NOT select an
+   older acknowledged transaction while pending draft/edit evidence exists.
+ - Default replay cannot post recognized undo/redo to /events. Dispatcher+admit
+   must be explicit; oldest intent reserves order. Conflict/rejected intent blocks
+   dependencies; earlier already-retained input remains before the reservation.
+ - A duplicate server reply validates original target relation/mode, joins the
+   original save barrier and returns only its own reconstructed committed prefix.
+ - Missing/sparse original prefix fails closed; no10000-event truncation, latest
+   target substitution, new journal budget or deadline/retry change.
+ - Canonical auth null/B/ABA, load/source replacement (even before React commit),
+   replay, permission retirement and literal unmount prevent new stale dispatch.
+ - Pause/offline can retain intent, not send. Already-issued exact ACK may remove
+   its retained original without adopting a different actor's UI.
+ - Full working selection/clipboard/bulkApply controls remain focused-green.
+
+Still OPEN: root/peer source review and atomic integration; faithful legacy
+transport harness adapters for the new mandatory admission method; complete
+normal suite/build on merged source; real browser/native focus/keyboard and
+reconnection/uncertainty recovery; full V5 acceptance/science/performance/human
+gates. V5.3 remains a proposal pending that evidence, not a scope reduction.
