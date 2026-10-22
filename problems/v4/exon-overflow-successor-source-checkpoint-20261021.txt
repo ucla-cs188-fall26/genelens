@@ -5,11 +5,21 @@ failed after exact128SVGrect/1outerfeature preconditions. Existing whole-gene
 keyboard inspection retained all129 source intervals and ordinary zoom:false;
 128total/exclusiveviewportedge controls passed.
 
-Minimal production addition: when viewport-filtered exons exceed128, a visible
-SVG text control names in-view total,128displayed and omitted count. Its title
-explicitly says display budget, not absent exons. Keyboard Enter/Space and click
-reuse existing original-gene inspection handlers; only deliberate Ctrl requests
-framing as before. No source/model/cap/aggregation/edit/automaticzoom change.
-Existing three regression assertions unchanged. No tests/build/browser/runtime
+Original9b8d6d1 unrun successor was rejected in peer/root source review: nested
+SVG click could bubble into gene inspection twice and shared row positioning
+could overlap labels. It was never integrated or accepted.
+
+Corrected successor puts a gated HTML disclosure below SVG for each source with
+omitted exon boxes among its DISPLAYED exact genes. Visible summary names total
+omitted in-view boxes and gene count. Scroll-bounded list retains every affected
+gene, each with exact in-view/128displayed/omitted counts. It explicitly says
+display budget, not absent exons. Native buttons inspect original gene identity
+and source details once; pointer/key propagation is stopped, native key default
+click preserved. Ordinary action does not frame; only Ctrl requests framing.
+Chart row height,128budget/source/model/aggregation/edit semantics unchanged.
+Original three assertions unchanged; readable host includes real HTML summary/
+button text now. Added two-gene HTML placement, bounded-list, original identity
+and controlled host propagation/default-activation test; this is not real native
+browser event or paint proof. No tests/build/browser/runtime
 executed by author; root owns verification. This is not native rendering/AT or
 performance acceptance, and does not add new biological or specification scope.

@@ -14,6 +14,19 @@ function GatedTrackRow({track,children}){
   const guard=event=>{if(!automaticGateCurrent(gate)){event.stopPropagation();event.preventDefault();}};
   return <g ref={ref} role="group" aria-label={track.label||track.id} onClickCapture={guard} onKeyDownCapture={guard} onPointerOverCapture={guard} onPointerOutCapture={guard}>{children}</g>;
 }
+function ExonOmissionDetails({track,items,onSelect}){
+  const gate=track[AUTOMATIC_PRESENTATION_GATE],ref=useAutomaticDOMGate(gate);
+  const omitted=items.reduce((total,item)=>total+item.count-128,0);
+  return <details ref={ref} className="exon-omission-details" open>
+    <summary>{track.label||track.id}: {omitted} omitted in-view exon boxes across {items.length} gene{items.length===1?'':'s'}</summary>
+    <p>Display budget only, not absent exons. Inspect an original gene for all source intervals.</p>
+    <ul style={{maxHeight:220,overflowY:'auto',overflowWrap:'anywhere'}}>{items.map(({feature,count},index)=><li key={feature.id||index}>
+      <button type="button" onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();if(automaticGateCurrent(gate))onSelect({...feature,kind:track.kind,track:track.id,url:track.url},{zoom:event.ctrlKey===true});}} onKeyDown={event=>event.stopPropagation()}>
+        {feature.name||feature.id||'Gene'}: {count} in-view exons · 128 displayed · {count-128} omitted
+      </button>
+    </li>)}</ul>
+  </details>;
+}
 export const TRACK_COLORS = {
   genes: "#66dfb1",
   acetylation: "#d2a5fa",
@@ -292,12 +305,6 @@ function SequenceTracks({
                         return <rect key={exon.start} data-exon="true" x={x(start)} y={y+4} width={Math.max(.8,x(end)-x(start))} height="10" fill={TRACK_COLORS.genes}
                           onPointerOver={event=>{event.stopPropagation();onHover(feature);}} onClick={event=>{event.stopPropagation();onSelect({...feature,url:t.url},{zoom:event.ctrlKey});}}/>;
                       })}
-                      {exons.length>128&&<text x={right} y={y+25} textAnchor="end" fill="#f3b776" fontSize="10" stroke="#0d171d" strokeWidth="3" paintOrder="stroke"
-                        role="button" tabIndex="0" aria-label={`Inspect ${f.name||'gene'}: ${exons.length} in-view exons, 128 displayed, ${exons.length-128} omitted`}
-                        onClick={select} onKeyDown={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();keyboardSelect(event);}}}>
-                        {exons.length} in-view exons · 128 displayed · {exons.length-128} omitted
-                        <title>Display budget only. Inspect the original gene for its complete source exon intervals; omitted boxes are not absent exons.</title>
-                      </text>}
                       {!["+","-"].includes(f.strand)?null:<text x={Math.min(right-10,fx+fw*.8)} y={y+13} fill={TRACK_COLORS.genes} fontSize="12" pointerEvents="none">{f.strand==="+"?"→":"←"}</text>}
                       {fw>65&&<foreignObject data-gene-label-viewport="true" x={fx+3} y={y+14} width={Math.max(0,geneHitWidth-3)} height={12} pointerEvents="none"><div xmlns="http://www.w3.org/1999/xhtml" style={{color:'#a4dbbe',fontSize:10,lineHeight:'12px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',pointerEvents:'none'}}>{geneLabel}</div></foreignObject>}
                     </>:value===null?<path d={`M ${fx} ${y+8} l 4 8 m -4 0 l 4 -8`} stroke="#82929e"><title>Missing value — unavailable</title></path>:<rect
@@ -410,6 +417,10 @@ function SequenceTracks({
             </g>
           ))}
       </svg>
+      {rows.filter(track=>track.kind==='genes').map(track=>{
+        const items=projectedTracks.get(track.id).displayed.filter(feature=>feature.geometry!=='summary').map(feature=>({feature,count:geneExons(feature).filter(exon=>exon.end>min&&exon.start<max).length})).filter(item=>item.count>128);
+        return items.length?<ExonOmissionDetails key={track.id} track={track} items={items} onSelect={onSelect}/>:null;
+      })}
       <span className="track-hint">
         Wheel to zoom around the pointer · Shift-wheel scrolls track lanes · drag base labels to select · UCSC coordinates are 1-based
         in the ruler
