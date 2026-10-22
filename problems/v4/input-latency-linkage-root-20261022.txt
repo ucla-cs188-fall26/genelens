@@ -35,3 +35,15 @@ Privatefork fixture remains UNRUN: peerreview identified loss of captured logs
 on startup/IPC/cap/EOF failure before collect writes; nonce-safe bounded failure
 retention assigned before execution. ExistingparentIPC prototype7purePASS does
 not override that evidence-retention gap or establish actualservercompletion.
+
+Separatekeyboardkind successor eed32d1830b281ad4df2ba35cec9e9f216a0933c:
+root+peer fullsource reviewed,10purePASS0.065s; pinnedoriginal267 replayEXIT0
+with original436rawcandidates/40AMBIGUOUS operation rows unchanged.
+ADDITIONAL40row typecompatibility table:20unique literalKeyDown/KEY_PRESSED
+kind-compatible rows;20nonkeyboard rows explicitly not interpreted.856536bytes
+underunchanged8MiB. No click/MouseUp assumption, nearestjoin or causalpromotion.
+ExactisolatedHEAD unchanged/freshD/restored/nooverlap; evidence
+input-keyboard-kind-ca3d5749fd864f4b9943c2bbf0e4123c/{test.log,links.json}.
+Current privatefork retention+realserver completion proof is separately in
+private-bootstrap-actual-fork-root-20261022.txt; old unrun wording above retained
+as chronological scope, not a claim that later verified work remains unrun.
