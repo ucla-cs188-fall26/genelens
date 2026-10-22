@@ -183,7 +183,7 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'action-journal-end');
           }
           if(recoveryRequest&&isSyncPaused({workspaceId,userId:user.id}))throw Object.assign(new Error('Syncing paused. The operation is retained locally; resume syncing to send it.'),{syncPaused:true});
-          const admission=recoveryJournal.admitDirectRequest({workspaceId,userId:originatingActor,id,type,payload:capturedPayload});
+          const admission=recoveryJournal.admitDirectRequest({workspaceId,userId:originatingActor,id,type,payload:capturedPayload},{workspace:workRef.current});
           if(admission.status!=='ready')throw Object.assign(new Error(admission.reason),{waitingUndo:true});
           dispatched=true;
           markOperationDispatch(issueTicket,issueIdentity);

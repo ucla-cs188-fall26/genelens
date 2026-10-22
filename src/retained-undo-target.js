@@ -53,12 +53,39 @@ function projectAnchor(anchor,state){
  return createAnchor(state,{...ranges[0],strand:anchor.strand});
 }
 
+/** Prove the original raw prefix against canonical ACKs, including legitimate
+ * OT coordinate changes. Missing earlier operations never authorize later ones. */
+export function inspectUndoPrerequisites(captured,workspace,userId){
+ try{
+  if(captured?.status!=='available'||captured.workspaceId!==workspace?.id||captured.userId!==userId)throw Error('Original prerequisite ownership is unavailable.');
+  bounded(captured);const events=checkedEvents(workspace),base=replay(workspace.initial,events,captured.baselineRevision);
+  const verified=captureUndoTarget({workspace:{...workspace,events:events.slice(0,captured.baselineRevision),revision:captured.baselineRevision,state:base},userId,journal:{baseRevision:captured.baselineRevision,baseSequence:base.sequence,source:base,operations:captured.operations},display:{strand:captured.strand,selection:{start:captured.anchor.start,end:captured.anchor.end}}});
+  if(verified.status!=='available'||canonicalInput(verified)!==canonicalInput(captured))throw Error('Original prerequisite source or raw prefix changed.');
+  if(events.slice(captured.baselineRevision).some(event=>['load','restore'].includes(event.type)))throw Error('Original prerequisite construct was replaced.');
+  let draft=base,last=captured.baselineRevision,nextOperation=null;const acknowledgedIds=[];
+  for(const operation of captured.operations){
+   const event=events.find(item=>item.id===operation.id);
+   if(event){
+    if(nextOperation||event.revision<=last||event.userId!==userId||event.type!=='edit')throw Error('Original prerequisite acknowledgment order or actor changed.');
+    const before=replay(workspace.initial,events,event.revision-1),anchor=createAnchor(draft,{start:operation.payload.start,end:operation.payload.end,kind:operation.payload.start===operation.payload.end?'boundary':'interval',boundary:operation.payload.start,affinity:'right',strand:captured.strand});
+    const target=projectAnchor(anchor,before),expected={...operation.payload,start:target.start,end:target.end};
+    if(canonicalInput(expected)!==canonicalInput(event.payload))throw Error('Original prerequisite acknowledgment does not match its raw operation after canonical mapping.');
+    last=event.revision;acknowledgedIds.push(event.id);
+   }else if(!nextOperation)nextOperation={id:operation.id,payload:structuredClone(operation.payload)};
+   draft=applyAction(draft,{id:operation.id,userId,type:'edit',payload:operation.payload});
+  }
+  return {status:'ready',acknowledgedIds,nextOperation};
+ }catch(error){return unavailable(error.message);}
+}
+
 /** Resolve against the actual canonical prefix and its actual inverse event. */
 export function resolveUndoTarget(captured,workspace,userId,inverse){
  try{
   if(captured?.status!=='available'||captured.workspaceId!==workspace?.id||captured.userId!==userId)throw Error('The captured target belongs to a different actor or workspace.');
   bounded(captured);const events=checkedEvents(workspace),index=events.findIndex(event=>event.id===inverse?.id);
   if(index<0||canonicalInput(events[index])!==canonicalInput(inverse)||index<captured.baselineRevision)throw Error('The actual inverse acknowledgment is unavailable.');
+  const prerequisites=inspectUndoPrerequisites(captured,workspace,userId);
+  if(prerequisites.status!=='ready'||prerequisites.nextOperation)throw Error(prerequisites.reason||'An original prerequisite acknowledgment is missing.');
   const base=replay(workspace.initial,events,captured.baselineRevision);
   if((events[captured.baselineRevision-1]?.id??null)!==captured.baselineEventId||sequenceRevision(base).id!==captured.baselineSequenceRevision||canonicalInput(undoSource(base))!==canonicalInput(captured.source))throw Error('The captured target source or baseline changed.');
   const verified=captureUndoTarget({workspace:{...workspace,events:events.slice(0,captured.baselineRevision),revision:captured.baselineRevision,state:base},userId,journal:{baseRevision:captured.baselineRevision,baseSequence:base.sequence,source:base,operations:captured.operations},display:{strand:captured.strand,selection:{start:captured.anchor.start,end:captured.anchor.end}}});

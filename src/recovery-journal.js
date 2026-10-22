@@ -1,6 +1,8 @@
 import {journalKey,enqueueRecovery,originalRecoveryRequest,updateRecovery,orderedRecovery,readRecoveryEntry,JOURNAL_LIMITS} from '../shared/recovery-journal.js';
 import {isSyncPaused} from './sync-pause.js';
 import {retryableRecoveryError} from '../shared/recovery-retry-controller.js';
+import {canonicalInput} from '../shared/analysis-run.js';
+import {inspectUndoPrerequisites} from './retained-undo-target.js';
 const PREFIX='biolens.recovery.v1:';
 const inFlight=new Map();
 function storage(){if(typeof localStorage==='undefined')throw new Error('Local recovery storage is unavailable.');return localStorage;}
@@ -15,7 +17,7 @@ export function enqueue(request,{reuseOriginalRequest=false}={}){
   storage().setItem(PREFIX+entry.key,JSON.stringify(entry));return entry;
 }
 export function remove(identity){storage().removeItem(PREFIX+journalKey(identity));}
-export function admitDirectRequest(request){
+export function admitDirectRequest(request,{workspace}={}){
   if(request.type==='undo'||request.type==='redo')return {status:'waiting-intent',reason:'Undo requires its explicit retained-intent dispatcher.'};
   const entries=list({workspaceId:request.workspaceId,userId:request.userId});
   const reservation=entries.find(entry=>entry.request.type==='undo'||entry.request.type==='redo');
@@ -24,6 +26,11 @@ export function admitDirectRequest(request){
   if(original&&entries.indexOf(original)<entries.indexOf(reservation))return {status:'ready'};
   if(reservation.status!=='queued')return {status:'waiting-intent',reason:'The earlier undo request requires recovery review.'};
   const intent=reservation.request.payload;
+  if(intent.display.target?.operations?.length){
+    const proof=inspectUndoPrerequisites(intent.display.target,workspace,request.userId),operation=proof.nextOperation;
+    if(proof.status==='ready'&&request.type==='edit'&&operation?.id===request.id&&canonicalInput(operation.payload)===canonicalInput(request.payload))return {status:'ready'};
+    return {status:'waiting-intent',reason:proof.reason||'Input is retained until the exact preceding captured prerequisite is acknowledged.'};
+  }
   if(request.type==='edit'&&intent.targetOperationIds.includes(request.id)&&(request.payload.transactionId??null)===(intent.transactionId??null))return {status:'ready'};
   return {status:'waiting-intent',reason:'Input is retained behind the earlier undo request until its original target is reconciled.'};
 }
@@ -66,10 +73,18 @@ async function drain({workspaceId,userId,send,shouldContinue=()=>true,dispatcher
       const reservation=entry,request=entry.request,handler=dispatchers[request.type];
       // Only the captured target operations may cross this reserved position.
       // Other intents and independent edits remain in chronological order.
-      const targets=request.payload.targetOperationIds;
+      let targets=request.payload.targetOperationIds,provenOperation=null;
+      if(request.payload.display.target?.operations?.length){
+        if(typeof handler?.admitDependency!=='function')return {status:'waiting-intent',acknowledged,entry:reservation,reason:'Original captured prerequisites require an explicit dispatcher.'};
+        const admission=await handler.admitDependency(structuredClone(request));
+        if(isSyncPaused({workspaceId,userId})||!shouldContinue())return {status:'paused',acknowledged};
+        if(admission?.status!=='ready')return {status:'waiting-intent',acknowledged,entry:reservation,reason:admission?.reason||'Original captured prerequisite proof is unavailable.'};
+        provenOperation=admission.operation;targets=provenOperation?[provenOperation.id]:[];
+        if(provenOperation&&!entries.some(item=>item.request.id===provenOperation.id))return {status:'waiting-intent',acknowledged,entry:reservation,reason:'The preceding original captured operation has not reached its recovery journal entry.'};
+      }
       const dependency=targets.map(id=>entries.find(item=>item.request.id===id)).find(Boolean);
       if(dependency){
-        if(dependency.request.type!=='edit'||(dependency.request.payload.transactionId??null)!==(request.payload.transactionId??null))return {status:'waiting-intent',acknowledged,entry:reservation,reason:'Original target typing group requires recovery.'};
+        if(dependency.request.type!=='edit'||(provenOperation?canonicalInput(dependency.request.payload)!==canonicalInput(provenOperation.payload):(dependency.request.payload.transactionId??null)!==(request.payload.transactionId??null)))return {status:'waiting-intent',acknowledged,entry:reservation,reason:'Original target typing group requires recovery.'};
         entry=dependency;intent=false;
       }else{
         if(typeof handler?.admit!=='function'||typeof handler?.dispatch!=='function')return {status:'waiting-intent',acknowledged,entry:reservation,reason:'An explicit undo dispatcher and admission are required.'};

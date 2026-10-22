@@ -1,7 +1,7 @@
 import {canonicalInput} from '../shared/analysis-run.js';
 import {prepareUndo,replay} from '../shared/model.js';
 import {prepareRetainedUndo,sameUndoRequest,undoSource,UNDO_INTENT_SCHEMA} from '../shared/retained-undo.js';
-import {captureUndoTarget,resolveUndoTarget} from './retained-undo-target.js';
+import {captureUndoTarget,inspectUndoPrerequisites,resolveUndoTarget} from './retained-undo-target.js';
 
 /** One committed actor/workspace lifetime. The existing recovery journal is the
  * only retained request store; the provider is evidence, never a second queue. */
@@ -39,6 +39,7 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
    if(prefix.length!==evidence.baselineRevision||prefix.some((event,index)=>!event||!event.id||event.revision!==index+1))throw Error('Original acknowledged prefix requires recovery.');
    const source=undoSource(replay(value.initial,prefix,evidence.baselineRevision));
    const target=evidence.journal?captureUndoTarget({workspace:{...value,id:value.workspaceId},userId:value.userId,journal:evidence.journal,display:evidence.display}):null;
+   if(evidence.journal?.operations.length&&target?.status!=='available')throw Error(target?.reason||'Original pending prerequisites require recovery.');
    const payload={schema:UNDO_INTENT_SCHEMA,mode:redo?'redo':'undo',targetOperationIds:evidence.targetOperationIds,transactionId:evidence.transactionId??null,baselineRevision:evidence.baselineRevision,source,display:{...evidence.display,...(target?{target}:{})}};
    const targetIdentity=intent=>({schema:intent.schema,mode:intent.mode,targetOperationIds:intent.targetOperationIds,transactionId:intent.transactionId,baselineRevision:intent.baselineRevision,source:intent.source});
    const existing=journal.list(value).find(entry=>entry.request.type===payload.mode&&canonicalInput(targetIdentity(entry.request.payload))===canonicalInput(targetIdentity(payload)));
@@ -73,6 +74,11 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
   onTargetState({status:'available',reason:'Undo was acknowledged. Your newer selection was preserved; restore the original undo target explicitly.',restore:apply});
  }
  function dispatcher(mode){return {
+  admitDependency(request){
+   const value=current();if(!value||value.canDispatch===false)return {status:'waiting',reason:'Original prerequisite owner is unavailable or paused.'};
+   const proof=inspectUndoPrerequisites(request.payload.display.target,{...value,id:value.workspaceId},value.userId);
+   return proof.status==='ready'?{status:'ready',operation:proof.nextOperation}:{status:'waiting',reason:proof.reason};
+  },
   admit(request){
    const value=current();if(!value)return {status:'waiting',reason:'Original workspace owner is unavailable.'};
    if(value.canDispatch===false)return {status:'waiting',reason:'Undo is retained while synchronization is paused or offline.'};
