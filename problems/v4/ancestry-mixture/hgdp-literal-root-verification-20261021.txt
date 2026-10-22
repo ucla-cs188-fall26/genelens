@@ -25,6 +25,12 @@ Python reported OK and both actual process exit codes were zero.
 Explicit root .venv Python used -I -S -B. Fresh D TEMP/TMP were restored
 in finally. Checkout HEAD matched frozen commit and tracked diff was empty.
 No real dataset was opened/downloaded; no acquisition or fitting ran.
-The source remains isolated pending final lookup-negative controls and
-integration review. Existing GT dictionaries, validation and scientific
-eligibility flags are unchanged. This is not v4 ancestry acceptance.
+Final test-only cabbf1368101a9da500fb1bc7d8bdb53e6825e99 adds unknown
+requested-ID and undeclared-key KeyError controls. Root read the exact delta:
+five methods PASS again in 0.068 seconds, Python exit 0:
+D:/BioLens-Verification-Archive/audits/hgdp-literal-negatives-7789ddd3f3f74cbd9e7b1d181d3eb893/literal.log
+Clean net integration commit 11c9d2c2bc59cefe7e9e2530c98d6978be742666
+contains only the final two-file change; root verified both file diffs against
+cabbf13 were empty before cherry-picking as b3adc70. Unsafe intermediate
+implementation was not integrated. Existing GT dictionaries, validation and
+scientific eligibility flags are unchanged. This is not v4 ancestry acceptance.
