@@ -83,7 +83,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: conventional exon om
  const modelChoice=fallback.getByRole('combobox',{name:'Inspect current transcript models (2)'});await expect(modelChoice.locator('option')).toHaveCount(3);await expect(modelChoice.locator('option').nth(1)).toContainText('TX-A');await expect(modelChoice.locator('option').nth(2)).toContainText('TX-B');
  // Native picker navigation only. The final commit must carry Ctrl when
  // framing; unlike Ctrl+End alone it is an explicit dropdown acceptance.
- async function chooseLast(select,{ctrl=false}={}){await select.click();await page.keyboard.press('End');await page.keyboard.press(ctrl?'Control+Enter':'Enter');}
+ async function chooseLast(select,{ctrl=false}={}){if(ctrl)await page.keyboard.down('Control');try{await select.click();await page.keyboard.press('End');await page.keyboard.press('Enter');}finally{if(ctrl)await page.keyboard.up('Control');}}
  const selections=async()=>(await read()).events.filter(event=>event.type==='selection').length;
  let count=await selections();await chooseLast(modelChoice);await inspected('B');await expect.poll(selections).toBe(count+1);expect((await read()).state.view).toEqual(beforeSmall.state.view);expect(await camera()).toEqual(shortPose);
  const inspection=inspector.locator('.transcript-part-inspection');await expect(inspection.locator('summary')).toHaveText('Original transcript parts (129)');await expect(inspection).toContainText('TX-B');await expect(inspection).toContainText('release-B');
@@ -115,6 +115,6 @@ for(const layout of ['studio','immersive'])test(`${layout}: conventional exon om
   try{chooserObservation=await page.evaluate(()=>{const observer=window.__biolensTranscriptChooserObserver;if(!observer)throw new Error('Chooser observer missing before terminal attachment');return observer.stop();});}
   catch(error){chooserObservation={schema:'biolens-transcript-chooser-passive-v1',diagnosticOnly:true,observerError:String(error.message)};}
   await testInfo.attach('transcript-chooser-passive-events',{body:JSON.stringify({layout,...chooserObservation},null,2),contentType:'application/json'});
-  if(!chooserFailure){expect(chooserObservation.observerError).toBeUndefined();expect(chooserObservation.dropped).toBe(0);expect(chooserObservation.errors).toEqual([]);expect(chooserObservation.rows.length).toBeGreaterThan(0);}
+  if(!chooserFailure){expect(chooserObservation.observerError).toBeUndefined();expect(chooserObservation.dropped).toBe(0);expect(chooserObservation.errors).toEqual([]);const captures=chooserObservation.rows.filter(row=>row.phase===1),pointer=captures.filter(row=>row.type==='pointerdown').at(-1);expect(pointer).toMatchObject({trusted:true,ctrl:true});const change=captures.find(row=>row.eventId>pointer.eventId&&row.type==='change');expect(change).toMatchObject({trusted:true,nodeId:pointer.nodeId,value:'128'});}
  }
 });

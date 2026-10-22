@@ -27,3 +27,21 @@ If the workflow succeeds, incomplete observer evidence is an explicit failure.
 This is input-delivery diagnosis, not product correctness, browser latency,
 human usability, scientific or release acceptance. No runtime executed by the
 author. Root must review and separately authorize any diagnostic capture.
+
+ACTUAL PASSIVE DIAGNOSTIC AND JUSTIFIED FIXTURE CORRECTION
+Capture transcript-passive2-1171b1f-v1 retained both expected framing failures.
+Both observers: one node, dropped0/errors0; all delivered events trusted.
+Second choose: pointerdown(ctrlfalse), input128, change128, keyupEnter(ctrltrue),
+keyupControl(ctrlfalse). No keydown reached document capture OR bubble while
+the native popup owned keyboard navigation. Studio change14859.9 precedes
+Enterkeyup14886; Immersive change9913.9 precedes Enterkeyup9936.1.
+The actual false initiating pointer intent, not a scientific/geometry failure,
+explains ordinary inspection. Ctrl+Enter inside the popup cannot retroactively
+change the intent observed by the actual React select before it opened.
+
+Root+peer-approved test-only correction holds Control BEFORE exact select click,
+through native End and Enter, releases in finally. No alternate search/gesture
+fallback, synthetic change, production policy adjustment, extra retry or cap.
+All exactpart/ordinarypose/one-selection/61324/immutability assertions remain.
+Successful diagnostic additionally requires actual trusted Ctrlpointerdown then
+trusted change128 on that same observed node. This successor is author-UNRUN.
