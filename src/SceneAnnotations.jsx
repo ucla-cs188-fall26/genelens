@@ -8,18 +8,24 @@ import { placeContextCards, interactionEnvelope } from '../shared/adaptive-prese
 import {placedCard,normalizedCardPosition} from '../shared/layout-preferences.js';
 import {recordReferenceAnchor} from '../shared/record-reference-anchor.js';
 import {markAnnotationInspection} from '../shared/annotation-inspection.js';
+import OverflowChoice from './SceneOverflowChoice.jsx';
 
 export function SceneAnnotations({state,view,Html,onSelect,workspaceId,strand="+",onAnnotationPresentation,onRemoveAnnotation,readOnly,readSceneCardContext}){
   const {camera}=useThree();
   const ownsAction=()=>!readOnly&&(!readSceneCardContext||!!readSceneCardContext());
   const min=view.center-view.span/2,max=view.center+view.span/2;
-  return <group>{(state.annotations||[]).filter(a=>!a.hidden&&a.status!=="resolved"&&a.kind!=="highlight"&&["pin","text","locus-sketch"].includes(a.kind)).filter(a=>{
+  const annotations=(state.annotations||[]).filter(a=>!a.hidden&&a.status!=="resolved"&&a.kind!=="highlight"&&["pin","text","locus-sketch"].includes(a.kind)).filter(a=>{
     const start=state.start+(a.boundary??a.start??a.anchor?.start??0),end=state.start+(a.end??a.boundary??a.anchor?.end??a.start??0);
     return start<=max&&end>=min;
-  }).slice(0,50).map(annotation=>{
+  });
+  const selectAnnotation=(annotation,event)=>{
+    const offset=annotation.boundary??((annotation.start??annotation.anchor?.start??0)+(annotation.end??annotation.anchor?.end??annotation.start??0))/2;
+    return onSelect({...markAnnotationInspection(annotation,workspaceId),kind:annotation.kind==="pin"?"Boundary pin":"Locus annotation",name:annotation.label||annotation.kind,start:state.start+(annotation.start??annotation.boundary??offset),end:state.start+(annotation.end??annotation.boundary??offset)},{zoom:event?.ctrlKey===true});
+  };
+  return <group>{annotations.slice(0,50).map(annotation=>{
     const offset=annotation.boundary??((annotation.start??annotation.anchor?.start??0)+(annotation.end??annotation.anchor?.end??annotation.start??0))/2;
     const x=localXAtCoordinate(state.start+offset,view)*(strand==="-"?-1:1),color=annotation.color||annotation.style?.color||"#f6bd60";
-    const select=event=>onSelect({...markAnnotationInspection(annotation,workspaceId),kind:annotation.kind==="pin"?"Boundary pin":"Locus annotation",name:annotation.label||annotation.kind,start:state.start+(annotation.start??annotation.boundary??offset),end:state.start+(annotation.end??annotation.boundary??offset)},{zoom:event?.ctrlKey===true});
+    const select=event=>selectAnnotation(annotation,event);
     if(annotation.kind==="locus-sketch")return <group key={annotation.id} position={[x,annotation.plane?.origin?.[1]||0,annotation.plane?.origin?.[2]||0]} quaternion={annotation.presentation?.quaternion||annotation.plane?.quaternion||[0,0,0,1]}>
       {annotation.points?.length>1&&<Line points={annotation.points.map(p=>[p[0],p[1],.02])} color={color} lineWidth={annotation.style?.width||2} onClick={event=>{event.stopPropagation();select(event);}}/>}
       <Line points={[[0,0,0],[0,-.5,0]]} color={color} dashed dashSize={.1} gapSize={.07}/>
@@ -30,7 +36,10 @@ export function SceneAnnotations({state,view,Html,onSelect,workspaceId,strand="+
       <mesh position={[0,2.3,0]} onClick={event=>{event.stopPropagation();select(event);}}><sphereGeometry args={[.12,10,8]}/><meshBasicMaterial color={color}/></mesh>
       <Html position={[0,2.65,0]} center><button className="scene-annotation-label" onClick={select}>{annotation.label||"Untitled pin"}{annotation.mappingStatus==="sequence-changed"?" · sequence changed":""}</button></Html>
     </group>;
-  })}</group>;
+  })}{annotations.length>50&&<Html position={[0,3.4,2.4]} center><details className="scene-annotation-overflow"><summary>{annotations.length} locus annotations in view · 50 rendered · {annotations.length-50} not rendered</summary>
+    <p>Scene labels are bounded to avoid clutter. All eligible saved records remain available for inspection; ordinary inspection does not frame the view.</p>
+    <OverflowChoice records={annotations} label={`all locus annotations (${annotations.length})`} recordLabel={annotation=>annotation.label||annotation.kind||'Untitled annotation'} onSelect={(annotation,options)=>selectAnnotation(annotation,{ctrlKey:options?.zoom===true})}/>
+  </details></Html>}</group>;
 }
 
 /** Screen-facing record; the tether starts at the record's picked world point. */
