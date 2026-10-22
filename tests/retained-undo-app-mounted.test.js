@@ -10,6 +10,9 @@ import {api} from '../src/api.js';
 import {initialState,applyAction,inverseAction} from '../shared/model.js';
 import {createWorkspaceRevisionCommands} from '../src/workspace-revision-commands.js';
 import {mountedUndoEditor} from './helpers/retained-undo-editor.js';
+import {createSelectionIntent} from '../shared/selection-intent.js';
+const recoverySource=await readFile(new URL('../src/UndoTargetRecovery.js',import.meta.url),'utf8');
+const UndoTargetRecovery=Function('React','native',recoverySource.replace(/^import .*;$/m,'').replace('export default function','return function').replaceAll('React.createElement','native'))(React,(...args)=>globalThis.__undoEditorHost.create(...args));
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),nodes=[];
 function walk(node){if(!node||typeof node!=='object')return;if(node.type)nodes.push(node);for(const child of Object.values(node))if(Array.isArray(child))child.forEach(walk);else if(child&&typeof child==='object')walk(child);}
 walk(createRequire(import.meta.url)('@babel/parser').parse(source,{sourceType:'module',plugins:['jsx']}));
@@ -23,6 +26,7 @@ test('actual App adapter retains target, reconciles original ACK, and retires au
  const work={id:'work',owner:'actor',initial,events:[load],revision:1,state:loaded};
  const env={useMemo,useRetainedWorkspaceUndo,api,recoveryJournal,work,user:{id:'actor'},authIdentity:{current:{phase:'verified',userId:'actor'}},loadGeneration:{current:1},historyIndex:null,readOnlyProject:false,workRef:{current:work},statusIdentity:{current:{userId:'actor'}},committedDraftAcceptance:{current:{historyIndex:null}},draftPending:true,canDispatchWorkspaceRecovery:()=>true,isSyncPaused:()=>false,setNotice:message=>notices.push(message),setRecoveryCount(){},accept:workspace=>{env.workRef.current=workspace;env.work=workspace;},capture:value=>{capture=value;},useLayoutEffect};
  for(const [key,value]of Object.entries({IS_REACT_ACT_ENVIRONMENT:true,navigator:{onLine:true},localStorage:{get length(){return values.size;},key:index=>[...values.keys()][index],getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)},fetch:async(url,options)=>{const body=JSON.parse(options.body);requests.push({url,body});assert.equal(url,'/api/workspaces/work/undo');return {ok:true,json:async()=>({event:{id:body.id,userId:'actor',undoOf:'target',retainedUndo:{schema:'biolens-undo-intent/1',request:{revision:body.revision,redo:body.redo,payload:body.payload}}}})};}}))Object.defineProperty(globalThis,key,{configurable:true,writable:true,value});
+ env.selectionIntent=createSelectionIntent();env.setRange=()=>{};env.updateView=()=>{};env.viewRef={current:{strand:'+'}};
  const View=Function('env',`return function View(){with(env){${declarations};useLayoutEffect(()=>capture(retainedUndo));return null;}}`)(env);
  const root=createRoot({width:20,height:20}),render=async()=>act(async()=>{root.render(React.createElement(React.StrictMode,null,React.createElement(View)));await new Promise(resolve=>setImmediate(resolve));});
  try{
@@ -42,18 +46,18 @@ test('actual App adapter retains target, reconciles original ACK, and retires au
  }finally{try{await act(async()=>root.unmount());}catch{}for(const [key,descriptor]of previous){if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];}}
 });
 
-for(const strand of ['+','-'])test(`${strand}: actual App block and actual editor retain pending undo until held original response becomes canonical`,async()=>{
+for(const [strand,selectionMode] of ['+','-'].flatMap(strand=>['current','new-selection','new-strand'].map(mode=>[strand,mode])))test(`${strand}: actual App block and actual editor retain pending undo until held original response becomes canonical${selectionMode==='current'?'':` (${selectionMode})`}`,async()=>{
  const savedFetch=globalThis.fetch,savedNavigator=Object.getOwnPropertyDescriptor(globalThis,'navigator');
- const calls=[],notices=[],issued=[],restoredTargets=[];let release;const held=new Promise(resolve=>{release=resolve;});let env;
- const View=Function('env',`return function View({Editor,editorProps}){with(env){${declarations};return React.createElement(Editor,{...editorProps,acknowledgedRevision:work.revision,acknowledgedEvents:work.events,state:work.state,onEdit:submitOriginal,onUndo:()=>retainedUndo.request(false),onRedo:()=>retainedUndo.request(true),registerUndoTargetProvider:retainedUndo.registerUndoTargetProvider});}}`);
+ const calls=[],notices=[],issued=[],restoredTargets=[];let release,releaseInverse;const held=new Promise(resolve=>{release=resolve;}),heldInverse=new Promise(resolve=>{releaseInverse=resolve;});let env;
+ const View=Function('env',`return function View({Editor,editorProps}){with(env){${declarations};return React.createElement(React.Fragment,null,React.createElement(Editor,{...editorProps,acknowledgedRevision:work.revision,acknowledgedEvents:work.events,state:work.state,onEdit:submitOriginal,onUndo:()=>retainedUndo.request(false),onRedo:()=>retainedUndo.request(true),registerUndoTargetProvider:retainedUndo.registerUndoTargetProvider}),React.createElement(UndoTargetRecovery,{recovery:retainedUndo.targetRecovery}));}}`);
  let Bound;
  const wrap=(Editor,editorProps)=>{
   if(!env){
    const initial=initialState(),load={id:'load',type:'load',userId:editorProps.userId,revision:1,payload:{genome:editorProps.state.genome,chrom:editorProps.state.chrom,start:editorProps.state.start,sequence:editorProps.state.sequence,source:editorProps.state.source}},work={id:editorProps.recoveryKey,owner:editorProps.userId,initial,state:editorProps.state,events:[load],revision:1};
    env={React,useMemo,useRetainedWorkspaceUndo,api,recoveryJournal,work,user:{id:editorProps.userId},authIdentity:{current:{phase:'verified',userId:editorProps.userId}},loadGeneration:{current:1},historyIndex:null,readOnlyProject:false,workRef:{current:work},statusIdentity:{current:{userId:editorProps.userId}},committedDraftAcceptance:{current:{historyIndex:null}},draftPending:true,canDispatchWorkspaceRecovery:()=>true,isSyncPaused:()=>false,setNotice:message=>notices.push(message),setRecoveryCount(){},accept:workspace=>{env.work=workspace;env.workRef.current=workspace;},submitOriginal:async(payload,options)=>{issued.push({payload,options});await held;const current=env.work,event={id:options.operationId,userId:editorProps.userId,type:'edit',payload,revision:current.revision+1,inverse:inverseAction(current.state,{type:'edit',payload})};env.work={...current,state:applyAction(current.state,event),events:[...current.events,event],revision:event.revision};env.workRef.current=env.work;env.draftPending=false;return event;}};
    env.setRange=selection=>restoredTargets.push(structuredClone(selection));
-   env.selectionIntent={capture:()=>env.selectionToken,isCurrent:token=>token===env.selectionToken};
-   env.selectionToken={};
+   env.selectionIntent=createSelectionIntent();
+   env.viewRef={current:{strand}};env.UndoTargetRecovery=UndoTargetRecovery;
    env.updateView=patch=>{env.restoredView={...env.restoredView,...patch};};
    Bound=View(env);
   }
@@ -66,7 +70,7 @@ for(const strand of ['+','-'])test(`${strand}: actual App block and actual edito
   assert.ok(original?.inverse,'the fixture must acknowledge the actual original inverse');
   const event={...structuredClone(original.inverse),id:body.id,userId:env.user.id,revision:env.work.revision+1,undoOf:original.id,retainedUndo:{schema:'biolens-undo-intent/1',request:{revision:body.revision,redo:body.redo,payload:body.payload}}};
   const workspace={...env.work,state:applyAction(env.work.state,event),events:[...env.work.events,event],revision:event.revision};
-  return {ok:true,json:async()=>({event,workspace})};
+  await heldInverse;return {ok:true,json:async()=>({event,workspace})};
  };
  try{await mountedUndoEditor(strand,async f=>{
   try{
@@ -74,9 +78,20 @@ for(const strand of ['+','-'])test(`${strand}: actual App block and actual edito
    assert.equal(issued.length,1);await act(async()=>{f.input().props.onKeyDown(f.event({key:'z',metaKey:true}));await new Promise(resolve=>setImmediate(resolve));});
    assert.equal(calls.length,0);assert.match(f.summary(),/undo requested.*waiting/i);assert.equal(recoveryJournal.list({workspaceId:env.work.id,userId:env.user.id}).length,1);
    release();await act(async()=>new Promise(resolve=>setImmediate(resolve)));await f.render({});
+   assert.equal(calls.length,1);
+   if(selectionMode==='new-selection')env.selectionIntent.wrap(()=>{})({start:300,end:301});
+   if(selectionMode==='new-strand')env.viewRef.current.strand=strand==='+'?'-':'+';
+   releaseInverse();await act(async()=>new Promise(resolve=>setImmediate(resolve)));await f.render({});
    assert.equal(calls.length,1);assert.deepEqual(calls[0].body.payload.targetOperationIds,[issued[0].options.operationId]);assert.equal(calls[0].body.payload.transactionId,issued[0].payload.transactionId);assert.equal(calls[0].body.payload.display.strand,strand);assert.equal(issued.length,1,'undo never manufactures another editor edit');assert.equal(recoveryJournal.list({workspaceId:env.work.id,userId:env.user.id}).length,0);
    assert.equal(env.work.state.sequence,f.dna,'the acknowledged original inverse restores the actual sequence');
+   const restoreButton=()=>[...f.nodes].find(node=>node.tagName==='BUTTON'&&node.props.children==='Restore undo target');
+   if(selectionMode!=='current'){
+    assert.deepEqual(restoredTargets,[],'newer local selection/strand intent wins over late inverse ACK');
+    assert.ok(restoreButton(),'actual reachable restore button must be mounted');assert.equal(restoreButton().props.type,'button');
+    await act(async()=>restoreButton().props.onClick());
+   }
    assert.deepEqual(restoredTargets,[calls[0].body.payload.display.selection],'EDIT10 must publish the first captured working target after the real inverse ACK');
-  }finally{release();await act(async()=>new Promise(resolve=>setImmediate(resolve)));}
+   assert.equal(env.restoredView.strand,strand);assert.equal(restoreButton(),undefined);
+  }finally{release();releaseInverse();await act(async()=>new Promise(resolve=>setImmediate(resolve)));}
  },{wrap});}finally{globalThis.fetch=savedFetch;if(savedNavigator)Object.defineProperty(globalThis,'navigator',savedNavigator);else delete globalThis.navigator;}
 });
