@@ -1,0 +1,54 @@
+V5 Models3 / Protein3 App destination wiring
+
+Base root3c424ea; branch feature/v5-scientific-task-app. Previous focus branch
+remains intact. A clean fast-forward attempt correctly refused divergence;
+new branch starts at the reviewed integrated root, with no reset/overwrite.
+
+Test-only002d448: actual App command block mounted with real committed command
+hook. Actual0passed/8failed214.9399ms. Six task invocations reached executed:false
+because their destinations were not connected. Lifecycle controls could not
+read a request and were unreached; Drawer binding source guard also failed.
+
+Implementation
+Six handlers open the corresponding real task panel and supply a unique opaque
+focus request. Latest intent plus exact captured auth lifetime and existing
+isCommandOwnerCurrent guard reject retirement. New registry commands retire
+focus; explicit panel intent clears the local task-panel presentation; close
+retires focus and locally shows explore. Owner/history/load changes and unmount
+retire both channels through committed ref cleanup.
+
+Deliberate historical distinction: these task inspection destinations preserve
+the selected historical snapshot, unlike generic activatePanel. No task command
+calls a scientific action, writes a view event, resets a field or changes policy.
+The existing Drawer close's view handler remains unchanged after local retirement.
+
+Root review found setPanel alone cannot open a historical task: actual shownPanel
+uses state.view.panel during replay. Early23focusedpasses only spied setPanel,
+NOT displayed Drawer state; that checkpoint was rejected, not final acceptance.
+Successor declares owner-scoped local task-panel state before actual shownPanel.
+Both the current render's opaque owner and synchronous captured authority must
+match to use the override. Historical saved-tool-panel close uses a local explore
+override, without changing stored view.panel or history. Unrelated commands may
+retire focus without silently hiding the task being inspected.
+
+Final fixture extracts actual App declarations via Babel AST: task state/owner,
+shownPanel/toolOpen and the command block. Actual Drawer prop bindings and close
+body are inspected. All six tests assert actual derived historical panel and
+toolOpen, not merely a setter spy. A historical saved-training panel opens
+protein-predict then really closes; next owner falls back to its stored panel.
+Controlled mounting covers newest task, unrelated command, close, auth ABA,
+unmount and immutable source/history. This is not whole App/native DOM proof.
+
+Compatibility: command/document checks initially28passed/1failed443.9286ms;
+the extracted generic activatePanel fixture lacked the new focus-retirement
+binding. Its adapter records exactly one retire before ALL original exact
+panel/view/document effects. Original assertions and expected effects remain.
+
+Final authorized focused Node (nine files):
+node --test tests/app-scientific-destination-mounted.test.js tests/scientific-destination-focus.test.js tests/scientific-destination-fields-mounted.test.js tests/workspace-command-app-wiring.test.js tests/workspace-task-command-mounted.test.js tests/workspace-menu-commands.test.js tests/workspace-commands-mounted.test.js tests/command-palette-foundation-mounted.test.js tests/document-creation-owner-handlers.test.js
+Actual53passed/0failed547.6733ms,exit0. No full suite/build/server/browser run.
+
+Integration must preserve root's later resetArrangement/onImmersive and reset
+commandState edits. This branch only owns focus-related App hunks and tests.
+Whole-App source-pin updates require root review; none changed here. Native
+platform focus/scroll, whole App integration and broad acceptance remain open.

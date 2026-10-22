@@ -423,7 +423,9 @@ export default function App() {
     return !!current&&!!actor&&committedDraftAcceptance.current?.historyIndex===null&&navigationPreviewRef.current?.workspaceId!==current.id&&(current.owner===actor||current.roles?.[actor]!=='viewer');
   }
   useWorkspaceRecovery({workspaceId:work?.id,userId:user?.id,isLive:historyIndex===null,readOnlyProject,syncPaused:syncPause.paused,canDispatch:canDispatchWorkspaceRecovery,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration});
-  const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
+  const scientificDestinationEpoch=useRef(0),scientificDestinationLatest=useRef(null),[scientificDestinationRequest,setScientificDestinationRequest]=useState(null),scientificTaskPanelLatest=useRef(null),[scientificTaskPanel,setScientificTaskPanel]=useState(null);
+  const scientificTaskOwner=useMemo(()=>({}),[user?.id,work?.id,historyIndex,authIdentity.current,loadGeneration.current]);
+  const shownPanel = scientificTaskPanel?.owner===scientificTaskOwner&&scientificTaskPanel.isCurrent()?scientificTaskPanel.panel:historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
   const annotationDensity=useAnnotationDensityReport([user?.id,work?.id,historyIndex,state.genome,state.chrom,state.start,state.sequenceRevision?.id,shownView.center,shownView.span,activeStrand,sceneLevel]);
   const draftPending = hasPendingWorkingDraft(localDraft,work);
@@ -681,6 +683,7 @@ export default function App() {
     ["history", History, "Version history"],
   ];
   function activatePanel(id) {
+    retireScientificDestination(true);
     if(documentSubmissionRef.current)setModal(value=>value);
     setPanel(id);
     setMenuOpen(false);
@@ -746,13 +749,32 @@ export default function App() {
   };
   const commandGeneration=loadGeneration.current,commandActor=user?.id,commandWorkspace=work?.id;
   const isCommandOwnerCurrent=()=>authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===commandActor&&workRef.current?.id===commandWorkspace&&loadGeneration.current===commandGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex;
+  const commandSession=authIdentity.current;
+  useLayoutEffect(()=>()=>{scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;scientificTaskPanelLatest.current=null;},[scientificTaskOwner]);
+  function retireScientificDestination(clearPanel=false){scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;setScientificDestinationRequest(null);if(clearPanel){scientificTaskPanelLatest.current=null;setScientificTaskPanel(null);}}
+  function showScientificTaskPanel(panel){
+    if(!isCommandOwnerCurrent())return;
+    const presentation={panel,owner:scientificTaskOwner,isCurrent:()=>scientificTaskPanelLatest.current===presentation&&authIdentity.current===commandSession&&isCommandOwnerCurrent()};
+    scientificTaskPanelLatest.current=presentation;setScientificTaskPanel(presentation);
+  }
+  function openScientificDestination(id,panel){
+    if(!isCommandOwnerCurrent())return;
+    const intent=++scientificDestinationEpoch.current;
+    const request={id,token:{},isCurrent:()=>scientificDestinationLatest.current===request&&scientificDestinationEpoch.current===intent&&authIdentity.current===commandSession&&isCommandOwnerCurrent()};
+    scientificDestinationLatest.current=request;setScientificDestinationRequest(request);
+    // Task inspection preserves the current historical snapshot. Unlike the
+    // generic panel action, it neither returns to live nor emits a view action.
+    showScientificTaskPanel(panel);setPanel(panel);setMenuOpen(false);setContextMenu(null);
+  }
   const commandHandlers=createWorkspaceMenuCommandHandlers(menuCallbacks);
+  for(const id of ['models.pretrained','models.train','models.generate'])commandHandlers[id]=()=>openScientificDestination(id,'training');
+  for(const id of ['protein.existing','protein.similarity','protein.predict'])commandHandlers[id]=()=>openScientificDestination(id,'alphafold');
   for(const [id]of tools)commandHandlers[`design.${id}`]=()=>{setCommandDesignKind(id);activatePanel('analysis');};
   for(const [id]of researchProjects)commandHandlers[`research.${id}`]=()=>{setCommandResearchKind(id);activatePanel('research');};
   Object.assign(commandHandlers,{'tracks.open':()=>setModal('tracks'),'view.dock':()=>setDockOpen(true),'view.search':()=>requestAnimationFrame(()=>{if(isCommandOwnerCurrent())document.querySelector('[aria-label="Search genome"]')?.focus();}),'share.open':()=>share(),'account.open':()=>{setAuthMode(user?.guest?'register':'login');setModal('auth');}});
   const workspaceCommands=useWorkspaceCommands({actorId:commandActor,workspaceId:commandWorkspace,historyIndex,sessionToken:authIdentity.current,verified:authPhase==='verified',
     context:{canEdit:!readOnlyProject&&historyIndex===null&&!navigationPreview&&!busy,readOnly:readOnlyProject,replaying:historyIndex!==null,commandState:{'share.open':{enabled:work?.owner===commandActor,reason:'Only the workspace owner can manage invitation links.'}}},
-    handlers:Object.fromEntries(Object.entries(commandHandlers).map(([id,handler])=>[id,metadata=>{if(modal==='commands')setModal(null);return handler(metadata);}])),
+    handlers:Object.fromEntries(Object.entries(commandHandlers).map(([id,handler])=>[id,metadata=>{retireScientificDestination();if(modal==='commands')setModal(null);return handler(metadata);}])),
     isCurrent:isCommandOwnerCurrent,
     onUnavailable:setNotice});
   const boundMenuCommands=bindWorkspaceMenuCommands(workspaceCommands.invoke);
@@ -899,7 +921,8 @@ export default function App() {
             onRestore={previewRestore} onReturnLive={()=>{setPlaying(false);setHistoryIndex(null);}} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
             onBookmarkNameChange={changeBookmarkName} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}/>}
           <ScientificToolDrawer open={toolOpen} toolsWidth={presentation.panelWidths?.tools} shownPanel={shownPanel}
-            onClose={() => { setPanel("explore"); action("view", { panel: "explore" }).catch(() => {}); }}
+            destinationRequest={scientificDestinationRequest}
+            onClose={() => { retireScientificDestination(); showScientificTaskPanel('explore'); setPanel("explore"); action("view", { panel: "explore" }).catch(() => {}); }}
             keyedPanelIdentity={historyIndex===null?'live-'+work.id:historyPosition(work,historyIndex).key} replaySnapshot={historyPosition(work,historyIndex)}
             mutationsAllowed={!viewerProject} readOnly={historyIndex!==null} panelWorkspace={{...work,state:historyIndex===null?work.state:state}} panelState={historyIndex===null?work.state:state}
             workspaceId={work.id} workspaceRevision={work.revision} replayRevision={historyIndex} historyToken={{eventCount:work.events.length,headEventId:work.events.at(-1)?.id??null}}
