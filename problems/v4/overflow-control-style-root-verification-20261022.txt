@@ -30,3 +30,14 @@ These are SSR and CSS source contracts, NOT native overlap, computed contrast,
 actionability, full-suite, performance or human acceptance. Existing native
 selectors must be adapted to the new semantic class before a new capture.
 Coordinated transcript placement and conventional no-room fallback remain open.
+
+Expanded focused integration on root b69a73e: 36 PASS / 0 FAIL, 713.2443ms,
+skipped/cancelled/todo zero, explicit Node EXIT0. Actual seven test files:
+scene-overflow-choice-style, scene-transcript-boundary,
+evidence-surface-ctrl-mounted, broad-highlight-record-card,
+scene-record-card-drag-ownership, scene-evidence-boundary,
+scene-molecular-boundary (all tests/*.test.js).
+D:/BioLens-Verification-Archive/audits/overflow-style-integration-d47eb9fb3e4d4dca9fede5f44b027d6a/test.log
+Fresh D TEMP/TMP restored. This expands callback/owner/modifier, record-card and
+geometry-boundary coverage; it does not include the known-red coordinated
+transcript mounted case or establish browser/full-suite acceptance.
