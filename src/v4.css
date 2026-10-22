@@ -13,6 +13,10 @@
 .studio-app.spec2-app .scene-controls-content .viewport-title { display:flex; }
 .studio-app.spec2-app .scene-controls-content .genome-context { display:block; }
 .studio-app.spec2-app .scene-controls-content :is(.viewer-tabs,.viewer-tools,.lod-switch) { flex-wrap:wrap; max-width:100%; }
+.studio-app.spec2-app .workspace-status-content { min-width:0; overflow-wrap:anywhere; }
+.studio-app.spec2-app .workspace-status-content .studio-statusbar { height:auto; min-height:24px; margin:0; padding:8px; flex-direction:column; align-items:stretch; font-size:12px; }
+.studio-app.spec2-app .workspace-status-content .studio-statusbar > span { display:flex; flex-wrap:wrap; min-width:0; }
+.studio-app.spec2-app .workspace-status-content .save-state { margin:0; }
 .studio-app.spec2-app.layout-immersive .studio-modebar { position:static; inset:auto; transform:none; width:auto; max-width:none; flex:0 0 auto; }
 @media(max-width:760px) and (max-height:650px) {
  .studio-app.spec2-app .browser-card > .short-scene-hud { display:flex; position:absolute; top:0; left:0; right:0; height:44px; box-sizing:border-box; align-items:center; justify-content:space-between; gap:6px; padding:0 4px; background:var(--panel-surface,#303238); z-index:8; }
