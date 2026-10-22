@@ -76,3 +76,23 @@ viewport. Keep original deadlines/retries. Failure retains evidence; no hunting.
 
 No new specification scope: IMM01–10, MENU03 and the original full 26-family
 parity, physical-device, human and performance requirements remain authoritative.
+
+Root-reported rendered geometry evidence (2026-10-22; not author execution)
+Root receipt: problems/v5/full22-and-native-geometry-root-20261022.txt.
+Artifacts: D:/BioLens-Verification-Archive/audits/
+v5-immersive-resting-geometry-root-20261022-e.
+After actual canvas interaction-ready barrier, two cases pass8.2s. Desktop
+1280x800 union29609.9375px2 =2.891595458984375 percent, below original5percent.
+Small390x844 union6.241930216308179percent; not subject to the desktop5percent
+gate. All primary native hit regions at least44px after rootCSSc8bdd5d fixed
+the measured26px input. No physical-touch/device/human acceptance inferred.
+Author has not independently viewed these geometry screenshots in this task.
+
+Native exact appearance file e2e/v5-appearance-settings-arrival.spec.js is authored
+UNRUN, two cases (Studio/Immersive), no existing case/deadline/config changes.
+Actual Menu -> Find a setting -> palette theme leaf and direct palette motion
+leaf reveal original fields, assert focus and open native View details, arrival
+does not toggle, explicit native clicks do, Close/Escape return Search focus.
+Bounded all-API-write/pageerror inventory and unchanged scientific fixture.
+No fabricated source/account transition; their native retirement proof remains
+open. Actual App guards and controlled owner-revocation tests are not native ABA.
