@@ -30,8 +30,9 @@ remain next reviewed slices. Other analysis/VCFfallback loops stay OPEN. No nati
 responsiveness or strict input-latency/fullLOAD acceptance claim.
 
 Latest root status supplied by parent (not independently rerun by this author):
-full28 atbe73d4c3534PASS; queued sharedreader+comparator integrated0f52f24;
-full29 at0f52f243547PASS69577.9779ms; reference native2PASS34310.492ms; both
-terminal. Native reveal prototype3PASS2194.071ms is NOT product integration.
+full 28 at be73d4c: 3534 PASS; shared reader/comparator integrated at 0f52f24;
+full 29 at 0f52f24: 3547 PASS, 69577.9779 ms; reference native: 2 PASS,
+34310.492 ms; both terminal. Native reveal prototype: 3 PASS, 2194.071 ms,
+NOT product integration.
 Supersedes then-scheduled full28 state in earlier source-only dependency review;
 retains original failed full26/27 evidence and all remaining original gates.
