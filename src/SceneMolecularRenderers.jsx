@@ -150,7 +150,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
       const offset=Math.floor(point.coord)-editableStart;
       const highlighted=ranges.some(range=>offset>=range.start&&offset<range.end);
       const baseColor=theme==="light"?({A:"#147e68",T:"#946c09",G:"#6544a0",C:"#16658a",N:"#56626d"}[base]||"#56626d"):(BASE_COLORS[base]||BASE_COLORS.N);
-      color.set(!base?'#8596a6':highlighted?theme==="light"?"#a35a00":"#fff19c":baseColor);
+      color.set(highlighted?theme==="light"?"#a35a00":"#fff19c":!base?'#8596a6':baseColor);
       const colorOffset=(index*2+strand)*3;
       dirty=writeDirtyFloatComponent(attribute,colorOffset,color.r)||dirty;
       dirty=writeDirtyFloatComponent(attribute,colorOffset+1,color.g)||dirty;

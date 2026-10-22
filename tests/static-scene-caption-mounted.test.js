@@ -106,7 +106,7 @@ test('caption displayed inputs portal context and live camera frames retain exac
   let before=initial.submissions;
   await f.render({strand:'-'});assert.match(text(f.caption().tree),/Sequence layout · - strand/);assert.ok(initial.submissions>before);before=initial.submissions;
   await f.render({view:{...f.props.view,theme:'light'}});assert.equal(f.caption().tree.props.style.color,'#435669');assert.ok(initial.submissions>before);
-  await f.render({view:{...f.props.view,span:500}});assert.equal(text(f.caption().tree),'500 bp window · idealized DNA helix, not predicted conformation');
+  await f.render({view:{...f.props.view,span:500}});assert.equal(text(f.caption().tree),'500 bp window · Exact sequence not loaded at every displayed coordinate; neutral scaffold');
   await f.render({view:{...f.props.view,span:4000}});assert.equal(text(f.caption().tree),'4,000 bp window · coarse coordinate backbone; individual turns not rendered');
   await f.render({view:{...f.props.view,span:36}});assert.match(text(f.caption().tree),/Sequence layout · - strand/);
   const native=f.caption(),calls=native.submissions;f.frame();const transform=native.element.style.transform;

@@ -36,3 +36,26 @@ Adapters/pins and precise expected copy await explicit root source review.
 No default fullsuite/build/browser/GPU/native proof, performance speedup or
 acceptance claim. Full shared store/broker/cache/cancellation requirements
 remain OPEN and are not replaced by this bounded truthful presentation slice.
+
+Final reviewed successor:
+Root identified unknown-color priority hiding an independently authorized
+interval highlight. TESTONLY216e025 produced0PASS1FAIL393.7406ms on actual
+BasePairs color. One-line fix prioritizes authorized highlight over neutral
+unknown color; letters and base-hit authority remain absent. Actual color,
+glyph sentinel, ready-hit mask and no-base-selection assertions now all pass.
+
+Root approved precise geometry fixture binding+declared locus/span changes
+(NGNN/AGCC/geometry/lifetime assertions unchanged) and exact new500bp scaffold
+caption copy expectation. Root approved source f3d3384b57cfe4ba2c5b53d2a851f8e14547f1cb
+and template3fcb6ac66227e21f0d2cd093cc14540776d71006 before lifecycle pin update.
+Final11file focused run32PASS0FAIL3400.913ms exit0, including composed actual
+Molecule/BasePairs resource lifecycle, static caption, source geometry, pure
+readiness, actual2D/3D missing/arrival selection, existing exon/annotation and
+boundary rendering controls. Node test concurrency1; no other runtime.
+
+Important remaining integration limit: real useReferenceViewport currently
+does not publish the explicit sequenceStatus/sequenceError/chromosomeSize
+fields accepted by this lookup. Failed/out-of-bounds test cases exercise
+explicit authoritative inputs synthetically; ordinary real missing/short/
+wrong-source payloads remain honestly unloaded. This does not claim complete
+LOAD transport-state propagation, shared reference store or fair broker.

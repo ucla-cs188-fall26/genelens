@@ -11,9 +11,11 @@ import {BASE_COLORS,complement} from '../shared/model.js';
 // WebGL or prove shader compilation, GPU uploads, browser cost or latency.
 const templateURL=new URL('./static-scene-caption-mounted.test.js',import.meta.url);
 const pins={
- '../src/SceneMolecularRenderers.jsx':'e0f1faeaefa5d0482655c4d8e0801ee6454292b4',
+ // Reviewed tagged readiness and unknown-scaffold range-color priority only;
+ // scientific source, geometry effects and lifetime assertions remain actual.
+ '../src/SceneMolecularRenderers.jsx':'f3d3384b57cfe4ba2c5b53d2a851f8e14547f1cb',
  '../shared/model.js':'947b871e94d76350571da90411bb244347dbb6ca',
- './static-scene-caption-mounted.test.js':'8fcb35d5e39bb058b5ab73006474196dda1b4ddd',
+ './static-scene-caption-mounted.test.js':'3fcb6ac66227e21f0d2cd093cc14540776d71006',
 };
 for(const [path,expected] of Object.entries(pins)){
  const raw=await readFile(new URL(path,import.meta.url)),body=Buffer.from(raw.toString('utf8').replace(/\r\n/g,'\n'));

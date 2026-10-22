@@ -14,7 +14,7 @@ assert.ok(start>=0&&end>start);
 // Execute the actual production memo derivation in React, not a copied formula.
 const module=`import {useMemo} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};
-import {sequenceBase} from ${JSON.stringify(new URL('../shared/sequence-navigation.js',import.meta.url).href)};
+import {createSequenceBaseLookup} from ${JSON.stringify(new URL('../shared/sequence-navigation.js',import.meta.url).href)};
 export function useInputs({view,state,data,detail,transition,budget}){
 ${source.slice(start,end)}
 return {geometryPoints,points,lines};}`;
@@ -24,7 +24,7 @@ test('actual Molecule derivation retains geometry but refreshes DNA and referenc
   const oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT;
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
   const canvas={width:20,height:20},root=createRoot(canvas);
-  let result,props={view:{center:102,span:4},state:{start:100,sequence:'ACGT'},data:{start:100,sequence:'NNNNNN'},
+  let result,props={view:{center:102,span:4},state:{genome:'hg38',chrom:'chr1',start:100,sequence:'ACGT'},data:{genome:'hg38',chrom:'chr1',start:100,end:106,sequence:'NNNNNN'},
     detail:{detailed:true,labels:true,skeleton:false},transition:{from:'straight',to:'straight',t:1},budget:{geometrySamples:180}};
   function Harness(){result=useInputs(props);return null;}
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
@@ -35,10 +35,10 @@ test('actual Molecule derivation retains geometry but refreshes DNA and referenc
     await render({state:{...props.state,sequence:'TCGT'}});
     assert.equal(result.geometryPoints,initial.geometryPoints);assert.equal(result.lines,initial.lines);
     assert.equal(result.points.map(p=>p.base).join(''),'TCGT');assert.notEqual(result.points,initial.points);
-    await render({state:{start:101,sequence:'G'}});
+    await render({state:{...props.state,start:101,sequence:'G'}});
     assert.equal(result.geometryPoints,initial.geometryPoints);assert.equal(result.lines,initial.lines);
     assert.equal(result.points.map(p=>p.base).join(''),'NGNN');assert.equal(result.points[0].index,-1);
-    await render({data:{start:100,sequence:'ATCC'}});
+    await render({data:{...props.data,start:100,end:104,sequence:'ATCC'}});
     assert.equal(result.points.map(p=>p.base).join(''),'AGCC');assert.equal(result.lines,initial.lines);
     await render({view:{...props.view,center:103}});
     assert.notEqual(result.geometryPoints,initial.geometryPoints);assert.notEqual(result.lines,initial.lines);
