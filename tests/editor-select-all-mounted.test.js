@@ -10,7 +10,13 @@ import {initialState,applyAction,reverseComplement} from '../shared/model.js';
 
 const require=createRequire(import.meta.url),url=new URL('../src/InlineSequenceEditor.jsx',import.meta.url);
 let source=await readFile(url,'utf8');
+const feedbackUrl=new URL('../src/EditFeedback.js',import.meta.url);
+let feedbackSource=await readFile(feedbackUrl,'utf8');
+feedbackSource=feedbackSource.replace(/^import .* from ['"](.+)['"];$/gm,(line,path)=>line.replace(path,path.startsWith('.')?new URL(path,feedbackUrl).href:pathToFileURL(require.resolve(path)).href)).replaceAll('React.createElement','native');
+feedbackSource+='\nfunction native(...args){return globalThis.__selectAllHost.create(...args);}';
+const feedbackModule='data:text/javascript;base64,'+Buffer.from(feedbackSource).toString('base64');
 source=source.replace(/^import .* from ['"](.+)['"];$/gm,(line,path)=>path.endsWith('ToolDraftStatus.jsx')?'const ToolDraftStatus=()=>null;':line.replace(path,path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href));
+source=source.replace(feedbackUrl.href,feedbackModule);
 source+='\nfunction native(...args){return globalThis.__selectAllHost.create(...args);}';
 const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'native'});
 const {default:Editor}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));

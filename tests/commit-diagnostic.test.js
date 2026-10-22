@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {recordDiagnosticCommit,recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import {createOperationIssueTicket,markOperationJournalAttempt,markOperationDispatch} from '../shared/never-issued-operation.js';
+import {sequenceRevision} from '../shared/coordinate-model.js';
+import {initialState} from '../shared/model.js';
 function host(){const marks=new Map();return {marks,performance:{now:()=>17,mark:(name,data)=>marks.set(name,data),clearMarks:name=>marks.delete(name)},__BIOLENS_COMMIT_DIAGNOSTIC__:{enabled:true,operationId:'Studio-key-3'}};}
 test('inactive diagnostic neither allocates records nor reads clock',()=>{const h={performance:{now:()=>{throw Error('inactive clock read');}}};recordDiagnosticCommit(h,'App');assert.equal(h.__BIOLENS_COMMIT_DIAGNOSTIC__,undefined);});
 test('commits retain fixed labels, operation and time without supplied content',()=>{const h=host();recordDiagnosticCommit(h,'InlineSequenceEditor','lens');assert.equal(h.__BIOLENS_COMMIT_DIAGNOSTIC__.records[0].operationId,'Studio-key-3');h.__BIOLENS_COMMIT_DIAGNOSTIC__.operationId='ACGT private data';recordDiagnosticCommit(h,'App','ACGT');const record=h.__BIOLENS_COMMIT_DIAGNOSTIC__.records[1];assert.equal(record.operationId,null);assert.equal(record.instance,'main');assert.equal(JSON.stringify(record).includes('ACGT'),false);});
@@ -27,7 +29,7 @@ test('both collectors count once and collector failure cannot interrupt the othe
 test('actual production brackets preserve successful values and propagate throws without a false end',()=>{
  const editor=readFileSync(new URL('../src/InlineSequenceEditor.jsx',import.meta.url),'utf8'),transport=readFileSync(new URL('../src/workspace-transport.js',import.meta.url),'utf8');
  const cases=[
-  {source:editor,begin:'editor-prepare-begin',end:'editor-prepare-end',parameters:['state','analysisDraft','canonicalPayload','crypto','prepareAnalysisDraft','canonical','canonicalAuthoritative'],args:call=>[{}, {current:{}},{},{randomUUID:()=> 'id'},call,{expected:'A',next:'T'},'A'],tail:'return draft;'},
+  {source:editor,begin:'editor-prepare-begin',end:'editor-prepare-end',parameters:['state','analysisDraft','canonicalPayload','crypto','prepareAnalysisDraft','canonical','canonicalAuthoritative','recoveryJournal','sequenceRevision'],args:call=>[{...initialState(),sequence:'A',reference:'A'}, {current:{}},{},{randomUUID:()=> 'id'},call,{expected:'A',next:'T'},'A',{current:{operations:[{}]}},sequenceRevision],tail:'return draft;'},
   {source:transport,begin:'action-journal-begin',end:'action-journal-end',parameters:['type','recoveryJournal','recoveryRequest','setRecoveryCount','workspaceId','user','operationId','request','markOperationJournalAttempt','markOperationDispatch','issueTicket','issueIdentity'],args:call=>{const identity={operationId:'operation',workspaceId:'w',userId:'u',type:'edit'};return ['edit',{enqueue:()=>{call();return {request:{revision:4}};},list:()=>[]},{},()=>{},'w',{id:'u'},'operation',{},markOperationJournalAttempt,markOperationDispatch,createOperationIssueTicket(identity),identity];},tail:''},
   {source:transport,begin:'ack-apply-begin',end:'ack-apply-end',parameters:['type','accept','current','applyAction','r'],args:call=>['edit',value=>value,{state:{},events:[]},call,{event:{time:1},revision:2}],tail:''},
   {source:transport,begin:'ack-workspace-begin',end:'ack-workspace-end',parameters:['type','accept','r'],args:call=>['edit',call,{workspace:{state:{sequence:'ACGT'}}}],tail:''},

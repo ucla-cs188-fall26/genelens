@@ -11,6 +11,7 @@ async function production(name){
  .replace(/import \{([^}]+)\} from 'lucide-react';/g,(_,names)=>'const '+names.split(',').map(name=>`${name.trim()}=${JSON.stringify('test-'+name.trim())}`).join(',')+';')
  .replace("import WindowResize from './PersistedWindowResize.jsx';",'const WindowResize="test-resize";')
  .replace("import NamedVersionControls from './NamedVersionControls.jsx';",'const NamedVersionControls="test-bookmarks";')
+ .replace("from './EditFeedback.js'",`from ${JSON.stringify(new URL('../src/EditFeedback.js',import.meta.url).href)}`)
  .replace("from '../shared/model.js'",`from ${JSON.stringify(new URL('../shared/model.js',import.meta.url).href)}`);
  const {code}=await transform(source,{loader:'jsx',format:'esm'});
  return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
