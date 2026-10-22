@@ -1,0 +1,35 @@
+Root integration checkpoint, 2026-10-22
+
+03e9e15 integrates reviewed server adapter net6b30c69. Root executed:
+node --test tests/v5-evidence-progress-route-producer.test.js tests/v5-evidence-progress-route-wiring.test.js tests/v5-evidence-progress-postheader.test.js tests/genome-reference-routes.test.js tests/genome-provider-route-demand.test.js tests/evidence-completion.test.js tests/v5-evidence-progress-contract.test.js tests/v5-evidence-progress-wire.test.js tests/v5-evidence-progress-writer.test.js
+Terminal exit0;76PASS,0FAIL,0skip/cancel,365.4065ms. These composed producer,
+route, codec and controlled response tests do not prove browser streaming or
+actual HTTP registered-route transport end to end. Client integration and
+trusted broker scheduling priorities remain open. Ordinary JSON guards retained.
+
+84cdb96/23816ca/952e6ae integrate reviewed pure intended-edit projector.
+Root executed node --test tests/intended-edit-presentation.test.js:
+exit0,12PASS,0FAIL/skip/cancel,136.3571ms. Constant-sized working marks only;
+no App binding, scene overlay, canonical mutation, persistent-history anchor,
+or browser acceptance is established by these pure tests.
+
+Standalone native textarea feasibility at cdb559a:
+D:/BioLens-Verification-Archive/audits/v5-native-textarea-feasibility-root-20261022-a/report.json
+Root read report and decoded both final JSON attachments.2PASS,0unexpected,
+2874.258ms total. Production React controlled textarea, Chromium on Windows,
+200 and100000 synthetic bases, exactly backward/forward native word deletion.
+All four beforeinput/input pairs trusted, targetRangeCount0. Native deletion
+removed entire respective value at its declared end/start, not one base.
+Input final length0 with SHA256
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.
+Full initial value SHA256
+0db487d2a8aaab361e57960c2cc612bd84b7288167c3314331ba2f29585db0ff.
+Bounded initial value SHA256
+2da1b55ddf19dbbbb50a561b0476995c5c236fd1c3d4eabe463476f86f8542ce.
+Shared fixture bundle SHA256
+a194a6263b266b2f30d1c3d99d4be6533b17944d0e0047a484bafd8863ba69cb.
+Both attachments retain mount/reset/input React commits, two-RAF boundaries,
+errors[],network[],overflowfalse. This is a standalone feasibility diagnostic,
+NOT actual App layout/input cost, physical presentation, native Mac semantics,
+IME, offscreen bulk Apply, retention, recovery, ACK, or EDIT11 acceptance.
+The always-full-context editor migration remains required and unimplemented.
