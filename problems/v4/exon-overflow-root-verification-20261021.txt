@@ -64,3 +64,8 @@ Root actual561PowerShellpurechecksPASS +29PythonpuretestsPASS.143s EXIT0:
 D:/BioLens-Verification-Archive/audits/exon-profile-pure-2a50d2e8465641a6a18371a8e82ae18b/
 Not integrated during existing observerpipeline; puretests do not certify
 source/assets/discovery/cases/traces/nativeacceptance. Nativeexon2 stillUNRUN.
+
+After observerGO48426 actualterminal, additive profile integrated862a419.
+Root fourtoolfile diff vs reviewed/puretested isolatedb5f99a3 empty. Historical
+dense703 profile preserved. Nativeexon2 remains UNRUN; newestmain app is a9,
+full2661PASS/build11.69sEXIT0, not selectednative/exonacceptance.

@@ -1,0 +1,27 @@
+Readable annotation density -- root baseline,21October2026 PDT
+
+Root personally inspected retained Studio AND Immersive failed screenshots:
+adjacent saved-pin labels overlap into unreadable fragments despite readable
+51/50/1 disclosure. SceneAnnotations unchangedcf71754 througha9d88b6.
+Root verified StudioSHA3c2f474410be5c57f43655ffced4243506ff594c8810c14aa1c6520519ab85d7.
+Author independently saw Studio; independent design reviewer source-only.
+Clarificationv4.6 integrated313bb39 follows original AUT26: distinguish marker
+ceiling from readable caption admission, collapse with fullrecord access/counts
+even below50. No causal link to CtrlEnd or measured performance is established.
+
+Test-only isolated71d91302f6dbcda7c3efc7529abb3c124784daeb source read
+completely by root and independent source reviewer; production unchanged.
+Root actual0PASS3FAIL6242.1675ms EXIT1, no skipped/cancelled/todo:
+D:/BioLens-Verification-Archive/audits/annotation-density-baseline-22e2f2e86a9c415cb513be2e46fb829c/test.log
+Intended assertions: existing reducedtier6caption budget ignored (30markers
+precondition reached), no fullrecord chooser for30dense records, and51/50
+geometry/caption counts conflated. Originalmodel/state/DNA never modified.
+Actual presenter/context/chooserhooks/THREE with controlled120x28 host geometry
+is bounded mounted proof, NOT native overlap/layout/GPU/human acceptance.
+
+Requested isolated successor keeps50marker maximum, existingtier upperbound,
+bounded measured-caption admission/currentpopupbounds, full originalrecords and
+explicit counts. Require cached intrinsicmeasurements/changed-plan-only guarded
+publication, stableframe/nohiddenDOMloop and retirement controls. Native BOTH
+layout rectangle/longlabel/viewport/camera accessibility remains unverified.
+Original151/24 and realCtrl framing/scientific invariants remain binding.

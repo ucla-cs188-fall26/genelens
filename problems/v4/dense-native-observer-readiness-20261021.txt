@@ -50,3 +50,29 @@ plan. Root fullbytepreflight above separate andPASS. One diagnosticGO48426
 started samec417/exactplan/capture with originaldenseprofile and freshDtemp;
 allreviewers source-only. Await sameprocess terminal before finalaudit/offline
 nativeevent interpretation. No outcome/behavioral-cause claim yet.
+
+Actual48426 TERMINAL1, both original120s framing waits failed again. Recorded
+ports0/environmentrestored; outeraudit:
+D:/BioLens-Verification-Archive/audits/dense-observer-go-a5bb45ed476e4c86a0be29918422ef94/
+Root finalaudit EXIT1: integrityPASS2874source17asset/2singleattempts/allCRC,
+functionalfalse/cleanuptrue/launcherfalse;13,227,861expandedbytes:
+D:/BioLens-Verification-Archive/audits/dense-observer-final-audit-49aad6c54ad24809ba7a1a13fc19e5ac/audit.json
+ReportSHA256479583691c0466ffe9aa82eca27a2a6d81908f943e4e1abdc48c08fec5474ad3.
+
+Root and independent reviewer read eagerattachments from that exact report.
+BOTHlayouts:11trusted records/drop0. OrdinaryEnd from prompt generates
+input/change value50/index51, then controlledselect resets prompt at change
+bubble. Controlkeydown+Endkeydown arrive capture/bubble withctrltrue and
+defaultPreventedfalse, promptvalue/index0; NOinput/change observed in eager
+after-action snapshot. Actualrequests only original selection151/151, errors[].
+Finally native=NULL with explicit pageclosed observationError; do NOT interpret
+NULL as an additional record or assert absence of late nativeevents over120s.
+This shows assumed CtrlEnd did not perform selection in the observed immediate
+native-action window; it does not prove lostzoom or sourcevalidation failure.
+
+Prospective fixture correction retains omitted51 ordinary inspection/pose/DNA,
+uses actual namedFocus exact151/24, adds REALCtrlclick on the first actual
+rendered originalpin with its independently known exactsourceboundary/span24,
+and keeps canonicalrecord/source/IDs/invariants. No forced click, injected
+selection, numeric/deadline/retry weakening or unchangedacceptance reroll.
+Original failures and diagnostic remain retained. New successor not run yet.
