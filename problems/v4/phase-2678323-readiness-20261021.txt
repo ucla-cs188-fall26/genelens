@@ -28,3 +28,40 @@ may also reject. Missing records are not zero work, and no cap increase,
 filtering, selective replay or unchanged-source reroll may force completeness.
 Even a complete instrumented result cannot establish quiet latency, GPU cost,
 exclusive component CPU or end-state v4 acceptance.
+
+PREP38071 now TERMINAL0:
+D:/BioLens-Verification-Archive/audits/tooltip-phase-prepare-d93fbbb297924eb3ad0acc53deec7bf0/prepare.log
+PreparedSHA7804564447bf4d6ed5227299f5a1409eb61aba9e4c2fb96f07f9ac119c7fff9b.
+Root independent audit97007 TERMINAL0 PASS627raw+filteredGit sources/17assets/
+701176/native1/deps/PHASE1other7OFF/discoveryowned0/environmentrestored;
+11391832accountedbytes, separate bounded streaming runtime executable hashes.
+D:/BioLens-Verification-Archive/audits/tooltip-phase-prepared-audit-b2ecb0e7c2b14c4a88495d1c2124f2ff/audit.log
+Independent reviewer checked actual prepared mode, metadata and owned receipts.
+Both running reviewers explicitly ACKed WAIT/MESSAGE-ONLY; root performed no
+unrelated work during ONE GO93806. Holds released only after terminal.
+
+GO93806 TERMINAL1: phase validator REJECTED incomplete attribution. Functional
+native1PASS/report16486.749ms does not override rejection. Actual render1043
+attempted/43dropped at unchanged1000/type cap; commit621/trigger856/
+publication433/worker39 retained, errors[]. Input all8listeners/no eventdrops/
+errors/droppedErrors0; incompletefalse/combinedfalse/targetCertificationfalse,
+attributionCompletefalse. No complete phase result or acceptance artifact.
+D:/BioLens-Verification-Archive/audits/tooltip-phase-go-79a24aec08e14aae8a562dda4bedd839/capture.log
+Capture D:/BioLens-Verification-Archive/captures/v4-phase-diagnostic-2678323-v1/.
+Actual reportSHA5b02cb3ced73b8550c9ee534f12a13046acf4d4f77b332a5b271bedbe02b984b.
+Native ownedjobexit0/17.1994059s/timedOutfalse/ownedAfterCleanup0/callerTEMP
+unchanged; fresh D caller TEMP/TMP restored. Independent reviewer confirms
+rejection/drop counts/owned cleanup. No cap increase/reset/retry/reroll.
+
+Root separately read ONLY retained local input pairs as partial rejected-capture
+evidence, never relabeled attributionComplete. First and second key windows in
+both layouts are retained; last retained render end11956.40000000596ms.
+D:/BioLens-Verification-Archive/audits/tooltip-phase-input-prefix-31d7f432f9e04787adc644bf0983d7a6/inspection.log
+Local first Studio input capture5612.6→bubble5657.4ms (~44.8ms document span),
+not the much shorter keydown span. Retain5613.1→5639.0 (~25.9ms) includes
+canonical5613.8→5632.8 (~19ms) and hash5634.0→5638.5 (~4.5ms), plus other
+stages. These are inclusive instrumented spans, not additive/exclusive CPU;
+they cannot be subtracted from separate quiet96ms as exact attribution.
+This supports source inspection of exact recovery canonicalization work only,
+not bypassing/defering durable recovery or a speedup claim. Missing late render
+records remain unknown. Overall v4 and strict performance remain unachieved.
