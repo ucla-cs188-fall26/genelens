@@ -12,12 +12,12 @@ test('committed command adapter shares current handlers and retires permission, 
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Host,props)));};
  try{
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});
-  const initial=current.invoke;assert.equal(initial('edit.dna','argument').executed,true);assert.deepEqual(calls,[['argument']]);
-  await render({context:{canEdit:false,readOnly:true}});assert.equal(initial('edit.dna').executed,false);assert.equal(initial('view.frame').executed,true);
+  const initial=current.invoke,initialReader=current.readCommand;assert.equal(current.resolve('edit.dna').enabled,true);assert.equal(initialReader('edit.dna').enabled,true);assert.equal(initial('edit.dna','argument').executed,true);assert.deepEqual(calls,[['argument']]);
+  await render({context:{canEdit:false,readOnly:true}});assert.equal(current.resolve('edit.dna').enabled,false);assert.equal(initialReader('edit.dna').enabled,false);assert.equal(initial('edit.dna').executed,false);assert.equal(initial('view.frame').executed,true);
   await render({handlers:{'view.frame':()=>calls.push('latest')}});initial('view.frame');assert.equal(calls.at(-1),'latest');
-  live=false;assert.equal(current.invoke('view.frame').executed,false,'synchronous retirement precedes React commit');live=true;
+  live=false;assert.equal(current.readCommand('view.frame').enabled,false);assert.equal(current.invoke('view.frame').executed,false,'synchronous retirement precedes React commit');live=true;
   await render({actorId:'B'});assert.equal(initial('view.frame').executed,false);
-  await render({actorId:'A'});assert.equal(initial('view.frame').executed,false,'ABA never revives old invoker');
+  await render({actorId:'A'});assert.equal(initialReader('view.frame').enabled,false);assert.equal(initial('view.frame').executed,false,'ABA never revives old invoker');
   const liveCallback=current.invoke;await act(async()=>root.unmount());assert.equal(liveCallback('view.frame').executed,false);assert.ok(reasons.length>=3);
  }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 });

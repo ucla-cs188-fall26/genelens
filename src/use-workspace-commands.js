@@ -1,5 +1,5 @@
 import {useCallback,useLayoutEffect,useMemo,useRef} from 'react';
-import {dispatchWorkspaceCommand} from '../shared/workspace-command-registry.js';
+import {dispatchWorkspaceCommand,resolveWorkspaceCommand} from '../shared/workspace-command-registry.js';
 
 /** Presentation entry points share committed handlers, not render-written refs.
  * sessionToken identifies the auth lifetime, including same-account reentry.
@@ -23,5 +23,13 @@ export function useWorkspaceCommands({actorId,workspaceId,historyIndex=null,sess
   if(!result.executed)committed.current?.onUnavailable?.(result.reason);
   return result;
  },[ownerToken,readContext,readHandlers]);
- return {context:displayContext,handlers,readContext,readHandlers,invoke};
+ const resolve=id=>{
+  const command=resolveWorkspaceCommand(id,displayContext,handlers);
+  return verified===true&&actorId&&workspaceId&&isCurrent?.()===true?command:command?{...command,enabled:false,disabledReason:'Wait for a verified account and current workspace.'}:null;
+ };
+ const readCommand=useCallback(id=>{
+  const current=readContext(),command=resolveWorkspaceCommand(id,current,readHandlers());
+  return current.ownerToken===ownerToken?command:command?{...command,enabled:false,disabledReason:'The command belongs to a retired workspace or account.'}:null;
+ },[ownerToken,readContext,readHandlers]);
+ return {context:displayContext,handlers,readContext,readHandlers,invoke,resolve,readCommand};
 }

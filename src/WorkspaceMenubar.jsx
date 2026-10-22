@@ -11,21 +11,21 @@ function availability(resolve,id,args){
  try{const value=typeof resolve==='function'?resolve(id,...args):null;if(value?.id===id)return {enabled:value.enabled===true,reason:value.enabled===true?null:value.disabledReason||'This command is unavailable in the current context.',checked:typeof value.checked==='boolean'||value.checked==='mixed'?value.checked:undefined};}catch{/* Unknown authority is not permission. */}
  return {enabled:false,reason:'Command availability could not be verified.',checked:undefined};
 }
-function ResolvedMenuItem({button,resolveCommand}){
+function ResolvedMenuItem({button,resolveCommand,readCommand}){
  const reasonId=useId(),id=button.props['data-workspace-command'],args=JSON.parse(button.props['data-workspace-command-args']||'[]'),state=availability(resolveCommand,id,args);
  return <>{React.cloneElement(button,{disabled:undefined,'aria-disabled':!state.enabled,'aria-pressed':state.checked,'aria-describedby':state.reason?[button.props['aria-describedby'],reasonId].filter(Boolean).join(' '):button.props['aria-describedby'],onClick:event=>{
-  if(!availability(resolveCommand,id,args).enabled){event.preventDefault?.();event.stopPropagation?.();return;}
+  if(!availability(readCommand,id,args).enabled){event.preventDefault?.();event.stopPropagation?.();return;}
   button.props.onClick?.(event);
  }},state.checked===true?<><span aria-hidden="true">✓ </span>{button.props.children}</>:button.props.children)}
  {state.reason&&<small id={reasonId} style={{display:'block',padding:'0 12px 8px',maxWidth:'100%',whiteSpace:'normal',overflowWrap:'anywhere'}}>{state.reason}</small>}</>;
 }
-function resolveTree(node,resolveCommand){
+function resolveTree(node,resolveCommand,readCommand){
  if(!React.isValidElement(node))return node;
- if(node.type==='button')return <ResolvedMenuItem key={node.key} button={node} resolveCommand={resolveCommand}/>;
- return React.cloneElement(node,{},React.Children.map(node.props.children,child=>resolveTree(child,resolveCommand)));
+ if(node.type==='button')return <ResolvedMenuItem key={node.key} button={node} resolveCommand={resolveCommand} readCommand={readCommand}/>;
+ return React.cloneElement(node,{},React.Children.map(node.props.children,child=>resolveTree(child,resolveCommand,readCommand)));
 }
 
-export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,activeStrand,theme,reducedMotion,nav,busy,onNew,onOpenControls,onImport,onCopy,onExportWorkspace,onExportFasta,onExportAnnotations,onExportVcf,onEditDNA,onUndo,onConflicts,onAdvancedEditor,onActivatePanel,onFollow,onRequestLayout,onCommands,onArrange,onFrame,onResetHeadOn,onToggleProperties,onToggleDock,onToggleCollection,onReverseComplement,onToggleTheme,onToggleMotion,onConventional,onImmersive,onFeatures,onToggleAutomatic,onSelect,onChooseTool,onAnnotations,onTutorial,onHints,resolveCommand}) {
+export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,activeStrand,theme,reducedMotion,nav,busy,onNew,onOpenControls,onImport,onCopy,onExportWorkspace,onExportFasta,onExportAnnotations,onExportVcf,onEditDNA,onUndo,onConflicts,onAdvancedEditor,onActivatePanel,onFollow,onRequestLayout,onCommands,onArrange,onFrame,onResetHeadOn,onToggleProperties,onToggleDock,onToggleCollection,onReverseComplement,onToggleTheme,onToggleMotion,onConventional,onImmersive,onFeatures,onToggleAutomatic,onSelect,onChooseTool,onAnnotations,onTutorial,onHints,resolveCommand,readCommand=resolveCommand}) {
   const tree=(
         <div className="studio-menubar">
           <StudioMenu label="File">
@@ -81,5 +81,5 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
           <StudioMenu label="Help"><button {...menuRoute('onTutorial')} onClick={onTutorial}>Personalized tutorial</button><button {...menuRoute('onHints')} onClick={onHints}>Navigation and editing hints</button></StudioMenu>
         </div>
   );
-  return resolveCommand===undefined?tree:resolveTree(tree,resolveCommand);
+  return resolveCommand===undefined?tree:resolveTree(tree,resolveCommand,readCommand);
 }

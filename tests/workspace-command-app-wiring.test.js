@@ -10,6 +10,7 @@ test('actual App menu and palette share the committed adapter and its owner chec
  const commands=declarations.get('workspaceCommands');assert.equal(commands.init.callee.name,'useWorkspaceCommands');assert.ok(commands.start<source.indexOf('  if (!work)'),'hook is unconditional across boot');
  const menu=elements.find(node=>node.name.name==='WorkspaceMenubar'),palette=elements.find(node=>node.name.name==='CommandPaletteDialog');
  assert.ok(menu.attributes.some(node=>node.type==='JSXSpreadAttribute'&&node.argument.name==='boundMenuCommands'));
+ for(const [prop,member]of [['resolveCommand','resolve'],['readCommand','readCommand']]){const expression=menu.attributes.find(node=>node.name?.name===prop).value.expression;assert.equal(expression.object.name,'workspaceCommands');assert.equal(expression.property.name,member);}
  const bindings=Object.fromEntries(palette.attributes.filter(node=>node.type==='JSXAttribute'&&node.value?.expression?.type==='MemberExpression').map(node=>[node.name.name,node.value.expression]));
  for(const name of ['context','handlers','readContext','readHandlers']){assert.equal(bindings[name].object.name,'workspaceCommands');assert.equal(bindings[name].property.name,name);}
  const bound=declarations.get('boundMenuCommands').init;assert.equal(bound.callee.name,'bindWorkspaceMenuCommands');assert.equal(bound.arguments[0].object.name,'workspaceCommands');assert.equal(bound.arguments[0].property.name,'invoke');
