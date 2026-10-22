@@ -31,7 +31,7 @@ try{
  return React.createElement(Rows,{slot:'guides',items:guides.candidates,onSelect});}`,{loader:'jsx',format:'esm',jsxFactory:'capture',jsxFragment:'Fragment'});
  ({Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')));
 }finally{if(previousBindings===undefined)delete globalThis.__guideCoverageBindings;else globalThis.__guideCoverageBindings=previousBindings;}
-const text=node=>Array.isArray(node)?node.map(text).join(' '):node&&typeof node==='object'?text(node.children):node==null?'':String(node);
+const text=node=>Array.isArray(node)?node.map(text).join(''):node&&typeof node==='object'?text(node.children):node==null?'':String(node);
 const all=node=>Array.isArray(node)?node.flatMap(all):node&&typeof node==='object'?[node,...all(node.children)]:[];
 function Harness(props){
  const [record,setRecord]=useWorkspaceField('guide-coverage-proof','automatic-result-presentation:studio','input',{});
