@@ -1,0 +1,30 @@
+Named51 FASTA native scope -- SOURCE ONLY, BOTH cases UNRUN
+Base d56b889; test lives problems/v4/v4-fasta-record-inventory.native.spec.js,
+OUTSIDE e2e/default discovery. No current725/187 census/profile change.
+No production/parser/schema/edit/network fixture changes; no execution byauthor.
+
+Actual guest/server/workspace/import UI, actual parser worker and all-record
+App creation flow; synthetic51 named records including IUPAC symbols, unique
+lengths/sequences and full shared-prefix IDs/descriptions. No provider mocking,
+injected parsing/results/DOM selection/synthetic toggle or hidden source writes.
+Native summary controls Space/Enter inspect every first50+last1 descriptions,
+real Previous+Next and ordinal51, complete original input retained, zeroPOSTs
+and original document/list unchanged before explicit import. Import once while
+page2 is displayed proves displayed page is NOT a selected-record subset.
+
+Postimport real API verifies51 distinct new workspaceIDs/names, every original
+recordID/sequence/length/reference/customchrom0-based source, original document
+untouched. Exact102 browserPOSTs =51create+51load, sequential source order and
+canonical eventIDs/user/revision correlated, no other scientific/edit POST.
+Existing original test120s/expect20s/retries unchanged; no added deadlines,
+poll/retry loops or new capture config. Root must separately scope native
+config/supervision/capacity/discovery before any future execution.
+
+Important truthful metadata boundaries:actual source request says'FASTA import',
+but unchanged server load guard normalizes to canonical'Custom sequence'; both
+asserted, no reference/UCSC relabel or sourceguard bypass. Complete descriptions
+are asserted PREimport. Appworkspace-creation.js111 passes only ID/sequence/source
+to new documents; no durable description schema exists and none is inferred or
+silently added. Attachment explicitly durableDescriptionsClaimed:false.
+No browser/native acceptance, restartdurability, biological mapping or largefile
+performance claim from this authored candidate. Original requirements/gates stay.
