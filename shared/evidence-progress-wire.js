@@ -18,7 +18,7 @@ function strictJSON(text){
   for(const literal of ['true','false','null'])if(text.startsWith(literal,offset)){offset+=literal.length;return;}
   const start=offset;while(offset<text.length&&'-+0123456789.eE'.includes(text[offset]))offset++;if(start===offset)fail('Invalid JSON value.');
  }
- value(0);white();if(offset!==text.length)fail('Trailing JSON data.');return JSON.parse(text);
+ value(0);white();if(offset!==text.length)fail('Trailing JSON data.');return JSON.parse(text,(_key,value)=>{if(typeof value==='number'&&!Number.isFinite(value))fail('Nonfinite JSON numeric value.');return value;});
 }
 function boundedJSON(value,maximum){
  const parts=[],ancestors=new Set();let bytes=1; // terminal LF

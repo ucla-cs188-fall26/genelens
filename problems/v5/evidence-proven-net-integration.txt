@@ -1,23 +1,23 @@
 Minimal proven evidence codec/writer net, 2026-10-22
 Base5e8b9b57cfeb172b11cc31f15c2412493476e52c. Applied via apply_patch ONLY;
-all13 copied blobs independently filtered-hash checked against original commits.
+all14 copied blobs independently filtered-hash checked against original commits.
 No existing product paths modified. NO route/client/trackData/App edits and NO
 UNRUN route/producer testfiles. Their proposed API remains isolated elsewhere.
 
 Exact source/test copies:
-73aa89c shared/evidence-progress-wire.js blob74a7c74ee22ed1234723e36dbb22a1915809acfd
-73aa89c tests/v5-evidence-progress-wire.test.js bloba001b435e5cca1b1d277cabb1183a0c74c851c7e
+a2052c8 shared/evidence-progress-wire.js blob1a2d85bab10d04660e61cf9e54caf2ae7c727746
+a2052c8 tests/v5-evidence-progress-wire.test.js blobe5b4658fce105d6335e6c4d6e3718eeca773d0b8
 42223f8 server/evidence-progress-writer.js blob9d299fe9e082fdc5eb65d6d361309a3d1c85b9f9
 42223f8 tests/v5-evidence-progress-writer.test.js blob94a364830f47826b86dffff43f2652bc7d3d9834
 45410ba tests/v5-evidence-progress-writer-http.test.js blobe9e4325bc40938809548854646f527aa49c7b60d
 
-Eight qualified original receipts copiedexact from1e06659/d5e5f46/30174e4/
-73aa89c/42223f8/45410ba/188be57. Earlier receipts intentionally retain oldred/
+Nine qualified original receipts copiedexact from1e06659/d5e5f46/30174e4/
+73aa89c/42223f8/45410ba/188be57/a2052c8. Earlier receipts intentionally retain oldred/
 unrun-at-time scope; later corrections/results supersede only their stated part.
-Original verified focused totals17codec,13writer,2realHTTP; no rerun on this net.
+Original verified focused totals20codec,13writer,2realHTTP; no rerun on this net.
 This is source/blob-equivalent integration, not new runtime evidence on5e8.
 
-Root-owned prospective32case command:
+Root-owned prospective35case command:
 node --test tests/v5-evidence-progress-wire.test.js tests/v5-evidence-progress-writer.test.js tests/v5-evidence-progress-writer-http.test.js
 Contains two real ownedloopback tests; root schedules, author did not launch.
 Existing server/evidence-completion.js reviewed core already inbase is a runtime

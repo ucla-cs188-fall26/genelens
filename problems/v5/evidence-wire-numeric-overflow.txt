@@ -1,0 +1,15 @@
+Raw wire numeric overflow, 2026-10-22
+Root finalnet source review found JSON.parse accepts valid1e999 token asInfinity.
+TESTONLY08619411e76c9e8a74bbaf3ed5e384e827ab78b7 actual17PASS3FAIL270.5925ms:
+both raw feature.details +/-1e999 incorrectly survived initial parse/publication;
+nested terminalmetadata1e999 was incorrectly admitted complete. Raw bytes bypass
+the encoder, which already rejects nonfiniteJSvalues. Not an encoder problem.
+
+Narrow fix: original duplicatekey/depth64 structural scanner unchanged; the ONE
+native JSON.parse uses a reviver rejecting every nonfinite parsednumber before
+returning any frame or invoking onPage. Linear onevisit per parsedvalue, payload
+bounded by original8MiB frame and original64 depth. No regex/backtracking or
+lossy numeric coercion. Positive/negative page overflow now rejects beforeonPage;
+both nested terminal +/-overflow retain exact originalpartial, never ready.
+Final focused node --test tests/v5-evidence-progress-wire.test.js EXIT0:
+20PASS0FAIL204.5439ms. No writer/route/client/defaultJSON/cap/sourcepin changes.

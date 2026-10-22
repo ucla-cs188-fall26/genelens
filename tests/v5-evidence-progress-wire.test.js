@@ -113,3 +113,14 @@ test('actual hub normalization retains catalog record identity separately from p
  const result=await readEvidenceProgress(response([raw(frames)]),{expected:request});assert.equal(result.status,'complete');assert.deepEqual(result.snapshot.features,[feature]);
  const forged=structuredClone(frames);forged[0].page.features[0].provenance.track=source.sourceTrack;await assert.rejects(readEvidenceProgress(response([raw(forged)]),{expected:request}),/provenance/i);
 });
+
+for(const literal of ['1e999','-1e999'])test(`raw numeric overflow ${literal} is refused before any page publication`,async()=>{
+ const {readEvidenceProgress}=await library(),first=page(0,{features:[{...feature,details:{...feature.details,numeric:0}}]});let publications=0;
+ // Raw provider bytes bypass the encoder, which already rejects Infinity.
+ const bytes=encoder.encode(JSON.stringify(first).replace('"numeric":0','"numeric":'+literal)+'\n');
+ await assert.rejects(readEvidenceProgress(response([bytes]),{expected,onPage:()=>publications++}),/finite|numeric/i);assert.equal(publications,0);
+});
+
+test('raw nested terminal numeric overflow cannot be admitted by otherwise exact complete snapshot',async()=>{
+ const {readEvidenceProgress}=await library();for(const literal of ['1e999','-1e999']){let publications=0;const terminal={...complete(),snapshot:{...complete().snapshot,metadata:{nested:[{numeric:0}]}}},tail=encoder.encode(JSON.stringify(terminal).replace('"numeric":0','"numeric":'+literal)+'\n'),result=await readEvidenceProgress(response([raw([page()]),tail]),{expected,onPage:()=>publications++});assert.equal(publications,1);assert.equal(result.status,'incomplete');assert.match(result.error.message,/finite|numeric/i);assert.deepEqual(result.snapshot.features,features);}
+});
