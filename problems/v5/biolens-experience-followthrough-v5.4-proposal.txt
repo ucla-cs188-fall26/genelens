@@ -1,0 +1,86 @@
+V5.4 PROPOSAL: provider admission, fair foreground shares and live demand
+2026-10-22. Refines LOAD03/04/11/13; original V5 remains fully in scope.
+SOURCE/DESIGN ONLY; neither implemented nor accepted by this proposal.
+
+Evidence
+Actual server/genome pacedStart selects via an irrevocable promise chain.
+Controlled extraction of the actual function/globals queues20 background starts
+then one visible-sequence intent. All21 starts settle1050ms apart; DNA is21st,
+not next. Network/provider/body timing was not measured. Extra purpose arguments
+in the probe define desired classes, currently ignored by the real no-arg FIFO.
+This is not proof of a specific user's wall-clock delay or live route priority.
+Probe: node problems/v5/provider-fifo-counterexample.mjs, exit1 by intended
+foreground-first assertion (all start-completion/spacing preconditions reached).
+
+PB01 Trusted classification and principal
+Derive account shares from canonical committed server session reads, never query
+account IDs, forwarded headers or workspace.owner. Keep anonymous public-reference
+reads available under one shared anonymous principal; do not create sessions.
+Provider classes are finite server-owned endpoint purposes with validated source,
+coordinates and bounded operation scope, not user-supplied priority numbers.
+Visible DNA and specifically promoted required dependencies are foreground;
+ordinary evidence/overview/automatic flanks are background; speculative neighbors
+are prefetch. Optional enrichment must not inherit foreground from its DNA parent.
+Explicit dependency promotion is per required resource, not every related track.
+
+PB02 Preserve provider policy; choose at the actual eligible start
+Keep1050ms minimum spacing between provider request starts, existing retry count,
+20s upstream attempt timeout and bounded Retry-After/exponential backoff. Retry
+attempts reenter scheduling; no foreground job bypasses an active backoff.
+A queued promise does not reserve the next start irrevocably. Pick the highest
+eligible live priority inside the selected principal's fair share at dispatch.
+No task can undo an already started request or claim an earlier start timestamp.
+
+PB03 Proposed fair policy, requiring executable fixtures and review
+Round-robin among principals with eligible live demand; priority only chooses
+inside that share. One account's background flood cannot acquire extra account
+shares; same public-resource coalescing does not create duplicate provider work.
+Within a share, foreground precedes background/prefetch except bounded aging:
+after4 consecutive foreground starts, permit one background request aged at least
+8 provider slots (8400ms) before the next foreground start. Prefetch is lowest;
+it may not consume every aged-background opportunity while ordinary work waits.
+These scheduling policy constants do not change V5 latency acceptance targets.
+Single-principal20-background+one-DNA fixture must grant DNA the next slot.
+Multi-principal, aged-background and bulk-prefetch fixtures must independently
+prove fair accounting and that background cannot displace all foreground work.
+
+PB04 Bounded capacity, separate from pacing
+Proposed admission caps:256 live resource tasks,1024 live subscribers,64 principal
+shares,6 active transports with one reserved for current foreground; no more than
+5 background-only transports. Count retries, promoted tasks and released demand
+consistently; no hidden extra queue beyond these caps. Explicit saturation is an
+infrastructure/waiting state, not fabricated missing biological data or retry
+storms. Document retained/transient memory scope, not just entry counts.
+Decoding/rendering/worker budgets remain separate LOAD04/17 obligations.
+
+PB05 Subscriber authority and cancellation
+One exact compatible provider resource has one task and live subscriber set.
+A foreground subscriber promotes already-queued background demand. Releasing one
+subscriber must not abort a second current consumer. Last release removes queued
+work immediately and may abort active transport. Check liveness after body decode
+and before publication/cache persistence if transport ignores abort. Timeout and
+no-consumers cancellation remain distinct; aborted obsolete work is not retried
+as a provider failure. Browser cancellation propagates through the route context.
+Route response-close listeners retire exactly once without treating successful
+response completion as another consumer's cancellation. Metadata/sequence/track
+dependencies release in finally paths. Do not retain auth tokens in task metadata.
+
+PB06 Cache and observability integration
+Retain synchronous compatible memory hits, bounded disk hydration, pre-disk
+coalescing and nonblocking disposable persistence introduced in V5. Valid reads
+must not wait for optional disk writes. Account-sensitive content never enters a
+public reference cache; source/hub/version identity remains explicit.
+Record queue wait, admitted class/share, provider start/end, cancellation and
+saturation without DNA, prompts, tokens or full query URLs. A scheduling probe
+is not an end-to-end performance trace; full LOAD10 hardware/network gates remain.
+
+Implementation checkpoints, all still OPEN
+1 Actual FIFO counterexample retained before replacing it.
+2 Pure injected-clock broker fairness/pacing/backoff/admission/subscriber tests.
+3 Actual ucsc acquisition, body/retry/cache/duplicate identity integration tests.
+4 Trusted canonical-session route classification and disconnect/second-consumer
+  tests, including anonymous reads and ignored spoofed priority/account inputs.
+5 Current client acquire/release intent integration and dependency promotion;
+  complete tests/build/browser evidence against the merged source snapshot.
+6 End-to-end cold/warm/ten-locus and source-version correctness/latency traces.
+No checkpoint stands in for complete V5, native hardware or human usability gates.

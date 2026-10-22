@@ -1,0 +1,13 @@
+Root-owned provider broker regression/design checkpoint
+Base688fb98 in isolated D worktree; root V5 files untouched.
+Actual function/globals AST extraction, injected clock/timer only; no HTTP.
+Probe terminalexit1: all21 starts settle;20background thenvisible21st, every
+spacing1050ms; expectedvisiblefirst fails actualbackground. Nodev22.11.0.
+This establishes original FIFO ordering, not implemented endpoint/account
+classification, actual network latency or acceptance. Desired purpose arguments
+are intentionally ignored by the old no-argument function. No thresholds changed.
+V5.4 is PROPOSAL only; existing journal/undo V5.3 remains separate and intact.
+No broker product code yet. Next injected-clock implementation must preserve
+pacing/backoff and actual cache/transport contracts, not merely pass a fake queue.
+Dependency junction created only after exact rootnode_modules target existed
+and isolated destination was absent; no install/copy/delete occurred.
