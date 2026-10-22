@@ -1,0 +1,44 @@
+Native textarea viewport probe — SOURCE-ONLY / UNRUN, 2026-10-22
+
+ONE standalone Playwright case, outside normal census. Root must review and
+authorize resources/execution. No server, build, discovery or browser launch
+by author. Use installed local binary only, no installs/downloads/network.
+
+Proposed command after approval:
+BIOLENS_TEXTAREA_VIEWPORT_OUTPUT=<new absolute root-owned evidence path>
+node_modules/.bin/playwright test -c problems/v5/native-textarea-viewport-probe.config.mjs
+
+Actual plain browser textarea contains100000 synthetic IUPAC DNA bases, small
+physical viewport, real separate button. This isolates DOM selection/reveal
+behavior; it is NOT React/App/IME/undo/performance or all-platform acceptance.
+Trusted click+ControlEnd establishes actual native end caret and positive
+scrollTop. Then trusted separate-button click moves focus. Programmatic
+setSelectionRange(0,0) is the explicit API under test, not synthetic editing.
+After exactly2RAF capture focus,selection,scroll metrics. No assertion that
+the API DOES scroll: observed delta is the diagnostic answer, not a gate.
+Value must remain byte-identical, no input/beforeinput edit events/requests.
+Only focus/offsets alone are asserted, never equated with viewport visibility.
+
+At each stage, read caretPositionFromPoint at the actual textarea rectangle's
+center. Record returned offsetNode identity/native offset and optional actual
+CaretPosition.getClientRect. Unsupported/null/nontextarea result is explicit,
+not coerced into a supported glyph-position claim. Center is a hit-test point,
+not a character-width/row formula or proposed scrolling algorithm. API may
+hit empty end-line space; do not infer arbitrary-target geometry support.
+
+Bounded32records/errors/network plus overflow counters; overflow fails.
+Three snapshots attached BEFORE their assertions, preserving unexpected
+behavior even if a later assertion fails. Final JSON<=128KiB, hashes/length
+instead of raw synthetic DNA. No repeated samples, retry or warmup. Initial
+nativeEnd sample is retained. Original120s/20s/1worker settings inherited;
+webServer removed because setContent supplies the local standalone fixture.
+No timing threshold, original deadline extension, strict-latency claim or
+product algorithm follows from any pass. Root retains source/command/env /
+report and failure attachments. Missing final attachment means incomplete
+diagnostic, not a successful API capability proof.
+
+Follow-up only after actual result: if unfocused setSelectionRange does NOT
+reveal, a matching200-base context preview is not proof native field centered.
+If native caret hit-testing works for textarea, a separately reviewed bounded
+search could measure actual visible offsets rather than guessing glyph rows;
+no implementation or portability authority is granted by this proposal.
