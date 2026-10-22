@@ -37,3 +37,12 @@ timeline-inventory-pure-a15d0768704e44c98f08ea5abb9893b4/test.log.
 This is tooling proof only; no retained capture replay or performance gain yet.
 All27 source-only verification map and measured-pilot proposal also integrated;
 neither is release, scientific, dataset acquisition or human acceptance.
+
+Actual pinned original267 offline inventory replay subsequently EXIT1:
+unchanged 8MiB output cap exceeded, no partial result admitted. Evidence
+D:/BioLens-Verification-Archive/audits/
+timeline-inventory-original267-0fd79731034147b8a1c4730ecb3e35f7/inventory.json.
+Explicit original report/validation/trace SHAs supplied, freshD/restored.
+Five pure tests do not override this failed replay. Source-only lossless
+representation factoring is assigned; no event removal/cap raise/browser rerun.
+Remote feature/v4-automation-layouts pushed successfully through b369362.
