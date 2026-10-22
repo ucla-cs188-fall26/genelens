@@ -15,9 +15,9 @@ const text=x=>typeof x==='string'||typeof x==='number'?String(x):Array.isArray(x
 const nodes=x=>!x||typeof x!=='object'?[]:[x,...(x.children||[]).flatMap(nodes)];
 function published(){const {set,name}=researchArtifactEntry('rare-v4-f6877fd','rare_manifest.json');return [{...set,setId:set.id,name,url:researchArtifactUrl(set,name),manifestUrl:researchArtifactUrl(set,set.manifest),valueKind:'simulated'}];}
 async function mounted(run){
- const keys=['window','localStorage','IS_REACT_ACT_ENVIRONMENT','__researchRead'],prior=Object.fromEntries(keys.map(key=>[key,globalThis[key]])),storage=new Map(),reads=[],calls=[],errors=[];let root;
+ const keys=['window','localStorage','IS_REACT_ACT_ENVIRONMENT','__researchRead'],prior=Object.fromEntries(keys.map(key=>[key,globalThis[key]])),storage=new Map(),reads=[],calls=[],errors=[],exports=[],records=[];let root,scientificResult=null;
  globalThis.window=new EventTarget();globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- const services={api:(path,body)=>{calls.push({path,body});if(path==='/research/artifacts')return new Promise((resolve,reject)=>reads.push({resolve,reject}));return Promise.resolve([]);},download(){},useWorkspaceJobs:()=>({jobs:[],runs:[]}),workspaceJobs:{ensure(){},async refresh(){}}};globalThis.__researchRead=services;
+ const services={api:(path,body,options)=>{calls.push({path,body,options});if(path==='/research/artifacts')return new Promise((resolve,reject)=>reads.push({resolve,reject,signal:options?.signal}));if(path==='/research/rare'&&body!==undefined&&scientificResult)return Promise.resolve(scientificResult);return Promise.resolve([]);},download:(...args)=>exports.push(args),useWorkspaceJobs:()=>({jobs:[],runs:[]}),workspaceJobs:{ensure(){},async refresh(){}}};globalThis.__researchRead=services;
  let props={state:{...initialState(),genome:'custom',chrom:'SIMULATED',start:0,end:4,sequence:'ACGT',reference:'ACGT'},workspaceId:'research-read-'+(++serial),actorId:'actor-A',onError:error=>errors.push(error),onRecord(){throw Error('Metadata read must not record science');}};
  try{
   const url=new URL('../src/ResearchPanel.jsx',import.meta.url);let source=await readFile(url,'utf8');
@@ -32,7 +32,7 @@ async function mounted(run){
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Mounted,props)));};await render({});
   const find=predicate=>nodes(services.tree).find(predicate),section=()=>find(n=>n.props.className==='benchmark-section'),button=name=>nodes(section()).find(n=>n.type==='button'&&text(n).replace(/\s+/g,' ').trim()===name);
-  await run({reads,calls,errors,render,unmount:async()=>{await act(async()=>root.unmount());root=null;},props:()=>props,find,button,text:()=>text(section()).replace(/\s+/g,' ').trim(),settle:async(index,value,reject=false)=>act(async()=>reads[index][reject?'reject':'resolve'](value))});
+  await run({reads,calls,errors,exports,records,render,enableRun:async result=>{scientificResult=result;await render({workspaceId:null,onRecord:(...args)=>{records.push(args);}});},unmount:async()=>{await act(async()=>root.unmount());root=null;},props:()=>props,find,button,allText:()=>text(services.tree).replace(/\s+/g,' ').trim(),text:()=>text(section()).replace(/\s+/g,' ').trim(),settle:async(index,value,reject=false)=>act(async()=>reads[index][reject?'reject':'resolve'](value))});
  }finally{try{for(const read of reads)read.reject(Error('fixture retired'));if(root)await act(async()=>root.unmount());}finally{for(const key of keys)if(prior[key]===undefined)delete globalThis[key];else globalThis[key]=prior[key];}}
 }
 test('published synthetic artifact read has local pending/failure and same-source GET retry preserving manual input',()=>mounted(async f=>{
@@ -51,4 +51,22 @@ test('actor ABA and unmount retire catalog successes and errors without scientif
  await f.render({actorId:'actor-B'});await f.render({actorId:'actor-A'});assert.equal(f.reads.length,3,'returning actor gets a new current read, not old A authority');
  await f.settle(0,published());assert.doesNotMatch(f.text(),/cumulative-evidence-review-v2/);await f.settle(1,Error('retired B failure'),true);assert.deepEqual(f.errors,[]);
  await f.unmount();await f.settle(2,Error('unmounted failure'),true);assert.deepEqual(f.errors,[]);assert.ok(f.calls.every(c=>c.body===undefined));
+}));
+test('invalid inventory fails locally and a module-empty inventory is not a globally empty catalog',()=>mounted(async f=>{
+ await f.settle(0,{files:published()});assert.match(f.text(),/invalid.*inventory/i);assert.deepEqual(f.errors,[]);const retry=f.button('Retry artifact catalog');assert.ok(retry);await act(async()=>{retry.props.onClick();});
+ const {set,name}=researchArtifactEntry('reference-tissue','tissue_manifest.json');await f.settle(1,[{...set,setId:set.id,name,url:researchArtifactUrl(set,name)}]);assert.match(f.text(),/No published artifacts for this research module/);assert.doesNotMatch(f.text(),/No published artifacts are available in this catalog/);assert.ok(f.calls.every(c=>c.body===undefined));
+}));
+test('workspace and replay transitions retire reads but preserve current published catalog access',()=>mounted(async f=>{
+ const original=f.props().workspaceId;await f.render({workspaceId:original+'-other'});await f.render({workspaceId:original,readOnly:true,replayRevision:2});assert.equal(f.reads.length,3);assert.match(f.text(),/current published artifact catalog.*not.*historical run/i);
+ await f.settle(0,Error('retired live read'),true);await f.settle(1,published());assert.deepEqual(f.errors,[]);assert.doesNotMatch(f.text(),/cumulative-evidence-review-v2/);await f.settle(2,published());assert.match(f.text(),/cumulative-evidence-review-v2/);assert.equal(f.find(n=>n.props.id==='research-input').props.readOnly,true);assert.ok(f.calls.every(c=>c.body===undefined));
+}));
+test('pending and failed auxiliary postrun catalog do not hold busy or damage completed scientific output',()=>mounted(async f=>{
+ const result={method:'SIMULATED controlled response; no solver executed',feasible:true,metrics:{fixture:1},explanation:'Synthetic control, not biological evidence'};
+ await f.enableRun(result);const initial=f.reads.length-1;await f.settle(initial,published());
+ let completion;await act(async()=>{completion=f.find(n=>n.props.className==='primary run-solver').props.onClick();for(let i=0;i<30&&f.records.length===0;i++)await new Promise(resolve=>setTimeout(resolve,0));});
+ assert.equal(f.records.length,1,'actual run and recording paths reached');assert.equal(f.reads.length,initial+2,'postrun catalog refresh started');
+ const currentRun=()=>f.find(n=>n.props.className==='primary run-solver');assert.equal(currentRun().props.disabled,false,'stalled auxiliary GET must not retain scientific busy');assert.match(f.allText(),/Run completed/);
+ const exportResult=()=>f.find(n=>n.props['aria-label']==='Export research result');assert.ok(exportResult());await act(async()=>exportResult().props.onClick());const before=JSON.parse(f.exports.at(-1)[1]);assert.deepEqual(before.result,result);assert.equal(before.manifest.status,'completed');
+ await f.settle(initial+1,Error('SIMULATED postrun catalog failure'),true);await act(async()=>{await completion;});assert.deepEqual(f.errors,[]);assert.match(f.text(),/SIMULATED postrun catalog failure/);
+ await act(async()=>f.button('Retry artifact catalog').props.onClick());await f.settle(initial+2,published());await act(async()=>exportResult().props.onClick());assert.deepEqual(JSON.parse(f.exports.at(-1)[1]),before,'catalog recovery preserves exact recorded result/manifest/input');assert.equal(f.records.length,1);assert.equal(f.calls.filter(c=>c.body!==undefined).length,1,'only explicit scientific run POST, never retry');
 }));
