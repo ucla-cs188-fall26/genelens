@@ -1,0 +1,45 @@
+Prospective browser reference pipeline proof; author-only UNRUN
+Base a322789. New e2e/v5-reference-pipeline.spec.js, exactly two layouts/cases.
+No production/helper/config changes, no source pins, no discovery or runtime.
+Root must review source and schedule the one original focused browser run.
+
+Uses existing Playwright config120s test/20s expectations/oneworker/default
+device and existing read-only visible-sequence-contact/camera snapshot helpers.
+Readiness polls use existing20s expectation bound, not performance thresholds.
+No synthetic pointer/raycast results, force click, camera edits or user bypass.
+Existing helper's diagnostic event may initialize Three bounding caches; it is
+read-only with respect to camera/science. It is not photon or GPU proof.
+
+Actual App, native mouse/keyboard/account controls with controlled API records:
+working DNA is explicitly SIMULATED custom96bp; separately seeded browse event
+selects hg38/chr1 reference locus. Reference GET bodies are synthetic UCSC-shaped
+payloads tagged sourceVersion SIMULATED-reference-v1, not live provider data.
+This does not impersonate a verified UCSC working DNA load or license admission.
+All API request/POST/error ledgers bounded; no scientific requests allowed.
+Mocked event ACKs use actual applyAction and preserve revision/document source.
+Real server websocket refusal for these mock workspace IDs is not broker proof.
+
+Required oracles:
+- Exact C/G reference DNA becomes natively hoverable while gene GET remains held.
+- Context response settles, then three read-only RAF observations; same canvas,
+  camera matrices/resource counts and actual ray-hit object UUID/instance at the
+  original point survive empty gene context arrival. This is NOT allocation
+  identity proof or native arrival geometry timing; mounted tests cover resources.
+- Native click inspects literal C/G, hg38/chr1 and exact one-based interval;
+  source-qualified BasePair target, not a blank-plane selection.
+- Native coordinate navigation to chr2 requires a real G/C hover before return
+  to chr1; return C/G ready with only one chr1 DNA request (A→B→A cache reuse).
+- Held chr3 DNA aborts on native navigation replacement; second held chr3 aborts
+  on actual native account sign-out. Record requestfailed, no fabricated response
+  arrival/absence or cross-account reuse claim. Original failure evidence kept.
+- No load/edit/track/annotation/scientific mutation; only deliberate browse/view
+  event POSTs and sign-out. Working sequence/reference/revision/source unchanged.
+  Initial gene hold produces no document event. Finally attachments retained.
+
+Not covered: live upstream identity/availability, server broker pacing/fairness/
+shared HTTP subscribers, measured latency/AC42, all partial-coverage situations,
+GPU allocation identity or worker/science validation. No fullbrowser/fullv5 claim.
+
+After root approval, existing config invocation (root owns server/job lifecycle):
+npx playwright test e2e/v5-reference-pipeline.spec.js --workers=1
+No new retries/deadlines/launch flags are prescribed by this authoring checkpoint.
