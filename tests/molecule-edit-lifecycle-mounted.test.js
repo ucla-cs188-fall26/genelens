@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
 import {BASE_COLORS,complement} from '../shared/model.js';
 
 // Reuse the existing actual Fiber/THREE/Drei mounted fixture, not a second
@@ -42,7 +44,12 @@ fixtureSource=replaceOnce(fixtureSource,'async heldDraft(){',`async substitution
     await render({state,data:projectEvidenceData(context(),null),selectedRange:{start:offset+1,end:offset+1}});
    },
    async heldDraft(){`);
-fixtureSource=fixtureSource.replace(/^import (.+?) from (['"])(\.[^'"]+)\2;/gm,(_,binding,quote,path)=>`import ${binding} from ${JSON.stringify(new URL(path,templateURL).href)};`);
+const fixtureRequire=createRequire(templateURL);
+fixtureSource=fixtureSource.replace(/^import (.+?) from (['"])([^'"]+)\2;/gm,(original,binding,quote,path)=>{
+ if(path.startsWith('node:'))return original;
+ const target=path.startsWith('.')?new URL(path,templateURL).href:pathToFileURL(fixtureRequire.resolve(path)).href;
+ return `import ${binding} from ${JSON.stringify(target)};`;
+});
 fixtureSource=fixtureSource.replaceAll('import.meta.url',JSON.stringify(templateURL.href));
 const {default:fixture}=await import('data:text/javascript;base64,'+Buffer.from(fixtureSource+'\nexport default fixture;').toString('base64'));
 
