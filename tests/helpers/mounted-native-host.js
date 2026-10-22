@@ -13,5 +13,5 @@ export function createMountedNativeHost(){
  const create=(type,props,...children)=>React.createElement(typeof type==='string'?Host:type,typeof type==='string'?{...props,tag:type}:props,...children);
  // Flat native inventory is intentional: no function child is manually called
  // or silently omitted. Each native node exposes its rendered textual content.
- return {create,snapshot:()=>({children:[...hosts].map(node=>({type:node.tag,props:node.props,children:[content(node.props.children)]}))}),get size(){return hosts.size;}};
+ return {create,snapshot:()=>({children:[...hosts].map(node=>({type:node.tag,props:node.props,children:[content(node.props.children)]}))}),get nodes(){return [...hosts];},get size(){return hosts.size;}};
 }

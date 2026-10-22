@@ -11,6 +11,20 @@ f1d691fa: actual presentation-declaration legacy adapter, original four files
 Combined source-composition/status/hook tests: 17 pass, 339.0211 ms.
 These controlled hosts do not establish native focus, scrolling or geometry.
 
+Additional mounted checkpoints (production unchanged)
+b0edfcb7: actual Menu/modal hooks + actual committed command hook; twelve direct
+entries execute once, retired authority denies, scoped disclosure Escape/IME.
+ef654109: actual source-extracted EvidenceLanes hooks + THREE context, real lane
+page/scales producers; hide/reveal retains page and pin, late ref invokes current
+registration and returned cleanup. Child renderer/Html output are capture
+boundaries; no actual Html scheduling/native scroll/focus claim.
+Actual App header JSX plus actual GenomeSearch retain the same controlled native
+input host across both layout switches; original IME callbacks execute. Other
+header widgets are boundaries; simulated host caret is not browser caret proof.
+Six-file expanded cohort: 16 pass / 0 fail, 618.009 ms. Initial Menu test selector
+counted resize button, then used an inexact label; Search initially selected two
+headers. These were fixture prerequisites, not product counterexamples.
+
 Evidence-browser parity (not source comments treated as proof)
 Route: shared view.evidence-controls -> actual EvidenceLanes Html panel;
 no duplicate track store or cloned panel. Existing paging/pinned state remains
