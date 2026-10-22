@@ -17,7 +17,9 @@ ONLY webServer disabled and relative testDir normalized to same snapshot path.
 Original use/workers1/test120s/expect20s/retries0/traceon remain. Driver whole6
 bound750s = six original120s plus30s orchestration, not increased case limits.
 Owned Windows Job outer780s and existing5s Job cleanup; server startup10s,
-health2s, existing shutdown10s, child EOF2s/cleanup3s separately bounded.
+health2s, STOPsend2s WITHIN total STOP/shutdown10s (not additive), child
+EOF2s/cleanup3s separately bounded. Invalid/duplicate IPC marks failed evidence
+and one owned kill; positive receipt requires exact INSTALLED+STOPPING only.
 These new diagnostic orchestration bounds require root review, not acceptance.
 Server logs64KiB/2MiB; browser logs4MiB each; original trace audit caps unchanged.
 Driver failures retain bounded redacted server prefixes and opaque receipt;

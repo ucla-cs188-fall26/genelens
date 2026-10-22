@@ -83,6 +83,7 @@ def audit(args):
     contract.require(request==driver_request(owner,plan,original_owner,original),'Driver request paths/source authority changed')
     contract.require(attempt=={'schema':'biolens-socket-attempt/1','planSha256':args.plan_sha,'requestSha256':request_sha,'diagnosticOnly':True,'acceptance':False}and driver.get('requestSha256')==request_sha,'Attempt/request/driver identity mismatch')
     contract.require(driver.get('schema')=='biolens-socket-driver/1' and driver.get('diagnosticOnly')is True and driver.get('acceptance')is False and driver.get('healthRead')is True,'Driver identity changed')
+    control=driver.get('privateControl');contract.require(type(control)is dict and set(control)=={'installedPid','stoppingAcknowledged','ipcRecords'}and type(control['installedPid'])is int and control['installedPid']>0 and control['stoppingAcknowledged']is True and type(control['ipcRecords'])is int and control['ipcRecords']==2,'Private control evidence incomplete')
     server=driver['server'];contract.require(server['admitted']is True and server['failed']is False and server['partial']is False and server['pipeEOF']is True and server['cleanupFailed']is False,'Server retained evidence incomplete')
     for label in ('stdout','stderr'):
         pin=server[label];contract.require(pin['redacted']is False and owner.digest(owner.root/('server-'+label+'.log'),pin['retainedBytes'])==pin['retainedSha256'],'Server stream retained hash mismatch')
