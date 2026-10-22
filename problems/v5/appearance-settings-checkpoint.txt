@@ -1,0 +1,32 @@
+Exact appearance settings — source review checkpoint, not acceptance
+
+Baseline c4672d16: three existing Menu controls pass, two new missing route/
+target assertions fail, 410.4569 ms. Actual Light theme and Reduce motion
+buttons and zero arrival mutations reached before missing target failure.
+
+Product c752dffa + metadata685f2ec5: same actual View buttons, no duplicate
+state/surface. Existing settings destinations now declare appearance group and
+theme/motion leaves routed to workspace-menu. Actual View disclosure uses
+optional StudioMenu ref/onToggle (native details retained), idempotently opens
+only for pending explicit appearance request; field readiness waits for open.
+App existing source/actor/current request controller wraps the actual Menu;
+explicit close retires its request. No command/science policy or pins changed.
+
+Same five Menu tests pass 479.7777 ms. New actual component/controller/ref-host
+tests: four pass 554.4016 ms: group/theme/motion each opens View before original
+field focus without activation; revoked admission/owner ABA/closed provider
+cannot claim focus. This is controlled host evidence, not real browser focus,
+native details keyboard, physical layout or actual remote source change proof.
+
+Compatibility check four-file expanded attempt: 22 pass / 3 fail, 586.3439 ms.
+Legacy App settings fixture does not update modal on setModal (new workspace-menu
+request retires against its fake commands modal); provider census is five vs
+actual six. Old topbar direct-call fixture rebases no new relative settings
+import, and does not mount the new real AppearanceMenu hook child. These need
+faithful adapters, not product permission relaxation. Original failures retained.
+
+Remaining before integration/acceptance: faithful legacy adapters; actual App
+source-owned remote edit versus harmless view delivery, layout/account ABA and
+Menu close focus-return regression with actual appearance route; explicit native
+exact field focus/no toggle. Dynamic source/profile controls still remain open.
+Original V5/V5.2 requirements already cover this work; no new version warranted.
