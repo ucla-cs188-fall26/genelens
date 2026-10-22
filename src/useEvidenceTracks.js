@@ -9,7 +9,7 @@ import {useMountedResourceDiagnostics} from './use-resource-snapshot.js';
 import {cancelledEvidence,initialRetrievalTracks,evidenceRetrievalIdentity} from '../shared/evidence-retrieval-state.js';
 import {useCompactVcfTracks} from './use-compact-vcf-tracks.js';
 import {retryEvidenceTransport} from '../shared/evidence-transport-retry.js';
-import {fetchEvidenceProgress} from './evidence-progress-client.js';
+import {createEvidenceSharedReader} from './evidence-shared-reader.js';
 
 // One intent list survives all viewport/layout changes. Cache data, never intent.
 export function useEvidenceTracks(state, location, view, enabled = true, owner = null, readAutomaticScene = null, acquisition = null) {
@@ -65,6 +65,10 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     const forceRetry = retry !== lastRetry.current;
     lastRetry.current = retry;
     let dead = false;
+    // Real App supplies verified actor/session authority. Legacy standalone
+    // callers receive only this effect-local isolated lifetime, never a shared
+    // account cache or an inferred workspace-owner identity.
+    const sharedReaders=createEvidenceSharedReader({actorId:scope.actorId||'isolated-unverified-view',sessionToken:scope.sessionToken||scope,isCurrent:()=>!dead&&ownsScope()});
     const sourceControllers=new Map(intents.map(intent=>[intent.id,new AbortController()]));
     const allowed=new Set(sourceKeys.values());stopped.current=new Set([...stopped.current].filter(identity=>allowed.has(identity)));
     const cancelled=new Set(intents.filter(intent=>stopped.current.has(sourceKeys.get(intent.id))).map(intent=>intent.id)),target=retrySource.current;
@@ -114,7 +118,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
             if(!retryThisSource||!tracks[index].features.length)publish();
             try {
               const signal=sourceControllers.get(intent.id).signal;
-              const data=await retryEvidenceTransport(()=>fetchEvidenceProgress({intent,assembly:location.genome,chrom:location.chrom,tile,signal,isCurrent:()=>!dead&&ownsScope()&&!cancelled.has(intent.id),onRoot:page=>{if(dead||!ownsScope()||cancelled.has(intent.id)||signal.aborted)return;pages[tileIndex]=page;pageSnapshot.pages.set(tileKey,page);publish();}}),{signal,onRetry:({attempt,maxAttempts,delay})=>{
+              const data=await retryEvidenceTransport(()=>sharedReaders.acquire({intent,assembly:location.genome,chrom:location.chrom,tile,signal,isCurrent:()=>!dead&&ownsScope()&&!cancelled.has(intent.id),onRoot:page=>{if(dead||!ownsScope()||cancelled.has(intent.id)||signal.aborted)return;pages[tileIndex]=page;pageSnapshot.pages.set(tileKey,page);publish();}}).ready,{signal,onRetry:({attempt,maxAttempts,delay})=>{
                 if(dead||cancelled.has(intent.id))return;
                 pages[tileIndex]={...pages[tileIndex],status:'retrying'};
                 tracks[index]={...tracks[index],status:'retrying',retrievalMessage:`Retrying evidence transport (${attempt}/${maxAttempts}) in ${delay} ms; loaded observations retained.`};publishAll();
@@ -134,7 +138,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
         publishAll();
       }));
     }, 100);
-    return () => { dead = true;for(const controller of sourceControllers.values())controller.abort();clearTimeout(timer);if(active.current===session)active.current=null; };
+    return () => { dead = true;sharedReaders.dispose();for(const controller of sourceControllers.values())controller.abort();clearTimeout(timer);if(active.current===session)active.current=null; };
   }, [key,intentsKey, enabled, retry,compactOwnershipKey,scope,acquisitionValid,acquisition?.intent]);
   // Zoom often stays within already fetched tiles. Project those exact pages
   // immediately instead of blanking the overlays until the retrieval effect runs.
