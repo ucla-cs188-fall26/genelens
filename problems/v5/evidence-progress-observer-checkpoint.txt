@@ -1,0 +1,21 @@
+Bounded progress observer core ONLY, no streaming route/client/broker changes
+Frozen9ea4case red1pass3fail167.734ms. Extended0b93 cancellation/nested
+delivery red1pass5fail84.3502ms. New optional fifth argument {onProgress,signal}
+does not change existing default JSON/durable callers or terminal reconciliation.
+
+After each provider page, observer gets independent deeply frozen structured
+copy plus phase/interval/depth/requestIndex. Root initial observer is awaited
+before any child begins. No seven-read/multiplicity/version merge changes.
+Private ProgressDeliveryError escapes all recursive catch layers, preserving
+original cause; sink failure is not swallowed into a fake terminal completion.
+Native signal precheck and owned await race reject cancellation during provider
+or delivery, suppress late observations, remove abort listeners. With signal,
+fetchRows receives optional third {signal}; original two-argument call remains
+exact when no signal. Legacy provider child failures still retain original
+partial/error; observer and cancellation failures propagate instead.
+
+Focused node --test tests/v5-evidence-progress-contract.test.js tests/evidence-completion.test.js
+14passed/0failed. No fullsuite/build/browser/server. Wire/row byte limits are
+approved proposed streaming-layer contract, NOT enforced by this observer-only
+checkpoint. No route serializer or client reader exists yet; no earlyHTTP/native
+delivery/completeLOAD14 claim. Root source review before integration required.

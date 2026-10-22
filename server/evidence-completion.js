@@ -1,20 +1,42 @@
 import { recordFingerprint } from '../shared/evidence.js';
 
+class ProgressDeliveryError extends Error{
+ constructor(cause){super(cause?.message??String(cause),{cause});this.name='ProgressDeliveryError';}
+}
+const abortError=()=>new DOMException('Evidence demand was released.','AbortError');
+function awaitOwned(value,signal){
+ if(!signal)return Promise.resolve(value);
+ if(signal.aborted)return Promise.reject(abortError());
+ return new Promise((resolve,reject)=>{
+  const abort=()=>{signal.removeEventListener('abort',abort);reject(abortError());};
+  signal.addEventListener('abort',abort,{once:true});
+  Promise.resolve(value).then(result=>{signal.removeEventListener('abort',abort);if(signal.aborted)reject(abortError());else resolve(result);},error=>{signal.removeEventListener('abort',abort);reject(error);});
+ });
+}
+function observerCopy(value){const copy=structuredClone(value);function freeze(node){if(node&&typeof node==='object'){Object.values(node).forEach(freeze);Object.freeze(node);}return node;}return freeze(copy);}
+
 // Bounded subdivision: seven requests maximum, with explicit unresolved coverage.
 // Identical rows retain their multiplicity, but overlapping child tiles do not
 // multiply a source row merely because it spans a tile boundary.
-export async function completeEvidence(start, end, fetchRows, depth = 0) {
+export async function completeEvidence(start, end, fetchRows, depth = 0, {onProgress,signal} = {}) {
+ if(onProgress!==undefined&&typeof onProgress!=='function')throw TypeError('Progress observer must be a function.');
+ if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Evidence cancellation requires a native AbortSignal.');
+ const current=()=>{if(signal?.aborted)throw abortError();};
  const tracker={requests:0,retrievals:[]};
  const version=value=>value==null||value===''||value==='not supplied'?null:value;
  async function complete(start,end,depth){
-  const before=tracker.requests,retrievalStart=tracker.retrievals.length;tracker.requests++;
-  const raw=await fetchRows(start,end),sourceVersion=version(raw.sourceVersion??raw.response?.dataTime);
+  current();const before=tracker.requests,retrievalStart=tracker.retrievals.length;tracker.requests++;
+  const raw=await awaitOwned(signal?fetchRows(start,end,{signal}):fetchRows(start,end),signal);current();const sourceVersion=version(raw.sourceVersion??raw.response?.dataTime);
   const observation={start,end,sourceVersion,fetchedAt:raw.fetchedAt??null};tracker.retrievals.push(observation);
   const page={...raw,sourceVersion,fetchedAt:observation.fetchedAt,rowProvenance:raw.rows.map(()=>({...observation,retrievals:[observation]}))};
   const finish=result=>{
    const retrievals=tracker.retrievals.slice(retrievalStart),versions=[...new Set(retrievals.map(item=>item.sourceVersion).filter(value=>value!==null))];
    return {...result,completionRequests:tracker.requests-before,retrievals,sourceVersions:versions,versionStatus:versions.length>1?'conflicting':retrievals.some(item=>item.sourceVersion===null)?'unverified':'consistent'};
   };
+  if(onProgress){
+   try{await awaitOwned(onProgress(observerCopy(finish(page)),Object.freeze({phase:tracker.requests===1?'initial':'page',start,end,depth,requestIndex:tracker.requests})),signal);current();}
+   catch(error){if(signal?.aborted)throw abortError();throw new ProgressDeliveryError(error);}
+  }
   if(!page.truncated||depth>=2||end-start<=1)return finish(page);
   try{
    const midpoint=Math.floor((start+end)/2),children=[];
@@ -34,7 +56,7 @@ export async function completeEvidence(start, end, fetchRows, depth = 0) {
    }
    const records=[...union.values()].flat(),unknown=tracker.retrievals.slice(retrievalStart).some(item=>item.sourceVersion===null);
    return finish({...page,rows:records.map(item=>item.row),rowProvenance:records.map(item=>item.provenance),sourceVersion:unknown?null:versions.values().next().value??null,truncated:children.some(child=>child.truncated),completionError:children.map(child=>child.completionError).filter(Boolean).join('; ')||null});
-  }catch(error){return finish({...page,truncated:true,completionError:error.message});}
+  }catch(error){if(error instanceof ProgressDeliveryError||signal?.aborted)throw error;return finish({...page,truncated:true,completionError:error.message});}
  }
  return complete(start,end,depth);
 }
