@@ -204,6 +204,7 @@ export default function App() {
     [searchComposing, setSearchComposing] = useState(false),
     [matches, setMatches] = useState([]),
     [searching, setSearching] = useState(false),
+    [searchOutcome,setSearchOutcome]=useState(null),
     [suggestionIndex, setSuggestionIndex] = useState(-1),
     [selected, rawSetSelected] = useState(null),
     [hover, setHover] = useState(null),
@@ -391,14 +392,17 @@ export default function App() {
   useEffect(()=>{
     const epoch=++searchEpoch.current;
     setMatches([]);setSuggestionIndex(-1);
+    setSearchOutcome(null);
     if(searchComposing||search.trim().length<2){setSearching(false);return;}
     const preview=locationPreview(search,chromosomeAssembly===state.genome?chromosomes:[]);
     if(preview){setMatches(preview);setSearching(false);return;}
     const timer=setTimeout(()=>{
+      if(epoch!==searchEpoch.current)return;
       setSearching(true);
+      setSearchOutcome({status:'pending',query:search.trim(),assembly:state.genome});
       api(`/genome/${encodeURIComponent(state.genome)}/search?q=${encodeURIComponent(search.trim())}`)
-        .then(result=>{if(epoch===searchEpoch.current)setMatches(result);})
-        .catch(error=>{if(epoch===searchEpoch.current)fail(error.message);})
+        .then(result=>{if(epoch===searchEpoch.current){setMatches(result);setSearchOutcome({status:result.length?'ready':'empty',query:search.trim(),assembly:state.genome});}})
+        .catch(error=>{if(epoch===searchEpoch.current){setSearchOutcome({status:'failed',query:search.trim(),assembly:state.genome,error:error.message});fail(error.message);}})
         .finally(()=>{if(epoch===searchEpoch.current)setSearching(false);});
     },300);
     return()=>{clearTimeout(timer);if(searchEpoch.current===epoch)searchEpoch.current++;};
@@ -588,16 +592,18 @@ export default function App() {
     if(searchComposition.current||e?.nativeEvent?.isComposing)return;
     if(suggestionIndex>=0&&matches[suggestionIndex]){navigate(matches[suggestionIndex]);return;}
     const epoch=++searchEpoch.current;
+    setSearchOutcome(null);
     const preview=locationPreview(search,chromosomeAssembly===state.genome?chromosomes:[]);
     if(preview){setMatches(preview);setSearching(false);return;}
     setSearching(true);
+    setSearchOutcome({status:'pending',query:search.trim(),assembly:state.genome});
     try {
       const results=await api(
           "/genome/" + state.genome + "/search?q=" + encodeURIComponent(search),
         );
-      if(epoch===searchEpoch.current)setMatches(results);
+      if(epoch===searchEpoch.current){setMatches(results);setSearchOutcome({status:results.length?'ready':'empty',query:search.trim(),assembly:state.genome});}
     } catch (e) {
-      if(epoch===searchEpoch.current)fail(e.message);
+      if(epoch===searchEpoch.current){setSearchOutcome({status:'failed',query:search.trim(),assembly:state.genome,error:e.message});fail(e.message);}
     } finally {
       if(epoch===searchEpoch.current)setSearching(false);
     }
@@ -832,10 +838,10 @@ export default function App() {
           onTutorial={openTutorial}
           onHints={() => {setHintOpen(true);setModal('workspace-hints');}}/>
         <WorkspaceLayoutSwitch layout={layout} pendingLayout={pendingLayout} layoutError={layoutError} onRequestLayout={requestLayout}/>
-        <GenomeSearch value={search} matches={matches} suggestionIndex={suggestionIndex} searching={searching} onSubmit={searchGenome} decode={decode}
+        <GenomeSearch value={search} matches={matches} suggestionIndex={suggestionIndex} searching={searching} outcome={!searchComposing&&searchOutcome?.query===search.trim()&&searchOutcome?.assembly===state.genome?searchOutcome:null} onSubmit={searchGenome} decode={decode}
           onKeyDown={event=>{
             if(searchComposition.current||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229){event.stopPropagation();return;}
-            if(event.key==='Escape'){event.stopPropagation();searchEpoch.current++;setMatches([]);setSearching(false);setSuggestionIndex(-1);}
+            if(event.key==='Escape'){event.stopPropagation();searchEpoch.current++;setMatches([]);setSearching(false);setSearchOutcome(null);setSuggestionIndex(-1);}
             if(['ArrowDown','ArrowUp'].includes(event.key)&&matches.length){event.preventDefault();setSuggestionIndex(index=>(index+(event.key==='ArrowDown'?1:-1)+matches.length)%matches.length);}
           }}
           onCompositionStart={()=>{searchComposition.current=true;setSearchComposing(true);}}
