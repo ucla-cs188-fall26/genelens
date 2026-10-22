@@ -38,6 +38,19 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
+Actual selected browser8 on frozen576f817:6 PASS,2 FAIL,119263.823ms,
+retry/skip/flaky0. Both layouts PASS caption readability/pan/orbit/resize,
+dense51 ordinary inspection/named15124/native distinctCtrl14124 and actual
+long-exon-list scrolling. Original exon inspection2 fails normalized source
+header assertion BEFORE downstream inspection/framing; those remain unproven.
+Independent integrityPASS2903source17assets/8singleattempts/alltraceCRCs/
+recordedcleanuptrue is NOT functional acceptance. All original evidence kept.
+All original density phases had externalfalse; native whole-App external
+fallback is still UNPROVEN. Test-only normalized-source correctionb098c14
+and actual short-viewport fallback phaseb238a33 are integrated but UNRUN.
+See readable-annotation-exon-browser-readiness-20261022.txt. No full709,
+strict latency, physical/human/provider/scientific acceptance inferred.
+
 Compact literal intake integrated b3adc70: requested first-record FORMAT values,
 QUAL/INFO and header FORMAT declarations retained without QC interpretation.
 Original11 synthetic tests PASS; new5 PASS including large-key shape and

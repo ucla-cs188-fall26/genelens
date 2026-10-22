@@ -1,0 +1,19 @@
+Annotation tutorial guidance -- root baseline,22 October2026 PDT
+
+Source review found existing contextual saved-record controls explain ordinary
+inspection versus explicit Ctrl/named Focus, but first-use annotate tutorial
+does not explicitly teach that distinction or locus/marker/text-label count
+domains. This is guidance toward existing interactions, not a new workflow or
+new scientific acceptance requirement.
+
+TEST-ONLY116da3d8fb7b716c04e3a2327e20204c3f1bae84 isolated at
+problems/v4/annotation-tutorial-guidance. Root read entire generator and exact
+four tests: actual1 PASS,3 FAIL,83.7793ms,exit1,skip/cancel/todo0.
+Beginner/intermediate/advanced fail intended missing inspection prose; actual
+control names, stable step IDs, immutable profile/setup/version/order control
+passes. Fresh D TEMP/TMP restored; no browser/server/scientific run.
+D:/BioLens-Verification-Archive/audits/annotation-tutorial-baseline-3fc06bb377324d1281f386e514e109e9/test.log
+
+Copy-only successor pending review: preserve old annotate-3 body as exact
+prefix and historical IDs/version/setup/skill-goal behavior; append concise
+truthful explanation. Root has not claimed an implementation or passing fix.
