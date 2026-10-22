@@ -8,6 +8,8 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
+import {summarizeChromosomeGenes} from '../server/genome.js';
+import {validateChromosomeOverview} from '../src/use-chromosome-overview.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
 const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),calls=[];
 function walk(node){if(!node||typeof node!=='object')return;if(node.type==='CallExpression'&&node.callee?.name==='useChromosomeOverview')calls.push(node);for(const value of Object.values(node))if(value&&typeof value==='object')Array.isArray(value)?value.forEach(walk):walk(value);}
@@ -71,3 +73,10 @@ test('detail validates receipts and distinguishes successful advisories from fai
  await f.settle(invalid.length,{genome:'hg38',chrom:'chr1',size:100,genes:[],bins:[],warnings:['No gene annotation track is available for this assembly.'],truncated:false});
  assert.equal(f.snapshot.read.status,'ready');assert.match(f.text(),/0 returned gene regions/);assert.match(f.text(),/No gene annotation track is available/);assert.doesNotMatch(f.text(),/Loading chromosome|read failed/);
 }));
+test('actual short-chromosome producer empty bins remain valid without admitting empty gene intervals',()=>{
+ const summary=summarizeChromosomeGenes([],4),receipt={genome:'hg38',chrom:'short',size:4,...summary,warnings:[]};
+ assert.equal(summary.bins.length,128);assert.ok(summary.bins.some(bin=>bin.start===bin.end));
+ assert.equal(validateChromosomeOverview(receipt,{genome:'hg38',chrom:'short',size:4}),receipt);
+ assert.throws(()=>validateChromosomeOverview({...receipt,genes:[{start:1,end:1}]},{genome:'hg38',chrom:'short',size:4}));
+ assert.throws(()=>validateChromosomeOverview({...receipt,bins:[{start:1,end:1,coverage:1,geneCount:0}]},{genome:'hg38',chrom:'short',size:4}));
+});
