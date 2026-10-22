@@ -19,8 +19,9 @@ Four cases, unchanged product source:
   healthy scene retirement removes both listeners and queued captured callbacks
   cannot publish global failure/open the dock;
   replacement/scene-key ABA retains current canvas readiness/fallback ownership;
-  StrictMode layout replay leaves one current listener per bridge event and
-  one legitimate failure notification, no registration-time failure.
+  explicit controlled Canvas layout re-registration leaves one current listener
+  per bridge event and one legitimate failure notification. The StrictMode
+  wrapper remains, but native StrictMode effect replay is not established.
 
 Expected red paths are cleanup/retired callbacks/StrictMode duplicate listeners.
 Root must execute before any production fix. No claim that a native renderer
@@ -36,3 +37,14 @@ Test-only successor gives the controlled EventTarget window the actual Node
 navigator snapshot (fallback only when unavailable); it does not mutate the
 original window/navigator, and existing finally restores the original window.
 No registration, child-import, event or ownership oracle changed; author UNRUN.
+
+Root corrected760 execution:1PASS3FAIL1360.0372ms. Positive current readiness/
+loss/Retry/pending-dock passed. Healthy retirement retained readiness listener;
+captured old-canvas loss changed current global fallback: two valid product
+counterexamples. Third failure was fixture created>=2 prerequisite, NOT proof
+of duplicate listeners under native StrictMode. Retained audits/canvas-lifetime-
+corrected-baseline-3436b3c8dd394db39d8a14bc87004389/test.log.
+The next test-only checkpoint replaces that unproved prerequisite with explicit
+controlled Canvas layout re-registration. It still uses the actual onCreated
+path; this does not claim the renderer/browser naturally re-registers or that
+the mounted custom renderer reproduces browser StrictMode effect semantics.

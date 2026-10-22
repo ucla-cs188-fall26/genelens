@@ -36,9 +36,9 @@ class CanvasTarget extends EventTarget{
 async function mounted(run,{strict=false,pending=false}={}){
  const globalKey='__canvasBridge'+(++serial),host=createMountedNativeHost(),canvases=[],notifications=[],priorWindow=globalThis.window,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT;
  const windowTarget=new EventTarget();windowTarget.navigator=globalThis.navigator??Object.freeze({userAgent:'Node controlled canvas bridge fixture'});windowTarget.addEventListener('biolens-renderer-failed',()=>notifications.push('failed'));globalThis.window=windowTarget;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- let root,current,props={shown:true,sceneKey:'A',workspaceId:'A'},created=0;
+ let root,current,props={shown:true,sceneKey:'A',workspaceId:'A'},created=0,registrationVersion=0;
  const state=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'SIMULATED-canvas-lifecycle',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}}),before=structuredClone(state),presentation=Object.freeze({dockOpen:false,tracksOpen:false});
- function CanvasBoundary(value){const canvas=useRef(null);if(!canvas.current){canvas.current=new CanvasTarget();canvases.push(canvas.current);}useLayoutEffect(()=>{created++;value.onCreated({gl:{domElement:canvas.current}});},[]);return null;}
+ function CanvasBoundary(value){const canvas=useRef(null);if(!canvas.current){canvas.current=new CanvasTarget();canvases.push(canvas.current);}useLayoutEffect(()=>{created++;value.onCreated({gl:{domElement:canvas.current}});},[registrationVersion]);return null;}
  globalThis[globalKey]={native:host.create,CanvasBoundary};
  try{
   // Compile the complete actual scene module, not a manually called hook or a
@@ -69,7 +69,7 @@ async function mounted(run,{strict=false,pending=false}={}){
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(strict?React.createElement(React.StrictMode,null,React.createElement(Bridge)):React.createElement(Bridge)));};await render({});
   const nodes=()=>host.snapshot().children,text=node=>node.children.join(''),button=name=>nodes().find(node=>node.type==='button'&&text(node)===name),loading=()=>nodes().some(node=>node.props.role==='status'&&text(node).includes('Loading interactive 3D view'));
-  await run({render,canvases,notifications,nodes,button,loading,get current(){return current;},get created(){return created;},presentation,state});assert.deepEqual(state,before,'Graphics lifecycle cannot mutate working DNA/source');assert.deepEqual(presentation,{dockOpen:false,tracksOpen:false});
+  await run({render,reregister:async()=>{registrationVersion++;await render({});},canvases,notifications,nodes,button,loading,get current(){return current;},get created(){return created;},presentation,state});assert.deepEqual(state,before,'Graphics lifecycle cannot mutate working DNA/source');assert.deepEqual(presentation,{dockOpen:false,tracksOpen:false});
  }finally{if(root)await act(async()=>root.unmount());delete globalThis[globalKey];if(priorWindow===undefined)delete globalThis.window;else globalThis.window=priorWindow;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}
 }
 
@@ -93,7 +93,8 @@ test('replacement scene readiness and global fallback belong only to its current
  await act(async()=>f.canvases[1].fire('biolens-interaction-ready'));assert.equal(f.loading(),false);await f.render({sceneKey:'A',workspaceId:'A'});assert.equal(f.loading(),true);await act(async()=>lateLoss(new Event('webglcontextlost',{cancelable:true})));assert.equal(f.current.graphicsLost,false,'ABA cannot revive old canvas authority');await act(async()=>f.canvases[2].fire('biolens-interaction-ready'));assert.equal(f.loading(),false);
 }));
 
-test('StrictMode effect replay leaves exactly one current registration for each actual bridge event',()=>mounted(async f=>{
- assert.ok(f.created>=2,'Controlled Canvas effect must really replay');const canvas=f.canvases.at(-1);assert.equal(canvas.count('biolens-interaction-ready'),1);assert.equal(canvas.count('webglcontextlost'),1);assert.equal(f.notifications.length,0);
+test('controlled Canvas layout re-registration in a StrictMode wrapper retires the previous exact registration',()=>mounted(async f=>{
+ const canvas=f.canvases.at(-1),firstCreated=f.created,oldLoss=canvas.callbacks('webglcontextlost')[0];await f.reregister();assert.equal(f.created,firstCreated+1,'Explicit controlled layout re-registration must execute');assert.equal(f.canvases.at(-1),canvas);assert.equal(canvas.count('biolens-interaction-ready'),1);assert.equal(canvas.count('webglcontextlost'),1);assert.equal(f.notifications.length,0);
+ await act(async()=>oldLoss(new Event('webglcontextlost',{cancelable:true})));assert.equal(f.notifications.length,0,'Earlier same-canvas registration has no authority');
  await act(async()=>canvas.fire('biolens-interaction-ready'));assert.equal(f.loading(),false);await act(async()=>canvas.fire('webglcontextlost'));assert.equal(f.notifications.length,1);assert.equal(f.current.graphicsLost,true);
 },{strict:true}));
