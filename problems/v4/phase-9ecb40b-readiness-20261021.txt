@@ -44,3 +44,36 @@ receipts: exact9ecb40b/701176/native1/627sources/17assets/PHASE1other7OFF;
 both jobs exit0/timedOutfalse/owned0/environmentunchanged. No metadata blocker.
 Root independent raw+filteredGit/dependency/runtime/asset audit57018 is live;
 no result or measurement permission inferred. No capture GO has occurred.
+
+Subsequent root independent57018 TERMINAL0 readiness PASS:627 raw+filteredGit
+source pins,17assets,701/176/native1, dependencies/runtime streaming pins,
+11,409,334 accounted bytes; no measurement performed by audit.
+D:/BioLens-Verification-Archive/audits/draft-phase-prepared-audit-659f433c045744c4b4fdc9397d95e410/audit.log
+All three agents explicitly ACKed WAIT/MESSAGE-ONLY; root did no unrelated work
+from ONE GO98658 through its actual terminal. Holds released only afterward.
+
+Original GO98658 TERMINAL1: phase completeness REJECTED, retained/no rerun.
+D:/BioLens-Verification-Archive/audits/draft-phase-go-b4ea0b58306d4b1d8088ecdd45f837cd/capture.log
+Actual nativecase functionalPASS/all40observed; ownedjob exit0,timedOutfalse,
+37.8247044s pluscleanup .00431s,ownedAfterCleanup0/callerTEMPunchanged; root
+finally restored wrapperenv. Runtime render1161attempted/drop161 at original
+1000cap; commit685/trigger876/publication484/worker39. Input drops0/errors[],
+runtimeerrors[], incompletefalse/combinedfalse do NOT make globalphasecomplete.
+Report SHA2569a2cfce25f419c204ab5488b441f173d8807847392d0b6937b91c7c152b7b0bd.
+Independent reviewer read actualreport/phase/terminal and confirms rejection.
+
+Root separately audited retained exact pairs from old267 and new9ec reports:
+D:/BioLens-Verification-Archive/audits/draft-canonical-pairs-fa2515661c754e47bb19884704aa4e96/comparison.log
+EXIT0: all20 canonicalbegin/end pairs eachcapture, all80 native capture/bubble
+pairs eachcapture; exact operation/event/target/trust/keydown timestamp identity,
+window ordering and canonical containment in input verified. No missing/drop
+input row. Global render rejection unchanged; this is exploratory partial evidence.
+FirstStudio canonical19.0ms old vs17.7ms new; firstImmersive .1 vs .4ms. Other
+new canonical .2-.8ms versus old0-.7ms; no substantial cold benefit established.
+FirstStudio input44.8 vs94.8ms and instrumented duration120 vs144ms; Immersive
+input6.4 vs38.4ms/duration64 vs72ms. These distinct instrumented captures cannot
+prove quiet speedup, regression causality or exclusiveCPU; scheduling/GC/device
+state differences are not excluded. All20 pairs retained, no selected samples
+dropped, no cross-capture timestamp arithmetic or nested-span summing.
+Decision: do NOT promote draft serializer experiment. It remains isolated;
+prior negative Node timing evidence retained. No quiet rerun or larger cap.

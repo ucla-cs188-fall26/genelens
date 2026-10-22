@@ -25,3 +25,23 @@ Sameempty/samehub/directowner expected oracles failed, retired-source control
 passed. Fresh D TEMP/TMP restored finally bothruns. Production fix assigned
 separately, not yet verified/integrated. V4.5 remains authored isolated draft;
 it clarifies existing AUT04/06/ownership, not a relaxed gate or automatic retry.
+
+Subsequent fixed candidate615f663: root read complete production/spec diff;
+SAME corrected four assertions byte-unchanged. Actual4PASS486.1011ms, exit0:
+D:/BioLens-Verification-Archive/audits/catalog-reload-fixed-8bfc6728c00344968a93b9160e824da1/test.log
+Independent source reviewer found no blocker. Deliberate submit increments local
+reload intent even sameURL; owner token covers workspace/genome/source/reload,
+committed in layout effect. Catalog/schema publication checks owner+epoch and
+schema latestrequest. No polling, automatic retry, added track or scientific call.
+
+Integrated through40d0592, including requested source-backed V4.5 clarification:
+specs/v4/biolens-ui-followthrough-review-v4.5.txt. Its author-UNRUN wording records
+the historical freeze, superseded for execution scope by this root checkpoint.
+Actual normal full2639PASS0FAIL109894.2545ms, no skipped/cancelled/todo, terminal
+51594 exit0; exact full command via explicit root Python .venv path launcher:
+D:/BioLens-Verification-Archive/audits/catalog-reload-full-1632000f31734c8b9968e53cef73bd54/test.log
+Same directory build.log: default Vite build38.04s EXIT0; source closure versus
+40d0592 for app/shared/server/tests/e2e/package/lock/config is empty (exit0).
+Assets index-wiPMj3qy.js and GenomeScene-CGQ1clq3.js. Fresh D TEMP/TMP restored
+finally. This is not browser/UCSC/transient live service/human acceptance; native
+catalog retry, physical accessibility and broader V4 gates remain separate.
