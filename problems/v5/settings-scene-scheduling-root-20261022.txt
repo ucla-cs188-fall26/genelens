@@ -84,3 +84,27 @@ Native caretPositionFromPoint at actualtextarea center returnedTEXTAREA offset
 network/errors/drop/overflow, synthetic value hash unchanged. This establishes
 only this Chromium DOM capability, not a working App/editor viewport algorithm,
 fullcontext migration, nativeMac, physicalpresentation or latency acceptance.
+
+Profile visibility fix744b678/66e0bcd/3da09bf fully reviewed/integrated:
+actual controller publishes once before AutomaticAnalysis visibility return;
+same parent-owned child skips its duplicate claim, standalone stays compatible.
+No new library load/retry/selection/scientific change. Root nine-file31PASS
+841.5796ms. Reviewed exact AA blob b1870d3→38ffc76 delta (one import/hook and
+read-only parent-publication flag) before refreshing two transcript/primer pins.
+History source/focus/hidden-comparison chain970176a/92e7907/ce4ed78 reviewed:
+historical source identity, explicit owner-scoped focus/return, no hidden replay.
+Root eight-file history/scientific pin cohort26PASS984.7039ms.
+
+Native profile B at3da09bf, ORIGINAL two cases and assertions:
+D:/BioLens-Verification-Archive/audits/v5-profile-settings-native-root-20261022-b
+Root read original report.json:2PASS14.374442s,Studio7.132s,Immersive4.350s,
+retry0,skip/unexpected/flaky0,terminalexit0. Root source remained fixed during run.
+Exact original checkbox focus/visibility, savedpage3 and unmatchedquery restoration,
+selection unchanged on arrival, one deliberate checkbox addition, zero API writes
+and unchanged canonical state/events/revision all pass. Fixture variable rename
+response→value alone follows original strict auth source policy; no guard weakened.
+These controlled-native results do NOT establish all settings families, human
+usability, nativeMac, all100-model permissions, providers/science or latency.
+
+Full28 successor original full selection scheduled after these integrations;
+do not substitute the prior failed full27 as a green full-suite claim.
