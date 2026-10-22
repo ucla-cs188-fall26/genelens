@@ -1,0 +1,26 @@
+IMM02 first combined-location foundation
+
+Current GenomeSearch has one controlled query, IME/keyboard callbacks, actual
+suggestion navigation and query/assembly-qualified outcomes. Current header
+location is separate, lacks strand/domain, and duplicates persistent chrome.
+This slice adds an accessible concise current-location description INSIDE the
+existing form, linked to the SAME Search genome input. It does not replace the
+query with camera coordinates, add another search state, mix command search
+with genomic data, or hide old controls before route/parity acceptance.
+
+App header-only proposal: location object assembly/state.genome, chrom/state.chrom,
+visible center/span from shownView, strand/activeStrand, and explicit reference
+context versus working DNA from state.browsingReference. Displayed interval is
+1-based inclusive (current visible scaffold bounds, not claimed downloaded DNA
+coverage); source label is coordinate domain, not a new biological provenance.
+Do not clamp to an unverified chromosome size or infer loaded coverage.
+
+Preserve Search genome accessible name/current focus selector, query/suggestions,
+IME/Escape/arrow/submit handlers, outcome guards, selected suggestion identity
+and no automatic navigation or field writes. No App undo/editor blocks touched.
+No chrome-budget/minimal-shell/native/human acceptance claimed. Existing IMM02
+is sufficient authority; no specification version increment is warranted.
+
+New baseline test targets actual mounted GenomeSearch native output/handlers and
+actual App JSX bindings. Existing complete search effect/manual-submit fixtures
+remain separate controls; no claim of full App/native rendering.
