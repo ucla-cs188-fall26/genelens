@@ -16,6 +16,7 @@ export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clea
  const backgroundActive=()=>[...tasks].filter(task=>task.permit&&!task.permit.released&&liveKind(task)!=='foreground').length;
  function schedule(){
   if(disposed)return;if(timer!==null)clearTimer(timer);
+  timer=null;if(![...tasks].some(task=>task.waiter&&!task.cancelled))return;
   timer=setTimer(()=>{timer=null;pump();},Math.max(0,(lastStart===null?now():lastStart+spacing)-now(),backoffUntil-now()));
  }
  function removeSubscriber(sub){
@@ -57,7 +58,7 @@ export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clea
   principal.burst=kind==='foreground'?Math.min(burstLimit,principal.burst+1):0;
   active++;lastStart=now();
   const permit={kind,released:false,release(){if(permit.released)return;permit.released=true;if(selected.permit===permit)selected.permit=null;active--;schedule();}};
-  selected.permit=permit;emit({event:'start',kind,waitMs:now()-selected.queuedAt,active});waiter.resolve(permit);schedule();
+  selected.permit=permit;emit({event:'start',kind,waitMs:now()-waiter.queuedAt,demandAgeMs:now()-selected.queuedAt,active});waiter.resolve(permit);schedule();
  }
  function acquire({key,principal,kind,signal}={},run){
   if(disposed)throw Error('Provider broker is disposed.');
@@ -77,7 +78,7 @@ export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clea
     startAttempt(){
      if(disposed||task.cancelled||!task.subscribers.size)return Promise.reject(aborted());
      if(task.waiter||task.permit)return Promise.reject(Error('Provider attempt already waiting or active.'));
-     const promise=new Promise((yes,no)=>{task.waiter={resolve:yes,reject:no};});schedule();return promise;
+     const promise=new Promise((yes,no)=>{task.waiter={resolve:yes,reject:no,queuedAt:now()};});schedule();return promise;
     }};
    Promise.resolve().then(()=>{if(task.cancelled||disposed)throw aborted();task.started=true;return run(context);}).then(value=>finish(task,null,value),error=>finish(task,error));
   }else schedule();

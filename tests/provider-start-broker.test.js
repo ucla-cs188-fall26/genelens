@@ -59,3 +59,8 @@ test('each retry reacquires spacing and backoff without duplicate concurrent att
  const f=await fixture();const read=f.enqueue('retry','a','foreground',async context=>{for(let i=0;i<3;i++){const permit=await context.startAttempt();f.starts.push({at:f.timer.now(),kind:permit.kind});if(i===0)f.broker.deferUntil(f.timer.now()+5000);permit.release();}return 'done';});
  await f.timer.advance(6050);assert.deepEqual(f.starts.map(s=>s.at),[10000,15000,16050]);assert.equal(await read.ready,'done');assert.equal(f.broker.stats().active,0);f.broker.dispose();
 });
+test('retry telemetry separates per-attempt queue wait from original demand age',async()=>{
+ const events=[],f=await fixture({report:event=>events.push(event)});let complete;
+ const read=f.enqueue('retry','a','foreground',async context=>{let permit=await context.startAttempt();await new Promise(resolve=>{complete=resolve;});permit.release();permit=await context.startAttempt();permit.release();return 'done';});
+ await f.timer.advance(20000);complete();await f.timer.advance();assert.equal(await read.ready,'done');const starts=events.filter(event=>event.event==='start');assert.equal(starts.length,2);assert.equal(starts[1].waitMs,0);assert.equal(starts[1].demandAgeMs,20000);f.broker.dispose();
+});
