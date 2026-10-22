@@ -7,7 +7,7 @@ export function useResearchArtifactCatalog({actorId,workspaceId,panelScope,kind,
  const [stored,setStored]=useState(null);
  useLayoutEffect(()=>{owner.current=token;return()=>{if(owner.current===token){owner.current=null;attempt.current=null;}};},[token]);
  async function refresh(){
-  if(readOnly||owner.current!==token)return null;
+  if(owner.current!==token)return null;
   const active={token};attempt.current=active;
   const current=()=>owner.current===token&&attempt.current===active;
   setStored({token,attempt:active,status:'pending',files:[],error:null});
@@ -22,7 +22,7 @@ export function useResearchArtifactCatalog({actorId,workspaceId,panelScope,kind,
   }
  }
  useEffect(()=>{void refresh();},[token]);
- const state=stored?.token===token?stored:{status:readOnly?'disabled':'pending',files:[],error:null};
+ const state=stored?.token===token?stored:{status:'pending',files:[],error:null};
  const retry=()=>{
   if(state.status!=='failed'||owner.current!==token||attempt.current!==state.attempt)return;
   // Consume synchronously, including two clicks before React commits pending.

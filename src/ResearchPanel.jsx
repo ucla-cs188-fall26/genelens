@@ -399,7 +399,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
         <div className="artifact-links">
           {catalog.status==='pending'&&<p role="status">Loading published artifact catalog…</p>}
           {catalog.status==='failed'&&<div role="status"><p>Published artifact catalog unavailable: {catalog.error}</p><button onClick={catalog.retry}>Retry artifact catalog</button></div>}
-          {catalog.status==='disabled'&&<p>Live artifact catalog reads are disabled in historical replay. Saved run outputs remain available below.</p>}
+          {readOnly&&<p>This is the current published artifact catalog, not the catalog captured by this historical run.</p>}
           {catalog.status==='ready'&&!artifacts.length&&<p>No published artifacts are available in this catalog. This is not a count of scientific evidence.</p>}
           {catalog.status==='ready'&&artifacts.length>0&&!files.length&&<p>No published artifacts for this research module. Other modules have catalog entries.</p>}
           {[...new Set(files.map(file=>file.setId||'unversioned'))].map(setId=>{
