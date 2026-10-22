@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {initialState,applyAction,inverseAction} from '../shared/model.js';
+import {createRetainedUndoController} from '../src/retained-undo-controller.js';
+import * as journal from '../src/recovery-journal.js';
+
+async function fixture(run){
+ const previous=globalThis.localStorage,values=new Map();
+ globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index],getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
+ const initial=initialState(),load={id:'load',userId:'actor',revision:1,type:'load',payload:{genome:'custom',chrom:'target',start:0,sequence:'AACCGG',source:'SIMULATED'}},base=applyAction(initial,load);
+ const edit={id:'edit',userId:'actor',revision:2,type:'edit',payload:{start:2,end:3,sequence:'T',transactionId:'group'}};
+ edit.inverse=inverseAction(base,edit);
+ let current={workspaceId:'work',userId:'actor',owner:{},initial,events:[load],revision:1,state:base,isLive:true,canEdit:true};
+ let selectionToken={},release,controller,targetState;const restored=[],accepted=[];
+ const pending=new Promise(resolve=>{release=resolve;});
+ const create=()=>createRetainedUndoController({readCanonical:()=>current,journal,makeId:()=> 'inverse',
+  captureSelectionIntent:()=>selectionToken,isSelectionIntentCurrent:token=>token===selectionToken,
+  restoreTarget:value=>restored.push(value),onTargetState:value=>{targetState=value;},
+  sendUndo:async body=>{await pending;const event={...edit.inverse,id:body.id,userId:'actor',revision:3,undoOf:'edit',retainedUndo:{schema:'biolens-undo-intent/1',request:{revision:body.revision,redo:body.redo,payload:body.payload}}};return {event,workspace:{id:'work',initial,events:[load,edit,event],revision:3,state:applyAction(applyAction(base,edit),event)}};},
+  accept:result=>{accepted.push(result);current={...current,...result.workspace,workspaceId:'work'};}});
+ controller=create();
+ const provide=(strand='+')=>controller.registerUndoTargetProvider(()=>({targetOperationIds:['edit'],transactionId:'group',baselineRevision:1,display:{strand,selection:{start:4,end:5}},journal:{baseSequence:base.sequence,baseRevision:1,source:{genome:base.genome,chrom:base.chrom,start:base.start},operations:[{id:'edit',payload:edit.payload,expectedSequence:base.sequence,nextSequence:applyAction(base,edit).sequence}]}}),{});
+ const ackOriginal=()=>{current={...current,events:[load,edit],revision:2,state:applyAction(base,edit)};};
+ try{await run({provide,ackOriginal,release,restored,accepted,get controller(){return controller;},get targetState(){return targetState;},changeSelection(){selectionToken={};},replaceOwner(){current={...current,owner:{}};},retire(){current=null;},reload(){controller.dispose();controller=create();},get current(){return current;}});}
+ finally{release();controller.dispose();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+}
+
+for(const strand of ['+','-'])test(`${strand}: a newer selection wins; an actual guarded restore action remains available`,async()=>fixture(async f=>{
+ f.provide(strand);f.controller.request();f.ackOriginal();const finishing=f.controller.reconcile();
+ f.changeSelection();f.release();await finishing;
+ assert.equal(f.accepted.length,1,'inverse ACK remains accepted');assert.equal(f.restored.length,0,'late ACK cannot yank current selection');
+ assert.equal(f.targetState?.status,'available');assert.equal(typeof f.targetState.restore,'function','recovery must be actionable, not text-only');
+ assert.equal(f.targetState.restore(),true);assert.deepEqual(f.restored,[{range:{start:4,end:5},strand}]);
+}));
+
+test('reloaded intent has no live token and requires explicit restoration',async()=>fixture(async f=>{
+ f.provide();f.controller.request();f.reload();f.ackOriginal();f.release();await f.controller.reconcile();
+ assert.equal(f.accepted.length,1);assert.equal(f.restored.length,0);
+ assert.equal(f.targetState?.status,'available');assert.equal(f.targetState.restore(),true);assert.equal(f.restored.length,1);
+}));
+
+test('literal restore action and dispatched completion cannot publish across retired owner or ABA',async()=>fixture(async f=>{
+ f.provide();f.controller.request();f.changeSelection();f.ackOriginal();f.release();await f.controller.reconcile();
+ const restore=f.targetState?.restore;assert.equal(typeof restore,'function');
+ f.replaceOwner();assert.equal(restore(),false);assert.equal(f.restored.length,0);
+ f.reload();assert.equal(restore(),false,'a newly mounted same workspace cannot revive a literal old action');
+}));
+
+test('already dispatched inverse remains acknowledged when its presentation owner retires',async()=>fixture(async f=>{
+ f.provide();f.controller.request();f.ackOriginal();const finishing=f.controller.reconcile();f.retire();f.release();
+ const result=await finishing;assert.equal(result.status,'saved','durable inverse must not be resent after owner retirement');
+ assert.equal(f.restored.length,0);assert.equal(journal.list({workspaceId:'work',userId:'actor'}).length,0);
+}));
