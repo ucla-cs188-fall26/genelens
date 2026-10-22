@@ -1,12 +1,26 @@
-import React from 'react';
+import React,{useLayoutEffect,useMemo,useRef,useState} from 'react';
 import Modal from './WorkspaceModal.jsx';
+import {searchWorkspaceCommands,dispatchWorkspaceCommand} from '../shared/workspace-command-registry.js';
 
-export default function CommandPaletteDialog({onClose,onTutorial,onLayout,onSearch,onBrowser,onAnnotations}) {
-  return <Modal title="Command palette" onClose={onClose}><div className="command-list">
-    <button onClick={onTutorial}>Personalized tutorial</button>
-    {['studio','immersive'].map(name=><button key={name} onClick={()=>onLayout(name)}>Switch to {name==='studio'?'Studio':'Immersive'}</button>)}
-    <button onClick={onSearch}>Search genome</button>
-    <button onClick={onBrowser}>Open conventional sequence browser</button>
-    <button onClick={onAnnotations}>Manage annotations</button>
-  </div></Modal>;
+export default function CommandPaletteDialog({onClose,onTutorial,onLayout,onSearch,onBrowser,onAnnotations,context={},handlers={},readContext,readHandlers}) {
+ const [query,setQuery]=useState(''),[active,setActive]=useState(-1),[message,setMessage]=useState('');
+ const legacy=useMemo(()=>Object.fromEntries([['help.tutorial',onTutorial],['layout.studio',onLayout?()=>onLayout('studio'):null],['layout.immersive',onLayout?()=>onLayout('immersive'):null],['view.search',onSearch],['view.dock',onBrowser],['annotations.open',onAnnotations]].filter(([,handler])=>typeof handler==='function')),[onTutorial,onLayout,onSearch,onBrowser,onAnnotations]);
+ const current=useRef(null),items=useRef([]);
+ useLayoutEffect(()=>{const token={context,handlers:{...legacy,...handlers},readContext,readHandlers};current.current=token;return()=>{if(current.current===token)current.current=null;};},[context,handlers,legacy,readContext,readHandlers]);
+ const results=searchWorkspaceCommands(query,context,{...legacy,...handlers}),index=Math.min(active,Math.max(0,results.length-1)),renderedOwner=context.ownerToken;
+ useLayoutEffect(()=>{items.current[index]?.scrollIntoView?.({block:'nearest'});},[index,query]);
+ function invoke(id){const committed=current.current;if(!committed)return;const result=dispatchWorkspaceCommand(id,{expectedOwner:renderedOwner,readContext:()=>committed.readContext?.()||committed.context,readHandlers:()=>({...committed.handlers,...committed.readHandlers?.()})});if(!result.executed)setMessage(result.reason);}
+ return <Modal title="Command palette" onClose={onClose}>
+  <label>Search commands<input autoFocus type="search" value={query} onChange={event=>{setQuery(event.target.value);setActive(-1);setMessage('');}} onKeyDown={event=>{
+   if(event.isComposing||event.nativeEvent?.isComposing||event.keyCode===229)return;
+   if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){event.preventDefault();setActive(value=>!results.length?-1:event.key==='Home'?0:event.key==='End'?results.length-1:value<0?(event.key==='ArrowDown'?0:results.length-1):(Math.min(value,results.length-1)+(event.key==='ArrowDown'?1:-1)+results.length)%results.length);}
+   if(event.key==='Enter'&&results[index<0?0:index]){event.preventDefault();invoke(results[index<0?0:index].id);}
+  }}/></label>
+  <p role="status">{message||`${results.length} matching commands. These are application commands, not genome search results.${results[index]?` Current: ${results[index].label}. ${results[index].disabledReason||''}`:' Enter chooses the first match when none is selected.'}`}</p>
+  <div className="command-list" aria-label="Matching commands" style={{maxHeight:'min(440px,55vh)',overflow:'auto'}}>
+   {results.map((command,i)=><button key={command.id} type="button" aria-label={command.label} ref={node=>{items.current[i]=node;}} aria-disabled={!command.enabled} aria-current={i===index?'true':undefined} style={i===index?{outline:'2px solid var(--studio-accent,#8bd6ff)',outlineOffset:-2}:undefined} onFocus={()=>setActive(i)} onClick={()=>invoke(command.id)}>
+    {command.label}<small style={{display:'block'}}>{command.path}{command.disabledReason?` — ${command.disabledReason}`:''}</small>
+   </button>)}
+  </div>
+ </Modal>;
 }

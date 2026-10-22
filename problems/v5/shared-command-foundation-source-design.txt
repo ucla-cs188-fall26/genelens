@@ -1,0 +1,61 @@
+V5 shared command/palette foundation -- source candidate, NOT feature parity
+Scope: shared/workspace-command-registry.js, CommandPaletteDialog.jsx,
+two new focused tests and this receipt. No App, Studio menu, server, layout,
+capture, scientific configuration or persistence edits. Uncommitted for review.
+
+Adapter contract for root integration
+1. context = {ownerToken,canEdit,readOnly,replaying,commandState}.
+   ownerToken is opaque committed actor/workspace/replay lifetime, NEW on ABA.
+   commandState[id]={enabled,reason,checked}; compute exact source/selection/
+   permission/job availability from existing actual command owners. Edit commands
+   require canEdit===true; absent authority fails closed. Inspection
+   and exports do not inherit edit denial. Missing handler always unavailable.
+2. handlers = {[stableId]: ({command,context})=> existingGuardedCommand()}.
+   Register destinations only when actually wired. Opening a scientific task
+   selects/focuses its existing UI and never calls Run/Apply. Registry itself
+   creates no computation/event/permission/settings state and issues no request.
+3. Optional readContext/readHandlers must read CURRENT COMMITTED refs. Dispatcher
+   rechecks owner and availability at invocation. Server/document command checks
+   remain mandatory. Do not feed render-written refs as authority. A stale UI
+   callback carries its rendered owner and cannot borrow a new owner's token.
+4. Legacy onTutorial/onLayout/onSearch/onBrowser/onAnnotations still resolve the
+   original six callbacks and accessible names. Explicit stable-ID handlers win.
+   Legacy calls lack actor tokens until root wires them: no strengthened actor
+   claim for those six existing routes. No auto-close is introduced; existing
+   root callbacks own destination/close sequencing. Existing Modal stays owner
+   of Escape/trap/return-focus, not reimplemented here.
+5. Setting IDs currently name destinations, not complete field inventory.
+   root must supply real mounted field focus adapter (or leave unavailable).
+   focusTarget:null is honest UNWIRED, not fabricated selector/focus success.
+   Individual 18 optimizer and 3 research IDs derive current source registries;
+   Models/protein task routes are individually indexed. Dynamic collaborator
+   choice still needs actual peer inventory adapter: follow route alone isn't
+   per-peer coverage. Deep controls/exports/active-state enums need enumeration.
+
+Palette ordinary search input + native buttons; no incomplete listbox/menu roles.
+No row is active initially or after query edit. Down chooses first, Up last;
+Home/End choose ends. Outline/accessible status names active row; Enter dispatches
+once and IME bypasses custom behavior. Unavailable buttons remain focusable with
+aria-disabled and readable reason; dispatch enforces it. No fake handlers.
+Scrollable bounded list and active row scrollIntoView are initial mechanics,
+not native 200%-zoom geometry/AT/VoiceOver/keyboard-complete menu certification.
+
+Coverage boundary
+Pure tests pin unique immutable descriptor IDs, exact current tool/project IDs,
+synonyms, missing-handler reason, current permissions, opaque ABA, latest handler
+and no dispatch during search. Mounted tests run actual Palette/hooks/native-host
+adapter with only Modal boundary inert; preserve six props, IME/Enter, zero-result
+navigation safety and stale/unmounted callbacks. Not full App or actual modal
+focus/browser/nativeMac/parity proof. Studio and Immersive wiring remains next.
+
+No claim AC01/02/20/21/25 satisfied. Do NOT hide chrome until actual complete
+inventory/routes, availability and field-focus parity pass. Minimal three-control
+shell and measured <=5% chrome, local-only reset, transient ownership, all v5
+scientific/input/loading/account/share requirements remain independent work.
+V4 was stopped incomplete; no prior full-browser/performance/human gate inherited.
+
+Additional source parity control enumerates actual WorkspaceMenubar onClick
+callback identifiers through AST and requires an explicit registry destination
+for each. This checks inventory coverage, NOT wired equivalent execution, dynamic
+peer list completeness or field-level settings acceptance. Native list scrolling/
+viewport and physical focus visibility remain unproven by mounted host inventory.

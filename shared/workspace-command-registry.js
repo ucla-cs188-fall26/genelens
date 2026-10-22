@@ -1,0 +1,82 @@
+import {tools} from './examples.js';
+import {researchProjects} from './research-examples.js';
+const rows=[
+ ['workspace.new','New DNA workspace','File','new create molecule'],
+ ['workspace.open','Open workspace controls','File','open switch sources collection'],
+ ['workspace.import','Import sequence, tracks or project','File','import fasta bed gff vcf archive'],
+ ['workspace.copy','Create my copy','File','duplicate editable copy'],
+ ['export.workspace','Export workspace','File','archive reproducibility'],
+ ['export.fasta','Export DNA FASTA','File','saved sequence download'],
+ ['export.annotations','Export interval annotations (mapped BED)','File','bed intervals source'],
+ ['export.vcf','Export compatible difference (VCF)','File','variants saved difference'],
+ ['edit.dna','Edit DNA directly','Edit','sequence bases replace insert delete','edit'],
+ ['edit.undo','Undo my last change','Edit','undo transaction','edit'],
+ ['edit.redo','Redo my change','Edit','redo transaction','edit'],
+ ['recovery.open','Review edit conflicts','Edit','recovery pending originals failed saves'],
+ ['edit.advanced','Advanced range editor','Edit','bulk exact sequence range'],
+ ['history.open','History & replay','Edit','versions compare restore'],
+ ['layout.studio','Switch to Studio','View','layout workbench'],
+ ['layout.immersive','Switch to Immersive','View','layout minimal genome'],
+ ['commands.open','Command palette','View','search commands menu'],
+ ['view.search','Search genome','View','find gene chromosome location'],
+ ['layout.arrange','Arrange this layout','View','settings width size reorder'],
+ ['view.frame','Frame opened DNA','View','fit frame zoom locus'],
+ ['view.head-on','Reset to head-on view','View','camera rotation reset'],
+ ['view.properties','Properties panel','View','inspector inspect selection'],
+ ['view.dock','Open conventional sequence browser','View','dock 2d sequence bases base pairs'],
+ ['view.collection','Scene collection','View','workspace sources layers controls'],
+ ['view.reverse','Reverse-complement display','View','strand orientation'],
+ ['view.theme','Toggle theme','View','dark light appearance'],
+ ['view.motion','Toggle reduced motion','View','animation accessibility'],
+ ['view.conventional','Conventional preset','View','presentation dock tracks'],
+ ['layout.reset-immersive','Reset this Immersive arrangement','View','reset local layout'],
+ ['view.features','Accessible feature list','View','features in view evidence records'],
+ ['tracks.open','Evidence source catalog','View','tracks ucsc hub source schema'],
+ ['collaboration.follow','Follow collaborator','View','peer following camera'],
+ ['automatic.open','Automatic local context','Tools','motifs orf transcripts guides primers'],
+ ['design.open','Design / analysis','Tools','optimization scientific tools'],
+ ['models.open','Models','Tools','pretrained train generate training'],
+ ['protein.open','Protein tools','Tools','alphafold blast structures'],
+ ['research.open','Research prototypes','Tools','simulation experiments'],
+ ['annotate.select','Base-snapped range','Annotate','select temporary bases'],
+ ['annotate.pin','Pin between bases','Annotate','boundary note','edit'],
+ ['annotate.highlight','Highlight interval','Annotate','save annotation bases','edit'],
+ ['annotate.text','Anchored text','Annotate','note DNA','edit'],
+ ['annotate.draw','Locus sketch','Annotate','draw on DNA freeform','edit'],
+ ['annotate.view-sketch','View sketch (camera attached)','Annotate','draw on this view','edit'],
+ ['annotations.open','Manage annotations','Annotate','search notes saved records'],
+ ['help.tutorial','Personalized tutorial','Help','learn goals beginner guide'],
+ ['help.hints','Navigation and editing hints','Help','shortcuts controls help'],
+ ['account.open','Account','Account','sign in out switch guest'],
+ ['share.open','Share workspace','Account','invite permissions viewer editor'],
+ ['activity.open','Activity','Tools','jobs running completed monitoring recovery'],
+ ['models.pretrained','Use pretrained model','Tools','chat no training'],
+ ['models.train','Train model','Tools','supervised fine tuning dataset'],
+ ['models.generate','Generate candidate','Tools','inverse design unapplied sequence'],
+ ['protein.existing','Existing structure','Tools','uniprot coordinates retrieval'],
+ ['protein.similarity','Protein similarity search','Tools','blast alignment'],
+ ['protein.predict','New structure prediction','Tools','af3 alphafold provider'],
+];
+const settings=[['navigation','Navigation profile','trackpad mouse wheel direction'],['layers','Evidence layers','enabled visible aggregated pinned'],['motifs','Motif settings','collection threshold background jaspar'],['orfs','ORF settings','genetic code frames strands'],['guides','Guide settings','pam nuclease target'],['primers','Primer settings','template length'],['transcript','Transcript preference','isoform source genetic code'],['appearance','Appearance settings','theme motion'],['layout','Layout settings','width dock arrangement']];
+function descriptor([id,label,category,keywords,permission=null]){
+ return Object.freeze({id,label,category,path:`${category} > ${label}`,keywords:Object.freeze(keywords.split(' ')),permission,scope:permission==='edit'?'Current working construct':'Current workspace / local presentation',sideEffect:'delegated-existing-command',destination:id,focusTarget:null,shortcut:id==='commands.open'?'Mod+K':null});
+}
+export const workspaceCommands=Object.freeze([...rows.map(descriptor),...tools.map(([id,label])=>descriptor([`design.${id}`,label,'Tools',`design optimize ${id}`])),...researchProjects.map(([id,label])=>descriptor([`research.${id}`,label,'Tools',`research simulation ${id}`])),...settings.map(([id,label,keywords])=>descriptor([`settings.${id}`,label,'Settings',keywords]))]);
+const byId=new Map(workspaceCommands.map(command=>[command.id,command]));
+export function resolveWorkspaceCommand(id,context={},handlers={}){
+ const command=byId.get(id);if(!command)return null;const declared=context.commandState?.[id];
+ const reason=command.permission==='edit'&&(context.canEdit!==true||context.readOnly||context.replaying)?'Editing authority is unavailable or this construct is read-only. Return to live editing or create an editable copy.':declared?.enabled===false?(declared.reason||'This command is unavailable in the current context.'):typeof handlers[id]!=='function'?'This destination is not connected in this presentation yet.':null;
+ return {...command,enabled:reason===null,disabledReason:reason,checked:declared?.checked??null};
+}
+export function searchWorkspaceCommands(query='',context={},handlers={}){
+ const words=String(query).slice(0,256).toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+ return workspaceCommands.filter(command=>{const haystack=[command.label,command.path,...command.keywords].join(' ').toLocaleLowerCase();return words.every(word=>haystack.includes(word));}).map(command=>resolveWorkspaceCommand(command.id,context,handlers));
+}
+// Readers MUST expose committed state. UI captures an opaque owner, not a
+// workspace string; returning to the same account/workspace must mint a token.
+export function dispatchWorkspaceCommand(id,{readContext,readHandlers,expectedOwner}={}){
+ const context=readContext?.()||{},handlers=readHandlers?.()||{};
+ if(expectedOwner!==undefined&&context.ownerToken!==expectedOwner)return {executed:false,reason:'The command belongs to a retired workspace or account.'};
+ const command=resolveWorkspaceCommand(id,context,handlers);if(!command?.enabled)return {executed:false,reason:command?.disabledReason||'Unknown workspace command.'};
+ return {executed:true,value:handlers[id]({command,context})};
+}
