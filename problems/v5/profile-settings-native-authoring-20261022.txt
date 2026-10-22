@@ -1,0 +1,33 @@
+Exact profile native source checkpoint — 2026-10-22
+
+Base5d2d765 includes reviewed strict progressive-wire browser fixture migration.
+New e2e/v5-profile-settings-arrival.spec.js contributes EXACTLY2 cases, one each
+Studio/Immersive. No configuration, deadlines, retries or existing cases change.
+Author has NOT executed browser/build/discovery/server or fetched new data.
+
+Actual App/palette/settings provider and original JASPAR checkbox run in browser.
+Node expected rows are derived from the shipped compressed catalog with pinned
+SHA/byte count and actual parser; browser independently uses its real loader.
+Only initial local layout/paused-analysis/selected-profile preferences are seeded,
+matching existing native fixtures. Query/page transitions are native interactions,
+never injected state or rewritten to hunt a destination. SIMULATED custom DNA
+and API receipts are explicitly labeled; no biological validation claim.
+
+Case sequence: exact static query destination; verified1019 rows/40 visible;
+native Next twice; capture exact original page3 row labels; exact matrix75 arrival
+focuses one actual SHA/ID checkbox and leaves selection unchanged; new query
+destination retires request and restores exact page3; native unmatched query;
+repeat exact arrival preserves that text; retire restores zero rows and text;
+arrive again and explicitly click original checkbox to append only that matrix.
+Paused preference stays true. All non-GET API requests are bounded/recorded and
+must be zero; undeclared GETs and page errors fail with bounded overflow flags.
+Declared API reads use the merged fulfillEvidenceFixture helper (strict wire if
+a progressive track were declared; this custom-DNA case declares no track read).
+Immutable canonical DNA/source/initial/events/revision are checked at completion.
+
+Limitations: native results pending root review/run. No target-owner ABA is
+fabricated here; source/actor/layout retirement has actual-App-hook controlled
+tests but remains a distinct native gate. Unsupported-width rows are not present
+in the shipped library and are not invented for browser success. No100-profile
+native permission claim, full26-family parity, latency/physical-input/human proof,
+provider/scientific run or durable server-save acceptance.
