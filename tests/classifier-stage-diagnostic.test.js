@@ -43,6 +43,9 @@ test('opt-in timeout reports only last verified stage after exact owned cleanup,
  const rejected=assert.rejects(task,/Classifier inference timeout\..*Diagnostic last verified stage: stdin-end/).then(()=>{settled=true;});
  f.child.stderr.emit('data',line('startup',0)+line('stdin-begin',1)+line('stdin-end',2));
  const inference=[...f.timers.values()].find(timer=>timer.ms===30000);assert.ok(inference);inference.fn();await tick();assert.equal(settled,false);assert.deepEqual(f.stops,[f.child]);assert.ok([...f.timers.values()].some(timer=>timer.ms===5000));
+ // Cleanup has its own deadline: a later valid diagnostic must not change the
+ // stage snapshot attributed to the already-fired inference timeout.
+ f.child.stderr.emit('data',line('import-numeric-begin',3));
  f.exit();await rejected;assert.equal(f.timers.size,0);assert.equal(f.spawns[0][2].env.BIOLENS_CLASSIFIER_STAGE_DIAGNOSTIC,'1');
 });
 
