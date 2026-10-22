@@ -7,6 +7,9 @@ import React,{act,useState} from 'react';
 import {createRoot,extend} from '@react-three/fiber';
 import {transform} from 'esbuild';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
+const overflowFile=new URL('../src/SceneOverflowChoice.jsx',import.meta.url);
+const overflowSource=(await readFile(overflowFile,'utf8')).replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,overflowFile).href:pathToFileURL(require.resolve(specifier)).href)}`);
+const actualOverflowURL='data:text/javascript;base64,'+Buffer.from((await transform(overflowSource,{loader:'jsx',format:'esm'})).code).toString('base64');
 const cards=[];
 // The browser portal and unrelated renderer leaves are isolated. Both producer
 // and card execute their production bodies and hooks in the mounted Fiber tree.
@@ -16,7 +19,8 @@ async function load(file,extra=''){
   .replace("import Line from './StableLine.jsx';",'const Line=()=>null;')
   .replace("import AtlasGeneBands from './AtlasGeneBands.jsx';",'const AtlasGeneBands=()=>null;')
   .replace("import {useAtlasGenes} from './use-atlas-genes.js';",'const useAtlasGenes=()=>({});')
-  .replace(/from "([^"\n]+)"|from '([^'\n]+)'/g,(_,double,single)=>{const path=double||single;return `from ${JSON.stringify(path.startsWith('.')?new URL('../src/'+path,import.meta.url).href:pathToFileURL(require.resolve(path)).href)}`;});
+  .replace("import OverflowChoice from './SceneOverflowChoice.jsx';",`import OverflowChoice from ${JSON.stringify(actualOverflowURL)};`)
+  .replace(/from "([^"\n]+)"|from '([^'\n]+)'/g,(_,double,single)=>{const path=double||single;return `from ${JSON.stringify(path.startsWith('data:')?path:path.startsWith('.')?new URL('../src/'+path,import.meta.url).href:pathToFileURL(require.resolve(path)).href)}`;});
  const {code}=await transform(source+'\n'+extra,{loader:'jsx',format:'esm'});
  return import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 }

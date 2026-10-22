@@ -8,10 +8,14 @@ import {createRoot} from '@react-three/fiber';
 import {transform} from 'esbuild';
 import {savedAnnotationCard} from '../src/saved-annotation-card.js';
 const require=createRequire(import.meta.url);
+const overflowFile=new URL('../src/SceneOverflowChoice.jsx',import.meta.url);
+const overflowSource=(await readFile(overflowFile,'utf8')).replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,overflowFile).href:pathToFileURL(require.resolve(specifier)).href)}`);
+const actualOverflowURL='data:text/javascript;base64,'+Buffer.from((await transform(overflowSource,{loader:'jsx',format:'esm'})).code).toString('base64');
 let source=await readFile(new URL('../src/SceneAnnotations.jsx',import.meta.url),'utf8');
 source=source.replace("import Line from './StableLine.jsx';",'const Line=()=>null;')
+ .replace("import OverflowChoice from './SceneOverflowChoice.jsx';",`import OverflowChoice from ${JSON.stringify(actualOverflowURL)};`)
  .replace('import { useFrame, useThree } from "@react-three/fiber";','import {useThree} from "@react-three/fiber"; let frame; const useFrame=callback=>{frame=callback;}; export function drawCard(){frame();}')
- .replace(/from "([^"\n]+)"|from '([^'\n]+)'/g,(_,a,b)=>{const name=a||b;return `from ${JSON.stringify(name.startsWith('.')?new URL('../src/'+name,import.meta.url).href:pathToFileURL(require.resolve(name)).href)}`;});
+ .replace(/from "([^"\n]+)"|from '([^'\n]+)'/g,(_,a,b)=>{const name=a||b;return `from ${JSON.stringify(name.startsWith('data:')?name:name.startsWith('.')?new URL('../src/'+name,import.meta.url).href:pathToFileURL(require.resolve(name)).href)}`;});
 const {code}=await transform(source,{loader:'jsx',format:'esm'});
 const {SceneRecordCard,drawCard}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 function nodes(node){if(Array.isArray(node))return node.flatMap(nodes);if(!node||typeof node!=='object')return [];return [node,...nodes(node.props?.children)];}
