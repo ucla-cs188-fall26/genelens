@@ -1,0 +1,35 @@
+Transcript native framing failure -- retained original evidence,22 October2026
+
+Exact application/test checkpoint3b8ea94060ef62acd62fbcc11939202ea8b64f93.
+Capture transcript-context2-3b8ea94-v2; profiletranscript-context2-v2 selects
+whole original exon file,2 cases,full713cases181files. PlanSHA256:
+469ee817f113fa092eab8bc2024a114e79946a009eafd62c4d47e9e63b16721f
+Root original GO96411 TERMINAL1:0PASS2FAIL,71333.892ms,retry0/skipflaky0.
+All3 agents explicitly WAIT-only; root quiet until original handle terminal.
+
+Final independent audit integrityPASS2937sources17assets/two singleattempts/
+all trace CRCs/recordedcleanup, functionalfalse/launcherfalse,exit1:
+D:/BioLens-Verification-Archive/audits/transcript-current-final-audit-d4933968bc754292828816da7cba9d3c/audit.json
+Actual reportSHA256 independently decoded by reviewer:
+3c48e7428667508df88f6ad9aaf1422aea2ce7c58b3e0aafc2c88358b7f09d32
+D:/BioLens-Verification-Archive/captures/transcript-context2-3b8ea94-v2/report.json
+
+Both cases pass original2D/source/ordinary/Ctrl model assertions, current model
+fallback, page2 original29 parts, exact129th source segment612..614 and ordinary
+nozoom. Final Ctrl chooser selects exactpart and increases selectioncount by1,
+but center/span remain357/616.8 instead of613/24; original20s poll fails.
+Final line97 completed-state/DNA/track/errors/scientific reassertions NOTreached.
+Both initial/short attachments use external fallback; panelnull/names0/parts0.
+Therefore no native in-scene coordinated-panel rectangle/contrast pass exists.
+Short canvas900x76.71875; truthful2models/256of258 counts. Root viewed failed
+Studio screenshot; a short-viewport fallback is not human-usability acceptance.
+
+Author+reviewer actual trace read refutes premature End-commit hypothesis:
+Studio CtrlEnter17528.322..17606.152,selectionPOST17577.189; Immersive
+CtrlEnter50021.568,selectionPOST50066.043. Trace records no delivered DOM
+keydown modifiers, so product modifier cause remains unproven.
+
+Root reviewed/integrated passive observer1171b1f, independently source-reviewed:
+same gesture/assertions,exact chooser only,bounded200 rows,finallyattachment,
+no input/state/style injection. Separately named future capture is diagnostic,
+not an unchanged functional retry,strictlatency or scientific acceptance.
