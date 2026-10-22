@@ -37,3 +37,8 @@ test('work API preserves original invalid-input errors and has no invalid-quantu
  const scanner=module.createMotifScanner();assert.equal(typeof scanner.scanWork,'function');for(const workQuantum of [0,-1,1.5,2049])assert.throws(()=>drain(scanner.scanWork('ACGT',options,{workQuantum})),/quantum|work/i);
  for(const [sequence,config]of [['invalid!',options],['ACGT',{...options,cap:0}],['ACGT',{...options,background:{A:0,C:0,G:0,T:1}}]]){let expected;try{createOriginalMotifScanner().scan(sequence,config);}catch(error){expected=error;}assert.ok(expected);assert.throws(()=>drain(scanner.scanWork(sequence,config,{workQuantum:7})),{name:expected.name,message:expected.message});}
 });
+
+test('alternating synchronous/work edits retain exact literal original results and incremental accounting',()=>{
+ const scanner=module.createMotifScanner(),oracle=createOriginalMotifScanner();let sequence='ACGTNNACG'.repeat(10),seed=41;
+ for(let index=0;index<40;index++){seed=(seed*1664525+1013904223)>>>0;const start=seed%(sequence.length+1),insert=['A','NG',''][index%3];sequence=sequence.slice(0,start)+insert+sequence.slice(start+index%3);const config={...options,cap:index%4===0?1:4},actual=index%2?scanner.scan(sequence,config):drain(scanner.scanWork(sequence,config,{workQuantum:7})).result;assert.deepEqual(actual,oracle.scan(sequence,config));}
+});
