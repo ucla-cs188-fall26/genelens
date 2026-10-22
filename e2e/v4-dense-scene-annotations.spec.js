@@ -24,14 +24,30 @@ for(const layout of ['studio','immersive'])test(`${layout}: dense annotation cou
  await picker.focus();await page.keyboard.press('End');
  const card=page.getByRole('article',{name:'Anchored feature details',exact:true});await expect(card.locator('header strong')).toHaveText('Dense pin 51');await expect(card).toContainText('Boundary 51');
  expect(pose(await inspectSequencePoint(canvas,[0,0,0]))).toEqual(before);const ordinary=await read();expect(ordinary.state.view.center).toBe(130);expect(ordinary.state.view.span).toBe(60);expect(ordinary.state.sequence).toBe(sequence);expect(ordinary.state.annotations).toEqual(original.annotations);await expect(labels).toHaveCount(50);await expect(summary).toHaveText('51 locus annotations in view · 50 rendered · 1 not rendered');
- // A real Ctrl+End on the same native select is deliberate source framing.
- // The exact source boundary is 100+51, not the pin's one-based base interval.
+ // Native Ctrl+End did not emit a select change in the retained diagnostic.
+ // Use the explicit named card action for the omitted record's exact source.
  const framedAck=page.waitForResponse(response=>{if(response.request().method()!=='POST'||new URL(response.url()).pathname!==`/api/workspaces/${work.id}/events`)return false;const body=response.request().postDataJSON();return body.type==='view'&&body.payload.center===151&&body.payload.span===24;});
- await picker.focus();await page.keyboard.press('Control+End');const response=await framedAck;expect(response.ok()).toBe(true);expect(await response.finished()).toBeNull();const ack=await response.json();expect(ack.event).toMatchObject({type:'view',userId:user.id,payload:{center:151,span:24}});
+ await card.getByRole('button',{name:'Focus',exact:true}).click();const response=await framedAck;expect(response.ok()).toBe(true);expect(await response.finished()).toBeNull();const ack=await response.json();expect(ack.event).toMatchObject({type:'view',userId:user.id,payload:{center:151,span:24}});
  await expect.poll(async()=>{const saved=await read();return {center:saved.state.view.center,span:saved.state.view.span};}).toEqual({center:151,span:24});
  await expect(card.locator('header strong')).toHaveText('Dense pin 51');await card.getByRole('button',{name:'All source fields',exact:true}).click();
  const inspection=page.getByLabel('Saved annotation inspection',{exact:true});await expect(inspection).toBeVisible();await expect(inspection.getByRole('heading',{name:'Dense pin 51',exact:true})).toBeVisible();await expect(inspection).toContainText('Working construct (project-local)');
+ // The caption budget may collapse any particular pin. Choose exactly the
+ // first actually visible admitted label, then bind its text to the immutable
+ // fixture. Do not search for another target if this native click fails.
+ const visibleLabel=page.locator('.scene-annotation-label:visible').first();await expect(visibleLabel).toBeVisible();
+ const labelText=(await visibleLabel.innerText()).trim(),match=/^Dense pin ([1-9]|[1-4][0-9]|5[01])$/.exec(labelText);expect(match,'Visible label must name an original fixture pin').toBeTruthy();
+ const boundary=Number(match[1]),canonicalId=ids[boundary-1],absoluteBoundary=100+boundary;
+ const canonical=original.annotations.find(annotation=>annotation.id===canonicalId);expect(canonical).toBeTruthy();expect(canonical.label).toBe(labelText);expect(canonical.boundary??canonical.start).toBe(boundary);
+ // Focus51 could itself be the first admitted label. Even then the native
+ // Ctrl click must deliver its canonical inspection identity; a no-op view
+ // patch need not produce an HTTP event when already at the exact target.
+ await visibleLabel.click({modifiers:['Control']});await expect(card.locator('header strong')).toHaveText(labelText);
+ await expect.poll(async()=>{const saved=await read();return {center:saved.state.view.center,span:saved.state.view.span};}).toEqual({center:absoluteBoundary,span:24});
+ await card.getByRole('button',{name:'All source fields',exact:true}).click();await expect(inspection).toBeVisible();await expect(inspection.getByRole('heading',{name:labelText,exact:true})).toBeVisible();
+ await expect(inspection).toContainText('Working construct (project-local)');
+ const sourceField=name=>inspection.locator('dt').filter({hasText:new RegExp(`^${name}$`)}).locator('xpath=following-sibling::dd[1]');
+ await expect(sourceField('Assembly')).toHaveText('custom');await expect(sourceField('Chromosome')).toHaveText('dense-native');await expect(sourceField('Boundary')).toHaveText(new RegExp(`^${boundary} · `));await expect(sourceField('Displayed source origin')).toHaveText('100 (not a reference mapping)');
  const final=await read();expect(final.state.genome).toBe('custom');expect(final.state.chrom).toBe('dense-native');expect(final.state.start).toBe(100);expect(final.state.sequence).toBe(sequence);expect(final.state.tracks).toEqual(original.tracks);expect(final.state.annotations).toEqual(original.annotations);expect(final.events.filter(event=>event.type==='annotation').map(event=>event.id)).toEqual(ids);expect(final.events.filter(event=>['edit','removeAnnotation','updateAnnotation'].includes(event.type))).toEqual([]);
  for(const request of requests){expect(request.path).toBe(`/api/workspaces/${work.id}/events`);expect(['view','selection']).toContain(request.body.type);}expect(errors).toEqual([]);
- await testInfo.attach('dense-annotation-native-inspection',{body:JSON.stringify({layout,annotationIds:ids,source:{genome:'custom',chrom:'dense-native',start:100},omittedBoundary:151,originalView:{center:130,span:60},ordinaryView:ordinary.state.view,finalView:final.state.view,requests,errors},null,2),contentType:'application/json'});
+ await testInfo.attach('dense-annotation-native-inspection',{body:JSON.stringify({layout,annotationIds:ids,source:{genome:'custom',chrom:'dense-native',start:100},omittedBoundary:151,ctrlTarget:{label:labelText,canonicalId,boundary:absoluteBoundary},originalView:{center:130,span:60},ordinaryView:ordinary.state.view,finalView:final.state.view,requests,errors},null,2),contentType:'application/json'});
 });

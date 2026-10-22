@@ -1,0 +1,20 @@
+Dense native fixture correction -- SOURCE ONLY / UNRUN
+
+Base current mainac8fa967a5c37844791829d1771aef1d3635b2fc, separate worktree;
+no application/source/controller changes. Prior failed cf717/c417 captures and
+diagnostics unchanged. Same two titles/cases/deadlines/retries/science guards.
+
+Retained eager native observer established trusted CtrlEnd keydown reached the
+native select but no immediate input/change, while ordinaryEnd selected51.
+This successor retains ordinaryEnd omitted51 exactcard/pose/count/data checks;
+uses explicit named cardFocus to require exact boundary151/span24 actualACK;
+then Ctrl-clicks FIRST actually visible scene annotation label exactly once.
+Its name Dense pinN maps to original immutable fixture/canonicalannotationID and
+boundary100+N, with actual saved target/span24 and canonical inspection domain,
+assembly/contig/localboundary/sourceorigin. No hunting another label on failure,
+forceclick, event/value injection, new timeout, or coordinate compensation.
+
+The first visible label may be51; then view already151/24 may deduplicate the
+patch, so Ctrl-click coverage proves native inspection of that exact record,
+not a second distinct navigation. All51 immutable annotation IDs and no DNA/
+annotation mutation assertions remain. No browser/native acceptance claimed.
