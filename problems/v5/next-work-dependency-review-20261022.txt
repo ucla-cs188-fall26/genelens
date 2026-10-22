@@ -1,0 +1,136 @@
+V5 next-work / ownership dependency review, 2026-10-22 (source-only)
+Reviewed ROOT SNAPSHOT be73d4c, original specs/v5/biolens-experience-spec-v5.txt,
+queued shared reader78a29a2 and wire comparator0a927fb. This records that exact
+snapshot, not an assertion about later moving root HEAD. No runtime/product edit.
+No candidate history rebased, overwritten or integrated by this reviewer.
+
+Current evidence boundary
+be73d4c records profile-native successor2PASS14.374442s (controlled API/nativeApp),
+history source/focus/hidden replay controls and source-pin review. Full27 remains
+3529PASS1FAIL81921.3226ms; the sole strict fixture variable shape was corrected,
+but FULL28 was only scheduled in this snapshot. Do not call root full-green from
+focused26/31checks, buildPASS or native2PASS. Earlier failed full26/27 stay retained.
+Root's native reference strictwire2PASS30.409s and canonical internal scheduler
+38PASS are scoped evidence, not liveprovider/strictlatency/Mac/human acceptance.
+
+Implemented in be73d4c (not blanket completion)
+Reference source/actor/session store, interval reuse/arrival/exact-base authority,
+viewport/halo/flank acquisition and source-intent independence are present.
+Progressive server+wire/client initial-root/terminal paths and zero-row partial
+merger are integrated; legacy JSON/document contracts retained. Canonical genes
+and chosen evidence roots/completion have finite internal classes and bounded
+per-share aging. No arbitrary query account/priority trust was added.
+Settings exact-profile parent publication, history explicit focus/source identity,
+hidden history replay demand gate and minimal shell have focused/source/native
+evidence recorded. Do not reopen those fixed counterexamples as unimplemented.
+Original EDIT11 whole-sequence Select All has focused ownership/clipboard review;
+its receipt explicitly leaves cross-window word/line/document behavior OPEN.
+
+Queued, NOT in reviewed be73d4c
+ Shared reader:5f2c7fb/bbdf835/fa6f8e2/e5f8291/1a09def/78a29a2, actual40focusedPASS.
+  src/evidence-shared-reader.js, src/useEvidenceTracks.js, associated tests/receipt.
+  Canonical aliases share within current effect; all UI IDs/intents retained;
+  last release abort/current ABA. NOT aggregate reader/payload budget or global
+  cross-hook lifetime. Do not promote its standalone controls to root-full proof.
+ Comparator:45685f5/0a927fb, actual76focusedPASS.
+  shared/evidence-wire-equality.js, shared/evidence-progress-wire.js, equality
+  tests/receipts. Removes canonical subtree scratch; no fingerprint/ID/schema/
+  limit changes. Needs root fullsource review/integration, not another rewrite.
+ Design-only receipts:1900e18(selected grants),ce0eb92(aggregate pools),b7d244b
+  (pre-refactor scratch critique),1802cc0(cooperative workers). None are product.
+
+Priority / separable work lanes toward the ORIGINAL full goal
+
+R ROOT integration / verification lane (first dependency, parent-owned)
+ Finish queued source reviews and atomic integration; reconcile only actual
+ fixture binding/pin changes after complete productiondiff review. Run unchanged
+ full selection/build and scoped native controls from exact frozen closure.
+ Files:rootApp/pin cohorts, global test adapters, current checkpoint receipts.
+ Do NOT mix new editor/worker/product changes while that closure is being tested.
+ Shared/comparator author commits stay frozen until root selects exact net.
+ Original performance gates require a later current-source capture under exact
+ workload/limits/no discarded first samples/quiet holds. It is an executable
+ verification obligation, not external storage blocked now, and not fixed merely
+ by these source optimizations. Retained older failed gates remain failures.
+
+S LOAD17 scientific work slicing (substantial independent source lane)
+ Confirmed sourcegap: automatic-analysis.worker.js synchronously runs entire
+ analysis; latest-only-controller suppresses stale output but waits active old
+ compute. Relevant loops:motif-statistics denseDP; motif-scanner scoring/report;
+ primer nestedpairs and transcript perbase/interval mapping. Sourceplan1802cc0.
+ Proposed owner:this scientific reviewer, root approval required before product.
+ First exact files:shared/motif-statistics.js +new focused core/generator tests;
+ no App, wire, evidence hook, profilecatalog or source-pin edits initially.
+ Shared sync/async deterministic core preserves floating arithmetic/order and
+ independent motif score oracles. Real macrotask cancellation ACK integration
+ later touches src/automatic-analysis.worker.js, shared/latest-only-controller.js
+ and src/AutomaticAnalysis.jsx; coordinate latter with ROOT/profile owner because
+ be73d4c just changed parent publication/pins there. Current layer caches cannot
+ commit partial obsolete arrays/history. No threshold/outputcap/DPbudget change.
+ Import/VCF native workers ALREADY terminate owned workers on abort/last release;
+ do not invent missing cancellation there. Main-thread noWorker parser/hash
+ fallback and other analysis layers remain later exact-result slices.
+
+E EDIT11 native word/line/document editing (independent UI correctness lane)
+ be73d4c InlineSequenceEditor still renders sequence.slice(windowStart,+200).
+ editor-select-all-verification explicitly leaves cross-window commands open;
+ existing native textarea probe proves DOM viewport behavior ONLY, not App bridge.
+ Proposed owner:UI/editor author. First actualmounted/native baselines with real
+ 200-boundary selection, both strands, composition, word deletion/navigation,
+ Shift selection and document endpoints; use actual safe bulk-review pipeline
+ rather than pretending DOM200 equals full scope. Files:src/InlineSequenceEditor,
+ shared/editor-window, shared/native-editor-selection, focused editor tests.
+ Avoid unrelated App/model/history or scientific thresholds. Existing undo/draft
+ owner/journal/SelectAll invariants remain. Do not claim mounted events establish
+ nativeMac/OS clipboard/VoiceOver. This can proceed while S touches motif core.
+
+L LOAD04/13 aggregate evidence accounting (depends queued comparator review)
+ source-confirmed holes:32MiB dormantcache diagnostics do NOT include activePages,
+ cancelled retained rows, multiple reader buffers/privatepages or scratch. Shared
+ alias candidate removes duplicate compatible streams but has no numerical pool.
+ Proposed owner:this loading reviewer after queued source root approval.
+ Files:new explicitactor/session resource ledger/admission helper +shared-reader
+ tests; later src/useEvidenceTracks/use-resource-snapshot integration. Conflicts
+ with queued sharedreader hook until that net is integrated; do NOT edit in place.
+ Root must choose accounting units/defaults after reviewing comparator/key-slot
+ accounting. This is a design decision, not genuine external blocker. Tests can
+ expose actual held-many-source allocations and alias lastrelease first. Preserve
+ every enabled intent; explicit waiting/resource refusal, no hidden sourcecount
+ cap, silent rowslice or falseempty. Formula must not masquerade as heap bound.
+
+P LOAD06 directional prefetch (separable implementation lead, not yet approved)
+ useReferenceViewport currently acquires purpose visible-sequence only; store
+ supports prefetch and server has trusted finite prefetch class. No directional
+ settled-ready speculative owner is installed in this reviewed hook.
+ Proposed new loading owner or reviewer after L ownership coordination. Files:
+ separate pure directional intent planner +focused tests first, then optional
+ use-reference-viewport bridge; no App/settings/science edits initially.
+ Root approval needed for exact spare-byte/request policy. Tests:never before
+ ready, reverse/locus/auth/source/version/foreground cancel, contigbounds,
+ containment reuse, genuineN preserved and no camera/current intent reset.
+ Do not adopt existing evidence pan margins as proof of sequence prefetch.
+
+D LOAD03 selected/pinned dependency authority (source decision before product)
+ Canonical session/membership does not prove arbitrary /trackid selected. Saved
+ selection lacks exacttrack/provider identity; pin snapshot is bounded JSON not
+ verified provider row. Source alternatives1900e18 remain proposals.
+ ROOT owns authority/transport choice; scientific reviewer can then author exact
+ purevalidator negatives, server owner wires canonical permission reads. No crypto,
+ publicpriority endpoint, document mutation or new grantstore until reviewed.
+ Candidate grant scope is exact verified original record/source/window/session;
+ existing viewer local inspection cannot be forced into durable selection writes.
+ Minimal geneP2 does NOT close selectedconservation/transcriptflank promotion.
+
+Acceptance / external gates and honest stop conditions
+ LOAD10 end-to-end instrumentation/coldwarm/tenlocus/currenthardware and strict
+ numerical gates remain required; scheduler tests/native mockAPI are not substitutes.
+ AC02/AC25 every command/control ownership inventory is percontrol, not module
+ aggregate. Controlled settings2pass does not certify all settings families.
+ NativeMac Safari+Chrome trackpad/mouse/IME/browserzoom/VoiceOver and moderated
+ newcomer/domain-expert tasks require actual platform/people coordination. No
+ synthetic pilot fixture, screenshot or written protocol closes those outcomes.
+ Provider-specific availability/rights/scientific external validation require
+ their actual evidence. Do not change source scientificeligibility to get green.
+ Root can keep S and E disjoint while queued R/L dependencies settle; there is
+ concrete original-scope implementation work, NOT a goal-wide external impasse.
+ No new wrappers, renamed spec version or threshold changes are recommended.
