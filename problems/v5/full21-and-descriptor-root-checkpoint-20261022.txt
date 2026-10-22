@@ -1,0 +1,30 @@
+Root integration checkpoint — 2026-10-22
+
+Original full test run at b7cd3b3 is terminal, not a continuing wait.
+Evidence directory:
+D:/BioLens-Verification-Archive/audits/v5-twentyfirst-integration-units-9a020aa944f64e06aa77752a156f7589
+Original selection: node --test tests/*.test.js through the existing verification
+wrapper, explicit repository Python, fresh external temporary directory.
+3291 PASS / 2 FAIL / 0 skipped / 0 cancelled; duration 79328.9752 ms;
+wrapper exit 1. Original failure evidence is retained unchanged.
+
+Failures requiring review, not waived:
+tests/inline-readonly-keyboard-mounted.test.js:44 expected zero undo callbacks
+while actual callbacks were undo and redo in saving/retained-failure states.
+tests/undo-owner-handlers.test.js failed a top-level assertion.
+The undo reviewer is investigating both against the retained-intent contract;
+neither is classified as merely a fixture mismatch without source review.
+
+Subsequent pure edit descriptor integration:
+Reviewed candidate e0ac16e, ca93e1b, 885dd4f, 845f401 integrated as
+24e60b9, 50996f7, dd25cac, 6c7cef5 respectively.
+Root exact command: node --test tests/edit-operation-descriptor.test.js
+8 PASS / 0 FAIL / 0 skipped / 0 cancelled; 138.7772 ms; exit 0.
+This proves only the pure descriptor contract, not editor publication, native
+feedback, canonical ACK status, scene preview, or full V5 acceptance.
+
+UI reviewer reactivated for Menu/Search identity and real evidence-renderer
+coverage. Parallel reviewer remains active on editor producer work and the two
+full-run failures. Evidence reviewer reactivated for progressive route/writer
+test design. Isolated candidates are not root integration or browser proof.
+Original V5 scope and remaining acceptance obligations are unchanged.
