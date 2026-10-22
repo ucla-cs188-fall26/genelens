@@ -1,0 +1,38 @@
+Root source integration checkpoint, 2026-10-22
+
+Scanner7a89582..7510309 fully reviewed (literal oracle, production, seeded
+alternating sync/work tests, corrected reentrant control, receipt). Root original
+seven-file54PASS373.4118ms, 0FAIL/skip/cancel/todo, exit0. Shared sync/work core
+preserves exact scientific output and original16-entry distribution policy.
+Nested DP, scoring and reporting yield scalar bounded work; private partial
+cache/arrays commit only at completed current generation. Actual worker still
+needs macrotask/cancel protocol integration; not full LOAD17 acceptance.
+
+Before-anchor API test-first f8031a4: original five pure cases0PASS5FAIL
+128.4313ms, exit1. Missing optional before-state capture/verification; this is
+new-contract failure, not evidence old descriptors claimed nonexistent anchors.
+Root f5bca38 derives bounded anchors at original immutable capture, rejects
+caller-conflicting or state-free supplied provenance. Existing private original
+instance and exact full raw splice / canonical OT ACK proof remain mandatory.
+Independent anchor verification reconstructs BEFORE identities from actual
+canonical journal base and original raw prefix using draft:<operationId> local
+revision IDs. No stored second journal, DNA copy or retained revision chain.
+Two queued pure cases added as successor controls (NOT pre-product baseline):
+both strands valid rawprefix Saved, registered fake identities refused, missing
+prefix refused. Three-file23PASS125.4144ms, exit0.
+
+Actual producer test-first341330a:0PASS3FAIL315.7423ms exit1; missing anchors
+reached both queued strands and advanced case. Root producer successor captures
+actual previous draft BEFORE assignment only when exact sequence/revision agree;
+first edit uses actual model canonical revision. Inline local revision ID now
+draft:<originaloperationId> (advanced already used that convention). Advanced
+passes current actual before-state. Existing unavailable/recovered barriers and
+original raw retention/submission remain unchanged. Oversized evidence remains
+explicitly unavailable or original explanation failure, never lost mutation.
+Original five-file producer/ACK/recovery cohort49PASS561.1491ms, exit0,
+0FAIL/skip/cancel/todo. Includes real queued2 ACK, original recovery and stale
+owner controls. Full queued/OT geometry and intended-only working inset still
+require consumer implementation; these anchors alone do not close EDIT preview.
+
+No full suite/build/native successor for this checkpoint yet. Prior native4PASS
+and full30 green predate these changes; preserve that evidence boundary.
