@@ -48,6 +48,28 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
+Latest22October exact-source delta (all earlier attempts below retained):
+normal original full units on843bc1ee832081d0140373b3a84727dbbebc1c6d:
+2770PASS/0FAIL/0skip/cancel/todo,62834.3795ms; diagnosticdisabled/explicitroot
+Python/freshD/restored/nooverlap, no filters/retries/deadline changes. Lazy
+complete tool-result disclosures preserve closedJSONzero/openexactpayload/
+default-openFluxes/export/source/retiredownerABA/unmount; baseline3PASS4FAIL
+retained, focusedsuccessor9PASS383.5755ms. Source/pinnedmounted evidence, not
+fullcontroller/browser/science or a measured first-key speedup. See
+lazy-tool-result-root-verification-20261022.txt.
+
+Exact907f5adc2ecd4ed67d7de17591b797f2e69b3038 additive recovery6 tooling:
+830PowerShell/43PythonPASS0.272s, defaultbuildEXIT0/18.23s, sourceunchanged
+before/after/freshD/restored/nooverlap. Assets index-CHKAa7J8.js,
+GenomeScene-C96k9VQA.js,import-worker-CXw7Ua1J.js. The2770unit pass belongs
+to843bc1e, not sameHEAD907f. OriginalPrepareOnly49138 stillLIVE at its receipt;
+prospective725/187 selectedwholeAF32/atlas2/detail2 is not yet actualdiscovery
+or native acceptance. See recovery6-build-readiness-root-20261022.txt.
+Chromosome-detail failure/retry producer/App/scene recovery is implemented with
+focused source/owner controls; new native detail2 remains pending. Atlasnative2
+and corrected AF3native2 likewise remain unverified on this source. Earlier
+workingAF3 actual721/185 discovery and working2PASS/AF32FAIL are recorded below.
+
 Later22October recovery delta (earlier exact-source registers below retained):
 normal original full units on b77f60ca62ca4f29b24c9460051886bc47654860:
 2756PASS/0FAIL/0skip/cancel/todo,63501.381ms. Atlas failed-source explicit
@@ -77,13 +99,13 @@ See chromosome-detail-recovery-baseline-root-verification-20261022.txt.
 No full-suite browser, strict latency, liveprovider/scientific, physicaldevice
 or human usability acceptance follows from these scoped results.
 
-Current normal units: exact3229629e1ee2701c6086e7b7b6d28067762c8a36,
+Earlier normal units: exact3229629e1ee2701c6086e7b7b6d28067762c8a36,
 original node --test tests/*.test.js, diagnostics disabled, explicit root Python:
 2748PASS/0FAIL/0cancelled/0skipped/0todo,60114.0289ms. Earlier1171 normal2723
 and7341 normal2736 passes remain historical exact-source results, not current
 counts. See canonical-part-integrated-units-root-verification-20261022.txt.
 
-Current pending6 source/build: exact81cb8b4eb6bd71ab21e5e1a6997d625762a95b80,
+Earlier pending6 source/build: exact81cb8b4eb6bd71ab21e5e1a6997d625762a95b80,
 pure profile769PowerShell/40PythonPASS0.220s; normal build EXIT0/16.92s,
 no overlapping runtime/fresh D TEMP/TMP restored. Assets index-fPF_NOdD.js,
 GenomeScene-BZADXgQV.js,import-worker-CXw7Ua1J.js. New source census719/184
@@ -406,9 +428,9 @@ Both layouts pass every applicable exit; science refresh never precedes identity
 
 FULL CURRENT remains storage-held; root must obtain adequate declared workspace
 or user-directed capacity, fresh current exact full-census capture+independent audit.
-Latest completed discovery715/182; prospective719/184 preparation remains pending
+Latest completed discovery721/185; prospective725/187 preparation remains pending
 at this index. Retained failures are not removed or renamed to pass; selected
-passes are not full715/719, and new source arithmetic is not actual discovery.
+passes are not full721/725, and new source arithmetic is not actual discovery.
 AC42 unchanged: p95 visible acknowledgment<50ms; local short-edit feedback<100ms;
 >=95% frame intervals within33ms on declared minimum profile; aim60FPS where able.
 Declare device/browser/GPU/viewport/DPR/source hashes/layers/cache/network.
