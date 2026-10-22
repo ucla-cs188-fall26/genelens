@@ -1,0 +1,36 @@
+Variant consequence retained-change access -- root verification22October2026
+
+Original baseline99d226ab34bad744a1989e6bc1d4b2a3d5a107b9,0PASS2FAIL316.8315ms,
+retained in transcript-passive-diagnostic-root-verification-20261022.txt.
+Producer returned101 uncappedchanges/initial100rows; exactcount/Next failed.
+
+Root read full successorac89ce87d6dea454d4c56a1d13d7bdf8fa87daa4 and all tests;
+independent reviewer read same three-file diff and reported no blocker.
+Root isolated focused run:5PASS0FAIL372.802ms,exit0,sameHEADbeforeafter,
+fresh D TEMP/TMP restored finally. Author ran no tests.
+D:/BioLens-Verification-Archive/audits/variant-change-pager-focused-541a1481abfc4a1a8584cab96a2263f7/test.log
+
+Actual scoped producer101-codon MNV and mounted component/context/nativehost
+prove exact residue102 accessible after bounded100page, originalsource fields,
+Previous and independent four interpretation/transcript entries, replacement/
+ABA/null/unmount/StrictMode guards and same-array external shrink/growth clamp.
+All original baseline assertions retained. Five total tests (three added), not
+the author's earlier mistaken count of four added. No real DOM/AT proof here.
+Local presentation only: scientific producer/caps/maps/results untouched.
+
+Integrated successor rootf9c8234ef3c4927a5d6ea01c37375ce6034e368b includes
+separately reviewed corrected native Ctrl initiation test. Full normal command
+node --test tests/*.test.js, diagnosticsdisabled/explicitrootPython:
+2728PASS0FAIL/skip/cancel/todo,60694.5176ms,exit0; exactHEADbeforeafter.
+Receipt passedtrue/signalnull/environmentrestoredtrue, freshD temp.
+D:/BioLens-Verification-Archive/audits/variant-integrated-default-units-f062df199f27424a9f6ea7264f820817
+
+Normal npm run build EXIT0,16.54s,2527modules,exactsameHEADbeforeafter,
+freshD TEMP/TMP restored finally, no overlappingruntime:
+D:/BioLens-Verification-Archive/audits/variant-integrated-build-694f870a602445d38432f2da0dc4133a/build.log
+Assets index-D78H8w3i.js / GenomeScene-t-U2Ic_Y.js / import-worker-CXw7Ua1J.js.
+
+Native pager workflow pending source-authored GFF3/VCF import cases; no fake
+saved result substituted for producer. Corrected Ctrl browser execution also
+pending. Fullbrowser713/storage,strictlatency/science/provider/human/physical
+gates remain open. Unit/build success does not close those requirements.
