@@ -1,0 +1,36 @@
+Default full native textarea migration TESTFIRST checkpoint, UNRUN.
+
+Base67b497c. Actual mounted InlineSequenceEditor via existing native-host
+adapter, actual node native beforeinput listener, real producer callbacks.
+Not trusted browser actions: supplied observed native deletion delta is an
+algorithm/offset oracle, not a claim about platform word or line boundaries.
+No guessed DNA word size or custom platform modifier implementation.
+
+Default value full displayed working DNA <=100kb, no opt-in. All actual
+textarea offsets are global DISPLAY offsets, converted to canonical once.
+Bounded200 presentation context/range label and existing >1000/off-context
+explicit bulk Apply remain distinct. Full DOMvalue alone is not authority
+to bypass review. No secondjournal, raw edit retention/undo/source unchanged.
+
+Tests: full value/global selection bothstrands; native word/soft/hardline
+observed exact delta at50000+; ALT/CTRL/META Backspace at true0 must not trigger
+old artificial window-edge one-base edit; IME fullvalue/globaltarget/noecho;
+off-context paste retains original review then exact Apply; readonly/retired
+callback controls. Tests use actual helper with requested long DNA lengths.
+
+Follow/reveal layer intentionally excluded from first product step: prior
+native prototype3PASS proves standalone capability only. Product needs current
+node/value/selection/owner checks, cancellation and no focus takeover. Do not
+guess rows/pixels or use setSelectionRange as viewport-scroll evidence.
+
+Migration removes windowStart additions/subtractions ONLY for native global
+offsets and beforeinput value. Keep context calculations for presentation and
+review. Reviewed replacement textarea retains its independent local offsets.
+Composition conflicts depend actual source/value/owner, not camera context.
+Keep current native listener receipt/lifetime protections and exact observed
+nativeEditorIntent matching; no replayed key/synthetic editor input authority.
+
+Existing tests asserting textarea DOMlength200 require reviewed representation
+updates only after product; original noPOST/bulk/oriented clipboard assertions
+must remain. No App changes/sourcepin refresh in this slice. Root review before
+product; no browser/fullsuite/build or native performance acceptance claim.
