@@ -1,0 +1,37 @@
+LOAD17 DP-only shared generator successor, 2026-10-22
+
+TESTONLY/API b4b02ed baseline1PASS4FAIL74.6464ms (newgenerator absent; oldliteral
+DP oraclepositive). Root read entire frozen test/API+originalsource and approved
+DP-only implementation before product. Scanner/worker/controller unchanged.
+
+profileScoreDistributionWork now yields after2048dense-index/tail-index visits
+by default, <=4BASES-order transitions per dense-indexvisit. Zero-mass states
+consume units. Smallerquantum7 controls deterministic boundaries. Receipts carry
+only scalar work metadata, never partial typedarrays. iterator.return() closes
+the suspended computation; a fresh generator gives the exact normal result.
+Synchronous profileScoreDistribution drains this SAME generator, retaining its
+original resolution/maxStates signature and ignoring unknown workQuantum input.
+All floating updates, transition order, floor/resolution, upperTail calculation,
+error strings, statebudget and result shape remain original. No output cap,
+threshold, significance, fingerprint, parser, worker cache or source identity edit.
+
+Final command:
+node --test tests/profile-distribution-work.test.js tests/automatic-analysis.test.js tests/motif-scanner.test.js tests/motif-prediction-evidence.test.js tests/motif-import-metadata.test.js tests/motif-baseline-cache.test.js
+Actual45PASS0FAIL315.4087ms exit0. Includes exact Float64Array/upperTail original
+oracle differential, both asymmetric strand backgrounds, empty/sparse/multicolumn,
+resolution10/100, invalidquantum/newAPI only, oldstate/zero-column errors, held
+return and refusal afterprogress without exposing partial scientific arrays;
+original scanner edit-local/full/cap/significance and baseline reuse controls.
+
+No scanner/worker/controller/AutomaticAnalysis/pin edits, no fullsuite/build,
+server/browser or benchmark. Generator alone DOES NOT interrupt current sync
+automatic worker: actual macrotask driver/cancelACK and scanner innerloop slicing
+remain next reviewed slices. Other analysis/VCFfallback loops stay OPEN. No native
+responsiveness or strict input-latency/fullLOAD acceptance claim.
+
+Latest root status supplied by parent (not independently rerun by this author):
+full28 atbe73d4c3534PASS; queued sharedreader+comparator integrated0f52f24;
+full29 at0f52f243547PASS69577.9779ms; reference native2PASS34310.492ms; both
+terminal. Native reveal prototype3PASS2194.071ms is NOT product integration.
+Supersedes then-scheduled full28 state in earlier source-only dependency review;
+retains original failed full26/27 evidence and all remaining original gates.

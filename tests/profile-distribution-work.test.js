@@ -46,3 +46,9 @@ test('new work API refuses invalid quantum while preserving original DP refusal 
  assert.equal(typeof statistics.profileScoreDistributionWork,'function');for(const workQuantum of [0,-1,1.5,Infinity,2049])assert.throws(()=>drain(statistics.profileScoreDistributionWork(profile,background,{workQuantum})),/quantum|work/i);
  for(const [matrix,options]of [[[ {A:0,C:0,G:0,T:0}],{}],[profile,{maxStates:2}]]){let expected;try{original(matrix,background,options);}catch(error){expected=error;}assert.throws(()=>drain(statistics.profileScoreDistributionWork(matrix,background,{...options,workQuantum:7})),{name:expected.name,message:expected.message});}
 });
+
+test('refusal after a held work boundary returns no partial arrays or scientific result',()=>{
+ const matrix=[...profile,{A:0,C:0,G:0,T:0}],iterator=statistics.profileScoreDistributionWork(matrix,background,{workQuantum:7});let expected;try{original(matrix,background);}catch(error){expected=error;}
+ const held=iterator.next();assert.equal(held.done,false);assert.equal(Object.values(held.value).some(value=>ArrayBuffer.isView(value)||Array.isArray(value)),false);
+ assert.throws(()=>drain(iterator),{name:expected.name,message:expected.message});assert.deepEqual(iterator.next(),{value:undefined,done:true});
+});

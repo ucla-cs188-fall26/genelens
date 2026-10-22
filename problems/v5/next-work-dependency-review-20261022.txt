@@ -4,6 +4,14 @@ queued shared reader78a29a2 and wire comparator0a927fb. This records that exact
 snapshot, not an assertion about later moving root HEAD. No runtime/product edit.
 No candidate history rebased, overwritten or integrated by this reviewer.
 
+SUBSEQUENT STATUS (parent-reported,2026-10-22; no author rerun):full28atbe73d4c
+3534PASS, sharedreader/comparator nowintegrated0f52f24,full29at0f52f243547PASS
+69577.9779ms and reference native2PASS34310.492ms, bothterminal. Native reveal
+prototype3PASS is not product integration. Historical snapshot statements below
+describe what was recorded at reviewtime; do not carry scheduledfull28 forward
+as current status. DP-only generator nowapproved/proven in separate checkpoint;
+scanner/worker/controller/other layers remain original open dependency slices.
+
 Current evidence boundary
 be73d4c records profile-native successor2PASS14.374442s (controlled API/nativeApp),
 history source/focus/hidden replay controls and source-pin review. Full27 remains
