@@ -75,6 +75,7 @@ function LinePlot({ rows, xKey, yKey, label }) {
 }
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
+import {useResearchArtifactCatalog} from './use-research-artifact-catalog.js';
 export default function ResearchPanel({ state, onRecord, onError, workspaceId, actorId=null, onPublishSimulation, onInputIntent:notifyInputIntent, onFocus, onInspectRun, readOnly = false,mutationsAllowed=true,replayRevision=null }) {
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
@@ -92,8 +93,9 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
     [readIndex,setReadIndex]=field('readIndex',0),
     [cancelPending,setCancelPending]=field('cancelPending',false),
     [busy, setBusy] = field('busy', false),
-    [artifacts, setArtifacts] = useState([]),
     [showPlots, setShowPlots] = useState(false);
+  const catalog=useResearchArtifactCatalog({actorId,workspaceId,panelScope,kind,readOnly,request:api});
+  const artifacts=catalog.files;
   const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
     runManifest=readOnly?historical.manifest:storedManifest;
   const historyIntent=useHistoryInspectionIntent([actorId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[actorId,workspaceId,panelScope,kind,readOnly,mutationsAllowed]);
@@ -104,11 +106,6 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
   const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>setInput(text),onError});
   let policyInput=null;try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))policyInput={kind,input:parsed};}catch{/* Keep invalid draft editable. */}
-  useEffect(() => {
-    api("/research/artifacts")
-      .then(setArtifacts)
-      .catch((e) => onError(e.message));
-  }, []);
   async function run() {
     if (mutationBlocked || busy) return;
     const canSubmit=capturePermission();
@@ -142,7 +139,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
         if(activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(completed,r);
       }else settleStatus(completed);
       await onRecord("research", { kind, input: data, result: r,manifest:completed }, workspaceId);
-      const artifacts=await api("/research/artifacts");if(ownsPresentation())setArtifacts(artifacts);
+      if(ownsPresentation())await catalog.refresh();
     } catch (e) {
       const recovered=completed?{...completed,recordingError:e.message}:await reconcileAnalysisFailure({run:manifest,error:e,dispatched,action:'research',readRun:id=>api(`/workspaces/${workspaceId}/computation-runs/${id}`)});
       if(ownsPresentation())setRunManifest(recovered);else settleStatus(recovered);
@@ -400,6 +397,11 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
           Manifests describe configurations, seeds and available source provenance.
         </p>
         <div className="artifact-links">
+          {catalog.status==='pending'&&<p role="status">Loading published artifact catalog…</p>}
+          {catalog.status==='failed'&&<div role="status"><p>Published artifact catalog unavailable: {catalog.error}</p><button onClick={catalog.retry}>Retry artifact catalog</button></div>}
+          {catalog.status==='disabled'&&<p>Live artifact catalog reads are disabled in historical replay. Saved run outputs remain available below.</p>}
+          {catalog.status==='ready'&&!artifacts.length&&<p>No published artifacts are available in this catalog. This is not a count of scientific evidence.</p>}
+          {catalog.status==='ready'&&artifacts.length>0&&!files.length&&<p>No published artifacts for this research module. Other modules have catalog entries.</p>}
           {[...new Set(files.map(file=>file.setId||'unversioned'))].map(setId=>{
             const group=files.filter(file=>(file.setId||'unversioned')===setId),first=group[0];
             return <section key={setId} aria-label={first.label||'Unversioned artifacts'}>
