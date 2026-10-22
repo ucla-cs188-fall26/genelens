@@ -51,5 +51,11 @@ test('unknown mapping stays unavailable and local status cannot manufacture save
 
 test('invalid exact splice or owner fails instead of normalizing raw input or inventing provenance',async()=>{
  const {createEditDescriptor}=await module();
- for(const patch of [{actorId:null},{workspaceId:''},{draftGeneration:-1},{splice:{start:0,end:99,sequence:'A'}},{splice:{start:2,end:1,sequence:'A'}},{splice:{start:0,end:1,sequence:'u'}},{beforeSequence:'aACGTA'},{source:{genome:'custom',chrom:'x',start:NaN}},{baseline:{acknowledgedRevision:Infinity,sequenceRevision:'x'}}])assert.throws(()=>createEditDescriptor(input(patch)));
+ for(const patch of [{actorId:null},{workspaceId:''},{draftGeneration:-1},{splice:{start:0,end:99,sequence:'A'}},{splice:{start:2,end:1,sequence:'A'}},{splice:{start:0,end:1,sequence:'u'}},{beforeSequence:'aACGTA'},{source:{genome:'custom',chrom:'x',start:NaN}},{source:{genome:'custom',chrom:'x',start:Number.MAX_SAFE_INTEGER}},{baseline:{acknowledgedRevision:Infinity,sequenceRevision:'x'}},{mapping:{status:'mapped',beforeRevision:'different',afterRevision:'next',provenance:{kind:'splice'}}}])assert.throws(()=>createEditDescriptor(input(patch)));
+});
+
+test('minus comparison reverses and complements flanks without relabeling working coordinates as reference',async()=>{
+ const {createEditDescriptor,editComparison}=await module(),descriptor=createEditDescriptor(input({beforeSequence:'AACGTT',splice:{start:1,end:3,sequence:'T'},strand:'-'})),comparison=editComparison(descriptor);
+ assert.deepEqual(comparison.before,{left:'AAC',changed:'GT',right:'T',workingInterval:{start:1001,end:1003}});
+ assert.deepEqual(comparison.after,{left:'AAC',changed:'A',right:'T',workingInterval:{start:1001,end:1002}});assert.equal(comparison.coordinateDomain,'working');
 });
