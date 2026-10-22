@@ -62,6 +62,10 @@ function SequenceTracks({
     if(!element)return;
     const wheel=event=>{
       if(event.shiftKey||!zoom.current)return;
+      // The bounded HTML exon list owns its native scrolling, including at
+      // either scroll edge. Wheeling its records must not navigate the genome.
+      const list=event.target?.closest?.('ul');
+      if(list&&list.closest('.exon-omission-details')&&element.contains(list)&&list.scrollHeight>list.clientHeight)return;
       event.preventDefault();event.stopPropagation();
       const svg=element.querySelector("svg"),rect=svg?.getBoundingClientRect();
       if(!rect?.width)return;
