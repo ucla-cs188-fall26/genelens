@@ -9,6 +9,7 @@ import {transform} from 'esbuild';
 import {initialState,applyAction} from '../shared/model.js';
 import {createEvidenceRecordCommands} from '../src/workspace-evidence-record-commands.js';
 import {createMountedAnnotationPresenter} from './helpers/mounted-annotation-presenter.js';
+import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 const contextPath=new URL('../src/ScenePresentationContext.jsx',import.meta.url);
 let contextSource=await readFile(contextPath,'utf8');
@@ -17,8 +18,10 @@ const canonicalContextURL='data:text/javascript;base64,'+Buffer.from((await tran
 const overflowPath=new URL('../src/SceneOverflowChoice.jsx',import.meta.url);
 const overflowSource=(await readFile(overflowPath,'utf8')).replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,overflowPath).href:pathToFileURL(require.resolve(specifier)).href)}`);
 const actualOverflowURL='data:text/javascript;base64,'+Buffer.from((await transform(overflowSource,{loader:'jsx',format:'esm'})).code).toString('base64');
+const actualTranscriptPresentationURL=await actualJsxCompiler({aliases:new Map([[contextPath.href,canonicalContextURL]])})(new URL('../src/TranscriptContextPresentation.jsx',import.meta.url));
 async function load(name,{capture=false,tail=''}={}){
  const url=new URL('../src/'+name+'.jsx',import.meta.url);let source=await readFile(url,'utf8');
+ source=source.replace("from './TranscriptContextPresentation.jsx'",`from ${JSON.stringify(actualTranscriptPresentationURL)}`);
  if(name==='SceneEvidenceRenderers')source=source.replace("import {Html} from './ScenePresentationContext.jsx';",'const Html=()=>null;').replace(/^import (\w+) from ['"]([^'"]+\.jsx)['"];$/gm,(_,name)=>'const '+name+'=()=>null;');
  if(name==='SceneAnnotations')source=source.replace("import Line from './StableLine.jsx';",'const Line="test-line";').replace("import OverflowChoice from './SceneOverflowChoice.jsx';",`import OverflowChoice from ${JSON.stringify(actualOverflowURL)};`);
  if(name==='SceneTranscriptRenderers')source=source.replace("import {Html} from './ScenePresentationContext.jsx';",'const Html="test-html";').replace("import Line from './StableLine.jsx';",'const Line="test-line";').replace("import OverflowChoice from './SceneOverflowChoice.jsx';",'const OverflowChoice=()=>null;');
@@ -100,7 +103,9 @@ test('actual mounted pin sketch and label clicks preserve saved identity and fra
  for(const target of targets){const before=calls.length;await act(async()=>target.props.onClick({ctrlKey:false,stopPropagation(){}}));assert.equal(calls.length,before);assert.equal(selected.at(-1).inspectionTarget.workspaceId,'A');assert.ok(['pin','sketch'].includes(selected.at(-1).inspectionTarget.annotationId));await act(async()=>target.props.onClick({ctrlKey:true,stopPropagation(){}}));assert.equal(calls.length,before+1);assert.equal(calls.at(-1)[0].strand,'-');}
  const before=calls.length,selectionCount=selected.length;workRef.current={...work,id:'B'};await act(async()=>targets[0].props.onClick({ctrlKey:true,stopPropagation(){}}));assert.equal(calls.length,before);assert.equal(selected.length,selectionCount);
 }));
-test('actual gene-structure label and both saved-highlight producers forward Ctrl without changing saved targets',()=>fixture(async f=>{
+// Coordinated gene header's ordinary/Ctrl semantic control is mounted in
+// transcript-context-presentation-mounted; these captured roots prove highlights.
+test('both actual molecular saved-highlight producers forward Ctrl without changing saved targets',()=>fixture(async f=>{
  let state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'A',start:100,sequence:'ACGT'.repeat(20)}});state=applyAction(state,{id:'highlight',type:'annotation',payload:{kind:'highlight',start:2,end:8,label:'Saved highlight'}});
  const gene={id:'gene',name:'Gene',start:105,end:115,strand:'-'},data={genome:'custom',chrom:'A',start:100,sequence:state.sequence,tracks:[{id:'genes',kind:'genes',features:[gene]}]},calls=[],props={state,view:{center:120,span:40,reducedMotion:true},data,workspaceId:'A',peers:[],onSelect:(...args)=>calls.push(args),onHover(){},onRange(){},selectedRange:{start:0,end:1}};
  for(const Component of [Molecular.MountedGene,Molecular.MountedMolecule]){
