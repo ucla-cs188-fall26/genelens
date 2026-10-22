@@ -1,6 +1,6 @@
 /** Read-only source inventory. Never imports/executes an application component,
  * opens a browser, resolves permissions or certifies runtime/current identity. */
-import {readFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -59,5 +59,9 @@ export async function inventoryWorkspaceControls({root=rootURL,maxFiles=768,maxS
  return {schema:'biolens-workspace-control-source-inventory-v1',diagnosticOnly:true,acceptance:false,completeRuntimeParity:false,root:String(base),sourceFiles:[...files.values()],totalBytes,families,controls,boundaries,dynamicDomains:{optimizerModes:tools.map(([id,label])=>({id,label})),researchProjects:researchProjects.map(([id,label])=>({id,label})),registeredTasks:workspaceCommands.filter(row=>/^(models|protein|design|research)\./.test(row.id)).map(row=>({id:row.id,label:row.label})),tracks:'OPEN: actual canonical source+version+record/overlay membership, never just array position',profiles:'OPEN: verified library SHA+profile ID+current filter/page; no auto-selection'},limits:{maxFiles,maxSourceBytes,maxTotalBytes},exclusions:['External module controls and renderer/browser internals are explicit boundaries.','Computed component/createElement factories are retained as OPEN, not counted as proven native controls.','Runtime map cardinality, current permissions, source membership, CSS visibility, keyboard and browser behavior are not inferred.','Imperative DOM created outside React/native factory syntax and event listeners require separate review.']};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- try{const output=JSON.stringify(await inventoryWorkspaceControls(),null,2)+'\n';if(Buffer.byteLength(output)>32*1024*1024)throw Error('32MiB output cap exceeded; inventory incomplete.');process.stdout.write(output);}catch(error){process.stderr.write('Inventory incomplete: '+error.message+'\n');process.exitCode=1;}
+ try{
+  const args=process.argv.slice(2);if(args.length&&!(args.length===2&&args[0]==='--output'&&path.isAbsolute(args[1])&&args[1].endsWith('.json')))throw Error('Expected --output absolute-path.json, or no arguments for stdout.');
+  const inventory=await inventoryWorkspaceControls(),output=JSON.stringify(inventory,null,2)+'\n';if(Buffer.byteLength(output)>32*1024*1024)throw Error('32MiB output cap exceeded; inventory incomplete.');
+  if(args.length){await writeFile(args[1],output,{encoding:'utf8',flag:'wx'});process.stdout.write(JSON.stringify({output:args[1],sha256:sha(output),bytes:Buffer.byteLength(output),families:inventory.families.length,sourceFiles:inventory.sourceFiles.length,controls:inventory.controls.length,boundaries:inventory.boundaries.length,acceptance:false})+'\n');}else process.stdout.write(output);
+ }catch(error){process.stderr.write('Inventory incomplete: '+error.message+'\n');process.exitCode=1;}
 }
