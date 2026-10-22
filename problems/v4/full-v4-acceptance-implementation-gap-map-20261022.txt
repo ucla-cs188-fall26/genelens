@@ -108,8 +108,11 @@ AC24 PRESENT:durable draft identity/conflict reconciliation; full prolonged
      deployment faults and physical draft continuity remain partial.
 AC25 PRESENT:semantic local-input interruption of Follow; presentation-only
      commands preserve it. Real-server two-user feature native6 is scoped.
-AC26 PRESENT:density inventories/readable captions/overflow/scroll ownership;
-     minimum-device/frame and human readability gates remain independent.
+AC26 PRESENT:original dock-hidden/draft/WebGL-loss/retry fallback preserves
+     arrangements; v4-graphics-draft-recovery, v4-graphics-recovery-reachability
+     and v4-graphics-pending-retry provide scoped native fixtures, not a broad
+     deployment/device certificate. Density/overflow belongs to AUT26 and
+     cross-cutting density obligations, not this original AC26 acceptance.
 AC27 PRESENT:immutable input/manifests/history/export/source ownership;
      provider-scientific completeness is not implied by retained provenance.
 
