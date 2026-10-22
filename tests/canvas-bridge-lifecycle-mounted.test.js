@@ -49,7 +49,9 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // settings provider and exact finite modal route; Canvas callbacks unchanged.
 // Reviewed complete merged exact-edit feedback delta through5d2d90f: new guarded
 // reader and original editor/advanced bridges; Canvas and boot guard unchanged.
-for(const [source,pin]of[[sceneSource,'1d66ef29a3699ee0a1cd91b678253b37d8a9e7f4'],[appSource,'545cda2a7c821cda34d8c0654ddf2b10c2a59996'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+// Reviewed sole additive App delta through087d0a0: existing keyboard hook gets
+// current workspaceRoot ref for scoped modal-pointer ownership. Canvas unchanged.
+for(const [source,pin]of[[sceneSource,'1d66ef29a3699ee0a1cd91b678253b37d8a9e7f4'],[appSource,'61f39dd8953f4c71c94e074fcb368f54bbe6c453'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
