@@ -1,0 +1,54 @@
+EDIT04/05 exact-splice producer and adjacent feedback checkpoint — 2026-10-22
+
+Scope: isolated feature/v5-edit-descriptor, original root base cd629296756811659ff514e4de2811b1d09d67a6.
+Pure descriptor foundation: 885dd4f, receipt 845f401 (8 tests PASS).
+Producer baseline: 184d98d, actual 0 PASS / 3 FAIL, 423.0041ms, Node exit1.
+Both actual Inline producers reached the missing descriptor callback after
+issuing the original edit; downstream ACK/Expand assertions were not reached.
+Advanced producer likewise reached its missing descriptor publication.
+
+Additional checkpoints:
+- ffa3a8d separately repairs two obsolete retained-undo integration fixtures;
+  four focused files 34 PASS, 919.8011ms. This is not descriptor production.
+- c6c8a35 executes the actual new feedback child using the existing native
+  Host adapter, and corrects a multiline Before/After matcher. The first
+  successor run retained its matcher failure; it was not a product failure.
+- 7b43c3f actual owner-hook baseline failed because the hook was absent.
+- 963b143 repairs the advanced command fixture's incomplete synthetic model
+  and unqualified Promise.resolve('saved') to an actual canonical edit ACK.
+  Original retry/owner/source/range/payload/history assertions remain.
+- c551266 extracts and executes the actual App feedback declaration and
+  verifies both sequence surfaces and advanced controls receive its owner.
+- 565c8c7 is the eight-file production checkpoint, not yet root integration.
+
+Latest combined focused command:
+node --test tests/edit-feedback-app-mounted.test.js tests/edit-feedback-producers-mounted.test.js tests/edit-feedback-owner-mounted.test.js tests/workspace-sequence-surfaces.test.js tests/workspace-editor-controller.test.js tests/retained-undo-editor-mounted.test.js
+Result: 20 PASS / 0 FAIL, 554.3081ms, Node exit0, no skipped/cancelled tests.
+Separate ACK-proof negative test: tests/edit-feedback-evidence.test.js,
+1 PASS / 0 FAIL, 105.0511ms. It rejects wrong actor/ID/body, forged canonical
+body without matching original raw operation, missing journal and prefix.
+
+Production behavior:
+- Exact splice descriptor uses original canonical payload, working origin,
+  displayed strand, removed/inserted strings, bounded flanks and original IDs.
+- One latest owner-scoped explanation persists across ACK; newer operation
+  cannot be replaced by an old ACK. Verified-null/auth/source/history/ABA
+  retire the reader and callbacks. No submission journal is added.
+- Saved requires the original raw-operation/canonical ACK relation proof,
+  not fulfilled promise, local preview, connectivity or an arbitrary revision.
+- Native details reveal full changed strings on demand with bounded flanks;
+  the feedback does not take editor focus. This is mounted-host proof, not
+  native browser clipboard, geometry, physical focus or accessibility proof.
+- Descriptor construction failure does not discard a valid original edit.
+  Its explicit explanation-unavailable status is separate from mutation.
+
+Integration boundaries / remaining work:
+- The App delta is narrow feedback wiring only. Root's later readCanonical
+  null-work boot guard is independently owned and must remain intact.
+- Retry/recovery feedback reconciliation and further actual producer failure
+  controls remain to tighten; no claim of complete EDIT04/05 acceptance.
+- Scene preview, all history consumers, native word deletion beyond the
+  bounded window (EDIT11), browser acceptance, full unit/build and inherited
+  performance/scientific/human gates are not closed by this checkpoint.
+- No native run, build, full unit suite, scientific job, network or dataset
+  acquisition was performed by this author for this checkpoint.
