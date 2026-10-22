@@ -23,7 +23,7 @@ import {undoSource} from '../shared/retained-undo.js';
 import {acknowledgeEditFeedback,captureEditFeedback} from './edit-feedback-evidence.js';
 import EditFeedback from './EditFeedback.js';
 
-/** Bounded native text editing; queued edits remain optimistic while saving. */
+/** Full native editing context with bounded viewed context and explicit bulk review. */
 export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, registerUndoTargetProvider, undoStatus, onEditFeedback,editFeedback,onDismissEditFeedback,readEditEvidence,onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, focusEnabled=true, sceneTypingRequest=null, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
   const phaseRender=beginPhaseRender(globalThis.window,'InlineSequenceEditor',compact?'lens':'dock');
   useCommitDiagnostic('InlineSequenceEditor',compact?'lens':'dock');
@@ -130,6 +130,10 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     if(result?.message)setUndoNotice({owner:labelOwner,message:result.message});
   }
   const visible = sequence.slice(windowStart, windowStart + 200);
+  // The browser owns native word/line editing over the entire displayed DNA.
+  // The small context remains presentation/review policy, never an offset base.
+  const nativeValue=sequence;
+  const outsideContext=(start,end)=>start<windowStart||end>windowStart+visible.length;
   const visibleBounds = editorWindowBounds({ windowStart, visibleLength: visible.length, length: sequence.length, start: state.start, strand });
   const report = error => onError?.(error?.message || String(error));
   function canEditRetained(){
@@ -159,7 +163,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     event.preventDefault();transaction.current=null;before.current=null;
     logicalTarget.current={start:0,end:shadow.current.length,...targetContext(),wholeSequence:true};
     setWholeSelection({owner:clipboardOwner,count:shadow.current.length});
-    input.current.setSelectionRange(0,visible.length);
+    input.current.setSelectionRange(0,shadow.current.length);
     nativeSelectionReceipt.current=ownedSelectionReceipt(input.current,nativeSelectionContext());
     onRange?.(toCanonical(0,shadow.current.length,shadow.current.length));
     return true;
@@ -174,7 +178,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     }catch{report('Whole-sequence copy failed. No DNA was removed; use sequence export or try copying again.');return;}
     if(cut&&!readOnly&&!pending.current&&!bulk&&!failureBlocksEditing&&!draftStorage.status().blocked)commit({start:logical.start,end:logical.end,sequence:''},logical.start,false,true,logical.start<windowStart||logical.end>windowStart+visible.length);
   }
-  const nativeSelectionContext=()=>({lifetime:lifetimeIdentity,windowStart,strand,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),visible,annotationStart:range?.start,annotationEnd:range?.end});
+  const nativeSelectionContext=()=>({lifetime:lifetimeIdentity,windowStart:0,strand,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),visible:nativeValue,annotationStart:range?.start,annotationEnd:range?.end});
   const [annotationMessage,setAnnotationMessage]=useState('');
   const annotationCapability={isLive,readOnly:readOnly||!isLive};
   const annotationBaseline=()=>({genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevisionId:sequenceRevision(state).id,sourceVersion:declaredSourceVersion(state),range:{start:range?.start??0,end:range?.end??0},strand,color:annotationColor});
@@ -319,7 +323,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     const clipped=clippedEditorTarget({start,end},windowStart,visible.length);
     const whole=logicalTarget.current?.wholeSequence&&logicalTarget.current.start===start&&logicalTarget.current.end===end&&editorTargetMatches(logicalTarget.current,targetContext());
     logicalTarget.current=whole?{start,end,...targetContext(),wholeSequence:true}:clipped?{...clipped,...targetContext()}:null;
-    input.current.setSelectionRange(Math.max(0, start - windowStart), Math.max(0, end - windowStart));
+    input.current.setSelectionRange(Math.max(0,start),Math.max(0,end));
     nativeSelectionReceipt.current=ownedSelectionReceipt(input.current,nativeSelectionContext());
     caret.current = null;
   });
@@ -330,7 +334,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     if(logicalTarget.current)return; // Programmatic clipped selection is not a new logical target.
     // A native user selection wins over any pending external caret update.
     caret.current = null;
-    onRange?.(toCanonical(windowStart + input.current.selectionStart, windowStart + input.current.selectionEnd, shadow.current.length));
+    onRange?.(toCanonical(input.current.selectionStart,input.current.selectionEnd,shadow.current.length));
     return true;
   }
 
@@ -340,16 +344,16 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     if(composition.current||event.nativeEvent?.isComposing){setCompositionText(event.target.value);return;}
     if(compositionEcho.current===event.target.value){compositionEcho.current=null;return;}
     compositionEcho.current=null;
-    const intent=nativeEditorIntent(visible,event.target.value,before.current);
+    const intent=nativeEditorIntent(nativeValue,event.target.value,before.current);
     before.current = null;
     const {start,end,sequence:inserted}=intent;
     const logical=logicalTarget.current;
-    if(!intent.valid){retainCorrection(intent.raw,logical?.start??windowStart+start,logical?.end??windowStart+end,{start:event.target.selectionStart-start,end:event.target.selectionEnd-start});return;}
+    if(!intent.valid){retainCorrection(intent.raw,logical?.start??start,logical?.end??end,{start:event.target.selectionStart-start,end:event.target.selectionEnd-start});return;}
     if(logical&&!editorTargetMatches(logical,targetContext())){report('Selected DNA changed. The full target is retained; select it again before editing.');return;}
-    const payload = { start: logical?.start??windowStart + start, end: logical?.end??windowStart + end, sequence: inserted };
+    const payload = { start: logical?.start??start, end: logical?.end??end, sequence: inserted };
     if (payload.start === payload.end && !inserted) return;
-    const position = logical?payload.start+inserted.length:windowStart + event.target.selectionStart;
-    commit(payload, position,false,false,!!logical&&(logical.start<windowStart||logical.end>windowStart+visible.length));
+    const position = logical?payload.start+inserted.length:event.target.selectionStart;
+    commit(payload,position,false,false,outsideContext(payload.start,payload.end));
   }
 
   function retainCorrection(raw,start,end,reviewCaret){
@@ -528,32 +532,32 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   return endPhaseRender(phaseRender,<section className={`inline-sequence-editor${compact ? " is-lens" : ""}`} aria-label="Direct DNA editing">
     <div className="inline-editor-heading">
       <label htmlFor={id}>Edit working DNA · {strand} strand · 5′ → 3′</label>
-      <small>{(visibleBounds.start + (visible.length ? 1 : 0)).toLocaleString()}–{visibleBounds.end.toLocaleString()} · {saving ? "Saving edits…" : readOnly ? (readOnlyDescription||"Read-only playback") : "Working DNA"}</small>
+      <small>Viewed context {(visibleBounds.start + (visible.length ? 1 : 0)).toLocaleString()}–{visibleBounds.end.toLocaleString()} · {sequence.length.toLocaleString()} bases in native editing context · {saving ? "Saving edits…" : readOnly ? (readOnlyDescription||"Read-only playback") : "Working DNA"}</small>
     </div>
     <div className="sequence-focus-status">{range==null? "Working target unavailable — no editing interval is bound" : range?.start === range?.end ? `Insert at boundary ${range?.start || 0}` : `Replace bases ${(range?.start || 0) + 1}–${range?.end || 0} (${(range?.end || 0) - (range?.start || 0)} bp)`}{state.genome !== "custom" && <span> · Working copy of {state.genome} {state.chrom}; reference retained</span>}</div>
-    {wholeSelection?.owner===clipboardOwner&&logicalTarget.current?.wholeSequence&&<small role="status">{wholeSelection.count} bases selected · whole {readOnly?'recorded':'intended working'} sequence · {strand} displayed strand. Copy uses this displayed orientation; off-window changes require review.</small>}
-    <textarea id={id} ref={input} value={compositionText??visible} readOnly={readOnly || failureBlocksEditing || compositionConflict || !!bulk || recoveryStatus.blocked}
+    {wholeSelection?.owner===clipboardOwner&&logicalTarget.current?.wholeSequence&&<small role="status">{wholeSelection.count} bases selected · whole {readOnly?'recorded':'intended working'} sequence · {strand} displayed strand. Copy uses this displayed orientation; changes outside viewed context require review.</small>}
+    <textarea id={id} ref={input} value={compositionText??nativeValue} readOnly={readOnly || failureBlocksEditing || compositionConflict || !!bulk || recoveryStatus.blocked}
       rows={2} spellCheck={false} autoCapitalize="characters" autoCorrect="off" aria-label="Edit DNA bases directly"
       placeholder="Type A, C, G, T or N to create DNA"
       onFocus={() => { focused.current = true; setIsFocused(true); }} onBlur={() => { focused.current = false; setIsFocused(false); transaction.current = null;retireWholeSelection(); }}
       onCopy={event=>copyWholeSequence(event)} onCut={event=>copyWholeSequence(event,true)}
-      onCompositionStart={event=>{composition.current={sequence:shadow.current,identity,windowStart,start:event.target.selectionStart,end:event.target.selectionEnd};caret.current=null;before.current=null;setCompositionText(event.target.value);}}
+      onCompositionStart={event=>{composition.current={sequence:shadow.current,identity,start:event.target.selectionStart,end:event.target.selectionEnd};caret.current=null;before.current=null;setCompositionText(event.target.value);}}
       onCompositionEnd={event=>{const active=composition.current;if(!active)return;composition.current=null;
-        if(active.sequence!==shadow.current||active.identity!==identity||active.windowStart!==windowStart){compositionConflictRef.current=true;setCompositionText(event.target.value);setCompositionConflict(true);report('DNA changed during composition. Composition text is retained for copying; no edit was submitted.');return;}
-        const text=event.target.value;setCompositionText(null);before.current={value:visible,start:active.start,end:active.end,type:'insertCompositionText'};edit(event);compositionEcho.current=text;
+        if(active.sequence!==shadow.current||active.identity!==identity){compositionConflictRef.current=true;setCompositionText(event.target.value);setCompositionConflict(true);report('DNA changed during composition. Composition text is retained for copying; no edit was submitted.');return;}
+        const text=event.target.value;setCompositionText(null);before.current={value:active.sequence,start:active.start,end:active.end,type:'insertCompositionText'};edit(event);compositionEcho.current=text;
       }}
       onPaste={event => {
         event.preventDefault(); if (readOnly || failed&&!canEditRetained() || bulk || compositionBlocked()) return;
         const raw = event.clipboardData.getData("text"), text = raw.replace(/\s/g, "").toUpperCase();
         transaction.current = null;
         const logical=logicalTarget.current;
-        const start = logical?.start??windowStart + event.target.selectionStart, end = logical?.end??windowStart + event.target.selectionEnd;
+        const start = logical?.start??event.target.selectionStart, end = logical?.end??event.target.selectionEnd;
         if (/[^ACGTRYSWKMBDHVN]/i.test(raw.replace(/\s/g,''))) {retainCorrection(raw,start,end);return;}
         setNormalization(raw !== text ? `Paste normalized: ${raw.length - raw.replace(/\s/g, "").length} whitespace characters removed; uppercase DNA.` : "");
         if(logical&&!editorTargetMatches(logical,targetContext())){report('Selected DNA changed. The full target is retained; select it again before editing.');return;}
-        commit({ start, end, sequence: text }, start + text.length,false,true,!!logical&&(start<windowStart||end>windowStart+visible.length));
+        commit({start,end,sequence:text},start+text.length,false,true,outsideContext(start,end));
       }}
-      onBeforeInput={event => { if(composition.current)return;before.current = { value: visible, start: event.target.selectionStart, end: event.target.selectionEnd, type: event.nativeEvent.inputType || before.current?.type }; }}
+      onBeforeInput={event => { if(composition.current)return;before.current = { value: nativeValue, start: event.target.selectionStart, end: event.target.selectionEnd, type: event.nativeEvent.inputType || before.current?.type }; }}
       onKeyDown={event => {
         if(committedClipboardOwner.current!==clipboardOwner)return;
         if(compositionBlocked()||event.nativeEvent.isComposing||event.keyCode===229){event.stopPropagation();return;}
@@ -567,25 +571,11 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
         // especially in repeated-base runs where string diffs are ambiguous.
         if (!event.ctrlKey && !event.metaKey && !event.altKey && event.key.length === 1 && !/^[ACGTRYSWKMBDHVN]$/i.test(event.key)) {
           event.preventDefault();
-          const logical=logicalTarget.current;retainCorrection(event.key,logical?.start??windowStart+event.target.selectionStart,logical?.end??windowStart+event.target.selectionEnd);
+          const logical=logicalTarget.current;retainCorrection(event.key,logical?.start??event.target.selectionStart,logical?.end??event.target.selectionEnd);
           return;
         }
-        if (!readOnly && event.target.selectionStart === event.target.selectionEnd) {
-          const cursor = windowStart + event.target.selectionStart;
-          if (event.key === "Backspace" && event.target.selectionStart === 0 && cursor > 0) {
-            event.preventDefault();
-            setWindowStart(Math.max(0, windowStart - 60));
-            commit({ start: cursor - 1, end: cursor, sequence: "" }, cursor - 1);
-            return;
-          }
-          if (event.key === "Delete" && event.target.selectionStart === visible.length && cursor < shadow.current.length) {
-            event.preventDefault();
-            commit({ start: cursor, end: cursor + 1, sequence: "" }, cursor);
-            return;
-          }
-        }
         if (!event.ctrlKey && !event.metaKey && (event.key.length === 1 || ["Backspace", "Delete"].includes(event.key))) {
-          before.current = { value: visible, start: event.target.selectionStart, end: event.target.selectionEnd,
+          before.current = { value: nativeValue, start: event.target.selectionStart, end: event.target.selectionEnd,
             type: event.key === "Backspace" ? "deleteContentBackward" : event.key === "Delete" ? "deleteContentForward" : "insertText" };
         }
       }}
