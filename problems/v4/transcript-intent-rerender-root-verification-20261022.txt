@@ -1,0 +1,39 @@
+Transcript intent rerender repair -- root verification22October2026
+
+Root read actual composed test-onlyf3c45a3607039bfd504dcdba4bce833a58196252.
+Baseline7PASS1FAIL1244.5049ms,exit1,sameHEADbeforeafter,freshDtemp/restored:
+D:/BioLens-Verification-Archive/audits/transcript-rerender-baseline-c25b85949a9c4bd5bf3179bda2d8531b/test.log
+Actual fallback→Inspector→OverflowChoice truepointerbegin→sameowner parent
+rerender/newdelivery→change128 used latestdelivery but zoomfalse, expectedtrue.
+Same nativehost/source proof passed; separate retiredsource/ABA/unmount passed.
+Original six composed cases unchanged. This is an actual source defect, not
+proof that the observed native failure had this exclusive cause.
+
+Root read narrowbff1058c3a6c9ec1b3014d15e3e86fb21c1a7a30 and peer found
+no blocker. Stable model/part/owns per existing models/scope token, latest
+COMMITTED delivery/permission refs; exact currentmembership checked peraction.
+No globalOverflowChoiceguard, scientificcache, sourcepolicy or gesturechange.
+Actual three focusedfiles19PASS1198.9925ms,exit0,sameHEADbeforeafter/freshD:
+D:/BioLens-Verification-Archive/audits/transcript-rerender-successor-90623e8140e547dda2baafd36807842d/test.log
+
+Integrated9a77972/cb6a94d057a36e6565e5d3939caf074b37cdabed. Original normal
+fullunits2730PASS0FAIL/skip/cancel/todo,63286.9527ms,exit0,exactHEADbeforeafter,
+diagnosticsdisabled,explicitrootPython,freshDtemp and environmentrestored:
+D:/BioLens-Verification-Archive/audits/transcript-rerender-integrated-units-82e06448904b4937ac0dec1c32412a3f
+
+Root's generated full-file profilepatch attempt failed verification BEFOREany
+edit; gitdiff confirmed four owned files clean. Delegated isolated sourceonly
+profile workd601837, read allfourfiles and integratede94a63487337b6bdcb492c0f1e2a62e6aa0d3a38.
+Additivevariant-changes2-v1 and transcript-context2-v3 each715/182/selected2,
+whole separate files. Historicalcensus/settings/attempt/deadline/auditcaps intact.
+Root726PowerShellchecksPASS/38PythonPASS0.202s,bothEXIT0,freshDtemp/restored:
+D:/BioLens-Verification-Archive/audits/variant-transcript-profile-pure-b4ea2e7972f94fcd99af833a457f6c94
+Independent fourfile profile source review found no admission blocker.
+
+Buildexacte94a634 normalnpmrunbuildEXIT0,16.80s,2527modules,exactHEADbeforeafter,
+freshD TEMP/TMP restored, no overlappingruntime:
+D:/BioLens-Verification-Archive/audits/transcript-rerender-current-build-6f01bca8af0f4b7eb827ed02b2f70d11/build.log
+Assetsindex-DCJm2j14.js/GenomeScene-JDLiYoLb.js/import-worker-CXw7Ua1J.js.
+All original failed native attempts remain retained; successor browser proof
+pending, not inferred from these unit/source/build checks. Broad fullbrowser,
+strictlatency/science/provider/physical/human acceptance remain open.
