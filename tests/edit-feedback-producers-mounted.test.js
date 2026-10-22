@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {act} from 'react';
+import {mountedUndoEditor} from './helpers/retained-undo-editor.js';
+import {initialState,applyAction,inverseAction} from '../shared/model.js';
+import {createWorkspaceDraftCommands} from '../src/workspace-editor-controller.js';
+
+for(const strand of ['+','-'])test(`${strand}: actual direct editor publishes exact descriptor and persistent adjacent ACK feedback`,async()=>{
+ await mountedUndoEditor(strand,async f=>{
+  const initial=initialState(),load={id:'load',userId:f.props.userId,revision:1,type:'load',payload:{genome:f.state.genome,chrom:f.state.chrom,start:f.state.start,sequence:f.dna,source:f.state.source}};
+  let work={id:f.props.recoveryKey,owner:f.props.userId,initial,events:[load],revision:1,state:applyAction(initial,load)},release;
+  const held=new Promise(resolve=>{release=resolve;}),published=[],issued=[];
+  await f.render({state:work.state,acknowledgedRevision:1,acknowledgedEvents:work.events,onEditFeedback:descriptor=>published.push(descriptor),readEditEvidence:()=>work,onEdit:async(payload,options)=>{issued.push({payload,options});await held;const event={id:options.operationId,userId:f.props.userId,type:'edit',revision:2,payload,inverse:inverseAction(work.state,{type:'edit',payload})};work={...work,events:[...work.events,event],revision:2,state:applyAction(work.state,event)};return event;}});
+  try{
+   f.input().setSelectionRange(2,3);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
+   assert.equal(issued.length,1);assert.ok(published.length,'the actual producer must publish the shared descriptor');
+   const descriptor=published.at(-1),request=issued[0];assert.equal(descriptor.operationId,request.options.operationId);assert.deepEqual(descriptor.target,{domain:'working',start:request.payload.start,end:request.payload.end});assert.equal(descriptor.removed,f.dna.slice(request.payload.start,request.payload.end));assert.equal(descriptor.inserted,request.payload.sequence);assert.equal(descriptor.display.strand,strand);assert.equal(descriptor.persistence.state,'saving');
+   assert.match(f.summary(),/Replace working base/);assert.match(f.summary(),/Saving/);
+   release();await act(async()=>new Promise(resolve=>setImmediate(resolve)));await f.render({state:work.state,acknowledgedRevision:work.revision,acknowledgedEvents:work.events});
+   assert.equal(published.at(-1).persistence.state,'saved');assert.equal(published.at(-1).persistence.revision,2);assert.match(f.summary(),/Replace working base/,'ACK must not erase the explanation');assert.match(f.summary(),/Saved.*revision 2/);
+   const details=[...f.nodes].find(node=>node.tagName==='DETAILS'&&node.props['aria-label']==='Edit before and after');assert.ok(details,'an actual aligned Expand surface must be reachable');
+   const focused=document.activeElement;details.open=true;await act(async()=>details.props.onToggle({target:details,currentTarget:details}));assert.match(f.summary(),/Before.*After/);assert.equal(document.activeElement,focused,'feedback must never steal editor focus');
+  }finally{release();await act(async()=>new Promise(resolve=>setImmediate(resolve)));}
+ });
+});
+
+test('advanced exact-splice producer publishes before issue and never infers Saved from an unconfirmed result',async()=>{
+ const initial=initialState(),load={id:'load',userId:'actor',revision:1,type:'load',payload:{genome:'custom',chrom:'advanced',start:0,sequence:'AAAAAA',source:'SIMULATED'}},state=applyAction(initial,load),work={id:'work',owner:'actor',initial,events:[load],revision:1,state},workRef={current:work},published=[],requests=[],notices=[];
+ const commands=createWorkspaceDraftCommands({state,work,user:{id:'actor'},workRef,recoveryRetry:{current:null},range:{start:3,end:4},editSequence:'T',strand:'+',onEditFeedback:value=>published.push(value),readEditEvidence:()=>workRef.current,action:async(...args)=>{requests.push(args);return {};},setNotice:value=>notices.push(value),fail:message=>assert.fail(message)});
+ await commands.applyEdit('replace');assert.ok(published.length,'advanced producer must use the same exact descriptor');assert.equal(published[0].removed,'A');assert.equal(published[0].target.start,3);assert.equal(requests.length,1);assert.equal(published.at(-1).persistence.state,'outcome-unconfirmed');assert.ok(!notices.some(message=>/saved/i.test(message)),'a fulfilled promise without exact ACK cannot claim saved');
+});
