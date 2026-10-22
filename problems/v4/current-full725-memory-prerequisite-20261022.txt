@@ -1,0 +1,37 @@
+Current full725 preparation and pre-browser prerequisite failure,22October2026
+
+Exact verified runtime1c5c832e5b1897e0874be7c31948b247c677b4a4:
+2846normalunitsPASS65393.3203ms/build17.03s, recorded separately.
+Fresh capture D:/BioLens-Verification-Archive/captures/full-1c5c832-725-v1.
+Original PrepareOnly18374 terminal0:725cases187files31partitions,
+3075sourcepaths17compiledpaths, no browser/server. Actual plan SHA256
+5255b0d4cef2884d043431dcbff02f7f6f5524bde2de42f8479b5fa5ebcb3ad5.
+Prep cleanup69samples,0remainingOwned/ports/skipped/reportingfailures.
+Evidence audits/current-full725-prepare-81713d6f441a4bd784c18fa06a00c6a8/prepare.log.
+
+Root read complete436line launcher and complete auditor; original runtime
+diff0. Independent actual preflight exit0/preparationIntegrityPASS,
+integrityNOT_EXECUTED/read56641991bytes/default4GiB expanded budget.
+Evidence audits/current-full725-preflight-6e6b080ac27f44ba81855a78d6490eaf/audit.json.
+Independent reviewers approved exactplan and all3explicitquietACKs obtained.
+OriginaldefaultACK/SwiftShader/1440x1000/3114/traceon/retry0/deadlines retained.
+Both additional socket/classifier diagnostic variables explicitly unset in
+outer owner and restored with fresh D TEMP/TMP for prep and GO.
+
+Original GO11416 terminalEXIT1 BEFORE any browser execution:
+git hash-object initialization reports fatal:not enough memory, followed by
+null.Trim exception at run-full-census-frozen.ps1:269. No execution-started.json,
+no partition/browser outcome, no trace/latency/scientific acceptance.
+Cleanup phasepreparation-or-verification/exit1/remainingOwned0/ports0;
+inner and outer environment restored. Original capture/receipts retained.
+Evidence audits/current-full725-original-go-625c719c9e884e90b4168c9e5a0cce00/go.log.
+Do not overwrite or blindly rerun this capture; existing verification receipts
+are intentionally immutable. Any fresh attempt must address prerequisite first.
+
+Read-only OS inspection after terminal:15.71GiB physical total,2.33GiB free
+physical,2.18GiB free virtual. Highest observed private memory Code PID31112
+4.06GiB; Chrome PID29628 1.02GiB; Codex PID28664 1.00GiB. These observations
+do not alone identify a causal process or prove a leak. No user process killed.
+User asked to close unused heavy apps and request recheck. Storage now ample;
+memory initialization is the new observed prerequisite, not a fullsuite failure.
+All3agents released only after originalhandle terminal, source-only reviews.
