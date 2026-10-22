@@ -14,7 +14,9 @@ import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 const source=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8');
 const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));
-assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'edf7a3aa91e16860412544889817a31ce342dd81');
+// Root reviewed only outer/inner display-demand gating; scientific producers,
+// mapping arguments, source authority and action handlers remain unchanged.
+assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'0c35b251d8c25bcb62258354707a4120729b47a5');
 function nodes(value,out=[]){if(!value||typeof value!=='object')return out;if(value.type)out.push(value);for(const child of Object.values(value))if(Array.isArray(child))child.forEach(item=>nodes(item,out));else if(child&&typeof child==='object')nodes(child,out);return out;}
 const ast=nodes(parse(source,{sourceType:'module',plugins:['jsx']}));
 const unique=predicate=>{const found=ast.filter(predicate);assert.equal(found.length,1);return source.slice(found[0].start,found[0].end);};
@@ -38,7 +40,7 @@ async function mounted(run,{outerOpen=false,innerOpen=false}={}){
  // real component children/hooks remain native. No global serializer/getter probe.
  const body=`import React,{useMemo,useState} from ${JSON.stringify(react)};import {useResultPresentation} from ${JSON.stringify(context)};const probe=globalThis[${JSON.stringify(key)}],native=probe.native,projectTranscriptPrimer=(...args)=>probe.project(...args);${child}
  export default function View({data,outerOpen,innerOpen}){const [disclosures,setDisclosures]=useState({primers:outerOpen});const [entries,setEntries]=useState({});const ${disclosure};const api={value:(key,fallback)=>entries[key]??fallback,set:(key,next,fallback)=>setEntries(old=>({...old,[key]:typeof next==='function'?next(old[key]??fallback):next})),detail:(key,initial=false)=>({open:entries['detail:'+key]??innerOpen,onClick:event=>{if(event.target.closest('summary')?.parentElement!==event.currentTarget)return;event.preventDefault();setEntries(old=>({...old,['detail:'+key]:!(old['detail:'+key]??innerOpen)}));}})};
- const result={primers:data.layer,source:data.source},state=data.state,domain='project',selectedPrimerPair=null,select=probe.select,onSelectPrimerPair=probe.pair;
+ const result={primers:data.layer,source:data.source},state=data.state,domain=data.source.domain,selectedPrimerPair=null,select=probe.select,onSelectPrimerPair=probe.pair;
  const selectPrimerPair=(_result,candidate)=>candidate;
  return <Provider value={api}>${outer}</Provider>;}
  import {AutomaticPresentationContext as Provider} from ${JSON.stringify(context)};`;
@@ -71,5 +73,8 @@ test('actual disclosure activation reveals exact current mapping and preserves p
  const pair=f.inventory().find(node=>node.type==='button'&&node.children[0]===`Select primer pair ${candidate.id}`);assert.ok(pair);await act(async()=>pair.props.onClick());assert.equal(f.pairs.length,1);assert.equal(f.pairs[0].candidateId,candidate.id);
  const segment=expected.segments[0],button=f.inventory().find(node=>node.type==='button'&&node.children[0].includes(`${segment.name}: project [${segment.start}, ${segment.end})`));for(const ctrlKey of [false,true]){await act(async()=>button.props.onClick({ctrlKey}));assert.equal(f.selections.at(-1)[0].id,segment.id);assert.deepEqual(f.selections.at(-1)[2],{zoom:ctrlKey});}
  const changed={...f.data,layer:{...f.data.layer,candidates:f.data.layer.candidates.map((item,i)=>i?item:{...item,id:candidate.id,forward:{...item.forward,sequence:'CURRENT'}})}};await f.render(changed);assert.ok(f.inventory().some(node=>node.type==='p'&&node.children[0]==='CURRENT'));
+ await f.activate(inner());const closedCount=f.calls.length;await f.render(changed);assert.equal(f.calls.length,closedCount,'Closed inner suspends projection on live updates');await f.activate(inner());assert.ok(f.calls.length>closedCount);assert.ok(f.inventory().some(node=>node.type==='p'&&node.children[0]==='CURRENT'));
+ const outer=()=>f.details().find(node=>node.children[0].startsWith('Primer geometry'));await f.activate(outer());const parentClosedCount=f.calls.length;await f.render(changed);assert.equal(f.calls.length,parentClosedCount,'Closed parent suspends persisted-open child');await f.activate(outer());assert.ok(f.calls.length>parentClosedCount);
  const replacement=fixtureData('SIMULATED-B','-');await f.render(replacement);const nextInner=f.details().find(node=>node.children[0].startsWith(replacement.layer.candidates[0].id));await f.activate(nextInner);assert.ok(f.calls.some(args=>args[1]===replacement.layer.templateContext));assert.ok(f.inventory().every(node=>!node.children[0].includes('CURRENT')));
+ const reference={...replacement,source:{...replacement.source,domain:'reference'}};await f.render(reference);assert.equal(f.calls.at(-1)[2].domain,'reference');const mapped=projectTranscriptPrimer(reference.layer.candidates[0],reference.layer.templateContext,{domain:'reference',expectedSource:reference.source});for(const segment of mapped.segments)assert.ok(f.inventory().some(node=>node.type==='button'&&node.children[0].includes(`${segment.name}: reference [${segment.start}, ${segment.end})`)));
 }));
