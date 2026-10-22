@@ -38,7 +38,7 @@ export function useAutomaticDraftContext({work,historyIndex,browsingOutsideProje
   },[work,historyIndex,browsingOutsideProject,sourceData,draftPending,localDraft]);
 }
 
-export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand='+',onEditFeedback,onEditorDraft,readEditEvidence}){
+export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand='+',onEditFeedback,onEditFeedbackUnavailable,onEditorDraft,readEditEvidence}){
   let feedbackGeneration=0;
   function editDNA(payload, { expectedSequence, operationId, retry = false }) {
     if (state.selection?.kind === "interval-set") return Promise.reject(new Error("Choose one contiguous interval before editing DNA."));
@@ -61,7 +61,7 @@ export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRe
       onEditFeedback?.(descriptor);
       onEditorDraft?.({...draft,operationId,owner:current.id,genome:current.state.genome,chrom:current.state.chrom,start:current.state.start,parentSequence:current.state.sequence,status:'pending',editDescriptor:descriptor});
       onEditFeedback?.(withEditStatus(descriptor,'saving'));
-    }catch(error){setNotice(`Exact edit explanation unavailable: ${error.message} The original operation will still be handled normally.`);}
+    }catch(error){if(active()){onEditFeedbackUnavailable?.();setNotice(`Exact edit explanation unavailable: ${error.message} The original operation will still be handled normally.`);}}
     try {
       const event=await action('edit',payload,false,null,operationId);
       if(!active())return;
