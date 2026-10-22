@@ -1,0 +1,44 @@
+LOAD14 next implementation plan: source-intent acquisition (review only)
+
+Observed source contracts
+- use-reference-viewport startOptional issues /region tracks=true after DNA.
+- server/genome.region always calls getData/sequence, then defaultTracks and
+  Promise.all trackData. This repeats a sequence read even though only context
+  is consumed. Its defaults include gene and conservation sources.
+- useEvidenceTracks independently acquires enabled intents using /track and
+  per-source/tile retryEvidenceTransport (three attempts total), incremental
+  tile publication, byte cache, active raw page retention and cancel/retry.
+- App's automatic projection chooses enabled evidence when hasIntent; default
+  context cannot simply disappear when the saved enabled intent list is empty.
+- trackData currently awaits completeEvidence before returning its first HTTP
+  response. Client tile progress is NOT proof of initial upstream page progress.
+
+Regression-first implementation order
+1. Add pure source-intent resolver using explicit configured gene source or
+   catalog-derived default source, plus enabled intents. Deduplicate ONLY exact
+   evidenceSourceIdentity (assembly/provider/hub/catalog/sourceTrack/sample/
+   snapshot). Preserve aliases, incompatible sources and per-consumer roles;
+   do not equate same kind/label, change saved enabled intent, or select science.
+2. Mount actual reference/evidence hooks with controlled API/timers and actual
+   source resolver: DNA ready before held context; empty enabled list retains
+   default gene context; explicitly configured hub gene is not substituted by
+   standard default; enabled/default same identity acquires once; different
+   sample/version/snapshot does not coalesce. Assert no tracks=true region and
+   no second sequence fetch. Current hooks should demonstrate the red first.
+3. Make evidence hook sole remote context owner, with optional inputs for the
+   resolved intent roles and explicit actor/session lifetime. Return owned
+   implicit context separately from enabled overlays; no document writes or
+   newly visible conservation overlay. Reuse existing retry/cancel/tile/cache
+   machinery. Remove viewport optional read only when actual App projection
+   consumes this context. Root owns that App wiring; no hidden partial cutover.
+4. Test source replacement/ABA, late completion after cancel, failed-only retry
+   with sibling retention, unverified/conflicting versions, identical-row
+   multiplicity and raw provenance. Existing retrieval tests stay intact.
+5. Separately coordinate server endpoint work: explicit bounded first-page
+   response and continuation token/source generation, preserving completeEvidence
+   budgets/retries and no coherent-ready claim until compatible completion.
+   Existing /track full completion is insufficient for this final LOAD14 clause.
+
+Do not conflate this owner with DNA interval store or provider scheduler. LOAD11
+trusted priority/fairness and LOAD13 server subscriber propagation remain separate.
+No App changes, production changes, source-pin changes or executions in this plan.
