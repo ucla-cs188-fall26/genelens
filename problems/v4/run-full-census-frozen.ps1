@@ -43,7 +43,8 @@ foreach($asset in @($IndexAsset,$SceneAsset,$ImportWorkerAsset)){if($asset -notm
 $repo='C:\Safe Room\Code\BioLens Example'
 $capture=Join-Path 'D:\BioLens-Verification-Archive\captures' $CaptureName
 $snapshot=Join-Path $capture 'snapshot'
-function Assert-FullNativeHashResult($Lines,[int]$ExitCode,[string]$Expected,[string]$Path){
+function Assert-FullNativeHashResult($Lines,$ExitCode,[string]$Expected,[string]$Path){
+ if($ExitCode -isnot [System.Int32]){throw "Invalid native Git exit status: $Path"}
  # Preserve the primary native failure before inspecting possibly absent output.
  if($ExitCode -ne 0){throw "Native Git hash failed (exit $ExitCode): $Path"}
  $rows=@($Lines)
