@@ -18,7 +18,7 @@ const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));
 // mapping arguments, source authority and action handlers remain unchanged.
 // Reviewed settings anchors/hooks + missing-transcript explanation only;
 // this extracted primer branch and its scientific/action assertions unchanged.
-assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'b1240aaf799505410dd4ef23e9b829ddcabfa1f4');
+assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'24466a9393f48b8301a43a6296a9fc8ac69c8f94');
 function nodes(value,out=[]){if(!value||typeof value!=='object')return out;if(value.type)out.push(value);for(const child of Object.values(value))if(Array.isArray(child))child.forEach(item=>nodes(item,out));else if(child&&typeof child==='object')nodes(child,out);return out;}
 const ast=nodes(parse(source,{sourceType:'module',plugins:['jsx']}));
 const unique=predicate=>{const found=ast.filter(predicate);assert.equal(found.length,1);return source.slice(found[0].start,found[0].end);};
