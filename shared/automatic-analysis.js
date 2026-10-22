@@ -10,18 +10,25 @@ import {enumerateOrfs,translateCodon,resolveGeneticCode,GENETIC_CODES} from './l
 import {transcriptSelectionKey} from './transcript-selection.js';
 import {transcriptContext,localConsequences} from './transcript-consequences.js';
 import {scopedVariantConsequences} from './variant-consequences.js';
+import {readReferenceSequenceCoverage} from './reference-sequence-store.js';
 export {guideCandidates} from './local-guides.js';
 
 export function prepareAnalysisDraft(state,previous,edit,id='local-draft') {
   const base=previous?.sequence!=null?{...state,sequence:previous.sequence,sequenceRevision:previous.sequenceRevision}:state;
   return {sequence:base.sequence.slice(0,edit.start)+edit.sequence+base.sequence.slice(edit.end),sequenceRevision:reviseSequence(base,edit,id)};
 }
-export function automaticSource({state,reference,browsingReference=false,draft,owner,range}) {
+export function automaticSource({state,reference,browsingReference=false,draft,owner,range,actorId}) {
   if(browsingReference) {
+    const unavailable=()=>({state:{...state,sequence:'',reference:'',sequenceRevision:null},range:null,domain:'reference',status:'unavailable'});
+    let authority=null;
+    if(reference&&Object.hasOwn(reference,'referenceCoverage')){
+      authority=readReferenceSequenceCoverage(reference.referenceCoverage,{genome:state.genome,chrom:state.chrom,actorId});
+      if(!authority||authority.snapshot.status!=='ready'||authority.snapshot.source.assembly!==reference.genome||authority.snapshot.chrom!==reference.chrom||authority.snapshot.start!==reference.start||authority.snapshot.end!==reference.end||authority.snapshot.sequence!==reference.sequence)return unavailable();
+    }
     if(!reference||typeof reference.sequence!=='string'||reference.sequence.length!==reference.end-reference.start||!reference.genome||!reference.chrom)return {state:{...state,sequence:'',reference:'',sequenceRevision:null},range:null,domain:'reference',status:'unavailable'};
     const source={genome:reference.genome,chrom:reference.chrom,start:reference.start,end:reference.end,sequence:reference.sequence,reference:reference.sequence,sequenceRevision:null,sourceVersion:declaredSourceVersion(reference),sourceManifest:{source:reference.source,fetchedAt:reference.fetchedAt,validated:reference.sourceManifest?.validated===true,geneticCode:reference.sourceManifest?.geneticCode,transl_table:reference.sourceManifest?.transl_table}};
     const selected=range?.domain==='reference'&&range.assembly===reference.genome&&range.contig===reference.chrom?{start:range.start-reference.start,end:range.end-reference.start}:null;
-    return {state:source,range:selected,domain:'reference',status:'ready',coverage:{start:reference.start,end:reference.end,scope:'loaded reference tile, not the entire chromosome',boundaryPolicy:'Complete windows inside loaded tile only; sites crossing an unloaded edge are not evaluated.'}};
+    return {state:source,range:selected,domain:'reference',status:'ready',...(authority?{isCurrent:authority.isCurrent}:{}),coverage:{start:reference.start,end:reference.end,scope:'loaded reference tile, not the entire chromosome',boundaryPolicy:'Complete windows inside loaded tile only; sites crossing an unloaded edge are not evaluated.'}};
   }
   const matches=draft&&draft.owner===owner&&draft.genome===state.genome&&draft.chrom===state.chrom&&draft.start===state.start&&draft.sequence!==state.sequence;
   return {state:matches?{...state,sequence:draft.sequence,sequenceRevision:draft.sequenceRevision,draftMappingUnknown:!draft.sequenceRevision}:state,range,domain:'project',status:matches?'draft':'ready'};
