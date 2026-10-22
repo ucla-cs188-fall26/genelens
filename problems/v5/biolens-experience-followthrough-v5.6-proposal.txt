@@ -1,0 +1,82 @@
+BioLens V5.6 implementation-followthrough proposal
+Date: 2026-10-22
+Status: proposed clarification; NOT acceptance or replacement of original V5
+
+Purpose and authority
+Original IMM05/06/09 and MENU03/09/13 remain authoritative. V5.2 established
+exact-control settings arrival; V5.5 established the minimal-shell rebuild.
+This addendum addresses two observed interactions at their intersection:
+finding one identity-qualified dynamic setting without destroying a catalog
+draft, and activating a modal control without a preceding dismissal moving it.
+It adds no selective-science workflow and lowers no original acceptance gate.
+
+1. Exact dynamic destination, temporary presentation, original draft
+Source: shared/profile-settings.js, shared/workspace-command-registry.js,
+src/JasparCollection.jsx and src/use-profile-settings-catalog.js in the reviewed
+profile chain ending product1b373a8/testc9d4225.
+
+The actual verified JASPAR catalog contains1019 matrices; the existing collection
+renders40 rows. A profile's common name is not a unique destination. An explicit
+settings result must identify the verified catalog SHA and matrix ID and focus
+the SAME original checkbox, not a copied control or a name-matched sibling.
+The current catalog/actor/source/layout authority must still admit that target
+when it arrives; a stale, failed, pending or replaced claim cannot authorize it.
+
+If the target lies outside the user's current filter/page, temporarily reveal
+its existing row with a concise explanation of the override. Preserve the saved
+query and page rather than silently rewriting them. Retiring the request restores
+that draft; deliberate query typing supersedes the pending reveal and cannot be
+undone by a late effect. Repeated requests and A→B→A owners cannot borrow an old
+request's authority. Arrival must not select a profile, load a model, retry a read,
+run analysis or change the100-selection/width/scientific budget constraints.
+If the original checkbox is disabled, explain its actual reason without making
+arrival an implicit permission override. Bounded command results disclose shown
+versus matching counts and allow refinement to an exact ID;40 results are not a
+claim that only40 matrices exist.
+
+Required acceptance examples, both layouts:
+equal-name distinct IDs; target beyond row40 and outside a nonempty saved filter;
+saved nonzero page; repeated arrival/retirement; typing during pending reveal;
+disabled-at100 and already-selected removal; changed catalog/version/membership;
+account/source/layout ABA and unmount. Native evidence must establish actual
+focus, visibility, keyboard operation, readable qualifier and preserved draft.
+Controlled source/React tests alone cannot close those native criteria.
+
+Evidence: original corrected mounted baseline5471a5 reached two intentional
+failures321.3053ms (missing exact destination/unreachable original row).
+Stage2 unchanged baseline then passed; final six-file cohort atc9d4225 is
+23PASS0FAIL721.0193ms. It includes actual shipped verified data and actual App
+owner declarations with controlled native hosts. All shipped matrices are
+supported: the unsupported-width control is actual parser/JSX-predicate proof
+using an explicitly synthetic101-column matrix, not a native verified-row proof.
+Exact-profile native arrival remains UNRUN at this proposal checkpoint.
+
+2. Stable native activation inside an owned Menu
+Source: src/use-workspace-keyboard.js and actual App rootRef wiring, reviewed
+pointer-ownership chain66ab0bf/1883494/744c9d4.
+
+An outside-popup cleanup must not collapse an in-flow category in the SAME owned
+Menu modal on pointerdown before a different control in that modal receives its
+native click. A Close button must remain activatable with an ordinary pointer
+gesture; no force-click, delayed global dismissal or invented event is allowed.
+Scope exclusions to the actual current root and same modal. Preserve native
+category toggling, owned Escape, explicit command dismissal, Studio outside-close
+and context-menu policies. Retired/null roots must not query or alter other roots.
+Focus return remains the original current visible-invoker/fallback contract.
+
+Evidence: registered-listener baseline66ab0bf1PASS2FAIL168.7841ms showed same-modal
+collapse and null-root behavior. The retained native appearance run C failed
+ordinary Close with View collapsed and Menu still present. The image alone does
+not prove pointerup retargeting; the actual pointerdown listener/source explains
+the layout mutation. Reviewed successor root receipt
+problems/v5/modal-loading-recovery-native-root-20261022.txt records native8PASS
+1.3minutes at e58985c, including explicit Close/Escape and Search focus in both
+layouts. Concurrent verification is NOT latency evidence or physical-touch proof.
+
+Remaining scope and gates
+This proposal does not certify all26-family routes, all dynamic evidence/source
+rows, full MENU03 context-menu focus semantics, native profile arrival, human
+first-use success, device/IME coverage, strict input latency or scientific/provider
+acceptance. Preserve every original V5 threshold and independent gate. Use this
+addendum to sequence and review concrete interactions, never to rename partial
+implementation as complete parity.
