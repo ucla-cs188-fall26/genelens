@@ -35,15 +35,15 @@ for(const layout of ['studio','immersive'])test(`${layout}: exact verified profi
    keep(writes,{path,method:request.method(),body:body.slice(0,8192)});
    return route.fulfill({status:400,json:{error:'No API mutation is admitted by profile presentation.'}});
   }
-  let response;
-  if(path==='/api/auth/me')response={user};
-  else if(path==='/api/organisms'||path.endsWith('/chromosomes'))response=[];
-  else if(path==='/api/workspaces')response=[work];
-  else if(path===`/api/workspaces/${work.id}`)response=work;
-  else if(path.endsWith('/computation-policies'))response={policies:[],runs:[]};
-  else if(path.endsWith('/models')||path.includes('/alphafold/'))response=[];
+  let value;
+  if(path==='/api/auth/me')value={user};
+  else if(path==='/api/organisms'||path.endsWith('/chromosomes'))value=[];
+  else if(path==='/api/workspaces')value=[work];
+  else if(path===`/api/workspaces/${work.id}`)value=work;
+  else if(path.endsWith('/computation-policies'))value={policies:[],runs:[]};
+  else if(path.endsWith('/models')||path.includes('/alphafold/'))value=[];
   else{keep(unknown,{path,method:request.method()});return route.fulfill({status:404,json:{error:'Undeclared profile fixture read'}});}
-  await fulfillEvidenceFixture(route,response);
+  await fulfillEvidenceFixture(route,value);
  });
  const search=page.getByRole('combobox',{name:'Search genome',exact:true}),analysis=page.getByRole('region',{name:'Automatic local analysis',exact:true});
  const catalog=analysis.locator('details').filter({has:page.locator('summary').filter({hasText:/^Choose regulatory profiles/})});

@@ -54,3 +54,33 @@ JASPAR adapter correction and successor full verification remain pending.
 Production build at5b0e79f PASS2589modules30.83s,exit0; main2044.37kB,
 same>1200kB warning. Concurrent fullunit verification; not performance evidence.
 D:/BioLens-Verification-Archive/audits/v5-settings-scene-scheduler-root-build-20261022-a
+
+Full27 at970176a TERMINAL failed one strict source-fixture shape:
+D:/BioLens-Verification-Archive/audits/v5-twentyseventh-integration-units-4de16be764244a9e8b97c003992ea683
+Root readtest.log/result.json:3529PASS1FAIL81921.3226ms,0skip/cancel,
+exit1,passedfalse,environmentRestoredtrue. All36 full26 failures corrected by
+faithful actual App/history/JASPAR import adapters (d562693 and root6c82a71).
+New native-profile fixture's `response={user}` was outside original strict
+auth source policy. Root renamed only local variable to accepted `value`,
+same data/route/assertions; original3guardtestsPASS117.1726ms. No guard changes.
+
+Native exact-profile A at67a85b0:StudioPASS8.5s,ImmersiveFAIL original120s;
+1PASS1FAIL2.2min,exit1. Root read error-context:Commandpalette has0 matching
+commands at first exact profile request, not merely an obscured target.
+D:/BioLens-Verification-Archive/audits/v5-profile-settings-native-root-20261022-a
+Actual cause: AutomaticAnalysis controller remains mounted before line244
+visibility earlyreturn; its JasparCollection child unmounts in Immersive palette
+and releases the sole metadata claim. Reviewer is moving exactly one publisher
+above that gate, not adding a second scientific load or changing selection.
+Original native assertions and deadlines remain unchanged; successor pending.
+
+Standalone viewport probe eba55e0 integrated67a85b0,1PASS1.9s (case462ms).
+Root decoded original final JSON attachment:
+D:/BioLens-Verification-Archive/audits/v5-native-textarea-viewport-root-20261022-a/report.json
+TrustedCtrlEnd native caret100000,scrollTop17834; external button focus then
+setSelectionRange(0,0),2RAF:caret0 butscrollTop unchanged17834 (delta0).
+Native caretPositionFromPoint at actualtextarea center returnedTEXTAREA offset
+99899 and rectx517.109375,y65,width0,height15 in all3snapshots. No edits,
+network/errors/drop/overflow, synthetic value hash unchanged. This establishes
+only this Chromium DOM capability, not a working App/editor viewport algorithm,
+fullcontext migration, nativeMac, physicalpresentation or latency acceptance.
