@@ -74,6 +74,24 @@ export function createWorkspacePersistence({ directory, getDatabase, beforeWorks
 
   async function drain() {
     while (pending.length) {
+      if(pending[0].kind==='invitation'){
+        const entry=pending.shift();
+        try{
+          const live=getDatabase().workspaces[entry.id];
+          if(!live||live.owner!==entry.actor)throw Object.assign(Error('Only the owner can change invitations.'),{status:403});
+          const detached=structuredClone(live);detached.invite=entry.invite;detached.inviteRole=entry.role;
+          beforeWorkspaceSave(detached);
+          const text=JSON.stringify(detached),file=path.join(shards,filename(entry.id));
+          const descriptor=Object.freeze({kind:'shard',path:path.join(physicalDirectory,'workspace-shards',filename(entry.id)),offset:0,length:Buffer.byteLength(text),digest:byteDigest(text),...committedWorkspaceMetadata(detached)});
+          const intent=leases.beginWrite(descriptor.path);
+          try{await atomicWrite(file,text,intent);committed.set(entry.id,Object.freeze({...descriptor,generation:++generation}));}finally{intent.release();}
+          if(getDatabase().workspaces[entry.id]!==live||live.owner!==entry.actor)throw Object.assign(Error('Invitation committed but workspace ownership changed. Read saved invitation before retrying.'),{status:409});
+          live.invite=entry.invite;live.inviteRole=entry.role;
+          entry.resolve({invite:entry.invite,role:entry.role});
+        }catch(error){entry.reject(error);}
+        // Failed staged invitations never enter generic retry scopes or live state.
+        continue;
+      }
       if(pending[0].kind==='recovery-metadata'){
         const entry=pending.shift();
         try{
@@ -167,10 +185,15 @@ export function createWorkspacePersistence({ directory, getDatabase, beforeWorks
     const promise=new Promise((resolve,reject)=>pending.push({kind:'auth',stage,resolve,reject}));
     if(!writing){writing=true;setImmediate(drain);}return promise;
   }
+  function transactInvitation(id,{actor,invite,role}){
+    if(typeof id!=='string'||!id||typeof actor!=='string'||!actor||typeof invite!=='string'||!/^[a-f0-9]{48}$/.test(invite)||!['viewer','editor'].includes(role))return Promise.reject(TypeError('Invalid invitation transaction.'));
+    const promise=new Promise((resolve,reject)=>pending.push({kind:'invitation',id,actor,invite,role,resolve,reject}));
+    if(!writing){writing=true;setImmediate(drain);}return promise;
+  }
   function transactRecoveryMetadata(id,stage){
     if(typeof id!=='string'||!id||typeof stage!=='function')throw TypeError('Recovery transaction requires workspace identity and synchronous stage.');
     const promise=new Promise((resolve,reject)=>pending.push({kind:'recovery-metadata',id,stage,resolve,reject}));
     if(!writing){writing=true;setImmediate(drain);}return promise;
   }
-  return {load,save,transactAuth,transactRecoveryMetadata,getCommittedDescriptor:id=>committed.get(id),listCommittedDescriptors:()=>[...committed.values()],readCommittedWorkspace:reader.read,committedReadStats:reader.stats};
+  return {load,save,transactAuth,transactInvitation,transactRecoveryMetadata,getCommittedDescriptor:id=>committed.get(id),listCommittedDescriptors:()=>[...committed.values()],readCommittedWorkspace:reader.read,committedReadStats:reader.stats};
 }

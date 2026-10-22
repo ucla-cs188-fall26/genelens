@@ -14,7 +14,8 @@ function fixture(){
  const calls=[],pending=[],session=createModalSession(modalOwnerKey('u','A'));
  const work={id:'A',owner:'u',state:{start:900000,sequence:'ACGT',view:{center:900002,span:36}}};
  const env={work,workRef:{current:work},user:{id:'u'},statusIdentity:{current:{userId:'u',workspaceId:'A'}},historyIndex:null,state:{genome:'hg38',chrom:'chrA',browsingReference:false},inspectionDocument:{start:50,sequence:'AAAAAA',view:{center:53}},loadGeneration:{current:4},viewTimer:{current:null},gestureSamples:{current:[1]},navigationPreviewRef:{current:{pending:true}},viewRef:{current:{center:1}},viewDirty:{current:false},inviteRole:'viewer',location:{origin:'http://example.test'},trackData:{tracks:[]},selected:null,shownView:{center:10},workingTargets:{current:new Map()},search:'sentinel'};
- for(const name of ['setHistoryIndex','setStream','setInvite','setNotice','setMatches','setSearch','setNavigationPreview','setBusy','setLocalBrowse','setView','setReplayView','setSelected','updateView','restoreWorkingTarget','previewNavigation','finishNavigation','accept','fail'])env[name]=(...args)=>calls.push([name,...args]);
+ env.inviteFlight={current:null};
+ for(const name of ['setInviteStatus','setInviteEffectiveRole','setInviteRole','setHistoryIndex','setStream','setInvite','setNotice','setMatches','setSearch','setNavigationPreview','setBusy','setLocalBrowse','setView','setReplayView','setSelected','updateView','restoreWorkingTarget','previewNavigation','finishNavigation','accept','fail'])env[name]=(...args)=>calls.push([name,...args]);
  env.playing=true;env.setPlaying=value=>{env.playing=value;};
  env.setModal=value=>{session.intent();calls.push(['setModal',value]);};env.captureModalSession=()=>session.capture();env.isCurrentModalSession=token=>session.isCurrent(token);env.invalidateModalOwner=(u,w)=>session.observeOwner(modalOwnerKey(u,w));
  env.browsingState=state=>state;env.resolveFeatureContext=resolveFeatureContext;env.resolveWorkingTarget=resolveWorkingTarget;env.committedDraftAcceptance={get current(){return {historyIndex:env.historyIndex};}};env.readCommittedDraftAcceptance=()=>env.committedDraftAcceptance.current;
@@ -43,10 +44,10 @@ test('actual Share and Replace suppress stale modal/account/workspace completion
   if(mode==='workspace')f.handlers.changeWorkspace({target:{value:'B'}});
   if(mode==='account')f.env.statusIdentity.current.userId='other';
   if(mode==='new-share')f.handlers.share();
-  f.pending[0].resolve({invite:'oldA'});await first;assert.equal(f.calls.some(x=>x[0]==='setInvite'),false,mode);
+  f.pending[0].resolve({invite:'oldA',role:'viewer'});await first;assert.equal(f.calls.some(x=>x[0]==='setInvite'&&x[1].includes('oldA')),false,mode);
  }
- const f=fixture(),p=f.handlers.share();f.pending[0].resolve({invite:'validA'});await p;
- assert.deepEqual(f.calls.find(x=>x[0]==='setInvite'),['setInvite','http://example.test/?invite=validA']);assert.ok(f.calls.some(x=>x[0]==='setModal'&&x[1]==='share'));
+ const f=fixture(),p=f.handlers.share();assert.equal(f.pending[0].args[1],undefined,'opening Share is GET only');f.pending[0].resolve({invite:'validA',role:'viewer'});await p;
+ assert.deepEqual(f.calls.filter(x=>x[0]==='setInvite').at(-1),['setInvite','http://example.test/?invite=validA']);assert.ok(f.calls.some(x=>x[0]==='setModal'&&x[1]==='share'));
 });
 test('actual working frame uses canonical A bounds, supersedes pending B and restores cache only on true handoff',()=>{
  const f=fixture();f.handlers.frameOpenedDNA();assert.equal(f.env.viewRef.current.center,900002);assert.equal(f.env.loadGeneration.current,5);assert.equal(f.env.navigationPreviewRef.current,null);assert.equal(f.calls.some(x=>x[0]==='restoreWorkingTarget'),false);
@@ -71,7 +72,7 @@ test('actual workspace handler rejects mismatched response identity',async()=>{
  assert.equal(f.calls.some(x=>x[0]==='accept'),false);assert.match(f.calls.find(x=>x[0]==='fail')[1],/does not match/);
 });
 test('actual valid Replace stays in current modal, stale invitation errors are ignored and nonowner never dispatches',async()=>{
- const f=fixture(),p=f.handlers.share(true);f.pending[0].resolve({invite:'rotated'});await p;
+ const f=fixture(),p=f.handlers.share(true);assert.deepEqual(f.pending[0].args[1],{role:'viewer'});f.pending[0].resolve({invite:'rotated',role:'viewer'});await p;
  assert.equal(f.calls.filter(x=>x[0]==='setInvite').length,1);assert.equal(f.calls.some(x=>x[0]==='setModal'&&x[1]==='share'),false);
  const old=f.handlers.share();f.env.setModal('auth');f.pending[1].reject(Error('obsolete'));await old;assert.equal(f.calls.some(x=>x[0]==='fail'),false);
  f.env.workRef.current={...f.env.workRef.current,owner:'other'};await f.handlers.share();assert.equal(f.pending.length,2);assert.match(f.calls.find(x=>x[0]==='fail')[1],/Only the project owner/);

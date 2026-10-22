@@ -8,6 +8,7 @@ import {createProjectArchive} from '../shared/project-archive.js';
 function fixture(overrides={}){
  let database={users:{u:{id:'u',name:'User'},v:{id:'v',name:'Viewer'}},workspaces:{}},serial=0;const state=initialState(),work={id:'A',owner:'u',members:['u'],roles:{u:'owner'},initial:state,state:structuredClone(state),events:[],revision:0,updatedAt:1},calls=[],routes=[];database.workspaces.A=work;
  const authorize=()=>{},limited=()=>{},deps={authorize,limited,workspace:()=>work,save:async scope=>calls.push(['save',scope]),newWorkspace:(user,name)=>{const initial={...initialState(),name},w={id:'new'+(++serial),owner:user.id,members:[user.id],roles:{[user.id]:'owner'},initial,state:structuredClone(initial),events:[],revision:0};database.workspaces[w.id]=w;calls.push(['new',w]);return w;},summary:w=>({id:w.id,updatedAt:w.updatedAt}),data:w=>w,publicUser:user=>({id:user.id,name:user.name}),broadcast:(...args)=>calls.push(['broadcast',...args]),getDatabase:()=>database,chromosomes:async()=>[],prepareImportedTracks:async()=>({tracks:[]}),...overrides};
+ deps.transactInvitation??=async(id,{actor,invite,role})=>{assert.equal(id,work.id);assert.equal(actor,work.owner);await deps.save({workspaceIds:[id]});work.invite=invite;work.inviteRole=role;return {invite,role};};
  // Recorder fixtures model the injected committed service; actual durability is
  // exercised through real HTTP/filesystem in workspace-durable-adapters.test.js.
  deps.durableReads??={list:req=>Object.values(database.workspaces).filter(w=>w.members.includes(req.auth.userId)).map(deps.summary).sort((a,b)=>b.updatedAt-a.updatedAt),detail:(req,res)=>res.json(deps.data(deps.workspace(req))),error:(req,res,status,message)=>res.status(status).json({error:message})};
@@ -26,8 +27,8 @@ test('installed legacy import retains historical tombstones but rejects malforme
  const nonJSON=structuredClone(cut);nonJSON.deletedAnnotations[0].author=undefined;const strict=fixture(),invalid=strict.invoke('post','/api/workspaces/import',{state:nonJSON});await assert.rejects(invalid.run(),/non-JSON/);assert.equal(strict.calls.some(call=>call[0]==='new'||call[0]==='save'),false);
 });
 
-test('collection/import installers retain exact eight route order and auth/join limiter identities',()=>{
- const f=fixture();assert.deepEqual(f.routes.map(r=>r.method+' '+r.path),['get /api/workspaces','post /api/workspaces','get /api/workspaces/:id','post /api/workspaces/:id/invite','post /api/join','post /api/workspaces/:id/import-tracks','post /api/workspaces/import','post /api/workspaces/:id/copy']);for(const r of f.routes)assert.equal(r.handlers[0],f.authorize);assert.equal(f.routes[4].handlers[1],f.limited);assert.deepEqual(f.calls,[]);
+test('collection/import installers retain invitation read route and auth/join limiter identities',()=>{
+ const f=fixture();assert.deepEqual(f.routes.map(r=>r.method+' '+r.path),['get /api/workspaces','post /api/workspaces','get /api/workspaces/:id','get /api/workspaces/:id/invite','post /api/workspaces/:id/invite','post /api/join','post /api/workspaces/:id/import-tracks','post /api/workspaces/import','post /api/workspaces/:id/copy']);for(const r of f.routes)assert.equal(r.handlers[0],f.authorize);assert.equal(f.routes[5].handlers[1],f.limited);assert.deepEqual(f.calls,[]);
 });
 
 test('actual list/join routes read live replacement database and preserve membership filtering, sort and public users',async()=>{
@@ -39,6 +40,13 @@ test('actual create waits for save, trims name and invite rejects non-owner befo
  const owner=fixture(),invite=owner.invoke('post','/api/workspaces/:id/invite',{role:'viewer'});await invite.run();assert.match(invite.res.body.invite,/^[0-9a-f]{48}$/);assert.equal(owner.work.inviteRole,'viewer');assert.deepEqual(owner.calls.map(c=>c[0]),['save','json']);const bad=owner.invoke('post','/api/join',{invite:'not-valid'});await bad.run();assert.equal(bad.res.statusCode,404);
 });
 
+test('concurrent invitation mutation is rejected before changing token and failed save restores prior role',async()=>{
+ let reject;const f=fixture({save:()=>new Promise((_,no)=>{reject=no;})});f.work.invite='saved-token';f.work.inviteRole='viewer';
+ const first=f.invoke('post','/api/workspaces/:id/invite',{role:'editor'}),pending=first.run(),issued=f.work.invite;
+ const second=f.invoke('post','/api/workspaces/:id/invite',{role:'viewer'});await second.run();assert.equal(second.res.statusCode,409);assert.equal(f.work.invite,issued);assert.equal(first.res.body,undefined);
+ reject(Error('failed save'));await assert.rejects(pending,/failed save/);assert.equal(f.work.invite,'saved-token');assert.equal(f.work.inviteRole,'viewer');
+ const retry=f.invoke('post','/api/workspaces/:id/invite',{role:'viewer'}),again=retry.run();assert.equal(retry.res.body,undefined,'lock released for explicit retry');reject(Error('second failed save'));await assert.rejects(again,/second failed/);assert.equal(f.work.invite,'saved-token');
+});
 test('actual copy retains parent revision but resets named versions/history and awaits durable response',async()=>{
  const f=fixture();f.work.state.name='Source';f.work.state.versionBookmarks=[{id:'b'}];f.work.revision=9;const h=f.invoke('post','/api/workspaces/:id/copy');await h.run();assert.equal(h.res.statusCode,201);assert.deepEqual(h.res.body.parentProject,{id:'A',revision:9});assert.deepEqual(h.res.body.state.versionBookmarks,[]);assert.deepEqual(h.res.body.events,[]);assert.equal(h.res.body.revision,0);assert.equal(h.res.body.state.name,'Source · my copy');assert.equal(f.work.state.versionBookmarks.length,1);assert.deepEqual(f.calls.map(c=>c[0]),['new','save','json']);
 });
@@ -66,5 +74,5 @@ test('create copy and project-import successful DTOs retain detached own prefix 
 });
 
 test('join membership packet and invite scalar retain their own saved intent rather than later mutable values',async()=>{
- let release;const join=fixture({save:()=>new Promise(resolve=>release=resolve)});join.work.invite='token';join.work.inviteRole='editor';const h=join.invoke('post','/api/join',{invite:'token'});h.req.auth={userId:'v',user:join.database.users.v};const pending=h.run();join.database.users.v.name='Future name';join.work.roles.v='viewer';join.work.members.push('future');release();await pending;assert.deepEqual(h.res.body.members,['u','v']);assert.equal(h.res.body.roles.v,'editor');assert.deepEqual(join.calls.find(call=>call[0]==='broadcast')[2].members,[{id:'u',name:'User'},{id:'v',name:'Viewer'}]);const invite=fixture({save:()=>new Promise(resolve=>release=resolve)}),request=invite.invoke('post','/api/workspaces/:id/invite',{role:'viewer'}),saving=request.run(),token=invite.work.invite;invite.work.invite='Future invitation';release();await saving;assert.equal(request.res.body.invite,token);
+ let release;const join=fixture({save:()=>new Promise(resolve=>release=resolve)});join.work.invite='token';join.work.inviteRole='editor';const h=join.invoke('post','/api/join',{invite:'token'});h.req.auth={userId:'v',user:join.database.users.v};const pending=h.run();join.database.users.v.name='Future name';join.work.roles.v='viewer';join.work.members.push('future');release();await pending;assert.deepEqual(h.res.body.members,['u','v']);assert.equal(h.res.body.roles.v,'editor');assert.deepEqual(join.calls.find(call=>call[0]==='broadcast')[2].members,[{id:'u',name:'User'},{id:'v',name:'Viewer'}]);const invite=fixture({save:()=>new Promise(resolve=>release=resolve)}),request=invite.invoke('post','/api/workspaces/:id/invite',{role:'viewer'}),saving=request.run();assert.equal(invite.work.invite,undefined,'new token is not live while saving');release();await saving;assert.equal(request.res.body.invite,invite.work.invite);assert.equal(request.res.body.role,'viewer');assert.match(request.res.body.invite,/^[a-f0-9]{48}$/);
 });

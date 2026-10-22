@@ -30,6 +30,7 @@ const persistence = createWorkspacePersistence({
 });
 export const save = persistence.save;
 export const transactAuth = persistence.transactAuth;
+export const transactInvitation = persistence.transactInvitation;
 export const transactRecoveryMetadata = persistence.transactRecoveryMetadata;
 export const getCommittedDescriptor=persistence.getCommittedDescriptor;
 export const listCommittedDescriptors=persistence.listCommittedDescriptors;

@@ -23,7 +23,7 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import { WebSocketServer, WebSocket } from "ws";
 import bcrypt from "bcryptjs";
-import { db, init, save, transactAuth,transactRecoveryMetadata, indexWorkspaceHistory,getCommittedDescriptor,listCommittedDescriptors,readCommittedWorkspace } from "./store.js";
+import { db, init, save, transactAuth,transactInvitation,transactRecoveryMetadata, indexWorkspaceHistory,getCommittedDescriptor,listCommittedDescriptors,readCommittedWorkspace } from "./store.js";
 import {installGenerationRecoveryRoutes} from './generation-recovery-routes.js';
 import {publicGenerationWorkspace} from './generation-recovery-contract.js';
 import {workspaceSummary,publicWorkspaceMembers} from './workspace-summary.js';
@@ -134,7 +134,7 @@ app.get("/api/health", (req, res) => res.json({ status: "ok", cache: stats }));
 const authSessions=createAuthSessionService({transactAuth});
 installAuthRoutes(app,{limited,session,publicUser,issueSession,getDatabase:()=>db,bcrypt,peers,authSessions});
 const durableReads=createWorkspaceDurableReads({session,getDatabase:()=>db,getDescriptor:getCommittedDescriptor,listDescriptors:listCommittedDescriptors,readWorkspace:readCommittedWorkspace,data});
-installWorkspaceCollectionRoutes(app,{authorize,limited,workspace,save,newWorkspace,summary,data,publicUser,broadcast,getDatabase:()=>db,durableReads});
+installWorkspaceCollectionRoutes(app,{authorize,limited,workspace,save,transactInvitation,newWorkspace,summary,data,publicUser,broadcast,getDatabase:()=>db,durableReads});
 function broadcast(id, message) {
   for (const p of peers.values())
     if (p.workspaceId === id && p.socket.readyState === WebSocket.OPEN)

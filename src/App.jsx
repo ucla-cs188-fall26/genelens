@@ -219,6 +219,9 @@ export default function App() {
     [newName, setNewName] = useState("My sequence"),
     [invite, setInvite] = useState(""),
     [inviteRole, setInviteRole] = useState("editor"),
+    [inviteEffectiveRole, setInviteEffectiveRole] = useState(null),
+    [inviteStatus, setInviteStatus] = useState('idle'),
+    inviteFlight = useRef(null),
     [authMode, setAuthMode] = useState("register"),
     [auth, setAuth] = useState({ name: "", email: "", password: "" }),
     [historyIndex, setHistoryIndex] = useState(null),
@@ -632,20 +635,26 @@ export default function App() {
   }
   async function share(replace=false) {
     const current=workRef.current,actor=user?.id,generation=loadGeneration.current;
+    if(replace===true&&inviteFlight.current)return;
     // The canonical modal intent invalidates an older invitation request even
     // when neither request has opened a dialog yet.
-    setModal(value=>value);
+    if(replace===true)setModal(value=>value);
+    else {setModal('share');setInvite('');setInviteEffectiveRole(null);}
     const session=captureModalSession();
+    const flight={session};inviteFlight.current=flight;setInviteStatus('pending');
     const isCurrent=()=>isCurrentModalSession(session)&&loadGeneration.current===generation&&workRef.current?.id===current?.id&&statusIdentity.current?.userId===actor;
     try {
       if(current?.owner!==actor)throw new Error('Only the project owner can change invitations.');
-      const r = await api("/workspaces/" + current.id + "/invite", { role: inviteRole });
+      const r = await api("/workspaces/" + current.id + "/invite", replace===true?{ role: inviteRole }:undefined);
       if(!isCurrent())return;
-      setInvite(location.origin + "/?invite=" + r.invite);
-      if(replace!==true)setModal("share");
+      if(r.role!=='viewer'&&r.role!=='editor')throw new Error('Invitation role could not be verified. Read the invitation again.');
+      setInvite(r.invite?location.origin + "/?invite=" + r.invite:'');
+      setInviteEffectiveRole(r.invite?r.role:null);
+      if(replace!==true)setInviteRole(r.role);
+      setInviteStatus('ready');
     } catch (e) {
-      if(isCurrent())fail(e.message);
-    }
+      if(isCurrent()){setInviteStatus('failed');fail(e.message);}
+    } finally {if(inviteFlight.current===flight)inviteFlight.current=null;}
   }
   async function browseTracks() {
     setModal("tracks");
@@ -842,7 +851,7 @@ export default function App() {
           onKeyDown={event=>{
             if(searchComposition.current||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229){event.stopPropagation();return;}
             if(event.key==='Escape'){event.stopPropagation();searchEpoch.current++;setMatches([]);setSearching(false);setSearchOutcome(null);setSuggestionIndex(-1);}
-            if(['ArrowDown','ArrowUp'].includes(event.key)&&matches.length){event.preventDefault();setSuggestionIndex(index=>(index+(event.key==='ArrowDown'?1:-1)+matches.length)%matches.length);}
+            if(['ArrowDown','ArrowUp'].includes(event.key)&&matches.length){event.preventDefault();setSuggestionIndex(index=>index<0?(event.key==='ArrowDown'?0:matches.length-1):(index+(event.key==='ArrowDown'?1:-1)+matches.length)%matches.length);}
           }}
           onCompositionStart={()=>{searchComposition.current=true;setSearchComposing(true);}}
           onCompositionEnd={event=>{searchComposition.current=false;setSearchComposing(false);setSearch(event.currentTarget.value);}}
@@ -1225,8 +1234,9 @@ export default function App() {
               if(isCurrentModalSession(session))setModal(null);
               refreshList();
             }}/>}
-      {modal === "share" && <WorkspaceShareDialog invite={invite} role={inviteRole} replaceAllowed={work.owner===user?.id} onClose={()=>setModal(null)}
+      {modal === "share" && <WorkspaceShareDialog invite={invite} role={inviteRole} effectiveRole={inviteEffectiveRole} status={inviteStatus} onRefresh={()=>share()} replaceAllowed={work.owner===user?.id} onClose={()=>setModal(null)}
         onRoleChange={e=>setInviteRole(e.target.value)} onReplace={()=>share(true)} onCopy={async () => {
+              if(!invite||inviteStatus!=='ready')return;
               try {
                 await navigator.clipboard.writeText(invite);
                 setNotice("Invitation copied.");

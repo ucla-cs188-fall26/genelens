@@ -1,0 +1,34 @@
+V5 search and invitation lifecycle checkpoint
+
+Search F20 / MENU09
+Actual App search regression first: 16 passed, 1 failed; Up from no active
+suggestion selected index 3 rather than 4. Corrected initialization; actual
+mounted search tests then 17 passed. Existing wrap, Enter, IME and local
+coordinate behavior retained. Independent source review approved the fix.
+
+Share F12 / SHARE01
+Opening Share now issues GET only and opens a pending surface immediately.
+GET projects only a saved invitation token and effective role, after committed
+descriptor/session/member and saved/live owner checks. Proposed role remains
+separate from the effective copied link. Pending or failed state blocks Copy
+and replacement, with an explicit saved-state read recovery action.
+
+Invitation mutation is explicit and per-workspace concurrent requests return
+409. The dedicated persistence queue stages a detached invitation, writes it
+atomically, then publishes only invitation fields to live state. Failed staged
+writes never enter generic retry scopes. Pending replacement does not install
+an uncommitted token that /join could accept. Parallel review identified that
+edge case in the initial live-mutation design; the staged design replaces it.
+
+Verification: combined search/transition/route/dialog/durable-HTTP suite 53
+passed before the final held-I/O test addition. Dedicated durable-HTTP suite
+then 10 passed, including actual filesystem failure, owner-only reads and a
+held replacement with concurrent POST rejection and precommit token stability.
+Historical comparison is separately integrated at 8e15cb5: root focused 7 pass.
+Earlier build passed in 12.40 seconds before the final server transaction edits;
+it is not a claim of a final whole-tree build or complete V5 verification.
+
+Limitations: modal/clipboard tests use controlled boundaries; no native browser
+Share journey yet. Postcommit owner/workspace replacement can report uncertainty
+and requires rereading; an issued write is not cancelled merely by closing UI.
+Registry, actor drafts and all remaining V5 acceptance gates remain separate.

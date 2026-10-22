@@ -14,18 +14,18 @@ export function createWorkspaceDurableReads({session,getDatabase,getDescriptor,l
     if(result.status!==200)return result.status;
     return getDescriptor(result.owner.id)===result.descriptor&&admitted(req,result.owner,result.descriptor)?200:503;
   }
-  async function observe(req,id,{signal}={}){
+  async function observe(req,id,{signal,project=data}={}){
     const owner=capture(req,id),status=authority(req,owner);if(status!==200)return {status,owner};
     if(!admitted(req,owner,getDescriptor(id)))return {status:503,owner};
     let result;try{result=await readWorkspace(id,{signal,isCurrent:()=>admitted(req,owner,getDescriptor(id))});}catch{return {status:authority(req,owner)===200?503:authority(req,owner),owner};}
     const current=authority(req,owner);if(current!==200)return {status:current,owner};
     if(result.status!=='ready'||getDescriptor(id)!==result.descriptor||!admitted(req,owner,result.descriptor))return {status:503,owner};
-    return {status:200,workspace:data(result.workspace),descriptor:result.descriptor,owner};
+    return {status:200,workspace:project(result.workspace),descriptor:result.descriptor,owner};
   }
-  async function httpObservation(req,res,id){
+  async function httpObservation(req,res,id,options={}){
     const controller=new AbortController(),abort=()=>controller.abort(),closed=()=>{if(!res.writableFinished)abort();};
     req.on?.('aborted',abort);res.on?.('close',closed);
-    try{if(req.aborted||res.destroyed)abort();return await observe(req,id,{signal:controller.signal});}
+    try{if(req.aborted||res.destroyed)abort();return await observe(req,id,{...options,signal:controller.signal});}
     finally{req.off?.('aborted',abort);res.off?.('close',closed);}
   }
   function list(req){
@@ -44,5 +44,13 @@ export function createWorkspaceDurableReads({session,getDatabase,getDescriptor,l
     const body={error:message};if(finalStatus(req,result)===200){body.workspace=result.workspace;const conflict=conflictId?result.workspace.conflicts?.find(item=>item.id===conflictId):null;if(conflict)body.conflict=conflict;}
     return res.status(status).json(body);
   }
-  return {capture,authority,admitted,observe,list,detail,error};
+  async function invitation(req,res){
+    const result=await httpObservation(req,res,req.params.id,{project:w=>({owner:w.owner,invite:w.invite||null,role:w.inviteRole==='viewer'?'viewer':'editor'})});
+    if(res.destroyed||res.writableEnded)return;
+    const status=finalStatus(req,result);
+    if(status!==200)return res.status(status).json({error:status===503?SAVED_WORKSPACE_UNAVAILABLE:'Workspace invitation is unavailable.'});
+    if(result.workspace.owner!==result.owner.userId||getDatabase().workspaces[result.owner.id]?.owner!==result.owner.userId)return res.status(403).json({error:'Only the owner can read invitations.'});
+    return res.json({invite:result.workspace.invite,role:result.workspace.role});
+  }
+  return {capture,authority,admitted,observe,list,detail,error,invitation};
 }

@@ -70,6 +70,17 @@ test('successful suggestions preserve real ArrowDown and Enter selected-record n
  const record={name:'SIMULATED_GENE',chrom:'chr1',start:10,end:30,description:'SIMULATED control',source:'controlled search receipt'};await f.flush();await f.settle(0,[record]);assert.doesNotMatch(f.text(),/No matches|Searching for|Search unavailable/);assert.ok(f.all().some(n=>n.props.role==='option'));
  await act(async()=>f.input().props.onKeyDown({key:'ArrowDown',nativeEvent:{isComposing:false,keyCode:0},preventDefault(){}}));await act(async()=>{await f.form().props.onSubmit({preventDefault(){}});});assert.deepEqual(f.navigations,[record]);assert.equal(f.reads.length,1,'selected suggestion bypasses a new search GET');
 }));
+test('ArrowUp from no active suggestion selects the final record and wraps consistently',()=>fixture(async f=>{
+ const records=Array.from({length:5},(_,i)=>({name:`GENE_${i}`,chrom:'chr1',start:i*10,end:i*10+5,description:'controlled keyboard fixture'}));
+ await f.flush();await f.settle(0,records);
+ const press=async key=>act(async()=>f.input().props.onKeyDown({key,nativeEvent:{isComposing:false,keyCode:0},preventDefault(){}}));
+ const active=()=>f.input().props['aria-activedescendant'];
+ await press('ArrowUp');assert.equal(active(),'genome-suggestion-4');
+ await press('ArrowDown');assert.equal(active(),'genome-suggestion-0');
+ await press('ArrowUp');assert.equal(active(),'genome-suggestion-4');
+ await act(async()=>{await f.form().props.onSubmit({preventDefault(){}});});
+ assert.deepEqual(f.navigations,[records[4]]);assert.equal(f.reads.length,1);
+}));
 for(const query of ['chr1:0-20','chr1:20-10','chr1:1-1001'])for(const route of ['preview','submit'])test(`known coordinate ${query} has local validation feedback through ${route}`,()=>fixture(async f=>{
  await act(async()=>f.input().props.onChange({target:{value:query}}));
  if(route==='submit')await act(async()=>{await f.form().props.onSubmit({preventDefault(){}});});

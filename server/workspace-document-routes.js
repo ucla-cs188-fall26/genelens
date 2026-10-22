@@ -8,7 +8,8 @@ import {archiveSupplement} from '../shared/archive-format.js';
 import {captureWorkspaceAck} from './workspace-ack.js';
 import {publicWorkspaceMembers} from './workspace-summary.js';
 
-export function installWorkspaceCollectionRoutes(app,{authorize,limited,workspace,save,newWorkspace,summary,data,publicUser,broadcast,getDatabase,durableReads}){
+export function installWorkspaceCollectionRoutes(app,{authorize,limited,workspace,save,transactInvitation,newWorkspace,summary,data,publicUser,broadcast,getDatabase,durableReads}){
+const invitationWrites=new Set();
 app.get("/api/workspaces", authorize, (req, res) =>
   res.json(durableReads.list(req)),
 );
@@ -25,17 +26,19 @@ app.post("/api/workspaces", authorize, async (req, res) => {
 app.get("/api/workspaces/:id", authorize, (req, res) =>
   durableReads.detail(req,res),
 );
+app.get("/api/workspaces/:id/invite", authorize, (req,res)=>durableReads.invitation(req,res));
 app.post("/api/workspaces/:id/invite", authorize, async (req, res) => {
   const w = workspace(req);
   if (w.owner !== req.auth.userId)
     return res
       .status(403)
       .json({ error: "Only the owner can create invitations." });
-  w.invite = crypto.randomBytes(24).toString("hex");
-  w.inviteRole = req.body.role === "viewer" ? "viewer" : "editor";
-  const invite=w.invite;
-  await save({ workspaceIds: [w.id] });
-  res.json({ invite });
+  if(invitationWrites.has(w.id))return res.status(409).json({error:'An invitation change is already saving. Read the saved invitation before trying again.'});
+  invitationWrites.add(w.id);
+  try{
+    const result=await transactInvitation(w.id,{actor:req.auth.userId,invite:crypto.randomBytes(24).toString('hex'),role:req.body.role==='viewer'?'viewer':'editor'});
+    res.json(result);
+  }finally{invitationWrites.delete(w.id);}
 });
 app.post("/api/join", authorize, limited, async (req, res) => {
   const w = Object.values(getDatabase().workspaces).find(
