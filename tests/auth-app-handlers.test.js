@@ -1,3 +1,4 @@
+import {retireDocumentOpenRead} from '../src/document-open-read.js';
 import test from 'node:test';
 import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
 import assert from 'node:assert/strict';
@@ -18,7 +19,7 @@ function fixture(){
  const guest={id:'u',name:'Guest',guest:true},account={id:'v',name:'Other account',guest:false},calls=[],requests=[],session=createModalSession(modalOwnerKey('u','A')),db=new Map();let cookie=guest;
  const make=(id,owner)=>({id,owner,roles:{},revision:1,events:[],state:applyAction(initialState(),{id:'load-'+id,type:'load',payload:{genome:'custom',chrom:id,start:0,sequence:'ACGTACGT',source:'SIMULATED'}})});db.set('A',make('A','u'));db.set('B',make('B','v'));
  const old=structuredClone(db.get('A')),env={user:guest,work:old,workRef:{current:old},authIdentity:{current:{phase:'verified',userId:'u',user:guest,modalWorkspaceId:null}},authFlight:{current:null},authController:{current:null},statusIdentity:{current:{userId:'u',workspaceId:'A'}},workspaceListRequest:{current:null},loadGeneration:{current:4},navigationPreviewRef:{current:null},viewTimer:{current:null},gestureSamples:{current:[]},socket:{current:{close:()=>calls.push(['socket-close'])}},recoveryRetry:{current:null},location:{search:'',pathname:'/'},history:{replaceState:()=>{}},authMode:'register',auth:{name:'Saved user',email:'original@example.test',password:'valid password'},authPhase:'verified',modal:'auth',range:{start:2,end:4},readLocal:()=>({workspaceId:'A'}),geneExons:()=>[]};
- env.activateWorkspaceFieldActor=activateWorkspaceFieldActor;
+ env.activateWorkspaceFieldActor=activateWorkspaceFieldActor;env.retireDocumentOpenRead=retireDocumentOpenRead;env.documentOpenRead={current:null};
  env.api=async(path,body)=>{
   const actor=cookie;requests.push({path,body:structuredClone(body),actor:actor?.id});await env.gate?.(path,body);
   if(path==='/auth/me'){if(env.meError)throw Error('Session unavailable');return {user:structuredClone(cookie)};}

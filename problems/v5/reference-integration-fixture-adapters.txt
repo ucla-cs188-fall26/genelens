@@ -1,0 +1,31 @@
+Fixture-only repair of full18 failures at f3a6db3
+Retained full baseline:3161pass/23fail82.3s, audit
+v5-eighteenth-integration-units-b9bdacf9250c422c982d24f1990e484a/test.log.
+
+All23 failing entries mapped to12 fixture files, no production/pin changes:
+- annotation-inspection-browse2, annotation-inspection-frame1, auth-app6,
+  feature-context2, transition-intent5, working-target-app1: extracted actual
+  navigation/auth bodies lacked imported retireDocumentOpenRead and supplied
+  documentOpenRead ref. Bind actual helper and real ref. Legacy optional-load
+  fixture explicitly uses sourceIntentContextOwned=false, retaining assertions.
+  Undefined release/reject/args/early-retirement failures were downstream setup;
+  all original reached assertions now pass, not independent product claims.
+- document-creation1 + workspace-utility1: extracted App now invokes actual
+  ordinary surface arbitration. New mounted fixture uses REAL committed
+  useWorkspaceSurfaces in Studio, not permissive activate mock. Panel destination
+  uses real workspacePanelSurface. Original order/close/local-write asserts intact.
+- molecule-geometry1: extracted actual Molecule hook now declares userId input;
+  ordinary unbranded reference positive still has same original base assertions.
+- short-scene-controls1: bind actual new inspectorVisible scalar for original
+  false Studio props; metadata/replay/navigation/callback assertions intact.
+- workspace-navigation-lifecycles1: sourceData declaration token became memo;
+  same original playback→wheel→source→draft relative-order assertion retained.
+- exact-tools-inspector-layout1: Inspector prop is now inspectorVisible; source
+  assertion additionally verifies actual visible('inspector',propertiesOpen)
+  mapping. Controlled draft, CSS collision and no-close checks remain unchanged.
+
+Focused command (no server/build/browser/fullsuite):
+node --test tests/annotation-inspection-browse-handler.test.js tests/annotation-inspection-frame-handler.test.js tests/auth-app-handlers.test.js tests/document-creation-owner-handlers.test.js tests/exact-tools-inspector-layout.test.js tests/feature-context.test.js tests/molecule-geometry-inputs.test.js tests/short-scene-controls.test.js tests/transition-intent-handlers.test.js tests/working-target-app-handlers.test.js tests/workspace-navigation-lifecycles.test.js tests/workspace-utility-dialog-boundaries.test.js
+73 passed,0failed,511.7031ms. No test cases removed or renamed; no behavior
+assertion deleted. New native fixture remains independently pending review.
+No product counterexample found in these repaired focused assertions.

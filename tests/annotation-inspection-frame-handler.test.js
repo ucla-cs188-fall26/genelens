@@ -1,3 +1,4 @@
+import {retireDocumentOpenRead} from '../src/document-open-read.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -5,7 +6,7 @@ const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const navigation=await readFile(new URL('../src/workspace-navigation.js',import.meta.url),'utf8');
 const body=source.slice(source.indexOf('  function showInspectedProject(){'),source.indexOf('  async function browseInspectedReference(){'))+navigation.slice(navigation.indexOf('  function frameWorkingDNA('),navigation.indexOf('  function frameOpenedDNA()'));
 const names=['historyIndex','readCommittedDraftAcceptance','annotationInspection','loadGeneration','viewTimer','gestureSamples','navigationPreviewRef','setNavigationPreview','setBusy','setLocalBrowse','work','workRef','statusIdentity','user','state','restoreWorkingTarget','setStream','setLensOpen','viewRef','viewDirty','setView','action','fail'];
-const make=new Function(...names,body+';return showInspectedProject;');
+const make=new Function('retireDocumentOpenRead','documentOpenRead',...names,body+';return showInspectedProject;').bind(null,retireDocumentOpenRead,{current:null});
 test('actual App annotation local-frame handler uses canonical construct view, supersedes pending B and never changes DNA',()=>{
  const calls=[],work={id:'work',state:{genome:'hg38',chrom:'chrA',start:900000,sequence:'ACGT',view:{center:900002,span:36}}},before=structuredClone(work);
  const loadGeneration={current:4},viewRef={current:{center:50,span:24}},viewDirty={current:false},navigationPreviewRef={current:{state:{chrom:'short-B'}}},gestureSamples={current:[{center:50}]};

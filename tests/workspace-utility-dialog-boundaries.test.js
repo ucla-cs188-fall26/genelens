@@ -1,3 +1,4 @@
+import {mountOrdinarySurfaceFixture} from './helpers/ordinary-surface-fixture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -49,7 +50,7 @@ test('production layout arrangement dialog retains local presentation model and 
  for(const layout of ['studio','immersive']){const tree=Arrangement({layout,presentation,onChange:change,onClose:close});assert.equal(tree.type,'test-modal');assert.equal(tree.props.title,`Arrange ${layout} layout`);assert.equal(tree.props.onClose,close);assert.equal(tree.props.children.type,'test-arrangement');assert.deepEqual(tree.props.children.props,{layout,presentation,onChange:change});assert.equal(tree.key,null);}
 });
 
-test('App retains command destination focus/order, feature-select-before-close and local-only layout setter',async()=>{
+test('App retains command destination focus/order, feature-select-before-close and local-only layout setter',async t=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
  function expression(component,name){const scope=app.indexOf('<'+component+' '),token=name+'={',position=app.indexOf(token,scope);assert.ok(scope>=0&&position>scope);let depth=1,quote=null,index=position+token.length;for(;index<app.length;index++){const char=app[index];if(quote){if(char==='\\'){index++;continue;}if(char===quote)quote=null;continue;}if(['"',"'",'`'].includes(char)){quote=char;continue;}if(char==='{')depth++;if(char==='}'&&!--depth)break;}return app.slice(position+token.length,index);}
  const ast=require('@babel/parser').parse(app,{sourceType:'module',plugins:['jsx']}),declarations=new Map(),assignments=[];
@@ -61,7 +62,8 @@ test('App retains command destination focus/order, feature-select-before-close a
  assert.equal(assignments.length,1);Object.assign(commandHandlers,evaluate(assignments[0].arguments[1]));
  const options=declarations.get('workspaceCommands').init.arguments[0],wrapper=options.properties.find(node=>node.key.name==='handlers').value;
  let retiredFocus=0;
- const handlers=Function('commandHandlers','modal','setModal','retireScientificDestination',`return (${app.slice(wrapper.start,wrapper.end)});`)(commandHandlers,'commands',environment.setModal,()=>{retiredFocus++;}),context={ownerToken:{},canEdit:true};
+ const ordinarySurfaces=await mountOrdinarySurfaceFixture(t);
+ const handlers=Function('commandHandlers','modal','setModal','retireScientificDestination','ordinarySurfaces',`return (${app.slice(wrapper.start,wrapper.end)});`)(commandHandlers,'commands',environment.setModal,()=>{retiredFocus++;},ordinarySurfaces),context={ownerToken:{},canEdit:true};
  const command=id=>{const result=dispatchWorkspaceCommand(id,{expectedOwner:context.ownerToken,readContext:()=>context,readHandlers:()=>handlers});assert.equal(result.executed,true,id);};
  command('help.tutorial');assert.deepEqual(calls,[['modal',null],['tutorial']]);calls.length=0;
  command('layout.immersive');assert.deepEqual(calls,[['modal',null],['layout','immersive']]);calls.length=0;

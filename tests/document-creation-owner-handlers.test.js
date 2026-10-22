@@ -1,3 +1,5 @@
+import {mountOrdinarySurfaceFixture} from './helpers/ordinary-surface-fixture.js';
+import {workspacePanelSurface} from '../shared/workspace-command-surfaces.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -100,8 +102,9 @@ test('actual import same-turn claim runs one captured bulk and release after par
  const failed=fixture();failed.env.errorAt=(url,payload)=>payload?.type==='load';await failed.handlers.newDocument();assert.equal(failed.env.documentSubmissionRef.current,null);failed.env.errorAt=null;await failed.handlers.copyDocument();assert.equal(failed.env.workRef.current.id,'created-2');
 });
 
-test('explicit panel intent invalidates pending creation presentation before invoking existing panel/view handlers',async()=>{
+test('explicit panel intent invalidates pending creation presentation before invoking existing panel/view handlers',async t=>{
  const f=fixture(),gate=f.hold(url=>url==='/workspaces'),pending=f.handlers.newDocument();await tick();
  const start=source.indexOf('  function activatePanel('),end=source.indexOf('  function readSketchSubmissionEvidence(',start);assert.ok(start>=0&&end>start);assert.match(source.slice(start,end),/^  function activatePanel\([\s\S]*\n  }\s*$/);const effects=[];Object.assign(f.env,{retireScientificDestination:()=>effects.push(['retire-focus']),setPanel:id=>effects.push(['panel',id]),setMenuOpen:value=>effects.push(['menu',value]),setContextMenu:value=>effects.push(['context',value]),setDockOpen:value=>effects.push(['dock',value]),action:async(...args)=>effects.push(['action',...args])});
+ f.env.ordinarySurfaces=await mountOrdinarySurfaceFixture(t);f.env.workspacePanelSurface=workspacePanelSurface;
  const activate=Function('env',`with(env){${source.slice(start,end)};return activatePanel;}`)(f.env);activate('edit');await tick();assert.equal(f.env.isCurrentModalSession(f.env.documentSubmissionRef.current.session),false);assert.deepEqual(effects,[['retire-focus'],['panel','edit'],['menu',false],['context',null],['dock',true],['action','view',{panel:'edit'},true]]);gate.release();await pending;assert.equal(f.env.workRef.current.id,'A');assert.equal(f.env.modal,'new');
 });

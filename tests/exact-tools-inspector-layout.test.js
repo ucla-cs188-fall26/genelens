@@ -10,7 +10,7 @@ test('coexisting persistent panels reserve canonical inspector width and disjoin
 });
 
 test('panel collision repair does not change ExactTools controlled drafts or close either panel',async()=>{
- const tools=await readFile(new URL('../src/ExactTools.jsx',import.meta.url),'utf8'),app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');assert.match(tools,/value=\{text\}/);assert.match(tools,/const text=noteText\?\?localText/);assert.match(app,/<ExactTools state=\{state\}/);assert.match(app,/<WorkspaceInspector open=\{propertiesOpen\}/);assert.match(css,/\.has-properties:has\(\.exact-tools\)/);
+ const tools=await readFile(new URL('../src/ExactTools.jsx',import.meta.url),'utf8'),app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');assert.match(tools,/value=\{text\}/);assert.match(tools,/const text=noteText\?\?localText/);assert.match(app,/<ExactTools state=\{state\}/);assert.match(app,/<WorkspaceInspector open=\{inspectorVisible\}/);assert.match(app,/inspectorVisible=ordinarySurfaces\.visible\('inspector',propertiesOpen\)/);assert.match(css,/\.has-properties:has\(\.exact-tools\)/);
  // These source checks are not browser paint/hit/AT proof. Six authored native
  // cases assert actual disjoint DOM rectangles, retained focus/text and clicks.
 });

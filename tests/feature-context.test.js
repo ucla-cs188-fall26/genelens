@@ -1,3 +1,4 @@
+import {retireDocumentOpenRead} from '../src/document-open-read.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -58,7 +59,7 @@ function loadFixture(){
  const calls=[],pending=[],original={id:'A',owner:'other',revision:1,state:{...initialState(),sequence:'ACGT'}};
  const env={historyIndex:null,user:{id:'u'},workRef:{current:original},statusIdentity:{current:{userId:'u'}},committedDraftAcceptance:{current:{historyIndex:null}},loadGeneration:{current:4},viewTimer:{current:null},gestureSamples:{current:[]},viewDirty:{current:false},setNotice:value=>calls.push(['notice',value]),refreshList:async()=>{},accept:value=>{calls.push(['accept',value]);env.workRef.current=value;env.loadGeneration.current++;},api:(...args)=>new Promise((resolve,reject)=>pending.push({args,resolve,reject})),action:async(type,payload)=>{calls.push(['action',type,payload]);env.workRef.current={...env.workRef.current,state:applyAction(env.workRef.current.state,{id:'loaded',type,payload})};}};
  for(const name of ['previewNavigation','finishNavigation','setBusy','setStream','setSelected','setRange','fail'])env[name]=(...args)=>calls.push([name,...args]);
- env.readCommittedDraftAcceptance=()=>env.committedDraftAcceptance.current;return {env,calls,pending,run:()=>Function('env',`with(env){${loadBody};return loadRegion('hg19','chr2',10,20,12);}`)(env)};
+ env.retireDocumentOpenRead=retireDocumentOpenRead;env.documentOpenRead={current:null};env.sourceIntentContextOwned=false;env.readCommittedDraftAcceptance=()=>env.committedDraftAcceptance.current;return {env,calls,pending,run:()=>Function('env',`with(env){${loadBody};return loadRegion('hg19','chr2',10,20,12);}`)(env)};
 }
 test('actual loadRegion supersedes before creation and ignores stale created copies/errors without deleting them',async()=>{
  for(const mode of ['navigation','account','history']){

@@ -15,7 +15,7 @@ assert.ok(start>=0&&end>start);
 const module=`import {useMemo} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};
 import {createSequenceBaseLookup} from ${JSON.stringify(new URL('../shared/sequence-navigation.js',import.meta.url).href)};
-export function useInputs({view,state,data,detail,transition,budget}){
+export function useInputs({view,state,data,detail,transition,budget,userId}){
 ${source.slice(start,end)}
 return {geometryPoints,points,lines};}`;
 const {useInputs}=await import('data:text/javascript;base64,'+Buffer.from(module).toString('base64'));
