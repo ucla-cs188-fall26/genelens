@@ -9,7 +9,7 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');le
 
 // Real components, hooks and settings context; only DOM output, shelf and icons
 // are controlled boundaries. This is not CSS, focus or browser geometry proof.
-export async function mountedChrome(name,props,run){
+export async function mountedChrome(name,props,run,{useProps=value=>value}={}){
  const key='__mountedChrome'+(++sequence),host=createMountedNativeHost(),prior=globalThis.IS_REACT_ACT_ENVIRONMENT,env={create:host.create},cache=new Map();let root;
  globalThis[key]=env;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  async function compile(url){
@@ -22,7 +22,7 @@ export async function mountedChrome(name,props,run){
    }
    for(const item of body.filter(node=>node.type==='ImportDeclaration')){
     const path=item.source.value;
-    if(path==='./StudioChrome.jsx'){changes.push({start:item.start,end:item.end,text:'function StudioToolShelf(props){globalThis['+JSON.stringify(key)+'].shelf=props;return null;}'});continue;}
+    if(path==='./StudioChrome.jsx'&&name!=='WorkspaceMenuDialog'){changes.push({start:item.start,end:item.end,text:'function StudioToolShelf(props){globalThis['+JSON.stringify(key)+'].shelf=props;return null;}'});continue;}
     if(path==='lucide-react'){changes.push({start:item.start,end:item.end,text:'const '+item.specifiers.map(spec=>spec.local.name+'=()=>null').join(',')+';'});continue;}
     const target=path.startsWith('.')?new URL(path,url):null;
     const href=target?(target.pathname.endsWith('.jsx')||/\/(settings|scientific)-destination-context\.js$/.test(target.pathname)?await compile(target):target.href):pathToFileURL(require.resolve(path)).href;
@@ -39,7 +39,8 @@ export async function mountedChrome(name,props,run){
  try{
   const Component=(await import(await compile(new URL('../../src/'+name+'.jsx',import.meta.url)))).default,{SettingsDestinationProvider}=await import(await compile(new URL('../../src/settings-destination-context.js',import.meta.url))),canvas={width:20,height:20};root=createRoot(canvas);
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
-  const owner={},render=async changes=>{props={...props,...changes};await act(async()=>root.render(React.createElement(SettingsDestinationProvider,{owner,panel:'scene-controls',open:true},React.createElement(Component,props))));return host.snapshot().children;};
+  function BoundComponent(){return React.createElement(Component,useProps(props));}
+  const owner={},render=async changes=>{props={...props,...changes};await act(async()=>root.render(React.createElement(SettingsDestinationProvider,{owner,panel:'scene-controls',open:true},React.createElement(BoundComponent))));return host.snapshot().children;};
   await render({});return await run({all:host.snapshot().children,env,render});
  }finally{if(root)await act(async()=>root.unmount());delete globalThis[key];if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
