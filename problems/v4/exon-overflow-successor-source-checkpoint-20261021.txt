@@ -28,10 +28,12 @@ transcriptSourceIdentity, declared source/version and source interval when a
 validated reference anchor exists (otherwise explicitly display interval).
 Original objects remain passed to inspection; no biological identity inferred.
 Additional same-name TX-A/TX-B fixture pins distinct labels/provenance/inspection.
-The memo-owned exon map is now initialized lazily only when a rendered eligible
-gene track asks for it; hidden overlay tracks do not parse exon metadata merely
-to build a disclosure. It still retains only current projection lists and never
-mutates source records. Additional hidden-overlay getter-count control authored.
+Final simplification: a per-render local Map keyed by rendered track holds each
+viewport exon list only for that render. It is populated lazily only when a
+rendered eligible gene track asks; hidden overlays do not parse exon metadata
+merely to build a disclosure. The original top-level projectedTracks memo is
+unchanged; no memo-held object is mutated and no cross-render cache semantics
+are added. Additional hidden-overlay getter-count control authored.
 Original three assertions unchanged; readable host includes real HTML summary/
 button text now. Added two-gene HTML placement, bounded-list, original identity
 and controlled host propagation/default-activation test; this is not real native

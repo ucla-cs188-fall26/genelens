@@ -115,13 +115,13 @@ function SequenceTracks({
     const visible = t.features.filter(feature => feature.end > min && feature.start < max);
     const projected = signal ? projectSignal(visible, min, max, 140) : projectIntervals(visible,min,max,140);
     const overflow = projected.length > 300 ? projected.length - 300 : 0;
-    const displayed=overflow?projected.slice(0,300):projected;
-    return [t.id, { signal, visible, displayed, overflow, exonsByFeature:null }];
+    return [t.id, { signal, visible, displayed: overflow ? projected.slice(0, 300) : projected, overflow }];
   })), [data?.tracks, min, max]);
+  const exonLists=new Map();
   const displayedGeneExons=track=>{
     const projection=projectedTracks.get(track.id);
-    if(projection.exonsByFeature===null)projection.exonsByFeature=new Map(projection.displayed.filter(feature=>feature.geometry!=='summary').map(feature=>[feature,geneExons(feature).filter(exon=>exon.end>min&&exon.start<max)]));
-    return projection.exonsByFeature;
+    if(!exonLists.has(track))exonLists.set(track,new Map(projection.displayed.filter(feature=>feature.geometry!=='summary').map(feature=>[feature,geneExons(feature).filter(exon=>exon.end>min&&exon.start<max)])));
+    return exonLists.get(track);
   };
   const rows = (data?.tracks || []).filter(
       (t) => state.overlays[t.kind] !== false && state.overlays[t.id] !== false,
