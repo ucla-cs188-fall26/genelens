@@ -789,7 +789,7 @@ export default function App() {
     const surface=event.target?.closest?.('[data-ordinary-surface]')?.getAttribute('data-ordinary-surface');
     return ordinarySurfaces.dismiss(surface);
   }
-  useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection:()=>frameSelection(),onDismissTransient:dismissWorkspaceTransient});
+  useWorkspaceKeyboard({rootRef:workspaceRoot,toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection:()=>frameSelection(),onDismissTransient:dismissWorkspaceTransient});
   const historyTarget = useMemo(()=>shownPanel==='history'?historyComparisonTarget(work,localDraft,historyIndex):{sequence:work?.state.sequence,isDraft:false},[work,localDraft,historyIndex,shownPanel]);
   const diff = useMemo(() => {
     return visibleHistoryDiff({work,sequence:historyTarget.sequence,fromRevision:diffFrom,shownPanel,historyIndex},{replay,diffChars});

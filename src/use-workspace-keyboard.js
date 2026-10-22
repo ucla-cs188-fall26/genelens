@@ -2,13 +2,22 @@ import {useEffect} from 'react';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {useCommittedEvent} from './use-committed-event.js';
 
-export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection,onDismissTransient}){
+export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection,onDismissTransient,rootRef}){
   const frameSelection=useCommittedEvent(onFrameSelection);
   const dismissTransient=useCommittedEvent(onDismissTransient);
   useEffect(() => {
+    let active=true;const ownedRoot=rootRef?.current;
     const closePopups = event => {
+      if(!active)return;
+      // Explicit App ownership fails closed during boot, replacement or teardown.
+      // Standalone callers which omit rootRef keep their legacy document scope.
+      if(rootRef!==undefined&&(!ownedRoot||rootRef?.current!==ownedRoot||ownedRoot.isConnected===false||!ownedRoot.contains(event.target)))return;
       if (!event.target.closest(".viewport-context-menu")) setContextMenu(null);
-      document.querySelectorAll(".studio-menu[open]").forEach(menu => {
+      (rootRef===undefined?document:ownedRoot).querySelectorAll(".studio-menu[open]").forEach(menu => {
+        const content=menu.closest?.('.workspace-menu-content'),dialog=content?.closest?.('[data-workspace-modal]');
+        // Modal categories are in flow. Collapsing one on header pointerdown
+        // moves Close before pointerup/click; native toggles/Escape still own it.
+        if(modal==='workspace-menu'&&dialog&&dialog.contains(menu)&&dialog===event.target.closest?.('[data-workspace-modal]')&&(rootRef===undefined||ownedRoot.contains(content)))return;
         if (!menu.contains(event.target)) menu.open = false;
       });
     };
@@ -40,6 +49,6 @@ export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyPr
     };
     window.addEventListener("pointerdown", closePopups);
     window.addEventListener("keydown", shortcuts);
-    return () => { window.removeEventListener("pointerdown", closePopups); window.removeEventListener("keydown", shortcuts); };
-  }, [toolOpen, historyIndex, work?.id, user?.id, readOnlyProject, state.genome, state.chrom, state.browsingReference, state.start, state.sequence.length, range.start, range.end,runSnapshotInspection,modal]);
+    return () => { active=false;window.removeEventListener("pointerdown", closePopups); window.removeEventListener("keydown", shortcuts); };
+  }, [toolOpen, historyIndex, work?.id, user?.id, readOnlyProject, state.genome, state.chrom, state.browsingReference, state.start, state.sequence.length, range.start, range.end,runSnapshotInspection,modal,rootRef]);
 }
