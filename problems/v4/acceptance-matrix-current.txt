@@ -7,6 +7,8 @@ Authority: specs/v4/biolens-automation-and-layout-spec-v4.txt sections1-12,
 biolens-ui-followthrough-review-v4.1.txt, v4.2.txt and v4.3.txt; stationary-popup
 clarification problems/v4/biolens-ui-followthrough-review-v4.4.txt and catalog
 retry clarification specs/v4/biolens-ui-followthrough-review-v4.5.txt. Original
+Readable annotation-density clarification problems/v4/biolens-ui-followthrough-review-v4.6.txt
+separates marker ceilings from caption readability; design only, not acceptance.
 v3/v2 coordinate, editing, data fidelity, accessibility and research requirements
 remain binding unless expressly refined. No requirement or target changes here.
 The original specifications take precedence over this compact evidence index.
@@ -33,6 +35,14 @@ Detailed execution provenance remains in full-completion-ledger.txt and the
 named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
+
+V4.6 new source-backed clarification313bb39: root personally inspected BOTH
+retained dense screenshots; adjacent saved-pin captions overlap unreadably.
+SceneAnnotations unchanged from cf71754 through currenta9. Marker50 ceiling
+does not establish readable labels; existing load-tier labelCount24/12/6 is
+not consumed there. Fullrecord access/counts required even when <=50captions
+collapse. No biological/eligibility/gate changes; implementation and native
+readability verification pending, separate from CtrlEnd failure diagnosis.
 
 Newest integrated UI a9d88b6: unresolved ORF/primer totals are explicitly
 unknown, not false zero; actual producer-state baseline2PASS4FAIL, fixed6PASS.
