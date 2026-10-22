@@ -1,0 +1,33 @@
+Prospective catalog/search native four: SOURCE ONLY, AUTHOR-UNRUN
+Base b3aed568d5f7d5ad3c1f368e8647677fdaea0e97.
+Two files under problems/v4 (NOT e2e), two layout cases each:
+  v4-research-catalog-recovery.native.spec.js
+  v4-search-outcome-feedback.native.spec.js
+No default discovery/config/profile/census/capture/tool or product edits.
+Original full725/187 and prepared source1c5 assets remain untouched.
+
+Real guest/server/workspace, explicit SIMULATED custom DNA seed, explicit resume
+identity, original App/native controls and real event/import persistence.
+Catalog uses actual declared researchArtifactEntry/url publication metadata.
+Only catalog GETs and one explicitly synthetic scientific POST response are
+controlled. Real create-run/record/export paths: postrun catalog held pending
+must allow settled Run+completed export; then503 local failure and keyboard
+Retry restores same input/result/manifest/event, no extra science POST or writes.
+Gate released in finally; no solver/provider/science acceptance inferred.
+
+Search GET route is controlled. First held read demonstrates pending is not
+empty, explicit Search retry and failed-read recovery retain scope. Recognized
+invalid coordinates are local with no search GET; valid halfopen preview is
+not selected, preventing any navigation. Actual narrow viewport (900x700)
+checks status rect below unchanged-height form and inside viewport, no injected
+CSS/state/events. Exact saved state/events/revision and no mutation POST guard.
+No native OS IME claim; composition is already controlled mounted scope only.
+
+Existing timeouts/retries inherited, no new settings/deadlines/prewarm/first
+sample policy. Test-only page routes are deliberate synthetic UI boundaries;
+no live endpoints/data acquisition/clinical/patient/physical AT/latency proof.
+Historical catalog qualifier, full light-theme/native IME, actor-switch browser
+ABA and actual screen-reader behavior remain separate verification needs.
+Screenshots/JSON are prospective attachments, not observed passing evidence.
+Root/peer must review, separately config/discover and run owned frozen capture
+before any census inclusion or native acceptance claim. No new spec version.
