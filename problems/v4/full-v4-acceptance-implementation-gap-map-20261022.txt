@@ -1,0 +1,214 @@
+Full V4 acceptance and invariants: implementation versus remaining proof
+22 October 2026 -- bounded SOURCE REVIEW, not release acceptance
+
+1. Authority and exact scope
+
+Source checkpoint:71fb2f74557348e5ef687b1375e7306e1f7e9815.
+Authority:specs/v4/biolens-automation-and-layout-spec-v4.txt, including all
+AC01-44,LAY01-10,sections9-12 and inherited v2/v3/addenda. No scope changes.
+Companion:aut01-27-workflow-verification-map-20261022.txt retains detailed
+actual-server/worker versus intercepted-provider distinctions for AUT01-27.
+This map adds the complete layout/cross-cutting/invariant boundary; it does
+not replace that map, original specifications or historical failed receipts.
+No tests, builds, browser, discovery, science or artifact parsing executed by
+this reviewer. A source path or assertion is not an execution receipt.
+
+PRESENT means relevant implementation exists and no new concrete omission
+was established in this bounded pass. It does NOT mean fully verified.
+FAILED means an original measured acceptance target remains failed.
+INCOMPLETE means required substantive capability/validation remains absent,
+not merely that another screenshot is needed. External dependencies remain
+explicit; they do not authorize invented science or weakened acceptance.
+
+Latest named register:classifier-and-fasta-recovery-root-20261022.txt records
+d1a8425 full2787PASS63137.2409ms/build17.21s. Later tooling/docs do not turn
+this into a full browser pass. canonical-detail-and-factored-timeline-root-
+20261022.txt records cbb21c2 recovery6:5PASS1FAIL, detail both+atlas both+
+AF3 Immersive pass; AF3 Studio failed workspace GET ECONNRESET before retry
+oracles. Integrity/cleanup pass does not make functional outcome pass.
+Broad workflow-core102-v1 integrated d2fdeda:864PS/44Python purePASS, NOT
+102 browser acceptance. Full725/187 browser capture remains storage-held.
+
+2. Necessary remaining functionality versus verification-only work
+
+Priority1:AC42 is FAILED, not a cosmetic backlog. Original first-key strict
+<50ms target remains unmet on retained267 evidence (Studio96/upper100ms,
+Immersive64/upper68ms). Neither valid sampled WASM ancestry nor inclusive
+canonical retention spans prove a dominant cause. Safe next work is bounded
+offline attribution against pinned artifacts; no speculative prewarming,
+deferred safety, missing first samples, cap increase or same-source reroll.
+
+Priority2:scientifically qualified automatic ancestry percentages remain
+INCOMPLETE under the inherited broad scientific contract/Gate5. Categorical
+classifier output and supplied panel likelihood are not validated ancestry
+percentages. See server/ancestry-classifier.js, shared/ancestry-classifier-
+input.js and OptimizationPanel.jsx ancestry rendering. Frozen native split
+10TRAIN/9CAL/1TEST fails >=3 independent TEST; mapping rights and exact23770
+marker/cohort/calibration requirements remain. Pure CAL and literal VCF
+adapters are boundaries, not missing training/evaluation data substitutes.
+external-test-extension-decision-review-20261022.txt requires an explicit
+protocol decision before acquiring/reshuffling/using additional donors.
+
+Priority3:current whole-scope acceptance is unestablished. The selected102
+proposal efficiently verifies16 existing whole files, but cannot establish
+all725 cases, physical input, live providers, minimum devices or user study.
+Storage is an execution blocker, not justification to reduce cases/traces.
+
+No additional required production behavior omission was established in this
+pass beyond these known substantive gates. New small UI work should require
+a falsifiable current-source defect, not be created to avoid these gates.
+
+3. All workflow acceptance IDs (implementation + residual boundary)
+
+AC01 PRESENT:use-workspace-resume.js; actor/workspace/target restoration.
+     Durable restart and newest full-scope proof remain separate.
+AC02 PRESENT:reference search/catalog resolution; live assembly/source
+     coverage is not established by synthetic suggestion fixtures.
+AC03 PRESENT:browse commands preserve working construct; real-server
+     v4-browsing-working-ownership distinguishes browse B from custom A.
+AC04 PRESENT:TrackCatalog/source catalogs; explicit retry/source identity.
+     Live provider capability/access is not universal certification.
+AC05 PRESENT:track intent separate from retrieval; source/sample/scale
+     combinations require their own fidelity checks.
+AC06 PRESENT:useEvidenceTracks/import compact and auxiliary recovery;
+     partial/error/empty scopes retained. No blanket retry guarantee.
+AC07 PRESENT:EvidenceStatus/SequenceTracks typed records and legends;
+     raw values, units and gaps require producer-specific validation.
+AC08 PRESENT:ImportPreview actual all-record importer and named FASTA
+     roster. New roster native actionability is not yet established.
+AC09 PRESENT:SceneInteraction actual contact ownership; direct editor.
+     Physical pen/touch/OS input remain distinct from CDP/synthetic input.
+AC10 PRESENT:shared selection commands and native-selection-sync tests;
+     exact source/revision/domain/strand never inferred from offset alone.
+AC11 PRESENT:AnnotationOverlay/scene annotations/endpoints/preparation;
+     device precision/accessibility validation remains open.
+AC12 PRESENT:InlineSequenceEditor long logical target/bulk review and
+     difference mapping; no claim every IME path is physically verified.
+AC13 PRESENT:versioned motif source/engine/local workers; supported engine
+     scope and biological validation remain explicit.
+AC14 PRESENT:summary/ORF local analysis; missing bases and denominator
+     semantics must not be replaced with apparent completeness.
+AC15 PRESENT:transcript/CDS/phase/strand translation and residue mapping;
+     source annotation completeness is an independent scientific boundary.
+AC16 PRESENT:WorkingTranscriptDisclosure full200-page mappings/changes;
+     real producer-backed working native2 passed on named historical scope.
+AC17 PRESENT:local guide/PAM candidates and freshness; not wet-lab efficacy.
+AC18 PRESENT:genomic/spliced primer target products; not experimental proof.
+AC19 PRESENT:linked/default/manual tool context; parity fixtures do not
+     execute every solver or establish every source adapter scientifically.
+AC20 PRESENT:typed original-run layers/proposals; explicit apply remains
+     separate from inspection and historical output completion.
+AC21 PRESENT:StructureMapping complete100-page inventories, identity and
+     coordinate-presence distinctions. Synthetic mmCIF is not live AF proof.
+AC22 PRESENT:automatic publisher gates/dependency ownership; strict resource
+     and latency obligations still FAILED/open, not solved by source tests.
+AC23 PRESENT:durable same-ID jobs/unknown recovery/policies; real provider
+     cancellation, deployment restart and external availability remain open.
+AC24 PRESENT:durable draft identity/conflict reconciliation; full prolonged
+     deployment faults and physical draft continuity remain partial.
+AC25 PRESENT:semantic local-input interruption of Follow; presentation-only
+     commands preserve it. Real-server two-user feature native6 is scoped.
+AC26 PRESENT:density inventories/readable captions/overflow/scroll ownership;
+     minimum-device/frame and human readability gates remain independent.
+AC27 PRESENT:immutable input/manifests/history/export/source ownership;
+     provider-scientific completeness is not implied by retained provenance.
+
+4. Layout acceptance and all ten LAY requirements
+
+AC28 PRESENT/LAY10:both-layout screenshots and intended visual references.
+     e2e/v4-layout.spec.js writes screenshots; capture alone is not a pixel
+     comparison or human approval of recognizable Studio.
+AC29 PRESENT/LAY04/05/09:same document/history and presentation-only switch;
+     v4-layout-compound asserts no scientific event/undo consumption.
+AC30 PRESENT/LAY04/06:native draft/caret continuity and deferred composition;
+     use-layout-preferences.js keeps real pointer/IME barriers. Physical OS
+     candidate-window and assistive-technology acceptance remain OPEN.
+AC31 PRESENT/LAY06:release/cancel/lostcapture/blur/failure paths; actual DNA
+     contact and transient-region preconditions prevent vacuous cancellation.
+AC32 PRESENT/LAY04/05:GenomeScene CameraFraming preserves pose/focal view,
+     aspect/viewOffset recalculates without home. Camera snapshots are not
+     proof of physical display latency.
+AC33 PRESENT/LAY05/09:same scene/services/shared subscriptions; ownership and
+     mixed-resource assertions exist. No claim of unbounded all-day stability.
+AC34 PRESENT/LAY01/02/03:WorkspaceLayoutSwitch + CommandPaletteDialog +
+     WorkspaceMenubar; user-local explicit preference, legacy/new defaults,
+     invitation/failure do not silently change layout.
+AC35 PRESENT/LAY07/08/10:shared semantic commands/manual tools in both
+     layouts; current tool parity is18 optimization+3 research,46 cases.
+     Mocked compute parity is not numerical or live adapter verification.
+AC36 PRESENT/LAY04/09:per-layout presentation arrangements; sources/scales/
+     samples/results remain shared scientific intent, not local layout state.
+
+LAY01 covered AC34:one labeled narrow-screen action plus command palette.
+LAY02 covered AC01/34:per-user/device defaults and explicit preference.
+LAY03 covered AC26/34:tool/failure/peer changes do not select layout.
+LAY04 covered AC10/29/30/32/36:working context and native draft continuity.
+LAY05 covered AC29/32/33/42/43:shared scene/services, resources and timings.
+LAY06 covered AC30/31:latest queued request, gesture/IME completion barrier.
+LAY07 covered AC07/17/35:identical semantic adapters and scientific meaning.
+LAY08 covered AC19/20/35:manual source/parameter/run/result controls retained.
+LAY09 covered AC22/25/29/33/36/40:no layout-induced science/history/rescan.
+LAY10 covered AC28/30/31/35/42:both-layout, keyboard, reduced-motion/device.
+     App data-reduced-motion plus global spec2.css rules cover both layouts;
+     SceneMolecularRenderers also reads system preference. Immersive-only
+     supplemental CSS is not evidence that Studio lacks reduced motion.
+
+5. Cross-cutting AC and architectural invariants
+
+AC37 PRESENT:browse/working source identity; source-qualified caches/workers.
+AC38 PRESENT:current committed owner + revision/context guards; ABA tests.
+AC39 PRESENT:missing/zero/partial/ready-empty distinctions into inspection
+     and export. Original-query empty is not genome-wide absence.
+AC40 PRESENT:scoped dependency/cache lineage; no layout/annotation rescans.
+AC41 PRESENT:proposal conflicts preserve original candidate and current DNA;
+     explicit compatible apply/separate construct paths, never overwrite.
+AC42 FAILED:original latency/frame/device/resource targets remain binding.
+AC43 PRESENT but partial verification:mixed recovery bounded subscriptions/
+     caches/drafts; selected sustained fixtures are not all-day certification.
+AC44 PRESENT:atomic server policy reservation/budget/concurrency and exact
+     identity; invalid policy means zero compute, never automatic DNA apply.
+
+Section9.1:App shared commands + use-workspace-resume/layout/journal/services
+separate document, browse, selection, camera, intent, run and presentation.
+No proof from shared Canvas alone:pose, draft, run and socket invariants each
+have separate assertions above. Sole React-state drafts remain prohibited.
+Section9.2:shared run/context/provenance models retain execution versus
+applicability/completeness. Terminal result is not automatically current.
+Section9.3:server dispatch/reservation and client request ownership separate
+subscriber cancellation, shared work and provider cancellation. AC42 remains
+the unresolved direct-input-priority measurement, not excused by architecture.
+Section9.4:automatic publisher gate/ordered mapping invalidate before coherent
+publication; retained hidden-tooltip gate guards prevent stale DOM work.
+Section9.5:local status/Pause/Resume/Run controls do not disable essential
+retention, coordinate integrity or save reporting; no new universal retry.
+
+Section10 journeys all retain original end-to-end scope:reference browse to
+evidence/transcript/pin without replacing A; edit to consequences/durable
+draft; layout switch during one job; inspect older-locus result without
+overwriting current work. Separate mocks cannot jointly prove one journey.
+
+Section12 gates1-5 remain OPEN as release gates:shared layouts; continuity;
+local context; handoffs; broad data/research. Present source implementations
+are not an exit declaration. Every applicable gate applies to both layouts.
+
+6. Recommended disjoint work and honest stopping conditions
+
+A. Root/offline analyst:pinned first-input attribution only; produce a causal
+   testable boundary before a production optimization. Do not edit editor,
+   canonical bytes, publication safety or original workload speculatively.
+B. Science owner:explicit TEST-extension/protocol and rights decision, then
+   authorized data/validation. No dataset-free UI percentage implementation
+   can satisfy missing donor independence or scientific evaluation.
+C. Verification owner:adequate user-approved archive capacity, then exact
+   selected102 and eventually full current suite with independent audit;
+   do not infer pass from profile pure tests or rename failed attempts.
+D. Deployment/device/human owners:real providers/restart durability, declared
+   minimum devices, OS IME/AT, >=8 users/>=90%unaided/zero wrong-locus or lost
+   drafts/median>=5-of7 remain separately required, not source-only repairs.
+E. Documentation owner:correct current index AC35 17->18 tool count and
+   section7 obsolete721/prospective725 wording to named actual725 captures.
+   This is index repair, not a new product feature/specification version.
+
+No new spec version proposed. The original contract already covers these
+requirements and the remaining failures; unverified is not synonymous with
+unimplemented, and no-defect-found is not synonymous with all-green.
