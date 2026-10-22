@@ -61,8 +61,14 @@ AF3Studio FAIL workspace GET ECONNRESET before baseline/export/retry; no server
 or product cause proven, no recovery claim from this attempt. IntegrityPASS
 3009sources17assets/singleattempts/traceCRCs/cleanup; overallfunctionalFALSE.
 See canonical-detail-and-factored-timeline-root-20261022.txt. No full725pass.
-Latest production-bearing full units on57259d6:2800PASS63413.2282ms,
-sameHEAD buildEXIT0/18.01s. Transcript-primer display projection now waits for
+Latest production-bearing full units on5fdbc78:2806PASS62452.2862ms,
+sameHEAD buildEXIT0/18.46s. Exact canvas callback retirement/incarnation fix
+integrated; six scoped lifecycle checks pass, not native WebGL certification.
+Earlier171245e2800PASS6FAIL64466.121ms retained: older popup extraction harness
+omitted actual useInsertionEffect; reviewed real-hook injection only corrected
+that harness with assertions unchanged. See canvas-lifetime-root-baseline-20261022.txt.
+Earlier57259d6 units2800PASS63413.2282ms/buildEXIT0/18.01s retained.
+Transcript-primer display projection now waits for
 both open parent and candidate disclosures; unchanged scientific producers,
 mapping/actions/current-source controls. Focused successor11PASS401.3219ms;
 original hidden-work red1PASS2FAIL remains retained. This is not a measured
@@ -73,12 +79,12 @@ Optional passive socket observer is OFF by default;
 real HTTP/default-off/abort lifecycle checks passed within their scoped tests.
 See socket-real-http-root-baselines-20261022.txt. Subsequent changes are
 diagnostic tooling/docs/tests, not a full current browser acceptance result.
-Canvas callback lifetime corrected baseline760e7c:positive1PASS with2 actual
-lifetime failures (retained listener and old callback changing global fallback),
-plus1 failed StrictMode fixture prerequisite, not a third product defect.
-Source-only fix in progress, not integrated or natively verified. See
-canvas-lifetime-root-baseline-20261022.txt. Earlier import failures are setup
-failures, not lifecycle proof; original AC26/AC38/native assertions remain.
+Canvas baseline760e7c and explicit re-registration ddf27 failures remain retained;
+old-created f0895PASS1FAIL then captured-incarnation successor8f5d6PASS establish
+the scoped correction. Earlier import failures are setup failures, not lifecycle
+proof; original AC26/AC38/native assertions remain. New compact-context and
+proposal-release readiness baselines reproduced bounded UI gaps; fixes awaiting
+integration/verification. See context-and-proposal-root-baselines-20261022.txt.
 Private bootstrap actual-fork2PASS4325.2699ms proves bounded owned shutdown
 feasibility only, not the original ECONNRESET cause or browser performance.
 See private-bootstrap-actual-fork-root-20261022.txt.
