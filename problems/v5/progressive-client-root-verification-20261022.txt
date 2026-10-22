@@ -1,0 +1,32 @@
+Progressive client root integration,2026-10-22
+
+Root reviewed full plan d7f4e97 and production f7c734e/5c51256/6d7d180,
+actual fixture adapters, original assertions and incomplete-ledger successor.
+Integrated9ee2f14..a840e65. Only remote UCSC acquisition opts into strictwire;
+ordinary api.js/document/compact routes unchanged. Actual root observation is
+published before completion, always partial. Children stay private; ready/empty
+requires exact terminal and clean EOF. Native transport errors alone use the
+existing retry policy, pin failures cannot launder through root fallback, and
+retired owners cannot publish/cache late responses. HTTP refusal/body cleanup
+does not await hostile cancellation. No permissive JSON delivery fallback.
+
+Root found two gaps during source review: raw mapping-loss counts/version/root
+ledger during initial publication, then loss of that metadata at incomplete EOF.
+Author retained actual baseline for latter b72655d:0PASS1FAIL173.131ms. Narrow
+d0710c5 keeps original root projection plus strict decoder root fallback only on
+incomplete, not on complete DTO. Known/unknown version incomplete controls added.
+
+Root exact command:
+node --test tests/evidence-progress-client.test.js tests/evidence-retrieval-mounted.test.js tests/evidence-viewport.test.js tests/v5-evidence-source-intent.test.js tests/v5-reference-app-cutover.test.js tests/evidence-track-array-memo-mounted.test.js tests/compact-parent-membership-mounted.test.js tests/compact-source-parent-retry-mounted.test.js tests/v5-evidence-progress-wire.test.js tests/evidence-completion.test.js tests/evidence-transport-retry.test.js
+85PASS0FAIL561.436ms,exit0,skip/cancel0 at a840e65.
+
+Root production build at a840e65:2582modules,22.30s,exit0, main2026.42kB.
+Existing>1200kB chunk warning remains; no latency improvement inferred.
+D:/BioLens-Verification-Archive/audits/v5-progressive-client-root-build-20261022-a
+
+Not established: native App/browser/registered actualHTTP route-to-hook/live
+provider proof, current full-suite after this integration, scheduling P2/P3/P4,
+selected dependency promotion, aggregate active bytes/shared subscribers, worker
+cooperation, hardware latency and whole V5 completion. Controlled browser
+fixtures require strictwire updates before running their original workflows.
+Full25 green3456 snapshot eeccfd2 predates these client/history adapter changes.
