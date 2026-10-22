@@ -1,0 +1,72 @@
+BioLens UI follow-through review v4.8 -- PROPOSAL
+22 October 2026 PDT | Readable dense transcript context
+
+Authority and boundaries
+Clarification of original AUT26 adaptive readable context and v4.1 inspection
+versus deliberate framing, not replacement acceptance or a new scientific task.
+All original numeric, performance, accessibility, source-fidelity and scientific
+gates remain unchanged. v4.5/v4.6/v4.7 obligations are not weakened.
+
+Personally inspected retained evidence
+D:/BioLens-Verification-Archive/captures/readable-annotation-exon8-576f817-v1/part1/v4-exon-overflow-studio-co-74660-tity-and-deliberate-framing/test-failed-1.png
+SHA256 2bbb41dd0a23a2c2fec204af76171ee886a599f737f25d0898aef86140e934f4
+
+Studio shows two same-name SIMULATED transcript models, TX-A/TX-B, with dense
+mint transcript-part bands beneath large labels and two chooser rows near the
+viewport top. The small129transcript-parts/128displayed qualifier is very dark
+against the dark scene and partly buried beside the chooser. This is direct
+visual evidence of poorly readable contextual presentation, not measured font
+contrast, exact DOM rectangle overlap, physical display or human-pilot proof.
+No Immersive screenshot has been personally verified for this proposal.
+
+The original browser failure was a different assertion: expected source text
+SIMULATED annotation versus canonical loaded track source SIMULATED. This visual
+lead neither explains that failure nor turns its later unexecuted assertions
+into passes. Original failures and audited six-pass/two-failure result remain.
+
+Exact source support at fe04f3a
+src/SceneTranscriptRenderers.jsx:29-31 TranscriptParts derives all viewport
+parts, renders only first128, then independently adds Html/OverflowChoice at
+local[0,-.6,.4] when more than128parts exist. Its caption says128displayed.
+src/SceneTranscriptRenderers.jsx:37-43 GeneSpanMarker places each model at
+y=2.65+index*.42, nests TranscriptParts at that height and a separate Html name
+button at[x,y+.25,.4]. These controls do not share screen-space admission or
+coordinate the projected dimensions of other transcript rows/chrome.
+src/SceneMolecularRenderers.jsx:400-404 retains up to six prioritized transcript
+markers plus its existing model chooser. This proposal does not change which
+models or parts are scientifically retained or what their coordinates mean.
+
+Clarified intended behavior
+1. Preserve every original transcript/model identity, isoform, source/version,
+   strand, CDS/UTR/unknown semantics and exact part intervals. Keep current128
+   geometry budget; omitted boxes are not absent exons/parts or biology.
+2. Readable labels, display-budget qualifiers and accessible full-part controls
+   must not rely on uncoordinated overlapping world-space HTML. Coordinate
+   presentation against current viewport/popup bounds, actual dimensions,
+   neighboring transcript controls and protected DNA/chrome; a count cap alone
+   does not establish readability. Keep existing contrast requirements.
+3. When captions or controls cannot fit, expose truthful model/part counts and
+   a keyboard-accessible path to ALL original parts/records, retaining source
+   identity and distinguishing retained output from simultaneous geometry.
+   Reuse existing conventional inspection alternatives when no clear3D space
+   exists; do not invent a second scientific record store or silently drop them.
+4. Ordinary inspection remains no-zoom. Ctrl-qualified or named framing is
+   deliberate. No annotation write, source remapping, automatic camera move,
+   font-shrinking-only fix, statistical change or new computation follows density.
+
+Regression-first plan before implementation
+Use actual two129part same-name TX-A/TX-B source/version fixture in BOTH layouts.
+First record real DOM rectangles, computed text/background colors, visible
+qualifier copy and native accessibility/actionability. Establish precise overlap
+or unreadability using actual DOM/browser evidence, not this screenshot alone.
+Keep exact128-per-model geometry and all129-part source inspection assertions.
+Check full-record controls distinguish both identities; ordinary native keyboard
+inspection preserves pose, deliberate framing targets exact original intervals.
+Include sparse and<=128controls, long labels, camera and viewport/chrome changes,
+no-room fallback, current-owner/retired callbacks and stable unchanged frames.
+No forced clicks, longer deadlines, warmup, reduced workload or gate changes.
+
+Status
+Proposal only, source/document review. No production implementation, browser,
+tests, builds, scientific jobs or runtime executed by this author. No acceptance
+or latency gain claimed; exact rectangle/contrast and both-layout baseline OPEN.
