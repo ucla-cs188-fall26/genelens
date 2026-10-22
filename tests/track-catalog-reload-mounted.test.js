@@ -56,7 +56,7 @@ test('retired source response cannot replace a newer catalog',async()=>fixture(a
  await act(async()=>f.hub().props.onChange({target:{value:'https://example.test/new-hub.txt'}}));await f.submit();assert.equal(f.requests.length,2);await f.resolve(1,[row('current-source')]);await f.resolve(0,[row('retired-source')]);assert.match(f.text(),/current-source/);assert.doesNotMatch(f.text(),/retired-source/);
 }));
 test('same assembly and source owner transition retires catalog and schema requests',async()=>fixture(async f=>{
- await f.resolve(0,[row('owner-a')]);await act(async()=>f.find(node=>node.type==='button'&&node.children.join('')==='Inspect schema: owner-a').props.onClick());assert.equal(f.requests.length,2);
+ await f.resolve(0,[row('owner-a')]);await act(async()=>{f.find(node=>node.type==='button'&&node.children.join('')==='Inspect schema: owner-a').props.onClick();});assert.equal(f.requests.length,2);
  await f.render({workspaceId:f.props().workspaceId+'-next'});assert.equal(f.requests.length,3,'New owner must establish its own catalog request lifetime');assert.match(f.requests[2].path,/\/tracks\?/);assert.doesNotMatch(f.text(),/owner-a/);
  await f.resolve(2,[row('owner-b')]);await f.resolve(1,{fields:[{name:'stale-owner-schema'}]});assert.match(f.text(),/owner-b/);assert.doesNotMatch(f.text(),/stale-owner-schema|owner-a/);
 }));
