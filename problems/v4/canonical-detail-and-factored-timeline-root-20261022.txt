@@ -1,0 +1,42 @@
+Canonical chromosome-detail / factored timeline -- root, 22 October2026
+
+Native capture af3-atlas-detail6-cbb21c2-canonical-v1, runtime
+cbb21c2a5f5cdd2c7eb9fe8becef04c06475a0ba, full725/187 selected6.
+Build exit0/17.25s exactHEAD;3009sourcepins17assets independently preflighted.
+Plan f025117cda7eae492d041afdc36543e8db0fd3f95f3770a6b281a518aa7f1e09.
+Original preparation53807 terminal0, all3reviewers quiet-ACK beforeONEGO7383,
+root no unrelated work until terminal; explicit releases after completion.
+GO exit1,5PASS1FAIL28685.914ms,skipped/flaky/retries0,ports0/envrestored.
+Detail BOTH PASS including full canonical payload/samplegeometry/eventID/revision/
+POSTbody correlation and all source/DNA/pose/empty/nonempty/5GET guards.
+Atlas both and AF3 Immersive PASS. AF3 Studio FAIL workspace GET ECONNRESET
+at spec21:164, BEFORE baseline snapshot/export/retry; no cause proven and no
+Studio recovery claim from this attempt. Earlier passes remain separate scopes.
+Final integrity PASS3009/17/singleattempts/traceCRCs/cleanuptrue;
+functional/launcherfalse,90090461 accounted read bytes.
+Report SHA b7fc25c7b2b3d1ff125b50066f62fe4f1659782ecddfa74de17a14a27526ca7c.
+Evidence D:/BioLens-Verification-Archive/audits/:
+detail-canonical-build-79f5fb443f7044559a55c3a4db13ceeb/build.log
+detail-canonical-prepare-c80edab44bdd4bed98db201b2d3cb941/prepare.log
+detail-canonical-preflight-fbef10b84032496683e3879e53210373/audit.json
+detail-canonical-go-050ed7dfd0c04ba8a9ce736911fb7356/go.log
+detail-canonical-final-55d229f222de4fbb8156461ce81c0adf/audit.json
+
+Separately reviewed/integrated lossless timeline factoring0df2116 and additive
+workflow-core102-v1 d2fdeda. Historical profiles/settings/caps unchanged.
+Pure864 PowerShell checks PASS,44Python audit tests PASS0.264s,
+8inventory tests PASS0.460s; freshD/restored/nooverlap:
+broad-profile-and-inventory-pure-ee6bda26ba6347589491f22189397a36/.
+No 102-case discovery/browser execution implied by generated pure fixtures.
+
+Separate original267 offline replay exit0, all original hashes revalidated;
+85238 total events/29171 window-contact events/56067 outside windows,40ops,
+866inventory groups retained,4188096outputbytes under UNCHANGED8MiB.
+Exact schema1 semantic payload reconstructed and compared before admission.
+timeline-factored-original267-9498f29e8a76467cb0e6afea1650575d/inventory.json.
+Original unfactored cap failure remains failed. No new browser measurement.
+Literal frame IDs and complete-X unions are not causal joins, exclusive CPU,
+GPU time, photon presentation or a strict-latency pass. Analysis ongoing.
+
+Full725 browser, strict native latency, scientific qualifications, liveprovider,
+physical accessibility/device and human-study gates remain open unchanged.
