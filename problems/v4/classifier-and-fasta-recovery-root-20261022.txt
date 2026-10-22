@@ -30,3 +30,28 @@ all-record import semantics unchanged, no record-selection/join redesign.
 Each original run terminal; exact isolated HEAD unchanged before/after,
 fresh D TEMP/TMP restored finally; no overlapping runtime checks.
 These are bounded evidence scopes, not full v4 or scientific acceptance.
+
+Integration successor, exact d1a84259f4686154bbbadba38417ca97dce386b8:
+classifier implementation ea53119 and FASTA implementation 55ea237 both
+independently reviewed and integrated. FASTA candidate 3d216875 plus original
+import-preview baseline tests: 7 PASS,0 FAIL,1372.1226 ms, same isolated HEAD;
+audit fasta-roster-candidate-b19c0d270b9d4d90b0c5e34dfd1a36b4/test.log.
+
+Original classifier integrated full units on ea53119:2778 PASS,5 FAIL,
+61939.8101 ms, retained audit classifier-integrated-units-5097bd2f81f6443d9361ac46db22bd74.
+All five fail at tool-result-disclosure source identity guard, expected
+OptimizationPanel 794a0caba6b3dad9fbf284f936c6bfc8e577ad2a vs actual
+9583130cb419c500b36fefc664d22469ba64eca8. Root reviewed entire fixture and
+metadata-only production delta: extracted disclosures/export handler and
+independently pinned child unchanged. Exact guard updated with review comment;
+all assertions and other pins retained. This failed run remains failed.
+
+Full original-command successor on d1a8425:2787 PASS,0 FAIL,
+63137.2409 ms, no skipped/cancelled/todo; original63760 terminal.
+Runner result exit0/passedtrue/environmentRestoredtrue; outer PowerShell
+handle exit1 remains recorded and is not substituted for runner result.
+Audit classifier-fasta-integrated-units-1f13234088384edbbf8a5ed125b60635/.
+Same exact HEAD production build:exit0,17.21 s; original83178 terminal;
+audit classifier-fasta-build-760892425bfd41ba8d6178adbd5bfc6e/build.log.
+HEAD before/after equal; fresh D temporary directories restored; no overlap.
+No native browser, strict latency, biological validation or human gate closes.
