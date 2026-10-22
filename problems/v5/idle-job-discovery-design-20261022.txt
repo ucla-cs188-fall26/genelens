@@ -1,0 +1,25 @@
+V5 AC19 / TOOL03 current-workspace idle discovery — TESTONLY UNRUN
+Basebf671b0. Original service schedules only active jobs/failures; successful
+empty discovery becomes permanently current, and ensure cannot discover later
+collaborator jobs. Existing App lifecycle refreshes on account/workspace/replay
+changes, not later remote job creation. This is source-backed missing behavior.
+
+Proposed one explicit current-workspace discovery owner in existing lifecycle.
+Ownership requires an actual bound non-null actor matching lifecycle userId, not
+just an epoch. One60s idle GET reconciliation when successful current work is
+empty/terminal. Existing active10s polling/error backoff/fivefailure pause remain.
+One coalesced timer per entry, never one additional timer beside active polling.
+No periodic fanout across32LRU entries. Cached noncurrent terminal entries stay
+dormant. Closing a tool unsubscribes its UI but not current workspace monitoring.
+Explicit Stop, replay, null/changed actor, current-workspace change or disposal
+retires the relevant idle owner. Stop monitoring is not provider cancellation.
+Old literal timer/owner cleanup cannot recreate entries or retire newer ABA owner.
+Returning live/Resume intentionally discovers again under current actor.
+
+Actual hook baseline executes its real lifecycle through controlled React/R3F
+renderer, real service and fake clock/request ledger. First missing timer assertion
+is expected red; later job/close/replay/actor assertions are not yet proven.
+Policy60s is an explicit bounded discovery interval, not a performance acceptance
+claim or network timeout change. No server/provider/scientific submit, panel or
+camera movement, user data telemetry, App edit or new public transport is added.
+Native Activity UX/full-suite/provider/science gates remain separate.
