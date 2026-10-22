@@ -1,0 +1,44 @@
+V5 AC13 / TOOL01–02 — selected guide target, unchanged full search template
+TESTONLY source checkpoint, UNRUN; no product implementation yet.
+Base3f038ab, isolated feature/v5-selected-guide-scope.
+
+Normative TOOL01 distinguishes search window from intended target; applicable
+target workflows default to a valid selection only when supplied fields do not
+already own it. TOOL02 permits compatible preparation, not execution or applying.
+The menu audit explicitly identifies whole-construct-only guide preparation.
+
+Actual producer contract
+server/design-tool-routes.js forwards sequence/offset/target/chrom unchanged to
+discoverGuides. server/optimization.js counts every20bp word across that template
+before computing localMatches/localUnique/offTarget on both guide strands. It
+declares positionMeaning site-start and absolute guideInterval/pamInterval.
+Slicing DNA would change uniqueness and omit flanking PAMs. Therefore keep exact
+whole working template, original state.start/chrom, bothstrand producer output.
+Filter only guideInterval intersection with the selected working interval;
+PAM-only overlap is not sufficient. This matches shared/local-guides.js existing
+explicit target semantics. It is not an invented cut coordinate/efficacy rule.
+
+Targets use existing chr:1based-inclusive textual identity; source candidate
+intervals remain absolute0based halfopen. Selected [start,end) is working-relative.
+Target coverage remains existing editable default2 (population1). Candidate IDs,
+scores/PAMs/positions/strand stay unchanged. Full populationGuideContext remains
+the original working sequence/source/revision; never infer cohort compatibility.
+
+Scope UX status must say whole working search template versus selected overlapping
+guide target. No selection retains existing whole-construct strategy explicitly.
+Invalid/outside nonempty selection must explicitly explain whole-construct fallback,
+not silently report zero or claim selected scope. Supplied targets/candidates and
+imported omissions stay pinned; explicit Relink remains distinct from preparation.
+
+Baseline uses actual hook, actor lifecycle, real /guides client request and actual
+discoverGuides producer behind a controlled in-process fetch response. No network,
+solver, provider or document POST is allowed. Four guide kinds cover selected target
+and selection-only transition; exact original guide records/scores and negative
+strand remain. Imported pinning and absent/invalid selection are controls. Tests
+are UNRUN; source must be reviewed before execution/product changes.
+
+Follow-up successor tests must additionally deliver late old-selection/source/
+actor response after current context, exercise explicit manual-field ownership,
+and verify no old arrays revive on ABA/unmount. No broad biological validation,
+full suite, native keyboard, genome-wide specificity or population-readiness claim.
+App/settings leaves/NAV/boundary owner files are outside this slice.
