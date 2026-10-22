@@ -11,6 +11,11 @@ for(const layout of ['studio','immersive'])test(`${layout}: conventional exon om
  const records=['A','B'].map(suffix=>({id:`simulated-record-${suffix}`,name:'SIMULATED shared gene',genome:'custom',chrom:'exon-fixture',start:100,end:614,strand:'+',details:{name:`TX-${suffix}`,exonStarts,exonEnds},provenance:{source:'SIMULATED annotation',track:trackId,sourceVersion:`release-${suffix}`}}));
  const track={id:trackId,label:'SIMULATED transcript models',kind:'genes',source:'SIMULATED annotation',sourceVersion:'catalog-v1',features:records};
  await command('load',{genome:'custom',chrom:'exon-fixture',start:0,sequence,tracks:[track],source:'SIMULATED'});
+ // Actual server load normalization labels simulated track evidence honestly;
+ // it preserves the declared catalog version and exact transcript provenance.
+ const loaded=await read(),loadedTrack=loaded.state.tracks.find(value=>value.id===trackId);
+ expect(loadedTrack.source).toBe('SIMULATED');expect(loadedTrack.provenance.source).toBe('SIMULATED');expect(loadedTrack.sourceVersion).toBe('catalog-v1');
+ expect(loadedTrack.features).toEqual(records);
  await command('view',{center:400,span:800,sceneLevel:'sequence',dockOpen:false,camera:null,rotation:0});
  const original=structuredClone(work.state),errors=[],scientific=[];
  page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'&&/\/optimize\/|\/research\/(rare|tissue|nanopore)$|\/train$|\/generate$|\/alphafold\/(jobs|similarity)$/.test(new URL(request.url()).pathname))scientific.push(request.url());});
@@ -19,7 +24,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: conventional exon om
  const graph=page.locator('.track-scroll'),svg=graph.locator('svg.sequence-svg'),disclosure=graph.locator('details.exon-omission-details');
  await expect(svg.locator('[data-exon="true"]')).toHaveCount(256);await expect(svg.locator('g.track-feature')).toHaveCount(2);
  await expect(disclosure.locator('summary')).toHaveText('SIMULATED transcript models: 2 omitted in-view exon boxes across 2 gene/transcript records');await expect(disclosure).toBeVisible();
- await expect(disclosure).toContainText('Source track simulated-exon-models · SIMULATED annotation · version catalog-v1');
+ await expect(disclosure).toContainText('Source track simulated-exon-models · SIMULATED · version catalog-v1');
  await expect(svg.locator('text').filter({hasText:/omitted/})).toHaveCount(0);
  const first=disclosure.getByRole('button',{name:/TX-A · simulated-exon-models · release-A/}),second=disclosure.getByRole('button',{name:/TX-B · simulated-exon-models · release-B/});
  for(const button of [first,second]){await expect(button).toBeVisible();await expect(button).toContainText('129 in-view exons · 128 displayed · 1 omitted');}
