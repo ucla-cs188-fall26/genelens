@@ -43,6 +43,22 @@ test('late known source extent refreshes terminal membership at unchanged viewpo
  assert.equal(f.current.tracks[0].features[0].start,1024);assert.equal(f.current.tracks[0].features[0].end,1024);
 }, {size:undefined}));
 
+test('actual mounted remote evidence publishes zero-row root before completion and caches only admitted terminal',()=>transportFixture(async f=>{
+ const source={assembly:'hg38',source:'UCSC',hubUrl:null,catalogId:'transport',sourceTrack:'transport',sample:null,snapshotId:null};
+ const authority={schema:'biolens-evidence-progress/1',streamId:'mounted-stream',source,chrom:'chr1',start:0,end:1024,requestedSourceVersion:null};
+ const origin={start:0,end:1024,sourceVersion:'v1',fetchedAt:'2026-10-22T00:00:00.000Z'};
+ const encode=value=>new TextEncoder().encode(JSON.stringify(value)+'\n');let stream;
+ const response=new Response(new ReadableStream({start(controller){stream=controller;}}),{headers:{'content-type':'application/x-ndjson','x-biolens-evidence-stream':'mounted-stream'}});
+ try{
+  await act(async()=>{f.requests[0].resolve(response);stream.enqueue(encode({...authority,seq:0,type:'page',page:{start:0,end:1024,depth:0,features:[],returnedRows:0,truncated:false,sourceVersion:'v1',fetchedAt:origin.fetchedAt,rowProvenance:[]}}));});
+  assert.equal(f.current.tracks[0].status,'partial','validated root is visible while clean terminal EOF is still held');
+  assert.equal(f.current.tracks[0].completeness.complete,false);assert.deepEqual(f.current.tracks[0].features,[]);assert.equal(f.cached.length,0);
+  assert.equal(new URL(f.requests[0].url,'http://test').searchParams.get('delivery'),'progressive');
+  await act(async()=>{stream.enqueue(encode({...authority,seq:1,type:'complete',snapshot:{id:'transport',features:[],status:'empty',truncated:false,sourceVersion:'v1',sourceVersions:['v1'],versionStatus:'consistent',retrievals:[origin],completeness:{complete:true,returned:0}}}));stream.close();stream=null;});
+  assert.equal(f.current.tracks[0].status,'empty');assert.equal(f.current.tracks[0].completeness.complete,true);assert.equal(f.cached.length,1);
+ }finally{if(stream)await act(async()=>stream.close());}
+}));
+
 for(const network of [true,false])test(`mounted evidence automatically recovers ${network?'network':'HTTP503'} failure and retains observed rows`,()=>transportFixture(async f=>{
  await f.respond(f.requests[0]);assert.equal(f.current.tracks[0].status,'complete');const rows=f.current.tracks[0].features;
  await act(async()=>f.current.retry('transport'));await f.fire(100);
