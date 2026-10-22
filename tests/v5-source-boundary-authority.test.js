@@ -57,3 +57,13 @@ test('cross-contig open fetches a surrounding window while preserving the exact 
  const commands=createEvidenceRecordCommands({work,user:{id:'actor'},historyIndex:null,documentState:state,displayState:state,workingStrand:'+',workRef:{current:work},statusIdentity:{current:{userId:'actor'}},loadGeneration:{current:0},readCommittedHistory:()=>null,readSceneCardContext:()=>({}),isCurrentInteraction:()=>true,selectFeature:()=>true,sceneSelectFeature:()=>true,setSelected(){},setPropertiesOpen(){},setRange(){},setReplayView(){},frameWorkingDNA:patch=>calls.push(['frame',patch]),updateView:patch=>calls.push(['view',patch]),navigate:target=>calls.push(['navigate',target]),fail:reason=>calls.push(['error',reason])});
  await commands.focus({...record,assembly:'hg38',chrom:'chr2',domain:'reference'});assert.deepEqual(calls,[['navigate',{chrom:'chr2',start:91,end:115}]]);assert.deepEqual(record,before);
 });
+test('materialized split imported intervals retain saved canonical authority rather than reprojecting fragments',()=>{
+ const f=fixture(),original={...f.original,start:101,end:105,anchor:{...f.original.anchor,kind:'interval',start0:101,end0:105}},track={...f.track,features:[original]},loaded={...f.state,tracks:[track]},state=edited(loaded,3,3,'TT','split'),materialized=projectImportedTracks([track],state),before=structuredClone({state,materialized});
+ assert.equal(materialized[0].features.length,2);
+ for(const [index,fragment]of materialized[0].features.entries()){
+  const record={...fragment,track:track.id},expected=index===0?{start:1,end:3}:{start:5,end:7};
+  assert.deepEqual(featureWorkingRange(record,{workspaceId:'work',state}),expected,'original raw canonical path must provide a positive control');
+  assert.deepEqual(featureWorkingRange(record,{workspaceId:'work',state,sourceTracks:materialized}),expected,'materialized tracks must not become source input again');
+ }
+ assert.deepEqual({state,materialized},before);
+});
