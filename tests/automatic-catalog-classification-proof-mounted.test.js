@@ -11,6 +11,9 @@ import {isImportedTrack,createImportContext} from '../shared/import-source-conte
 import {createTranscriptCatalogReader} from '../shared/transcript-catalog.js';
 import {createVcfSourceDataset} from '../shared/vcf-source-dataset.js';
 import {materializeVcfRegion} from '../shared/vcf-materialization.js';
+import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
+
+const workingDisclosureURL=await actualJsxCompiler()(new URL('../src/WorkingTranscriptDisclosure.jsx',import.meta.url));
 
 const require=createRequire(import.meta.url);
 let serial=0;
@@ -42,6 +45,7 @@ async function mountedProof(run){
   source=source.replace("import {createTranscriptCatalogReader,selectTranscriptCatalog} from '../shared/transcript-catalog.js';",`import {selectTranscriptCatalog} from ${JSON.stringify(new URL('../shared/transcript-catalog.js',url).href)};const createTranscriptCatalogReader=globalThis.__catalogProof.reader;`);
   source=source.replace(/^import (\w+) from ['"]([^'"]+\.jsx)['"];$/gm,(_,name)=>`const ${name}=()=>null;`);
   source=source.replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,url).href:specifier.startsWith('file:')?specifier:pathToFileURL(require.resolve(specifier)).href)}`);
+  source=source.replace('from '+JSON.stringify(new URL('./WorkingTranscriptDisclosure.jsx',url).href),'from '+JSON.stringify(workingDisclosureURL));
   source=source.replace("new URL('./automatic-analysis.worker.js',import.meta.url)",JSON.stringify(new URL('../src/automatic-analysis.worker.js',import.meta.url).href));
   source+='\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}export function Mounted(props){AutomaticAnalysis(props);return null;}';
   const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'});

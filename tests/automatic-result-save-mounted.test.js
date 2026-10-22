@@ -9,6 +9,8 @@ import {transform} from 'esbuild';
 import {initialState,applyAction} from '../shared/model.js';
 import {runAutomaticAnalysis} from '../shared/automatic-analysis.js';
 import {createPreparedAnnotationSubmitter} from '../src/prepared-annotation-submit.js';
+import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
+const workingDisclosureURL=await actualJsxCompiler()(new URL('../src/WorkingTranscriptDisclosure.jsx',import.meta.url));
 const require=createRequire(import.meta.url),url=new URL('../src/AutomaticAnalysis.jsx',import.meta.url);
 let source=await readFile(url,'utf8');
 const jaspar=await readFile(new URL('../src/JasparCollection.jsx',import.meta.url),'utf8'),hook=jaspar.slice(jaspar.indexOf('export function useJasparCollectionController('),jaspar.indexOf('function JasparCollection(')).replace('export function','function');
@@ -17,6 +19,7 @@ source=source.replace("import JasparCollection,{useJasparCollectionController} f
  .replace(/^import (\w+) from ['"]([^'"]+\.jsx)['"];$/gm,(_,name)=>`const ${name}=()=>null;`)
  .replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,url).href:pathToFileURL(require.resolve(specifier)).href)}`)
  .replace("new URL('./automatic-analysis.worker.js',import.meta.url)",JSON.stringify(new URL('../src/automatic-analysis.worker.js',import.meta.url).href));
+source=source.replace('from '+JSON.stringify(new URL('./WorkingTranscriptDisclosure.jsx',url).href),'from '+JSON.stringify(workingDisclosureURL));
 source+='\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};} export function Mounted(props){globalThis.__automaticSaveTree=AutomaticAnalysis(props);return null;}';
 const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'}),{Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 const nodes=tree=>tree&&typeof tree==='object'?[tree,...(tree.children||[]).flatMap(nodes)]:[];
