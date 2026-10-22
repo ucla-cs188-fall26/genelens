@@ -1,0 +1,40 @@
+V5 MINIMAL SHELL PREREQUISITES — TEST-FIRST CHECKPOINT 2026-10-22
+Base161476e, isolated feature/v5-minimal-shell-prerequisites on D.
+No new specification/version: IMM01–10, MENU13 and v5.2 remain authority.
+
+Stage1 is a source-backed complete26-family control-template inventory, NOT a
+runtime capability certificate. Enumerate actual JSX native controls, native
+React.createElement factories and imported component closure; retain source
+files/locations, handlers, disabled/value bindings, conditional/dynamic template
+context, literal shared command/settings IDs and unresolved dynamic domains.
+Unmapped/indirect/unknown/native factories or closure boundaries stay explicitly
+OPEN. Parent-surface route is not exact-field parity. Include App-host controls,
+menus/contextmenus, every optimizer/research/task catalog, and manifests of any
+unresolved closure. No no-omissions claim based on only directly imported JSX.
+All26families need field-level route, ownership/permission/input/persistence and
+evidence status; unresolved details are gaps, never invented positive evidence.
+
+Stage2 existing-source removal blockers: shared Scene controls and workspace
+status entry points; exact current six representation buttons/rotation, actual
+2Dtracks/metadata controls, and Sync/save-retry/review status controls. Commands
+open real surfaces; settings arrival focuses actual controls without invoking
+handlers. Reuse existing settings source/request controller and committed App
+admission, existing modal/session/replay policies and ActionStatus subscription.
+Do not create another draft/save-state authority. Current dock/fallback and
+error/recovery behavior stay visible. No blankethide, no menu/minimalshell yet.
+
+TESTONLY baseline: tests/scene-control-destinations-mounted.test.js. Actual full
+footer/toolbar/statusbar mounted via actual imports, only native output/focus and
+decorative icon boundaries adapted. Existing6buttons/rotation0, originaltracks
+and metadata/retry/status controls and no-action preconditions are asserted
+before missing exact-focus assertions. These are controlledhost tests, not App
+or real browser/CSS/AT/device proof. App route/owner tests follow implementation.
+No production changes in this checkpoint. UNRUN: root browser currently live,
+so author has not launched tests/build/server/discovery or competing runtime.
+Freeze this baseline before production; original assertions remain later.
+
+Next eventual menu/composition regression must preserve all current Studio
+routes and reasons, independent local arrangements, lens/dock/pinned state and
+background jobs. Three resting primary controls and <=5%actual rectangle union
+at desktop1280x800 need native evidence. All26family parity and outstanding
+dynamic settings remain required; a first-cohort pass is not AC01/AC02 release.
