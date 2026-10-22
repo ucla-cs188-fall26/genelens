@@ -43,13 +43,21 @@ These scheduling policy constants do not change V5 latency acceptance targets.
 Single-principal20-background+one-DNA fixture must grant DNA the next slot.
 Multi-principal, aged-background and bulk-prefetch fixtures must independently
 prove fair accounting and that background cannot displace all foreground work.
+The consecutive-foreground counter belongs to each principal; dispatches for a
+different principal must not reset that counter or the waiting resource's age.
+One coalesced resource dispatch charges exactly one selected live principal's
+turn. Other subscribers do not mint additional turns or duplicate requests.
 
 PB04 Bounded capacity, separate from pacing
 Proposed admission caps:256 live resource tasks,1024 live subscribers,64 principal
 shares,6 active transports with one reserved for current foreground; no more than
 5 background-only transports. Count retries, promoted tasks and released demand
-consistently; no hidden extra queue beyond these caps. Explicit saturation is an
-infrastructure/waiting state, not fabricated missing biological data or retry
+consistently; no hidden extra queue beyond these caps.
+Dispatch-class accounting and live-demand accounting must be explicit: a task
+promoted after transport start cannot retroactively claim a foreground start.
+Its live subscriber classes still determine current reservation eligibility;
+release/demotion must not leave a stale foreground reservation exemption.
+Explicit saturation is an infrastructure/waiting state, not fabricated missing biological data or retry
 storms. Document retained/transient memory scope, not just entry counts.
 Decoding/rendering/worker budgets remain separate LOAD04/17 obligations.
 
