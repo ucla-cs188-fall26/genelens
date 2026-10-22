@@ -1,0 +1,88 @@
+Retained first-input attribution: bounded offline follow-through plan
+22 October 2026 PDT | Source review only, no artifact execution
+
+Purpose
+Identify whether existing valid2678323 timeline and CPU captures support any
+more specific causal question. Do not generate a new browser capture, optimize
+production, rerun an unchanged strict failure, increase caps or certify latency.
+Original strict Studio96/upper100 and Immersive64/upper68 failures stand.
+
+Existing implementations, not a parallel attribution algorithm
+attribute-native-timeline.py already authenticates explicit retained hashes,
+rejects duplicate/nonfinite JSON, reuses the native policy validator, validates
+all40 operations/122 marks and derives conservative trace-clock bounds. Its
+clipped interval union avoids double-counting nested complete events.
+attribute-event-cpu.mjs preserves all signed-delta samples through the shared
+cpu-sample-windows module, retains automation/browser/idle frames, reports
+marker acceptance and conservative clock brackets, and exposes all operations
+with --per-operation. Sample membership weights are not function CPU times.
+Reuse those outputs or their existing pure functions; do not introduce another
+clock estimator, a median offset or a top-N-only replacement for raw evidence.
+
+Explicit exclusions
+The267 phase capture dropped43 render rows and the9ec serializer phase capture
+dropped161. Neither is a complete phase-attribution oracle. Do not use their
+input/canonical pairs in this report, even though prior notes separately marked
+local pair completeness; retain the historical rejection and negative9ec result.
+The legacy inspect-cpu-timeline-operations.mjs uses a median offset and selects
+first/slowest flags. It must NOT become the authority for this conservative plan.
+Do not combine timeline and CPU timestamps: they are separate browser runs.
+No sum across nested categories, inclusive React wrappers or separate captures.
+
+Root-serialized read-only execution prerequisites
+Wait for the active native baseline and all root verification jobs to terminate.
+Use an explicitly reviewed, bounded input manifest with absolute paths, raw
+SHA256, source commit/tool hashes and original validator receipts. Files remain
+read-only. A derived output belongs in a new archive directory, never overwrites
+the original report/trace/profile/validation or a previous attribution receipt.
+No network, data acquisition, subprocess browser or application mutation.
+
+Pinned retained inputs already named in committed receipts
+Timeline capture: v4-timeline-diagnostic-2678323-v1.
+Report a34c55d0baec4bc26b6776a39d930c20536acef6c93487b6a6248774584f38c0
+Trace 48b9dcedfef5eb23ee2a235b247179de3d5329b4e307328c2d08f2a3afa74be7
+Validation f33b15d667b7c948964f19fbf3f563c07fc545d9b1011aca899df353119cac8f
+Existing derived timeline output:
+D:/BioLens-Verification-Archive/audits/current-timeline-attribution-da07cdabd6674fc68d93c30a91e341e5/attribution.json
+CPU capture: v4-cpu-diagnostic-2678323-v1.
+Report b8ac91012d5eda4e60f076bb46cebfe5a368ea01db0551d959d4b8267e86a0f0
+Profile 9183b3cb74de33fd893afc3503274c001e7a2af8fc581e4d0f902e76e86c98ee
+Existing derived CPU output:
+D:/BioLens-Verification-Archive/audits/current-cpu-attribution-c30a3d79b0d141259d03536f78573fb5/attribution.json
+Authenticate actual derived-output hashes before consuming them; a pathname or
+committed note alone does not authenticate current bytes. Existing receipts name
+the accepted original40/122 and5138sample scopes; recheck, do not infer them.
+
+Smallest useful derived record
+1. Preserve an all40 operation register per capture, original order, including
+   first sample and its layout/kind/operation/native-entry identity. Include
+   every retained sample count, global clock bracket and validation status.
+2. For EACH first keyboard operation separately, show existing conservative
+   post-keydown windows, complete-event union and uncovered coverage. Identify
+   actual EventDispatch keypress/textInput/input spans and inclusive function
+   nesting without calling keydown processingEnd the end of native editing.
+3. Inspect actual pinned index-Cl7KLSrS source around recorded React wrapper and
+   sampled canonicalInput/replacer/encode/retain ancestors. Distinguish source
+   ownership from measured exclusive work. Retain full parent chains and raw
+   node identities; labels derived from minified names alone are not proof.
+4. Keep CPU membership weights with their certain/possible bounds and all
+   program/idle/GC/browser frames. The first Studio canonical ancestor path is
+   a hypothesis; it does not prove Collator construction consumed17.646ms.
+5. Report unresolved intervals explicitly. Unknown selected-event coverage is
+   not certified idle/GPU; current individual scene-render spans<=.6ms do not
+   explain the remaining first-input latency or prove the whole renderer cheap.
+
+Decision boundary
+If this read-only synthesis merely repeats existing inclusive paths, report
+no new causal finding and do not authorize a production patch or new capture.
+A useful next experiment must name one specific unresolved boundary and a
+falsifiable control while preserving synchronous recovery durability, exact
+canonical bytes/hash/version, immediate stale-science revocation, workload and
+first samples. Earlier9ec failed to show a substantial cold benefit and stays
+unpromoted. No prewarming or deferred safety work follows from this plan.
+
+Status
+Plan only, no new parser/harness: existing attributors already implement the
+required conservative arithmetic. No offline parsing, tests, browser execution
+or new measurements performed for this plan. Root review and serialized slot
+are required before any artifact analysis. All release/science gates unchanged.
