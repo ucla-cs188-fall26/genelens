@@ -78,9 +78,9 @@ export default function WorkspaceHistoryPanel({layout,headRevision,historyIndex,
                         Restore this version
                       </button>
                     </div>
-                    {historyIndex===null&&<p role="status">{historyTargetIsDraft?'Comparing intended local draft (not yet acknowledged)':'Comparing acknowledged working sequence'} against revision {Math.min(diffFrom,headRevision)}. This preview does not change saved history.</p>}
+                    <p role="status">{historyIndex!==null?`Comparing historical revision ${historyIndex}`:historyTargetIsDraft?'Comparing intended local draft (not yet acknowledged)':`Comparing acknowledged working sequence at revision ${headRevision}`} against revision {Number.isSafeInteger(diffFrom)&&diffFrom>=0?Math.min(diffFrom,headRevision):'unavailable'}. This preview does not change saved history.</p>
                     <div className="diff-view">
-                      {diff.length ? (
+                      {!Array.isArray(diff) ? <span role="status">Sequence comparison unavailable. Choose valid revisions with available sequence history.</span> : diff.length ? (
                         diff.map((p, i) => (
                           <span
                             key={i}

@@ -1,0 +1,31 @@
+V5 F07 / EDIT12 historical comparison correction
+
+Scope
+Historical history-panel comparisons now replay the requested target revision,
+not the acknowledged head or intended local draft. Both revisions are named.
+Live draft and acknowledged-head labels remain distinct. An unavailable or
+invalid comparison is null and explicitly labelled unavailable, not an empty
+diff interpreted as no changes. Hidden-panel work remains lazy. Comparison
+does not mutate history; restore callbacks and permission guards are unchanged.
+No App.jsx, replay/model, scientific serializer, transport or server edits.
+
+Regression-first evidence (author-run focused Node, explicitly authorized)
+Test-only baseline: 37c6a0b, tests/v5-historical-comparison.test.js.
+node --test tests/v5-historical-comparison.test.js
+Actual 0 passed / 3 failed, exit 1, 301.8566 ms. Reached suppressed historical
+diff, invalid comparison returning [] rather than unavailable, and actual panel
+null.length failure. This is not native/browser evidence.
+
+Successor focused verification
+node --test tests/v5-historical-comparison.test.js tests/visible-history-diff.test.js
+Actual 7 passed / 0 failed, exit 0, 159.7531 ms.
+Uses real model replay and diffChars, immutable source assertions, earlier/later
+and identical revisions, unavailable/replay-failure controls, hidden-work guard,
+and actual compiled HistoryPanel JSX output with peripheral icon/component
+boundaries only. Restore callback dispatch/read-only/live guards are checked;
+the application restore command and native DOM lifecycle are not exercised.
+Existing intended-draft ownership and current-head reopening controls pass.
+
+Limits
+No full suite, build, server, browser, performance or historical-restoration
+end-to-end claim. Original v4 external/latency/browser gates remain unresolved.

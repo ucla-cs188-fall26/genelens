@@ -16,10 +16,10 @@ test('intended draft comparison is owner/locus scoped and cannot rewrite replay 
   assert.equal(historyComparisonTarget({...work,events:[{id:'pending',type:'edit'}]},draft,null).isDraft,false);
   assert.deepEqual(work,before);
 });
-test('hidden history and replay never invoke expensive replay or diff consumers',()=>{
+test('hidden history never invokes expensive replay or diff consumers',()=>{
   const denied=()=>{throw Error('Hidden computation');},adapters={replay:denied,diffChars:denied};
   for(const shownPanel of ['explore','edit','analysis','history'])for(const historyIndex of [null,0,1]){
-    if(shownPanel==='history'&&historyIndex===null)continue;
+    if(shownPanel==='history')continue;
     assert.deepEqual(visibleHistoryDiff({work:{},sequence:'A'.repeat(100000),fromRevision:0,shownPanel,historyIndex},adapters),[]);
   }
 });

@@ -33,9 +33,19 @@ const adapted=panelSource.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2
 const compiled=await transform(adapted+'\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}',{loader:'jsx',format:'esm',jsxFactory:'capture'});
 const Panel=(await import('data:text/javascript;base64,'+Buffer.from(compiled.code).toString('base64'))).default;
 function text(node){if(typeof node==='string'||typeof node==='number')return String(node);return node&&typeof node==='object'?(node.children||[]).map(text).join(''):'';}
+function nodes(node){return node&&typeof node==='object'?[node,...(node.children||[]).flatMap(nodes)]:[];}
 const props={layout:'studio',headRevision:2,historyIndex:1,playing:false,speed:1,readOnly:false,diffFrom:0,events:[],bookmarks:[]};
 test('actual history panel names both compared revisions and distinguishes unavailable from identical',()=>{
  let unavailable;assert.doesNotThrow(()=>{unavailable=Panel({...props,diff:null});});assert.match(text(unavailable),/comparison unavailable/i);assert.doesNotMatch(text(unavailable),/No sequence changes/);
  const changed=Panel({...props,diff:diffChars('ACGT','TCGT')});assert.match(text(changed),/historical revision 1.*revision 0/i);assert.doesNotMatch(text(changed),/acknowledged working sequence|local draft/i);
  const identical=Panel({...props,diff:[]});assert.match(text(identical),/No sequence changes/);assert.match(text(identical),/historical revision 1.*revision 0/i);
+});
+test('comparison feedback preserves live target distinctions and historical restore permission',()=>{
+ let restores=0;const onRestore=()=>{restores++;};
+ const historical=Panel({...props,diff:[],onRestore});
+ const restore=nodes(historical).find(node=>node.type==='button'&&text(node)==='Restore this version');
+ assert.equal(restore.props.disabled,false);assert.equal(restores,0,'rendering comparison must not restore');restore.props.onClick();assert.equal(restores,1);
+ for(const patch of [{historyIndex:null},{readOnly:true}])assert.equal(nodes(Panel({...props,...patch,diff:[],onRestore})).find(node=>node.type==='button'&&text(node)==='Restore this version').props.disabled,true);
+ assert.match(text(Panel({...props,historyIndex:null,historyTargetIsDraft:false,diff:[]})),/acknowledged working sequence at revision 2.*revision 0/i);
+ assert.match(text(Panel({...props,historyIndex:null,historyTargetIsDraft:true,diff:[]})),/intended local draft \(not yet acknowledged\).*revision 0/i);
 });
