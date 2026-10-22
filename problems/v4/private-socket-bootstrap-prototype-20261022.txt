@@ -31,9 +31,20 @@ localError and cannot retry; parent must retain uncertainty and own cleanup.
 Async IPC callback errors are consumed without logging arbitrary error data;
 neither successful send nor local status proves delivery/completion. Parent
 must require actual exit/EOF/summary; no STOPPING receipt substitutes for it.
-Actual-fork server fixture is deferred
-until root approves source/ownership boundaries; no test or capture executed.
-Before any real fork root must authorize fresh isolated BIOLENS_DATA/TEMP,
-PORT0+HOST127.0.0.1, owned logs/caps, actual server no POST/scientific work, EOF
-and socket summary admission plus orphan cleanup. It cannot validate original
-ECONNRESET cause, browser performance, full suite or scientific correctness.
+Actual-fork fixture now AUTHORED UNRUN separately at
+problems/v4/test-private-socket-bootstrap-fork.test.js (not default npm test).
+Root-only prospective command:node --test problems/v4/test-private-socket-
+bootstrap-fork.test.js, with BIOLENS_BOOTSTRAP_TEST_ROOT explicit existing
+absolute fresh root. It retains generated child data/temp/logs/receipt there;
+no deletes. Child strips inherited BIOLENS_/VITE_ switches, installs only socket1
+and private IPC authority, HOST127.0.0.1/PORT0/fresh BIOLENS_DATA/TEMP/TMP.
+Startup10s, existing shutdown10s, EOF2s, owned cleanup3s; one bounded health GET
+with2s requesttimeout, no POST. Positive case checks INSTALLED actual childPID,
+actual listening output, malformed rejection, health, owned STOP, exit0+pipeEOF,
+sequence/count/complete-unconfirmed summary and raw log byteSHA receipts.
+Negative actual SIGKILL must independently have nonzero/signal termination and
+cannot qualify; no root/browser capture or reset cause inferred. Logs capped
+64KiBstdout/2MiBstderr before acceptance; cap violation kills only actual fork
+and rejects. Parent source environment untouched. No fixture has been executed.
+Cannot validate original ECONNRESET cause, browser performance, full suite or
+scientific correctness. Root/peer source approval required before any fork.
