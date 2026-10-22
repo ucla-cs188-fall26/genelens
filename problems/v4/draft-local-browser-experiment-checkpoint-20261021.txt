@@ -64,6 +64,18 @@ Preserve the original30s inference watchdog; cleanup uncertainty must be explici
 not described as confirmed termination. This issue does not explain the timeout
 or justify a serializer promotion, full-suite rerun, or killing unrelated jobs.
 
+Explicit-runtime tooling authored52d7508, root read complete2newfiles, then
+synthetic4tests PASS376.3914ms, exit0 under fresh D TEMP/TMP restored finally:
+D:/BioLens-Verification-Archive/audits/explicit-python-launcher-pure-5fb80e54d40a441d8c7e2a3455cb3192/test.log
+Integrated/pushed74be6a7. Files problems/v4/run-unit-verification.mjs and
+test-unit-verification.mjs. Requires explicit absolute existing Python file,
+records actual Node identity/command and selected Python path, captures exact
+full test glob with no retries/filters/deadline changes, and refuses reused
+evidence directory. Four synthetic tests do not execute Python or full tests;
+they cover selection rejection, exact command, restoration and failed outcomes.
+Python version/dependency correctness and descendant cleanup are not certified.
+No corrected full-unit workload has been launched by this tooling yet.
+
 Retain the prior negative Node cold timing evidence in
 draft-canonical-experiment-checkpoint-20261020.txt. Explicit JS constructor
 counts do not establish absence of internal ICU initialization or speedup.
