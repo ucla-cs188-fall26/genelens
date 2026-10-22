@@ -11,17 +11,18 @@ async function fixture(run){
  const edit={id:'edit',userId:'actor',revision:2,type:'edit',payload:{start:2,end:3,sequence:'T',transactionId:'group'}};
  edit.inverse=inverseAction(base,edit);
  let current={workspaceId:'work',userId:'actor',owner:{},initial,events:[load],revision:1,state:base,isLive:true,canEdit:true};
- let selectionToken={},release,controller,targetState;const restored=[],accepted=[];
+ let selectionToken={},release,controller,targetState,markDispatched;const restored=[],accepted=[];
+ const dispatched=new Promise(resolve=>{markDispatched=resolve;});
  const pending=new Promise(resolve=>{release=resolve;});
  const create=()=>createRetainedUndoController({readCanonical:()=>current,journal,makeId:()=> 'inverse',
   captureSelectionIntent:()=>selectionToken,isSelectionIntentCurrent:token=>token===selectionToken,
   restoreTarget:value=>restored.push(value),onTargetState:value=>{targetState=value;},
-  sendUndo:async body=>{await pending;const event={...edit.inverse,id:body.id,userId:'actor',revision:3,undoOf:'edit',retainedUndo:{schema:'biolens-undo-intent/1',request:{revision:body.revision,redo:body.redo,payload:body.payload}}};return {event,workspace:{id:'work',initial,events:[load,edit,event],revision:3,state:applyAction(applyAction(base,edit),event)}};},
+  sendUndo:async body=>{markDispatched();await pending;const event={...edit.inverse,id:body.id,userId:'actor',revision:3,undoOf:'edit',retainedUndo:{schema:'biolens-undo-intent/1',request:{revision:body.revision,redo:body.redo,payload:body.payload}}};return {event,workspace:{id:'work',initial,events:[load,edit,event],revision:3,state:applyAction(applyAction(base,edit),event)}};},
   accept:result=>{accepted.push(result);current={...current,...result.workspace,workspaceId:'work'};}});
  controller=create();
  const provide=(strand='+')=>controller.registerUndoTargetProvider(()=>({targetOperationIds:['edit'],transactionId:'group',baselineRevision:1,display:{strand,selection:{start:4,end:5}},journal:{baseSequence:base.sequence,baseRevision:1,source:{genome:base.genome,chrom:base.chrom,start:base.start},operations:[{id:'edit',payload:edit.payload,expectedSequence:base.sequence,nextSequence:applyAction(base,edit).sequence}]}}),{});
  const ackOriginal=()=>{current={...current,events:[load,edit],revision:2,state:applyAction(base,edit)};};
- try{await run({provide,ackOriginal,release,restored,accepted,get controller(){return controller;},get targetState(){return targetState;},changeSelection(){selectionToken={};},replaceOwner(){current={...current,owner:{}};},retire(){current=null;},reload(){controller.dispose();controller=create();},get current(){return current;}});}
+ try{await run({provide,ackOriginal,release,dispatched,restored,accepted,get controller(){return controller;},get targetState(){return targetState;},changeSelection(){selectionToken={};},replaceOwner(){current={...current,owner:{}};},retire(){current=null;},reload(){controller.dispose();controller=create();},get current(){return current;}});}
  finally{release();controller.dispose();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
 }
 
@@ -47,7 +48,7 @@ test('literal restore action and dispatched completion cannot publish across ret
 }));
 
 test('already dispatched inverse remains acknowledged when its presentation owner retires',async()=>fixture(async f=>{
- f.provide();f.controller.request();f.ackOriginal();const finishing=f.controller.reconcile();f.retire();f.release();
+ f.provide();f.controller.request();f.ackOriginal();const finishing=f.controller.reconcile();await f.dispatched;f.retire();f.release();
  const result=await finishing;assert.equal(result.status,'saved','durable inverse must not be resent after owner retirement');
  assert.equal(f.restored.length,0);assert.equal(journal.list({workspaceId:'work',userId:'actor'}).length,0);
 }));
