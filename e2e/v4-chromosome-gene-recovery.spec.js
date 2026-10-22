@@ -1,0 +1,43 @@
+import {test,expect} from '@playwright/test';
+
+// Actual App/detail renderer + conventional context; synthetic GET receipts only.
+// No genomic picks, scientific computation or provider completeness claim.
+const size=10000000,advisory='SIMULATED annotation receipt: coverage is partial, not proof of absent genes';
+const receipt=nonempty=>({genome:'hg38',chrom:'chr1',size,track:{id:'SIMULATED-genes',label:'SIMULATED declared gene source'},genes:nonempty?[{id:'SIMULATED-observed',name:'SIMULATED_observed',start:3000000,end:7000000,strand:'+'}]:[],bins:[],truncated:true,warnings:[advisory]});
+for(const layout of ['studio','immersive'])test(`${layout}: chromosome gene reads recover through conventional and scene retries without changing source or camera`,async({page},testInfo)=>{
+ const auth=await page.request.post('/api/auth/guest',{data:{}});expect(auth.ok()).toBeTruthy();const {user}=await auth.json();const created=await page.request.post('/api/workspaces',{data:{name:`SIMULATED chromosome detail retry ${layout}`}});expect(created.ok()).toBeTruthy();let work=await created.json();
+ for(const [type,payload]of [['load',{genome:'hg38',chrom:'chr1',start:1000,sequence:'ACGT'.repeat(30),source:'SIMULATED',tracks:[]}],['view',{center:1060,span:120,sceneLevel:'sequence',dockOpen:false,camera:null}]]){const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});expect(response.ok(),await response.text()).toBeTruthy();work=(await response.json()).workspace;}
+ const read=async()=>{const response=await page.request.get(`/api/workspaces/${work.id}`);expect(response.ok()).toBeTruthy();return response.json();};
+ await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});
+ const calls=[],posts=[],errors=[];let overflow=false,releaseEmpty,releaseNonempty;
+ const emptyGate=new Promise(resolve=>releaseEmpty=resolve),nonemptyGate=new Promise(resolve=>releaseNonempty=resolve);
+ page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'){if(posts.length<16)posts.push(new URL(request.url()).pathname);else overflow=true;}});
+ await page.route('**/api/organisms',route=>route.fulfill({json:[{id:'hg38',name:'Human'}]}));
+ await page.route('**/api/genome/hg38/chromosomes',route=>route.fulfill({json:[{name:'chr1',size}]}));
+ await page.route('**/api/genome/hg38/chromosome-overview?*',async route=>{
+  expect(route.request().method()).toBe('GET');const url=new URL(route.request().url());expect(url.searchParams.get('chrom')).toBe('chr1');
+  if(calls.length>=5){overflow=true;return route.fulfill({status:500,json:{error:'Unexpected read count'}});}calls.push({genome:'hg38',chrom:'chr1',attempt:calls.length+1});
+  if([1,2,4].includes(calls.length))return route.fulfill({status:503,json:{error:'SIMULATED temporary overview outage'}});
+  if(calls.length===3){await emptyGate;return route.fulfill({json:receipt(false)});}
+  await nonemptyGate;return route.fulfill({json:receipt(true)});
+ });
+ const canvas=page.locator('.scene canvas'),context=page.locator('.genome-context'),contextRetry=context.getByRole('button',{name:'Retry chromosome genes',exact:true}),sceneRetry=page.locator('.scene').getByRole('button',{name:'Retry chromosome genes',exact:true});
+ const pose=()=>canvas.evaluate(node=>{const detail={point:[0,0,0]};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const snapshot=detail.snapshot;if(!snapshot)throw Error('Actual camera snapshot unavailable');return {position:snapshot.position,quaternion:snapshot.quaternion,target:snapshot.target,projection:snapshot.projectionMatrix};});
+ const openContext=async()=>{await expect(context).toBeVisible();if(await context.getAttribute('open')===null)await context.locator('summary').click();};
+ const evidence={layout,scope:'SIMULATED GET metadata; native explicit same-source retries, no genomic navigation/scientific submission',calls,posts,errors,poses:[]};
+ try{
+  await page.goto('/');await expect(canvas).toHaveAttribute('data-interaction-ready','true');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
+  const chromosome=page.getByRole('button',{name:'Chromosome',exact:true});await expect(chromosome).toBeEnabled();expect(calls).toHaveLength(0);await chromosome.click();await openContext();
+  await expect(context).toContainText('Chromosome gene map read failed');await expect(context).not.toContainText('Loading chromosome');await expect(contextRetry).toBeVisible();await expect(sceneRetry).toBeVisible();expect(calls).toHaveLength(1);
+  await expect.poll(async()=>(await read()).state.view.sceneLevel).toBe('chromosome');const before=await read(),initialPose=await pose();evidence.poses.push(initialPose);expect(posts).toEqual([`/api/workspaces/${work.id}/events`]);
+  await contextRetry.focus();await contextRetry.press('Enter');await expect.poll(()=>calls.length).toBe(2);await expect(contextRetry).toBeVisible();await expect(context).toContainText('Chromosome gene map read failed');expect(await pose()).toEqual(initialPose);
+  await sceneRetry.focus();await sceneRetry.press('Enter');await expect.poll(()=>calls.length).toBe(3);await expect(context).toContainText('Loading chromosome gene map');await expect(sceneRetry).toHaveCount(0);await expect(contextRetry).toHaveCount(0);expect(await pose()).toEqual(initialPose);releaseEmpty();
+  await expect(page.locator('.scene')).toContainText('0 returned gene regions');await expect(page.locator('.scene')).toContainText('does not imply absent genes');await expect(context).toContainText(advisory);await expect(sceneRetry).toHaveCount(0);await expect(contextRetry).toHaveCount(0);expect(calls).toHaveLength(3);expect(await pose()).toEqual(initialPose);
+  // Explicit native scale choices create a second eligible read lifecycle.
+  // These view-only commands are counted, not hidden as metadata retries.
+  await page.getByRole('button',{name:'Helix',exact:true}).click();await expect.poll(async()=>(await read()).state.view.sceneLevel).toBe('sequence');await chromosome.click();await expect(context).toContainText('Chromosome gene map read failed');expect(calls).toHaveLength(4);
+  const reloadedPose=await pose();evidence.poses.push(reloadedPose);await contextRetry.focus();await contextRetry.press('Space');await expect.poll(()=>calls.length).toBe(5);await expect(context).toContainText('Loading chromosome gene map');releaseNonempty();
+  await expect(page.locator('.scene')).toContainText('Colored regions: annotated gene spans');await expect(page.locator('.scene')).toContainText('SIMULATED_observed');await expect(context).toContainText('SIMULATED declared gene source');await expect(context).toContainText(advisory);await expect(sceneRetry).toHaveCount(0);await expect(contextRetry).toHaveCount(0);expect(await pose()).toEqual(reloadedPose);
+  await expect.poll(async()=>(await read()).events.length).toBe(before.events.length+2);const after=await read();expect(after.state).toEqual(before.state);expect(after.events.slice(0,before.events.length)).toEqual(before.events);const added=after.events.slice(before.events.length);expect(added.map(event=>event.type)).toEqual(['view','view']);expect(added[0].payload).toEqual({span:500,geneView:false,center:1060,sceneLevel:'sequence'});expect(added[1].payload).toEqual({span:size,geneView:false,center:size/2,sceneLevel:'chromosome'});expect(after.state.sequence).toBe('ACGT'.repeat(30));expect(after.state.genome).toBe('hg38');expect(after.state.chrom).toBe('chr1');expect(after.state.view.sceneLevel).toBe('chromosome');expect(calls).toHaveLength(5);expect(posts).toEqual(Array(3).fill(`/api/workspaces/${work.id}/events`));expect(errors).toEqual([]);expect(overflow).toBe(false);
+ }finally{releaseEmpty();releaseNonempty();await testInfo.attach('chromosome-detail-gene-recovery',{body:JSON.stringify({...evidence,overflow},null,2),contentType:'application/json'});}
+});
