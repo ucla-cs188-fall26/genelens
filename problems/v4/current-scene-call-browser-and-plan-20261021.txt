@@ -1,0 +1,38 @@
+Current scene-call browser wiring and plan | 21 October 2026
+
+Reused exact clean frozen0bb6f812a8c449cda656bd5221d9cf0ff9f59fdf smoke harness
+in problems/v4/react-render-profiler; explicit scene kind, no tool changes.
+Root read complete wrapper/child; independent source reviews found no blocker.
+Model/codec/package/lock/supervisor match current source; not whole-app equality.
+Root pure2PASS/EXIT0 and childsyntaxEXIT0:
+D:/BioLens-Verification-Archive/audits/current-scene-call-smoke-precheck-351afcd3d1bf44c8b05decbd4b0d72cf/test.log
+
+ONE owned dual-build functional smokeEXIT0, actual retained7e9073b default/scene
+outputs from current-scene-call-source-verification-20261021.txt:
+D:/BioLens-Verification-Archive/audits/current-scene-call-browser-smoke-61de5fab9aae4d7eb3287351945f9e32/smoke/
+Actual resultpassedtrue/schema biolens-scene-call-functional-smoke/1 and
+acceptanceEligiblefalse. Default collector absent; sceneinitial5records,
+terminal11,all4labels/natural render callback/complete/dropped0/invalid0.
+Actual held-ACK native edit, durable journal/requestID, consumed draft and
+same editor/caret pass. Errors[]/unexpected[]/scientificProviderSubmissions0
+both modes. One optional Google Fonts stylesheet attempt each explicitly
+aborted+recorded; NOT zero external attempts/full offline acceptance.
+Private Windows jobexit0/3.5211092s/timedOutfalse/ownedAfterCleanup0,
+buildsUnchangedtrue/callerTempUnchangedtrue. Fresh D caller TEMP/TMP restored.
+SwiftShader synthetic API/browser wiring only, no native40/latency/GPU proof.
+
+Root authored separately pinned successor plan after actual17asset hash scan,
+clean46a127f tools status, original fixture rawSHA check and empty E2E/helper/
+Playwright config diff versus retained actual701/176 discovery.
+D:/BioLens-Verification-Archive/native-scene-call-7e9073b-authority-inputs-v1/plan.json
+RawSHA4f268525a240b147c78d6b5c7dc60cb9d087d9fc7f8172f5776b70f52e735054.
+Root and independent reviewer read actual fullplan+inventory. Explicit plan/2
+fullCaseCount701/fullFileCount176/nativeoriginal1,tool46a127f/build7e9073b,
+same fixedcollector2048/startup/noreset4labels and unchanged original40 derive
+insertion/removal/validator. All other8diagnosticsOFF. This is diagnostic only,
+not a quiet retry or new strict acceptance trial. Prior censored aef remains.
+
+Original PREP71739 started at this entry, no terminal outcome or native capture
+claimed. Required before GO: actual successful preparation, independent complete
+prepared audit and explicit all-running-agent quiet holds. Any censor/overflow
+or incomplete result rejects without reroll/cap increase/workload modification.
