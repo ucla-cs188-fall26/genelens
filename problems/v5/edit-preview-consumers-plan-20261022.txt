@@ -25,3 +25,23 @@ root must supply current committed accepted pair under its actual owner.
 Tests exercise real helper and actual leaf geometry/source/SSR boundaries.
 Symbolic Scene Line/Html test aliases are NOT GPU/portal/paint/visibility proof.
 No claim physical UI nonocclusion/contrast/accessibility or EDIT06 acceptance.
+
+Frozen evidence/checkpoints:
+8bc1998 TESTONLY baseline:2missing-leaf module failures186.6944ms, Node1.
+This is a capability baseline, not an old product algorithmic disagreement.
+B production11a9371: SceneEditPreview.jsx +GenomeScene optional prop/leaf.
+B original5 source/geometry tests PASS180.4305ms.
+C production221cf9b: TrackEditPreview.js +SequenceTracks overlay/status.
+Combined new leaves +shared projector21PASS248.6567ms.
+Then original annotation/exon overflow/wheel/drag/gene-hit track controls:
+8files49PASS627.8163ms Node0, no skip/cancel. No assertions weakened.
+GenomeScene also leaves the optional leaf entirely unmounted without input;
+root App is NOT wired by this branch. No hidden/default-path preview work.
+
+These tests do not execute Line/Html native layout or prove actual paint/
+occlusion/contrast, source-to-working positions after remote OT, or fullscene
+selection/camera preservation. Root needs actual current-owner App binding
+and native geometry/user workflow verification. Broad marker uses the actual
+existing source-body geometry helper and is labelled an intended edit count,
+not new source measurements or chromosome-wide edited DNA. Input mode /
+full-context native editing remains separately owned and unclosed.
