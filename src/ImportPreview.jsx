@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { detectImportFormat } from '../shared/import-detection.js';
 import { createImportContext, customImportBaseline, importReferenceBaseline } from '../shared/import-source-context.js';
 import { parseImportInWorker } from './parse-import-worker.js';
@@ -52,8 +52,24 @@ async function readFile(file){if(!file)return;onInputIntent?.();const generation
     <button disabled={parsing||!resolvedFormat||!text.trim()||saving} onClick={inspect}>{parsing ? "Parsing import…" : "Preview import"}</button>{parsing && <button onClick={() => {epoch.current++;controller.current.abort();setParsing(false);}}>Cancel parsing</button>}
     {parseError&&<p role="alert">{parseError} Original input is unchanged; correct it before importing.</p>}
     {preview && <div role="status"><p>{preview.sequences ? `${preview.sequences.length} sequence(s), ${preview.sequences.reduce((n,s) => n + s.sequence.length, 0)} bases; each becomes a custom workspace.` : preview.records ? `${preview.recordCount??preview.records.length} intervals${preview.vcfDataset?` (${preview.records.length} previewed; complete original VCF retained)`:''} · ${preview.assembly||'Assembly unresolved — unmapped'} · ${preview.sourceConvention} converted to [start,end).` : "Project bundle: sequence, annotations, saved views and document history."}</p>{preview.warnings.map(w => <p key={w}>{w}</p>)}
+      {preview.sequences&&<FastaRecordInventory records={preview.sequences} owner={inputKey} pending={saving}/>}
       {preview.format==='vcf'&&<p>Variant evidence only: importing does not change working DNA. Samples: {preview.samples?.join(', ')||'none declared'}. Genotypes and haplotype phase remain separate from transcript reading-frame phase; unresolved alleles require review.</p>}
 {preview.format==='vcf'&&<section aria-label="VCF reference review"><p>{reference?`REF checks use original ${reference.genome} ${reference.chrom} [${reference.start}, ${reference.start+reference.sequence.length}) only, not edited DNA. Other contigs or uncovered records are unevaluated.`:'No matching immutable reference baseline available; REF checks are unevaluated.'}</p><ul>{preview.variants.slice(reviewPage*50,(reviewPage+1)*50).map((variant,index)=><li key={index}>{variant.chrom}:{variant.start+1} REF {variant.reference} · {variant.genotype.sample||'no sample'} · {variant.referenceCheck.status}: {variant.referenceCheck.reason}</li>)}</ul>{preview.variants.length>50&&<p>Page {reviewPage+1} of {Math.ceil(preview.variants.length/50)} · {preview.variants.length} previewed sample-variant checks of {preview.variantCount??preview.variants.length}. {preview.vcfDataset?'Complete checks are reproducible from the retained original VCF and immutable reference baseline.':'All checks remain in imported records.'} <button disabled={reviewPage===0} onClick={()=>setReviewPage(p=>p-1)}>Previous REF checks</button><button disabled={(reviewPage+1)*50>=preview.variants.length} onClick={()=>setReviewPage(p=>p+1)}>Next REF checks</button></p>}</section>}
       <button disabled={saving} onClick={async () => { if(savingRef.current||pending)return;savingRef.current=true;setSaving(true); try { await onImport({ format:resolvedFormat, text, name, preview, context:prepared.context }); } catch(error) { onError(error.message); } finally { savingRef.current=false;setSaving(false); } }}>Import previewed data</button></div>}
   </section>;
+}
+
+function FastaRecordInventory({records,owner,pending}){
+ const identity=useMemo(()=>({}),[owner,records]),[position,setPosition]=useState(()=>({owner:identity,page:0}));
+ const last=Math.max(0,Math.ceil(records.length/50)-1),page=position.owner===identity?Math.min(position.page,last):0,start=page*50;
+ const token=useMemo(()=>({}),[identity,pending]),committed=useRef(null);
+ useLayoutEffect(()=>{committed.current=token;return()=>{if(committed.current===token)committed.current=null;};},[token]);
+ useLayoutEffect(()=>{if(position.owner!==identity||position.page!==page)setPosition({owner:identity,page});},[identity,page,position]);
+ const move=next=>{if(pending||committed.current!==token||!Number.isSafeInteger(next)||next<0||next>last)return;setPosition({owner:identity,page:next});};
+ return <section aria-label="FASTA record inventory">
+  <p>All {records.length} named FASTA {records.length===1?'record will create 1 separate custom workspace':`records will create ${records.length} separate custom workspaces`}.</p>
+  <p>Showing {records.length?start+1:0}–{Math.min(start+50,records.length)} of {records.length} named records. Page {page+1} of {last+1}.</p>
+  <ol start={start+1}>{records.slice(start,start+50).map((record,index)=><li key={record.id} style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>Record {start+index+1} · {record.id} · {record.sequence.length} bases{record.description?` · ${record.description}`:''}</li>)}</ol>
+  <button type="button" disabled={pending||page===0} onClick={()=>move(page-1)}>Previous FASTA records</button><button type="button" disabled={pending||page>=last} onClick={()=>move(page+1)}>Next FASTA records</button>
+ </section>;
 }
