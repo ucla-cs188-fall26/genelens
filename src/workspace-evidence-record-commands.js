@@ -24,13 +24,13 @@ export function createEvidenceRecordCommands({work,user,historyIndex,documentSta
    }else if(feature.start!==anchor.start||feature.end!==anchor.end)return fail('This recorded reference annotation has inconsistent original coordinates.');
    recordedContext={status:'available',domain:anchor.domain,genome:anchor.assembly,chrom:anchor.contig,start:feature.start,end:feature.end,boundary};
   }
-  const context=recordedContext||featureInspectionContext(feature,{workspaceId:work.id,state:displayState,documentState});
+  const context=recordedContext||featureInspectionContext(feature,{workspaceId:work.id,state:displayState,documentState,sourceTracks});
   if(context?.status!=='available')return fail(context?.reason||'This record has no verified source interval.');
   const track=sourceTracks.find(item=>item.id===feature.track);
   if(feature.sourceVersion!=null&&feature.sourceVersion!==declaredSourceVersion(track||documentState))return fail('The original evidence source changed; inspect the current record before framing.');
   const {genome,chrom,start,end}=context,patch={center:(start+end)/2,span:Math.max(24,(end-start)*1.2),sceneLevel:end-start>=5e6?'chromosome':'sequence',geneView:false,camera:null};
   if(context.domain==='project'){
-   const range=recordedRange||featureWorkingRange(feature,{workspaceId:work.id,state:documentState});
+   const range=recordedRange||featureWorkingRange(feature,{workspaceId:work.id,state:documentState,sourceTracks});
    if(!range||genome!==documentState.genome||chrom!==documentState.chrom)return fail('This record has no verified target in the opened working DNA.');
    const localPatch={...patch,center:documentState.start+(range.start+range.end)/2,span:Math.max(24,(range.end-range.start)*1.2),strand:workingStrand};
    if(historyIndex!==null){setReplayView(previous=>owns()?{...documentState.view,...previous,...localPatch}:previous);return;}
@@ -52,7 +52,7 @@ export function createEvidenceRecordCommands({work,user,historyIndex,documentSta
   if(!admitted(feature))return false;
   if(historyIndex!==null){
    setSelected(feature);setPropertiesOpen(!scene);
-   const range=featureWorkingRange(feature,{workspaceId:work.id,state:documentState});if(range)setRange(range);
+   const range=featureWorkingRange(feature,{workspaceId:work.id,state:documentState,sourceTracks});if(range)setRange(range);
   }else if((scene?sceneSelectFeature:selectFeature)(feature)===false)return false;
   if(zoom)void focus(feature);
   return true;

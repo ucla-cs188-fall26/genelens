@@ -19,6 +19,7 @@ for(const strand of ['+','-'])test(`canonical normalized non-imported ${strand} 
 });
 for(const strand of ['+','-'])test(`actual App-shaped ${strand} fetched boundary uses materialized tracks, not empty saved intent`,async()=>{
  const f=fixture(strand,{materialized:true});assert.equal(f.state.tracks[0].features.length,0);
+ assert.deepEqual(featureWorkingRange(f.feature,{workspaceId:'work',state:f.state,sourceTracks:f.sourceTracks}),{start:3,end:3});
  await f.commands.focus(f.feature);assert.deepEqual(f.calls,[['view',{center:103,span:24,sceneLevel:'sequence',geneView:false,camera:null}]]);assert.equal(f.state.tracks[0].features.length,0);
 });
 test('materialized current source membership rejects removed, changed and tampered point records',async()=>{

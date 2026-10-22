@@ -1,0 +1,18 @@
+Follow-on to frozen d6e116e: actual App materialized evidence authority
+TESTONLY d6c835e actualbaseline:4PASS2FAIL177.6238ms. Saved track intent
+features=[] while sourceTracks contains fetched canonical rows; both strands
+failed exact command framing. Existing stale/tamper controls passed.
+
+featureInspectionContext and featureWorkingRange now accept optional
+sourceTracks, defaulting to their previous state.tracks authority. Evidence
+commands pass their already supplied materialized sourceTracks through both.
+Canonical matching never uses the caller feature as its own source record.
+Saved annotation resolution still uses documentState/workspace authority
+before this ordinary source-context path. No App wiring changes required.
+The expanded proof verifies actual saved-intent emptiness, fetched membership,
+exact range/command patch, and removed/anchor-replaced/version/tampered rows.
+Final focused five-file run:45PASS/0FAIL144.5285ms exit0, Node only:
+node --test tests/v5-canonical-source-boundary.test.js
+ tests/v5-source-boundary-authority.test.js tests/feature-context.test.js
+ tests/evidence-record-focus-commands.test.js tests/coordinate-model.test.js
+No native/full suite/performance claim. Prior checkpoints unchanged.

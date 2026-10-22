@@ -8,17 +8,17 @@ import {joinAnnotationRanges} from './annotation-projection.js';
 import {customGeneOverview} from './custom-gene-overview.js';
 import {transcriptPartWorkingRange} from './transcript-part-working-range.js';
 
-export function featureInspectionContext(feature,{workspaceId,state,documentState=state}){
+export function featureInspectionContext(feature,{workspaceId,state,documentState=state,sourceTracks=state.tracks}){
  if(feature.inspectionTarget){
   const target=resolveAnnotationInspection(feature,{workspaceId,documentState});
   if(target?.status!=='active')return null;
   return {status:'available',boundary:target.boundary,domain:target.domain,genome:target.assembly,chrom:target.contig,start:target.domain==='project'?documentState.start+target.start:target.start,end:target.domain==='project'?documentState.start+target.end:target.end};
  }
- return resolveFeatureContext(feature,state);
+ return resolveFeatureContext(feature,{...state,tracks:sourceTracks});
 }
 
 /** A readable source record need not have one contiguous working-DNA target. */
-export function featureWorkingRange(feature,{workspaceId,state}){
+export function featureWorkingRange(feature,{workspaceId,state,sourceTracks=state?.tracks}){
  if(!state||state.browsingReference||typeof state.sequence!=='string')return null;
  const valid=range=>range&&Number.isSafeInteger(range.start)&&Number.isSafeInteger(range.end)&&range.start>=0&&range.end>=range.start&&range.end<=state.sequence.length?range:null;
  if(feature.inspectionTarget){
@@ -28,7 +28,7 @@ export function featureWorkingRange(feature,{workspaceId,state}){
  }
  if(feature.domain==='reference'&&feature.kind==='Reference interval')return null;
  if(feature.sourceRecordKey!==undefined)return transcriptPartWorkingRange(feature,state);
- const track=(state.tracks||[]).find(track=>track.id===feature.track);
+ const track=(sourceTracks||[]).find(track=>track.id===feature.track);
  if(!track&&feature.sourceVersion!=null&&feature.sourceVersion!==declaredSourceVersion(state))return null;
  if(track&&feature.sourceVersion!=null&&feature.sourceVersion!==declaredSourceVersion(track))return null;
  // Broad custom gene presenters assign fragment IDs and add the working
@@ -48,7 +48,7 @@ export function featureWorkingRange(feature,{workspaceId,state}){
   const matches=(projected?.features||[]).filter(record=>record.id===feature.id&&record.start===feature.start&&record.end===feature.end);
   if(matches.length!==1)return null;
   const canonical=matches[0];
-  const identity=resolveFeatureContext({...canonical,track:track.id},state);
+  const identity=resolveFeatureContext({...canonical,track:track.id},{...state,tracks:sourceTracks});
   if(identity.status!=='available')return null;
   for(const key of ['genome','assembly'])if(feature[key]!==undefined&&feature[key]!==identity.genome)return null;
   for(const key of ['chrom','contig'])if(feature[key]!==undefined&&feature[key]!==identity.chrom)return null;
@@ -70,9 +70,10 @@ export function featureWorkingRange(feature,{workspaceId,state}){
   }
   if(feature.mappedSegments!==undefined&&JSON.stringify(current[0].mappedSegments)!==JSON.stringify(feature.mappedSegments))return null;
  }
- const context=resolveFeatureContext(feature,state);
+ const contextState=sourceTracks===state.tracks?state:{...state,tracks:sourceTracks};
+ const context=resolveFeatureContext(feature,contextState);
  if(context?.status!=='available'||context.genome!==state.genome||context.chrom!==state.chrom)return null;
- if(track){const source=resolveFeatureContext(canonicalBoundary?{...canonicalBoundary,track:track.id}:{track:feature.track,start:feature.start,end:feature.end},state);if(source.status!=='available'||source.genome!==state.genome||source.chrom!==state.chrom)return null;}
+ if(track){const source=resolveFeatureContext(canonicalBoundary?{...canonicalBoundary,track:track.id}:{track:feature.track,start:feature.start,end:feature.end},contextState);if(source.status!=='available'||source.genome!==state.genome||source.chrom!==state.chrom)return null;}
  if(feature.mappedSegments!==undefined){
   if(!Array.isArray(feature.mappedSegments)||feature.mappedSegments.length!==1)return null;
   const piece=feature.mappedSegments[0];
