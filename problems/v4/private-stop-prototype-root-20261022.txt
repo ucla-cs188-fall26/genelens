@@ -1,0 +1,31 @@
+Private diagnostic stop prototype -- root,22 October2026
+
+Initialdbe5294e9cff80eef004f90ad049a3b7d0f043e2 fourpurePASS127.9173ms:
+D:/BioLens-Verification-Archive/audits/
+private-stop-prototype-pure-f1bc1030f4664507bd8c80581309f0b7/test.log.
+Root fullsource review requested bounded rejected replies and failure/reentry
+controls. Tightenede9976f5ae9e2f1bf8de4500c39bf053124843f7f sevenpurePASS
+146.7739ms, exactisolatedHEAD unchanged/freshD/restored/nooverlap:
+private-stop-tightened-pure-cc3929eec83d416381b99e71912243b0/test.log.
+Independent complete4file source review approved PROTOTYPE stage only.
+Integrateded70428/9ce5232. Existing application/server entry unchanged.
+Privatefork/parentPID/nonce/exactSTOP and installedsharedstart handler gate;
+oneREJECTED/oneSTOPPING, no publicroute, OSsignal, newtimer or timeout change.
+STOP emits existingprocessSIGTERM handler once. Local send status is NOT
+delivery, completion, durability or reset-cause proof.
+Actualfork/readiness/freshDATA+TEMP/PORT0/ownedexit+EOF+summary admission
+fixture separately authorized source-only; no realserverexecution at this entry.
+Existingmeasurement diagnosticOFF guards remain unchanged.
+
+Temporary-source cleanup, not evidence cleanup:
+Removed ONLY two completed author-confirmed idle Gitworktrees after root exact
+absolute path/show-toplevel/cleanstatus includingignored/patch-equivalence checks:
+C:/Safe Room/Code/BioLens Example/problems/v4/timeline-inventory-factoring
+C:/Safe Room/Code/BioLens Example/problems/v4/named-source-staging-clarification
+Used git worktree remove WITHOUTforce; no ignored/untracked/modified files present.
+All authored commits retained and their patches root-integrated. Source copies
+are recoverable from Git; no captured logs, traces, datasets or userfiles deleted.
+Other worktrees, activeinput-latency-links and unintegratedlifecycle598 findings
+remain untouched. C free afterward4923068416bytes, D676876288bytes.
+This frees source-copy space onC, not broad/fullbrowser evidence capacity onD;
+alternatearchive decision remains pending. No acceptance gate changes.
