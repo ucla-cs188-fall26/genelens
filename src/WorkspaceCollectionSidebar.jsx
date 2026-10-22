@@ -1,5 +1,6 @@
 import React from 'react';
-import {useSettingsDestination} from './settings-destination-context.js';
+import {useSettingsDestination,SettingsControl} from './settings-destination-context.js';
+import {overlaySettingsSnapshot as readOverlaySettingsSnapshot} from '../shared/overlay-settings.js';
 import {Layers,X,Plus,FilePlus,Download,ArrowUpRight} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
@@ -7,8 +8,9 @@ import EvidenceStatus from './EvidenceStatus.jsx';
 import {ActionStatusText} from './ActionStatus.js';
 import {TRACK_COLORS} from './SequenceTracks.jsx';
 
-export default function WorkspaceCollectionSidebar({open,scrollRef,layout,workspaceId,workspaceName,workspaces,onRefreshList,onWorkspaceChange,online,actionStatus,statusIdentity,draftPending,busy,viewDirty,syncPaused,onClose,assembly,organisms,onOrganismChange,referenceSequences,referenceDisabled,onReferenceOpen,overlays,tracks,onBrowseTracks,onToggleOverlay,evidenceKey,evidenceReadOnly,evidenceTracks,onEvidenceRetry,onEvidenceCancel,onScale,onSharedScale,onNew,onExport}) {
+export default function WorkspaceCollectionSidebar({open,scrollRef,layout,workspaceId,workspaceName,workspaces,onRefreshList,onWorkspaceChange,online,actionStatus,statusIdentity,draftPending,busy,viewDirty,syncPaused,onClose,assembly,organisms,onOrganismChange,referenceSequences,referenceDisabled,onReferenceOpen,overlays,tracks,overlaySettingsSnapshot,onBrowseTracks,onToggleOverlay,evidenceKey,evidenceReadOnly,evidenceTracks,onEvidenceRetry,onEvidenceCancel,onScale,onSharedScale,onNew,onExport}) {
   const destination=useSettingsDestination('settings.layers');
+  const overlayRows=overlaySettingsSnapshot?.rows||readOverlaySettingsSnapshot(workspaceId,{overlays,tracks}).rows;
   return (
         <aside className={"sidebar " + (open ? "open" : "")} hidden={!open} ref={scrollRef} data-ordinary-surface="collection">
           <WindowResize label="scene collection" resetKey={layout}/>
@@ -78,7 +80,8 @@ export default function WorkspaceCollectionSidebar({open,scrollRef,layout,worksp
                     conservation: "Conservation",
                   }[key] ||
                   key;
-              return (
+              const setting=overlayRows.find(row=>row.key===key);
+              const button=(
                 <button
                   key={key}
                   className="layer-toggle"
@@ -96,6 +99,7 @@ export default function WorkspaceCollectionSidebar({open,scrollRef,layout,worksp
                   <span className={"toggle " + (enabled ? "on" : "")} />
                 </button>
               );
+              return setting?.id?<SettingsControl key={key} id={setting.id} ready={open} unavailableReason={setting.unavailableReason||'This saved overlay target is unavailable.'}>{button}</SettingsControl>:button;
             })}
             <button className="text-button add-track" onClick={onBrowseTracks}>
               <Plus size={13} /> Add UCSC data track
