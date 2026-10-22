@@ -58,3 +58,6 @@ numeric-overflow parser correction was requested after full root source review;
 proven-only integration net not root merged yet. No stream route/client or trusted
 priority implementation claimed. All three reviewers reactivated for concrete
 remaining tasks; original V5 scope unchanged.
+
+Build terminal successor: exit0,2580modules,24.09s. Main2010.78kB and existing
+>1200kB warning retained. Build success is not performance/native acceptance.
