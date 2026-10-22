@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import {referenceSequenceCatalog} from '../shared/reference-sequences.js';
 import {selectCoreEvidence} from '../shared/evidence-source-identity.js';
 import { completeEvidence } from './evidence-completion.js';
+import {createDisposableCacheWrites} from './disposable-cache-writes.js';
 import {trackCompatibility,normalizeEvidence,recordFingerprint} from '../shared/evidence.js';
 const demoPath=new URL('../problems/spec2/fixtures/hbb-hg38-ucsc.json',import.meta.url);
 const sha256=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -113,7 +114,12 @@ function pacedStart(){
   const started=queue.catch(()=>{}).then(async()=>{await new Promise(resolve=>setTimeout(resolve,Math.max(0,1050-(Date.now()-last),backoffUntil-Date.now())));last=Date.now();});
   queue=started;return started;
 }
-export const stats = { hits: 0, misses: 0, upstream: 0 };
+export const stats = { hits: 0, misses: 0, upstream: 0, cacheWriteFailures:0, cacheWriteDrops:0 };
+const cacheWrites=createDisposableCacheWrites({
+  write:async(key,payload)=>{await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,key+'.json'),payload);},
+  report:kind=>{if(kind==='failed')stats.cacheWriteFailures++;else stats.cacheWriteDrops++;},
+});
+export const flushReferenceCacheWrites=()=>cacheWrites.idle();
 export function genomeId(id) {
   if (!organisms.some((o) => o.id === id))
     throw new Error("Unsupported organism.");
@@ -136,6 +142,9 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
     const c = JSON.parse(
       await fs.readFile(path.join(dir, key + ".json"), "utf8"),
     );
+    // A coalesced/upstream read may have completed while this disk read was
+    // pending. Never overwrite its newer memory identity with disk hydration.
+    if(memory.has(key)&&Date.now()-memory.get(key).time<ttl){stats.hits++;return memory.get(key).value;}
     if (providerEnvelope(c.value) && Date.now() - c.time < ttl) {
       retrievalTimes.set(c.value, new Date(c.time).toISOString());
       remember(key, c);
@@ -143,6 +152,9 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
       return c.value;
     }
   } catch {}
+  // Includes a late disk miss after another consumer has delivered and removed
+  // its pending job. Nonblocking persistence makes this race observable.
+  if(memory.has(key)&&Date.now()-memory.get(key).time<ttl){stats.hits++;return memory.get(key).value;}
   if (pending.has(key)) {
     stats.hits++;
     return pending.get(key);
@@ -187,8 +199,9 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
       const c = { time: Date.now(), value: j };
       retrievalTimes.set(j, new Date(c.time).toISOString());
       remember(key, c);
-      await fs.mkdir(dir, { recursive: true });
-      await fs.writeFile(path.join(dir, key + ".json"), JSON.stringify(c));
+      // Disposable persistence must neither delay nor reject verified reads.
+      // This queue is deliberately separate from durable workspace storage.
+      cacheWrites.enqueue(key,c);
       return j;
     })();
   pending.set(key, job);

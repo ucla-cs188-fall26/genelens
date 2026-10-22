@@ -1,0 +1,42 @@
+Root V5 checkpoint afterdef8d48 plus disposable-cache delivery changes
+
+Readiness chain e75d4c8/ec4cada/a7af328/55ead76 reviewed and integrated:
+missing or incompatible sequence is not invented N; real IUPAC remains ready.
+Unknown scaffold retains interval highlight, but no exact-base glyph/hit target.
+Full production and exact geometry/lifetime fixture/pin diffs reviewed before
+integration. Root author exact11file serial focused command rerun:
+32PASS,0FAIL,3812.7136ms. This is scoped controlled-renderer/CPU-ray evidence;
+not native GPU/browser/hardware proof. Real failure/bounds publication,
+shared reference interval store and priority/cancellation broker remain OPEN.
+
+Editor chain36f9c24/def8d48 reviewed and integrated. Cmd/Ctrl+A explicitly
+selects intended full DNA while DOM remains200; copy names displayed strand.
+Off-window mutation retains existing explicit bulk Apply, ownership and journal.
+Root eight-file author command rerun39PASS,0FAIL,458.8857ms. Native clipboard,
+word/line/document deletion, undo-during-save and full EDIT acceptance OPEN.
+
+LOAD16 root baseline actual UCSC read held by optional cache disk write:
+0PASS,1FAIL,84.8748ms after correcting initial fixture module-loader setup.
+Bounded optional queue now retains max32 entries and16MiB serialized strings,
+including active write; one writer, immutable snapshots, observable failure/drop
+counts. It never changes durable workspace/recovery writes. Queue byte budget
+does not claim total process memory/transient serialization allocation bounds;
+JSON serialization remains synchronous. A hung optional writer can fill/drop
+optional persistence, but cannot stall valid reads. No queue flush is promised
+as document durability or required on server shutdown.
+
+Independent parallel reviewer found no scoped blocker after reading production
+and tests. Provider FIFO1050ms pacing/retry/backoff is unchanged, not fairbroker
+completion. Six existing test fixtures explicitly drain optional writes before
+restoring mocks/removing exact temporary directories; transport diskinspection
+also drains before checking persistence. Original assertions remain.
+First expanded39case predecessor35PASS1FAIL (36 cases at that point) uncovered
+late disk-miss duplicate delivery/reference-identity race in actual UCSC path.
+Memory is now rechecked after disk await before hydration/pending dispatch;
+new deterministic late-miss/stale-hydration cases retain same memory identity.
+Final eight-file command39PASS,0FAIL,3330.8479ms:
+node --test tests/disposable-cache-writes.test.js tests/reference-cache-delivery.test.js tests/evidence-broker.test.js tests/genome-cache-bound.test.js tests/v5-biggene-broker.test.js tests/genome.test.js tests/genome-upstream-transport.test.js tests/evidence-provenance-integration.test.js
+
+No normal full-suite run yet covers this checkpoint. Latest tenth normal run
+3049PASS1FAIL predates these changes; focused repair is not full acceptance.
+V5 goal remains active and incomplete. Native/human/hardware gates unchanged.

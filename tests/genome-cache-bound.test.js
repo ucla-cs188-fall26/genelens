@@ -15,11 +15,12 @@ test('UCSC warm disk hydration is bounded; expired replacements preserve other r
   process.env.BIOLENS_DATA=directory;
   let upstream=0;
   globalThis.fetch=async()=>{upstream++;return {ok:true,status:200,json:async()=>value(129,'network')};};
+  let flush=async()=>{};
   try {
     await fs.mkdir(path.join(directory,'cache'));
     const oldTime=Date.now()-60000;
     await Promise.all(Array.from({length:130},(_,i)=>write(i,'original',oldTime)));
-    const {ucsc}=await import('../server/genome.js?disk-bound-regression');
+    const {ucsc,flushReferenceCacheWrites}=await import('../server/genome.js?disk-bound-regression');flush=flushReferenceCacheWrites;
     for(let i=0;i<130;i++) assert.deepEqual(await ucsc(endpoint,params(i)),value(i,'original'));
     assert.equal(upstream,0);
     // All disk files change: the first two must have been evicted, while recent
@@ -42,6 +43,7 @@ test('UCSC warm disk hydration is bounded; expired replacements preserve other r
     assert.equal((await ucsc(endpoint,params(4))).version,'original');
     assert.deepEqual(await ucsc(endpoint,params(129)),value(129,'network'));
   } finally {
+    await flush();
     globalThis.fetch=priorFetch;
     if(priorData===undefined)delete process.env.BIOLENS_DATA;else process.env.BIOLENS_DATA=priorData;
     await fs.rm(directory,{recursive:true,force:true});

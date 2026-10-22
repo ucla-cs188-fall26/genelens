@@ -19,19 +19,20 @@ async function fixture(run){
  const directory=await fs.mkdtemp(path.join(os.tmpdir(),'biolens-upstream-transport-'));
  const prior={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,data:process.env.BIOLENS_DATA};
  const waits=[],requests=[];
- let responder;
+ let responder,flush=async()=>{};
  try{
   process.env.BIOLENS_DATA=directory;
   // Execute real pacing branches without waiting seconds or making live HTTP.
   globalThis.setTimeout=(callback,delay,...args)=>{waits.push(delay);queueMicrotask(()=>callback(...args));return {controlledTimer:true};};
   globalThis.fetch=async(url,options)=>{requests.push({url,options});return responder(requests.length,options);};
-  const {ucsc}=await import(`../server/genome.js?transport=${crypto.randomUUID()}`);
+  const {ucsc,flushReferenceCacheWrites}=await import(`../server/genome.js?transport=${crypto.randomUUID()}`);flush=flushReferenceCacheWrites;
   const params={genome:'hg38',chrom:'chr1',start:0,end:4};
   const read=()=>ucsc('getData/sequence',params);
-  const cacheFiles=async()=>{try{return await fs.readdir(path.join(directory,'cache'));}catch(error){if(error.code==='ENOENT')return [];throw error;}};
+  const cacheFiles=async()=>{await flush();try{return await fs.readdir(path.join(directory,'cache'));}catch(error){if(error.code==='ENOENT')return [];throw error;}};
   const seedCache=async value=>{const url='https://api.genome.ucsc.edu/getData/sequence?genome=hg38;chrom=chr1;start=0;end=4';await fs.mkdir(path.join(directory,'cache'),{recursive:true});await fs.writeFile(path.join(directory,'cache',crypto.createHash('sha256').update(url).digest('hex')+'.json'),JSON.stringify({time:Date.now(),value}));};
   await run({read,requests,waits,cacheFiles,seedCache,respond(fn){responder=fn;}});
  }finally{
+  await flush();
   globalThis.fetch=prior.fetch;globalThis.setTimeout=prior.setTimeout;
   if(prior.data===undefined)delete process.env.BIOLENS_DATA;else process.env.BIOLENS_DATA=prior.data;
   await fs.rm(directory,{recursive:true,force:true});

@@ -19,8 +19,9 @@ test('actual broker passes declared bigGenePred type into normalization without 
     assert.ok(body,'No unplanned provider operation: '+target);
     return {ok:true,json:async()=>body};
   };
+  let flush=async()=>{};
   try{
-    const {trackData}=await import('../server/genome.js?biggene-normalization-test');
+    const {trackData,flushReferenceCacheWrites}=await import('../server/genome.js?biggene-normalization-test');flush=flushReferenceCacheWrites;
     const result=await trackData('hg38','chrS',100,120,'model');
     assert.equal(result.features.length,1);const feature=result.features[0];
     assert.deepEqual(geneExons(feature),[{start:100,end:106},{start:112,end:120}]);
@@ -30,6 +31,7 @@ test('actual broker passes declared bigGenePred type into normalization without 
     assert.equal(feature.provenance.sourceVersion,'SIMULATED-source-version');
     assert.ok(calls.every(url=>url.includes('list/tracks')||url.includes('list/chromosomes')||url.includes('getData/track')));
   }finally{
+    await flush();
     globalThis.fetch=previousFetch;
     if(previousData===undefined)delete process.env.BIOLENS_DATA;else process.env.BIOLENS_DATA=previousData;
     await fs.rm(directory,{recursive:true,force:true});

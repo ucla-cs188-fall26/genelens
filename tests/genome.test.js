@@ -17,8 +17,9 @@ test("UCSC response latency does not serialize spaced requests; identical reques
       ok: true, json: async () => ({ dna: "ACGT" }),
     })));
   };
+  let flush=async()=>{};
   try {
-    const { ucsc } = await import("../server/genome.js?launch-spacing-test");
+    const { ucsc,flushReferenceCacheWrites } = await import("../server/genome.js?launch-spacing-test");flush=flushReferenceCacheWrites;
     const first = ucsc("getData/sequence", { genome: "hg38", chrom: "chr1", start: 0, end: 4 });
     const duplicate = ucsc("getData/sequence", { genome: "hg38", chrom: "chr1", start: 0, end: 4 });
     const second = ucsc("getData/sequence", { genome: "hg38", chrom: "chr1", start: 4, end: 8 });
@@ -36,6 +37,7 @@ test("UCSC response latency does not serialize spaced requests; identical reques
     assert.equal(starts.length, 2, "cached sequence must not reach the upstream API");
   } finally {
     resolvers.forEach(resolve => resolve());
+    await flush();
     globalThis.fetch = oldFetch;
     if (oldData === undefined) delete process.env.BIOLENS_DATA;
     else process.env.BIOLENS_DATA = oldData;
