@@ -1,0 +1,43 @@
+Combined10 original native verification --22 October2026 PDT
+
+Runtime da545ea2d7ca0f6dd0625a938afe1cf671f65695.
+Capture transcript-variant-recovery10-da545ea-v1.
+Profile transcript-variant-recovery10-v1, whole four files10cases/full715182.
+Plan SHA256 d51f5ae20f08de950220482c66c060194ba77d3e12accb07d1b45c29957caf8a.
+Source/asset closure2964/17. Root+peer actual metadata review approved;
+all three agents explicitly WAIT-ONLY, root no unrelated work during GO.
+
+Original preparation33991 TERMINAL0, cleanup ports0/envrestored.
+Root preflight EXIT0: D:/BioLens-Verification-Archive/audits/
+combined10-preflight-5c9b76867c3c42d3ac63f62d2d39977f/audit.json.
+Original GO12065 TERMINAL1,8PASS2FAIL66433.928ms, skipped/flaky0,
+retry0, original deadlines/settings, ports0/owned[]/reportingerrors0,
+caller environment restored. No replacement attempt or reroll.
+Original go.log: audits/combined10-go-7b72d21dda414e35b2262424a50469e6/.
+
+Root final auditor EXIT1, integrityPASS/source2964/assets17/identities and
+single attemptsPASS/all trace CRCsPASS/cleanuprecordedtrue; functionalPassed
+and launcherPassed FALSE because two test failures remain. Accounted read
+budget154740717bytes. Full report SHA256:
+63ccbd6ff94c053f79b490fba8e0b213fdb72cd56db27283ca997fc2e40effa4.
+Final audit: audits/combined10-final-3beec87a0add4c8392ae1bf75017ffb2/audit.json.
+All audit paths above under D:/BioLens-Verification-Archive/.
+
+Eight passing cases: both layout transcript/exon identity and exact deliberate
+framing, both actual graphics-loss pending-draft/save/retry workflows, and
+four layout/viewport retry reachability cases. This closes those exact native
+scopes on this build, NOT full browser acceptance, physical GPU or human proof.
+Earlier transcript failures remain retained; current source fix now has this
+native evidence in addition to producer-backed mounted/unit coverage.
+
+Both imported-variant cases fail at24:430 before opening automatic analysis:
+receipt expects FILTER array ['PASS']; actual importer preserves raw string
+'PASS'. Root+two independent reviewers confirm parseVcfImport source and
+actual report agree; UI explicitly accepts string or array. No product pager
+failure established, but native pagination remains UNREACHED/unverified.
+Approved next action is exact test-only literal-contract correction, preserving
+all original science, source, paging and no-side-effect assertions. Do not
+change production storage, inflate fixture or weaken the downstream oracle.
+
+New pending-save3D-retry and working-transcript>200 native drafts remain
+isolated/unrun/not part this capture. They do not change this frozen census.
