@@ -41,3 +41,9 @@ original-record/nozoom inspection, empty/growth, current callback/ABA/unmount
 checks pass. Hidden-layer readable access and automatic same-event invalidation
 controls pass. Fresh D TEMP/TMP restored. Native layout/AT/full-suite acceptance
 and default build on this exact source are not established by this focused run.
+
+Subsequent exact default build on e456999e4e4d7a6c700e2403c4f76ecb0ca7aebb
+before/after:EXIT0,17.87s, fresh D TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/feature-page-build-701dbe2a48134862a3c2c261b40339ef/build.log
+Assets index-BHg_CiM_.js/GenomeScene-Dz_dP92X.js/import-worker-CXw7Ua1J.js.
+Native Follow-driven shrink regression is separately being authored, not yet run.

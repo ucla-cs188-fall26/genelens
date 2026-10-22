@@ -1,0 +1,28 @@
+Coordinated transcript context -- isolated successor checkpoint
+22 October 2026 | Not integrated/native acceptance
+
+Root read complete core5c98603 twelve-file implementation and separately
+reviewed correction7a8d439 five-file diff. Independent reviewer likewise read
+both. Original native/mounted red evidence remains retained in earlier notes.
+
+Core preserves6/2 geometry-model priority and128part boxes while moving controls
+to one measured normal-flow panel. Explicit no-room entry in App uses current
+models and existing guarded selection; Inspector derives full original parts.
+Separate bounded scalar report has publisher/owner leases, not a scientific store.
+
+Review corrections: counts denominator now includes ALL canonical models while
+geometry remains displayed-only; no zero-model fallback; App canonical models
+reach both scene branches; hidden overview/source policy aligned. Parent report
+commit authority is installed in ref-only insertion effect before descendant
+layout effects, rather than dropping the child's initial claim before parent
+layout commit. Actual parent/child lifecycle tests remain required.
+
+Root executed only tests/transcript-context.test.js in clean isolated
+readable-transcript-context on exact7a8d439cd2d12d2201c47c5a604b59c31263899a
+before/after:4PASS0FAIL84.4089ms,NodeEXIT0,skip/cancel/todo zero.
+D:/BioLens-Verification-Archive/audits/transcript-context-pure-fa542fba0b64483a8f0ec56af3309bd6/test.log
+Fresh D TEMP/TMP restored. Pure tests establish source identity/version/complete
+parts, foreign/changed part rejection, locus/overlay and automatic gate controls.
+They do NOT establish layout, report lifecycle, native fallback actionability,
+contrast, unchanged-frame cost or full-suite compatibility. Legacy loader,
+composed mounted presenter and native adaptations are separate author work.
