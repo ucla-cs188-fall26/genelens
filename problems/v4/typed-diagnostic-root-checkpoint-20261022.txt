@@ -1,0 +1,38 @@
+Typed diagnostic tooling: root source review and first pure checks
+22 October 2026 PDT
+
+Scope: prospective socket-only diagnostic capture, not browser acceptance,
+performance acceptance, live-provider validation or permission to launch.
+
+Root read complete commits 5d601cb50be3cb28c1dc1b34ff527756b6ce83ab
+and bb77a62624d4d09cac1dc82a6e88207e3a51aed3. The first extracts the
+existing report/identity/attempt/trace-CRC checks; ordinary OFF mode and
+cleanup authority remain outside this helper. Independent reviewer approved
+that extraction. Neither checkpoint has been integrated into root yet.
+
+Root ran the two new pure test files at bb77a626 using root Python with
+-I -S -B, fresh D TEMP/TMP restored in finally; no browser/server was run.
+Evidence directory:
+D:/BioLens-Verification-Archive/audits/
+typed-shared-pure-725c8213da5b4c41af154bf4f59de299/
+
+shared.log: 3 tests, 2 passed / 1 failed, 0.013s, original exit 1.
+Failure is the fixture's slash-only expected trace path; existing production
+str(relative Path) correctly emits Windows separators. Fix the expectation,
+not the historical report format. Preserve this failed result.
+contract.log: 6 tests passed, 0.003s, original exit 0.
+
+Further root source-review issues sent to author before integration:
+exact scalar checks must reject boolean socket/request reference IDs and
+boolean exit/count fields, which Python otherwise aliases to integers;
+explicit nonfinite JSON rejection and negative fixtures are needed.
+Passing current six pure tests does not establish those missing cases.
+
+Typed launcher, exact tool inventory, independent exit/EOF/socket admission,
+storage authority and source freeze remain unfinished. Existing OFF captures
+must stay immutable; no legacy cleanup receipt may be forged for ON mode.
+No browser launch is authorized by this receipt.
+
+UI review continued separately: retained Studio/Immersive frames and current
+export/replay source yielded no distinct material UI gap warranting v4.13.
+Latest proposal remains v4.12; broader AC27 execution evidence remains open.
