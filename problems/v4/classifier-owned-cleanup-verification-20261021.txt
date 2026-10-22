@@ -1,0 +1,40 @@
+Owned classifier cleanup -- root verification, 21 October 2026 PDT
+
+Original corrected test-only baseline bdea507, isolated original-proof worktree:
+0PASS5FAIL127.6601ms, exit1. Actual classifier adapter oracle proves kill issuance
+settled before owned exit. Three absent-new-helper failures and the fifth case's
+missing cleanup timer/post-test rejection are retained, not independent defects.
+D:/BioLens-Verification-Archive/audits/classifier-cleanup-baseline-08a21dedacb94553ba8addaac5c71417/test.log
+
+Root read complete candidate88650d6 core/tests/checkpoint and independent source
+review found no blocker. Candidate focused7 plus existing shutdown5:12PASS,
+150.035ms, exit0. No real Python inference in these deterministic fixtures.
+D:/BioLens-Verification-Archive/audits/classifier-cleanup-focused-8dda606f00ff43ad930aed4eaed3769c/test.log
+Integrated through61bfb5d. New helper observes only supplied immediate child,
+with separate5000ms cleanup bound racing stop completion AND exit. Existing
+helper unchanged; classifier inference watchdog remains30000ms, stdout100000,
+stderr2000, scientific/QC/model contracts unchanged. Failed cleanup explicitly
+says unconfirmed. This does not prove arbitrary descendants or cancel hung
+taskkill itself; no unrelated process or global stopAll is used.
+
+Launcher correction a7e345c: root complete diff read; six synthetic checks
+PASS540.68ms, exit0. Integrated5323f69. Error-before-close holds descriptor;
+log-close failure cannot publish passed:true and primary error is preserved.
+D:/BioLens-Verification-Archive/audits/explicit-python-launcher-corrected-1d6a7758f7024adc9278875e2d31c43e/test.log
+
+Actual full unit source61bfb5d, terminal97221 exit0:2635PASS,0FAIL, no skipped,
+cancelled or todo;38190.4044ms. Explicit Python path root .venv/Scripts/python.exe,
+actual Node v22.11.0, exact --test tests/*.test.js, no retries/filter changes.
+D:/BioLens-Verification-Archive/audits/classifier-cleanup-full-fb6cfb6b120b4fc8a8ae50f6d187e87e/test.log
+Same directory result.json records Node hash, selected Python, command and
+environmentRestored:true. Launcher is manifest-only provenance, not independent
+source certification or Python version certification. Root subsequent diff
+against61bfb5d for src/shared/server/tests/e2e/package/lock/Vite/Playwright is empty.
+Original eb7797b full-suite timeout stays retained; this new source/runtime run
+does not prove the historical cause. Draft serializer experiment remains isolated.
+
+Separate production build terminal45992 exit0,12.20s, source closure exit0:
+D:/BioLens-Verification-Archive/audits/classifier-cleanup-build-ccc9c1b9093a406ea9fd41dc4b7f25c9/build.log
+Assets index-6hsspJxT.js, GenomeScene-CxA2DBZt.js. All runtime checks/builds used
+fresh D TEMP/TMP with caller finally restoration. No browser, quiet-performance,
+minimum-device/human pilot, external-provider or scientific admission gate closed.

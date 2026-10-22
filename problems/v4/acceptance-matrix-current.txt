@@ -33,6 +33,15 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
+Newest server implementation61bfb5d: classifier timeout/overflow observes owned
+immediate-child exit with bounded cleanup, explicit unconfirmed failures; original
+30s inference/scientific contracts unchanged. Original adapter baseline early
+settlement reproduced; fixed12focusedPASS, normal full2635PASS/defaultbuildEXIT0
+with explicit recorded Python. See classifier-owned-cleanup-verification-20261021.txt.
+This does not diagnose retained eb timeout, establish descendant cleanup, or
+close browser/performance/scientific gates. Draft serializer experiment remains
+isolated and unpromoted; no browser speedup is established.
+
 Latest strict native40 on clean2678323 FAILED: original workload all40observed,
 functional1PASS; Studio keyboardp9596/upper100ms,Immersive64/upper68ms do not
 establish<50ms. Dock24/upper28 and16/upper20PASS. All first samples retained,
