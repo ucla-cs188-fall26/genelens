@@ -28,8 +28,9 @@ test('bounded cleanup preserves stop error and does not stop another owned child
 
 // Execute the actual promise adapter body with only the process/timer boundary
 // injected. No process, model inference, scientific input or filesystem writes.
-async function adapter(f,stop){
- const source=await readFile(new URL('../server/ancestry-classifier.js',import.meta.url),'utf8');
+const classifierSource=await readFile(new URL('../server/ancestry-classifier.js',import.meta.url),'utf8');
+function adapter(f,stop){
+ const source=classifierSource;
  const start=source.indexOf(' return new Promise((resolve,reject)=>{',source.indexOf('const operation=execute||'));
  const end=source.indexOf('\n });});',start);assert.ok(start>0&&end>start);
  const body=source.slice(start,end)+'\n });';
