@@ -11,9 +11,9 @@ import {BASE_COLORS,complement} from '../shared/model.js';
 // WebGL or prove shader compilation, GPU uploads, browser cost or latency.
 const templateURL=new URL('./static-scene-caption-mounted.test.js',import.meta.url);
 const pins={
- '../src/SceneMolecularRenderers.jsx':'135101912eb204645ffe6377fc2cbadfaac33456',
+ '../src/SceneMolecularRenderers.jsx':'e0f1faeaefa5d0482655c4d8e0801ee6454292b4',
  '../shared/model.js':'947b871e94d76350571da90411bb244347dbb6ca',
- './static-scene-caption-mounted.test.js':'498dbb298ad92bc5c76f110f8aa0520aec9a93e3',
+ './static-scene-caption-mounted.test.js':'8fcb35d5e39bb058b5ab73006474196dda1b4ddd',
 };
 for(const [path,expected] of Object.entries(pins)){
  const raw=await readFile(new URL(path,import.meta.url)),body=Buffer.from(raw.toString('utf8').replace(/\r\n/g,'\n'));

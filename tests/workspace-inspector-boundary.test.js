@@ -5,12 +5,15 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {resolveFeatureContext} from '../shared/feature-context.js';
+import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 const require=createRequire(import.meta.url);
+const actualPartInspection=await actualJsxCompiler()(new URL('../src/TranscriptPartInspection.jsx',import.meta.url));
 let source=await readFile(new URL('../src/WorkspaceInspector.jsx',import.meta.url),'utf8');
 source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
  .replace("import {MousePointer2,X,ArrowUpRight,GitBranch,ChevronRight} from 'lucide-react';",'const MousePointer2="i-pointer",X="i-close",ArrowUpRight="i-link",GitBranch="i-history",ChevronRight="i-right";')
  .replace("import WindowResize from './PersistedWindowResize.jsx';",'const WindowResize="test-resize";')
  .replace("import AnnotationInspection from './AnnotationInspection.jsx';",'const AnnotationInspection="test-annotation-inspection";')
+ .replace("from './TranscriptPartInspection.jsx'",`from ${JSON.stringify(actualPartInspection)}`)
  .replace("from '../shared/feature-context.js'",`from '${new URL('../shared/feature-context.js',import.meta.url).href}'`);
 const {code}=await transform(source,{loader:'jsx',format:'esm'}),Inspector=(await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}

@@ -8,6 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {initialState,applyAction} from '../shared/model.js';
 import {projectEvidenceData} from '../shared/automatic-presentation.js';
+import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 let serial=0;
@@ -46,6 +47,7 @@ async function fixture(run){
   const contextURL=new URL('../src/ScenePresentationContext.jsx',import.meta.url),contextSource=await readFile(contextURL,'utf8');
   const compiledContext=await compile(imports(contextSource,contextURL,{'@react-three/drei':`import {Html as DreiHtml} from ${JSON.stringify(compiledDrei)};`}));
   const {HtmlPortalContext}=await import(compiledContext);
+  const compiledTranscriptPresentation=await actualJsxCompiler({aliases:new Map([[contextURL.href,compiledContext]])})(new URL('../src/TranscriptContextPresentation.jsx',import.meta.url));
   const lineURL=new URL('../src/StableLine.jsx',import.meta.url),compiledLine=await compile(imports(await readFile(lineURL,'utf8'),lineURL));
   const molecularURL=new URL('../src/SceneMolecularRenderers.jsx',import.meta.url),molecularSource=await readFile(molecularURL,'utf8');
   const compiledMolecule=await compile(imports(molecularSource,molecularURL,{
@@ -57,6 +59,7 @@ async function fixture(run){
    './SceneTranscriptRenderers.jsx':'const TranscriptParts=()=>null,GeneSpanMarker=()=>null;',
    './SceneEvidenceRenderers.jsx':'const EvidenceLanes=()=>null;',
    './SceneOverflowChoice.jsx':'const OverflowChoice=()=>null;',
+   './TranscriptContextPresentation.jsx':`import TranscriptContextPresentation from ${JSON.stringify(compiledTranscriptPresentation)};`,
   }));
   const {Molecule}=await import(compiledMolecule);
   const initial=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'caption-proof',start:0,sequence:'ACGT'.repeat(30),source:'SIMULATED',tracks:[]}});
