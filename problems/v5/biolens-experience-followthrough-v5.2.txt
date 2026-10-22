@@ -1,0 +1,66 @@
+BioLens v5.2 follow-through -- real destinations and rendered ownership
+2026-10-22 | source-backed clarification, not acceptance or a scope reduction
+
+Authority
+Complements v5 IMM09/10, LAY01, MENU13/14, and menu audit S13/S24.
+The main v5 specification and its original acceptance targets take precedence.
+No scientific method, deadline, performance threshold, provider, or dataset is
+changed. Existing native Mac/AT, human, science and full-product gates remain.
+
+Why this clarification
+Review of the actual App found that calling setPanel during historical replay
+did not control shownPanel: the stored historical view still won. A passing
+setter spy therefore did not establish that the requested task opened. A second
+review found the historical pretrained branch rendered neither the live prompt
+nor its heading, leaving a real focus request without any rendered destination.
+Settings review also distinguishes a useful family entry from a complete exact-
+control search result. These are integration requirements under existing v5,
+not permission to replace the intended interface with an easier parent menu.
+
+DS01 A destination is the actually displayed, owning surface
+Opening Models/Protein/settings from command search reveals the actual target
+under current actor, workspace, source and history context. Historical task
+inspection does not return live or emit a scientific/document mutation. Closing
+a historical task hides its actual drawer even if the saved historical view
+named that task. Local overrides retire on owner/context change. Test actual
+shown panel, drawer visibility and child target, not only setter invocation.
+
+DS02 Focus is explicit, one-shot, and subordinate to newer user intent
+An opaque request identifies one target in one committed owner lifetime. Lazy
+arrival may fulfill it once; intervening trusted input, closing, replacement,
+owner change, actor/context ABA and unmount cannot revive it. A missing/disabled
+input may focus only its own truthful unavailable explanation. Never fabricate
+a live input in replay or focus an unrelated convenient field. Native modal
+restoration and real focus behavior need browser/AT evidence separately.
+
+DS03 Settings arrival does not enable or execute science
+Reveal the original control and retain its values/results. If ORF, guide or
+primer configuration is conditional on an off layer, reveal its existing enable
+control and explain the dependency without turning it on. Missing transcript
+models give an explicit unavailable explanation, not an invented preference.
+No Run, POST, policy consent, import, result reset, or model selection on arrival.
+
+DS04 Group routes are not field-level settings-search parity
+The seven family destinations (layers, motifs, ORFs, guides, primers, transcript,
+layout) are foundations, not completion of IMM09/MENU13. A search for a specific
+existing setting such as motif background or threshold must resolve to that
+actual control, not silently land on the motifs enable checkbox. Inventory each
+nested control with stable ID, route in both layouts, focus owner, availability
+reason, pointer/keyboard behavior, scope and persistence effect. Unimplemented
+navigation/appearance controls remain open requirements, not accepted omissions.
+
+DS05 Render metadata and invocation authority are distinct
+Menus show current render-state availability, checked values and visible reasons
+without waiting for a click. Invocation rechecks committed ownership/permission,
+including retained rendered items and synchronous auth retirement. Do not read
+only the previous commit during a new render and leave valid controls visually
+disabled until an unrelated rerender. Showing an enabled item never authorizes
+an old callback. Disabled native disclosure items remain inspectable/focusable
+with their reason, and cannot accidentally close the menu or invoke a mutation.
+
+Evidence boundary
+These requirements derive from actual source review and controlled mounted
+counterexamples, not participant studies. Versioned receipts under problems/v5
+separate integrated changes, focused checks, original full runs, builds and
+unverified native acceptance. No row here declares v5 complete or supersedes a
+failed full run with a later focused diagnostic.
