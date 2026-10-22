@@ -1,0 +1,110 @@
+RETAINED 267 TIMELINE LIFECYCLE AUDIT -- NOT ACCEPTANCE
+2026-10-22; read-only artifact inspection, no browser/analyzer/capture run.
+
+Inputs
+  Capture: D:/BioLens-Verification-Archive/captures/v4-timeline-diagnostic-2678323-v1
+  native-report.json SHA256:
+    a34c55d0baec4bc26b6776a39d930c20536acef6c93487b6a6248774584f38c0
+  decoded browser-timeline-trace SHA256 (existing admitted inventory):
+    48b9dcedfef5eb23ee2a235b247179de3d5329b4e307328c2d08f2a3afa74be7
+  validation SHA256:
+    f33b15d667b7c948964f19fbf3f563c07fc545d9b1011aca899df353119cac8f
+  Factored inventory: audits/timeline-factored-original267-
+    9498f29e8a76467cb0e6afea1650575d/inventory.json under the same archive.
+  Existing admission: all40 operations/85238 events/29171 contacts/
+    56067 outside/866 groups, schema2, 4188096 bytes, unchanged8MiB cap.
+  Clock offset interval [175123107.99,175123108.531]ms; not a point offset.
+
+Inspection method and limits
+  PowerShell read JSON/base64 in memory; inspected original traceEvents indices.
+  No input/output files overwritten, no extraction, no new analysis script.
+  Inventory encoding was resolved using its string/thread/metadata tables.
+  Raw full args were then checked because inventory literal_ids deliberately
+  retains only selected identifier names: begin_frame_id/source_id/
+  sequence_number are NOT represented by that allowlist. This is a scope limit
+  of the inventory, not lost raw trace data or grounds to infer missing frames.
+
+Actual runtime identity
+  Observation browser: 156.0.8078.4.
+  Raw trace metadata revision:
+    f842f52ef39fd97b449eb27cff414bf05a98ddce-refs/branch-heads/8078@{#13}
+  Command line identifies chromium_headless_shell-1248. Installed browsers.json
+  independently declares1248/156.0.8078.4; this does not replace raw provenance.
+
+Literal namespaces and phases -- do not conflate
+  Main pid4056/tid18716; compositor-like pid4056/tid31296.
+  BeginMainThreadFrame: I, scope s=t, args.layerTreeId2,
+    args.data.frameId82/83/84 for Studio first window.
+  AnimationFrame: b/e on id2.local0x19 main thread; args.id is a separate
+    longhex animation identity. A reused track-local ID is not that identity.
+  AnimationFrame::Presentation: n on that same track, args.id plus raw
+    begin_frame_id{source_id,sequence_number}.
+  SubmitCompositorFrameToPresentationCompositorFrame: b/e on compositor
+    async local IDs; category is also material to distinguishing tracks.
+  Example raw71428 b uses local0x1/category
+    cc,benchmark,disabled-by-default-devtools.timeline.frame at386.935;
+    raw71481 e uses the same category/local ID at416.916.
+    Raw71479 e local0x21 is NOT its pair despite the same timestamp.
+    Raw71480 e local0x2a category cc,benchmark,input,input.scrolling likewise
+    is a distinct literal track. Process/scope/name/category/lifecycle order
+    must be retained; matching an ID alone is insufficient.
+  All times in this paragraph have trace-ms prefix175128000.
+
+Concrete supported raw relation (not edit causality)
+  Raw71402 AnimationFrame b, pid4056/tid18716, ts175128385667us:
+    args.id=1bb7c81a5ef9680d;
+    animation_frame_timing_info.begin_frame_id={source_id4294967296,
+      sequence_number316}.
+  Raw71473 AnimationFrame::Presentation n, same pid/tid,
+    ts175128416916us, args.id=1bb7c81a5ef9680d;
+    begin_frame_id={source_id4294967296,sequence_number316}.
+  This supports a literal animation-to-reported-presentation association.
+  Raw71472 is another presentation at the SAME timestamp/frame tuple but
+    args.id=1bb7c81a5ef96826. Multiple animation records can therefore refer
+    to one reported presented frame; this is not a one-edit/one-frame proof.
+  Main frameId82 is not demonstrated equal to begin-frame sequence316.
+  FirstUIEvent raw71335 n and raw67857 s at175128317764us have empty args;
+    the latter flow ID56 is a different namespace. Neither exposes an
+    operationID or the animation longhex ID. No direct input join is claimed.
+
+First/later comparison already supported by the admitted inventory
+  Studio first post-keydown complete-X main union83.427..92.509ms;
+    second18.324..27.068ms. Immersive first34.796..36.182ms;
+    second13.778..22.445ms. These are clipped unions, not exclusive JS CPU.
+  Studio first main frameIds82/83/84; draws387.061/406.772;
+    two presentation points416.916 (prefix175128000).
+  Immersive first main frameIds271..274; draws245.837/263.010/295.484;
+    presentation points293.684/295.064 (prefix175132000).
+  Later Studio key1 contains presentation601.180 BEFORE main frame611.430;
+    Immersive key1 presentation416.360 BEFORE main frame429.439.
+  Thus nearest post-input presentation is not a sound current-edit join.
+
+Primary Chromium source and version qualification
+  Readable official current emitter:
+  https://chromium.googlesource.com/chromium/src/third_party/+/refs/heads/main/blink/renderer/core/frame/animation_frame_timing_monitor.cc
+  RequestPresentationTimeForTracing passes the timing-info trace ID to a
+  presentation callback. ReportPresentationTimeToTrace emits the animation ID,
+  thread-scoped track, process-scoped flow, presentation-feedback timestamp,
+  and returned begin-frame tuple. This explains the observed fields, but is
+  CURRENT source, NOT verified exact-binary source.
+  Official compositor source family:
+  https://chromium.googlesource.com/chromium/src/+/HEAD/cc/metrics/compositor_frame_reporter.cc
+  This contains the submit-to-presentation stage naming; current source is
+  contextual only. No exact-version lifecycle implementation claim follows.
+  BOTH exact156.0.8078.4 tag URLs and exact raw-revision URLs for these two
+  files failed retrieval through the web reader. Preserve this unresolved gap.
+  Exact revision candidate to retrieve independently, not presumed verified:
+  https://chromium.googlesource.com/chromium/src/+/f842f52ef39fd97b449eb27cff414bf05a98ddce/third_party/blink/renderer/core/frame/animation_frame_timing_monitor.cc
+
+Next valid investigation -- SAME retained capture, no new trial
+  Obtain and pin the exact-revision emitter/trace-export semantics before
+  implementing any causal join. Inspect full raw args/flow edges for the first
+  and later FirstUIEvent, AnimationFrame, BeginFrame and compositor reporters,
+  preserving process/category/scope and every reuse/overlap. Prove whether an
+  input is a member of the exact animation, then whether its content is included
+  in the returned frame; an animation->presentation link alone is insufficient.
+  Any reviewed offline join must retain all40, unmatched/ambiguous events,
+  non-X points, automation and background/outside-window records. No nearest
+  association or assignment of unknown gaps to idle/GPU/paint is permitted.
+  Nothing here establishes exclusive CPU, GPU completion, photons, physical
+  hardware latency, a dominant app leaf, or strict first-input acceptance.
