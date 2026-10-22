@@ -86,6 +86,7 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
       api('/region?'+new URLSearchParams({genome:state.genome,chrom:query.chrom,start:query.start,end:query.end,tracks:'true'}),undefined,{signal:controller.signal}).then(body=>{
         if(!owns()||controller.signal.aborted)return;
         if(body.genome!==state.genome||body.chrom!==query.chrom||body.start!==query.start||body.end!==query.end||body.source!=='UCSC'||(body.hubUrl??null)!==query.source.hubUrl||!Array.isArray(body.tracks))throw Error('Optional reference context has invalid source or bounds.');
+        if(query.source.version!==null&&body.sourceVersion!==query.source.version)throw Error('Optional reference context version does not match the pinned source.');
         if(!owner.optional.set(JSON.stringify([sourceKey,query.chrom,query.start,query.end]),{sourceKey,chrom:query.chrom,start:query.start,end:query.end,tracks:body.tracks,warnings:Array.isArray(body.warnings)?body.warnings:[]}))throw Error('Optional reference context exceeds its bounded cache; sequence remains independently ready.');
         publish(lease?.coverage()??owner.store.coverage(query));
       }).catch(error=>{if(owns()&&error?.name!=='AbortError'){optionalError=error.message;fail(error.message);publish(lease?.coverage()??owner.store.coverage(query));}});
