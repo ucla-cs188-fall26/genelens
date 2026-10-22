@@ -1,0 +1,42 @@
+Retained hash-backend inquiry -- bounded input authentication checkpoint
+22 October 2026 | Root read-only checks, not causal/performance acceptance
+
+Root read full retained-first-input-attribution-plan and44line72abf4 addendum.
+Source2678323f300587799b8c8320d983b7e55e5f7fd8 is still present at
+C:/Safe Room/Code/BioLens Example/problems/v4/tooltip-native-performance.
+Actual gitHEAD matches. Root actual rawSHA256 matches prepared.json for:
+src/main.jsx 9d5ec55b3e08e360e7fb01300436c623eac7132c52f2b63a491383884a4b4945
+shared/editor-draft-hash.js 4252092e761216465ab84a89f1ea8be4e120b47afecd5af61899aad28a03c7c7
+shared/editor-draft-hash-wasm.js 049d0784383d3a2e142e4a83c8da27c9a70f12b7372a937cb536743f9cc2746c
+shared/editor-draft-codec.js 8e7fb7b0389e1b8f509daed18146cbe39811e4c53b8cb5ed4bdd28415bd759b4
+package.json 5bdbed736d95701cb9c480b7606f239e157b6cbecbbb05103e25973cd2838461
+package-lock.json 55c229e1ed32e80c4cf0f21ad6d35c159c3a7b306117a5b7abcf14cf94d84d36
+
+CPU authority inventory:
+D:/BioLens-Verification-Archive/native-cpu-2678323-authority-inputs-v1/inventory.json
+Actual rawSHA256 c14cdf7cf5269a5b0868540a6fb9cce3545358a464dd20d3bffc169bb86a3627.
+Actual retained dist files match its pins:
+index-Cl7KLSrS.js1105569bytes/e5753ee29298bb09f15b76a67dfb4529bf488b91c2c389de6c1cb9a9395b2975
+editor-draft-hash-wasm-C3Z5Vkzd.js18196bytes/1f8353b82ae714457667619e2dea60a7a4d5c447097a7ee1cc92b30903b872dd
+
+CPU capture v4-cpu-diagnostic-2678323-v1 native-report.json612985bytes matches
+b8ac91012d5eda4e60f076bb46cebfe5a368ea01db0551d959d4b8267e86a0f0.
+Root decoded exactlyone inline profile, sizebound1MiB, without stack parsing:
+394329bytes/9183b3cb74de33fd893afc3503274c001e7a2af8fc581e4d0f902e76e86c98ee.
+CPU validation JSON1027bytes/09f33fb8da13111ef47bd91fd3ca8c560e12f1da8970b3d681ac4678d1c926be
+reports5138samples/1856nodes/40operations, signed delta preservation.
+These are retained diagnostic scopes, not quiet timing or scientific validation.
+
+Existing derived CPU output608566bytes rawSHA256
+8e0690ee87bfac04f851c3882666a3349016afc904cad1b94ff4f8996fc588dd
+at audits/current-cpu-attribution-c30a3d79b0d141259d03536f78573fb5/attribution.json
+has all40per-operation entries and5138retained samples. Root read metadata only,
+not first-key ancestry. Existing timeline output1326770bytes SHA256
+0dc6dac6e6e0980291b120321591bc55aa7e4e8705264582a1c397c0a5b50367
+is separate capture evidence; no cross-run clock or causal combination allowed.
+
+No new browser/test/science/data acquisition or production edits for these checks.
+No backend classification or speedup established. Before causal stack synthesis,
+review tool/source/validation authority and derived-output reproducibility as
+needed; preserve all40operations/5138samples and unresolved work. Source says
+render() requested THEN async start(), not a completed readiness barrier.
