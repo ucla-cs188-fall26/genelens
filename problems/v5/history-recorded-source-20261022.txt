@@ -1,0 +1,19 @@
+Historical source identity — 2026-10-22
+
+Baseline8037fe5 uses actual model loadA/editA/loadB with identical numeric locus
+and distinct construct/version, actual canonicalHistoryEdit and actual mounted
+WorkspaceHistoryPanel.0PASS2FAIL440.88ms at missing working-domain label after
+canonical A source/interval, currentB and no-navigation controls reached. Later
+source text and minus-strand assertions were not reached in original red.
+
+Narrow successor renders only comparison.source, never current workspace source:
+working/project domain, genome/chromosome/source/version or explicit unavailable.
+No canonical helper/edit/replay/navigation changes. Same tests plus original
+history exact/pure/boundary cohort14PASS0FAIL363.5554ms, skip/cancel0, Node0.
+Both display strands and known/unavailable historical version are exercised.
+Controlled native hosts are NOT browser layout/focus or human readability proof.
+
+Focus improvement remains a separate proposed checkpoint: explicit inspection
+focuses local titled region; strand changes do not; intentional close restores
+only a visible current-document invoker, otherwise local current panel heading.
+No global query, replay selection or new-document focus restoration.
