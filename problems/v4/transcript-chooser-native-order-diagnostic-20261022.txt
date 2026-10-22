@@ -1,0 +1,29 @@
+TRANSCRIPT NATIVE CHOOSER INPUT-DELIVERY DIAGNOSTIC (SOURCE-ONLY CHECKPOINT)
+
+Retained failure: transcript-context2-3b8ea94-v2, both layouts. Exact last
+part/source assertions and one new selection passed; expected center613/span24
+remained actual357/616.8. This failure is not relabeled or removed.
+
+Bounded read-only original trace evidence:
+Studio third picker click17432.802..17500.444; End17508.986..17519.598;
+Ctrl+Enter17528.322..17606.152; selection POST17577.189.
+Immersive click49838.963; End49998.697; Ctrl+Enter50021.568;
+selection POST50066.043. These are original Playwright trace monotonic times.
+Both final POSTs inspect612..614, TX-B, project/exon-fixture/catalog-v1.
+Thus these traces do NOT establish that End committed before Ctrl+Enter.
+They also do not establish which modifier-bearing DOM events reached React.
+
+Prospective test-only observer: same existing two cases, original native
+click->End->Enter or Ctrl+Enter and all assertions/deadlines unchanged. Install
+passive document capture/bubble listeners filtered to the EXACT current
+Inspector original-parts select aria-label and ancestor. WeakMap numeric node
+and event IDs, event type/phase/trust/key/modifiers/value/timestamps only.
+No scientific payload, DOM text inventory, preventDefault, propagation change,
+input/style/focus/view/state injection, alternate gesture, retry or polling
+change. Fixed200 rows, explicit dropped/error fields; no silent truncation.
+Stop listeners and attach evidence in finally, including original failure.
+If the workflow succeeds, incomplete observer evidence is an explicit failure.
+
+This is input-delivery diagnosis, not product correctness, browser latency,
+human usability, scientific or release acceptance. No runtime executed by the
+author. Root must review and separately authorize any diagnostic capture.

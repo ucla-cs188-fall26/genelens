@@ -88,6 +88,20 @@ for(const layout of ['studio','immersive'])test(`${layout}: conventional exon om
  let count=await selections();await chooseLast(modelChoice);await inspected('B');await expect.poll(selections).toBe(count+1);expect((await read()).state.view).toEqual(beforeSmall.state.view);expect(await camera()).toEqual(shortPose);
  const inspection=inspector.locator('.transcript-part-inspection');await expect(inspection.locator('summary')).toHaveText('Original transcript parts (129)');await expect(inspection).toContainText('TX-B');await expect(inspection).toContainText('release-B');
  const partChoice=inspection.getByRole('combobox',{name:/^Inspect original parts of .*TX-B.*\(129\)$/});await expect(partChoice.locator('option')).toHaveCount(101);await inspection.getByRole('button',{name:'Next overflow records'}).click();await expect(partChoice.locator('option')).toHaveCount(30);await expect(partChoice.locator('option').first()).toHaveText('Choose record to inspect');await expect(partChoice.locator('option').nth(1)).toHaveAttribute('value','100');await expect(partChoice.locator('option').last()).toHaveAttribute('value','128');await expect(partChoice.locator('option').last()).toContainText('613–614');await expect(inspection.getByRole('button',{name:'Next overflow records'})).toBeDisabled();
+ // Passive diagnostic only: native popup commands are not evidence that the
+ // same modifier-bearing events reached the actual React select handlers.
+ // Scope is this exact current Inspector chooser, including its replacement
+ // node if the same source control remounts; no scientific/DOM-wide payload.
+ await partChoice.evaluate(node=>{
+  const slot='__biolensTranscriptChooserObserver';if(Object.hasOwn(window,slot))throw new Error('Chooser observer already installed');
+  const name=node.getAttribute('aria-label'),nodes=new WeakMap(),events=new WeakMap(),rows=[],errors=[],listeners=[];let nextNode=0,nextEvent=0,dropped=0,stopped=false;
+  const id=(map,value,next)=>{if(!map.has(value))map.set(value,next());return map.get(value);};
+  const record=event=>{if(stopped)return;const target=event.target;if(!(target instanceof HTMLSelectElement)||target.getAttribute('aria-label')!==name||!target.closest('.inspector .transcript-part-inspection'))return;if(rows.length>=200){dropped++;return;}try{rows.push({eventId:id(events,event,()=>++nextEvent),nodeId:id(nodes,target,()=>++nextNode),type:event.type,phase:event.eventPhase,trusted:event.isTrusted,key:typeof event.key==='string'?event.key.slice(0,32):null,ctrl:event.ctrlKey===true,alt:event.altKey===true,shift:event.shiftKey===true,meta:event.metaKey===true,value:target.value.slice(0,8),timeStamp:event.timeStamp,observedAt:performance.now()});}catch(error){if(errors.length<4)errors.push(String(error.message).slice(0,160));}};
+  for(const type of ['pointerdown','keydown','keyup','input','change','focus','blur'])for(const capture of [true,false]){document.addEventListener(type,record,{capture,passive:true});listeners.push([type,capture]);}
+  window[slot]={stop(){stopped=true;for(const [type,capture]of listeners)document.removeEventListener(type,record,capture);delete window[slot];return {schema:'biolens-transcript-chooser-passive-v1',diagnosticOnly:true,scope:'Exact current Inspector original-parts chooser; no application input or state mutation',cap:200,dropped,errors,nodeCount:nextNode,rows};}};
+ });
+ let chooserFailure=null,chooserObservation=null;
+ try{
  const expectedKey=transcriptSourceIdentity({...records[1],transcriptSource:{track:trackId,source:'SIMULATED',sourceVersion:'catalog-v1'}});
  async function lastPartInspected(){await expect(field('transcriptId')).toHaveText('TX-B');await expect(field('sourceRecordKey')).toHaveText(expectedKey);await expect(field('exonOrdinal')).toHaveText('129');await expect(field('sourceSegment')).toHaveText(JSON.stringify({start:612,end:614},null,2));await expect(field('source')).toHaveText(JSON.stringify({source:'SIMULATED annotation',track:trackId,version:'release-B'},null,2));await expect(inspector.locator('.inspection dl dd').nth(2)).toHaveText('613');await expect(inspector.locator('.inspection dl dd').nth(3)).toHaveText('614');await expect(inspector.locator('.inspection dl dd').nth(4)).toHaveText('+');}
  count=await selections();await chooseLast(partChoice);await lastPartInspected();await expect.poll(selections).toBe(count+1);expect((await read()).state.view).toEqual(beforeSmall.state.view);expect(await camera()).toEqual(shortPose);
@@ -96,4 +110,11 @@ for(const layout of ['studio','immersive'])test(`${layout}: conventional exon om
  count=await selections();await chooseLast(inspection.getByRole('combobox',{name:/^Inspect original parts of .*TX-B.*\(129\)$/}),{ctrl:true});await lastPartInspected();await expect.poll(selections).toBe(count+1);await expect.poll(async()=>{const saved=await read();return {center:saved.state.view.center,span:saved.state.view.span};}).toEqual({center:613,span:24});
  const completed=await read();expect(completed.state.sequence).toBe(sequence);expect(completed.state.reference).toBe(original.reference);expect(completed.state.tracks).toEqual(original.tracks);expect(completed.state.annotations).toEqual(original.annotations);expect(completed.events.slice(before.events.length).filter(event=>event.type==='selection')).toHaveLength(6);expect(completed.events.slice(before.events.length).every(event=>['selection','view'].includes(event.type))).toBe(true);expect(errors).toEqual([]);expect(scientific).toEqual([]);
  await page.screenshot({path:testInfo.outputPath(`exon-omission-${layout}.png`)});
+ }catch(error){chooserFailure=error;throw error;}
+ finally{
+  try{chooserObservation=await page.evaluate(()=>{const observer=window.__biolensTranscriptChooserObserver;if(!observer)throw new Error('Chooser observer missing before terminal attachment');return observer.stop();});}
+  catch(error){chooserObservation={schema:'biolens-transcript-chooser-passive-v1',diagnosticOnly:true,observerError:String(error.message)};}
+  await testInfo.attach('transcript-chooser-passive-events',{body:JSON.stringify({layout,...chooserObservation},null,2),contentType:'application/json'});
+  if(!chooserFailure){expect(chooserObservation.observerError).toBeUndefined();expect(chooserObservation.dropped).toBe(0);expect(chooserObservation.errors).toEqual([]);expect(chooserObservation.rows.length).toBeGreaterThan(0);}
+ }
 });
