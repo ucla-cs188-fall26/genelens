@@ -18,3 +18,7 @@ test('another principal and shared promotion cannot reset aged lower-class debt'
 test('aged completion gets a bounded opportunity without displacing all newly queued DNA',async()=>{
  const f=fixture();try{f.add('completion','completion');for(let i=0;i<24;i++)f.add('DNA'+i,'foreground');await f.time.advance(12600);assert.equal(f.starts[8].key,'completion');assert.equal(f.starts[9].kind,'foreground');assert.equal(f.starts.filter(x=>x.kind==='foreground').length,12);}finally{f.broker.dispose();}
 });
+
+test('every new class counts against the existing five-background transport reservation',async()=>{
+ const f=fixture(),held=[];try{for(const [i,kind]of ['structure','evidence','analysis','completion','background','structure'].entries())f.add('held'+i,kind,'a',()=>new Promise(resolve=>held.push(resolve)));await f.time.advance(6300);assert.equal(f.broker.stats().active,5);assert.equal(f.broker.stats().backgroundActive,5);assert.equal(f.starts.length,5);f.add('visible','foreground','a',()=>new Promise(resolve=>held.push(resolve)));await f.time.advance();assert.equal(f.starts.at(-1).key,'visible');assert.equal(f.broker.stats().active,6);assert.throws(()=>f.add('spoof',0),/class|required/);}finally{for(const resolve of held)resolve();f.broker.dispose();await f.time.advance(1050);}
+});

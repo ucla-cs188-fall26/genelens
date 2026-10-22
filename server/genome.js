@@ -375,7 +375,7 @@ export async function trackData(
     start: queryStart,
     end: queryEnd,
     maxItemsOutput: 5000,
-  },undefined,demand);
+  },undefined,{...demand,kind:queryStart===start&&queryEnd===end?(definition.compatibility.renderer==='gene'?'structure':'evidence'):'completion'});
   const records = rows(response, definition.sourceTrack||track, chrom);
   return { response, rows: records, fetchedAt:retrievalTimes.get(response)||null,sourceVersion:response.dataTime||definition.compatibility.sourceVersion, truncated: Boolean(response.maxItemsLimit) || records.length >= 5000 };
   };

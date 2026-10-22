@@ -1,0 +1,43 @@
+Trusted evidence scheduling A/B/C checkpoint; D selection authority still OPEN
+
+Design cb6ceaa approved by root before product.
+New internal class contract baseline ecfe5cc:0PASS5FAIL66.1818ms (new named
+classes unsupported, NOT a measured old-product timing counterexample).
+Actual source-extracted trackData baseline c85320a:0PASS3FAIL86.9043ms;
+gene root actual background vs structure, signal background vs evidence,
+ordinary default undefined classes vs expected distinct root/children. Actual
+normal/progressive DTO equality assertion passed before scheduling assertion.
+
+Broker f966044 preserves foreground/background/prefetch compatibility; finite
+internal structure/evidence/analysis/completion ranks added. Legacy background
+shares analysis rank. Current live subscriber minimum still owns eligibility;
+coalesced resources stay class-independent. All nonforeground work counts against
+the existing five-background new-admission reservation, six hard active cap.
+Fixed five-element debt array per bounded principal extends SAME4/8400ms aging
+opportunity to higher-priority starts above every ordinary subclass. Other
+principal turns and released promotion cannot reset another principal's debt.
+Prefetch never consumes ordinary aging; one aged completion then P1 resumes.
+Existing eleven broker tests are unchanged.
+
+Actual trackData getData only: AFTER canonical catalog validation, gene renderer
+gets structure root, other supported evidence gets evidence root. Every smaller
+completion query gets completion class. Caller presentation kind ignored for
+scheduling. Actual current signal/principal propagate; source URL/cache key and
+normal DTO remain unchanged. Metadata retains independent legacy background.
+Existing halo/flank endpoint background is the same internal P4 analysis rank;
+no public query numeric priority, class or account trust is introduced.
+
+Actual focused38PASS0FAIL348.2847ms exit0:
+node --test tests/v5-provider-evidence-priority.test.js tests/provider-start-broker.test.js tests/v5-track-demand-classification.test.js tests/v5-evidence-progress-route-producer.test.js tests/genome-provider-demand.test.js tests/genome-provider-route-demand.test.js
+
+New classification tests execute actual source-extracted trackData+normalization
+and actual completeEvidence with controlled canonical catalog and ucsc boundary.
+They are not full catalog-to-broker traces; the existing fresh actual genome
+module producer cases and UCSC/coalescing/canonical route cases also passed.
+No real HTTP scheduling, browser, provider timing, full suite or build executed.
+
+Still required: actual selected/pinned P2 authority bridge under LOAD03 (canonical
+session alone cannot prove arbitrary query IDs are selected), nonvisible summary
+P5 classification, demand promotion for explicit scientific dependencies,
+decode/render/worker budgets, aggregate client active bytes/shared subscribers
+and end-to-end original performance gates. This is not complete LOAD acceptance.
