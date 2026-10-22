@@ -58,13 +58,15 @@ test('aggregate existing journal budget refuses duplicated target evidence witho
  globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index],getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
  let controller;
  try{
-  const initial=initialState(),load={id:'load',revision:1,userId:'actor',type:'load',payload:{genome:'custom',chrom:'large',start:0,sequence:'A'.repeat(600000),source:'SIMULATED'}},base=applyAction(initial,load);
+  const initial=initialState(),load={id:'load',revision:1,userId:'actor',type:'load',payload:{genome:'custom',chrom:'large',start:0,sequence:'A'.repeat(100000),source:'SIMULATED'}},base=applyAction(initial,load);
   const identity={workspaceId:'large-work',userId:'actor'},payload={start:0,end:1,sequence:'C',transactionId:'group'};
   const current={...identity,owner:{},initial,events:[load],revision:1,state:base,isLive:true,canEdit:true};
-  const existing=journal.enqueue({...identity,id:'original-input',revision:1,type:'edit',payload:{start:0,end:0,sequence:'G'.repeat(1200000)}});
+  const existing=[];for(let index=0;index<10;index++)existing.push(journal.enqueue({...identity,id:`original-input-${index}`,revision:1,type:'edit',payload:{start:0,end:50000,sequence:'G'.repeat(50000)}}));
+  const operations=[];let draft=base;
+  for(let index=0;index<8;index++){const id=`target-${index}`,operationPayload={...payload,start:index,end:index+1},expectedSequence=draft.sequence;draft=applyAction(draft,{id,type:'edit',payload:operationPayload});operations.push({id,payload:operationPayload,expectedSequence,nextSequence:draft.sequence});}
   controller=createRetainedUndoController({readCanonical:()=>current,journal,makeId:()=> 'inverse',sendUndo:()=>{throw Error('No inverse may be issued.');}});
-  controller.registerUndoTargetProvider(()=>({targetOperationIds:['target'],transactionId:'group',baselineRevision:1,display:{strand:'+',selection:{start:4,end:5}},journal:{baseRevision:1,baseSequence:base.sequence,source:base,operations:[{id:'target',payload,expectedSequence:base.sequence,nextSequence:'C'+base.sequence.slice(1)}]}}),{});
+  controller.registerUndoTargetProvider(()=>({targetOperationIds:operations.map(operation=>operation.id),transactionId:'group',baselineRevision:1,display:{strand:'+',selection:{start:4,end:5}},journal:{baseRevision:1,baseSequence:base.sequence,source:base,operations}}),{});
   const result=controller.request();assert.equal(result.status,'recovery-required');assert.match(result.message,/budget|capacity|limit|full/i);
-  assert.deepEqual(journal.list(identity).map(entry=>entry.request.id),[existing.request.id],'refusal must preserve all original retained input');
+  assert.deepEqual(journal.list(identity).map(entry=>entry.request.id),existing.map(entry=>entry.request.id),'refusal must preserve all original retained input');
  }finally{controller?.dispose();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
 });
