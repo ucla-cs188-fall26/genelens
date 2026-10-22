@@ -26,3 +26,23 @@ small-screen, chrome-budget or complete 26-family acceptance.
 Undo restoration, progressive scheduling and the full remaining V5 scope stay
 open. UI and parallel reviewers reactivated for next bounded evidence-backed
 work. Native reference proof1c3f90c remains unexecuted pending root review.
+
+Subsequent production build at e9755c2: exit0, 2563 modules, 21.85s.
+Output: D:/BioLens-Verification-Archive/audits/v5-location-reference-build-20261022-a
+Existing >1200kB chunk warning remains; no bundle/performance acceptance claim.
+
+Root reviewed complete native candidate1c3f90c and existing helper/config, then
+integrated as696e585. Original two-case run session36146 terminal exit1:
+Studio23.5s, Immersive22.3s. Both pass held-gene independent DNA hover and
+same-canvas/pose/ray-object checks before failing the assumed automatic inspector
+opening. Actual snapshot shows a Reference selection feature card at the exact
+clicked coordinate instead. A native All source fields action exists. This is
+assigned for source-contract review before any successor; later cache/account
+oracles were NOT reached and remain unproven. No deadline/retry changes.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-reference-native-root-20261022-a
+Mock API run's refused websocket connections are not live server/broker proof.
+
+Reviewer fixture candidate3b8cc6e (author73PASS) remains pending root full review.
+Undo identity-mapping candidate78cad20 (author5PASS) is not integrated and does
+not implement actual App/editor restoration. UI owned-dismissal red checkpoint
+d303c51 is separate; its product successor is not integrated. Goal stays active.
