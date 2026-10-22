@@ -39,20 +39,45 @@ export function update(identity,change){
   if(new TextEncoder().encode(JSON.stringify(updated)).length>JOURNAL_LIMITS.bytes)throw new Error('Local recovery storage is full; the pending operation is preserved.');
   storage().setItem(key,JSON.stringify(entry));return entry;
 }
-async function drain({workspaceId,userId,send,shouldContinue=()=>true}){
+async function drain({workspaceId,userId,send,shouldContinue=()=>true,dispatchers={}}){
   if(!workspaceId||!userId||typeof send!=='function')throw new Error('Recovery replay needs a user, workspace and send function.');
   let acknowledged=0;
-  for(const entry of list({workspaceId,userId})){
+  const capturedKeys=new Set(list({workspaceId,userId}).map(entry=>entry.key));
+  while(true){
+    const entries=list({workspaceId,userId}).filter(entry=>capturedKeys.has(entry.key));
+    if(!entries.length)break;
+    let entry=entries[0],dispatch=send,intent=entry.request.type==='undo'||entry.request.type==='redo';
     if(isSyncPaused({workspaceId,userId})||!shouldContinue())return {status:'paused',acknowledged};
+    if(intent){
+      const reservation=entry,request=entry.request,handler=dispatchers[request.type];
+      // Only the captured target operations may cross this reserved position.
+      // Other intents and independent edits remain in chronological order.
+      const targets=request.payload.targetOperationIds;
+      const dependency=targets.map(id=>entries.find(item=>item.request.id===id)).find(Boolean);
+      if(dependency){
+        if(dependency.request.type!=='edit'||(dependency.request.payload.transactionId??null)!==(request.payload.transactionId??null))return {status:'waiting-intent',acknowledged,entry:reservation,reason:'Original target typing group requires recovery.'};
+        entry=dependency;intent=false;
+      }else{
+        if(typeof handler?.admit!=='function'||typeof handler?.dispatch!=='function')return {status:'waiting-intent',acknowledged,entry:reservation,reason:'An explicit undo dispatcher and admission are required.'};
+        const admission=await handler.admit(structuredClone(request));
+        if(isSyncPaused({workspaceId,userId})||!shouldContinue())return {status:'paused',acknowledged};
+        if(admission?.status!=='ready')return {status:'waiting-intent',acknowledged,entry:reservation,reason:admission?.reason||'Original target acknowledgment is still missing.'};
+        dispatch=handler.dispatch;
+      }
+    }
     if(entry.status==='conflict')return {status:'conflict',acknowledged,entry};
     if(entry.status==='rejected')return {status:'pending',retryable:false,acknowledged,entry,error:entry.error};
     try{
-      const response=await send(structuredClone(entry.request));
+      const response=await dispatch(structuredClone(entry.request));
       if(response?.conflict||response?.status==='conflict'){
         const conflict=update(entry.request,{status:'conflict',error:response.error||'Document conflict',conflict:response.conflict||response});
         return {status:'conflict',acknowledged,entry:conflict};
       }
-      // Resolving send means the server acknowledged this exact operation ID.
+      if(intent||entries[0]!==entry){
+        if(response?.event?.id!==entry.request.id||response.event.userId!==userId)throw Error('Original operation acknowledgment identity is unconfirmed.');
+      }
+      // Resolving ordinary send retains its established transport contract;
+      // intent/dependency dispatch additionally verifies its exact ACK identity.
       remove(entry.request);acknowledged++;
     }catch(error){
       if(error.status===409||error.conflict){const conflict=update(entry.request,{status:'conflict',error:error.message,conflict:error.conflict||{reason:error.message}});return {status:'conflict',acknowledged,entry:conflict};}

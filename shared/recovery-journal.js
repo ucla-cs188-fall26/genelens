@@ -1,4 +1,5 @@
 import {canonicalInput} from './analysis-run.js';
+import {validateUndoIntent} from './retained-undo.js';
 export const JOURNAL_LIMITS=Object.freeze({entries:200,bytes:2_000_000});
 const TYPES=new Set(['edit','annotation','updateAnnotation','restoreAnnotation','removeAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','view','selection','load','rename','analysis','restore','track','removeTrack','research']);
 const validId=value=>typeof value==='string'&&value.length>0&&value.length<=128;
@@ -14,7 +15,9 @@ function jsonClone(value){
 export function createRecoveryEntry(request,now=Date.now()){
   const {workspaceId,userId,id,revision,type,payload}=request||{};
   const key=journalKey({workspaceId,userId,id});
-  if(!Number.isSafeInteger(revision)||revision<0||!TYPES.has(type)||!payload||typeof payload!=='object'||Array.isArray(payload))throw new Error('Invalid document operation for recovery.');
+  const intent=type==='undo'||type==='redo';
+  if(!Number.isSafeInteger(revision)||revision<0||(!TYPES.has(type)&&!intent)||!payload||typeof payload!=='object'||Array.isArray(payload))throw new Error('Invalid document operation for recovery.');
+  if(intent)validateUndoIntent({id,revision,redo:type==='redo',payload});
   const entry={version:1,key,request:jsonClone({workspaceId,userId,id,revision,type,payload}),status:'queued',createdAt:now,updatedAt:now};
   if(new TextEncoder().encode(JSON.stringify(entry)).length>JOURNAL_LIMITS.bytes)throw new Error('This operation exceeds the local recovery size limit.');
   return entry;
