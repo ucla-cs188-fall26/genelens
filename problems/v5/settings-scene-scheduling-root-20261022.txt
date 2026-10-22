@@ -1,0 +1,39 @@
+Root integrated settings/history/scene/scheduling checkpoint,2026-10-22
+
+Exact verified profile chain56bb796..f85e7b7 reviewed in full and integrated;
+new App deltas preserve existing root/boot/undo/canvas/source guards and add
+read-only catalog/current-target authority. SAME checkbox, saved filter/page,
+temporary40-row target window, current verified SHA+matrix membership. Root
+actual six-file24PASS772.491ms; corrected author receiptcd8f9d6 separately
+retains earlier narrower23 result, not retroactive proof. Dated V5.6 proposal
+included; original V5 and all acceptance thresholds remain unchanged.
+
+Bounded scene/track preview consumers integratedb8777b0..53241f5 after full
+source review. Root found queued-indel misalignment; retained both-strand red
+counterexamples and shared acknowledged-scene proof. Root four-file28PASS
+265.865ms. No App preview pair is wired yet; full queued/OT preview is still
+required, not replaced with an unavailable label. Native geometry unproven.
+
+History exact inspection integration7c02160:15 focusedchecksPASS299.6773ms.
+Root reviewed COMPLETE App diff61f39dd→6e1bf58 and GenomeScene1d66ef2→01809d9
+before refreshing lifecycle pins. Actual six lifecyclecasesPASS1893.1561ms.
+Only new optional preview leaf in scene; original canvas callbacks unchanged.
+
+Strictwire browser fixtures5d2d765 reviewed;12purecontrolsPASS176.3201ms.
+Fresh root native run at5d2d765 (+evidence-only config) original two cases:
+node node_modules/@playwright/test/cli.js test e2e/v5-reference-pipeline.spec.js --config problems/v5/integrated-browser.config.mjs
+D:/BioLens-Verification-Archive/audits/v5-streamed-reference-native-root-20261022-a
+Root read original report.json:2PASS30.409s,Studio15.828s,Immersive11.636s,
+retry0,skip/unexpected/flaky0; terminalexit0. Controlled API/nativeApp, ownedVite
+only; expected websocket proxy refusals with no live backend. Not live UCSC,
+HTTP broker, strict latency or science proof. Later wide-source fixture fix
+5812bfa reviewed: preserve actual requested standard vs hub definition identity.
+
+Trusted scheduler chain726a133..d0ce7d1 reviewed with full actual broker body
+and original LOAD priority table. Finite internal classes, live subscriber
+promotion/demotion, same4/8400ms aging opportunity, existing5background/6active
+reservation, canonical renderer-derived root and lower completion classification.
+Root exact six-file command in trusted-evidence-priority-successor.txt:
+38PASS355.6312ms,exit0,no skip/cancel. Selected/pinned authority, nonvisible
+summaries, aggregate active payloads/shared clients, decode/render/workers and
+original measured acceptance remain open. Not full LOAD or V5 completion.

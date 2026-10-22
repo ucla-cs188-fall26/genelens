@@ -51,7 +51,12 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // reader and original editor/advanced bridges; Canvas and boot guard unchanged.
 // Reviewed sole additive App delta through087d0a0: existing keyboard hook gets
 // current workspaceRoot ref for scoped modal-pointer ownership. Canvas unchanged.
-for(const [source,pin]of[[sceneSource,'1d66ef29a3699ee0a1cd91b678253b37d8a9e7f4'],[appSource,'61f39dd8953f4c71c94e074fcb368f54bbe6c453'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+// Root reviewed full merged App delta from61f39dd: verified read-only profile
+// catalog publication, exact request-current membership guard/provider and sole
+// historyInitial prop. Original Canvas/boot/source/undo callbacks unchanged.
+// Scene delta from1d66ef2 is one guarded optional noninteractive preview leaf;
+// shared acknowledged-scene alignment proof reviewed. No App preview input yet.
+for(const [source,pin]of[[sceneSource,'01809d92b22f8305242960967eef555e2dc916a2'],[appSource,'6e1bf58b13f0405deacb0075a79e2f51e447a819'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
