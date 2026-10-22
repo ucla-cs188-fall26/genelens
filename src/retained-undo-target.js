@@ -1,5 +1,5 @@
 import {applyAction,mapSelectionAfterEdit,replay} from '../shared/model.js';
-import {createAnchor,sequenceRevision} from '../shared/coordinate-model.js';
+import {anchoredPieces,createAnchor,sequenceRevision} from '../shared/coordinate-model.js';
 import {annotationProjectPieces,joinAnnotationRanges} from '../shared/annotation-projection.js';
 import {canonicalInput} from '../shared/analysis-run.js';
 import {undoSource} from '../shared/retained-undo.js';
@@ -72,9 +72,14 @@ export function resolveUndoTarget(captured,workspace,userId,inverse){
   if(events.slice(captured.baselineRevision,index).some(event=>['load','restore'].includes(event.type)))throw Error('The captured target construct was replaced.');
   let before=replay(workspace.initial,events,index),selection=projectAnchor(captured.anchor,before);
   for(const event of events.slice(index)){
+   const previous=selection;
    selection=mapSelectionAfterEdit(selection,before,event);
    if(!selection)throw Error('The captured target was deleted by the acknowledged inverse or a later operation.');
-   if(selection.mappingStatus==='partially-mapped')throw Error('The captured target was partially mapped; review and choose an explicit new interval.');
+   if(previous.kind==='interval'){
+    const expected=previous.segments.reduce((sum,segment)=>sum+segment.length,0);
+    const retained=anchoredPieces(previous.segments,{segments:selection.segments}).reduce((sum,piece)=>sum+piece.end-piece.start,0);
+    if(retained!==expected)throw Error('The captured target was partially deleted; review and choose an explicit new interval.');
+   }
    before=applyAction(before,event);
   }
   // Revalidate complete contiguous identity coverage after all acknowledged edits.
