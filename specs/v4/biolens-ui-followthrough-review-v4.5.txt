@@ -1,0 +1,44 @@
+BioLens UI follow-through -- deliberate catalog reload after failure
+Version4.5 source-backed clarification draft |21October2026 PDT
+
+1. Authority and scope
+
+Clarifies existing AUT04 source discovery and AUT06 transient recovery, together
+with original AUT19/22 ownership/freshness and both-layout parity. All original
+AUT/LAY/AC requirements, numerical targets, privacy/scientific policies,
+permissions, retries/deadlines and acceptance gates remain unchanged. This does
+not introduce automatic polling, new source eligibility or a scientific workflow.
+Original specifications take precedence over any weakening interpretation.
+
+2. A visible load command must perform its deliberate same-source action
+
+After an observed assembly or hub catalog failure, Load source catalog must
+permit a deliberate retry of the same source. Users must not change assembly,
+invent another URL, navigate away, or close/reopen the dialog just to cause the
+visible command to issue its catalog read. Loading/error/ready feedback must
+describe that actual request. No automatic retry or polling is authorized here.
+
+Catalog reload is a metadata GET, not Add track, a changed assay/sample choice,
+workspace evidence mutation, biological analysis or provider submission. Preserve
+the entered URL, assembly, filter and deliberate preset/sample preferences.
+An unsupported source remains discoverable with its actual reason; retry does
+not upgrade its compatibility or reinterpret metadata as measured evidence.
+
+3. Ownership and stale completion
+
+An explicit new source/reload or workspace/assembly lifetime retires earlier
+catalog and schema publication authority. Late success/error must not replace
+the current owner's source list, schema or error. Keep original exact request
+identity for diagnostics; do not relabel an old response as a fresh observation.
+This concerns local presentation/request ownership, not donor/assay authority.
+
+4. Source finding and evidence limits
+
+On ec0c936, TrackCatalog's catalog effect depends on genome and source only.
+The enabled Load source catalog form sets source to the entered hub string.
+After failure, resubmitting the same string does not change effect dependencies
+and issues no new GET. workspaceId is also absent from that request lifetime.
+The baseline mounted regressions are authored against unchanged production;
+they remain UNRUN when this draft is written. Runtime verification, human
+usability/accessibility evaluation and all broader release gates remain separate.
+No new version or test count is evidence that the requirement is implemented.
