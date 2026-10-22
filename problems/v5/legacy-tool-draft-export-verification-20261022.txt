@@ -1,0 +1,32 @@
+V5 OWNER01: deliberate quarantined legacy draft export
+2026-10-22; isolated base 44a912c; source reviewed by root before commit.
+
+Regression-first baseline: pure4 plus actual-mounted ToolDraftStatus1,
+0 PASS / 5 FAIL, 210.5916 ms, Node exit1. Actual mounted failure reached the
+missing Review action; pure cases reached missing captureLegacyDrafts capability.
+Those failures did not establish downstream guard behavior.
+
+Successor: bounded store-private WeakMap capture of current actor/epoch's detected
+legacy fields. Public review has metadata only; it explicitly does not claim an
+exhaustive browser-storage inventory. One deliberate export produces a local JSON
+envelope marked unowned/version1 with originalText unchanged. OriginalText is the
+exact JavaScript UTF-16 string retained in localStorage; this is NOT a claim about
+bytes of any external file. Nothing assigns, imports, rewrites or remotely sends
+the legacy data. Unknown ownership and shared-browser privacy warning are visible.
+
+Bounds: at most min(512,maxEntries) review rows; min(8,000,000,maxBytes) retained
+UTF-8 bytes; 262144 UTF-8 bytes per exportable original. Oversized/inaccessible or
+omitted entries are explicit partial/unavailable, never truncated or deleted.
+Export rechecks opaque capture identity, current verified actor/epoch, strict
+index and unchanged raw storage. JSX additionally checks committed mount/owner
+and current review capture; buttons cannot submit an ancestor form.
+
+Focused successor: new pure6 + actual-mounted1 plus original actor/store/scope17,
+24 PASS / 0 FAIL, 339.2094 ms, Node exit0. Final same24 assertions after explicit
+button-type hardening also pass, dot reporter exit0. git diff --check passes.
+Coverage includes malformed opaque text, changed raw in a currently mounted
+review, throwing storage, UTF-8 versus code-unit bounds, aggregate/entry limits,
+account change/ABA/forged capture/unmount, no adoption and unchanged v1 bytes.
+
+No full suite, server, browser, build, scientific/provider execution or native
+accessibility validation by this author. Root owns integration and broad checks.

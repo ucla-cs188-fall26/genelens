@@ -7,6 +7,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
   const fields=new Map(),statuses=new Map(),statusListeners=new Map();let pressure=false,serial=0;
   let actor=null,epoch=0;
   const actorListeners=new Set();
+  const legacyCaptures=new WeakMap();
   const keyFor=(workspaceId,panel,field)=>JSON.stringify(requireActor?[actor,workspaceId||'unscoped',panel,field]:[workspaceId||'unscoped',panel,field]);
   const current=entry=>!requireActor||(entry.actor===actor&&entry.epoch===epoch);
   function status(id){return statuses.get(id)||emptyStatus;}
@@ -56,7 +57,51 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     catch(error){entry.storageError=error.message;}
     refreshStatus(entry.workspaceId);
   }
+  function captureLegacyDrafts(workspaceId){
+    const entryLimit=Math.min(512,maxEntries),byteLimit=Math.min(8_000_000,maxBytes),fieldByteLimit=262144;
+    const entries=[],originals=[];let detectedCount=0,retainedBytes=0,partial=false;
+    if(!requireActor||actor===null)return Object.freeze({status:'unavailable',entries:Object.freeze([]),detectedCount:0,scope:'detected-fields-only'});
+    for(const entry of fields.values()){
+      if(!current(entry)||entry.workspaceId!==workspaceId||!entry.legacyQuarantined)continue;
+      detectedCount++;
+      if(entries.length>=entryLimit){partial=true;continue;}
+      const key='biolens:tool-draft:v1:'+JSON.stringify([workspaceId||'unscoped',entry.panel,entry.field]);
+      let raw=null,codeUnits=null,utf8Bytes=null,reason=null;
+      try{
+        raw=storage().getItem(key);
+        if(typeof raw!=='string')reason='Original is no longer available. Review again.';
+        else{
+          codeUnits=raw.length;
+          // UTF-8 uses at least one byte per JS code unit, except a surrogate
+          // pair which still uses four bytes for two units. Reject huge strings
+          // before allocating an encoded copy; never truncate an original.
+          if(raw.length>fieldByteLimit)reason='Original exceeds the bounded export size; it remains stored unchanged.';
+          else{
+            utf8Bytes=new TextEncoder().encode(raw).length;
+            if(utf8Bytes>fieldByteLimit)reason='Original exceeds the bounded export size; it remains stored unchanged.';
+            else if(retainedBytes+utf8Bytes>byteLimit)reason='This review reached its retained-byte limit; original remains stored unchanged.';
+          }
+        }
+      }catch{reason='Original storage is inaccessible; no original was changed.';}
+      if(reason)partial=true;else retainedBytes+=utf8Bytes;
+      entries.push(Object.freeze({panel:entry.panel,field:entry.field,codeUnits,utf8Bytes,exportable:reason===null,reason}));
+      originals.push(reason?null:{key,raw});
+    }
+    const capture=Object.freeze({status:partial?'partial':'ready',entries:Object.freeze(entries),detectedCount,scope:'detected-fields-only',limits:Object.freeze({entries:entryLimit,retainedUtf8Bytes:byteLimit,fieldUtf8Bytes:fieldByteLimit})});
+    legacyCaptures.set(capture,{actor,epoch,workspaceId,originals});
+    return capture;
+  }
+  function exportLegacyDraft(capture,index){
+    const owner=legacyCaptures.get(capture);
+    if(!owner||actor===null||owner.actor!==actor||owner.epoch!==epoch)return {status:'stale'};
+    if(!Number.isSafeInteger(index)||index<0||index>=owner.originals.length)return {status:'unavailable'};
+    const original=owner.originals[index];if(!original)return {status:'unavailable'};
+    try{if(storage().getItem(original.key)!==original.raw)return {status:'stale'};}
+    catch{return {status:'unavailable'};}
+    return {status:'ready',unowned:true,storageVersion:1,workspaceId:owner.workspaceId,panel:capture.entries[index].panel,field:capture.entries[index].field,originalText:original.raw};
+  }
   return {
+    captureLegacyDrafts,exportLegacyDraft,
     activateActor(next){
       if(!requireActor)throw new Error('Actor lifecycle requires an actor-scoped field store.');
       if(next!==null&&(typeof next!=='string'||!next))throw new Error('A verified actor identity is required.');
