@@ -105,3 +105,16 @@ Full browser, strict latency, ancestry/cohort/rights, live provider, physical
 device/assistive technology and human usability gates remain OPEN unless their
 own original acceptance is independently established. No new version or green
 test count closes them.
+
+Root verification addendum, later22October (original proposal chronology above)
+
+JASPAR first authored baselinea8d0959 ran0PASS3FAIL351.736ms because of a
+duplicate preset binding in its harness; product assertions were UNREACHED.
+Corrected TESTONLYb59c2a3 retained actual preset and original assertions:
+1PASS2FAIL838.04ms. Actual failed catalog displayed0matchingrecords/0selected
+windows and had no explicit same-source Retry control; leavingJASPAR retired
+failure positivecontrol PASS. No scientific scan or checksum-success workflow
+was reached by that failing retry case. Coordinated chooser/execution recovery
+is now approved work, not implemented acceptance. Exact retained provenance:
+browse-recovery6-and-jaspar-baseline-root-20261022.txt. This adds observed
+read-state evidence; original scientific/model/threshold/permission gates stay.
