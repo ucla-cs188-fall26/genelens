@@ -1,0 +1,36 @@
+Retained post-input prefix inspection | 21 October 2026
+
+Read-only exact report5b02cb3ced73b8550c9ee534f12a13046acf4d4f77b332a5b271bedbe02b984b.
+No new browser/capture or validator promotion. Phase267 remains REJECTED:
+1043attempted/43dropped render rows; attributionCompletefalse.
+Root independently checks retained render indices1..1000 and exact input event
+ID pairs. All overlapping completed render intervals are retained, including
+untagged/other-operation rows; clip/sort/merge union, never add nested durations.
+Fresh D TEMP/TMP restored; original partial evidence untouched.
+D:/BioLens-Verification-Archive/audits/phase-2678323-post-input-ef4b08494e224fc2af9d0e8b93f4d4dc/inspection.log
+
+First Studio inputbubble5657.4ms; absolute Event Timing quantized end bounds
+5700.1..5708.1. Post-input42.7..50.7ms; observed completed component-function
+body union clipped to lower/upper endpoints4.4/5.1ms. Lower/upper19/21rows
+include2/4untagged;13/14commit markers and10publication markers observed.
+First Immersive inputbubble9562ms; bounds9609.9..9617.9. Post-input47.9..55.9;
+body union2.9ms at both endpoints,17rows including12untagged;10commit/
+5publication markers. No other-operation rows in these two observed windows.
+Independent reviewer independently reproduced values/union policy.
+
+Both inspected upper endpoints precede last retained completed render end
+11956.4ms. This is a local prefix fact, not global phase completeness or proof
+of absence of aborted/uncompleted render attempts. Counts are observations,
+not measured cost. Function-body timers exclude reconciliation, effects, host
+commit, WebGL render calls, layout/paint/compositor and driver costs. Do not
+subtract union from window and call remainder idle, exclusive CPU, GPU or React.
+No exact accounting against the separately observed quiet96/64ms is possible.
+
+Source UI review found no explicit per-edit geometryread or scrollIntoView in
+InlineSequenceEditor; focused viewport-follow returns. Owned per-edit layout
+effect still calls native setSelectionRange/captures selection receipt. Browser
+internal selection/scroll effects remain unmeasured; no skipping caret updates
+or reducing correctness is justified. Existing ee70 timeline attribution already
+contains inclusive input dispatch wrappers, not a proven exclusive app leaf.
+Next diagnostics must target a concrete unmeasured boundary, not repeat those
+proofs or assume component memoization resolves the failed latency requirement.
