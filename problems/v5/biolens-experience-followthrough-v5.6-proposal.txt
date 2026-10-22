@@ -42,10 +42,14 @@ account/source/layout ABA and unmount. Native evidence must establish actual
 focus, visibility, keyboard operation, readable qualifier and preserved draft.
 Controlled source/React tests alone cannot close those native criteria.
 
-Evidence: original corrected mounted baseline5471a5 reached two intentional
-failures321.3053ms (missing exact destination/unreachable original row).
-Stage2 unchanged baseline then passed; final six-file cohort atc9d4225 is
-23PASS0FAIL721.0193ms. It includes actual shipped verified data and actual App
+Evidence: corrected mounted baseline recorded in dynamic-profile-settings-design
+is0PASS2FAIL345.0185ms (missing exact destination/unreachable original row).
+The earlier proposal's321.3053ms referred to a later author run after adding the
+initial40-checkbox precondition, not the original corrected547 baseline receipt;
+it must not replace that345.0185ms provenance. Stage2 original baseline then
+passed. The earlier23PASS721.0193ms omitted catalog-mounted because its command
+named a nonexistent file; it was not a six-file proof. Separate corrected command
+at611144a is24PASS0FAIL712.1892ms. It includes shipped verified data and actual App
 owner declarations with controlled native hosts. All shipped matrices are
 supported: the unsupported-width control is actual parser/JSX-predicate proof
 using an explicitly synthetic101-column matrix, not a native verified-row proof.

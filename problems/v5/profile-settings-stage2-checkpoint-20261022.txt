@@ -5,8 +5,13 @@ the reviewed stage1 publication/actual-App-owner chain through 04ddc9d.
 Expanded tests are a separate successor; no production edits or source pins.
 
 Focused Node command:
-node --test tests/dynamic-profile-settings-mounted.test.js tests/profile-settings-app-publication.test.js tests/profile-settings-publisher-composed.test.js tests/profile-settings-app-owner-mounted.test.js tests/profile-settings-catalog.test.js tests/profile-settings-authority.test.js
-Result: 23PASS0FAIL721.0193ms, exit0, skip/cancel0.
+node --test tests/dynamic-profile-settings-mounted.test.js tests/profile-settings-app-publication.test.js tests/profile-settings-publisher-composed.test.js tests/profile-settings-app-owner-mounted.test.js tests/profile-settings-catalog-mounted.test.js tests/profile-settings-authority.test.js
+Corrected six-file result: 24PASS0FAIL712.1892ms, exit0, skip/cancel0.
+Receipt correction: the earlier command named nonexistent catalog.test.js rather
+than catalog-mounted.test.js. Its retained output was23PASS721.0193ms and did
+NOT contain the catalog-mounted parent/child claim case. Preserve that narrower
+result; it does not retrospectively certify all six files. The corrected command
+above is a separate run at611144a before this documentation-only correction.
 
 Actual shipped verified1019-matrix library, original40-row window and original
 checkbox handler are exercised. Tests preserve the original two red baseline
