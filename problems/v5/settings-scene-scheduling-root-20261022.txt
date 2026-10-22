@@ -37,3 +37,20 @@ Root exact six-file command in trusted-evidence-priority-successor.txt:
 38PASS355.6312ms,exit0,no skip/cancel. Selected/pinned authority, nonvisible
 summaries, aggregate active payloads/shared clients, decode/render/workers and
 original measured acceptance remain open. Not full LOAD or V5 completion.
+
+Full26 at5b0e79f TERMINAL FAILED, original evidence preserved:
+D:/BioLens-Verification-Archive/audits/v5-twentysixth-integration-units-7115a5d8256f4665be8052df86893acd
+Root read originaltest.log/result.json:3491PASS36FAIL81319.7166ms,
+skip/cancel0,exit1,passedfalse,environmentRestoredtrue. Same full selection,
+explicitPython,freshTEMP/TMP. Failures:29 extractedApp cases lacked actual
+new profilehook/constants,6oldJASPAR adapters,1old historicalcomparison module.
+Root wired actual useProfileSettingsCatalog/PROFILE_SETTINGS_HANDLER /
+verifiedProfileTarget into existing two App fixture environments, no hook stub
+or assertion changes:original32casesPASS452.816ms. Historical fixture now imports
+actual canonical helper and named React hooks, executes actual ReactSSR hooks
+while retaining original symbolic JSX boundary:original4PASS192.6654ms.
+JASPAR adapter correction and successor full verification remain pending.
+
+Production build at5b0e79f PASS2589modules30.83s,exit0; main2044.37kB,
+same>1200kB warning. Concurrent fullunit verification; not performance evidence.
+D:/BioLens-Verification-Archive/audits/v5-settings-scene-scheduler-root-build-20261022-a

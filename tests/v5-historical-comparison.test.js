@@ -7,6 +7,8 @@ import {transform} from 'esbuild';
 import {initialState,applyAction,replay} from '../shared/model.js';
 import {visibleHistoryDiff} from '../shared/visible-history-diff.js';
 import {diffChars} from 'diff';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 function document(){
  const initial=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'SIMULATED',start:100,sequence:'ACGT',source:'SIMULATED'}});
  const events=[{id:'one',revision:1,type:'edit',payload:{start:0,end:1,sequence:'T'}},{id:'two',revision:2,type:'edit',payload:{start:1,end:2,sequence:'G'}}];
@@ -29,9 +31,14 @@ test('unavailable revision or sequence inputs cannot masquerade as identical emp
 });
 const require=createRequire(import.meta.url);
 const panelSource=await readFile(new URL('../src/WorkspaceHistoryPanel.jsx',import.meta.url),'utf8');
-const adapted=panelSource.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,specifier)=>specifier==='react'?`import React from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};`:specifier==='lucide-react'?'const Pause=()=>null,Play=()=>null,Square=()=>null,X=()=>null,ChevronRight=()=>null;':specifier.endsWith('.jsx')?`const ${binding}=()=>null;`:full);
+const {parse}=require('@babel/parser'),declaration=parse(panelSource,{sourceType:'module',plugins:['jsx']}).program.body.find(node=>node.type==='ExportDefaultDeclaration').declaration,returned=declaration.body.body.find(node=>node.type==='ReturnStatement').argument;
+const captured=panelSource.slice(0,returned.start)+'(globalThis.__historicalComparisonTree=('+panelSource.slice(returned.start,returned.end)+'),null)'+panelSource.slice(returned.end);
+const adapted=captured.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,specifier)=>specifier==='react'?`import ${binding} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};`:specifier==='lucide-react'?'const Pause=()=>null,Play=()=>null,Square=()=>null,X=()=>null,ChevronRight=()=>null;':specifier.endsWith('.jsx')?`const ${binding}=()=>null;`:full.replace(specifier,new URL(specifier,new URL('../src/WorkspaceHistoryPanel.jsx',import.meta.url)).href));
 const compiled=await transform(adapted+'\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}',{loader:'jsx',format:'esm',jsxFactory:'capture'});
-const Panel=(await import('data:text/javascript;base64,'+Buffer.from(compiled.code).toString('base64'))).default;
+const ActualPanel=(await import('data:text/javascript;base64,'+Buffer.from(compiled.code).toString('base64'))).default;
+// Preserve actual React hook execution and this fixture's original symbolic
+// JSX/leaf boundary; never manually call the now-stateful function component.
+function Panel(props){const existed=Object.hasOwn(globalThis,'__historicalComparisonTree'),prior=globalThis.__historicalComparisonTree;try{renderToStaticMarkup(React.createElement(ActualPanel,props));return globalThis.__historicalComparisonTree;}finally{if(existed)globalThis.__historicalComparisonTree=prior;else delete globalThis.__historicalComparisonTree;}}
 function text(node){if(typeof node==='string'||typeof node==='number')return String(node);return node&&typeof node==='object'?(node.children||[]).map(text).join(''):'';}
 function nodes(node){return node&&typeof node==='object'?[node,...(node.children||[]).flatMap(nodes)]:[];}
 const props={layout:'studio',headRevision:2,historyIndex:1,playing:false,speed:1,readOnly:false,diffFrom:0,events:[],bookmarks:[]};
