@@ -58,3 +58,16 @@ b7fc25c7b2b3d1ff125b50066f62fe4f1659782ecddfa74de17a14a27526ca7c.
 The original AF3Studio failure remains a failure, not masked by refactoring.
 Evidence D:/BioLens-Verification-Archive/audits/
 shared-auditor-retained-replay-29bbb702951a4923866d32d933d7943d/audit.json
+
+Full prospective toolchain pure run, frozen4f0bb241f66e600b95bf49d37e821360add4eb20:
+shared3PASS0.010s / contract9PASS0.006s / owner5PASS0.003s /
+Node flow-config-ownedchild10PASS652.5813ms, all original exit0.
+Root read final owner/driver/contract/config/flow/test source and correction
+diffs; independent logic review01f5 approved, final formatting/error changes
+await independent review. No integration/actual typed execution yet.
+Evidence D:/BioLens-Verification-Archive/audits/
+typed-toolchain-pure-0e8005ba98734081b6b86bb356b80b9f/
+shared.log, contract.log, owner.log, node.log.
+Root Python -I -S -B, fresh D TEMP/TMP plus socket environment restored; no
+browser/server, model/data IO, discovery or capture. Capacity hold unchanged.
+27 passing pure/mocked checks do not establish real process/EOF/Job behavior.

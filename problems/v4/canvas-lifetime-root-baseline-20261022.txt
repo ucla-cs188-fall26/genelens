@@ -46,3 +46,15 @@ per-registration identity/lifetime guards, exact handler removal before outward
 loss publication, ref-only insertion cleanup, and committed latest callback.
 Authorized test-pin update for this exact reviewed change only. Independent
 review and successor tests still pending; not integrated/accepted by this note.
+
+Independent review blocked that candidate: stable onCreated borrowed whichever
+lifetime was current when invoked, allowing an earlier creation callback to
+re-authorize a retired canvas after Retry. Test-only f08920b0c5b6aa6203dd1a749495860cc1aa7e52
+retained candidate source0c176 and added actual captured-onCreated regression.
+Root fully read new fixture and executed frozen f089:5PASS1FAIL1654.3519ms,
+exit1. Earlier lifecycle/current-callback controls pass; delayed old creation
+reinstalls retired listener1 versus required0. Evidence:
+D:/BioLens-Verification-Archive/audits/
+canvas-old-created-baseline-2f39b444d01c4eab840bb1d5255af0ea/test.log.
+Fresh D TEMP/TMP restored, no browser/WebGL. Candidate remains unintegrated;
+root authorized captured branch-incarnation correction and further review.
