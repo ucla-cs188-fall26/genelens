@@ -29,3 +29,13 @@ passed 6 checks / 384.9551 ms before reset wiring.
 This is focused Node/source/mounted evidence, not native focus, complete
 layout parity, full-unit green, browser, performance, or human acceptance.
 The full v5 objective and all unverified acceptance gates remain open.
+
+Root production build at 0d1247d:
+node node_modules/vite/bin/vite.js build --outDir
+ D:/BioLens-Verification-Archive/builds/v5-0d1247d-20261022
+TERMINAL exit 0; 2541 modules; 11.59 seconds. Fresh output on D avoids the
+nearly full C drive; no existing output directory was emptied. An initial
+npm run build -- --outDir attempt lost the flag through PowerShell/npm
+argument forwarding and failed entry resolution with zero transformed modules;
+the direct Vite invocation above corrected the launcher, not application code.
+Build does not include later unintegrated task-focus or menu candidates.
