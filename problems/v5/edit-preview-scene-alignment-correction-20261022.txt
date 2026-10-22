@@ -1,0 +1,33 @@
+Working-draft versus acknowledged-scene alignment — TESTONLY correction plan
+
+2f6dcc0 actual9PASS4FAIL286.023ms Node1: both-strand scene and track negative
+cases reach wrong painted interval after a queued insertion. Earlier insert
+TT at working0 shifts original CC from local2..4 to intended4..6. Latest
+substitution AA has honest working afterInterval104..106, but acknowledged
+scene CC is102..104. Existing consumers draw that working interval over the
+wrong acknowledged bases. Original pure projector is working-domain correct;
+consumer alignment is not. No App wiring/native visibility proof exists.
+
+Proposed narrow safety correction, pending root approval BEFORE product:
+Add one explicit acknowledged-scene admission helper alongside the pure
+working projector. Inputs are intended pair +actual current scene state.
+Require exact source identity, descriptor beforeRevision==scene revision,
+and reconstructed exact raw-before sequence==scene.sequence. Reconstruct
+using actual draft revision.edit inverse splice, never diff. If these proofs
+do not hold, return nonspatial counts +precise intended-vs-acknowledged mapping
+reason and NO intervals/marks. Both consumers must use this same helper
+before geometry; no private duplicate gate or canonical-base replacement.
+
+For first edit against current acknowledged DNA, substitution before/after
+coordinates align; insertion/deletion use declared boundary markers rather
+than pretending inserted/deleted bases are source measurements. A newer
+queued edit with a prior indel does NOT get a guessed canonical offset.
+An earlier ACK may later make exact baseline admissible only if revision,
+raw-before and source all match; equal text alone is not proof.
+
+This safety adapter is NOT completion of full intended draft preview under
+queued edits/remote OT. A later complete stable-identity projection into the
+current scene (or a clearly distinct intended-coordinate preview surface)
+is required to render those cases. Keep EDIT06 open explicitly; don't reduce
+the requirement to showing an unavailable label. No timeline, thresholds,
+scientific mapping, event or App authority change is proposed here.
