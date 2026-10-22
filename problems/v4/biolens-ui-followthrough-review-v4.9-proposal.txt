@@ -38,6 +38,23 @@ replacement. Both lists need independent coverage; a full export alone is not
 proof of in-panel access. Existing provider/scientific/full/native gates remain.
 
 Status
-Source-only proposal, not acceptance. Root assigned isolated regression-first
-implementation separately. This author ran no tests/browser/builds/jobs; no
-native actionability, scientific validation, contrast or performance gain claimed.
+Clarification remains scoped, not universal acceptance. Root executed the two
+native cases on0fb54b7d7d311444be76bcdbc0c4e40bb1f9f290, capture
+D:/BioLens-Verification-Archive/captures/structure-residue2-0fb54b7-v1.
+Report SHA25658d6b93f10f92dfcd8e8d882495300f6c0689f30c681b02d8a412ac4ae49809f.
+This author independently decoded both synthetic-structure-inventory attachments:
+Studio/Immersive each passed once/retry0/errors[],129 original residues and
+100/29 visible pages. Exactly one mocked database GET per layout; recorded POSTs
+were view-panel actions only, no coordinate retrieval/evidence save/job submission.
+Source-reviewed native assertions include Space/Enter paging, later exact chain/
+author insertion/model/altloc and genomic bases, complete exports unchanged and
+original DNA/source/evidence immutability. Attachments are scoped summaries, not
+independent replacement for those assertions or scientific/provider verification.
+
+Root's separate final auditor PASS2917sources/17assets/two single attempts/all
+trace CRCs/functional/launcher/cleanup,17243.034ms; owned receipt exit0/owned[]/
+ports0/reporting0. Audit: D:/BioLens-Verification-Archive/audits/residue-native-final-audit-5e5af895c25041aeb7f282f4cb9028be/audit.json.
+This is controlled HTTP metadata/synthetic mmCIF with actual application, worker,
+mapping/export and native controls, not live provider identity, biological truth,
+server durability, full-suite, human/device/contrast or strict latency acceptance.
+This author ran no tests/browser/builds/jobs. Original baseline failures retained.
