@@ -112,7 +112,9 @@ function SequenceTracks({
     const visible = t.features.filter(feature => feature.end > min && feature.start < max);
     const projected = signal ? projectSignal(visible, min, max, 140) : projectIntervals(visible,min,max,140);
     const overflow = projected.length > 300 ? projected.length - 300 : 0;
-    return [t.id, { signal, visible, displayed: overflow ? projected.slice(0, 300) : projected, overflow }];
+    const displayed=overflow?projected.slice(0,300):projected;
+    const exonsByFeature=new Map(t.kind==='genes'?displayed.filter(feature=>feature.geometry!=='summary').map(feature=>[feature,geneExons(feature).filter(exon=>exon.end>min&&exon.start<max)]):[]);
+    return [t.id, { signal, visible, displayed, overflow, exonsByFeature }];
   })), [data?.tracks, min, max]);
   const rows = (data?.tracks || []).filter(
       (t) => state.overlays[t.kind] !== false && state.overlays[t.id] !== false,
@@ -282,7 +284,7 @@ function SequenceTracks({
               .map(({feature:f,fx,fw,geneHitWidth,select,keyboardSelect,hover,unhover,title}, i) => {
                 const value = signal ? normalizedSignal(f.value,maxima.get(t.id),t) : 1,
                   y = top + row * rowHeight;
-                const exons=t.kind==="genes"&&f.geometry!=='summary'?geneExons(f).filter(exon=>exon.end>min&&exon.start<max):[];
+                const exons=projectedTracks.get(t.id).exonsByFeature.get(f)||[];
                 const geneLabel=t.kind==='genes'?`${f.name} · ${geneWindowContext(f,min,max)}`:null;
                 const exactGene=t.kind==='genes'&&f.geometry!=='summary';
                 return (
@@ -418,7 +420,7 @@ function SequenceTracks({
           ))}
       </svg>
       {rows.filter(track=>track.kind==='genes').map(track=>{
-        const items=projectedTracks.get(track.id).displayed.filter(feature=>feature.geometry!=='summary').map(feature=>({feature,count:geneExons(feature).filter(exon=>exon.end>min&&exon.start<max).length})).filter(item=>item.count>128);
+        const items=[...projectedTracks.get(track.id).exonsByFeature].map(([feature,exons])=>({feature,count:exons.length})).filter(item=>item.count>128);
         return items.length?<ExonOmissionDetails key={track.id} track={track} items={items} onSelect={onSelect}/>:null;
       })}
       <span className="track-hint">

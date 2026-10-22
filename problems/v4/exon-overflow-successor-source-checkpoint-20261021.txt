@@ -17,6 +17,12 @@ display budget, not absent exons. Native buttons inspect original gene identity
 and source details once; pointer/key propagation is stopped, native key default
 click preserved. Ordinary action does not frame; only Ctrl requests framing.
 Chart row height,128budget/source/model/aggregation/edit semantics unchanged.
+Follow-up source-only reuse: existing projectedTracks memo now retains each
+displayed exact gene's original geneExons viewport-filtered list. SVG rectangles
+and disclosure counts consume that same list. Dependencies remain existing
+data.tracks/min/max; no handlers, source interpretation or ownership cached.
+This removes duplicate filtering introduced by the disclosure, not a measured
+performance improvement. Original d98bf1b remains retained for source history.
 Original three assertions unchanged; readable host includes real HTML summary/
 button text now. Added two-gene HTML placement, bounded-list, original identity
 and controlled host propagation/default-activation test; this is not real native
