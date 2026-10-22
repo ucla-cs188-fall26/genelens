@@ -1,0 +1,27 @@
+AF3 declaration recovery integrated unit verification --22October2026 PDT
+
+Original integrated8e701aa fullunit20785 TERMINAL1:
+2744PASS8FAIL62151.2663ms, sameHEADbeforeafter, diagnosticdisabled,
+explicitrootPython/freshD/environmentrestored. All8 fail useMemo undefined:
+7alphafold-linked-context and1profile-sequence-file-import-mounted cases.
+Production import already includes realReactuseMemo; legacy adapters omit it.
+Original evidence audits/af3-recovery-integrated-units-
+83da49916c5a4912b97508b9bb77a70c/{test.log,result.json} retained unchanged.
+
+Root reviewed exactTESTONLY authordc901f43→root4775cb0: both harnesses now
+bind realReactuseMemo in existing import/environment adapters. All assertions
+and production unchanged. Focused3files13PASS296.0727ms/freshD/restored:
+audits/af3-hook-adapters-focused-95a5644d086e490c972370cae6532ed0/test.log.
+
+Original successor fullunit25020 TERMINAL0 at exact
+4775cb090b3e652f5261bc62d328a502b844b67c, identicalHEADbeforeafter:
+2752PASS/0FAIL/0cancelled/0skipped/0todo,63724.0663ms.
+Original node --test tests/*.test.js, no filters/retries/concurrencychanges,
+diagnosticdisabled/explicitroot.venvPython/freshD TEMP/TMP restored.
+No overlapping verification runtime. Evidence audits/
+af3-hook-fixed-integrated-units-8dc3d5434e574f72a1c1cbae7c6611e5/.
+All audit paths under D:/BioLens-Verification-Archive/.
+
+This establishes integrated units, not nativeAF3provider/livejob/fullbrowser/
+performance/human/scientific acceptance. Current-source build and corrected
+working-transcript native plus newAF3declaration native verification remain open.
