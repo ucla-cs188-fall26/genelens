@@ -1,0 +1,28 @@
+Wire-only equality refactor contract, regression-first (not heap acceptance)
+
+API: shared/evidence-wire-equality.js sameEvidenceJSON(left,right,{onWorkspace}={}).
+Inputs are finite JSON values previously validated by strict wire parser; optional
+test-only workspace observer receives depth-frame count and retained key slots.
+Default production call has no observer, clocks, storage or telemetry. Invalid
+scalar controls must refuse rather than coerce. Exact finite JSON equality equals
+the literal retained original canonical oracle: object key insertion order is
+irrelevant; array order/multiplicity exact; types exact; -0 equals0. No IDs/hash/
+recordFingerprint algorithm changes, no wire depth/row/byte or resource cap change.
+
+Implementation plan: iterative depth-first cursor frames, not a queue/stack of
+every child pair. Arrays retain cursor+two original array references, no child
+pair list. Objects retain exact own key lists and cursors (or one list plus exact
+membership/length check), no serialized subtrees. Report actual retained key slot
+count conservatively; JS array/reference/object overhead is not string-byte/heap
+proof. No new arbitrary node/key cap rejects otherwise valid bounded wire data.
+Wire caller already enforces depth64. Keep that parser contract, not a new lower
+equality depth threshold. Cycle/non-JSON objects are not provider JSON; handling
+must be explicit and cannot turn malformed wire into complete results.
+
+Tests include literal old oracle positive, finite scalar/type/exponent matrix,
+key-order and deterministic nested differential controls;50000-element shallow
+array proves depth frame growth,48object+array layers and12000key object positive/
+missingreplacement negatives. Fixture input sizes explicit, not a memory benchmark.
+New API absent baseline is new-refactor-contract failure, not evidence original
+comparator returns wrong scientific results. Existing wire producer/codec suite
+must remain green after actual integration. Freeze tests before product.
