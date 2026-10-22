@@ -11,7 +11,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: chromosome gene read
  for(const [type,payload]of [['load',{genome:'custom',chrom:'SIMULATED-working',start:0,sequence:'ACGT'.repeat(30),source:'SIMULATED',tracks:[]}],['browse',{...browseLocation,view:{center:1060,span:120,sceneLevel:'sequence',dockOpen:false,camera:null}}]]){const response=await page.request.post(`/api/workspaces/${work.id}/events`,{data:{id:crypto.randomUUID(),revision:work.revision,type,payload}});expect(response.ok(),await response.text()).toBeTruthy();work=(await response.json()).workspace;}
  const read=async()=>{const response=await page.request.get(`/api/workspaces/${work.id}`);expect(response.ok()).toBeTruthy();return response.json();};
  await page.addInitScript(({user,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${user}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${user}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));},{user:user.id,id:work.id,layout});
- const calls=[],regionReads=[],posts=[],errors=[];let overflow=false,releaseEmpty,releaseNonempty;
+ const calls=[],regionReads=[],haloReads=[],posts=[],errors=[];let overflow=false,releaseEmpty,releaseNonempty;
  const emptyGate=new Promise(resolve=>releaseEmpty=resolve),nonemptyGate=new Promise(resolve=>releaseNonempty=resolve);
  page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'){if(posts.length<16)posts.push(new URL(request.url()).pathname);else overflow=true;}});
  await page.route('**/api/organisms',route=>route.fulfill({json:[{id:'hg38',name:'Human'}]}));
@@ -19,9 +19,15 @@ for(const layout of ['studio','immersive'])test(`${layout}: chromosome gene read
  // Reference browsing performs separate read-only viewport reads. Every such
  // boundary is retained and explicitly SIMULATED, never installed as working DNA.
  const tiles=[referenceTile(1060,120,size),referenceTile(size/2,500,size)];
+ // AutomaticAnalysis's existing default reference-motif path reads at most99
+ // flanking bases on either side of each loaded tile. These are NOT viewport
+ // tile reads and never ask for tracks. Derive exact bounds from the same two
+ // source tiles; no arbitrary coordinate/provider request is accepted.
+ const halos=tiles.flatMap(tile=>{const width=Math.min(99,Math.floor((100000-(tile.end-tile.start))/2));return [{start:Math.max(0,tile.start-width),end:tile.start},{start:tile.end,end:tile.end+width}];});
  await page.route('**/api/region?*',route=>{
-  expect(route.request().method()).toBe('GET');const url=new URL(route.request().url()),query=Object.fromEntries(url.searchParams);expect(query.genome).toBe('hg38');expect(query.chrom).toBe('chr1');expect(['true','false']).toContain(query.tracks);const start=Number(query.start),end=Number(query.end);expect(tiles).toContainEqual({start,end});
-  if(regionReads.length>=8){overflow=true;return route.fulfill({status:500,json:{error:'Unexpected viewport read count'}});}regionReads.push({genome:query.genome,chrom:query.chrom,start,end,tracks:query.tracks});
+  expect(route.request().method()).toBe('GET');const url=new URL(route.request().url()),query=Object.fromEntries(url.searchParams);expect(query.genome).toBe('hg38');expect(query.chrom).toBe('chr1');expect(['true','false']).toContain(query.tracks);const start=Number(query.start),end=Number(query.end),isTile=tiles.some(tile=>tile.start===start&&tile.end===end);
+  if(isTile){if(regionReads.length>=8){overflow=true;return route.fulfill({status:500,json:{error:'Unexpected viewport read count'}});}regionReads.push({genome:query.genome,chrom:query.chrom,start,end,tracks:query.tracks});}
+  else{expect(halos).toContainEqual({start,end});expect(query.tracks).toBe('false');if(haloReads.length>=8){overflow=true;return route.fulfill({status:500,json:{error:'Unexpected motif halo read count'}});}haloReads.push({genome:query.genome,chrom:query.chrom,start,end,tracks:query.tracks});}
   return route.fulfill({json:{genome:'hg38',chrom:'chr1',start,end,sequence:'A'.repeat(end-start),source:'SIMULATED reference viewport GET fixture',tracks:[],warnings:['SIMULATED reference excerpt; not biological reference verification']}});
  });
  await page.route('**/api/genome/hg38/chromosome-overview?*',async route=>{
@@ -34,10 +40,10 @@ for(const layout of ['studio','immersive'])test(`${layout}: chromosome gene read
  const canvas=page.locator('.scene canvas'),context=page.locator('.genome-context'),contextRetry=context.getByRole('button',{name:'Retry chromosome genes',exact:true}),sceneRetry=page.locator('.scene button:not(.genome-context button)').filter({hasText:/^Retry chromosome genes$/});
  const pose=()=>canvas.evaluate(node=>{const detail={point:[0,0,0]};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const snapshot=detail.snapshot;if(!snapshot)throw Error('Actual camera snapshot unavailable');return {position:snapshot.position,quaternion:snapshot.quaternion,target:snapshot.target,projection:snapshot.projectionMatrix};});
  const openContext=async()=>{await expect(context).toBeVisible();if(await context.getAttribute('open')===null)await context.locator('summary').click();};
- const evidence={layout,scope:'Canonical custom SIMULATED working construct plus supported hg38 browse context; SIMULATED GET metadata/reference excerpts, not biological reference verification',browseLocation,calls,regionReads,posts,errors,poses:[]};
+ const evidence={layout,scope:'Canonical custom SIMULATED working construct plus supported hg38 browse context; SIMULATED GET metadata/reference excerpts, not biological reference verification',browseLocation,calls,regionReads,haloReads,allowedHalos:halos,posts,errors,poses:[]};
  try{
   await page.goto('/');await expect(canvas).toHaveAttribute('data-interaction-ready','true');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
-  const chromosome=page.getByRole('button',{name:'Chromosome',exact:true});await expect(chromosome).toBeEnabled();await expect.poll(()=>regionReads.filter(read=>read.start===tiles[0].start&&read.end===tiles[0].end).length).toBe(2);expect(regionReads.slice(0,2).map(read=>read.tracks)).toEqual(['false','true']);expect(calls).toHaveLength(0);await chromosome.click();await openContext();
+  const chromosome=page.getByRole('button',{name:'Chromosome',exact:true});await expect(chromosome).toBeEnabled();await expect.poll(()=>regionReads.filter(read=>read.start===tiles[0].start&&read.end===tiles[0].end).length).toBe(2);expect(regionReads.slice(0,2).map(read=>read.tracks)).toEqual(['false','true']);for(const halo of halos.slice(0,2))await expect.poll(()=>haloReads.some(read=>read.start===halo.start&&read.end===halo.end&&read.tracks==='false')).toBe(true);expect(calls).toHaveLength(0);await chromosome.click();await openContext();
   await expect(context).toContainText('Chromosome gene map read failed');await expect(context).not.toContainText('Loading chromosome');await expect(contextRetry).toBeVisible();await expect(sceneRetry).toBeVisible();expect(calls).toHaveLength(1);
   await expect.poll(async()=>(await read()).state.view.sceneLevel).toBe('chromosome');const before=await read(),initialPose=await pose();evidence.poses.push(initialPose);expect(posts).toEqual([`/api/workspaces/${work.id}/events`]);
   await contextRetry.focus();await contextRetry.press('Enter');await expect.poll(()=>calls.length).toBe(2);await expect(contextRetry).toBeVisible();await expect(context).toContainText('Chromosome gene map read failed');expect(await pose()).toEqual(initialPose);
