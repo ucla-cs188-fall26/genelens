@@ -10,11 +10,11 @@ test('controller retains/coalesces exact pending target, waits, restores and nev
  const owner={},identity={workspaceId:'work',userId:'actor'},initial=initialState();
  const load={id:'load',revision:1,userId:'actor',type:'load',payload:{sequence:'AACG',genome:'custom',chrom:'source',start:0,source:'SIMULATED'}};
  const state=applyAction(initial,load),edit={id:'edit',revision:2,userId:'actor',type:'edit',payload:{start:0,end:1,sequence:'T',transactionId:'typing'},inverse:inverseAction(state,{type:'edit',payload:{start:0,end:1,sequence:'T'}})};
- let current={...identity,owner,initial,events:[load],revision:1,state,isLive:true,canEdit:true};const calls=[],statuses=[];
+ let current={...identity,owner,initial,events:[load],revision:1,state,isLive:true,canEdit:true},display={strand:'-',selection:{start:0,end:1}};const calls=[],statuses=[];
  const create=()=>createRetainedUndoController({readCanonical:()=>current,journal,makeId:()=> 'undo-intent',sendUndo:async request=>{calls.push(request);return {event:{id:request.id,userId:'actor',undoOf:'edit',retainedUndo:{schema:'biolens-undo-intent/1',request:{revision:request.revision,redo:request.redo,payload:request.payload}}}};},sendOperation:async()=>{throw Error('No original request was supplied.');},onState:value=>statuses.push(value)});
  try{
-  let controller=create();const cleanup=controller.registerUndoTargetProvider(()=>({targetOperationIds:['edit'],transactionId:'typing',baselineRevision:1,display:{strand:'-',selection:{start:0,end:1}}}),{});
-  assert.equal(controller.request().status,'waiting-for-target');assert.equal(controller.request().count,2);assert.equal(journal.list(identity).length,1);assert.equal(calls.length,0);
+  let controller=create();const cleanup=controller.registerUndoTargetProvider(()=>({targetOperationIds:['edit'],transactionId:'typing',baselineRevision:1,display}),{});
+  assert.equal(controller.request().status,'waiting-for-target');display={strand:'+',selection:{start:1,end:2}};assert.equal(controller.request().count,2);assert.equal(journal.list(identity).length,1);assert.deepEqual(journal.list(identity)[0].request.payload.display,{strand:'-',selection:{start:0,end:1}},'first immutable intent display is retained despite caret/orientation changes');assert.equal(calls.length,0);
   assert.equal((await controller.reconcile()).status,'waiting-intent');assert.equal(calls.length,0);
   cleanup();controller.dispose();controller=create();
   assert.equal((await controller.reconcile()).status,'waiting-intent','restored original intent stays waiting without its target');
