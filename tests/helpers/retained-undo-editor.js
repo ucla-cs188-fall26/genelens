@@ -16,6 +16,11 @@ feedbackSource+='\nfunction native(...args){return globalThis.__undoEditorHost.c
 const feedbackModule='data:text/javascript;base64,'+Buffer.from(feedbackSource).toString('base64');
 source=source.replace(/^import .* from ['"](.+)['"];$/gm,(line,path)=>path.endsWith('ToolDraftStatus.jsx')?'const ToolDraftStatus=()=>null;':line.replace(path,path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href));
 source=source.replace(feedbackUrl.href,feedbackModule);
+// Explicit compatibility utility for tests whose original gesture was local to
+// the bounded presentation context. Native textarea offsets themselves remain
+// global; callers must opt into conversion rather than silently remapping DOM.
+source=source.replace('  const visible = sequence.slice(windowStart, windowStart + 200);',
+ '  const visible = sequence.slice(windowStart, windowStart + 200);globalThis.__undoEditorHost.nativeWindowStart=windowStart;');
 source+='\nfunction native(...args){return globalThis.__undoEditorHost.create(...args);}';
 const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'native'});
 const {default:Editor}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
@@ -45,7 +50,7 @@ export async function mountedUndoEditor(strand,run,{length=609,wrap=null}={}){
  try{
   root=createRoot({width:20,height:20});await root.configure({gl:{render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});
   await act(async()=>input().focus());
-  await run({input,summary,event,render,calls,errors,nodes,dna,state,storage,async unmount(){await act(async()=>root.unmount());root=null;},get props(){return props;}});
+  await run({input,summary,event,render,calls,errors,nodes,dna,state,storage,nativeDisplayOffset:local=>globalThis.__undoEditorHost.nativeWindowStart+local,async unmount(){await act(async()=>root.unmount());root=null;},get props(){return props;}});
  }finally{
   if(root)await act(async()=>root.unmount());
   for(const [key,value]of previous){if(value.exists)globalThis[key]=value.value;else delete globalThis[key];}

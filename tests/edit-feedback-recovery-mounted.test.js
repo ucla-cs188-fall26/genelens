@@ -15,7 +15,7 @@ for(const strand of ['+','-'])for(const path of ['canonical reconciliation','exp
     if(issued.length===1){if(path==='canonical reconciliation')apply(payload,options.operationId);throw Error('SIMULATED uncertain transport; original edit receipt must reconcile');}
     assert.equal(options.retry,true);return apply(payload,options.operationId);
    }});
-   f.input().setSelectionRange(2,3);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
+   f.input().setSelectionRange(f.nativeDisplayOffset(2),f.nativeDisplayOffset(3));await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
    assert.equal(issued.length,1);const original=published[0];assert.equal(published.at(-1).persistence.state,'outcome-unconfirmed');
    if(path==='canonical reconciliation')await f.render({state:work.state,acknowledgedEvents:work.events,acknowledgedRevision:work.revision,submissionVersion:work.revision});
    else{
@@ -36,7 +36,7 @@ async function uncertainEditor(strand,run){
   const retryHeld=new Promise(resolve=>{retryRelease=resolve;}),newHeld=new Promise(resolve=>{newRelease=resolve;}),issued=[],published=[];
   const apply=(payload,operationId)=>{const event={id:operationId,userId:f.props.userId,type:'edit',revision:work.revision+1,payload,inverse:inverseAction(work.state,{type:'edit',payload})};work={...work,events:[...work.events,event],revision:event.revision,state:applyAction(work.state,event)};return event;};
   await f.render({state:work.state,acknowledgedEvents:work.events,acknowledgedRevision:1,onEditFeedback:value=>published.push(value),readEditEvidence:()=>work,onEdit:async(payload,options)=>{issued.push({payload,options});if(issued.length===1)throw Error('SIMULATED unconfirmed original request');const event=apply(payload,options.operationId);if(issued.length===2)await retryHeld;else await newHeld;return event;}});
-  f.input().setSelectionRange(2,3);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
+  f.input().setSelectionRange(f.nativeDisplayOffset(2),f.nativeDisplayOffset(3));await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
   assert.equal(issued.length,1);assert.equal(published.at(-1).persistence.state,'outcome-unconfirmed');
   const retry=[...f.nodes].find(node=>node.tagName==='BUTTON'&&node.props.children==='Retry sync').props.onClick;
   try{await run({...f,issued,published,retry,apply,get work(){return work;},replaceWork:value=>{work=value;},retryRelease,newRelease});}
@@ -77,7 +77,7 @@ for(const strand of ['+','-'])test(`${strand}: older held retry ACK cannot overw
  await uncertainEditor(strand,async f=>{
   let pending;await act(async()=>{pending=f.retry();await new Promise(resolve=>setImmediate(resolve));});
   await f.render({state:f.work.state,acknowledgedEvents:f.work.events,acknowledgedRevision:f.work.revision});
-  f.input().setSelectionRange(5,6);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'C'}}));await new Promise(resolve=>setImmediate(resolve));});
+  f.input().setSelectionRange(f.nativeDisplayOffset(5),f.nativeDisplayOffset(6));await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'C'}}));await new Promise(resolve=>setImmediate(resolve));});
   assert.equal(f.issued.length,3);const latest=f.published.at(-1);assert.notEqual(latest.operationId,f.issued[0].options.operationId);
   f.retryRelease();await act(async()=>{await pending;});assert.equal(f.published.at(-1).operationId,latest.operationId);assert.equal(f.published.at(-1).persistence.state,'saving');
  });

@@ -13,7 +13,7 @@ for(const strand of ['+','-'])test(`${strand}: issued pending edit shortcut capt
   return {status:'waiting-for-target',message:'Undo requested; waiting for original edit acknowledgment.'};
  },onEdit:async(payload,options)=>{issued.push({payload,options});await held;return {};}});
  try{
-  f.input().setSelectionRange(0,1);
+  f.input().setSelectionRange(f.nativeDisplayOffset(0),f.nativeDisplayOffset(1));
   await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
   assert.equal(issued.length,1,'actual retained edit has issued and its acknowledgment remains held');
   const key=f.event({key:'z',metaKey:true});await act(async()=>f.input().props.onKeyDown(key));
@@ -33,7 +33,7 @@ test('literal provider retires on committed replacement/unmount and changed raw 
  const registerUndoTargetProvider=(read,owner)=>{const record={read,owner};provider=record;return()=>{if(provider===record)provider=null;};};
  await f.render({registerUndoTargetProvider,onEdit:async()=>held});
  try{
-  f.input().setSelectionRange(0,1);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
+  f.input().setSelectionRange(f.nativeDisplayOffset(0),f.nativeDisplayOffset(1));await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
   const original=provider.read;assert.ok(original());
   await f.render({userId:'actor-B',recoveryKey:'actor-B'});assert.equal(original(),null);
   await f.render({userId:'select-all-actor',recoveryKey:'select-all-+'});assert.equal(original(),null,'ABA cannot revive literal old provider');

@@ -17,6 +17,7 @@ feedbackSource+='\nfunction native(...args){return globalThis.__selectAllHost.cr
 const feedbackModule='data:text/javascript;base64,'+Buffer.from(feedbackSource).toString('base64');
 source=source.replace(/^import .* from ['"](.+)['"];$/gm,(line,path)=>path.endsWith('ToolDraftStatus.jsx')?'const ToolDraftStatus=()=>null;':line.replace(path,path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href));
 source=source.replace(feedbackUrl.href,feedbackModule);
+source=source.replace('  const visible = sequence.slice(windowStart, windowStart + 200);','  const visible = sequence.slice(windowStart, windowStart + 200);globalThis.__selectAllHost.nativeWindowStart=windowStart;');
 source+='\nfunction native(...args){return globalThis.__selectAllHost.create(...args);}';
 const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'native'});
 const {default:Editor}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
@@ -46,7 +47,7 @@ async function mounted(strand,run,{length=609}={}){
  try{
   root=createRoot({width:20,height:20});await root.configure({gl:{render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});
   await act(async()=>input().focus());
-  await run({input,summary,event,render,calls,errors,nodes,dna,state,async unmount(){await act(async()=>root.unmount());root=null;},get props(){return props;}});
+  await run({input,summary,event,render,calls,errors,nodes,dna,state,nativeDisplayOffset:local=>globalThis.__selectAllHost.nativeWindowStart+local,async unmount(){await act(async()=>root.unmount());root=null;},get props(){return props;}});
  }finally{
   if(root)await act(async()=>root.unmount());
   for(const [key,value]of previous){if(value.exists)globalThis[key]=value.value;else delete globalThis[key];}
@@ -55,21 +56,21 @@ async function mounted(strand,run,{length=609}={}){
 
 for(const strand of ['+','-'])test(`${strand}: actual node beforeinput anchors word deletion in repeated DNA without a synthetic React beforeInput`,()=>mounted(strand,async f=>{
  const node=f.input(),original=node.value;
- node.setSelectionRange(20,20);
+ const start=f.nativeDisplayOffset(15),end=f.nativeDisplayOffset(20);node.setSelectionRange(end,end);
  const native=new Event('beforeinput');Object.defineProperty(native,'inputType',{value:'deleteWordBackward'});
  node.dispatchEvent(native);
- node.value=original.slice(0,15)+original.slice(20);node.setSelectionRange(15,15);
+ node.value=original.slice(0,start)+original.slice(end);node.setSelectionRange(start,start);
  await act(async()=>{node.props.onChange(f.event({nativeEvent:{inputType:'deleteWordBackward'}}));await new Promise(resolve=>setImmediate(resolve));});
  assert.equal(f.calls.length,1);const expected=strand==='-'?[399,404]:[205,210];
  assert.deepEqual([f.calls[0].payload.start,f.calls[0].payload.end],expected);assert.equal(f.calls[0].payload.sequence,'');assert.deepEqual(f.errors,[]);
 }));
 
-for(const strand of ['+','-'])test(`${strand}: Select All declares609 intended bases while rendering200 and copies displayed orientation`,()=>mounted(strand,async f=>{
- assert.equal(f.input().value.length,200);
+for(const strand of ['+','-'])test(`${strand}: Select All declares609 intended bases in full native value and copies displayed orientation`,()=>mounted(strand,async f=>{
+ assert.equal(f.input().value.length,609);
  const select=f.event({key:'a',metaKey:true});await act(async()=>f.input().props.onKeyDown(select));
- assert.equal(select.defaultPrevented,true,'native200-character default is replaced by explicit logical whole-sequence scope');
+ assert.equal(select.defaultPrevented,true,'explicit whole-sequence scope retains review policy independent of native value length');
  assert.match(f.summary(),/609 bases selected/i);assert.match(f.summary(),/whole.*sequence/i);
- assert.equal(f.input().value.length,200,'no render-budget increase');
+ assert.equal(f.input().value.length,609,'full native editing context does not imply reviewed mutation');
  const copied=[],copy=f.event({clipboardData:{setData:(format,value)=>copied.push({format,value})}});
  await act(async()=>f.input().props.onCopy(copy));
  assert.equal(copy.defaultPrevented,true);assert.deepEqual(copied,[{format:'text/plain',value:strand==='-'?reverseComplement(f.dna):f.dna}]);
@@ -86,7 +87,7 @@ for(const strand of ['+','-'])test(`${strand}: off-window replacement and cut re
  await act(async()=>[...f.nodes].find(node=>node.tagName==='BUTTON'&&content(node.props.children)==='Cancel').props.onClick());
  await select();
  const paste=f.event({clipboardData:{getData:()=> 'AC'}});await act(async()=>f.input().props.onPaste(paste));
- assert.equal(f.calls.length,0);assert.equal(f.input().value.length,200);
+ assert.equal(f.calls.length,0);assert.equal(f.input().value.length,609);
  const apply=[...f.nodes].find(node=>node.tagName==='BUTTON'&&content(node.props.children)==='Apply bulk edit');assert.ok(apply);assert.equal(apply.props.disabled,false);
  await act(async()=>{apply.props.onClick();await new Promise(resolve=>setImmediate(resolve));});
  assert.equal(f.calls.length,1);assert.deepEqual(f.calls[0].payload.start,0);assert.equal(f.calls[0].payload.end,609);assert.equal(f.calls[0].payload.sequence,strand==='-'?'GT':'AC');

@@ -12,7 +12,7 @@ for(const strand of ['+','-'])test(`${strand}: actual direct editor publishes ex
   const held=new Promise(resolve=>{release=resolve;}),published=[],issued=[];
   await f.render({state:work.state,acknowledgedRevision:1,acknowledgedEvents:work.events,onEditFeedback:descriptor=>published.push(descriptor),readEditEvidence:()=>work,onEdit:async(payload,options)=>{issued.push({payload,options});await held;const event={id:options.operationId,userId:f.props.userId,type:'edit',revision:2,payload,inverse:inverseAction(work.state,{type:'edit',payload})};work={...work,events:[...work.events,event],revision:2,state:applyAction(work.state,event)};return event;}});
   try{
-   f.input().setSelectionRange(2,3);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
+   f.input().setSelectionRange(f.nativeDisplayOffset(2),f.nativeDisplayOffset(3));await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
    assert.equal(issued.length,1);assert.ok(published.length,'the actual producer must publish the shared descriptor');
    const descriptor=published.at(-1),request=issued[0];assert.equal(descriptor.operationId,request.options.operationId);assert.deepEqual(descriptor.target,{domain:'working',start:request.payload.start,end:request.payload.end});assert.equal(descriptor.removed,f.dna.slice(request.payload.start,request.payload.end));assert.equal(descriptor.inserted,request.payload.sequence);assert.equal(descriptor.display.strand,strand);assert.equal(descriptor.persistence.state,'saving');
    assert.match(f.summary(),/Replace working base/);assert.match(f.summary(),/Saving/);
@@ -32,10 +32,10 @@ test('advanced exact-splice producer publishes before issue and never infers Sav
 
 for(const strand of ['+','-'])test(`${strand}: newer descriptor failure withdraws older explanation without dropping the actual edit`,async()=>{
  await mountedUndoEditor(strand,async f=>{
-  f.input().setSelectionRange(2,3);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
+  f.input().setSelectionRange(f.nativeDisplayOffset(2),f.nativeDisplayOffset(3));await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
   assert.equal(f.calls.length,1);assert.ok([...f.nodes].some(node=>node.props['aria-label']==='Last DNA edit'));
   await f.render({acknowledgedRevision:-1});
-  f.input().setSelectionRange(4,5);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'A'}}));await new Promise(resolve=>setImmediate(resolve));});
+  f.input().setSelectionRange(f.nativeDisplayOffset(4),f.nativeDisplayOffset(5));await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'A'}}));await new Promise(resolve=>setImmediate(resolve));});
   assert.equal(f.calls.length,2,'descriptor failure must not discard a valid original operation');
   assert.match(f.summary(),/Exact edit explanation unavailable/);
   assert.equal([...f.nodes].some(node=>node.props['aria-label']==='Last DNA edit'),false,'an older edit cannot masquerade as the latest explanation');
@@ -48,7 +48,7 @@ for(const strand of ['+','-'])test(`${strand}: actual queued two-edit producer a
   let work={id:f.props.recoveryKey,initial,events:[load],revision:1,state:applyAction(initial,load)},release;const held=new Promise(resolve=>{release=resolve;}),published=[],issued=[];
   await f.render({state:work.state,acknowledgedRevision:1,acknowledgedEvents:work.events,onEditFeedback:value=>published.push(value),readEditEvidence:()=>work,onEdit:async(payload,options)=>{issued.push({payload,options});if(issued.length===1)await held;const event={id:options.operationId,userId:f.props.userId,type:'edit',revision:work.revision+1,payload,inverse:inverseAction(work.state,{type:'edit',payload})};work={...work,events:[...work.events,event],revision:event.revision,state:applyAction(work.state,event)};return event;}});
   try{
-   for(const [position,text]of [[2,'T'],[4,'A']]){f.input().setSelectionRange(position,position+1);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=>text}}));await new Promise(resolve=>setImmediate(resolve));});}
+   for(const [position,text]of [[2,'T'],[4,'A']]){f.input().setSelectionRange(f.nativeDisplayOffset(position),f.nativeDisplayOffset(position+1));await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=>text}}));await new Promise(resolve=>setImmediate(resolve));});}
    const latest=published.at(-1);assert.equal(issued.length,1);assert.equal(latest.persistence.state,'saving');assert.match(latest.baseline.sequenceRevision,/draft:/,'second edit retains actual transient mapping identity, not a fabricated canonical revision');
    release();await act(async()=>{await new Promise(resolve=>setImmediate(resolve));await new Promise(resolve=>setImmediate(resolve));});
    assert.equal(issued.length,2);assert.equal(published.at(-1).operationId,latest.operationId);assert.equal(published.at(-1).persistence.state,'saved');assert.equal(published.at(-1).persistence.revision,3);
