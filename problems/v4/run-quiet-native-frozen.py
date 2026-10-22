@@ -19,6 +19,7 @@ base=load('run-native-phase-frozen');policy=base.policy
 # Extend only this private imported launcher instance. The original phase
 # launcher file/behavior/authority are never modified.
 base.CLOSURE=(*base.CLOSURE,'public','index.html','problems/v4/check-event-timing-budget.mjs')
+base.DIRECTORY_CLOSURE=base.DIRECTORY_CLOSURE|{'public'}
 COMMIT=None
 FULL_CASES=None
 FULL_FILES=None

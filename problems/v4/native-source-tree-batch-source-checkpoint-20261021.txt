@@ -9,6 +9,11 @@ and raw SHA256 guards. Only expected commit:path blob lookup is batched into one
 NUL ls-tree inventory. snapshot=None still returns empty receipt but validates
 the inventory without one rev-parse process for every unused expected blob.
 
+Directory membership is explicit DIRECTORY_CLOSURE metadata, not positional:
+the generic quiet launcher adds public as a directory along with its existing
+literal index/gate paths. Literal file children stay rejected. This correction
+is isolated too; no currently running quiet launcher file is changed.
+
 Parser fails closed on empty/truncated output, >8MiB, >10000 entries, >4096-byte
 paths, unsafe/control paths, duplicate paths, invalid40hex blob, nonregular modes
 or entries outside the existing closure. Normal/executable blobs and literal

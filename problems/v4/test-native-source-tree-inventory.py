@@ -27,6 +27,17 @@ class Tests(unittest.TestCase):
         for value in invalid:
             with self.subTest(prefix=value[:80]),self.assertRaises(ValueError):launcher.source_tree_inventory(value)
 
+    def test_explicit_quiet_directory_extension_and_literal_gate_paths(self):
+        closure=(*launcher.CLOSURE,'public','index.html','problems/v4/check-event-timing-budget.mjs')
+        directories=launcher.DIRECTORY_CLOSURE|{'public'}
+        with patch.object(launcher,'CLOSURE',closure),patch.object(launcher,'DIRECTORY_CLOSURE',directories):
+            names=['public/third-party/license.txt','index.html','problems/v4/check-event-timing-budget.mjs']
+            self.assertEqual(set(launcher.source_tree_inventory(''.join(row(name) for name in names))),set(names))
+            for name in ['index.html/child','package.json/child','problems/v4/check-event-timing-budget.mjs/child','private/child']:
+                with self.subTest(name=name),self.assertRaises(ValueError):launcher.source_tree_inventory(row(name))
+        with patch.object(launcher,'DIRECTORY_CLOSURE',directories):
+            with self.assertRaisesRegex(ValueError,'declared closure'):launcher.source_tree_inventory(row())
+
     def test_verify_uses_one_tree_without_per_file_revparse_and_keeps_filters(self):
         calls=[];commit='c'*40;blob='f'*40
         def git(*args):

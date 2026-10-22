@@ -26,6 +26,7 @@ BUILD_RECEIPT=ARCHIVE/'native-phase-build-receipt-v1.txt'
 EXPECTED_DISCOVERY=ARCHIVE/'native-phase-full-discovery-v1.json'
 DEFAULT_METADATA_PATHS={'rootPlan':ROOT_PLAN,'buildInventory':BUILD_INVENTORY,'buildReceipt':BUILD_RECEIPT,'expectedDiscovery':EXPECTED_DISCOVERY}
 CLOSURE=('src','shared','server','e2e','package.json','package-lock.json','vite.config.js','playwright.config.js')
+DIRECTORY_CLOSURE=frozenset(('src','shared','server','e2e'))
 ORIGINAL_MEASUREMENT=('e2e/v4-event-timing.spec.js','e2e/helpers/benchmark-acknowledgment.js',
                       'e2e/helpers/benchmark-orientation.js','e2e/helpers/benchmark-editor-target.js',
                       'e2e/helpers/input-phase-capture.js','e2e/helpers/timeline-capture.js',
@@ -141,6 +142,7 @@ def source_tree_inventory(value):
     if type(value) is not str or not value or len(value.encode('utf-8'))>8*1024*1024 or not value.endswith('\0'):
         raise ValueError('Bounded NUL-terminated source tree required')
     if value.count('\0')>10000: raise ValueError('Source tree entry bound exceeded')
+    if not DIRECTORY_CLOSURE.issubset(CLOSURE): raise ValueError('Source directory must belong to declared closure')
     records={}
     for row in value[:-1].split('\0'):
         header,separator,name=row.partition('\t')
@@ -150,7 +152,7 @@ def source_tree_inventory(value):
         policy.relative(name)
         if len(name.encode('utf-8'))>4096 or any(ord(character)<32 or ord(character)==127 for character in name):
             raise ValueError('Bounded portable source path required')
-        if name not in CLOSURE and not any(name.startswith(prefix+'/') for prefix in CLOSURE[:4]):
+        if name not in CLOSURE and not any(name.startswith(prefix+'/') for prefix in DIRECTORY_CLOSURE):
             raise ValueError('Source path outside frozen closure')
         if name in records: raise ValueError('Duplicate source tree path')
         records[name]=fields[2]
