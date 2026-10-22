@@ -1,0 +1,37 @@
+Exact input-latency linkage -- root,22 October2026
+
+Root full217-line analyzer+170-line generated tests read; independent fullsource
+review found no blocker. Author8c52a531008b26b0c210b1b12bc6def1bee547da
+integrated8c5405a. Pure8PASS0.051s, explicitrootPython/freshD/restored:
+D:/BioLens-Verification-Archive/audits/
+input-links-pure-c0b57ac5abf8468ea43ce2a87b579b65/test.log.
+
+Actual read-only retained267 replay EXIT0, exact isolatedHEAD before/after equal,
+all originalreport/validation/trace SHAs independently revalidated;40originalops,
+122marks,85238traceevents,436 raw InputLatency/EventLatency candidates retained.
+109 unique explicit signed64-bit payload-ID joins;218 literalnamespaceLIFO
+begin/end pairs;0orphanbegins/ends/unpairable.806420outputbytes under8MiBcap.
+No newbrowsercapture or source download. Evidence:
+input-links-original267-e2d2dcec26f0413b86c9b28d393e30e5/links.json.
+
+All40 operation associations remain AMBIGUOUS, not silently reassigned:
+Studio-key0 candidates71336KeyDown/71376KeyUp;
+Studio-key1 71702KeyDown/71728KeyUp;
+Immersive-key0 78681KeyDown/78703KeyUp;
+Immersive-key1 79152KeyDown/79177KeyUp.
+Each pair contacts that same conservative possible window. ExplicitID equality
+is stronger than nearesttimestamp but is not currentedit/framecontent inclusion.
+Output retains all outside-window/coalesced/duplicate/unknown candidates and
+original ambiguity. Namespace pairing is literal, not versionverifiedsemantics.
+Recorded component intervals must not be summed with overlapping main-X unions
+or named as exclusive CPU/app/GPU/photon cost. Strictlatency remains FAILED.
+
+Separate source-only keyboard-kind compatibility investigation assigned:
+originalkeyboard-substitution probes may inspect literalKeyDown/KEY_PRESSED
+records without replacing original all40/windowambiguity. Click→MouseUp
+causality is not assumed. No candidate/sample dropping or acceptance promotion.
+
+Privatefork fixture remains UNRUN: peerreview identified loss of captured logs
+on startup/IPC/cap/EOF failure before collect writes; nonce-safe bounded failure
+retention assigned before execution. ExistingparentIPC prototype7purePASS does
+not override that evidence-retention gap or establish actualservercompletion.
