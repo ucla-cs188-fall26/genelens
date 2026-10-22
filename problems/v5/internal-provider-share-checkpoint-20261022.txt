@@ -1,0 +1,33 @@
+INTERNAL AUTHORIZED PROVIDER SHARE FORWARDING
+Base23335a1; TESTONLY9c8a996; narrow source commit preceding this note.
+Worktree D:/BioLens-Verification-Archive/worktrees/v5-internal-provider-share-20261022.
+Root/broker/undo trees untouched. No genome.js/index.js/App edits.
+
+Actual pre-production baseline: new focused3methods0PASS3FAIL178.4477ms Node1.
+Failures were missing final demand in region/catalog (overview/second track path
+and disconnect/save downstream assertions not yet reached). Initial third test
+placed its demand assertion before finally; checkpoint moves it inside finally
+protection so any failure drains both held promises, without oracle changes.
+
+Source scope: capture canonical req.auth.userId after existing authorization and
+workspace access; use account:<actor>, never workspace owner/query/body/headers.
+Catalogthird and trackDataeighth demand arguments are background. Reference load
+regionsecond and overview chromosomessecond demand arguments are foreground.
+No response/req disconnect signal is attached to already-authorized durable writes.
+Original operation IDs/revisions, source validation, mutation/save/ACK ordering,
+retry/deadline/caps are unchanged. Bundled demonstration does not use this broker.
+
+Focused successor:
+node --test tests/workspace-mutation-provider-demand.test.js
+ tests/workspace-mutation-routes.test.js
+16PASS0FAIL158.6563ms NodeEXIT0;skip/cancel0.
+New tests invoke actual installed route/model with controlled provider functions,
+assert exact demand positions/actor/class, then disconnect while provider is held,
+verify existing mutation still waits for original save before broadcast/ACK.
+Not actual HTTP/UCSC/native/full-suite/scientific or performance acceptance.
+
+Integration note: undo atomic chain also edits workspace-mutation-routes.js.
+Merge only these provider-demand call sites/comment/local constants; retain all
+reviewed conditional undo/save-identity logic from that chain separately.
+New dependency junction was created only after target root existed/destination
+was absent; no package installation or dependency copying.
