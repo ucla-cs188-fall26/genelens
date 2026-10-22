@@ -92,3 +92,142 @@ workspace and expected navigation generation before awaiting and checks all
 three before fail. Added actual deferred rejected-Gene handler case looping
 new navigation/account/workspace intent; the original stale-success case remains.
 This is source-authored and awaits root execution, not a claimed pass.
+
+UI14 ordinary feature inspector follow-up, root authorized:
+Shared feature-context.js now resolves the actual ordinary selected identity for
+Gene framing, inspector labels/link and named openInspectedFeature handler.
+Explicit malformed/null assembly/contig is unavailable, not replaced by display
+A. Reference anchors retain canonical coordinates. Custom/project targets do
+not acquire fabricated UCSC mappings. Known local working intervals frame/open
+the dock without a provider fetch; unknown custom loci explain unavailability.
+The existing saved AnnotationInspection branch and open-document stats remain
+separate and unchanged. Historical/draft/active-preview guards precede open.
+Reference sequence opening uses actual B and preserves the 100,000-base limit.
+Viewers can deliberately create their own sequence copy; no unnecessary blanket
+read-only prohibition was introduced.
+
+Root separately approved bounded loadRegion lifetime repair needed by this
+action: invocation generation precedes workspace POST; actor/replay validation
+precedes creation. After awaited creation, current actor/workspace/generation
+must match before accept. Only that synchronous owned acceptance rebases the
+generation to its deliberate workspace-change increment. Stale created copies
+are not deleted or rolled back. Load acknowledgement, optional track publication,
+error UI and busy release all require current actor/workspace/generation/replay.
+The original document is never replaced by the explicit copy-open workflow.
+
+New tests/feature-context.test.js: 8 cases, source/context/model plus actual open
+and loadRegion handlers; delayed create cancellation across nav/account/history,
+viewer own-copy success, canonical generation, original DNA retained, stale
+region/optional-track errors ignored. Existing inspector four presentation and
+caller/limit tests migrated, preserving original assertions. Shared resolver
+provided to existing transition handler fixture. Total Node additions now19;
+native remains4, second case in each layout additionally checks actual B labels,
+UCSC identity, ordinary nonframing selection and explicit B own-copy load.
+Native metadata/source adapters explicitly SIMULATED; no provider dependency or
+scientific execution is implied. No new or migrated tests executed by this agent.
+
+Additional owned files: shared/feature-context.js, tests/feature-context.test.js,
+src/WorkspaceInspector.jsx, tests/workspace-inspector-boundary.test.js. App changes
+limited to source resolver, ordinary open callback and loadRegion lifecycle.
+Root owns version restore functions/modal separately; presenter agent owns its
+JSX/import extraction. No overlap edits to those sections by this agent.
+
+Explicit owner-safety extension approved by root after discovering that the
+existing successful action reconciliation could precede loadRegion's actor check:
+Queued action checks its invocation actor before journal/HTTP. Successful server
+ACK still removes the original retained request, but reconciles visible document
+only when actor/workspace remain current. Compact metadata-gap follow-up GET
+rechecks both actor and workspace AFTER awaiting before accept. No operation ID,
+server event, journal ACK/removal or durable execution policy was changed.
+Three additional actual-action regressions cover queued actor/no dispatch/no
+draft discard, durable ACK journal removal with no stale acceptance, and late
+metadata-gap GET actor/workspace changes. Total new Node cases now22 across this
+checkpoint (transition10 + action4 + feature-context8); native remains4.
+No executions by this agent. Root independent verification remains mandatory.
+
+UI review contract hardening: a malformed declared reference anchor endpoint
+cannot borrow top-level record coordinates; resolveFeatureContext rejects it.
+Added assertion to existing anchor case. Empty viewer-owned-by-another documents
+also create an own copy before loading; no original viewer mutation attempt.
+
+Separate root-approved Undo/Redo owner repair after independent follow-up review:
+App undo controller now refuses historical/read-only requests, captures actor,
+workspace and existing navigation generation before queue await, and rechecks
+before endpoint dispatch and visible response/error/notice reconciliation. Current
+permission/preview guards rechecked after queue. An issued A undo still completes
+durably on A, but cannot accept A over a newer B/account/history intent. No queue
+redesign, operation cancellation or undo model/server semantics changed.
+tests/undo-owner-handlers.test.js adds4 actual-controller cases (current Undo/Redo,
+queued stale owner, issued success/error across owner/nav/history, permission).
+Native file adds2 cases (one/layout): hold actual A undo POST, select real B, release
+and verify durable A DNA restoration plus retained B UI and B DNA. Source only.
+Total current authored delta:26 new Node cases,6 native cases. Earlier22/4 counts
+remain the frozen checkpoint before this explicitly separate authorized repair.
+Creator/import/auth/proposal findings are reported separately and NOT implemented.
+
+Subsequent root-approved creator/import/copy/simulation/proposal implementation:
+App now captures cloned author inputs and one local document intent using existing
+actor/navigation generation/modal-session owners. Matching active preview rolls
+back through existing finishNavigation before advancing generation; accepted
+reference browsing and fresh local targets are not rolled back. No new global
+task store or operation ledger was introduced.
+Preparation addresses explicit created ID/revision for load/view/analysis phases,
+not action() against whichever document happens to be open. Authorized captured
+bulk records finish in background without intermediate accept. Actor changes stop
+all NEW dispatch (issued writes are not canceled/deleted). Final focus, modal close
+and notice require still-current UI intent; owned final accept rebases canonical
+generation/session only synchronously. Completed/partially failed creations are
+refreshed into the current actor's workspace list even when focus changed. List
+fetch failure does not erase successful creation or claim rollback.
+Project archive verification/checksum call remains, parsed archive/input/context
+cloned before await. Interval import keeps original workspace/revision/context
+checks; acknowledged canonical document updates only current same-actor workspace,
+and newer modal is not closed. Copy still uses server copy semantics/bookmarks.
+Simulation/proposal keep source/provenance/manifest and explicit view/history
+phases; candidate original DNA unchanged, ABA focus and fallback GET protected.
+Proposal apply original applicability/difference/edit guards retained; only late
+success notice now owned. Auth single-flight/cookie issue remains separate.
+
+New tests/document-creation-owner-handlers.test.js:11 actual production-controller
+cases with real model transformations over an explicitly fake transport. Covers
+bulk captured records/background list, owned final-only focus, actor cancellation,
+archive verification/context, FASTA provenance, same-owner track reconciliation,
+proposal ABA/fallback GET/valid focus, copy/simulation, partial failure, causal
+preview retirement, proposal apply notice. Fake transport is NOT server/API proof.
+New native e2e/v4-document-creation-ownership.spec.js:4 real server/UI cases, both
+layouts bulk FASTA and explicit copy with held creation/copy request, newer B/modal,
+retained completed DNA/list visibility and original documents unchanged.
+Existing topbar and scientific/playback boundary cases migrated to named creator
+callbacks. Scientific test retains inspection and guide rejection assertions;
+publication assertion now verifies prepare(load+view)->owned finish->panel instead
+of the old unsafe accept-before-load order. No prior case was removed.
+Total authored delta now37 new Node cases and10 native cases, pending independent
+root execution. No runtime/browser/build/network/scientific jobs or commits by
+this agent. Root owns UI15 restore/conflict controllers and feature-context
+hardening separately; no edits to those owned sections in this phase.
+
+Source-review caveat sent root before final freeze: concurrent actor-matching list
+GETs can still return snapshots out of order. The scoped refresh currently gates
+actor but does not establish a canonical workspace-list epoch. No list merge or
+new epoch was added without root direction. Existing generic refreshList shares
+this issue; do not misstate the current actor guard as full list linearizability.
+
+Subsequent explicit root authorization resolves that scoped list caveat:
+ONE ephemeral workspaceListRequest ref identifies latest issued canonical list
+GET. fetchWorkspaceList is used by zero-argument refreshList (React focus events
+are ignored as arguments) and refreshDocumentList. Actor is checked before HTTP
+and after await/error; only latest request publishes or reports a current focus
+refresh error. Creation's post-final-record GET cannot be overwritten by an
+earlier snapshot. No extra workspace store, task registry or persisted epoch.
+Auth bootstrap still directly sets workspace lists and is explicitly outside
+this scoped fix until HIGH4 auth workflow is repaired.
+tests/workspace-list-owner-handlers.test.js adds3 actual helper cases: reverse
+completions/post-create snapshot, actor change before dispatch/error, zero-arg
+focus compatibility and owned rejection/reporting policy. Total authored delta
+now40 new Node cases and10 native cases; no execution by this agent.
+
+Explicit remaining issue agreed by root (not silently marked complete): repeated
+Create clicks can dispatch duplicate full creation workflows. Latest UI ownership
+is protected but duplicate documents can still be retained. A synchronous
+per-modal submission claim plus visible pending is planned separately. Auth
+requires a distinct cross-modal single-flight due server Set-Cookie side effects.

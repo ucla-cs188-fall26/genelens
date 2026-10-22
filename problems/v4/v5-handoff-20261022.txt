@@ -1,0 +1,35 @@
+V4 checkpoint and user-directed V5 handoff — 2026-10-22
+
+User directed: "ok lets just go straight to v5, just commit what you have".
+This supersedes waiting for V4 completion before creating V5. V4 is NOT complete.
+
+Last committed runtime: 0f73059b44fa8db7574ad564b91f1b7e3116876f.
+Latest unit verification: 2846 passed; build passed. These are not complete
+browser, performance, scientific or usability acceptance.
+
+Original browser session 46087 was interrupted at user request and returned
+exit 1. Capture: D:/BioLens-Verification-Archive/captures/full-0f73059-725-v1.
+Planned census: 725 cases, 187 files, 31 partitions. Last confirmed completed
+partitions: 1–19, totaling 429 passed and 6 failed. Partition 20 was live at
+interruption. Do not describe this capture as a completed or accepted full run.
+No resume, overwrite or unchanged reroll is authorized by this checkpoint.
+Post-interruption CIM check found no process matching the capture path or
+the last observed partition helper PID 29376 / its immediate children.
+This check does not replace a full independent process/trace audit.
+
+Retained failures requiring diagnosis: camera-pan timeout; gene-level drag
+highlight; main viewport height; locus sketch persistence; selection endpoint
+handles/sketch presentation; released-reference highlight Save/Cancel path.
+Part 09 also emitted RAF budget failures despite passing test assertions.
+The separate strict interaction latency gate remains failed.
+
+Other open gates carry forward: six prospective native browser cases outside
+the census; independent full trace audit; AF3 provider/live-job validation;
+qualified ancestry percentages and sufficient held-out population allocation;
+dataset rights/provenance; human usability pilot and physical device testing.
+No scientific qualification or external execution approval is implied.
+
+The V5 user-provided experience spec, companion menu audit, and DOCX will be
+committed on branch v5. Existing screenshots and tracked checkpoint changes
+are retained in the V4 checkpoint. Historical untracked experimental worktrees
+and proposals remain on disk, not bulk-staged into the product checkpoint.
