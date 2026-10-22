@@ -51,7 +51,7 @@ test('actual App adapter retains target, reconciles original ACK, and retires au
 for(const [strand,selectionMode] of ['+','-'].flatMap(strand=>['current','new-selection','new-strand','new-strand-aba','retire-source','retire-history','retire-actor','retire-workspace','unmount'].map(mode=>[strand,mode])))test(`${strand}: actual App block and actual editor retain pending undo until held original response becomes canonical${selectionMode==='current'?'':` (${selectionMode})`}`,async()=>{
  const savedFetch=globalThis.fetch,savedNavigator=Object.getOwnPropertyDescriptor(globalThis,'navigator');
  const calls=[],notices=[],issued=[],restoredTargets=[];let release,releaseInverse;const held=new Promise(resolve=>{release=resolve;}),heldInverse=new Promise(resolve=>{releaseInverse=resolve;});let env;
- const View=Function('env',`return function View({Editor,editorProps}){with(env){${declarations};return React.createElement(React.Fragment,null,React.createElement(Editor,{...editorProps,acknowledgedRevision:work.revision,acknowledgedEvents:work.events,state:work.state,onEdit:submitOriginal,onUndo:()=>retainedUndo.request(false),onRedo:()=>retainedUndo.request(true),registerUndoTargetProvider:retainedUndo.registerUndoTargetProvider}),React.createElement(UndoTargetRecovery,{recovery:retainedUndo.targetRecovery}));}}`);
+ const View=Function('env',`return function View({Editor,editorProps}){with(env){${declarations};return React.createElement(React.Fragment,null,React.createElement(Editor,{...editorProps,acknowledgedRevision:work.revision,acknowledgedEvents:work.events,state:work.state,onEdit:submitOriginal,onUndo:()=>retainedUndo.request(false),onRedo:()=>retainedUndo.request(true),undoStatus:retainedUndo.status,registerUndoTargetProvider:retainedUndo.registerUndoTargetProvider}),React.createElement(UndoTargetRecovery,{recovery:retainedUndo.targetRecovery}));}}`);
  let Bound;
  const wrap=(Editor,editorProps)=>{
   if(!env){
@@ -87,6 +87,7 @@ for(const [strand,selectionMode] of ['+','-'].flatMap(strand=>['current','new-se
    releaseInverse();await act(async()=>new Promise(resolve=>setImmediate(resolve)));await f.render({});
    assert.equal(calls.length,1);assert.deepEqual(calls[0].body.payload.targetOperationIds,[issued[0].options.operationId]);assert.equal(calls[0].body.payload.transactionId,issued[0].payload.transactionId);assert.equal(calls[0].body.payload.display.strand,strand);assert.equal(issued.length,1,'undo never manufactures another editor edit');assert.equal(recoveryJournal.list({workspaceId:env.work.id,userId:env.user.id}).length,0);
    assert.equal(env.work.state.sequence,f.dna,'the acknowledged original inverse restores the actual sequence');
+   assert.doesNotMatch(f.summary(),/Undo requested.*waiting for original edit acknowledgment/i,'editor must not keep announcing waiting after exact inverse acknowledgment');
    const restoreButton=()=>[...f.nodes].find(node=>node.tagName==='BUTTON'&&node.props.children==='Restore undo target');
    if(selectionMode!=='current'){
     assert.deepEqual(restoredTargets,[],'newer local selection/strand intent wins over late inverse ACK');
