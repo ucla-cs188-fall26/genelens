@@ -34,3 +34,11 @@ Root reviewed production0d08b92 and approved unchanged sentinel predicate via
 shared knownLocation; fixture adds only actual locationPreviewIssue binding.
 Pure issue tests add unknown/valid/invalid/case/commas/unsafe-integer/absent-
 metadata controls without changing existing sentinel assertions. Author UNRUN.
+
+Post-successor peer compatibility finding: the AND acceptance spelling in
+0d08b92 is NOT equivalent to negating the original invalid OR predicate when
+known chromosome size is undefined/NaN. Original end>size is false, while new
+end<=size is false. Root initial equivalence approval was too broad. Two new
+TESTONLY explicit-interval cases require original behavior and no fabricated
+bounds issue. Production remains unchanged for root to run this counterexample
+first. This is a source-contract edge, not an observed native metadata defect.

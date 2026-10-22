@@ -16,3 +16,10 @@ test('local coordinate issue shares preview sentinel and known bounds without gu
  assert.equal(locationPreviewIssue('chr11:0-10',[]),null,'missing current chromosome metadata must not invent bounds');assert.equal(locationPreview('chr11:0-10',[]),null);
  assert.deepEqual(locationPreview('CHR11:1,001-1,010',chromosomes).map(({chrom,start,end})=>({chrom,start,end})),[{chrom:'chr11',start:1000,end:1010}]);
 });
+for(const [label,size]of[['missing',undefined],['NaN',NaN]])test(`explicit local interval retains original predicate with ${label} known chromosome size`,()=>{
+ const metadata=[{name:'chr11',size}];
+ // Original rejection is end>size, not acceptance end<=size. These differ
+ // for undefined/NaN. Do not silently invent a new metadata admission policy.
+ assert.equal(locationPreviewIssue('chr11:1-10',metadata),null,'no invented known-bound error from a non-finite size');
+ assert.deepEqual(locationPreview('chr11:1-10',metadata).map(({chrom,start,end})=>({chrom,start,end})),[{chrom:'chr11',start:0,end:10}],'preserve original explicit-interval sentinel behavior');
+});
