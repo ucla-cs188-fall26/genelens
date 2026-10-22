@@ -1,0 +1,64 @@
+BioLens UI follow-through review v4.7
+22 October 2026 PDT | Evidence-backed interaction clarification
+
+Authority and scope
+Clarifies existing AUT07/AUT26 readable, inspectable conventional evidence
+and v4.1 inspection-versus-navigation ownership. All original v4/v3/v2,
+v4.1-v4.6 requirements, exact scientific meaning, numerical targets and open
+acceptance gates remain binding. This is not a new navigation mode or a
+relaxation of native latency, physical input, science or provider validation.
+
+Observed source defect
+SequenceTracks renders the exon-omission record list as a bounded220px
+overflowY:auto HTML list inside .track-scroll. Its native container wheel
+listener previously prevented default and zoomed the genomic view for every
+non-Shift wheel, including wheel originating on that overflowing record list.
+The user could not naturally scroll its records without navigating the genome.
+The existing two-record exon browser fixture could not expose list overflow.
+
+Retained regression evidence
+TEST-ONLY baseline a789dc460d53ad5a481e8023eb2a65b2b76e0d4b:
+actual SequenceTracks and child hooks mounted with a native EventTarget
+listener, controlled overflowing host dimensions and real descendant ancestry.
+Root execution:1PASS1FAIL,383.0873ms. The intended failure was native
+defaultPrevented true rather than false; outside-chart/Shift control passed.
+D:/BioLens-Verification-Archive/audits/corrected-density-and-exon-baselines-af3a5001518f4ceeb71d0536a293da98/wheel.log
+
+Fix52ffe33004c248a227587e3b1a3640a8121347b8 preserves the same two assertions.
+Additional test-only controls bffc06e27dd721c3d6cbc79c4350ba73d0b429d0 cover
+both list edges, nonoverflowing lists, unrelated lists and foreign ancestry.
+Root execution:4PASS,363.0502ms.
+D:/BioLens-Verification-Archive/audits/exon-wheel-fixed-32bbbc465b034d4ca16e0765e4fdb69b/test.log
+These mounted controls prove callback/default-ownership behavior, not browser
+scroll layout, physical devices, assistive technology or latency acceptance.
+
+Clarified behavior
+1. A vertically overflowing exon-omission HTML record list owns wheel input
+   originating within itself, including its descendant record buttons. Native
+   scrolling remains available; merely reading more records must not change
+   genomic center/span, camera, selection, scientific sources or working DNA.
+2. At either scroll edge the same input remains record-list scrolling intent,
+   not an implicit switch to genomic zoom. This does not require suppressing
+   normal browser scroll chaining or creating custom scrolling mechanics.
+3. Ownership is narrow: actual overflow, the exon disclosure ancestry and
+   containment in the current track container. Nonoverflowing, unrelated or
+   foreign lists do not gain an arbitrary exemption from existing chart zoom.
+   Outside this list, original wheel zoom and Shift behavior remain unchanged.
+4. No automatic framing, synthetic biological selection, scientific work,
+   record truncation, source mutation or new persistence event is introduced.
+   Existing keyboard inspection and explicit Ctrl/named framing stay available.
+
+Native verification still pending
+Frozen59ba0e986694c1cebfc83ce79eb9b51f72826f24 adds exactly two cases in
+e2e/v4-exon-overflow-scroll.spec.js, Studio and Immersive. Synthetic annotation
+fixtures use real application/server paths and actual bounded HTML lists.
+The proposed oracle observes a trusted native wheel after bubbling/default,
+actual positive scrollTop, unchanged exact camera/view/events/source records
+and no scientific writes. It does not inject scrolling or picks, change
+deadlines/retries, or replace the original exon inspection/framing cases.
+These cases are authored UNRUN; no browser acceptance is claimed here.
+
+Status
+Clarification proposal only, pending root promotion/review. The mounted defect
+and bounded repair are verified at their stated scope; native, human/device,
+performance and all unrelated release/scientific gates remain open.
