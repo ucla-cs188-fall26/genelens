@@ -1,0 +1,33 @@
+AF3 / atlas / detail original6 native verification --22October2026 PDT
+
+Runtime907f5adc2ecd4ed67d7de17591b797f2e69b3038, capture
+af3-atlas-detail6-907f5ad-v1/profileaf3-atlas-detail6-v1.
+Planc63c163aefa989eeb1d7463c5da12de9784edc5052e65f26397c1a3a7cc101fc.
+Actualfull725/187/selectedwhole3files6cases/sources2990/assets17. Root+peer
+actualmetadatareview/preflightEXIT0; all3explicitWAIT-ONLY/rootquiet throughout
+originalGO54355 TERMINAL1:2PASS4FAIL21193.087ms/retry,skip,flaky0.
+Ports0/environmentrestored. ReportSHA:
+c8fc44d6eaaa447f4272938b88e08af77ac0ede989a81e2e267598880f1019e0.
+Originalgo.log audits/recovery6-go-34624564bb6f4b4ea00151f66f2fabe8/.
+FinalauditorEXIT1 integrityPASS2990sources17assets/identities+singleattempts/
+alltraceCRCs/cleanuprecordedtrue; functional/launcherFALSE.
+Accountedread75691197bytes. audits/recovery6-final-
+0873823948754e888269465cfb004d4a/audit.json.
+All audits under D:/BioLens-Verification-Archive/.
+
+PASS bothAF3layouts: actualpanel failedconfigGET→nativeRetry heldpending→
+ready→deliberateclose/reopenfailed→Retry→missing, originalofflineinput/export,
+consentfalse/nojobdispatch, exactintentionalnavigationPOST/eventcorrelation
+and stateimmutability. Mockoperator declaration, not liveprovider/jobs/science.
+
+FAIL all4atlas/detail duringactualserver setup loadHTTP400, BEFOREpagegoto/
+scene/retrychecks: imported/SIMULATEDDNA mustusecustomsequenceidentity.
+The server sourceidentity guard worked. No productiongene-retrydefect proved.
+Root+independentpeer reviewed sharedmodel/browsing and actualerrorcontexts.
+Approved TESTONLY setup correction: realcustomSIMULATEDconstruct load followed
+by supportedserverbrowse event targetinghg38/chr1 anddeclaredview. Canonical
+customDNA/source/revision remainunchanged, separatebrowseLocation owns reference
+identity. Do not renamefakeDNAasUCSC or weakenloadguard. Detailnarrowbrowse
+referenceviewport reads must be explicitly accounted for, not silentlyignored.
+All originalretry/camera/sibling/science invariants retained with correct
+working-versus-browsing identity assertions; successor notrun yet.
