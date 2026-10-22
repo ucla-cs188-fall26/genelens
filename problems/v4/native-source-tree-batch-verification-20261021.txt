@@ -1,0 +1,33 @@
+Expected source inventory refactor -- root verification,21October2026 PDT
+
+Root source-reviewed cc7bf91, found positional directory assumption rejecting
+generic quiet launcher's public extension. Isolated822cb6a corrects explicit
+DIRECTORY_CLOSURE alongside CLOSURE; literal index/package/gate paths cannot
+admit children. Running historical publisher/preparation/GO closure untouched
+until original98658 terminal and holds released.
+
+Root read complete corrected production diff/tests/checkpoint. Initial freshD
+inventory tests4PASS1ERROR1.300s: mocked verify_source omitted original required
+fixture authority. Real temporary-Git differential fixture passed; launcher17
+PASS. Original failure retained, not a production regression or weakerpolicy.
+D:/BioLens-Verification-Archive/audits/native-tree-batch-pure-ce37a66e45894d89aa178907248c9683/
+Test-only successor250e075 explicitly supplies matching originalfixture pin;
+root5PASS.906s/launcher17PASS.073s, bothEXIT0:
+D:/BioLens-Verification-Archive/audits/native-tree-batch-authority-fixed-6a9bac2c7b5d4abea7548ce796ed200c/
+
+Independent source reviewer no blocker. Expected blobs now one bounded NUL Git
+ls-tree inventory; actual snapshot verification STILL explicit per-file
+hash-object --path=canonicalname plus rawSHA/safe paths. Original commit/baseline,
+measurement fixture/dirty/untracked/authority guards unchanged. No stdin-paths
+filter assumption or raw-only substitution. Parser rejects malformed/nonregular
+modes/duplicate/unsafe/out-of-closure/bounded entries, accepts spaces/Unicode and
+executable blobs. Existing Git subprocess capture semantics remain unchanged;
+this is not a new bounded-memory claim or measured speedup.
+
+Integrated througha7634a5 only AFTER original9ec diagnostic terminal. Actualroot
+integrated tests5+17+41+17=80PASS (inventory.895s, phase.074s, quiet.518s,
+publisher3.286s), allEXIT0:
+D:/BioLens-Verification-Archive/audits/native-tree-batch-integrated-79fa020257b14928b38f66b644d83dfe/
+Fresh D TEMP/TMP restored finally. No historical metadata/pins/evidence changed,
+no new capture/threshold/workload authority granted. Future plans must bind
+the new launcher hashes; prior results keep their original frozen tool source.

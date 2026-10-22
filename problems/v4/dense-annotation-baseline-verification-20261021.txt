@@ -1,0 +1,21 @@
+Dense annotation disclosure -- root original baseline,21October2026 PDT
+
+Existing AUT26 requires explicit dense-label counts, not invisible omissions.
+SceneAnnotations filters visible unresolved pin/text/locus-sketch records, then
+silently slices50; records are preserved but newly appended51st has no marker or
+count/inspection affordance. Bothlayouts share component. Not a new requirement.
+
+Isolated test-only98a2efb in problems/v4/dense-annotation-disclosure; production
+unchanged. Root read complete newtest and actualSceneAnnotations. Actual model
+creates51eligible pins plus hidden/resolved/offscreen/highlight controls; actual
+SceneAnnotations/Fiber/THREE/StableLine run with native HTML/portal adapter.
+Not browser/GPU/physical accessibility or observedoverlap certification.
+
+Root actual0PASS1FAIL1413.8675ms, exit1, no skip/cancel:
+D:/BioLens-Verification-Archive/audits/dense-annotation-baseline-d2b01283d4704dc0a64a01316d43f1a3/test.log
+Existing50labels and50sphere markers, untouchedstate/noauto-selection controls
+passed BEFORE intended missing total/rendered/omitted count oracle failed0!=1.
+Later selector/omittedrecordinspection assertions not reached; do not claim
+they independently reproduced. Fresh D TEMP/TMP restored finally.
+Fix assigned preserving50renderbudget and SAMEassertions. No runtimefix,
+sourceintegration/browseracceptance claim yet; no gratuitousV4.6spec needed.
