@@ -43,4 +43,16 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):self.admit(self.rows(),eof=False)
         with self.assertRaises(ValueError):contract.exact_json('{"x":1,"x":2}')
         with self.assertRaises(ValueError):contract.admit_socket_stream(b'x'*2097153,{'code':0,'signal':None},True)
+    def test_boolean_ids_counters_exit_and_nonfinite_or_malformed_tails_reject(self):
+        for field in ('socketId','requestId'):
+            rows=self.rows();rows[2][field]=True
+            with self.subTest(field=field),self.assertRaises(ValueError):self.admit(rows)
+        for field in ('records','droppedRecords','socketsObserved','requestsObserved','remainingSockets','remainingRequests'):
+            rows=self.rows();rows[-1][field]=False if rows[-1][field]==0 else True
+            with self.subTest(field=field),self.assertRaises(ValueError):self.admit(rows)
+        with self.assertRaises(ValueError):self.admit(self.rows(),exit={'code':False,'signal':None})
+        for raw in ('NaN','Infinity','-Infinity'):
+            with self.subTest(raw=raw),self.assertRaises(ValueError):contract.exact_json(raw)
+        for raw in (b'[biolens-socket',b'[biolens-socket-broken]\n',b'[biolens-socket-lifecycle]{\n'):
+            with self.subTest(raw=raw),self.assertRaises(ValueError):contract.admit_socket_stream(raw,{'code':0,'signal':None},True)
 if __name__=='__main__':unittest.main()

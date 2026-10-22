@@ -17,7 +17,8 @@ def exact_json(raw):
         for key,value in pairs:
             require(key not in result,'Duplicate JSON key');result[key]=value
         return result
-    return json.loads(raw,object_pairs_hook=unique)
+    def nonfinite(_):raise ValueError('Nonfinite JSON number')
+    return json.loads(raw,object_pairs_hook=unique,parse_constant=nonfinite)
 def hex64(value):return isinstance(value,str) and re.fullmatch('[0-9a-f]{64}',value) is not None
 def validate_plan(plan,base_plan,base_sha):
     keys={'schema','baseCapture','basePlanSha256','basePreparationSha256','runtimeCommit','captureName','diagnosticOnly','strictAcceptance','acceptance','serverSocketDiagnostic','originalDiagnostics','attempts','retries','fullCases','fullFiles','caseCounts','selected','toolPins','capacity'}
@@ -29,6 +30,7 @@ def validate_plan(plan,base_plan,base_sha):
     require(base_plan['settings']==SETTINGS,'Original settings changed')
     require(plan['runtimeCommit']==base_plan['runtimeCommit'] and re.fullmatch('[0-9a-f]{40}',plan['runtimeCommit'])is not None,'Runtime identity changed')
     require(plan['fullCases']==725 and type(plan['fullCases'])is int and plan['fullFiles']==187 and type(plan['fullFiles'])is int and plan['caseCounts']==COUNTS,'Typed census changed')
+    require(all(type(value)is int for value in plan['caseCounts'].values()),'Case counts must be integers')
     require(base_plan['fullCases']==725 and base_plan['fullFiles']==187 and base_plan['expectedDiscovery']=={'fullCases':725,'fullFiles':187,'selectedCases':6,'caseCounts':COUNTS},'Base census changed')
     require(len(base_plan['caseFiles'])==3 and set(base_plan['caseFiles'])=={'e2e/'+name for name in COUNTS},'Base whole files changed')
     require(plan['selected']==base_plan['selected'] and len(plan['selected'])==6,'Selected identities changed')
@@ -51,9 +53,12 @@ def capacity_admitted(capacity,free_bytes):
 
 def admit_socket_stream(raw,exit_record,eof):
     require(type(raw)is bytes and len(raw)<=2097152,'Socket stderr bound exceeded')
-    require(exit_record=={'code':0,'signal':None} and eof is True,'Actual graceful exit and EOF required')
+    require(type(exit_record)is dict and set(exit_record)=={'code','signal'} and type(exit_record['code'])is int and exit_record['code']==0 and exit_record['signal']is None and eof is True,'Actual graceful exit and EOF required')
     rows=[]
-    for line in raw.decode('utf-8',errors='strict').splitlines():
+    text=raw.decode('utf-8',errors='strict')
+    require(not text or text.endswith('\n'),'Unterminated stderr tail')
+    for line in text.splitlines():
+        require(not line.startswith('[biolens-socket') or line.startswith(PREFIX),'Malformed diagnostic prefix')
         if line.startswith(PREFIX):
             require(len(line.encode('utf-8'))<=4096,'Diagnostic line bound exceeded');rows.append(exact_json(line[len(PREFIX):]))
     require(1<=len(rows)<=2049,'Diagnostic record count invalid')
@@ -64,6 +69,7 @@ def admit_socket_stream(raw,exit_record,eof):
     require(set(summary)==summary_keys,'Summary fields changed')
     require(summary['captureComplete']is True and summary['accepted']is False and summary['deliveryConfirmed']is False and summary['enabled']is True,'Summary may not self-certify delivery')
     require(summary['overflow']is False and summary['sinkFailed']is False and summary['droppedRecords']==0 and summary['reasons']==[] and summary['remainingSockets']==0 and summary['remainingRequests']==0,'Incomplete socket capture')
+    require(all(type(summary[name])is int and summary[name]>=0 for name in ('records','droppedRecords','socketsObserved','requestsObserved','remainingSockets','remainingRequests')),'Invalid summary counter types')
     require(summary['finishReason']in ('server-close','process-exit','explicit-stop'),'Unknown finish reason')
     events=rows[:-1];require(type(summary['records'])is int and len(events)==summary['records']<=2048,'Event sequence count mismatch')
     sockets={};requests={};elapsed=0
@@ -78,12 +84,12 @@ def admit_socket_stream(raw,exit_record,eof):
         now=row['elapsedMs'];require(type(now)in(int,float) and elapsed<=now<1e12,'Nonmonotonic diagnostic clock');elapsed=now
         sid=row.get('socketId')
         if event=='socket-open':require(type(sid)is int and sid==len(sockets)+1<=256,'Socket identity changed');sockets[sid]=False
-        elif event!='server-error':require(sid in sockets and (not sockets[sid] or event.startswith(('request-','response-')) and event!='request-ingress'),'Event outside observed socket')
+        elif event!='server-error':require(type(sid)is int and sid in sockets and (not sockets[sid] or event.startswith(('request-','response-')) and event!='request-ingress'),'Event outside observed socket')
         if event=='socket-close':require(type(row['hadError'])is bool,'Invalid socket close');sockets[sid]=True
         if event=='request-ingress':
             rid=row['requestId'];require(type(rid)is int and rid==len(requests)+1<=1024 and row['method']in methods and row['routeClass']in routes,'Request identity/class changed');requests[rid]={'socket':sid,'request':False,'response':False}
         elif 'requestId'in row:
-            rid=row['requestId'];require(rid in requests and requests[rid]['socket']==sid,'Request owner changed')
+            rid=row['requestId'];require(type(rid)is int and rid in requests and requests[rid]['socket']==sid,'Request owner changed')
             if event=='request-close':require(not requests[rid]['request'] and type(row['complete'])is bool,'Duplicate request close');requests[rid]['request']=True
             if event=='response-close':require(not requests[rid]['response'] and type(row['finished'])is bool and type(row['writableFinished'])is bool,'Duplicate response close');requests[rid]['response']=True
         if 'code'in row:require(row['code']in codes,'Unqualified error code')
