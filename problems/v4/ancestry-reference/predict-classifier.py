@@ -4,6 +4,7 @@ import importlib.util
 import json
 import pathlib
 import sys
+import os
 
 
 def read_json(path,limit=4194304):
@@ -12,9 +13,11 @@ def read_json(path,limit=4194304):
     return json.loads(raw),hashlib.sha256(raw).hexdigest()
 
 
-def infer(directory,payload):
+def infer(directory,payload,stage=None):
+    if stage:stage('import-numeric-begin')
     spec=importlib.util.spec_from_file_location('predictor',pathlib.Path(__file__).with_name('numeric-predictor.py'))
     numeric=importlib.util.module_from_spec(spec);spec.loader.exec_module(numeric)
+    if stage:stage('import-numeric-end');stage('evidence-begin')
     manifest,_=read_json(directory/'model-manifest.json',65536)
     validation,validation_hash=read_json(directory/'validation.json')
     parity,parity_hash=read_json(directory/'numeric-parity.json')
@@ -27,15 +30,34 @@ def infer(directory,payload):
     # Verified flag is derived only from separately hashed successful evidence,
     # never accepted from scientific request JSON or patched into saved report.
     trusted={**validation,'numericRuntimeParityVerified':True}
+    if stage:
+        stage('evidence-end')
+        def traced(function,begin,end):
+            def call(*args,**kwargs):
+                stage(begin);value=function(*args,**kwargs);stage(end);return value
+            return call
+        numeric.load_numeric_model=traced(numeric.load_numeric_model,'array-load-begin','array-load-end')
+        numeric.raw_numeric_prediction=traced(numeric.raw_numeric_prediction,'predict-begin','predict-end')
     return numeric.predict(directory/'classifier.npz',trusted,payload.get('dosages'), 'GRCh37',markers)
 
 
 if __name__=='__main__':
     if len(sys.argv)!=2:raise SystemExit('Bundled model directory required')
+    stage=None
+    if os.environ.get('BIOLENS_CLASSIFIER_STAGE_DIAGNOSTIC')=='1':
+        try:
+            from classifier_stage_diagnostic import create_stage_diagnostic
+            stage=create_stage_diagnostic(True);stage('startup')
+        except Exception:stage=None
     try:
+        if stage:stage('stdin-begin')
         raw=sys.stdin.buffer.read(524289)
+        if stage:stage('stdin-end')
         if len(raw)>524288:raise ValueError('Inference input exceeds bound')
-        print(json.dumps(infer(pathlib.Path(sys.argv[1]).resolve(),json.loads(raw))))
+        result=infer(pathlib.Path(sys.argv[1]).resolve(),json.loads(raw),stage=stage)
+        if stage:stage('output-begin')
+        print(json.dumps(result))
+        if stage:stage('output-end')
     except Exception as error:
         print(str(error),file=sys.stderr)
         raise SystemExit(1)

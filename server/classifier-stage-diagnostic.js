@@ -1,0 +1,47 @@
+// Diagnostic protocol only; no scientific inputs/results or process authority.
+const PREFIX='BIOLENS_CLASSIFIER_STAGE ';
+const STAGES=['startup','stdin-begin','stdin-end','import-numeric-begin','import-numeric-end','evidence-begin','evidence-end','array-load-begin','array-load-end','predict-begin','predict-end','output-begin','output-end'];
+const RECORD=/^\{\s*"stage"\s*:\s*"([a-z-]+)"\s*,\s*"elapsedMs"\s*:\s*((?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*\}$/;
+
+export function createClassifierStageCapture(){
+ let pending='',mode='pending',stderr='',invalid=false,overflow=false,finished=false;
+ const records=[];
+ const ordinary=value=>{stderr=(stderr+value).slice(-2000);};
+ function record(value){
+  const match=RECORD.exec(value.slice(PREFIX.length)),elapsed=match?Number(match[2]):NaN;
+  if(invalid||!match||records.length>=13||match[1]!==STAGES[records.length]||!Number.isFinite(elapsed)||elapsed<0||records.length&&elapsed<records.at(-1).elapsedMs){invalid=true;return;}
+  records.push({stage:match[1],elapsedMs:elapsed});
+ }
+ function fragment(value,end){
+  if(mode==='ordinary')ordinary(value);
+  else if(mode==='pending'){
+   pending+=value;
+   if(pending.length>256){
+    if(pending.startsWith(PREFIX)){invalid=true;overflow=true;mode='discard';}
+    else {ordinary(pending);mode='ordinary';}
+    pending='';
+   }
+  }
+  if(!end)return;
+  if(mode==='pending'){if(pending.startsWith(PREFIX))record(pending);else ordinary(pending+'\n');}
+  else if(mode==='ordinary')ordinary('\n');
+  pending='';mode='pending';
+ }
+ function feed(chunk){
+  if(finished)return;
+  // Decode/process at most8192 supplied bytes/characters at once. A long
+  // diagnostic line is discarded, not copied into the ordinary stderr tail.
+  for(let offset=0;offset<chunk.length;offset+=8192){
+   const value=typeof chunk==='string'?chunk.slice(offset,offset+8192):chunk.subarray(offset,offset+8192).toString('utf8');
+   const parts=value.split('\n');for(let index=0;index<parts.length;index++)fragment(parts[index],index<parts.length-1);
+  }
+ }
+ function finish(){
+  if(finished)return;finished=true;
+  if(mode==='pending'&&pending.startsWith(PREFIX)){invalid=true;pending='';}
+  else if(mode==='pending')ordinary(pending);
+  pending='';
+ }
+ const status=()=>({records:records.map(value=>({...value})),last:invalid||!records.length?null:{...records.at(-1)},invalid,overflow,complete:!invalid&&records.length===13,stderr});
+ return Object.freeze({feed,finish,status});
+}
