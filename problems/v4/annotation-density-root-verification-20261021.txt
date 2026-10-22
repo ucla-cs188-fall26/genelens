@@ -65,6 +65,21 @@ report lifetime/slot tests and retain all original source/readOnly contracts.
 Late-ref attach measurement must be guarded and batched; avoid per-frame DOM
 reads, ref-remount loops or reading all unchanged intrinsic sizes on pan.
 Targeted source/fixture successors and native707/179 BOTHlayout proof pending.
+Corrected fixture verification (21 October, subsequent checkpoint)
+Test-only 13d92f8e5cca57dda0897e49065388ba17457148 fixes two setup
+assumptions without changing production or assertions: actual JSX aria-hidden
+is string "true" (old boolean-only predicate did not defer the portal), and
+the legacy dense fixture now declares real camera z30/fov45 for its inline
+disclosure assertions. Default z5 could legitimately require external fallback.
+Therefore earlier late-portal failures are NOT independent proof of that
+production path. Source concerns and retained original failures remain recorded.
+Root read both exact edits; independent reviewer confirmed their fidelity.
+Root immutable successor b52896b: SAME 39 tests PASS, 0 FAIL, no skips,
+cancellations or retries, 1508.0468 ms, actual exit 0. Fresh D temp restored.
+D:/BioLens-Verification-Archive/audits/annotation-density-corrected-fixtures-10e44de4390d42f9acf2882a5d1cc400/test.log
+This proves the mounted controlled-host scope only, not actual browser
+readability, full App layout feedback, human usability or native latency.
+
 Frozen successor review and focused verification (21 October, later checkpoint)
 Source 4563b54c1f5ebb252a1cbe9d4c7e47530fd67989; clarification HEAD
 be551932f086da0c5c7430cb46f4fceeb52386cd. Root read complete changed
