@@ -14,7 +14,8 @@ export default function GenomeContext({ state, view, data, level, overview, load
   const tracks = (data?.tracks || []).filter(track => state.overlays[track.kind] !== false && state.overlays[track.id] !== false);
   const genes = tracks.filter(track => track.kind === "genes").flatMap(track => track.features || [])
     .filter(feature => feature.start < maximum && feature.end > minimum);
-  const geneNames = [...new Set(genes.map(gene => gene.name || gene.label).filter(Boolean))].slice(0, 5);
+  const allGeneNames = [...new Set(genes.map(gene => gene.name || gene.label).filter(Boolean))];
+  const geneNames = allGeneNames.slice(0, 5);
   const project=state.genome==='custom';
   const workingSummary=workingGeneOverview?<><small>Working construct · {state.chrom} · {state.sequence.length?`absolute project coordinates ${(state.start+1).toLocaleString()}–${(state.start+state.sequence.length).toLocaleString()}`:`empty DNA at project origin ${state.start.toLocaleString()}`}</small><p>{workingGeneOverview.counts.mappedSources} mapped gene/transcript source records · {workingGeneOverview.counts.displayedFragments} of {workingGeneOverview.counts.totalFragments} exact fragments displayed{workingGeneOverview.truncated?' · partial observed evidence':''}</p><small>Observed source records are not deduplicated biological genes. Neutral regions do not establish absent genes or complete genome coverage.</small>{!workingGeneOverview.counts.totalFragments&&<small>No eligible displayed working gene annotation in the current evidence.</small>}{workingGeneOverview.warnings.map((warning,index)=><small key={index}>{warning}</small>)}</>:<small>Working gene evidence summary unavailable; no reference gene map is requested for custom DNA.</small>;
   return <details className="genome-context" open={embedded||undefined}>
@@ -45,6 +46,8 @@ export default function GenomeContext({ state, view, data, level, overview, load
         <strong>Reference chromosome atlas</strong><small>Length scaled to base pairs; not physical folding.</small><small>Choose a chromosome to see its gene map.</small>
       </> : <>
         <div className="context-gene-names"><i style={{ background: TRACK_COLORS.genes }} /> <strong>{geneNames.length ? geneNames.join(" · ") : "No named genes in loaded tracks"}</strong></div>
+        {allGeneNames.length>geneNames.length&&<small>{geneNames.length} of {allGeneNames.length} distinct loaded current-query gene names shown · {allGeneNames.length-geneNames.length} not shown. Names are not a biological gene census.</small>}
+        {tracks.length>6&&<small>6 of {tracks.length} enabled loaded tracks shown · {tracks.length-6} not shown. Open genome tracks to inspect all enabled tracks and their status.</small>}
         {tracks.slice(0, 6).map(track => {
           const features = (track.features || []).filter(feature => feature.start < maximum && feature.end > minimum);
           return <div className="context-track-row" key={track.id}>
