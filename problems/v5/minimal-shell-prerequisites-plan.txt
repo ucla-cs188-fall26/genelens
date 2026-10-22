@@ -33,6 +33,21 @@ No production changes in this checkpoint. UNRUN: root browser currently live,
 so author has not launched tests/build/server/discovery or competing runtime.
 Freeze this baseline before production; original assertions remain later.
 
+Stage1 source checkpoint: shared/workspace-surface-inventory.js carries the26
+actual family roots and declared input/persistence review scope, never an action
+predicate. problems/v5/build-workspace-control-inventory.mjs follows actual
+static imports/re-exports and literal dynamic imports through src/shared only;
+all App-host/nativeJSX interactive/spread templates are retained. Native and
+computed createElement factories, every custom component template, external
+imports, nonliteral imports and outside-frontend boundaries are explicit OPEN.
+No import/evaluation of UI components, source mutation, network or browser.
+Exact byte SHA/spans/handler/value/disabled expressions remain source evidence.
+Import reachability is not semantic family ownership or verified native output.
+Sourcefile768 / perfile16MiB / aggregate48MiB / CLIoutput32MiB caps fail closed,
+never return a censored-positive inventory. tests/workspace-surface-inventory
+asserts26families/actual roots, retained source+factory boundaries and original
+18optimizer/3research domains; stillUNRUN while root browser captures active.
+
 Next eventual menu/composition regression must preserve all current Studio
 routes and reasons, independent local arrangements, lens/dock/pinned state and
 background jobs. Three resting primary controls and <=5%actual rectangle union
