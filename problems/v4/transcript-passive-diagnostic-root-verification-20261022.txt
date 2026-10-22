@@ -1,0 +1,41 @@
+Transcript chooser passive diagnostic -- root verification22 October2026
+
+Runtime1171b1f8e28db568c1b3dc1d235992344b4ddc81, fresh frozen capture
+transcript-passive2-1171b1f-v1, profiletranscript-context2-v2.
+Planec4e5f54844813f285fc88b1d548ea30c02854ae1666b3475481ad044b899ee4.
+Prepare88804 terminal0/full713181/selected2/2944sources17assets/ports0/envrestored.
+Independent actualmetadata review no blocker; root preflightEXIT0:
+D:/BioLens-Verification-Archive/audits/transcript-passive-preflight-93e3e63337f34a6f8667f6ec365a0ea7/audit.json
+
+All3agents explicitWAIT-only, rootquiet through originalGO86832 terminal1.
+0PASS2FAIL71714.786ms,retry0/skipflaky0,same final613/24 vs357/616.8.
+Recorded cleanup ports0/environmentrestored; holds released after terminal.
+Root final auditEXIT1: integrityPASS2944/17/two singleattempts/alltraceCRCs/
+cleanuprecorded, functionalfalse/launcherfalse; expanded15657124bytes.
+D:/BioLens-Verification-Archive/audits/transcript-passive-final-b209681e0089486283985b8954941258/audit.json
+ReportSHAa8d1d756cc7127ca8261f3049cb090a8ab0db3ce959f628c2bf7d154b0a5c497.
+
+Root decoded both actual passive attachments; independent reviewer agrees:
+19rows/10events/oneDOMnode/drop0/errors[]/alltrusted in EACH layout.
+Ordinary and attemptedCtrl both start pointerdownctrlfalse, input128,
+changecapture128/bubbleplaceholder. AttemptedCtrl then Enterkeyupctrltrue,
+Controlkeyupfalse. NOkeydown reaches exactselect/documentcapture while popup
+open. Same observed node excludes remount in this interval, not all lifetimes.
+Root's initial node-inline decode command failed PowerShell quoting before
+reading; corrected read-only PowerShell decoder succeeded. No runtime rerun.
+
+Actual SceneOverflowChoice tracks initiating pointerdown/keydown modifiers;
+the popup consumed keydown and its change carries no Ctrl. Laterkeyup cannot
+retroactively qualify that ordinary initiation. This supports a test input
+correction, NOT a production intent/coordinate/scientific defect.
+Approved prospective helper: holdControl BEFORE exact picker click through
+nativeEnd+Enter, releasefinally; preserve all original oracles and passive
+assertions showing trusted true-modifier initiation. No forcedDOMinput/value,
+gesturehunt,deadline/retry/cap change. Native successor still must execute.
+
+Separate variant disclosure baseline, exact99d226ab34bad744a1989e6bc1d4b2a3d5a107b9:
+0PASS2FAIL316.8315ms, NodeEXIT1, sameHEADbeforeafter/freshDtemp/envrestored.
+D:/BioLens-Verification-Archive/audits/variant-change-mounted-baseline-2eaa9a1b36024aef8b26f97e93efe417/test.log
+Actual producer101changes/initial100rows pass; missing exact countdomains and
+Next control fail. No scientific resultcap change. Source+peer design review
+approved bounded local presentation paging/committedownership successor.
