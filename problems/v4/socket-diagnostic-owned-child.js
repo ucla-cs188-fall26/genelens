@@ -5,7 +5,12 @@ export function ownedChild(child,label,caps){
  const invalidate = reason => {
   if (!failure) {
    failure = Error(reason);
-   child.kill('SIGKILL');
+   try {
+    child.kill('SIGKILL');
+   } catch {
+    // Outer owned Job remains responsible; never throw from a data/IPC listener.
+    failure = Error(label + ' owned kill uncertain');
+   }
   }
  };
  for (const name of ['stdout', 'stderr']) child[name].on('data', raw => {
