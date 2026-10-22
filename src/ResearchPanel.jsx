@@ -139,7 +139,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
         if(activeTool.current.matches(JSON.stringify([workspaceId,kind])))onInspectRun?.(completed,r);
       }else settleStatus(completed);
       await onRecord("research", { kind, input: data, result: r,manifest:completed }, workspaceId);
-      if(ownsPresentation())await catalog.refresh();
+      if(ownsPresentation())void catalog.refresh();
     } catch (e) {
       const recovered=completed?{...completed,recordingError:e.message}:await reconcileAnalysisFailure({run:manifest,error:e,dispatched,action:'research',readRun:id=>api(`/workspaces/${workspaceId}/computation-runs/${id}`)});
       if(ownsPresentation())setRunManifest(recovered);else settleStatus(recovered);
