@@ -1,0 +1,55 @@
+Dynamic exact verified JASPAR row — TESTONLY design checkpoint
+
+Actual gap: JasparCollection checkbox rows (40/page) have no exact settings
+destination; static registry offers query/page/reset/retry only. Original V5
+dynamic exact-control parity applies; no new scientific feature/spec version.
+
+Proposed immutable destination ID:
+settings.jaspar.profile:<actual verified library SHA256>:<actual matrix ID>
+Neither display name, filtered index, selected-array index nor claimed version
+is authority. Same-name records retain separate IDs; resolve against current
+actual verified controller.library and its exact checksum on every admission.
+
+Read-only interface proposal, subject to root review before product:
+The actual verified collection publishes one opaque-token current-catalog claim
+to an App-owned presentation channel. Claim contains the existing immutable
+library reference and a committed-current callback, not a copied library/store.
+Release only clears its own token. App current command context exposes that
+claim as profileSettingsCatalog; registry derives descriptors from it only while
+the claim AND existing actor/workspace/source/layout/command owner are current.
+No controller/library loading, retry or selection occurs merely to search.
+Pending/failed/unmounted claims cannot impersonate verified rows. Dispatch uses
+the same guarded open-settings intent; there is no per-profile science handler.
+Exact dynamic prefix and decoded SHA/ID validated against current claim; never
+accept a supplied arbitrary JSON key or arbitrary destination callback.
+
+Arrival target is a request-scoped presentation window over the SAME list and
+SAME checkbox handler. Preserve the user's query string and original page draft;
+do NOT setQuery('') or overwrite their page to hunt a row. An explicit temporary
+requested matrix window may ignore the filter with a truthful visible qualifier,
+then restore the original filtered window on request retirement. No second
+checkbox/library/scientific state; no hidden duplicated matching row.
+Details reveal is idempotent and non-consuming, exact field readiness gates focus.
+Existing unsupported-width/100-model/window/batch/checksum/scientific guards stay.
+
+Baseline uses actual shipped 1019-profile verified producer and actual mounted
+JasparCollection/controller prop, real settings context; native output controlled.
+Controls verify nonmatching query draft retained, selection and library unchanged,
+then assert missing exact target. Equal-name actual records test identity. No
+network/model/server/browser/build/discovery or performance claim.
+The context property is a proposed interface; current code intentionally ignores
+it. Product requires new dynamic-authority review, not a hidden test-only seam.
+
+Next controls after approved design: pending/failed/revoked checksum/current
+source/actor/layout ABA/unmount claim retirement, single current row with original
+selected/unsupported/limit permissions, page/query restoration, changed-result
+membership rejection, explicit checkbox toggles exactly once only after arrival.
+
+Baseline execution qualification
+Initial attempt0 pass/2 fail347.8756ms: registry missing-row red reached; mounted
+case stopped at fixture native span output in the real SettingsControl disabled
+reason before its target oracle. Corrected only actual helper native output
+adaptation, retaining real scientific/settings context identities. Successor
+0 pass/2 fail345.0185ms: missing registry target MA0795.1 and missing actual
+checkbox after nonmatching query preservation/selection/library preconditions.
+No product edits. Later checkbox-type/checked assertions are not yet reached.
