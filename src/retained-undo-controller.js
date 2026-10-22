@@ -7,6 +7,7 @@ import {prepareRetainedUndo,sameUndoRequest,undoSource,UNDO_INTENT_SCHEMA} from 
 export function createRetainedUndoController({readCanonical,journal,sendUndo,sendOperation,accept=()=>{},onState=()=>{},makeId=()=>crypto.randomUUID()}){
  const origin=readCanonical();let disposed=false,provider=null;
  const presses=new Map();
+ function releaseCompletedPresses(value){const live=new Set(journal.list(value).map(entry=>entry.request.id));for(const id of presses.keys())if(!live.has(id))presses.delete(id);}
  function current(){
   const value=readCanonical();
   return !disposed&&origin&&value&&value.owner===origin.owner&&value.workspaceId===origin.workspaceId&&value.userId===origin.userId&&value.isLive===true&&value.canEdit===true?value:null;
@@ -19,6 +20,7 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
  function request(redo=false){
   const value=current();if(!value)return {status:'unavailable',message:'Return to the original editable live workspace.'};
   try{
+   releaseCompletedPresses(value);
    let evidence=!redo?provider?.read({closeTransaction:true}):null;
    if(!evidence){
     if(value.hasPendingDraft||journal.list(value).some(entry=>entry.request.type==='edit'))throw Error('The original pending edit target must be recovered before undo can be captured.');
@@ -64,8 +66,9 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
    if(!current())throw Error('Original workspace owner retired.');
    const response=await sendOperation(request);if(current())await accept(response);return response;
   }});
+  releaseCompletedPresses(value);
   const count=result.entry?(presses.get(result.entry.request.id)||1):undefined;
   return publish({...result,...(count?{count}:{}),message:result.status==='waiting-intent'?`Undo requested${count>1?` (${count} presses coalesced)`:''}; waiting for reconciliation. ${result.reason||''}`:result.status==='saved'?(hadIntent?'Undo and retained operations acknowledged.':undefined):'Original requests remain retained until reconciliation.'});
  }
- return {request,reconcile,registerUndoTargetProvider,dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},dispose(){disposed=true;provider=null;}};
+ return {request,reconcile,registerUndoTargetProvider,dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},dispose(){disposed=true;provider=null;presses.clear();}};
 }
