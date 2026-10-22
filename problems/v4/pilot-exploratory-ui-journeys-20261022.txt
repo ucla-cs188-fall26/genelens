@@ -1,0 +1,154 @@
+Prospective exploratory UI journeys -- NOT VALIDATED / NOT PARTICIPANT EVIDENCE
+22 October 2026 | standalone engineering/facilitator proposal
+Source-review checkpoint d3f6550. No execution, recruitment, participant
+responses, ratings, installed fixtures or successful outcomes are claimed.
+
+Authority and separation
+Original specs/v4/biolens-automation-and-layout-spec-v4.txt section12.3 and
+problems/v4/usability-pilot-protocol.txt govern the core pilot. This document
+does NOT change those files, usability-pilot-kit-20261018.txt, preregistration,
+T01--T08, the core denominator, assistance policy or original targets:
+>=8 users spanning new and experienced users; >=90% unaided core completion;
+zero wrong-locus/strand commits; zero lost drafts; median ease >=5/7.
+No new specification version, numerical acceptance gate or broader claim.
+
+These four journeys are OPTIONAL, SEPARATE exploratory sessions. Do not append
+them to completed core sessions, retroactively grade core tasks with their
+observations, or pool exploratory outcomes/ratings into the core numerator,
+denominator or median. Freeze a separate exploratory plan before invitation:
+which journeys, build, fixtures, layouts/experience groups, order, time/stop
+policy, consent, accessibility accommodations and observation handling. Any
+later change is a new explicitly identified exploratory plan, not score repair.
+Record potential learning/carryover if a person attends both kinds of session;
+do not secretly rehearse core tasks through exploratory sessions first.
+
+Shared prerequisites (engineer/facilitator only; not participant task wording)
+Use disposable accounts/projects and explicit SIMULATED DNA. Never use personal
+genomes, clinical work, credentials, paid jobs or external scientific submission.
+Verify every chosen journey in BOTH layouts on the exact frozen build before
+inviting people. Record source/assets/fixture hashes, server and browser/OS/GPU,
+viewport/DPR/input, accessibility/reduced-motion, cache/network configuration,
+expected account/project/revision/source domain/strand and permitted mutations.
+Existing generated PILOT_A/B files or authored browser tests are not proof of an
+installed, reachable or passing session fixture. Mark unavailable journeys NOT
+EXECUTABLE, retain why, and do not substitute an unannounced synthetic result.
+Measured-evidence core tasks still need their own declared public measurement
+source/license/sample/units/true-zero-versus-missing/reference preflight.
+
+Give ONLY the neutral task card to participants. Keep private observer oracles
+below separate; never display control paths or expected answers as task hints.
+Built-in tutorial/help may be used under a prospectively declared policy; record
+its use and any facilitator assistance verbatim. No click-by-click coaching.
+
+E01 -- Correct a location and interpret a search outcome
+Participant card:
+  Find the supplied interval using the location written on your task sheet.
+  If it cannot be located as written, explain what the application tells you
+  and correct it using the supplied chromosome information. For the second
+  supplied name, explain what the search outcome does and does not establish.
+Required preflight:
+  A known chromosome with verified current assembly/length and deliberately
+  invalid displayed interval; a privately specified valid correction. A named
+  query with controlled successful-empty response, plus a separately declared
+  transport-failure episode and explicit recovery. Never hide failure as empty.
+Private observer oracles:
+  Invalid coordinates identify exact query/assembly and valid displayed bounds
+  when genuinely known; no navigation/DNA action occurs on rejection. Correction
+  preserves 1-based-inclusive versus canonical half-open meaning. Successful
+  empty is not biological absence; transport failure is not zero matches. The
+  recovery repeats only the search read. Record whether participant identifies
+  working DNA versus browsed context and chooses the intended explicit target.
+Stop/retain:
+  Stop before a wrong-locus/strand edit, source substitution or unexplained
+  navigation; retain incident and state. Abort the simulated outage if unrelated
+  services/projects are affected. No injected DOM input/event/state substitutes.
+
+E02 -- Keep a completed result while its publication catalog is unavailable
+Participant card:
+  Inspect and retain a portable copy of the supplied completed result. During
+  the announced publication-list interruption, determine what is still usable
+  and recover the unavailable list without starting another analysis. Explain
+  which material describes the result and which describes published examples.
+Required preflight:
+  Completed immutable SIMULATED local result with exact run ID/input/output;
+  supported real recording/export path and separately controllable catalog GET.
+  Preflight pending, failed and recovered catalog states without a live provider
+  or solver run. Freeze its declared synthetic publication/version qualifications.
+Private observer oracles:
+  Result, input snapshot and run ID remain unchanged; export uses that immutable
+  object. Completed work is not labelled computing merely because an auxiliary
+  GET is pending. Recovery requests only current publication metadata, not a new
+  scientific run, consent grant or job restart. Published synthetic examples
+  are not patient evidence/current-engine validation or the historical run's
+  captured catalog. Observe local status/recovery discoverability, not just clicks.
+Stop/retain:
+  Stop before an unintended scientific submission, transmission, policy grant or
+  result overwrite. Preserve any failed export/read evidence; never recreate a
+  result to conceal a failure. No provider/scientific accuracy claim from fixture.
+
+E03 -- Inspect a dense annotation collection without moving its target
+Participant card:
+  Explain how many saved records are relevant to the supplied interval and
+  which parts of that collection are currently shown. Find the assigned record
+  and inspect its exact identity and boundaries without changing the view.
+  Then deliberately frame the second assigned record and explain the difference.
+Required preflight:
+  Declared dense eligible records with independently fixed IDs/coordinates,
+  separate project-wide/distant records and truthful marker/caption/collapsed
+  counts. Verify usable ordinary inspection and explicit framing in both layouts.
+  Separately preflight a real small viewport requiring conventional fallback;
+  do not force CSS obstacles or pretend that every dense viewport needs fallback.
+Private observer oracles:
+  Distinguish eligible locus records, markers, visible captions, collapsed
+  captions and all project records; counts are not camera-wide gene censuses.
+  All original eligible identities remain accessible, even when labels collapse.
+  Ordinary inspection does not zoom or alter DNA/annotation ownership; deliberate
+  framing uses the exact assigned source/strand/interval via an applicable named
+  Focus or genuine held-modifier gesture. No hidden-label target hunting.
+Stop/retain:
+  Stop on wrong identity/domain/strand, accidental mutation or inaccessible
+  records. Record crowding, occlusion and fallback comprehension independently
+  of whether a menu opens; do not infer readability from a passing count alone.
+
+E04 -- Understand a paged named FASTA source before creating documents
+Participant card:
+  Review the supplied multi-record source and explain which documents importing
+  it will create. Find the final named record and its description. Import once,
+  then verify that the intended separate documents were created while the
+  original construct remains unchanged.
+Required preflight:
+  Exactly 51 explicit SIMULATED records with frozen IDs/descriptions/original
+  ordinals/sequences/lengths, supported FASTA parser and separate-document import.
+  Verify first50/last1 pages, original complete input and import from page2.
+  Preflight actual server creation/recording and disposable cleanup/storage
+  capacity. Do not change parser caps or fabricate descriptions in saved schema.
+Private observer oracles:
+  Preview pagination is NOT selective import. All51 records create distinct
+  documents once, in source order, with original DNA and declared custom source;
+  no implicit concatenation or loss of off-page records. Original document is
+  unchanged. Descriptions are preimport comprehension only unless a separately
+  verified durable schema actually retains them; never promise unsupported
+  description persistence or infer genomic mapping from a FASTA record name.
+Stop/retain:
+  Stop on unintended overwrite/concatenation, unexpected submission, capacity
+  failure or uncertain partial creation. Preserve actual created IDs/receipts;
+  do not blindly repeat import after an uncertain outcome or delete originals.
+
+Observation/reporting (blank procedure, not results)
+Use anonymous IDs; retain consent/contact material under the human owner's
+approved external policy, not this repository. Record journey/build/layout,
+fixture readiness, expected/actual endpoint, explanation verbatim, help used,
+assistance, elapsed time, optional ease rating, critical incidents and stopping
+reason. Report NOT EXECUTABLE/NOT ATTEMPTED/INCOMPLETE explicitly, not as success.
+Keep failures and missingness, no invented participant counts or ratings.
+Describe findings qualitatively with observed denominators; no unapproved
+exploratory pass percentage. Product changes require fresh verified build and
+separate identified observations, not pooled before/after scores.
+
+Evidence boundary
+This proposal maps existing AUT02/06/07/08/24/26/27 and v4.6/v4.11/v4.12
+principles to optional first-use questions. It is not new requirement scope.
+Related authored source/native candidates and earlier mounted receipts support
+engineering hypotheses only. Full browser, strict latency, ancestry independent
+TEST/rights, live providers, physical devices/AT and the original human pilot
+remain separately open. No execution or acceptance is established here.
