@@ -27,6 +27,7 @@ test('actual reference viewport reuses a compatible100kb tile for contained clos
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await render({});await flush();const initialDNA=requests.filter(url=>url.searchParams.get('tracks')==='false');assert.equal(initialDNA.length,1);assert.equal(Number(initialDNA[0].searchParams.get('end'))-Number(initialDNA[0].searchParams.get('start')),100000);
   for(const next of [{center:50000,span:72},{center:50025,span:36},{center:49975,span:140}]){await render({view:next});await flush();}
+  assert.equal(initialDNA[0].searchParams.get('purpose'),'visible-sequence','actual viewport transport carries bounded demand class');
   assert.equal(requests.filter(url=>url.searchParams.get('tracks')==='false').length,1,'contained views need zero new visible DNA requests');assert.deepEqual(errors,[]);assert.ok(streams.at(-1).sequence.includes('N'));assert.deepEqual(source,{genome:'hg38',chrom:'chr1',start:0,end:4,sequence:'ACGT'});assert.deepEqual(view,{center:50000,span:100000});
  }finally{if(root)await act(async()=>root.unmount());globalThis.fetch=previous.fetch;globalThis.setTimeout=previous.setTimeout;globalThis.clearTimeout=previous.clearTimeout;if(previous.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous.act;}
 });
