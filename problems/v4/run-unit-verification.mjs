@@ -23,9 +23,11 @@ async function noReparseAncestors(target){
   if(path.dirname(current)===current)break;
  }
 }
-async function launchNode(command,args,{cwd,env,log}){
- const child=spawn(command,args,{cwd,env,windowsHide:true,shell:false,stdio:['ignore',log.fd,log.fd]});
- return await new Promise((resolve,reject)=>{child.once('error',reject);child.once('close',(exitCode,signal)=>resolve({exitCode,signal}));});
+export async function launchNode(command,args,{cwd,env,log},spawnChild=spawn){
+ const child=spawnChild(command,args,{cwd,env,windowsHide:true,shell:false,stdio:['ignore',log.fd,log.fd]});
+ // A spawn error precedes close. Keep the log descriptor held until close,
+ // rather than publishing/closing while the child's stdio is still settling.
+ return await new Promise((resolve,reject)=>{let failure;child.once('error',error=>{failure??=error;});child.once('close',(exitCode,signal)=>failure?reject(failure):resolve({exitCode,signal}));});
 }
 // Non-CLI overrides are synthetic test seams only: they neither establish root
 // authority nor certify an executable's contents. CLI always uses fixed D root.
@@ -39,12 +41,14 @@ export async function runUnitVerification({repository,pythonExecutable,output},{
  await noReparseAncestors(destination);await mkdir(destination); // Exclusive; existing output is never reused.
  const temp=path.join(destination,'temp');await mkdir(temp);
  const logPath=path.join(destination,'test.log'),log=await open(logPath,'wx'),before=Object.fromEntries(ENV_KEYS.map(key=>[key,process.env[key]??null]));
- const receipt={schema:'biolens-explicit-python-unit-verification/1',acceptanceEligible:false,repository:repo,startedAt,python:{path:python,bytes:selectedPython.size,selection:'explicit BIOLENS_PYTHON; interpreter not executed or version-certified by launcher'},node:{path:process.execPath,version:process.version,sha256:sha(nodeBytes)},command:{executable:process.execPath,args:[...UNIT_COMMAND],npmScript:'node --test tests/*.test.js'},packageSha256:sha(packageBytes),log:logPath,temp,callerEnvironment:before,exitCode:null,signal:null,passed:false};
+ const receipt={schema:'biolens-explicit-python-unit-verification/1',acceptanceEligible:false,repository:repo,startedAt,python:{path:python,bytes:selectedPython.size,selection:'explicit BIOLENS_PYTHON; interpreter not executed or version-certified by launcher'},node:{path:process.execPath,version:process.version,sha256:sha(nodeBytes)},command:{executable:process.execPath,args:[...UNIT_COMMAND],npmScript:'node --test tests/*.test.js'},packageSha256:sha(packageBytes),sourceIdentityScope:'Package manifest only; repository commit and full source tree require independent caller verification.',log:logPath,temp,callerEnvironment:before,exitCode:null,signal:null,passed:false};
  let primary;
  try{Object.assign(receipt,await withUnitEnvironment(python,temp,()=>launch(process.execPath,[...UNIT_COMMAND],{cwd:repo,env:{...process.env},log})));receipt.passed=receipt.exitCode===0&&receipt.signal===null;}
  catch(error){primary=error;receipt.error=String(error?.message||error).slice(0,2048);}
  finally{
   try{await log.close();}catch(error){if(!primary)primary=error;}receipt.finishedAt=new Date().toISOString();receipt.environmentRestored=ENV_KEYS.every(key=>(process.env[key]??null)===before[key]);
+  if(primary){receipt.error=String(primary?.message||primary).slice(0,2048);receipt.passed=false;}
+  if(!receipt.environmentRestored)receipt.passed=false;
   try{await writeFile(path.join(destination,'result.json'),JSON.stringify(receipt,null,2),{flag:'wx'});}catch(error){if(!primary)primary=error;}
  }
  if(primary)throw primary;

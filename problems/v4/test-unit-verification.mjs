@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import os from 'node:os';
+import {EventEmitter} from 'node:events';
 import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
-import {runUnitVerification,requireFullUnitScript,UNIT_COMMAND} from './run-unit-verification.mjs';
+import {runUnitVerification,requireFullUnitScript,UNIT_COMMAND,launchNode} from './run-unit-verification.mjs';
 
 async function fixture(run){
  const root=await mkdtemp(path.join(os.tmpdir(),'explicit-python-unit-fixture-')),repo=path.join(root,'repo'),archive=path.join(root,'archive'),python=path.join(root,'controlled-python.exe');
@@ -30,5 +31,20 @@ test('failed exit and launch error retain evidence and restore caller environmen
   const before={...process.env};let calls=0;const original=Error('controlled launch failure');
   await assert.rejects(runUnitVerification({repository:f.repo,pythonExecutable:f.python,output:f.output},{archiveRoot:f.archive,launch:async()=>{calls++;if(failure==='throw')throw original;return {exitCode:7,signal:null};}}),failure==='throw'?error=>error===original:/verification failed/);
   assert.equal(calls,1);assert.deepEqual({...process.env},before);const receipt=JSON.parse(await readFile(path.join(f.output,'result.json'),'utf8'));assert.equal(receipt.passed,false);assert.equal(receipt.environmentRestored,true);assert.equal(receipt.exitCode,failure==='exit'?7:null);
+ });
+});
+test('spawn error is retained but does not settle before child close',async()=>{
+ const child=new EventEmitter(),original=Error('controlled spawn error');let settled=false;
+ const promise=launchNode('controlled-node',['--test','tests/*.test.js'],{cwd:'controlled',env:{},log:{fd:123}},(command,args,options)=>{assert.equal(command,'controlled-node');assert.deepEqual(args,UNIT_COMMAND);assert.equal(options.windowsHide,true);assert.equal(options.shell,false);return child;});
+ const observed=promise.then(()=>{settled=true;},error=>{settled=true;assert.equal(error,original);});
+ child.emit('error',original);await Promise.resolve();assert.equal(settled,false);child.emit('close',-1,null);await observed;assert.equal(settled,true);
+});
+test('log close failure cannot leave passed receipt and cannot mask earlier launch error',async()=>{
+ for(const launchFails of [false,true])await fixture(async f=>{
+  const before={...process.env},closeError=Error('controlled log close failure'),launchError=Error('controlled primary launch error');
+  await assert.rejects(runUnitVerification({repository:f.repo,pythonExecutable:f.python,output:f.output},{archiveRoot:f.archive,launch:async(executable,args,{log})=>{
+   const close=log.close.bind(log);log.close=async()=>{await close();throw closeError;};if(launchFails)throw launchError;return {exitCode:0,signal:null};
+  }}),error=>error===(launchFails?launchError:closeError));
+  const receipt=JSON.parse(await readFile(path.join(f.output,'result.json'),'utf8'));assert.equal(receipt.passed,false);assert.equal(receipt.error,(launchFails?launchError:closeError).message);assert.equal(receipt.environmentRestored,true);assert.deepEqual({...process.env},before);
  });
 });
