@@ -1,0 +1,34 @@
+Corrected browse recovery6 / JASPAR baseline --22October2026 PDT
+
+Runtime88061f3ba5f1a47e8fd2f476896f1180a8d53656/capture
+af3-atlas-detail6-88061f3-v1/profileaf3-atlas-detail6-v1.
+Plane336211c9a936d8ecde70c857dccc42342bb4894ef44f9cbf9441458413b89c0.
+Actualfull725/187/selected6whole3files/sources2995/assets17. Root+peer
+actualmetadatareview/preflight0/all3WAIT-ONLY/rootquiet. OriginalGO90435
+TERMINAL1:4PASS2FAIL27720.529ms,retry/skip/flaky0,ports0/envrestored.
+ReportSHAf479043c2adc555965d8515cad8b7a7a4110449e5978ceb5199879d1dd596ce8.
+Originalgo.log audits/browse-recovery6-go-feaacc7448b9449ab0c4d59844d95c29/.
+FinalauditEXIT1 integrityPASS2995sources17assets/identities+singleattempts/
+alltraceCRCs/cleanuprecordedtrue; functional/launcherFALSE, read87669032bytes.
+audits/browse-recovery6-final-dea30b30c07841418e922781a87cbff6/audit.json.
+
+PASS: AF3bothlayouts andatlasbothlayouts. Atlas actualnativeEnter targeted
+failedchr1 retry preservesreadychr2/exact3GET/camera/fullworkingcustomDNA+
+referencebrowseLocation/state/events/noPOST. Not full725/biological/humanproof.
+FAIL detailbothlayouts beforefirstpose/retry: fixtureallowsviewporttilesonly
+and rejects legitimate motifhaloGET[669,768), derivedactualAutomaticAnalysis
+width99 around loadedtile[768,1280), tracksfalse. Root+peer boundedactual
+errorcontexts/attachments/source confirm omittedreadboundary, not productretry
+failure. Approved TESTONLY exacthaloledger correction, nodefaultmotifdisable,
+arbitraryregionallowlist or source/policy/oracle weakening. Native successoropen.
+
+JASPAR originala8 baseline0PASS3FAIL351.736ms was setupduplicatepresetbinding,
+NOTproductred. TESTONLYb59 removesduplicate whilepreservingactualpreset/hook.
+Correctedactualb59 baseline1PASS2FAIL838.04ms, sameHEADbeforeafter/freshD/
+restored/nooverlap. Intendedfailedcatalog shows0records/0windows andlacksRetry;
+leavingJASPARretiredfailure positivecontrolPASS. audits/jaspar-recovery-baseline-
+5a5d354b08174a82a6857d8d25c783f9/ and jaspar-corrected-baseline-
+84c10d9589c948aaba95014b8a0d878d/test.log retained. Approvedcoordinatedchooser/
+execution singleverifiedcatalogauthority retry+unknownstate; actualgzip/SHA/
+count/parser/selection/scientificlimits unchanged. Production successorpending.
+All audit paths under D:/BioLens-Verification-Archive/.
