@@ -34,7 +34,18 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
-Newest UI implementation40d0592: deliberate same-source catalog reload works;
+Newest integrated UI checkpoint cf71754: dense saved-annotation disclosure
+preserves the50-label scene budget while exposing51/50/1 counts and access to
+the omitted original record; canonical/legacy boundary coordinates and explicit
+Ctrl-only framing have focused mounted coverage. Stable evidence-panel ref
+avoids same-input ref reattachment; this is not measured latency acceptance.
+Corrected normal full2643PASS0FAIL/defaultbuildEXIT0 (35.24s), with original
+three fixture-import failures retained. See dense-browser-readiness-20261021.txt
+and evidence-lane-ref-root-verification-20261021.txt. Selected dense native2
+preparation is in flight; no native outcome or full703-suite pass is established.
+All scientific, human and numerical performance gates remain separate/open.
+
+Prior UI implementation40d0592: deliberate same-source catalog reload works;
 committed source/owner lifetime guards late catalog/schema completion. Original
 corrected baseline1PASS3FAIL, fixed4PASS, normal full2639PASS/defaultbuildEXIT0.
 V4.5 clarifies existing AUT04/06, not automatic retries or relaxed gates. See
