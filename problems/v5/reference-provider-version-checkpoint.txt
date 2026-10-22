@@ -1,0 +1,11 @@
+Verified provider-version propagation
+Actual branded pinned viewport→automaticSource regression5c31e1e:3pass/1fail,
+226.3774ms, scientific sourceVersion null vs verified v1 after earlier context
+version rejection assertions passed. Store snapshot now exposes sourceVersion
+only if all covered slices supply one consistent verified original version.
+Unknown/mixed-unverified stays null, not requested-version inference. Region
+copies this evidence; branded scientific source derives from immutable private
+snapshot rather than trusting a mutable ordinary spread's sourceVersion field.
+Actual unknown-version positive remains null even if caller spreads invented
+sourceVersion over header. No provider guarantee/biological validation inferred.
+No source pins/full/build/browser/server; root review required before integration.
