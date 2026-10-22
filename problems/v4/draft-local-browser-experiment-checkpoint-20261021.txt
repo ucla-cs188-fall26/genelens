@@ -47,6 +47,23 @@ the full-suite failure is unresolved. A source-only explicit-runtime launcher
 is being authored separately to remove selection ambiguity without downloads,
 retries, altered deadlines or filtering the full test workload.
 
+Actual current runtime-selection-only Node probe (no Python spawned) exit0:
+D:/BioLens-Verification-Archive/audits/draft-runtime-selection-stdin-5ec407d74aca47a28dc05ff844120a93/selection.log
+Reports overridePresent:false, runtime:{exe:py,args:[-3.13]} in the candidate.
+This confirms current selection, still not the historical timeout cause.
+Original -e quoting failed before module execution with SyntaxError and remains:
+D:/BioLens-Verification-Archive/audits/draft-runtime-selection-cdd03eb5afac4a44a60c498be108f486/selection.log
+Corrected diagnostic supplies the same source over stdin; no workload rerun.
+
+Independent source review identified a separate owned-process lifecycle issue:
+classifier stop awaits stopPython, whose contract observes taskkill completion,
+not the child's exit. Existing stopOwnedPythonAndWait observes exit but has no
+deadline, so using it directly would create an unbounded cleanup wait. A separate
+bounded singleton-child barrier and deterministic tests are being authored.
+Preserve the original30s inference watchdog; cleanup uncertainty must be explicit,
+not described as confirmed termination. This issue does not explain the timeout
+or justify a serializer promotion, full-suite rerun, or killing unrelated jobs.
+
 Retain the prior negative Node cold timing evidence in
 draft-canonical-experiment-checkpoint-20261020.txt. Explicit JS constructor
 counts do not establish absence of internal ICU initialization or speedup.
