@@ -1,0 +1,64 @@
+V5 minimal-shell verification ledger — prospective, not acceptance
+
+Source checkpoints
+a7d2c0c: actual single shared Menu/Search/Frame composition and guarded routes.
+3b4fe115: real mounted quiet-status baseline 2 pass / 2 fail, 313.3192 ms.
+89b27874: truthful incomplete/recovery presentation; same four pass.
+f1d691fa: actual presentation-declaration legacy adapter, original four files
+40 pass / 0 fail, 591.8774 ms. No assertion removed.
+0b9ba9fd: actual surface-hook late-ref baseline 8 pass / 1 fail, 191.2691 ms.
+7e21f6f1: bounded registration initialization and actual evidence portal wiring.
+Combined source-composition/status/hook tests: 17 pass, 339.0211 ms.
+These controlled hosts do not establish native focus, scrolling or geometry.
+
+Evidence-browser parity (not source comments treated as proof)
+Route: shared view.evidence-controls -> actual EvidenceLanes Html panel;
+no duplicate track store or cloned panel. Existing paging/pinned state remains
+in the same renderer component. Actual App ref + visibility now travels via
+GenomeScene context to the portal node. Standalone callers retain null-context
+compatibility. Current-owner ref initialization and retired cleanup are tested
+at hook scope, not yet at the full actual EvidenceLanes composition boundary.
+OPEN: mounted actual renderer late Html attach/current visibility/context
+identity and exact callback composition; current page/pin preservation when
+hidden; scroll clamp/reveal; owner replacement/ABA/unmount; explicit dismissal
+focus back to current scoped Menu invoker. No global document discovery allowed.
+OPEN: actual native browser proof of demand-frame reveal, scrolling and focus.
+If no eligible evidence tracks render a panel, route availability must convey
+that state rather than imply a successful empty reveal. Not yet certified.
+
+Menu and Search parity
+Source proves one canonical WorkspaceMenubar element, not all 26 families at
+runtime. OPEN: mounted actual dialog + menu route/permission tests; actual App
+header Search native node identity across Studio/Immersive layout changes;
+IME/query/caret and modal return remain original state, not a replacement form.
+Six common direct entries have source depth Menu -> action (2); native category
+routes Menu -> category -> action (3). All 26 family runtime completeness remains
+OPEN until the source inventory is reconciled with available current commands,
+reasons, dynamic identities and actual settings targets. No blanket completion.
+
+Prospective native shell cases (no execution authorized by this ledger)
+Use existing owned production browser harness and immutable full/source census.
+At 1280x800 healthy actual collaboration connection, no open panel/dock/card,
+record every visible interactive chrome rectangle and compute its clipped
+rectangle union against the full workspace area, not enclosing toolbar bounds.
+Require <=5 percent. Include native hit regions, not only painted glyph bounds.
+Assert precisely Menu, existing Search and Frame primary controls; no permanent
+avatars, layout switch, mode strip, rail, two scene bars, legend or routine saved
+footer. A reconnecting mock is a critical-state sample, not the resting sample.
+Small touch viewport: actual >=44px primary hit targets, readable non-overlapping
+controls and no offscreen clipping. Do not loosen original gates to fit geometry.
+Native actions: Menu common route (<=2), one category route (<=3), guarded viewer
+mutation denial, exact settings field, Search IME/query/caret/native identity,
+Frame through original handler, explicit panel close/focus return, critical
+status -> original recovery surface without an automatic retry/scientific POST.
+Evidence fixture: actual >3 eligible layers, native Next/Previous and pin; scroll
+then hide/reveal through Menu, same selected page/pins/node; Escape only current
+surface and current invoker restoration. Verify science/source/selection/draft
+and intentional dock/cards unchanged. Include delayed actual portal readiness,
+not forced picks, synthetic DOM events or injected display styles.
+Attachments: actual rectangles/union inputs, visible status, current source/owner
+identity, trusted actions and bounded writes; screenshot both layouts and small
+viewport. Keep original deadlines/retries. Failure retains evidence; no hunting.
+
+No new specification scope: IMM01–10, MENU03 and the original full 26-family
+parity, physical-device, human and performance requirements remain authoritative.
