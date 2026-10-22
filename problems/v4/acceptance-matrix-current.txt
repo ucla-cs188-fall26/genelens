@@ -13,6 +13,8 @@ Nested-list wheel ownership clarification problems/v4/biolens-ui-followthrough-r
 preserves native record-list scrolling without genomic navigation; not acceptance.
 Transcript context proposal problems/v4/biolens-ui-followthrough-review-v4.8-proposal.txt
 requires coordinated readable controls and full-source no-room access; not acceptance.
+Residue inspection clarification problems/v4/biolens-ui-followthrough-review-v4.9-proposal.txt
+requires bounded access to all original mappings; scoped native evidence below.
 Original v3/v2 coordinate, editing, data fidelity, accessibility and research requirements
 remain binding unless expressly refined. No requirement or target changes here.
 The original specifications take precedence over this compact evidence index.
@@ -39,6 +41,18 @@ Detailed execution provenance remains in full-completion-ledger.txt and the
 named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
+
+Feature inventory paging repair integratede984f28: original mountedbaseline
+0PASS3FAIL302.2834ms reproduces hidden available rows and retired page action.
+Fixed focused4file23PASS878.5909ms retains valid growth pages and existing
+hidden-layer/gate/ordinaryCtrl controls. Exacte456999 build17.87sEXIT0.
+Native collaboration/Follow-driven shrink case is being authored, not yet run.
+See feature-list-page-root-verification-20261022.txt. No native/full-suite claim.
+
+Isolated transcript successor7a8d439: source/part/gate pure4PASS84.4089ms.
+Root+peer reviewed core/correction; parent/child publication lifecycle, composed
+layout and native fallback verification pending. Not integrated or accepted.
+See transcript-context-successor-root-verification-20261022.txt.
 
 V4.9 live residue inventory repair: both coordinate/genomic lists use current-
 owner bounded100-row paging with exact counts and unchanged full exports.
@@ -82,16 +96,17 @@ capture remains immutable below. This is NOT full709/native latency/science/
 human/device/AT/live-provider acceptance. V4.8 precise browser baseline is now
 recorded above; coordinated repair and new native acceptance remain pending.
 
-Actual selected browser8 on frozen576f817:6 PASS,2 FAIL,119263.823ms,
+Historical selected browser8 on frozen576f817:6 PASS,2 FAIL,119263.823ms,
 retry/skip/flaky0. Both layouts PASS caption readability/pan/orbit/resize,
 dense51 ordinary inspection/named15124/native distinctCtrl14124 and actual
 long-exon-list scrolling. Original exon inspection2 fails normalized source
 header assertion BEFORE downstream inspection/framing; those remain unproven.
 Independent integrityPASS2903source17assets/8singleattempts/alltraceCRCs/
 recordedcleanuptrue is NOT functional acceptance. All original evidence kept.
-All original density phases had externalfalse; native whole-App external
-fallback is still UNPROVEN. Test-only normalized-source correctionb098c14
-and actual short-viewport fallback phaseb238a33 are integrated but UNRUN.
+At that original capture all density phases had externalfalse; native whole-App
+external fallback was then UNPROVEN. Correctionsb098c14/b238a33 were then UNRUN;
+their later exacte1880ef native8 verification is recorded above, not inferred
+retroactively into this original failed capture.
 See readable-annotation-exon-browser-readiness-20261022.txt. No full709,
 strict latency, physical/human/provider/scientific acceptance inferred.
 
