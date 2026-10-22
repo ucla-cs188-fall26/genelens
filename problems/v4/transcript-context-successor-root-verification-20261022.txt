@@ -53,3 +53,34 @@ Native hosts substitute DOM/Drei only. Normal-flow structure replaces controlled
 world-rectangle oracle, not original retained browser-overlap evidence. Actual
 HTML rectangles/scrolling/lateportal/RO/font/chrome/reentry and full App command
 wiring remain distinct pending verification. No native layout acceptance here.
+
+Successor through730c9ab: root/peer reviewed layout25ce4fc, GeneStructure
+semantics/empty-observer fix536feae, actual JSX helper/legacy53bce1e/730c9ab.
+Exact isolated730c9ab focused10files47PASS1276.7124ms,NodeEXIT0:
+D:/BioLens-Verification-Archive/audits/transcript-layout-legacy-integration-cc40fb9814174bc3a4ad47f7f3f66716/test.log
+Includes controlled actual-hook late ref, batchedRO/font/window/chrome, cached
+stableframes/camera, no-roomreentry/content and retired queue/unmount tests.
+No actual browser/physicalDOM claim from those controlled native hosts.
+
+Integrated throughrootcce8ee0. Cherry-pick25ce4fc was modify/delete because its
+new-test creation ancestor was not selected separately. Root retained complete
+reviewed final file after checking exact author/rawGit blob equality
+48f46b43ff0edf773691c0d0db7fd3514cb957e1, then continued; no tests dropped.
+
+Normal FULL units on exactcce8ee0b6975700bf2c0d7ca4a41f6930fd72772:
+2715PASS2FAIL61789.1433ms,2717reportedtests,skip/cancel/todo zero,NodeEXIT1.
+Defaultbuild NOT RUN. HEAD unchanged before/after, explicit rootPython, fresh
+D TEMP/TMP restored. Original process16411 terminal:
+D:/BioLens-Verification-Archive/audits/transcript-integrated-full-7cdeb7cda8bc4bbd8fdaef5e73c45390/unit/test.log
+1. ancestry-full-vcf-pipeline classifier inference timeout; unchanged marker/
+   deadline/science source. Diagnosis pending; no unchanged rerun/threshold change.
+2. annotation-density-fallback module esbuildsyntax error: fixture substring from
+   actual aside to SavedWorkspaceReadStatus now also captures adjacent new
+   transcript fallback. No assertion of a production annotation fallback defect.
+
+Root test-only repair parses actual App AST and extracts exactlyone logical
+annotationDensity.report&&aside expression by start/end. All three behavior
+oracles retained; independent reviewer found no blocker. Actualfocused3files
+annotationfallback+transcriptcomposed+ownership15PASS908.137ms,NodeEXIT0:
+D:/BioLens-Verification-Archive/audits/annotation-fallback-expression-fix-fdf72a45828a484792f2307597476d4e/test.log
+Full failed attempt retained. No new full-suite green or defaultbuild claimed.
