@@ -331,6 +331,37 @@ def same_identities(expected, actual):
     require(expected == actual, 'Case ID/title/file/line identity mismatch')
 
 
+def audit_report_attempts(audit, selected, selected_count):
+    """Shared bounded report/attempt/CRC proof; no source or cleanup authority."""
+    report = audit.load('report.json')
+    actual = specs(report)
+    same_identities(selected, identities(actual, selected_count))
+    projects = report['config']['projects']
+    require(isinstance(projects, list) and projects and all(type(project.get('retries')) is int and project['retries'] == 0 for project in projects), 'Report retry configuration changed')
+    traces, failures = [], []
+    for spec in actual:
+        require(len(spec['tests']) == 1, 'Expected exactly one project case per identity')
+        case = spec['tests'][0]
+        require(case['expectedStatus'] == 'passed' and len(case['results']) == 1, 'Skipped/multiple-attempt case')
+        attempt = case['results'][0]
+        require(type(attempt['retry']) is int and attempt['retry'] == 0, 'Retried case')
+        if case['status'] != 'expected' or attempt['status'] != 'passed' or attempt.get('errors') or attempt.get('error'):
+            failures.append({'id': spec['id'], 'file': spec['file'], 'title': spec['title'], 'status': attempt['status'], 'error': attempt.get('error'), 'errors': attempt.get('errors', [])})
+        attachments = [item for item in attempt['attachments'] if item.get('name') == 'trace']
+        require(len(attachments) == 1, 'Expected one trace per attempt')
+        trace = Path(attachments[0]['path'])
+        require(trace.is_absolute(), 'Trace attachment path must be absolute')
+        trace = audit.safe(trace)
+        require(trace.is_relative_to(audit.root / 'part1') and trace.name == 'trace.zip', 'Trace attachment outside original attempt output')
+        traces.append(trace)
+    require(len(set(traces)) == selected_count and audit.traces() == set(traces), 'Trace inventory mismatch')
+    receipts = []
+    for trace in traces:
+        audit.crc(trace)
+        receipts.append({'path': str(trace.relative_to(audit.root)), 'bytes': trace.stat().st_size, 'sha256': audit.digest(trace)})
+    return report, failures, receipts
+
+
 def audit_capture(capture, runtime_commit, plan_sha, profile='ui34-v1', preflight_only=False):
     require(type(preflight_only) is bool, 'Preflight mode must be an explicit boolean')
     require(profile in PROFILES, 'Unknown exact focused profile')
@@ -380,32 +411,7 @@ def audit_capture(capture, runtime_commit, plan_sha, profile='ui34-v1', prefligh
             'accountedReadBudgetBytes': audit.read_bytes,
             'limitation': 'Preparation integrity only. No runtime report, attempts, trace CRCs, browser cleanup or functional/performance acceptance was inspected.',
         }, 0
-    report = audit.load('report.json')
-    actual = specs(report)
-    same_identities(selected, identities(actual, selected_count))
-    projects = report['config']['projects']
-    require(isinstance(projects, list) and projects and all(type(project.get('retries')) is int and project['retries'] == 0 for project in projects), 'Report retry configuration changed')
-    traces, failures = [], []
-    for spec in actual:
-        require(len(spec['tests']) == 1, 'Expected exactly one project case per identity')
-        case = spec['tests'][0]
-        require(case['expectedStatus'] == 'passed' and len(case['results']) == 1, 'Skipped/multiple-attempt case')
-        attempt = case['results'][0]
-        require(type(attempt['retry']) is int and attempt['retry'] == 0, 'Retried case')
-        if case['status'] != 'expected' or attempt['status'] != 'passed' or attempt.get('errors') or attempt.get('error'):
-            failures.append({'id': spec['id'], 'file': spec['file'], 'title': spec['title'], 'status': attempt['status'], 'error': attempt.get('error'), 'errors': attempt.get('errors', [])})
-        attachments = [item for item in attempt['attachments'] if item.get('name') == 'trace']
-        require(len(attachments) == 1, 'Expected one trace per attempt')
-        trace = Path(attachments[0]['path'])
-        require(trace.is_absolute(), 'Trace attachment path must be absolute')
-        trace = audit.safe(trace)
-        require(trace.is_relative_to(audit.root / 'part1') and trace.name == 'trace.zip', 'Trace attachment outside original attempt output')
-        traces.append(trace)
-    require(len(set(traces)) == selected_count and audit.traces() == set(traces), 'Trace inventory mismatch')
-    receipts = []
-    for trace in traces:
-        audit.crc(trace)
-        receipts.append({'path': str(trace.relative_to(audit.root)), 'bytes': trace.stat().st_size, 'sha256': audit.digest(trace)})
+    report, failures, receipts = audit_report_attempts(audit, selected, selected_count)
     cleanup_recorded = launcher_passed = False
     if audit.exists('owned-process-observations.json'):
         cleanup = audit.load('owned-process-observations.json')
