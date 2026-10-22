@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React,{act,useEffect,useLayoutEffect,useRef,useState} from 'react';
+import React,{act,useEffect,useLayoutEffect,useRef,useState,useMemo} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {prepareAnnotatedProtein} from '../shared/protein-context.js';
@@ -25,6 +25,7 @@ async function mounted(run,{manual=false,historical=false,savedEvidence=[],saved
  const downloads=[],SavedView=Function('React','useState','selectHistoricalStructure','download',savedCode+';return SavedStructureEvidence;')(React,useState,selectHistoricalStructure,(...args)=>downloads.push(args));
  let current,savedView,props={work:{id:'w',state:{name:'Document',sequence:'ACGT'},structureEvidence:savedEvidence,structureCorrespondences:savedCorrespondences},readOnly:historical,replaySnapshot:historical?{key:'past',revision:1,at:1}:null,structureEnabled,proteinContext:{verifiedAccession:true,accession:'P12345',status:'unresolved'},onError:error=>errors.push(error)};
  const env={React,useEffect,useLayoutEffect,useRef,useState,prepareAnnotatedProtein,capture:value=>{current=value;},useToolMutationPermission:()=>()=>()=>true,useScopedFileImport:()=>()=>{},useWorkspaceField:(_owner,_panel,key,initial)=>useState(()=>seed.has(key)?seed.get(key):initial),useSubmissionIdentity:()=>({}),useWorkspaceJobs:()=>({jobs:[],similarity:[]}),workspaceJobs:{ensure(){},refresh:async()=>{}},api:(url,payload)=>{requests.push({url,payload});if(url.startsWith('/alphafold/database/')){const gate=deferred();lookups.push({url,...gate});return gate.promise;}return Promise.resolve(url.endsWith('/structure-evidence')?savedEvidence:{});},historicalStructureEvidence:items=>items,historicalStructureCorrespondences:items=>items,archiveSupplement:()=>[],historicalProviderJobs:items=>items,validReplayCutoff:()=>true};
+ env.useMemo=useMemo;
  env.capture=value=>{current=value;savedView=SavedView({evidence:value.structureEvidence,correspondences:value.structureCorrespondences});};
  const Component=Function(...Object.keys(env),body)(...Object.values(env)),canvas={width:20,height:20},root=createRoot(canvas);
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Component,props)));};
