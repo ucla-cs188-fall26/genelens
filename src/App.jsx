@@ -538,6 +538,7 @@ export default function App() {
     readCanonical:()=>{
       const current=workRef.current,actor=statusIdentity.current?.userId;
       if(authIdentity.current!==undoLifetime.auth||authIdentity.current.phase!=='verified'||actor!==undoLifetime.userId||current?.id!==undoLifetime.workspaceId||loadGeneration.current!==undoLifetime.generation||committedDraftAcceptance.current?.historyIndex!==undoLifetime.historyIndex)return null;
+      if((current.events.findLast(event=>event.type==='load'||event.type==='restore')?.id??null)!==undoLifetime.sourceEvent)return null;
       return {workspaceId:current.id,userId:actor,owner:undoLifetime,initial:current.initial,events:current.events,revision:current.revision,state:current.state,isLive:committedDraftAcceptance.current.historyIndex===null,canEdit:canDispatchWorkspaceRecovery(),canDispatch:!isSyncPaused({workspaceId:current.id,userId:actor})&&navigator.onLine,hasPendingDraft:draftPending};
     },
     sendUndo:body=>api(`/workspaces/${undoLifetime.workspaceId}/undo`,body),
