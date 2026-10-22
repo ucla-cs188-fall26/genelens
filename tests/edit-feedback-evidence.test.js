@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {initialState,applyAction,inverseAction} from '../shared/model.js';
 import {undoSource} from '../shared/retained-undo.js';
 import {sequenceRevision} from '../shared/coordinate-model.js';
-import {createEditDescriptor} from '../shared/edit-operation-descriptor.js';
 import {acknowledgeEditFeedback,captureEditFeedback} from '../src/edit-feedback-evidence.js';
 
 function fixture(){
@@ -33,4 +32,18 @@ for(const [name,change] of [
 ])test(`forged descriptor ${name} never inherits Saved from the same valid raw operation ID`,()=>{
  const f=fixture(),descriptor=change(f.descriptor);
  assert.equal(acknowledgeEditFeedback(descriptor,f).persistence.state,'outcome-unconfirmed');
+});
+
+test('registration is not ACK authority: a genuinely captured but wrong raw splice/source/baseline still fails',()=>{
+ const f=fixture(),d=f.descriptor,input={operationId:d.operationId,actorId:d.actorId,workspaceId:d.workspaceId,source:d.source,baseline:d.baseline,beforeSequence:f.journal.baseSequence,splice:f.event.payload,strand:'+',draftGeneration:1};
+ for(const change of [{splice:{start:0,end:1,sequence:'T'}},{splice:{...input.splice,sequence:'C'}},{source:{...input.source,chrom:'other'}},{baseline:{...input.baseline,acknowledgedRevision:0}},{baseline:{...input.baseline,sequenceRevision:'forged'}}]){
+  const descriptor=captureEditFeedback({...input,...change});assert.equal(acknowledgeEditFeedback(descriptor,f).persistence.state,'outcome-unconfirmed');
+ }
+});
+
+test('descriptor remains the exact original splice while canonical ACK proof permits legitimate remote OT, not a guessed shifted body',()=>{
+ const f=fixture(),load=f.workspace.events[0],base=applyAction(f.workspace.initial,load),remote={id:'remote',userId:'other',revision:2,type:'edit',payload:{start:0,end:0,sequence:'G'}},shifted={...f.event,revision:3,payload:{...f.event.payload,start:2,end:3}},before=applyAction(base,remote),event={...shifted,inverse:inverseAction(before,shifted)},workspace={...f.workspace,events:[load,remote,event],revision:3,state:applyAction(before,event)};
+ assert.equal(acknowledgeEditFeedback(f.descriptor,{...f,event,workspace}).persistence.state,'saved');
+ const wrong={...event,payload:{...event.payload,start:3,end:4}},wrongWork={...workspace,events:[load,remote,wrong]};
+ assert.equal(acknowledgeEditFeedback(f.descriptor,{...f,event:wrong,workspace:wrongWork}).persistence.state,'outcome-unconfirmed');
 });
