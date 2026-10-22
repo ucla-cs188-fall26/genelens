@@ -1,0 +1,22 @@
+App intended-edit bridge TESTONLY checkpoint, before product wiring.
+
+Extract actual editFeedback and intendedEdit declarations via AST, execute
+actual hook with canonical React/StrictMode. Optional acceptDraft binds to
+existing onEditorDraft acceptance. App replaces downstream editor and advanced
+draft callbacks with editFeedback.acceptDraft. ONE intendedEdit object reaches
+GenomeScene and WorkspaceSequenceDock; dock forwards unchanged to tracks.
+
+App expression requires pair.draft===actual localDraft, verified auth, live
+historynull, !readOnlyProject, !browsingOutsideProject and no browsingReference.
+The pointer guard matters because useAcknowledgedEditorDraft clears localDraft
+through setLocalDraft directly, without hook's null delegate. Adjacent Saved
+explanation must remain while scene/track preview disappears. No sceneState,
+sourceData, automatic-data or canonical base replacement.
+
+Three tests: actual App declaration lifecycle/pointer/gates/retired callback;
+actual AST exact pair/callback props; actual compiled dock forwarding in both
+layouts with only leaf components replaced by symbolic capture elements.
+Dock test proves forwarding, not native SVG/GPU/portal appearance. Hook Saved
+input is synthetic status propagation, not a new canonical ACK validator.
+No actual browser/native/full App/queued OT completion claim. No product in
+this checkpoint. Parent must source-review and approve before wiring changes.
