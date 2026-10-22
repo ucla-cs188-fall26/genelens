@@ -1,5 +1,53 @@
 BioLens V4 remaining-work and parallelization snapshot -- 22 October 2026
 
+Later verified delta -- retain the earlier checkpoint register below
+
+Root reported normal original full units on3229629:2748PASS60114ms; current
+da545ea2d7ca0f6dd0625a938afe1cf671f65695 default build EXIT0. Earlier1171
+2723PASS remains its own exact-source historical scope, not the latest count.
+Current frozen browser census is715cases/182files (not713/181). Full715 remains
+unverified/storage-held; adding cases is not a full-suite acceptance result.
+
+Original combined10 GO12065 on exactda545ea terminatedEXIT1:8PASS2FAIL,
+both failures in imported variant disclosure cases. Thus this is functional
+failure overall, even though both transcript/exon and six graphics recovery/
+reachability cases passed. Independent final audit integrityPASS2964sources/
+17assets/exact single attempts/all trace CRCs/recorded cleanup; functional and
+launcher FALSE. Ports0/owned[]/reportingerrors0/environment restored. Both cases
+fail before opening analysis: test expects FILTER ['PASS'], actual importer
+preserves literal 'PASS'. No product paging failure established; pagination
+oracles remain unreached. See combined10-native-root-verification-20261022.txt
+for exact receipt/reportSHA63ccbd6ff94c053f79b490fba8e0b213fdb72cd56db27283ca997fc2e40effa4.
+The repeated transcript final-frame failure is superseded ONLY within this
+specific successor's two passing cases; older failed captures remain failed.
+
+Working constructed-draft residue/consequence200-row inspection is implemented:
+six actual mounted cases cover full producer rows/strands and independent
+page/owner/revision/ABA/unmount/shrink-growth controls. Additional legacy JSX
+controller harnesses compile actual new children; no production stub was added.
+Native working-draft wholefile2 from1065011 is integrated c76fe60 but UNRUN.
+Independent review found a fixture blocker: the native editor exposes200bases,
+not all609. Author is correcting the workflow to use supported exact interval
+selection and full-target reviewed replacement; no editor cap/oracle change.
+This is distinct from imported variant paging;
+combined10 does not establish native actionability of working-draft inventories.
+Pending-save graphics retry2 is also integrated through cfeed51, including
+unchanged journal baseRevision assertion. Combined source census is prospectively
+719/184, NOT yet certified by current actual frozen discovery715/182.
+
+External TEST donor research remains a decision request, not protocol approval:
+ancestry-mixture/external-test-extension-decision-review-20261022.txt identifies
+public HGDP release leads but certifies no additional donor independence or
+file-level rights. Do not transfer CAL donors, relabel HGDP as SGDP, change the
+frozen basis or acquire/fit under an inferred expansion authority.
+
+Priority now: verify exact FILTER-string fixture correction e07c266 and corrected
+working inventory plus pending-save graphics native paths. Root owns runtime;
+source reviewers may examine
+contracts/disjoint files only. No new specification version is justified by
+these status changes; strict latency/science/provider/human/full-suite gates
+below remain open.
+
 Scope and authority
 
 This is a dated review snapshot, not a replacement acceptance matrix, a new
