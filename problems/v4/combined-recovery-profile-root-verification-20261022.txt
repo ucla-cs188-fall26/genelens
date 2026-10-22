@@ -1,0 +1,33 @@
+Combined transcript, variant and graphics recovery verification profile
+22 October 2026 PDT
+
+Root and independent reviewer read four whole existing native files:
+v4-exon-overflow.spec.js2, v4-variant-change-disclosure.spec.js2,
+v4-graphics-draft-recovery.spec.js2 and
+v4-graphics-recovery-reachability.spec.js4. Additive profile
+transcript-variant-recovery10-v1 selects10 of full715cases/182files.
+Historical profiles, assertions, deadlines, retries and caps unchanged.
+
+Author204174c contained a Python test-loop three-tuple unpacking defect,
+caught independently by root and peer BEFORE execution. Corrected author
+2a896723 restores original pairs and adds separate combined-profile pairs.
+Independent source review approved corrected net four-tool delta.
+Root integrated51cc920/da545ea; no native run is claimed here.
+
+Exact da545ea2d7ca0f6dd0625a938afe1cf671f65695 pure tooling checks:
+748PowerShell checksPASS,39Python testsPASS0.251s, both EXIT0.
+Fresh D TEMP/TMP, explicit root .venv/Scripts/python.exe; environment restored.
+Retained logs under D:/BioLens-Verification-Archive/audits/
+combined-profile-pure-42357f7fee6b48709dc602c0e43c94b3/.
+
+Normal npm run build at same exact HEAD before/after EXIT0,17.72s.
+Fresh D TEMP/TMP restored; no overlapping verification runtime.
+Retained build.log under D:/BioLens-Verification-Archive/audits/
+combined-recovery-build-9d852ab31dd648de996bb432289dba82/.
+Assets index-az-Ypux3.js and GenomeScene-DCP-mN63.js.
+
+Existing graphics native cases do NOT prove Retry3D while save remains
+pending: draft case acknowledges first; reachability case has no draft.
+UI reviewer identified this existing AUT26 coverage gap, not a confirmed
+product defect or a new requirement. Separate test-only work assigned.
+Full browser, physical GPU, human and scientific acceptance remain open.
