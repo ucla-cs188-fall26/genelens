@@ -1,0 +1,54 @@
+Native offset-driven reveal prototype — TESTFIRST / standalone / UNRUN
+
+Root's previous actual probe67a85b0 established current Chromium: nativeEnd
+scroll17834; unfocused setSelectionRange0 leaves scroll17834; native caret
+hit-test returns TEXTAREA offset99899 plus actual glyph rect. This proposal
+does not reclassify that as product support, performance or native acceptance.
+
+Exactly3declared cases: targets0,50000,100000. Actual100kb synthetic DNA value,
+small plain native textarea. Trusted CtrlEnd (or CtrlHome for endtarget)
+establishes opposite native viewport; real separatebutton click owns focus.
+Programmatic setSelectionRange(target,target) is test setup, not synthetic
+editing/replayed key. Prototype may only scroll and read native positions;
+never focus, alter value/selection, submit, modify App or fetch a resource.
+
+Algorithm proposal before implementation/execution:
+Use actual content rectangle from client box/padding, not estimated glyph
+width or line count. Hit-test left/right visible points to observe offsets.
+Binary search scrollTop within measured native scroll range until target lies
+within observed visible-offset span. Then binary-search actual screen y row
+by left/right native offsets, and x within that observed row, until native
+CaretPosition offset EXACTLY equals target. Only its actual getClientRect
+can prove target visibility. An optional single centering scroll uses that
+measured rectangle, not a row formula, then re-find/reverify exact native
+target. Start/end may clamp at bounds; claim reveal, not perfect centering.
+
+Fixed prototype budgets: <=20scroll-search rounds,<=16row-search rounds per
+location,<=24column-search rounds perlocation,<=256native hit-tests TOTAL,
+<=22scroll writes TOTAL, one5000ms diagnostic algorithm deadline. This is a
+new standalone resource bound, not an extension/relaxation of any original
+test/input deadline. Unsupported/null/wrongnode/nonfinite/nonmonotonic or
+exhausted observation fails explicitly; no char/row formula or pixel fallback.
+isCurrent +same DOMnode/value/focus/selection checked at every read/write.
+No successful target is inferred from setSelectionRange, scroll delta alone
+or guessed text location. No post-failure automatic rerun.
+
+All hit-test observations retained (bounded256), final JSON<=256KiB, synthetic
+DNA/bundle hashes not raw value. Attach before state and final result BEFORE
+asserting success; retain failures as failures. Error/network/events32cap
+with overflow failure. Original Playwright120s/expect20s/oneworker inherited,
+retries0; no server. No warmup/sample dropping. Source-only test checkpoint
+precedes the separate prototype source; author performs no execution.
+
+Proposed root-only command AFTER full source/resource review:
+BIOLENS_NATIVE_REVEAL_OUTPUT=<new absolute root-owned evidence path>
+node_modules/.bin/playwright test -c problems/v5/native-offset-reveal.config.mjs
+Uses existing installed binary, no install/download. Discovery bundles helper
+at import and is likewise NOT authorized by this source proposal alone.
+
+Scope exclusions: transformed/RTL or clipped controls, live composition,
+hidden surfaces, App ownership/controller/canonical journal, actualReact
+controlled reconciliation, all-platform capability and strict performance
+remain unproven. Current prototype refuses unavailable geometry; no fallback
+that steals focus or fabricates a caret. Any eventual product integration
+needs its own regression/owner/hidden/cancel/device proof and measured costs.

@@ -1,0 +1,33 @@
+import {test,expect} from '@playwright/test';
+import {buildSync} from 'esbuild';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+
+const bundle=buildSync({entryPoints:[fileURLToPath(new URL('./native-offset-reveal.js',import.meta.url))],bundle:true,write:false,platform:'browser',format:'iife',globalName:'NativeOffsetReveal'}).outputFiles[0].text;
+if(Buffer.byteLength(bundle)>128*1024)throw Error('Standalone reveal prototype bundle exceeds128KiB');
+for(const target of [0,50000,100000])test(`native-offset-only reveal ${target} without focus or selection takeover`,async({page,browserName},testInfo)=>{
+ const dna='ACGT'.repeat(25000),errors=[],network=[];let errorOverflow=0,networkOverflow=0;
+ page.on('pageerror',error=>{if(errors.length<32)errors.push(error.message.slice(0,512));else errorOverflow++;});
+ await page.route('**/*',route=>{if(network.length<32)network.push(route.request().url().slice(0,512));else networkOverflow++;return route.abort();});
+ await page.setContent(`<!doctype html><html><body><button id="outside">Keep focus outside</button><textarea id="native" aria-label="Synthetic native full DNA" spellcheck="false" style="display:block;width:1000px;height:60px;font:13px/1.5 monospace;letter-spacing:2px;padding:5px;overflow-wrap:anywhere">${dna}</textarea></body></html>`);
+ await page.addScriptTag({content:bundle});
+ await page.evaluate(()=>{window.nativeEvents={records:[],dropped:0};const input=document.getElementById('native');for(const type of ['keydown','beforeinput','input'])input.addEventListener(type,event=>{const result=window.nativeEvents;if(result.records.length>=32){result.dropped++;return;}result.records.push({type,trusted:event.isTrusted,key:event.key??null,inputType:event.inputType??null,start:input.selectionStart,end:input.selectionEnd});});});
+ const input=page.getByRole('textbox',{name:'Synthetic native full DNA'});
+ await input.click();await page.keyboard.press(target===100000?'Control+Home':'Control+End');
+ await page.getByRole('button',{name:'Keep focus outside'}).click();
+ await input.evaluate((node,index)=>node.setSelectionRange(index,index),target);
+ const before=await input.evaluate(node=>({scrollTop:node.scrollTop,start:node.selectionStart,end:node.selectionEnd,activeId:document.activeElement?.id,length:node.value.length}));
+ await testInfo.attach('before-reveal',{body:JSON.stringify(before),contentType:'application/json'});
+ expect(before.start).toBe(target);expect(before.end).toBe(target);expect(before.activeId).toBe('outside');
+ const result=await page.evaluate(index=>window.NativeOffsetReveal.revealNativeOffset(document.getElementById('native'),index,{isCurrent:()=>document.activeElement===document.getElementById('outside')}),target);
+ const after=await input.evaluate(node=>({scrollTop:node.scrollTop,start:node.selectionStart,end:node.selectionEnd,activeId:document.activeElement?.id,length:node.value.length,events:window.nativeEvents}));
+ const report={schema:'biolens-native-offset-reveal/1',diagnosticOnly:true,acceptance:false,browserName,target,length:dna.length,textSHA256:createHash('sha256').update(dna).digest('hex'),bundleSHA256:createHash('sha256').update(bundle).digest('hex'),before,result,after,errors,network,errorOverflow,networkOverflow};
+ const encoded=JSON.stringify(report,null,2);expect(Buffer.byteLength(encoded)).toBeLessThan(256*1024);
+ await testInfo.attach('native-offset-reveal',{body:encoded,contentType:'application/json'});
+ expect(result.revealed).toBe(true);expect(result.target).toBe(target);expect(result.caret.offset).toBe(target);expect(result.caret.nodeIsTextarea).toBe(true);
+ expect(result.hitTests).toBeLessThanOrEqual(256);expect(result.scrollWrites).toBeLessThanOrEqual(22);expect(result.observations.length).toBe(result.hitTests);
+ expect(result.caret.rect.top).toBeGreaterThanOrEqual(result.content.top);expect(result.caret.rect.bottom).toBeLessThanOrEqual(result.content.bottom);
+ expect(after.activeId).toBe('outside');expect(after.start).toBe(target);expect(after.end).toBe(target);expect(after.length).toBe(100000);expect(await input.inputValue()).toBe(dna);
+ expect(after.events.records.filter(event=>['input','beforeinput'].includes(event.type))).toEqual([]);expect(after.events.dropped).toBe(0);
+ expect(errors).toEqual([]);expect(network).toEqual([]);expect(errorOverflow).toBe(0);expect(networkOverflow).toBe(0);
+});
