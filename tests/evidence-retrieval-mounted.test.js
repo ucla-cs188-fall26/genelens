@@ -5,11 +5,11 @@ import {createRoot} from '@react-three/fiber';
 import {useEvidenceTracks} from '../src/useEvidenceTracks.js';
 import {EvidenceCache} from '../shared/evidence-cache.js';
 
-async function transportFixture(run){
+async function transportFixture(run,locationPatch={}){
  const originals={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT,cacheSet:EvidenceCache.prototype.set};
  const timers=new Map(),requests=[],cached=[];let current,next=0;
  const intent={id:'transport',source:'UCSC',kind:'signal'};
- let props={owner:'one',state:{tracks:[],trackIntents:[intent],overlays:{}},location:{genome:'hg38',chrom:'chr1',size:1024},view:{center:512,span:1024}};
+ let props={owner:'one',state:{tracks:[],trackIntents:[intent],overlays:{}},location:{genome:'hg38',chrom:'chr1',size:1024,...locationPatch},view:{center:512,span:1024}};
  const canvas={width:20,height:20},root=createRoot(canvas);
  function Harness(){current=useEvidenceTracks(props.state,props.location,props.view,true,props.owner);return null;}
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
@@ -34,6 +34,14 @@ async function transportFixture(run){
   if(originals.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=originals.act;
  }
 }
+
+test('late known source extent refreshes terminal membership at unchanged viewport coordinates',()=>transportFixture(async f=>{
+ const body={id:'transport',status:'complete',sourceVersion:'v1',features:[{id:'terminal',start:1024,end:1024,value:null,anchor:{kind:'boundary'}}],completeness:{complete:true}};
+ await f.respond(f.requests[0],{body});assert.equal(f.current.tracks[0].features.length,0);
+ await f.render({location:{...f.props.location,size:1024}});
+ assert.equal(f.current.tracks[0].features.length,1,'arrival of exact source extent must not retain the old half-open snapshot');
+ assert.equal(f.current.tracks[0].features[0].start,1024);assert.equal(f.current.tracks[0].features[0].end,1024);
+}, {size:undefined}));
 
 for(const network of [true,false])test(`mounted evidence automatically recovers ${network?'network':'HTTP503'} failure and retains observed rows`,()=>transportFixture(async f=>{
  await f.respond(f.requests[0]);assert.equal(f.current.tracks[0].status,'complete');const rows=f.current.tracks[0].features;
