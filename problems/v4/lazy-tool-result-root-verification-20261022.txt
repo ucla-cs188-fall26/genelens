@@ -1,0 +1,32 @@
+Lazy complete tool-result JSON verification --22October2026 PDT
+
+Root baseline exact5a87f08 sameHEADbeforeafter/freshD/restored/nooverlap:
+3PASS4FAIL666.1123ms. Bothclosedfull results serializedtwice underStrictMode
+vsrequiredzero; togglecases lackednativeonToggle. Completeexports2 and original
+default-openFluxes positivecontrolPASS. Retained audits/
+tool-disclosure-baseline-ea1db9acee504056b136d94eca441f79/test.log.
+
+Root+independentpeer fullsource reviewed2876cad helper/2panelbodies/tests.
+Actualfocused9PASS383.5755ms, sameHEADbeforeafter/freshD/restored/nooverlap,
+audits/tool-disclosure-successor-bc076a4a1a9146f6ac412064fad92ab1/test.log.
+ExactclosedJSONzero/opencompletecurrentpayload/closedupdates/export/source/
+defaultopen/nestedtoggle/retiredownerABA/unmount controls. Actualpinnedpanel
+subtrees andactualhookedchild compiled; not fullcontroller/browser/science.
+Integratedbccae91/0e1c3e8/4111390/7a58cc6. No solver/resultretention/export
+mutation or measuredfirst-key/latency acceptance claimed.
+
+Detailnativefixture04338a integratedfec4057; peer caught .scene alsocontains
+conventionalcontext retry. Exactscene-only selectorcorrectionb4efdfaf→root
+843bc1e excludes.genome-context descendants, nofirst()/assertionrelaxation.
+No nativeoutcome yet. Alloriginalfailedcaptures retained.
+
+Original integratedfullunit1000 TERMINAL0 exact
+843bc1ee832081d0140373b3a84727dbbebc1c6d sameHEADbeforeafter:
+2770PASS/0FAIL/0skip/cancel/todo,62834.3795ms. Original node --test
+tests/*.test.js, diagnosticdisabled/explicitrootPython/freshD TEMP/TMP
+restored/nooverlap/filters/retries/deadlinechanges. Receipt audits/
+lazy-tool-result-integrated-units-50cfeed2dcd64516a7eed6a6a1c209d8/.
+All audit paths under D:/BioLens-Verification-Archive/.
+
+Build and newAF3/atlas/detail nativegroup remainpending. Fullbrowser/strict
+latency/liveprovider/ancestry/human/device gates remainopen.
