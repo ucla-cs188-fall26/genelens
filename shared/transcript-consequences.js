@@ -41,7 +41,8 @@ function deriveTranscriptContext(state,transcript) {
         // Never infer a missing neighbor across deleted source or an exon edge.
         if(left==null&&right===state.start&&state.start>interval.start)left=state.start-1;
         if(right==null&&left===originalEnd-1&&originalEnd<interval.end)right=originalEnd;
-        if((left==null&&right==null&&state.start<interval.end&&originalEnd>interval.start)||(left==null&&state.start>interval.start&&state.start<interval.end)||(right==null&&originalEnd>interval.start&&originalEnd<interval.end))
+        const insideInterval=source=>source!=null&&source>=interval.start&&source<interval.end;
+        if((left==null&&right==null&&state.start<interval.end&&originalEnd>interval.start)||(left==null&&insideInterval(right)&&!(right===state.start&&state.start===interval.start))||(right==null&&insideInterval(left)&&!(left===originalEnd-1&&originalEnd===interval.end)))
           return {status:'unresolved',reason:'Insertion membership cannot be resolved from retained source neighbors at the construct edge.',transcript};
         inside=left!=null&&right!=null&&left>=interval.start&&right<interval.end;
       }

@@ -62,6 +62,11 @@ test('missing, duplicate and nonmonotone source authority cannot publish resolve
  const state=full('+');
  const allInserted=edit(state,0,12,'ATGAAACCCTAAG');
  assert.equal(localConsequences(allInserted,model('+')).status,'unresolved');
+ for(const [start,end,replacement] of [[0,3,'GG'],[9,12,'GG']]){
+  const result=localConsequences(edit(state,start,end,replacement),model('+'));
+  assert.equal(result.status,'unresolved','deleted terminal source cannot establish insertion membership at an exon edge');
+  assert.match(result.reason,/membership/);
+ }
  for(const starts of [[100,100],[106,100]]){
   const draft={...state,sequenceRevision:{id:'SIMULATED-invalid',segments:starts.map((referenceStart,i)=>({id:`part-${i}`,offset:0,length:6,referenceStart}))}};
   const result=localConsequences(draft,model('+'));
