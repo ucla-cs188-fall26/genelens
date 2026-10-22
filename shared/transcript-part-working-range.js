@@ -11,11 +11,11 @@ const same=(a,b)=>a===b||!!a&&!!b&&typeof a==='object'&&typeof b==='object'&&Arr
 // Reconstruct source membership on every explicit request. A supplied JSON key
 // or derived display ID is a lookup hint, never a biological authority/cache.
 export function transcriptPartWorkingRange(feature,state){
- if(typeof feature.sourceRecordKey!=='string'||!feature.sourceRecordKey||['unmapped','stale','deleted-target'].includes(feature.mappingStatus))return null;
+ if(typeof feature.sourceRecordKey!=='string'||!feature.sourceRecordKey||['unmapped','stale','deleted-target'].includes(feature.mappingStatus)||!automaticGateCurrent(feature[AUTOMATIC_PRESENTATION_GATE]))return null;
  const trackId=feature.track??feature.transcriptSource?.track??feature.details?.source?.track,tracks=(state.tracks||[]).filter(track=>track.id===trackId);if(tracks.length!==1)return null;const track=tracks[0];
- if(feature.sourceVersion!=null&&feature.sourceVersion!==declaredSourceVersion(track))return null;
- const original=Array.isArray(track.features)?track.features:[],ids=new Set();for(const record of original){if(record.id!=null&&ids.has(record.id))return null;if(record.id!=null)ids.add(record.id);}
- const projected=projectImportedTracks([track],state)[0],records=(projected?.features||[]).filter(record=>track.kind==='genes'||!!record.details?.transcriptModel).map(record=>({...record,start:record.recordStart??record.start,end:record.recordEnd??record.end,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion}}));
+ if(feature.sourceVersion!=null&&feature.sourceVersion!==declaredSourceVersion(track)||!automaticGateCurrent(track[AUTOMATIC_PRESENTATION_GATE]))return null;
+ const original=Array.isArray(track.features)?track.features:track.features&&typeof track.features==='object'?[track.features]:[],ids=new Set();for(const record of original){if(record.id!=null&&ids.has(record.id))return null;if(record.id!=null)ids.add(record.id);}
+ const normalized=Array.isArray(track.features)?track:{...track,features:original},projected=projectImportedTracks([normalized],state)[0],records=(Array.isArray(projected?.features)?projected.features:[]).filter(record=>track.kind==='genes'||!!record.details?.transcriptModel).map(record=>({...record,start:record.recordStart??record.start,end:record.recordEnd??record.end,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion},[AUTOMATIC_PRESENTATION_GATE]:record[AUTOMATIC_PRESENTATION_GATE]??track[AUTOMATIC_PRESENTATION_GATE]}));
  // Match the actual producer shape, then verify all of its metadata below.
  // The conventional overview deliberately has no injected transcriptSource;
  // mixing these two legitimate wrappers would manufacture ambiguity.

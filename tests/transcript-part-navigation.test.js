@@ -7,6 +7,7 @@ import {customGeneOverview} from '../shared/custom-gene-overview.js';
 import {transcriptContextModels,transcriptContextParts} from '../shared/transcript-context.js';
 import {featureWorkingRange,featureInspectionContext} from '../shared/feature-working-range.js';
 import {createEvidenceRecordCommands} from '../src/workspace-evidence-record-commands.js';
+import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 
 function fixture(kind,{strand='+'}={}){
  const sequence='ACGT'.repeat(200),raw={id:'SIMULATED-TX',name:'SIMULATED transcript',genome:'custom',chrom:'local',start:100,end:614,strand,details:{name:'SIMULATED-TX',exonStarts:Array.from({length:129},(_,i)=>100+i*4),exonEnds:Array.from({length:129},(_,i)=>102+i*4)}};let tracks;
@@ -46,4 +47,16 @@ test('current canonical reconstruction rejects foreign, stale, forged anchor/dom
  const f=fixture('raw'),resolve=(part,state=f.state)=>featureWorkingRange(part,{workspaceId:'A',state});for(const changed of [{...f.state,genome:'hg38'},{...f.state,chrom:'other'},{...f.state,tracks:[{...f.state.tracks[0],sourceVersion:'new-version'}]},{...f.state,tracks:[f.state.tracks[0],f.state.tracks[0]]},{...f.state,tracks:[{...f.state.tracks[0],features:[...f.state.tracks[0].features,...f.state.tracks[0].features]}]},{...f.state,tracks:[{...f.state.tracks[0],kind:'custom'}]}])assert.equal(resolve(f.part,changed),null);
  for(const forged of [{...f.part,mappingStatus:'stale'},{...f.part,mappingStatus:'deleted-target'},{...f.part,strand:'-'},{...f.part,domain:'reference'},{...f.part,anchor:{domain:'reference',assembly:'custom',contig:'local',start:612,end:614}},{...f.part,details:{...f.part.details,sourceSegment:{start:611,end:614}}},{...f.part,mappedSegments:[{start:612,end:613},{start:615,end:616}]}])assert.equal(resolve(forged),null);
  const imported=fixture('projected-import');assert.equal(featureWorkingRange({...imported.part,anchor:{...imported.part.anchor,start:611,start0:611}},{workspaceId:'A',state:imported.state}),null);
+});
+
+test('legacy singleton source records retain current canonical raw and overview part resolution without throwing',()=>{
+ const raw=fixture('raw'),state={...raw.state,tracks:[{...raw.state.tracks[0],features:raw.state.tracks[0].features[0]}]};assert.deepEqual(featureWorkingRange(raw.part,{workspaceId:'A',state}),{start:612,end:614});
+ const imported=fixture('custom-overview'),track=imported.state.tracks[0],record=track.features.find(record=>record.details?.transcriptModel),singleton={...imported.state,tracks:[{...track,features:record}]},model=customGeneOverview(singleton).genes.find(record=>record.details?.transcriptModel),part=transcriptContextParts(model).at(-1);assert.deepEqual(featureWorkingRange(part,{workspaceId:'A',state:singleton}),{start:612,end:614});
+});
+
+test('fresh source capability remains authoritative even when a supplied part omits its gate',()=>{
+ for(const kind of ['raw','projected-import','custom-overview'])for(const level of ['track','record']){const f=fixture(kind);let live=true;const gate={isCurrent:()=>live},track={...f.state.tracks[0]},state={...f.state,tracks:[track]};if(level==='track')track[AUTOMATIC_PRESENTATION_GATE]=gate;else track.features=track.features.map(record=>({...record,[AUTOMATIC_PRESENTATION_GATE]:gate}));
+  assert.deepEqual(featureWorkingRange(f.part,{workspaceId:'A',state}),{start:612,end:614},`${kind} current ${level} capability still permits its exact part`);live=false;assert.equal(featureWorkingRange(f.part,{workspaceId:'A',state}),null,`${kind} revoked ${level} capability rejects without a rerender or child gate`);
+ }
+ const f=fixture('raw');assert.equal(featureWorkingRange({...f.part,[AUTOMATIC_PRESENTATION_GATE]:{isCurrent:()=>false}},{workspaceId:'A',state:f.state}),null,'a supplied retired capability is not erased by reconstruction');
 });
