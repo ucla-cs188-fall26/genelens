@@ -1,0 +1,36 @@
+Full native hash error reporting root verification,22October2026
+
+Observed original fullGO pre-browser memory failure retained separately;
+no browser outcome inferred and no original capture overwritten.
+Root fully read TESTONLY61534a0 source+plan, actual extracted nullable path
+using fixture-local fakegit: exit1 at first nonzero/null case, actual null.Trim
+masks native failure. Later10cases unreached. Evidence audits/
+native-hash-report-baseline-2805ef4daeed4f55af6eda76a170d8cd/test.log.
+
+Root reviewed d449569 helper+caller,0269865 CRLF wiring adapter; frozen026
+actual11purechecksPASS exit0. Evidence audits/
+native-hash-report-successor-78424ca9adf443cd84e74bc7209d452f/test.log.
+Peer identified typedexit coercion; TESTONLYfeb45bb actualexit1 afterfirst3
+nativefailurechecks: nullExit accepted, expectederrorabsent. Latercasesunreached.
+Evidence audits/native-hash-exit-baseline-3dc22bb5f7e34495a461c7aec2e4050a/test.log.
+
+Final2f1e541 exactInt32 beforezero check; exactoneString/lower40hex/expectedblob,
+unchanged git-C/hash-object/--path filter/fullclosure. No retry/skip/caps or
+ownership/deadline changes, no memory remedy claimed. Root fullread +peerapproved.
+Actual exact2f1 before/after14hashchecks and17partitionchecks PASS both0,
+fresh D TEMP/TMP restored. Evidence audits/
+native-hash-final-pure-ec141af3e4cf45778bb162edf1952891/{hash,partitions}.log.
+These are pure extracted-source checks, not nativeprocess/browser proof.
+
+Integrated exactroot0f73059b44fa8db7574ad564b91f1b7e3116876f normalfullsuite:
+2846PASS0FAIL68520.5475ms, exit0, explicitroot.venvPython, bothdiagnosticflags
+unset/restored, freshD TEMP/TMP restored. SameHEAD buildEXIT0/18.85s.
+Evidence audits/hash-guard-integrated-units-d6a4ad8519d147698f756816f3ccfd3a/
+and hash-guard-integrated-build-21c8bafd26264409ba2bf98228b96a13/build.log.
+Assets index-BLlVAUmu.js/GenomeScene-CfYrExCc.js/import-worker-CXw7Ua1J.js.
+
+User directed continuation rather than pausing on RAM levels. ActualGitversion
+and singleApp --path hash initialization EXIT0; freevirtual5.64GiB observed,
+not an arbitrary required threshold or a causal explanation. No apps terminated
+or OS settings changed. Fresh reviewed preparation follows; oldfailedattempt
+retained. Original browser/performance/scientific/human gates remain open.
