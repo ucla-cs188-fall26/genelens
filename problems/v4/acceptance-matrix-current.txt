@@ -410,7 +410,7 @@ AC34 / LAY01/02/03 -- I/D. Discoverable one-action switch; new Immersive,
 legacy-no-preference Studio; explicit per-user/device choice beats defaults.
 Evidence: layout entry/preferences/invitation tests; failure changes fallback only.
 
-AC35 / LAY07/08/10 -- I/P. Both-layout parity covers17 optimization+3 research
+AC35 / LAY07/08/10 -- I/P. Current source parity enumerates18 optimization+3 research
 tools plus AF lookup/similarity/AF3,training/generation,saved runs/exports.
 Evidence: tool parity/manual/pretrained/historical/proposal/export suites.
 Physical input/AT and live provider matrices remain OPEN, no hidden mode mandate.
@@ -478,9 +478,10 @@ Both layouts pass every applicable exit; science refresh never precedes identity
 
 FULL CURRENT remains storage-held; root must obtain adequate declared workspace
 or user-directed capacity, fresh current exact full-census capture+independent audit.
-Latest completed discovery721/185; prospective725/187 preparation remains pending
-at this index. Retained failures are not removed or renamed to pass; selected
-passes are not full721/725, and new source arithmetic is not actual discovery.
+Latest completed actual discovery725/187, including canonical cbb21c2 capture;
+the historical721/185 discovery remains separately scoped. Retained failures
+are not removed or renamed to pass; selected passes are not full725, and the
+new102-case profile still needs actual discovery/execution rather than arithmetic.
 AC42 unchanged: p95 visible acknowledgment<50ms; local short-edit feedback<100ms;
 >=95% frame intervals within33ms on declared minimum profile; aim60FPS where able.
 Declare device/browser/GPU/viewport/DPR/source hashes/layers/cache/network.
