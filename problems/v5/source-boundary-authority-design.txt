@@ -1,0 +1,35 @@
+F10 / DATA04 follow-on: regression-first source boundary authority
+Base density candidate 19c3dfe; that candidate remains frozen and unintegrated.
+
+Confirmed source gates:
+- importedRecordIdentity rejects end==start before source scoping.
+- projectImportedTracks calls interval-only projectReferenceInterval.
+- resolveFeatureContext rejects end<=start, preventing actual record commands.
+The first test run (five cases) was 2 passed / 3 failed,154.9991 ms:
+source scoping retained zero records instead of one; after insertion projection
+retained zero instead of one; actual command returned the genomic-interval
+error instead of the exact zero-width frame. Deletion/reverse-map and ordinary
+interval controls passed. Passing deletion is currently vacuous rejection of
+ALL points, not evidence the eventual resolver handles deleted targets.
+
+Proposed isolated implementation, pending root review of tests:
+1. Recognize explicit source boundary anchors only when their original start0
+   and end0 agree and exact assembly/contig/source identity is resolved. Do not
+   generalize arbitrary malformed equal-width interval records.
+2. Separate boundary projection helper. Do not change projectReferenceInterval,
+   createReferenceAnchor or global interval validation. Match existing project
+   boundary policy: source start attaches to right inward neighbor, otherwise
+   default left. Require explicit source baseline extent for edge authority.
+   Exactly one retained attached base identity must resolve; deleted, repeated,
+   unsupported reverse and unavailable maps cannot adopt a new adjacency.
+3. Retain original anchor/source coordinates while mapping display start=end.
+   Canonical imported matching and featureWorkingRange verify the same point;
+   do not manufacture a one-base genomic target or interval selection.
+4. Record commands frame exact boundary center with existing minimum view span.
+   Cross-contig reference fetch may use an explicit surrounding window only;
+   original point context must remain zero-width. Source replacement, owner,
+   historical and view-only restrictions remain applicable.
+
+Tests also cover inward start/terminal identity under outside insertions and
+duplicate source positions. Additional post-fix controls must make deletion
+and ambiguity guards non-vacuous. No browser/full suite/performance claim.
