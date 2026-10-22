@@ -1,0 +1,40 @@
+All-shipped full-width motif score software contract -- ROOT ACTUAL
+22 October 2026; not biological/statistical calibration acceptance
+
+Root and independent peer read complete cf485ae686d29b4b5aaeb21eb614896da68a83b0
+test/design and actual scanner, statistics, loader. Root explicitly approved ONE
+standalone run: parent120s watchdog, owned termination5s, test126s, aggregate
+4b dense transition-visit upper bound checked BEFORE scanning,19messages each
+<=256KiB. No retry/extension/DP bypass/original unit/browser limit changes.
+Default tests/*.test.js discovery stays unchanged; this contract is explicit:
+node --test problems/v4/test-all-shipped-motif-score-contract.test.js
+
+Actual exact cf485 before/after:1PASS0FAIL2496.7851ms, original exit0.
+Fresh D TEMP/TMP restored, no overlap/network/data acquisition/training.
+Evidence D:/BioLens-Verification-Archive/audits/
+all-shipped-motif-score-contract-4ac3b9ca32dc4a799f1cc155579d2e31/test.log
+109884 retained bytes, SHA256
+6d0c2c01847c7d0d4278df6f46c4134e7c3477f8f674fd09990c892d1aef7b80.
+
+Root and independent read-only metadata review verified17 diagnostic messages,
+one budget and one terminal inventory:348576076 conservative transition visits,
+1019 records/1019 unique IDs/1019 full-width-score-verified/unsupported0.
+Every record version matches its ID suffix; evaluated6/windows=width+6;
+maximum actual width33. Terminal108816UTF8bytes remains under256KiB.
+Library source SHA4005b5449ba07d9b58495f51143186e7e3959efd0ad670770fbddf57bf941e8f.
+
+Independent oracle reconstructs probabilities from raw PFM counts and adds
+direct log2 terms; manually reverse-complements word AND asymmetric background.
+Checks all full-width profile columns, strand scores, source/version, coordinates,
+N exclusion/coverage, position vs strand family counts, cap-independent scope
+and short-input zero windows. Uses actual scanner/DP without helper-score mocks.
+Per-profile cloned finite score-floor/p-threshold1 is explicit FIXTURE policy;
+shipped catalog JSON unchanged. This does not claim default reporting incidence
+or simultaneous1019-profile statistical family acceptance (one model per scope).
+
+Score agreement does not independently validate DP p-tail bounds, FIMO/qvalues,
+statistical calibration, real binding/sample expression, biology or native
+performance. Terminal softwareFidelityOnlytrue, biologicalValidationfalse and
+significanceQualificationfalse are retained. Runtime motif source diff versus
+95d71ed is empty; root integrated only two new test/design files and this receipt.
+Frozen ff4b OFF/typed diagnostic artifacts/tools remain unchanged; no browserGO.

@@ -544,6 +544,10 @@ all UCSC/hub/schema/assay/network capabilities remain explicit validation scopes
 RESEARCH: declared datasets/feasibility/time limits/warnings, not global optimality,
 unlimited budgets or arbitrary cohort correctness. Manual structured inputs remain.
 METHOD: five JASPAR profiles/499900model windows benchmark is not all1019 profiles;
+separate full-width software score contract now verifies all1019 shipped profiles
+against independent PFM/strand/coordinate/scope math (1PASS2496.7851ms), not native
+performance, default reporting incidence or independent p-tail/biological validation.
+See all-shipped-motif-score-root-20261022.txt; fixture thresholds remain explicit.
 scanner limits/caps/approximate significance stay explicit, not hidden completeness.
 No local uniqueness/primer geometry/structural similarity/variant prediction implies
 experimental validation,genomewide specificity,clinical interpretation or universal
