@@ -52,6 +52,15 @@ test('actual App uses one pair for scene and dock and routes editor/advanced dra
  assert.equal(app.slice(property.value.start,property.value.end),'editFeedback.acceptDraft');
 });
 
+test('actual App initializes reference browsing before evaluating a nonempty intended pair',()=>{
+ const position=name=>{
+  const matches=nodes.filter(node=>node.type==='VariableDeclaration'&&node.declarations.some(item=>item.id.name===name));
+  assert.equal(matches.length,1);return matches[0];
+ };
+ assert.ok(position('browsingOutsideProject').end<position('intendedEdit').start,
+  'a real accepted pair reaches the browse guard during render, not after commit');
+});
+
 test('actual WorkspaceSequenceDock forwards exact pair to actual SequenceTracks element in both layouts',async()=>{
  const data=body=>'data:text/javascript;base64,'+Buffer.from(body).toString('base64');
  const aliases=new Map([

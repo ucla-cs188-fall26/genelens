@@ -3,7 +3,7 @@ import {initialState,applyAction,inverseAction} from '../shared/model.js';
 
 // Actual native input and App transport with controlled canonical API receipts.
 // Not a live save/durability, biological, performance or physical-device proof.
-for(const layout of ['studio','immersive'])for(const strand of ['+','-'])test(`${layout} ${strand}: native edit retains exact explanation through canonical acknowledgment`,async({page})=>{
+for(const layout of ['studio','immersive'])for(const strand of ['+','-'])test(`${layout} ${strand}: native edit retains exact explanation through canonical acknowledgment`,async({page},testInfo)=>{
  const strandId=strand==='+'?'plus':'minus';
  const user={id:'feedback-native-'+layout+'-'+strandId,name:'SIMULATED native feedback',guest:false,color:'#66dfb1'},state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'SIMULATED-feedback',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}});
  state.view={...state.view,strand,center:48,span:96,sceneLevel:'sequence'};
@@ -41,5 +41,5 @@ for(const layout of ['studio','immersive'])for(const strand of ['+','-'])test(`$
   expect(writes).toHaveLength(1);expect(work.events).toHaveLength(1);expect(work.state.sequence).toBe(original.sequence.slice(0,coordinate)+payload.sequence+original.sequence.slice(coordinate+1));
   for(const key of ['genome','chrom','start','source','annotations','analyses'])expect(work.state[key]).toEqual(original[key]);
   expect(overflow).toBe(false);expect(errors).toEqual([]);
- }finally{release();}
+ }finally{release();await testInfo.attach('bounded-native-edit-diagnostics',{body:JSON.stringify({errors,overflow,writes:writes.map(({path,body})=>({path,type:body.type,operationId:body.id}))}),contentType:'application/json'});}
 });
