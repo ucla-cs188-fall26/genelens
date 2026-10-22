@@ -58,8 +58,8 @@ for(const strand of ['+','-'])test(`${strand}: modified deletion at true full-se
 
 for(const strand of ['+','-'])test(`${strand}: global IME commit retains full value and exact50000 target without duplicate composition echo`,async()=>{
  await mountedUndoEditor(strand,async f=>{
-  const position=50050;await f.render({range:canonical(position,position,strand,100000)});
-  const before=f.input().value;assert.equal(before.length,100000);
+  const position=50050;await f.render({range:canonical(position,position,strand,99999)});
+  const before=f.input().value;assert.equal(before.length,99999);
   f.input().setSelectionRange(position,position);
   await act(async()=>f.input().props.onCompositionStart(f.event()));
   const after=before.slice(0,position)+'G'+before.slice(position);
@@ -67,7 +67,7 @@ for(const strand of ['+','-'])test(`${strand}: global IME commit retains full va
   await act(async()=>f.input().props.onChange(f.event({nativeEvent:{isComposing:true}})));
   assert.equal(f.calls.length,0);
   await act(async()=>{f.input().props.onCompositionEnd(f.event());await tick();});
-  assert.equal(f.calls.length,1);assert.equal(f.calls[0].payload.start,canonical(position,position,strand,100000).start);
+  assert.equal(f.calls.length,1);assert.equal(f.calls[0].payload.start,canonical(position,position,strand,99999).start);
   assert.equal(f.calls[0].payload.end,f.calls[0].payload.start);assert.equal(f.calls[0].payload.sequence,strand==='-'?'C':'G');
   await act(async()=>f.input().props.onChange(f.event({nativeEvent:{inputType:'insertCompositionText'}})));
   assert.equal(f.calls.length,1);
