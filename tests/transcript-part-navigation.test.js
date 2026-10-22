@@ -8,10 +8,10 @@ import {transcriptContextModels,transcriptContextParts} from '../shared/transcri
 import {featureWorkingRange,featureInspectionContext} from '../shared/feature-working-range.js';
 import {createEvidenceRecordCommands} from '../src/workspace-evidence-record-commands.js';
 
-function fixture(kind){
- const sequence='ACGT'.repeat(200),raw={id:'SIMULATED-TX',name:'SIMULATED transcript',genome:'custom',chrom:'local',start:100,end:614,strand:'+',details:{name:'SIMULATED-TX',exonStarts:Array.from({length:129},(_,i)=>100+i*4),exonEnds:Array.from({length:129},(_,i)=>102+i*4)}};let tracks;
+function fixture(kind,{strand='+'}={}){
+ const sequence='ACGT'.repeat(200),raw={id:'SIMULATED-TX',name:'SIMULATED transcript',genome:'custom',chrom:'local',start:100,end:614,strand,details:{name:'SIMULATED-TX',exonStarts:Array.from({length:129},(_,i)=>100+i*4),exonEnds:Array.from({length:129},(_,i)=>102+i*4)}};let tracks;
  if(kind==='raw')tracks=[{id:'source',kind:'genes',source:'SIMULATED',sourceVersion:'v1',features:[raw]}];
- else{const text=[['gene','ID=g'],['mRNA','ID=SIMULATED-TX;Parent=g;transcript_version=v1'],...Array.from({length:129},(_,i)=>['exon',`Parent=SIMULATED-TX;ID=exon-${i}`,101+i*4,102+i*4])].map(([type,attributes,start=101,end=614])=>['local','SIMULATED',type,start,end,'.','+','.',attributes].join('\t')).join('\n'),parsed=parseImport(text,{format:'gff3',assembly:'custom',contigs:{local:800},minimums:{local:0}});tracks=partitionImportedRecords(parsed,{assembly:'custom',coordinatePolicy:'declared-assembly',textHash:'SIMULATED-import-sha',name:'SIMULATED imported GFF',format:'gff3'},'dataset');}
+ else{const text=[['gene','ID=g'],['mRNA','ID=SIMULATED-TX;Parent=g;transcript_version=v1'],...Array.from({length:129},(_,i)=>['exon',`Parent=SIMULATED-TX;ID=exon-${i}`,101+i*4,102+i*4])].map(([type,attributes,start=101,end=614])=>['local','SIMULATED',type,start,end,'.',strand,'.',attributes].join('\t')).join('\n'),parsed=parseImport(text,{format:'gff3',assembly:'custom',contigs:{local:800},minimums:{local:0}});tracks=partitionImportedRecords(parsed,{assembly:'custom',coordinatePolicy:'declared-assembly',textHash:'SIMULATED-import-sha',name:'SIMULATED imported GFF',format:'gff3'},'dataset');}
  const state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'local',start:0,sequence,source:'SIMULATED',tracks}}),projected=projectImportedTracks(state.tracks,state);let model;
  if(kind==='raw')model=transcriptContextModels(projected,{min:0,max:800})[0];
  else if(kind==='projected-import'){const track=projected.find(track=>track.features.some(feature=>feature.details?.transcriptModel));model={...track.features.find(feature=>feature.details?.transcriptModel),transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion}};}
@@ -31,4 +31,19 @@ test('forged part intervals, source keys, versions and source tracks cannot obta
 
 test('actual evidence command ownership still rejects retired actor, workspace, generation and changed document',()=>{
  for(const retire of [f=>{f.identity.current={userId:'other'};},f=>{f.workRef.current={...f.workRef.current,id:'B'};},f=>{f.generation.current++;},f=>{f.workRef.current={...f.workRef.current,state:{...f.state}};}]){const f=fixture('raw');retire(f);assert.equal(f.commands.select(f.part,{zoom:true}),false);assert.deepEqual(f.selected,[]);assert.deepEqual(f.frames,[]);}
+});
+
+for(const kind of ['raw','projected-import','custom-overview'])test(`canonical ${kind} negative gene strand remains a legitimate working target`,()=>{const f=fixture(kind,{strand:'-'});assert.equal(f.part.strand,'-');assert.deepEqual(featureWorkingRange(f.part,{workspaceId:'A',state:f.state}),{start:612,end:614});});
+
+function importedParts(state){const track=projectImportedTracks(state.tracks,state).find(track=>track.features.some(feature=>feature.details?.transcriptModel));return transcriptContextParts({...track.features.find(feature=>feature.details?.transcriptModel),transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion}});}
+test('edited imported parts bind only current projected fragments and never fill inserted or deleted bases',()=>{
+ const f=fixture('projected-import'),inserted=applyAction(f.state,{id:'before',type:'edit',payload:{start:50,end:50,sequence:'AA'}}),shifted=importedParts(inserted).at(-1);assert.deepEqual([shifted.start,shifted.end],[614,616]);assert.deepEqual(featureWorkingRange(shifted,{workspaceId:'A',state:inserted}),{start:614,end:616});assert.equal(featureWorkingRange(f.part,{workspaceId:'A',state:inserted}),null);
+ const deleted=applyAction(f.state,{id:'remove',type:'edit',payload:{start:612,end:614,sequence:''}});assert.equal(featureWorkingRange(f.part,{workspaceId:'A',state:deleted}),null);
+ const split=applyAction(f.state,{id:'inside',type:'edit',payload:{start:613,end:613,sequence:'AA'}}),pieces=importedParts(split).filter(part=>part.details.sourceSegment.start===612);assert.deepEqual(pieces.map(part=>[part.start,part.end]),[[612,613],[615,616]]);assert.equal(featureWorkingRange(f.part,{workspaceId:'A',state:split}),null);for(const part of pieces)assert.deepEqual(featureWorkingRange(part,{workspaceId:'A',state:split}),{start:part.start,end:part.end});
+});
+
+test('current canonical reconstruction rejects foreign, stale, forged anchor/domain, ambiguous and nontranscript sources',()=>{
+ const f=fixture('raw'),resolve=(part,state=f.state)=>featureWorkingRange(part,{workspaceId:'A',state});for(const changed of [{...f.state,genome:'hg38'},{...f.state,chrom:'other'},{...f.state,tracks:[{...f.state.tracks[0],sourceVersion:'new-version'}]},{...f.state,tracks:[f.state.tracks[0],f.state.tracks[0]]},{...f.state,tracks:[{...f.state.tracks[0],features:[...f.state.tracks[0].features,...f.state.tracks[0].features]}]},{...f.state,tracks:[{...f.state.tracks[0],kind:'custom'}]}])assert.equal(resolve(f.part,changed),null);
+ for(const forged of [{...f.part,mappingStatus:'stale'},{...f.part,mappingStatus:'deleted-target'},{...f.part,strand:'-'},{...f.part,domain:'reference'},{...f.part,anchor:{domain:'reference',assembly:'custom',contig:'local',start:612,end:614}},{...f.part,details:{...f.part.details,sourceSegment:{start:611,end:614}}},{...f.part,mappedSegments:[{start:612,end:613},{start:615,end:616}]}])assert.equal(resolve(forged),null);
+ const imported=fixture('projected-import');assert.equal(featureWorkingRange({...imported.part,anchor:{...imported.part.anchor,start:611,start0:611}},{workspaceId:'A',state:imported.state}),null);
 });

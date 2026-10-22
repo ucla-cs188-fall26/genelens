@@ -5,6 +5,7 @@ import {projectReferenceInterval} from './coordinate-model.js';
 import {declaredSourceVersion} from './local-layer-state.js';
 import {joinAnnotationRanges} from './annotation-projection.js';
 import {customGeneOverview} from './custom-gene-overview.js';
+import {transcriptPartWorkingRange} from './transcript-part-working-range.js';
 
 export function featureInspectionContext(feature,{workspaceId,state,documentState=state}){
  if(feature.inspectionTarget){
@@ -25,6 +26,7 @@ export function featureWorkingRange(feature,{workspaceId,state}){
   return valid(target.boundary?{start:target.start,end:target.end}:target.fragments.length===1?target.fragments[0]:null);
  }
  if(feature.domain==='reference'&&feature.kind==='Reference interval')return null;
+ if(feature.sourceRecordKey!==undefined)return transcriptPartWorkingRange(feature,state);
  const track=(state.tracks||[]).find(track=>track.id===feature.track);
  if(!track&&feature.sourceVersion!=null&&feature.sourceVersion!==declaredSourceVersion(state))return null;
  if(track&&feature.sourceVersion!=null&&feature.sourceVersion!==declaredSourceVersion(track))return null;

@@ -1,0 +1,43 @@
+CANONICAL DERIVED TRANSCRIPT PART -- SOURCE SUCCESSOR, AUTHOR-UNRUN
+
+Actual frozen native evidence: qualified Ctrl pointerdown reached the current
+select, but focus emitted 'This record has no verified target in the opened
+working DNA.' Both layouts retained exactpart selection and unchanged357/616.8.
+No successful native result or unchanged rerun is inferred from this patch.
+
+Original d914 baseline:2PASS3FAIL with imported reference-route fixture errors.
+Corrected05c8874 baseline:2PASS3FAIL152.3998ms, no async errors. Raw project
+part failed61324 with exact native notice; imported/overview reference frames
+already worked, then their direct canonical working-range assertions failed.
+Evidence: audits/transcript-navigation-domain-baseline-
+e0d8e545adc54b1383b0b2ccd7948fc7/test.log. Original failures retained.
+
+Dependency check before implementation: new helper imports existing context,
+display/presentation, source projection, custom overview, feature context,
+source-version and gate leaves. Their transitive static imports do not refer
+to feature-working-range or the new helper; no dependency cycle introduced.
+
+Only typed sourceRecordKey path is new. Generic nonpart guards/routes remain
+below it unchanged. Current named track/version, eligible current gene/model
+source, exact derived ID/key/interval/strand/type/projection/anchors/details,
+canonical source domain/assembly/contig and bounded current projection must
+match. Arbitrary BED is not reinterpreted. Duplicate current tracks/record IDs
+and conflicting candidate parts fail closed. No key parsing or crosscallcache.
+Raw/projected transcriptSource wrapper and current custom-overview wrapper are
+reconstructed separately, because they legitimately carry different metadata.
+All comparisons are against fresh canonical output, not supplied metadata alone.
+
+Reference-domain imported records keep reference-domain focus/updateView.
+This helper supplies a verified current working target without reclassifying
+their source. Negative gene strand is valid; it is not confused with revision
+orientation. No blanket '-' rejection: projection follows actual existing
+projectImportedTracks/transcriptContextParts contracts. Insertions/deletions
+never get filled by a parent envelope; each current surviving part fragment is
+individually validated, and the stale unsplit source descriptor is rejected.
+
+Ten focused cases include SAME5 corrected baseline oracles, all3 negative gene
+strands, shifted/deleted/split source, foreign identity, changed version, fake
+anchor/domain/segment/strand, ambiguity/nontranscript and actual retired owner.
+No scientific producer/parser, current source policy, native gesture, framing
+threshold, deadline or retry change. No author tests/build/browser execution.
+Root/peer source review and focused/legacy/native verification remain required.
