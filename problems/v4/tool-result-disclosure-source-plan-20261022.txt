@@ -1,0 +1,24 @@
+Tool result disclosure -- TEST-ONLY baseline, author UNRUN
+
+Exactbase82f82fa. Two actual panel JSX details subtrees plus actual export
+callback are located uniquely using Babel AST, not duplicated result markup.
+Real React/StrictMode/native-host child execution, not manual hooked calls.
+The full controllers, solver execution, provider, browser paint/key trust,
+navigation and scientific computation are deliberately outside this fixture.
+Source-local delegating JSON.stringify counts exact original result/component
+identities through WeakMap; global JSON/renderer serialization untouched.
+Fixture outputs are clearly synthetic retained objects, not science validation.
+
+Seven methods: each panel closed-work0; native-toggle/currentpayload/closed-
+update/reopen correctness; complete original export; originalOptimization
+default-open Fluxes positive control. Expected baseline failures must establish
+actual eager serialization and missing state capability, not setup errors.
+No runtime/build/discovery by author; root owns original baseline and review.
+
+Proposed successor only after approved red proof: focused reusable lazy JSON
+disclosure preserving existing summaries/default-open component lists and full
+exact payload/export. Unchanged result owner keeps disclosure open and refreshes
+current output; closed sections do no JSON work. Guard nested toggles, no stale
+owner payload, no scientific mutation/retention/gate/solver changes. Add actual
+new hooked child compilation in fixture rather than stubbing it. No measured
+first-key cause, speedup or strict latency acceptance is asserted by this proof.
