@@ -149,7 +149,7 @@ import { useEvidenceTracks } from './useEvidenceTracks.js';
 import {useSequenceGC} from './use-sequence-gc.js';
 import { useWorkspaceJobLifecycle } from './use-workspace-jobs.js';
 import AutomaticAnalysis from './AutomaticAnalysis.jsx';
-import { locationPreview } from '../shared/location-preview.js';
+import { locationPreview,locationPreviewIssue } from '../shared/location-preview.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {useLensAnchor} from './use-lens-anchor.js';
 const GenomeScene = lazy(() => import("./GenomeScene.jsx"));
@@ -395,7 +395,7 @@ export default function App() {
     setSearchOutcome(null);
     if(searchComposing||search.trim().length<2){setSearching(false);return;}
     const preview=locationPreview(search,chromosomeAssembly===state.genome?chromosomes:[]);
-    if(preview){setMatches(preview);setSearching(false);return;}
+    if(preview){setMatches(preview);setSearching(false);const issue=locationPreviewIssue(search,chromosomeAssembly===state.genome?chromosomes:[]);if(issue)setSearchOutcome({status:'invalid',query:search.trim(),assembly:state.genome,...issue});return;}
     const timer=setTimeout(()=>{
       if(epoch!==searchEpoch.current)return;
       setSearching(true);
@@ -594,7 +594,7 @@ export default function App() {
     const epoch=++searchEpoch.current;
     setSearchOutcome(null);
     const preview=locationPreview(search,chromosomeAssembly===state.genome?chromosomes:[]);
-    if(preview){setMatches(preview);setSearching(false);return;}
+    if(preview){setMatches(preview);setSearching(false);const issue=locationPreviewIssue(search,chromosomeAssembly===state.genome?chromosomes:[]);if(issue)setSearchOutcome({status:'invalid',query:search.trim(),assembly:state.genome,...issue});return;}
     setSearching(true);
     setSearchOutcome({status:'pending',query:search.trim(),assembly:state.genome});
     try {
