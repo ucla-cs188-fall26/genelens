@@ -1,6 +1,6 @@
-import React,{useEffect,useState,useMemo,useRef,useLayoutEffect,useCallback,useContext} from 'react';
-import {ProfileSettingsCatalogContext} from './profile-settings-catalog-context.js';
-import {JASPAR_LIBRARY,loadJasparVertebrates,verifiedJasparCatalog} from '../shared/jaspar-library.js';
+import React,{useEffect,useState,useMemo,useRef,useLayoutEffect,useCallback} from 'react';
+import {usePublishProfileSettingsCatalog} from './use-publish-profile-settings-catalog.js';
+import {JASPAR_LIBRARY,loadJasparVertebrates} from '../shared/jaspar-library.js';
 import {profileSettingsId,verifiedProfileTarget} from '../shared/profile-settings.js';
 import {JASPAR_PRESET} from '../shared/jaspar-core-preset.js';
 import {useResultPresentation,useAutomaticDetail} from './automatic-result-presentation-context.js';
@@ -29,8 +29,9 @@ function JasparCollection({value,onChange,sequenceLength,controller,presentation
   const localController=useJasparCollectionController({enabled:!providedController});
   const [localQuery,setLocalQuery]=useState(''),[localPage,setLocalPage]=useState(0),localDetail=useAutomaticDetail('jaspar:collection');
   controller=providedController||localController;presentation=presentation||owned;
-  const profileChannel=useContext(ProfileSettingsCatalogContext);
-  useEffect(()=>profileChannel?.claim({status:controller.status,library:controller.library,rowTargetsReady:controller.status==='ready'&&!!verifiedJasparCatalog(controller.library)}),[profileChannel,controller.status,controller.library]);
+  // AutomaticAnalysis owns the same controller above its row-visibility gate.
+  // Standalone collection callers retain the original publication capability.
+  usePublishProfileSettingsCatalog(controller,!(owned?.profileCatalogPublished===true&&owned.jasparController===controller));
   const detail=presentation?presentation.detail('jaspar:collection',false):localDetail;
   const {library,error}=controller;
   const destination=useSettingsDestinationContext(),requestedTarget=controller.status==='ready'?verifiedProfileTarget(destination?.id,library):null;
