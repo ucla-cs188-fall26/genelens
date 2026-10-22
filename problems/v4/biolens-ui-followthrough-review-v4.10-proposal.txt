@@ -1,0 +1,47 @@
+BioLens UI follow-through review v4.10 -- PROPOSAL
+22 October 2026 PDT | Inspect retained variant consequence changes
+
+Existing authority and bounded clarification
+Original AUT07 requires readable contextual schema/original records; AUT26
+requires explicit dense-result counts and a usable conventional fallback.
+This proposal applies those inspection/disclosure principles to already
+retained consequence rows, not to omitted full CDS/base maps or new science.
+AUT20 preserves each result's identity and input revision. No original gate,
+threshold, provider permission, latency target, deadline or retry is changed.
+
+Source evidence at1171b1f
+VariantConsequenceResults.jsx renders consequences.changes.slice(0,100),
+discloses 'First100 changes shown for this transcript', but exposes no route
+to later retained changes. The total changed-codon count is already truthful;
+this is NOT false absence, missing computation, or a scientific cap defect.
+shared/variant-consequences.js compactConsequences removes large CDS/residue
+maps but retains the complete changes summary. Its512KiB whole-result budget
+and existing interpretation/variant/transcript/work caps remain authoritative.
+
+Producer-backed baseline fixture
+One explicit SIMULATED MNV replaces101 AAA codons with CCC in a309-base
+reference containing an initial ATG and final TAA. The actual scoped producer
+must return ready/uncapped with101 changes, last residue102 AAA/K -> CCC/P,
+within original scientific budgets. Actual mounted component/context/hooks
+and native host capture establish100 initial rows and missing conventional
+access. They do not establish browser layout, event trust, human usability,
+GPU, timing, provider acceptance or complete App ownership behavior.
+Author has NOT executed this baseline; root retains actual execution evidence.
+
+Proposed requirement clarification, pending independent review
+1. Distinguish retained result rows, current displayed rows and remaining rows.
+2. Retain the initial100-row presentation bound and offer keyboard-accessible
+   bounded pagination to every retained codon-change row, including its exact
+   residue/codons/amino acids/type under the same transcript and interpretation.
+3. Pagination changes only presentation. It cannot recompute/rephase variants,
+   alter scientific caps/results, replace working DNA, frame another source,
+   submit a job, or combine unrelated result identities. Replaced/retired
+   result controls must not act on the current result's different rows.
+4. Original FILTER/quality/source/sample/transcript/version, unresolved rows,
+   method limitations and mapping-policy disclaimers stay available. Omitted
+   full CDS/base maps remain honestly omitted; pagination does not invent them.
+
+Next gate
+Root runs the frozen test-only baseline before any production successor.
+Independent review must approve applicability and bounded copy/control design.
+No production change or overarching acceptance claim in this checkpoint.
