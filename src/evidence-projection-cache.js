@@ -8,8 +8,9 @@ export function prioritizeEvidence(records,selected,limit){const index=records.f
 export function projectViewportEvidence({tracks=[],overlays={},min,max,limit,excludeGenes=false,displayedGuides=null,maxima=null}){
   return tracks.filter(track=>(!excludeGenes||track.kind!=='genes')&&overlays[track.kind]!==false&&overlays[track.id]!==false).map(track=>{
     const features=displayedGuides?withoutDisplayedGuideSites(track,displayedGuides):track.features||[];
-    const visible=visibleEvidenceFragments(features,min,max),signal=isSignalTrack(track);
-    const projected=signal?projectSignal(visible,min,max,limit):projectIntervals(visible,min,max,limit);
+    const sourceEnd=track.viewportCoverage?.sourceEnd;
+    const visible=visibleEvidenceFragments(features,min,max,sourceEnd),signal=isSignalTrack(track);
+    const projected=signal?projectSignal(visible,min,max,limit):projectIntervals(visible,min,max,limit,{sourceEnd});
     return {track,visible,projected,signal,maximum:maxima?maxima.get(track.id):signalMaximum(track.features,track)};
   });
 }

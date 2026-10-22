@@ -4,6 +4,7 @@ import { isSignalTrack, projectSignal, projectIntervals, signalMaximum, normaliz
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import { annotationFragments } from './scene-targets.js';
 import { evidenceCoverageLabel } from '../shared/evidence.js';
+import {evidenceOverlaps,evidenceCoordinateLabel} from '../shared/evidence-boundary.js';
 import {primerPresentationColor} from '../shared/primer-pair-selection.js';
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automatic-scene-gate.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
@@ -116,8 +117,8 @@ function SequenceTracks({
   // those calculations out of the pointer-driven rendering path.
   const projectedTracks = useMemo(() => new Map((data?.tracks || []).map(t => {
     const signal = isSignalTrack(t);
-    const visible = t.features.filter(feature => feature.end > min && feature.start < max);
-    const projected = signal ? projectSignal(visible, min, max, 140) : projectIntervals(visible,min,max,140);
+    const visible = t.features.filter(feature => evidenceOverlaps(feature,min,max,t.viewportCoverage?.sourceEnd));
+    const projected = signal ? projectSignal(visible, min, max, 140) : projectIntervals(visible,min,max,140,{sourceEnd:t.viewportCoverage?.sourceEnd});
     const overflow = projected.length > 300 ? projected.length - 300 : 0;
     return [t.id, { signal, visible, displayed: overflow ? projected.slice(0, 300) : projected, overflow }];
   })), [data?.tracks, min, max]);
@@ -271,7 +272,7 @@ function SequenceTracks({
             const fx=x(Math.max(min,f.start)),fw=Math.max(2,x(Math.min(max,f.end))-fx);
             const description=t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Array probe location, not measured methylation. Any BED score is track metadata, not a methylation beta value." : f.description;
             return {feature:f,fx,fw,geneHitWidth:Math.min(right-fx,Math.max(fw,fw>65?240:fw)),
-              title:`${f.name||f.id||'Evidence record'} · ${t.label||t.id} · ${state.chrom}:${f.start+1}–${f.end}${signal?` · value ${f.value??'unavailable'}${t.units?` ${t.units}`:''}`:''}${t.source?` · ${t.source}`:''}${f.description?` · ${f.description}`:''}${t.kind==='genes'?` · ${f.name} · ${geneWindowContext(f,min,max)}`:''}`,
+              title:`${f.name||f.id||'Evidence record'} · ${t.label||t.id} · ${state.chrom}:${evidenceCoordinateLabel(f,t.viewportCoverage?.sourceEnd)}${signal?` · value ${f.value??'unavailable'}${t.units?` ${t.units}`:''}`:''}${t.source?` · ${t.source}`:''}${f.description?` · ${f.description}`:''}${t.kind==='genes'?` · ${f.name} · ${geneWindowContext(f,min,max)}`:''}`,
               select:event=>onSelect({...f,kind:t.kind,track:t.id,url:t.url,description},{zoom:event?.ctrlKey===true}),
               keyboardSelect:event=>onSelect({...f,kind:t.kind,track:t.id,url:t.url},{zoom:event?.ctrlKey===true}),
               hover:()=>onHover({...f,kind:t.kind,track:t.id,description}),
@@ -290,7 +291,7 @@ function SequenceTracks({
               y2={top + row * rowHeight + (signal?12:18)}
               stroke="#22323c"
             />
-            {t.kind==='genes'&&featureViews.filter(({feature})=>feature.geometry!=='summary').map(({feature:f,fx,geneHitWidth,select,keyboardSelect,hover,unhover,title},i)=><rect key={`gene-hit:${f.id||i}`} className="track-feature gene-hit-target" role="button" tabIndex="0" aria-label={`${f.name||t.label||t.kind}: ${f.start+1}–${f.end}`} data-kind={t.kind} data-gene-hit-target="true" data-feature-id={f.id} x={fx} y={top+row*rowHeight+3} width={geneHitWidth} height={24} fill="transparent" pointerEvents="all" onClick={select} onKeyDown={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();keyboardSelect(event);}}} onPointerOver={hover} onPointerOut={unhover}><title>{title}</title></rect>)}
+            {t.kind==='genes'&&featureViews.filter(({feature})=>feature.geometry!=='summary').map(({feature:f,fx,geneHitWidth,select,keyboardSelect,hover,unhover,title},i)=><rect key={`gene-hit:${f.id||i}`} className="track-feature gene-hit-target" role="button" tabIndex="0" aria-label={`${f.name||t.label||t.kind}: ${evidenceCoordinateLabel(f,t.viewportCoverage?.sourceEnd)}`} data-kind={t.kind} data-gene-hit-target="true" data-feature-id={f.id} x={fx} y={top+row*rowHeight+3} width={geneHitWidth} height={24} fill="transparent" pointerEvents="all" onClick={select} onKeyDown={event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();keyboardSelect(event);}}} onPointerOver={hover} onPointerOut={unhover}><title>{title}</title></rect>)}
             {featureViews
               .map(({feature:f,fx,fw,geneHitWidth,select,keyboardSelect,hover,unhover,title}, i) => {
                 const value = signal ? normalizedSignal(f.value,maxima.get(t.id),t) : 1,
@@ -302,7 +303,7 @@ function SequenceTracks({
                   <g
                     key={f.id||i}
                     className="track-feature"
-                    role={exactGene?undefined:'button'} tabIndex={exactGene?undefined:'0'} aria-label={exactGene?undefined:`${f.name||t.label||t.kind}: ${f.start+1}–${f.end}${signal?`, value ${f.value??'unavailable'}`:''}`}
+                    role={exactGene?undefined:'button'} tabIndex={exactGene?undefined:'0'} aria-label={exactGene?undefined:`${f.name||t.label||t.kind}: ${evidenceCoordinateLabel(f,t.viewportCoverage?.sourceEnd)}${signal?`, value ${f.value??'unavailable'}`:''}`}
                     onKeyDown={exactGene?undefined:event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();keyboardSelect(event);}}}
                     data-kind={t.kind}
                     onPointerOver={hover}
@@ -310,7 +311,7 @@ function SequenceTracks({
                     onClick={select}
                   >
                     <title>{title}</title>
-                    {f.geometry==='summary'?<rect x={fx} y={y+2} width={fw} height={14} fill={TRACK_COLORS[t.kind]||TRACK_COLORS.custom} opacity={.25+.65*Math.min(1,Math.log2(f.details.aggregation.count+1)/8)}><title>{f.name}; observed coverage {f.details.aggregation.coveredBases} bases</title></rect>:t.kind==="genes"?<>
+                    {f.geometry==='summary'?<rect x={fx} y={y+2} width={fw} height={14} fill={TRACK_COLORS[t.kind]||TRACK_COLORS.custom} opacity={.25+.65*Math.min(1,Math.log2(f.details.aggregation.count+1)/8)}><title>{f.name}; {f.details.aggregation.boundaryCount||0} boundary events; observed interval coverage {f.details.aggregation.coveredBases} bases</title></rect>:t.kind==="genes"?<>
                       <line x1={fx} x2={Math.min(right,fx+fw)} y1={y+9} y2={y+9} stroke={TRACK_COLORS.genes} strokeWidth="2"/>
                       {exons.slice(0,128).map(exon=>{
                         const start=Math.max(min,exon.start),end=Math.min(max,exon.end);

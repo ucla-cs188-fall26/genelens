@@ -1,0 +1,36 @@
+V5 F10 / DATA04: zero-width observed evidence, bounded density slice
+
+Base: 699a8a6f236971f12bc05fe59dd3d7588f41ee86.
+Test-only baseline: d9e7383f2a926066d4ae3c415727b799685ab68b.
+Actual focused baseline: 1 passed / 2 failed, 142.5384 ms. A normalized
+boundary at the viewport left edge disappeared; 141 retained interior
+boundary records produced a density count of zero. Interval control passed.
+
+The fix keeps original start=end and anchor.kind=boundary. Viewports and
+bins use half-open membership; an explicitly known terminal source boundary
+is included when sourceEnd equals viewport end. Unknown source extent does
+not grant that exception. Events contribute counts, never covered bases or
+overlap-weighted signal means. Uneven-width bins use actual integer edges.
+Interval overlap, interval union coverage and global coordinate validators
+are unchanged. Source extent is passed from existing location.size metadata,
+not inferred from a viewport fallback. SVG minimum pixel marker width does
+not turn a boundary into a one-base genomic interval.
+
+Actual focused successor runs (Node only):
+- boundary pure + mounted SVG + viewport/projection/cache: 33 passed,
+  473.8844 ms, exit 0.
+- scene targets + existing SVG exon + retrieval + Ctrl surface controls:
+  39 passed, 931.8284 ms, exit 0.
+The mounted proof executes the actual SequenceTracks with real hooks and a
+controlled native host adapter; it checks rendered left-boundary presence,
+honest coordinate label, exact ordinary inspection and source immutability.
+3D viewport projection is tested; physical 3D rendering/hit-testing, GPU,
+browser actionability, full suite and native latency are not proven here.
+
+REQUIRED FOLLOW-ON (not dropped or claimed complete): source-point editing
+projection and Ctrl-frame/open navigation. projectReferenceInterval still
+excludes zero-width source intervals, and resolveFeatureContext still
+requires positive interval width. Those need separate regression-first
+boundary authority/orientation/deletion tests; do not relax the global
+interval validator, fabricate one base, or map a deleted boundary. Existing
+saved annotation boundary behavior is not proof for imported source points.

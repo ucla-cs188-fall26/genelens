@@ -1,4 +1,5 @@
 import { sequenceRevision, projectReferenceInterval } from '../shared/coordinate-model.js';
+import {evidenceOverlaps} from '../shared/evidence-boundary.js';
 /** Genomic mapping is computed from the view, never recovered from GPU buffers. */
 export function coordinateAtLocalX(x, view) {
   return view.center + x / 22 * view.span;
@@ -73,17 +74,17 @@ export function evidenceFragments(feature) {
   return feature.mappedSegments ? feature.mappedSegments.map(segment=>({...feature,...segment,recordStart:feature.start,recordEnd:feature.end})) : [feature];
 }
 /** Exact expand-then-overlap semantics without cloning off-screen records. */
-export function visibleEvidenceFragments(features,min,max) {
+export function visibleEvidenceFragments(features,min,max,sourceEnd=null) {
   const visible=[];
   for(const feature of features){
-    if(!feature.mappedSegments){if(feature.end>min&&feature.start<max)visible.push(feature);continue;}
+    if(!feature.mappedSegments){if(evidenceOverlaps(feature,min,max,sourceEnd))visible.push(feature);continue;}
     for(const segment of feature.mappedSegments){
       // Object spread replaces only enumerable own fields, including null or
       // undefined coordinates. Match the original expansion rather than using
       // a nullish fallback that could manufacture a visible interval.
       const start=Object.prototype.propertyIsEnumerable.call(segment,'start')?segment.start:feature.start;
       const end=Object.prototype.propertyIsEnumerable.call(segment,'end')?segment.end:feature.end;
-      if(end>min&&start<max)visible.push({...feature,...segment,recordStart:feature.start,recordEnd:feature.end});
+      if(evidenceOverlaps({start,end},min,max,sourceEnd))visible.push({...feature,...segment,recordStart:feature.start,recordEnd:feature.end});
     }
   }
   return visible;

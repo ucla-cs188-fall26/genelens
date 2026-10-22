@@ -48,7 +48,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     if(cacheOwner.current!==owner||intent.assembly&&intent.assembly!==location.genome)return {...intent,features:[],status:'waiting'};
     const sourceIdentity=JSON.stringify([identity,location.chrom]);
     const pages=tiles.map(tile=>{const pageKey=`${sourceIdentity}:${tile.start}:${tile.end}`;return activePages.current?.pages.get(pageKey)||cache.current.peek(pageKey);});
-    return pages.some(Boolean)?mergeEvidenceTiles(intent,tiles,pages,{start,end}):{...intent,features:[],status:'waiting'};
+    return pages.some(Boolean)?mergeEvidenceTiles(intent,tiles,pages,{start,end,sourceEnd:location.size}):{...intent,features:[],status:'waiting'};
   };
   useEffect(() => {
     if (!enabled || location.genome === 'custom') return;
@@ -92,7 +92,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
             return;
           }
           const pages = tiles.map(tile => {const tileKey=`${sourceIdentity}:${tile.start}:${tile.end}`,page=pageSnapshot.pages.get(tileKey)||requestCache.get(tileKey);if(page)pageSnapshot.pages.set(tileKey,page);return page;});
-          const publish = () => { if(dead||cancelled.has(intent.id))return;tracks[index] = mergeEvidenceTiles(intent, tiles, pages, { start, end });publishAll(); };
+          const publish = () => { if(dead||cancelled.has(intent.id))return;tracks[index] = mergeEvidenceTiles(intent, tiles, pages, { start, end,sourceEnd:location.size });publishAll(); };
           // On retry the current displayed snapshot can exceed cache capacity.
           // Keep it until the first response instead of briefly replacing it
           // with incomplete cached pages.

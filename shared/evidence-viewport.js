@@ -1,4 +1,5 @@
 import { finiteSignal } from './evidence.js';
+import {evidenceOverlaps,isEvidenceBoundary} from './evidence-boundary.js';
 
 // Stable power-of-two tiles cover the entire viewport and a bounded pan margin.
 // Request count stays bounded even at chromosome scale; bases need not be loaded.
@@ -24,7 +25,7 @@ export function mergeEvidenceTiles(intent, tiles, pages, viewport) {
   const unverified=relevantPages.some(page=>!page||page.versionStatus==='unverified'||!page.sourceVersion||page.sourceVersion==='not supplied');
   const conflicting=versions.size>1||relevantPages.some(page=>page?.versionStatus==='conflicting');
   const complete = relevant.every(tile => tile.complete)&&!conflicting;
-  const allFeatures = [...features.values()].filter(feature=>feature.end>viewport.start&&feature.start<viewport.end).sort((a,b) => a.start-b.start || a.end-b.end);
+  const allFeatures = [...features.values()].filter(feature=>evidenceOverlaps(feature,viewport.start,viewport.end,viewport.sourceEnd)).sort((a,b) => a.start-b.start || a.end-b.end);
   const first = pages.find(Boolean) || {};
   return { ...first, ...intent, features: allFeatures,
     truncated:!complete,error:complete?null:first.error||null,sourceVersion:versions.size===1&&!unverified&&!conflicting?[...versions][0]:'not supplied',sourceVersions:[...versions],versionStatus:conflicting?'conflicting':unverified?'unverified':'consistent',
@@ -33,32 +34,44 @@ export function mergeEvidenceTiles(intent, tiles, pages, viewport) {
     viewportCoverage: { ...viewport, partial: !complete },
     retrievals: pages.flatMap((page,i) => page?[{...tiles[i],fetchedAt:page.fetchedAt,sourceVersion:page.sourceVersion,...(page.retrievals?{retrievals:page.retrievals,sourceVersions:page.sourceVersions,versionStatus:page.versionStatus}:{})}]:[]),
     displayedAt: new Date().toISOString(),
-    summary: summarizeEvidence(allFeatures, viewport.start, viewport.end, intent.compatibility?.renderer === 'signal' || /^(bigWig|wig)/.test(intent.type || '') ? 'signal' : 'interval'),
+    summary: summarizeEvidence(allFeatures, viewport.start, viewport.end, intent.compatibility?.renderer === 'signal' || /^(bigWig|wig)/.test(intent.type || '') ? 'signal' : 'interval',128,{sourceEnd:viewport.sourceEnd}),
   };
 }
 
 // Bins are explicitly summaries of observed records, never synthetic observations.
 // Covered bases are a union; weighted means weight source rows by overlap length.
-export function summarizeEvidence(features, start, end, family, count = 128) {
+export function summarizeEvidence(features, start, end, family, count = 128,{sourceEnd=null}={}) {
   const bins = Array.from({length: Math.min(count, Math.max(1,end-start))}, () => ({}));
   for (let i=0;i<bins.length;i++) {
     const a=Math.floor(start+(end-start)*i/bins.length), b=Math.floor(start+(end-start)*(i+1)/bins.length);
-    bins[i]={start:a,end:b,recordCount:0,missingCount:0,minimum:null,maximum:null,weightedSum:0,weight:0,intervals:[]};
+    bins[i]={start:a,end:b,recordCount:0,boundaryCount:0,intervalCount:0,missingCount:0,minimum:null,maximum:null,weightedSum:0,weight:0,intervals:[]};
   }
   for (const feature of features) {
+    if(isEvidenceBoundary(feature)){
+      if(!evidenceOverlaps(feature,start,end,sourceEnd))continue;
+      // Search actual integer bin boundaries, not a rounded proportional bin:
+      // unequal-width bins still assign an internal-edge event to the right.
+      let lo=0,hi=bins.length;
+      while(lo<hi){const mid=(lo+hi)>>1;if(bins[mid].end<=feature.start)lo=mid+1;else hi=mid;}
+      const bin=bins[Math.min(lo,bins.length-1)];if(!bin)continue;
+      bin.recordCount++;bin.boundaryCount++;
+      const value=finiteSignal(feature.value);if(value===null)bin.missingCount++;
+      else{bin.minimum=bin.minimum===null?value:Math.min(bin.minimum,value);bin.maximum=bin.maximum===null?value:Math.max(bin.maximum,value);}
+      continue; // No interval, coverage length or mean weight is fabricated.
+    }
     const first=Math.max(0,Math.floor((feature.start-start)/(end-start)*bins.length));
     const last=Math.min(bins.length-1,Math.floor((feature.end-1-start)/(end-start)*bins.length));
     for(let index=first;index<=last;index++) {
     const bin=bins[index];
     const a=Math.max(feature.start,bin.start), b=Math.min(feature.end,bin.end);
     if(b<=a)continue;
-    bin.recordCount++; bin.intervals.push([a,b]);
+    bin.recordCount++;bin.intervalCount++; bin.intervals.push([a,b]);
     const value=finiteSignal(feature.value);
     if(value===null)bin.missingCount++;
     else {bin.minimum=bin.minimum===null?value:Math.min(bin.minimum,value);bin.maximum=bin.maximum===null?value:Math.max(bin.maximum,value);bin.weightedSum+=value*(b-a);bin.weight+=b-a;}
     }
   }
-  return {family,method:family==='signal'?'overlap-weighted observed-row mean; overlapping rows each contribute':'observed overlapping record count',bins:bins.map(({intervals,weightedSum,weight,...bin})=>{
+  return {family,method:family==='signal'?'overlap-weighted observed-row mean; zero-width events have no mean weight':'observed overlapping interval and boundary event count',boundaryPolicy:'Half-open viewport/bin membership; a known final source boundary is included only when sourceEnd equals the viewport end. Boundary events cover zero bases.',bins:bins.map(({intervals,weightedSum,weight,...bin})=>{
     let coveredBases=0,right=-1;
     for(const [a,b] of intervals.sort((x,y)=>x[0]-y[0])){coveredBases+=Math.max(0,b-Math.max(a,right));right=Math.max(right,b);}
     return {...bin,coveredBases,unobservedBases:bin.end-bin.start-coveredBases,value:family==='signal'?(weight?weightedSum/weight:null):bin.recordCount};
