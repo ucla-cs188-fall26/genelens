@@ -35,3 +35,9 @@ do not alone identify a causal process or prove a leak. No user process killed.
 User asked to close unused heavy apps and request recheck. Storage now ample;
 memory initialization is the new observed prerequisite, not a fullsuite failure.
 All3agents released only after originalhandle terminal, source-only reviews.
+
+Follow-up read-only Win32_PerfFormattedData_PerfOS_Memory observation:
+CommittedBytes33.33GiB /CommitLimit35.48GiB,93percent;415processes.
+C:pagefile allocated20240MiB/current4602MiB/peak5315MiB. This supports low
+commit-headroom concern but is not a causal allocation trace or evidence that
+one named application caused Git failure. No pagefile/system settings changed.
