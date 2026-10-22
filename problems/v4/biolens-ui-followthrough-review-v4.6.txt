@@ -1,0 +1,72 @@
+BioLens UI follow-through review v4.6
+21 October 2026 PDT | Source-backed clarification and proposed bounded design
+
+Authority and scope
+This clarifies existing AUT26 adaptive readable context and v4.1 section4
+inspection-versus-framing. It adds no scientific eligibility, changes no
+acceptance gate, and does not certify either layout or human usability.
+The v4.5 catalog-recovery clarification remains unchanged.
+
+Retained observation
+Personally inspected Studio screenshot:
+D:/BioLens-Verification-Archive/captures/dense-annotations2-cf71754-v1/part1/v4-dense-scene-annotations-546c0-dary-and-deliberate-framing/test-failed-1.png
+SHA256 3c2f474410be5c57f43655ffced4243506ff594c8810c14aa1c6520519ab85d7
+Fifty adjacent saved-pin captions overlap across the DNA. Most captions show
+only fragments such as "De"; the51/50/1 disclosure itself is readable.
+This observation does not establish the cause of the native framing failure.
+
+Source support
+SceneAnnotations currently slices eligible annotations to50, then creates an
+Html button for every retained marker at the same label height. It has no
+screen-space label admission or use of PresentationBudgetContext.labelCount.
+The overflow chooser appears only above50eligible records. Therefore adjacent
+records can become unreadable even below50. A geometry upper bound is not a
+proof of readable labels or a substitute for adaptive density.
+
+Clarified behavior
+Keep original saved records and exact anchor/selection semantics. Displayed
+captions must not depend on unreadable mutual overlap to expose their text.
+When captions collapse, state the actual counts and offer keyboard-accessible
+inspection of ALL eligible original records, even when their count is<=50.
+Distinguish eligible records, rendered markers and visible captions; do not
+call a record absent merely because its marker or caption is not rendered.
+Ordinary inspection must not frame; Ctrl-qualified/named framing remains
+deliberate. Collapsing a caption never changes an annotation or its target.
+
+Proposed minimal implementation, subject to source review
+1. Preserve the existing50marker ceiling. Treat caption admission separately:
+   use the existing load-tier label budget as an upper bound, AND compare
+   projected label rectangles against current scene/popup bounds and one
+   another. A budget alone does not prove absence of overlap.
+2. A bounded planner uses projected anchor positions and measured caption
+   dimensions for at most50markers. Deterministic record order resolves ties;
+   no biological priority or source inference. Camera/viewport/label-content
+   changes recompute presentation; no permanent annotation or camera writes.
+   Use committed ownership and changed-plan-only publication, not state writes
+   on every frame. No observer/frame work when the surface is unmounted.
+3. Keep an explicit full-record inspection disclosure whenever any caption or
+   marker is collapsed. Place this control within current usable popup bounds
+   outside the protected DNA interaction envelope; do not recreate an occluding
+   band of label controls. All full texts remain readable in its native options.
+4. Counts describe each budget separately. Marker50 remains a maximum, not a
+   new test requiring50simultaneous captions. No arbitrary font shrinking,
+   truncation-only "fix", automatic zoom, label-triggered source changes, or
+   resubmission. Unreadable captions are collapsed with disclosure, not erased
+   from the scientific record or quietly hidden without accounting.
+
+Regression-first verification proposal
+Use the retained51adjacent-pin arrangement and a <=50dense control in BOTH
+layouts. Check projected admitted-caption rectangles are within usable bounds
+and nonoverlapping, actual counts match the current plan, and every original
+record including the last is reachable through keyboard inspection with exact
+boundary/source fields. Check sparse records remain individually readable,
+long/changed labels and narrow viewport/camera changes invalidate placement,
+and retired callbacks cannot publish to a new owner. Preserve ordinary nozoom,
+explicit original151/24framing, full records/DNA/event invariants and original
+deadlines. Existing assertions that equated50markers with50captions must be
+replaced by separate STRONG marker-budget and label-readability oracles, not
+dropped. Mocked geometry tests alone are not native overlap or human proof.
+
+Status
+Design/spec only. No production implementation, tests, build or capture run by
+the author. Original failed captures and all existing gates remain retained.
