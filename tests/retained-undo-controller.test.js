@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {initialState,applyAction,inverseAction} from '../shared/model.js';
+import * as journal from '../src/recovery-journal.js';
+import {createRetainedUndoController} from '../src/retained-undo-controller.js';
+
+test('controller retains/coalesces exact pending target, waits, restores and never issues after actor retirement',async()=>{
+ const previous=globalThis.localStorage,values=new Map();
+ globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index],getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
+ const owner={},identity={workspaceId:'work',userId:'actor'},initial=initialState();
+ const load={id:'load',revision:1,userId:'actor',type:'load',payload:{sequence:'AACG',genome:'custom',chrom:'source',start:0,source:'SIMULATED'}};
+ const state=applyAction(initial,load),edit={id:'edit',revision:2,userId:'actor',type:'edit',payload:{start:0,end:1,sequence:'T',transactionId:'typing'},inverse:inverseAction(state,{type:'edit',payload:{start:0,end:1,sequence:'T'}})};
+ let current={...identity,owner,initial,events:[load],revision:1,state,isLive:true,canEdit:true};const calls=[],statuses=[];
+ const create=()=>createRetainedUndoController({readCanonical:()=>current,journal,makeId:()=> 'undo-intent',sendUndo:async request=>{calls.push(request);return {event:{id:request.id,userId:'actor',undoOf:'edit'}};},sendOperation:async()=>{throw Error('No original request was supplied.');},onState:value=>statuses.push(value)});
+ try{
+  let controller=create();const cleanup=controller.registerUndoTargetProvider(()=>({targetOperationIds:['edit'],transactionId:'typing',baselineRevision:1,display:{strand:'-',selection:{start:0,end:1}}}),{});
+  assert.equal(controller.request().status,'waiting-for-target');assert.equal(controller.request().count,2);assert.equal(journal.list(identity).length,1);assert.equal(calls.length,0);
+  assert.equal((await controller.reconcile()).status,'waiting-intent');assert.equal(calls.length,0);
+  cleanup();controller.dispose();controller=create();
+  assert.equal((await controller.reconcile()).status,'waiting-intent','restored original intent stays waiting without its target');
+  current={...current,events:[load,edit],revision:2,state:applyAction(state,edit)};
+  assert.equal((await controller.reconcile()).status,'saved');assert.equal(calls.length,1);assert.equal(calls[0].id,'undo-intent');assert.deepEqual(calls[0].payload.targetOperationIds,['edit']);assert.equal(calls[0].payload.display.strand,'-');
+  const retired=controller.request;current=null;assert.equal(retired().status,'unavailable');assert.equal(calls.length,1);controller.dispose();
+ }finally{if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+});
