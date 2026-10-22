@@ -30,7 +30,8 @@ async function fixture(run){
    source+='\nconst native=globalThis.__catalogProofNative;';
    return 'data:text/javascript;base64,'+Buffer.from((await transform(source,{loader:'jsx',format:'esm',jsxFactory:'native',jsxFragment:'React.Fragment'})).code).toString('base64')+'#catalog-'+(++serial);
   };
-  const status=await compile('ToolDraftStatus.jsx'),Catalog=(await import(await compile('TrackCatalog.jsx',{'./ToolDraftStatus.jsx':status}))).default;
+  const recovery=await compile('LegacyToolDraftRecovery.jsx');
+  const status=await compile('ToolDraftStatus.jsx',{'./LegacyToolDraftRecovery.jsx':recovery}),Catalog=(await import(await compile('TrackCatalog.jsx',{'./ToolDraftStatus.jsx':status}))).default;
   let props={workspaceId:'catalog-owner-'+(++serial),genome:'hg38',enabledTracks:[],onAdd:async value=>writes.push(value)};
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Catalog,props)));};

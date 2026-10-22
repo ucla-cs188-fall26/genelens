@@ -1,0 +1,30 @@
+V5 fourth full unit run, original evidence retained
+Source App pinned after complete reviewed delta through 0d1247d; launched
+after 3ce7fdb and before 069b7d6 pin-only commit. No candidate worktree source
+was integrated during the run.
+
+Original launcher: node problems/v4/run-unit-verification.mjs
+ --repository C:/Safe Room/Code/BioLens Example
+ --python-executable C:/Safe Room/Code/BioLens Example/.venv/Scripts/python.exe
+ --output D:/BioLens-Verification-Archive/audits/v5-fourth-integration-units-988f3a84eb064e4da79adc0e064727a9
+Original node --test tests/*.test.js, no filtering/retries/assertion/deadline
+changes. Both socket/classifier diagnostic environment variables absent for
+run and restored afterward; launcher reports environmentRestored true.
+TERMINAL exit 1: 2926 PASS / 5 FAIL / 36030.2343 ms.
+
+Four catalog fixture failures: newly imported LegacyToolDraftRecovery.jsx was
+left as an uncompiled Node file URL by this fixture's own JSX compiler. Compile
+the actual recovery child first through the same compiler and wire its module
+URL into actual ToolDraftStatus; no stubbing, retries, or assertion changes.
+Unchanged four catalog behavior assertions now PASS / 282.5391 ms.
+
+Scientific playback file failed module load because data-URL Drawer module
+retained relative scientific-destination-context.js import. Rebase that import
+to actual file URL. Drawer is now a hook component: replace direct function
+calls with actual mounted Drawer/provider and native-only host translation.
+Capture actual JSX before native translation to retain original hidden-host,
+panel keys/props/permissions, fallback, and callback sequencing assertions.
+All four playback checks PASS / 222.4328 ms. No production source edits for
+either fixture correction. Full suite not yet rerun on these corrections.
+
+Not native/browser, final full green, biological, performance, or v5 acceptance.

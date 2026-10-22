@@ -4,6 +4,9 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url);
 async function production(name){
  let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');
@@ -11,8 +14,10 @@ async function production(name){
  .replace(/import \{([^}]+)\} from 'lucide-react';/g,(_,names)=>'const '+names.split(',').map(name=>`${name.trim()}=${JSON.stringify('test-'+name.trim())}`).join(',')+';')
  .replace("import WindowResize from './PersistedWindowResize.jsx';",'const WindowResize="test-resize";')
  .replace("import NamedVersionControls from './NamedVersionControls.jsx';",'const NamedVersionControls="test-named-versions";')
+ .replace("from './scientific-destination-context.js'",`from ${JSON.stringify(new URL('../src/scientific-destination-context.js',import.meta.url).href)}`)
  .replace(/const OptimizationPanel=lazy\([\s\S]*?AlphaFoldPanel=lazy\([^;]+;/,'const OptimizationPanel="test-optimization",TrainingPanel="test-training",ResearchPanel="test-research",AlphaFoldPanel="test-alphafold";');
- const {code}=await transform(source,{loader:'jsx',format:'esm'});
+ if(name==='ScientificToolDrawer')source+='\nconst drawerCreate=(...args)=>globalThis.__playbackDrawerCreate(...args);';
+ const {code}=await transform(source,{loader:'jsx',format:'esm',...(name==='ScientificToolDrawer'?{jsxFactory:'drawerCreate'}:{})});
  return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 }
 const Drawer=await production('ScientificToolDrawer'),Playback=await production('HistoricalPlaybackControls'),Versions=await production('NamedVersionControls');
@@ -20,6 +25,15 @@ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const science=await readFile(new URL('../src/workspace-science.js',import.meta.url),'utf8');
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
+// Mount the real Drawer and provider/hooks. Capture its actual JSX tree before
+// the native-only host translation so original keys/props/fallbacks stay testable.
+async function drawerTree(props){
+ const prior=globalThis.__playbackDrawerCreate,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,host=createMountedNativeHost(),originals=new WeakMap();let tree,root;
+ const original=value=>Array.isArray(value)?value.map(original):value&&typeof value==='object'?(originals.get(value)||value):value;
+ globalThis.__playbackDrawerCreate=(type,properties,...children)=>{const element=host.create(type,properties,...children);tree=React.createElement(type,properties,...children.map(original));originals.set(element,tree);return element;};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ try{const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Drawer,props)));assert.equal(typeof tree.type,'function','real scientific destination provider wraps drawer');return tree.props.children;}
+ finally{if(root)await act(async()=>root.unmount());if(prior===undefined)delete globalThis.__playbackDrawerCreate;else globalThis.__playbackDrawerCreate=prior;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}
+}
 function attribute(name){
  const start=app.indexOf('<ScientificToolDrawer '),token=name+'={',position=app.indexOf(token,start);assert.ok(position>start);
  let depth=1,quote=null,index=position+token.length;
@@ -31,12 +45,12 @@ function attribute(name){
 }
 function callback(name,environment){const expression=attribute(name);if(expression==='inspectRun'||expression==='showGuides'){const start=science.indexOf(expression==='inspectRun'?'  function inspectRun(':'  async function showGuides('),end=science.indexOf(expression==='inspectRun'?'  async function showGuides(':'  return {recordAnalysis,',start);assert.ok(start>=0&&end>start);return Function(...Object.keys(environment),science.slice(start,end)+`;return ${expression};`)(...Object.values(environment));}return Function(...Object.keys(environment),`return (${expression});`)(...Object.values(environment));}
 
-test('production scientific drawer keeps hidden host, panel-specific keys/props and permissions',()=>{
+test('production scientific drawer keeps hidden host, panel-specific keys/props and permissions',async()=>{
  const onError=()=>{},onClose=()=>{},panelState={sequence:'ACGT'},panelWorkspace={id:'w',state:panelState},snapshot={key:'historical',revision:3},historyToken={eventCount:7,headEventId:'last'};
  const callbacks=Object.fromEntries(['onCreateSequence','onRecord','onInspectRun','onPublishSimulation','onInputIntent','onFocus','onApplyProposal','onCreateProposal','onAnnotate','onShowGuides'].map(name=>[name,()=>{}]));
  for(const [readOnly,mutationsAllowed,key] of [[false,true,'live-w'],[false,false,'live-w'],[true,true,'historical']])for(const [shownPanel,type,fallback] of [['alphafold','test-alphafold','Loading AlphaFold…'],['research','test-research','Loading research prototypes…'],['training','test-training','Loading inverse design lab…'],['analysis','test-optimization','Loading optimization studio…']]){
   const props={open:false,toolsWidth:650,shownPanel,onClose,keyedPanelIdentity:key,replaySnapshot:readOnly?snapshot:null,mutationsAllowed,readOnly,panelWorkspace,panelState,workspaceId:'w',workspaceRevision:9,replayRevision:readOnly?3:null,historyToken,selection:{start:1,end:2},importedSourceTracks:[{id:'gene'}],transcript:{id:'tx'},onError,...callbacks};
-  const tree=Drawer(props),all=nodes(tree),panel=all.find(node=>node.type===type);
+  const tree=await drawerTree(props),all=nodes(tree),panel=all.find(node=>node.type===type);
   assert.equal(tree.type,'div');assert.equal(tree.props.className,'tool-drawer');assert.equal(tree.props.hidden,true);assert.ok(panel,'hidden drawer retains selected panel');
   assert.deepEqual(all.find(node=>node.type==='test-resize').props,{label:'tool panel',minWidth:320,maxWidth:1000,anchoredRight:true,persistedWidth:650});assert.equal(all.find(node=>node.props?.['aria-label']==='Close tool panel').props.onClick,onClose);
   const suspense=all.find(node=>node.type===Symbol.for('react.suspense'));assert.equal(text(suspense.props.fallback),fallback);
@@ -47,7 +61,7 @@ test('production scientific drawer keeps hidden host, panel-specific keys/props 
   if(shownPanel==='research')assert.equal(panel.props.onPublishSimulation,callbacks.onPublishSimulation);
   if(shownPanel==='analysis'){assert.equal(panel.props.historyToken,historyToken);assert.equal(panel.props.workspaceRevision,9);assert.equal(panel.props.selection,props.selection);assert.equal(panel.props.importedSourceTracks,props.importedSourceTracks);assert.equal(panel.props.transcript,props.transcript);for(const name of ['onApplyProposal','onCreateProposal','onAnnotate','onShowGuides'])assert.equal(panel.props[name],callbacks[name]);}
  }
- assert.ok(!nodes(Drawer({open:true,shownPanel:'explore'})).some(n=>n.type===Symbol.for('react.suspense')));
+ assert.ok(!nodes(await drawerTree({open:true,shownPanel:'explore'})).some(n=>n.type===Symbol.for('react.suspense')));
 });
 
 test('production playback and shared named-version controls preserve controlled props and handlers',()=>{
