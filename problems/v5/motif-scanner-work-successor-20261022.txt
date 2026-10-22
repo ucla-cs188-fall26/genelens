@@ -1,0 +1,39 @@
+LOAD17 scanner-only shared generator successor, 2026-10-22
+
+Frozen API/tests 46f75c3 plus invocation-before-first-next control 2910aa3 were
+fully read/approved by root before product. Original baseline: 1 PASS / 5 FAIL,
+91.9754 ms; literal original scanner oracle passes, new API absent. Additional
+new contract is not a claim of incorrect original scientific outputs.
+
+Scanner source 418a506 shares one generator core. Synchronous scan drains it;
+scanWork has invocation-time generation and explicit current predicate. Scoring
+and reporting yield at <=2048 visited positions, including skipped/ambiguous/
+reused positions. Nested DP generator yields its bounded work without a hidden
+synchronous drain. No partial typed arrays/hits escape as scientific results.
+Original score arithmetic/strand order, IDs, totals, family denominator, cap,
+coverage, profile source/version and incremental fields match literal old scanner.
+
+Each run stages a local distribution map with ORIGINAL 16-entry insertion/
+eviction semantics and reads immutable committed previous arrays. Only a complete
+CURRENT task commits distribution map and previous. Return/throw/retirement
+discards staged changes; cancelled new-profile scan cannot warm committed cache.
+Newer invoked or completed scan retires old continuation, including unstarted
+iterators. Generation is checked before AND after current predicate invocation.
+
+Reentrancy evidence retained: first probe e1e9478 passed because another later
+guard caught retirement (not a demonstrated bug). Corrected final-commit probe
+c8e607e actually failed: 0 PASS / 1 FAIL, 78.3562 ms, missing AbortError after
+predicate synchronously committed a newer scan. Narrow after-predicate generation
+check closes that specific gap; no scientific algorithm changes.
+
+Actual final seven-file scientific cohort: 54 PASS / 0 FAIL, 344.004 ms, exit 0.
+node --test tests/motif-scanner-work.test.js tests/profile-distribution-work.test.js tests/motif-scanner.test.js tests/automatic-analysis.test.js tests/motif-baseline-cache.test.js tests/motif-import-metadata.test.js tests/motif-prediction-evidence.test.js
+Includes exact literal old scanner comparisons through 40 seeded alternating
+sync/work edits, caps, ambiguities, backgrounds, both strands, cache cancellation
+at scoring/report and stale/current reentrancy; all original scientific tests.
+
+No worker/controller/AutomaticAnalysis, source-pin, provider, thresholds, output
+limits, full suite/build/browser/server or benchmark changes. Current worker
+still uses synchronous scan until separately reviewed macrotask/cancel protocol
+integration. Other analysis loops and VCF fallback remain required open slices.
+Generator tests alone do NOT close LOAD17 or native/strict-latency acceptance.

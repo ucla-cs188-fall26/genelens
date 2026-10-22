@@ -29,7 +29,7 @@ export function createMotifScanner(){
   function scanWork(input,options={}, {workQuantum=MOTIF_SCAN_WORK_QUANTUM,isCurrent=()=>true}={}){
     if(!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>MOTIF_SCAN_WORK_QUANTUM||typeof isCurrent!=='function')throw new RangeError('Invalid bounded motif work quantum or current predicate.');
     const generation=++serial;
-    const current=()=>{if(generation!==serial||isCurrent()!==true)throw new DOMException('Motif work scope retired.','AbortError');};
+    const current=()=>{if(generation!==serial||isCurrent()!==true||generation!==serial)throw new DOMException('Motif work scope retired.','AbortError');};
     return work(input,options,{workQuantum,current});
   }
   function* work(input,{motifs=[],cap=1000,background={A:.25,C:.25,G:.25,T:.25},threshold=0,pValueThreshold=1}={}, {workQuantum,current}){
