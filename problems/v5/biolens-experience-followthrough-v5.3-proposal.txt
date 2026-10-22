@@ -1,0 +1,62 @@
+BioLens v5.3 PROPOSAL — exact retained Undo/Redo intent
+2026-10-22 | refinement of existing EDIT09/10, not acceptance or narrower scope
+
+Original v5 and inherited safety/science/privacy/native/performance gates remain.
+This proposal specifies the missing conditional/idempotent contract required to
+implement already-requested undo while saving. It introduces no biological method,
+new journal service, automatic scientific run or changed persistence guarantee.
+
+Evidence
+InlineSequenceEditor consumes native Undo/Redo while saving/failed without calling
+the command or explaining the wait. The global revision command instead awaits
+queue.current.catch and can call /undo after rejection. The server currently picks
+the latest actor-owned inverse/group, with no captured target or request identity.
+Those source facts justify a conditional contract, not permission to guess whether
+an issued operation succeeded. New regression/runtime proof is still pending.
+
+UI01 Recognize intent, not a request to undo whichever event is latest later.
+Capture the current account/workspace/session/source and baseline, operation IDs
+and closed typing-group identity. Explain the exact transaction, count and waiting
+state beside the editor and through existing transaction status. The target is
+immutable once retained. Repeated undo for that same still-waiting group coalesces
+to one explicitly displayed request; it never silently consumes older groups.
+
+UI02 Retain through the existing recovery journal, with original intent ID.
+An issued pending target must be reconciled by exact original IDs before conditional
+undo dispatch. Unconfirmed, rejected or conflicting targets retain their intent and
+expose the existing original-operation recovery actions. A queue promise merely
+settling, connectivity returning or different DNA matching is not acknowledgment.
+Never issue an inverse against an unconfirmed request. An unissued target may wait
+for explicit sync/recovery rather than inventing a local rollback.
+
+UI03 Conditional server authority is part of the mutation.
+At dispatch, verify actor, workspace, source/baseline and the exact currently
+undoable target/group. If the current eligible target differs, return an explicit
+conflict without changing DNA or substituting another target. Existing transform,
+collaborator-conflict, annotation/mapping and permission checks still apply.
+Redo binds the exact original undo receipt, not a new search for a convenient event.
+
+UI04 One durable event per immutable intent ID.
+The intent ID becomes the resulting event ID in the existing event history.
+Duplicate delivery with identical actor/mode/target/source/baseline returns that
+same event only after the original persistence barrier. ID reuse with different
+content is rejected. Network loss after mutation must not apply a second inverse.
+Save failure never reports Saved; retry reconciles/persists the original event.
+No parallel side ledger replaces the document store or local recovery journal.
+
+UI05 Ownership governs all continuations, not just buttons.
+Account/workspace/session/source/history retirement, ABA, replay/read-only change
+or unmount cannot let an old callback apply an inverse to a new current document.
+Keep retained intent exportable/recoverable under its original actor; do not
+auto-adopt it into another actor or destroy it on presentation close. Success
+restores sequence, mapping and corresponding target under the original transaction.
+
+Verification obligations
+Actual editor held-ACK keyboard plus central command tests; exact acknowledged
+operation/group matching; unconfirmed/rejected/conflicting targets; repeated keys;
+undo and redo; both strands; IME/native control ownership; actor/workspace/source/
+history ABA and unmount; two concurrent duplicate deliveries; duplicate mismatched
+body; held/failed persistence and restart/replay with one durable inverse. Positive
+current committed undo behavior and existing immutable history must remain.
+These are planned software proofs, not native Mac/clipboard/AT or full acceptance.
+Word/line/document editing commands across virtual windows remain separate EDIT11.

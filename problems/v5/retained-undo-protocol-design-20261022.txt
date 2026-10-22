@@ -1,0 +1,82 @@
+V5 EDIT09/10 retained undo — protocol proposal, SOURCE ONLY / UNRUN
+Basea6b0f39; no production edits. Root owns App integration. Review before code.
+
+Storage and transport
+Extend existing shared/recovery-journal recognized request types with undo/redo
+intent, strict schema and existing200-entry/2MB bounds. Request has existing
+workspaceId/userId/id/revision plus payload.schema='biolens-undo-intent/1', mode,
+targetOperationIds (unique chronological original IDs, <=existing editor1000-op
+limit), transactionId or explicit single-event target, original source identity/
+version, baseline revision, and display strand/selection restoration metadata.
+No copied full DNA or account secrets required. Canonical request is immutable.
+Do not loosen client-writable /events action allowlist. Recovery transport routes
+these journal types through existing /undo endpoint; original replay/identity/
+storage failure/unknown-schema/export safeguards stay in force.
+
+Server /undo conditional extension
+Existing authorize/workspace permission path first. With new intent schema require
+request id and finite bounded fields; validate revision/source against original
+target history, original IDs belong to authenticated actor and declared group.
+Compute existing prepareUndo(events,actor,{redo,initialState}) and compare its
+actual undoOf/undoGroup (or redoOf) to declared complete target before applyAction.
+Any mismatch returns409 plus existing durable-current response; no substitute.
+Existing prepareUndo transformations/conflict policy remains the scientific/model
+authority. Repeated grouped editor operations freeze their group when undo is
+requested; future typing begins another existing transaction identity.
+
+Before mutation, look up request.id in existing events. Matching exact actor,
+mode and canonical intent metadata returns original captureEventAck after save;
+different content or another actor rejects. New event.id=request.id, retaining
+canonical intent metadata beside existing undoOf/undoGroup/redoOf. Apply/inverse/
+revision/save/broadcast follow existing mutation pipeline; acknowledge only after
+save. Concurrent duplicates see the first synchronous event identity before await
+and cannot apply twice. Failed persistence retains unconfirmed journal; original
+event/save is reconciled, never a new inverse. No separate server idempotency table.
+Legacy {redo} callers may retain old contract for compatibility during migration;
+new UI deferred intent MUST use conditional schema and original recovery identity.
+Do not claim legacy callers become safe merely by adding an optional protocol.
+
+Client controller and integration boundary
+New pure owned intent controller uses existing recoveryJournal adapters, committed
+readContext and original acknowledgment evidence. Editor contributes current exact
+journal group/operation IDs before finishing typing transaction. Central revision
+command must not bypass the controller during save/failure or swallow queue error
+then POST latest. App supplies one current owner/controller for editor, menu and
+global keyboard; source file boundaries require root review, not duplicate queues.
+Controller state: retained/waiting-for-target/recovery-needed/ready-to-dispatch/
+issued-unconfirmed/acknowledged/conflict, with truthful visible status. State comes
+from retained request + actual events/recovery entries, not a shadow side journal.
+Only exact matching acknowledged target permits dispatch. Same pending group key
+coalesces repeated gestures into the same retained intent ID with visible count.
+Two queued distinct transaction targets must preserve deliberate order; never
+resolve both as whichever server target happens to be latest.
+
+Ownership and recovery
+Every async read/write/dispatch/accept requires current actor epoch/session,
+workspace, source/baseline and live-edit permission. Retirement halts dispatch and
+presentation updates, preserves original stored intent. Reentering original actor
+may reconcile it, not another actor. Undo target uncertainty requires recovery;
+no waiting shortcut is silently dropped. Read-only/replay explains refusal rather
+than creating mutation intent. IME and native text-control ownership remain native.
+
+Regression-first checkpoints (no product before red baseline)
+1 Actual mounted editor holds issued edit, delivers CmdZ: original swallowed key
+must instead retain exact intent and display waiting/recovery. Both strand paths.
+2 Actual revision factory rejected queue must not POST unbound latest undo; held
+queue + later different event rejects conditional target instead of reversing it.
+3 Actual server routes with in-memory workspace and controlled save barrier: two
+same-intent deliveries one inverse; changed body/actor/target no inverse; failed
+save no ACK; exact retry/restart existing event no duplicate. Preserve legacy
+current committed undo positive control and original grouped collaborator guards.
+4 Pure journal/intent protocol strict bounds/unknown retention; exact op payload/
+group/source mismatch, actor/source/history ABA, delayed callbacks/unmount,
+redo receipt binding, repeated shortcut coalescing, retained pending recovery.
+5 Root App actual-hook/AST wiring checks and full focused suite before integration;
+native keyboard/browser/AT separate, no full product/normal-suite claim inferred.
+
+Open review points before implementation
+- Exact source-at-baseline proof from existing replay/history, not current locus.
+- Strict intent schema and maximum target IDs within existing recovery budgets.
+- Whether existing mutation save-failure live publication needs a narrower
+  transaction barrier; do not invent detached side storage or weaken durability.
+- Exact client operation-evidence provider and App/controller ownership wiring.
