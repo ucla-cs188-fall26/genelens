@@ -36,6 +36,32 @@ test('legacy acknowledged current undo remains a positive control',async()=>{
  assert.equal(f.work.state.sequence,'TACCGGTT');assert.equal(f.broadcasts.length,1);
 });
 
+test('missing and sparse acknowledged prefix refuses without mutation',async()=>{
+ for(const value of [undefined,null]){
+  const f=fixture();f.work.events[0]=value;const before=structuredClone(f.work);
+  assert.equal((await f.invoke(body())).statusCode,409);assert.deepEqual(f.work,before);
+ }
+ const f=fixture();delete f.work.events[0];const before=structuredClone(f.work);
+ assert.equal((await f.invoke(body())).statusCode,409);assert.deepEqual(f.work,before);
+});
+
+test('stored metadata cannot authorize inconsistent inverse targets or mode',async()=>{
+ for(const mutate of [event=>{event.undoOf='edit-A';},event=>{event.undoGroup=['edit-A'];},event=>{event.redoOf='edit-B';}]){
+  const f=fixture();assert.equal((await f.invoke(body())).statusCode,200);
+  mutate(f.work.events.at(-1));const before=structuredClone(f.work);
+  assert.equal((await f.invoke(body())).statusCode,409);assert.deepEqual(f.work,before);
+ }
+});
+
+test('duplicate own-prefix ACK excludes later unsaved live events',async()=>{
+ let entered,release;const saving=new Promise(resolve=>{entered=resolve;}),held=new Promise(resolve=>{release=resolve;});
+ const f=fixture({save:async()=>{entered();await held;}}),first=f.invoke(body());await saving;
+ const later={id:'later-unsaved',type:'view',payload:{center:77},userId:'actor-A',revision:5};
+ f.work.events.push(later);f.work.revision=5;f.work.state=applyAction(f.work.state,later);
+ const second=f.invoke(body());release();const results=await Promise.all([first,second]);
+ for(const response of results){assert.equal(response.statusCode,200);assert.equal(response.value.workspace.revision,4);assert.equal(response.value.workspace.events.length,4);assert.equal(response.value.workspace.events.some(event=>event.id==='later-unsaved'),false);}
+});
+
 test('new retained intent never substitutes a newer eligible actor transaction',async()=>{
  const f=fixture(),before=structuredClone(f.work),response=await f.invoke(body('edit-A','intent-A'));
  assert.equal(response.statusCode,409,'conditional target mismatch must refuse, not undo latest edit-B');
