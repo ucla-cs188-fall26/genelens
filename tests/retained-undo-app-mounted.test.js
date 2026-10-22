@@ -76,7 +76,7 @@ for(const [strand,selectionMode] of ['+','-'].flatMap(strand=>['current','new-se
  };
  try{await mountedUndoEditor(strand,async f=>{
   try{
-   f.input().setSelectionRange(0,1);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
+   f.input().setSelectionRange(f.nativeDisplayOffset(0),f.nativeDisplayOffset(1));await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
    assert.equal(issued.length,1);await act(async()=>{f.input().props.onKeyDown(f.event({key:'z',metaKey:true}));await new Promise(resolve=>setImmediate(resolve));});
    assert.equal(calls.length,0);assert.match(f.summary(),/undo requested.*waiting/i);assert.equal(recoveryJournal.list({workspaceId:env.work.id,userId:env.user.id}).length,1);
    release();await act(async()=>new Promise(resolve=>setImmediate(resolve)));await f.render({});

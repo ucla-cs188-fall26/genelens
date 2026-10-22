@@ -1,0 +1,48 @@
+Root full native context verification, 2026-10-22
+
+Full31 frozen f80d615:3585PASS1FAIL79058.9077ms, no skip/cancel/todo,
+Node/wrapperexit1, passedfalse, environmentRestoredtrue. Sole failure original
+commit-diagnostic extracted prepare bracket lacked new actual operationId input.
+Root8a8409c adds that binding only; original7casesPASS92.8389ms. No production
+diagnostic assertions/clock/limits changed. Original log/result read.
+D:/BioLens-Verification-Archive/audits/v5-thirtyfirst-integration-units-f5325beb12c54e8ca2bfcdcc66a59cca
+Same fixed f80d615 original native feedback4PASS27037.636ms, expected4,
+unexpected/flaky/skipped0, explicitexit0. Current-source/ACK/source assertions
+retained; not performance evidence (concurrent fullsuite).
+D:/BioLens-Verification-Archive/audits/v5-before-anchor-native-root-20261022-a
+
+Reviewed/integrated defaultfullcontext5002d58/9d59bb3/fc45ec9/364ce29/62851c2.
+Entire actual displayed sequence is native textarea value, global displayed
+offsets convert to canonical once. Existing200 viewed context and original
+large/off-context review remain; no modifier-dependent guessed word lengths.
+Original before-anchor397-409 net preserved by clean threeway merge.
+Read all six legacy fixture diffs: explicit local->global nativegesture adapters
+preserve exact original intended actions, expected payloads/undo/ACK/noPOST/review;
+only obsolete200DOM-length representation assertions become609. Scene adapter
+uses actual nativeValue. No scientific/source/permission assertion removed.
+
+Root14file initial103PASS2FAIL841.8965ms: two new anchor-producer fixtures still
+used old window-local offsets. Explicit equivalent nativeDisplayOffset migration
+then105PASS861.4054ms,0FAIL/skip/cancel/todo,exit0. All original assertions kept.
+
+New actual App native long-context casesf70541b, both layouts/both strands:
+4PASS12726.74ms expected4,unexpected/flaky/skipped0,retry0,explicitexit0.
+Root read report and decoded all bounded final evidence attachments.
+All4 actual trusted beforeinput deleteWordBackward at display50050 in100000DNA;
+trusted input observed selection0/value49950. Browser itself removed50050bases,
+not a guessed word policy. Original reviewed bulkApply visible,0POSTbeforeApply,
+then exactly1editPOST: +0..50050; -49950..100000, emptyreplacement. Savedrevision1,
+exact canonical finalDNA,0pageerrors/overflow. No sourceDNA logged in attachments.
+D:/BioLens-Verification-Archive/audits/v5-full-context-native-root-20261022-a
+This proves controlled Chromium App word deletion+review, not MacOption/Command,
+all line/document/IME/device/idle-camera reveal, live durability or latency gates.
+
+Full32 frozenf70541b:3585PASS18FAIL81922.0944ms,0skip/cancel/todo,exit1,
+passedfalse/environmentRestoredtrue. Root read original log/result. All18failures
+are original retained-undo-app-mounted same single oldwindow-local nativegesture
+used by bothstrands/nineowner cases. Explicit one-line equivalent global offset
+adapter restores same target; original19casesPASS863.0746ms, exit0. No expected
+undo, ACK, source-retirement, strand/selection intent or POST assertion changed.
+D:/BioLens-Verification-Archive/audits/v5-thirtysecond-integration-units-9f71483799744ee5b7967fe4e965c453
+Full successor still required; do not relabel either failed fullrun as green.
+V5 goal remains active and incomplete. All original acceptance thresholds stand.
