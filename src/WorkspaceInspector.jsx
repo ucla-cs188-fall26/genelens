@@ -5,10 +5,10 @@ import AnnotationInspection from './AnnotationInspection.jsx';
 import {resolveFeatureContext} from '../shared/feature-context.js';
 import TranscriptPartInspection from './TranscriptPartInspection.jsx';
 
-export default function WorkspaceInspector({open,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,tracks,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers,transcriptModels=[],transcriptScope,canInspectTranscript,onInspectTranscript}) {
+export default function WorkspaceInspector({open,scrollRef,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,tracks,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers,transcriptModels=[],transcriptScope,canInspectTranscript,onInspectTranscript}) {
   const featureContext=resolveFeatureContext(selected,{genome:assembly,chrom,tracks});
   return (
-              <aside className={"inspector" + (open ? " open" : "") + (selected ? " has-selection" : "")}>
+              <aside className={"inspector" + (open ? " open" : "") + (selected ? " has-selection" : "")} hidden={!open} ref={scrollRef} data-ordinary-surface="inspector">
                 <WindowResize label="properties" maxWidth={600} anchoredRight persistedWidth={width}/>
                 <div className="panel-header">
                   <h3>

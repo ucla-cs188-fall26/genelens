@@ -1,0 +1,47 @@
+import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {ordinarySurfaceIds} from '../shared/workspace-command-surfaces.js';
+
+/** Private presentation arbitration. Never changes selected tool, saved DNA,
+ * field stores, jobs, deliberate dock or pinned cards. No frame polling. */
+export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPresentation,onBlocked,toolKey='',openStates={}}){
+ const token=useMemo(()=>({owner,layout}),[owner,layout]),lifetime=useRef(null),committed=useRef(null),intent=useRef(null),pendingWrites=useRef(new Map()),[claim,setClaim]=useState(null),positions=useRef(new WeakMap());
+ const registrations=useMemo(()=>new Map(ordinarySurfaceIds.map(id=>[id,{id,token,node:null,listen:null,visible:false,key:null}])),[token]);
+ const current=()=>{try{return lifetime.current===token&&committed.current?.token===token&&committed.current.isCurrent()===true;}catch{return false;}};
+ const cache=()=>{let layouts=positions.current.get(owner);if(!layouts){layouts=new Map();positions.current.set(owner,layouts);}if(!layouts.has(layout))layouts.set(layout,new Map());return layouts.get(layout);};
+ const keyFor=id=>id==='tool'?'tool:'+committed.current.toolKey:id;
+ const capture=()=>{if(!current())return;for(const record of registrations.values())if(record.node&&record.visible&&record.node.hidden!==true)cache().set(record.key,record.node.scrollTop);};
+ const detach=record=>{if(record.listen)record.node?.removeEventListener?.('scroll',record.listen);record.node=null;record.listen=null;record.visible=false;record.key=null;};
+ useInsertionEffect(()=>{lifetime.current=token;return()=>{for(const record of registrations.values())detach(record);if(lifetime.current===token)lifetime.current=null;if(committed.current?.token===token)committed.current=null;};},[token,registrations]);
+ useLayoutEffect(()=>{committed.current={token,layout,modal,isCurrent,runLocalPresentation,onBlocked,toolKey,openStates};pendingWrites.current.clear();if(intent.current?.token!==token)intent.current={token,id:claim?.token===token?claim.id:undefined};});
+ const refs=useMemo(()=>Object.fromEntries([...registrations].map(([id,record])=>[id,node=>{
+  if(record.node===node)return;
+  detach(record);if(!node||lifetime.current!==token)return;record.node=node;
+  record.listen=()=>{if(!current()||record.node!==node||node.hidden===true||!record.visible)return;cache().set(record.key,node.scrollTop);};node.addEventListener?.('scroll',record.listen,{passive:true});
+  return()=>{if(record.node===node)detach(record);};
+ }])),[registrations,token]);
+ useLayoutEffect(()=>{
+  if(!current())return;
+  for(const record of registrations.values()){
+   const node=record.node;if(!node)continue;const shown=node.hidden!==true,key=keyFor(record.id);
+   if(shown&&(!record.visible||record.key!==key)){
+    record.key=key;const saved=cache().get(key);if(Number.isFinite(saved)&&node.scrollTop!==saved)node.scrollTop=saved;
+    // Persist achieved position: a genuine content shrink must not resurrect
+    // a stale offset on later growth. This is one read on reveal/key change.
+    cache().set(key,node.scrollTop);
+   }
+   record.key=key;record.visible=shown;
+  }
+ });
+ const visible=(id,open)=>layout!=='immersive'?!!open:!!open&&!modal&&(claim?.token!==token||claim.id===undefined||claim.id===id);
+ const readVisible=(id,open)=>layout!=='immersive'?!!open:!!open&&!committed.current?.modal&&(intent.current?.token!==token||intent.current.id===undefined||intent.current.id===id);
+ function writeClaim(id){if(layout!=='immersive')return;const next={token,id};intent.current=next;setClaim(previous=>previous?.token===token&&previous.id===id?previous:next);}
+ function guarded(callback,{idle=true}={}){
+  if(!current())return false;
+  const apply=()=>{if(!current())return false;capture();callback();return true;};
+  try{return idle?committed.current.runLocalPresentation(apply):apply();}
+  catch(error){if(current())committed.current.onBlocked?.(error?.message||'Finish the active gesture or composition first.');return false;}
+ }
+ function activate(surface){return !surface?current():guarded(()=>{if(surface.kind==='ordinary'&&surface.intent!=='toggle')writeClaim(surface.id);});}
+ function change(id,value,open,writer){return guarded(()=>{const raw=pendingWrites.current.has(id)?pendingWrites.current.get(id):committed.current.openStates[id]??open,before=readVisible(id,raw),next=typeof value==='function'?value(before):value;if(next)writeClaim(id);else if(intent.current?.token===token&&intent.current.id===id)writeClaim(null);pendingWrites.current.set(id,!!next);writer(!!next);},{idle:false});}
+ return {visible,readVisible,activate,change,refs};
+}

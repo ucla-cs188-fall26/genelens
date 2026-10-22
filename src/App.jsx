@@ -107,6 +107,8 @@ import GenomeSearch from './GenomeSearch.jsx';
 import WorkspaceLayoutSwitch from './WorkspaceLayoutSwitch.jsx';
 import WorkspaceHeaderActions from './WorkspaceHeaderActions.jsx';
 import ScientificToolDrawer from './ScientificToolDrawer.jsx';
+import {useWorkspaceSurfaces} from './use-workspace-surfaces.js';
+import {workspacePanelSurface} from '../shared/workspace-command-surfaces.js';
 import HistoricalPlaybackControls from './HistoricalPlaybackControls.jsx';
 import WorkspaceHistoryPanel from './WorkspaceHistoryPanel.jsx';
 import AdvancedRangeEditor from './AdvancedRangeEditor.jsx';
@@ -191,7 +193,7 @@ export default function App() {
     [work, setWork] = useState(null),
     [navigationPreview, setNavigationPreview] = useState(null),
     [localBrowse, setLocalBrowse] = useState(null),
-    [automationOpen, setAutomationOpen] = useState(false),
+    [automationOpen, setAutomationOpenRaw] = useState(false),
     [tutorialOpen,setTutorialOpen] = useState(false),
     [tutorialCollapsed,setTutorialCollapsed] = useState(false),
     [automaticResult, setAutomaticResult] = useState(null),
@@ -290,10 +292,11 @@ export default function App() {
   const {editorOpen:editorDockOpen,tracksVisible,containerOpen:dockOpen}=dockVisibility(presentation,{graphicsLost,keepDraftDock});
   const propertiesOpen = !!presentation.propertiesOpen;
   const menuOpen = !!presentation.menuOpen;
-  const setMenuOpen = value => setPresentation(old => ({menuOpen:typeof value==='function'?value(old.menuOpen):value}));
+  const setMenuOpen = value => ordinarySurfaces.change('collection',value,menuOpen,next=>setPresentation({menuOpen:next}));
+  const setAutomationOpen = value => ordinarySurfaces.change('automatic',value,automationOpen,setAutomationOpenRaw);
   const setDockOpen = value => {setKeepDraftDock(false);setPresentation(old => ({dockOpen: typeof value === 'function' ? value(old.dockOpen) : value}));};
   function toggleTracks(){if(!graphicsLost)setPresentation(old=>({tracksOpen:!old.tracksOpen}));}
-  const setPropertiesOpen = value => setPresentation(old => ({propertiesOpen: typeof value === 'function' ? value(old.propertiesOpen) : value}));
+  const setPropertiesOpen = value => ordinarySurfaces.change('inspector',value,propertiesOpen,next=>setPresentation({propertiesOpen:next}));
   function activeDockDraft(){return document.activeElement?.matches('textarea,input[type="text"],input:not([type])')&&document.activeElement.closest('.inline-sequence-editor');}
   function requestLayout(name){if(activeDockDraft()||editorDockOpen&&localDraft&&work&&localDraft.owner===work.id&&localDraft.sequence!==work.state.sequence)setKeepDraftDock(true);changeLayout(name);}
   function openTutorial(){setTutorialCollapsed(false);setTutorialOpen(true);requestAnimationFrame(()=>document.querySelector('.tutorial-window > header button')?.focus());}
@@ -455,6 +458,11 @@ export default function App() {
   const chromosomeOverviewRead=useChromosomeOverview({genome:state.genome,chrom:state.chrom,size:chromosomes.find(item=>item.name===state.chrom)?.size,enabled:historyIndex===null&&state.genome!=="custom"&&wideTrackView&&sceneLevel!=="genome",ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),request:api});
   const chromosomeOverview=chromosomeOverviewRead.overview,loadingOverview=chromosomeOverviewRead.loading;
   const toolOpen = ["alphafold", "research", "training", "analysis"].includes(shownPanel);
+  const surfaceSession=authIdentity.current,surfaceGeneration=loadGeneration.current,surfaceActor=user?.id,surfaceWorkspace=work?.id;
+  const ordinarySurfaces=useWorkspaceSurfaces({owner:scientificTaskOwner,layout,modal,toolKey:shownPanel,
+    openStates:{collection:menuOpen,automatic:automationOpen,inspector:propertiesOpen,tool:toolOpen,history:shownPanel==='history'},runLocalPresentation,onBlocked:setNotice,
+    isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex});
+  const collectionVisible=ordinarySurfaces.visible('collection',menuOpen),automaticVisible=ordinarySurfaces.visible('automatic',automationOpen),inspectorVisible=ordinarySurfaces.visible('inspector',propertiesOpen),scientificVisible=ordinarySurfaces.visible('tool',toolOpen),historyVisible=ordinarySurfaces.visible('history',shownPanel==='history');
   useEffect(() => {
     if (shownPanel === "edit") setDockOpen(true);
   }, [shownPanel, work?.id]);
@@ -705,6 +713,7 @@ export default function App() {
     ["history", History, "Version history"],
   ];
   function activatePanel(id) {
+    if(!ordinarySurfaces.activate(workspacePanelSurface(id)))return;
     retireScientificDestination(true);
     if(documentSubmissionRef.current)setModal(value=>value);
     setPanel(id);
@@ -779,8 +788,8 @@ export default function App() {
   const settingsDestinationLatest=useRef(null),[settingsDestinationRequest,setSettingsDestinationRequest]=useState(null);
   useLayoutEffect(()=>{
     const request=settingsDestinationLatest.current;
-    if(request&&(!request.isCurrent()||!(request.panel==='automatic'?automationOpen:request.panel==='collection'?menuOpen:modal===request.panel)))retireSettingsDestination();
-  },[automationOpen,menuOpen,modal,settingsSourceOwner,work?.revision]);
+    if(request&&(!request.isCurrent()||!(request.panel==='automatic'?automaticVisible:request.panel==='collection'?collectionVisible:modal===request.panel)))retireSettingsDestination();
+  },[automaticVisible,collectionVisible,modal,settingsSourceOwner,work?.revision]);
   useLayoutEffect(()=>()=>{scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;scientificTaskPanelLatest.current=null;settingsDestinationLatest.current=null;},[scientificTaskOwner]);
   function retireSettingsDestination(){settingsDestinationLatest.current=null;setSettingsDestinationRequest(null);}
   function retireScientificDestination(clearPanel=false){scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;setScientificDestinationRequest(null);retireSettingsDestination();if(clearPanel){scientificTaskPanelLatest.current=null;setScientificTaskPanel(null);}}
@@ -814,8 +823,8 @@ export default function App() {
   for(const [id]of researchProjects)commandHandlers[`research.${id}`]=()=>{setCommandResearchKind(id);activatePanel('research');};
   Object.assign(commandHandlers,{'tracks.open':()=>setModal('tracks'),'view.dock':()=>setDockOpen(true),'view.search':()=>requestAnimationFrame(()=>{if(isCommandOwnerCurrent())document.querySelector('[aria-label="Search genome"]')?.focus();}),'share.open':()=>share(),'account.open':()=>{setAuthMode(user?.guest?'register':'login');setModal('auth');}});
   const workspaceCommands=useWorkspaceCommands({actorId:commandActor,workspaceId:commandWorkspace,historyIndex,sessionToken:authIdentity.current,verified:authPhase==='verified',
-    context:{canEdit:!readOnlyProject&&historyIndex===null&&!navigationPreview&&!busy,readOnly:readOnlyProject,replaying:historyIndex!==null,commandState:{'annotate.select':{enabled:!busy,reason:'Wait for the current operation to finish before selecting bases.'},'layout.studio':{checked:layout==='studio'},'layout.immersive':{checked:layout==='immersive'},'view.dock.toggle':{checked:dockOpen},'view.properties':{checked:propertiesOpen},'view.collection':{checked:menuOpen},'view.reverse':{checked:activeStrand==='-'},'view.theme':{checked:shownView.theme==='light'},'view.motion':{checked:!!shownView.reducedMotion},'automatic.open':{checked:automationOpen},'share.open':{enabled:work?.owner===commandActor,reason:'Only the workspace owner can manage invitation links.'}}},
-    handlers:Object.fromEntries(Object.entries(commandHandlers).map(([id,handler])=>[id,metadata=>{retireScientificDestination();if(modal==='commands')setModal(null);return handler(metadata);}])),
+    context:{canEdit:!readOnlyProject&&historyIndex===null&&!navigationPreview&&!busy,readOnly:readOnlyProject,replaying:historyIndex!==null,commandState:{'annotate.select':{enabled:!busy,reason:'Wait for the current operation to finish before selecting bases.'},'layout.studio':{checked:layout==='studio'},'layout.immersive':{checked:layout==='immersive'},'view.dock.toggle':{checked:dockOpen},'view.properties':{checked:inspectorVisible},'view.collection':{checked:collectionVisible},'view.reverse':{checked:activeStrand==='-'},'view.theme':{checked:shownView.theme==='light'},'view.motion':{checked:!!shownView.reducedMotion},'automatic.open':{checked:automaticVisible},'share.open':{enabled:work?.owner===commandActor,reason:'Only the workspace owner can manage invitation links.'}}},
+    handlers:Object.fromEntries(Object.entries(commandHandlers).map(([id,handler])=>[id,metadata=>{if(!ordinarySurfaces.activate(metadata.command.surface))return false;retireScientificDestination();if(modal==='commands')setModal(null);return handler(metadata);}])),
     isCurrent:isCommandOwnerCurrent,
     onUnavailable:setNotice});
   const boundMenuCommands=bindWorkspaceMenuCommands(workspaceCommands.invoke);
@@ -890,7 +899,7 @@ export default function App() {
     return result;
   }
   const sceneControlToolbar=<WorkspaceViewportToolbar shelfOrder={presentation.shelfOrder} shelfDensity={presentation.shelfDensity} busy={!!busy||readOnlyProject} mode={interactionMode} onMode={chooseTool}
-    onDock={() => handoffSceneControl(()=>setDockOpen(open => !open))} dockOpen={editorDockOpen} onLayers={()=>handoffSceneControl(()=>setMenuOpen(open=>!open))} onProperties={()=>handoffSceneControl(()=>setPropertiesOpen(open=>!open))} propertiesOpen={propertiesOpen}
+    onDock={() => handoffSceneControl(()=>setDockOpen(open => !open))} dockOpen={editorDockOpen} onLayers={()=>handoffSceneControl(()=>setMenuOpen(open=>!open))} onProperties={()=>handoffSceneControl(()=>setPropertiesOpen(open=>!open))} propertiesOpen={inspectorVisible}
     onHistory={()=>handoffSceneControl(()=>activatePanel("history"))} onFrame={frameOpenedDNA} tracksVisible={tracksVisible} graphicsLost={graphicsLost} onToggleTracks={()=>handoffSceneControl(toggleTracks)} navigationDisabled={historyIndex!==null}
     onPanLeft={()=>updateView({center:view.center-view.span*.3})} onPanRight={()=>updateView({center:view.center+view.span*.3})} onZoom={zoom} spanLabel={formatSpan(shownView.span)} onResetHeadOn={resetHeadOn}
     metadataAssembly={state.genome} metadataStatus={state.genome==='custom'?'ready':currentChromosomeMetadataStatus.status} metadataKnownSizes={chromosomes.length>0} metadataMessage={chromosomeMetadataMessage(state.genome,currentChromosomeMetadataStatus,chromosomes.length>0)} onRetryMetadata={retryChromosomeMetadata} onMetadataDetails={()=>setModal('chromosome-metadata')}/>;
@@ -944,14 +953,14 @@ export default function App() {
       <div className="highlight-status-host" data-highlight-tool-active={interactionMode==='highlight'} ref={highlightStatusPortal}/>
       <div className="app-body">
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
-        <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="automatic" open={automationOpen}><section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
+        <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="automatic" open={automaticVisible}><section className="automation-panel" hidden={!automaticVisible} ref={ordinarySurfaces.refs.automatic} data-ordinary-surface="automatic" aria-label="Automatic context controls">
           <WindowResize label="automatic context" anchoredRight resetKey={layout}/>
           <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>{retireSettingsDestination();setAutomationOpen(false);}}>×</button></header>
-          <AutomaticAnalysis actorId={referenceAuthority.actorId} referenceLocation={state} layout={layout} enabled={historyIndex===null} presentationVisible={automationOpen} state={historyIndex===null?work.state:state} selected={selected} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
+          <AutomaticAnalysis actorId={referenceAuthority.actorId} referenceLocation={state} layout={layout} enabled={historyIndex===null} presentationVisible={automaticVisible} state={historyIndex===null?work.state:state} selected={selected} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
             onResults={automaticPublisher.publish} onSelect={automaticResultCommands.onSelect}
             onAnnotate={historyIndex===null&&!readOnlyProject?hit=>submitPreparedAnnotation('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}):undefined}/>
         </section></SettingsDestinationProvider>
-        <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="collection" open={menuOpen}><WorkspaceCollectionSidebar open={menuOpen} layout={layout} workspaceId={work.id} workspaceName={work.state.name} workspaces={workspaces}
+        <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="collection" open={collectionVisible}><WorkspaceCollectionSidebar open={collectionVisible} scrollRef={ordinarySurfaces.refs.collection} layout={layout} workspaceId={work.id} workspaceName={work.state.name} workspaces={workspaces}
           onRefreshList={refreshList} onWorkspaceChange={changeWorkspace}
           online={online} actionStatus={actionStatus} statusIdentity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirty={viewDirty} syncPaused={syncPause.paused}
           onClose={()=>{retireSettingsDestination();setMenuOpen(false);}} assembly={state.genome} organisms={organisms} onOrganismChange={organismChange}
@@ -971,7 +980,7 @@ export default function App() {
             onTogglePlaying={()=>setPlaying(value=>!value)} onRevisionChange={e=>{setPlaying(false);setHistoryIndex(Number(e.target.value));}} onSpeedChange={e=>setSpeed(Number(e.target.value))}
             onRestore={previewRestore} onReturnLive={()=>{setPlaying(false);setHistoryIndex(null);}} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
             onBookmarkNameChange={changeBookmarkName} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}/>}
-          <ScientificToolDrawer open={toolOpen} toolsWidth={presentation.panelWidths?.tools} shownPanel={shownPanel}
+          <ScientificToolDrawer open={scientificVisible} scrollRef={ordinarySurfaces.refs.tool} toolsWidth={presentation.panelWidths?.tools} shownPanel={shownPanel}
             destinationRequest={scientificDestinationRequest}
             onClose={() => { retireScientificDestination(); showScientificTaskPanel('explore'); setPanel("explore"); action("view", { panel: "explore" }).catch(() => {}); }}
             keyedPanelIdentity={historyIndex===null?'live-'+work.id:historyPosition(work,historyIndex).key} replaySnapshot={historyPosition(work,historyIndex)}
@@ -1224,7 +1233,7 @@ export default function App() {
                   )}
                 </section>
                 {shownPanel === "history" && historyIndex === null ? (
-                  <WorkspaceHistoryPanel layout={layout} headRevision={work.revision} historyIndex={historyIndex} playing={playing} speed={speed} readOnly={readOnlyProject}
+                  <WorkspaceHistoryPanel open={historyVisible} scrollRef={ordinarySurfaces.refs.history} layout={layout} headRevision={work.revision} historyIndex={historyIndex} playing={playing} speed={speed} readOnly={readOnlyProject}
                     diffFrom={diffFrom} diff={diff} historyTargetIsDraft={historyTarget.isDraft} events={work.events} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
                     onBookmarkNameChange={changeBookmarkName} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}
                     onReturnLive={() => {
@@ -1287,7 +1296,7 @@ export default function App() {
                             setEditSequence(e.target.value.toUpperCase())} onAnnotationChange={changeAnnotation} onColorChange={(e) => setColor(e.target.value)}/>
                 ) : null}
               </div>
-              <WorkspaceInspector open={propertiesOpen} width={presentation.panelWidths?.inspector} selected={selected} tracks={state.tracks} annotationInspection={annotationInspection} isLive={historyIndex===null}
+              <WorkspaceInspector open={inspectorVisible} scrollRef={ordinarySurfaces.refs.inspector} width={presentation.panelWidths?.inspector} selected={selected} tracks={state.tracks} annotationInspection={annotationInspection} isLive={historyIndex===null}
                 transcriptModels={transcriptModels} transcriptScope={transcriptScope} canInspectTranscript={canInspectTranscript} onInspectTranscript={inspectTranscript}
                 onClose={() => setPropertiesOpen(false)} onShowProject={showInspectedProject} onBrowseReference={browseInspectedReference}
                 onOpenFeature={openInspectedFeature} onHistory={() => setPanel("history")} decode={decode}

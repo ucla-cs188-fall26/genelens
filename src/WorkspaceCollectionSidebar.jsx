@@ -7,10 +7,10 @@ import EvidenceStatus from './EvidenceStatus.jsx';
 import {ActionStatusText} from './ActionStatus.js';
 import {TRACK_COLORS} from './SequenceTracks.jsx';
 
-export default function WorkspaceCollectionSidebar({open,layout,workspaceId,workspaceName,workspaces,onRefreshList,onWorkspaceChange,online,actionStatus,statusIdentity,draftPending,busy,viewDirty,syncPaused,onClose,assembly,organisms,onOrganismChange,referenceSequences,referenceDisabled,onReferenceOpen,overlays,tracks,onBrowseTracks,onToggleOverlay,evidenceKey,evidenceReadOnly,evidenceTracks,onEvidenceRetry,onEvidenceCancel,onScale,onSharedScale,onNew,onExport}) {
+export default function WorkspaceCollectionSidebar({open,scrollRef,layout,workspaceId,workspaceName,workspaces,onRefreshList,onWorkspaceChange,online,actionStatus,statusIdentity,draftPending,busy,viewDirty,syncPaused,onClose,assembly,organisms,onOrganismChange,referenceSequences,referenceDisabled,onReferenceOpen,overlays,tracks,onBrowseTracks,onToggleOverlay,evidenceKey,evidenceReadOnly,evidenceTracks,onEvidenceRetry,onEvidenceCancel,onScale,onSharedScale,onNew,onExport}) {
   const destination=useSettingsDestination('settings.layers');
   return (
-        <aside className={"sidebar " + (open ? "open" : "")}>
+        <aside className={"sidebar " + (open ? "open" : "")} hidden={!open} ref={scrollRef} data-ordinary-surface="collection">
           <WindowResize label="scene collection" resetKey={layout}/>
           <div className="workspace-picker">
             <span className="eyebrow">WORKSPACE</span>

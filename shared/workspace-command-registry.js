@@ -1,6 +1,7 @@
 import {tools} from './examples.js';
 import {researchProjects} from './research-examples.js';
 import {workspaceSettingsLeaves} from './workspace-settings-destinations.js';
+import {workspaceCommandSurface} from './workspace-command-surfaces.js';
 const rows=[
  ['workspace.new','New DNA workspace','File','new create molecule'],
  ['workspace.open','Open workspace controls','File','open switch sources collection'],
@@ -63,9 +64,9 @@ const rows=[
 ];
 const settings=[['navigation','Scene navigation settings','scale rotation camera metadata 2d tracks'],['layers','Evidence layers','enabled visible aggregated pinned'],['motifs','Motif settings','collection threshold background jaspar'],['orfs','ORF settings','genetic code frames strands'],['guides','Guide settings','pam nuclease target'],['primers','Primer settings','template length'],['transcript','Transcript preference','isoform source genetic code'],['status','Workspace save status settings','sync retry recovery pending saves'],['appearance','Appearance settings','theme motion'],['layout','Layout settings','width dock arrangement']];
 function descriptor([id,label,category,keywords,permission=null]){
- return Object.freeze({id,label,category,path:`${category} > ${label}`,keywords:Object.freeze(keywords.split(' ')),permission,scope:permission==='edit'?'Current working construct':'Current workspace / local presentation',sideEffect:'delegated-existing-command',destination:id,focusTarget:null,shortcut:id==='commands.open'?'Mod+K':null});
+ return Object.freeze({id,label,category,path:`${category} > ${label}`,keywords:Object.freeze(keywords.split(' ')),permission,scope:permission==='edit'?'Current working construct':'Current workspace / local presentation',sideEffect:'delegated-existing-command',destination:id,focusTarget:null,shortcut:id==='commands.open'?'Mod+K':null,surface:workspaceCommandSurface(id)});
 }
-export const workspaceCommands=Object.freeze([...rows.map(descriptor),...tools.map(([id,label])=>descriptor([`design.${id}`,label,'Tools',`design optimize ${id}`])),...researchProjects.map(([id,label])=>descriptor([`research.${id}`,label,'Tools',`research simulation ${id}`])),...settings.map(([id,label,keywords])=>descriptor([`settings.${id}`,label,'Settings',keywords])),...workspaceSettingsLeaves.map(leaf=>Object.freeze({...leaf,path:`Settings > ${leaf.label}`,shortcut:null}))]);
+export const workspaceCommands=Object.freeze([...rows.map(descriptor),...tools.map(([id,label])=>descriptor([`design.${id}`,label,'Tools',`design optimize ${id}`])),...researchProjects.map(([id,label])=>descriptor([`research.${id}`,label,'Tools',`research simulation ${id}`])),...settings.map(([id,label,keywords])=>descriptor([`settings.${id}`,label,'Settings',keywords])),...workspaceSettingsLeaves.map(leaf=>Object.freeze({...leaf,path:`Settings > ${leaf.label}`,shortcut:null,surface:workspaceCommandSurface(leaf.id)}))]);
 const byId=new Map(workspaceCommands.map(command=>[command.id,command]));
 export function resolveWorkspaceCommand(id,context={},handlers={}){
  const command=byId.get(id);if(!command)return null;const declared=context.commandState?.[id];

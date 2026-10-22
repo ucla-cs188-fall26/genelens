@@ -3,9 +3,9 @@ import {Pause,Play,Square,X,ChevronRight} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import NamedVersionControls from './NamedVersionControls.jsx';
 
-export default function WorkspaceHistoryPanel({layout,headRevision,historyIndex,playing,speed,readOnly,diffFrom,diff,historyTargetIsDraft,events,bookmarkName,bookmarks,onBookmarkNameChange,onSaveBookmark,onSelectBookmark,onReturnLive,onClose,onPlay,onStop,onRestore,onSelectEvent,onSpeedChange,onRevisionChange,onDiffFromChange}) {
+export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRevision,historyIndex,playing,speed,readOnly,diffFrom,diff,historyTargetIsDraft,events,bookmarkName,bookmarks,onBookmarkNameChange,onSaveBookmark,onSelectBookmark,onReturnLive,onClose,onPlay,onStop,onRestore,onSelectEvent,onSpeedChange,onRevisionChange,onDiffFromChange}) {
   return (
-                  <section className="history-panel">
+                  <section className="history-panel" hidden={!open} ref={scrollRef} data-ordinary-surface="history">
                     <WindowResize label="version history" minWidth={320} anchoredBottom resetKey={layout}/>
                     <div className="panel-header">
                       <div>

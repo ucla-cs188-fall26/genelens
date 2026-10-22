@@ -1,0 +1,27 @@
+IMM05 ordinary surface checkpoint — SOURCE ONLY
+
+Original c38d1c7 mounted baseline: 1 PASS, 3 FAIL, 422.0985 ms.
+Failures reached actual collection/automatic, tool/collection, and
+inspector/modal visibility boundaries. Studio positive control passed.
+Assertions later than each first failure are not baseline proof.
+
+This checkpoint adds command destination metadata and private presentation
+arbitration, projecting ordinary collection/automatic/inspector/tool/history
+visibility in Immersive. Studio remains independent. It does not replace the
+selected scientific family to hide a drawer, alter field stores, or close the
+deliberate editor dock or pinned cards. Modal projection suspends ordinary
+surfaces without replacing their prior owner. Native existing inspector and
+collection setter paths retain their gesture policy; shared command reveal
+also uses the existing local-presentation barrier.
+
+Scroll listeners cache only current visible hosts. Explicit transitions capture
+positions, and reveal/tool-key transitions restore once. No frame polling or
+per-frame DOM reads. This is not native scroll/layout or complete scientific
+form preservation proof. Late content geometry still requires native evidence.
+
+Production review checkpoint only: original baseline fixture still requires
+faithful scaffolding for the actual new hook, raw state writer, effective
+visibility declarations and actual drawer scrollRef. It has NOT been rerun on
+this source, and no source pins were refreshed. New lifecycle/scroll controls
+and existing legacy fixture compatibility follow separately. No minimal-shell
+chrome is hidden merely to claim parity; all original full-parity gates remain.

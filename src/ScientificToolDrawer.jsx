@@ -8,9 +8,9 @@ const OptimizationPanel=lazy(()=>import('./OptimizationPanel.jsx')),
   ResearchPanel=lazy(()=>import('./ResearchPanel.jsx')),
   AlphaFoldPanel=lazy(()=>import('./AlphaFoldPanel.jsx'));
 
-export default function ScientificToolDrawer({open,toolsWidth,shownPanel,onClose,keyedPanelIdentity,replaySnapshot,mutationsAllowed,readOnly,panelWorkspace,panelState,workspaceId,workspaceRevision,replayRevision,historyToken,selection,importedSourceTracks,transcript,onError,onCreateSequence,onRecord,onInspectRun,onPublishSimulation,onInputIntent,onFocus,onApplyProposal,onCreateProposal,onAnnotate,onShowGuides,annotationUserId,readAnnotationContext,readAnnotationEvidence,onOpenAnnotationRecovery,destinationRequest=null}) {
+export default function ScientificToolDrawer({open,scrollRef,toolsWidth,shownPanel,onClose,keyedPanelIdentity,replaySnapshot,mutationsAllowed,readOnly,panelWorkspace,panelState,workspaceId,workspaceRevision,replayRevision,historyToken,selection,importedSourceTracks,transcript,onError,onCreateSequence,onRecord,onInspectRun,onPublishSimulation,onInputIntent,onFocus,onApplyProposal,onCreateProposal,onAnnotate,onShowGuides,annotationUserId,readAnnotationContext,readAnnotationEvidence,onOpenAnnotationRecovery,destinationRequest=null}) {
   const destinationOwner=useMemo(()=>({}),[keyedPanelIdentity,annotationUserId,workspaceId,replayRevision,historyToken?.eventCount,historyToken?.headEventId]);
-  return <ScientificDestinationProvider request={destinationRequest} open={open} panel={shownPanel} owner={destinationOwner}><div className="tool-drawer" hidden={!open}>
+  return <ScientificDestinationProvider request={destinationRequest} open={open} panel={shownPanel} owner={destinationOwner}><div className="tool-drawer" hidden={!open} ref={scrollRef} data-ordinary-surface="tool">
     <WindowResize label="tool panel" minWidth={320} maxWidth={1000} anchoredRight persistedWidth={toolsWidth}/>
     <button className="tool-drawer-close" aria-label="Close tool panel" onClick={onClose}><X size={18} /> Return to 3D</button>
     {shownPanel === 'alphafold' ? (
