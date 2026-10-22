@@ -22,6 +22,7 @@ import {broadSceneFeaturePosition,sceneChromosomeLayout} from '../shared/scene-c
 import { localXAtCoordinate } from "./scene-targets.js";
 import { initialRenderLoad, observeRenderLoad, presentationBudgets } from '../shared/adaptive-presentation.js';
 import {createDemandFrameSampler} from '../shared/demand-frame-sampler.js';
+import ViewerProjection from './ViewerProjection.jsx';
 function RenderLoadGovernor({onTier}) {
   const {gl,get}=useThree(),load=useRef(initialRenderLoad()),sampler=useRef(null),activeUntil=useRef(performance.now()+2000);
   useLayoutEffect(()=>{
@@ -227,6 +228,7 @@ export default function GenomeScene(props) {
       onCreated={onCanvasCreated}
     >
       <RenderLoadGovernor onTier={setRenderTier}/>
+      <ViewerProjection register={props.registerViewerProjection} owner={props.viewerNavigationOwner} view={props.view} strand={props.strand} level={level}/>
       <color attach="background" args={[props.view.theme==="light"?"#e8edf3":"#252a30"]}/>
       <StudioGrid light={props.view.theme==="light"}/>
       <ambientLight intensity={1.1} />

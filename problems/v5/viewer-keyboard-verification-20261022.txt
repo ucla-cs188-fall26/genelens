@@ -1,0 +1,51 @@
+V5 viewer-local keyboard — isolated implementation verification
+
+Base95945af; branch feature/v5-viewer-keyboard. TESTONLY checkpoint4066cfb
+and wording correction1795ce7 precede implementation. Original actual App
+handler ArrowRight baseline:0PASS1FAIL217.396ms, exact missing navigation call.
+No native focus or camera conclusion follows from that extraction.
+
+Focused actual command:
+node --test tests/v5-viewer-navigation.test.js tests/v5-viewer-keyboard-controller.test.js tests/v5-viewer-keyboard-mounted.test.js
+Final9PASS0FAIL278.3978ms, NodeEXIT0, no skips/cancelled/todo.
+Earlier transform-only3PASS117.2748ms and controller/transform8PASS111.8769ms.
+No full suite, build, server, browser, network, dataset or scientific execution.
+
+Actual THREE cameras prove front/rear/reverse-complement screen direction and
+edge-on refusal. Mounted actual hook plus actual R3F projection component prove
+commit-owned provider retirement, literal queued-function retirement across
+owner replacement/ABA, modal opening and unmount, including StrictMode. Test
+renderer frameloop never is not a physical-frame/native-browser proof.
+
+Registration contract:
+GenomeScene optional registerViewerProjection(read,owner) returns its exact
+retirement callback; parent must clear only if its current reader is read.
+viewerNavigationOwner is an opaque committed source/workspace/actor/replay epoch.
+The reader uses current camera matrices without changing pose or forcing frames.
+It returns null after retirement and at unsupported broad LOD/behind-camera.
+
+useViewerKeyboard accepts elementRef, committed context, applyView,onUnavailable.
+Context: owner,enabled,modal,gestureActive,view,bounds,anchor,readProjection.
+Parent must validate pointer anchor first; otherwise use existing intersecting
+selection helper, otherwise omit anchor for center. Do not pass stale offscreen
+selection. Bounds carry actual document/reference interval. No scientific writes.
+Parent routes applyView to its current local presentation command: replay must
+not silently call the live-only updateView. Read-only presentation is not denied.
+
+One pending composed view and one RAF, no growing event queue; owner/view/camera
+changes reject queued horizontal work. Committed context cleanup cancels pending
+work; cancellation generation prevents a delivered retired RAF from consuming
+new pending work. Native repeat release cancels outstanding repeated work;
+ordinary quick press remains eligible for its first frame. Clamped no-op has no
+RAF. Controls/composed paths/IME/modifiers/defaultPrevented/unfocused scope retain
+their keys. Empty primary canvas click focuses only the caller's viewer region.
+
+NOT ACCEPTED / required integration follow-through:
+- App unchanged: no actual application arrows until root wires this adapter.
+- Viewer role/visible keyboard hint/focus styling remain root integration work.
+- SequenceTracks currently increasing-X in RC: no 2D/3D/drag/wheel parity claim.
+- Broad chromosome/genome horizontal layout projection remains unavailable;
+  never infer it from sequence-X. Zoom has no such orientation dependency.
+- No actual native keyboard, macOS, IME, AT, permission or network latency claim.
+- No V5 AC04 or NAV01–04 completion claim; inherited scientific/performance gates
+  remain unchanged.
