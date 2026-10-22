@@ -91,8 +91,9 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
   }
  };}
  async function reconcile(){
-  const value=current();if(!value||value.canDispatch===false)return {status:'paused'};
+  const value=current();if(!value)return {status:'paused'};
   recovery?.refresh();
+  if(value.canDispatch===false)return {status:'paused'};
   const hadIntent=journal.list(value).some(entry=>entry.request.type==='undo'||entry.request.type==='redo');
   const result=await journal.replay({workspaceId:value.workspaceId,userId:value.userId,shouldContinue:()=>{const live=current();return !!live&&live.canDispatch!==false;},dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},send:async request=>{
    if(!current())throw Error('Original workspace owner retired.');

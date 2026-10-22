@@ -74,6 +74,7 @@ export function resolveUndoTarget(captured,workspace,userId,inverse){
   for(const event of events.slice(index)){
    selection=mapSelectionAfterEdit(selection,before,event);
    if(!selection)throw Error('The captured target was deleted by the acknowledged inverse or a later operation.');
+   if(selection.mappingStatus==='partially-mapped')throw Error('The captured target was partially mapped; review and choose an explicit new interval.');
    before=applyAction(before,event);
   }
   // Revalidate complete contiguous identity coverage after all acknowledged edits.
