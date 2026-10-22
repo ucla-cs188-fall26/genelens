@@ -10,7 +10,9 @@ import {transform} from 'esbuild';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 const source=await readFile(new URL('../src/GenomeContext.jsx',import.meta.url),'utf8'),bytes=Buffer.from(source.replace(/\r\n/g,'\n'));
-assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'eb9e28cbda1e4e60efe70d477f5d13c2c8977488');
+// Root reviewed only truthful compact omission counts/fallback invitation;
+// original source filtering, statuses, limits and full-track action unchanged.
+assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'eb8e0f660d1ffc2b02ce40257e1d3be31a2b1e98');
 // Keep the exact palette declaration, avoiding an unrelated complete 2D tree
 // import. Icons are native symbolic hosts; embedded mode excludes window resize.
 const paletteSource=await readFile(new URL('../src/SequenceTracks.jsx',import.meta.url),'utf8');
