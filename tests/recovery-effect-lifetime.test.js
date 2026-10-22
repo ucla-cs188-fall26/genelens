@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';import {createRequire} from 'node:modu
 const require=createRequire(import.meta.url),source=await readFile(new URL('../src/use-workspace-recovery.js',import.meta.url),'utf8');
 // Execute the production hook with only its transport/browser leaves replaced.
 const hook=source.replace(/^import .*;\r?\n/gm,'').replace(/\n  useEffect\(/,'\n  const {window,navigator,recoveryJournal,isSyncPaused,api}=environment;\n  const createRecoveryRetryController=options=>actualController({...options,setTimer:environment.setTimer,clearTimer:environment.clearTimer});\n  useEffect(');
-const moduleSource=`import React,{useEffect,useRef} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
+const moduleSource=`import React,{useEffect,useLayoutEffect,useRef} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 import {createRecoveryRetryController as actualController} from ${JSON.stringify(new URL('../shared/recovery-retry-controller.js',import.meta.url).href)};
 let environment;export function setup(value){environment=value;}
 ${hook}
