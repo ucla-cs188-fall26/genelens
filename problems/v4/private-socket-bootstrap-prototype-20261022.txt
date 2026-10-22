@@ -23,7 +23,15 @@ Missing socket-summary/sequence/count/hash or final-write delivery rejects
 even if child exit0. Protocol STOPPING is not completion or durability proof.
 Existing focused/quiet guards stay unchanged; default normal server unaffected.
 
-Four pure protocol tests authored, UNRUN. Actual-fork server fixture is deferred
+Seven pure protocol tests authored, UNRUN. Rejected notices capped atONE,
+STOPPING atONE; state frozen before notification handles reentrancy. A throwing
+or backpressured reply sets local deliveryUnconfirmed but owned STOP still
+invokes existing shutdown exactly once. Invocation throw returns only opaque
+localError and cannot retry; parent must retain uncertainty and own cleanup.
+Async IPC callback errors are consumed without logging arbitrary error data;
+neither successful send nor local status proves delivery/completion. Parent
+must require actual exit/EOF/summary; no STOPPING receipt substitutes for it.
+Actual-fork server fixture is deferred
 until root approves source/ownership boundaries; no test or capture executed.
 Before any real fork root must authorize fresh isolated BIOLENS_DATA/TEMP,
 PORT0+HOST127.0.0.1, owned logs/caps, actual server no POST/scientific work, EOF

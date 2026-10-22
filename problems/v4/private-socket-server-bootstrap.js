@@ -11,9 +11,9 @@ if(process.env.BIOLENS_SERVER_SOCKET_DIAGNOSTIC!=='1'||process.env.HOST!=='127.0
 await import('../../server/index.js');
 const term=process.listeners('SIGTERM'),interrupt=process.listeners('SIGINT');
 if(term.length!==1||interrupt.length!==1||term[0]!==interrupt[0]||term[0].name!=='start')reject();
-const receive=createPrivateStopProtocol({nonce,parentPid,currentParentPid:()=>process.ppid,connected:()=>process.connected,handlers:()=>process.listeners('SIGTERM'),emitSignal:()=>process.emit('SIGTERM'),reply:message=>{if(process.connected)process.send(message);}});
+const receive=createPrivateStopProtocol({nonce,parentPid,currentParentPid:()=>process.ppid,connected:()=>process.connected,handlers:()=>process.listeners('SIGTERM'),emitSignal:()=>process.emit('SIGTERM'),reply:message=>{if(!process.connected)return false;return process.send(message,error=>{/* Delivery remains unconfirmed; parent requires exit/EOF evidence. */});}});
 process.on('message',receive);
 // Installation-ready is NOT HTTP-listening, scientific readiness or completion.
-process.send({schema:STOP_SCHEMA,event:'INSTALLED',pid:process.pid});
+process.send({schema:STOP_SCHEMA,event:'INSTALLED',pid:process.pid},error=>{/* No readiness claim if delivery fails. Parent owns uncertainty/cleanup. */});
 // No new timer: existing shutdown owns its unchanged10000ms bound. The parent
 // must separately own startup/EOF/cleanup bounds and reject missing summaries.
