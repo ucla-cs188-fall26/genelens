@@ -1,0 +1,89 @@
+EXPORT/REPLAY AND TUTORIAL PERSONALIZATION -- QUALIFIED SOURCE RECEIPT
+22 October2026. No tests/build/browser/server/network/model runtime by author.
+Current source rechecked at0d0e32c6a05395affbf6a8caef2dd305a9495df6.
+This is not a native execution receipt, human study or release decision.
+
+Source identities (Git blobs)
+  src/App.jsx 3b10d6c43b960cf1337e1282ab91c1b587d637b3
+  src/WorkspaceMenubar.jsx 6ce111b3080def886117fe30ad7954a055463e44
+  src/AdaptiveTutorial.jsx fed1caf9b29ea420e8485420f2f7eac0c3a043ad
+  shared/adaptive-tutorial.js cf91a364f01fef3c100fb636c31d001f3a3f6f17
+  shared/tutorial-skill-guidance.js bf86bf298838891023f1bb6674aeec4c92d271d1
+
+1. Export/replay handoff
+
+Authority: original AUT27/AC27,sections9.2/10.4. Executed input/results remain
+distinct from subsequently edited inputs, current context and replay activity.
+App.jsx exportWorkspaceArchive (around574-585) captures automatic evidence and
+structured clones of work/options BEFORE asynchronous structure-evidence GET.
+The GET is scoped to capturedWork.id, not a later currently opened workspace.
+Retrieved evidence records document capture/retrieval timestamps, revision and
+the explicitly non-atomic relation. Failure records unavailable/error and
+last-known snapshot availability; missing is not an assertion of no structures.
+createProjectArchive receives captured ownership; serializeProjectArchive
+provides the exact download bytes. Success notice qualifies external files and
+unapplied drafts instead of implying those were bundled/applied automatically.
+
+WorkspaceMenubar File exports (around13-16) distinguish saved working FASTA
+from reference browsing/unsaved editor drafts and historical snapshot export.
+BED retains mapped-source qualification; VCF explains compatible linear window,
+complex allele/no inferred genotype and unsupported/rearranged/ambiguous cases.
+
+Existing source tests, NOT newly executed here:
+  tests/archive-download.test.js checks compact exact UTF8 bytes/integrity,
+  nonASCII and original captured workspace callback/serializer behavior.
+  e2e/v4-automatic-archive-coherence.spec.js uses actual server/worker/native
+  edits and export immediately after engine-ready, preserving exact executed
+  sequence/revision, prediction-lane coherence and zero-valued stored evidence.
+  Both-layout cases assert no scientific POST. They explicitly do not force a
+  deferred-parent commit gap; deterministic mounted tests cover that boundary.
+These assertions are not new receipts and do not independently certify every
+provider/export/replay or long-lived historical journey. Required verification
+remains broader AC27 input override->original run export->offline replay with
+supported sources, exact identity and no new scientific submission.
+No new material implementation omission established in this bounded pass.
+
+2. Tutorial choices, effects and reversibility
+
+Authority: v4.1section5 skill/task guidance, reversible presentation, distinct
+Preview/Apply/Read, unchanged capabilities/scientific safeguards and input safety;
+original v4section12.3 retains actual human comprehension/first-use outcomes.
+normalizeTutorialProfile defaults beginner/no goals/layoutkeep; rejects unknown
+goals/levels and never infers competence, sample, provider or permission.
+Eight explicit goals select append-only stable step IDs. Intermediate presents
+decision/check leads plus initially open full safeguards; advanced concise leads
+retain full safeguards in optional keyboard-native details. Beginner retains
+expanded bodies. Reading progress explicitly is not scientific task completion.
+
+AdaptiveTutorial configure/preview explicitly describes resulting local layout,
+dock, controls, automatic-panel visibility and hints. Apply/Read/Skip save choices
+per account/device when storage works; temporary edits/Reset and closing without
+save are explained. Reopening restores choices; user can change/replay. Reset
+does not promise to undo all earlier arrangement changes or erase saved choices
+immediately, and the copy does not imply it. No automatic welcome requirement
+was found: mayOfferTutorial is unused in App but this alone is not a contract gap.
+
+tutorialSetup emits only local presentation fields. App.jsx applyTutorialSetup
+(around282-291) uses runLocalPresentation, setPresentationForLayout and local
+panel/hint/automation visibility, preserving a pending editor dock draft.
+runLocalPresentation checks actual pointer/composition/queued-layout barriers
+before mutation. Opening the automatic panel is not enabling scientific layers,
+changing parameters, downloading weights, granting consent or submitting jobs.
+
+Existing source tests, NOT newly executed here:
+  tests/adaptive-tutorial.test.js:24 goal/level combinations, defaults, profile
+  normalization/user isolation/storage failure, append-only IDs and setup scope.
+  tests/tutorial-presentation-barrier-mounted.test.js:actual local hook barriers.
+  tests/tutorial-skill-mounted.test.js:actual component/disclosures at all3levels.
+  e2e/v4-adaptive-tutorial.spec.js:both layouts, intermediate edit/design then
+  advanced/opposite layout, native focus/disclosures, modal inertness, scientific
+  state/noPOST checks and failed local draft retained despite requested dock close.
+Source test coverage is not proof every goal/level/storage condition ran natively.
+Remaining gaps are verification breadth and human comprehension of saved choices,
+Read versus Apply, coverage/freshness and predicted versus measured evidence.
+No missing material implementation or distinct new specification established.
+
+Conclusion
+No new version proposed from these two reviews. Original full-browser, scientific,
+provider/deployment, physical input/AT, strict performance and >=8-person pilot
+gates remain open as applicable. Recommendations are not acceptance claims.
