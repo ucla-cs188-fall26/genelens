@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {initialState,applyAction,inverseAction,transformEdit} from '../shared/model.js';
+
+function fixture(strand='+'){
+ const initial=initialState();
+ const load={id:'load',revision:1,userId:'actor',type:'load',payload:{genome:'custom',chrom:'target',start:0,sequence:'AACCGGTT',source:'SIMULATED'}};
+ const base=applyAction(initial,load),operations=[];
+ let draft=base;
+ for(const [id,payload]of [['earlier',{start:0,end:0,sequence:'G',transactionId:'first'}],['target',{start:5,end:6,sequence:'T',transactionId:'last'}]]){
+  const expectedSequence=draft.sequence;
+  draft=applyAction(draft,{id,userId:'actor',type:'edit',payload});
+  operations.push({id,payload,expectedSequence,nextSequence:draft.sequence});
+ }
+ const work={id:'work',initial,events:[load],revision:1,state:base};
+ const journal={baseRevision:1,baseSequence:base.sequence,source:{genome:base.genome,chrom:base.chrom,start:base.start},operations};
+ return {work,journal,display:{strand,selection:{start:3,end:5}},base,draft};
+}
+
+async function mapping(){return import('../src/retained-undo-target.js');}
+
+for(const strand of ['+','-'])test(`${strand}: original earlier group and disjoint remote OT retain exact base identities`,async()=>{
+ const {captureUndoTarget,resolveUndoTarget}=await mapping(),f=fixture(strand);
+ const captured=captureUndoTarget({workspace:f.work,userId:'actor',journal:f.journal,display:f.display});
+ assert.equal(captured.status,'available');
+ assert.deepEqual(captured.operations.map(operation=>operation.id),['earlier','target']);
+ const remote={id:'remote',userId:'peer',revision:2,type:'edit',payload:{start:2,end:2,sequence:'AAA'}};
+ let state=applyAction(f.base,remote),events=[...f.work.events,remote];
+ for(const original of f.journal.operations){
+  const event={id:original.id,userId:'actor',revision:events.length+1,type:'edit',payload:transformEdit(original.payload,[remote])};
+  event.inverse=inverseAction(state,event);state=applyAction(state,event);events.push(event);
+ }
+ assert.equal(events.at(-1).payload.start,8,'ACK coordinate differs from original draft coordinate');
+ const inverse={...events.at(-1).inverse,id:'inverse',userId:'actor',revision:events.length+1,undoOf:'target'};
+ const next={...f.work,events:[...events,inverse],revision:inverse.revision,state:applyAction(state,inverse)};
+ const resolved=resolveUndoTarget(captured,next,'actor',inverse);
+ assert.equal(resolved.status,'available');assert.deepEqual(resolved.range,{start:6,end:8});assert.equal(resolved.strand,strand);
+ assert.equal(next.state.sequence.slice(6,8),'CC');
+ assert.deepEqual(f.journal.operations.map(operation=>operation.payload.start),[0,5],'raw draft evidence remains unchanged');
+ const missing={...next,events:next.events.filter(event=>event.id!=='earlier')};
+ assert.equal(resolveUndoTarget(captured,missing,'actor',inverse).status,'unavailable','missing original operation must not be guessed');
+ assert.equal(resolveUndoTarget(captured,next,'another',inverse).status,'unavailable');
+});
+
+for(const strand of ['+','-'])test(`${strand}: boundary affinity never falls back to opposite neighbor after deletion`,async()=>{
+ const {captureUndoTarget,resolveUndoTarget}=await mapping(),f=fixture(strand);
+ for(const boundary of [0,f.draft.sequence.length]){
+  const captured=captureUndoTarget({workspace:f.work,userId:'actor',journal:f.journal,display:{strand,selection:{start:boundary,end:boundary}}});
+  assert.equal(captured.status,'available');
+  let state=f.base,events=[...f.work.events];
+  for(const original of f.journal.operations){const event={id:original.id,userId:'actor',revision:events.length+1,type:'edit',payload:original.payload};state=applyAction(state,event);events.push(event);}
+  const payload=boundary===0?{start:0,end:1,sequence:''}:{start:state.sequence.length-1,end:state.sequence.length,sequence:''};
+  const inverse={id:'inverse-delete',userId:'actor',revision:events.length+1,type:'edit',payload};
+  const next={...f.work,events:[...events,inverse],revision:inverse.revision,state:applyAction(state,inverse)};
+  const result=resolveUndoTarget(captured,next,'actor',inverse);
+  assert.equal(result.status,'unavailable');assert.match(result.reason,/deleted|neighbor|target/i);
+ }
+});
+
+test('capture refuses changed raw sequence chain and incomplete acknowledged baseline',async()=>{
+ const {captureUndoTarget}=await mapping(),f=fixture();
+ const changed=structuredClone(f.journal);changed.operations[0].expectedSequence='wrong';
+ assert.equal(captureUndoTarget({workspace:f.work,userId:'actor',journal:changed,display:f.display}).status,'unavailable');
+ assert.equal(captureUndoTarget({workspace:{...f.work,events:[]},userId:'actor',journal:f.journal,display:f.display}).status,'unavailable');
+});
