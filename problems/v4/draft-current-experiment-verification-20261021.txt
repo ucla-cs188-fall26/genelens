@@ -31,12 +31,39 @@ Mechanical encoding-only full-discovery-utf8.json for existing publisher:
 7c796dd6621ca75b25d76074d3c1f6b2ac01f60ace5e18dc7fe4d75f6f57a8dc.
 No discovery rerun, cases or source rows changed by conversion.
 
-No browser functional or measured diagnostic run on successor yet. Existing
+At the initial unit/build checkpoint no browser run existed. Existing
 dual-build profile smoke is implicitly Studio and requires real profile marker;
 using default bytes as profile would be invalid. Separate minimal default-only
 both-layout smoke extension is being authored under existing owned supervisor.
 It must disclose synthetic API scope, not replace real-server compact recovery,
 peer-ACK, quota/corrupt recovery or native viewport/latency cases.
+
+Subsequent actual default-only browser functional check PASS:
+tools1d6478d extends existing dual-profile smoke with explicit default-only typed
+schema and exact Studio+Immersive runs, leaving historical profile branches
+unchanged. Root read full wrapper/child/supervisor/diff; independent source review
+recommended strengthening visible/first-character checks. Root successorbadbca83
+adds exact full400bp draft/model and original journal base equalities (old
+oracles retained). No actual browser baseline was run before strengthening.
+Tool sharedmodel/analysis/package/lock/supervisor identical to candidate; codec
+only candidate sync-encode expression differs, decoder unchanged. Old decoder
+therefore supplies an intentional compatibility oracle, not new codec authority.
+
+Root syntaxEXIT0/pure4PASS. ONE owned browser invocation terminalEXIT0:
+D:/BioLens-Verification-Archive/audits/default-editor-smoke-current-90076aa9cb3a4b3abea4f26a3cff8ea4/
+Actual smoke/result.json: bothlayouts default PASS,1edit each, retained journal
+operationID matches accepted request, consumed ACK removes localdraft; exact
+fullDNA/base/source/+strand, sameDOM/value/focus/caret checked. Errors[] and
+unexpected[]; scientificProviderSubmissions0 each. One optional Google Fonts
+stylesheet attempted and blocked EACH layout, explicitly not zeroexternal or
+full offline compliance. Default meta/profileglobals absent before/after.
+Actual smoke/supervision.json: exit0,timedOut:false,ownedcleanup0,
+buildsUnchanged:true,callerTempUnchanged:true,4.1941966s throughcleanup.
+Root finally restored caller D TEMP/TMP. Complete17assets checked before serve,
+per request and afterward. Frozen tool clean. Independent evidence review asked.
+This is software-rendered synthetic400bp/span200 API evidence, not realserver
+durability/collaboration,100kb,IME,touch,minimumhardware,performance or fullparity.
+Tools remain isolated; no serializer production promotion follows this pass.
 
 Only after source/pure/functional review may one original40 PHASE-only successor
 diagnostic be considered, with original fixed1000 collector/full validator and
