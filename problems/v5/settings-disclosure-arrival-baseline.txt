@@ -32,3 +32,12 @@ and fixed JASPAR controls. No synthetic click, Run/Retry/import/profile change,
 automatic collection switch, dataset/threshold/deadline/cap change on arrival.
 Current actor/source/request cancellation must retire both reveal and focus.
 Dynamic evidence/source/profile rows remain a separate required continuation.
+
+Additional actual App source-lifetime baseline: existing full command fixture
+now supplies a real source/revision/events shape, all original assertions intact.
+node --test tests/app-scientific-destination-mounted.test.js
+12 PASS / 1 FAIL / 0 skipped/cancelled / Node EXIT1 / 302.1802ms. Current
+request survives harmless view ACK as intended, then incorrectly remains current
+after a remote DNA source edit before rerender. Later ABA/no-action assertions
+are not reached. Distinct settings-source owner/guard is approved; do not change
+scientificTaskOwner or retire pending focus on harmless view-only deliveries.
