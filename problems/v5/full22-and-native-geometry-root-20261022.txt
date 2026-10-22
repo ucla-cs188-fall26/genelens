@@ -1,0 +1,45 @@
+Root full22 and rendered geometry checkpoint — 2026-10-22
+
+Full original unit selection at c4e47ea: terminal3315 PASS / 5 FAIL,
+skip/cancel0, 76232.9253 ms, wrapper exit1.
+D:/BioLens-Verification-Archive/audits/v5-twentysecond-integration-units-5ae6de2ce38f4a96809b8e04e318713e
+Three evidence-lane-placement tests stopped at reviewed source pin. Root read
+complete old/new blob delta: actual ordinary context/ref cleanup/hidden only;
+added actual context imports to extracted fixture and updated reviewed pin.
+Original three tests PASS262.8846ms. No placement assertion changed.
+Two menu census tests expected shell-only routes inside nested Menubar. Exact
+named three-route partition plus actual popup coverage integrated22c9596.
+No arbitrary subset acceptance or mutation-permission relaxation.
+
+Reviewed UI test-only chain b0edfcb/ef65410/15cc8d4/60d4d80 integrated as
+2d7aa1d/d541530/bebffd0/e88840c. Root17tests across actual Menu, evidence
+retention, Search identity and original route/availability files PASS670.3052ms.
+Controlled hosts are not browser focus/scroll/geometry evidence.
+
+New native resting geometry cases (1280x800 and390x844):
+Initial fixture run A failed because chromosome metadata stub returned a document
+and scientific keyboard-operable viewport was counted as chrome. These are setup
+errors, not product counterexamples. B corrected exact metadata and excluded only
+the named scientific viewport: both fail actual Search hitheight26<44.
+c8bdd5d makes actual input44px tall, preserving location summary and44px cluster.
+C/D pass; screenshot inspection of D showed lazy3D loading, so D alone does not
+prove ready-resting geometry. Added original actual canvas interaction-ready
+barrier; successor E passes bothcases8.2s, exit0, no retries/deadlinechanges.
+
+Authoritative ready-case artifacts:
+D:/BioLens-Verification-Archive/audits/v5-immersive-resting-geometry-root-20261022-e
+Each case stores resting-geometry.json and resting-view.png, attached by path.
+Desktop union of actual top-cluster and Frame rectangles29609.9375px2 /
+1024000px2 =2.891595458984375%, below original5% gate.
+Small viewport union20545.9375px2 /329160px2 =6.241930216308179%; original5%
+gate applies only desktop>=1280x800, not this small sample. All four native hit
+regions (Menu,input,Search submit,Frame) >=44px in bothdimensions and on-screen;
+these form the specified three primary controls. No other chrome input appears.
+Scientific viewport remains keyboard-operable, not removed to pass geometry.
+
+API and WebSocket are controlled synthetic fixtures, no direct style/event
+injection. Native socket opened and healthy-status branch used; NOT real server
+or collaboration proof. Zero unexpected writes/pageerrors, source unchanged.
+Physical touch, human usability, all26family native parity, evidence portal
+native scroll/focus, editing and full V5 requirements remain open. Full22 remains
+recorded failed; focused successors are not a replacement full-suite pass.
