@@ -20,7 +20,7 @@ export function createScientificDestinationFocus(){
  function focus(scope,id,field,heading){
   const record=active;if(!record||record.scope!==scope||record.request.id!==id)return false;
   if(!current(record)){consumedTokens.add(record.request.token);retire(record);return false;}
-  const target=field?.disabled===true?heading:field;
+  const target=!field||field.disabled===true?heading:field;
   consumedTokens.add(record.request.token);
   if(!target||target.isConnected===false||typeof target.focus!=='function'){retire(record);return false;}
   // Consume before native focus: focusin can be reentrant and user callbacks

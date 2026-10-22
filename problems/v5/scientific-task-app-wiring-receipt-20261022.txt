@@ -52,3 +52,21 @@ Integration must preserve root's later resetArrangement/onImmersive and reset
 commandState edits. This branch only owns focus-related App hunks and tests.
 Whole-App source-pin updates require root review; none changed here. Native
 platform focus/scroll, whole App integration and broad acceptance remain open.
+
+Historical pretrained branch follow-through
+Root's second review found readOnly TrainingPanel renders no pretrained field
+or original task heading. Existing field-fragment proof did NOT cover that
+branch. Full actual TrainingPanel mounted baseline336e4aa reaches0passed/1failed,
+269.6739ms: focus count0 instead of1. No setup failure; later explanation and
+no-request assertions were unreached at the failure.
+Successor adds a task-specific historical heading plus the original recorded-
+results/unavailable explanation. The real historical prompt remains absent.
+The focus controller may use its matching heading when the field is missing,
+as well as when disabled. No other field/consent/run defaults change.
+The fixture runs the entire actual TrainingPanel hook body/conditional markup,
+real destination context and ref focus, with only external API/job services,
+icons and child JSX components bounded at the existing fixture boundary. It
+checks no API calls, no prompt fabrication and unchanged document state; this
+is not native browser or whole scientific-child integration proof.
+Five focused files (new full historical fixture, App, controller, actual field
+fragments, existing partial metrics):26passed/0failed501.9223ms,exit0.

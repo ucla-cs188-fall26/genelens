@@ -32,6 +32,7 @@ test('disabled control focuses only its matching heading and default-off does no
  const {createScientificDestinationFocus}=await load(),document=documentFixture(),controller=createScientificDestinationFocus(),scope={},target=field(true),heading=field();
  controller.begin({scope,panel:'training',document,request:null});assert.equal(document.listenerCount,0);
  controller.begin({scope,panel:'training',document,request:{id:'models.generate',token:{},isCurrent:()=>true}});assert.equal(controller.focus(scope,'models.generate',target,heading),true);assert.equal(target.calls,0);assert.equal(heading.calls,1);
+ controller.begin({scope,panel:'training',document,request:{id:'models.pretrained',token:{},isCurrent:()=>true}});assert.equal(controller.focus(scope,'models.pretrained',null,heading),true);assert.equal(heading.calls,2,'unavailable historical field uses its matching explanation target');
  controller.begin({scope,panel:'training',document,request:{id:'models.generate',token:{},isCurrent:()=>{throw Error('retired');}}});assert.equal(document.listenerCount,0);
 });
 test('same-scope effect replay can finish pending focus; a throwing or detached native target is not retried',async()=>{
