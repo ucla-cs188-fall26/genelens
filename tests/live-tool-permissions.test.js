@@ -43,6 +43,9 @@ async function loadPanel(name){
  const url=new URL('../src/'+name+'.jsx',import.meta.url);let source=await readFile(url,'utf8');
  source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,bindings,quote,specifier)=>{
   if(specifier==='react')return 'const {React,useState,useRef,useMemo,useCallback,useEffect,useLayoutEffect}=globalThis.__liveToolHarness;';
+  // This fixture isolates mutation callbacks, not auxiliary catalog lifecycle.
+  // The real catalog hook is exercised by research-artifact-read-recovery-mounted.
+  if(specifier==='./use-research-artifact-catalog.js')return 'const useResearchArtifactCatalog=()=>({status:"ready",files:[],refresh:async()=>[],retry(){}});';
   if(specifier==='lucide-react'||specifier.endsWith('.jsx'))return 'const '+bindings.replace(/\{([^}]*)\}/,(_,names)=>'{'+names+'}')+'=globalThis.__liveToolHarness.components;';
   const mocks={'./api.js':'api','./use-workspace-field.js':'fields','./use-workspace-jobs.js':'jobs','./use-analysis-binding.js':'binding','./use-submission-identity.js':'submission'};
   if(mocks[specifier])return 'const '+bindings+'=globalThis.__liveToolHarness.'+mocks[specifier]+';';

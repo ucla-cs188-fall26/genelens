@@ -29,3 +29,28 @@ invalid payload, global-empty vs module-empty, actor/workspace/replay/unmount,
 manual JSON/results/export preservation, single-use GET retry and post-run
 ordering. These remain pending, not accepted by the initial3case baseline.
 No production fix integrated yet. Frozen ff4b diagnostic artifacts untouched.
+
+Successor chronology (supersedes only the pending present-tense line above):
+Frozen9d13ef44c9a2b5289a9d512894d7d6f770675b48 before/after root run:
+8PASS0FAIL686.7911ms, exit0, fresh D TEMP/TMP restored.
+Evidence audits/research-catalog-candidate-98a40278782141e681bc8580c008d73a/test.log.
+Independent reviewer approved complete production and eight-case fixture.
+Integrated author chain at root07fea1f26cc8ca8d4c17d986d26e9a81900f0e27.
+Owned abortable catalog reads, explicit pending/failed/empty/local GET retry,
+same-owner supersession and late-response rejection preserve manual input and
+completed output/export. Post-record catalog refresh does not hold scientific
+busy. Historical replay retains current-catalog access with explicit qualifier.
+Controlled successful scientific response is SIMULATED, not solver execution.
+
+Original full suite root07fea1f:2820PASS5FAIL62073.0919ms, exit1.
+Evidence audits/research-integrated-units-9300042f26ac4f6fa80a2467fd14c98d/.
+Four failures stopped at reviewed whole-panel source pin, before disclosure
+assertions. Fifth permission fixture suppressed panel effects but imported real
+catalog hook, exposing unrelated metadata GET against its requests-empty scope.
+Test-only correction explicitly isolates that auxiliary hook, retains zero
+mutation requests/writes assertions, and updates source pin after full delta
+review (exercised disclosures/export unchanged). No production correction.
+Focused three files:24PASS0FAIL425.0116ms, exit0, fresh D TEMP/TMP restored.
+Evidence audits/research-harness-focused-2dc58b352342483594ed2b6ed5942cfe/test.log.
+Full successor suite/build and native both-layout acceptance remain pending.
+No old ff4b browser plan is certification of this later Research source.
