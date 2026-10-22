@@ -23,11 +23,14 @@ test('bounded large shallow arrays keep one traversal frame, not one frame per c
  b[b.length-1]=99;assert.equal(sameEvidenceJSON(a,b),oracle(a,b));
 });
 test('depth-bounded nested and wide-key comparisons preserve exact keys without canonical subtree strings',async()=>{
- const {sameEvidenceJSON}=await library();let a='x'.repeat(16384);for(let depth=0;depth<48;depth++)a={nested:[a],['key'+depth]:1e20};const b=JSON.parse(JSON.stringify(a)),samples=[];
- assert.equal(sameEvidenceJSON(a,b,{onWorkspace:value=>samples.push(value)}),oracle(a,b));assert.ok(Math.max(...samples.map(x=>x.frames))<=97);assert.ok(Math.max(...samples.map(x=>x.keySlots))<=192);
+ const {sameEvidenceJSON}=await library();let a='x'.repeat(16384);for(let depth=0;depth<24;depth++)a={nested:[a],['key'+depth]:1e20};const b=JSON.parse(JSON.stringify(a)),samples=[];
+ assert.equal(sameEvidenceJSON(a,b,{onWorkspace:value=>samples.push(value)}),oracle(a,b));assert.ok(Math.max(...samples.map(x=>x.frames))<=49);assert.ok(Math.max(...samples.map(x=>x.keySlots))<=96);
  const wide=Object.fromEntries(Array.from({length:12000},(_,index)=>['key'+index,index])),reverse=Object.fromEntries(Object.entries(wide).reverse());assert.equal(sameEvidenceJSON(wide,reverse),oracle(wide,reverse));delete reverse.key0;reverse.replacement=0;assert.equal(sameEvidenceJSON(wide,reverse),oracle(wide,reverse));
 });
 test('wire equality API rejects non-JSON/invalid scalar inputs without coercion',async()=>{
  const {sameEvidenceJSON}=await library();for(const value of [NaN,Infinity,-Infinity,undefined,1n,()=>{},Symbol('invalid')])assert.throws(()=>sameEvidenceJSON(value,value),/JSON|finite|supported/i);
  assert.throws(()=>sameEvidenceJSON({a:undefined},{a:undefined}),/JSON|supported/i);
+ const cycle={};cycle.self=cycle;assert.throws(()=>sameEvidenceJSON(cycle,cycle),/JSON|supported/i);assert.throws(()=>sameEvidenceJSON(new Date(),new Date()),/JSON|supported/i);assert.throws(()=>sameEvidenceJSON(Array(2),Array(2)),/JSON|supported/i);
+ const getter={};Object.defineProperty(getter,'a',{enumerable:true,get(){throw Error('Getter must not execute');}});assert.throws(()=>sameEvidenceJSON(getter,getter),/JSON|supported/i);
+ const unusual=JSON.parse('{"__proto__":{"safe":true},"constructor":1}');assert.equal(sameEvidenceJSON(unusual,JSON.parse(JSON.stringify(unusual))),oracle(unusual,JSON.parse(JSON.stringify(unusual))));
 });

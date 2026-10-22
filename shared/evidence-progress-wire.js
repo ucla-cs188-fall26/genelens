@@ -1,4 +1,5 @@
 import {recordFingerprint} from './evidence.js';
+import {sameEvidenceJSON} from './evidence-wire-equality.js';
 export const EVIDENCE_PROGRESS_LIMITS=Object.freeze({maxFrameBytes:8*1024*1024,maxTotalBytes:32*1024*1024,terminalReserveBytes:64*1024,maxPageFrames:7,maxRowsPerPage:5000,maxObservedRows:35000,maxFinalRows:20000});
 const SCHEMA='biolens-evidence-progress/1',textEncoder=new TextEncoder(),abort=()=>new DOMException('Evidence stream owner retired.','AbortError');
 function limitsOf(overrides={}){const limits={...EVIDENCE_PROGRESS_LIMITS};for(const [key,value]of Object.entries(overrides)){if(!Object.hasOwn(limits,key)||!Number.isSafeInteger(value)||value<1||value>limits[key])throw Error('Invalid or increased evidence wire limit.');limits[key]=value;}return limits;}
@@ -6,8 +7,7 @@ const fail=message=>{throw Error(message);};
 const integer=value=>Number.isSafeInteger(value)&&value>=0;
 const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 function frozen(value){if(value&&typeof value==='object'){Object.values(value).forEach(frozen);Object.freeze(value);}return value;}
-function canonical(value){if(Array.isArray(value))return '['+value.map(canonical).join(',')+']';if(object(value))return '{'+Object.keys(value).sort().map(key=>JSON.stringify(key)+':'+canonical(value[key])).join(',')+'}';return JSON.stringify(value);}
-const same=(a,b)=>canonical(a)===canonical(b);
+const same=sameEvidenceJSON;
 
 // Linear structural scan with per-object key sets, followed by one native parse.
 // No whole-document regexp/backtracking or repeated substring parsing of values.
@@ -47,12 +47,12 @@ function validatePage(page,expected,limits){
   if(!object(anchor)||anchor.coordinateDomain!=='reference'||anchor.assembly!==expected.source.assembly||anchor.contig!==expected.chrom||anchor.start0!==feature.start||anchor.end0!==feature.end||anchor.kind!==(feature.start===feature.end?'boundary':'interval')||anchor.revision!==(page.sourceVersion??'reference')||anchor.sample!==(expected.source.sample??null)||!['+','-','.'].includes(feature.strand)||anchor.strand!==feature.strand)fail('Feature anchor differs from admitted source/bounds.');
  }
 }
-function withoutOrigin(feature){const {provenance,anchor,...rest}=feature,{revision,...fixedAnchor}=anchor;return canonical({...rest,anchor:fixedAnchor});}
+function withoutOrigin(feature){const {provenance,anchor,...rest}=feature,{revision,...fixedAnchor}=anchor;return {...rest,anchor:fixedAnchor};}
 function mergeChildren(children){const groups=new Map();for(const child of children){const occurrences=new Map();for(const feature of child){const key=recordFingerprint(feature.details),index=occurrences.get(key)||0;occurrences.set(key,index+1);const group=groups.get(key)||[];if(group[index]){
  // Raw-row fingerprint/occurrence matches the producer. A collision or changed
  // biological/normalized field is NOT resolved by discarding it. Only origin-
  // derived provenance and already page-validated anchor.revision may differ.
- if(!same(group[index].details,feature.details)||withoutOrigin(group[index])!==withoutOrigin(feature))fail('Conflicting normalized rows for one source occurrence.');
+ if(!same(group[index].details,feature.details)||!same(withoutOrigin(group[index]),withoutOrigin(feature)))fail('Conflicting normalized rows for one source occurrence.');
  group[index]={...group[index],provenance:{...group[index].provenance,retrievals:[...group[index].provenance.retrievals,...feature.provenance.retrievals]}};
  }else group[index]=feature;groups.set(key,group);}}return [...groups.values()].flat();}
 function completeRows(pages,start,end,depth=0){const page=pages.find(page=>page.start===start&&page.end===end&&page.depth===depth);if(!page)fail('Missing compatible gap-free page coverage.');if(page.mappingIncomplete)fail('Unmapped evidence rows remain incomplete.');if(!page.truncated)return page.features;if(depth>=2||end-start<=1)fail('Capped page remains incomplete.');const mid=Math.floor((start+end)/2);return mergeChildren([completeRows(pages,start,mid,depth+1),completeRows(pages,mid,end,depth+1)]);}

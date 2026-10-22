@@ -1,0 +1,39 @@
+Wire-only iterative equality checkpoint; NOT aggregate admission defaults
+
+Baseline45685f5:1PASS4FAIL73.427ms. Literal original canonical oracle positive,
+new helper absent in four new contract cases. This is a refactor API baseline,
+not evidence original comparison returned incorrect biological/scientific data.
+
+New sameEvidenceJSON iterates depth-first cursor frames. Arrays do not push a
+pair per child. Objects use one retained own-key list per active object frame,
+plus a temporary right-key list for length check; membership verifies exact own
+enumerable descriptors. Scalars preserve finite JSON type/value semantics and
+-0===0. Key order and object insertion order are irrelevant; array order and
+multiplicity remain exact. Path sets reject cyclic inputs; invalid/nonfinite
+scalar/accessor/sparse/nonplain controls refuse. Wire parser remains original
+depth64, byte/row/page limits unchanged. No new key/node cap rejects valid wire.
+
+Wire integration replaces only same comparisons and the withoutOrigin string
+comparison with exact structural comparison of the SAME fields. Only previously
+excluded page-validated origin provenance/anchor.revision are excluded. Existing
+recordFingerprint, normalizeEvidence, row ID algorithm and canonical scientific
+serialization are UNCHANGED. Collision checks still compare exact row biology,
+not just hashes. No default clocks/telemetry/storage or worker policy change.
+
+Workspace observability (test-only optional callback): frame count is current
+container depth; keySlots counts retained left own-key lists PLUS temporary right
+own-key list at peak. These are counts of references, not assumed V8 heap bytes.
+50000scalar array differential fixture reports max1frame/0keySlots; nested24pairs
+(48container levels, within wire-depth allowance) reports<=49frames/96keySlots.
+12000key reversed insertion object remains equal; same-size replacement key is
+unequal. Repeated metadata/exponent/string/type deterministic cases match literal
+old oracle. No canonical subtree strings are built by the new equality function.
+Fingerprint's own JSON serialization and parsed object overhead remain separate
+accounting obligations; this does not establish an aggregate memory/heap cap.
+
+Actual final nine-file focused76PASS0FAIL433.6888ms exit0:
+node --test tests/evidence-wire-equality.test.js tests/v5-evidence-progress-wire.test.js tests/evidence-progress-client.test.js tests/evidence-shared-reader.test.js tests/v5-evidence-progress-route-producer.test.js tests/evidence-browser-wire-fixture.test.js tests/v5-evidence-progress-route-wiring.test.js tests/v5-evidence-progress-postheader.test.js tests/v5-evidence-progress-writer.test.js
+
+No browser/server/full suite/build or performance measurement. Aggregate pools/
+numerical defaults, key workspace byte policy, active retained payload accounting,
+selected dependency grants and all remaining original LOAD gates stay OPEN.

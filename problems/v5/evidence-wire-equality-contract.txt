@@ -21,7 +21,7 @@ must be explicit and cannot turn malformed wire into complete results.
 
 Tests include literal old oracle positive, finite scalar/type/exponent matrix,
 key-order and deterministic nested differential controls;50000-element shallow
-array proves depth frame growth,48object+array layers and12000key object positive/
+array proves depth frame growth,24object+array pairs (48container levels) and12000key object positive/
 missingreplacement negatives. Fixture input sizes explicit, not a memory benchmark.
 New API absent baseline is new-refactor-contract failure, not evidence original
 comparator returns wrong scientific results. Existing wire producer/codec suite
