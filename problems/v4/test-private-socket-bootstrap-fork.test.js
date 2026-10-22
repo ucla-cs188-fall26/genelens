@@ -57,5 +57,5 @@ test('actual fork private STOP closes actual server and retains complete indepen
  }finally{await f.cleanup();}
 });
 test('actual killed owned child never qualifies as graceful diagnostic completion',{timeout:16000},async()=>{
- const f=await fixture();try{const [installed]=await f.ready();assert.equal(installed.pid,f.child.pid);f.child.kill();const result=await f.collect();assert.throws(()=>admit(result.stderr,result.exit));}finally{await f.cleanup();}
+ const f=await fixture();try{const [installed]=await f.ready();assert.equal(installed.pid,f.child.pid);f.child.kill('SIGKILL');const result=await f.collect();assert.ok(result.exit.code!==0||result.exit.signal!==null,'Forced termination cannot substitute for exit0');assert.throws(()=>admit(result.stderr,result.exit));}finally{await f.cleanup();}
 });
