@@ -13,7 +13,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: owned Escape and exp
   let data=work;if(path==='/api/auth/me')data={user};else if(path==='/api/organisms')data=[];else if(path==='/api/workspaces')data=[work];else if(path.endsWith('/computation-policies'))data={policies:[],runs:[]};else if(path.endsWith('/models')||path.includes('/alphafold/'))data=[];
   await route.fulfill({json:data});
  });
- await page.goto('/');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
+ await page.goto('/');try{await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);}catch(error){error.message+='\nBounded page errors: '+JSON.stringify({errors,overflow});throw error;}
  const search=page.getByRole('combobox',{name:'Search genome',exact:true}),drawer=page.locator('.tool-drawer'),prompt=page.locator('#pretrained-prompt');
  async function open(label){await search.focus();await page.keyboard.press('Control+k');const palette=page.getByRole('dialog',{name:'Command palette',exact:true});await expect(palette).toBeVisible();await palette.getByRole('searchbox',{name:'Search commands',exact:true}).fill(label);await palette.getByRole('button',{name:label,exact:true}).click();await expect(palette).toHaveCount(0);}
  await open('Use pretrained model');await expect(prompt).toBeVisible();await expect(prompt).toBeFocused();await prompt.fill('SIMULATED retained local prompt; never submitted.');const handle=await prompt.elementHandle();
