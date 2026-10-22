@@ -11,7 +11,9 @@ import {displayedEdit,reviseSequence} from '../shared/coordinate-model.js';
 import {transcriptContext,localConsequences} from '../shared/transcript-consequences.js';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
-const pins={'../src/AutomaticAnalysis.jsx':'4fba6d1e4d10ba72ceb17f50db85651953f958eb','../src/WorkingTranscriptDisclosure.jsx':'a5537af161082b9e246b0d6a471bb37d44a7d10a','../shared/transcript-consequences.js':'1c12bfe97e43dae06bccf310957627883a0b5a0c','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
+// Reviewed d46b6764: only JASPAR catalog ownership/loading changed; the actual
+// extracted codon-maps/consequences JSX and disclosure handler are unchanged.
+const pins={'../src/AutomaticAnalysis.jsx':'edf7a3aa91e16860412544889817a31ce342dd81','../src/WorkingTranscriptDisclosure.jsx':'a5537af161082b9e246b0d6a471bb37d44a7d10a','../shared/transcript-consequences.js':'1c12bfe97e43dae06bccf310957627883a0b5a0c','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
 for(const [path,pin]of Object.entries(pins)){const bytes=Buffer.from((await readFile(new URL(path,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,`Review actual exercised source before updating ${path}`);}
 const source=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),ast=parse(source,{sourceType:'module',plugins:['jsx']}),found=[];
 function visit(node){if(!node||typeof node!=='object')return;if(typeof node.type==='string')found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')visit(value);}
