@@ -24,6 +24,7 @@ const rows=[
  ['view.head-on','Reset to head-on view','View','camera rotation reset'],
  ['view.properties','Properties panel','View','inspector inspect selection'],
  ['view.dock','Open conventional sequence browser','View','dock 2d sequence bases base pairs'],
+ ['view.dock.toggle','Toggle sequence dock','View','toggle dock 2d sequence bases'],
  ['view.collection','Scene collection','View','workspace sources layers controls'],
  ['view.reverse','Reverse-complement display','View','strand orientation'],
  ['view.theme','Toggle theme','View','dark light appearance'],

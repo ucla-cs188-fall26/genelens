@@ -27,3 +27,8 @@ test('guarded inverse dispatch preserves current disabled reason and never submi
  let opened=0;const context={canEdit:false,commandState:{'view.frame':{enabled:false,reason:'Verified DNA is loading.'}}},handlers=createWorkspaceMenuCommandHandlers({onEditDNA:()=>{throw Error('Forbidden edit');},onFrame:()=>{throw Error('Disabled frame');},onActivatePanel:()=>opened++,onRun:()=>{throw Error('Must not run science');},onApply:()=>{throw Error('Must not apply sequence');}});
  const props=bindWorkspaceMenuCommands((id,...args)=>dispatchWorkspaceCommand(id,{args,readContext:()=>context,readHandlers:()=>handlers}));assert.equal(props.onFrame().reason,'Verified DNA is loading.');assert.equal(props.onChooseTool('pin').executed,false);assert.equal(props.onActivatePanel('analysis').executed,true);assert.equal(opened,1);assert.equal(Object.keys(handlers).some(id=>/run|apply|submit/.test(id)),false);
 });
+test('Open conventional browser and toggle dock are distinct intents',()=>{
+ assert.equal(resolveWorkspaceCommand('view.dock.toggle')?.label,'Toggle sequence dock');
+ const handlers=createWorkspaceMenuCommandHandlers({onToggleDock:()=>{}});
+ assert.equal(typeof handlers['view.dock.toggle'],'function');assert.equal(handlers['view.dock'],undefined,'a toggle callback must not impersonate Open');
+});

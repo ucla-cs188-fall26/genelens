@@ -1,0 +1,38 @@
+V5 individual scientific task routing checkpoint
+
+App now registers all18 actual design tool IDs and all3 actual research IDs.
+Commands change only the existing actor-scoped panel kind field and open its
+existing panel. Historical choices use actual historicalPanelScope with the
+same revision/records as the corresponding panel, not the live field key.
+Manual input/result groups are not replaced; no Run/Apply is called.
+Actual App AST hooks/loops mounted with the real actor store prove all21 target
+choices, retained input/result controls, and distinct live/historical choice.
+
+Replay presentation corrections: theme/motion use local arrangement directly;
+strand/head-on use local replay view while historical, live view commands while
+live. This removes enabled-but-silent historical routes without document writes.
+Search focus is deferred until after palette closure, with the synchronous
+command owner check repeated before focusing the actual search control.
+
+Separate Open conventional browser from Toggle dock. Previously the shared map
+treated a toggle as the Open command, which could close an already-open dock.
+New regression baseline4PASS/1FAIL (missing distincttoggle ID); now menu uses
+view.dock.toggle and actual view.dock explicitly opens the dock. Existing legacy
+palette Open route/name retained. Menu/registry/App/task focused14PASS.
+
+Third complete unit run retained at D:/BioLens-Verification-Archive/audits/
+v5-third-integration-units-ad430d5e6728471a8a69060d380ee935:
+2894PASS/6FAIL,35361.5852ms,exit1. Previous93 actor-fixture failures are not
+repeated; remaining failures are automatic controller's unresolved data-URL child
+import, App canvas source pin, old Help/topbar/palette callback source assertions,
+and pilot whole-object comparison lacking additive codon-alignment metadata.
+Root corrected the actual import, explicit fixture actor and pilot expectation
+without changing its independent codon/protein/strand/source answers. Focused
+automatic/pilot/task suite7PASS. Other wiring fixtures/pin remain to reconcile.
+No complete-green-suite claim is made here.
+
+Legacy export integrated bb4ab81: root8 focused pass, preserving unowned opaque
+local text with explicit review/export rather than automatic account adoption.
+Models/protein task destination focus and local-only layout reset are separate
+agent candidates, not yet integrated. No browser/native focus, new build, full
+parity, minimum chrome measurement, human or scientific qualification claim.

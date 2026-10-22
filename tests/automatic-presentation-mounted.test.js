@@ -1,11 +1,12 @@
 import test from 'node:test';import assert from 'node:assert/strict';import React,{act} from 'react';import {createRoot} from '@react-three/fiber';import {readFile} from 'node:fs/promises';import {createRequire} from 'node:module';import {pathToFileURL} from 'node:url';import {transform} from 'esbuild';
 import {initialState,applyAction} from '../shared/model.js';import {runAutomaticAnalysis,prepareAnalysisDraft} from '../shared/automatic-analysis.js';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 const require=createRequire(import.meta.url),url=new URL('../src/AutomaticAnalysis.jsx',import.meta.url);
 let source=await readFile(url,'utf8');
 // Load the real named JSX child through the same canonical React instance.
 // This controller harness captures child elements; the dedicated working-
 // transcript mounted suite separately executes their hooks and native rows.
-const workingSource=(await readFile(new URL('../src/WorkingTranscriptDisclosure.jsx',import.meta.url),'utf8')).replace("from 'react'",'from '+JSON.stringify(pathToFileURL(require.resolve('react')).href));
+const workingSource=(await readFile(new URL('../src/WorkingTranscriptDisclosure.jsx',import.meta.url),'utf8')).replace("from 'react'",'from '+JSON.stringify(pathToFileURL(require.resolve('react')).href)).replace("from '../shared/transcript-change-presentation.js'",'from '+JSON.stringify(new URL('../shared/transcript-change-presentation.js',import.meta.url).href));
 const workingCode=(await transform(workingSource+'\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}',{loader:'jsx',format:'esm',jsxFactory:'capture'})).code;
 const workingUrl='data:text/javascript;base64,'+Buffer.from(workingCode).toString('base64');
 const jasparSource=await readFile(new URL('../src/JasparCollection.jsx',import.meta.url),'utf8');
@@ -19,6 +20,7 @@ source+='\nfunction capture(type,props,...children){return {type,props:props||{}
 const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'}),{Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 const find=(node,predicate)=>{if(!node||typeof node!=='object')return null;if(predicate(node))return node;for(const child of node.children||[]){const match=find(child,predicate);if(match)return match;}return null;};
 test('actual mounted automatic controller computes and invalidates while hidden; reopening retains settings and disclosures',async()=>{
+ const actorScope=createVerifiedToolActor('automatic-presentation-fixture');
  const prior={Worker:globalThis.Worker,window:globalThis.window,localStorage:globalThis.localStorage,act:globalThis.IS_REACT_ACT_ENVIRONMENT},workers=[],published=[],values=new Map();
  class Worker{sent=[];constructor(){workers.push(this);}postMessage(task){this.sent.push(task);}terminate(){}complete(){const task=this.sent.at(-1);this.onmessage({data:{id:task.id,key:task.key,result:runAutomaticAnalysis(task.input)}});}}
  globalThis.Worker=Worker;globalThis.window=new EventTarget();globalThis.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -33,7 +35,7 @@ test('actual mounted automatic controller computes and invalidates while hidden;
   await render({presentationVisible:false});const draft={...prepareAnalysisDraft(state,null,{start:0,end:1,sequence:'T'},'pending'),owner:props.owner,genome:state.genome,chrom:state.chrom,start:state.start};await render({draft});assert.equal(globalThis.__automaticPresentationTree,null);assert.equal(published.at(-1).result,null,'Old ready predictions are ineligible while hidden');assert.equal(workers.length,1);assert.equal(workers[0].sent.at(-1).input.state.sequence,draft.sequence);
   await act(async()=>workers[0].complete());assert.equal(published.at(-1).result.source.sequence,draft.sequence);await render({presentationVisible:true});assert.ok(find(globalThis.__automaticPresentationTree,node=>node.type==='details'&&node.props.open===false));assert.equal(workers.length,1);assert.equal(JSON.parse(values.get('biolens:automatic-local:v1')).collection,'restriction-v1');
   const raw=JSON.stringify({id:'pending-collection',version:'1',source:'Declared profile fixture',taxon:'Synthetic',motifs:[{id:'pending-motif',version:'1',pfm:{A:[10],C:[1],G:[1],T:[1]},threshold:0}]});let release;const pending=new Promise(resolve=>release=resolve),input=find(globalThis.__automaticPresentationTree,node=>node.type==='input'&&node.props.type==='file');assert.ok(input);const importing=input.props.onChange({target:{files:[{size:raw.length,text:()=>pending}]}});await render({presentationVisible:false});release(raw);await act(async()=>importing);assert.equal(globalThis.__automaticPresentationTree,null);assert.equal(JSON.parse(values.get('biolens:automatic-local:v1')).collection,'pending-collection');await render({presentationVisible:true});assert.equal(find(globalThis.__automaticPresentationTree,node=>node.type==='select'&&node.props.value==='pending-collection').props.value,'pending-collection');assert.equal(workers.length,1);
- }finally{await act(async()=>root.unmount());for(const [key,value]of Object.entries(prior)){const name=key==='act'?'IS_REACT_ACT_ENVIRONMENT':key;if(value===undefined)delete globalThis[name];else globalThis[name]=value;}delete globalThis.__automaticPresentationTree;}
+ }finally{await act(async()=>root.unmount());actorScope.retire();for(const [key,value]of Object.entries(prior)){const name=key==='act'?'IS_REACT_ACT_ENVIRONMENT':key;if(value===undefined)delete globalThis[name];else globalThis[name]=value;}delete globalThis.__automaticPresentationTree;}
 });
 
 test('computed reference motif presentation never claims an edited baseline; project comparison and scanner outputs remain intact',async()=>{
