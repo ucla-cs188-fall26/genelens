@@ -3,16 +3,19 @@ import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
+const pins={ResearchPanel:'0370d34cf05f982cdfaf81aa5b2c90606c152515',OptimizationPanel:'812dc7c93a0bacbe2705bc5c4b85ea98845ab5ab'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
 async function fixture(panel,run,{partKey=panel==='ResearchPanel'?'reads':'coverage'}={}){
  const source=await readFile(new URL(`../src/${panel}.jsx`,import.meta.url),'utf8'),nodes=walk(parse(source,{sourceType:'module',plugins:['jsx']}));
+ const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pins[panel],'Review exact exercised panel source before updating pin');
  const details=nodes.filter(node=>node.type==='JSXElement'&&node.openingElement.name.name==='details');
  const full=details.filter(node=>source.slice(node.start,node.end).includes(panel==='ResearchPanel'?'Full run output':'Full result and solver model'));
  const parts=details.filter(node=>source.slice(node.start,node.end).includes('JSON.stringify(result[k], null, 2)'));assert.equal(full.length,1);assert.equal(parts.length,1);
