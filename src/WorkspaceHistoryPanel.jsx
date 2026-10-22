@@ -1,9 +1,13 @@
-import React from 'react';
+import React,{useMemo,useState} from 'react';
+import {canonicalHistoryEdit} from '../shared/canonical-history-edit.js';
 import {Pause,Play,Square,X,ChevronRight} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import NamedVersionControls from './NamedVersionControls.jsx';
 
-export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRevision,historyIndex,playing,speed,readOnly,diffFrom,diff,historyTargetIsDraft,events,bookmarkName,bookmarks,onBookmarkNameChange,onSaveBookmark,onSelectBookmark,onReturnLive,onClose,onPlay,onStop,onRestore,onSelectEvent,onSpeedChange,onRevisionChange,onDiffFromChange}) {
+export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRevision,historyIndex,playing,speed,readOnly,diffFrom,diff,historyTargetIsDraft,historyInitial,events,bookmarkName,bookmarks,onBookmarkNameChange,onSaveBookmark,onSelectBookmark,onReturnLive,onClose,onPlay,onStop,onRestore,onSelectEvent,onSpeedChange,onRevisionChange,onDiffFromChange}) {
+  const [inspection,setInspection]=useState(null);
+  const comparison=useMemo(()=>inspection&&inspection.initial===historyInitial?canonicalHistoryEdit({initial:historyInitial,events,eventId:inspection.id,strand:inspection.strand}):null,[inspection,historyInitial,events]);
+  const target=interval=>interval.start===interval.end?`Working boundary ${interval.start} (before position ${interval.start+1})`:`Working bases ${interval.start+1}–${interval.end}`;
   return (
                   <section className="history-panel" hidden={!open} ref={scrollRef} data-ordinary-surface="history">
                     <WindowResize label="version history" minWidth={320} anchoredBottom resetKey={layout}/>
@@ -99,11 +103,22 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                         <span>No sequence changes.</span>
                       )}
                     </div>
+                    {comparison&&<section aria-label="Recorded DNA edit comparison">
+                      <h3>Exact recorded event</h3>
+                      <button type="button" onClick={()=>setInspection(null)}>Close recorded edit comparison</button>
+                      {comparison.status==='ready'?<>
+                        <p>Recorded event {comparison.operationId} · revision {comparison.revision??'unavailable'} · {comparison.counts.removed} removed / {comparison.counts.inserted} inserted. This is canonical history, not an unsaved local preview or a new save receipt.</p>
+                        <label>Comparison display strand <select aria-label="Historical comparison display strand" value={inspection.strand} onChange={event=>setInspection(value=>value===inspection?{...value,strand:event.target.value}:value)}><option value="+">+ strand</option><option value="-">− strand</option></select></label>
+                        <p>Originally recorded strand: {comparison.recordedStrand??'unavailable'}. {comparison.inverseEvidence==='verified-recorded-inverse'?'Recorded inverse matches the exact prefix.':'Inverse reconstructed from the exact history prefix; no recorded inverse was supplied.'}</p>
+                        {['before','after'].map(side=><div key={side}><strong>{side==='before'?'Before':'After'} · {target(comparison[side].workingInterval)}</strong><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:180,overflow:'auto'}}>{comparison[side].left}[{comparison[side].changed||'∅'}]{comparison[side].right}</pre></div>)}
+                        <small>Brackets mark the exact changed bases; ∅ is empty. Surrounding context is limited to 16 bases per side. Inspection changes no DNA, selection, camera or saved history.</small>
+                      </>:<p role="status">{comparison.reason}</p>}
+                    </section>}
                     <div className="history-events">
                       {events
                         .slice()
                         .reverse()
-                        .map((e) => (
+                        .map((e) => (<React.Fragment key={e.id}>
                           <button
                             className={
                               historyIndex === e.revision ? "active" : ""
@@ -139,6 +154,8 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                             </span>
                             <ChevronRight size={14} />
                           </button>
+                          {e.type==='edit'&&<button type="button" aria-label={`Inspect recorded DNA edit ${e.id}`} disabled={!historyInitial} onClick={()=>setInspection({initial:historyInitial,id:e.id,strand:'+'})}>Inspect exact edit · revision {e.revision??'unavailable'}</button>}
+                          </React.Fragment>
                         ))}
                     </div>
                   </section>

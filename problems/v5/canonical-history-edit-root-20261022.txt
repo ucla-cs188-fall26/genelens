@@ -21,3 +21,23 @@ node --test tests/canonical-history-edit.test.js,exit0,no skips/cancellations.
 No App/panel/browser integration or performance claim yet. Caller must select
 one current owned history event on demand; do not materialize all history DNA
 comparisons each render. EDIT history presentation remains open until integrated.
+
+Root panel integration successor:
+Actual WorkspaceHistoryPanel offers a separate Inspect exact edit action;
+only one explicitly selected comparison is computed. Before/after exact text,
+working base labels,16-base context, counts, original-vs-display strand and
+missing inverse/revision metadata are explicit. This never navigates replay or
+submits DNA. App passes its current work.initial as one additive prop.
+Comparison ownership is the captured initial-document identity; replacement
+or literal old handler cannot show the previous document's comparison.
+
+Actual mounted initial baseline1FAIL251.3873ms at missing inspection route.
+Initial successor10PASS1FAIL307.7838ms: old history boundary fixture lacked
+the new real helper import and directly called now-stateful component. Adapter
+now executes actual React SSR hooks while capturing original JSX return tree;
+original controlled leaf boundaries and assertions retained. Nested event keyed
+fragment keeps reverse event order; callback oracle explicitly finds same keyed
+button. Separate real mounted test exercises inspection state and retirement.
+node --test tests/history-exact-edit-mounted.test.js tests/canonical-history-edit.test.js tests/workspace-history-editor-boundaries.test.js tests/visible-history-diff.test.js
+15PASS0FAIL299.6773ms,exit0,skip/cancel0. Native browser/focus, expanded large
+history throughput and complete history/EDIT acceptance remain unverified.

@@ -1280,7 +1280,7 @@ export default function App() {
                 </section>
                 {shownPanel === "history" && historyIndex === null ? (
                   <WorkspaceHistoryPanel open={historyVisible} scrollRef={ordinarySurfaces.refs.history} layout={layout} headRevision={work.revision} historyIndex={historyIndex} playing={playing} speed={speed} readOnly={readOnlyProject}
-                    diffFrom={diffFrom} diff={diff} historyTargetIsDraft={historyTarget.isDraft} events={work.events} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
+                    diffFrom={diffFrom} diff={diff} historyTargetIsDraft={historyTarget.isDraft} historyInitial={work.initial} events={work.events} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
                     onBookmarkNameChange={changeBookmarkName} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}
                     onReturnLive={() => {
                           setHistoryIndex(null);

@@ -4,17 +4,28 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 const require=createRequire(import.meta.url);
 async function production(name){
  let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');
+ if(name==='WorkspaceHistoryPanel'){
+  const {parse}=require('@babel/parser'),declaration=parse(source,{sourceType:'module',plugins:['jsx']}).program.body.find(node=>node.type==='ExportDefaultDeclaration').declaration,returned=declaration.body.body.find(node=>node.type==='ReturnStatement').argument;
+  source=source.slice(0,returned.start)+'(globalThis.__historyBoundaryTree=('+source.slice(returned.start,returned.end)+'),null)'+source.slice(returned.end);
+ }
  source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
  .replace(/import \{([^}]+)\} from 'lucide-react';/g,(_,names)=>'const '+names.split(',').map(name=>`${name.trim()}=${JSON.stringify('test-'+name.trim())}`).join(',')+';')
  .replace("import WindowResize from './PersistedWindowResize.jsx';",'const WindowResize="test-resize";')
  .replace("import NamedVersionControls from './NamedVersionControls.jsx';",'const NamedVersionControls="test-bookmarks";')
  .replace("from './EditFeedback.js'",`from ${JSON.stringify(new URL('../src/EditFeedback.js',import.meta.url).href)}`)
+ .replace("from '../shared/canonical-history-edit.js'",`from ${JSON.stringify(new URL('../shared/canonical-history-edit.js',import.meta.url).href)}`)
  .replace("from '../shared/model.js'",`from ${JSON.stringify(new URL('../shared/model.js',import.meta.url).href)}`);
  const {code}=await transform(source,{loader:'jsx',format:'esm'});
- return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
+ const Component=(await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
+ if(name!=='WorkspaceHistoryPanel')return Component;
+ // Real React executes the newly stateful parent's hooks; capture only its
+ // original JSX tree, retaining this fixture's existing controlled leaf scope.
+ return props=>{const existed=Object.hasOwn(globalThis,'__historyBoundaryTree'),prior=globalThis.__historyBoundaryTree;try{renderToStaticMarkup(React.createElement(Component,props));return globalThis.__historyBoundaryTree;}finally{if(existed)globalThis.__historyBoundaryTree=prior;else delete globalThis.__historyBoundaryTree;}};
 }
 const History=await production('WorkspaceHistoryPanel'),Editor=await production('AdvancedRangeEditor');
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
@@ -36,7 +47,7 @@ test('production history callbacks remain delegated with precise event revision 
  for(const [label,name] of [['Return to live','onReturnLive'],['Pause','onPlay'],['Restore this version','onRestore']])assert.equal(all.find(n=>n.type==='button'&&text(n).trim()===label).props.onClick,callbacks[name]);
  assert.equal(all.find(n=>n.props?.['aria-label']==='Close history panel').props.onClick,callbacks.onClose);assert.equal(all.find(n=>n.props?.['aria-label']==='Stop replay').props.onClick,callbacks.onStop);
  for(const [label,name] of [['Replay speed','onSpeedChange'],['History revision','onRevisionChange'],['Diff base revision','onDiffFromChange']])assert.equal(all.find(n=>n.props?.['aria-label']===label).props.onChange,callbacks[name]);
- const event=all.find(n=>n.key==='event');assert.equal(event.props.className,'active');event.props.onClick();assert.deepEqual(calls,[['event',2]]);assert.ok(text(event).includes('unknown'));assert.ok(all.some(n=>text(n)==='No sequence changes.'));assert.ok(all.some(n=>n.props?.role==='status'&&/Comparing historical revision 2.*revision 0/.test(text(n))));
+ const event=all.find(n=>n.type==='button'&&n.key==='event');assert.equal(event.props.className,'active');event.props.onClick();assert.deepEqual(calls,[['event',2]]);assert.ok(text(event).includes('unknown'));assert.ok(all.some(n=>text(n)==='No sequence changes.'));assert.ok(all.some(n=>n.props?.role==='status'&&/Comparing historical revision 2.*revision 0/.test(text(n))));
 });
 
 test('production advanced editor retains controlled local fields, bounded preview and exact selection intents',()=>{
