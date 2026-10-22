@@ -17,8 +17,9 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');le
 const sceneURL=new URL('../src/GenomeScene.jsx',import.meta.url),appURL=new URL('../src/App.jsx',import.meta.url);
 const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appURL,'utf8');
 // Root reviewed only exact canvas registration lifetime/committed callback
-// changes; App callbacks, child renderers, source and dock policy stay pinned.
-for(const [source,pin]of[[sceneSource,'f1cd8240f0b10502a154a7214f56543306e15cc7'],[appSource,'3b10d6c43b960cf1337e1282ab91c1b587d637b3'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+// changes and subsequent search-only App delta; extracted App canvas callbacks,
+// child renderers, scene source and dock policy remain unchanged and pinned.
+for(const [source,pin]of[[sceneSource,'f1cd8240f0b10502a154a7214f56543306e15cc7'],[appSource,'20f4c4ef11e3e605172f31740924e7cce432e875'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}

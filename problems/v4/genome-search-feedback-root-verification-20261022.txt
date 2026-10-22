@@ -28,3 +28,32 @@ controlled lexical clock/API and recorded navigation. Decorative icons inert.
 This is not full App/native DOM/browser/server/physical IME/science acceptance.
 Root authorized minimal owned query/assembly feedback and obsolete callback
 guard; production and successor verification remain pending, not accepted.
+
+Successor chronology supersedes only the pending status above:
+Root read production7f7907d (query/assembly outcome + pre-dispatch epoch guard),
+461b73f bounded status layout,017f014 actual-state AST/keyboard fixture adapter,
+and76bb8b4 additional controls. Independent full source review approved.
+Exact frozen76bb8b440d8a04b2ab3012758514267305e43454 before/after:
+11PASS0FAIL456.1582ms, exit0, fresh D TEMP/TMP restored.
+Evidence audits/search-feedback-successor-7fde1f91840a42269bec668f1a58a838/test.log.
+Seven search and four existing topbar cases; no native/fullApp acceptance.
+Integrated chain through root120ed828633a7743e7eacc68ef86d642eaa04ea1.
+
+Same root original fullsuite:2826PASS1FAIL62996.2748ms, exit1.
+Evidence audits/search-integrated-units-ce221fcbb58740d091a6b3b2ad2a7919/.
+Only failure: canvas fixture module stopped at whole-App source pin, so its
+six cases were NOT loaded/reached. Actual full App search-only delta reviewed;
+extracted canvas callbacks, scene/dock pins and all six assertions unchanged.
+Independent reviewer approved minimal App pin/comment correction.
+Focused corrected canvas/search/topbar:17PASS0FAIL1553.3208ms, exit0,
+fresh D TEMP/TMP restored; no production change for this correction.
+Evidence audits/search-canvas-focused-f2ab1fed0ac2406aadd8597cf4672827/test.log.
+Full corrected suite/build remain pending. Native layout/AT gates remain open.
+
+Separately source-reviewed native FASTA fixture authored at f3b409b3 +4af83391
+and integrated120ed82, outside e2e/default census under problems/v4.
+Tests every51 named record in pre-import paging and one explicit complete
+fanout; request FASTA source vs canonical Custom sequence explicitly distinct.
+Descriptions proven only by prospective pre-import assertions, no durable
+description claim/schema. Both cases UNRUN: no browser/capture/capacity authority
+or actual102POST/deadline/functionality proof inferred from source approval.
