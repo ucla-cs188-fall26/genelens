@@ -128,6 +128,7 @@ PROFILES['af-intent73-v1'] = (699, 175, {
 })
 
 PROFILES['stationary-tooltip2-v1'] = (701, 176, {'v4-stationary-tooltip-layout.spec.js': 2})
+PROFILES['dense-annotations2-v1'] = (703, 177, {'v4-dense-scene-annotations.spec.js': 2})
 
 PROFILES['viewport-note82-v1'] = (699, 175, {
     **PROFILES['af-intent73-v1'][2],
