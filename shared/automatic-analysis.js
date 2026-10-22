@@ -152,17 +152,27 @@ export function localDependencyObject(input) {
 export function localDependencyKey(input){return JSON.stringify(localDependencyObject(input));}
 export function localExecutionKey(input){return JSON.stringify([localDependencyKey(input),input.settings?.layers||{}]);}
 export function runAutomaticAnalysis(input,cache=new Map()){
-  const historyKey=JSON.stringify(['layer-history',input.owner,input.domain,input.state.genome,input.state.chrom]),history=cache.get(historyKey)||{},plan=layerPlan(input,history),settings={...input.settings};
+  const work=runAutomaticAnalysisWork(input,cache);let step;do{step=work.next();}while(!step.done);return step.value;
+}
+const analysisGenerations=new WeakMap();
+export function runAutomaticAnalysisWork(input,target=new Map(),{workQuantum=2048,isCurrent=()=>true}={}){
+  const generation=(analysisGenerations.get(target)||0)+1;analysisGenerations.set(target,generation);
+  const current=()=>{if(analysisGenerations.get(target)!==generation||isCurrent()!==true||analysisGenerations.get(target)!==generation)throw new DOMException('Analysis retired','AbortError');return true;};
+  return (function*(){
+  current();
+  const cache=new Map([...target].map(([key,value])=>[key,value?.fork instanceof Function?value.fork():value]));
+  const options={workQuantum,isCurrent:current};
+  const historyKey=JSON.stringify(['layer-history',input.owner,input.domain,input.state.genome,input.state.chrom]),history={...cache.get(historyKey)},plan=layerPlan(input,history),settings={...input.settings};
   for(const layer of LOCAL_LAYERS)if(layer!=='transcripts')settings[layer]=plan[layer].run;
   // An explicit run bypasses only this layer's numerical result cache.
   for(const [key] of cache){let parsed;try{parsed=JSON.parse(key);}catch{continue;}const kind=parsed?.[0],layer=kind==='transcript-primers'?'primers':kind==='variant-consequences'?'transcripts':kind;if(plan[layer]?.explicit)cache.delete(key);}
   const disabledSettings={...settings,motifs:false,orfs:false,guides:false,primers:false,suppressTranscriptLayer:true};
-  const result=computeAutomaticAnalysis({...input,settings:disabledSettings},cache),source=result.source,errors={};
+  const result=yield* computeAutomaticAnalysis({...input,settings:disabledSettings},cache,true,options),source=result.source,errors={};
   for(const layer of LOCAL_LAYERS)if(plan[layer].run){
     try{
-      const partial=computeAutomaticAnalysis({...input,settings:{...disabledSettings,...(layer==='transcripts'?{suppressTranscriptLayer:false}:{[layer]:true})}},cache,false);
+      const partial=yield* computeAutomaticAnalysis({...input,settings:{...disabledSettings,...(layer==='transcripts'?{suppressTranscriptLayer:false}:{[layer]:true})}},cache,false,options);
       for(const field of layer==='transcripts'?['transcript','isoforms','consequences','variantConsequences']:[layer])if(partial[field]!==undefined)result[field]=partial[field];
-    }catch(error){errors[layer]=error?.message||'Local layer computation failed.';}
+    }catch(error){current();if(error?.name==='AbortError')throw error;errors[layer]=error?.message||'Local layer computation failed.';}
   }
   result.layerStates={};result.frozenLayers={};
   for(const layer of LOCAL_LAYERS){const item=plan[layer],field=layer==='transcripts'?'transcript':layer,value=layer==='transcripts'?{transcript:result.transcript,isoforms:result.isoforms,consequences:result.consequences,variantConsequences:result.variantConsequences}:result[field];
@@ -174,7 +184,9 @@ export function runAutomaticAnalysis(input,cache=new Map()){
     if(item.enabled&&(!item.run||errors[layer])&&retained.result)result.frozenLayers[layer]={result:retained.result,source:retained.source,dependencyKey:retained.dependencyKey,status:!errors[layer]&&current?'paused-current':'stale'};
   }
   cache.delete(historyKey);cache.set(historyKey,history);while(cache.size>12)cache.delete(cache.keys().next().value);
+  current();target.clear();for(const [key,value]of cache)target.set(key,value);
   return result;
+  })();
 }
 /** Reuse numerical results only for identical scientific dependencies. Revision
  * provenance is rebound explicitly after durable acknowledgment; source identity
@@ -189,7 +201,7 @@ export function bindLocalResult(completed,input,key=localDependencyKey(input)) {
   const layerStates=result.layerStates?Object.fromEntries(Object.entries(result.layerStates).map(([layer,status])=>[layer,{...status,currentFor:{...status.currentFor,revision},computedFor:status.status==='ready'&&status.computedFor?{...status.computedFor,revision}:status.computedFor}])):undefined;
   return {...result,source:{...result.source,revision},...(layerStates?{layerStates}:{}),primers,transcript:bindTranscript(result.transcript),consequences:bindConsequences(result.consequences),...(result.isoforms?{isoforms:result.isoforms.map(isoform=>({...isoform,context:bindTranscript(isoform.context),consequences:bindConsequences(isoform.consequences)}))}:{})};
 }
-function computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true) {
+function* computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true,options={}) {
   const {state,range,transcript,settings={}}=input,sequence=state.sequence;
   const validRange=range&&range.start>=0&&range.end<=sequence.length&&range.end>range.start;
   const result={engine:LOCAL_ENGINE_VERSION,owner:input.owner,source:{genome:state.genome,chrom:state.chrom,start:state.start,revision:state.sequenceRevision?.id||'initial',sourceVersion:declaredSourceVersion(state),sequence,domain:input.domain||'project',coverage:input.coverage},...(includeSummary?{summary:sequenceSummary(sequence),selection:validRange?{...sequenceSummary(sequence.slice(range.start,range.end)),range}:null}:{})};
@@ -200,16 +212,20 @@ function computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true) {
     const parameters=motifParameters(settings,collection);
     const scannerKey=JSON.stringify(['incremental-scanner',input.owner,input.domain,state.genome,state.chrom]);let scanner=cache.get(scannerKey);if(!scanner)scanner=createMotifScanner();cache.delete(scannerKey);cache.set(scannerKey,scanner);
     const halo=state.analysisHalo;
-    const scan=reuse('motifs',[collection,settings.background,settings.profileThreshold,halo],()=>{
-      if(!halo)return scanner.scan(sequence,parameters);
-      const expanded=scanner.scan(halo.left+sequence+halo.right,parameters);
+    const scanKey=JSON.stringify(['motifs',sequence,[collection,settings.background,settings.profileThreshold,halo]]);
+    let scan=cache.get(scanKey);
+    if(!cache.has(scanKey)){
+      const expanded=yield* scanner.scanWork(halo?halo.left+sequence+halo.right:sequence,parameters,options);
+      if(!halo)scan=expanded;else{
       const hits=expanded.hits.map(hit=>({...hit,start:hit.start-halo.left.length,end:hit.end-halo.left.length})).filter(hit=>hit.start<sequence.length&&hit.end>0);
-      return {...expanded,hits,total:expanded.capped?null:hits.length,scope:'Loaded reference tile with up to 99-base boundary halo; only overlapping hits listed',coverage:{...expanded.coverage,haloBases:halo.left.length+halo.right.length,haloPartial:halo.partial}};
-    });
+      scan={...expanded,hits,total:expanded.capped?null:hits.length,scope:'Loaded reference tile with up to 99-base boundary halo; only overlapping hits listed',coverage:{...expanded.coverage,haloBases:halo.left.length+halo.right.length,haloPartial:halo.partial}};
+      }
+      cache.set(scanKey,scan);while(cache.size>12)cache.delete(cache.keys().next().value);
+    }
     let baseline;
     if(input.domain!=='reference'){
       const baselineKey=JSON.stringify(['baseline-motifs',state.reference,parameters]);baseline=cache.get(baselineKey);
-      if(!baseline)baseline=scanMotifs(state.reference,parameters);
+      if(!baseline)baseline=yield* createMotifScanner().scanWork(state.reference,parameters,options);
       // The immutable baseline is read on every project edit. Renew its recency
       // like the scanner/history. Reference browsing never consumes a baseline:
       // its comparison below labels observed sites retained without that scan.

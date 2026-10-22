@@ -25,7 +25,12 @@ function changedRegion(before,after){
 
 export const MOTIF_SCAN_WORK_QUANTUM=2048;
 export function createMotifScanner(){
-  let previous=null,distributionCache=new Map(),serial=0;
+  return scannerFromSnapshot(null,new Map());
+}
+// Only a completed scanner can create this private seed. Arrays are shared
+// read-only: every scan allocates new arrays and only commits its own snapshot.
+function scannerFromSnapshot(previous,distributionCache){
+  let serial=0;
   function scanWork(input,options={}, {workQuantum=MOTIF_SCAN_WORK_QUANTUM,isCurrent=()=>true}={}){
     if(!Number.isSafeInteger(workQuantum)||workQuantum<1||workQuantum>MOTIF_SCAN_WORK_QUANTUM||typeof isCurrent!=='function')throw new RangeError('Invalid bounded motif work quantum or current predicate.');
     const generation=++serial;
@@ -105,5 +110,5 @@ export function createMotifScanner(){
       statisticalScope:{profileTests,correction:'Bonferroni family-wise error bound',distribution:'floor-binned 0.01-bit scores; conservative tail bound',qValues:'not calculated',outputCapAffectsStatistics:false},
       incremental:{mode:compatible?'edit-local':'full',rescannedWindows:rescanned,reusedWindows:reused,changedRegion:edit?{start:edit.prefix,end:sequence.length-edit.suffix,delta:edit.delta}:null},scope:'entire supplied sequence',engine:MOTIF_ENGINE_VERSION};
   }
-  return {scan(input,options){const iterator=scanWork(input,options);for(;;){const step=iterator.next();if(step.done)return step.value;}},scanWork};
+  return {scan(input,options){const iterator=scanWork(input,options);for(;;){const step=iterator.next();if(step.done)return step.value;}},scanWork,fork:()=>scannerFromSnapshot(previous,new Map(distributionCache))};
 }

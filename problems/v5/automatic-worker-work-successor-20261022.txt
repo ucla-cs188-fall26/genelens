@@ -1,0 +1,32 @@
+Automatic motif cooperative worker successor — 2026-10-22
+
+Scope: scanner private fork; shared synchronous/generator orchestration; staged
+12-entry analysis cache and copied layer history; actual worker macrotask driver;
+optional latest-only controller cancellation. App/AutomaticAnalysis hook and
+source pins are deliberately untouched and still require reviewed integration.
+
+Fork shares only completed read-only scanner arrays and copies its bounded
+distribution map. Each invocation has independent scanner generation. Work
+commits staged cache/history only after complete current-generation execution.
+Current and immutable-baseline motif scans both use the approved scanner core.
+Ordinary scientific failures retain original failed-layer semantics; cancellation
+escapes without publishing or committing a scientific partial result.
+
+Cancellation closes active iterator and replaces its pending continuation with
+one owned macrotask delivering the matching cancellation ACK. Active slot remains
+reserved until that ACK. Unknown/duplicate IDs do not cancel another task.
+Default controller transport behavior remains unchanged without optional cancel.
+
+First candidate focused run: 8 PASS / 1 FAIL, 131.4746 ms. Controlled worker
+delivery exposed synchronous cancellation ACK causing immediate replacement
+dispatch. Successor retains slot until an owned ACK macrotask (not a sleep/retry).
+
+Focused successor command:
+node --test tests/motif-scanner-fork.test.js tests/automatic-analysis-work.test.js tests/automatic-analysis-worker-protocol.test.js tests/latest-only-controller.test.js tests/automatic-analysis.test.js tests/motif-baseline-cache.test.js tests/motif-scanner-work.test.js tests/profile-distribution-work.test.js
+Result: 56 PASS / 0 FAIL, 370.4861 ms, exit 0.
+Final repeated focused cohort after guarding worker iterator construction:
+56 PASS / 0 FAIL, 370.99 ms, exit 0.
+
+Limits: controlled worker scheduler executes actual worker/science code, not a
+native browser worker proof. No App hookup, full suite, browser, throughput,
+latency acceptance, or cancellation of other scientific loops is claimed.
