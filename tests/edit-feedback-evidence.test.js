@@ -20,3 +20,17 @@ test('Saved requires original raw operation relation and exact canonical actor/b
  assert.equal(acknowledgeEditFeedback(f.descriptor,{...f,journal:null}).persistence.state,'outcome-unconfirmed');
  assert.equal(acknowledgeEditFeedback(f.descriptor,{...f,workspace:{...f.workspace,events:[f.event]}}).persistence.state,'outcome-unconfirmed','incomplete original prefix is not save proof');
 });
+
+for(const [name,change] of [
+ ['start',d=>({...d,target:{...d.target,start:0}})],
+ ['inserted',d=>({...d,inserted:'C'})],
+ ['removed',d=>({...d,removed:'C'})],
+ ['acknowledged baseline',d=>({...d,baseline:{...d.baseline,acknowledgedRevision:0}})],
+ ['working baseline',d=>({...d,baseline:{...d.baseline,sequenceRevision:'forged'}})],
+ ['source',d=>({...d,source:{...d.source,chrom:'forged'}})],
+ ['context',d=>({...d,context:{...d.context,left:'T'}})],
+ ['display',d=>({...d,display:{...d.display,removed:'T'}})],
+])test(`forged descriptor ${name} never inherits Saved from the same valid raw operation ID`,()=>{
+ const f=fixture(),descriptor=change(f.descriptor);
+ assert.equal(acknowledgeEditFeedback(descriptor,f).persistence.state,'outcome-unconfirmed');
+});
