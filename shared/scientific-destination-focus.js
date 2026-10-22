@@ -1,13 +1,13 @@
 const panels=Object.freeze({'models.pretrained':'training','models.train':'training','models.generate':'training','protein.existing':'alphafold','protein.similarity':'alphafold','protein.predict':'alphafold'});
 export function scientificDestinationPanel(id){return panels[id]||null;}
 /** One pending focus request, no polling, deferred timers, or scientific actions. */
-export function createScientificDestinationFocus(){
+export function createScientificDestinationFocus({destinationPanel=scientificDestinationPanel}={}){
  let active=null;const consumedTokens=new WeakSet(),tokenScopes=new WeakMap();
  const current=record=>{try{return record.request.isCurrent()===true;}catch{return false;}};
  function retire(record){if(!record)return;if(active===record)active=null;for(const [type,listener]of record.listeners)record.document?.removeEventListener(type,listener,true);record.listeners=[];}
  function begin({request,scope,panel,document}){
   retire(active);
-  if(!scope||!request?.token||!['object','function'].includes(typeof request.token)||scientificDestinationPanel(request.id)!==panel||typeof request.isCurrent!=='function'||consumedTokens.has(request.token)||tokenScopes.has(request.token)&&tokenScopes.get(request.token)!==scope)return()=>{};
+  if(!scope||!request?.token||!['object','function'].includes(typeof request.token)||!destinationPanel(request.id)||destinationPanel(request.id)!==panel||typeof request.isCurrent!=='function'||consumedTokens.has(request.token)||tokenScopes.has(request.token)&&tokenScopes.get(request.token)!==scope)return()=>{};
   const record={request,scope,document,listeners:[],originalFocus:document?.activeElement};
   if(!current(record))return()=>{};
   tokenScopes.set(request.token,scope);

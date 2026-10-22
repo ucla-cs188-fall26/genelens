@@ -1,4 +1,5 @@
 import React from 'react';
+import {useSettingsDestination} from './settings-destination-context.js';
 import {Layers,X,Plus,FilePlus,Download,ArrowUpRight} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
@@ -7,6 +8,7 @@ import {ActionStatusText} from './ActionStatus.js';
 import {TRACK_COLORS} from './SequenceTracks.jsx';
 
 export default function WorkspaceCollectionSidebar({open,layout,workspaceId,workspaceName,workspaces,onRefreshList,onWorkspaceChange,online,actionStatus,statusIdentity,draftPending,busy,viewDirty,syncPaused,onClose,assembly,organisms,onOrganismChange,referenceSequences,referenceDisabled,onReferenceOpen,overlays,tracks,onBrowseTracks,onToggleOverlay,evidenceKey,evidenceReadOnly,evidenceTracks,onEvidenceRetry,onEvidenceCancel,onScale,onSharedScale,onNew,onExport}) {
+  const destination=useSettingsDestination('settings.layers');
   return (
         <aside className={"sidebar " + (open ? "open" : "")}>
           <WindowResize label="scene collection" resetKey={layout}/>
@@ -59,8 +61,8 @@ export default function WorkspaceCollectionSidebar({open,layout,workspaceId,work
           <ReferenceSequencePicker key={assembly} assembly={assembly} sequences={referenceSequences} disabled={referenceDisabled} onOpen={onReferenceOpen}/>
           <div className="sidebar-section">
             <div className="sidebar-heading">
-              <span className="eyebrow">ANNOTATION LAYERS</span>
-              <button aria-label="Add UCSC track" onClick={onBrowseTracks}>
+              <span className="eyebrow" ref={destination.headingRef} tabIndex={-1} data-settings-destination="settings.layers">ANNOTATION LAYERS</span>
+              <button ref={destination.fieldRef} aria-label="Add UCSC track" onClick={onBrowseTracks}>
                 <Plus size={15} />
               </button>
             </div>

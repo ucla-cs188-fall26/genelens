@@ -1,0 +1,101 @@
+V5 EXISTING SETTINGS DESTINATION FOUNDATION — 2026-10-22
+Base aa55742; isolated feature/v5-settings-destinations. No App wiring.
+
+Authority: Experience v5 IMM07–10, MENU03/04/10/13, AC24/25;
+menu audit G3/G4/G6 and M03/M04, S03/S07/S13. This implements an existing
+requirement, not a new version or complete minimal-Immersive acceptance.
+
+Integration contract (root owns App):
+SettingsDestinationProvider receives request {id, token: opaque object,
+isCurrent: synchronous committed-authority check}, open, panel, owner. owner
+must be a stable opaque committed actor/workspace/replay/session lifetime,
+not a freshly allocated render object or a reusable workspace string. Mint a
+new request token for each explicit command. Close/replacement must retire
+isCurrent; return to the same scalar owner cannot revive it. Open provider
+only when the actual surface is visible. Do not auto-enable a scientific
+setting, select a transcript, Run, or change stored input to reach a field.
+For default-off layers arrival targets the real enable checkbox; additional
+controls appear only after the user's own deliberate configuration change.
+
+Seven IDs -> actual surface / first control:
+settings.layers -> collection / Add UCSC track button beside annotation layers.
+settings.motifs -> automatic / Automatic motifs checkbox.
+settings.orfs -> automatic / ORF candidates checkbox.
+settings.guides -> automatic / Local guide candidates checkbox.
+settings.primers -> automatic / Primer geometry around exact selection checkbox.
+settings.transcript -> automatic / Preferred transcript, or truthful focusable
+no-loaded-models explanation. No synthetic transcript or source handoff.
+settings.layout -> layout-arrangement / existing Properties width input.
+No global selector, repeated timer, MutationObserver, or second settings store.
+
+Shared lifecycle: same scientific destination controller/provider, injected
+ID-to-panel resolver. Scientific default resolver remains unchanged. Active
+request is consumed before native focus; actual trusted pointer/key/new-focus
+cancels delayed focus. Mismatched panel and retired owner reject. Missing or
+disabled field may focus only its matching heading. No request installs no
+listeners. Automatic hooks are before the optional presentation early return.
+
+Nested inventory (conditional native controls, not blanket module acceptance):
+workspace-settings-destinations.js lists every focused family and associated
+controls. Layers include dynamic overlay toggles, both Add track routes,
+evidence Retry/Stop/Resume, individual and shared min/max/lock/automatic scale,
+source selection and coverage/original/metadata disclosures. These retain
+existing source/readOnly permissions; focus does not grant mutation authority.
+Automatic shared controls additionally retain global Pause local refresh / Run
+now; each motifs/orfs/guides/primers/transcripts Pause/Resume, Run now, Why this
+result; paused snapshots original export; collection recovery original export,
+bundled replacement/discard; source and coverage disclosures. They are not
+silently mapped to evidence visibility. Scientific result/annotation/primer
+selection and export remain their separate existing actions, not settings.
+Motifs: on/off, collection, background mode and four custom probabilities,
+threshold, profile JSON import, JASPAR filter/retry/core preset/clear, each
+profile checkbox, Previous/Next. Budget text is information, not a control.
+ORFs: on/off, code, initiation, strands, frames, circularity, partial policy,
+minimum length. Guides: on/off, preset/PAM/side/length. Primers: on/off,
+template and length. Transcript: preference and explicit imported-variant
+sample. Layout: both widths, density, every current shelf Earlier/Later,
+existing arrangement reset. No removal, new scientific default or config copy.
+
+Current route/persistence boundaries:
+Studio and Immersive command IDs are the same seven; App routes are NOT yet
+wired by this candidate. Provider focus ownership is private presentation.
+Existing scientific settings keep their original workspace/layout persistence;
+transcript preference and variant sample keep their existing scopes. Layout
+inputs/reset keep existing local arrangement semantics. Arrival itself performs
+no settings write. Existing width draft/validation limitations are not fixed.
+Navigation profile and combined appearance destinations remain required future
+implementation, not accepted final unavailable commands. Per-field keyword
+indexing/deep-field routing, whole-control permission matrices, actual native
+focus/scroll/Modal interaction, both-layout parity and AT remain open.
+
+Proof scope:
+New mounted tests compile actual AST-unique hook declarations and actual native
+field JSX, real provider/context/hooks, with a native output/focus host adapter.
+They do not mount the complete App or run workers for those extracted cases.
+Two actual configuration components also mount all six/four nested controls.
+Existing actual full Automatic controller tests cover hidden/reopen/scientific
+publication preservation. No server/build/browser/fullsuite was run here.
+Initial focused focus-set: 28 PASS / 496.7663 ms before two nested cases added.
+Broader legacy selection: 35 PASS / 2 explicit source-pin failures / 732.2343ms.
+Failing files: closed-transcript-primer-mounted and working-transcript-disclosure-
+mounted. Actual AutomaticAnalysis blob fc54f62d75ac50b514b7da6c68b7f157d0d5b617
+vs prior 0c35b251d8c25bcb62258354707a4120729b47a5. No pin was bypassed or
+updated before source review. No product/scientific oracle failed in that run.
+After root reviewed the exact production diff, those two pins were updated
+with explanatory comments; all original assertions/extracted branches intact.
+Final focused command: node --test tests/settings-destination-focus.test.js
+tests/settings-destination-fields-mounted.test.js
+tests/scientific-destination-focus.test.js
+tests/scientific-destination-fields-mounted.test.js
+tests/automatic-presentation-mounted.test.js tests/automatic-analysis-hook.test.js
+tests/automatic-result-save-mounted.test.js
+tests/automatic-catalog-classification-proof-mounted.test.js
+tests/analysis-unknown-counts-mounted.test.js
+tests/guide-coverage-presentation-mounted.test.js tests/jaspar-recovery-mounted.test.js
+tests/working-transcript-disclosure-mounted.test.js
+tests/profile-sequence-file-import-mounted.test.js
+tests/closed-transcript-primer-mounted.test.js
+tests/workspace-utility-dialog-boundaries.test.js
+Result: 74 PASS, 0 FAIL, 0 skipped/cancelled, Node EXIT0, 1211.3925ms.
+Root separately already owns missing-field fallback correction afafc13;
+preserve it when integrating this controller delta (our same line is redundant).
