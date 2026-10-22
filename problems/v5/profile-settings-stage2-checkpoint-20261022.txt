@@ -1,0 +1,33 @@
+Verified profile exact-row checkpoint — 2026-10-22
+
+Production frozen at 1b373a82f0ac8e811e1b7b349e596b0da70f36e4, following
+the reviewed stage1 publication/actual-App-owner chain through 04ddc9d.
+Expanded tests are a separate successor; no production edits or source pins.
+
+Focused Node command:
+node --test tests/dynamic-profile-settings-mounted.test.js tests/profile-settings-app-publication.test.js tests/profile-settings-publisher-composed.test.js tests/profile-settings-app-owner-mounted.test.js tests/profile-settings-catalog.test.js tests/profile-settings-authority.test.js
+Result: 23PASS0FAIL721.0193ms, exit0, skip/cancel0.
+
+Actual shipped verified1019-matrix library, original40-row window and original
+checkbox handler are exercised. Tests preserve the original two red baseline
+oracles, saved nonzero page/query, repeated requests, current checkbox identity,
+pending-query cancellation, selection100 bound, selected-row removal, equal-name
+distinct IDs, changed membership/version and owner replacement/ABA retirement.
+All shipped matrices are supported: unsupported-width permission coverage uses
+the actual parser with an explicitly synthetic101-column matrix and the actual
+JSX predicate, NOT a forged verified library or native unsupported-row claim.
+
+App ownership proof executes extracted actual App declarations/layout callbacks;
+JASPAR publisher and settings controls run under React with controlled native
+hosts. This is not full App transport, browser focus/layout, human usability,
+PFM scientific acceptance or full26-family parity. Native exact-profile arrival
+and strict current browser-fixture migration remain unrun/open.
+
+Net source map relative to 5c12b99: shared/jaspar-library.js,
+shared/profile-settings.js, shared/workspace-command-registry.js,
+shared/workspace-settings-destinations.js; src/App.jsx,
+src/CommandPaletteDialog.jsx, src/JasparCollection.jsx,
+src/profile-settings-catalog-context.js, src/settings-destination-context.js,
+src/use-profile-settings-catalog.js. Tests add the dynamic/profile ownership
+cohort and adapt the actual mounted chrome helper. Do not replace newer root
+App wholesale: preserve root's later client integration and all existing guards.

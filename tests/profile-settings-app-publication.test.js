@@ -9,13 +9,13 @@ function nodes(value,out=[]){if(!value||typeof value!=='object')return out;if(va
 
 test('actual App publishes catalog context from a distinct settings-source/layout owner and retains existing root ownership',async()=>{
  const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),all=nodes(parse(source,{sourceType:'module',plugins:['jsx']})),calls=all.filter(node=>node.type==='CallExpression'&&node.callee?.name==='useProfileSettingsCatalog');assert.equal(calls.length,1,'actual App must own the read-only current catalog channel');
- assert.match(source,/useMemo\(\(\)=>\(\{\}\),\[settingsSourceOwner,layout\]\)/);assert.match(source,/profileSettingsCatalog:profileCatalog\.catalog/);assert.match(source,/commandHandlers\[PROFILE_SETTINGS_HANDLER\].*openSettingsDestination\(metadata\.command\.id,'automatic'\)/);
+ assert.match(source,/useMemo\(\(\)=>\(\{\}\),\[settingsSourceOwner,layout\]\)/);assert.match(source,/profileSettingsCatalog:profileCatalog\.catalog/);assert.match(source,/commandHandlers\[PROFILE_SETTINGS_HANDLER\].*openSettingsDestination\(metadata\.command\.id,'automatic',/);assert.match(source,/metadata\.context\.profileSettingsCatalog\?\.isCurrent\(\)===true&&!!verifiedProfileTarget/);
  const providers=all.filter(node=>node.type==='JSXOpeningElement'&&node.name.type==='JSXMemberExpression'&&node.name.object.name==='ProfileSettingsCatalogContext');assert.equal(providers.length,1);assert.match(source.slice(providers[0].start,providers[0].end),/value=\{profileCatalog\.channel\}/);
  assert.match(source,/useWorkspaceKeyboard\(\{rootRef:workspaceRoot,/);
 });
 
 test('actual JASPAR component publishes its existing controller status/library without loading a second catalog for command search',async()=>{
- const source=await readFile(new URL('../src/JasparCollection.jsx',import.meta.url),'utf8');assert.match(source,/useContext\(ProfileSettingsCatalogContext\)/);assert.match(source,/profileChannel\?\.claim\(\{status:controller\.status,library:controller\.library,rowTargetsReady:false\}\)/);assert.match(source,/\[profileChannel,controller\.status,controller\.library\]/);
+ const source=await readFile(new URL('../src/JasparCollection.jsx',import.meta.url),'utf8');assert.match(source,/useContext\(ProfileSettingsCatalogContext\)/);assert.match(source,/profileChannel\?\.claim\(\{status:controller\.status,library:controller\.library,rowTargetsReady:controller\.status==='ready'&&!!verifiedJasparCatalog\(controller\.library\)\}\)/);assert.match(source,/\[profileChannel,controller\.status,controller\.library\]/);
  assert.equal((source.match(/loadJasparVertebrates\(\)/g)||[]).length,1,'only the original scientific library controller may load');
 });
 
