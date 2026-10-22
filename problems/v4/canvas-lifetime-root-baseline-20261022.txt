@@ -1,0 +1,27 @@
+Canvas callback lifetime root baselines, 22 October 2026
+
+Original test-only bb60a664: root full source review plus independent review.
+0PASS4FAIL1780.3334ms due import setup (controlled window missing navigator),
+before lifecycle assertions; NOT product counterexamples. Evidence directory
+D:/BioLens-Verification-Archive/audits/
+canvas-lifetime-baseline-4f9ffbc32ebd4db791d1da9daade36a2/test.log.
+
+Fixture-only correction760e7c27083b6359f0c84d84507c7ce86ce12236 gives owned
+window actual navigator metadata, restoring original window in finally.
+Actual root successor1PASS3FAIL1360.0372ms, original exit1:
+- Current readiness/loss/Retry/pending-draft dock positive control PASS.
+- Healthy scene retirement leaves readiness listener1 versus required0.
+- Captured retired loss callback changes current global graphicsLost totrue.
+- StrictMode test fails its own repeated-onCreated prerequisite (created<2),
+  not a duplicate-listener product assertion. Diagnose fixture before claiming
+  replay coverage; do not turn that prerequisite into a product defect.
+Evidence D:/BioLens-Verification-Archive/audits/
+canvas-lifetime-corrected-baseline-3436b3c8dd394db39d8a14bc87004389/test.log.
+
+Both executions fresh D TEMP/TMP restored, serial, no browser/new WebGL context.
+Actual source-pinned GenomeScene hooks/registration, exact AST App callbacks
+and real dockVisibility run against controlled Canvas/EventTarget boundary.
+No observed native R3F disposal, hardware, camera/resource or performance proof.
+Root authorized narrow callback-ownership/cleanup fix on the two reproduced
+lifetime failures; scientific state, fallback/draft preferences and current
+legitimate loss/readiness behavior must remain unchanged. Fix not integrated.

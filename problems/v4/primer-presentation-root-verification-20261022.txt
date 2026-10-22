@@ -32,3 +32,20 @@ Root authorized a narrow presentation-only demand-gating fix on this evidence.
 Scientific producers, source authority, eligibility and original retained data
 must remain unchanged. This is deterministic hidden-work evidence, not measured
 strict-input latency or observed native browser performance acceptance.
+
+Successor eecc2dca9f8e47d54a50e6f57abdf8f0c1ecc3f3: root actual focused
+11PASS401.3219ms, exit0; closed disclosures zero projections, reopening/current
+source/strand/reference domain and existing mapping/action controls pass.
+Evidence audits/closed-primer-successor-2a53e10deb9c4cb7bba370da0cc86715/test.log
+under D:/BioLens-Verification-Archive. Independent UI source review approved;
+root integrated a9cb/eecc/05b10ecc including explicitly reviewed transcript
+harness source-pin update (no extracted transcript logic or assertions changed).
+
+Exact integrated root57259d6d085cfd949c9774d52219c57f8a8365ac:
+full default units2800PASS/0FAIL63413.2282ms, original runner exit0, result.json
+passedtrue/environmentRestoredtrue. Both diagnostic flags unset during run.
+Evidence audits/primer-integrated-units-62f08f24ee3e42f7a9543c194a7207d2/.
+SameHEAD build EXIT0/18.01s, fresh D TEMP/TMP restored, no runtime overlap.
+Evidence audits/primer-integrated-build-0e22f6b30ad24bbe874e646d6471cbb5/build.log.
+Build assets index-CZroISqr.js / GenomeScene-BlLUJK9e.js /
+import-worker-CXw7Ua1J.js. No native latency or full browser acceptance claimed.
