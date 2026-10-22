@@ -20,6 +20,11 @@ for(const layout of ['studio','immersive'])test(`${layout}: long exon omission l
  const graph=page.locator('.track-scroll'),svg=graph.locator('svg.sequence-svg'),disclosure=graph.locator('details.exon-omission-details'),list=disclosure.locator('ul');
  await expect(disclosure.locator('summary')).toHaveText('SIMULATED transcript models: 12 omitted in-view exon boxes across 12 gene/transcript records');
  await expect(list.getByRole('button')).toHaveCount(12);await list.scrollIntoViewIfNeeded();await expect(list).toBeVisible();
+ for(let index=0;index<12;index++){
+  const label=list.getByRole('button').nth(index);
+  await expect(label).toContainText(`TX-${index+1} · simulated-exon-models · release-${index+1}`);
+  await expect(label).toContainText('129 in-view exons · 128 displayed · 1 omitted');
+ }
  const dimensions=await list.evaluate(node=>({clientHeight:node.clientHeight,scrollHeight:node.scrollHeight,scrollTop:node.scrollTop}));
  expect(dimensions.clientHeight).toBeLessThanOrEqual(220);expect(dimensions.scrollHeight).toBeGreaterThan(dimensions.clientHeight);expect(dimensions.scrollTop).toBe(0);
  const camera=()=>canvas.evaluate(node=>{const detail={point:[0,0,0]};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const value=detail.snapshot;return value?{position:value.position,quaternion:value.quaternion,target:value.target,aspect:value.aspect}:null;});
