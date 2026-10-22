@@ -25,3 +25,43 @@ explicit counts. Require cached intrinsicmeasurements/changed-plan-only guarded
 publication, stableframe/nohiddenDOMloop and retirement controls. Native BOTH
 layout rectangle/longlabel/viewport/camera accessibility remains unverified.
 Original151/24 and realCtrl framing/scientific invariants remain binding.
+
+Initial densitycore f17f2c2 remains ISOLATED/UNINTEGRATED: bounded rectangle
+planner, non-JSX shared budget context identity, cached frame projection hook,
+caption/marker separation and collapsed original-sketch controls. Root read
+all production/pure/mounted deltas. Test-onlybea281f adapts two legacy fixtures
+to actual forwardRef hosts/chooser/geometry, retaining their original Ctrl and
+owner/permission assertions. No fabricated eligibility or forced captions.
+
+Root source review found two concrete untested risks; independent reviewers
+confirmed them: ref receipt only mutates nodesMap, so a later separate Html
+portal commit can remain unmeasured/unobserved indefinitely; and the placement
+helper explicitly returns occluded:true when no space exists, but the newhook
+ignores that flag. Existing synchronous controlledhost tests cannot prove either
+late-ref recovery or collision-free disclosure. Initial broad source no-blocker
+verdicts were accordingly qualified, not treated as runtime acceptance.
+
+Test-onlycounterexamples feccd9699ef242e6379dd4571673e32e0e00b46d retain
+originalproductionf17. Root created separate frozen worktree
+problems/v4/annotation-density-counterexample-root so author edits cannot race
+execution. Root read complete counterexample and legacy-helper/assertion diffs.
+Actual five-file focusedrun31PASS3FAIL1686.0448ms EXIT1, no skip/cancel/todo:
+D:/BioLens-Verification-Archive/audits/annotation-density-counterexamples-544ad4b5b10f4355843121af3d65c2ea/test.log
+Fresh D TEMP/TMP restored finally. Original3densitygaporacles PASS, pure4 and
+othermounted/legacyowner/permission controls PASS. Two intended new failures:
+delayed native-ref attachment never admits captions without another refresh;
+fully obstructed panel lacks explicit fallback. Third failure is olddense
+fixture reusing its first callback after setChoice rerenders/retiredowner:
+selected.length1!=2 at line55. Actual newgesture must read CURRENT DOM props;
+retain originaloldcallback specifically for the intentional stale-owner check.
+This fixture correction does not relax current-owner or Ctrl semantics.
+
+Approved bounded fallback: if panel placement is occluded, do NOT publish it
+over protected DNA. Publish only guarded changed scalar counts/reason to a
+reserved conventional toolbar/menu control OUTSIDE scene, explicitly opening
+the EXISTING annotation manager. No autoinspection/framing/modal open, no
+duplicate annotation store or new scientific workflow. Add App/GenomeScene
+report lifetime/slot tests and retain all original source/readOnly contracts.
+Late-ref attach measurement must be guarded and batched; avoid per-frame DOM
+reads, ref-remount loops or reading all unchanged intrinsic sizes on pan.
+Targeted source/fixture successors and native707/179 BOTHlayout proof pending.
