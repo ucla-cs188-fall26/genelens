@@ -30,7 +30,7 @@ for(const layout of ['studio','immersive'])for(const strand of ['+','-'])test(`$
   const editor=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true}),feedback=page.locator('.edit-feedback:visible');await expect(editor).toBeVisible();await expect(editor).toBeEditable();
   await editor.focus();await page.keyboard.press('Control+Home');await page.keyboard.press('Shift+ArrowRight');await page.keyboard.type('T');
   await expect.poll(()=>writes.length).toBe(1);await expect(feedback).toContainText('Saving');await expect(feedback).toContainText(strand+' display');
-  const scenePreview=page.getByText(/^Intended substitution/);
+  const scenePreview=page.locator('span[aria-live="off"]').filter({hasText:/^Intended substitution/});
   await expect(scenePreview).toBeVisible();await expect(scenePreview).toContainText('preview only; source measurements unchanged.');
   const payload=writes[0].body.payload,coordinate=strand==='+'?0:95;
   expect(payload.start).toBe(coordinate);expect(payload.end).toBe(coordinate+1);expect(payload.sequence).toBe(strand==='+'?'T':'A');
