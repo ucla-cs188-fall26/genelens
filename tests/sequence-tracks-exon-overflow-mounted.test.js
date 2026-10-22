@@ -81,3 +81,12 @@ test('two dense genes use separate HTML rows below SVG and each original inspect
   assert.equal(f.selected.length,before+1);dispatch(button,'onClick');assert.equal(f.selected.length,before+2);
  }
 }));
+
+test('same-name isoforms retain visible transcript/source identity and exact original inspection',()=>fixture(async f=>{
+ const first={...f.gene,id:'isoform-a',name:'Shared gene',details:{...f.gene.details,name:'TX-A'},provenance:{source:'Declared annotation',track:f.track.id,sourceVersion:'release-A'}},second={...f.gene,id:'isoform-b',name:'Shared gene',details:{...f.gene.details,name:'TX-B'},provenance:{source:'Declared annotation',track:f.track.id,sourceVersion:'release-B'}};
+ await f.render({data:{...f.data,tracks:[{...f.track,source:'Declared annotation',sourceVersion:'catalog-v1',features:[first,second]}]}});
+ const list=f.nodes().find(node=>node.tagName==='UL'&&node.parent?.props.className==='exon-omission-details');assert.ok(list);
+ const buttons=f.nodes().filter(node=>node.tagName==='BUTTON'&&node.parent?.parent===list);assert.equal(buttons.length,2);
+ assert.match(f.readable(),/Shared gene · TX-A · gene-source · release-A/);assert.match(f.readable(),/Shared gene · TX-B · gene-source · release-B/);assert.match(f.readable(),/Source track gene-source · Declared annotation · version catalog-v1/);assert.match(f.readable(),/101–614 \((?:source|display) interval\)/);
+ for(const [index,button]of buttons.entries()){let stopped=false;const before=f.selected.length;button.props.onClick({stopPropagation(){stopped=true;},ctrlKey:false});assert.equal(stopped,true);assert.equal(f.selected.length,before+1);assert.equal(f.selected.at(-1).record.id,index===0?first.id:second.id);assert.equal(f.selected.at(-1).record.details.name,index===0?'TX-A':'TX-B');assert.equal(f.selected.at(-1).record.provenance.sourceVersion,index===0?'release-A':'release-B');assert.deepEqual(f.selected.at(-1).options,{zoom:false});}
+}));

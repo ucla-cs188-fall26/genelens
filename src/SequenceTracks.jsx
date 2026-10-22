@@ -9,6 +9,8 @@ import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automa
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
 import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
+import {transcriptDisplayLabel,transcriptSourceIdentity} from '../shared/transcript-display.js';
+import {recordReferenceAnchor} from '../shared/record-reference-anchor.js';
 function GatedTrackRow({track,children}){
   const gate=track[AUTOMATIC_PRESENTATION_GATE],ref=useAutomaticDOMGate(gate);
   const guard=event=>{if(!automaticGateCurrent(gate)){event.stopPropagation();event.preventDefault();}};
@@ -19,12 +21,13 @@ function ExonOmissionDetails({track,items,onSelect}){
   const omitted=items.reduce((total,item)=>total+item.count-128,0);
   return <details ref={ref} className="exon-omission-details" open>
     <summary>{track.label||track.id}: {omitted} omitted in-view exon boxes across {items.length} gene{items.length===1?'':'s'}</summary>
+    <p>Source track {track.id} · {track.source||'source not supplied'} · version {declaredSourceVersion(track)??'not supplied'}</p>
     <p>Display budget only, not absent exons. Inspect an original gene for all source intervals.</p>
-    <ul style={{maxHeight:220,overflowY:'auto',overflowWrap:'anywhere'}}>{items.map(({feature,count},index)=><li key={feature.id||index}>
+    <ul style={{maxHeight:220,overflowY:'auto',overflowWrap:'anywhere'}}>{items.map(({feature,count})=>{const anchor=recordReferenceAnchor(feature);return <li key={transcriptSourceIdentity(feature)}>
       <button type="button" onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();if(automaticGateCurrent(gate))onSelect({...feature,kind:track.kind,track:track.id,url:track.url},{zoom:event.ctrlKey===true});}} onKeyDown={event=>event.stopPropagation()}>
-        {feature.name||feature.id||'Gene'}: {count} in-view exons · 128 displayed · {count-128} omitted
+        {transcriptDisplayLabel({...feature,track:feature.track||track.id})} · {anchor?`${anchor.assembly} ${anchor.contig}:${anchor.start+1}–${anchor.end} (source interval)`:`${feature.start+1}–${feature.end} (display interval)`}: {count} in-view exons · 128 displayed · {count-128} omitted
       </button>
-    </li>)}</ul>
+    </li>;})}</ul>
   </details>;
 }
 export const TRACK_COLORS = {
