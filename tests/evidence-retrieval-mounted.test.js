@@ -6,13 +6,13 @@ import {useEvidenceTracks} from '../src/useEvidenceTracks.js';
 import {EvidenceCache} from '../shared/evidence-cache.js';
 import {evidenceWireResponse} from './helpers/evidence-wire-response.js';
 
-async function transportFixture(run,locationPatch={}){
+async function transportFixture(run,locationPatch={},initial={}){
  const originals={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT,cacheSet:EvidenceCache.prototype.set};
  const timers=new Map(),requests=[],cached=[];let current,next=0;
  const intent={id:'transport',source:'UCSC',kind:'signal'};
- let props={owner:'one',state:{tracks:[],trackIntents:[intent],overlays:{}},location:{genome:'hg38',chrom:'chr1',size:1024,...locationPatch},view:{center:512,span:1024}};
+ let props={owner:'one',state:{tracks:[],trackIntents:[intent],overlays:{}},location:{genome:'hg38',chrom:'chr1',size:1024,...locationPatch},view:{center:512,span:1024},...initial};
  const canvas={width:20,height:20},root=createRoot(canvas);
- function Harness(){current=useEvidenceTracks(props.state,props.location,props.view,true,props.owner);return null;}
+ function Harness(){current=useEvidenceTracks(props.state,props.location,props.view,true,props.owner,null,props.acquisition);return null;}
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
  const fire=async delay=>{const item=[...timers].find(([,timer])=>timer.delay===delay);assert.ok(item,`timer ${delay} exists`);timers.delete(item[0]);await act(async()=>item[1].callback());};
  const respond=async(request,{status=200,body,network=false}={})=>act(async()=>{
@@ -71,6 +71,17 @@ for(const retirement of ['cancel','owner','source'])test(`mounted progressive ${
  assert.equal(f.requests[0].options.signal.aborted,true);assert.equal(cancelled,1);assert.equal(body.locked,false);assert.equal(f.cached.length,0);assert.deepEqual(f.current.tracks[0].features,[]);
  if(retirement==='cancel')assert.equal(f.current.tracks[0].status,'cancelled');
 }));
+
+test('actual mounted canonical aliases share one held reader without dropping either source intent',()=>{
+ const aliases=['alias-a','alias-b'].map(id=>({id,catalogId:'transport',sourceTrack:'transport',assembly:'hg38',source:'UCSC',kind:'signal'}));
+ return transportFixture(async f=>{
+  assert.equal(f.requests.length,1,'local presentation aliases cannot duplicate the canonical transport');
+  const streamId='aliases',authority={schema:'biolens-evidence-progress/1',streamId,source:{assembly:'hg38',source:'UCSC',hubUrl:null,catalogId:'transport',sourceTrack:'transport',sample:null,snapshotId:null},chrom:'chr1',start:0,end:1024,requestedSourceVersion:null};
+  let cancelled=0;const body=new ReadableStream({start(controller){controller.enqueue(new TextEncoder().encode(JSON.stringify({...authority,seq:0,type:'page',page:{start:0,end:1024,depth:0,features:[],returnedRows:0,truncated:false,sourceVersion:'v1',fetchedAt:'observed',rowProvenance:[]}})+'\n'));},cancel(){cancelled++;}});
+  await act(async()=>f.requests[0].resolve(new Response(body,{headers:{'content-type':'application/x-ndjson','x-biolens-evidence-stream':streamId}})));
+  assert.deepEqual(f.current.tracks.map(x=>[x.id,x.status]),[['alias-a','partial'],['alias-b','partial']]);await act(async()=>f.current.cancel('alias-a'));assert.equal(cancelled,0);assert.equal(f.current.tracks[0].status,'cancelled');assert.equal(f.current.tracks[1].status,'partial');await act(async()=>f.current.cancel('alias-b'));assert.equal(cancelled,1);assert.equal(body.locked,false);assert.deepEqual(f.props.state.trackIntents,aliases);assert.equal(f.cached.length,0);
+ },{},{state:{tracks:[],trackIntents:aliases,overlays:{}},acquisition:{actorId:'actor',sessionToken:{},catalog:[]}});
+});
 
 for(const network of [true,false])test(`mounted evidence automatically recovers ${network?'network':'HTTP503'} failure and retains observed rows`,()=>transportFixture(async f=>{
  await f.respond(f.requests[0]);assert.equal(f.current.tracks[0].status,'complete');const rows=f.current.tracks[0].features;
