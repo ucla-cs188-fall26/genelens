@@ -9,6 +9,8 @@ import {initialState,applyAction} from '../shared/model.js';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
+import {createWorkspaceMenuCommandHandlers} from '../shared/workspace-menu-commands.js';
+import {dispatchWorkspaceCommand} from '../shared/workspace-command-registry.js';
 const require=createRequire(import.meta.url);
 async function production(name){
  let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');
@@ -50,8 +52,22 @@ test('production layout arrangement dialog retains local presentation model and 
 test('App retains command destination focus/order, feature-select-before-close and local-only layout setter',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
  function expression(component,name){const scope=app.indexOf('<'+component+' '),token=name+'={',position=app.indexOf(token,scope);assert.ok(scope>=0&&position>scope);let depth=1,quote=null,index=position+token.length;for(;index<app.length;index++){const char=app[index];if(quote){if(char==='\\'){index++;continue;}if(char===quote)quote=null;continue;}if(['"',"'",'`'].includes(char)){quote=char;continue;}if(char==='{')depth++;if(char==='}'&&!--depth)break;}return app.slice(position+token.length,index);}
- const calls=[],environment={setModal:value=>calls.push(['modal',value]),openTutorial:()=>calls.push(['tutorial']),requestLayout:name=>calls.push(['layout',name]),setDockOpen:value=>calls.push(['dock',value]),document:{querySelector:selector=>{calls.push(['selector',selector]);return {focus:()=>calls.push(['focus'])};}}},command=name=>Function(...Object.keys(environment),'return ('+expression('CommandPaletteDialog',name)+');')(...Object.values(environment));
- command('onTutorial')();assert.deepEqual(calls,[['modal',null],['tutorial']]);calls.length=0;command('onLayout')('immersive');assert.deepEqual(calls,[['layout','immersive'],['modal',null]]);calls.length=0;command('onSearch')();assert.deepEqual(calls,[['modal',null],['selector','[aria-label="Search genome"]'],['focus']]);calls.length=0;command('onBrowser')();assert.deepEqual(calls,[['dock',true],['modal',null]]);calls.length=0;command('onAnnotations')();assert.deepEqual(calls,[['modal','annotations']]);calls.length=0;
+ const ast=require('@babel/parser').parse(app,{sourceType:'module',plugins:['jsx']}),declarations=new Map(),assignments=[];
+ function visit(node){if(!node||typeof node!=='object')return;if(node.type==='VariableDeclarator'&&node.id?.name)declarations.set(node.id.name,node);if(node.type==='CallExpression'&&node.callee?.object?.name==='Object'&&node.callee?.property?.name==='assign'&&node.arguments[0]?.name==='commandHandlers')assignments.push(node);for(const value of Object.values(node))if(value&&typeof value==='object')Array.isArray(value)?value.forEach(visit):visit(value);}visit(ast);
+ const calls=[],frames=[];let current=true;
+ const environment={setModal:value=>calls.push(['modal',value]),openTutorial:()=>calls.push(['tutorial']),requestLayout:name=>calls.push(['layout',name]),setDockOpen:value=>calls.push(['dock',value]),requestAnimationFrame:callback=>frames.push(callback),isCommandOwnerCurrent:()=>current,document:{querySelector:selector=>{calls.push(['selector',selector]);return {focus:()=>calls.push(['focus'])};}}};
+ const fallback=new Proxy(environment,{has:()=>true,get:(target,key)=>key===Symbol.unscopables?undefined:key in target?target[key]:()=>{}}),evaluate=node=>Function('environment',`with(environment){return (${app.slice(node.start,node.end)});}`)(fallback);
+ const commandHandlers=createWorkspaceMenuCommandHandlers(evaluate(declarations.get('menuCallbacks').init));
+ assert.equal(assignments.length,1);Object.assign(commandHandlers,evaluate(assignments[0].arguments[1]));
+ const options=declarations.get('workspaceCommands').init.arguments[0],wrapper=options.properties.find(node=>node.key.name==='handlers').value;
+ const handlers=Function('commandHandlers','modal','setModal',`return (${app.slice(wrapper.start,wrapper.end)});`)(commandHandlers,'commands',environment.setModal),context={ownerToken:{},canEdit:true};
+ const command=id=>{const result=dispatchWorkspaceCommand(id,{expectedOwner:context.ownerToken,readContext:()=>context,readHandlers:()=>handlers});assert.equal(result.executed,true,id);};
+ command('help.tutorial');assert.deepEqual(calls,[['modal',null],['tutorial']]);calls.length=0;
+ command('layout.immersive');assert.deepEqual(calls,[['modal',null],['layout','immersive']]);calls.length=0;
+ command('view.search');assert.deepEqual(calls,[['modal',null]],'close palette before delayed destination focus');frames.shift()();assert.deepEqual(calls,[['modal',null],['selector','[aria-label="Search genome"]'],['focus']]);calls.length=0;
+ command('view.search');current=false;frames.shift()();assert.deepEqual(calls,[['modal',null]],'retired owner cannot take delayed focus');current=true;calls.length=0;
+ command('view.dock');assert.deepEqual(calls,[['modal',null],['dock',true]]);calls.length=0;
+ command('annotations.open');assert.deepEqual(calls,[['modal',null],['modal','annotations']]);calls.length=0;
  const selected={id:'feature'},state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'A',start:0,sequence:'ACGT'}}),work={id:'A',state,revision:0,events:[]},workRef={current:work};
  const evidenceRecordCommands=createEvidenceRecordCommands({work,user:{id:'u'},historyIndex:null,documentState:state,displayState:state,workRef,statusIdentity:{current:{userId:'u'}},loadGeneration:{current:0},readCommittedHistory:()=>null,readSceneCardContext:()=>({}),isCurrentInteraction:()=>true,selectFeature:feature=>{calls.push(['select',feature]);return true;}});
  const select=Function('evidenceRecordCommands','setModal','return ('+expression('FeatureListDialog','onSelect')+');')(evidenceRecordCommands,value=>calls.push(['modal',value]));select(selected);assert.deepEqual(calls,[['select',selected],['modal',null]]);calls.length=0;workRef.current={...work,id:'B'};select(selected);assert.deepEqual(calls,[],'a retired selection cannot close another owner modal');
