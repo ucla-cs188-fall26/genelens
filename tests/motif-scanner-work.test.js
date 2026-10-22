@@ -29,6 +29,10 @@ test('newer completion and explicit current-scope retirement reject stale contin
  const scanner=module.createMotifScanner(),oracle=createOriginalMotifScanner();assert.equal(typeof scanner.scanWork,'function');const old=scanner.scanWork('ACGT'.repeat(50),options,{workQuantum:7});until(old,'score');assert.deepEqual(scanner.scan('TTACGT',options),oracle.scan('TTACGT',options));assert.throws(()=>old.next(),{name:'AbortError'});assert.deepEqual(scanner.scan('TTTCGT',options),oracle.scan('TTTCGT',options));
  let current=true;const held=scanner.scanWork('N'.repeat(80),options,{workQuantum:7,isCurrent:()=>current});until(held,'score');current=false;assert.throws(()=>held.next(),{name:'AbortError'});assert.deepEqual(scanner.scan('TTTCGT',options),oracle.scan('TTTCGT',options));
 });
+
+test('invocation captures generation before first next and obsolete unstarted work cannot replace current cache',()=>{
+ const scanner=module.createMotifScanner(),oracle=createOriginalMotifScanner();assert.equal(typeof scanner.scanWork,'function');const old=scanner.scanWork('ACGT'.repeat(50),options,{workQuantum:7});assert.deepEqual(scanner.scan('TTACGT',options),oracle.scan('TTACGT',options));assert.throws(()=>old.next(),{name:'AbortError'});assert.deepEqual(scanner.scan('TTTCGT',options),oracle.scan('TTTCGT',options));
+});
 test('work API preserves original invalid-input errors and has no invalid-quantum scientific fallback',()=>{
  const scanner=module.createMotifScanner();assert.equal(typeof scanner.scanWork,'function');for(const workQuantum of [0,-1,1.5,2049])assert.throws(()=>drain(scanner.scanWork('ACGT',options,{workQuantum})),/quantum|work/i);
  for(const [sequence,config]of [['invalid!',options],['ACGT',{...options,cap:0}],['ACGT',{...options,background:{A:0,C:0,G:0,T:1}}]]){let expected;try{createOriginalMotifScanner().scan(sequence,config);}catch(error){expected=error;}assert.ok(expected);assert.throws(()=>drain(scanner.scanWork(sequence,config,{workQuantum:7})),{name:expected.name,message:expected.message});}
