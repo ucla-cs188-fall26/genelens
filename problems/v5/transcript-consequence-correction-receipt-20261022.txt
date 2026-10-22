@@ -1,0 +1,35 @@
+V5 F08 / AUTO04 transcript consequence correction
+
+Baseline 5ab2d1c (test-only, actual shared producer)
+node --test tests/v5-transcript-consequences.test.js
+Author-run focused Node, explicitly authorized: 3 passed / 8 failed,
+171.7074 ms, exit 1. Four strand/construct-edge cases omitted the inserted
+base from the pinned complete CDS. Four in-frame indel cases produced the
+correct protein but incorrectly labelled the same retained source stop codon
+lost and gained. Missing flanks, ambiguity, real outer-edge exclusions and
+compensating source-phase controls passed.
+
+Production checkpoints 649e8e3 + 3f4fcc4
+Construct-edge insertions may borrow only the immediately adjacent original
+source position from pinned flanks, while still remaining inside the same
+coding segment. Actual exon boundaries are not bridged. Deleted terminal
+neighbors and entirely missing membership authority remain unresolved.
+Exact retained source-position triplets anchor codons across in-frame indels.
+Inter-anchor differences are reported in codon order, not protein homology;
+baseline/current residue indices and alignment basis are additive fields.
+Duplicate, missing or nonmonotone retained source authority cannot produce a
+resolved codon comparison. Genuine source-codon stop gains/losses remain.
+Existing source-phase disruption logic and separate GTF-stop handling remain.
+
+Focused successor (before reviewed mounted source-pin update)
+node --test tests/v5-transcript-consequences.test.js tests/transcript-frame-disruptions.test.js tests/transcript-model.test.js tests/variant-consequences.test.js tests/compact-vcf-consequences.test.js tests/automatic-analysis.test.js tests/transcript-primers.test.js tests/transcript-reference.test.js
+Actual 69 passed / 0 failed, 181.6869 ms, exit 0 on 3f4fcc4 source.
+Earlier expanded run included working-transcript-disclosure-mounted.test.js:
+69 passed / 1 setup failure due solely to its old producer source pin; its six
+mounted cases did not load. Pin update requires explicit source review.
+
+Scope
+No App, scientific serializer, variant consumer, source dataset, transport,
+server, deadline, cap or workload edits. These are synthetic deterministic
+producer/consumer controls, not biological validation. No full suite, build,
+browser or strict-latency claim. V4 unresolved gates remain unresolved.
