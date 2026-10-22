@@ -38,7 +38,7 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
             <button onClick={onToggleTheme}>{theme === "light" ? "Dark" : "Light"} theme</button>
             <button onClick={onToggleMotion}>{reducedMotion ? "Allow" : "Reduce"} motion</button>
             <button onClick={onConventional}>Conventional preset</button>
-            <button onClick={onImmersive}>Reset immersive layout</button>
+            <button onClick={onImmersive}>Reset this Immersive arrangement</button>
             <button onClick={onFeatures}>Accessible feature list</button>
           </StudioMenu>
           <StudioMenu label="Tools">

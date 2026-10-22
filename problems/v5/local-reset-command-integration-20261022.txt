@@ -1,0 +1,31 @@
+V5 local arrangement reset / command fixture integration
+2026-10-22
+
+Integrated reviewed author cd13df8 as root 3f8126c. Root read the complete
+hook, candidate hook diff, and actual mounted reset fixture before integration.
+App now routes onImmersive through resetArrangement('immersive') and the
+existing committed workspace command admission. It does not change the
+selected layout, camera, source, scientific state, or the other arrangement.
+Gesture/composition/pending-layout rejection is surfaced as a notice; a stale
+session return is explicit. The menu label matches the command registry.
+Storage failure remains a local in-memory reset with existing storage warning.
+
+Root actual checks:
+node --test tests/local-layout-reset-mounted.test.js
+ tests/workspace-command-app-wiring.test.js tests/workspace-menu-commands.test.js
+ tests/workspace-utility-dialog-boundaries.test.js
+ tests/workspace-topbar-boundaries.test.js
+20 PASS / 0 FAIL / 383.3492 ms. An initial run had 18 PASS / 1 FAIL because
+the source-callback test's generic spy returned a positive push count; corrected
+that expectation and added explicit success/false/throw callback controls.
+
+Utility-dialog checks now evaluate actual App menuCallbacks, registry dispatch,
+and the actual palette wrapper instead of removed legacy JSX callback props.
+They preserve feature-select-before-close and local layout setter assertions,
+verify modal-close-before-new-destination ordering, and exercise delayed search
+focus with both current and retired owners. That adaptation independently
+passed 6 checks / 384.9551 ms before reset wiring.
+
+This is focused Node/source/mounted evidence, not native focus, complete
+layout parity, full-unit green, browser, performance, or human acceptance.
+The full v5 objective and all unverified acceptance gates remain open.

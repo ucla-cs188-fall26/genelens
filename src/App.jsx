@@ -276,7 +276,7 @@ export default function App() {
   const [actionStatus] = useState(()=>createActionStatus(()=>statusIdentity.current));
   const setRecoveryCount=actionStatus.setRecovery, setPendingActions=actionStatus.setPending;
   const contextGesture = useRef(null);
-  const {layout,presentation,requestLayout:changeLayout,setPresentation,setPresentationForLayout,runLocalPresentation,pending:pendingLayout,storageError:layoutError} = useLayoutPreferences(user,work?.state.view);
+  const {layout,presentation,requestLayout:changeLayout,setPresentation,setPresentationForLayout,runLocalPresentation,resetArrangement,pending:pendingLayout,storageError:layoutError} = useLayoutPreferences(user,work?.state.view);
   const windowArrangement=useMemo(()=>({layout,presentation,setPresentationForLayout,modal}),[layout,presentation,setPresentationForLayout,modal]);
   const followingRef=useRef(null);followingRef.current=following;
   const {editorOpen:editorDockOpen,tracksVisible,containerOpen:dockOpen}=dockVisibility(presentation,{graphicsLost,keepDraftDock});
@@ -740,8 +740,7 @@ export default function App() {
     onToggleProperties:()=>setPropertiesOpen(open=>!open),onToggleDock:()=>setDockOpen(open=>!open),onToggleCollection:()=>setMenuOpen(open=>!open),
     onReverseComplement:()=>{const strand=activeStrand==='+'?'-':'+';if(historyIndex!==null)setReplayView({...shownView,strand});else updateView({strand});},onToggleTheme:()=>setPresentation({theme:shownView.theme==='light'?'dark':'light'}),onToggleMotion:()=>setPresentation({reducedMotion:!shownView.reducedMotion}),
     onConventional:()=>{setDockOpen(true);setPresentation({tracksOpen:true});},
-    // The legacy reset wrote a shared view.layout event. Leave it unavailable
-    // until the named local arrangement reset API is connected.
+    onImmersive:()=>{try{if(!resetArrangement('immersive'))setNotice('The local arrangement could not be reset in this session.');}catch(error){setNotice(error.message);}},
     onFeatures:()=>setModal('features'),onToggleAutomatic:()=>setAutomationOpen(value=>!value),onSelect:()=>setInteractionMode('select'),onChooseTool:chooseTool,
     onAnnotations:()=>setModal('annotations'),onTutorial:openTutorial,onHints:()=>{setHintOpen(true);setModal('workspace-hints');},
   };
@@ -752,7 +751,7 @@ export default function App() {
   for(const [id]of researchProjects)commandHandlers[`research.${id}`]=()=>{setCommandResearchKind(id);activatePanel('research');};
   Object.assign(commandHandlers,{'tracks.open':()=>setModal('tracks'),'view.dock':()=>setDockOpen(true),'view.search':()=>requestAnimationFrame(()=>{if(isCommandOwnerCurrent())document.querySelector('[aria-label="Search genome"]')?.focus();}),'share.open':()=>share(),'account.open':()=>{setAuthMode(user?.guest?'register':'login');setModal('auth');}});
   const workspaceCommands=useWorkspaceCommands({actorId:commandActor,workspaceId:commandWorkspace,historyIndex,sessionToken:authIdentity.current,verified:authPhase==='verified',
-    context:{canEdit:!readOnlyProject&&historyIndex===null&&!navigationPreview&&!busy,readOnly:readOnlyProject,replaying:historyIndex!==null,commandState:{'layout.reset-immersive':{enabled:false,reason:'The local-only arrangement reset is not connected yet.'},'share.open':{enabled:work?.owner===commandActor,reason:'Only the workspace owner can manage invitation links.'}}},
+    context:{canEdit:!readOnlyProject&&historyIndex===null&&!navigationPreview&&!busy,readOnly:readOnlyProject,replaying:historyIndex!==null,commandState:{'share.open':{enabled:work?.owner===commandActor,reason:'Only the workspace owner can manage invitation links.'}}},
     handlers:Object.fromEntries(Object.entries(commandHandlers).map(([id,handler])=>[id,metadata=>{if(modal==='commands')setModal(null);return handler(metadata);}])),
     isCurrent:isCommandOwnerCurrent,
     onUnavailable:setNotice});

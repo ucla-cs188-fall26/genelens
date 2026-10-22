@@ -23,5 +23,13 @@ test('actual menu callback object preserves exact shared destinations and conven
  menu.onUndo(false);invoke('edit.redo');assert.deepEqual(calls,[['undo',false],['undo',true]]);calls.length=0;
  menu.onActivatePanel('analysis');invoke('protein.open');assert.deepEqual(calls,[['activatePanel','analysis'],['activatePanel','alphafold']]);calls.length=0;
  menu.onConventional();assert.deepEqual(calls,[['setDockOpen',true],['setPresentation',{tracksOpen:true}]]);
- assert.equal(handlers['layout.reset-immersive'],undefined,'old shared-view reset is not silently retained');
+ calls.length=0;menu.onImmersive();assert.deepEqual(calls,[['resetArrangement','immersive']],'reset routes only to the named local API, never a shared view event');
+});
+
+test('actual local reset callback reports blocked and stale-session outcomes without switching layouts',()=>{
+ const property=declarations.get('menuCallbacks').init.properties.find(node=>node.key.name==='onImmersive');assert.ok(property);
+ for(const outcome of [true,false,new Error('Finish the active gesture')]){
+  const calls=[],reset=Function('resetArrangement','setNotice',`return (${source.slice(property.value.start,property.value.end)});`)(name=>{calls.push(['reset',name]);if(outcome instanceof Error)throw outcome;return outcome;},message=>calls.push(['notice',message]));
+  reset();assert.deepEqual(calls,outcome===true?[['reset','immersive']]:[['reset','immersive'],['notice',outcome===false?'The local arrangement could not be reset in this session.':outcome.message]]);
+ }
 });
