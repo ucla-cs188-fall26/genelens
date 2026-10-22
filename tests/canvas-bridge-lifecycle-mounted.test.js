@@ -16,7 +16,9 @@ import {dockVisibility} from '../shared/layout-preferences.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
 const sceneURL=new URL('../src/GenomeScene.jsx',import.meta.url),appURL=new URL('../src/App.jsx',import.meta.url);
 const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appURL,'utf8');
-for(const [source,pin]of[[sceneSource,'c66d3ee24aa031c9387bc1002a2494240bb7b312'],[appSource,'3b10d6c43b960cf1337e1282ab91c1b587d637b3'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+// Root reviewed only exact canvas registration lifetime/committed callback
+// changes; App callbacks, child renderers, source and dock policy stay pinned.
+for(const [source,pin]of[[sceneSource,'0c176df19948926cc0642c5b5925d8915989e89e'],[appSource,'3b10d6c43b960cf1337e1282ab91c1b587d637b3'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
@@ -34,7 +36,7 @@ class CanvasTarget extends EventTarget{
 }
 
 async function mounted(run,{strict=false,pending=false}={}){
- const globalKey='__canvasBridge'+(++serial),host=createMountedNativeHost(),canvases=[],notifications=[],priorWindow=globalThis.window,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT;
+ const globalKey='__canvasBridge'+(++serial),host=createMountedNativeHost(),canvases=[],notifications=[],lostOwners=[],priorWindow=globalThis.window,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT;
  const windowTarget=new EventTarget();windowTarget.navigator=globalThis.navigator??Object.freeze({userAgent:'Node controlled canvas bridge fixture'});windowTarget.addEventListener('biolens-renderer-failed',()=>notifications.push('failed'));globalThis.window=windowTarget;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  let root,current,props={shown:true,sceneKey:'A',workspaceId:'A'},created=0,registrationVersion=0;
  const state=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'SIMULATED-canvas-lifecycle',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}}),before=structuredClone(state),presentation=Object.freeze({dockOpen:false,tracksOpen:false});
@@ -62,14 +64,17 @@ async function mounted(run,{strict=false,pending=false}={}){
   const {code}=await transform(`const native=globalThis[${JSON.stringify(globalKey)}].native;`+source,{loader:'jsx',format:'esm',jsxFactory:'native'}),{default:GenomeScene}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
   function Bridge(){
    const [graphicsLost,setGraphicsLost]=useState(false),[keepDraftDock,setKeepDraftDock]=useState(false),work={id:props.workspaceId,state},localDraft=pending?{owner:work.id,sequence:'T'+state.sequence.slice(1)}:null;
-   const callbacks=Function('setGraphicsLost','setKeepDraftDock','activeDockDraft','localDraft','work','window',`return {lost:${lostExpression},restored:${restoredExpression}};`)(setGraphicsLost,setKeepDraftDock,()=>false,localDraft,work,windowTarget);
+   // Delegate the real setter; tag only which committed App callback closure
+   // delivered it. No registration/source method or setter output is replaced.
+   const publishLost=value=>{lostOwners.push(work.id);return setGraphicsLost(value);};
+   const callbacks=Function('setGraphicsLost','setKeepDraftDock','activeDockDraft','localDraft','work','window',`return {lost:${lostExpression},restored:${restoredExpression}};`)(publishLost,setKeepDraftDock,()=>false,localDraft,work,windowTarget);
    current={graphicsLost,keepDraftDock,dock:dockVisibility(presentation,{graphicsLost,keepDraftDock})};
    return props.shown?React.createElement(GenomeScene,{key:props.sceneKey,state,view:{...state.view,center:48,span:72},data:{start:0,sequence:state.sequence,tracks:[]},workspaceId:work.id,userId:'actor',isLive:true,historyIndex:null,onContextLost:callbacks.lost,onContextRestored:callbacks.restored,annotationDocument:state,peers:[],strand:'+'}):null;
   }
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(strict?React.createElement(React.StrictMode,null,React.createElement(Bridge)):React.createElement(Bridge)));};await render({});
   const nodes=()=>host.snapshot().children,text=node=>node.children.join(''),button=name=>nodes().find(node=>node.type==='button'&&text(node)===name),loading=()=>nodes().some(node=>node.props.role==='status'&&text(node).includes('Loading interactive 3D view'));
-  await run({render,reregister:async()=>{registrationVersion++;await render({});},canvases,notifications,nodes,button,loading,get current(){return current;},get created(){return created;},presentation,state});assert.deepEqual(state,before,'Graphics lifecycle cannot mutate working DNA/source');assert.deepEqual(presentation,{dockOpen:false,tracksOpen:false});
+  await run({render,reregister:async()=>{registrationVersion++;await render({});},canvases,notifications,lostOwners,nodes,button,loading,get current(){return current;},get created(){return created;},presentation,state});assert.deepEqual(state,before,'Graphics lifecycle cannot mutate working DNA/source');assert.deepEqual(presentation,{dockOpen:false,tracksOpen:false});
  }finally{if(root)await act(async()=>root.unmount());delete globalThis[globalKey];if(priorWindow===undefined)delete globalThis.window;else globalThis.window=priorWindow;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}
 }
 
@@ -98,3 +103,9 @@ test('controlled Canvas layout re-registration in a StrictMode wrapper retires t
  await act(async()=>oldLoss(new Event('webglcontextlost',{cancelable:true})));assert.equal(f.notifications.length,0,'Earlier same-canvas registration has no authority');
  await act(async()=>canvas.fire('biolens-interaction-ready'));assert.equal(f.loading(),false);await act(async()=>canvas.fire('webglcontextlost'));assert.equal(f.notifications.length,1);assert.equal(f.current.graphicsLost,true);
 },{strict:true}));
+
+test('unchanged current canvas delivers loss through latest committed App callback without listener churn',()=>mounted(async f=>{
+ const canvas=f.canvases[0],created=f.created;await act(async()=>canvas.fire('biolens-interaction-ready'));await f.render({workspaceId:'B'});
+ assert.equal(f.canvases.length,1);assert.equal(f.created,created);assert.equal(canvas.callbacks('webglcontextlost').length,1,'Callback-only update cannot re-register canvas listeners');assert.equal(f.loading(),false);
+ await act(async()=>canvas.fire('webglcontextlost'));assert.deepEqual(f.lostOwners,['B']);assert.equal(f.notifications.length,1);assert.equal(f.current.graphicsLost,true);assert.equal(f.current.dock.editorOpen,true);
+}));

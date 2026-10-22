@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState, useLayoutEffect, useCallback, useEffect } from "react";
+import React, { useMemo, useRef, useState, useLayoutEffect, useInsertionEffect, useCallback, useEffect } from "react";
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automatic-scene-gate.js';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
@@ -92,6 +92,43 @@ export default function GenomeScene(props) {
   const [renderTier,setRenderTier]=useState('full');
   const [lost, setLost] = useState(false);
   const [interactiveReady,setInteractiveReady]=useState(false);
+  const canvasRegistration=useRef(null),canvasLifetime=useRef(null),canvasCallbacks=useRef(null);
+  const retireCanvasRegistration=useCallback(registration=>{
+    if(!registration)return;
+    registration.active=false;
+    registration.canvas.removeEventListener('biolens-interaction-ready',registration.ready);
+    registration.canvas.removeEventListener('webglcontextlost',registration.lost);
+    if(canvasRegistration.current===registration)canvasRegistration.current=null;
+  },[]);
+  // Ref-only commit authority precedes descendant layout cleanup/disposal.
+  // A lost branch and an unmounted scene both retire their exact canvas; an
+  // earlier cleanup can never revoke a later retry registration or ABA mount.
+  useInsertionEffect(()=>{
+    const lifetime={active:!lost};canvasLifetime.current=lifetime;
+    return()=>{
+      lifetime.active=false;
+      if(canvasRegistration.current?.lifetime===lifetime)retireCanvasRegistration(canvasRegistration.current);
+      if(canvasLifetime.current===lifetime)canvasLifetime.current=null;
+    };
+  },[lost,retireCanvasRegistration]);
+  useInsertionEffect(()=>{canvasCallbacks.current={onContextLost:props.onContextLost};});
+  const onCanvasCreated=useCallback(({gl})=>{
+    const lifetime=canvasLifetime.current;
+    if(!lifetime?.active)return;
+    retireCanvasRegistration(canvasRegistration.current);
+    const registration={canvas:gl.domElement,lifetime,active:true,ready:null,lost:null};
+    const owns=()=>registration.active&&lifetime.active&&canvasLifetime.current===lifetime&&canvasRegistration.current===registration;
+    registration.ready=()=>{if(owns())setInteractiveReady(true);};
+    registration.lost=event=>{
+      if(!owns())return;
+      event.preventDefault();retireCanvasRegistration(registration);
+      setInteractiveReady(false);setLost(true);canvasCallbacks.current?.onContextLost?.();
+    };
+    canvasRegistration.current=registration;
+    registration.canvas.addEventListener('biolens-interaction-ready',registration.ready,{once:true});
+    registration.canvas.addEventListener('webglcontextlost',registration.lost,{once:true});
+    setInteractiveReady(registration.canvas.dataset.interactionReady==='true');
+  },[retireCanvasRegistration]);
   const [record,setRecord]=useState(null);
   const [candidates,setCandidates]=useState([]);
   const [comparisons,setComparisons]=useState(()=>props.view.pinnedCards||[]);
@@ -186,11 +223,7 @@ export default function GenomeScene(props) {
       camera={{ position: [0, 2, 21], fov: 36 }}
       dpr={[1, presentationBudgets[renderTier].dpr]}
       gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-      onCreated={({ gl }) => {
-        gl.domElement.addEventListener("biolens-interaction-ready",()=>setInteractiveReady(true),{once:true});
-        if(gl.domElement.dataset.interactionReady==="true")setInteractiveReady(true);
-        gl.domElement.addEventListener("webglcontextlost", event => {event.preventDefault();setInteractiveReady(false);setLost(true);props.onContextLost?.();},{once:true});
-      }}
+      onCreated={onCanvasCreated}
     >
       <RenderLoadGovernor onTier={setRenderTier}/>
       <color attach="background" args={[props.view.theme==="light"?"#e8edf3":"#252a30"]}/>

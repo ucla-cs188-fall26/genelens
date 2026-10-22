@@ -48,3 +48,21 @@ The next test-only checkpoint replaces that unproved prerequisite with explicit
 controlled Canvas layout re-registration. It still uses the actual onCreated
 path; this does not claim the renderer/browser naturally re-registers or that
 the mounted custom renderer reproduces browser StrictMode effect semantics.
+
+Root ddf27 explicit re-registration baseline:1PASS3FAIL1507.371ms. Positive
+control passed; retirement and stale loss failed again; explicit same-canvas
+re-registration now reached the intended duplicate-listener2vs1 assertion.
+Retained audits/canvas-reregistration-baseline-
+ec60f1be4ee94be4b9cd08f22e8bca63/test.log. No unchanged rerun here.
+
+Production successor is scoped to GenomeScene exact registrations. A ref-only
+insertion-effect lifetime retires matching listeners before descendant teardown
+and on lost-branch replacement. Each ready/lost callback requires exact active
+registration/lifetime identity. Legitimate loss retires before outward state/
+App notification; onCreated is stable and uses latest committed App delivery.
+No render-time callback, insertion-effect state publication, frame scheduling,
+GL/vendor changes, scientific policy or saved arrangement changes are added.
+Root source-reviewed blob0c176df19948926cc0642c5b5925d8915989e89e before the
+exact test pin update. Original four behavioral assertions remain; added fifth
+case delegates actual App setter and proves callback-only owner change uses
+current delivery without re-registering the unchanged canvas. Author UNRUN.
