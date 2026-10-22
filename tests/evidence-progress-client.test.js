@@ -21,7 +21,7 @@ test('only physical fetch/body read failures carry transport retry classificatio
  let step=0;await fixture(async()=>({ok:true,headers:response('').headers,body:{getReader:()=>({read:async()=>{if(step++===0)return {value:bytes(page),done:false};throw TypeError('native read failed');},cancel:async()=>{},releaseLock(){}})}}),async acquire=>{let roots=0;await assert.rejects(acquire({onRoot:()=>roots++}),error=>error.transportFailure===true);assert.equal(roots,1);});
 });
 
-test('pinned root mismatch never publishes or launders through incomplete fallback',()=>fixture(async()=>response(bytes({...page,requestedSourceVersion:'v1',page:{...page.page,sourceVersion:'v2'}})),async acquire=>{
+test('pinned root mismatch never publishes or launders through incomplete fallback',()=>fixture(async()=>response(bytes({...page,page:{...page.page,sourceVersion:'v2'}})),async acquire=>{
  let roots=0;await assert.rejects(acquire({intent:{...intent,sourceVersion:'v1'},onRoot:()=>roots++}),error=>error.transportFailure!==true);assert.equal(roots,0);
 }));
 
@@ -30,4 +30,4 @@ test('held stream retirement cancels actual reader and does not publish terminal
  await fixture(async()=>response(body),async acquire=>{const controller=new AbortController(),pending=acquire({signal:controller.signal,isCurrent:()=>current,onRoot:()=>roots++});for(let i=0;i<40&&!roots;i++)await Promise.resolve();assert.equal(roots,1);current=false;controller.abort();await assert.rejects(pending,{name:'AbortError'});assert.equal(cancelled,1);assert.equal(body.locked,false);});
 });
 
-test('valid clean EOF terminal preserves exact empty result',()=>fixture(async()=>response(new ReadableStream({start(controller){controller.enqueue(bytes(page));controller.enqueue(bytes(terminal));controller.close();}})),async acquire=>{const result=await acquire({});assert.equal(result.status,'empty');assert.equal(result.completeness.complete,true);assert.deepEqual(result.retrievals,terminal.snapshot.retrievals);}));
+test('valid clean EOF terminal preserves exact empty result and independently verified caller pin',()=>fixture(async()=>response(new ReadableStream({start(controller){controller.enqueue(bytes(page));controller.enqueue(bytes(terminal));controller.close();}})),async acquire=>{const result=await acquire({intent:{...intent,sourceVersion:'v1'}});assert.equal(result.status,'empty');assert.equal(result.completeness.complete,true);assert.deepEqual(result.retrievals,terminal.snapshot.retrievals);}));

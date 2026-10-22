@@ -11,7 +11,9 @@ export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,i
  const source=evidenceSourceIdentity({...intent,assembly});
  if(!source)throw Error('Evidence source authority is unavailable.');
  const requestedSourceVersion=intent.sourceVersion&&intent.sourceVersion!=='not supplied'?intent.sourceVersion:null;
- const expected={source,chrom,start:tile.start,end:tile.end,requestedSourceVersion};
+ // Current server declares no provider-side snapshot pin; enforce the caller's
+ // requested version independently on every admitted observation and terminal.
+ const expected={source,chrom,start:tile.start,end:tile.end,requestedSourceVersion:null};
  let response;
  try{response=await fetch('/api/track?'+new URLSearchParams({genome:assembly,chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{}),delivery:'progressive'}),{signal});}
  catch(error){if(error&&typeof error==='object'&&error.name!=='AbortError')error.transportFailure=true;throw error;}
