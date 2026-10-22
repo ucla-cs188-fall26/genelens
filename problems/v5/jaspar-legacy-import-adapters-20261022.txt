@@ -1,0 +1,19 @@
+Legacy JASPAR fixture imports — 2026-10-22
+
+Isolated base5b0e79f. Original two-file run0PASS6FAIL329.2318ms: all bootstrap
+assertions expected the old exact two-export import, before product oracles.
+TESTONLY adapter admits the actual additive verifiedJasparCatalog export.
+The memo fixture keeps its original deferred transport/synthetic count catalog,
+but imports the REAL verification predicate; synthetic records cannot become
+verified profile destinations. Recovery fixture binds all three REAL exports
+from its existing cold actual-loader body, preserving gzip/SHA/count validation.
+Actual context/profile helpers resolve normally; no fake context or hook stubs.
+Every original behavioral assertion remains, including filtering memoization,
+page/query/selection, latest callback merge, unknown counts, same-source retry,
+ABA/unmount, and checksum refusal. No product or scientific changes.
+
+Successor exact two-file command:
+node --test tests/jaspar-collection-component.test.js tests/jaspar-recovery-mounted.test.js
+6PASS0FAIL481.4113ms, Node0, skip/cancel0. Subsequent source-only assertion makes
+the exact replaced loader-import absence explicit; no behavior changes.
+This is controlled React/source evidence, not full-suite or native acceptance.

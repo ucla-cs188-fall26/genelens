@@ -18,9 +18,14 @@ assert.equal(importRef?.length,1);
 assert.match(analysis,/<JasparCollection value=\{settings.profileIds\} onChange=\{changeProfiles\}/);
 // Real React memo/hooks and the exact production functional callback; library
 // transport is controlled. Intrinsic JSX is captured, not rendered into a DOM.
-source=source.replace("import {JASPAR_LIBRARY,loadJasparVertebrates} from '../shared/jaspar-library.js';",
-  'const JASPAR_LIBRARY={count:1019,source:"https://example.invalid/fixture"};const loadJasparVertebrates=()=>globalThis.__jasparFixture.promise;');
-assert.ok(!source.includes("from '../shared/jaspar-library.js'"));
+const libraryImport="import {JASPAR_LIBRARY,loadJasparVertebrates,verifiedJasparCatalog} from '../shared/jaspar-library.js';";
+assert.ok(source.includes(libraryImport));
+source=source.replace(libraryImport,
+  'import {verifiedJasparCatalog} from "../shared/jaspar-library.js";const JASPAR_LIBRARY={count:1019,source:"https://example.invalid/fixture"};const loadJasparVertebrates=()=>globalThis.__jasparFixture.promise;');
+assert.ok(!source.includes(libraryImport),'only the exact original loader import is replaced');
+// Only the original deferred transport/count fixture is controlled. The new
+// verification predicate and actual context/profile helpers remain real; this
+// synthetic catalog cannot impersonate a verified exact-row destination.
 source=source.replace(/from\s+(['"])([^'"]+)\1/g,(_,quote,specifier)=>`from ${quote}${specifier.startsWith('.')?new URL(specifier,sourceURL).href:pathToFileURL(require.resolve(specifier)).href}${quote}`);
 source+=`
 export function Parent(props){
