@@ -1,0 +1,32 @@
+Overflow control style separation -- root checkpoint, 22 October 2026
+
+The retained ded5c10 native transcript baseline is NOT a pass. Both cases
+completed original source, ordinary/Ctrl inspection, pose and immutability
+guards before failing the new final header overlap assertion. The observed
+intersection is 0.25148010253908px high, not severe text occlusion evidence.
+Report SHA256 cf67600f3eb777b6187dfe1264bca3b65a6e780e2cdc60c1c19ffe40158ef063.
+Final integrity audit (functional false):
+D:/BioLens-Verification-Archive/audits/transcript-baseline-final-audit-38b51b00f1ee4dc6abfaeb25a818de17/audit.json
+
+Separate source-backed defect: OverflowChoice used scene-user, whose peer badge
+defaults are 9px and #0b251a. Native attachments independently record that font
+and foreground on both part qualifiers with transparent backgrounds.
+
+Test-only commit 0cae5be compiles the actual chooser to React SSR. Initial run
+had three failures, including an incorrect attribute-order assumption in the
+pagination positive control. Correcting that test assumption (not production)
+produced 1 PASS / 2 FAIL, 134.4437ms:
+D:/BioLens-Verification-Archive/audits/overflow-style-corrected-baseline-a44b8d9bd42c4a38adaea75e032dbc8c/test.log
+
+Production changes ONLY the chooser class and dedicated control styling:
+12px qualifier, opaque light foreground/dark background, wrapping and bounded
+select width. No record, source, callback, pagination or camera changes.
+Focused repaired result: 3 PASS / 0 FAIL, 128.6769ms:
+D:/BioLens-Verification-Archive/audits/overflow-style-fixed-be2dbc29d12944399ff58e2476a8803b/test.log
+Both executions used fresh D TEMP/TMP restored in finally. Node exit codes were
+recorded explicitly (PowerShell wrapper exit is not the Node result).
+
+These are SSR and CSS source contracts, NOT native overlap, computed contrast,
+actionability, full-suite, performance or human acceptance. Existing native
+selectors must be adapted to the new semantic class before a new capture.
+Coordinated transcript placement and conventional no-room fallback remain open.

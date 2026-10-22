@@ -8,7 +8,7 @@ export default function OverflowChoice({records,label,onSelect,onNavigate,record
   const token=useMemo(()=>({records,onSelect}),[records,onSelect]),clear=()=>{interaction.current=null;};
   useLayoutEffect(()=>{owner.current=token;clear();return()=>{if(owner.current===token)owner.current=null;if(interaction.current?.owner===token)clear();};},[token]);
   const begin=event=>{interaction.current=owner.current===token?{owner:token,zoom:event.ctrlKey===true}:null;};
-  return <label className="scene-user">{label}<select aria-label={`Inspect ${label}`} title="Choose a record to inspect. Hold Ctrl while choosing to frame its verified source." value="" onPointerDown={begin} onKeyDown={event=>{if(event.key==='Escape')clear();else begin(event);}} onBlur={clear} onPointerCancel={clear} onChange={event=>{
+  return <label className="scene-overflow-choice">{label}<select aria-label={`Inspect ${label}`} title="Choose a record to inspect. Hold Ctrl while choosing to frame its verified source." value="" onPointerDown={begin} onKeyDown={event=>{if(event.key==='Escape')clear();else begin(event);}} onBlur={clear} onPointerCancel={clear} onChange={event=>{
     if(owner.current!==token)return;
     const intent=interaction.current;clear();
     const raw=event.target.value;if(typeof raw!=='string'||!/^(0|[1-9]\d*)$/.test(raw))return;

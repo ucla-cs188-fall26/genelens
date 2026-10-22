@@ -976,6 +976,24 @@ body { overflow: hidden; }
   padding: 4px 8px;
   font-size: 10px;
 }
+.scene-overflow-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #49616e;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #e4edf2;
+  background: #101b21;
+}
+.scene-overflow-choice select {
+  min-width: 0;
+  max-width: 100%;
+}
 .scene-user {
   font-size: 9px;
   color: #0b251a;

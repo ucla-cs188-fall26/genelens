@@ -67,6 +67,28 @@ no-room fallback, current-owner/retired callbacks and stable unchanged frames.
 No forced clicks, longer deadlines, warmup, reduced workload or gate changes.
 
 Status
-Proposal only, source/document review. No production implementation, browser,
-tests, builds, scientific jobs or runtime executed by this author. No acceptance
-or latency gain claimed; exact rectangle/contrast and both-layout baseline OPEN.
+Proposal remains clarification, not acceptance. Root executed the regression-first
+baseline on ded5c106dc73f3af89bd615384d55ddfc376bfe0, capture
+D:/BioLens-Verification-Archive/captures/transcript-context2-ded5c10-baseline-v1.
+Report SHA256 cf67600f3eb777b6187dfe1264bca3b65a6e780e2cdc60c1c19ffe40158ef063.
+Both original cases failed only at final controls0/1 overlap assertion, after
+original source/2D/ordinary/Ctrl/immutability checks and new bounds/pagination
+checks. The initial read-only attachment in EACH layout measures the two model
+name headers intersecting by 0.25148010253908px vertically and approximately
+485.390625px horizontally. This is a precise small header-edge intersection,
+not evidence of wholesale chooser overlap or severe actionability failure.
+
+Both attachments record part-control text at9px, rgb(11,37,26), transparent
+background; source styles.css .scene-user supplies those inherited defaults.
+They also record101initial options including placeholder, page1/2, Nextenabled.
+This is honest pagination metadata, NOT native actionability proof for all129
+parts in the3D selector. Original full-source129-part inspection remains intact.
+Computed styles/ancestor backgrounds do not establish a contrast ratio against
+transparent WebGL/composited content; WCAG2.2AA/human/display evidence stays OPEN.
+
+Root's separate final auditor reports integrity PASS2908sources/17assets,
+two single attempts, all trace CRCs and owned cleanup; functional result FAILED.
+Audit: D:/BioLens-Verification-Archive/audits/transcript-baseline-final-audit-38b51b00f1ee4dc6abfaeb25a818de17/audit.json.
+This author independently decoded both report attachments and checked report SHA;
+no browser/tests/builds/scientific jobs executed by this author. No production
+repair, broader readability acceptance or latency gain is established here.
