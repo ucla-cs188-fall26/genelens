@@ -1,0 +1,87 @@
+EDIT10 retained undo target restoration — regression-first design
+Date: 2026-10-22
+Status: SOURCE DESIGN; not implemented or verified by this document.
+Base checkpoint: e962d30, feature/v5-retained-undo.
+
+Authority
+This completes the relevant-editor-target obligation in existing EDIT10 and
+the retained inverse protocol proposal. It does not change inverse eligibility,
+durability, journal limits, network authority, or the original acceptance gates.
+
+Captured target
+The first request for an exact target group owns immutable working selection
+and displayed strand. Repeated coalesced presses never replace either value.
+The existing selection-intent token is live, mount-local evidence, not a second
+journal or an authorization token. It is never serialized as transferable
+authority. A restored retained request after reload has no live token.
+
+Coordinate proof
+The selection is in the locally applied draft coordinate space, not necessarily
+the acknowledged baseline coordinate space. Reconstruct that capture state from
+the complete acknowledged prefix and the exact original captured operations.
+Validate original operation IDs, order, payloads, source and baseline; never use
+a sequence diff, guessed operation count, latest eligible target or current
+selection as a substitute. Missing reconstruction evidence makes restoration
+unavailable without undoing the already durable inverse.
+The complete local operation prefix includes earlier pending typing groups, not
+just the inverse target group. Preserve its original payloads or equivalent
+retained-base sequenceRevision/anchor evidence within the existing journal and
+request byte budgets. IDs plus transformed canonical ACK payloads alone do not
+prove the local coordinate space after a disjoint remote edit. Evaluate existing
+captureWorkingTarget/resolveWorkingTarget anchors, but do not manufacture an
+acknowledged revision for a synthetic local prefix. Freeze that OT counterexample
+and the evidence representation before implementing any automatic restoration.
+Map through subsequent acknowledged operations and the actual acknowledged
+inverse event in canonical order, using shared/model.js mapSelectionAfterEdit.
+Its batch recursion, boundary affinity and deleted-target result are authoritative.
+Do not map an offset against a different starting state merely because it fits.
+No arbitrary prefix truncation or new event-count limit is introduced.
+
+Publication and newer intent
+Accept an authorized already-dispatched inverse acknowledgment according to the
+existing durable pipeline even if the local target owner has retired.
+Automatically restore only while the original committed actor, workspace,
+source generation, live history, editor mount and captured selection token are
+still current. A newer local selection or strand intent wins over late ACK.
+This rule does not cancel the inverse or rewrite the first captured target.
+
+Explicit recovery action
+For a valid mapped target whose live token is absent or superseded, expose an
+actual keyboard-accessible Restore undo target button. Its literal callback
+revalidates verified actor, workspace, source, live history, current acknowledged
+mapping and mount before applying selection plus strand. Retired/ABA callbacks
+cannot restore in another context. Any subsequent canonical edit remaps from
+the proven result, or invalidates recovery if a complete proof is unavailable.
+Deleted-target/null mapping exposes its precise unavailable reason and no
+enabled restore action. No invented reference selection or caret fallback.
+
+Planned regression checkpoint (before production)
+1. Actual App adapter + actual InlineSequenceEditor, both strands: hold original
+   edit ACK and inverse ACK; assert exact first captured target restoration,
+   original inverse durability, original operation identity and no extra edit.
+2. Move selection/strand after request in the same layout: ACK stands; current
+   target stays unchanged; native-style button callback restores exact candidate.
+3. Coalesced request with changed later display retains first immutable target.
+4. Insertion/deletion/batch inverse and intervening acknowledged edits use actual
+   canonical mapping; deleted target is explicitly unavailable, not guessed.
+5. Actor/workspace/source/history retirement, ABA and unmount: no automatic or
+   literal retired-button publication; already-issued ACK durability preserved.
+6. Reloaded retained intent: no automatic target change; explicit guarded restore
+   is required. Missing original prefix/operation evidence fails closed.
+7. Actual App source bindings cover both editor surfaces/global undo and the
+   real recovery action; no stubbed target setter or text-only recovery promise.
+
+Initial test-only increment
+The existing two real-App-block/real-editor held-response cases now require an
+actual inverse event and workspace response, assert restored sequence, and assert
+publication of the first captured target. No production code was changed. These
+are the first red checkpoint, not the complete regression matrix above; the
+interleaved-OT and recovery-action cases remain to be authored after evidence
+representation review. This checkpoint is UNRUN.
+
+Ownership
+Author owns isolated undo controller/hook/editor tests and narrow App undo
+adapter/action blocks only. Preserve independently integrated settings, surface,
+reference and scene/status provider blocks during eventual atomic merge.
+Root reviews test checkpoint and complete source before integration. Focused
+mounted tests are not native clipboard/focus, full-suite or scientific acceptance.

@@ -44,19 +44,30 @@ test('actual App adapter retains target, reconciles original ACK, and retires au
 
 for(const strand of ['+','-'])test(`${strand}: actual App block and actual editor retain pending undo until held original response becomes canonical`,async()=>{
  const savedFetch=globalThis.fetch,savedNavigator=Object.getOwnPropertyDescriptor(globalThis,'navigator');
- const calls=[],notices=[],issued=[];let release;const held=new Promise(resolve=>{release=resolve;});let env;
+ const calls=[],notices=[],issued=[],restoredTargets=[];let release;const held=new Promise(resolve=>{release=resolve;});let env;
  const View=Function('env',`return function View({Editor,editorProps}){with(env){${declarations};return React.createElement(Editor,{...editorProps,acknowledgedRevision:work.revision,acknowledgedEvents:work.events,state:work.state,onEdit:submitOriginal,onUndo:()=>retainedUndo.request(false),onRedo:()=>retainedUndo.request(true),registerUndoTargetProvider:retainedUndo.registerUndoTargetProvider});}}`);
  let Bound;
  const wrap=(Editor,editorProps)=>{
   if(!env){
    const initial=initialState(),load={id:'load',type:'load',userId:editorProps.userId,revision:1,payload:{genome:editorProps.state.genome,chrom:editorProps.state.chrom,start:editorProps.state.start,sequence:editorProps.state.sequence,source:editorProps.state.source}},work={id:editorProps.recoveryKey,owner:editorProps.userId,initial,state:editorProps.state,events:[load],revision:1};
    env={React,useMemo,useRetainedWorkspaceUndo,api,recoveryJournal,work,user:{id:editorProps.userId},authIdentity:{current:{phase:'verified',userId:editorProps.userId}},loadGeneration:{current:1},historyIndex:null,readOnlyProject:false,workRef:{current:work},statusIdentity:{current:{userId:editorProps.userId}},committedDraftAcceptance:{current:{historyIndex:null}},draftPending:true,canDispatchWorkspaceRecovery:()=>true,isSyncPaused:()=>false,setNotice:message=>notices.push(message),setRecoveryCount(){},accept:workspace=>{env.work=workspace;env.workRef.current=workspace;},submitOriginal:async(payload,options)=>{issued.push({payload,options});await held;const current=env.work,event={id:options.operationId,userId:editorProps.userId,type:'edit',payload,revision:current.revision+1,inverse:inverseAction(current.state,{type:'edit',payload})};env.work={...current,state:applyAction(current.state,event),events:[...current.events,event],revision:event.revision};env.workRef.current=env.work;env.draftPending=false;return event;}};
+   env.setRange=selection=>restoredTargets.push(structuredClone(selection));
+   env.selectionIntent={capture:()=>env.selectionToken,isCurrent:token=>token===env.selectionToken};
+   env.selectionToken={};
+   env.updateView=patch=>{env.restoredView={...env.restoredView,...patch};};
    Bound=View(env);
   }
   return React.createElement(React.StrictMode,null,React.createElement(Bound,{Editor,editorProps}));
  };
  Object.defineProperty(globalThis,'navigator',{configurable:true,writable:true,value:{onLine:true}});
- globalThis.fetch=async(url,options)=>{const body=JSON.parse(options.body);calls.push({url,body});assert.match(url,/\/undo$/);return {ok:true,json:async()=>({event:{id:body.id,userId:env.user.id,undoOf:body.payload.targetOperationIds.at(-1),retainedUndo:{schema:'biolens-undo-intent/1',request:{revision:body.revision,redo:body.redo,payload:body.payload}}}})};};
+ globalThis.fetch=async(url,options)=>{
+  const body=JSON.parse(options.body);calls.push({url,body});assert.match(url,/\/undo$/);
+  const original=env.work.events.find(event=>event.id===body.payload.targetOperationIds.at(-1));
+  assert.ok(original?.inverse,'the fixture must acknowledge the actual original inverse');
+  const event={...structuredClone(original.inverse),id:body.id,userId:env.user.id,revision:env.work.revision+1,undoOf:original.id,retainedUndo:{schema:'biolens-undo-intent/1',request:{revision:body.revision,redo:body.redo,payload:body.payload}}};
+  const workspace={...env.work,state:applyAction(env.work.state,event),events:[...env.work.events,event],revision:event.revision};
+  return {ok:true,json:async()=>({event,workspace})};
+ };
  try{await mountedUndoEditor(strand,async f=>{
   try{
    f.input().setSelectionRange(0,1);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
@@ -64,6 +75,8 @@ for(const strand of ['+','-'])test(`${strand}: actual App block and actual edito
    assert.equal(calls.length,0);assert.match(f.summary(),/undo requested.*waiting/i);assert.equal(recoveryJournal.list({workspaceId:env.work.id,userId:env.user.id}).length,1);
    release();await act(async()=>new Promise(resolve=>setImmediate(resolve)));await f.render({});
    assert.equal(calls.length,1);assert.deepEqual(calls[0].body.payload.targetOperationIds,[issued[0].options.operationId]);assert.equal(calls[0].body.payload.transactionId,issued[0].payload.transactionId);assert.equal(calls[0].body.payload.display.strand,strand);assert.equal(issued.length,1,'undo never manufactures another editor edit');assert.equal(recoveryJournal.list({workspaceId:env.work.id,userId:env.user.id}).length,0);
+   assert.equal(env.work.state.sequence,f.dna,'the acknowledged original inverse restores the actual sequence');
+   assert.deepEqual(restoredTargets,[calls[0].body.payload.display.selection],'EDIT10 must publish the first captured working target after the real inverse ACK');
   }finally{release();await act(async()=>new Promise(resolve=>setImmediate(resolve)));}
  },{wrap});}finally{globalThis.fetch=savedFetch;if(savedNavigator)Object.defineProperty(globalThis,'navigator',savedNavigator);else delete globalThis.navigator;}
 });
