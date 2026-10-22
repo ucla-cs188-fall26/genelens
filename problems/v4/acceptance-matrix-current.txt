@@ -50,6 +50,26 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
+Latest scoped successor (all earlier attempts below remain retained):
+Exactcbb21c2 canonical native recovery6 actual5PASS1FAIL28685.914ms.
+Detail BOTH PASS complete canonicalpayload/samplegeometry/eventID/revision/
+POSTbody/source/DNA/pose/empty/nonempty/5GET invariants; atlasboth and AF3ImmPASS.
+AF3Studio FAIL workspace GET ECONNRESET before baseline/export/retry; no server
+or product cause proven, no recovery claim from this attempt. IntegrityPASS
+3009sources17assets/singleattempts/traceCRCs/cleanup; overallfunctionalFALSE.
+See canonical-detail-and-factored-timeline-root-20261022.txt. No full725pass.
+Latest production-bearing full units on d1a8425:2787PASS63137.2409ms,
+sameHEAD buildEXIT0/17.21s; later changes test/tooling/docs only.
+See classifier-and-fasta-recovery-root-20261022.txt.
+Additive workflow-core102-v1 sourceapproved/pure864PowerShell+44PythonPASS;
+actual102case discovery/browser acceptance NOT established. Full725/187scope
+and historical profiles/settings/caps remain unchanged. StorageD currently
+insufficient for broad/full capture; alternateC archive decision requested.
+Retained267 timeline lossless replay admitted all85238events/40operations,
+29171windowcontacts/866groups/4188096bytes under unchanged8MiB;8purePASS.
+This improves diagnostic coverage, not latency: strict first-input gate remains
+FAILED. No compositor/CPU/physical-presentation attribution follows from IDs.
+
 Current22October checkpoint (supersedes historical LIVE/pending wording below):
 Exact3e194d9562e4b9b1dca509770ea60383e7bba5ae normal full units:
 2779PASS/0FAIL,64071.8005ms; sameHEAD production build EXIT0/18.47s.
