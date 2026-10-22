@@ -18,6 +18,11 @@ EVENT_LIMIT = 200000
 GROUP_LIMIT = 8192
 SELECTED_LIMIT = 30000
 OUTPUT_LIMIT = 8 * 1024 * 1024
+FACTORED_SCHEMA = 'biolens-native-timeline-literal-inventory/2'
+SOURCE_SCHEMA = 'biolens-native-timeline-literal-inventory/1'
+EVENT_COLUMNS = ['traceIndex', 'thread', 'mainThread', 'name', 'category', 'phase',
+                 'traceStartMs', 'traceEndMs', 'literalIdentifiers', 'recordedCallsite']
+GROUP_COLUMNS = ['thread', 'phase', 'name', 'category', 'count']
 ID_KEYS = {'id', 'id2', 'bind_id', 'flow_id', 'frame', 'frameid', 'frame_id',
            'frame_tree_node_id', 'frametreenodeid', 'layerid',
            'layer_id', 'layertreeid', 'layer_tree_id', 'sequenceid', 'sequence_id',
@@ -139,6 +144,116 @@ def inventory(trace, attribution):
             'operations': output_operations}
 
 
+def factor_inventory(source):
+    """Lossless field representation only; never discard a row or approximate time."""
+    if source.get('schema') != SOURCE_SCHEMA:
+        raise ValueError('Exact source inventory schema required')
+    strings, threads, metadata = [], [], []
+    string_ids, thread_ids, metadata_ids = {}, {}, {}
+    def intern(value, table, lookup):
+        key = json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False,
+                         separators=(',', ':'))
+        if key not in lookup:
+            if len(table) >= EVENT_LIMIT:
+                raise ValueError('Factoring table cap exceeded; no partial output')
+            lookup[key] = len(table)
+            table.append(value)
+        return lookup[key]
+    def string(value):
+        return intern(value, strings, string_ids)
+    def meta(value):
+        # Tags distinguish strings/table indexes from literal numeric IDs and
+        # preserve dictionaries, lists, null and booleans without coercion.
+        if type(value) is dict:
+            return ['object', [[string(key), meta(item)] for key, item in value.items()]]
+        if type(value) is list:
+            return ['array', [meta(item) for item in value]]
+        if type(value) is str:
+            return ['string', string(value)]
+        if value is None or type(value) is bool or base.finite(value):
+            return ['literal', value]
+        raise ValueError('Unsupported literal metadata')
+    def metadata_id(value):
+        return intern(meta(value), metadata, metadata_ids)
+    rows = []
+    for row in source['selectedEvents']:
+        rows.append([row['traceIndex'], intern(row['thread'], threads, thread_ids),
+                     row['mainThread'], string(row['name']), string(row['category']),
+                     string(row['phase']), *row['traceIntervalMs'],
+                     metadata_id(row['literalIdentifiers']), metadata_id(row['recordedCallsite'])])
+    groups = [[intern(row['thread'], threads, thread_ids), string(row['phase']),
+               string(row['name']), string(row['category']), row['count']]
+              for row in source['literalEventInventory']]
+    result = {**source, 'schema': FACTORED_SCHEMA, 'sourceSchema': SOURCE_SCHEMA,
+              'encoding': {'eventColumns': EVENT_COLUMNS, 'groupColumns': GROUP_COLUMNS,
+                           'strings': strings, 'threads': threads, 'metadata': metadata},
+              'selectedEvents': rows, 'literalEventInventory': groups}
+    if expand_inventory(result) != source:
+        raise ValueError('Lossless inventory roundtrip failed')
+    return result
+
+
+def expand_inventory(source):
+    """Decode schema2 to the original schema1 field/value payload, not raw trace JSON."""
+    if source.get('schema') != FACTORED_SCHEMA or source.get('sourceSchema') != SOURCE_SCHEMA:
+        raise ValueError('Exact factored inventory schema required')
+    encoding = source.get('encoding', {})
+    if encoding.get('eventColumns') != EVENT_COLUMNS or encoding.get('groupColumns') != GROUP_COLUMNS:
+        raise ValueError('Unknown factored inventory columns')
+    strings, threads, metadata = (encoding.get(key) for key in ('strings', 'threads', 'metadata'))
+    if any(type(table) is not list or len(table) > EVENT_LIMIT for table in (strings, threads, metadata)):
+        raise ValueError('Bounded factoring tables required')
+    if any(type(value) is not str for value in strings):
+        raise ValueError('Malformed string table')
+    if any(type(value) is not list or len(value) != 2 or any(type(item) is not int for item in value) for value in threads):
+        raise ValueError('Malformed thread table')
+    def at(table, index):
+        if type(index) is not int or not 0 <= index < len(table):
+            raise ValueError('Invalid factoring table reference')
+        return table[index]
+    def meta(value, depth=0):
+        if depth > 32 or type(value) is not list or len(value) != 2:
+            raise ValueError('Malformed factored metadata')
+        tag, item = value
+        if tag == 'string':
+            return at(strings, item)
+        if tag == 'literal' and (item is None or type(item) is bool or base.finite(item)):
+            return item
+        if tag == 'array' and type(item) is list:
+            return [meta(child, depth + 1) for child in item]
+        if tag == 'object' and type(item) is list:
+            result = {}
+            for pair in item:
+                if type(pair) is not list or len(pair) != 2:
+                    raise ValueError('Malformed metadata entry')
+                key = at(strings, pair[0])
+                if key in result:
+                    raise ValueError('Duplicate decoded metadata key')
+                result[key] = meta(pair[1], depth + 1)
+            return result
+        raise ValueError('Unknown factored metadata tag')
+    selected, groups = source.get('selectedEvents'), source.get('literalEventInventory')
+    if type(selected) is not list or len(selected) > SELECTED_LIMIT or type(groups) is not list or len(groups) > GROUP_LIMIT:
+        raise ValueError('Bounded complete factored rows required')
+    rows = []
+    for row in selected:
+        if type(row) is not list or len(row) != len(EVENT_COLUMNS) or type(row[0]) is not int or type(row[2]) is not bool or not base.finite(row[6]) or not base.finite(row[7]) or row[7] < row[6]:
+            raise ValueError('Malformed factored event row')
+        rows.append({'traceIndex': row[0], 'thread': at(threads, row[1]), 'mainThread': row[2],
+                     'name': at(strings, row[3]), 'category': at(strings, row[4]),
+                     'phase': at(strings, row[5]), 'traceIntervalMs': [row[6], row[7]],
+                     'literalIdentifiers': meta(at(metadata, row[8])),
+                     'recordedCallsite': meta(at(metadata, row[9]))})
+    inventory_rows = []
+    for row in groups:
+        if type(row) is not list or len(row) != len(GROUP_COLUMNS) or type(row[4]) is not int or row[4] < 0:
+            raise ValueError('Malformed factored inventory group')
+        inventory_rows.append({'thread': at(threads, row[0]), 'phase': at(strings, row[1]),
+                               'name': at(strings, row[2]), 'category': at(strings, row[3]), 'count': row[4]})
+    return {**{key: value for key, value in source.items() if key not in ('encoding', 'sourceSchema')},
+            'schema': SOURCE_SCHEMA, 'selectedEvents': rows, 'literalEventInventory': inventory_rows}
+
+
 def analyze(report_raw, validation_raw, report_sha, validation_sha, trace_sha):
     # This independently replays all40/122 marks, clock interval, original case,
     # trace completeness, byte caps, retry0 and exact validation/report binding.
@@ -166,6 +281,7 @@ def analyze(report_raw, validation_raw, report_sha, validation_sha, trace_sha):
         'traceMainThread': admitted['traceMainThread'], 'inferredTraceClockOffsetMs': admitted['inferredTraceClockOffsetMs'],
         **inventory(base.decode(raw), admitted),
         'limitations': 'All40 original operations and every trace phase/thread inventory retained. Event table retains all threads/phases contacting any conservative operation window, including automation and exact edge contacts. Only complete-X main-thread interval unions describe coverage, never exclusive CPU; nested categories must not be summed. Non-X points are not paired into durations. Literal frame/layer/flow identifiers are not causal links, unique across processes or proof of presentation. Unknown gaps are not idle/GPU/photon latency. afterKeydown excludes only the recorded keydown handler, not later native input/default actions. No cross-capture timestamp fusion or latency acceptance.'}
+    result = factor_inventory(result)
     if len(json.dumps(result, allow_nan=False).encode('utf8')) > OUTPUT_LIMIT:
         raise ValueError('Output cap exceeded; no partial output')
     return result
