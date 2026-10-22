@@ -1,0 +1,121 @@
+Measured pilot evidence candidate -- SOURCE-ONLY PROPOSAL, 22 October 2026
+
+No data files were acquired, installed or processed. No study session or human
+result is implied. This supplements, never replaces, the existing protocol,
+preregistration and SIMULATED PILOT_A/B teaching constructs. Original gates stay.
+
+1. Primary dataset and distinct sample identities
+
+Propose ENCODE ENCSR890UQO / GEO GSE86765, GM12878 whole-genome bisulfite
+sequencing on GRCh38. Two biological replicates provide comparable percent-CpG
+methylation units, not two identical samples or independent people.
+
+Replicate 1: GSM2308632, library ENCLB794YYH, biosample ENCBS057BBL,
+GM12878 lymphoblastoid cell line, passage6, Richard Myers/HAIB.
+CpG bedMethyl: ENCFF279HCL (GEO lists635.9MB compressed).
+Indexed equivalent: ENCFF422JIU (GEO lists about1.2GB bigBed).
+https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM2308632
+
+Replicate 2: GSM2308633, library ENCLB898WPW, biosample ENCBS232JAP,
+GM12878 lymphoblastoid cell line, passage16, Richard Myers/HAIB.
+CpG bedMethyl: ENCFF835NTC (GEO lists634.9MB; ENCODE rounded635MB).
+Indexed equivalent: ENCFF067JYV (GEO lists about1.2GB bigBed).
+ENCODE ENCFF835NTC is released, biological replicate2/technical2_1, GRCh38,
+added2016-03-11; published MD5 eaec5f143721e806cf4bc303f7aed678.
+This digest is for that compressed BED, NOT either indexed bigBed or a subset.
+https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSM2308633
+https://www.encodeproject.org/files/ENCFF835NTC/
+https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE86765
+
+Before acquisition freeze current file metadata, resolved URL, assembly,
+replicate/biosample relationships, published digest/size, release status and
+retrieval date for BOTH indexed accessions. Search results establish a candidate,
+not a downloaded/authenticated file. Some ENCODE pages returned403 to browsing;
+that is not a reason to bypass access controls or substitute an unverified URL.
+
+2. Usage permission and attribution, without invented license
+
+ENCODE's primary policy states released data are available for unrestricted use
+immediately on release; its API terms permit download/analysis/publication with
+no commercial restriction. Record the actual policy and retrieval date rather
+than claiming a specific CC0 license unsupported by the individual file record.
+Attribute ENCODE, GEO/ENCODE accessions, the production lab and applicable
+consortium citation as requested. This is source research, not legal clearance.
+https://www.encodeproject.org/about/data-use-policy/
+https://www.encodeproject.org/help/rest-api/
+https://www.genome.gov/Pages/Research/ENCODE/ENCODE_Data_Use_Policy_for_External_Users_03-07-14.pdf
+
+3. Units, reported zero and missing observations
+
+Primary bedMethyl specification: BED9+2, column10 is coverage/read count;
+column11 is percentage of reads showing methylation. Column5 is capped read
+count, not percent methylation. Keep strand, coverage and original raw fields.
+https://www.encodeproject.org/data-standards/wgbs/
+https://github.com/ENCODE-DCC/wgbs-pipeline/blob/dev/docs/reference.md
+
+Both proposed tracks use percent methylation, fixed scale0..100, with distinct
+replicate labels. Retain pipeline/assay/assembly/source versions and derived-data
+qualification. A record with coverage>0 and explicitly reported percent0 is an
+observed reported zero at that CpG, possibly rounded; it does not establish zero
+methylated molecules, all-cell absence, absence elsewhere, or biological silence.
+Coverage0, no returned row, a non-CpG base, unqueried space and filtered/capped
+data are NOT interchangeable. A no-row gap means no returned observation in the
+verified query; do not fabricate zero or claim the site was assayed and negative.
+
+4. Bounded acquisition proposal -- NOT AUTHORIZED OR EXECUTED HERE
+
+Prefer range-reading the two indexed bigBeds; do not download either full file,
+the635MB BEDs, raw reads or the66.5GB GEO series archive. Suggested initial budget:
+32MiB transferred per source/64MiB total, at most2MiB extracted text per source,
+10,000 rows per source, two fixed adjacent10kb GRCh38 windows, no automatic
+expansion. A possible initial pair is chr11:[5200000,5210000) and
+[5210000,5220000); no gene name, covered zero or suitable gap is asserted there.
+The study owner must approve/freeze the actual interval and extraction tool.
+
+Require genuine206 byte ranges with consistent total length/ETag/version; fail
+if ignored, redirected outside approved hosts, oversized, partial or inconsistent.
+Budget all index/header/block reads and retries. Validate complete query coverage
+and raw row bounds/strand/coverage/percentage; retain every returned row, headers,
+source metadata and SHA256 of exact extracted bytes. A subset hash does not
+verify the full published file MD5. Record that identity limitation explicitly.
+No source/tool installation or new network acquisition is authorized by this note.
+
+Preflight must actually find explicit covered reported0 and a qualified missing
+observation example. If absent within the frozen budget/window, mark the fixture
+unready; do not fill sparse intervals, rescale capped counts or hunt indefinitely.
+
+5. Existing supported-import hazard and remaining engineering deliverable
+
+Current shared/import-format.js BED parser assigns score from field5 and passes
+that to normalizeEvidence; shared/evidence.js uses row.value??row.score and
+defaults units to 'not supplied'. Directly importing the original bedMethyl as
+BED would display capped coverage as value, not column11 percent methylation.
+The generic import UI does not itself declare this assay/sample/unit mapping.
+It therefore cannot certify two correctly labelled measured signal tracks.
+
+Before installation propose/review an explicit lossless projection or supported
+adapter that binds original row and query scope, maps ONLY actual column11 to
+percent, keeps column10 coverage and complete raw record provenance, distinguishes
+missing data, and declares sample/units in the real track path. Do not forge a
+project receipt, invent source eligibility, or relabel the existing field5 value.
+Any derived file needs its own hash plus exact parent accession/version and
+transformation. Adapter choice and actual native shared-scale proof remain open.
+
+6. Exact existing task mapping and remaining prerequisites
+
+T01: in a separate GRCh38 reference browsing context, find the preflight-assigned
+locus, identify working-vs-reference DNA, inspect the explicitly named replicate,
+compare both percent tracks on the shared scale and pan to the supplied adjacent
+interval. Private answer key cites actual row coordinates/coverage/percent and
+query completeness, not a missing->zero assumption. Resolve the named gene from
+the pinned annotation source before freezing the task; this note supplies none.
+Post-task questions: selected sample, predicted-vs-measured, applicability and
+freshness. Reference bases are reference context, not this sample's genotype.
+T02/T03/T05 retain separate SIMULATED PILOT_A/B target/edit/annotation contracts;
+these measured tracks must not be projected onto unrelated custom coordinates.
+T04/T06/T07/T08 still need their declared local run, interruption, archive and
+frozen source/identity evidence. Two measured replicates do not complete them.
+
+Both-layout installation/preflight, accessibility, real recruitment/consent and
+>=8 participant sessions, >=90% unaided completion, zero wrong-locus/strand
+commits or lost drafts, median ease>=5/7 remain unestablished by this proposal.
