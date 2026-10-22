@@ -38,7 +38,10 @@ const moduleFile=new URL('../shared/import-source-context.js',import.meta.url);
 let instrumented=await readFile(moduleFile,'utf8');
 const marker='export function isImportedTrack(track){';assert.equal(instrumented.split(marker).length,2);
 instrumented=instrumented.replace(marker,'export let classificationCalls=0;export function resetClassificationCalls(){classificationCalls=0;}\n'+marker+'classificationCalls++;');
-instrumented=instrumented.replace("'./coordinate-model.js'",JSON.stringify(new URL('./coordinate-model.js',moduleFile).href));
+// The instrumented data URL has no relative module base. Resolve every real
+// sibling dependency without replacing its implementation or parity oracle.
+instrumented=instrumented.replace(/from\s+(['"])(\.\.?\/[^'"]+)\1/g,
+ (_,quote,specifier)=>'from '+JSON.stringify(new URL(specifier,moduleFile).href));
 const counted=await import('data:text/javascript;base64,'+Buffer.from(instrumented).toString('base64'));
 const feature=(id,start=2,end=6,{assembly='hg38',chrom='chr1',imported=true}={})=>({id,name:id,start,end,anchor:{assembly,contig:chrom,start0:start,end0:end},...(imported?{provenance:{source:'User import'}}:{})});
 function state(){return applyAction(initialState(),{id:'load',type:'load',payload:{genome:'hg38',chrom:'chr1',start:0,sequence:'ACGTACGTACGT',source:'SIMULATED'}});}

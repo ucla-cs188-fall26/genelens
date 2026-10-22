@@ -13,7 +13,11 @@ Evidence directory:
 D:/BioLens-Verification-Archive/audits/v5-serial-unit-diagnostic-3eadfeadfecb41f28cca7532114f2f67
 Terminal exit1;3028PASS,1FAIL,0cancelled,0skipped,211839.8833ms.
 Failure is tests/import-projection-classification.test.js file process;
-classification of its preceding error remains under review. Do not replace
+its instrumented data-URL fixture failed to resolve the new relative sibling
+source-boundary-projection.js import (ERR_UNSUPPORTED_RESOLVE_REQUEST).
+Fixture repaired to resolve actual sibling modules against the original file
+URL, preserving instrumentation and all parity assertions. Separate unchanged
+six cases now6PASS,0FAIL,140.6842ms. Do not replace
 this failure with a later focused rerun or claim full acceptance.
 Launcher receipt confirms environmentRestored:true,acceptanceEligible:false.
 Serial scheduling changes no assertions, retries, deadlines or case selection.
