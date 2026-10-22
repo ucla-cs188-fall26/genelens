@@ -183,7 +183,11 @@ app.post("/api/workspaces/:id/undo", authorize, async (req, res) => {
       const existing=w.events.find(event=>event.id===req.body.id);
       if(existing){
         if(!sameUndoRequest(existing,req.body,req.auth.userId))return savedError(req,res,409,'An undo intent ID cannot be reused for different actor or content.');
-        const ack=captureEventAck(w,existing,false,data);
+        // Join the original save, but never claim a newer live head was durable.
+        const prefix=Array.from(w.events.slice(0,existing.revision));
+        if(!Number.isSafeInteger(existing.revision)||existing.revision<1||prefix.length!==existing.revision||prefix.some((event,index)=>!event||typeof event.id!=='string'||!event.id||event.revision!==index+1))throw Error('Original inverse receipt prefix is incomplete.');
+        const ownHead={...w,events:prefix,revision:existing.revision,state:replay(w.initial,prefix,existing.revision),updatedAt:existing.time};
+        const ack=captureEventAck(ownHead,existing,false,data);
         await persistUndo(w,existing);
         return res.json(ack);
       }

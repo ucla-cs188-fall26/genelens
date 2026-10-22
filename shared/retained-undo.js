@@ -21,13 +21,15 @@ export function validateUndoIntent(body){
  return intent;
 }
 export function sameUndoRequest(event,body,actor){
- return event.userId===actor&&event.retainedUndo?.schema===UNDO_INTENT_SCHEMA&&canonicalInput(event.retainedUndo.request)===canonicalInput({revision:body.revision,redo:body.redo,payload:body.payload});
+ const actual=body.redo?[event.redoOf]:event.undoGroup||[event.undoOf];
+ const modeMatches=body.redo?!event.undoOf&&!event.undoGroup:!event.redoOf&&event.undoOf===body.payload.targetOperationIds.at(-1);
+ return modeMatches&&canonicalInput(actual)===canonicalInput(body.payload.targetOperationIds)&&event.userId===actor&&event.retainedUndo?.schema===UNDO_INTENT_SCHEMA&&canonicalInput(event.retainedUndo.request)===canonicalInput({revision:body.revision,redo:body.redo,payload:body.payload});
 }
 export function prepareRetainedUndo(workspace,body,actor){
  const intent=validateUndoIntent(body),events=workspace.events;
  if(!workspace.initial||!Array.isArray(events)||body.revision>events.length)refuse('Original acknowledged undo baseline is missing; use recovery.');
  const prefix=events.slice(0,body.revision);
- if(prefix.some((event,index)=>event.revision!==index+1))refuse('Original acknowledged undo prefix is incomplete; use recovery.');
+ if(Array.from(prefix).some((event,index)=>!event||!id(event.id)||event.revision!==index+1))refuse('Original acknowledged undo prefix is incomplete; use recovery.');
  let original;try{original=replay(workspace.initial,prefix,body.revision);}catch{refuse('Original acknowledged undo baseline cannot be reconstructed.');}
  if(canonicalInput(undoSource(original))!==canonicalInput(intent.source))refuse('Retained undo source does not match its original acknowledged baseline.');
  let previousRevision=body.revision;
