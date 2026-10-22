@@ -171,7 +171,9 @@ pins and original capture remain in timeline-ee70e2f-readiness-20261020.txt.
 Missing task categories are unknown, not zero work; clock bounds are not an
 exact clock. No exclusiveCPU/GPU/presented-frame/photons claim is established.
 
-FULL CURRENT: fresh full699cases/175files remains OPEN and storage-held.
+FULL CURRENT: actual cf71754 discovery703cases/177files; fresh full browser
+outcome remains OPEN and storage-held. Earlier699/175 counts below/above
+describe older version scopes, not the current discovered census.
 Prepared/discovered/preflight scopes are not browser outcomes or permission to
 reuse an obsolete source snapshot. Fresh storage/source/assets/plan/readiness
 checks are required before any new original full GO. No retained data deletion
