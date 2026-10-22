@@ -9,6 +9,8 @@ clarification problems/v4/biolens-ui-followthrough-review-v4.4.txt and catalog
 retry clarification specs/v4/biolens-ui-followthrough-review-v4.5.txt.
 Readable annotation-density clarification problems/v4/biolens-ui-followthrough-review-v4.6.txt
 separates marker ceilings from caption readability; design only, not acceptance.
+Nested-list wheel ownership clarification problems/v4/biolens-ui-followthrough-review-v4.7.txt
+preserves native record-list scrolling without genomic navigation; not acceptance.
 Original v3/v2 coordinate, editing, data fidelity, accessibility and research requirements
 remain binding unless expressly refined. No requirement or target changes here.
 The original specifications take precedence over this compact evidence index.
@@ -51,9 +53,10 @@ Source-reviewed external fallback reuses the existing annotation manager.
 Integrated81583f5 plus fixture-only/context-import repair8de6299: normal full
 2680 PASS,0 FAIL,63380.6192ms; default build19.14s EXIT0. Earlier full3FAIL
 retained. Real browser geometry remains pending. Subsequent exon wheel fix
-throughff177ad has4 focusedPASS but not yet integrated full/native proof;
-see exon-wheel-root-verification-20261022.txt. Do not extend8de's full result
-to later source checkpoints.
+throughff177ad has4 focusedPASS. Exact integratedf764118 normal full2684PASS,
+62523.9263ms/defaultbuild17.44s EXIT0, no skips/cancellations. Its native2
+source now integrated0d30319 but UNRUN; see exon-wheel-root-verification-20261022.txt.
+Do not extend numerical/browser/scientific acceptance from unit/build results.
 See annotation-density-root-verification-20261021.txt. These mounted results
 do not supersede the failed original native framing/latency evidence below.
 

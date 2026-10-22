@@ -19,4 +19,17 @@ controlled default-scroll surrogate is NOT real browser scrolling proof.
 
 Integrated four exact commits throughff177ad. Full normal unit/build evidence
 for preceding8de6299 does NOT certify this later wheel change. New native
-long-list cases and integrated full verification remain pending.
+long-list cases and integrated full verification were pending at that point.
+
+Normal full integratedf764118:2684 PASS,0 FAIL,62523.9263ms; skip/cancel/todo0.
+Default build PASS17.44s. Same exact HEAD before/after; explicit rootPython,
+fresh D TEMP/TMP restored. No native/latency acceptance inferred.
+D:/BioLens-Verification-Archive/audits/exon-wheel-full-build-1a0672ad5e3e4b44ba95675452d38db5/
+Assets index-v8iU955N.js,GenomeScene-BVQF2P4-.js.
+
+Native source59ba0e plus stronger82d227 assertions: root full source read and
+independent source review no blocker. All12 displayed original transcript/
+track/version identities now asserted, in addition to trusted wheel/default
+scroll and exact unchanged data/view/camera/event guards. Integrated5457f20
+and0d30319, authored native2 still UNRUN. V4.7 clarification reviewed by root
+and promoted9e1bd54; it preserves original interaction/scientific gates.
