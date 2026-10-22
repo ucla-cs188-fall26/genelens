@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act,useLayoutEffect} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {useWorkspaceSurfaces} from '../src/use-workspace-surfaces.js';
+import {workspaceCommandSurface} from '../shared/workspace-command-surfaces.js';
+
+// Actual React hook, controlled DOM-like host refs; not native browser proof.
+test('actual hook captures host invoker on open and retires scheduled return with replaced owner',async()=>{
+ const previous=Object.fromEntries(['document','requestAnimationFrame','cancelAnimationFrame','IS_REACT_ACT_ENVIRONMENT'].map(key=>[key,globalThis[key]])),listeners=new Set(),frames=new Map(),callbacks=[];let serial=0,root,current,owner={},focusOwner={},sourceCurrent=true;
+ const doc={activeElement:null,addEventListener:(type,fn)=>listeners.add(fn),removeEventListener:(type,fn)=>listeners.delete(fn)},element=parent=>({parent,isConnected:true,hidden:false,scrollTop:0,contains(target){for(let item=target;item;item=item.parent)if(item===this)return true;return false;},closest(){for(let item=this;item;item=item.parent)if(item.hidden||item.inert)return item;return null;},getClientRects(){return this.hidden?[]:[{}];},addEventListener(){},removeEventListener(){},focus(){doc.activeElement=this;for(const fn of [...listeners])fn({target:this});}}),workspace=element(null),surface=element(workspace),opener=element(workspace),input=element(surface),fallback=element(workspace),rootRef={current:workspace};workspace.querySelectorAll=()=>[fallback];doc.body=element(null);
+ globalThis.document=doc;globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.requestAnimationFrame=fn=>{callbacks.push(fn);frames.set(++serial,fn);return serial;};globalThis.cancelAnimationFrame=id=>frames.delete(id);
+ function Harness(){const s=useWorkspaceSurfaces({owner,focusOwner,isFocusCurrent:()=>sourceCurrent,layout:'immersive',modal:null,isCurrent:()=>true,runLocalPresentation:callback=>callback(),openStates:{tool:true},rootRef});surface.hidden=!s.visible('tool',true);useLayoutEffect(()=>s.refs.tool(surface),[s.refs]);useLayoutEffect(()=>{current=s;});return null;}
+ const render=()=>act(async()=>root.render(React.createElement(React.StrictMode,null,React.createElement(Harness)))),flush=()=>{const jobs=[...frames.values()];frames.clear();for(const fn of jobs)fn();};
+ try{const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();opener.focus();await act(async()=>current.activate(workspaceCommandSurface('models.open')));assert.equal(doc.activeElement,opener,'open never steals native focus');input.focus();await act(async()=>current.dismiss('tool'));assert.equal(surface.hidden,true);flush();assert.equal(doc.activeElement,opener,'actual hook returns after intentional dismissal');
+  opener.focus();await act(async()=>current.activate(workspaceCommandSurface('models.open')));input.focus();await act(async()=>current.dismiss('tool'));const sourceRetired=callbacks.at(-1);sourceCurrent=false;sourceRetired();assert.equal(doc.activeElement,input,'synchronous source revocation defeats return before next render');sourceCurrent=true;focusOwner={};await render();sourceRetired();assert.equal(doc.activeElement,input,'retired source controller cannot revive after a new source lifetime');
+  opener.focus();await act(async()=>current.activate(workspaceCommandSurface('models.open')));input.focus();await act(async()=>current.dismiss('tool'));const retired=callbacks.at(-1),old=current;owner={};await render();assert.equal(frames.size,0);retired();assert.equal(doc.activeElement,input);assert.equal(old.dismiss('tool'),false);
+  await act(async()=>root.unmount());root=null;assert.equal(listeners.size,0);
+ }finally{if(root)await act(async()=>root.unmount());for(const [key,value]of Object.entries(previous))if(value===undefined)delete globalThis[key];else globalThis[key]=value;}
+});

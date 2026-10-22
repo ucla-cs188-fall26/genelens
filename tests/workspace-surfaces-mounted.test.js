@@ -54,3 +54,7 @@ test('first Immersive commit chooses declared priority independent of raw host o
  assert.deepEqual([...f.nodes.values()].filter(node=>!node.hidden).map(node=>node.id),['history']);assert.equal(f.current.open.collection,true);assert.equal(f.current.open.automatic,true);assert.equal(f.current.open.inspector,true);assert.equal(f.current.open.tool,true);
  await act(async()=>f.current.change('history',false));assert.equal([...f.nodes.values()].filter(node=>!node.hidden).length,0);await f.render({layout:'studio'});assert.equal([...f.nodes.values()].filter(node=>!node.hidden).length,4);await f.render({layout:'immersive'});assert.equal([...f.nodes.values()].filter(node=>!node.hidden).length,0,'explicit none is not replaced by arbitrary retained raw flag');
 },{initialOpen:{collection:true,automatic:true,inspector:true,tool:true,history:true}}));
+
+test('Studio default visible task can dismiss before explicit open intent without closing other independent panels',()=>mounted(async f=>{
+ await f.render({layout:'studio'});assert.equal(f.nodes.get('tool').hidden,false);await act(async()=>assert.equal(f.current.s.dismiss(),true));assert.equal(f.nodes.get('tool').hidden,true);assert.equal(f.current.open.tool,true,'hide does not replace underlying selected task eligibility');await act(async()=>f.current.activate('models.open'));assert.equal(f.nodes.get('tool').hidden,false);
+}));

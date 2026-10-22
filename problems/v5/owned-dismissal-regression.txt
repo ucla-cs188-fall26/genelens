@@ -23,3 +23,39 @@ invoker/fallback and composition checks. Do not replace that owner globally.
 Keep existing editable cancellation, native-control/modifier/IME guards and
 Studio legacy behavior explicit; new owned App path must not become a new
 unconditional all-input Escape handler. Root/undo agent own retained undo work.
+
+SUCCESSOR source checkpoints4387d12/183012f/04e5fe5:
+Actual App uses owned dismissal in BOTH layouts, not legacy close-all. Studio
+suppresses only dismissed private presentation while preserving independent raw
+arrangements and selected family; reopening clears suppression. Optional hook
+callback retains legacy absent-callback behavior for unmigrated external callers.
+Actual App protects modifier/text/select/composition ownership, scopes native
+menu queries to current visible app-root menus, closes context/menu first,
+and does not bypass note save/persistence ownership. Actual explicit Drawer close
+uses private dismissal, not Explore navigation or a document view action.
+
+Invoker focus is captured on explicit opens without moving focus. A single
+owned post-commit return validates current root, visible connected invoker and
+current actor/layout/source lifetime; newer focus/modal/owner/unmount wins.
+Fallback is current-root selected locus action or visible Menu. Existing modal
+focus manager gains only read-only root-return lookup for palette handoff, not a
+second modal stack. Source focus lifetime is separate from scientific task/form
+ownership, reusing the complete-prefix source guard (view-only ACK accepted).
+
+The V5 change intentionally supersedes old fixture assertions that closing a
+Drawer selects Explore. That behavior contradicts the new frozen red and IMM05;
+the adapted scientific fixture still proves source/history unchanged, focus
+retired, hidden effective presentation, retained family and later owner restore.
+The old raw handler extraction now explicitly supplies the absent optional
+dismissal callback result; actual hook tests continue exercising real committed
+callback and the original legacy fallback. No scientific/undo policy change.
+
+Actual React controlled hosts and pure DOM-like focus controls do NOT establish
+native browser focus, native select behavior, CSS geometry or all tool forms.
+Native tests for keyboard/pointer invokers, pending draft, IME/select and current
+source/layout replacement remain required. No App/source pins refreshed.
+
+Final focused command:
+node --test tests/ordinary-surface-app-mounted.test.js tests/workspace-surfaces-mounted.test.js tests/workspace-keyboard-hook.test.js tests/genomic-keyboard-ownership.test.js tests/modal-focus-owner.test.js tests/modal-focus-mounted.test.js tests/ordinary-surface-focus.test.js tests/ordinary-surface-hook-focus-mounted.test.js tests/app-scientific-destination-mounted.test.js tests/settings-source-guard.test.js
+71 PASS / 0 FAIL, 543.7769 ms, skip/cancel0, exit0. Controlled source/hook/focus
+scope only; original red7/3 and earlier incomplete fixture failures retained.
