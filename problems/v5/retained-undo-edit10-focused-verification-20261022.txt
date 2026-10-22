@@ -81,3 +81,17 @@ full default suite, build and original V5 acceptance remain root-owned/open.
 Inherited strict performance, scientific/provider/rights/human/device gates are
 not closed. LOAD02 P2/P3/P4 subclass ordering and LOAD14 progressive completion
 remain explicit OPEN work; coarse broker foreground/background is not full LOAD.
+
+Later root-review correction, same date (historical checkpoint above retained)
+8c6569b added before-inverse interior insertion/deletion cases on both strands:
+12 PASS / 2 FAIL, 128.2166 ms; deletion refusal passed, valid insertion failed.
+87504da now replays actual canonical insertions before inverse and uses the
+shared mapAnnotation both-neighbor rule to admit their exact inserted identities.
+Original future draft identities are retained until ACK; original coverage loss
+still refuses restoration. Only proven surviving insertion pieces are included;
+disjoint unrelated pieces are never blindly bounded into a selection.
+Successor three-file focused run: 41 PASS, 216.2727 ms, Node exit 0.
+Final run at exact application/test 87504da, same 23-file command listed above:
+200 PASS, 0 FAIL, 0 skipped/cancelled, Node exit 0, 1370.7676 ms.
+This supersedes the candidate run count, not original V5 acceptance or the
+historical baseline evidence. Candidate remains root-review/integration pending.
