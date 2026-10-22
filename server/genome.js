@@ -329,6 +329,20 @@ function rows(j, id, chrom) {
   const x = j[id];
   return Array.isArray(x) ? x : Array.isArray(x?.[chrom]) ? x[chrom] : [];
 }
+function normalizedTrackRecords(completed,{genome,chrom,track,definition}){
+  const occurrences=new Map(),features=[],rowProvenance=[];
+  completed.rows.forEach((r,index)=>{
+    const key=recordFingerprint(r),occurrence=occurrences.get(key)||0;occurrences.set(key,occurrence+1);
+    const origin=completed.rowProvenance[index],feature=normalizeEvidence(r,{assembly:genome,chrom,track,format:definition.type,fetchedAt:origin.fetchedAt,family:definition.compatibility.renderer,sourceVersion:origin.sourceVersion,sample:definition.sample,units:definition.units},occurrence);
+    if(feature){features.push({...feature,provenance:{...feature.provenance,retrievals:origin.retrievals}});rowProvenance.push(origin);}
+  });
+  return {features,rowProvenance};
+}
+function immutableTrackProgress(value){
+  const copy=structuredClone(value);
+  function freeze(node){if(node&&typeof node==='object'){Object.values(node).forEach(freeze);Object.freeze(node);}return node;}
+  return freeze(copy);
+}
 export async function trackData(
   genome,
   chrom,
@@ -339,15 +353,20 @@ export async function trackData(
   options = {},
   demand = {},
 ) {
+  const onProgress=options.onProgress;
+  if(onProgress!==undefined&&typeof onProgress!=='function')throw TypeError('Track progress observer must be a function.');
+  if(onProgress&&(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start||end>5000000000))throw Object.assign(Error('Progressive track coordinates must be safe ordered source bounds.'),{status:400});
   if (!/^[\w.-]+$/.test(track)) throw new Error("Invalid track.");
   const chromosome = (await chromosomes(genome,demand)).find(item => item.name === chrom);
   if (!chromosome) throw new Error('Chromosome not found.');
+  if(onProgress&&(start>=chromosome.size||end>chromosome.size))throw Object.assign(Error('Progressive track bounds exceed the declared chromosome; exact source coverage is unavailable.'),{status:416});
   end = Math.min(end, chromosome.size);
   const definition=(await catalog(genome, options,demand)).find(item=>item.id===track);
   if(!definition)throw new Error('Track is not present in this assembly catalog.');
+  if(onProgress&&definition.compatibility.state==='unsupported')throw Object.assign(Error('This source adapter does not support progressive evidence.'),{status:422});
   if(definition.compatibility.state==='unsupported')return {...definition,kind,features:[],status:'unsupported',error:definition.compatibility.failureReason,source:'UCSC'};
   if(start >= end)return {...definition,id:track,kind,features:[],status:'empty',completeness:{complete:true,returned:0},source:'UCSC',bounds:{start,end:Math.max(start,end)}};
-  const completed = await completeEvidence(start, end, async (queryStart, queryEnd) => {
+  const fetchRows = async (queryStart, queryEnd) => {
   const response = await ucsc("getData/track", {
     genome: genomeId(genome),
     track:definition.sourceTrack||track,
@@ -359,10 +378,17 @@ export async function trackData(
   },undefined,demand);
   const records = rows(response, definition.sourceTrack||track, chrom);
   return { response, rows: records, fetchedAt:retrievalTimes.get(response)||null,sourceVersion:response.dataTime||definition.compatibility.sourceVersion, truncated: Boolean(response.maxItemsLimit) || records.length >= 5000 };
-  });
+  };
+  const context={genome,chrom,track,definition};
+  const authority=onProgress?{source:{assembly:genome,source:'UCSC',hubUrl:definition.hubUrl||null,catalogId:definition.id,sourceTrack:definition.sourceTrack||definition.id,sample:definition.sample??null,snapshotId:null},chrom,start,end,requestedSourceVersion:null}:null;
+  const completed=onProgress?await completeEvidence(start,end,fetchRows,0,{signal:demand.signal,onProgress:(page,scope)=>{
+    if(page.rows.length>5000)throw Error('Progressive source page row bound exceeded.');
+    const mapped=normalizedTrackRecords(page,context);
+    return onProgress(immutableTrackProgress({authority,page:{start:scope.start,end:scope.end,depth:scope.depth,features:mapped.features,returnedRows:page.rows.length,mappingIncomplete:mapped.features.length!==page.rows.length,rowProvenance:mapped.rowProvenance,truncated:page.truncated,sourceVersion:page.sourceVersion,fetchedAt:page.fetchedAt}}));
+  }}):await completeEvidence(start,end,fetchRows);
   const raw = completed.rows;
-  const occurrences=new Map(),fetchedAt=completed.fetchedAt,sourceVersion=completed.sourceVersion||'not supplied';
-  const features = raw.map((r,index)=>{const key=recordFingerprint(r),occurrence=occurrences.get(key)||0;occurrences.set(key,occurrence+1);const origin=completed.rowProvenance[index];const feature=normalizeEvidence(r,{assembly:genome,chrom,track,format:definition.type,fetchedAt:origin.fetchedAt,family:definition.compatibility.renderer,sourceVersion:origin.sourceVersion,sample:definition.sample,units:definition.units},occurrence);return feature?{...feature,provenance:{...feature.provenance,retrievals:origin.retrievals}}:null;}).filter(Boolean);
+  const fetchedAt=completed.fetchedAt,sourceVersion=completed.sourceVersion||'not supplied';
+  const {features}=normalizedTrackRecords(completed,context);
   const truncated=completed.truncated;
   return {
     ...definition,

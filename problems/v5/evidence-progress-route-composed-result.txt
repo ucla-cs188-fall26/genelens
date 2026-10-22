@@ -1,0 +1,29 @@
+Composed canonical route/codec result, 2026-10-22
+Production route phase frozen c56adb9; exact already-reviewed codec hub/finite
+corrections replayed locally (HEAD091f1db before this test-only extension) to
+match root proven net7272c14. No new codec semantics in this route checkpoint.
+
+Actual standard/hub/unknown producer cases now ALSO traverse actual registered
+/api/track progressive route→real writer bytes→strict reader. Exact ordinaryDTO
+copy equality (only wire unknownversion nullable) verifies canonical IDs,
+all metadata/sourceprovenance/retrievals/completeness; originalnormalDTO unchanged.
+Cached thirdread adds ZERO providerstarts: exactly original3source reads retained.
+Actual mappingloss and versionconflict routes decode incomplete with FIRST root
+retrieval, no malformedrow omission becomes complete/empty. Fake responseprotocol
+now explicitly tracks destroyed/ended/headerstate; actual providerabort oracle
+requires owneddestroy exactlyonce as well as signal/provider/listener retirement.
+This is controlled provider+response integration, not realHTTP route delivery.
+
+Final focused command (NO server/browser):
+node --test tests/v5-evidence-progress-route-producer.test.js tests/v5-evidence-progress-route-wiring.test.js tests/v5-evidence-progress-postheader.test.js tests/genome-reference-routes.test.js tests/genome-provider-route-demand.test.js tests/evidence-completion.test.js tests/v5-evidence-progress-contract.test.js tests/v5-evidence-progress-wire.test.js tests/v5-evidence-progress-writer.test.js
+76PASS0FAIL343.6131ms EXIT0. Original ordinaryJSON/route/sourcebudget/cancellation
+guards retained; all twelve actualproducer, sixpostheader and oneoptinroute cases
+pass. No actualHTTP rerun in this phase; prior writer-only2realHTTP proof stays
+separate, NOT upgraded to route/native/browser/provider/broker-performance proof.
+
+Whole newproduction scope since root proven helpers: server/genome.js optional
+adapter21d8; server/genome-reference-routes.js exactoptin+new separate
+server/evidence-progress-response.js c56. Existing ordinary respond function
+unchanged. No client, prioritybroker, App, sourcepin, indexboundary or jobs edits.
+Client early publication/P2gene/P3selected/P4context/RRaging integration remains
+OPEN separate required slices. Root FULLsource review before any integration.

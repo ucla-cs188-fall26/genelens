@@ -1,0 +1,27 @@
+Minimal progressive server adapter net, 2026-10-22
+Base5c12b99 as explicitly requested. All11 copied files applied viaapply_patch and
+filtered Git blob checked EXACT against original reviewed/focused checkpoint.
+Rootbase server/genome.js and genome-reference-routes.js confirmed identical to
+original lane basea998851 before applying approved deltas. No otherexistingpath
+changes. Alreadyintegrated purecodec/writer/HTTP files intentionally EXCLUDED.
+
+Exact production files:
+21d8e7a server/genome.js bd873a38fb79582ad5f9764e92e660e167d1eff6
+c56adb9 server/genome-reference-routes.js d411ac20d2d2e0a991475262255bc2b9571784e3
+c56adb9 server/evidence-progress-response.js 76e00fdfc17828ed8b570cc8cbdc5e9c9b16b5dc
+Exact finaltests (alloriginalguards excluded, no oracle rewrites):
+3c706b1 tests/v5-evidence-progress-route-producer.test.js ead4dcd7129867f47f85f046db6142686301d82e
+3c706b1 tests/v5-evidence-progress-route-wiring.test.js 398a60744c2624deadac03293692b1363b7a895b
+3c706b1 tests/v5-evidence-progress-postheader.test.js 5d63b1ee2e0cc55178f7a12469c00d1baa3fa15e
+Fivequalified originalreceipts from8b4/21d8/c56/3c706/fbcb copiedexact. Earlier
+UNRUN-at-time/baseline statements retained historically; later35/76 result receipts
+supersede only stated phase. No original assertions removed or thresholds changed.
+
+Original lane76focusedPASS343.6131ms, including strict actualhub/unknown route
+roundtrips; NO tests/browser/server rerun on this integrationnet. Blob/source
+equivalence does not claim freshruntime proof onroot. Existing core/wire/writer
+already inbase are dependencies; no bundledcopy duplicated them.
+Root-owned prospective focused command:
+node --test tests/v5-evidence-progress-route-producer.test.js tests/v5-evidence-progress-route-wiring.test.js tests/v5-evidence-progress-postheader.test.js tests/genome-reference-routes.test.js tests/genome-provider-route-demand.test.js tests/evidence-completion.test.js tests/v5-evidence-progress-contract.test.js tests/v5-evidence-progress-wire.test.js tests/v5-evidence-progress-writer.test.js
+No actualHTTP/browser/liveprovider in command. Clientpublication and trusted
+P2/P3/P4 broker policy remainOPEN; this net is serveroptin only.

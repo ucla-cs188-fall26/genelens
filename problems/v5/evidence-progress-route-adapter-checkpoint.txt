@@ -1,0 +1,33 @@
+Opt-in route adapter phase checkpoint, 2026-10-22
+Root approved after FULL21d8trackData source review. Baseline existing route/
+postheader tests on21d8:1PASS6FAIL77.3956ms; ordinary actualJSON boundaryPASS,
+missing callback capability fails before later postheader assertions. Not an
+existing ordinaryJSON errorboundary defect or reached postheaderred claim.
+
+Production: new server/evidence-progress-response.js; exact delivery enum+branch
+in genome-reference-routes.js. Existing ordinary respond function and old options/
+argument call retained unchanged. TrackData optionaladapter already frozen21d8.
+Canonical actual sessionprincipal; fixedbackground only; native per-response
+signal; lazy UUID writer; mappingloss tracked across all observations; normalDTO
+COPY only nullable sourceVersion from sourceDate; no raw/mapped count laundering.
+No sourcepin/clientpriority/job/camera/cache/broker/serverindex changes.
+
+After headers ALL errors handled locally: live provider/resource/observer failure
+uses bounded sanitized incomplete; aborted/closed/failed writable destroys ONLY
+owned response without newheaders/JSON/end. Preheader errors retain actual normal
+boundary path. No sourceavailable/root means explicit422. OrdinaryJSON exact
+502 boundary test still actual extracted indexbody, not an invented substitute.
+
+Focused actualproducer+routewiring+postheader and original guards command:
+node --test tests/v5-evidence-progress-route-producer.test.js tests/v5-evidence-progress-route-wiring.test.js tests/v5-evidence-progress-postheader.test.js tests/genome-reference-routes.test.js tests/genome-provider-route-demand.test.js tests/evidence-completion.test.js
+35PASS0FAIL333.2281ms EXIT0. All formerly unreached postheaderoracles now reached:
+sanitizedpartial/provider+observererror, noextraJSON/headers, close/abort/nofakeEOF,
+owned failedtransport destruction, defaultJSON same502. Actualfunction/source/
+session/hub/unknown/mappingloss/version/observer and bounds assertions pass;
+actualregistry tasks/subscribers/active/principals0 before fixtureglobalrestore.
+
+Scope: controlled provider and response protocol, NOT actualHTTP route proof.
+Writer-only realHTTP2 remains separate; no browser/liveprovider/performance claim.
+Actual route+strictwire terminal roundtrip for all actual hub/unknown producer
+shapes is a next integrationcontrol before final root approval. Root reviews this
+whole source diff before integration; future client/broker priorities remainOPEN.

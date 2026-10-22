@@ -1,0 +1,25 @@
+Postheader failure contract, TESTONLY/UNRUN, 2026-10-22
+Six separate registered-route controls. Actual service boundary injected to
+trigger each lifecycle; NOT catalog/provider-authority proof (covered by actual
+producer6case baseline separately). No production source/writer/pin changes.
+
+The test reads unique exact server/index app.use errorboundary source and executes
+that actual body with controlled console capture. Its normalJSON behavior remains
+an actual positivecontrol, not copied policy. Progressive capability prerequisite
+options.onProgress required before first page; current branch lacks opt-in route,
+so initial APIreds may precede postheader assertions. Do not claim those later
+oracles reached until implementation succeeds and full focused replay recorded.
+
+Provider rejection after first page and observer resource-bound rejection must
+send bounded constant incomplete while responsealive, never existing JSON error
+boundary/secondheaders. Real writer/strictreader enforce terminal framing and
+retained originalpartial. Explicit responseclose/requestabort must emit no fake
+terminal/EOF or extraJSON, close only own response once. Synchronous write2 throw
+after firstpage must destroy own response, not try incomplete on failedtransport.
+Private synthetic provider/transport errorstrings must not leak into frames.
+OrdinaryJSON same controlled502error invokes exact existingboundary once with
+unchanged {error:message} and no streamheaders/writes. All owned cancellation
+listeners removed. ResponseProtocol is controlled EventEmitter, not NodeHTTP;
+writer-only realHTTP2 proof remains distinct; no liveprovider/browser/science.
+No execution authorized for this newfile; root source review first.
+Prospective:node --test tests/v5-evidence-progress-postheader.test.js

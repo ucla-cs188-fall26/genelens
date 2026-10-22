@@ -1,0 +1,40 @@
+TrackData-only optional progress adapter checkpoint, 2026-10-22
+Root approved expanded regression baseline and TRACKDATA product only before
+separate routeproduct. TESTONLY385507c actual12cases2PASS10FAIL443.8636ms;
+newcases cover invalid/nonfunction/clipped/unsupported/mappingloss/versionconflict/
+observerrejection. ExistingnormalDTO assertions reached before callbackreds.
+
+Production delta ONLY server/genome.js: private exact existing normalization
+extraction plus independent immutable progresscopy; optional observer typecheck;
+progressive-only safe exact bounds/clipping416/unsupported422; canonicalcatalog
+authority and mapped-row/page origin adapter; native demand.signal passed to
+actual completeEvidence only with observer. Default completeEvidence call keeps
+original three-argument invocation and normal returned DTO field semantics.
+No route import/delivery handling, broker/client/App/sourcepin change.
+
+Canonical scope uses selected catalogid in normalizeEvidence and authority,
+separate provider sourceTrack, validated definition hub/sample/assembly/locus.
+Mappedinvalid rows are explicitly missing with raw returnedRows and mappingloss;
+rowProvenance indexes only actual mappedfeatures. NormalJSON invalid count/partial
+and unknown 'not supplied' fields stay unchanged. Frozen callback value independent
+from original providerdata and returned normalDTO. Observerfailure escapes actual
+ProgressDeliveryError without childprovider starts; versionconflict retains actual
+original parentpartial and original terminalJSON, not merged false ready.
+
+Focused producer file after adapter:11PASS1FAIL211.9206ms EXIT1. ALL trackData
+newcases pass (including actualstandard/hub/unknown callback/page/provenance,
+mappingloss/conflict/rejection), plus access+abortpositives. Sole remaining case
+actual missingcatalog/hub/unsupported ROUTE fails unsupported progressive request:
+route does NOT yet supply observer, so ordinary unsupportedJSON remains. This is
+explicit future routecapability red, not a claimed fullgreen suite or oldJSONbug.
+
+Original3file guards: node --test tests/evidence-completion.test.js tests/genome-reference-routes.test.js tests/genome-provider-route-demand.test.js
+16PASS0FAIL102.548ms EXIT0.
+Original observer/cache guards: node --test tests/v5-evidence-progress-contract.test.js tests/genome.test.js
+9PASS0FAIL1187.1308ms EXIT0. Existing spacing assertion unchanged, not a new
+performance measurement. All producerfixtures assert actual provider registry/
+subscriber/permit0 before unconditional globalrestore/tempcleanup.
+
+No browser/server or liveprovider run. Routewiring/postheader newtests stillUNRUN,
+no postheaderoracles reached claim. Next freeze/rootdiffreview then separately
+approved opt-in route adapter under8b4plan; no broaderpriority/store completion.

@@ -1,3 +1,4 @@
+import {respondProgressiveTrack} from './evidence-progress-response.js';
 // Registration is explicit and side-effect free on import. Bootstrap invokes
 // this at the original position, after model artifacts and before guide routes.
 export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData, session=()=>null}) {
@@ -33,6 +34,8 @@ export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, c
     respond(req,res,sequenceKind(req),demand=>region({ ...req.query, tracks: req.query.tracks !== "false" },demand)),
   );
   app.get("/api/track", async (req, res) => {
+    const delivery=req.query.delivery;
+    if(delivery!==undefined&&delivery!=='progressive')throw Object.assign(Error('Unsupported track delivery mode.'),{status:400});
     const { genome, chrom, id, kind } = req.query,
       start = Number(req.query.start),
       end = Number(req.query.end);
@@ -44,6 +47,7 @@ export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, c
       end > 5000000000
     )
       throw Object.assign(new Error("Track coordinates must be safe integers with 0 <= start < end <= 5,000,000,000."), {status:400});
+    if(delivery==='progressive')return respondProgressiveTrack(req,res,{session,read:(demand,onProgress)=>trackData(genome,chrom,start,end,id,kind,{hubUrl:req.query.hubUrl,onProgress},demand)});
     return respond(req,res,'background',demand=>trackData(genome, chrom, start, end, id, kind, {hubUrl:req.query.hubUrl},demand));
   });
 }

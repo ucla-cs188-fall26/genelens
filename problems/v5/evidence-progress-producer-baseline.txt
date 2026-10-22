@@ -1,0 +1,13 @@
+Actual producer/access baseline, 2026-10-22
+Root approved exact strengthened294df9b sixcases. Focused command:
+node --test tests/v5-evidence-progress-route-producer.test.js
+TerminalEXIT1:2PASS4FAIL222.7732ms. Standard/hub/unknown actual producers
+ALL pass full normalJSON terminal deep-equality first, then fail intended option
+callback0vs3. Their later provenance assertions remain UNREACHED, not green.
+Canonicalcookie/expired/anonymous/spoof principal+fixedbackground policy PASS.
+Actual missingcatalog+badhub guards pass preceding unsupported-progressive case's
+intended Missing expected rejection (ordinaryJSON unsupported result unchanged).
+Actual responseclose→nativeprovider abort/nooutput PASS. EVERY fixture finally
+asserted actual tasks/subscribers/active/principals0 before unconditional global
+restore and own disposable directory cleanup. No provider/network/server/browser.
+These are new API capability reds, NOT proof existing ordinaryJSON is wrong.
