@@ -74,6 +74,16 @@ test('partially deleted captured interval is review-required rather than silentl
  const result=resolveUndoTarget(captured,next,'actor',inverse);assert.equal(result.status,'unavailable');assert.match(result.reason,/partial|review/i);
 });
 
+test('interior insertion keeps every captured identity and follows the exact authoritative interval mapping',async()=>{
+ const {captureUndoTarget,resolveUndoTarget}=await mapping(),f=fixture();
+ const captured=captureUndoTarget({workspace:f.work,userId:'actor',journal:f.journal,display:f.display});
+ let state=f.base,events=[...f.work.events];
+ for(const original of f.journal.operations){const event={id:original.id,userId:'actor',revision:events.length+1,type:'edit',payload:original.payload};state=applyAction(state,event);events.push(event);}
+ const inverse={id:'interior-insertion',userId:'actor',revision:events.length+1,type:'edit',payload:{start:4,end:4,sequence:'G'}};
+ const next={...f.work,events:[...events,inverse],revision:inverse.revision,state:applyAction(state,inverse)};
+ const result=resolveUndoTarget(captured,next,'actor',inverse);assert.equal(result.status,'available');assert.deepEqual(result.range,{start:3,end:6});assert.equal(next.state.sequence.slice(result.range.start,result.range.end),'CGC');
+});
+
 for(const strand of ['+','-'])test(`${strand}: surviving endpoint and interior carets preserve captured affinity through actual inverse batch`,async()=>{
  const {captureUndoTarget,resolveUndoTarget}=await mapping(),f=fixture(strand);
  for(const boundary of [0,4,f.draft.sequence.length]){
