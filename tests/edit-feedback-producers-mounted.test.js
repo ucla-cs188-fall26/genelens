@@ -19,7 +19,7 @@ for(const strand of ['+','-'])test(`${strand}: actual direct editor publishes ex
    release();await act(async()=>new Promise(resolve=>setImmediate(resolve)));await f.render({state:work.state,acknowledgedRevision:work.revision,acknowledgedEvents:work.events});
    assert.equal(published.at(-1).persistence.state,'saved');assert.equal(published.at(-1).persistence.revision,2);assert.match(f.summary(),/Replace working base/,'ACK must not erase the explanation');assert.match(f.summary(),/Saved.*revision 2/);
    const details=[...f.nodes].find(node=>node.tagName==='DETAILS'&&node.props['aria-label']==='Edit before and after');assert.ok(details,'an actual aligned Expand surface must be reachable');
-   const focused=document.activeElement;details.open=true;await act(async()=>details.props.onToggle({target:details,currentTarget:details}));assert.match(f.summary(),/Before.*After/);assert.equal(document.activeElement,focused,'feedback must never steal editor focus');
+   const focused=document.activeElement;details.open=true;await act(async()=>details.props.onToggle({target:details,currentTarget:details}));assert.match(f.summary(),/Before[\s\S]*After/);assert.equal(document.activeElement,focused,'feedback must never steal editor focus');
   }finally{release();await act(async()=>new Promise(resolve=>setImmediate(resolve)));}
  });
 });
