@@ -1,0 +1,36 @@
+Working transcript retained-row paging -- root verification22October2026
+
+Root+peer read65a6651 baseline: actual coordinate edit/revision/producers,
+uniqueAST appdisclosures+realworkspacehandler, +/- exact203mapping/201changes.
+Original0PASS4FAIL519.9116ms missingNext controls retained in ownedframing note.
+
+Root+peer read12a2ab16c5934248689129df263b2533fbc227ae threefile successor:
+focused200-row separate mapping/consequence pagers, exactraw source/base text,
+independentcurrentresult/revision/strand/row ownership, newownerpage0,
+committedcallbacks/ABA/unmount/shrinkclamp; no scientific producer/cap changes.
+Originalfour assertions retained plus two ownership/clamp tests underStrictMode.
+Root first fivefile focused run29PASS1FAIL746.8442ms: allsixnewcases pass,
+legacyautomatic-presentation-mounted cannot load new named JSXimport.
+D:/BioLens-Verification-Archive/audits/working-transcript-pager-focused-58b5e2fcc67b45748c2dda4cbc845a60/test.log
+
+Root read test-onlyeb00a47 loader adaptation and found BEFORErun that its
+injecteddataURL would be processed by generic package resolver. Corrected
+afdc43663ad128518e87d4fa55ff6a7fe8e06570 substitutes compiledactualchild AFTER
+generic fileURL resolution, preserves all original controller assertions.
+Actualsamefivefile successor31PASS779.5822ms,exit0,sameHEADbeforeafter/freshD:
+D:/BioLens-Verification-Archive/audits/working-transcript-integrated-focused-d3ccaa63af1b4b36831c2ba247e977d6/test.log
+Controller harness captures children; dedicatednewtests execute actualhooks and
+nativehostrows. Neither establishes fullApp/nativeDOM/biological acceptance.
+
+Root integratedd638c6c/861bfae/ad46f69/90492abfdd879febca567bc7ad08c8d04cb33efe.
+Original normal fullunits at exact90492ab before/after:2730PASS3FAIL,
+63974.0816ms,exit1,skip/cancel/todo0,explicitrootPython/diagnosticsdisabled/
+freshDtemp/environmentrestored. NO defaultbuild ran for this failed full run.
+D:/BioLens-Verification-Archive/audits/working-transcript-integrated-units-7fd74421224948f0a3ae79c7087b2f1a
+Exact failures: two automatic-catalog-classification-proof-mounted cases and
+automatic-result-save-mounted moduleload, all unknown WorkingTranscriptDisclosure
+JSXextension in existing named-import harnesses. Some savefile cases are NOT
+executed due moduleload failure, not removed cases. Root read bothcompilers;
+test-only actualchild loader correction assigned, originalassertions retained.
+Current normal fullunit status is NONgreen pending successor, not inferred
+from scoped31pass. Nativepaging/fullbrowser/performance/science gates open.
