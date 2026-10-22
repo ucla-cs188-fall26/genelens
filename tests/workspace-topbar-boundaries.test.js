@@ -72,6 +72,10 @@ test('App search keyboard/composition guards retain synchronous ref and epoch be
  const escape=event('Escape'),result=run(escape);assert.equal(result.epoch,8);assert.deepEqual(result.calls,[['matches',[]],['searching',false],['index',-1]]);assert.equal(escape.stopped,true);
  assert.deepEqual(result.outcomes,[null],'Escape clears only the current search outcome as well');
  assert.match(app,/onCompositionStart=\{\(\)=>\{searchComposition\.current=true;setSearchComposing\(true\);\}\}/);assert.match(app,/onCompositionEnd=\{event=>\{searchComposition\.current=false;setSearchComposing\(false\);setSearch\(event\.currentTarget\.value\);\}\}/);
- assert.match(app,/onAdvancedEditor=\{\(\) => \{ activatePanel\("edit"\); setAdvancedEditing\(true\); \}\}/);assert.match(app,/onCopy=\{copyDocument\}/);
+ const ast=require('@babel/parser').parse(app,{sourceType:'module',plugins:['jsx']});let callbacks;
+ function visit(node){if(!node||typeof node!=='object')return;if(node.type==='VariableDeclarator'&&node.id?.name==='menuCallbacks')callbacks=node.init;for(const value of Object.values(node))if(value&&typeof value==='object')Array.isArray(value)?value.forEach(visit):visit(value);}visit(ast);
+ const property=name=>{const node=callbacks.properties.find(item=>item.key.name===name);assert.ok(node,name);return node.value;},advanced=property('onAdvancedEditor'),calls=[];
+ Function('activatePanel','setAdvancedEditing',`return (${app.slice(advanced.start,advanced.end)});`)(value=>calls.push(['panel',value]),value=>calls.push(['advanced',value]))();
+ assert.deepEqual(calls,[['panel','edit'],['advanced',true]]);assert.equal(property('onCopy').type,'Identifier');assert.equal(property('onCopy').name,'copyDocument');
  assert.match(app,/onAccount=\{\(\)=>\{setModal\("auth"\);setAuthMode\(user\.guest\?"register":"login"\);\}\}/);
 });
