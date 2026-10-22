@@ -48,3 +48,20 @@ test('legitimate remote OT ACK retains original before anchors rather than silen
  assert.equal(acknowledgeEditFeedback(descriptor,{...f,event,workspace}).persistence.state,'saved');
  assert.equal(descriptor.mapping.provenance.beforeAnchors.removedTarget.start,2);
 });
+
+for(const strand of ['+','-'])test(`${strand}: original raw queued prefix independently reconstructs local identities without a second journal`,()=>{
+ const f=fixture(strand),firstPayload={start:1,end:1,sequence:'TT'},local=prepareAnalysisDraft(f.before,null,firstPayload,'draft:first');
+ const beforeState={...f.before,...local},payload={start:4,end:6,sequence:'AA'},latest=prepareAnalysisDraft(beforeState,null,payload,'draft:edit');
+ const first={id:'first',userId:'actor',revision:2,type:'edit',payload:firstPayload,inverse:inverseAction(f.before,{type:'edit',payload:firstPayload})};
+ const canonicalBefore=applyAction(f.before,first),event={...f.event,revision:3,payload,inverse:inverseAction(canonicalBefore,{type:'edit',payload})};
+ const workspace={...f.workspace,events:[f.workspace.events[0],first,event],revision:3,state:applyAction(canonicalBefore,event)};
+ const operations=[{id:'first',payload:firstPayload,expectedSequence:f.before.sequence,nextSequence:local.sequence},{id:'edit',payload,expectedSequence:local.sequence,nextSequence:latest.sequence}];
+ const input={...f.input,beforeState,beforeSequence:local.sequence,splice:payload,baseline:{acknowledgedRevision:1,sequenceRevision:local.sequenceRevision.id},mapping:{status:'mapped',beforeRevision:local.sequenceRevision.id,afterRevision:latest.sequenceRevision.id,provenance:{kind:'canonical-working-splice'}}};
+ const descriptor=captureEditFeedback(input),evidence={workspace,event,journal:{...f.journal,operations}};
+ assert.equal(acknowledgeEditFeedback(descriptor,evidence).persistence.state,'saved');
+ assert.equal(descriptor.mapping.provenance.beforeAnchors.revision,'draft:first');
+ const forgedState={...beforeState,sequenceRevision:{...local.sequenceRevision,segments:local.sequenceRevision.segments.map(segment=>({...segment,id:'invented:'+segment.id}))}};
+ const forged=captureEditFeedback({...input,beforeState:forgedState});
+ assert.equal(acknowledgeEditFeedback(forged,evidence).persistence.state,'outcome-unconfirmed');
+ assert.equal(acknowledgeEditFeedback(descriptor,{...evidence,journal:{...evidence.journal,operations:operations.slice(1)}}).persistence.state,'outcome-unconfirmed');
+});

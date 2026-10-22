@@ -1,14 +1,42 @@
 import {canonicalInput} from '../shared/analysis-run.js';
 import {createEditDescriptor,withEditStatus} from '../shared/edit-operation-descriptor.js';
 import {replay} from '../shared/model.js';
-import {sequenceRevision} from '../shared/coordinate-model.js';
+import {sequenceRevision,reviseSequence} from '../shared/coordinate-model.js';
+import {captureEditBeforeAnchors} from '../shared/edit-before-anchors.js';
 import {undoSource} from '../shared/retained-undo.js';
 import {captureUndoTarget,inspectUndoPrerequisites} from './retained-undo-target.js';
 
 // Only actual immutable producer captures carry the otherwise transient local
 // mapping revision. This is not ACK authority and adds no retained journal.
 const captures=new WeakSet();
-export function captureEditFeedback(input){const descriptor=createEditDescriptor(input);captures.add(descriptor);return descriptor;}
+export function captureEditFeedback(input){
+ const supplied=input.mapping?.provenance;
+ let mapping=input.mapping;
+ if(supplied&&Object.hasOwn(supplied,'beforeAnchors')&&!input.beforeState)
+  throw Error('Before-anchor provenance requires the exact original before state.');
+ if(input.beforeState&&mapping?.status==='mapped'){
+  const beforeAnchors=captureEditBeforeAnchors({beforeState:input.beforeState,beforeSequence:input.beforeSequence,beforeRevision:input.baseline?.sequenceRevision,splice:input.splice,strand:input.strand});
+  if(supplied&&Object.hasOwn(supplied,'beforeAnchors')&&canonicalInput(supplied.beforeAnchors)!==canonicalInput(beforeAnchors))
+   throw Error('Before-anchor provenance differs from the original before state.');
+  mapping={...mapping,provenance:{...supplied,beforeAnchors}};
+ }
+ const descriptor=createEditDescriptor({...input,mapping});captures.add(descriptor);return descriptor;
+}
+
+// Reconstruct transient identities from the ORIGINAL raw prefix, not the ACK's
+// possibly OT-shifted payload. New local producers use draft:<operation ID>.
+// No revision chain, DNA or second operation journal is retained by this module.
+function originalBeforeState(base,operations){
+ let state=base;
+ for(const operation of operations.slice(0,-1)){
+  if(operation.expectedSequence!==state.sequence)throw Error('Original local prefix differs.');
+  const edit={...operation.payload,sequence:operation.payload.sequence.toUpperCase()};
+  const sequence=state.sequence.slice(0,edit.start)+edit.sequence+state.sequence.slice(edit.end);
+  if(sequence!==operation.nextSequence)throw Error('Original local result differs.');
+  state={...state,sequence,sequenceRevision:reviseSequence(state,edit,`draft:${operation.id}`)};
+ }
+ return state;
+}
 
 /** No request is issued here. Reuse the existing retained raw operation evidence
  * and canonical ACK relation proof; a fulfilled promise is not a save receipt. */
@@ -31,6 +59,14 @@ export function acknowledgeEditFeedback(descriptor,{workspace,event,journal}={})
   const capture=captureUndoTarget({workspace,userId:descriptor.actorId,journal,display:{strand:descriptor.display.strand,selection:target}});
   const proof=inspectUndoPrerequisites(capture,workspace,descriptor.actorId);
   if(proof.status!=='ready'||!proof.acknowledgedIds.includes(descriptor.operationId))return unconfirmed(proof.reason||'Original edit acknowledgment requires reconciliation.');
+  const anchors=descriptor.mapping?.provenance?.beforeAnchors;
+  if(anchors){
+   const original=originalBeforeState(base,journal.operations);
+   if(operation.expectedSequence!==original.sequence||descriptor.baseline.sequenceRevision!==sequenceRevision(original).id)
+    return unconfirmed('Original before-anchor revision requires reconciliation.');
+   const derived=captureEditBeforeAnchors({beforeState:original,beforeSequence:operation.expectedSequence,beforeRevision:descriptor.baseline.sequenceRevision,splice:operation.payload,strand:descriptor.display.strand});
+   if(canonicalInput(anchors)!==canonicalInput(derived))return unconfirmed('Original before-anchor identities differ from the raw canonical prefix.');
+  }
   const persistence={state:'saved',revision:event.revision,...(Number.isFinite(event.time)?{time:event.time}:{})};
   return Object.freeze({...descriptor,persistence:Object.freeze(persistence)});
  }catch{return unconfirmed('Original edit acknowledgment proof is unavailable; reconcile its existing operation.');}
