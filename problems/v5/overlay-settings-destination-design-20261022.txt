@@ -66,3 +66,12 @@ zero callbacks, then missing stable data-settings-control binding. Pure registry
 case separately asserts two distinct source-qualified destinations. No actual DOM
 focus/visibility/keyboard, App publication, permissions, ABA or native acceptance
 is established by these baseline cases; those remain successor proof obligations.
+
+Frozen baseline f15ebb34abe6245049ee1f0affb83dcda3df5ed1 author execution:
+node --test tests/overlay-settings-destinations-mounted.test.js
+0PASS3FAIL471.9828ms, Node1, skip/cancel0. Registry[] vs two exact source IDs;
+mounted built-in and saved-source cases reach seven original buttons, expected
+same-name counts, aria-pressed, callback presence, zero calls and immutable state,
+then fail at missing actual data-settings-control. Deliberate callback delegation
+after that assertion was NOT reached, nor any actual focus/arrival/permission guard.
+No setup errors, no product changes. Root review/independent execution pending.
