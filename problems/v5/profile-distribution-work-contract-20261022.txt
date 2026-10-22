@@ -1,0 +1,45 @@
+LOAD17 DP shared-core API/test checkpoint, 2026-10-22 (TESTONLY, no product)
+
+Root source now0f52f24 integrates sharedreader+comparator; focused69+40PASS.
+Parent reports actual full28 atbe73d4c3534PASS (supersedes the earlier dated
+next-work review's then-scheduled status). Full29/native reference original jobs
+are running under root; this author starts no browser/server/fullsuite/build.
+
+Proposed API (freeze before product):
+ export const PROFILE_DP_WORK_QUANTUM=2048;
+ export function* profileScoreDistributionWork(profile,background,
+   {resolution=100,maxStates=200000,workQuantum=2048}={});
+ Each yielded receipt {phase:'distribution'|'tail',units,transitionVisits,...}
+ accounts at mostworkQuantum dense distribution-index/tail-index VISITS. A dense
+ index visit performs at most4 transitions in the ORIGINAL BASES order; zero-mass
+ states still consume oneunit so a mostlyzero distribution cannot bypass yields.
+ Tail accumulation visits consume oneunit. Quantum may only be a positive safe
+ integer<=2048; smaller7 used in deterministic fixtures. No wall-clock threshold.
+ Row setup is at most4 transitions and typedarray allocation is still bounded by
+ ORIGINAL maxStates200000; neither is claimed interruptible mid-allocation.
+ A receipt is NOT scientific progress/result. Only final iterator return value
+ has the original exact result shape and upperTail method. iterator.return()
+ discards private partial arrays and cannot return an incomplete ready result.
+
+Original profileScoreDistribution synchronous API drains this SAME generator;
+retain its ORIGINAL destructured resolution/maxStates options so previously
+ignored unknown workQuantum input does not become a new synchronous rejection.
+No arithmetic reorder, profile/background normalization, precision, p-value
+resolution, maxStates, motif threshold, scanner cap, row ID or serializer changes.
+Exceptions from zero-probability column and statebudget retain exact message and
+iteration point. Shared generator continuation cannot be cached as complete.
+
+Tests retain literal original profileScoreDistribution as independent oracle,
+exact Float64Array deep equality +upperTail values over finite/infinite/NaN
+scores, both asymmetric-background orientations, empty/sparse/multicolumn cases,
+resolution10/100, originalrefusals, deterministic work receipt sequence and held
+boundary return/fresh rerun. Baseline newAPI absence must be qualified as a new
+refactor contract, not existing scientific incorrectness or native responsiveness.
+
+Next AFTER rootreview of test/API freeze: DP generator product only, then actual
+existing motif-statistics/scanner/score contracts. Scanner, worker dispatcher,
+latest-only controller, AutomaticAnalysis sourcepins and VCF paths untouched in
+this first slice. Macrotask driver/cancelACK integration remains required and
+separate; a generator alone does not make current worker cooperatively cancel.
+Aggregate budgets, selecteddependency authority and original fullgoal gates stay
+OPEN. All candidate commits retained; no root source changes by this author.
