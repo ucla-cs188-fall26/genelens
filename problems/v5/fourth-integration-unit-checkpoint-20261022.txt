@@ -28,3 +28,26 @@ All four playback checks PASS / 222.4328 ms. No production source edits for
 either fixture correction. Full suite not yet rerun on these corrections.
 
 Not native/browser, final full green, biological, performance, or v5 acceptance.
+
+Follow-up full run at 085b24e, same unchanged command and environment policy:
+D:/BioLens-Verification-Archive/audits/v5-fifth-integration-units-5bf5c3b65fbc48b0b784a2343a72b1a8
+Original test.log: 2934 PASS / 0 FAIL / 36183.7576 ms.
+Original result.json: child exitCode 0, signal null, passed true,
+environmentRestored true. The outer PowerShell tool reported exit 1 with no
+error output after cleanup of absent optional diagnostic variables; this is
+not the child test result. Keep both observations rather than replacing the
+original evidence. Future wrappers should test optional variable existence
+before Remove-Item to avoid that misleading shell status.
+This full run precedes the App task-focus integration at 87ba26a.
+
+Root reviewed complete task-focus App delta and its actual mounted AST fixture,
+then integrated baseline 9325476 and implementation 87ba26a. One App conflict
+resolved by preserving the connected local reset state and adding new focus
+retirement to the common handler wrapper. Original historical shownPanel issue
+was caught during root review and corrected before integration: local owned
+task presentation now actually controls shownPanel/toolOpen; closing a saved
+historical tool panel uses a local explore override. Historical state unchanged.
+Root updated the utility fixture to supply/verify all six focus retirements.
+Focused six-file run: 45 PASS / 0 FAIL / 457.9831 ms. No native focus claim.
+Historical pretrained unavailable-heading focus remains an identified open
+consumer gap under agent correction; full v5 and final full verification open.
