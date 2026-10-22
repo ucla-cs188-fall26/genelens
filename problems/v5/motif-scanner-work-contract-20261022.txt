@@ -1,0 +1,38 @@
+LOAD17 scanner shared generator contract, 2026-10-22 (TESTONLY before product)
+
+Root approved regression-first scanner next slice after exact DP generator review.
+No worker/controller/AutomaticAnalysis/pin edits in this checkpoint.
+API: createMotifScanner() retains scan(input,scienceOptions) and adds
+scanWork(input,scienceOptions,{workQuantum=2048,isCurrent=()=>true}={}).
+MOTIF_SCAN_WORK_QUANTUM=2048; positive safe integers <=2048 in new work API.
+Legacy scan ignores unknown work options, preserving original option behavior.
+
+One unit is one scoring window visit (<=100 bases, both original strand operations
+in original order) or reporting position visit, INCLUDING reused, ambiguous and
+threshold-skipped positions. Nested profile distribution yields its existing
+DP/tail receipts at the same quantum; no synchronous DP drain hidden inside work
+scanner. Scalar phase/model/index/unit metadata only, never partial scores/hits.
+Only iterator return is scientific result. Same core drives synchronous scan.
+
+Current-cache authority
+Each invocation captures scanner generation; newer invocation retires old
+continuation. Supplied predicate checked on entry/resume and before commit.
+Old resume throws AbortError, cannot overwrite latest completed previous.
+Snapshot previous incremental arrays read-only. Stage distribution-cache changes
+in local bounded16entry map preserving original insertion/eviction order; publish
+cache and previous only at COMPLETE CURRENT task. Return, exception or retired
+scope cannot mutate either committed cache. No scan threshold, family denominator,
+ambiguity, count, ID, source or cache-size policy changes.
+
+Literal pre-refactor scanner fixture differs only import paths/export factory
+name; uses already-differential-proven synchronous DP. Exact comparison includes
+incremental metadata, result order/caps, strand scores, family corrections,
+background, skipped/evaluated coverage and edit reuse. Held scoring/reporting
+controls prove old baseline retained and cancelled new profile cannot warm
+committed DP cache. Newer completed scan/current retirement prevent late commit.
+New API absent red qualified as contract absence; original oracle positive.
+
+Validation, uppercase/diff/key setup and typedarray allocation remain bounded by
+existing limits, not claimed interruptible inside native allocation/string work.
+Actual worker macrotask/cancelACK remains separate; no generator-only claim of
+native cancellation, full LOAD17, timing or aggregate heap acceptance.
