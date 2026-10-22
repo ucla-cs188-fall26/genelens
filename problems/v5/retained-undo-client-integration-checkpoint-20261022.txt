@@ -1,0 +1,44 @@
+RETAINED UNDO CLIENT INTEGRATION CHECKPOINT -- NOT ACCEPTANCE
+
+Atomic set: retained-undo branch through this checkpoint; do not integrate
+InlineSequenceEditor 4aa16cc alone. Server protocol97957d0+8f1555e, routing92f6784,
+direct transporta3a7431, controllerd5eb3c8, editor4aa16cc, and recovery adapter
+must accompany the final App connection and actual mounted integration proof.
+All work is isolated; no App source has been modified.
+
+App integration boundary (root coordination required):
+1. Create one controller per COMMITTED actor/workspace/load lifetime; opaque owner
+   must retire on actor null/B/ABA, workspace replacement, load session, history
+   and edit-permission retirement. A render-written ref is not authority.
+2. readCanonical returns exact current initial/events/revision/state, workspaceId,
+   userId, owner, isLive and canEdit. Source is replayed from original prefix.
+3. sendUndo explicitly POSTs /undo with controller body; sendOperation explicitly
+   POSTs original /events identity/payload. Neither invents or rebases operations.
+   accept applies only owned current replies through existing durable ACK path.
+4. Register both editor surfaces using the optional registerUndoTargetProvider.
+   Only the current committed prepared surface may win. Literal cleanup cannot
+   unregister a newer provider. No fallback to latest localDraft/count/queue IDs.
+5. Route global and editor undo/redo to controller.request, then reconcile. Supply
+   controller.dispatchers through useWorkspaceRecovery.readUndoDispatchers.
+   Reconcile again when original edit ACK becomes canonical, and on normal
+   recovery/online activation; no automatic retry of a conflicting target.
+6. Preserve the request return's visible waiting/coalesced count; publish async
+   controller status only to the exact current owner. Unknown/paused is not Saved.
+
+All production journal replay callers at this checkpoint:
+ - src/use-workspace-recovery.js (two calls sharing one options object)
+ - src/retained-undo-controller.js (explicit undo/redo dispatchers)
+No caller may route undo to generic events. An absent dispatcher is fail-closed.
+
+Outstanding BEFORE atomic integration: actual App/shared action wiring proof,
+global commands and both surfaces; distinct queued targets; verified actor
+availability/ABA lifetime under actual auth; acceptance of exact server receipt
+and canonical refresh when original ACK arrives; native keyboard/uncertainty
+recovery. Existing isolated provider/controller tests do not prove these.
+
+Focused terminal observations (not full-suite/native acceptance):
+ - original controller baseline module missing, 0PASS1FAIL313.3925ms;
+ - server+routing+controller+actual editor21PASS333.3773ms;
+ - retry/hook/controller/editor22PASS326.1688ms, all NodeEXIT0 skip/cancel0.
+ - literal provider replacement/ABA/unmount and foreign raw storage controls pass.
+No browser/build/scientific run, no journal/deadline/cap expansion.
