@@ -17,3 +17,18 @@ source revision rejection and mounted action/presentation ownership. It does
 not assert zero closed-panel projection work; a new actual-producer delegated
 count regression is being authored in isolation before any implementation fix.
 No application change, native run or performance acceptance in this receipt.
+
+New actual-parent/child regression baseline, test-only author checkpoint
+a9cbeb48a9b79d9baf62b47a69d37ede59d33686, isolated closed-transcript-primer-proof:
+Root read all75 test lines and actual disclosure/projector source, then ran
+node --test tests/closed-transcript-primer-mounted.test.js at that frozenHEAD.
+1 PASS / 2 FAIL, 358.8641ms, original exit1, fresh D TEMP/TMP restored.
+Both closed-parent/persisted-inner-open and open-parent/closed-inner scenarios
+made3 real delegated projection calls versus required0. Actual open mapping,
+pair/segment actions, ordinary/Ctrl semantics and source replacement passed.
+Retained log D:/BioLens-Verification-Archive/audits/
+closed-primer-baseline-7542a00a3d3949988e6656c382b75fff/test.log
+Root authorized a narrow presentation-only demand-gating fix on this evidence.
+Scientific producers, source authority, eligibility and original retained data
+must remain unchanged. This is deterministic hidden-work evidence, not measured
+strict-input latency or observed native browser performance acceptance.
