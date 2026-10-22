@@ -50,7 +50,7 @@ test('same intent delivered concurrently waits for original save and applies exa
  try{
   await Promise.resolve();assert.equal(firstDone,false);assert.equal(secondDone,false,'event presence is not original durable ACK');
   assert.equal(f.work.events.filter(event=>event.undoOf).length,1,'duplicate must not undo an older transaction');
- }finally{release();}
+ }finally{release();await Promise.allSettled([first,second]);}
  const [a,b]=await Promise.all([first,second]);assert.equal(a.statusCode,200);assert.equal(b.statusCode,200);
  assert.equal(a.value.event.id,'undo-intent-B');assert.deepEqual(b.value.event,a.value.event);
  assert.equal(f.work.state.sequence,'TACCGGTT');
@@ -84,4 +84,15 @@ test('failed save remains unconfirmed; exact retry and persisted restart never c
  assert.equal(durable.events.filter(event=>event.undoOf).length,1);
  const restarted=fixture({work:structuredClone(durable)}),before=structuredClone(restarted.work);
  const replayed=await restarted.invoke(body());assert.equal(replayed.statusCode,200);assert.equal(replayed.value.event.id,'undo-intent-B');assert.deepEqual(restarted.work,before);
+});
+
+test('conditional target requires complete typing group and bounded unique original IDs',async()=>{
+ const work=originalWorkspace(),next={id:'edit-C',userId:'actor-A',type:'edit',revision:4,payload:{start:2,end:3,sequence:'T',transactionId:'typing-B',strand:'+'}};
+ next.inverse=inverseAction(work.state,next);work.state=applyAction(work.state,next);work.events.push(next);work.revision++;
+ const partial=fixture({work:structuredClone(work)}),before=structuredClone(partial.work);
+ assert.equal((await partial.invoke(body())).statusCode,409,'one member must not authorize the whole larger group');assert.deepEqual(partial.work,before);
+ for(const ids of [[],['edit-B','edit-B'],['missing-original'],Array.from({length:1001},(_,index)=>`id-${index}`)]){
+  const f=fixture(),request=body(),original=structuredClone(f.work);request.payload.targetOperationIds=ids;
+  const result=await f.invoke(request);assert.ok(result.statusCode>=400);assert.deepEqual(f.work,original);
+ }
 });
