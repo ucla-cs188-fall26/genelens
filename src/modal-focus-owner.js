@@ -14,6 +14,9 @@ export function createModalFocusOwner(doc,{schedule=callback=>requestAnimationFr
  const focusInside=layer=>{if(!top(layer))return;const target=focusable(layer.lastFocus)&&layer.element.contains(layer.lastFocus)?layer.lastFocus:focusable(layer.preferred)?layer.preferred:items(layer)[0]||layer.element;target.focus();};
  const fallback=()=>[...doc.querySelectorAll('[aria-label="Search genome"],.scene canvas,[data-modal-focus-fallback]')].find(focusable);
  return {
+  // Read-only handoff for a nonmodal task opened from command search. The
+  // palette's soon-to-be-disconnected input is not the task's native invoker.
+  returnTarget(){return layers.at(-1)?.rootReturn||pendingReturn?.target||null;},
   acquire({element,preferred,opener,onClose}){
    const parent=layers.at(-1),rootReturn=parent?.rootReturn||pendingReturn?.target||(returnable(opener)?opener:null);
    const layer={element,preferred,rootReturn,returnTo:returnable(opener)&&!element.contains(opener)?opener:rootReturn,onClose,allowHandoff:false,lastFocus:null};

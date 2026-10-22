@@ -460,9 +460,9 @@ export default function App() {
   const chromosomeOverviewRead=useChromosomeOverview({genome:state.genome,chrom:state.chrom,size:chromosomes.find(item=>item.name===state.chrom)?.size,enabled:historyIndex===null&&state.genome!=="custom"&&wideTrackView&&sceneLevel!=="genome",ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),request:api});
   const chromosomeOverview=chromosomeOverviewRead.overview,loadingOverview=chromosomeOverviewRead.loading;
   const toolOpen = ["alphafold", "research", "training", "analysis"].includes(shownPanel);
-  const surfaceSession=authIdentity.current,surfaceGeneration=loadGeneration.current,surfaceActor=user?.id,surfaceWorkspace=work?.id;
+  const workspaceRoot=useRef(null),surfaceSession=authIdentity.current,surfaceGeneration=loadGeneration.current,surfaceActor=user?.id,surfaceWorkspace=work?.id;
   const ordinarySurfaces=useWorkspaceSurfaces({owner:scientificTaskOwner,layout,modal,toolKey:shownPanel,
-    openStates:{collection:menuOpen,automatic:automationOpen,inspector:propertiesOpen,tool:toolOpen,history:shownPanel==='history'},runLocalPresentation,onBlocked:setNotice,
+    rootRef:workspaceRoot,openStates:{collection:menuOpen,automatic:automationOpen,inspector:propertiesOpen,tool:toolOpen,history:shownPanel==='history'},runLocalPresentation,onBlocked:setNotice,
     isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex});
   const collectionVisible=ordinarySurfaces.visible('collection',menuOpen),automaticVisible=ordinarySurfaces.visible('automatic',automationOpen),inspectorVisible=ordinarySurfaces.visible('inspector',propertiesOpen),scientificVisible=ordinarySurfaces.visible('tool',toolOpen),historyVisible=ordinarySurfaces.visible('history',shownPanel==='history');
   useEffect(() => {
@@ -745,7 +745,7 @@ export default function App() {
   function dismissWorkspaceTransient(event){
     if(!ordinarySurfaces.isCurrent()||event.ctrlKey||event.metaKey||event.altKey||keyboardTextOwnsEvent(event.target))return false;
     if(contextMenu){setContextMenu(null);return true;}
-    const menus=[...document.querySelectorAll('.studio-menu[open]')],menu=menus.find(item=>item.contains(event.target))||menus.at(-1);
+    const menus=[...(ordinarySurfaces.root()?.querySelectorAll('.studio-menu[open]')||[])].filter(item=>item.isConnected&&!item.closest('[hidden],[inert]')&&item.getClientRects().length),menu=menus.find(item=>item.contains(event.target))||menus.at(-1);
     if(menu){menu.open=false;menu.querySelector?.('summary')?.focus();return true;}
     // A note editor owns save/review and persistence failure. Its explicit Close
     // command performs the existing save path; global Escape must not bypass it.
@@ -926,7 +926,7 @@ export default function App() {
   const sceneControlContext=<GenomeContext state={state} view={shownView} data={trackData} level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} overviewStatus={chromosomeOverviewRead.status} overviewError={chromosomeOverviewRead.error} onRetryOverview={chromosomeOverviewRead.retry} workingGeneOverview={workingGeneOverview} onTracks={() => handoffSceneControl(()=>setPresentation({tracksOpen:true}))} embedded={modal==='scene-controls'}/>;
   const workspaceStatusProps={actionStatus,statusIdentity:statusIdentity.current,draftPending,busy,viewDirty,online,syncPaused:syncPause.paused,syncError:syncPause.error,canToggleSync:!!syncIdentity,onToggleSync:()=>setSyncPaused(syncIdentity,!syncPause.paused),retryState:recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus.status:null,retryAttempt:recoveryRetryStatus?.attempt,retryNextDelay:recoveryRetryStatus?.nextDelay,onRetry:()=>recoveryRetry.current?.controller.start(),onReviewRejected:()=>setModal('conflicts'),source:state.source,unknownSequence:state.syntheticReference?.unknownSequence,genome:state.genome,chrom:state.chrom,sequenceLength:state.sequence.length};
   return endPhaseRender(phaseRender,(
-    <WindowArrangementContext.Provider value={windowArrangement}><div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
+    <WindowArrangementContext.Provider value={windowArrangement}><div ref={workspaceRoot} className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
       <header className="topbar">
         <button
           className="mobile-menu"
