@@ -1,7 +1,16 @@
-import React,{useId} from 'react';
+import React,{useId,useRef,useState,useCallback,useContext,createContext} from 'react';
+import {useSettingsDestination,useSettingsDisclosure} from './settings-destination-context.js';
 import {FilePlus,Layers,Download,Dna,Scissors,Settings2,History,Maximize2,RotateCcw,MousePointer2,Tag} from 'lucide-react';
 import {StudioMenu} from './StudioChrome.jsx';
 import {workspaceMenuRoutes} from '../shared/workspace-menu-commands.js';
+
+const AppearanceOpen=createContext(false),appearanceIds=['settings.appearance','settings.appearance.theme','settings.appearance.motion'];
+function AppearanceMenu({children}){
+ const element=useRef(null),[open,setOpen]=useState(false);
+ const reveal=useCallback(()=>{if(element.current){element.current.open=true;setOpen(true);}},[]);
+ useSettingsDisclosure({ids:appearanceIds,open,onOpen:reveal});
+ return <AppearanceOpen.Provider value={open}><StudioMenu label="View" elementRef={element} onToggle={event=>setOpen(event.currentTarget.open)}>{children}</StudioMenu></AppearanceOpen.Provider>;
+}
 
 function menuRoute(prop,...args){
  const route=workspaceMenuRoutes.find(item=>item.prop===prop&&(!item.args||item.args.length===args.length&&item.args.every((value,index)=>Object.is(value,args[index]))));
@@ -13,7 +22,10 @@ function availability(resolve,id,args){
 }
 function ResolvedMenuItem({button,resolveCommand,readCommand}){
  const reasonId=useId(),id=button.props['data-workspace-command'],args=JSON.parse(button.props['data-workspace-command-args']||'[]'),state=availability(resolveCommand,id,args);
- return <>{React.cloneElement(button,{disabled:undefined,'aria-disabled':!state.enabled,'aria-pressed':state.checked,'aria-describedby':state.reason?[button.props['aria-describedby'],reasonId].filter(Boolean).join(' '):button.props['aria-describedby'],onClick:event=>{
+ const appearanceId=id==='view.theme'?'settings.appearance.theme':id==='view.motion'?'settings.appearance.motion':null,open=useContext(AppearanceOpen);
+ const destination=useSettingsDestination(appearanceId,{ready:open}),group=useSettingsDestination(id==='view.theme'?'settings.appearance':null,{ready:open});
+ const fieldRef=useCallback(node=>{destination.fieldRef.current=node;group.fieldRef.current=node;},[destination.fieldRef,group.fieldRef]);
+ return <>{React.cloneElement(button,{...(appearanceId?{ref:fieldRef,'data-settings-control':appearanceId}:{}),disabled:undefined,'aria-disabled':!state.enabled,'aria-pressed':state.checked,'aria-describedby':state.reason?[button.props['aria-describedby'],reasonId].filter(Boolean).join(' '):button.props['aria-describedby'],onClick:event=>{
   if(!availability(readCommand,id,args).enabled){event.preventDefault?.();event.stopPropagation?.();return;}
   button.props.onClick?.(event);
  }},state.checked===true?<><span aria-hidden="true">✓ </span>{button.props.children}</>:button.props.children)}
@@ -46,7 +58,7 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
             <button {...menuRoute('onAdvancedEditor')} onClick={onAdvancedEditor}><Settings2 size={14} />Advanced range editor</button>
             <button {...menuRoute('onActivatePanel','history')} onClick={()=>onActivatePanel("history")}><History size={14} />History & replay</button>
           </StudioMenu>
-          <StudioMenu label="View">
+          <AppearanceMenu>
             {peers.filter(peer=>peer.user.id!==userId).map(peer=><button key={peer.connectionId||peer.user.id} data-follow-command {...menuRoute('onFollow',peer.user.id)} onClick={()=>onFollow(peer.user.id)}>Follow {peer.user.name}</button>)}
             <button data-follow-presentation {...menuRoute('onRequestLayout','studio')} onClick={()=>onRequestLayout('studio')}>Studio layout</button>
             <button data-follow-presentation {...menuRoute('onRequestLayout','immersive')} onClick={()=>onRequestLayout('immersive')}>Immersive layout</button>
@@ -65,7 +77,7 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
             <button {...menuRoute('onFeatures')} onClick={onFeatures}>Accessible feature list</button>
             {onSceneControls&&<button {...menuRoute('onSceneControls')} onClick={onSceneControls}>Scene controls</button>}
             {onWorkspaceStatus&&<button {...menuRoute('onWorkspaceStatus')} onClick={onWorkspaceStatus}>Workspace save and synchronization status</button>}
-          </StudioMenu>
+          </AppearanceMenu>
           <StudioMenu label="Tools">
             <button {...menuRoute('onToggleAutomatic')} onClick={onToggleAutomatic}>Automatic local context</button>
             {nav.filter(([id]) => ["analysis", "training", "alphafold", "research"].includes(id)).map(([id, Icon, label]) =>

@@ -1350,7 +1350,7 @@ export default function App() {
         onProperties={() => setPropertiesOpen(true)}
         onSearch={() => document.querySelector('[aria-label="Search genome"]')?.focus()} />
       {tutorialOpen&&user?.id&&work&&<TutorialWindow userId={user.id} currentLayout={layout} collapsed={tutorialCollapsed} modalOpen={modal} onToggle={()=>setTutorialCollapsed(value=>!value)} onClose={()=>setTutorialOpen(false)} onApply={applyTutorialSetup}/>}
-      {modal === 'workspace-menu' && <WorkspaceMenuDialog commands={workspaceCommands} onClose={()=>setModal(null)}>{workspaceMenubar}</WorkspaceMenuDialog>}
+      {modal === 'workspace-menu' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="workspace-menu" open={true}><WorkspaceMenuDialog commands={workspaceCommands} onClose={()=>{retireSettingsDestination();setModal(null);}}>{workspaceMenubar}</WorkspaceMenuDialog></SettingsDestinationProvider>}
       {modal === 'commands' && <CommandPaletteDialog initialQuery={shellMenuQuery} onClose={()=>setModal(null)} context={workspaceCommands.context} handlers={workspaceCommands.handlers}
         readContext={workspaceCommands.readContext} readHandlers={workspaceCommands.readHandlers}/>}
       {modal === "new" && <NewWorkspaceDialog name={newName} sequence={newSequence} preview={newSequencePreview} pending={documentCreationPending} pendingLabel={documentSubmission?.label} onNameChange={e=>{documentInputIntent();setNewName(e.target.value);}}

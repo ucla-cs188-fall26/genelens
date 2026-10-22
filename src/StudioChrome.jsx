@@ -2,8 +2,8 @@ import React from "react";
 import {arrangementShelf} from '../shared/arrangement-shelf.js';
 import { MousePointer2, Move3d, Scissors, Layers, Settings2, History, Maximize2, X, Search, Tag, Pencil, MapPin, Highlighter, Type } from "lucide-react";
 
-export function StudioMenu({ label, children }) {
-  return <details className="studio-menu">
+export function StudioMenu({ label, children, elementRef, onToggle }) {
+  return <details className="studio-menu" ref={elementRef} onToggle={onToggle}>
     <summary data-follow-presentation>{label}</summary>
     <div className="studio-popover" role="group" aria-label={`${label} menu`}
       onClick={event => { if (event.target.closest("button")) event.currentTarget.parentElement.open = false; }}>
