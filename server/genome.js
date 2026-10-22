@@ -218,8 +218,8 @@ export async function ucsc(endpoint, params, ttl = 86400000, demand = {}) {
     lease.release();
   }
 }
-export async function chromosomes(genome) {
-  const j = await ucsc("list/chromosomes", { genome: genomeId(genome) });
+export async function chromosomes(genome,demand={}) {
+  const j = await ucsc("list/chromosomes", { genome: genomeId(genome) },undefined,demand);
   return referenceSequenceCatalog(j.chromosomes);
 }
 export function hubSource(hubUrl) {
@@ -228,13 +228,13 @@ export function hubSource(hubUrl) {
   if(url.protocol!=='https:'||url.username||url.password||url.port||url.hostname==='localhost'||!url.hostname.includes('.')||/^\d+\./.test(url.hostname)||url.hostname.includes(':'))throw Object.assign(new Error('Hub URL must be a public HTTPS URL without credentials or a custom port.'),{status:400});
   return {hubUrl:url.href};
 }
-export async function catalog(genome, options = {}) {
+export async function catalog(genome, options = {},demand={}) {
   const source=hubSource(options.hubUrl);
   const j = await ucsc("list/tracks", {
     genome: genomeId(genome),
     ...source,
     trackLeavesOnly: 1,
-  });
+  },undefined,demand);
   if(!j[genome]||typeof j[genome]!=='object'||Array.isArray(j[genome]))throw Object.assign(new Error('Source catalog did not contain the requested assembly; verify the hub assembly mapping.'),{status:404});
   const all = Object.entries(j[genome] || {}).map(([id, v]) => ({
     id:source.hubUrl?`hub-${sha256(source.hubUrl).slice(0,12)}.${id}`:id,
@@ -251,14 +251,14 @@ export async function catalog(genome, options = {}) {
   }));
   return all;
 }
-export async function trackSchema(genome, id, options={}) {
-  const definition=(await catalog(genome,options)).find(track=>track.id===id);
+export async function trackSchema(genome, id, options={},demand={}) {
+  const definition=(await catalog(genome,options,demand)).find(track=>track.id===id);
   if(!definition)throw Object.assign(new Error('Track is not present in the selected assembly/hub catalog.'),{status:400});
-  const schema=await ucsc('list/schema',{genome:genomeId(genome),track:definition.sourceTrack||id,...hubSource(options.hubUrl)});
+  const schema=await ucsc('list/schema',{genome:genomeId(genome),track:definition.sourceTrack||id,...hubSource(options.hubUrl)},undefined,demand);
   return {id,assembly:genome,...hubSource(options.hubUrl),schema,fetchedAt:retrievalTimes.get(schema)||null,compatibility:definition.compatibility};
 }
-export async function defaultTracks(genome) {
-  return coreTrackPreset(await catalog(genome));
+export async function defaultTracks(genome,demand={}) {
+  return coreTrackPreset(await catalog(genome,{},demand));
 }
 export function coreTrackPreset(tracks) {
   return selectCoreEvidence(tracks);
@@ -297,13 +297,13 @@ export function summarizeChromosomeGenes(raw,size,binCount=128){
   const representatives=genes.filter((_,index)=>index%Math.max(1,Math.ceil(genes.length/32))===0).slice(0,32);
   return {bins,genes:genes.slice(0,4000).map(({transcriptLength,...gene})=>gene),representativeLabels:representatives.map(({transcriptLength,...gene})=>gene),geneCount:genes.length,genesTruncated:genes.length>4000};
 }
-export async function chromosomeOverview(genome,chrom){
+export async function chromosomeOverview(genome,chrom,demand={}){
   genomeId(genome);
-  const chromosome=(await chromosomes(genome)).find(item=>item.name===chrom);
+  const chromosome=(await chromosomes(genome,demand)).find(item=>item.name===chrom);
   if(!chromosome)throw new Error("Chromosome not found.");
-  const definition=(await defaultTracks(genome)).find(track=>track.kind==="genes");
+  const definition=(await defaultTracks(genome,demand)).find(track=>track.kind==="genes");
   if(!definition)return {genome,chrom,size:chromosome.size,bins:[],genes:[],geneCount:0,truncated:false,source:"UCSC",warnings:["No gene annotation track is available for this assembly."]};
-  const result=await ucsc("getData/track",{genome,chrom,track:definition.id,start:0,end:chromosome.size,maxItemsOutput:20000});
+  const result=await ucsc("getData/track",{genome,chrom,track:definition.id,start:0,end:chromosome.size,maxItemsOutput:20000},undefined,demand);
   const raw=rows(result,definition.id,chrom);
   const truncated=Boolean(result.maxItemsLimit)||raw.length>=20000;
   const summary=summarizeChromosomeGenes(raw,chromosome.size);
@@ -323,12 +323,13 @@ export async function trackData(
   track,
   kind = "custom",
   options = {},
+  demand = {},
 ) {
   if (!/^[\w.-]+$/.test(track)) throw new Error("Invalid track.");
-  const chromosome = (await chromosomes(genome)).find(item => item.name === chrom);
+  const chromosome = (await chromosomes(genome,demand)).find(item => item.name === chrom);
   if (!chromosome) throw new Error('Chromosome not found.');
   end = Math.min(end, chromosome.size);
-  const definition=(await catalog(genome, options)).find(item=>item.id===track);
+  const definition=(await catalog(genome, options,demand)).find(item=>item.id===track);
   if(!definition)throw new Error('Track is not present in this assembly catalog.');
   if(definition.compatibility.state==='unsupported')return {...definition,kind,features:[],status:'unsupported',error:definition.compatibility.failureReason,source:'UCSC'};
   if(start >= end)return {...definition,id:track,kind,features:[],status:'empty',completeness:{complete:true,returned:0},source:'UCSC',bounds:{start,end:Math.max(start,end)}};
@@ -341,7 +342,7 @@ export async function trackData(
     start: queryStart,
     end: queryEnd,
     maxItemsOutput: 5000,
-  });
+  },undefined,demand);
   const records = rows(response, definition.sourceTrack||track, chrom);
   return { response, rows: records, fetchedAt:retrievalTimes.get(response)||null,sourceVersion:response.dataTime||definition.compatibility.sourceVersion, truncated: Boolean(response.maxItemsLimit) || records.length >= 5000 };
   });
@@ -367,7 +368,7 @@ export async function trackData(
     url: `https://genome.ucsc.edu/cgi-bin/hgTracks?db=${encodeURIComponent(genome)}&position=${encodeURIComponent(chrom+':'+(start+1)+'-'+end)}&${encodeURIComponent(definition.sourceTrack||track)}=full${definition.hubUrl?'&hubUrl='+encodeURIComponent(definition.hubUrl):''}`,
   };
 }
-export async function region({ genome, chrom, start, end, tracks = true }) {
+export async function region({ genome, chrom, start, end, tracks = true },demand={}) {
   genomeId(genome);
   start = Number(start);
   end = Number(end);
@@ -380,13 +381,14 @@ export async function region({ genome, chrom, start, end, tracks = true }) {
     end - start > 100000
   )
     throw new Error("Request a range of 1–100,000 bases.");
-  const j = await ucsc("getData/sequence", { genome, chrom, start, end });
+  const j = await ucsc("getData/sequence", { genome, chrom, start, end },undefined,demand);
+  const optionalDemand={...demand,kind:'background'};
   let defs = [],
     data = [],
     warnings = [];
   if (tracks) {
     try {
-      defs = await defaultTracks(genome);
+      defs = await defaultTracks(genome,optionalDemand);
     } catch (e) {
       warnings.push(e.message);
     }
@@ -394,7 +396,7 @@ export async function region({ genome, chrom, start, end, tracks = true }) {
       try {
         return {
           ...d,
-          ...(await trackData(genome, chrom, start, end, d.id, d.kind)),
+          ...(await trackData(genome, chrom, start, end, d.id, d.kind,{},optionalDemand)),
         };
       } catch (e) {
         warnings.push(d.label + ": " + e.message);
@@ -415,13 +417,13 @@ export async function region({ genome, chrom, start, end, tracks = true }) {
     fetchedAt: new Date().toISOString(),
   };
 }
-export async function search(genome, q) {
+export async function search(genome, q,demand={}) {
   genomeId(genome);
   if (typeof q !== "string" || !q.trim() || q.length > 100)
     throw new Error("Enter a gene or genomic location.");
   const direct = q.replaceAll(",", "").match(/^(chr[\w]+)(?::(\d+)-(\d+))?$/i);
   if (direct) {
-    const cs = await chromosomes(genome),
+    const cs = await chromosomes(genome,demand),
       c = cs.find((c) => c.name.toLowerCase() === direct[1].toLowerCase());
     if (!c) throw new Error("Chromosome not found.");
     const start = direct[2] ? Number(direct[2]) - 1 : 0,
@@ -439,7 +441,7 @@ export async function search(genome, q) {
       },
     ];
   }
-  const j = await ucsc("search", { genome, search: q });
+  const j = await ucsc("search", { genome, search: q },undefined,demand);
   const results = [];
   for (const group of j.positionMatches || [])
     for (const m of group.matches || []) {

@@ -1,26 +1,36 @@
 // Registration is explicit and side-effect free on import. Bootstrap invokes
 // this at the original position, after model artifacts and before guide routes.
-export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData}) {
+export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData, session=()=>null}) {
+  const sequencePurposes=new Map([['visible-sequence','foreground'],['motif-halo','background'],['transcript-flank','background'],['prefetch','prefetch']]);
+  function sequenceKind(req){const purpose=req.query.purpose??'visible-sequence';if(!sequencePurposes.has(purpose))throw Object.assign(Error('Unsupported sequence purpose.'),{status:400});return sequencePurposes.get(purpose);}
+  async function respond(req,res,kind,read){
+    const identity=session(req),controller=new AbortController();
+    const demand={principal:identity?'account:'+identity.userId:'anonymous',kind,signal:controller.signal};
+    const abort=()=>controller.abort();
+    const cleanup=()=>{req.removeListener?.('aborted',abort);res.removeListener?.('close',abort);res.removeListener?.('finish',cleanup);};
+    req.once?.('aborted',abort);res.once?.('close',abort);res.once?.('finish',cleanup);
+    try{if(req.aborted||res.destroyed)abort();if(controller.signal.aborted)return;const value=await read(demand);if(!controller.signal.aborted)res.json(value);}
+    catch(error){if(!controller.signal.aborted)throw error;}
+    finally{cleanup();}
+  }
   app.get("/api/genome/:genome/chromosomes", async (req, res) =>
-    res.json(await chromosomes(req.params.genome)),
+    respond(req,res,'background',demand=>chromosomes(req.params.genome,demand)),
   );
   app.get('/api/demo',async(req,res)=>res.json(await demonstration()));
   app.get("/api/genome/:genome/chromosome-overview",async(req,res)=>
-    res.json(await chromosomeOverview(req.params.genome,req.query.chrom)),
+    respond(req,res,'background',demand=>chromosomeOverview(req.params.genome,req.query.chrom,demand)),
   );
   app.get("/api/genome/:genome/tracks", async (req, res) =>
-    res.json(await catalog(req.params.genome, {hubUrl:req.query.hubUrl})),
+    respond(req,res,'background',demand=>catalog(req.params.genome, {hubUrl:req.query.hubUrl},demand)),
   );
   app.get("/api/genome/:genome/schema", async (req,res) =>
-    res.json(await trackSchema(req.params.genome,req.query.id,{hubUrl:req.query.hubUrl})),
+    respond(req,res,'background',demand=>trackSchema(req.params.genome,req.query.id,{hubUrl:req.query.hubUrl},demand)),
   );
   app.get("/api/genome/:genome/search", async (req, res) =>
-    res.json(await search(req.params.genome, req.query.q)),
+    respond(req,res,'background',demand=>search(req.params.genome, req.query.q,demand)),
   );
   app.get("/api/region", async (req, res) =>
-    res.json(
-      await region({ ...req.query, tracks: req.query.tracks !== "false" }),
-    ),
+    respond(req,res,sequenceKind(req),demand=>region({ ...req.query, tracks: req.query.tracks !== "false" },demand)),
   );
   app.get("/api/track", async (req, res) => {
     const { genome, chrom, id, kind } = req.query,
@@ -34,6 +44,6 @@ export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, c
       end > 5000000000
     )
       throw Object.assign(new Error("Track coordinates must be safe integers with 0 <= start < end <= 5,000,000,000."), {status:400});
-    res.json(await trackData(genome, chrom, start, end, id, kind, {hubUrl:req.query.hubUrl}));
+    return respond(req,res,'background',demand=>trackData(genome, chrom, start, end, id, kind, {hubUrl:req.query.hubUrl},demand));
   });
 }

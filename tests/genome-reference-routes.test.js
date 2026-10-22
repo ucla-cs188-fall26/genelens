@@ -5,11 +5,13 @@ import {installGenomeReferenceRoutes} from '../server/genome-reference-routes.js
 
 const paths=['/api/genome/:genome/chromosomes','/api/demo','/api/genome/:genome/chromosome-overview','/api/genome/:genome/tracks','/api/genome/:genome/schema','/api/genome/:genome/search','/api/region','/api/track'];
 function fixture(){
-  const routes=[],calls=[],responses=[];
-  const services=Object.fromEntries(['chromosomes','demonstration','chromosomeOverview','catalog','trackSchema','search','region','trackData'].map(name=>[name,async(...args)=>{calls.push([name,...args]);return {service:name};}]));
+  const routes=[],calls=[],responses=[],demands=[];
+  // Keep the complete original service-argument assertions below. Provider
+  // ownership is a new separate final parameter, not a request-query authority.
+  const services=Object.fromEntries(['chromosomes','demonstration','chromosomeOverview','catalog','trackSchema','search','region','trackData'].map(name=>[name,async(...args)=>{if(args.at(-1)?.signal instanceof AbortSignal)demands.push([name,args.pop()]);calls.push([name,...args]);return {service:name};}]));
   installGenomeReferenceRoutes({get:(...args)=>routes.push(args)},services);
   const invoke=(index,query={},params={genome:'hg38'})=>routes[index][1]({query,params},{json:value=>responses.push(value)});
-  return {routes,calls,responses,invoke};
+  return {routes,calls,responses,demands,invoke};
 }
 
 test('genome reference registration preserves eight public GET routes and exact order',()=>{
@@ -22,6 +24,7 @@ test('actual genome handlers forward declared service arguments and original res
   for(let index=0;index<6;index++)await f.invoke(index,query);
   assert.deepEqual(f.calls,[['chromosomes','hg38'],['demonstration'],['chromosomeOverview','hg38','chr11'],['catalog','hg38',{hubUrl:query.hubUrl}],['trackSchema','hg38','signal',{hubUrl:query.hubUrl}],['search','hg38','HBB']]);
   assert.deepEqual(f.responses,f.calls.map(([name])=>({service:name})));
+  assert.deepEqual(f.demands.map(([name,demand])=>[name,demand.principal,demand.kind]),[['chromosomes','anonymous','background'],['chromosomeOverview','anonymous','background'],['catalog','anonymous','background'],['trackSchema','anonymous','background'],['search','anonymous','background']]);
 });
 
 test('region route retains all query fields and original literal false tracks policy',async()=>{
@@ -51,7 +54,7 @@ test('service rejection reaches the existing Express error boundary without fake
 
 test('bootstrap invokes reference registration once at original route position',async()=>{
   const source=await readFile(new URL('../server/index.js',import.meta.url),'utf8');
-  const call='installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData});';
+  const call='installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData, session});';
   const position=source.indexOf(call);assert.ok(position>=0);assert.equal(source.indexOf(call,position+1),-1);
   const preceding=source.lastIndexOf('installModelRoutes(app,',position),following=source.indexOf('installDesignToolRoutes(app,',position);
   assert.ok(preceding>=0&&following>position);
