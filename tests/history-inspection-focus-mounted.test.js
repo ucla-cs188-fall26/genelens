@@ -30,11 +30,12 @@ test('explicit inspection focuses its titled comparison once; strand keeps focus
  },{hostFactory:()=>host});
 });
 test('retired document handlers cannot focus a replacement document; hidden invoker restores only local current heading',async()=>{
- const host=focusHost();await mountedChrome('WorkspaceHistoryPanel',fixture(),async({render})=>{
+ const host=focusHost(),props=fixture();await mountedChrome('WorkspaceHistoryPanel',props,async({render})=>{
   const invoker=host.nodes.find(n=>n.props['aria-label']==='Inspect recorded DNA edit edit'),oldInspect=invoker.props.onClick;await act(async()=>oldInspect({currentTarget:invoker}));
   const close=host.nodes.find(n=>n.tag==='button'&&n.props.children==='Close recorded edit comparison');invoker.hidden=true;
   await act(async()=>close.props.onClick());assert.ok(host.focuses.length,'close must restore local focus');assert.equal(host.focuses.at(-1).node,host.nodes.find(n=>n.tag==='h2'));
   invoker.hidden=false;await act(async()=>invoker.props.onClick({currentTarget:invoker}));const retiredClose=host.nodes.find(n=>n.tag==='button'&&n.props.children==='Close recorded edit comparison'),count=host.focuses.length;
   await render({historyInitial:initialState()});await act(async()=>{oldInspect({currentTarget:invoker});retiredClose.props.onClick();});assert.equal(host.focuses.length,count,'old document cannot restore or focus a new document');
+  await render({historyInitial:props.historyInitial});await act(async()=>{oldInspect({currentTarget:invoker});retiredClose.props.onClick();});assert.equal(host.focuses.length,count,'source ABA cannot borrow retired inspection focus');assert.equal(host.nodes.some(n=>n.props['aria-label']==='Recorded DNA edit comparison'),false,'source ABA cannot reveal a retired comparison');
  },{hostFactory:()=>host});
 });

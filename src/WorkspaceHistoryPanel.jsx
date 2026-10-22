@@ -1,4 +1,4 @@
-import React,{useMemo,useState} from 'react';
+import React,{useMemo,useState,useRef,useInsertionEffect,useLayoutEffect} from 'react';
 import {canonicalHistoryEdit} from '../shared/canonical-history-edit.js';
 import {Pause,Play,Square,X,ChevronRight} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
@@ -6,7 +6,14 @@ import NamedVersionControls from './NamedVersionControls.jsx';
 
 export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRevision,historyIndex,playing,speed,readOnly,diffFrom,diff,historyTargetIsDraft,historyInitial,events,bookmarkName,bookmarks,onBookmarkNameChange,onSaveBookmark,onSelectBookmark,onReturnLive,onClose,onPlay,onStop,onRestore,onSelectEvent,onSpeedChange,onRevisionChange,onDiffFromChange}) {
   const [inspection,setInspection]=useState(null);
-  const comparison=useMemo(()=>inspection&&inspection.initial===historyInitial?canonicalHistoryEdit({initial:historyInitial,events,eventId:inspection.id,strand:inspection.strand}):null,[inspection,historyInitial,events]);
+  const historyOwner=useMemo(()=>({}),[historyInitial]),committed=useRef(null),comparisonRef=useRef(null),headingRef=useRef(null),focused=useRef(null);
+  useInsertionEffect(()=>{const value={owner:historyOwner,initial:historyInitial,open,token:inspection?.token};committed.current=value;return()=>{if(committed.current===value)committed.current=null;};});
+  const current=()=>committed.current?.owner===historyOwner&&committed.current.initial===historyInitial&&committed.current.open;
+  const visible=node=>{const panel=headingRef.current?.closest('.history-panel');if(!node?.isConnected||!panel?.contains(node)||node.closest?.('[hidden],[inert]')||!node.getClientRects?.().length)return false;const style=node.ownerDocument?.defaultView?.getComputedStyle(node);return !style||style.visibility!=='hidden'&&style.display!=='none';};
+  useLayoutEffect(()=>{if(!inspection||inspection.owner!==historyOwner||inspection.initial!==historyInitial||!current()||focused.current===inspection.token||!visible(comparisonRef.current))return;focused.current=inspection.token;comparisonRef.current.focus({preventScroll:true});},[inspection?.token,historyOwner,open]);
+  const inspect=(id,event)=>{if(current())setInspection({owner:historyOwner,initial:historyInitial,id,strand:'+',token:{},invoker:event?.currentTarget??null});};
+  const closeInspection=()=>{if(!current()||!inspection||committed.current.token!==inspection.token)return;setInspection(null);const target=visible(inspection.invoker)?inspection.invoker:visible(headingRef.current)?headingRef.current:null;target?.focus({preventScroll:true});};
+  const comparison=useMemo(()=>inspection&&inspection.owner===historyOwner&&inspection.initial===historyInitial?canonicalHistoryEdit({initial:historyInitial,events,eventId:inspection.id,strand:inspection.strand}):null,[inspection,historyOwner,historyInitial,events]);
   const target=interval=>interval.start===interval.end?`Working boundary ${interval.start} (before position ${interval.start+1})`:`Working bases ${interval.start+1}–${interval.end}`;
   return (
                   <section className="history-panel" hidden={!open} ref={scrollRef} data-ordinary-surface="history">
@@ -14,7 +21,7 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                     <div className="panel-header">
                       <div>
                         <span className="eyebrow">EVERY CHANGE, CAPTURED</span>
-                        <h2>Version history & replay</h2>
+                        <h2 ref={headingRef} tabIndex={-1}>Version history & replay</h2>
                       </div>
                       <button
                         onClick={onReturnLive}
@@ -103,9 +110,9 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                         <span>No sequence changes.</span>
                       )}
                     </div>
-                    {comparison&&<section aria-label="Recorded DNA edit comparison">
+                    {comparison&&<section ref={comparisonRef} tabIndex={-1} aria-label="Recorded DNA edit comparison">
                       <h3>Exact recorded event</h3>
-                      <button type="button" onClick={()=>setInspection(null)}>Close recorded edit comparison</button>
+                      <button type="button" onClick={closeInspection}>Close recorded edit comparison</button>
                       {comparison.status==='ready'?<>
                         <p>Recorded event {comparison.operationId} · revision {comparison.revision??'unavailable'} · {comparison.counts.removed} removed / {comparison.counts.inserted} inserted. This is canonical history, not an unsaved local preview or a new save receipt.</p>
                         <p>Coordinate domain: working construct (project). Genome: {comparison.source.genome??'unavailable'} · Chromosome: {comparison.source.chrom??'unavailable'} · Source: {comparison.source.source??'unavailable'} · Source version: {comparison.source.sourceVersion??'unavailable'}.</p>
@@ -155,7 +162,7 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                             </span>
                             <ChevronRight size={14} />
                           </button>
-                          {e.type==='edit'&&<button type="button" aria-label={`Inspect recorded DNA edit ${e.id}`} disabled={!historyInitial} onClick={()=>setInspection({initial:historyInitial,id:e.id,strand:'+'})}>Inspect exact edit · revision {e.revision??'unavailable'}</button>}
+                          {e.type==='edit'&&<button type="button" aria-label={`Inspect recorded DNA edit ${e.id}`} disabled={!historyInitial} onClick={event=>inspect(e.id,event)}>Inspect exact edit · revision {e.revision??'unavailable'}</button>}
                           </React.Fragment>
                         ))}
                     </div>

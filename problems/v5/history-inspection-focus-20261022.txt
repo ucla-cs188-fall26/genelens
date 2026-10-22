@@ -1,0 +1,21 @@
+Owned history comparison focus — 2026-10-22
+
+Actual panel baseline be5ce25/c6bd8f4 adds a narrowly injectable native-host
+factory to existing mountedChrome; all actual React/component hooks remain real.
+First run0PASS2FAIL307.3845ms: first explicit inspection had0 focus calls vs1;
+second close had no return call (initially read absent last entry; then an
+explicit absence assertion replaced that accidental TypeError). Literal old
+handler capture was corrected before product, not a claim of reached ABA red.
+
+Successor uses committed opaque document incarnation and explicit inspection
+token. Inspection alone focuses local titled region with preventScroll; changing
+display strand does not refocus. Explicit close returns only to connected visible
+local current invoker, otherwise current local history heading. No global query.
+Document replacement/ABA hides retired comparison and old handlers cannot focus
+or restore the new document. Opening history alone does not focus comparison.
+No sequence/replay/scientific/persistence action changes.
+
+Five-file exact command: node --test tests/history-inspection-focus-mounted.test.js tests/history-recorded-source-mounted.test.js tests/history-exact-edit-mounted.test.js tests/canonical-history-edit.test.js tests/workspace-history-editor-boundaries.test.js
+16PASS0FAIL445.0717ms Node0 skip/cancel0. Controlled ref/visibility/focus methods
+are declared native boundaries; browser scrolling, actual visibility/focus and
+assistive technology remain unverified. This does not close all MENU03/EDIT gates.
