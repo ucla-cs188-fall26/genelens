@@ -84,3 +84,27 @@ first-use success, device/IME coverage, strict input latency or scientific/provi
 acceptance. Preserve every original V5 threshold and independent gate. Use this
 addendum to sequence and review concrete interactions, never to rename partial
 implementation as complete parity.
+Follow-through clarification — 2026-10-22, after first native profile trial
+
+The original new profile cases produced StudioPASS8.5s and ImmersiveFAIL at the
+original120s deadline: the first exact matrix command was absent, not merely
+offscreen. Root evidence is v5-profile-settings-native-root-20261022-a; retain
+that failure. Opening the Immersive palette correctly hides the ordinary
+automatic surface, but actual AutomaticAnalysis returned null for its rows and
+unmounted the child that alone published catalog metadata. Releasing that claim
+made the command required to reopen the target undiscoverable.
+
+Clarify the existing IMM05/09 contract: presentation visibility is not scientific
+source retirement. Keep current verified dynamic destination metadata discoverable
+while its ordinary surface is temporarily hidden, owned by the still-mounted
+current controller/source—not by the lifetime of its checkbox DOM. There must
+be one active publisher, not competing parent/child claims or a second catalog.
+Pending, failed, revoked, actor/source/layout replacement and unmount still retire
+capability as before. Search must not automatically show the panel, load/retry or
+select a model. Explicit dispatch opens the same original bounded controls.
+
+The actual-parent-gate controlled counterexample0PASS1FAIL378.7479ms and narrow
+publisher-lifetime successor31PASS844.9604ms qualify source structure only; this
+does NOT convert the failed native case into a pass. Original two-layout native
+oracles/deadlines remain unchanged for root verification. Full26-family parity,
+human and scientific/performance gates remain independent and open.
