@@ -1,0 +1,66 @@
+Nested Menu source audit — prospective parity, not acceptance
+
+Authority: original V5 MENU13/S01–S26 taxonomy in
+shared/workspace-surface-inventory.js. Actual source reviewed:
+WorkspaceMenuDialog, WorkspaceMenubar, StudioChrome, registry/menu/surface
+tables and workspace-settings-destinations. No product change from this audit.
+
+Family / actual entry / remaining important boundary
+S01 Menu common/category commands / actual current predicates and native depths.
+S02 same persistent GenomeSearch / actual query/IME/native focus across layouts.
+S03 workspace.open or view.collection / each dynamic track/source identity.
+S04 collection ReferenceSequencePicker / paginated current catalog/source owner.
+S05 view.properties / original selected record and domain-qualified actions.
+S06 view.scene-controls + view.features / exact fields and all original records.
+S07 layout.arrange / current named arrangement/reset/actor barrier.
+S08 workspace.status + view.scene-controls / subsystem failure/retry visibility.
+S09 Annotate modes + exact controls in original sequence surface / exact bounds.
+S10 annotations.open / all saved records, current permission and source mapping.
+S11 annotation tool modes + original note/sketch controls / current draft recovery.
+S12 edit.dna, edit.advanced, view.dock.toggle / exact target/journal/ACK behavior.
+S13 automatic.open + settings leaves / dynamic JASPAR/evidence controls still OPEN.
+S14 Tools/design.open + individual palette design IDs / all actual optimizer kinds.
+S15 result's existing proposal/snapshot actions / no independent result authority.
+S16 Tools/models.open + palette pretrained/train/generate / actual selected mode.
+S17 Tools/protein.open + palette protein modes / contract, consent and job owner.
+S18 Tools/research.open + individual palette project IDs / current run/artifacts.
+S19 controls inside original scientific panels / observation distinct from cancel.
+S20 File/workspace.new + existing workspace rename / named-source create receipt.
+S21 File/workspace.import / all staged records independent of preview pagination.
+S22 File exports + original per-result export buttons / saved vs draft/run scope.
+S23 Menu/account.open + share.open / current verified actor/owner, not display flag.
+S24 Edit/history.open / exact revision/bookmark/restore, never rerun science.
+S25 Edit/recovery.open + workspace.status / exact retained operation and outcome.
+S26 Help/tutorial and hints / same personalized task/skill state, no implicit run.
+
+Reachability above is not every nested-control parity. S15/S19/result exports
+require actual existing result/job context; no fake global command can replace
+that authority. All rows remain open for native operability/current source and
+permission/shortcut/settings/persistence reconciliation. No family declared done.
+
+Concrete new controlled evidence
+Actual nested WorkspaceMenubar is now mounted INSIDE actual WorkspaceMenuDialog,
+with actual StudioMenu details and actual committed command hook/registry/adapter.
+Each rendered route resolves a known ID and delegates exactly once; two same-name
+peer rows retain distinct IDs, all five panel callbacks retain their arguments.
+Viewer/replay denies the eight actual edit/annotation mutation entries with
+aria-disabled and described reasons. Three Menu tests pass, 426.0533 ms.
+The host adapter preserves native button element types until actual resolveTree
+runs, then projects its resolved output into controlled native hosts. Initial
+adapter failures (undefined aria-disabled and native small in R3F) were fixture
+failures, not product defects; no product permission predicate changed.
+
+Known, not newly invented gaps
+settings.appearance remains a searchable descriptor but has no exact destination
+binding in workspaceSettingsDestinations; current theme/motion commands work as
+direct actions, not exact appearance settings-focus parity. Dynamic evidence,
+profile rows and frozen-result controls remain explicit inventory work. Existing
+V5/V5.2 already require these; no new version is justified by this audit.
+Menu -> Find a setting -> result currently needs native activation-depth review;
+do not claim <=3 merely because every leaf has a registry descriptor.
+
+Next valid proof
+Native nested disclosure keyboard/default behavior, visible reason/current source
+membership and exact destination focus, common <=2 and all top-level <=3 actions.
+Actual quiet status is not the physical resting-union geometry proof. No browser,
+new capture, server, whole-suite run or acceptance claim was made for this audit.

@@ -9,7 +9,7 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');le
 
 // Real components, hooks and settings context; only DOM output, shelf and icons
 // are controlled boundaries. This is not CSS, focus or browser geometry proof.
-export async function mountedChrome(name,props,run,{useProps=value=>value,wrap=(Component,value)=>React.createElement(Component,value)}={}){
+export async function mountedChrome(name,props,run,{useProps=value=>value,wrap=(Component,value)=>React.createElement(Component,value),components=[]}={}){
  const key='__mountedChrome'+(++sequence),host=createMountedNativeHost(),prior=globalThis.IS_REACT_ACT_ENVIRONMENT,env={create:host.create},cache=new Map();let root;
  globalThis[key]=env;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  async function compile(url){
@@ -33,14 +33,22 @@ export async function mountedChrome(name,props,run,{useProps=value=>value,wrap=(
     source=source.replace('{ ActionStatusText }','{ ActionStatusText as ActualActionStatusText }');
     source+='\nfunction ActionStatusText(props){globalThis['+JSON.stringify(key)+'].status=props;return React.createElement(ActualActionStatusText,props);}\n';
    }
-   source=source.replaceAll('React.createElement','create');source+='\nconst create=globalThis['+JSON.stringify(key)+'].create;';
-   const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'create'});return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');})();cache.set(url.href,task);return task;
+   const menubar=url.pathname.endsWith('/WorkspaceMenubar.jsx')&&name==='WorkspaceMenuDialog';
+   if(menubar){
+    // Preserve real native element types during resolveTree's button test.
+    // Convert only its final tree and resolved cloned button output to hosts.
+    source=source.replace('return resolveCommand===undefined?tree:resolveTree(tree,resolveCommand,readCommand);','return nativeTree(resolveCommand===undefined?tree:resolveTree(tree,resolveCommand,readCommand));').replace('React.cloneElement(button,','cloneNative(button,').replace('return <>{','return nativeTree(<>{').replace('</small>}</>;','</small>}</>);');
+    source+='\nfunction nativeTree(node){if(!React.isValidElement(node))return node;const children=React.Children.map(node.props.children,nativeTree);return typeof node.type==="string"?create(node.type,node.props,children):React.cloneElement(node,{},children);}\nfunction cloneNative(button,props,...children){return nativeTree(React.cloneElement(button,props,...children));}\n';
+   }else source=source.replaceAll('React.createElement','create');
+   source+='\nconst create=globalThis['+JSON.stringify(key)+'].create;';
+   const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:menubar?'React.createElement':'create'});return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');})();cache.set(url.href,task);return task;
  }
  try{
   const Component=(await import(await compile(new URL('../../src/'+name+'.jsx',import.meta.url)))).default,{SettingsDestinationProvider}=await import(await compile(new URL('../../src/settings-destination-context.js',import.meta.url))),canvas={width:20,height:20};root=createRoot(canvas);
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  env.components=Object.fromEntries(await Promise.all(components.map(async name=>[name,(await import(await compile(new URL('../../src/'+name+'.jsx',import.meta.url)))).default])));
   env.nativeNodes=()=>host.nodes;
-  function BoundComponent(){return wrap(Component,useProps(props),env);}
+  function BoundComponent(){return wrap(Component,useProps(props,env.components),env);}
   const owner={},render=async changes=>{props={...props,...changes};await act(async()=>root.render(React.createElement(SettingsDestinationProvider,{owner,panel:'scene-controls',open:true},React.createElement(BoundComponent))));return host.snapshot().children;};
   await render({});return await run({all:host.snapshot().children,env,render});
  }finally{if(root)await act(async()=>root.unmount());delete globalThis[key];if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}

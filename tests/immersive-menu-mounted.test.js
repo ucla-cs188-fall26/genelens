@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import React from 'react';
 import {useWorkspaceCommands} from '../src/use-workspace-commands.js';
+import {workspaceMenuRoutes,createWorkspaceMenuCommandHandlers,bindWorkspaceMenuCommands} from '../shared/workspace-menu-commands.js';
+import {workspaceCommands} from '../shared/workspace-command-registry.js';
 import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
 
 // Actual dialog/buttons/modal hooks and command authority; native output hosts
@@ -29,3 +32,18 @@ test('actual Menu capture dismisses only a contained native disclosure and prese
  content.props.onKeyDownCapture(event);assert.equal(details.open,false);assert.deepEqual([focused,prevented,stopped],[1,1,1]);
  details.open=true;content.props.onKeyDownCapture({...event,currentTarget:{contains:()=>false}});assert.equal(details.open,true);
 }));
+
+test('actual nested shared Menubar retains every rendered route, dynamic peer arguments and current viewer denial',async()=>{
+ const calls=[],callbacks=Object.fromEntries(workspaceMenuRoutes.map(row=>[row.prop,(...args)=>calls.push([row.prop,...args])])),handlers=createWorkspaceMenuCommandHandlers(callbacks),known=new Set(workspaceCommands.map(row=>row.id));
+ const props={actorId:'a',workspaceId:'w',sessionToken:{},verified:true,current:true,context:{canEdit:true},handlers,onClose:()=>{}};
+ await mountedChrome('WorkspaceMenuDialog',props,async({all,render})=>{
+  assert.deepEqual(all.filter(node=>node.type==='summary').map(chromeText),['File','Edit','View','Tools','Annotate','Help']);
+  const entries=all.filter(node=>node.type==='button'&&node.props['data-workspace-command']);assert.ok(entries.length>40);
+  for(const entry of entries){const id=entry.props['data-workspace-command'];assert.ok(known.has(id),id);assert.equal(entry.props['aria-disabled'],false,id);entry.props.onClick({preventDefault(){},stopPropagation(){}});}
+  assert.equal(calls.length,entries.length,'each actual nested menu button delegates once');
+  assert.deepEqual(calls.filter(call=>call[0]==='onFollow'),[['onFollow','peer-1'],['onFollow','peer-2']]);
+  assert.deepEqual(calls.filter(call=>call[0]==='onActivatePanel'),[['onActivatePanel','history'],['onActivatePanel','analysis'],['onActivatePanel','training'],['onActivatePanel','alphafold'],['onActivatePanel','research']]);
+  const viewed=await render({context:{canEdit:false,readOnly:true,replaying:true}}),edit=viewed.filter(node=>node.type==='button'&&['edit.dna','edit.undo','edit.redo','annotate.pin','annotate.highlight','annotate.text','annotate.draw','annotate.view-sketch'].includes(node.props['data-workspace-command']));assert.equal(edit.length,8);
+  const before=calls.length;for(const entry of edit){assert.equal(entry.props['aria-disabled'],true);assert.ok(entry.props['aria-describedby']);entry.props.onClick({preventDefault(){},stopPropagation(){}});}assert.equal(calls.length,before);
+ },{components:['WorkspaceMenubar'],useProps:(p,{WorkspaceMenubar})=>{const commands=useWorkspaceCommands({...p,isCurrent:()=>p.current}),nav=['analysis','training','alphafold','research'].map(id=>[id,()=>null,id]);return {...p,commands,children:React.createElement(WorkspaceMenubar,{...bindWorkspaceMenuCommands(commands.invoke),resolveCommand:commands.resolve,readCommand:commands.readCommand,peers:[{user:{id:'a',name:'self'}},{user:{id:'peer-1',name:'Same name'}},{user:{id:'peer-2',name:'Same name'}}],userId:'a',nav,activeStrand:'+',theme:'dark',conflictCount:0})};}});
+});
