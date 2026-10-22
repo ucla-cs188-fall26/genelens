@@ -29,7 +29,32 @@ Earlier expanded run included working-transcript-disclosure-mounted.test.js:
 mounted cases did not load. Pin update requires explicit source review.
 
 Scope
-No App, scientific serializer, variant consumer, source dataset, transport,
+No App, scientific serializer, source dataset, transport,
 server, deadline, cap or workload edits. These are synthetic deterministic
 producer/consumer controls, not biological validation. No full suite, build,
 browser or strict-latency claim. V4 unresolved gates remain unresolved.
+
+Consumer identity follow-through (supersedes the earlier consumer scope)
+Independent review found deletion baseline residue2 and substitution current
+residue2 shared the old React key and label. Test-only c4c669d mounted both
+actual consumers on both strands: 0 passed / 4 failed, 288.3103 ms. Each reached
+real duplicate keys (1 unique versus2); subsequent label checks were unreached.
+046fb22 fixes both WorkingTranscriptDisclosure and VariantConsequenceResults
+through a shared presentation-only tuple key/explicit baseline-current label.
+Deleted and inserted codons are named explicitly. Legacy result ordinal labels
+remain unchanged without inventing missing correspondence metadata.
+
+Authorized exact producer/child pin updates and fixture adapters preserve all
+original before/after/type/coordinate assertions and add exact alignment/index
+metadata expectations. Shared presentation imports resolve to the actual module,
+not a stub. Prior pin-only run reached all six fixtures but each failed its old
+whole-object expectation (69 passed /6 failed,342.808ms), before mounting.
+
+Final focused command adds tests/v5-transcript-change-identity-mounted.test.js,
+tests/working-transcript-disclosure-mounted.test.js and
+tests/variant-change-disclosure-mounted.test.js to the eight-file command above.
+Actual 85 passed /0 failed,882.6447ms,exit0. Includes real mapped-row identities,
+legacy fallback, both producer-backed pagination inventories, retired/ABA owner
+controls and scientific immutability. This isolated base is66246bc: it predates
+the root actor integration. Passing here does NOT prove current-root actor
+bootstrap/integration, full-suite or native-browser behavior.

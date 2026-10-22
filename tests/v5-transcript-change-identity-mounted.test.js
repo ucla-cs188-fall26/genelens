@@ -9,7 +9,17 @@ import {transform} from 'esbuild';
 import {reviseSequence,IUPAC_COMPLEMENT} from '../shared/coordinate-model.js';
 import {localConsequences} from '../shared/transcript-consequences.js';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
+import {transcriptChangePresentation} from '../shared/transcript-change-presentation.js';
 const require=createRequire(import.meta.url),rc=s=>[...s].reverse().map(x=>IUPAC_COMPLEMENT[x]).join('');
+test('presentation keys distinguish insertion/deletion and preserve legacy ordinal without inventing mapping',()=>{
+ const deleted={residue:2,baselineResidue:2,currentResidue:null,alignment:'source-anchored-block-order'},inserted={residue:2,baselineResidue:null,currentResidue:2,alignment:'source-anchored-block-order'};
+ assert.notEqual(transcriptChangePresentation(deleted).key,transcriptChangePresentation(inserted).key);
+ assert.match(transcriptChangePresentation(deleted).label,/Baseline residue 2.*deleted/);
+ assert.equal(transcriptChangePresentation(inserted).label,'Inserted current residue 2');
+ assert.equal(transcriptChangePresentation(deleted,200).key,transcriptChangePresentation(deleted,0).key,'mapped identity does not depend on page position');
+ assert.equal(transcriptChangePresentation({residue:2},1).label,'Residue 2');
+ assert.notEqual(transcriptChangePresentation({residue:2},1).key,transcriptChangePresentation({residue:2},2).key,'legacy duplicates retain distinct row identity');
+});
 function edit(state,start,end,sequence,id){const operation={start,end,sequence};return {...state,sequenceRevision:reviseSequence(state,operation,id),sequence:state.sequence.slice(0,start)+sequence+state.sequence.slice(end)};}
 for(const strand of ['+','-'])for(const consumer of ['working','variant'])test(`${strand} ${consumer} change rows distinguish deleted baseline codon from substituted current codon`,async()=>{
  const reference=strand==='+'?'ATGAAACCCTAA':rc('ATGAAACCCTAA'),state={genome:'custom',chrom:'SIMULATED',start:0,reference,sequence:reference},tx={id:'SIMULATED',strand,geneticCode:1,cdsStart:0,cdsEnd:12,exons:[{start:0,end:12}]};
