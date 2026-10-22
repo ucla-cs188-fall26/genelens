@@ -1,6 +1,9 @@
 V5.4 PROPOSAL: provider admission, fair foreground shares and live demand
 2026-10-22. Refines LOAD03/04/11/13; original V5 remains fully in scope.
-SOURCE/DESIGN ONLY; neither implemented nor accepted by this proposal.
+Originally SOURCE/DESIGN ONLY at2fc8b23. Broker/acquisition/canonical-route
+portions are now implemented with focused evidence; this is NOT full acceptance.
+See provider-broker-root-checkpoint-20261022.txt for original full failures and
+remaining integration/performance gates. The policy below does not relax V5.
 
 Evidence
 Actual server/genome pacedStart selects via an irrevocable promise chain.
@@ -88,13 +91,16 @@ Record queue wait, admitted class/share, provider start/end, cancellation and
 saturation without DNA, prompts, tokens or full query URLs. A scheduling probe
 is not an end-to-end performance trace; full LOAD10 hardware/network gates remain.
 
-Implementation checkpoints, all still OPEN
-1 Actual FIFO counterexample retained before replacing it.
-2 Pure injected-clock broker fairness/pacing/backoff/admission/subscriber tests.
-3 Actual ucsc acquisition, body/retry/cache/duplicate identity integration tests.
-4 Trusted canonical-session route classification and disconnect/second-consumer
+Implementation checkpoints (focused evidence is not end-to-end acceptance)
+1 RETAINED: actual FIFO counterexample before replacement at2fc8b23.
+2 FOCUSED PASS: pure clock fairness/pacing/backoff/admission/subscriber tests.
+3 FOCUSED PASS: actual ucsc acquisition/body/retry/cache/duplicate identity tests;
+  full response/decode/process budgets remain OPEN.
+4 FOCUSED PASS: trusted canonical-session route classification and disconnect
+  tests; actual route-to-provider/browser composition remains OPEN. Required:
+  second-consumer
   tests, including anonymous reads and ignored spoofed priority/account inputs.
-5 Current client acquire/release intent integration and dependency promotion;
+5 OPEN: current client acquire/release intent integration and dependency promotion;
   complete tests/build/browser evidence against the merged source snapshot.
-6 End-to-end cold/warm/ten-locus and source-version correctness/latency traces.
+6 OPEN: end-to-end cold/warm/ten-locus and source-version correctness/latency traces.
 No checkpoint stands in for complete V5, native hardware or human usability gates.

@@ -52,3 +52,15 @@ classifier under-load timeout; separate reference-client purpose/source-store
 App integration; reference cache/locus/fractional-span review corrections;
 atomic retained undo integration; actual route->browser/native hardware and
 full V5 latency/resource/human/scientific gates. No full-V5 completion claim.
+
+Legacy UI fixture successor bcd7a3d/8dd80c1 read in full and integrated851012c.
+Actual controls now mount real settings hooks and ActionStatus subscription,
+original callback/status/source/retry/LOD assertions retained. The first adapter
+fabricated the toolbar Fragment for its shape assertion; root rejected that
+oracle and successor captures the actual mounted root return expression instead.
+Real original two-sibling/shelf/toolbar shape is now asserted. Original React
+map keys are checked on the actual SettingsControl wrapper and ordered unique
+destination IDs, not invented native button keys. Reviewed .01 step has explicit
+zero alignment assertion. Root three-file focused22PASS800.1892ms, Node0.
+This fixes the two UI fixture failures, not the unresolved original ancestry
+timeout and not a new passing full acceptance snapshot.
