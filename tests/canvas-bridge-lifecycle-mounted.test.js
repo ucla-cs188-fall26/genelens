@@ -35,7 +35,7 @@ class CanvasTarget extends EventTarget{
 
 async function mounted(run,{strict=false,pending=false}={}){
  const globalKey='__canvasBridge'+(++serial),host=createMountedNativeHost(),canvases=[],notifications=[],priorWindow=globalThis.window,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT;
- const windowTarget=new EventTarget();windowTarget.addEventListener('biolens-renderer-failed',()=>notifications.push('failed'));globalThis.window=windowTarget;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const windowTarget=new EventTarget();windowTarget.navigator=globalThis.navigator??Object.freeze({userAgent:'Node controlled canvas bridge fixture'});windowTarget.addEventListener('biolens-renderer-failed',()=>notifications.push('failed'));globalThis.window=windowTarget;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  let root,current,props={shown:true,sceneKey:'A',workspaceId:'A'},created=0;
  const state=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'SIMULATED-canvas-lifecycle',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}}),before=structuredClone(state),presentation=Object.freeze({dockOpen:false,tracksOpen:false});
  function CanvasBoundary(value){const canvas=useRef(null);if(!canvas.current){canvas.current=new CanvasTarget();canvases.push(canvas.current);}useLayoutEffect(()=>{created++;value.onCreated({gl:{domElement:canvas.current}});},[]);return null;}

@@ -27,3 +27,12 @@ Root must execute before any production fix. No claim that a native renderer
 teardown emitted the event; exact installed renderer source only supplied the
 reason this lifetime boundary warrants testing. Original native recovery
 fixtures/assertions/deadlines and scientific behavior are untouched.
+
+Root original bb60 execution:0PASS4FAIL1780.3334ms, all import-time detect-gpu
+window.navigator.userAgent setup failures, BEFORE lifecycle/positive assertions.
+Not product counterexamples. Retained audits/canvas-lifetime-baseline-
+4f9ffbc32ebd4db791d1da9daade36a2/test.log under the verification archive.
+Test-only successor gives the controlled EventTarget window the actual Node
+navigator snapshot (fallback only when unavailable); it does not mutate the
+original window/navigator, and existing finally restores the original window.
+No registration, child-import, event or ownership oracle changed; author UNRUN.
