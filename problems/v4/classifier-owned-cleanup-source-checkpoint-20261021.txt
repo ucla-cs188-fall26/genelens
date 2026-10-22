@@ -1,0 +1,22 @@
+Owned classifier cleanup -- SOURCE ONLY / UNRUN
+
+Base c94508d; test-only baseline9049441 records original kill-issuance versus
+owned exit oracle. No tests/processes/inference/builds executed by author.
+
+New stopOwnedPythonWithDeadline observes exactly the supplied immediate child
+before invoking stop, and bounds the whole stop-command plus exit observation
+with a separate5000ms cleanup deadline. Existing stopOwnedPythonAndWait remains
+unchanged. No global stopAll call or unrelated child termination is introduced.
+
+Classifier retains30000ms inference watchdog, scientific input/model/checks,
+100000 stdout and2000 stderr bounds. Timeout/overflow rejects original cause
+only after observed exit plus stop completion; deadline/error reports explicit
+cleanup unconfirmed. Late process error cannot bypass the barrier; output after
+stopping is ignored. This does not prove descendant-tree exit or diagnose why
+the retained full-suite inference exceeded30s.
+
+Deterministic EventEmitter tests inject only timers/stop/spawn boundary and run
+the actual classifier Promise adapter source. Test coverage: issuance not exit,
+synchronous exit/error, never-exits and hung kill deadline, original cause,
+overflow, late close, unrelated child, listeners/timer cleanup. No timeout
+increase, scientific inference or performance claim.

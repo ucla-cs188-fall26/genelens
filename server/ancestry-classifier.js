@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {classifierGenotypeQC,classifierQualityReview} from '../shared/ancestry-classifier-input.js';
 import {pythonRuntime,trackPython,stopPython} from './python.js';
+import {stopOwnedPythonWithDeadline} from './python-shutdown.js';
 
 const defaultDirectory=fileURLToPath(new URL('../problems/v4/ancestry-reference/runtime-bundle/',import.meta.url));
 const script=fileURLToPath(new URL('../problems/v4/ancestry-reference/predict-classifier.py',import.meta.url));
@@ -41,10 +42,10 @@ export async function runAncestryClassifier(input,{directory=defaultDirectory,py
  return new Promise((resolve,reject)=>{
   const child=trackPython(spawn(runtime.exe,[...runtime.args,'-B',script,directory],{windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,OMP_NUM_THREADS:'1',OPENBLAS_NUM_THREADS:'1',MKL_NUM_THREADS:'1',NUMEXPR_NUM_THREADS:'1'}}));
   let stdout='',stderr='',stopping=false;
-  const stop=async message=>{if(stopping)return;stopping=true;clearTimeout(timer);try{await stopPython(child);reject(new Error(message));}catch(error){reject(new Error(message+' Process cleanup failed: '+error.message));}};
+  const stop=async message=>{if(stopping)return;stopping=true;clearTimeout(timer);try{await stopOwnedPythonWithDeadline(child,stopPython,{setTimeout,clearTimeout});reject(new Error(message));}catch(error){reject(new Error(message+' Process cleanup unconfirmed: '+error.message));}};
   const timer=setTimeout(()=>{void stop('Classifier inference timeout.');},30000);
-  child.on('error',error=>{clearTimeout(timer);reject(error);});
-  child.stdout.on('data',chunk=>{stdout+=chunk;if(stdout.length>100000)void stop('Classifier output exceeds bound.');});
+  child.on('error',error=>{if(stopping)return;clearTimeout(timer);reject(error);});
+  child.stdout.on('data',chunk=>{if(stopping)return;stdout+=chunk;if(stdout.length>100000)void stop('Classifier output exceeds bound.');});
   child.stderr.on('data',chunk=>{stderr=(stderr+chunk).slice(-2000);});
   child.on('close',code=>{clearTimeout(timer);if(stopping)return;if(code!==0)reject(new Error('Classifier inference failed: '+stderr));else try{resolve(JSON.parse(stdout));}catch{reject(new Error('Invalid classifier inference output.'));}});
   child.stdin.on('error',()=>{});child.stdin.end(JSON.stringify(body));

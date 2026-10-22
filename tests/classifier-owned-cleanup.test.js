@@ -25,6 +25,12 @@ test('bounded cleanup preserves stop error and does not stop another owned child
  const f=fixture(),other=fixture();const failure=new Error('kill denied');await assert.rejects(shutdown.stopOwnedPythonWithDeadline(f.child,()=>{throw failure;},{setTimeout:f.schedule,clearTimeout:f.unschedule}),error=>error===failure);
  assert.equal(f.timers.size,0);assert.equal(f.child.listenerCount('exit'),0);assert.equal(other.child.listenerCount('exit'),0);
 });
+test('cleanup deadline also bounds hung stop command and keeps exit scope explicit',async()=>{
+ const f=fixture();const task=shutdown.stopOwnedPythonWithDeadline(f.child,()=>new Promise(()=>{}),{setTimeout:f.schedule,clearTimeout:f.unschedule});const rejected=assert.rejects(task,/termination unconfirmed/);
+ await tick();[...f.timers.values()][0].fn();await rejected;assert.equal(f.child.listenerCount('exit'),0);assert.equal(f.child.listenerCount('error'),0);assert.equal(f.timers.size,0);
+ const exited=fixture();exited.child.exitCode=0;await shutdown.stopOwnedPythonWithDeadline(exited.child,()=>assert.fail('already exited child must not be stopped'));
+ const failed=fixture();await assert.rejects(shutdown.stopOwnedPythonWithDeadline(failed.child,()=>failed.child.emit('error',new Error('stop emitted error')),{setTimeout:failed.schedule,clearTimeout:failed.unschedule}),/stop emitted error/);assert.equal(failed.timers.size,0);
+});
 
 // Execute the actual promise adapter body with only the process/timer boundary
 // injected. No process, model inference, scientific input or filesystem writes.
@@ -48,4 +54,8 @@ test('actual classifier timeout reports bounded cleanup unconfirmed and overflow
   await tick();if(overflow)f.child.stdout.emit('data','x'.repeat(100001));else [...f.timers.values()].find(timer=>timer.ms===30000).fn();await tick();
   const cleanup=[...f.timers.values()].find(timer=>timer.ms===5000);assert.ok(cleanup);cleanup.fn();await rejected;assert.equal(f.timers.size,0);f.exit();
  }
+});
+test('actual classifier cleanup error preserves original timeout and late close cannot resolve success',async()=>{
+ const f=fixture();const task=adapter(f,async()=>{throw new Error('kill denied');});const rejected=assert.rejects(task,/Classifier inference timeout\. Process cleanup unconfirmed: kill denied/);
+ await tick();[...f.timers.values()].find(timer=>timer.ms===30000).fn();await rejected;assert.equal(f.timers.size,0);f.child.stdout.emit('data','{"classification":"EUR"}');f.exit();
 });
