@@ -33,3 +33,22 @@ Fixture-only successor replaces decorative Search/Loader2 icon functions with
 inert children. Actual search component/effect/handlers/native controls and all
 four assertions remain unchanged. Spinner oracle reads button.disabled, not
 the omitted decorative spinner SVG. No author execution or production edits.
+
+Root corrected bf054d5 execution: 1 PASS / 3 FAIL, 336.1444 ms.
+audits/search-feedback-corrected-baseline-dc33309cde274711a04da5a8918db408/test.log
+Both success-empty assertions were reached and failed on missing local text.
+Stale-query/IME control passed. The separate obsolete timer delivered after
+manual completion stranded actual Search button.disabled true after every
+delivered read settled. This is controlled callback ordering, not measured lag.
+
+Root-reviewed production checkpoint7f7907d adds scoped search outcome and
+checks epoch before obsolete timer state/GET; refinement461b73f positions status
+as bounded wrapping dropdown outside the fixed-height form row. Fixture017f014
+extracts actual App search useState/useRef declarators via AST (including new
+outcome), rather than inventing its initial value. Initial query is entered via
+actual onChange. Existing topbar fixture preserves original calls assertion,
+binds new setter and separately requires Escape clear. Added controls exercise
+local pending/failure/explicit retry, assembly reset, Escape/IME/local preview,
+nonempty suggestions and actual ArrowDown/submit navigation. No added runtime,
+request deadlines/retries or scientific/DNA actions. All successor tests UNRUN
+by author; native layout, assistive technology and full App remain unproven.

@@ -57,3 +57,16 @@ test('obsolete debounce delivered after explicit submit settles cannot strand th
  let pending;await act(async()=>{pending=f.form().props.onSubmit({preventDefault(){}});});assert.equal(f.reads.length,1);await f.settle(0,[]);await act(async()=>{await pending;});const searchButton=()=>f.all().find(n=>n.type==='button'&&n.props['aria-label']==='Search');assert.equal(searchButton().props.disabled,false,'explicit submit completed');
  await f.flush();for(let index=1;index<f.reads.length;index++)await f.settle(index,[]);assert.equal(searchButton().props.disabled,false,'retired debounce must not leave pending presentation after every delivered read settled');assert.deepEqual(f.navigations,[]);
 }));
+test('pending and failed search are local, scoped and recover through existing Search command',()=>fixture(async f=>{
+ await f.flush();assert.match(f.text(),/Searching for/);assert.doesNotMatch(f.text(),/No matches/);await f.settle(0,Error('SIMULATED search unavailable'),true);assert.match(f.text(),/Search unavailable/);assert.match(f.text(),/SIMULATED search unavailable/);assert.doesNotMatch(f.text(),/No matches/);assert.deepEqual(f.errors,['SIMULATED search unavailable']);
+ let pending;await act(async()=>{pending=f.form().props.onSubmit({preventDefault(){}});});assert.match(f.text(),/Searching for/);assert.doesNotMatch(f.text(),/Search unavailable/);await f.settle(1,[]);await act(async()=>{await pending;});assert.match(f.text(),/No matches/);assert.deepEqual(f.navigations,[]);
+}));
+test('assembly, Escape, composition and local coordinate preview clear retired empty feedback',()=>fixture(async f=>{
+ await f.flush();await f.settle(0,[]);assert.match(f.text(),/No matches/);await f.render({assembly:'OTHER_SIMULATED'});assert.doesNotMatch(f.text(),/No matches/);await f.flush();await f.settle(1,[]);assert.match(f.text(),/OTHER_SIMULATED/);
+ await act(async()=>f.input().props.onKeyDown({key:'Escape',nativeEvent:{isComposing:false,keyCode:0},stopPropagation(){}}));assert.doesNotMatch(f.text(),/No matches/);
+ await act(async()=>f.input().props.onCompositionStart());assert.doesNotMatch(f.text(),/No matches/);await act(async()=>f.input().props.onCompositionEnd({currentTarget:{value:'chr1:10-20'}}));assert.equal(f.reads.length,2,'local preview does not query API');assert.doesNotMatch(f.text(),/No matches/);assert.ok(f.all().some(n=>n.props.role==='option'));assert.deepEqual(f.navigations,[]);
+}));
+test('successful suggestions preserve real ArrowDown and Enter selected-record navigation without empty state',()=>fixture(async f=>{
+ const record={name:'SIMULATED_GENE',chrom:'chr1',start:10,end:30,description:'SIMULATED control',source:'controlled search receipt'};await f.flush();await f.settle(0,[record]);assert.doesNotMatch(f.text(),/No matches|Searching for|Search unavailable/);assert.ok(f.all().some(n=>n.props.role==='option'));
+ await act(async()=>f.input().props.onKeyDown({key:'ArrowDown',nativeEvent:{isComposing:false,keyCode:0},preventDefault(){}}));await act(async()=>{await f.form().props.onSubmit({preventDefault(){}});});assert.deepEqual(f.navigations,[record]);assert.equal(f.reads.length,1,'selected suggestion bypasses a new search GET');
+}));
