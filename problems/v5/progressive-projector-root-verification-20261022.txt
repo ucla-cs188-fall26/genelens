@@ -33,3 +33,20 @@ errors[],network[],overflowfalse. This is a standalone feasibility diagnostic,
 NOT actual App layout/input cost, physical presentation, native Mac semantics,
 IME, offscreen bulk Apply, retention, recovery, ACK, or EDIT11 acceptance.
 The always-full-context editor migration remains required and unimplemented.
+
+Fresh production build at8a40117 passed:2580modules,24.08s, existing>1200kB
+chunk warning, main2012.38kB. External owned output:
+D:/BioLens-Verification-Archive/audits/v5-progressive-projector-root-build-20261022-a
+No production performance improvement is inferred.
+
+Root additional exact-native-intent regression:
+Six new repeated-DNA collapsed-caret word/soft-line/hard-line directional
+cases reproduced6FAIL/3PASS83.9575ms in nativeEditorIntent. Fallback string
+diff chose6..8 instead of captured backward2..4 or forward4..6.
+Pure helper successor uses actual observed removed length plus named native
+inputType/captured caret ONLY if exact before/after splice equality holds.
+No inferred word size or shortcut table. Original behavior retained when
+receipt does not explain observed text. Added selected-range, nonrepeated,
+stale and incoherent capture controls:10PASS73.5792ms,exit0.
+This does not install native node-local beforeinput capture, change the
+200-base textarea, fix modified boundary key handling, or close EDIT11.

@@ -4,6 +4,15 @@ export function nativeEditorIntent(visible,raw,captured){
  let start=0,end=visible.length,inserted;
  if(captured&&captured.value===visible){
   start=captured.start;end=captured.end;
+  // Native word/line scope comes from the browser's observed value delta,
+  // not a guessed DNA word size or an ambiguous repeated-base string diff.
+  if(start===end&&Number.isSafeInteger(start)&&start>=0&&start<=visible.length){
+   const removed=visible.length-raw.length;
+   if(removed>0&&/^delete(?:Word|SoftLine|HardLine)(?:Backward|Forward)$/.test(captured.type)){
+    const backward=captured.type.endsWith('Backward'),a=backward?start-removed:start,b=backward?end:end+removed;
+    if(a>=0&&b<=visible.length&&raw===visible.slice(0,a)+visible.slice(b))return {start:a,end:b,raw:'',valid:true,sequence:''};
+   }
+  }
   if(captured.type==='deleteContentBackward'&&start===end)start=Math.max(0,start-1);
   if(captured.type==='deleteContentForward'&&start===end)end=Math.min(visible.length,end+1);
   const count=raw.length-(visible.length-(end-start));
