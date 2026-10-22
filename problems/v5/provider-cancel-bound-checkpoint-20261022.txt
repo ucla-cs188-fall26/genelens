@@ -1,0 +1,30 @@
+PROVIDER RESPONSE CLEANUP BOUND -- isolated regression/fix
+Base77c02ff; TESTONLY81d3e7c; production commit immediately preceding this note.
+No root/broker-author worktree edits, no HTTP/server/browser/science execution.
+
+Actual baseline: node --test tests/genome-provider-cancel-bound.test.js
+0PASS2FAIL143.0221ms NodeEXIT1, skip/cancel0.
+First control reached retryable429 body.cancel and aborted the injected ORIGINAL
+20000ms attempt signal; request count stayed1 rather than permitting retry2.
+Second aborted the last subscriber; its own request rejected but broker active
+permit remained1 instead of0 while the cancellation promise was held forever.
+Fixture finally releases the held cancel promise and drains before temp cleanup.
+
+Fix races only response-body cancellation with that SAME existing attempt signal.
+No new timer, deadline, retry, backoff or policy. Original aggregate cancellation
+continues to abort/no retry; original deadline permits the existing retry branch.
+Abort listener removed on all settled paths; a later cancel result cannot publish.
+
+Focused successor command:
+node --test tests/genome-provider-cancel-bound.test.js
+ tests/genome-provider-demand.test.js tests/genome-upstream-transport.test.js
+ tests/provider-start-broker.test.js
+41PASS0FAIL287.361ms NodeEXIT0, skip/cancel0.
+The fixture asserts every AbortSignal.timeout request is exactly20000; deadlines
+are advanced through actual AbortControllers, with virtual pacing/backoff timers.
+Actual UCSC function/broker/cache path executes; provider responses are controlled.
+
+New worktree dependency junction was created only after verifying root existing
+node_modules target and absent destination. No install/copy. Temporary data was
+created under D:/BioLens-Verification-Archive/audits and removed in fixture finally.
+No complete suite/build/native/performance or upstream availability claim.
