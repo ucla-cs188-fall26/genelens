@@ -45,3 +45,18 @@ Next gate
 Root runs the frozen test-only baseline before any production successor.
 Independent review must approve applicability and bounded copy/control design.
 No production change or overarching acceptance claim in this checkpoint.
+
+ROOT BASELINE AND PROSPECTIVE SUCCESSOR
+Root ran exact99d226a baseline:0PASS2FAIL316.8315ms, intended missing exact
+count disclosure and Next control after producer101/initial100 assertions.
+Evidence: audits/variant-change-mounted-baseline-
+2eaa9a1b36024aef8b26f97e93efe417/test.log. Original failure retained.
+Root+peer approved the bounded successor: local100-row pager per exact result,
+interpretation, transcript entry and changes-array presentation identity;
+committed-owner callback guard, new-owner page0 and persisted shrink clamp.
+Remaining means rows AFTER the current page; Previous retains prior access.
+Added actual mounted controls cover independent phased interpretations/entries,
+replacement/ABA/unmount/StrictMode, Previous and same-array shrink then growth.
+No scientific enumeration/caps, input, result object, event, workspace or source
+policy changed. Native DOM/accessibility and full App acceptance remain open.
+Successor source/tests are author-UNRUN pending root review/execution.
