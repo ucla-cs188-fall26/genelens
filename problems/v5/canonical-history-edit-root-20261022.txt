@@ -1,0 +1,23 @@
+Canonical history edit adapter D,root2026-10-22
+
+Current WorkspaceHistoryPanel displays generic edited-DNA/count text. The new
+pure canonicalHistoryEdit helper is an on-demand foundation for exact historical
+before/after inspection. It replays the actual prefix and validates actual edit
+payload and inverse splice against generated inverseAction. It does not diff
+strings to invent an operation or reuse optimistic local-draft offsets.
+
+Separate schema biolens-canonical-history-edit/1 deliberately has NO transient
+mapping IDs or draftGeneration. Missing recorded strand/revision stay null;
+selected display strand is distinct from recorded strand. Missing recorded
+inverse is explicitly reconstructed-from-prefix, not claimed saved proof.
+Recorded inverse disagreement fails closed. Pure result is immutable with exact
+changed strings,16-base flanks,canonical working intervals and exact counts.
+No mutation, ACK, auth or currently-owned document capability is established.
+
+Baseline missingmodule capability failure1FAIL54.4804ms. First5testsPASS91.565ms.
+Expanded actual OT transformEdit-prefix case demonstrates actual transformed
+history104..106 rather than old local intent102..104. Final6PASS87.7658ms,
+node --test tests/canonical-history-edit.test.js,exit0,no skips/cancellations.
+No App/panel/browser integration or performance claim yet. Caller must select
+one current owned history event on demand; do not materialize all history DNA
+comparisons each render. EDIT history presentation remains open until integrated.
