@@ -1,0 +1,16 @@
+Density follow-on: late source extent metadata
+Base frozen density19c3dfe; separate test-only20510d7 checkpoint.
+Actual hook baseline: 0 pass/1 fail,321.8251 ms. Known source size1024
+arrived while viewport remained [0,1024); old rendered snapshot retained
+zero terminal events rather than one. Actual useEvidenceTracks mounted;
+only API transport, timer scheduling and native rendering host controlled.
+
+Fix adds validated sourceEnd scalar to existing viewport ownership key. Cache
+source identities stay unchanged; a metadata transition can reuse real pages
+but cannot retain a snapshot interpreted under the old terminal-edge policy.
+No source extent inferred from fallback sizes. Existing cleanup retires old
+requests/debounce callbacks under changed key.
+Focused successor: 20 passed/0 failed,323.4258 ms,exit0:
+node --test tests/evidence-retrieval-mounted.test.js
+ tests/v5-boundary-evidence.test.js tests/v5-boundary-evidence-mounted.test.js
+No browser, full-suite, performance or scientific completeness acceptance.
