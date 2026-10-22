@@ -89,3 +89,30 @@ New helper supports actual memo-exported component without direct-calling hooks.
 Four stage1 test files10 pass407.5341ms. Actual App wiring is source-extracted
 assertion scope here; full App source/actor/layout transition composition remains
 to extend. Stage2 exact row target still intentionally absent, so no native proof.
+
+Actual App owner-transition checkpoint
+New test extracts exact App declarations/callbacks (scientificTaskOwner, command
+owner/session, settings-source owner/guard/committed layout effect, profile owner
+and hook call) by unique AST ranges; mounts those real hooks with actual model
+view/edit producers. Passive publisher is controlled; actual JASPAR publication
+remains separately composed. No full App/controller/browser transport claim.
+Four cases pass310.7785ms: actual first parent layout admission vs denied early
+child claim then successful passive ready publication; view-only ACK preserves
+claim; remote edit and edit-event ABA reject synchronously before rerender;
+session/account/workspace/history/layout/load-generation ABA and unmount retire
+old claims. Old denied/retired releases cannot clear newer ready publication.
+Initial test attempt2pass/1fail415.1967ms was fixture history lexical fidelity:
+with(environment) accidentally let retained callback read future historyIndex.
+Corrected only per-render local user/work/state/layout/history bindings matching
+actual App semantics; same assertions then pass. No product change from this
+test, and no stage2 implementation or source-pin refresh.
+
+Concrete remaining intuitive workflow requirements (existing V5, no new version)
+1. Profile exact arrival must reuse the same bounded row list/checkbox while
+   preserving/restoring the user's query and page drafts. Baseline remains red.
+2. A disabled target must explain selection-limit or unsupported-width state and
+   focus truthful existing explanation without toggling or running a model.
+3. Only actual current verified publisher may offer the dynamic matrix version;
+   unavailable library cannot produce guessed rows or silently switch profiles.
+4. Native Menu/palette arrival, close/focus and viewport usability remain unrun
+   for this new cohort; controlled/pure passes are not intuitive-use acceptance.
