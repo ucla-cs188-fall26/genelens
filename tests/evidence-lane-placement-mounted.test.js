@@ -39,9 +39,12 @@ async function fixture(run){
  globalThis.document={};globalThis.window={};globalThis.getComputedStyle=()=>({display:'block',visibility:'visible'});globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  try{
   const url=new URL('../src/SceneEvidenceRenderers.jsx',import.meta.url),full=await readFile(url,'utf8');
-  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'ad4ac552204ff27164101d5786c5046bca5b7002','Reviewed actual full source pin');
+  // Root read the complete prior-pin delta: actual ordinary-surface context,
+  // composed callback cleanup and hidden projection only; placement unchanged.
+  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'09fba6e8e0136623a44e4cd626f28b154fb0f401','Reviewed actual full source pin');
   const start=full.indexOf('function CollapsedEvidenceLabel('),end=full.indexOf('export function TrackInstances(',start);assert.ok(start>=0&&end>start);
-  const imports=`import React,{useRef,useState,useMemo,useCallback,useLayoutEffect} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
+  const imports=`import React,{useRef,useState,useMemo,useCallback,useLayoutEffect,useContext} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
+import {SceneOrdinarySurfaceContext} from ${JSON.stringify(new URL('../src/scene-ordinary-surface-context.js',import.meta.url).href)};
 import {useThree,useFrame} from ${JSON.stringify(pathToFileURL(require.resolve('@react-three/fiber')).href)};
 import THREE from ${JSON.stringify(pathToFileURL(require.resolve('three')).href)};
 import {useAutomaticDOMGate} from ${JSON.stringify(new URL('../src/use-automatic-dom-gate.js',import.meta.url).href)};
