@@ -1,6 +1,7 @@
 import {canonicalInput} from './analysis-run.js';
 import {validateUndoIntent} from './retained-undo.js';
-export const JOURNAL_LIMITS=Object.freeze({entries:200,bytes:2_000_000});
+import {JOURNAL_LIMITS} from './recovery-journal-limits.js';
+export {JOURNAL_LIMITS} from './recovery-journal-limits.js';
 const TYPES=new Set(['edit','annotation','updateAnnotation','restoreAnnotation','removeAnnotation','freeformAnnotation','removeFreeformAnnotation','overlay','view','selection','load','rename','analysis','restore','track','removeTrack','research']);
 const validId=value=>typeof value==='string'&&value.length>0&&value.length<=128;
 export function journalKey({workspaceId,userId,id}){

@@ -17,8 +17,12 @@ export function enqueue(request,{reuseOriginalRequest=false}={}){
 export function remove(identity){storage().removeItem(PREFIX+journalKey(identity));}
 export function admitDirectRequest(request){
   if(request.type==='undo'||request.type==='redo')return {status:'waiting-intent',reason:'Undo requires its explicit retained-intent dispatcher.'};
-  const reservation=list({workspaceId:request.workspaceId,userId:request.userId}).find(entry=>entry.request.type==='undo'||entry.request.type==='redo');
+  const entries=list({workspaceId:request.workspaceId,userId:request.userId});
+  const reservation=entries.find(entry=>entry.request.type==='undo'||entry.request.type==='redo');
   if(!reservation)return {status:'ready'};
+  const original=entries.find(entry=>entry.request.id===request.id);
+  if(original&&entries.indexOf(original)<entries.indexOf(reservation))return {status:'ready'};
+  if(reservation.status!=='queued')return {status:'waiting-intent',reason:'The earlier undo request requires recovery review.'};
   const intent=reservation.request.payload;
   if(request.type==='edit'&&intent.targetOperationIds.includes(request.id)&&(request.payload.transactionId??null)===(intent.transactionId??null))return {status:'ready'};
   return {status:'waiting-intent',reason:'Input is retained behind the earlier undo request until its original target is reconciled.'};
@@ -56,6 +60,8 @@ async function drain({workspaceId,userId,send,shouldContinue=()=>true,dispatcher
     if(!entries.length)break;
     let entry=entries[0],dispatch=send,intent=entry.request.type==='undo'||entry.request.type==='redo';
     if(isSyncPaused({workspaceId,userId})||!shouldContinue())return {status:'paused',acknowledged};
+    if(entry.status==='conflict')return {status:'conflict',acknowledged,entry};
+    if(entry.status==='rejected')return {status:'pending',retryable:false,acknowledged,entry,error:entry.error};
     if(intent){
       const reservation=entry,request=entry.request,handler=dispatchers[request.type];
       // Only the captured target operations may cross this reserved position.

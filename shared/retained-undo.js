@@ -1,7 +1,7 @@
 import {canonicalInput} from './analysis-run.js';
 import {replay,prepareUndo} from './model.js';
 import {declaredSourceVersion} from './local-layer-state.js';
-import {JOURNAL_LIMITS} from './recovery-journal.js';
+import {JOURNAL_LIMITS} from './recovery-journal-limits.js';
 
 export const UNDO_INTENT_SCHEMA='biolens-undo-intent/1';
 export const UNDO_TARGET_LIMIT=1000;
