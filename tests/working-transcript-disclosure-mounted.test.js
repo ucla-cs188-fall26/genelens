@@ -11,7 +11,7 @@ import {displayedEdit,reviseSequence} from '../shared/coordinate-model.js';
 import {transcriptContext,localConsequences} from '../shared/transcript-consequences.js';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
-const pins={'../src/AutomaticAnalysis.jsx':'d0129c9d7a3acba8b6c3eabcf6df49b6c6a4ba01','../shared/transcript-consequences.js':'1c12bfe97e43dae06bccf310957627883a0b5a0c','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
+const pins={'../src/AutomaticAnalysis.jsx':'4fba6d1e4d10ba72ceb17f50db85651953f958eb','../src/WorkingTranscriptDisclosure.jsx':'a5537af161082b9e246b0d6a471bb37d44a7d10a','../shared/transcript-consequences.js':'1c12bfe97e43dae06bccf310957627883a0b5a0c','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
 for(const [path,pin]of Object.entries(pins)){const bytes=Buffer.from((await readFile(new URL(path,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,`Review actual exercised source before updating ${path}`);}
 const source=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),ast=parse(source,{sourceType:'module',plugins:['jsx']}),found=[];
 function visit(node){if(!node||typeof node!=='object')return;if(typeof node.type==='string')found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')visit(value);}
@@ -27,9 +27,9 @@ function produced(strand){
 }
 let serial=0;
 async function mounted(strand,run){const {result,draft,expected,lastChange}=produced(strand),before=structuredClone({result,draft}),host=createMountedNativeHost(),key='__workingTranscriptDisclosure'+(++serial),prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis[key]=host;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let root;
- try{const body=`import React from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};import {useWorkspaceField} from ${JSON.stringify(new URL('../src/use-workspace-field.js',import.meta.url).href)};const native=globalThis[${JSON.stringify(key)}].create;export default function View({result}){const [disclosures,setDisclosures]=useWorkspaceField(${JSON.stringify(key)},'automatic-presentation:studio','input',{});const disclosure=${disclosure};return <>${'{'}${conditional('codon-maps')}${'}'}${'{'}${conditional('consequences')}${'}'}</>;}`;const {code}=await transform(body,{loader:'jsx',format:'esm',jsxFactory:'native'}),View=(await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))).default,canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(View,{result})));
+ try{const childSource=(await readFile(new URL('../src/WorkingTranscriptDisclosure.jsx',import.meta.url),'utf8')).replace("from 'react'",'from '+JSON.stringify(pathToFileURL(require.resolve('react')).href));const childCode=(await transform(`const native=globalThis[${JSON.stringify(key)}].create;`+childSource,{loader:'jsx',format:'esm',jsxFactory:'native'})).code;const childUrl='data:text/javascript;base64,'+Buffer.from(childCode).toString('base64');const body=`import {ResidueMappings,DraftCodonChanges} from ${JSON.stringify(childUrl)};import React from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};import {useWorkspaceField} from ${JSON.stringify(new URL('../src/use-workspace-field.js',import.meta.url).href)};const native=globalThis[${JSON.stringify(key)}].create;export default function View({result}){const [disclosures,setDisclosures]=useWorkspaceField(${JSON.stringify(key)},'automatic-presentation:studio','input',{});const disclosure=${disclosure};return <>${'{'}${conditional('codon-maps')}${'}'}${'{'}${conditional('consequences')}${'}'}</>;}`;const {code}=await transform(body,{loader:'jsx',format:'esm',jsxFactory:'native'}),View=(await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))).default,canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(React.StrictMode,null,React.createElement(View,{result}))));
   for(const name of ['Codon and source-base mappings','Codon consequences']){const node=host.snapshot().children.find(node=>node.type==='details'&&text(node).startsWith(name));assert.ok(node);let prevented=false;await act(async()=>node.props.onClick({target:{closest:()=>({parentElement:node})},currentTarget:node,preventDefault(){prevented=true;}}));assert.equal(prevented,true);assert.equal(host.snapshot().children.find(node=>node.type==='details'&&text(node).startsWith(name)).props.open,true,'Actual disclosure handler and workspace field open the current section');}
-  await run({nodes:()=>host.snapshot().children,expected,lastChange,result});assert.deepEqual({result,draft},before,'Viewing records must not mutate draft, revision, mapping or scientific outputs');
+  await run({nodes:()=>host.snapshot().children,expected,lastChange,result,replace:async value=>{await act(async()=>root.render(React.createElement(React.StrictMode,null,React.createElement(View,{result:value}))));},unmount:async()=>{await act(async()=>root.unmount());root=null;}});assert.deepEqual({result,draft},before,'Viewing records must not mutate draft, revision, mapping or scientific outputs');
  }finally{if(root)await act(async()=>root.unmount());delete globalThis[key];if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
 const text=node=>node.children.join('').replace(/\s+/g,' ').trim();
@@ -37,3 +37,29 @@ for(const strand of ['+','-']){
  test(`actual ${strand} working transcript exposes all retained source mappings beyond200`,()=>mounted(strand,async f=>{const rows=()=>f.nodes().filter(node=>node.type==='li'&&/^\d+:/.test(text(node)));assert.equal(rows().length,200);const next=f.nodes().find(node=>node.type==='button'&&text(node)==='Next residue mappings');assert.ok(next,'Retained source mappings beyond200 need a conventional inspection path');await act(async()=>next.props.onClick());assert.equal(rows().length,3);assert.equal(text(rows().at(-1)),`203: ${f.expected.codon} → ${f.expected.aminoAcid} · working [${f.expected.working.join(', ')}] · source [${f.expected.source.join(', ')}]`);}));
  test(`actual ${strand} working draft exposes the last of201 retained codon changes`,()=>mounted(strand,async f=>{const rows=()=>f.nodes().filter(node=>node.type==='li'&&/^Residue \d+:/.test(text(node)));assert.equal(rows().length,200);const next=f.nodes().find(node=>node.type==='button'&&text(node)==='Next draft codon changes');assert.ok(next,'Retained complete-draft consequences beyond200 need a conventional inspection path');await act(async()=>next.props.onClick());assert.equal(rows().length,1);const change=f.lastChange;assert.equal(text(rows()[0]),`Residue 202: ${change.before} (${change.beforeAminoAcid}) → ${change.after} (${change.afterAminoAcid}) · ${change.type}`);}));
 }
+
+test('working inventories page independently and reset replacement, revision and strand owners',()=>mounted('+',async f=>{
+ const button=name=>f.nodes().find(node=>node.type==='button'&&text(node)===name);
+ const mappingRows=()=>f.nodes().filter(node=>node.type==='li'&&/^\d+:/.test(text(node)));
+ const changeRows=()=>f.nodes().filter(node=>node.type==='li'&&/^Residue \d+:/.test(text(node)));
+ const retired=button('Next residue mappings').props.onClick;
+ await act(async()=>retired());assert.equal(mappingRows().length,3);assert.equal(changeRows().length,200);
+ await act(async()=>button('Next draft codon changes').props.onClick());assert.equal(changeRows().length,1);
+ const replacement=structuredClone(f.result);await f.replace(replacement);assert.equal(mappingRows().length,200);assert.equal(changeRows().length,200);
+ await act(async()=>retired());assert.equal(mappingRows().length,200,'Literal retired callback cannot page replacement');
+ await f.replace(f.result);await act(async()=>retired());assert.equal(mappingRows().length,200,'ABA does not revive old owner');
+ await act(async()=>button('Next residue mappings').props.onClick());
+ f.result.transcript.origin.revision+='-new';await f.replace(f.result);assert.equal(mappingRows().length,200);
+ f.result.transcript.origin.revision=f.result.transcript.origin.revision.replace(/-new$/,'');
+ await act(async()=>button('Next residue mappings').props.onClick());
+ const strand=f.result.transcript.transcript.strand;f.result.transcript.transcript.strand='-';await f.replace(f.result);assert.equal(mappingRows().length,200);f.result.transcript.transcript.strand=strand;
+ const beforeUnmount=button('Next residue mappings').props.onClick;await f.unmount();await act(async()=>beforeUnmount());
+}));
+
+test('working inventory shrink clamps persistently while valid growth retains page',()=>mounted('+',async f=>{
+ const rows=f.result.transcript.residues,copy=rows.slice(),button=name=>f.nodes().find(node=>node.type==='button'&&text(node)===name),visible=()=>f.nodes().filter(node=>node.type==='li'&&/^\d+:/.test(text(node)));
+ await act(async()=>button('Next residue mappings').props.onClick());assert.equal(visible().length,3);
+ rows.push({...rows.at(-1),index:204});await f.replace(f.result);assert.equal(visible().length,4);
+ rows.splice(1);await f.replace(f.result);assert.equal(visible().length,1);assert.equal(button('Previous residue mappings').props.disabled,true);
+ rows.splice(0,rows.length,...copy);await f.replace(f.result);assert.equal(visible().length,200,'Growth cannot revive clamped page');
+}));
