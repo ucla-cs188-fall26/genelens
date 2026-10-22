@@ -64,3 +64,11 @@ destination IDs, not invented native button keys. Reviewed .01 step has explicit
 zero alignment assertion. Root three-file focused22PASS800.1892ms, Node0.
 This fixes the two UI fixture failures, not the unresolved original ancestry
 timeout and not a new passing full acceptance snapshot.
+
+Seventeenth ORIGINAL normal full at ed442ee, session41132 TERMINAL EXIT0:
+3138PASS0FAIL0skip0cancel79788.9162ms; original selection/concurrency/deadlines,
+explicit same root .venv, fresh D temp, diagnostic flags absent.
+D:/BioLens-Verification-Archive/audits/v5-seventeenth-integration-units-1529857e2f9e4f448a7b252448253b04
+This is the passing committed broker/internal-share/UI-fixture snapshot only.
+It does not erase the original ancestry under-load timeout or diagnose its cause;
+reference/ordinary-surface/undo future integration and full V5 gates remain OPEN.
