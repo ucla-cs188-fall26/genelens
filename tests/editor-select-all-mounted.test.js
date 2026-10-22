@@ -53,6 +53,17 @@ async function mounted(strand,run,{length=609}={}){
  }
 }
 
+for(const strand of ['+','-'])test(`${strand}: actual node beforeinput anchors word deletion in repeated DNA without a synthetic React beforeInput`,()=>mounted(strand,async f=>{
+ const node=f.input(),original=node.value;
+ node.setSelectionRange(20,20);
+ const native=new Event('beforeinput');Object.defineProperty(native,'inputType',{value:'deleteWordBackward'});
+ node.dispatchEvent(native);
+ node.value=original.slice(0,15)+original.slice(20);node.setSelectionRange(15,15);
+ await act(async()=>{node.props.onChange(f.event({nativeEvent:{inputType:'deleteWordBackward'}}));await new Promise(resolve=>setImmediate(resolve));});
+ assert.equal(f.calls.length,1);const expected=strand==='-'?[399,404]:[205,210];
+ assert.deepEqual([f.calls[0].payload.start,f.calls[0].payload.end],expected);assert.equal(f.calls[0].payload.sequence,'');assert.deepEqual(f.errors,[]);
+}));
+
 for(const strand of ['+','-'])test(`${strand}: Select All declares609 intended bases while rendering200 and copies displayed orientation`,()=>mounted(strand,async f=>{
  assert.equal(f.input().value.length,200);
  const select=f.event({key:'a',metaKey:true});await act(async()=>f.input().props.onKeyDown(select));

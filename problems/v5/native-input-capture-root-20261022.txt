@@ -1,0 +1,28 @@
+Native editor input capture root checkpoint,2026-10-22
+
+Actual mounted InlineSequenceEditor baseline, both strands, real node event
+dispatch plus actual onChange, no React synthetic onBeforeInput invocation:
+node --test tests/editor-select-all-mounted.test.js
+9PASS/2FAIL385.8023ms. Native deleteWordBackward removed five repeated bases
+at display205..210 but original fallback chose385..390 (+) or219..224 (-)
+instead of canonical399..404 (-). These are controlled mounted events, not
+trusted browser gestures. Pure helper fix4898f9b was insufficient without
+the actual node-level deletion receipt.
+
+Successor adds attachNativeEditorInput in the existing native selection module,
+same exact committed node/value/source/lifetime checks, active focus and
+composition exclusion. Read-only/bulk/failed/hidden capture declines. It does
+not cancel or replay input, change browser text, or infer key-to-word sizes.
+Actual InlineSequenceEditor captures into existing before ref. Cleanup removes
+both owned listeners. Existing React insertion and composition paths retained.
+
+node --test tests/editor-select-all-mounted.test.js tests/native-editor-selection.test.js tests/editor-input-intent.test.js tests/editor-paused-sync-mounted.test.js tests/scene-typing-editor-mounted.test.js tests/retained-undo-editor-mounted.test.js
+40PASS,0FAIL/skip/cancel,515.4887ms,exit0. Includes new node capture denial and
+listener cleanup controls; no native browser validation is claimed here.
+
+EDIT11 remains OPEN: the actual value is still a200-base window; modified
+boundary deletion still has its original one-base handler, and native global
+word/line/document scope has not been migrated to a full-context textarea.
+Do not interpret this receipt as full-context, Mac, IME or latency acceptance.
+Next: default full-context native value/global offsets with retained named
+context interval for offscreen bulk review, not an opt-in alternate editor.

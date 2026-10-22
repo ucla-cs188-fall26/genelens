@@ -13,7 +13,7 @@ import ToolDraftStatus from './ToolDraftStatus.jsx';
 import {download} from './api.js';
 import {nativeEditorIntent,correctionEditorPreview} from '../shared/editor-input-intent.js';
 import {createEditorDraftStorage,editorLifetimeIdentity,editorOperationCurrent,editorRetentionAllowsSubmission} from '../shared/editor-draft-storage.js';
-import {attachNativeEditorSelection,ownedSelectionReceipt,sameNativeSelectionContext} from '../shared/native-editor-selection.js';
+import {attachNativeEditorSelection,attachNativeEditorInput,ownedSelectionReceipt,sameNativeSelectionContext} from '../shared/native-editor-selection.js';
 import {useSketchPreparation} from './use-sketch-preparation.js';
 import {sketchPayloadDigest,sameSketchBaseline,sketchAcknowledgementMatches} from '../shared/sketch-preparation-draft.js';
 import {sequenceRevision} from '../shared/coordinate-model.js';
@@ -207,11 +207,12 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     // An old queued native event cannot reinterpret offsets in a new source.
     // A subsequent differing native selection is eligible without another gesture.
     if(previous&&node&&!sameNativeSelectionContext(previous.context,context))nativeSelectionReceipt.current=ownedSelectionReceipt(node,context);
-    committedNativeSelection.current={node,context,select,isCurrent:()=>currentLifetime.current===context.lifetime&&lastIdentity.current===context.lifetime&&shadow.current===context.sequence};
+    committedNativeSelection.current={node,context,select,captureInput:value=>{if(!readOnly&&!bulk&&!compositionBlocked()&&!failureBlocksEditing&&focusEnabled)before.current=value;},isCurrent:()=>currentLifetime.current===context.lifetime&&lastIdentity.current===context.lifetime&&shadow.current===context.sequence};
   });
   useLayoutEffect(()=>{
     const node=input.current;if(!node)return;
-    return attachNativeEditorSelection(node,()=>committedNativeSelection.current,nativeSelectionReceipt);
+    const offSelection=attachNativeEditorSelection(node,()=>committedNativeSelection.current,nativeSelectionReceipt),offInput=attachNativeEditorInput(node,()=>committedNativeSelection.current);
+    return()=>{offSelection();offInput();};
   },[lifetimeIdentity]);
   useEffect(() => () => { epoch.current++; }, []);
 

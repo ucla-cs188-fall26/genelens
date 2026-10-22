@@ -14,3 +14,15 @@ export function attachNativeEditorSelection(node,read,receipt){
  const listener=event=>{const committed=read();if(event.target!==node||!nativeSelectionAllowed(node,committed,receipt.current))return;if(committed.select()===true)receipt.current=null;};
  node.addEventListener('select',listener);return()=>node.removeEventListener('select',listener);
 }
+
+/** React's synthetic beforeInput omits native deletion events on some hosts.
+ * Capture on the actual committed textarea without owning/cancelling input. */
+export function attachNativeEditorInput(node,read){
+ const listener=event=>{
+  const committed=read();
+  if(event.target!==node||event.isComposing||typeof event.inputType!=='string'||!event.inputType||!nativeSelectionAllowed(node,committed,null))return;
+  committed.captureInput?.({value:node.value,start:node.selectionStart,end:node.selectionEnd,type:event.inputType});
+ };
+ node.addEventListener('beforeinput',listener);
+ return()=>node.removeEventListener('beforeinput',listener);
+}

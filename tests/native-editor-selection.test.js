@@ -1,7 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ownedSelectionReceipt,nativeSelectionAllowed,attachNativeEditorSelection} from '../shared/native-editor-selection.js';
+import {ownedSelectionReceipt,nativeSelectionAllowed,attachNativeEditorSelection,attachNativeEditorInput} from '../shared/native-editor-selection.js';
 function fixture(){const node=new EventTarget();Object.assign(node,{isConnected:true,value:'ACGTACGT',selectionStart:1,selectionEnd:3});node.ownerDocument={activeElement:node};const context={lifetime:'owner:locus',windowStart:0,strand:'+',sequence:node.value,revision:'r',sourceVersion:'v',visible:node.value};return {node,context,committed:{node,context,select:()=>true}};}
+
+test('node beforeinput captures exact committed value and native type without cancelling input and retires cleanly',()=>{
+ const {node,committed}=fixture(),captures=[];let current=committed,valid=true;
+ committed.isCurrent=()=>valid;committed.captureInput=value=>captures.push(value);
+ const off=attachNativeEditorInput(node,()=>current),dispatch=(extra={})=>{const event=new Event('beforeinput',{cancelable:true});Object.defineProperties(event,Object.fromEntries(Object.entries({inputType:'deleteWordBackward',...extra}).map(([key,value])=>[key,{value}])));node.dispatchEvent(event);assert.equal(event.defaultPrevented,false);};
+ dispatch();assert.deepEqual(captures,[{value:'ACGTACGT',start:1,end:3,type:'deleteWordBackward'}]);
+ dispatch({isComposing:true});dispatch({inputType:''});valid=false;dispatch();valid=true;
+ node.ownerDocument.activeElement=null;dispatch();node.ownerDocument.activeElement=node;
+ node.value='stale';dispatch();node.value=committed.context.visible;node.isConnected=false;dispatch();node.isConnected=true;
+ current={...committed,node:{}};dispatch();current=committed;assert.equal(captures.length,1);
+ off();dispatch();assert.equal(captures.length,1);
+});
 test('owned echo preserves selection metadata while differing native selection is eligible',()=>{
  const {node,context,committed}=fixture(),receipt=ownedSelectionReceipt(node,context);
  assert.equal(nativeSelectionAllowed(node,committed,receipt),false);node.selectionStart=4;node.selectionEnd=7;assert.equal(nativeSelectionAllowed(node,committed,receipt),true);
