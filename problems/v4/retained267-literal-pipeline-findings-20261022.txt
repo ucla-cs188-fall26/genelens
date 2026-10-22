@@ -1,0 +1,52 @@
+Retained267 literal pipeline findings; read-only diagnostic receipt
+
+No new capture, application edit, test execution, causal claim or performance
+acceptance. Original strict native gate remains failed. This receipt describes
+recorded names and literal namespaces, not verified emitter semantics, exclusive
+CPU/GPU costs, actual displayed pixels or photons.
+
+Authority: captures/v4-timeline-diagnostic-2678323-v1/native-report.json under
+D:/BioLens-Verification-Archive; decoded browser-timeline-trace SHA256
+48b9dcedfef5eb23ee2a235b247179de3d5329b4e307328c2d08f2a3afa74be7.
+Decoded trace contains 85,238 events. Raw decoded SHA was checked against the
+admitted links artifact before investigation. Links read from audits/
+input-keyboard-kind-ca3d5749fd864f4b9943c2bbf0e4123c/links.json (UTF16).
+All436 raw candidates/all40 original ambiguous associations remain unchanged;
+separate literal-kind compatibility is not unique causal input identification.
+
+Exact numeric args-value scan across ALL trace events (no signed/hex conversion):
+Studio-key-0 EventLatency index71339 has display_trace_id
+-8286568154571369635: PipelineReporter begins71352(local0x1,frame313,
+STATE_PRESENTED_ALL) and71368(local0x21,frame316,STATE_PRESENTED_ALL) match.
+Its surface_frame_trace_id -8286568154571369653 matches71352 and71353
+(local0x12,frame313,FORKED,STATE_DROPPED). Preserve both branches.
+Immersive-key-0 index78684 display_trace_id -8286568154571368623 matches
+78671(local0x1,frame547,STATE_PRESENTED_ALL) and78743(local0x21,frame548,
+FORKED,STATE_PRESENTED_PARTIAL). Surface -8286568154571368614 matches78671.
+All18 later keys have one PipelineReporter occurrence per exact numeric field
+(in addition to their EventLatency occurrence). No missing such IDs. Matches
+occur only under event_latency/frame_reporter args; no extra flow-args match.
+
+Literal b/e LIFO namespace pid4056/category cc,benchmark,input,input.scrolling/
+id2.local0x2a (not a cross-category or cross-process ID equivalence):
+Imm first ReceiveCompositorFrameToStartDraw indices78764->78768:
+[175132246016,175132246138]us =0.122ms.
+StartDrawToSwapStart indices78771->78820:
+[175132246138,175132293684]us =47.546ms.
+These recorded endpoints cover the component display-to-swap47.668ms interval.
+Later Imm StartDrawToSwapStart recorded intervals range2.355..6.509ms.
+Studio first RendererMainProcessing indices71350->71373:
+[175128320985,175128378862]us =57.877ms.
+RendererMainFinishedToCommit71374->71394:
+[175128378862,175128385494]us =6.632ms.
+Component rendering-scheduled time175128321974 lies INSIDE main-processing;
+do not sum whole lifecycle stages as an exact decomposition of64.833ms
+scheduled-to-renderer component interval. Later Studio main-processing is
+8.210..11.166ms. Nested stage intervals must never be summed as exclusive costs.
+
+PipelineReporter71357 raw breakdown begin_main_sent_to_started_us=51165.
+Sibling71393 reports18446743898581166409: preserve as anomalous literal raw
+metadata, not a credible duration, signed conversion or repaired measurement.
+First-key frame-ID multiplicity prevents selecting one presented branch by
+nearest time. These findings narrow recorded lifecycle labels only; they do
+not justify an application optimization or establish the strict gate's cause.
