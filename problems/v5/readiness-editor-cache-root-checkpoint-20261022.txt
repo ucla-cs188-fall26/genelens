@@ -37,6 +37,14 @@ new deterministic late-miss/stale-hydration cases retain same memory identity.
 Final eight-file command39PASS,0FAIL,3330.8479ms:
 node --test tests/disposable-cache-writes.test.js tests/reference-cache-delivery.test.js tests/evidence-broker.test.js tests/genome-cache-bound.test.js tests/v5-biggene-broker.test.js tests/genome.test.js tests/genome-upstream-transport.test.js tests/evidence-provenance-integration.test.js
 
-No normal full-suite run yet covers this checkpoint. Latest tenth normal run
-3049PASS1FAIL predates these changes; focused repair is not full acceptance.
+Eleventh original normal command at a6b0f39 terminal3071PASS2FAIL,
+0cancelled,0skipped,87811.3078ms; exit1/signalnull/environment restored.
+D:/BioLens-Verification-Archive/audits/v5-eleventh-integration-units-f37c5c832ba44eae8884da2e5dbcb776
+Failures: reference-base surface fixture omitted declaredend904 for its900+4
+payload; camera-follow fixture hardcoded the old blur callback body, so module
+setup failed after whole-selection retirement was added. Corrected actual
+declared fixture extent and AST extraction of the actual uniquely named DNA
+textarea focus/blur handlers. Original coordinate/selection/camera assertions
+remain unchanged. Separate14casesPASS675.1324ms. This is not replacement full
+acceptance. Original failed evidence retained; no normal full pass claimed.
 V5 goal remains active and incomplete. Native/human/hardware gates unchanged.

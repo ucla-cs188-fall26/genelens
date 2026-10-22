@@ -10,8 +10,13 @@ import {initialState,reverseComplement} from '../shared/model.js';
 const require=createRequire(import.meta.url);
 let source=await readFile(new URL('../src/InlineSequenceEditor.jsx',import.meta.url),'utf8');
 const render=source.indexOf('  return endPhaseRender(phaseRender,<section');
-const focus=source.match(/onFocus=\{(\(\) => \{ focused\.current = true; setIsFocused\(true\); \})\}/)?.[1];
-const blur=source.match(/onBlur=\{(\(\) => \{ focused\.current = false; setIsFocused\(false\); transaction\.current = null; \})\}/)?.[1];
+// Extract the actual named editor's callbacks, not a frozen spelling of their
+// bodies. Blur now also retires whole-sequence clipboard scope.
+const {parse}=require('@babel/parser'),editors=[];
+function walk(node){if(!node||typeof node!=='object')return;if(node.type==='JSXOpeningElement'&&node.name.name==='textarea'&&node.attributes.some(attribute=>attribute.name?.name==='aria-label'&&attribute.value?.value==='Edit DNA bases directly'))editors.push(node);for(const child of Object.values(node))if(Array.isArray(child))child.forEach(walk);else if(child&&typeof child==='object')walk(child);}
+walk(parse(source,{sourceType:'module',plugins:['jsx']}));assert.equal(editors.length,1);
+const callback=name=>{const attributes=editors[0].attributes.filter(attribute=>attribute.name?.name===name);assert.equal(attributes.length,1);const expression=attributes[0].value.expression;return source.slice(expression.start,expression.end);};
+const focus=callback('onFocus'),blur=callback('onBlur');
 assert.ok(render>0&&focus&&blur);
 source=source.slice(0,render)+`  inspection={windowStart,visible,visibleBounds,focus:(${focus}),blur:(${blur}),setSaving,setBulk};return null;\n}\nexport let inspection;`;
 source=source.replace(/^import .* from ['"](.+)['"];$/gm,(line,spec)=>spec.endsWith('ToolDraftStatus.jsx')?'const ToolDraftStatus=()=>null;':line.replace(spec,spec.startsWith('.')?new URL('../src/'+spec,import.meta.url).href:pathToFileURL(require.resolve(spec)).href));

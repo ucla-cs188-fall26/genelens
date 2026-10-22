@@ -49,7 +49,7 @@ test('actual mounted 2D and accessible record surfaces preserve inspection and f
  }
 }));
 test('actual mounted reference B base producer supplies declared reference identity rather than project A offsets',()=>fixture(async f=>{
- const state={...initialState(),genome:'hg19',chrom:'chr2',start:900,sequence:'',reference:'',browsingReference:true},data={genome:'hg19',chrom:'chr2',start:900,sequence:'ACGT',tracks:[]},calls=[];
+ const state={...initialState(),genome:'hg19',chrom:'chr2',start:900,sequence:'',reference:'',browsingReference:true},data={genome:'hg19',chrom:'chr2',start:900,end:904,sequence:'ACGT',tracks:[]},calls=[];
  await f.render(Tracks.Mounted,{workspaceId:'A',state,view:{center:902,span:4},data,peers:[],readOnly:true,onSelect:(...args)=>calls.push(args),onHover(){},onRange(){}});
  const base=nodes(f.tree()).find(node=>node.type==='text'&&node.props.fontFamily==='monospace'&&node.props.onClick);assert.ok(base);await act(async()=>base.props.onClick({ctrlKey:true}));
  const [feature,options]=calls[0];assert.equal(feature.domain,'reference');assert.equal(feature.genome,'hg19');assert.equal(feature.chrom,'chr2');assert.equal(feature.anchor.start,feature.start);assert.deepEqual(options,{zoom:true});
