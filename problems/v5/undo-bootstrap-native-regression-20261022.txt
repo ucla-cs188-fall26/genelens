@@ -1,0 +1,32 @@
+Actual browser bootstrap regression — 2026-10-22
+
+Root shell native run at 2d81ee1: 0 PASS / 4 FAIL, terminal exit 1.
+All four failed original workspace data-layout arrival, both layouts.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-minimal-shell-native-root-20261022-a
+Blank screenshot and missing workspace node are not CSS geometry acceptance.
+
+Added bounded existing pageerror-array reporting to the unchanged failed arrival
+assertion (d0bcc7e); no deadline, retry, browser policy or action changes.
+Single Studio diagnostic: 0 PASS / 1 FAIL, 21.8 seconds, exit 1.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-minimal-shell-bootstrap-diagnostic-20261022-a
+Actual page error: Cannot read properties of null (reading 'events').
+
+Cause in actual App retained-undo readCanonical closure: while verified account
+boot has no loaded workspace, optional current?.id and lifetime.workspaceId can
+both be undefined. Existing equality checks admit null, then current.events
+throws. It is an undo initialization defect, not proven to originate in the UI
+shell. Previous focused/mounted tests did not exercise this actual boot state.
+
+Regression tests extract the actual App callback, not a copied guard. Initial
+run: 1 PASS / 2 FAIL, 70.0606 ms, exit 1. It reproduces null events and admission
+of absent identities; loaded canonical evidence is a passing control.
+Subsequent fixture makes explicit undefined identities override defaults too.
+c354ab7 adds non-null current and explicit actor/lifetime identity admission.
+Successor: 3 PASS / 0 FAIL, 64.4661 ms, exit 0; no skipped/cancelled tests.
+
+350b00f source census reviewed only that exact App delta. Original four-case
+native successor currently running under same configuration:
+D:/BioLens-Verification-Archive/audits/v5-minimal-shell-native-root-20261022-b
+Both owned-dismissal cases have passed (Studio5.6s, Immersive3.9s); reference
+cases not terminal at this checkpoint. Not a full native or V5 completion claim.
+Expected mocked fixture websocket refusal is not live collaboration proof.
