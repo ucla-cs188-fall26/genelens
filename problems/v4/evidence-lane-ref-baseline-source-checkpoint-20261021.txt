@@ -1,0 +1,21 @@
+Evidence lane panel callback-ref proof -- TEST ONLY / UNRUN
+
+Isolated feature/v4-evidence-lane-ref-proof from5dd9d20. No production edits.
+Actual SceneEvidenceRenderers.jsx full normalized Git-blob pin
+fee2b200eed70362a3a7b96378901476f92d8446 precedes extracted EvidenceLanes and
+companion gated labels. Real React/R3F hooks, actual page/scale helpers, native
+callback-ref mount/cleanup and actual registered useFrame callback execute.
+
+Adapters: Html uses a mounted React native-host fragment instead of a separate
+browser root. Only EvidenceLane molecular geometry is null; source scientific
+results are not mocked or evaluated. Rectangles/offset dimensions are controlled
+inputs, not browser geometry observations. No native browser, shader, GPU,
+physical frame, first-key timing or performance acceptance is claimed.
+
+Three tests: same exact source/props parent commit must retain panel/ref/styles
+without duplicate canvas/toolbar/offset/obstacle reads; demanded frames preserve
+resize/chrome placement and never mutate camera; actual paging and changed
+content preserve panel and use current dimensions. Initial layout is asserted
+before repeat counters, so an unmounted child cannot vacuously satisfy zero work.
+The original inline callback should fail the first ref/read oracle; controls
+must pass before a production fix is authorized. Root owns execution.
