@@ -51,6 +51,13 @@ test('mounted production BasePairs retains owned atlas resources across renders 
  }finally{await f.close();if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}assert.ok(disposed.every(count=>count>=1),'all explicitly owned atlas resources receive disposal');
 });
 
+test('actual unknown scaffold retains authorized range highlight without adding a base or editing target',async()=>{
+ const previous=globalThis.document;globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({fillText(){}})})};const f=await fixture(),calls=[];
+ const point={coord:0,x:0,a:[0,1,0],b:[0,-1,0],base:null},props={points:[point],detailed:true,skeleton:false,labels:true,radialScale:1,chrom:'chr1',onSelect:record=>calls.push(record),onHover(){},selectedRange:{start:0,end:1},editableStart:0,editableLength:0};
+ try{await f.render(BasePairs,props);let bond,letter;f.scene.traverse(node=>{if(node.isInstancedMesh&&node.geometry.type==='CylinderGeometry')bond=node;if(node.isInstancedMesh&&node.material.isShaderMaterial)letter=node;});assert.ok(bond);assert.ok(letter);const color=new THREE.Color();bond.getColorAt(0,color);const expected=new THREE.Color('#fff19c');for(const channel of ['r','g','b'])assert.ok(Math.abs(color[channel]-expected[channel])<1e-6,'authorized range color is independent of exact letter readiness');assert.equal(letter.geometry.attributes.glyph.array[0],-1);assert.equal(bond.userData.readyBases[0],false);bond.__r3f.handlers.onClick({instanceId:0,stopPropagation(){}});assert.deepEqual(calls,[]);
+ }finally{await f.close();if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
 test('molecular module keeps canonical contexts and renderer assembly outside the resource family',async()=>{
  const scene=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');assert.match(scene,/import \{GeneStructure,Molecule\} from '\.\/SceneMolecularRenderers.jsx'/);assert.doesNotMatch(scene,/function (GeneStructure|Molecule|BasePairs)\(/);assert.match(source,/import \{Html,HtmlPortalContext,PresentationBudgetContext\} from '\.\/ScenePresentationContext.jsx'/);assert.doesNotMatch(source,/createContext|<Canvas|dispose=|from ['"].*GenomeScene/);assert.match(source,/atlas\.dispose\(\);labelGeometry\.dispose\(\);labelMaterial\.dispose\(\)/);assert.equal((scene.match(/<PresentationBudgetContext\.Provider/g)||[]).length,1);assert.match(source,/visible=\{interactionMode==="select"&&detailed\} raycast=\{visibleInstanceRaycast\}/);
 });
