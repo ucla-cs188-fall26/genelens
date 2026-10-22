@@ -79,18 +79,33 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const [undoNotice,setUndoNotice]=useState(null);
   const undoProviderOwner=useMemo(()=>({}),[recoveryKey,userId,state.genome,state.chrom,state.start,state.source,declaredSourceVersion(state),readOnly,focusEnabled]);
   const [localFeedback,setLocalFeedback]=useState(null),[feedbackProblem,setFeedbackProblem]=useState(null);
-  const feedbackLatest=useRef(null),feedbackGeneration=useRef(0),feedbackCommitted=useRef(null);
-  useLayoutEffect(()=>{feedbackCommitted.current=undoProviderOwner;return()=>{if(feedbackCommitted.current===undoProviderOwner)feedbackCommitted.current=null;};},[undoProviderOwner]);
+  const feedbackLatest=useRef(null),feedbackOriginal=useRef(null),feedbackGeneration=useRef(0),feedbackCommitted=useRef(null);
+  useLayoutEffect(()=>{feedbackCommitted.current=undoProviderOwner;return()=>{if(feedbackCommitted.current===undoProviderOwner)feedbackCommitted.current=null;if(feedbackOriginal.current?.owner===undoProviderOwner)feedbackOriginal.current=null;};},[undoProviderOwner]);
   function publishEditFeedback(descriptor,replace=false){
     if(feedbackCommitted.current!==undoProviderOwner||!replace&&feedbackLatest.current?.descriptor.operationId!==descriptor.operationId)return;
+    if(replace)feedbackOriginal.current={owner:undoProviderOwner,descriptor};
+    if(descriptor.persistence.state==='saved')feedbackOriginal.current=null;
     const next={owner:undoProviderOwner,descriptor};feedbackLatest.current=next;setLocalFeedback(next);setFeedbackProblem(null);onEditFeedback?.(descriptor);
   }
   function dismissEditFeedback(operationId){
     if(feedbackCommitted.current!==undoProviderOwner)return;
+    if(feedbackOriginal.current?.owner===undoProviderOwner&&feedbackOriginal.current.descriptor.operationId===operationId)feedbackOriginal.current=null;
     if(editFeedback!==undefined){onDismissEditFeedback?.(operationId);return;}
     if(feedbackLatest.current?.owner===undoProviderOwner&&feedbackLatest.current.descriptor.operationId===operationId){feedbackLatest.current=null;setLocalFeedback(null);}
   }
   const displayedFeedback=editFeedback!==undefined?editFeedback:localFeedback?.owner===undoProviderOwner?localFeedback.descriptor:null;
+  useLayoutEffect(()=>{
+    const original=feedbackOriginal.current;
+    if(editFeedback!==undefined&&original?.owner===undoProviderOwner&&editFeedback?.operationId!==original.descriptor.operationId)feedbackOriginal.current=null;
+  },[editFeedback,undoProviderOwner]);
+  function reconcileEditFeedback(journal,event=null){
+    const original=feedbackOriginal.current;
+    if(feedbackCommitted.current!==undoProviderOwner||original?.owner!==undoProviderOwner||feedbackLatest.current?.owner!==undoProviderOwner||feedbackLatest.current.descriptor.operationId!==original.descriptor.operationId||!displayedFeedback||displayedFeedback.operationId!==original.descriptor.operationId)return;
+    const workspace=readEditEvidence?.({workspaceId:recoveryKey,userId});
+    const receipt=event??workspace?.events?.find(item=>item?.id===original.descriptor.operationId);
+    if(receipt?.id!==original.descriptor.operationId)return;
+    publishEditFeedback(acknowledgeEditFeedback(original.descriptor,{workspace,event:receipt,journal}));
+  }
   useLayoutEffect(()=>{
     const owner=undoProviderOwner;let active=true;
     if(!focusEnabled||readOnly||!isLive)return()=>{active=false;};
@@ -201,7 +216,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   useEffect(() => () => { epoch.current++; }, []);
 
   useEffect(() => {
-    if (lastIdentity.current===lifetimeIdentity && !readOnly && failed && failed.sequence === displayedAuthoritative) {const proof=failed.journal?recoverAcknowledgedDraft({journal:failed.journal,events:acknowledgedEvents,authoritative:state.sequence||'',currentSource:state}):null;if(proof?.status==='ready'&&!proof.remaining.length){setFailed(null);deferred.current=false;recoveryJournal.current=null;clearRetained();}}
+    if (lastIdentity.current===lifetimeIdentity && !readOnly && failed && failed.sequence === displayedAuthoritative) {const proof=failed.journal?recoverAcknowledgedDraft({journal:failed.journal,events:acknowledgedEvents,authoritative:state.sequence||'',currentSource:state}):null;if(proof?.status==='ready'&&!proof.remaining.length){reconcileEditFeedback(failed.journal);setFailed(null);deferred.current=false;recoveryJournal.current=null;clearRetained();}}
     const changedOwner=lastIdentity.current !== lifetimeIdentity;
     if (changedOwner) {
       composition.current=null;compositionEcho.current=null;compositionConflictRef.current=false;setCompositionText(null);setCompositionConflict(false);
@@ -228,7 +243,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       const saved = draftStorage.status().draft;
       if (saved) {
         const proof=saved.journal?recoverAcknowledgedDraft({journal:saved.journal,events:acknowledgedEvents,authoritative:canonicalAuthoritative,currentSource:state}):null;
-        if(proof?.status==='ready'&&!proof.remaining.length){deferred.current=false;setFailed(null);clearRetained();return;}
+        if(proof?.status==='ready'&&!proof.remaining.length){reconcileEditFeedback(saved.journal);deferred.current=false;setFailed(null);clearRetained();return;}
         recoveryJournal.current=saved.journal||null;
         deferred.current=true;
         shadow.current = saved.sequence; setSequence(saved.sequence); setFailed({ ...saved, message: "Recovered a local draft. Review and retry syncing." });
@@ -388,7 +403,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     try{
       descriptor=captureEditFeedback({operationId,transactionId:grouping.id,actorId:userId,workspaceId:recoveryKey,source:undoSource(state),baseline:{acknowledgedRevision,sequenceRevision:feedbackBaseline},beforeSequence:canonical.expected,splice:canonicalPayload,strand,draftGeneration:++feedbackGeneration.current,mapping:feedbackBaseline&&draft.sequenceRevision?{status:'mapped',beforeRevision:feedbackBaseline,afterRevision:draft.sequenceRevision.id,provenance:{kind:'canonical-working-splice'}}:null});
       publishEditFeedback(descriptor,true);
-    }catch(error){if(feedbackCommitted.current===undoProviderOwner){feedbackLatest.current=null;setLocalFeedback(null);if(displayedFeedback)onDismissEditFeedback?.(displayedFeedback.operationId);setFeedbackProblem({owner:undoProviderOwner,reason:`Exact edit explanation unavailable: ${error.message} The original edit is still retained and handled normally.`});}}
+    }catch(error){if(feedbackCommitted.current===undoProviderOwner){feedbackOriginal.current=null;feedbackLatest.current=null;setLocalFeedback(null);if(displayedFeedback)onDismissEditFeedback?.(displayedFeedback.operationId);setFeedbackProblem({owner:undoProviderOwner,reason:`Exact edit explanation unavailable: ${error.message} The original edit is still retained and handled normally.`});}}
     recordDiagnosticTrigger(globalThis.window,'editor-draft-publication');
     onDraft?.({...draft,operationId,owner:recoveryKey,genome:state.genome,chrom:state.chrom,start:state.start,parentSequence:canonicalAuthoritative,status:'pending',...(descriptor?{editDescriptor:descriptor}:{})});
     if(!maySend()||deferred.current){
@@ -446,7 +461,20 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     if(failed.journal){
       const recovery=recoverAcknowledgedDraft({journal:failed.journal,events:acknowledgedEvents,authoritative:canonicalAuthoritative,currentSource:state});
       if(recovery.status!=='ready'){report(recovery.reason);return;}
-      try{retrying.current=true;setSaving(1);for(const operation of recovery.remaining){if(!currentOperation()||!maySend())return;await onEdit(operation.payload,{expectedSequence:operation.expectedSequence,operationId:operation.id,retry:true});}if(!currentOperation())return;setFailed(null);deferred.current=false;recoveryJournal.current=null;capturedStorage.clear(retention.version);refreshRecovery(value=>value+1);}catch(error){if(currentOperation())report(error);}finally{if(currentOperation()){retrying.current=false;setSaving(0);}}return;
+      try{
+        retrying.current=true;setSaving(1);
+        for(const operation of recovery.remaining){
+          if(!currentOperation()||!maySend())return;
+          const receipt=await onEdit(operation.payload,{expectedSequence:operation.expectedSequence,operationId:operation.id,retry:true});
+          if(currentOperation())reconcileEditFeedback(failed.journal,receipt);
+        }
+        if(!currentOperation())return;
+        reconcileEditFeedback(failed.journal);
+        setFailed(null);deferred.current=false;recoveryJournal.current=null;
+        capturedStorage.clear(retention.version);refreshRecovery(value=>value+1);
+      }catch(error){if(currentOperation())report(error);}
+      finally{if(currentOperation()){retrying.current=false;setSaving(0);}}
+      return;
     }
     if (authoritative.current !== failed.parentSequence) { report("The saved DNA changed. Copy the local draft and compare it before resolving this conflict."); return; }
     try {
