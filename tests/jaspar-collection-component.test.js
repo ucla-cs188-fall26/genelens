@@ -18,7 +18,7 @@ assert.equal(importRef?.length,1);
 assert.match(analysis,/<JasparCollection value=\{settings.profileIds\} onChange=\{changeProfiles\}/);
 // Real React memo/hooks and the exact production functional callback; library
 // transport is controlled. Intrinsic JSX is captured, not rendered into a DOM.
-const libraryImport="import {JASPAR_LIBRARY,loadJasparVertebrates,verifiedJasparCatalog} from '../shared/jaspar-library.js';";
+const libraryImport="import {JASPAR_LIBRARY,loadJasparVertebrates} from '../shared/jaspar-library.js';";
 assert.ok(source.includes(libraryImport));
 source=source.replace(libraryImport,
   'import {verifiedJasparCatalog} from "../shared/jaspar-library.js";const JASPAR_LIBRARY={count:1019,source:"https://example.invalid/fixture"};const loadJasparVertebrates=()=>globalThis.__jasparFixture.promise;');

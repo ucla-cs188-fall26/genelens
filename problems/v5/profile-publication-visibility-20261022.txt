@@ -1,0 +1,32 @@
+Verified catalog publication versus row visibility — 2026-10-22
+
+Native original e2e/v5-profile-settings-arrival.spec.js: Studio passed8.5s;
+Immersive original120s failed at first dynamic command after saved page3, with
+0 matching commands. Evidence root path:
+D:/BioLens-Verification-Archive/audits/v5-profile-settings-native-root-20261022-a
+No fixture or gesture assertion changes. Current source confirms actual
+AutomaticAnalysis visibility return unmounts its JASPAR child, whose publication
+cleanup previously revoked metadata needed to reopen that same hidden surface.
+
+TESTONLY c0823f8 composes literal AST-selected AutomaticAnalysis visibility gate,
+actual JASPAR child, real verified shipped library and actual App claim hook.
+Scientific controller values are supplied as a controlled verified boundary;
+it does not execute all AutomaticAnalysis science hooks or claim fullApp proof.
+Baseline0PASS1FAIL378.7479ms: ready descriptor and40checkboxes passed; hiding
+removed rowDOM, then exact descriptor was missing. Later controls not reached.
+
+Production6ab7935 moves ONE active publication to actual mounted controller
+before that return. A small actual hook has no load/retry/science write. Same
+parent-owned child skips its own claim; standalone JASPAR still publishes.
+Current source/actor/layout status and lifetime remain guarded, never cached as
+permanent authority. No additional catalog, profile checkbox, request or store.
+Same counterexample1PASS354.3979ms then nine-file31PASS844.9604ms, Node0,
+skip/cancel0. Includes old standalone unknown/pending/failure/checksum/ABA tests,
+exact target query/page preservation and actualApp ownership controls. New test
+also checks stableclaim across child replacement, synchronous revocation while
+hidden, ownerABA and unmount. Original native successor remains ROOT-RUN pending.
+
+Legacy TESTONLY import/source assertions follow actual two-export controller
+import and reusable real publisher helper. Original scientific behavior assertions
+remain unchanged. AutomaticAnalysis source blob38ffc76bfce61611ebe6d6f7ffc7ce22fa7e9339
+is submitted for root review before any source pin updates. No pins changed here.

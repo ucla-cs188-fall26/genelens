@@ -14,8 +14,10 @@ test('actual App publishes catalog context from a distinct settings-source/layou
  assert.match(source,/useWorkspaceKeyboard\(\{rootRef:workspaceRoot,/);
 });
 
-test('actual JASPAR component publishes its existing controller status/library without loading a second catalog for command search',async()=>{
- const source=await readFile(new URL('../src/JasparCollection.jsx',import.meta.url),'utf8');assert.match(source,/useContext\(ProfileSettingsCatalogContext\)/);assert.match(source,/profileChannel\?\.claim\(\{status:controller\.status,library:controller\.library,rowTargetsReady:controller\.status==='ready'&&!!verifiedJasparCatalog\(controller\.library\)\}\)/);assert.match(source,/\[profileChannel,controller\.status,controller\.library\]/);
+test('actual controller publishes before the parent visibility gate without loading a second catalog or double-publishing child',async()=>{
+ const source=await readFile(new URL('../src/JasparCollection.jsx',import.meta.url),'utf8'),parent=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),publication=await readFile(new URL('../src/use-publish-profile-settings-catalog.js',import.meta.url),'utf8');
+ assert.match(publication,/useContext\(ProfileSettingsCatalogContext\)/);assert.match(publication,/channel\?\.claim\(\{status:controller\.status,library:controller\.library,rowTargetsReady:controller\.status==='ready'&&!!verifiedJasparCatalog\(controller\.library\)\}\)/);assert.match(publication,/\[channel,enabled,controller\.status,controller\.library\]/);
+ assert.ok(parent.indexOf('usePublishProfileSettingsCatalog(jasparController);')<parent.indexOf('if(!presentationVisible)return'),'metadata stays mounted when ordinary row DOM is hidden');assert.match(parent,/profileCatalogPublished:true/);assert.match(source,/usePublishProfileSettingsCatalog\(controller,!\(owned\?\.profileCatalogPublished===true&&owned.jasparController===controller\)\)/);
  assert.equal((source.match(/loadJasparVertebrates\(\)/g)||[]).length,1,'only the original scientific library controller may load');
 });
 
