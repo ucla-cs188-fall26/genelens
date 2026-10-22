@@ -44,3 +44,14 @@ negative cases must cover forged/missing canonical event, dismissed/newer
 explanation, retired literal retry/owner, and a recovered journal without
 an original private capture. Existing undo/provider/raw-journal assertions
 remain unchanged. This is not native/browser or full EDIT acceptance.
+
+Frozen baseline execution:
+cf180fb original4cases:0PASS4FAIL423.1546ms, Node exit1. Each reached
+outcome-unconfirmed vsSaved after exact operation ID/request-count controls.
+2b81505 expanded18cases:14PASS4FAIL470.2129ms, Node exit1, skip/cancel0.
+Only original4 remain red. Fourteen new both-strand negative cases pass:
+dismissed explanation, delayed retry ACK after account/source ABA or unmount,
+older retry ACK after actual newer edit, missing canonical prefix and wrong
+canonical body with no extra request. Raw journal:null also remains covered
+by the existing exact ACK adapter negative in edit-feedback-evidence.test.js.
+No recovery production changes were made before these frozen test results.
