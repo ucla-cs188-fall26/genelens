@@ -22,7 +22,7 @@ class Tests(unittest.TestCase):
             return audit.audit_report_attempts(owner,{'case':{key:item[key] for key in ('id','title','file','line')}},1)
     def test_shared_helper_preserves_return_scope_crc_and_functional_failure(self):
         owner,report,item,trace=self.fixture();result=self.invoke(owner,item)
-        self.assertIs(result[0],report);self.assertEqual(result[1],[]);owner.crc.assert_called_once_with(trace);self.assertEqual(result[2],[{'path':'part1/case/trace.zip','bytes':17,'sha256':'a'*64}])
+        self.assertIs(result[0],report);self.assertEqual(result[1],[]);owner.crc.assert_called_once_with(trace);self.assertEqual(result[2],[{'path':str(Path('part1')/'case'/'trace.zip'),'bytes':17,'sha256':'a'*64}])
         item['tests'][0]['results'][0]['status']='failed';item['tests'][0]['status']='unexpected'
         self.assertEqual(len(self.invoke(owner,item)[1]),1)
     def test_retry_attempt_identity_trace_and_skip_negatives(self):
