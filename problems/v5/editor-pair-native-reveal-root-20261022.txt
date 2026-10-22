@@ -44,3 +44,38 @@ scanner caps/edit-local equivalence and baseline reuse checks included.
 Current worker still calls synchronously: this foundation alone DOES NOT
 provide cooperative worker cancellation. Scanner and actual macrotask/cancel
 ACK integration remain necessary, as do all other expensive layer slices.
+
+App bridge82337fa/3578616 fully reviewed: original acceptance delegate bound
+to owner; same current accepted pointer+verified/live/editable/notbrowse pair
+to scene/dock, unchanged forwarding to tracks. Five-file16PASS483.0094ms.
+Full30 atc6a2259:3566PASS0FAIL/skip/cancel/todo79694.1993ms, exit0,
+passedtrue, environmentRestoredtrue (original log/result read).
+D:/BioLens-Verification-Archive/audits/v5-thirtieth-integration-units-af50cedb3b3345fa9ff2fe537b1349af
+This unit green DID NOT establish native correctness: native runA failed all4
+original cases before edit POST, with blank workspace. RunB retained bounded
+errors, confirming Cannot access 'browsingOutsideProject' before initialization.
+Root actualAST ordering red0PASS1FAIL249.9903ms then c7ef97a moves only the pair
+expression after that declaration. Reviewed App pin1fd44bd->fa57c378 updated
+after full delta review; no Canvas lifecycle behavior or expected assertions changed.
+Three-file11PASS396.7491ms after fix, no FAIL/skip/cancel/todo.
+
+RunC all4 reached originalSaving+POST but additive generic preview locator
+matched real scene span AND track status/SVG title. Narrowed to actual scene
+span[aria-live=off] with unchanged intended text/visibility/ACK-removal oracles,
+not first-match bypass. Original failed artifacts retained for A/B/C.
+RunA PowerShell wrapper returned0 despite Playwright4failed: report/terminal,
+not wrapper alone, are authoritative. Later commands explicitly propagate
+LASTEXITCODE after restoring evidence environment. B/C correctly exit1.
+
+Native runD sourcec5d31f0:4PASS11528.831ms, unexpected/flaky/skipped0,
+retry0, explicitNode/wrapperexit0. Both layouts and both strands now prove
+actual scene preview visible while Saving and absent after canonical ACK;
+original exact replacement/Saved explanation/Expand/Dismiss and immutable
+source assertions remain. Root decoded four bounded diagnostics: no pageerrors
+or overflow, exactly1originaleditPOST percase. Controlled API/native App only,
+not live durability, GPU geometry accuracy, nonocclusion, queued/OT preview,
+nativeMac/device, scientific or performance acceptance.
+D:/BioLens-Verification-Archive/audits/v5-owned-edit-preview-native-root-20261022-d
+Full30 predates the ordering fix/new test; do not call it current full closure.
+Post-fix root Canvas/bridge/producer/recovery four-file cohort38PASS,
+0FAIL/skip/cancel/todo1736.2701ms, exit0.
