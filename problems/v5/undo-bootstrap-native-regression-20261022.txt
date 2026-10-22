@@ -30,3 +30,8 @@ D:/BioLens-Verification-Archive/audits/v5-minimal-shell-native-root-20261022-b
 Both owned-dismissal cases have passed (Studio5.6s, Immersive3.9s); reference
 cases not terminal at this checkpoint. Not a full native or V5 completion claim.
 Expected mocked fixture websocket refusal is not live collaboration proof.
+
+Terminal successor result: 4 PASS / 0 FAIL, 39.2 seconds, exit 0.
+Studio reference15.0s and Immersive reference11.7s also passed original pipeline,
+cache, source/geometry and account cancellation assertions. These four mocked-
+API native cases do not certify all V5 features or live collaboration/science.
