@@ -94,9 +94,9 @@ test('nonoverflowing, unrelated and foreign lists do not acquire exon wheel owne
  const button=f.nodes().find(node=>node.tagName==='BUTTON'&&node.parent?.parent===list),disclosure=list.parent;
  list.scrollHeight=list.clientHeight;
  assert.equal(wheelAt(container,button).defaultPrevented,true);assert.equal(f.zoomed.length,1);
- list.scrollHeight=400;const priorProps=disclosure.props;disclosure.props={...priorProps,className:'unrelated-list'};
+ list.scrollHeight=400;const priorMatches=disclosure.matches;disclosure.matches=()=>false;
  assert.equal(wheelAt(container,button).defaultPrevented,true);assert.equal(f.zoomed.length,2);
- disclosure.props=priorProps;const priorParent=disclosure.parent;disclosure.parent=null;
+ disclosure.matches=priorMatches;const priorParent=disclosure.parent;disclosure.parent=null;
  assert.equal(wheelAt(container,button).defaultPrevented,true);assert.equal(f.zoomed.length,3);
  disclosure.parent=priorParent;assert.deepEqual(f.selected,[]);
 }));
