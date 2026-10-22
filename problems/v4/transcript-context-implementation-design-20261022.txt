@@ -1,0 +1,58 @@
+Readable transcript context implementation checkpoint -- 22 October 2026
+
+Authority: original AUT26/v4.1 and approved v4.8 clarification. This is a
+presentation repair, not new annotation/scientific state or performance proof.
+Actual native baseline ded5c10 retained both original two-dimensional/source/
+ordinary/Ctrl oracles before its overlapping-header assertion. Mounted dec4ca3
+retained256 actual instances and source integrity; its28px host overlap is
+controlled evidence, not a browser measurement. Root owns executions.
+
+1. Keep TranscriptInstances unchanged. TranscriptParts keeps first128 geometry
+   and all original parts. The active Molecule/GeneStructure parent owns ONE
+   coordinated screen-facing transcript presentation, instead of independently
+   floating model labels and part selectors. Existing six/two geometry-model
+   priority is unchanged. Grouping controls in normal-flow model sections avoids
+   independent controls overlapping; the bounded panel scrolls, not shrinks text.
+2. New layout hook owns one panel: actual containing group matrices, current
+   camera/projection, current scene-popup bounds/chrome and protected molecular
+   envelope. Reuse pure placeContextCards/interactionEnvelope, not saved-note
+   records/first50/annotation-manager. Cache intrinsic panel size, observe actual
+   resize/fonts/chrome, compare matrices in frame callback, publish only changed
+   plans. No per-frame DOM measurements, forced frames, resize loops or authority
+   from camera snapshots. A genuinely occluded panel is not displayed.
+3. Separate useTranscriptContextReport conveys bounded scalar counts/external
+   status ONLY to App; ownership is actor/workspace/history/source/locus/strand.
+   App conventional scene-status entry has a model-labelled native chooser using
+   CURRENT source models, NOT a second retained copy or new scientific store.
+   Reporting alone never selects a model, opens Inspector or moves the camera.
+4. Explicit model selection delegates existing evidenceRecordCommands.select;
+   Inspector receives current models, scope and guarded selection callback.
+   New TranscriptPartInspection resolves existing selected model OR part's
+   sourceRecordKey against current model membership, derives original full parts
+   using transcriptDisplaySegments, and reuses actual OverflowChoice paging100.
+   Source129 =>101initial options/page1/2 =>30options on page2 including placeholder.
+   Labels preserve transcriptSourceIdentity/transcriptDisplayLabel, source/version,
+   strand, original intervals and CDS/UTR/unknown/phase/mapped-part semantics.
+5. Every model/part handler requires its committed mount/scope token and exact
+   current source-model/part membership; old actor/source/replay/locus/ABA callbacks
+   cannot operate after retirement/unmount. Original automatic gate is checked
+   before every action and propagated to current derived parts. Existing evidence
+   commands remain final actor/history/source/generation/frame authority. Ordinary
+   inspection never zooms; Ctrl/named Focus deliberately frames through them.
+
+Owned files: shared/transcript-context.js; src/use-transcript-context-layout.js;
+src/use-transcript-context-report.js; src/TranscriptContextPresentation.jsx;
+src/TranscriptContextFallback.jsx; src/TranscriptPartInspection.jsx;
+src/SceneTranscriptRenderers.jsx; src/SceneMolecularRenderers.jsx;
+src/App.jsx; src/GenomeScene.jsx; src/WorkspaceInspector.jsx; targeted new
+pure/mounted fixtures/tests and existing exon browser oracle adaptation.
+Root owns SceneOverflowChoice.jsx/styles.css class split; neither is edited here.
+
+Verification planned: unchanged geometry/source first; current explicit model
+entry and all129 native part pagination; selected part remains bound to model;
+owner/source/locus/replay/ABA/gate/unmount rejection; no auto selection; unchanged
+report/frames do not measure/publish repeatedly; late portal/ref and panel resize;
+no-room actual App entry then actual Inspector; original two-dimensional/source/
+ordinary/Ctrl actions before additional three-dimensional native controls.
+Native coordinate/contrast/physical display/human pilot and latency acceptance
+remain distinct. No tests/build/browser/jobs executed by this author.
