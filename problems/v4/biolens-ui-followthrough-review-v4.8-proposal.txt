@@ -32,7 +32,7 @@ src/SceneTranscriptRenderers.jsx:37-43 GeneSpanMarker places each model at
 y=2.65+index*.42, nests TranscriptParts at that height and a separate Html name
 button at[x,y+.25,.4]. These controls do not share screen-space admission or
 coordinate the projected dimensions of other transcript rows/chrome.
-src/SceneMolecularRenderers.jsx:400-404 retains up to six prioritized transcript
+src/SceneMolecularRenderers.jsx:405-406 retains up to six prioritized transcript
 markers plus its existing model chooser. This proposal does not change which
 models or parts are scientifically retained or what their coordinates mean.
 
