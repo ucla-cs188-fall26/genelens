@@ -1,5 +1,5 @@
-const kinds=new Set(['foreground','background','prefetch']);
-const rank={foreground:0,background:1,prefetch:2};
+const rank={foreground:0,structure:1,evidence:2,analysis:3,background:3,completion:4,prefetch:5};
+const kinds=new Set(Object.keys(rank));
 const aborted=()=>Object.assign(new Error('Provider demand was released.'),{name:'AbortError'});
 const capacity=()=>Object.assign(new Error('Provider admission capacity exhausted.'),{status:503,code:'PROVIDER_CAPACITY'});
 
@@ -41,9 +41,9 @@ export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clea
  function candidate(principal){
   const available=[...tasks].filter(task=>task.waiter&&!task.cancelled&&[...task.subscribers].some(sub=>sub.principal===principal.id)&&active<maxActive&&(liveKind(task)==='foreground'||backgroundActive()<backgroundLimit));
   const oldest=list=>list.sort((a,b)=>a.queuedAt-b.queuedAt||a.serial-b.serial)[0];
-  const ordinary=available.filter(task=>liveKind(task)==='background');
-  const aged=ordinary.filter(task=>now()-task.queuedAt>=aging);
-  if(principal.burst>=burstLimit&&aged.length)return oldest(aged);
+  const ordinary=available.filter(task=>liveKind(task)!=='foreground'&&liveKind(task)!=='prefetch');
+  const aged=ordinary.filter(task=>now()-task.queuedAt>=aging&&principal.higherStarts[rank[liveKind(task)]]>=burstLimit);
+  if(aged.length)return oldest(aged);
   return available.sort((a,b)=>rank[liveKind(a)]-rank[liveKind(b)]||a.queuedAt-b.queuedAt||a.serial-b.serial)[0];
  }
  function pump(){
@@ -55,7 +55,7 @@ export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clea
   const kind=liveKind(selected),waiter=selected.waiter;selected.waiter=null;
   // Exactly one selected live principal is charged, regardless of subscribers.
   turns.splice(turns.indexOf(principal.id),1);turns.push(principal.id);
-  principal.burst=kind==='foreground'?Math.min(burstLimit,principal.burst+1):0;
+  for(let level=1;level<=4;level++)principal.higherStarts[level]=rank[kind]<level?Math.min(burstLimit,principal.higherStarts[level]+1):0;
   active++;lastStart=now();
   const permit={kind,released:false,release(){if(permit.released)return;permit.released=true;if(selected.permit===permit)selected.permit=null;active--;schedule();}};
   selected.permit=permit;emit({event:'start',kind,waitMs:now()-waiter.queuedAt,demandAgeMs:now()-selected.queuedAt,active});waiter.resolve(permit);schedule();
@@ -70,7 +70,7 @@ export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clea
   const task=existing||{key,serial:++serial,queuedAt:now(),controller:new AbortController(),subscribers:new Set(),waiter:null,permit:null,cancelled:false,started:false};
   let resolve,reject;const ready=new Promise((yes,no)=>{resolve=yes;reject=no;});ready.catch(()=>{});
   const sub={task,principal,kind,signal,resolve,reject,done:false};sub.abort=()=>release(sub);
-  if(!principals.has(principal)){principals.set(principal,{id:principal,count:0,burst:0});turns.push(principal);}principals.get(principal).count++;
+  if(!principals.has(principal)){principals.set(principal,{id:principal,count:0,higherStarts:[0,0,0,0,0]});turns.push(principal);}principals.get(principal).count++;
   subscriberCount++;task.subscribers.add(sub);signal?.addEventListener('abort',sub.abort,{once:true});
   if(!existing){
    tasks.add(task);resources.set(key,task);
