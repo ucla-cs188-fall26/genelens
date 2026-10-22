@@ -1,0 +1,31 @@
+Compact context / proposal release root baselines, 22 October 2026
+
+Original AUT26 requires explicit dense-label counts, not invisible omissions.
+Root read actual GenomeContext and complete test-only dd4f113 source. Actual
+baseline2PASS1FAIL253.1997ms, original exit1: visible names silently show5 of7
+distinct current-query names with no omission qualifier. Empty/below-limit
+status and full-fallback action controls pass. Later track-count/fallback-copy
+assertions in failing case not reached; source shows six-track slice as well.
+Evidence D:/BioLens-Verification-Archive/audits/
+genome-context-counts-baseline-50d3db1b318f4a78a9764c7500dbceaa/test.log.
+Authorized narrow query-scoped shown/total/not-shown presentation fix only;
+no new gene census, evidence, overlay or scientific behavior. Fix pending.
+
+Proposal component contract AC38/AC41: actual SequenceProposal memo omits
+effective declaredSourceVersion while real applicability reads it. Root read
+15523 test, executed actual d2d55edef2402799502b611553ccfc5370a8e8dc HEAD
+(captured by runner), then read complete added d2d55 diff before conclusions.
+Actual4PASS4FAIL408.5394ms, original exit1: release-only updates across four
+supported declaration aliases leave Apply visibly enabled. Each real current
+apply guard rejected before UI assertion, with zero document/DNA actions.
+Precedence/unrelated metadata/read-only positive controls pass. Restoration
+assertions after UI failures not reached. No unsafe successful DNA write or
+actual native App release-only transition established.
+Evidence D:/BioLens-Verification-Archive/audits/
+proposal-release-readiness-baseline-71bf45a68bda45399891b4bb095c93dc/test.log.
+Authorized effective declared-source scalar memo dependency only, preserving
+actual scientific producer and final command guard. Fix pending.
+
+Both runs serial after original full units/build terminal, fresh D TEMP/TMP
+restored. Real mounted components/helpers with qualified native-host adaptation;
+no browser/WebGL/network/provider/dataset/scientific validation acceptance.

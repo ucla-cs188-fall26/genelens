@@ -76,3 +76,13 @@ source, settings or timeout changed. Focused popup+canvas12PASS1655.6951ms,
 original exit0, fresh D TEMP/TMP restored; evidence audits/
 canvas-popup-harness-successor-762f94a6066e433f8061701a4b2fa497/test.log.
 Full successor/default build still required; native graphics acceptance open.
+
+Exact5fdbc78795a65c89493b9f3a53e312a8416b8dba successor full default units:
+2806PASS0FAIL62452.2862ms, original runner0, result passedtrue/restoredtrue.
+Evidence audits/canvas-harness-integrated-units-aa5a482d2a61460b99109542a91fb8b7/.
+SameHEAD production build EXIT0/18.46s; assets index-AUXV8Brr.js,
+GenomeScene-BqHzOqYl.js, import-worker-CXw7Ua1J.js.
+Evidence audits/canvas-integrated-build-72612bef0b3745a1ad23c44fd454e3f4/build.log.
+Root fresh D TEMP/TMP restored, no overlap; both diagnostic flags unset for
+default units. This supersedes the pending full/build note, not the original
+failed evidence or native WebGL/physical/human/performance acceptance gates.
