@@ -1,0 +1,43 @@
+Before-anchor original-capture / ACK proof TESTFIRST, UNRUN.
+
+API proposal: captureEditFeedback gains optional beforeState INPUT ONLY. It
+never serializes this state. When present, invoke actual bounded pure helper
+on exact beforeSequence/baseline.sequenceRevision/splice/strand. Derive and
+freeze mapping.provenance.beforeAnchors inside original capture factory. If
+caller supplies beforeAnchors, require exact independently derived equality;
+without actual beforeState supplied anchors are not accepted authority.
+Existing descriptors without anchors retain existing compatibility contract.
+
+Private original descriptor receipt must bind derived anchor evidence to
+the original capture. WeakSet registration alone and rebuilding with copied
+descriptor.mapping are NOT independent anchor proof. Extend original receipt
+with only bounded normalized target/boundary evidence (already in descriptor),
+no DNA, raw journal duplicate or whole revision retention. ACK reconstructs
+expected capture from exact raw original splice/full expectedSequence and
+verified original baseline/source, then compares ALL descriptor fields.
+Single acknowledged baseline also derives identities from canonical replay;
+forged segment IDs with same text/revision string must not pass Saved.
+
+Queued before revision is actual previous local draft, with random local IDs.
+Do not falsely claim raw journal alone reconstructs those IDs. Original local
+revision chain requires private producer proof anchored in canonical initial
+revision plus actual exact raw prefix; intended anchor receipt cannot simply
+trust caller metadata. Preserve current private original descriptor identity
+and canonical raw-prefix OT validation. Full proposed chain proof requires
+root source review before product, not a new hidden sidejournal.
+
+Producer implementation later: Inline capture previous analysisDraft pair
+before prepareAnalysisDraft and before replacing analysisDraft.current. First
+edit uses actual state only when canonical.expected agrees. Advanced uses
+actual current.state. Recovered null revision => explicit unavailable mapping.
+Target/descriptor existing2MiB overflow => explicit explanation unavailable,
+original retained edit still issues normally. No limit relaxation/new queue.
+
+Pure proof tests freeze first: both strands genuine helper capture/ACK,
+copied original rejected, conflicting supplied anchors/missing beforeState,
+registered fake acknowledged segment identities, legitimate remote OT keeps
+original target evidence. Actual mounted producer tests follow before product
+for queued insertion before later substitution, deletion/replacement capture,
+missing/overflow no lost valid edit, actor/source retirement. Full queued/OT
+scene projection and distinct intended-working context remain required; no
+unavailable-only completion, no native/full suite/scientific claims.
