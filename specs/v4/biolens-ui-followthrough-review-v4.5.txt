@@ -37,8 +37,21 @@ This concerns local presentation/request ownership, not donor/assay authority.
 On ec0c936, TrackCatalog's catalog effect depends on genome and source only.
 The enabled Load source catalog form sets source to the entered hub string.
 After failure, resubmitting the same string does not change effect dependencies
-and issues no new GET. workspaceId is also absent from that request lifetime.
-The baseline mounted regressions are authored against unchanged production;
-they remain UNRUN when this draft is written. Runtime verification, human
-usability/accessibility evaluation and all broader release gates remain separate.
+and issues no new GET. workspaceId is also absent from that component's request
+lifetime, but SourceCatalogDialog already keys its child by workspace/assembly.
+The direct-component owner-transition test is defensive lifecycle coverage, not
+evidence that the actual keyed App dialog leaked a prior owner's response.
+
+Root ran the original authored baseline: 1 PASS, 2 FAIL, 1 CANCEL; the cancellation
+was a fixture awaiting its deliberately held schema promise, not a product
+failure. Retained original: audits/catalog-reload-baseline-1c19b09eaf344d948053d2a2ec92e247/test.log
+under D:/BioLens-Verification-Archive/.
+After correcting only that event wrapper, root ran the SAME assertions against
+unchanged production: 1 PASS, 3 FAIL, no cancellations/skips, 495.0797 ms.
+The same-empty-source, same-hub-source and direct-owner assertions failed;
+the retired-source completion control passed. Retained corrected baseline:
+audits/catalog-reload-corrected-baseline-d99bbe259a094673a38a57f4f5d3d53d/test.log
+under the same archive. The source successor and unchanged four tests remain
+UNRUN when this draft is updated. Runtime verification, human usability/
+accessibility evaluation and all broader release gates remain separate.
 No new version or test count is evidence that the requirement is implemented.

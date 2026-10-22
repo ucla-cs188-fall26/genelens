@@ -1,4 +1,4 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {api} from './api.js';
 import {evidencePresets,resolveEvidencePreset} from '../shared/evidence-presets.js';
 import {useWorkspaceField} from './use-workspace-field.js';
@@ -12,14 +12,17 @@ export default function TrackCatalog({workspaceId,genome,enabledTracks=[],onAdd}
   const setPreset=preset=>setPreferences(previous=>({...previous,preset})),setSample=sample=>setPreferences(previous=>({...previous,sample}));
   const [catalog,setCatalog]=useState([]),[status,setStatus]=useState('loading'),[error,setError]=useState('');
   const [filter,setFilter]=useState(''),[limit,setLimit]=useState(100),[schema,setSchema]=useState(null),[adding,setAdding]=useState(false);
+  const [reload,setReload]=useState(0);
+  const owner=useMemo(()=>({}),[workspaceId,genome,source,reload]),committed=useRef(null);
   const epoch=useRef(0),schemaRequest=useRef(0);
+  useLayoutEffect(()=>{committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};},[owner]);
   useEffect(()=>{
     const id=++epoch.current;setCatalog([]);setSchema(null);setStatus('loading');setError('');
     api('/genome/'+encodeURIComponent(genome)+'/tracks?'+new URLSearchParams(source?{hubUrl:source}:{})).then(data=>{
-      if(id!==epoch.current)return;if(!Array.isArray(data))throw new Error('Invalid source catalog.');setCatalog(data);setStatus('ready');
-    }).catch(error=>{if(id===epoch.current){setStatus('failed');setError(error.message);}});
+      if(id!==epoch.current||committed.current!==owner)return;if(!Array.isArray(data))throw new Error('Invalid source catalog.');setCatalog(data);setStatus('ready');
+    }).catch(error=>{if(id===epoch.current&&committed.current===owner){setStatus('failed');setError(error.message);}});
     return()=>{epoch.current++;};
-  },[genome,source]);
+  },[owner]);
   const filtered=catalog.filter(track=>(track.id+' '+track.label+' '+track.description).toLowerCase().includes(filter.toLowerCase()));
   const resolved=resolveEvidencePreset(catalog,{preset,sample:sample||null,pinnedTracks:enabledTracks.filter(track=>track.pinned)});
   async function add(tracks){
@@ -28,14 +31,15 @@ export default function TrackCatalog({workspaceId,genome,enabledTracks=[],onAdd}
     catch(error){setError(error.message);}finally{setAdding(false);}
   }
   async function inspect(track){
+    if(committed.current!==owner)return;
     const id=epoch.current,request=++schemaRequest.current;setSchema({label:track.label,status:'loading'});
-    try{const data=await api('/genome/'+encodeURIComponent(genome)+'/schema?'+new URLSearchParams({id:track.id,...(track.hubUrl?{hubUrl:track.hubUrl}:{})}));if(id===epoch.current&&request===schemaRequest.current)setSchema({label:track.label,status:'ready',data});}
-    catch(error){if(id===epoch.current&&request===schemaRequest.current)setSchema({label:track.label,status:'failed',error:error.message});}
+    try{const data=await api('/genome/'+encodeURIComponent(genome)+'/schema?'+new URLSearchParams({id:track.id,...(track.hubUrl?{hubUrl:track.hubUrl}:{})}));if(id===epoch.current&&request===schemaRequest.current&&committed.current===owner)setSchema({label:track.label,status:'ready',data});}
+    catch(error){if(id===epoch.current&&request===schemaRequest.current&&committed.current===owner)setSchema({label:track.label,status:'failed',error:error.message});}
   }
   return <section aria-label="Evidence source catalog">
     <p>Assembly: {genome}. Sources remain selected while browsing. Source names alone do not establish tissue or measurement semantics.</p>
     <ToolDraftStatus workspaceId={workspaceId}/>
-    <form onSubmit={event=>{event.preventDefault();setSource(hub.trim());}}><label>Public HTTPS UCSC hub URL (optional)<input type="url" value={hub} onChange={event=>setHub(event.target.value)} placeholder="https://…/hub.txt"/></label><button disabled={adding}>Load source catalog</button>{source&&<button type="button" onClick={()=>{setSource('');setHub('');}}>Use assembly catalog</button>}</form>
+    <form onSubmit={event=>{event.preventDefault();setSource(hub.trim());setReload(value=>value+1);}}><label>Public HTTPS UCSC hub URL (optional)<input type="url" value={hub} onChange={event=>setHub(event.target.value)} placeholder="https://…/hub.txt"/></label><button disabled={adding}>Load source catalog</button>{source&&<button type="button" onClick={()=>{setSource('');setHub('');}}>Use assembly catalog</button>}</form>
     <p role="status">Catalog {status} · {catalog.length} sources</p>{error&&<p role="alert">{error}</p>}
     <fieldset disabled={adding||status!=='ready'}><legend>Evidence preset</legend>
       <label>Task <select value={preset} onChange={event=>setPreset(event.target.value)}>{evidencePresets.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
