@@ -24,3 +24,12 @@ deadline/retry changes or guessed event ordering are asserted.
 No production changes or author executions. Root must classify first results
 as reached product assertions vs fixture errors. Existing v4.11/AUT04/06
 truthful scoped discovery applies; no new version or acceptance assertion.
+
+Root original exact 4e4a69e execution: 0 PASS / 4 FAIL, 538.2565 ms.
+audits/search-feedback-baseline-a0d896e371f642a781b58382538805ce/test.log
+All failed during fixture setup because real lucide SVG Circle reached the
+R3F namespace. No product assertions reached; not four product counterexamples.
+Fixture-only successor replaces decorative Search/Loader2 icon functions with
+inert children. Actual search component/effect/handlers/native controls and all
+four assertions remain unchanged. Spinner oracle reads button.disabled, not
+the omitted decorative spinner SVG. No author execution or production edits.

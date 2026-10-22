@@ -24,7 +24,7 @@ async function fixture(run){
  const key='__searchEmptyFixture',previous=globalThis[key],priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,host=createMountedNativeHost(),reads=[],errors=[],navigations=[],timers=new Map();let tick=0,root;
  const env={React,locationPreview,create:host.create,api:path=>new Promise((resolve,reject)=>reads.push({path,resolve,reject})),fail:error=>errors.push(error),navigate:value=>navigations.push(value),setTimeout:fn=>{const id=++tick;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)};globalThis[key]=env;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  try{
-  const url=new URL('../src/GenomeSearch.jsx',import.meta.url);let source=await readFile(url,'utf8');source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>`import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`);
+  const url=new URL('../src/GenomeSearch.jsx',import.meta.url);let source=await readFile(url,'utf8');source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>path==='lucide-react'?'const Search=()=>null,Loader2=()=>null;':`import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`);
   source=source.replace('export default function GenomeSearch','function GenomeSearch');
   source+=`\nconst {locationPreview,create,api,fail,navigate,setTimeout,clearTimeout}=globalThis.${key};const {useState,useRef,useEffect}=React;
  export function Mounted({assembly='SIMULATED',query='NO_SUCH_SIMULATED_GENE'}){
