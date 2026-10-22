@@ -40,6 +40,16 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
+V4.9 live residue inventory repair: both coordinate/genomic lists use current-
+owner bounded100-row paging with exact counts and unchanged full exports.
+Focused27PASS423.3572ms; exact0fb54b7 build16.54sEXIT0. Selectednative2 on
+that source BOTH PASS17243.034ms/retry0, actualfull711/181 discovery, independent
+2917source17asset/twoattempt/alltraceCRC/functional/cleanup/launcher auditPASS.
+Native keyboard pages100+29, exact atom101/sourcebases and unchanged full129
+exports reached in both layouts; root decoded actual request/error attachments.
+MockHTTP/syntheticpolymer+realapp/worker, not liveprovider/science/full711suite/
+latency/human acceptance. See structure-residue-inventory-root-verification-20261022.txt.
+
 V4.8 exactded5c10 native baseline:2 FAIL,19487.92ms, retry/skip/flaky0.
 Both completed original source/2D/ordinary/Ctrl/pose/immutability guards before
 the new final overlap assertion failed. Actual two name-header rectangles

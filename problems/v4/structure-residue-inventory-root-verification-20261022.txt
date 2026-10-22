@@ -64,3 +64,38 @@ AlphaFoldPanel-CzNFdU7a.js, import-worker-CXw7Ua1J.js.
 All executions used fresh D TEMP/TMP restored in finally. Root build handle53893
 is terminal0. No native browser keyboard/actionability, full suite, performance,
 live-provider or scientific acceptance inferred. Native regression is next work.
+
+Native corrective final scope on exact0fb54b7d7d311444be76bcdbc0c4e40bb1f9f290:
+source-reviewed new two-case WHOLE file v4-structure-residue-inventory.spec.js.
+Root corrected an unrun route guard: URL.pathname cannot contain '/structure?';
+actual endsWith('/structure') plus exactone databaseGET now checks the intended
+negative. No existing cases, deadlines, retries or acceptance thresholds changed.
+Exact default build EXIT0,16.54s, same HEAD before/after:
+D:/BioLens-Verification-Archive/audits/residue-native-build-a483f1b2fdd246b7a06f4443d3d4ecde/build.log
+Assets index-5mRnrYVm.js/GenomeScene-CzbMRAr1.js/workerCXw7Ua1J.
+
+Capture structure-residue2-0fb54b7-v1; planSHA256
+47d29df881247799a5a90221844257ad4196e3eaa0531e571a714d937aabe936.
+Prepare23623 terminal0: actual2917sources17assets/full711cases181files/selected2,
+no server/browser launched, recordedports0,environmentrestored:
+D:/BioLens-Verification-Archive/audits/residue-native-prepare-580e4e07b82b44d9885f9f638f690da9/prepare.log
+Independent preflightPASS:
+D:/BioLens-Verification-Archive/audits/residue-native-preflight-fd18fc5c79144ed7b30c42a31fe75561/audit.json
+Peer inspected actual plan/receipts/discovery/settings beforeGO. All three agents
+explicit WAIT-ONLY; root no unrelated work through originalGO75116 terminal0.
+Both Studio/Immersive PASS,17243.034ms,skip/flaky/unexpected0,retry0:
+D:/BioLens-Verification-Archive/audits/residue-native-go-a606c1b65a234cb0ad95bdc9dc41e9d8/go.log
+Hold released only after terminal. Fresh D TEMP/TMP restored for each execution.
+
+Final auditorEXIT0 integrity/source/assets/two singleattempts/alltraceCRCs/
+functional/recordedcleanup/launcherPASS,6091147expandedbytes:
+D:/BioLens-Verification-Archive/audits/residue-native-final-audit-5e5af895c25041aeb7f282f4cb9028be/audit.json
+ReportSHA25658d6b93f10f92dfcd8e8d882495300f6c0689f30c681b02d8a412ac4ae49809f.
+Root decoded BOTH actual report attachments:129residues/pages100+29/errorsnone,
+exactone databaseGET and only view-eventPOST; no coordinateGET/evidencePOST/job
+submission. Source assertions reached native Space disclosures/EnterNext/
+SpacePrevious, exact atom101 and genomic rows, page2ordered101 and identical
+complete129 exports before/after, with DNA/reference/tracks/annotations intact.
+Fixture is explicitly synthetic/mockHTTP with real localworker/app/parser/mapping
+and native UI. NOT live-provider identity, scientific validation, serverdurability,
+full711suite, latency, physical-device/AT or human-pilot acceptance.
