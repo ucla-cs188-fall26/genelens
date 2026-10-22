@@ -16,6 +16,13 @@ base=load('audit-focused-ui34');contract=load('socket-diagnostic-contract')
 TOOLS=('audit-focused-ui34.py','socket-diagnostic-contract.py','socket-diagnostic-capture.py','socket-diagnostic-driver.js','socket-diagnostic-driver-flow.js','socket-diagnostic-owned-child.js','socket-diagnostic-playwright.config.js','native-phase-windows-job.py','private-socket-server-bootstrap.js','private-socket-stop-protocol.js','private-socket-fixture-retention.js')
 def publish(path,value):
     with path.open('x',encoding='utf-8',newline='\n')as stream:json.dump(value,stream,sort_keys=True,indent=2);stream.write('\n')
+def read_pinned_stream(owner,path,pin,cap):
+    path=owner.safe(path);before=path.stat();contract.require(type(pin['retainedBytes'])is int and 0<=pin['retainedBytes']==before.st_size<=cap,'Retained stream byte cap changed')
+    with path.open('rb')as stream:raw=stream.read(cap+1)
+    owner.consume(len(raw));after=path.stat()
+    contract.require(len(raw)==before.st_size==after.st_size and (before.st_mtime_ns,before.st_dev,before.st_ino)==(after.st_mtime_ns,after.st_dev,after.st_ino),'Stream changed during admission read')
+    contract.require(contract.sha(raw)==pin['retainedSha256'],'Exact admitted buffer hash mismatch')
+    return raw
 def root_for(name):return base.CAPTURE_BASE/base.capture_name(name)
 def read_base(name,pin):
     owner=base.Audit(root_for(name));require=contract.require
@@ -82,12 +89,14 @@ def audit(args):
     request=owner.load('driver-request.json');request_sha=owner.digest(owner.root/'driver-request.json');attempt=owner.load('attempt-started.json')
     contract.require(request==driver_request(owner,plan,original_owner,original),'Driver request paths/source authority changed')
     contract.require(attempt=={'schema':'biolens-socket-attempt/1','planSha256':args.plan_sha,'requestSha256':request_sha,'diagnosticOnly':True,'acceptance':False}and driver.get('requestSha256')==request_sha,'Attempt/request/driver identity mismatch')
+    contract.validate_execution_receipts(attempt,driver,job,cleanup,request_sha,args.plan_sha)
     contract.require(driver.get('schema')=='biolens-socket-driver/1' and driver.get('diagnosticOnly')is True and driver.get('acceptance')is False and driver.get('healthRead')is True,'Driver identity changed')
     control=driver.get('privateControl');contract.require(type(control)is dict and set(control)=={'installedPid','stoppingAcknowledged','ipcRecords'}and type(control['installedPid'])is int and control['installedPid']>0 and control['stoppingAcknowledged']is True and type(control['ipcRecords'])is int and control['ipcRecords']==2,'Private control evidence incomplete')
     server=driver['server'];contract.require(server['admitted']is True and server['failed']is False and server['partial']is False and server['pipeEOF']is True and server['cleanupFailed']is False,'Server retained evidence incomplete')
-    for label in ('stdout','stderr'):
-        pin=server[label];contract.require(pin['redacted']is False and owner.digest(owner.root/('server-'+label+'.log'),pin['retainedBytes'])==pin['retainedSha256'],'Server stream retained hash mismatch')
-    path=owner.safe(owner.root/'server-stderr.log');contract.require(path.stat().st_size<=2097152,'Server stderr cap');raw=path.read_bytes();owner.consume(len(raw))
+    streams={}
+    for label,cap in [('stdout',65536),('stderr',2097152)]:
+        pin=server[label];contract.require(pin['redacted']is False and pin['observedPrefixSha256']==pin['retainedSha256']and pin['observedPrefixBytes']==pin['retainedBytes'],'Server stream transformation/identity changed');streams[label]=read_pinned_stream(owner,owner.root/('server-'+label+'.log'),pin,cap)
+    raw=streams['stderr']
     socket_evidence=contract.admit_socket_stream(raw,server['exit'],server['pipeEOF'])
     contract.require(type(job.get('exitCode'))is int and type(job.get('ownedJobActiveProcessesAfterCleanup'))is int and job['ownedJobActiveProcessesAfterCleanup']==0 and job.get('timedOut')is False and job.get('supervisedDeadlineSeconds')==780 and job.get('ownedCleanupDeadlineSeconds')==5,'Owned Job cleanup incomplete')
     contract.require(cleanup=={'port':3114,'remainingListeners':0} and not owner.exists('port-cleanup-error.json')and not owner.exists('supervisor-error.json'),'Port/Job uncertainty retained')

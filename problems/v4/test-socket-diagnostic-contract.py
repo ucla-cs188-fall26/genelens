@@ -66,4 +66,12 @@ class Tests(unittest.TestCase):
         for index,row in enumerate(rows[:-1],1):row.update(sequence=index,elapsedMs=index)
         rows[-1].update(records=7,elapsedMs=8)
         with self.assertRaises(ValueError):self.admit(rows)
+    def test_attempt_job_browser_and_port_crossbinding_is_strict(self):
+        attempt={'schema':'biolens-socket-attempt/1','planSha256':'a'*64,'requestSha256':'b'*64,'diagnosticOnly':True,'acceptance':False}
+        driver={'schema':'biolens-socket-driver/1','diagnosticOnly':True,'acceptance':False,'requestSha256':'b'*64,'healthRead':True,'browser':{'exitCode':0,'signal':None,'pipeEOF':True}}
+        job={'pid':77,'exitCode':0,'timedOut':False,'ownedJobActiveProcessesAfterCleanup':0,'supervisedDeadlineSeconds':780,'ownedCleanupDeadlineSeconds':5};cleanup={'port':3114,'remainingListeners':0}
+        self.assertTrue(contract.validate_execution_receipts(attempt,driver,job,cleanup,'b'*64,'a'*64))
+        for mutate in [lambda a,d,j,c:a.update(requestSha256='c'*64),lambda a,d,j,c:d.update(requestSha256='c'*64),lambda a,d,j,c:j.update(exitCode=False),lambda a,d,j,c:c.update(remainingListeners=False),lambda a,d,j,c:d['browser'].update(pipeEOF=False),lambda a,d,j,c:d['browser'].update(exitCode=1),lambda a,d,j,c:j.update(ownedJobActiveProcessesAfterCleanup=1)]:
+            args=copy.deepcopy((attempt,driver,job,cleanup));mutate(*args)
+            with self.subTest(mutate=mutate),self.assertRaises(ValueError):contract.validate_execution_receipts(*args,'b'*64,'a'*64)
 if __name__=='__main__':unittest.main()

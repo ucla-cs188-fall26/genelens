@@ -53,6 +53,16 @@ def capacity_admitted(capacity,free_bytes):
     require((capacity['priorRetainedBytes'],capacity['priorRoundedUpperBytes'],capacity['priorSnapshotBytes'])==(124181263,131928064,49391865),'Prior inventory changed')
     return True
 
+def validate_execution_receipts(attempt,driver,job,cleanup,request_sha,plan_sha):
+    require(attempt=={'schema':'biolens-socket-attempt/1','planSha256':plan_sha,'requestSha256':request_sha,'diagnosticOnly':True,'acceptance':False}and attempt.get('diagnosticOnly')is True and attempt.get('acceptance')is False,'Attempt authority changed')
+    require(driver.get('schema')=='biolens-socket-driver/1' and driver.get('diagnosticOnly')is True and driver.get('acceptance')is False and driver.get('requestSha256')==request_sha and driver.get('healthRead')is True,'Driver/request authority changed')
+    require(type(job.get('pid'))is int and job['pid']>0 and type(job.get('exitCode'))is int and job.get('timedOut')is False,'Actual Job identity/exit required')
+    for name,value in [('ownedJobActiveProcessesAfterCleanup',0),('supervisedDeadlineSeconds',780),('ownedCleanupDeadlineSeconds',5)]:require(type(job.get(name))is int and job[name]==value,'Owned Job cleanup/deadline changed')
+    require(type(cleanup)is dict and set(cleanup)=={'port','remainingListeners'}and type(cleanup['port'])is int and cleanup['port']==3114 and type(cleanup['remainingListeners'])is int and cleanup['remainingListeners']==0,'Actual port cleanup required')
+    browser=driver.get('browser');require(type(browser)is dict and type(browser.get('exitCode'))is int and browser.get('signal')is None and browser.get('pipeEOF')is True,'Browser actual exit/EOF required')
+    require(job['exitCode']==(0 if browser['exitCode']==0 else 1),'Driver Job/browser exit disagreement')
+    return True
+
 def admit_socket_stream(raw,exit_record,eof):
     require(type(raw)is bytes and len(raw)<=2097152,'Socket stderr bound exceeded')
     require(type(exit_record)is dict and set(exit_record)=={'code','signal'} and type(exit_record['code'])is int and exit_record['code']==0 and exit_record['signal']is None and eof is True,'Actual graceful exit and EOF required')
