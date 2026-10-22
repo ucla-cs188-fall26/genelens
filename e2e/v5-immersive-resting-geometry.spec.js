@@ -14,7 +14,7 @@ for(const viewport of [{width:1280,height:800},{width:390,height:844}])test(`Imm
  await page.route('**/api/**',async route=>{
   const req=route.request(),path=new URL(req.url()).pathname;
   if(req.method()!=='GET'){if(writes.length<16)writes.push({path,body:(req.postData()||'').slice(0,8192)});return route.fulfill({status:500,json:{error:'Geometry must not mutate the document.'}});}
-  const value=path==='/api/auth/me'?{user}:path==='/api/workspaces'?[work]:path==='/api/organisms'?[]:path.endsWith('/computation-policies')?{policies:[],runs:[]}:path.endsWith('/models')||path.includes('/alphafold/')?[]:work;
+  const value=path==='/api/auth/me'?{user}:path==='/api/workspaces'?[work]:path==='/api/organisms'||path.endsWith('/chromosomes')?[]:path.endsWith('/computation-policies')?{policies:[],runs:[]}:path.endsWith('/models')||path.includes('/alphafold/')?[]:work;
   await route.fulfill({json:value});
  });
  await page.goto('/');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout','immersive');await expect.poll(()=>socketOpened).toBe(true);
@@ -24,7 +24,8 @@ for(const viewport of [{width:1280,height:800},{width:390,height:844}])test(`Imm
  const geometry=await page.evaluate(()=>{
   const root=document.querySelector('[data-layout]'),area=root.getBoundingClientRect(),visible=node=>{const s=getComputedStyle(node),r=node.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0&&node.getClientRects().length>0;};
   const rectangle=node=>{const r=node.getBoundingClientRect();return {label:node.getAttribute('aria-label')||node.textContent.trim(),left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
-  const interactive=[...root.querySelectorAll('button,input,select,textarea,summary,[tabindex="0"]')].filter(visible).map(rectangle);
+  // The keyboard-operable scientific viewport is content, not a chrome widget.
+  const interactive=[...root.querySelectorAll('button,input,select,textarea,summary,[tabindex="0"]')].filter(node=>!node.matches('[role="region"][aria-label="3D genome viewport"]')).filter(visible).map(rectangle);
   const chrome=[...root.querySelectorAll('.immersive-topbar,.immersive-frame')].filter(visible).map(rectangle);
   const rects=chrome.map(r=>({left:Math.max(area.left,r.left),right:Math.min(area.right,r.right),top:Math.max(area.top,r.top),bottom:Math.min(area.bottom,r.bottom)})).filter(r=>r.right>r.left&&r.bottom>r.top);
   const xs=[...new Set(rects.flatMap(r=>[r.left,r.right]))].sort((a,b)=>a-b);let union=0;
