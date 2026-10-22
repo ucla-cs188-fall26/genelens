@@ -36,7 +36,9 @@ named readiness/review documents; original failed attempts remain retained.
 
 Newest integrated UI a9d88b6: unresolved ORF/primer totals are explicitly
 unknown, not false zero; actual producer-state baseline2PASS4FAIL, fixed6PASS.
-Fullunit/defaultbuild pending78366; see analysis-unknown-counts-root-verification-20261021.txt.
+Actualfull2661PASS0FAIL41464.894ms/defaultbuild11.69sEXIT0 at exacta9d88b6;
+see analysis-unknown-counts-root-verification-20261021.txt. No native/science/
+physicalAT/latency acceptance inferred; original gates remain open.
 Prior integrated62790a3 includes exon omission/source-transcript identity and
 guide evaluated/skipped/unknown/retained-versus-visible disclosure; focused6
 eachPASS, normal full2655PASS/defaultbuild37.26s EXIT0. Nativeexon2 UNRUN.

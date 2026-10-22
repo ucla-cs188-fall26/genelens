@@ -22,3 +22,11 @@ Integrateda9d88b6080169397e5818c9f97ca19b6bcf5e512; rootproduction/test
 diff vs isolated3c6039b empty. Normal fullunit/defaultbuild78366 started with
 explicitPython/freshDtemp and sourceguard; await actualterminal. No full-pass
 or native/scientific acceptance claim for this newest checkpoint yet.
+
+Actual78366 TERMINAL0 at exacta9d88b6:2661PASS0FAIL41464.894ms,
+no skipped/cancelled/todo; defaultbuild11.69s EXIT0; runtime/test/configclosure
+unchanged and outerenvironmentrestored. Evidence:
+D:/BioLens-Verification-Archive/audits/analysis-unknown-full-build-d9bf52b12713459495a94e29c3817053/{unit/test.log,unit/result.json,build.log}
+Actualassets index-B0td_rxT.js / GenomeScene-BIvz70QD.js /
+import-worker-CXw7Ua1J.js. Normalfullunit/build scope only; native/physicalAT/
+scientific/human acceptance and original latency gates remain separate.

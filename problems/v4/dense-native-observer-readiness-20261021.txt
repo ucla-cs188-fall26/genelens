@@ -32,3 +32,14 @@ Await samehandle terminal/sourceassetpins/discovery/exactplan; then independent
 preflight before any prospectiveGO. Original settings/retries/caps unchanged.
 Current mainroot source fixes are separate; do not interpret this old-app
 diagnostic as acceptance of the newer product. No unchanged acceptance reroll.
+
+Preparation28211 actualTERMINAL0:703177/selected2/2874committed/17compiled,
+no server/browser, recordedports0/environmentrestored. Evidence:
+D:/BioLens-Verification-Archive/audits/dense-observer-prepare-d511f4a74a194e768a6f4105bdcab037/
+ExactplanSHA2568a6e4bb68d17b4450edb344f77e303630bbfc31f554e2199b13c12aaf38f4869.
+Root preparedplanread confirms exactsame2IDs/titles/line7 and old17entryassets,
+originalall8OFF/traceon/retry0/1440x1000/SwiftShader/defaultACK/deadlines.
+Root read-only fullbytepreflightEXIT0/integrityPASS,2874source17asset,
+52,559,931accountedreadbytes; no browser/outcome/attempt/tracecleanup evaluated:
+D:/BioLens-Verification-Archive/audits/dense-observer-preflight-a20041eb3ad44c678a416178355764f2/audit.json
+Await independentpreparedplanreview before any prospectiveGO.
