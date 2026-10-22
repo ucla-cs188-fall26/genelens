@@ -64,3 +64,10 @@ Separate actual three cases3PASS215.8169ms; not replacement full acceptance.
 Production build at4484fd0:2553modules25.03s terminalexit0, large bundle
 warning remains. Output:
 D:/BioLens-Verification-Archive/audits/v5-settings-reveal-build-b3c313f291d14f6b8a5b5d24953cdb3b
+
+Fifteenth ORIGINAL normal full at88c7764 terminalPASS3098/0,
+0cancelled,0skipped,79155.2184ms, exit0/signalnull/environmentRestoredtrue.
+D:/BioLens-Verification-Archive/audits/v5-fifteenth-integration-units-93d96450ae9e41f5bdc3c5e489529bb6
+Original case selection/concurrency/deadlines/retries unchanged. This proves
+the committed unit snapshot after fixture corrections, not isolated future
+agent work, complete native/browser/26-family parity, or full V5 completion.
