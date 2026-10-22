@@ -29,7 +29,7 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // distinct source guard/owner retires pending focus; Canvas callbacks unchanged.
 // existing Canvas registration,
 // extracted App callbacks and dock policy unchanged. Not native acceptance.
-for(const [source,pin]of[[sceneSource,'9bec458cf85f982eca235df205b75f4e99a1fa1d'],[appSource,'32c36de47c19cbd4b62529cbfe2c1a1a89882b58'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+for(const [source,pin]of[[sceneSource,'9bec458cf85f982eca235df205b75f4e99a1fa1d'],[appSource,'2f06cb747160d0de477022d7aa46398ef3a0db71'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}

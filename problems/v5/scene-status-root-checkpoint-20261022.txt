@@ -1,0 +1,34 @@
+ROOT SCENE/STATUS INTEGRATION 2026-10-22
+
+Integrated reviewed author chain396da96..d495ec9 onto688fb98 with the separate
+reviewed provider-policy proposal. Product chain ends7369397 before root fixes.
+Read final App delta completely: original callbacks/store remain shared; exact
+modal providers use settingsSourceOwner, not scientificTaskOwner. No original
+canvas lifecycle wiring changed. Reviewed App blob2f06cb747160d0de477022d7aa46398ef3a0db71
+is now the canvas lifecycle test pin; no assertions weakened.
+
+Root focused original command:
+node --test tests/scene-control-destinations-mounted.test.js tests/app-scientific-destination-mounted.test.js tests/settings-destination-focus.test.js tests/settings-leaf-registry.test.js tests/workspace-command-registry.test.js tests/canvas-bridge-lifecycle-mounted.test.js tests/chromosome-metadata-toolbar.test.js tests/short-scene-controls.test.js tests/workspace-surface-inventory.test.js
+Session97797 terminal0:58PASS0FAIL0skip0cancel17403.3318ms.
+
+Native focused command (unchanged assertions/deadlines):
+node node_modules/@playwright/test/cli.js test e2e/v5-scene-status-destinations.spec.js --config problems/v5/settings-browser.config.mjs --output D:/BioLens-Verification-Archive/audits/v5-scene-status-browser-20261022-a
+Session23210 terminal1:0PASS2FAIL. Both reached real palette -> Scene controls
+-> focused rotation input. Actual native range value0.01 differed from saved0:
+min-3.14 plus step.03 cannot represent zero. Later assertions not reached.
+Retained screenshots and error-context.md in original evidence directory.
+
+Root correction: range step.01 aligns zero with unchanged min/max, handlers and
+saved model value; finer explicit increments, no automatic mutation/navigation.
+Same browser command with output suffix-b, session17068 terminal0:
+2PASS13.5s, Studio and Immersive. Actual dialog-owned focus, native close/focus
+return, missing prerequisites, original source/events and zero nonGET requests.
+No timeout/retry/assertion changes. WebSocket proxy refused localhost3001 because
+this focused fixture has no backend; no collaboration/durability acceptance.
+Follow-up node --test tests/scene-control-destinations-mounted.test.js tests/short-scene-controls.test.js
+terminal0:19PASS0FAIL0skip0cancel434.6103ms.
+
+These are focused checks, NOT a new full-suite/build or native-device acceptance.
+All26-family parity, minimal chrome, ordinary surface arbitration and the broad
+V5 scientific/performance/real-provider gates remain OPEN. Reference-store and
+atomic retained-undo branches are not integrated by this receipt.
