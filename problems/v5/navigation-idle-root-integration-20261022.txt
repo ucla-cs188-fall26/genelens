@@ -1,0 +1,26 @@
+Root integration checkpoint after754325e,2026-10-22
+
+Viewer navigation85b4770 (author1d9a943): full production diff, semantic hook,
+actual App-derived mounted cases and real camera pointer tests reviewed before
+integration. Focused eight-file command in author receipt rerun at root:
+50PASS,0FAIL,549.6261ms. Actual App is wired, not just optional scene API.
+Local focused arrow navigation uses existing view commands, real committed
+camera axis/pointer, source ownership and gesture barriers. Genome atlas
+horizontal navigation is explicitly unavailable; no invented single axis.
+Canvas lifecycle source pins updated only after full source review; unchanged
+six lifecycle cases6PASS,0FAIL,1699.0834ms. This is controlled mounted evidence,
+not native focus/CSS/AT/GPU or2D parity acceptance.
+
+Idle discovery chain510f8bf,1cdc37d,754325e: full service/hook/store production
+diff and new mounted/pure tests reviewed. Explicit current verified workspace
+has one60-second idle reconciliation timer; active10-second polling, bounded
+backoff and deliberate Stop/Resume remain distinct. Panel close does not stop
+the App lifecycle. No provider submissions or cancellations on discovery.
+Root command:
+node --test tests/workspace-idle-discovery.test.js tests/workspace-idle-discovery-mounted.test.js tests/workspace-job-lifecycle-hook.test.js tests/workspace-jobs.test.js tests/workspace-field-store.test.js
+24PASS,0FAIL,236.0997ms. This is scoped evidence, not fullTOOL03 acceptance.
+
+Normal full-suite, native/browser, hardware and full v5 acceptance remain OPEN.
+Latest normal full run failed; separate serial diagnostic failed then its
+fixture-only resolver repair passed six focused cases. Neither is a new full
+acceptance pass. See source-point-and-serial-checkpoint-20261022.txt.
