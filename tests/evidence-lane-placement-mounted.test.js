@@ -39,7 +39,7 @@ async function fixture(run){
  globalThis.document={};globalThis.window={};globalThis.getComputedStyle=()=>({display:'block',visibility:'visible'});globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  try{
   const url=new URL('../src/SceneEvidenceRenderers.jsx',import.meta.url),full=await readFile(url,'utf8');
-  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'fee2b200eed70362a3a7b96378901476f92d8446','Reviewed actual full source pin');
+  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'ad4ac552204ff27164101d5786c5046bca5b7002','Reviewed actual full source pin');
   const start=full.indexOf('function CollapsedEvidenceLabel('),end=full.indexOf('export function TrackInstances(',start);assert.ok(start>=0&&end>start);
   const imports=`import React,{useRef,useState,useMemo,useCallback,useLayoutEffect} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 import {useThree,useFrame} from ${JSON.stringify(pathToFileURL(require.resolve('@react-three/fiber')).href)};

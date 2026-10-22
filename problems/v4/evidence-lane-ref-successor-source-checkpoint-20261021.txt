@@ -1,0 +1,21 @@
+Evidence lane stable callback -- SOURCE ONLY successor / UNRUN
+
+Root executed original4cfb6ca baseline:2PASS1FAIL531.2091ms. The first assertion
+failed on actual callback-ref detach/attach churn. Subsequent geometry counter
+assertion was not reached, so no read-count measurement is claimed from red.
+Resize/chrome/camera and paging/content control cases passed.
+
+Minimal production change: memoize existing attachment callback by the existing
+placeControls identity (itself keyed by renderer gl). Initial new-node attachment
+still immediately places the panel. Same-input parent commits do not force a
+native callback-ref cleanup/rebind. Source-pin-only update in tests; every test
+assertion unchanged. New reviewed source blob ad4ac552204ff27164101d5786c5046bca5b7002.
+
+Existing useFrame placement is untouched: each demanded R3F frame reads current
+canvas/chrome/panel dimensions before renderer drawing, including content/paging,
+resize and camera updates. No new frames, subscriptions, observers or invalidation
+are introduced. Initial attachment remains commit-time, before its first paint.
+The controlled mounted fixture proves invocation/placement obligations only;
+physical DOM paint ordering and browser latency are not certified by it.
+No stale-science guard, policy, workload or performance threshold changes.
+Author executed no tests, builds, browser or diagnostic; root owns verification.
