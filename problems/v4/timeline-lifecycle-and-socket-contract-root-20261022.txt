@@ -1,0 +1,35 @@
+Retained timeline lifecycle / socket diagnostic contract -- 22 October2026
+
+Actual original267 factored inventory independently inspected by UI reviewer.
+Post-keydown complete-X main-thread union bounds (not exclusive JS CPU):
+Studio key0 83.427--92.509ms, key1 18.324--27.068ms;
+Immersive key0 34.796--36.182ms, key1 13.778--22.445ms.
+All40ops remain. Compositor/presentation-named events ARE present; their absence
+cannot explain the uncovered main-event intervals. Literal identifiers alone
+still do not establish the edited frame's causal identity.
+
+Studio first window: main frameIds82/83/84, DrawFrame175128387.061/406.772,
+two AnimationFrame::Presentation points at416.916; matching literal Submit
+async begin386.935/end416.916 includes local IDs0x1/0x2a/0x21.
+Immersive first: main frameIds271--274, DrawFrame245.837/263.010/295.484,
+presentation293.684/295.064; Submit begin245.748/end293.684 and
+begin262.927/end295.064 provide recorded lifecycle contacts.
+Shortened latter timestamps share the respective original trace prefix, not
+browser-clock values. Preserve the exact source artifact for reconstruction.
+Later-key windows contain earlier presentations (Studio601.180 before current
+main frame611.430; Immersive416.360 before429.439). Nearest-presentation
+matching would therefore be invalid. Shared layerTreeId2/page tokens and reused
+async local IDs are not unique per-input identities or global causal keys.
+
+Next source-only audit: version-matched Chromium emitter semantics and exact
+same-capture raw phase/name/process/scope/lifecycle fields, retaining ambiguous
+and unmatched frames. No new capture or strict-latency acceptance follows.
+
+New optional socket diagnostic contract baseline3908c68b8a85ffc698d8d756717335fb4a29b0f4:
+root actual0PASS4FAIL105.8423ms, missing proposed helper by design; NOT a
+regression proving an old product defect. Exact isolated HEAD unchanged,
+freshD/restored/nooverlap. Evidence D:/BioLens-Verification-Archive/audits/
+socket-diagnostic-contract-baseline-056cd6272bcf476780cc213045a00733/test.log.
+Source-only implementation assigned; tests cover disabled zero observation,
+private-data exclusion, passive errorMonitor and incomplete/overflow/sink/clock
+rejection. No socket-diagnostic or cause claim until implementation verified.
