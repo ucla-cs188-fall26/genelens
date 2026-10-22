@@ -36,8 +36,9 @@ Root candidate3d216875 plus existing import-preview tests:7 PASS,0 FAIL,
 b19c0d270b9d4d90b0c5e34dfd1a36b4/test.log. Integrated d1a8425 original
 full units2787 PASS/build17.21s are separately recorded in
 classifier-and-fasta-recovery-root-20261022.txt; not native roster acceptance.
-The current additional mounted workspace-ABA/pending/unmount controls are
-source evidence unless their exact execution receipt is separately supplied.
+The four focused mounted cases include workspace-ABA/pending/unmount controls;
+these guards are included with three legacy cases in that same7PASS receipt.
+They remain controlled mounted evidence, not native browser verification.
 
 3. Clarified presentation and mutation boundary
 
