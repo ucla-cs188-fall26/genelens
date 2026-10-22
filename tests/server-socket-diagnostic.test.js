@@ -41,3 +41,11 @@ test('unknown codes and URL classes cannot disclose literal identifiers and boun
  assert.throws(()=>fixture({recordLimit:2049}),/only be reduced/);assert.throws(()=>fixture({socketLimit:257}),/only be reduced/);assert.throws(()=>fixture({requestLimit:1025}),/only be reduced/);
  const missing=fixture();request(missing,new EventEmitter());assert.equal(missing.capture.finish('explicit-stop').accepted,false);
 });
+test('final-summary-only sink failure cannot emit accepted evidence before rejecting delivery',()=>{
+ for(const mode of ['false','throw']){
+  const delivered=[];const f=fixture({emit:row=>{delivered.push(structuredClone(row));if(row.kind==='summary'){if(mode==='throw')throw Error('final sink failure');return false;}}});
+  const socket=connect(f);socket.emit('close',false);const result=f.capture.finish('explicit-stop');
+  assert.equal(result.accepted,false);assert.equal(result.sinkFailed,true);
+  assert.equal(delivered.at(-1).accepted,false,'A handed-off summary cannot claim acceptance before its own delivery outcome');
+ }
+});
