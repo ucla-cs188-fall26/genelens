@@ -44,6 +44,6 @@ test('alternating synchronous/work edits retain exact literal original results a
 });
 
 test('reentrant current predicate cannot complete an older task after a newer scan commits',()=>{
- const scanner=module.createMotifScanner(),oracle=createOriginalMotifScanner(),config={motifs:[{id:'exact',pattern:'ACG'}]};let replace=false;
- const held=scanner.scanWork('ACGACG',config,{workQuantum:7,isCurrent:()=>{if(replace){replace=false;assert.deepEqual(scanner.scan('TTACGT',config),oracle.scan('TTACGT',config));}return true;}});until(held,'report');replace=true;assert.throws(()=>held.next(),{name:'AbortError'});assert.deepEqual(scanner.scan('TTTCGT',config),oracle.scan('TTTCGT',config));
+ const scanner=module.createMotifScanner(),oracle=createOriginalMotifScanner(),config={motifs:[{id:'exact',pattern:'ACG'}]};let checksUntilReplacement=Infinity;
+ const held=scanner.scanWork('ACGACG',config,{workQuantum:7,isCurrent:()=>{if(--checksUntilReplacement===0)assert.deepEqual(scanner.scan('TTACGT',config),oracle.scan('TTACGT',config));return true;}});until(held,'report');checksUntilReplacement=2;assert.throws(()=>held.next(),{name:'AbortError'});assert.deepEqual(scanner.scan('TTTCGT',config),oracle.scan('TTTCGT',config));
 });
