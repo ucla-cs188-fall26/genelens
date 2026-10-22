@@ -1,0 +1,23 @@
+AF3 / atlas / chromosome-detail grouped readiness --22October2026 PDT
+
+Root+independentpeer fullsource approved db03f727 additiveprofile
+af3-atlas-detail6-v1 fullprospective725/187, whole3files6cases2each.
+Historicalprofiles/caps/settings/deadlines/retries immutable. Detailnative
+selector correctionb4efdfaf sourceapproved; excludesconventionalcontext,
+notfirst()/forcedclick. Actualdiscovery/native outcome pending.
+
+Exactroot907f5adc2ecd4ed67d7de17591b797f2e69b3038 puretooling:
+830PowerShellPASS/43PythonPASS0.272s, bothEXIT0, freshD TEMP/TMP restored.
+Logs audits/recovery6-profile-pure-7e6f0a83279b4e6f9c881cb472f2d9f0/.
+Normalbuild sameHEADbeforeafter EXIT0,18.23s/freshD/restored/nooverlap.
+Log audits/recovery6-build-dbd749854a3e42f19e8ad6edb30110ee/build.log.
+Assets index-CHKAa7J8.js/GenomeScene-C96k9VQA.js/import-worker-CXw7Ua1J.js.
+Latestfull2770unitpass exact843bc1e beforeprofile-only/tooling additions is
+recorded separately in lazy-tool-result-root-verification-20261022.txt;
+do not label it a sameHEAD907f fullsuite.
+
+OriginalPrepareOnly49138 LIVE at checkpoint, capture
+af3-atlas-detail6-907f5ad-v1. Log audits/recovery6-prepare-
+4f41f0049d634a6fb94ea84ba89e4681/prepare.log.
+No browserGO/outcome yet. All audits under D:/BioLens-Verification-Archive/.
+Fullbrowser/strictlatency/science/liveprovider/human/device acceptance open.
