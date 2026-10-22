@@ -1,0 +1,23 @@
+Live structure residue inventory -- root regression checkpoint, 22 October 2026
+
+Root read the complete test-only2abe854266a24c12537111b13a94a6ded9877e1d
+and verified the clean isolated structure-residue-inventory worktree before
+running node --test tests/structure-residue-inventory-mounted.test.js there.
+Fresh D TEMP/TMP were restored in finally; explicit Node EXIT1.
+
+Baseline: 1 PASS / 3 FAIL, 272.1772ms; skipped/cancelled/todo zero.
+D:/BioLens-Verification-Archive/audits/structure-inventory-baseline-7d0bad83d05344ebb6a30b7e160930f1/test.log
+
+The actual source-extracted StructureMapping component uses real child hooks,
+structure parser, mapping and correspondence export with controlled native hosts.
+Synthetic polymer fixture is declared; no live provider/science acceptance.
+129-row case first proves both lists have100 rows, then fails missing exact
+shown/total/remaining copy. Paging and owner cases fail at absent Next controls
+BEFORE downstream source/export/retired-callback assertions; those are not yet
+proved. Exact100 control passes complete original lists and unchanged export.
+
+Production is authorized separately in the isolated author worktree: bounded
+shared100-row presentation for both live lists, explicit exact counts and
+current committed-owner guards/reset. No changes to exports, historical
+evidence, scientific functions, retrieval, jobs or selection are authorized.
+No fixed result or native keyboard/actionability/full-suite result yet claimed.
