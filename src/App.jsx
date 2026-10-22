@@ -30,6 +30,7 @@ import {matchingChromosomeMetadata,ownsChromosomeDescriptor} from '../shared/chr
 import {useWorkspacePlayback} from './use-workspace-playback.js';
 import {useViewportWheel} from './use-viewport-wheel.js';
 import {useWorkspaceCommands} from './use-workspace-commands.js';
+import {useWorkspaceViewerNavigation} from './use-workspace-viewer-navigation.js';
 import {createWorkspaceMenuCommandHandlers,bindWorkspaceMenuCommands} from '../shared/workspace-menu-commands.js';
 import {tools} from '../shared/examples.js';
 import {researchProjects} from '../shared/research-examples.js';
@@ -795,6 +796,14 @@ export default function App() {
     isCurrent:isCommandOwnerCurrent,
     onUnavailable:setNotice});
   const boundMenuCommands=bindWorkspaceMenuCommands(workspaceCommands.invoke);
+  const viewerPointer=useRef(null);
+  const viewerNavigationOwner=useMemo(()=>({}),[commandActor,commandWorkspace,commandSession,authPhase,historyIndex,commandGeneration,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),state.browsingReference,activeStrand]);
+  const viewerNavigationHead=work?.state;
+  const viewerNavigation=useWorkspaceViewerNavigation({owner:viewerNavigationOwner,elementRef:sceneElement,pointerRef:viewerPointer,
+    isCurrent:()=>isCommandOwnerCurrent()&&authIdentity.current===commandSession&&workRef.current?.state===viewerNavigationHead,
+    enabled:!!work&&authPhase==='verified'&&!graphicsLost&&!busy&&!navigationPreview,
+    blocked:!!modal||!!contextMenu||runSnapshotInspection?.workspaceId===work?.id,
+    view:shownView,state,range,selected,chromosomes,level:sceneLevel,runLocalPresentation,applyView:pinchView,resetView:menuCallbacks.onResetHeadOn,onUnavailable:reason=>setNotice(sceneLevel==='genome'?'The genome atlas has no single horizontal genomic axis. Open a chromosome for left/right navigation.':reason)});
   if (!work)
     return endPhaseRender(phaseRender,(
       <div className="boot">
@@ -960,8 +969,12 @@ export default function App() {
                     className={`scene${dockOpen ? " scene-with-dock" : ""}`}
                     ref={sceneElement}
                     tabIndex={0}
+                    role="region"
                     aria-label="3D genome viewport"
-                    onPointerMoveCapture={event => { scenePointer.current = { x: event.clientX, y: event.clientY }; }}
+                    aria-describedby="viewer-keyboard-hint"
+                    aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+                    onPointerMoveCapture={event => { scenePointer.current = { x: event.clientX, y: event.clientY };viewerPointer.current=genomeControlOwnsInput(event)?null:{x:event.clientX,y:event.clientY,owner:viewerNavigationOwner}; }}
+                    onPointerLeave={()=>{viewerPointer.current=null;}}
                     onContextMenu={event => {if(!genomeControlOwnsInput(event))event.preventDefault();}}
                     onPointerDown={event => { if(genomeControlOwnsInput(event))return;if (event.button === 2) contextGesture.current = { x: event.clientX, y: event.clientY }; }}
                     onPointerUp={event => {
@@ -980,6 +993,7 @@ export default function App() {
                       }
                     }}
                   >
+                    <p id="viewer-keyboard-hint" className="viewer-keyboard-hint">{graphicsLost?'3D navigation is unavailable. Use the conventional sequence view or the 3D recovery control.':busy||navigationPreview?'Viewer navigation is paused while the current operation finishes.':sceneLevel==='genome'?'Viewer focused: ↑/↓ zoom. The genome atlas has no single horizontal genomic axis; open a chromosome for ←/→ navigation.':'Viewer focused: ←/→ pan in the on-screen genomic direction; ↑/↓ zoom. If the axis is edge-on, reset the view.'} <button type="button" disabled={graphicsLost||!!busy||!!navigationPreview} onClick={viewerNavigation.reset}>Reset navigation view</button></p>
                     <div className="scene-heading">
                       <span className="eyebrow" hidden={dockOpen && sceneLevel === "sequence" && shownView.span <= 3000}>
                         {sceneLevel === "genome" ? "GENOME OVERVIEW" : sceneLevel === "chromosome"
@@ -1013,6 +1027,8 @@ export default function App() {
                         }
                       >
                         <GenomeScene
+                          registerViewerProjection={viewerNavigation.registerProjection}
+                          viewerNavigationOwner={viewerNavigation.owner}
                           highlightStatusPortal={highlightStatusPortal}
                           onAnnotationDensityReport={annotationDensity.publish}
                           transcriptReportChannel={transcriptPresentation.channel}

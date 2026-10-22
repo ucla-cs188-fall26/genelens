@@ -228,7 +228,7 @@ export default function GenomeScene(props) {
       onCreated={onCanvasCreated}
     >
       <RenderLoadGovernor onTier={setRenderTier}/>
-      <ViewerProjection register={props.registerViewerProjection} owner={props.viewerNavigationOwner} view={props.view} strand={props.strand} level={level}/>
+      <ViewerProjection register={props.registerViewerProjection} owner={props.viewerNavigationOwner} view={props.view} strand={props.strand} level={level} state={props.state} chromosomes={props.chromosomes}/>
       <color attach="background" args={[props.view.theme==="light"?"#e8edf3":"#252a30"]}/>
       <StudioGrid light={props.view.theme==="light"}/>
       <ambientLight intensity={1.1} />

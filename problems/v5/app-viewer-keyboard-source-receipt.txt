@@ -1,0 +1,81 @@
+V5 APP VIEWER KEYBOARD INTEGRATION — 2026-10-22
+Base 81b6c7a; isolated feature/v5-app-viewer-keyboard on D.
+Existing NAV01–06 / AC20 / focused scene ownership; no new spec version.
+
+App calls the real adapter before the boot return. Opaque lifetime includes
+actor/session/auth/workspace/source/revision/strand/history/load. Invocation
+checks the actual synchronous auth/workspace/load/history and head-state refs;
+same-value source or actor ABA after a commit cannot reuse the old token. Actual
+R3F ViewerProjection supplies literal, cleanup-retired readers. Registration
+also carries center/span/LOD so an older Canvas commit cannot supply a mapping
+for a newer App view. Old cleanup cannot remove a later registration.
+
+Arrow keys belong only to the focused named viewer region. Native controls,
+modifiers, composition and modal/context ownership remain excluded. Existing
+runLocalPresentation pointer/composition/pending-layout barrier is read on key
+eligibility and checked again on actual application. The initiating primary
+canvas/background pointer can focus its own current enabled/nonmodal region
+while that pointer is active; keys still cannot navigate until actual release.
+No new gesture approximation or renderer context is created.
+
+Application uses actual existing pinchView / view-command guards, bounds,
+same-view no-op, replay-local and read-only local presentation policies.
+Existing view-event scheduling remains existing view-event scheduling; no
+science/DNA/selection call is introduced. Reset uses the actual existing menu
+head-on command, including its replay-local path, under the same current owner
+and gesture barrier. No private shadow navigation state is created.
+
+Anchor priority: current-owner pointer, actual camera ray intersecting the same
+genomic-X-facing plane used by sequence interaction, valid in current viewport
+and current source bounds; else existing exact intersecting selection helper;
+else center. Pointer entering a native control or leaving the viewer invalidates
+this separate keyboard pointer record without altering tooltip pointer state.
+No nearest event/point or screen-x interpolation is used. Pointer DOM rect is
+read only when a key needs its anchor, not every frame/render.
+
+Source-backed axes: sequence uses the actual localXAtCoordinate 22-unit mapping
+and real strand scale; whole chromosome uses ChromosomeOverview's actual full
+source 22-unit horizontal rod, current verified App chromosome metadata/custom
+origin, and correctly does NOT reverse that rod merely because sequence display
+strand is minus. Real camera projection controls screen-left/right direction.
+Genome atlas has multiple rods and no unique horizontal genomic axis: horizontal
+navigation explicitly reports that limitation and asks to open a chromosome.
+Up/down zoom retains existing bounded view behavior. This does not claim all
+LOD/directional navigation complete; no fabricated whole-atlas coordinate axis.
+
+Actual region has role/label/tabIndex/shortcuts and focus-visible outline.
+Bounded contextual hint appears for viewer focus and persists while its own
+reset control has focus; it is not persistent rest chrome. It explains paused /
+graphics-unavailable states and prevents the reset no-op in those states.
+Actual CSS bounds, overlap, 200% zoom, physical focus, screenreader/VoiceOver,
+Mac keyboard/trackpad/mouse and default minimal chrome remain native proof gaps.
+Conventional 2D keyboard parity is explicitly separate and still required.
+
+Proof scope: tests compile unique actual App hook/owner/region/hint/reset source,
+use actual React state and real createWorkspaceViewCommands, and mount the real
+R3F ViewerProjection with real THREE camera. Controlled native output is a host
+adapter, not full App rendering or real DOM dispatch. Real rendered view state,
+not just a setter spy, proves pan and replay/viewer paths. Existing hook/controller
+tests preserve literal retired reader/queue checks. Pure real-camera tests cover
+strand/camera direction, pointer roundtrip, chromosome source origin, invalid/
+outside/behind/edge-on mapping and explicit genome unavailability.
+
+Initial App fixture run had 2 setup errors (missing extracted activeStrand),
+not product counterexamples; fixed by extracting its actual declaration too.
+An additional native-control test initially had an impossible input.closest()
+stub returning null for itself; corrected host semantics, no product change.
+Earlier selected five-file run: 18 PASS / 0 FAIL / 0 skipped/cancelled, Node EXIT0,
+487.6307ms before the final paused-copy/focus-within refinement. The final App
+fixture also extracts actual viewer/readOnly declarations and uses a real viewer
+role receipt, not an invented readonly flag. Additional source ABA/old-registration
+and unavailable-reset controls pass. Expanded eight-file command (App, pointer,
+keyboard/controller/lifecycle, v5-viewer-navigation, workspace-view-commands,
+genomic-pinch) reports 50 PASS / 0 FAIL / 0 skipped/cancelled / Node EXIT0 /
+562.597ms. No fullsuite, build/server/browser/discovery or scientific/network
+execution was performed.
+
+App and GenomeScene source pins in existing fixtures are NOT silently updated.
+Root must review the exact source and authorize any precise adapter/pin changes.
+Frozen review blobs: App 965f799eb289e65774609851e7e66c48ead20a80,
+GenomeScene 9bec458cf85f982eca235df205b75f4e99a1fa1d.
+No test deadline, retry, scientific threshold, dataset or acceptance gate changes.

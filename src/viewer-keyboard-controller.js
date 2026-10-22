@@ -34,7 +34,10 @@ export function createViewerKeyboardController({element,readContext,applyView,on
     if(frame===null){const ticket=generation;frame=scheduleFrame(()=>{if(ticket===generation)flush();});}
   }
   function pointerdown(event){
-    if(event.button!==0||genomeControlOwnsInput(event)||!eligible(readContext()))return;
+    // A physical pointer is already active at window capture. It may focus its
+    // own viewer; only navigation, not focus, is blocked until gesture release.
+    const context=readContext();
+    if(event.button!==0||genomeControlOwnsInput(event)||!active||context?.enabled!==true||context.modal)return;
     if(event.target!==element&&event.target?.tagName!=='CANVAS')return;
     element.focus({preventScroll:true});
   }

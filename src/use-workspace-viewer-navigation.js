@@ -1,0 +1,38 @@
+import {useCallback,useInsertionEffect,useMemo,useRef} from 'react';
+import {localSelectionZoomAnchor} from '../shared/selection-state.js';
+import {useViewerKeyboard} from './use-viewer-keyboard.js';
+
+/** App-owned semantic adapter. One committed owner, real R3F reader, existing
+ * view commands; no document/science state or independent navigation store. */
+export function useWorkspaceViewerNavigation({owner,elementRef,pointerRef,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,runLocalPresentation,applyView,resetView,onUnavailable}){
+ const committed=useRef(null),projection=useRef(null);
+ useInsertionEffect(()=>{const current={owner,isCurrent,enabled,blocked,view,state,range,selected,chromosomes,level,runLocalPresentation,applyView,resetView,onUnavailable};committed.current=current;return()=>{if(committed.current===current)committed.current=null;};});
+ const owns=useCallback(()=>{try{return committed.current?.owner===owner&&committed.current.isCurrent()===true;}catch{return false;}},[owner]);
+ const registerProjection=useCallback((read,registeredOwner,readPointer,display)=>{
+  if(!owns()||registeredOwner!==owner||typeof read!=='function')return()=>{};
+  const record={owner,read,readPointer,display};projection.current=record;
+  return()=>{if(projection.current===record)projection.current=null;};
+ },[owner,owns]);
+ const currentProjection=useCallback(()=>{
+  const record=projection.current,current=committed.current;
+  return owns()&&record?.owner===owner&&record.display?.center===current.view.center&&record.display?.span===current.view.span&&record.display?.level===current.level?record:null;
+ },[owner,owns]);
+ const invoke=useCallback((callback)=>{if(!owns())return;const current=committed.current;if(!current.enabled||current.blocked)return;try{return current.runLocalPresentation(()=>{if(owns())return callback(current);});}catch{/* A real pointer/composition/layout gesture retains ownership. */}},[owns]);
+ const apply=useCallback(next=>invoke(current=>current.applyView(next)),[invoke]);
+ const unavailable=useCallback(reason=>{if(owns())committed.current.onUnavailable?.(reason);},[owns]);
+ const context=useMemo(()=>({owner,view:{center:view.center,span:view.span},
+  get enabled(){return owns()&&committed.current.enabled===true;},
+  get modal(){return !owns()||!!committed.current.blocked;},
+  get gestureActive(){if(!owns())return true;try{return committed.current.runLocalPresentation(()=>false);}catch{return true;}},
+  readProjection:()=>currentProjection()?.read(),
+  get bounds(){if(!owns())return undefined;const current=committed.current,project=current.state.genome==='custom',size=project?current.state.sequence.length:current.chromosomes.find(row=>row.name===current.state.chrom)?.size,start=project?current.state.start:0;return Number.isFinite(size)&&size>=0?{start,end:start+size}:undefined;},
+  get anchor(){if(!owns())return undefined;const current=committed.current,pointer=pointerRef.current,coordinate=pointer?.owner===owner?currentProjection()?.readPointer?.(pointer):null;
+   const minimum=current.state.genome==='custom'?current.state.start:0,maximum=current.state.genome==='custom'?current.state.start+current.state.sequence.length:current.chromosomes.find(row=>row.name===current.state.chrom)?.size;
+   if(Number.isFinite(coordinate)&&coordinate>=minimum&&Number.isFinite(maximum)&&coordinate<=maximum&&coordinate>=current.view.center-current.view.span/2&&coordinate<=current.view.center+current.view.span/2)return coordinate;
+   return localSelectionZoomAnchor(current.state,current.range,current.selected,current.view);
+  }
+ }),[owner,view.center,view.span,owns,currentProjection,pointerRef]);
+ useViewerKeyboard({elementRef,context,applyView:apply,onUnavailable:unavailable});
+ const reset=useCallback(()=>invoke(current=>current.resetView()),[invoke]);
+ return {owner,registerProjection,reset};
+}
