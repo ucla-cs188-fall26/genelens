@@ -5,11 +5,13 @@ import {transform} from 'esbuild';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {useSubmissionIdentity} from '../../src/use-submission-identity.js';
+import {activateWorkspaceFieldActor} from '../../src/workspace-field-owner.js';
 export const nodes=(node,predicate)=>!node||typeof node!=='object'?[]:[...(predicate(node)?[node]:[]),...(node.children||[]).flatMap(child=>nodes(child,predicate))];
 export const text=node=>typeof node==='string'||typeof node==='number'?String(node):!node||typeof node!=='object'?'':(node.children||[]).map(text).join(' ');
 let mountSerial=0;
 const require=createRequire(import.meta.url);
 export async function mountedProviderUI(file,props,services,run){
+ activateWorkspaceFieldActor(props.actorId||props.annotationUserId||'provider-fixture-actor');
  const url=new URL('../../src/'+file,import.meta.url);let source=await readFile(url,'utf8');
  const state={React,useState,useEffect,useLayoutEffect,useRef,useMemo,...services};
  state.field=(_id,_panel,key,initial)=>useState(services.initialFields&&Object.hasOwn(services.initialFields,key)?services.initialFields[key]:initial);
@@ -21,7 +23,7 @@ export async function mountedProviderUI(file,props,services,run){
   if(path==='react')return 'const {React,useState,useEffect,useLayoutEffect,useRef,useMemo}=globalThis.__providerUI;';
   if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
   if(path==='./api.js')return 'const {api,download}=globalThis.__providerUI;';
-  if(path==='./use-workspace-field.js')return `const useWorkspaceField=globalThis.__providerUI.field;import {useWorkspaceToolField,setWorkspaceToolFields} from ${JSON.stringify(new URL(path,url).href)};`;
+  if(path==='./use-workspace-field.js')return `const useWorkspaceField=globalThis.__providerUI.field;import {useWorkspaceToolField,useWorkspaceToolWriter} from ${JSON.stringify(new URL(path,url).href)};`;
   if(path==='../shared/analysis-run.js'&&services.restoreComputationManifest)return `import * as analysisRunActual from ${JSON.stringify(new URL(path,url).href)};const ${binding}={...analysisRunActual,restoreComputationManifest:globalThis.__providerUI.restoreComputationManifest};`;
   if(path==='./use-original-tool-run-status.js'&&services.useOriginalToolRunStatus)return `const ${binding}=globalThis.__providerUI;`;
   if(path==='./use-workspace-jobs.js')return 'const {useWorkspaceJobs,workspaceJobs}=globalThis.__providerUI;';
@@ -43,6 +45,6 @@ export async function mountedProviderUI(file,props,services,run){
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({all,find,render,state,props:()=>props,act});
  }finally{
   try{if(root)await act(async()=>root.unmount());}
-  finally{if(priorUI===undefined)delete globalThis.__providerUI;else globalThis.__providerUI=priorUI;if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+  finally{activateWorkspaceFieldActor(null);if(priorUI===undefined)delete globalThis.__providerUI;else globalThis.__providerUI=priorUI;if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
  }
 }

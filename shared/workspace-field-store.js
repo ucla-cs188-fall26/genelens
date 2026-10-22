@@ -3,16 +3,20 @@ const emptyStatus=Object.freeze({state:'ready',message:'Tool drafts are retained
 const weight=value=>{try{return new TextEncoder().encode(JSON.stringify(value)??'').length;}catch{return 262145;}};
 /** Bounds dormant recoverable entries; active subscribers and unsaved drafts are
  * protected exceptions. A late setter resolves the current entry by owner key. */
-export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,maxEntries=512,maxBytes=8_000_000,now=()=>Date.now()}={}){
+export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,maxEntries=512,maxBytes=8_000_000,now=()=>Date.now(),requireActor=false}={}){
   const fields=new Map(),statuses=new Map(),statusListeners=new Map();let pressure=false,serial=0;
-  const keyFor=(workspaceId,panel,field)=>JSON.stringify([workspaceId||'unscoped',panel,field]);
+  let actor=null,epoch=0;
+  const actorListeners=new Set();
+  const keyFor=(workspaceId,panel,field)=>JSON.stringify(requireActor?[actor,workspaceId||'unscoped',panel,field]:[workspaceId||'unscoped',panel,field]);
+  const current=entry=>!requireActor||(entry.actor===actor&&entry.epoch===epoch);
   function status(id){return statuses.get(id)||emptyStatus;}
   function refreshStatus(id){
-    const entries=[...fields.values()].filter(entry=>entry.workspaceId===id),error=entries.find(entry=>entry.storageError);
+    const entries=[...fields.values()].filter(entry=>entry.workspaceId===id&&current(entry)),error=entries.find(entry=>entry.storageError);
     // A queued notification may outlive eviction of its originating workspace.
     if(!entries.length&&!statusListeners.get(id)?.size){statuses.delete(id);return;}
-    const state=error?'memory-only':pressure?'memory-pressure':entries.some(entry=>entry.saved)?'saved':'ready';
+    const state=error?'memory-only':entries.some(entry=>entry.legacyQuarantined)?'legacy-quarantined':pressure?'memory-pressure':entries.some(entry=>entry.saved)?'saved':'ready';
     let message=error?'Tool draft is in memory only: '+error.storageError:state==='saved'?'Tool draft saved locally on this device (not shared with collaborators).':emptyStatus.message;
+    if(state==='legacy-quarantined')message='Unowned legacy tool drafts remain preserved on this device. They have not been assigned to this account; deliberate recovery is required.';
     if(pressure)message+=' Recovery cache exceeds its target because active work or unsaved drafts are protected. Export unsaved drafts before closing; this is not an absolute memory guarantee.';
     const previous=status(id);if(previous.state===state&&previous.message===message)return;
     // React subscriptions may detach and reattach synchronously during delivery.
@@ -31,24 +35,42 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
   }
   function acquire(workspaceId,panel,field,initial){
     const key=keyFor(workspaceId,panel,field);let entry=fields.get(key);
-    if(entry){entry.touched=++serial;return entry;}
-    entry={key,workspaceId,panel,field,group:JSON.stringify([workspaceId,panel]),value:typeof initial==='function'?initial():initial,listeners:new Set(),storageKey:'biolens:tool-draft:v1:'+key,persist:!panel.includes(':replay')&&(panel==='submissions'||persisted.has(field)||field.startsWith('ownership:')),touched:++serial,saved:false,storageError:null};
-    if(entry.persist)try{const text=storage().getItem(entry.storageKey);if(text){const saved=JSON.parse(text);if(saved.version===1&&typeof saved.value===typeof entry.value){entry.value=saved.value;entry.saved=true;}}}catch(error){entry.storageError=error.message;}
+    if(entry){
+      if(!current(entry)){entry={...entry,epoch,listeners:new Set()};fields.set(key,entry);refreshStatus(workspaceId);}
+      entry.touched=++serial;return entry;
+    }
+    entry={key,workspaceId,panel,field,actor,epoch,group:JSON.stringify([actor,workspaceId,panel]),value:typeof initial==='function'?initial():initial,listeners:new Set(),storageKey:`biolens:tool-draft:v${requireActor?2:1}:`+key,persist:(!requireActor||actor!==null)&&!panel.includes(':replay')&&(panel==='submissions'||persisted.has(field)||field.startsWith('ownership:')),touched:++serial,saved:false,storageError:null,legacyQuarantined:false};
+    if(entry.persist)try{
+      if(requireActor)entry.legacyQuarantined=storage().getItem('biolens:tool-draft:v1:'+JSON.stringify([workspaceId||'unscoped',panel,field]))!==null;
+      const text=storage().getItem(entry.storageKey);if(text){const saved=JSON.parse(text);if(saved.version===(requireActor?2:1)&&typeof saved.value===typeof entry.value){entry.value=saved.value;entry.saved=true;}}
+    }catch(error){entry.storageError=error.message;}
     entry.bytes=weight(entry.value);fields.set(key,entry);sweep(entry);
-    if(entry.storageError||pressure)queueMicrotask(()=>refreshStatus(workspaceId));
+    if(entry.legacyQuarantined)refreshStatus(workspaceId);
+    else if(entry.storageError||pressure)queueMicrotask(()=>refreshStatus(workspaceId));
     return entry;
   }
   function canonical(entry){return fields.get(entry.key)||acquire(entry.workspaceId,entry.panel,entry.field,entry.value);}
   function persist(entry){
     if(!entry.persist)return;
-    try{const text=JSON.stringify({version:1,value:entry.value,updatedAt:now()});if(text.length>262144)throw new Error('This draft exceeds the 256 KB local field limit. Export it before closing the browser.');storage().setItem(entry.storageKey,text);entry.storageError=null;entry.saved=true;}
+    try{const text=JSON.stringify({version:requireActor?2:1,value:entry.value,updatedAt:now()});if(text.length>262144)throw new Error('This draft exceeds the 256 KB local field limit. Export it before closing the browser.');storage().setItem(entry.storageKey,text);entry.storageError=null;entry.saved=true;}
     catch(error){entry.storageError=error.message;}
     refreshStatus(entry.workspaceId);
   }
   return {
-    acquire,value:entry=>canonical(entry).value,
-    set(entry,next){entry=canonical(entry);entry.value=typeof next==='function'?next(entry.value):next;entry.bytes=weight(entry.value);entry.touched=++serial;persist(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);},
-    subscribe(entry,listener){entry=canonical(entry);entry.listeners.add(listener);return()=>{entry.listeners.delete(listener);sweep();};},
+    activateActor(next){
+      if(!requireActor)throw new Error('Actor lifecycle requires an actor-scoped field store.');
+      if(next!==null&&(typeof next!=='string'||!next))throw new Error('A verified actor identity is required.');
+      if(actor===next)return;
+      actor=next;epoch++;
+      for(const entry of fields.values())entry.listeners.clear();
+      statuses.clear();statusListeners.clear();
+      for(const listener of [...actorListeners])listener();
+    },
+    actorVersion:()=>epoch,
+    subscribeActor(listener){actorListeners.add(listener);return()=>actorListeners.delete(listener);},
+    acquire,value:entry=>current(entry)?canonical(entry).value:undefined,
+    set(entry,next){if(!current(entry)||requireActor&&actor===null)return;entry=canonical(entry);entry.value=typeof next==='function'?next(entry.value):next;entry.bytes=weight(entry.value);entry.touched=++serial;persist(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);},
+    subscribe(entry,listener){if(!current(entry))return()=>{};entry=canonical(entry);entry.listeners.add(listener);return()=>{entry.listeners.delete(listener);sweep();};},
     status,
     subscribeStatus(id,listener){if(!statusListeners.has(id))statusListeners.set(id,new Set());const listeners=statusListeners.get(id);listeners.add(listener);return()=>{listeners.delete(listener);if(!listeners.size)statusListeners.delete(id);sweep();};},
     sweep,

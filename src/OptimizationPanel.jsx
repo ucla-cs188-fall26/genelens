@@ -23,7 +23,7 @@ import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import { api, download } from "./api.js";
 import { motifMatchesWorkspace, guidesMatchWorkspace } from "./annotation-provenance.js";
 import {createAnalysisRun,finishAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis,analysisResultSource} from '../shared/analysis-run.js';
-import { useWorkspaceField,useWorkspaceToolField,setWorkspaceToolFields } from './use-workspace-field.js';
+import { useWorkspaceField,useWorkspaceToolField,useWorkspaceToolWriter } from './use-workspace-field.js';
 import { useAnalysisBinding } from './use-analysis-binding.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import {useHistoryInspectionIntent,settleOriginalTerminalStatus} from './use-history-inspection-intent.js';
@@ -64,6 +64,7 @@ export default function OptimizationPanel({
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
   const panelScope=historicalPanelScope('optimization',readOnly,replayRevision,state.analyses);
+  const setWorkspaceToolFields=useWorkspaceToolWriter();
   const latestHistorical=readOnly?state.analyses?.findLast(record=>tools.some(tool=>tool[0]===record.kind)):null;
   const [kind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind',latestHistorical?.kind||'crispr');
   const field = (key, value) => useWorkspaceToolField(workspaceId,panelScope,kind,key,value);

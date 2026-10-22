@@ -1,23 +1,37 @@
 import {useCallback,useEffect,useSyncExternalStore} from 'react';
-import {createWorkspaceFieldStore} from '../shared/workspace-field-store.js';
+import {workspaceFieldStore as store} from './workspace-field-owner.js';
 import {acquireToolField,writeToolFields} from '../shared/tool-field-scope.js';
-const store=createWorkspaceFieldStore();
+function useFieldActor(){return useSyncExternalStore(store.subscribeActor,store.actorVersion,store.actorVersion);}
 export const workspaceFieldDiagnostics=()=>store.diagnostics();
 export const readWorkspaceToolDraftStatus=owner=>store.status(owner);
 export const readWorkspaceToolField=(owner,panel,field,initial)=>store.value(store.acquire(owner,panel,field,initial));
 export function useWorkspaceField(workspaceId,panel,field,initial){
+  useFieldActor();
   const entry=store.acquire(workspaceId,panel,field,initial);
   const value=useSyncExternalStore(useCallback(listener=>store.subscribe(entry,listener),[entry]),useCallback(()=>store.value(entry),[entry]));
   const set=useCallback(next=>store.set(entry,next),[entry]);
   return [value,set];
 }
 export function useToolDraftStatus(workspaceId){
-  return useSyncExternalStore(useCallback(listener=>store.subscribeStatus(workspaceId,listener),[workspaceId]),useCallback(()=>store.status(workspaceId),[workspaceId]));
+  const actorVersion=useFieldActor();
+  return useSyncExternalStore(useCallback(listener=>store.subscribeStatus(workspaceId,listener),[workspaceId,actorVersion]),useCallback(()=>store.status(workspaceId),[workspaceId,actorVersion]));
 }
 export function useWorkspaceToolField(workspaceId,panel,kind,field,initial){
+  useFieldActor();
   const {entry,migration}=acquireToolField(store,workspaceId,panel,kind,field,initial);
   const value=useSyncExternalStore(useCallback(listener=>store.subscribe(entry,listener),[entry]),useCallback(()=>store.value(entry),[entry]));
   useEffect(()=>{for(const item of [migration,entry])if(item.persist&&!item.saved&&!item.storageError)store.set(item,store.value(item));},[migration,entry]);
   return [value,useCallback(next=>store.set(entry,next),[entry])];
 }
-export function setWorkspaceToolFields(workspaceId,panel,kind,patch){writeToolFields(store,workspaceId,panel,kind,patch);}
+export function useWorkspaceToolWriter(){
+  const actorVersion=useFieldActor();
+  return useCallback((workspaceId,panel,kind,patch)=>{
+    setWorkspaceToolFields(workspaceId,panel,kind,patch,actorVersion);
+  },[actorVersion]);
+}
+// Imperative callers must supply an epoch captured by their owning interaction.
+// Omitting the authority never borrows whichever account is currently active.
+export function setWorkspaceToolFields(workspaceId,panel,kind,patch,actorVersion){
+  if(!Number.isInteger(actorVersion)||store.actorVersion()!==actorVersion)return;
+  writeToolFields(store,workspaceId,panel,kind,patch);
+}

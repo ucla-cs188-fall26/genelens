@@ -1,0 +1,32 @@
+V5 OWNER01 actor-scoped tool drafts: isolated verification checkpoint
+2026-10-22; base 42c803c; feature/v5-actor-tool-drafts.
+
+Scope: the application field-store singleton explicitly requires a verified actor.
+Version-2 local keys include actor/workspace/panel/field. Account transitions
+retire reads, subscriptions and captured setters/writers, including actor ABA.
+Actual React hooks subscribe to actor activation and rebind without remounting.
+Existing generic store compatibility is not used by the application singleton.
+Optimization/Research imperative inspection writers now capture the actor epoch.
+Legacy version-1 bytes remain untouched and are not adopted by any account.
+Quarantine status exposes no legacy private payload.
+
+Regression-first baseline: four new actor-store tests, 0 PASS / 4 FAIL,
+117.7714 ms, Node exit 1. First three failures were missing lifecycle capability;
+fourth directly observed unverified persistence (one entry instead of zero).
+Additional peer finding: actual mounted A->B->A restored saved value but returned
+status ready. New saved-status assertion failed 0 PASS / 1 FAIL, 166.2196 ms.
+Minimal successor refreshes current status when reacquiring a retired actor entry.
+
+Final focused execution: 11 files, 58 PASS / 0 FAIL, 871.769 ms, Node exit 0:
+workspace-field-actor; workspace-field-actor-mounted; workspace-field-store;
+workspace-field-notifications; tool-field-scope; tool-run-empty-state-mounted;
+live-tool-permissions; workspace-auth-transition-factory; auth-app-handlers;
+rename-modal-session-handler; saved-workspace-request (all tests/*.test.js).
+Existing source-extraction/permission/provider adapters bind the actual new
+lifecycle or writer hook; original assertions remain intact. Earlier adapter
+failures were retained in the author tool transcript, not production claims.
+
+No full suite, build, browser, live provider, scientific computation or native
+Mac validation was performed by this author. No App.jsx change was made.
+OPEN: an accessible deliberate legacy-byte recovery/export UI is not provided
+by this checkpoint. Quarantine preservation/status alone does not close OWNER01.

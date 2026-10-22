@@ -15,7 +15,7 @@ import { api, download } from "./api.js";
 import {createAnalysisRun,finishAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis} from '../shared/analysis-run.js';
 import {nanoporeSceneWindow,suppliedResearchAnchor} from '../shared/research-output.js';
 import {researchSolverWarning} from '../shared/research-solver-warning.js';
-import { useWorkspaceField,useWorkspaceToolField,setWorkspaceToolFields } from './use-workspace-field.js';
+import { useWorkspaceField,useWorkspaceToolField,useWorkspaceToolWriter } from './use-workspace-field.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import {useHistoryInspectionIntent,settleOriginalTerminalStatus} from './use-history-inspection-intent.js';
 import {useWorkspaceJobs,workspaceJobs} from './use-workspace-jobs.js';
@@ -81,6 +81,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
   const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
   const [authorization, setAuthorization] = useState({trigger:'user'});
   const panelScope=historicalPanelScope('research',readOnly,replayRevision,state.researchRuns);
+  const setWorkspaceToolFields=useWorkspaceToolWriter();
   const latestHistorical=readOnly?state.researchRuns?.findLast(record=>researchProjects.some(project=>project[0]===record.kind)):null;
   const [kind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind',latestHistorical?.kind||'rare');
   const field = (key, value) => useWorkspaceToolField(workspaceId,panelScope,kind,key,value);

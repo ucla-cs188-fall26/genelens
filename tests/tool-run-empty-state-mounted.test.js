@@ -4,6 +4,7 @@ import {mountedProviderUI,text} from './helpers/provider-ui-mounted.js';
 import {initialState,applyAction} from '../shared/model.js';
 import {createAnalysisRun,finishAnalysisRun} from '../shared/analysis-run.js';
 import {setWorkspaceToolFields} from '../src/use-workspace-field.js';
+import {activateWorkspaceFieldActor,workspaceFieldStore} from '../src/workspace-field-owner.js';
 
 let serial=0;
 for(const action of ['optimization','research'])test(`actual ${action} empty-state guidance follows retained original lifecycle without opening payload or reading live history`,async()=>{
@@ -14,7 +15,8 @@ for(const action of ['optimization','research'])test(`actual ${action} empty-sta
   const original=await createAnalysisRun({module:kind,input,state:action==='optimization'?state:null,scope:action==='optimization'?'sequence':'scenario',workspaceId});
   const manifest=scenario==='first-run'?null:finishAnalysisRun(original,status,{...(scenario==='completed-known'?{output:{status:'completed',marker:'retained-but-not-open'}}:{}),...(scenario==='completed-null'?{output:null}:{}),...(['failed','cancelled'].includes(scenario)?{error:'Original retained '+scenario}:{} )});
   const result=scenario==='open-result'?{status:'completed',metrics:{},marker:'already-open'}:null;
-  setWorkspaceToolFields(workspaceId,panel,kind,{input:JSON.stringify(input),result,resultInput:input,runManifest:manifest,busy:scenario==='busy',inspecting:true});
+  activateWorkspaceFieldActor('actor');
+  setWorkspaceToolFields(workspaceId,panel,kind,{input:JSON.stringify(input),result,resultInput:input,runManifest:manifest,busy:scenario==='busy',inspecting:true},workspaceFieldStore.actorVersion());
   // Canonical model actions explicitly admit absent/null legacy output. Replay
   // derives the same accepted record rather than inventing a result to render.
   const legacyOutput=scenario.endsWith('object')?{metrics:{observed:1}}:null;
