@@ -1,0 +1,34 @@
+Pilot synthetic fixtures / corrected browse readiness --22October2026 PDT
+
+Root+independentpeer read all3author9d883750 fixturefiles. Deterministicpure
+stdout-only4FASTA/GFFtext/SHA bundle, customPILOT_A/B/independentCDS+protein/
+phases/startedit answerkey. Actualfocused4PASS309.9669ms sameHEADbeforeafter/
+freshD/restored/nooverlap. Log audits/pilot-fixture-focused-
+8b559d63b37d4b99ad100d834c11bf9f/test.log. Integratedad773b9.
+No installedworkspaces/measurement/reference/run/interruption/native/human
+evidence supplied. Originalparticipant/measurement gates unchanged.
+
+AtlasTESTONLYa48171cd→rootb893e38 anddetail4d4b69ba→root88061f3
+fullsource independentlyreviewed: supportedcustomSIMULATEDload + separate
+serverbrowse targethg38/chr1; originalworkingDNA/source/revision unchanged.
+DetailaccountsallcontrolledSIMULATED /api/region reads with actualreferenceTile
+bounds/tracksfalse,true andboundedcapture. Helixintent correctlyomitscenter
+for emptyreferencecontextsequence. No UCSSloadimpersonation or guardweakening.
+Originalretry/camera/sibling/state/events/scienceoracles retained. Unrun native.
+
+Original fullunit37949 TERMINAL0 exact
+88061f3ba5f1a47e8fd2f476896f1180a8d53656 sameHEADbeforeafter:
+2774PASS/0FAIL/0skip/cancel/todo,61598.4056ms. Default node --test tests/*.test.js,
+diagnosticdisabled/explicitrootPython/freshD TEMP/TMP restored/nooverlap,
+no filters/retries/deadlinechanges. Evidence audits/
+pilot-browse-integrated-units-581c6ba472dc46d088af780a887df057/.
+Sameexactbuild EXIT0/18.00s/freshD/restored/sameHEADbeforeafter, audits/
+browse-recovery6-build-085b75e0750d48a1972c13a1c5247351/build.log.
+Assets index-DKQy2l3L.js/GenomeScene-CV1gMq3D.js/import-worker-CXw7Ua1J.js.
+All audits under D:/BioLens-Verification-Archive/.
+
+OriginalPrepareOnly77853 nowLIVE for newcaptureaf3-atlas-detail6-88061f3-v1,
+samehistoricalprofileaf3-atlas-detail6-v1 expected725/187 selected6wholefiles.
+Log audits/browse-recovery6-prepare-727da3fa728f48acb0c7b89ec887e853/.
+Earlier907f capture2PASS4earlysetupFAIL retained; no newerbrowserpass claimed.
+Fullsuitebrowser/strictlatency/science/liveprovider/human/device gates open.
