@@ -15,6 +15,7 @@ visit(parse(source,{sourceType:'module',plugins:['jsx']}));
 const declaration=name=>{const matches=nodes.filter(node=>node.type==='VariableDeclaration'&&node.declarations.some(item=>item.id.name===name));assert.equal(matches.length,1);return matches[0];};
 const start=declaration('commandGeneration').start,end=declaration('boundMenuCommands').end;assert.ok(start>0&&end>start);
 const body=['scientificDestinationEpoch','scientificTaskOwner','shownPanel','toolOpen'].map(name=>{const node=declaration(name);return source.slice(node.start,node.end);}).join('\n')+'\n'+source.slice(start,end),ids=['models.pretrained','models.train','models.generate','protein.existing','protein.similarity','protein.predict'];
+const menuObject=declaration('menuCallbacks').declarations[0].init,sceneCallbacks=Object.fromEntries(['onSceneControls','onWorkspaceStatus'].map(key=>{const property=menuObject.properties.find(item=>item.key?.name===key);assert.ok(property,key);return [key,source.slice(property.value.start,property.value.end)];}));
 const drawer=nodes.find(node=>node.type==='JSXOpeningElement'&&node.name.name==='ScientificToolDrawer'),closeNode=drawer.attributes.find(item=>item.name?.name==='onClose').value.expression,closeSource=source.slice(closeNode.start,closeNode.end);
 const settingsDialog=nodes.find(node=>node.type==='JSXOpeningElement'&&node.name.name==='LayoutArrangementDialog'),settingsCloseNode=settingsDialog.attributes.find(item=>item.name?.name==='onClose').value.expression,settingsCloseSource=source.slice(settingsCloseNode.start,settingsCloseNode.end);
 async function mounted(run,{historical=false,savedPanel='explore'}={}){
@@ -23,6 +24,7 @@ async function mounted(run,{historical=false,savedPanel='explore'}={}){
  Object.assign(environment,{useMemo,createSettingsSourceGuard,declaredSourceVersion,workspaceSettingsDestinations,setAutomationOpen:value=>calls.push(['automatic',value]),panel:'explore',state:{view:{panel:savedPanel}},layout:'studio',dockOpen:false,propertiesOpen:false,menuOpen:false,activeStrand:'+',shownView:{theme:'dark',reducedMotion:false},automationOpen:false,action:async(...args)=>calls.push(['action',...args])});
  environment.work={...environment.work,state:{genome:'custom',chrom:'SIMULATED',start:0,sequence:'ACGT',reference:'ACGT',sourceVersion:'SIMULATED-v1'},events:[],revision:0};environment.workRef.current=environment.work;environment.state={...environment.work.state,view:{panel:savedPanel}};
  for(const [setter,key,label]of [['setModal','modal','modal'],['setMenuOpen','menuOpen','menu'],['setAutomationOpen','automationOpen','automatic']])environment[setter]=value=>{environment[key]=value;calls.push([label,value]);};
+ for(const [name,body]of Object.entries(sceneCallbacks))environment.menuCallbacks[name]=Function('environment',`with(environment){return (${body});}`)(environment);
  const Component=Function('environment',`return function View(){with(environment){${body};useLayoutEffect(()=>capture({commands:workspaceCommands,request:scientificDestinationRequest,settingsRequest:settingsDestinationRequest,retire:retireScientificDestination,shownPanel,toolOpen,close:${closeSource},closeSettings:${settingsCloseSource}}));return null;}};`)(environment);
  const canvas={width:20,height:20},root=createRoot(canvas),render=async()=>act(async()=>root.render(React.createElement(Component)));
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();await run({get current(){return current;},environment,calls,render,unmount:async()=>act(async()=>root.unmount())});}
@@ -65,15 +67,15 @@ test('actual settings handlers open their existing surfaces without changing his
  for(const {id,panel}of workspaceSettingsDestinations){
   f.calls.length=0;await act(async()=>{assert.equal(f.current.commands.invoke(id).executed,true);});
   const request=f.current.settingsRequest;assert.equal(request.id,id);assert.equal(request.isCurrent(),true);if(old)assert.equal(old.isCurrent(),false);old=request;
-  const destination=panel==='automatic'?['automatic',true]:panel==='collection'?['menu',true]:['modal','layout-arrangement'];
+  const destination=panel==='automatic'?['automatic',true]:panel==='collection'?['menu',true]:['modal',panel];
   assert.ok(f.calls.some(call=>JSON.stringify(call)===JSON.stringify(destination)));assert.equal(f.calls.some(call=>['action','panel'].includes(call[0])),false);assert.equal(f.environment.historyIndex,3);
  }
  await act(async()=>f.current.commands.invoke('view.dock'));assert.equal(old.isCurrent(),false);assert.equal(f.current.settingsRequest,null);
 },{historical:true}));
 
 test('settings providers wrap actual surfaces with their real visibility and shared owner',()=>{
- const providers=nodes.filter(node=>node.type==='JSXElement'&&node.openingElement.name.name==='SettingsDestinationProvider');assert.equal(providers.length,3);
- for(const [panel,child,open]of [['automatic','section','automationOpen'],['collection','WorkspaceCollectionSidebar','menuOpen'],['layout-arrangement','LayoutArrangementDialog',true]]){
+ const providers=nodes.filter(node=>node.type==='JSXElement'&&node.openingElement.name.name==='SettingsDestinationProvider');assert.equal(providers.length,5);
+ for(const [panel,child,open]of [['automatic','section','automationOpen'],['collection','WorkspaceCollectionSidebar','menuOpen'],['layout-arrangement','LayoutArrangementDialog',true],['scene-controls','SceneControlsDialog',true],['workspace-status','WorkspaceStatusDialog',true]]){
   const provider=providers.find(node=>node.openingElement.attributes.some(item=>item.name?.name==='panel'&&item.value.value===panel));assert.ok(provider,panel);
   const attr=name=>provider.openingElement.attributes.find(item=>item.name?.name===name).value.expression;
   assert.equal(attr('owner').name,'settingsSourceOwner');assert.equal(attr('request').name,'settingsDestinationRequest');assert.equal(open===true?attr('open').value:attr('open').name,open);
@@ -95,3 +97,12 @@ test('actual pending settings focus retires on remote source edit but not harmle
  const changed={...viewReceipt,state:{...original.state,sequence:'AGGT'},revision:2,events:[...viewReceipt.events,{id:'edit-2',type:'edit'}]};f.environment.workRef.current=changed;assert.equal(request.isCurrent(),false,'remote DNA source changed before any render: late focus must already reject');
  f.environment.work=changed;f.environment.state={...changed.state,view:original.state.view};await f.render();f.environment.work=original;f.environment.workRef.current=original;f.environment.state={...original.state,view:{panel:'explore'}};await f.render();assert.equal(request.isCurrent(),false,'source ABA cannot revive pending intent');assert.equal(f.calls.some(call=>call[0]==='action'),false);
 }));
+test('actual scene/status menu callbacks open their shared modal routes without leaving replay or running science',()=>mounted(async f=>{
+ for(const [id,modal]of [['view.scene-controls','scene-controls'],['workspace.status','workspace-status']]){f.calls.length=0;await act(async()=>{assert.equal(f.current.commands.invoke(id).executed,true);});assert.ok(f.calls.some(call=>call[0]==='modal'&&call[1]===modal));assert.equal(f.calls.some(call=>['action','panel'].includes(call[0])),false);assert.equal(f.environment.historyIndex,3);}
+ for(const id of ['settings.navigation.scale.gene','settings.status.retry']){await act(async()=>f.current.commands.invoke(id));const request=f.current.settingsRequest;assert.equal(request.isCurrent(),true);f.environment.modal=null;await f.render();assert.equal(request.isCurrent(),false);assert.equal(f.current.settingsRequest,null);}
+},{historical:true}));
+test('actual App status dialog and original footer share the same live store/callback props, not a new save authority',()=>{
+ const footer=nodes.find(node=>node.type==='JSXOpeningElement'&&node.name.name==='WorkspaceStatusbar'),dialog=nodes.find(node=>node.type==='JSXOpeningElement'&&node.name.name==='WorkspaceStatusDialog');assert.ok(footer);assert.ok(dialog);assert.equal(footer.attributes.find(item=>item.type==='JSXSpreadAttribute').argument.name,'workspaceStatusProps');assert.equal(dialog.attributes.find(item=>item.name?.name==='statusProps').value.expression.name,'workspaceStatusProps');
+ const props=declaration('workspaceStatusProps').declarations[0].init;assert.equal(props.properties.find(item=>item.key?.name==='actionStatus').value.name,'actionStatus');assert.equal(props.properties.find(item=>item.key?.name==='draftPending').value.name,'draftPending');assert.equal(props.properties.find(item=>item.key?.name==='busy').value.name,'busy');
+ for(const name of ['SceneControlsDialog','WorkspaceStatusDialog']){const element=nodes.find(node=>node.type==='JSXOpeningElement'&&node.name.name===name),close=element.attributes.find(item=>item.name?.name==='onClose').value.expression;assert.equal(close.body.body[0].expression.callee.name,'retireSettingsDestination');assert.equal(close.body.body[1].expression.callee.name,'setModal');}
+});

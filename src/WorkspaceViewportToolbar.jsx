@@ -9,13 +9,13 @@ export default function WorkspaceViewportToolbar({shelfOrder,shelfDensity,busy,m
     <StudioToolShelf order={shelfOrder} density={shelfDensity} busy={busy} mode={mode} onMode={onMode}
       onDock={onDock} dockOpen={dockOpen} onLayers={onLayers} onProperties={onProperties} propertiesOpen={propertiesOpen} onHistory={onHistory} onFrame={onFrame}/>
     <div className={'viewer-toolbar'+(metadataStatus&&metadataStatus!=='ready'?' has-metadata-status':'')}>
-      <SettingsUnavailableTargets ids={['settings.navigation.metadata.retry','settings.navigation.metadata.details']} available={!!metadataStatus&&metadataStatus!=='ready'} reason="Metadata controls appear while chromosome metadata is pending or failed. No metadata read was started by arrival."/>
       {metadataStatus&&metadataStatus!=='ready'&&<div className="chromosome-metadata-status" role="status" aria-label="Chromosome metadata">
         <span className="chromosome-metadata-badge" aria-hidden="true">{metadataAssembly}: {metadataStatus==='pending'?(metadataKnownSizes?'refreshing sizes':'loading sizes'):(metadataKnownSizes?'refresh failed':'sizes unavailable')}</span>
         <span className="chromosome-metadata-full-message">{metadataMessage}</span>
         <SettingsControl id="settings.navigation.metadata.retry" unavailableReason="Chromosome metadata is already being read; wait for that request to settle."><button type="button" disabled={metadataStatus==='pending'} onClick={onRetryMetadata}>Retry chromosome metadata</button></SettingsControl>
         <SettingsControl id="settings.navigation.metadata.details"><button type="button" onClick={onMetadataDetails}>Metadata details</button></SettingsControl>
       </div>}
+      <SettingsUnavailableTargets ids={['settings.navigation.metadata.retry','settings.navigation.metadata.details']} available={!!metadataStatus&&metadataStatus!=='ready'} reason="Metadata controls appear while chromosome metadata is pending or failed. No metadata read was started by arrival."/>
       <div className="viewer-tabs">
         <span className="active"><Dna size={16}/>3D genome workspace</span>
         <span className="viewport-interaction-mode">{sceneToolLabel(mode)}</span>
