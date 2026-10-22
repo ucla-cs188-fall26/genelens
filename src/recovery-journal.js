@@ -15,6 +15,14 @@ export function enqueue(request,{reuseOriginalRequest=false}={}){
   storage().setItem(PREFIX+entry.key,JSON.stringify(entry));return entry;
 }
 export function remove(identity){storage().removeItem(PREFIX+journalKey(identity));}
+export function admitDirectRequest(request){
+  if(request.type==='undo'||request.type==='redo')return {status:'waiting-intent',reason:'Undo requires its explicit retained-intent dispatcher.'};
+  const reservation=list({workspaceId:request.workspaceId,userId:request.userId}).find(entry=>entry.request.type==='undo'||entry.request.type==='redo');
+  if(!reservation)return {status:'ready'};
+  const intent=reservation.request.payload;
+  if(request.type==='edit'&&intent.targetOperationIds.includes(request.id)&&(request.payload.transactionId??null)===(intent.transactionId??null))return {status:'ready'};
+  return {status:'waiting-intent',reason:'Input is retained behind the earlier undo request until its original target is reconciled.'};
+}
 export function archive(identity) {
   const key = journalKey(identity), raw = storage().getItem(PREFIX + key);
   if (raw === null) return;
