@@ -7,6 +7,29 @@ test('retrying and cancelled evidence never read as biological absence',()=>{
  assert.match(evidenceCoverageLabel({status:'retrying',features:[]}),/Retrying/);
  assert.match(evidenceCoverageLabel({status:'cancelled',features:[]}),/cancelled/);
 });
+
+test('explicit zero-row partial viewport remains incomplete, not a failed or empty query',()=>{
+ const page={status:'partial',sourceVersion:'v1',features:[],completeness:{complete:false},retrievals:[{start:0,end:10}]};
+ const before=structuredClone(page);
+ const result=mergeEvidenceTiles({id:'x'},[{start:0,end:10}],[page],{start:0,end:10});
+ assert.equal(result.status,'partial');assert.deepEqual(result.features,[]);
+ assert.equal(result.completeness.complete,false);assert.equal(result.completeness.countsAreLowerBounds,true);
+ assert.equal(result.viewportCoverage.partial,true);assert.equal(result.error,null);
+ assert.match(evidenceCoverageLabel(result),/Partial coverage/);
+ assert.deepEqual(page,before);
+});
+
+test('zero-row partial preserves ordinary retry, loading, failure, empty and margin distinctions',()=>{
+ const tiles=[{start:0,end:10},{start:10,end:20}],view={start:0,end:10};
+ const page=status=>({status,sourceVersion:'v1',features:[],...(status==='partial'?{completeness:{complete:false}}:{})});
+ for(const [status,expected] of [['complete','empty'],['empty','empty'],['loading','loading'],['retrying','retrying'],['failed','failed'],['unsupported','unavailable']]){
+  assert.equal(mergeEvidenceTiles({id:'x'},tiles,[page(status),page('partial')],view).status,expected);
+ }
+ const mixed=mergeEvidenceTiles({id:'x'},tiles,[page('partial'),page('failed')],{start:0,end:20});
+ assert.equal(mixed.status,'partial');assert.equal(mixed.completeness.complete,false);
+ const conflict=mergeEvidenceTiles({id:'x'},tiles,[page('partial'),{...page('complete'),sourceVersion:'v2'}],{start:0,end:20});
+ assert.equal(conflict.versionStatus,'conflicting');assert.equal(conflict.completeness.complete,false);assert.equal(conflict.completeness.countsAreLowerBounds,false);
+});
 test('wide evidence covers entire chromosome viewport with bounded stable tiles',()=>{
  for(const span of [72,5000,1000000,250000000]){
   const tiles=evidenceTiles(span/2,span,250000000);
