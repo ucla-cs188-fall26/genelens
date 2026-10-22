@@ -28,7 +28,13 @@ export function featureWorkingRange(feature,{workspaceId,state,sourceTracks=stat
  }
  if(feature.domain==='reference'&&feature.kind==='Reference interval')return null;
  if(feature.sourceRecordKey!==undefined)return transcriptPartWorkingRange(feature,state);
- const track=(sourceTracks||[]).find(track=>track.id===feature.track);
+ // Imported display tracks can already contain split projected fragments.
+ // Reconstruct only from the saved source, never feed those fragments back
+ // through projection as if their display IDs were original source IDs.
+ const savedTracks=(state.tracks||[]).filter(track=>track.id===feature.track);
+ if(savedTracks.length>1&&savedTracks.some(isImportedTrack))return null;
+ const savedImport=savedTracks.length===1&&isImportedTrack(savedTracks[0])?savedTracks[0]:null;
+ const track=savedImport||(sourceTracks||[]).find(track=>track.id===feature.track);
  if(!track&&feature.sourceVersion!=null&&feature.sourceVersion!==declaredSourceVersion(state))return null;
  if(track&&feature.sourceVersion!=null&&feature.sourceVersion!==declaredSourceVersion(track))return null;
  // Broad custom gene presenters assign fragment IDs and add the working

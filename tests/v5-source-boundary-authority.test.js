@@ -64,6 +64,9 @@ test('materialized split imported intervals retain saved canonical authority rat
   const record={...fragment,track:track.id},expected=index===0?{start:1,end:3}:{start:5,end:7};
   assert.deepEqual(featureWorkingRange(record,{workspaceId:'work',state}),expected,'original raw canonical path must provide a positive control');
   assert.deepEqual(featureWorkingRange(record,{workspaceId:'work',state,sourceTracks:materialized}),expected,'materialized tracks must not become source input again');
+  assert.equal(featureWorkingRange({...record,sourceVersion:'stale'},{workspaceId:'work',state,sourceTracks:materialized}),null);
+  assert.equal(featureWorkingRange({...record,anchor:{...record.anchor,start0:100}},{workspaceId:'work',state,sourceTracks:materialized}),null);
+  assert.equal(featureWorkingRange(record,{workspaceId:'work',state:{...state,tracks:[track,{...track}]},sourceTracks:materialized}),null,'duplicate saved source cannot provide unique import authority');
  }
  assert.deepEqual({state,materialized},before);
 });

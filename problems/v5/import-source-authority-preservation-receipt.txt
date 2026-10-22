@@ -1,0 +1,21 @@
+Successor to frozen12fb595, saved import versus materialized display authority
+TESTONLY1540e0b: actual normalized imported interval[101,105), insertion at
+local3 creates two real materialized fragments. Raw saved canonical path
+positively resolves firstfragment{start:1,end:3}; passing materialized tracks
+instead givesnull. Actual baseline0PASS1FAIL95.3142ms.
+
+Fix prefers the uniquely saved imported track when present and reconstructs
+its canonical display map once. Non-imported fetched tracks continue using
+materialized sourceTracks. Duplicate saved import identity fails closed.
+No interval sourceownership or mapping restrictions relaxed. Both fragments
+now match exact raw-path ranges; stale version, altered source anchor and
+duplicate saved import controls reject. Original sources/display immutable.
+
+Initial parallel seven-file check33PASS3bootstrapFAIL (Windows spawn UNKNOWN;
+three files never executed). Retained; no product failure inferred. Serial
+focused run subsequently67PASS0FAIL757.8772ms exit0:
+node --test --test-concurrency=1 tests/v5-canonical-source-boundary.test.js
+ tests/v5-source-boundary-authority.test.js tests/feature-working-range.test.js
+ tests/import-source-context.test.js tests/feature-context.test.js
+ tests/evidence-record-focus-commands.test.js tests/coordinate-model.test.js
+No App/native/full suite/latency claims; earlier frozen checkpoints unchanged.
