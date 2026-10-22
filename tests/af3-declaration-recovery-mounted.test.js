@@ -53,3 +53,18 @@ test('retired workspace declaration completion cannot replace the current owner 
  await f.settle(0,{configured:true,submissionReady:false,capabilityStatus:'unverified'});assert.equal(f.readiness(),current);assert.match(current,/No backend configured/);
  assert.equal(f.calls.filter(c=>c.body!==undefined).length,0);
 }));
+test('retry is single-use and retired owner/ABA callbacks cannot initiate reads',()=>mounted(async f=>{
+ await f.settle(0,new Error('temporary'),true);const retry=f.button('Retry backend declaration');assert.ok(retry);
+ await act(async()=>{retry.props.onClick();retry.props.onClick();});assert.equal(f.requests.length,2,'one explicit retry, no overlapping request');
+ const original=f.props().work;await f.render({work:{...original,id:original.id+'-other'}});assert.equal(f.requests.length,3);
+ await f.settle(2,{configured:false});await f.render({work:original});assert.equal(f.requests.length,4);
+ await act(async()=>retry.props.onClick());assert.equal(f.requests.length,4,'ABA does not revive a retired handler');
+ await f.settle(1,{configured:true,submissionReady:false});assert.match(f.readiness(),/Checking backend declaration/,'old retry result cannot publish into pending current owner');
+ await f.settle(3,{configured:false});assert.match(f.readiness(),/No backend configured/);assert.equal(f.calls.filter(c=>c.body!==undefined).length,0);
+}));
+test('entering historical replay retires pending declaration and offers no retry or submission',()=>mounted(async f=>{
+ await f.render({readOnly:true,replaySnapshot:{key:'historic',revision:0,at:0}});
+ await f.settle(0,new Error('late live failure'),true);
+ assert.match(f.readiness(),/not retrieved in historical replay/);assert.equal(f.errors.length,0);assert.equal(f.button('Retry backend declaration'),undefined);
+ assert.equal(f.requests.length,1);assert.equal(f.button('Submit AlphaFold3 job').props.disabled,true);assert.equal(f.calls.filter(c=>c.body!==undefined).length,0);
+}));

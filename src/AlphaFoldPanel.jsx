@@ -24,12 +24,23 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   const replayKey=readOnly?replaySnapshot?.key||'unavailable':'live';
   const field = (key, value) => useWorkspaceField(work.id, 'alphafold'+(readOnly?`:replay:${replayKey}`:''), key, value);
   const [accession, setAccession] = field('accession', ""), [records, setRecords] = field('records', null),
-    [config, setConfig] = useState(null),
+    [declarationRead, setDeclarationRead] = useState(null),
     [name, setName] = field('name', work.state.name), [type, setType] = field('type', "dna"),
     [sequence, setSequence] = field('sequence', work.state.sequence), [partners, setPartners] = field('partners', "[]"),
     [seed, setSeed] = field('seed', 1), [consent, setConsent] = useState(false), [busy, setBusy] = field('busy', false),
     [protein, setProtein] = field('protein', ""), [email, setEmail] = field('email', ""), [searchConsent, setSearchConsent] = useState(false);
   const [sequenceLinked, setSequenceLinked] = field('sequenceLinked', true);
+  const declarationOwner=useMemo(()=>({}),[work.id,readOnly,replayKey]);
+  const declarationRequest=useRef(null),[declarationRetry,setDeclarationRetry]=useState(0);
+  const currentDeclaration=declarationRead?.owner===declarationOwner?declarationRead:null;
+  const config=!readOnly&&currentDeclaration?.status==='ready'?currentDeclaration.value:null;
+  function retryDeclaration(){
+    const request=declarationRequest.current;
+    if(readOnly||request?.owner!==declarationOwner||request.status!=='failed')return;
+    request.status='retired';
+    setDeclarationRead({owner:declarationOwner,status:'pending'});
+    setDeclarationRetry(value=>value+1);
+  }
   const importSequence=useScopedFileImport({scope:JSON.stringify([work.id,replayKey]),readOnly,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>raw,onImport:raw=>{setSequenceLinked(false);setSequence(raw);},onError});
   const [accessionLinked,setAccessionLinked]=field('accessionLinked',true);
   const [selectedAlignment,setSelectedAlignment]=field('selectedAlignment',null);
@@ -97,14 +108,19 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     else { setType('protein'); setSequence(''); }
   }, [sequenceLinked, type, work.state.sequence, proteinContext?.protein, proteinContext?.status,preparedProtein.sequence,preparedProtein.status]);
   const base = `/workspaces/${work.id}/alphafold`;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if(readOnly)return;
-    let alive = true;
-    api("/alphafold/config")
-      .then(c => { if (alive) setConfig(c); }).catch(e => {if(alive)onError(e.message);});
-    if (!readOnly) workspaceJobs.ensure(work.id);
-    return () => { alive = false; };
-  }, [work.id, readOnly]);
+    const request={owner:declarationOwner,status:'pending'};declarationRequest.current=request;
+    setDeclarationRead({owner:declarationOwner,status:'pending'});
+    const current=()=>declarationRequest.current===request&&request.status==='pending';
+    Promise.resolve().then(()=>{if(current())return api('/alphafold/config');}).then(value=>{
+      if(!current())return;request.status='ready';setDeclarationRead({owner:declarationOwner,status:'ready',value});
+    }).catch(error=>{
+      if(!current())return;request.status='failed';setDeclarationRead({owner:declarationOwner,status:'failed'});onError(error.message);
+    });
+    return()=>{request.status='retired';if(declarationRequest.current===request)declarationRequest.current=null;};
+  },[declarationOwner,declarationRetry]);
+  useEffect(()=>{if(!readOnly)workspaceJobs.ensure(work.id);},[work.id,readOnly]);
   async function run(task,{allowReplay=false,mutation=false,kind='task'}={}) {
     if (busy || runLeases.current.has(lookupOwner) || readOnly&&!allowReplay || mutation&&(mutationBlocked||!capturePermission()())) return;
     const owner=lookupRequests.current;
@@ -209,7 +225,8 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
       <p>Exports native alphafold3 dialect v1 (not the AlphaFold Server website format). DNA allows only A/C/G/T; ambiguous bases are rejected. No automatic translation or double-strand partner is assumed. Large inputs may exceed GPU capacity.</p>
       <h3>Connected AF3 backend</h3>
       <section aria-label="AF3 provider declaration">
-        <p role="status" aria-label="AF3 new submission readiness">{readOnly?'Backend configuration is not retrieved in historical replay.':!config?'Checking backend declaration. Offline input preparation and export remain available.':providerReady?'Backend configured; declared contract ready for a new submission. Server admission still validates this input.':config.configured?'Backend configured; new submissions are not ready.':'No backend configured; new submissions are unavailable.'}</p>
+        <p role="status" aria-label="AF3 new submission readiness">{readOnly?'Backend configuration is not retrieved in historical replay.':currentDeclaration?.status==='failed'?'Backend declaration read failed; new submissions are unavailable. Offline input preparation and export remain available.':!config?'Checking backend declaration. Offline input preparation and export remain available.':providerReady?'Backend configured; declared contract ready for a new submission. Server admission still validates this input.':config.configured?'Backend configured; new submissions are not ready.':'No backend configured; new submissions are unavailable.'}</p>
+        {!readOnly&&currentDeclaration?.status==='failed'&&<button type="button" onClick={retryDeclaration}>Retry backend declaration</button>}
         {!readOnly&&<><p>Offline AlphaFold3 JSON export and original-job inspection remain available independently of new-submission readiness.</p>{config&&<p>Declaration status: {['missing','invalid','unverified','ready'].includes(config.capabilityStatus)?config.capabilityStatus:'unavailable'}.</p>}{declarationReason&&<p>{declarationReason}</p>}{config?.manifest?<AF3ManifestDetails manifest={config.manifest}/>:<p>Provider, model version, entity limits and access declaration are unavailable; no capabilities are inferred from the endpoint.</p>}</>}
       </section>
       {providerReady&&<p role="status" aria-label="AF3 input qualification">{af3Qualification.reason}</p>}
