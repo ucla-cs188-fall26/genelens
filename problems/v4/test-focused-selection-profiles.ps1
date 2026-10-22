@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -514,4 +514,26 @@ Reject {Assert-FocusedPreparedProfile (New-Plan $residue) $transcript} 'Residue 
 foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'structure-residue2-v1' $hash ('a'*64)} 'Residue missing/mismatched pin accepted.'}
 Assert-FocusedPlanHash 'structure-residue2-v1' ('a'*64) ('A'*64);$checks++
 Reject {Get-FocusedSelectionProfile 'STRUCTURE-RESIDUE2-V1'} 'Nonexact residue profile accepted.'
+$featureInventory=Get-FocusedSelectionProfile 'feature-inventory6-v1'
+Check ($featureInventory.fullCases -eq 713 -and $featureInventory.fullFiles -eq 181 -and $featureInventory.selectedCases -eq 6 -and $featureInventory.caseCounts.Count -eq 1 -and $featureInventory.caseCounts['v4-native-selection-sync.spec.js'] -eq 6) 'Feature inventory exact scope changed.'
+Check ($transcript.fullCases -eq 709 -and $transcript.fullFiles -eq 180 -and $readable.selectedCases -eq 8) 'Feature inventory profile mutated historical scopes.'
+Assert-FocusedPreparedProfile (New-Plan $featureInventory) $featureInventory;$checks++
+foreach($mutation in @('missing','reduced','extra','wrong-file','full-cases','full-files','cross-profile')){
+ $p=New-Plan $featureInventory
+ switch($mutation){
+ 'missing' {$p.expectedDiscovery.caseCounts=[ordered]@{}}
+ 'reduced' {$p.expectedDiscovery.caseCounts.'v4-native-selection-sync.spec.js'=1}
+ 'extra' {$p.caseFiles+=@('e2e/extra.spec.js')}
+ 'wrong-file' {$p.caseFiles[0]='e2e/wrong.spec.js'}
+ 'full-cases' {$p.fullCases=711}
+ 'full-files' {$p.fullFiles=180}
+ 'cross-profile' {$p.selectionProfile='transcript-context2-v1'}
+ }
+ Reject {Assert-FocusedPreparedProfile $p $featureInventory} 'Feature inventory altered scope accepted.'
+}
+Reject {Assert-FocusedPreparedProfile (New-Plan $transcript) $featureInventory} 'Transcript plan accepted as feature inventory.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $featureInventory) $transcript} 'Feature inventory plan accepted as transcript.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'feature-inventory6-v1' $hash ('a'*64)} 'Feature inventory missing/mismatched pin accepted.'}
+Assert-FocusedPlanHash 'feature-inventory6-v1' ('a'*64) ('A'*64);$checks++
+Reject {Get-FocusedSelectionProfile 'FEATURE-INVENTORY6-V1'} 'Nonexact feature inventory profile accepted.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."

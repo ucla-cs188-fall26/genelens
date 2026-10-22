@@ -1,0 +1,20 @@
+Feature inventory native profile -- prospective source checkpoint
+22 October 2026
+
+Additive feature-inventory6-v1 selects the WHOLE existing file
+e2e/v4-native-selection-sync.spec.js: original four cases plus two Follow-driven
+inventory-shrink cases. Prospectivefull713cases181files/selected6. Actual
+discovery must match; no browser/discovery executed for these pure checks.
+Historical profiles including711residue2 and709transcript2 remain unchanged.
+Mandatory reviewed source/plan pin guards and independent auditor agree on scope.
+No retries/deadlines/diagnostics/trace/auditcaps/performance thresholds changed.
+
+Root pure execution:666PowerShell checks PASS/EXIT0;34Python tests PASS/EXIT0,
+0.528s. Fresh D TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/feature-inventory-profile-pure-f4cd3c37696444e2a160bc50b312f2d1/
+Files powershell.log/python.log. Subsequent source-only edit corrects one failure
+message label from residue to feature inventory; assertion/logic unchanged.
+Positive and mutation cases preserve exact file/census/crossprofile/plan/source/
+caseidentity/retry/diagnostic restrictions. Independent source review pending.
+Native new cases separately require corrected exact canonical selection payload
+and peer-error guards before integration. No native or full-suite acceptance.
