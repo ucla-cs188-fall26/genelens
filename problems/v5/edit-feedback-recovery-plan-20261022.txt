@@ -1,0 +1,46 @@
+Edit feedback retry/recovery status — regression-first proposal, 2026-10-22
+
+Source reviewed after ffb1150; root owns integration and canonical App guard.
+No recovery product changes in this checkpoint.
+
+Observed pathways:
+1. Direct commit keeps its initial immutable descriptor in the queue closure
+   and proves the returned event against readEditEvidence + existing journal.
+2. Transport failure publishes an outcome-unconfirmed clone. feedbackLatest
+   currently holds that status clone, not the registered initial instance.
+3. retry() verifies the existing failed.journal and issues its remaining
+   original operation IDs. It discards each returned event and clears recovery
+   on completion, without updating the descriptor's status.
+4. Canonical event adoption can recoverAcknowledgedDraft with no remaining
+   operations and clear failed/recovery state. It likewise leaves the latest
+   feedback outcome-unconfirmed. Connectivity/revision alone is not proof.
+
+Smallest proposed fix, pending parent review:
+- Keep one owner-scoped pointer to the actual original immutable initial
+  descriptor (not a status clone) alongside latest feedback. This pointer
+  does not copy raw DNA, mapping or the submission journal.
+- At existing retry ACK and canonical reconciliation pathways, before their
+  existing journal clear, call the SAME acknowledgeEditFeedback with that
+  initial instance, actual canonical event exact ID and existing failed /
+  current journal. No new request or changed retry decision is introduced.
+- Update only if committed feedback owner and latest operation ID still
+  match the pointer. Existing shared owner publish additionally rejects old
+  actor/source/history/auth/ABA and older operations. Status updates must
+  never create a missing/dismissed explanation or revive a retired one.
+- Successful proof publishes Saved then releases the initial pointer;
+  missing/forged/incomplete proof stays unconfirmed with precise reason.
+  Preserve existing initial/journal evidence while unresolved, within its
+  existing budget, not as a second persisted journal or copied queue.
+- No descriptor or explanation is synthesized for a page reload lacking
+  its original private capture. Recovery can succeed normally without any
+  fabricated feedback Saved. Explicitly keep this distinction visible.
+- Newer descriptor failure/dismissal retires the old capture pointer too.
+
+Tests: actual mounted Inline both strands; server committed but first
+transport failed, followed by actual canonical adoption; separately failed
+before commit then existing explicit Retry with identical operation ID.
+Assert exact latest status/revision and no additional requests. Follow-up
+negative cases must cover forged/missing canonical event, dismissed/newer
+explanation, retired literal retry/owner, and a recovered journal without
+an original private capture. Existing undo/provider/raw-journal assertions
+remain unchanged. This is not native/browser or full EDIT acceptance.
