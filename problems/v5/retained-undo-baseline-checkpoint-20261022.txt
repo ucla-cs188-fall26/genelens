@@ -1,0 +1,22 @@
+Retained undo route TESTONLY checkpoint — UNRUN, source review before execution
+
+Actual installWorkspaceMutationRoutes registers its real /undo async handler.
+Fixture supplies controlled authenticated request/response/store save barrier;
+it does not mock prepareUndo, applyAction, inverseAction, replay or route logic.
+Synthetic eight-base source is explicitly custom; no provider/science execution.
+
+Legacy current undo positive; conditional old-target refusal; two overlapping
+same-ID requests while original save held; altered canonical metadata/actor;
+baseline replay including original load versus live locus, missing original prefix;
+failed save followed by exact retry and persisted workspace restart idempotency.
+Original route has no conditional intent protocol, so intended baselines are red.
+Later assertions after first failure are not claimed proven. No production edits.
+
+New wire shape pinned for review: existing /undo body id/revision/redo plus
+payload.schema='biolens-undo-intent/1', mode, chronological complete target IDs,
+typing transaction ID, source identity and baselineRevision, display orientation/
+selection. Client existing recovery request stores this as its payload; explicit
+undo transport maps it to this body, never adds undo to /events writable types.
+Duplicate comparison covers full canonical payload+actor+mode, not selected fields.
+All target IDs remain bounded by existing1000-op editor/2MB journal limits.
+Specv5.3 remains a proposal. Exact client evidence/shared App wiring unimplemented.
