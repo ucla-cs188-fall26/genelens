@@ -1,4 +1,5 @@
 import {expect} from '@playwright/test';
+import {fulfillEvidenceFixture} from './evidence-progress-fixture.js';
 import {initialState,applyAction,inverseAction} from '../../shared/model.js';
 import {evidenceTiles} from '../../shared/evidence-viewport.js';
 
@@ -71,7 +72,7 @@ export async function liveResourceFixture(page,layout,observations={}, {historyE
   else if(method==='GET'&&path==='/api/track'){
    const tile={start:Number(url.searchParams.get('start')),end:Number(url.searchParams.get('end'))};
    const observation={key:sourceKey(tile),query:Object.fromEntries(url.searchParams),failed:fixture.fail,fulfilled:false};fixture.requests.push(observation);fixture.pending++;
-   try{await route.fulfill(fixture.fail?{status:503,json:{error:'Deliberate synthetic source outage'}}:{json:{...intent,sourceVersion:SOURCE_VERSION,status:'complete',features:[{id:`signal-${tile.start}`,start:tile.start,end:tile.end,value:1}],completeness:{complete:true},fetchedAt:'2026-10-09T00:00:00Z'}});observation.fulfilled=true;}finally{fixture.pending--;}return;
+   try{if(fixture.fail)await route.fulfill({status:503,json:{error:'Deliberate synthetic source outage'}});else await fulfillEvidenceFixture(route,{...intent,sourceVersion:SOURCE_VERSION,status:'complete',features:[{id:`signal-${tile.start}`,start:tile.start,end:tile.end,value:1}],completeness:{complete:true},fetchedAt:'2026-10-09T00:00:00Z'});observation.fulfilled=true;}finally{fixture.pending--;}return;
   }
   else if(method==='GET'&&path.endsWith('/computation-policies'))data={policies:[],runs:[]};
   else if(method==='GET'&&path.endsWith('/alphafold/config'))data={configured:false,providerIdentity:null};

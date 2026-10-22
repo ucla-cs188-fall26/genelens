@@ -1,3 +1,4 @@
+import {fulfillEvidenceFixture} from './helpers/evidence-progress-fixture.js';
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
@@ -25,7 +26,7 @@ async function fixture(page,{wide=false}={}){
   else if(path.endsWith('/chromosome-overview'))data={genome:'hg38',chrom:'chr1',size:10000000,genes:[],bins:[],source:'UCSC'};
   else if(path==='/api/region'){const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));data={genome:'hg38',chrom:'chr1',start,end,sequence:'A'.repeat(Math.min(100000,end-start)),tracks:[],source:'UCSC'};}
   else if(path.endsWith('/models')||path.includes('/alphafold/')||path.includes('/search'))data=[];
-  await route.fulfill({json:data});
+  await fulfillEvidenceFixture(route,data);
  });
  await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
  return {work,queries,trackRequests};

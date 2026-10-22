@@ -1,3 +1,4 @@
+import {fulfillEvidenceFixture} from './helpers/evidence-progress-fixture.js';
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
@@ -24,7 +25,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: catalog preset prese
   else if(p.endsWith('/computation-policies'))data={policies:[],runs:[]};
   else if(p.endsWith('/models')||p.includes('/alphafold/')||p.includes('/search'))data=[];
   else{unexpected.push(p);return route.fulfill({status:404,json:{error:'Unexpected fixture route'}});}
-  await route.fulfill({json:data});
+  await fulfillEvidenceFixture(route,data);
  });
  await page.goto('/');await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:layout,exact:true}).click();
  if(!await page.getByRole('button',{name:'Add UCSC track',exact:true}).isVisible())await page.getByRole('button',{name:'Toggle navigation'}).click();

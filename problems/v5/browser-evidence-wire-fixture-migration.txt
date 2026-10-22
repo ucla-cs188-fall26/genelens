@@ -1,0 +1,24 @@
+Controlled browser fixture migration (test-only, no browser execution)
+
+Eight successful /api/track fixture responders previously emitted JSON even
+when current remote viewport explicitly requested progressive delivery:
+live-resource-fixture helper; evidence-archive; evidence; transient-retry;
+retrieval-controls; mixed-resource-recovery; source-qualified-catalog;
+reference-pipeline. They now use one route fixture helper for exact progressive
+requests. Existing status503/network aborts/held gates/cancellation wrappers,
+aliases and assertions remain. Non-track and legacy track requests remain exact
+JSON. Compact-source-recovery forbidden remote sentinel is unchanged.
+
+Shared controlled row builder supplies canonical strand/anchor/provenance and
+root+terminal framing; actual strict decoder verifies it. Catalog ID is separate
+from provider sourceTrack; hub/sample/snapshot and unknown version are retained.
+No production JSON fallback or production source changes in this checkpoint.
+One new test positively roundtrips actual strict reader with alias/hub/sample/
+snapshot and original biological fields, second preserves legacy/document JSON.
+
+Actual focused Node12PASS108.7085ms (two fixture plus ten client controls).
+node --test tests/evidence-browser-wire-fixture.test.js tests/evidence-progress-client.test.js
+node --check e2e/helpers/evidence-progress-fixture.js
+node --check e2e/v5-reference-pipeline.spec.js
+Both syntax checks exit0. No discovery/browser/server/build/full suite run;
+native route interception is still unverified until root executes reviewed cases.

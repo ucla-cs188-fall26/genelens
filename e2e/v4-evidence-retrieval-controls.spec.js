@@ -1,3 +1,4 @@
+import {fulfillEvidenceFixture} from './helpers/evidence-progress-fixture.js';
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
@@ -17,11 +18,11 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: stopping and resumin
   else if(path==='/api/track'){
    const id=url.searchParams.get('id'),held=hold&&id==='a';requests.push({id,held});if(held)await gate;
    data={...tracks.find(track=>track.id===id),status:'complete',sourceVersion:'v1',features:[{id:'observed-'+id,start:1500,end:1502,value:7}],completeness:{complete:true}};
-   await route.fulfill({json:data});if(held)completedHeld++;return;
+   await fulfillEvidenceFixture(route,data);if(held)completedHeld++;return;
   }else if(path==='/api/region'){const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));data={genome:'hg38',chrom:'chr1',start,end,sequence:'A'.repeat(Math.min(100000,end-start)),tracks:[]};}
   else if(path.endsWith('/events')){const body=route.request().postDataJSON(),event={...body,revision:++work.revision,userId:user.id,time:Date.now()};work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};}
   else if(path.endsWith('/models')||path.includes('/alphafold/')||path.endsWith('/tracks'))data=[];
-  await route.fulfill({json:data});
+  await fulfillEvidenceFixture(route,data);
  });
  try{
   await page.goto('/');

@@ -1,3 +1,4 @@
+import {fulfillEvidenceFixture} from './helpers/evidence-progress-fixture.js';
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
@@ -29,7 +30,7 @@ for(const layout of ['studio','immersive'])for(const failure of ['503','network'
   else if(path.endsWith('/events')){const body=request.postDataJSON();if(body.type!=='view'){unexpected.push(body.type);return route.fulfill({status:400,json:{error:'No document changes allowed'}});}const event={...body,revision:++work.revision,userId:user.id};work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};}
   else if(path.endsWith('/models')||path.includes('/alphafold/')||path.endsWith('/tracks')||path.endsWith('/search'))data=[];
   else{unexpected.push(`${request.method()} ${path}`);return route.fulfill({status:400,json:{error:'Unexpected fixture request'}});}
-  return route.fulfill({json:data});
+  return fulfillEvidenceFixture(route,data);
  });
  try{
   await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);

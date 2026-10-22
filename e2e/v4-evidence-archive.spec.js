@@ -1,3 +1,4 @@
+import {fulfillEvidenceFixture} from './helpers/evidence-progress-fixture.js';
 import {test,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 import {verifyProjectArchive} from '../shared/project-archive.js';
@@ -77,7 +78,7 @@ for(const mode of ['Studio','Immersive'])test(`${mode}: UI archive keeps stored 
   else if(method==='GET'&&path.endsWith('/computation-policies'))data={policies:[],runs:[]};
   else if(method==='GET'&&['/models','/alphafold/jobs','/alphafold/similarity','/structure-evidence'].some(suffix=>path.endsWith(suffix)))data=[];
   else if(method==='POST'&&path===`/api/workspaces/${work.id}/events`){const body=request.postDataJSON();if(!['browse','view'].includes(body.type)||body.compact!==true||body.revision!==work.revision){unexpected.push(`${method} ${path} invalidevent`);return route.fulfill({status:409,json:{error:'Invalid fixture mutation'}});}const event={id:body.id,type:body.type,payload:body.payload,userId:user.id,userName:user.name,color:user.color,time:Date.now(),revision:work.revision+1};event.inverse=inverseAction(work.state,event);work.state=applyAction(work.state,event);work.events.push(event);work.revision=event.revision;data={event,revision:work.revision};}
-  else{unexpected.push(`${method} ${path}`);return route.fulfill({status:400,json:{error:'Unexpected fixture request'}});}await route.fulfill({json:data});
+  else{unexpected.push(`${method} ${path}`);return route.fulfill({status:400,json:{error:'Unexpected fixture request'}});}await fulfillEvidenceFixture(route,data);
  });
  try{
   await page.goto('/');await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');await controls(page);

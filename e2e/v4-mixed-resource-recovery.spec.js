@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {fulfillEvidenceFixture} from './helpers/evidence-progress-fixture.js';
 import {applyAction} from '../shared/model.js';
 import {createProjectArchive,verifyProjectArchive} from '../shared/project-archive.js';
 import {validateProjectBundle} from '../shared/import-format.js';
@@ -58,7 +59,7 @@ test('AC43 mixed bounded session retains failed-save drafts, recovers evidence, 
     if(sourceRequestObservations.length<4096)sourceRequestObservations.push({index:sourceRequests.length,phase,start,end,status,time:Date.now(),recoveryHandoff:handoff?.name||null});
     if(status===503)return route.fulfill({status,json:{error:'Injected evidence outage'}});
     const features=start<16&&end>8?[{id:'zero',start:8,end:16,value:0}]:[];
-    return route.fulfill({json:{id:'mixed-source',status:'ready',features,completeness:{complete:true,returned:features.length}}});
+    return fulfillEvidenceFixture(route,{id:'mixed-source',status:'ready',features,completeness:{complete:true,returned:features.length}});
   });
   await page.route(`**/api/workspaces/${work.id}/events`,async route=>{const body=route.request().postDataJSON();if(body.type==='edit'){editRequests.push(body);if(rejectEdit){await route.fulfill({status:503,json:{error:'Injected save rejection before persistence'}});return;}}await route.continue();});
   await page.goto('/');const canvas=page.locator('.scene canvas');await expect(canvas).toHaveAttribute('data-interaction-ready','true');const firstDocumentEpoch=await page.evaluate(()=>window.mixedSocketState().documentEpoch);
