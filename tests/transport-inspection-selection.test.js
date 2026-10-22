@@ -5,7 +5,10 @@ import {initialState,applyAction} from '../shared/model.js';
 import {createPendingActionIdentities} from '../shared/pending-action-identities.js';
 const url=new URL('../src/workspace-transport.js',import.meta.url),source=await readFile(url,'utf8');
 const isolated=source.replace("import {api} from './api.js';",'').replace("import * as recoveryJournal from './recovery-journal.js';",'').replace("import {isSyncPaused} from './sync-pause.js';",'').replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL(path,url).href)}`).replace('  function accept(w) {','  const {api,recoveryJournal,isSyncPaused}=environment;\n  function accept(w) {');
-const module=await import('data:text/javascript;base64,'+Buffer.from('let environment;export function setup(value){environment=value;}\n'+isolated).toString('base64'));
+const compiled=await import('data:text/javascript;base64,'+Buffer.from('let environment;export function setup(value){environment=value;}\n'+isolated).toString('base64'));
+// Inspection fixture journals have no reserved intent. Actual reservation paths
+// are covered with the real journal in workspace-transport-factory.test.js.
+const module={...compiled,setup:value=>{value.recoveryJournal.admitDirectRequest=()=>({status:'ready'});compiled.setup(value);}};
 async function fixture(run){
  let release;const gate=new Promise(resolve=>{release=resolve;}),requests=[];
  const state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'hg38',chrom:'chr1',start:100,sequence:'A'.repeat(20),source:'SIMULATED'}});

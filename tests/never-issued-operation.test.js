@@ -8,7 +8,10 @@ import {createPendingActionIdentities} from '../shared/pending-action-identities
 const identity=()=>({operationId:crypto.randomUUID(),userId:'u',workspaceId:'A',type:'annotation'});
 const source=await readFile(new URL('../src/workspace-transport.js',import.meta.url),'utf8');
 const isolated=source.replace("import {api} from './api.js';",'').replace("import * as recoveryJournal from './recovery-journal.js';",'').replace("import {isSyncPaused} from './sync-pause.js';",'').replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL('../src/'+path,import.meta.url).href)}`).replace('  function accept(w) {','  const {api,recoveryJournal,isSyncPaused}=environment;\n  function accept(w) {');
-const {createWorkspaceTransport,setup}=await import('data:text/javascript;base64,'+Buffer.from('let environment;export function setup(value){environment=value;}\n'+isolated).toString('base64'));
+const {createWorkspaceTransport,setup:setupRaw}=await import('data:text/javascript;base64,'+Buffer.from('let environment;export function setup(value){environment=value;}\n'+isolated).toString('base64'));
+// No intent reservation exists in these issue-proof fixtures; journal failures
+// and all original HTTP/permission observations remain independently injected.
+const setup=value=>{value.recoveryJournal.admitDirectRequest=()=>({status:'ready'});setupRaw(value);};
 function fixture({historyIndex=null,entries=[],enqueueFailure=false,apiFailure=false,listFailure=false,queue=Promise.resolve()}={}){
  const work={id:'A',owner:'u',state:initialState(),revision:0,events:[]},calls=[];
  const refs={workRef:{current:work},statusIdentity:{current:{userId:'u',workspaceId:'A'}},workingTargets:{current:new Map()},loadGeneration:{current:0},navigationPreviewRef:{current:null},viewTimer:{current:null},gestureSamples:{current:[]},viewDirty:{current:false},viewRef:{current:work.state.view},submittedActions:{current:createPendingActionIdentities()},queue:{current:queue},recoveryRetry:{current:null}};

@@ -28,6 +28,8 @@ function harness({viewer=true,historyIndex=null,owner='owner',roles,gate=Promise
   bindings.setModal=value=>effects.push(['modal',value]);bindings.accept=value=>effects.push(['accept',value]);
   bindings.api=()=>new Promise((resolve,reject)=>{effects.push(['HTTP']);rejectRequest=reject;resolveRequest=resolve;});
  }
+ // These permission/error fixtures contain no reserved undo intent.
+ bindings.recoveryJournal.admitDirectRequest=()=>({status:'ready'});
  bindings.readSavedWorkspace=createSavedWorkspaceReader({owner:{current:{alive:true}},workRef,statusIdentity:bindings.statusIdentity,loadGeneration,readAccept:()=>bindings.accept,setStatus:value=>effects.push(['read-status',value]),request:url=>bindings.api(url)}).readSavedWorkspace;
  bindings.browsingReference=bindings.state.browsingReference;const action=Function(...Object.keys(bindings),`${body};return action;`)(...Object.values(bindings));return {action,effects,workRef,tracker:bindings.submittedActions.current,loadGeneration,bindings,reject:error=>rejectRequest(error),resolve:value=>resolveRequest(value)};
 }
