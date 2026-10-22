@@ -23,6 +23,7 @@ import { localXAtCoordinate } from "./scene-targets.js";
 import { initialRenderLoad, observeRenderLoad, presentationBudgets } from '../shared/adaptive-presentation.js';
 import {createDemandFrameSampler} from '../shared/demand-frame-sampler.js';
 import ViewerProjection from './ViewerProjection.jsx';
+import SceneEditPreview from './SceneEditPreview.jsx';
 import {SceneOrdinarySurfaceContext} from './scene-ordinary-surface-context.js';
 function RenderLoadGovernor({onTier}) {
   const {gl,get}=useThree(),load=useRef(initialRenderLoad()),sampler=useRef(null),activeUntil=useRef(performance.now()+2000);
@@ -246,6 +247,7 @@ export default function GenomeScene(props) {
       ) : (
         <Molecule {...props} onHover={delayedHover} onSelect={selectFeature} />
       )}
+      <SceneEditPreview intendedEdit={props.intendedEdit} view={props.view} state={props.state} chromosomes={props.chromosomes} level={level} strand={props.strand}/>
       </group>
       <SceneInteraction {...props} sceneLevel={level} controls={controls} Html={Html} enabled={level==="sequence"&&!props.readOnly||props.interactionMode==='highlight'}/>
       {level==='sequence'&&<AnnotationIntervalHandles {...props} Html={Html}/>}
