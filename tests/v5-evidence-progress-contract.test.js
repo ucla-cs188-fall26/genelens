@@ -26,3 +26,12 @@ test('actual completion awaits initial delivery backpressure before starting any
  const pending=completeEvidence(0,16,async(start,end)=>{calls.push({start,end});return {rows:[],truncated:start===0&&end===16,sourceVersion:'v1'};},0,{onProgress:(_snapshot,context)=>context.phase==='initial'?delivery:undefined});
  try{for(let turn=0;turn<20;turn++)await Promise.resolve();assert.equal(calls.length,1,'no child starts before accepted initial write/drain');}finally{release();await pending;}
 });
+test('owned cancellation rejects before a provider read and while initial observer delivery is held',async()=>{
+ const early=new AbortController();early.abort();let calls=0;await assert.rejects(completeEvidence(0,16,async()=>{calls++;return {rows:[],truncated:true};},0,{signal:early.signal,onProgress(){}}),{name:'AbortError'});assert.equal(calls,0);
+ const controller=new AbortController();let entered=false,release;const held=new Promise(resolve=>release=resolve),pending=completeEvidence(0,16,async()=>{calls++;return {rows:[],truncated:true};},0,{signal:controller.signal,onProgress:()=>{entered=true;return held;}});
+ for(let turn=0;turn<20&&!entered;turn++)await Promise.resolve();controller.abort();try{await assert.rejects(pending,{name:'AbortError'});assert.equal(calls,1);}finally{release();}
+});
+test('nested observer rejection escapes recursive partial fallback; observation cannot mutate final canonical rows',async()=>{
+ let calls=0;await assert.rejects(completeEvidence(0,16,async()=>({rows:[{name:'original'}],truncated:++calls===1,sourceVersion:'v1'}),0,{onProgress:(_snapshot,context)=>{if(context.phase!=='initial')throw Error('Child sink failed');}}),/Child sink failed/);assert.equal(calls,2);
+ const original={name:'source',nested:{value:1}},seen=[];const result=await completeEvidence(0,16,async()=>({rows:[original],truncated:false,sourceVersion:'v1'}),0,{onProgress:snapshot=>{seen.push(snapshot);assert.throws(()=>{snapshot.rows[0].nested.value=2;},TypeError);}});assert.equal(seen.length,1);assert.equal(original.nested.value,1);assert.equal(result.rows[0],original);assert.equal(result.rows[0].nested.value,1);
+});
