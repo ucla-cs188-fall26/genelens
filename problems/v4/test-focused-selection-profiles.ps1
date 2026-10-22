@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -470,4 +470,26 @@ Reject {Assert-FocusedPreparedProfile $p $readable} 'Readable wrong full case ce
 $p=New-Plan $readable;$p.fullFiles=178
 Reject {Assert-FocusedPreparedProfile $p $readable} 'Readable wrong full file census accepted.'
 Reject {Get-FocusedSelectionProfile 'READABLE-ANNOTATION-EXON8-V1'} 'Nonexact readable profile accepted.'
+$transcript=Get-FocusedSelectionProfile 'transcript-context2-v1'
+Check ($transcript.fullCases -eq 709 -and $transcript.fullFiles -eq 180 -and $transcript.selectedCases -eq 2 -and $transcript.caseCounts.Count -eq 1 -and $transcript.caseCounts['v4-exon-overflow.spec.js'] -eq 2) 'Transcript exact scope changed.'
+Check ($readable.selectedCases -eq 8 -and $exon.fullCases -eq 705 -and $exon.fullFiles -eq 178) 'Historical profile scope changed.'
+Assert-FocusedPreparedProfile (New-Plan $transcript) $transcript;$checks++
+foreach($mutation in @('missing','reduced','extra','wrong-file','full-cases','full-files','cross-profile')){
+ $p=New-Plan $transcript
+ switch($mutation){
+ 'missing' {$p.expectedDiscovery.caseCounts=[ordered]@{}}
+ 'reduced' {$p.expectedDiscovery.caseCounts.'v4-exon-overflow.spec.js'=1}
+ 'extra' {$p.caseFiles+=@('e2e/extra.spec.js')}
+ 'wrong-file' {$p.caseFiles[0]='e2e/wrong.spec.js'}
+ 'full-cases' {$p.fullCases=705}
+ 'full-files' {$p.fullFiles=178}
+ 'cross-profile' {$p.selectionProfile='readable-annotation-exon8-v1'}
+ }
+ Reject {Assert-FocusedPreparedProfile $p $transcript} 'Transcript altered scope accepted.'
+}
+Reject {Assert-FocusedPreparedProfile (New-Plan $readable) $transcript} 'Readable plan accepted as transcript.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $transcript) $readable} 'Transcript plan accepted as readable.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'transcript-context2-v1' $hash ('a'*64)} 'Transcript missing/mismatched pin accepted.'}
+Assert-FocusedPlanHash 'transcript-context2-v1' ('a'*64) ('A'*64);$checks++
+Reject {Get-FocusedSelectionProfile 'TRANSCRIPT-CONTEXT2-V1'} 'Nonexact transcript profile accepted.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."
