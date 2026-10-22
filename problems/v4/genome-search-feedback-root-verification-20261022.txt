@@ -93,3 +93,36 @@ throw. Supported finite-size fixture passes do not cover that domain. Root's
 initial equivalence assessment was therefore too broad. No observed native
 failure claimed. Minimal exact-original-predicate correction and regression
 requested; original26PASS remains scoped, not general parser preservation proof.
+
+TESTONLY malformed-size7a91936217fb3cf27b8b1d8e3a251e19ac664a16:
+root read full and executed exactHEAD before/after,2PASS2FAIL66.0663ms, exit1,
+fresh D TEMP/TMP restored. Evidence audits/
+coordinate-predicate-baseline-2e1690b139ba4bc99fcc9d0653ee21d5/test.log.
+Undefined/NaN size both fail issue-null assertion with malformed-bound object;
+their later original-preview compatibility assertions were NOT reached.
+Correction0c3d76de source read: valid is literal negation of original rejection,
+issue bounds supplied only for positive safe integers, formatter separately
+guards bounds before toLocaleString. Generic invalid-input guidance does not
+invent a bound. Remains separate and unintegrated pending expanded verification.
+
+Final exact0755d62962f765d2921ecd7bf5d1c5f52e16ffa0 before/after:
+32PASS0FAIL1586.2408ms, exit0, fresh D TEMP/TMP restored.
+Evidence audits/coordinate-final-focused-7386c9b7359e450db3c5f843ef18fb09/test.log.
+Includes16actualmountedsearch,6purelocation,6canvas,4topbar; new malformed-size
+explicit intervals now reach compatibility assertions, invalidzero-start paths
+give generic guidance without bound guesses or format failure. Independent
+reviewer approved full final chain and exact integrated source equivalence.
+Integrated root1c5c832e5b1897e0874be7c31948b247c677b4a4. Canvas fixture pin
+cherry conflict resolved retaining root-reviewed comment and new06c3531 pin;
+only comment differs from approved candidate; all production/direct tests exact.
+
+Exact integratedHEAD before/after original fullsuite:
+2846PASS0FAIL65393.3203ms, exit0/result passedtrue/environmentRestoredtrue.
+Explicit root .venv Python, both diagnostic variables unset then restored,
+fresh D TEMP/TMP restored; no filters/retries/threshold changes.
+Evidence audits/coordinate-integrated-units-1b3c77b0ea2b43ef90f4542c1b5d871e/.
+SameHEAD npm run build exit0/17.03s, fresh D TEMP/TMP restored.
+Evidence audits/coordinate-integrated-build-2504756127e6473bbe40f3ac8e50e1c9/build.log.
+Assets index-saHqaPxD.js / GenomeScene-kpbHNBTZ.js / import-worker-CXw7Ua1J.js.
+Supersedes pending integration and verification status above, not native/full
+browser, strict input latency, physical IME/AT or human acceptance gates.

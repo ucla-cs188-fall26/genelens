@@ -62,8 +62,14 @@ AF3Studio FAIL workspace GET ECONNRESET before baseline/export/retry; no server
 or product cause proven, no recovery claim from this attempt. IntegrityPASS
 3009sources17assets/singleattempts/traceCRCs/cleanup; overallfunctionalFALSE.
 See canonical-detail-and-factored-timeline-root-20261022.txt. No full725pass.
-Latest exact committed closure b943ac8:2832PASS62014.639ms,
-sameHEAD buildEXIT0/17.80s. Search query/assembly-qualified local outcomes and
+Latest exact committed closure1c5c832:2846PASS65393.3203ms,
+sameHEAD buildEXIT0/17.03s. Known-invalid coordinate feedback integrated with
+exact original parser predicate and safe generic guidance without numeric bounds.
+Final focused32PASS1586.2408ms; original8PASS6FAIL missingfeedback and candidate
+2PASS2FAIL malformed-size compatibility reds retained, not native incidence.
+See genome-search-feedback-root-verification-20261022.txt. Earlier b943ac8:
+2832PASS62014.639ms/buildEXIT0/17.80s retained.
+Search query/assembly-qualified local outcomes and
 obsolete debounce guard integrated;11focusedsearch/topbar and17canvascombined
 PASS. Initial2826PASS1FAIL retained: whole-App canvas fixture pin stopped module
 before six cases; reviewed search-only delta/pin refresh leaves callbacks and
