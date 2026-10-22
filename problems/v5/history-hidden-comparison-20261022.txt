@@ -1,0 +1,17 @@
+Hidden history comparison work — 2026-10-22
+
+TESTONLY3d7dee6 mounts actual panel/canonical helper. Each actual event array has
+a nonenumerable flatMap method that increments a counter then delegates unchanged
+to Array.prototype.flatMap. canonicalHistoryEdit uses that once per computation;
+no replacement helper, invented cost or timing threshold is used.
+Baseline0PASS1FAIL284.8888ms: initial noinspection0calls and explicitinspect1call
+passed, hidden new-event render performed a second call (expected1). Later
+hidden-subtree/reopen/stable-render assertions were not reached in baseline.
+
+Minimal successor adds open to the existing comparison memo predicate/deps.
+Retains current inspection identity, strand, original invoker and draft; no hidden
+replay/comparison subtree, then one explicit reopening computation. No history
+event/scientific data or focus ownership changes. Six-file17PASS0FAIL849.1821ms,
+Node0 skip/cancel0. Command: node --test tests/history-hidden-comparison-mounted.test.js tests/history-inspection-focus-mounted.test.js tests/history-recorded-source-mounted.test.js tests/history-exact-edit-mounted.test.js tests/canonical-history-edit.test.js tests/workspace-history-editor-boundaries.test.js
+This establishes controlled call structure, not native throughput, latency or
+large-history benchmark acceptance. Original V5 performance gates remain open.
