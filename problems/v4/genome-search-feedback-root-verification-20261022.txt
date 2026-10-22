@@ -79,3 +79,17 @@ Evidence audits/coordinate-feedback-baseline-7beb5063707b44a88eb0d318199e1e22/te
 Safety/parser rejection is correct; missing local validation explanation is the
 demonstrated controlled defect, not coordinate corruption or native incidence.
 Production successor0d08b92 source read, still separate/unverified/unintegrated.
+
+Candidate exact1f9f8ba1b3ce3593b28c4734903a5d94c596ff6f before/after:
+26PASS0FAIL1633.2953ms, exit0, fresh D TEMP/TMP restored. Actual mounted14,
+pure2, canvas6 and topbar4 cases. Root read full helper-binding/pure-tests/pin
+deltas before execution. Evidence audits/
+coordinate-feedback-successor-be070cd0f25347f6acff220d0163926b/test.log.
+NOT integrated: independent reviewer found exact parser-equivalence caveat.
+Replacing original rejection OR end>size with acceptance AND end<=size differs
+when known chromosome metadata size is undefined/NaN. Explicit numeric interval
+formerly accepted then becomes invalid with nonnumeric bounds; formatting could
+throw. Supported finite-size fixture passes do not cover that domain. Root's
+initial equivalence assessment was therefore too broad. No observed native
+failure claimed. Minimal exact-original-predicate correction and regression
+requested; original26PASS remains scoped, not general parser preservation proof.
