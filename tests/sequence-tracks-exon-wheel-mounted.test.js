@@ -78,3 +78,26 @@ test('outside chart wheel still zooms and Shift retains original non-zoom behavi
  const shifted=wheelAt(container,svg,{shiftKey:true});assert.equal(shifted.defaultPrevented,false);assert.equal(f.zoomed.length,1);
 }));
 
+test('overflow list retains wheel intent at both edges without changing the genomic view',()=>fixture(async f=>{
+ const container=f.nodes().find(node=>node.props.className==='track-scroll');
+ const list=f.nodes().find(node=>node.tagName==='UL'&&node.parent?.props.className==='exon-omission-details');
+ const button=f.nodes().find(node=>node.tagName==='BUTTON'&&node.parent?.parent===list);
+ for(const [scrollTop,deltaY]of [[0,-40],[list.scrollHeight-list.clientHeight,40]]){
+  list.scrollTop=scrollTop;const event=wheelAt(container,button,{deltaY});
+  assert.equal(event.defaultPrevented,false);assert.deepEqual(f.zoomed,[]);
+ }
+}));
+
+test('nonoverflowing, unrelated and foreign lists do not acquire exon wheel ownership',()=>fixture(async f=>{
+ const container=f.nodes().find(node=>node.props.className==='track-scroll');
+ const list=f.nodes().find(node=>node.tagName==='UL'&&node.parent?.props.className==='exon-omission-details');
+ const button=f.nodes().find(node=>node.tagName==='BUTTON'&&node.parent?.parent===list),disclosure=list.parent;
+ list.scrollHeight=list.clientHeight;
+ assert.equal(wheelAt(container,button).defaultPrevented,true);assert.equal(f.zoomed.length,1);
+ list.scrollHeight=400;const priorProps=disclosure.props;disclosure.props={...priorProps,className:'unrelated-list'};
+ assert.equal(wheelAt(container,button).defaultPrevented,true);assert.equal(f.zoomed.length,2);
+ disclosure.props=priorProps;const priorParent=disclosure.parent;disclosure.parent=null;
+ assert.equal(wheelAt(container,button).defaultPrevented,true);assert.equal(f.zoomed.length,3);
+ disclosure.parent=priorParent;assert.deepEqual(f.selected,[]);
+}));
+
