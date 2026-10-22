@@ -1,0 +1,40 @@
+Optional socket lifecycle diagnostic -- root verification,22 October2026
+
+New contract3908c68:0PASS4FAIL105.8423ms, helper absent by design;
+not a preexisting product bug. Initial implementation94ce5ea:5PASS115.0605ms.
+Root review found final-summary-only sink failure untested; test-only66bcca4
+reproduced5PASS1FAIL75.9659ms (false-return branch reached; throw branch later).
+Evidence D:/BioLens-Verification-Archive/audits/:
+socket-diagnostic-contract-baseline-056cd6272bcf476780cc213045a00733/test.log
+socket-diagnostic-candidate-40c687f257ef4895b67a62287ae35f33/test.log
+socket-diagnostic-final-sink-red-d716d074dd004f62b141c3ba7cea4daa/test.log
+
+Source-reviewed successor e9e6d392a11e0031ead92161c948cdf096d78e6e:
+persisted summary acceptedfalse/deliveryConfirmedfalse; captureComplete is
+observation only, local postwrite result is not persisted delivery authority.
+Passive errorMonitor; no secret request identities, cookies, bodies, headers,
+queries or error messages. Fixed record/socket/request bounds, default disabled
+with zero observer/clock/listeners. No retry/deadline/keepalive/timer changes.
+Existing native/focused entrypoints reject inherited diagnostic flag beforeIO;
+new OFF metadata separate from unchanged historical all8OFF/profile settings.
+Complete external owned-log/sequence/count/hash audit is still needed before
+admitting enabled diagnostic evidence. No runtime diagnosis of reset yet.
+
+Successor focused6PASS116.0493ms,875PSchecksPASS,45auditPythonPASS0.267s,
+42quietPythonPASS0.355s; exact isolatedHEAD unchanged/freshD/restored/nooverlap.
+socket-successor-pure-6a9eee54cabe45a2bf7b2cb8e2e9b0e9/.
+Integrated chain ends41ddccc570277340caef5f1e577c9238ab1d428c.
+Full original-command units on exactHEAD:2793PASS0FAIL61788.0394ms,
+no skipped/cancelled/todo; original72459terminal, runnerexit0/resultpassedtrue,
+environmentRestoredtrue; outerPowerShellexit1 retained, not substituted for runner.
+Explicit rootPython; classifier-stage and socket diagnostic flags removed then
+restored in outerwrapper; freshD; HEAD before/after equal; no overlap.
+socket-integrated-units-553493d306ba489baee02df7230adb9c/.
+Same exactHEAD buildEXIT0/19.58s, original14684terminal, freshD/restored:
+socket-integrated-build-0f0e97c4aa72499684eae384bbd5ad7f/build.log.
+
+ActualNodeHTTP integration is separately assigned, not proved by EventEmitter
+tests. Enabled browserdiagnostic has no admitted plan/activation yet; graceful
+finalization feasibility remains part of that plan. Full725 browser/storage,
+strictlatency, scientific ancestry/motif qualification, liveprovider/device/
+physicalAT/human gates stay open. This diagnostic is not a connection-reset fix.
