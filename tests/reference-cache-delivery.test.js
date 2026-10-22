@@ -50,3 +50,16 @@ test('actual optional disk failure is reported without rejecting or evicting the
   assert.equal(genome.stats.cacheWriteFailures,failures+1);assert.equal(await genome.ucsc('getData/sequence',params),result);assert.equal(calls,1);
  }finally{await genome.flushReferenceCacheWrites();Object.assign(fs,{readFile:original.readFile,mkdir:original.mkdir,writeFile:original.writeFile});globalThis.fetch=original.fetch;}
 });
+
+test('forced refresh consumers coalesce before disk lookup, not only before upstream dispatch',async()=>{
+ const original={readFile:fs.readFile,mkdir:fs.mkdir,writeFile:fs.writeFile,fetch:globalThis.fetch};
+ let release,reads=0,calls=0;const held=new Promise(resolve=>{release=resolve;});
+ fs.readFile=async()=>{reads++;await held;throw Error('absent');};fs.mkdir=async()=>{};fs.writeFile=async()=>{};
+ globalThis.fetch=async()=>{calls++;return {ok:true,json:async()=>({dna:'NN'})};};
+ const params={genome:'hg38',chrom:'chr1',start:50,end:52};let first,second;
+ try{
+  first=genome.ucsc('getData/sequence',params,-1);second=genome.ucsc('getData/sequence',params,-1);
+  await Promise.resolve();assert.equal(reads,1,'one live acquisition owns disk lookup as well as provider demand');
+  release();const [a,b]=await Promise.all([first,second]);assert.equal(a,b);assert.equal(calls,1);
+ }finally{release();await Promise.allSettled([first,second]);await genome.flushReferenceCacheWrites();Object.assign(fs,{readFile:original.readFile,mkdir:original.mkdir,writeFile:original.writeFile});globalThis.fetch=original.fetch;}
+});

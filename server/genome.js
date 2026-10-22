@@ -138,6 +138,13 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
     stats.hits++;
     return memory.get(key).value;
   }
+  if (pending.has(key)) {
+    stats.hits++;
+    return pending.get(key);
+  }
+  // Reserve the whole acquisition synchronously, including disk lookup. A
+  // forced-refresh consumer must share a live job even if disk returns late.
+  const job = (async () => {
   try {
     const c = JSON.parse(
       await fs.readFile(path.join(dir, key + ".json"), "utf8"),
@@ -155,14 +162,9 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
   // Includes a late disk miss after another consumer has delivered and removed
   // its pending job. Nonblocking persistence makes this race observable.
   if(memory.has(key)&&Date.now()-memory.get(key).time<ttl){stats.hits++;return memory.get(key).value;}
-  if (pending.has(key)) {
-    stats.hits++;
-    return pending.get(key);
-  }
   stats.misses++;
   // Serialize request starts, not entire responses. A slow metadata response
   // must not stall sequence delivery while still respecting UCSC spacing.
-  const job = (async () => {
       let j;
       for(let attempt=0;attempt<3;attempt++){
       await pacedStart();

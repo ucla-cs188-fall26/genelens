@@ -48,3 +48,18 @@ textarea focus/blur handlers. Original coordinate/selection/camera assertions
 remain unchanged. Separate14casesPASS675.1324ms. This is not replacement full
 acceptance. Original failed evidence retained; no normal full pass claimed.
 V5 goal remains active and incomplete. Native/human/hardware gates unchanged.
+
+Twelfth normal run atf2363c7:3074PASS1FAIL,0cancelled,0skipped,
+85615.6708ms terminalexit1. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-twelfth-integration-units-3fda5bb3aaea4dc692401eca76677556
+Sole failure existing genome-cache-bound forced-refresh coalescing asserted
+one upstream read, observedtwo. This is a real acquisition race, not a fixture
+contract change: pending reservation followed diskawait, and ttl-1 could not
+reuse a just-delivered memory result. Added deterministic disk-held negativeTTL
+regression:4PASS1FAIL4352.344ms, reads2 vs1. Reserve whole acquisition including
+disk lookup synchronously, retaining same pending key/pacing/backoff/TTL policy.
+Same eight-file focused command now40PASS0FAIL4414.2852ms; no assertion relaxed.
+
+Production build atf2363c7:2552modules,27.92s,exit0. Output:
+D:/BioLens-Verification-Archive/audits/v5-readiness-editor-build-0330933299ed4c3a89f8d9444f8c1788
+Large bundle warning remains. No new full pass yet covers acquisition repair.
