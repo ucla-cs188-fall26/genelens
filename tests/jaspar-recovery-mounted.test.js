@@ -13,10 +13,10 @@ import {AutomaticPresentationContext} from '../src/automatic-result-presentation
 import {MOTIF_COLLECTIONS} from '../shared/automatic-analysis.js';
 import {JASPAR_PRESET} from '../shared/jaspar-core-preset.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
-const analysis=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),effects=[],effective=[];
-function visit(node){if(!node||typeof node!=='object')return;if(node.type==='CallExpression'&&node.callee?.name==='useEffect'){const text=analysis.slice(node.start,node.end);if(text.includes('loadJasparVertebrates')&&text.includes('setCatalog'))effects.push(node);}if(node.type==='VariableDeclarator'&&node.id?.name==='effective')effective.push(node.init);for(const value of Object.values(node))if(value&&typeof value==='object')Array.isArray(value)?value.forEach(visit):visit(value);}
-visit(parse(analysis,{sourceType:'module',plugins:['jsx']}));assert.equal(effects.length,1);assert.equal(effective.length,1);
-const loadingEffect=analysis.slice(effects[0].start,effects[0].end),effectiveExpression=analysis.slice(effective[0].start,effective[0].end);
+const analysis=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),loads=[],catalogs=[],effective=[];
+function visit(node){if(!node||typeof node!=='object')return;if(node.type==='CallExpression'&&node.callee?.name==='loadJasparVertebrates')loads.push(node);if(node.type==='VariableDeclarator'&&node.id?.name==='catalog')catalogs.push(node.init);if(node.type==='VariableDeclarator'&&node.id?.name==='effective')effective.push(node.init);for(const value of Object.values(node))if(value&&typeof value==='object')Array.isArray(value)?value.forEach(visit):visit(value);}
+visit(parse(analysis,{sourceType:'module',plugins:['jsx']}));assert.equal(loads.length,0,'no independent execution catalog loader');assert.equal(catalogs.length,1);assert.equal(effective.length,1);
+const loadingEffect='',catalogExpression=analysis.slice(catalogs[0].start,catalogs[0].end),effectiveExpression=analysis.slice(effective[0].start,effective[0].end);
 const text=x=>typeof x==='string'||typeof x==='number'?String(x):Array.isArray(x)?x.map(text).join(''):text(x?.children||[]),nodes=x=>!x||typeof x!=='object'?[]:[x,...(x.children||[]).flatMap(nodes)];
 async function mounted(run){
  const prior={act:globalThis.IS_REACT_ACT_ENVIRONMENT,service:globalThis.__jasparRecovery},pending=[],service={React,MOTIF_COLLECTIONS,JASPAR_PRESET,AutomaticPresentationContext,pending};let root;
@@ -30,12 +30,13 @@ async function mounted(run){
   // is added. React hooks already imported by the component stay authoritative.
   source=source.replace('const {AutomaticPresentationContext,MOTIF_COLLECTIONS,JASPAR_PRESET}=globalThis.__jasparRecovery;const useMemo=React.useMemo;','const {AutomaticPresentationContext,MOTIF_COLLECTIONS}=globalThis.__jasparRecovery;');
   source=source.replace('export function Mounted({scope,enabled}){','export function Mounted({scope,enabled}){const useMemo=React.useMemo;');
+  source=source.replace('[catalog,setCatalog]=React.useState(null)',`catalog=(${catalogExpression})`);
   // Actual workspace settings retain profileIds identity across loader renders.
   source=source.replace("const settings={profileIds:JASPAR_PRESET.map(m=>m.id),collection:JASPAR_LIBRARY.id,backgroundMode:'uniform'},collectionId=","const [settings]=React.useState(()=>({profileIds:JASPAR_PRESET.map(m=>m.id),collection:JASPAR_LIBRARY.id,backgroundMode:'uniform'}));const collectionId=");
   const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'}),{Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#jaspar-chain-'+serial);
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});let props={scope:'owner-A',enabled:true};
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Mounted,props)));};await render({});
-  await run({pending,render,text:()=>text(service.tree),button:name=>nodes(service.tree).find(n=>n.type==='button'&&text(n)===name),current:()=>service.current,reject:async index=>act(async()=>{pending[index].reject(Error('SIMULATED bundled chunk temporarily unavailable'));}),resolve:async index=>{const actual=await import('../shared/jaspar-vertebrates-2026-data.js');await act(async()=>{pending[index].resolve(actual);await service.library.loadJasparVertebrates();});}});
+  await run({pending,render,unmount:async()=>{await act(async()=>root.unmount());root=null;},text:()=>text(service.tree),button:name=>nodes(service.tree).find(n=>n.type==='button'&&text(n)===name),current:()=>service.current,reject:async index=>act(async()=>{pending[index].reject(Error('SIMULATED bundled chunk temporarily unavailable'));}),resolve:async(index,override)=>{const actual=await import('../shared/jaspar-vertebrates-2026-data.js');await act(async()=>{pending[index].resolve(override?{default:{...actual.default,...override}}:actual);await service.library.loadJasparVertebrates().catch(()=>{});});}});
  }finally{try{if(root)await act(async()=>root.unmount());}finally{if(prior.service===undefined)delete globalThis.__jasparRecovery;else globalThis.__jasparRecovery=prior.service;if(prior.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior.act;}}
 }
 test('unavailable JASPAR catalog/window counts remain unknown rather than zero',()=>mounted(async f=>{
@@ -51,4 +52,14 @@ test('explicit same-source JASPAR retry resolves verified UI catalog and actual 
 }));
 test('retired disabled JASPAR owner does not publish a late import failure',()=>mounted(async f=>{
  await f.render({scope:'owner-B',enabled:false});await f.reject(0);assert.equal(f.current().controller.library,null);assert.equal(f.current().controller.error,'');assert.equal(f.current().importError,'');assert.equal(f.pending.length,1);
+}));
+test('JASPAR retry is single-use and retired owner ABA/unmount cannot issue another load',()=>mounted(async f=>{
+ await f.reject(0);const old=f.current().controller.retry;await act(async()=>{old();old();});assert.equal(f.pending.length,2);
+ await f.render({scope:'owner-B',enabled:false});await f.reject(1);assert.equal(f.current().controller.error,'');
+ await f.render({scope:'owner-A',enabled:true});assert.equal(f.pending.length,3);await act(async()=>old());assert.equal(f.pending.length,3);
+ await f.reject(2);const last=f.current().controller.retry;await f.unmount();await act(async()=>last());assert.equal(f.pending.length,3);
+}));
+test('explicit JASPAR retry cannot bypass actual pinned checksum validation',()=>mounted(async f=>{
+ await f.reject(0);await act(async()=>f.current().controller.retry());await f.resolve(1,{sha256:'0'.repeat(64)});
+ assert.equal(f.current().controller.status,'failed');assert.equal(f.current().controller.library,null);assert.match(f.text(),/checksum mismatch/);assert.equal(f.current().effective.catalogPending,true);assert.doesNotMatch(f.text(),/0 matching catalog records|0 selected model windows/);
 }));
