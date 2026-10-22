@@ -22,7 +22,7 @@ async function fixture(page,{wide=false}={}){
   else if(path.endsWith('/tracks'))data=url.searchParams.has('hubUrl')?[hub]:sources;
   else if(path.endsWith('/schema')){queries.push(Object.fromEntries(url.searchParams));data={id:url.searchParams.get('id'),schema:{columns:[{name:'value',description:'Observed unit unspecified'}]}};}
   else if(path.endsWith('/events')){const body=route.request().postDataJSON(),event={...body,revision:++work.revision,userId:user.id,time:Date.now()};if(event.type==='track')event.payload={...hub,...event.payload,features:[],status:'empty'};work.events.push(event);work.state=applyAction(work.state,event);data={workspace:work,event};}
-  else if(path==='/api/track'){trackRequests.push({start:Number(url.searchParams.get('start')),end:Number(url.searchParams.get('end'))});data={...hub,features:[],status:'empty',completeness:{complete:true}};}
+  else if(path==='/api/track'){trackRequests.push({start:Number(url.searchParams.get('start')),end:Number(url.searchParams.get('end'))});const definition=url.searchParams.get('id')===hub.id?hub:sources.find(item=>item.id===url.searchParams.get('id'));expect(definition,'requested fixture catalog source exists').toBeTruthy();data={...definition,features:[],status:'empty',completeness:{complete:true}};}
   else if(path.endsWith('/chromosome-overview'))data={genome:'hg38',chrom:'chr1',size:10000000,genes:[],bins:[],source:'UCSC'};
   else if(path==='/api/region'){const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));data={genome:'hg38',chrom:'chr1',start,end,sequence:'A'.repeat(Math.min(100000,end-start)),tracks:[],source:'UCSC'};}
   else if(path.endsWith('/models')||path.includes('/alphafold/')||path.includes('/search'))data=[];
