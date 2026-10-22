@@ -1,9 +1,11 @@
 import React, {useMemo,useState} from 'react';
 import {prepareSequenceProposal} from '../shared/sequence-proposal.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {download} from './api.js';
 
 export default function SequenceProposal({manifest,result,state,readOnly,onApply,onCreate,onError}){
-  const proposal=useMemo(()=>prepareSequenceProposal(manifest,result,state),[manifest,result,state.sequence,state.start,state.chrom,state.genome,state.sequenceRevision?.id]);
+  const sourceVersion=declaredSourceVersion(state);
+  const proposal=useMemo(()=>prepareSequenceProposal(manifest,result,state),[manifest,result,state.sequence,state.start,state.chrom,state.genome,state.sequenceRevision?.id,sourceVersion]);
   const [busy,setBusy]=useState(false);
   if(!proposal)return null;
   const difference=proposal.difference,preview=text=>text.length>4000?text.slice(0,4000)+'\n… display capped; full sequence is in the immutable proposal export.':text;

@@ -15,7 +15,9 @@ import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {createWorkspaceScience} from '../src/workspace-science.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
 const url=new URL('../src/SequenceProposal.jsx',import.meta.url),source=await readFile(url,'utf8');
-for(const [file,pin]of[['../src/SequenceProposal.jsx','08c7232ad8f9fe3ef07cc95cece4f5b135d2cddf'],['../src/workspace-science.js','048a94f51ad0f036aebf557d718d033cdbcd3824'],['../shared/sequence-proposal.js','2e0b2e54d909dbad0f0b900796276cded31eac02'],['../shared/local-layer-state.js','ce8b2b8f847c8a3e4085c439c9bc793dea0af723']]){
+// Root reviewed only effective-version memo invalidation; command/science and
+// declared-release precedence are unchanged and independently remain pinned.
+for(const [file,pin]of[['../src/SequenceProposal.jsx','55a80a3e926c0578674113af0fe0a6ee8cd65fc8'],['../src/workspace-science.js','048a94f51ad0f036aebf557d718d033cdbcd3824'],['../shared/sequence-proposal.js','2e0b2e54d909dbad0f0b900796276cded31eac02'],['../shared/local-layer-state.js','ce8b2b8f847c8a3e4085c439c9bc793dea0af723']]){
  const bytes=Buffer.from((await readFile(new URL(file,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review real component/apply/source contract before changing pin');
 }
 const declarations={

@@ -30,3 +30,19 @@ release-only transition in a current native App workflow is NOT established.
 This is component-contract evidence, not full App/native/user incidence,
 provider/science or performance proof. Original requirements suffice; no new
 specification version or production changes before root execution/review.
+
+Root executed exact d2d55 baseline:4PASS4FAIL408.5394ms, intended four alias
+readiness failures after real apply rejection/zero-action controls; all positive
+precedence/metadata/read-only controls passed. Restoration assertions followed
+the failing readiness assertions and were not reached in those red cases.
+Retained D:/BioLens-Verification-Archive/audits/proposal-release-readiness-
+baseline-71bf45a68bda45399891b4bb095c93dc/test.log; fresh D TEMP/TMP restored,
+same source checkpoint, no author execution or overlapping verification.
+
+Narrow successor imports actual declaredSourceVersion and appends its effective
+value to existing proposal memo dependencies. No broad state dependency, command,
+source guard, scientific validation, import, export or application policy change.
+Root read exact component blob55a80a3e926c0578674113af0fe0a6ee8cd65fc8 before
+approving the test-only pin update; all eight behavioral oracles are unchanged.
+Candidate remains author-UNRUN pending root verification/independent review;
+component-contract scope and unestablished native App incidence remain explicit.
