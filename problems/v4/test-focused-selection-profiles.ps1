@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1','transcript-context2-v2','variant-changes2-v1','transcript-context2-v3','transcript-variant-recovery10-v1','variant-working-pending6-v1','working-af3-recovery4-v1','af3-atlas-recovery4-v1','af3-atlas-detail6-v1')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1','transcript-context2-v2','variant-changes2-v1','transcript-context2-v3','transcript-variant-recovery10-v1','variant-working-pending6-v1','working-af3-recovery4-v1','af3-atlas-recovery4-v1','af3-atlas-detail6-v1','workflow-core102-v1')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1','transcript-context2-v2','variant-changes2-v1','transcript-context2-v3','transcript-variant-recovery10-v1','variant-working-pending6-v1','working-af3-recovery4-v1','af3-atlas-recovery4-v1','af3-atlas-detail6-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1','transcript-context2-v2','variant-changes2-v1','transcript-context2-v3','transcript-variant-recovery10-v1','variant-working-pending6-v1','working-af3-recovery4-v1','af3-atlas-recovery4-v1','af3-atlas-detail6-v1','workflow-core102-v1') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -715,4 +715,27 @@ Reject {Assert-FocusedPreparedProfile (New-Plan $atlasDetailAF3) $variantChanges
 foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'af3-atlas-detail6-v1' $hash ('a'*64)} 'Combined recovery missing or wrong pin accepted.'}
 Assert-FocusedPlanHash 'af3-atlas-detail6-v1' ('a'*64) ('A'*64);$checks++
 Reject {Get-FocusedSelectionProfile 'AF3-ATLAS-DETAIL6-V1'} 'Nonexact combined recovery name accepted.'
+$workflowCore=Get-FocusedSelectionProfile 'workflow-core102-v1'
+Check ($workflowCore.fullCases -eq 725 -and $workflowCore.fullFiles -eq 187 -and $workflowCore.selectedCases -eq 102 -and $workflowCore.caseCounts.Count -eq 16) 'Broad core exact census changed.'
+$expectedCore=[ordered]@{'v4-browsing-working-ownership.spec.js'=2;'v4-import-staging.spec.js'=4;'v4-native-selection-sync.spec.js'=6;'v4-annotation-endpoint-drafts.spec.js'=2;'v4-draft-difference.spec.js'=2;'v4-automatic.spec.js'=10;'v4-gc-summary.spec.js'=2;'v4-transcripts-scales.spec.js'=8;'v4-variants.spec.js'=2;'v4-pending-guide-freshness.spec.js'=2;'v4-primer-pair-selection.spec.js'=4;'v4-context-input-ownership.spec.js'=2;'v4-proposals.spec.js'=4;'v4-compound-recovery.spec.js'=4;'v4-sync-pause.spec.js'=2;'v4-tool-parity.spec.js'=46}
+foreach($key in $expectedCore.Keys){Check ($workflowCore.caseCounts[$key] -eq $expectedCore[$key]) 'Broad core per-file count changed.'}
+Assert-FocusedPreparedProfile (New-Plan $workflowCore) $workflowCore;$checks++
+foreach($mutation in @('missing','reduced','extra','wrong-file','full-cases','full-files','cross-profile')){
+ $p=New-Plan $workflowCore
+ switch($mutation){
+ 'missing' {$p.expectedDiscovery.caseCounts=[ordered]@{}}
+ 'reduced' {$p.expectedDiscovery.caseCounts.'v4-tool-parity.spec.js'=45}
+ 'extra' {$p.caseFiles+=@('e2e/extra.spec.js')}
+ 'wrong-file' {$p.caseFiles[0]='e2e/wrong.spec.js'}
+ 'full-cases' {$p.fullCases=723}
+ 'full-files' {$p.fullFiles=186}
+ 'cross-profile' {$p.selectionProfile='af3-atlas-detail6-v1'}
+ }
+ Reject {Assert-FocusedPreparedProfile $p $workflowCore} 'Altered broad core selection accepted.'
+}
+Reject {Assert-FocusedPreparedProfile (New-Plan $atlasDetailAF3) $workflowCore} 'Recovery-only plan accepted as broad core.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $workflowCore) $atlasDetailAF3} 'Broad core accepted as recovery-only.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'workflow-core102-v1' $hash ('a'*64)} 'Broad core missing or wrong pin accepted.'}
+Assert-FocusedPlanHash 'workflow-core102-v1' ('a'*64) ('A'*64);$checks++
+Reject {Get-FocusedSelectionProfile 'WORKFLOW-CORE102-V1'} 'Nonexact broad core name accepted.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."
