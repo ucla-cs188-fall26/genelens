@@ -1,0 +1,23 @@
+Classifier stage diagnostic -- root verification, 22 October 2026
+
+Isolated source checkpoint 3ea56373b50773574326e46c9fe96b2c7ece2842.
+Root read all four production files and baseline tests. This is opt-in diagnostic
+work, not a classifier timeout fix or accepted biological classification.
+
+Root executed node --test tests/classifier-stage-diagnostic.test.js:
+4 PASS, 0 FAIL, 79.5497ms. Explicit root .venv Python executed
+problems/v4/ancestry-reference/test-classifier-stage-diagnostic.py:
+3 PASS, 0.003s. Both exit0; source HEAD unchanged before/after. Fresh D TEMP/TMP
+restored finally. Evidence directory:
+D:/BioLens-Verification-Archive/audits/classifier-stage-focused-f15837de6d7445dc9c0f809e8c090b25
+
+These use fake child/clock and a pure emitter, not actual inference. They cover
+unchanged default result/input/deadline without capture allocation, bounded
+ordered stage-only records, malformed provenance rejection, scientific stdout
+preservation and timeout snapshot BEFORE owned cleanup, excluding later stages.
+The earlier missing-capability baseline remains retained separately.
+
+Pending: independent review and numeric wrapper argument/result/exception controls;
+root integration and a separately recorded diagnostic inference. No 30s/5s
+deadline, scientific model, marker count or acceptance threshold was changed.
+The full normal unit run remains non-green; its ancestry timeout cause is unknown.
