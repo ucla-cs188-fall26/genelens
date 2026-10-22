@@ -1,0 +1,55 @@
+V5 exact settings and selected guide integration, 2026-10-22
+
+Integrated reviewed selected-guide chain4010a69/a1400ef/38cb3d8 as
+a938791/476f376/cd3db44. Root read actual preparation helper/hook, actual
+producer-backed fixture and corrected baseline. Whole template stays unchanged
+for local uniqueness/PAM/scoring; selected target filters actual guideInterval
+overlap only. Manual/imported inputs stay pinned. Invalid/no selection default
+is labeled explicitly, not claimed as an applied selection. Population context
+unchanged. Root16focusedPASS285.3673ms.
+
+Review identified epoch alone does not authorize NEW preparation while actor
+is null. Actual A->null baselinef3f8bd1 reproduced an extra request; reviewed
+strict actorAvailable API/pre-dispatch/async-publication checks c754f9c and
+integrated815cb15/0536083. Generic store compatibility unchanged. Two legacy
+mounted fixtures explicitly activate their verified actor; original assertions
+retained. Root four-file24PASS335.4157ms, including actor retirement/reentry.
+
+Integrated reviewed 48-leaf settings cohortd487875 asbf671b0. Root read full
+Automatic settings, ORF/guide/layout wrappers, shared shelf identity, metadata,
+registry and shared context/ref behavior. Review required React19 callback ref
+cleanup preservation; actual mounted proof added before integration. Two
+Automatic source pins updated only after full scoped source review. App's
+existing registry iteration picks up leaf handlers automatically. Root exact
+settings/App route/command checks21PASS703.668ms. No arrival setting writes.
+Remaining dynamic evidence/JASPAR/profile/global controls and navigation/
+appearance routes are required; this cohort is not whole MENU13 parity.
+
+Ninth full ORIGINAL command evidence (no concurrency/deadline/retry changes):
+D:/BioLens-Verification-Archive/audits/v5-ninth-integration-units-480e3bb9e808425c822e7b130e1a77b2
+Source0536083. TERMINAL1:2837PASS48FAIL25203.3979ms. Original log includes
+Windows native Node startup failures, isolate allocation assertion failures,
+spawn UNKNOWN and stopped esbuild services; multiple test files never reached
+their assertions. Do not reclassify every failure as product or setup solely
+from totals. A provisioning assertion also failed in that full run. Separate
+UNCHANGED provisioning/HTTP route focused diagnostic:4PASS1114.8415ms. This
+does not supersede failed full evidence or certify the remaining failed files.
+Observed OS snapshot afterward:646272KiB freephysical,750572KiB freevirtual
+of37200524KiB totalvirtual. Existing Chrome processes had no inspected automation
+flags; none was stopped. No authority to close personal browser state assumed.
+No goal pause or resource-policy/test-limit change was made.
+
+Scoped C drive recovery
+Verified completed C:/Safe Room/Code/BioLens Example/problems/v5/historical-comparison
+clean INCLUDING ignored files, exact68e6ec20137de971731b0fcc13dc59a3f8cbb16d,
+ordinary directory without reparse target. Preserved exact detached clean copy
+at D:/BioLens-Verification-Archive/worktrees/v5-historical-comparison-preserved-20261022.
+Only after verifying D identity/clean status, removed original via non-force
+git worktree remove using resolved explicit validated path. Recovered about
+54MB (C free6.6MB before,61MB immediately after); source recoverable on D/Git.
+No uncommitted files, ignored evidence, dependency trees, or test output deleted.
+
+Last earlier full green remains2998PASS at3ee572e. Latest full is NOT green.
+Source-point authority successors remain unintegrated pending App-shaped
+canonical/materialized/imported mapping review. Native/browser/AT/hardware,
+science/performance and all remaining v5 acceptance gates remain open.
