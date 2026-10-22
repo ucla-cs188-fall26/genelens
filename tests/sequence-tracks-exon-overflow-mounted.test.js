@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act,forwardRef,useLayoutEffect,useRef} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {transform} from 'esbuild';
+
+// Complete actual SequenceTracks and its gated child hooks mount through a
+// native SVG/DOM host adapter. This is not browser paint/hit-testing/AT proof.
+const require=createRequire(import.meta.url);let serial=0;
+async function fixture(run){
+ const keys=['window','IS_REACT_ACT_ENVIRONMENT','__exonHost'],previous=Object.fromEntries(keys.map(key=>[key,globalThis[key]])),mounted=new Set();let root;
+ const Native=forwardRef(function Native({tag,...props},ref){
+  const stable=useRef(null);if(!stable.current){const attrs=new Map();stable.current=Object.assign(new EventTarget(),{tagName:tag.toUpperCase(),hidden:false,style:{},getAttribute:key=>attrs.get(key)??null,setAttribute:(key,value)=>attrs.set(key,String(value)),removeAttribute:key=>attrs.delete(key)});}
+  const node=stable.current;node.props=props;
+  useLayoutEffect(()=>{mounted.add(node);return()=>mounted.delete(node);},[]);
+  useLayoutEffect(()=>{const cleanup=typeof ref==='function'?ref(node):undefined;if(ref&&typeof ref==='object')ref.current=node;return()=>{if(typeof cleanup==='function')cleanup();else if(typeof ref==='function')ref(null);else if(ref)ref.current=null;};},[ref]);
+  return React.createElement(React.Fragment,null,...React.Children.toArray(props.children).filter(React.isValidElement));
+ });
+ globalThis.__exonHost=(tag,props,...children)=>React.createElement(typeof tag==='string'?Native:tag,typeof tag==='string'?{...props,tag}:props,...children);
+ globalThis.window=new EventTarget();globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ try{
+  const url=new URL('../src/SequenceTracks.jsx',import.meta.url);let source=await readFile(url,'utf8');
+  source=source.replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,url).href:pathToFileURL(require.resolve(specifier)).href)}`);
+  source+='\nconst capture=globalThis.__exonHost;';
+  const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture',jsxFragment:'React.Fragment'});
+  const Component=(await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#exon-overflow-'+(++serial))).default;
+  const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  const exons=Array.from({length:129},(_,index)=>({start:100+index*4,end:102+index*4}));
+  const gene={id:'many-exons',name:'Many exon gene',genome:'hg38',chrom:'chrFixture',start:100,end:614,strand:'+',details:{exonStarts:exons.map(exon=>exon.start),exonEnds:exons.map(exon=>exon.end)}};
+  const track={id:'gene-source',label:'Declared source',kind:'genes',features:[gene]},state={genome:'hg38',chrom:'chrFixture',start:0,sequence:'A'.repeat(800),annotations:[],overlays:{}},data={genome:state.genome,chrom:state.chrom,start:0,sequence:state.sequence,tracks:[track]},selected=[];
+  let props={workspaceId:'working',userId:'actor',state,data,view:{center:400,span:800},peers:[],onSelect:(record,options)=>selected.push({record,options}),onHover(){},onRange(){}};
+  const original=structuredClone({state,data});
+  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Component,props)));};
+  const nodes=()=>[...mounted];
+  const text=value=>Array.isArray(value)?value.map(text).join(''):typeof value==='string'||typeof value==='number'?String(value):React.isValidElement(value)?text(value.props.children):'';
+  const readable=()=>nodes().filter(node=>['TEXT','TITLE','SPAN','P','SMALL'].includes(node.tagName)).map(node=>text(node.props.children)).join('\n');
+  await render({});await run({render,nodes,readable,selected,gene,track,exons,state,data,get props(){return props;}});
+  assert.deepEqual({state,data},original,'Presentation must not change scientific annotations or DNA');
+ }finally{try{if(root)await act(async()=>root.unmount());}finally{for(const[key,value]of Object.entries(previous)){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}}
+}
+
+test('one exact gene with129 in-view exons preserves128 SVG budget and discloses one omitted exon',()=>fixture(async f=>{
+ assert.equal(f.nodes().filter(node=>node.props.className==='track-feature').length,1,'Fixture must not enter outer300-feature overflow');
+ assert.equal(f.nodes().filter(node=>node.props['data-exon']==='true').length,128);
+ assert.match(f.readable(),/129 in[- ]view exons[^\n]*128 (?:displayed|shown)[^\n]*1 (?:omitted|additional|not shown)/i,'Viewport exon omission needs explicit counts, not apparent absence');
+}));
+
+test('original whole-gene inspection remains keyboard reachable with all129 source exon intervals',()=>fixture(async f=>{
+ const hit=f.nodes().find(node=>node.props['data-gene-hit-target']==='true');assert.ok(hit);assert.equal(hit.props.role,'button');assert.equal(hit.props.tabIndex,'0');
+ let prevented=false;hit.props.onKeyDown({key:'Enter',preventDefault(){prevented=true;}});assert.equal(prevented,true);assert.equal(f.selected.length,1);
+ assert.equal(f.selected[0].record.id,f.gene.id);assert.equal(f.selected[0].record.track,f.track.id);assert.deepEqual(f.selected[0].record.details,f.gene.details);assert.equal(f.selected[0].record.details.exonStarts.length,129);assert.deepEqual(f.selected[0].options,{zoom:false});
+}));
+
+test('128 in-view and excluded129th exon do not report a false viewport omission',()=>fixture(async f=>{
+ const gene={...f.gene,details:{...f.gene.details,exonStarts:f.gene.details.exonStarts.slice(0,128),exonEnds:f.gene.details.exonEnds.slice(0,128)}};
+ await f.render({data:{...f.data,tracks:[{...f.track,features:[gene]}]}});assert.equal(f.nodes().filter(node=>node.props['data-exon']==='true').length,128);assert.doesNotMatch(f.readable(),/\b(?:omitted|additional|not shown)\b.*exon|exon.*\b(?:omitted|additional|not shown)\b/i);
+ // The original129th exon [612,614) begins at the new viewport's exclusive end.
+ await f.render({data:f.data,view:{center:306,span:612}});assert.equal(f.nodes().filter(node=>node.props['data-exon']==='true').length,128);assert.doesNotMatch(f.readable(),/\b(?:omitted|additional|not shown)\b.*exon|exon.*\b(?:omitted|additional|not shown)\b/i);
+}));

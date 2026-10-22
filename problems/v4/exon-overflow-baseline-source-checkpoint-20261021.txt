@@ -1,0 +1,17 @@
+2D exon-density omission -- TEST ONLY / UNRUN
+
+Isolated feature/v4-exon-overflow-proof fromb3ddb06. Production is unchanged.
+Three actual complete SequenceTracks mounted cases use native SVG/DOM host
+adapters (real child hooks/ref lifetimes, controlled React native key handler).
+This is not browser painting/hit testing, physical keyboard/AT or latency proof.
+
+One gene/one outer feature has129 distinct in-window source exon intervals. Pin
+the existing128 rendered SVG exon budget and require explicit129in-view /128shown
+/1omitted summary. Independently inspect the existing keyboard whole-gene target
+and retain all129 source intervals, without automatic framing. Controls128total
+and original129th exactly outside exclusive viewportend must not falsely count
+a viewport omission. DNA/source immutable comparisons remain unchanged.
+
+Expected original result: omission-summary case fails only after exact128rect
+and oneouterfeature preconditions pass; inspection and two boundary controls
+pass. Root owns execution before any production change or acceptance claim.
