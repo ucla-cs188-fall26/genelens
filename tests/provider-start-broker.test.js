@@ -43,3 +43,19 @@ test('active capacity reserves next transport for foreground without holding a p
 test('bounded task/subscriber/principal admission fails explicitly without hidden work',async()=>{
  const f=await fixture({maxTasks:2,maxSubscribers:3,maxPrincipals:2});const a=f.enqueue('a'),b=f.enqueue('b','b'),joined=f.enqueue('a','b');assert.throws(()=>f.enqueue('c'),/capacity/i);assert.throws(()=>f.enqueue('a','c'),/capacity/i);assert.equal(f.broker.stats().tasks,2);assert.equal(f.broker.stats().subscribers,3);a.release();await assert.rejects(a.ready,{name:'AbortError'});joined.release();await assert.rejects(joined.ready,{name:'AbortError'});b.release();await assert.rejects(b.ready,{name:'AbortError'});assert.equal(f.broker.stats().tasks,0);assert.throws(()=>f.enqueue('x'.repeat(257)),/bounded/i);f.broker.dispose();
 });
+test('active foreground demotion drains without aborting a surviving subscriber or minting another slot',async()=>{
+ const f=await fixture(),held=new Map();let sharedContext;
+ const hold=key=>async context=>{if(key==='shared')sharedContext=context;const permit=await context.startAttempt();f.starts.push({key,kind:permit.kind,at:f.timer.now()});await new Promise(resolve=>held.set(key,resolve));permit.release();return key;};
+ for(let i=0;i<5;i++)f.enqueue('bg'+i,'a','background',hold('bg'+i));await f.timer.advance(4200);
+ const foreground=f.enqueue('shared','a','foreground',hold('shared')),background=f.enqueue('shared','a','background');await f.timer.advance(1050);assert.equal(f.broker.stats().active,6);
+ foreground.release();await assert.rejects(foreground.ready,{name:'AbortError'});assert.equal(sharedContext.signal.aborted,false);assert.equal(f.broker.stats().backgroundActive,6);
+ f.enqueue('next-bg','a','background',hold('next-bg'));await f.timer.advance(1050);assert.equal(f.starts.length,6);
+ const repromoted=f.enqueue('shared','a','foreground');await f.timer.advance();assert.equal(f.starts.length,6);assert.equal(f.broker.stats().active,6);repromoted.release();await assert.rejects(repromoted.ready,{name:'AbortError'});
+ held.get('bg0')();await f.timer.advance(1050);assert.equal(f.starts.length,6,'five live background transports still block another background admission');
+ held.get('bg1')();await f.timer.advance();assert.equal(f.starts.at(-1).key,'next-bg');assert.equal(f.broker.stats().active,5);assert.equal(sharedContext.signal.aborted,false);
+ held.get('shared')();assert.equal(await background.ready,'shared');for(const complete of held.values())complete();await f.timer.advance();f.broker.dispose();
+});
+test('each retry reacquires spacing and backoff without duplicate concurrent attempts',async()=>{
+ const f=await fixture();const read=f.enqueue('retry','a','foreground',async context=>{for(let i=0;i<3;i++){const permit=await context.startAttempt();f.starts.push({at:f.timer.now(),kind:permit.kind});if(i===0)f.broker.deferUntil(f.timer.now()+5000);permit.release();}return 'done';});
+ await f.timer.advance(6050);assert.deepEqual(f.starts.map(s=>s.at),[10000,15000,16050]);assert.equal(await read.ready,'done');assert.equal(f.broker.stats().active,0);f.broker.dispose();
+});
