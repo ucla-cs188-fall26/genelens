@@ -1,0 +1,34 @@
+Variant/working-transcript/pending graphics verification preparation
+22 October2026 PDT
+
+Root integrated reviewed test-only corrections: literal VCF FILTER PASS plus
+retained sourceFields[6] exact equality (e07c266); new pending graphics retry
+two-layout file269e26a/0ffd2ae/cfeed51, retaining baseRevision/source/operations;
+working transcript native2 c76fe60 corrected6790b58 to use native numeric
+full609 interval then explicit full-target bulk preview/reviewed replacement.
+The200base visible editor cap remains unchanged; one actual609base edit,
+immutable reference and203mappings/201changes on both strands remain required.
+Root+independent peer source reviewed all final files and producer/UI contracts.
+Syntax checks for all three native files EXIT0; actual browser proof pending.
+
+Additive four-tool profile author09c711c→root81cb8b4:
+variant-working-pending6-v1, three whole files2cases each, expectedfull719/184.
+Historical profiles/settings/deadlines/retries/caps unchanged; source reviewed
+independently. Actual discovery is pending, not certified by source arithmetic.
+
+Exact81cb8b4eb6bd71ab21e5e1a6997d625762a95b80 pure checks:
+769PowerShellPASS/40PythonPASS0.220s, bothEXIT0, explicitrootPython,
+fresh D TEMP/TMP restored. Retained logs under audits/
+pending6-profile-pure-54d48cd9372947c8b01ee55f1d03be81/.
+Normal build sameHEAD before/after EXIT0,16.92s, fresh D TEMP/TMP restored,
+no overlapping verification runtime. Build log under audits/
+pending6-build-12f8e5e409234e888e4162bb5978a131/.
+Assets index-fPF_NOdD.js,GenomeScene-BZADXgQV.js,import-worker-CXw7Ua1J.js.
+Audit root D:/BioLens-Verification-Archive/.
+
+Original PrepareOnly89310 started for capture
+variant-working-pending6-81cb8b4-v1. It is still LIVE at this checkpoint;
+no GO or functional result is claimed. Original preparation log under audits/
+pending6-prepare-90966f9aa8f246d49871c715c7d820dc/.
+Retain this chronology; append actual terminal receipt rather than guessing
+success from process intent or changing the frozen selection/settings.
