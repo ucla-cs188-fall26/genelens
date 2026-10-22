@@ -22,7 +22,7 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // inventory ownership, pagination and mapping/action science remain intact.
 // Reviewed settings anchors/hooks + missing-transcript explanation only;
 // extracted working-transcript branches and original assertions unchanged.
-const pins={'../src/AutomaticAnalysis.jsx':'fc54f62d75ac50b514b7da6c68b7f157d0d5b617','../src/WorkingTranscriptDisclosure.jsx':'a4c767de753d95e59f9673245634ad7f143de296','../shared/transcript-consequences.js':'d348a3921309602cb46cf50c992762e5ff5e9eb3','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
+const pins={'../src/AutomaticAnalysis.jsx':'b1240aaf799505410dd4ef23e9b829ddcabfa1f4','../src/WorkingTranscriptDisclosure.jsx':'a4c767de753d95e59f9673245634ad7f143de296','../shared/transcript-consequences.js':'d348a3921309602cb46cf50c992762e5ff5e9eb3','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
 for(const [path,pin]of Object.entries(pins)){const bytes=Buffer.from((await readFile(new URL(path,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,`Review actual exercised source before updating ${path}`);}
 const source=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),ast=parse(source,{sourceType:'module',plugins:['jsx']}),found=[];
 function visit(node){if(!node||typeof node!=='object')return;if(typeof node.type==='string')found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')visit(value);}

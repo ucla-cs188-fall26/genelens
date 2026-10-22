@@ -1,5 +1,6 @@
 import {tools} from './examples.js';
 import {researchProjects} from './research-examples.js';
+import {workspaceSettingsLeaves} from './workspace-settings-destinations.js';
 const rows=[
  ['workspace.new','New DNA workspace','File','new create molecule'],
  ['workspace.open','Open workspace controls','File','open switch sources collection'],
@@ -62,7 +63,7 @@ const settings=[['navigation','Navigation profile','trackpad mouse wheel directi
 function descriptor([id,label,category,keywords,permission=null]){
  return Object.freeze({id,label,category,path:`${category} > ${label}`,keywords:Object.freeze(keywords.split(' ')),permission,scope:permission==='edit'?'Current working construct':'Current workspace / local presentation',sideEffect:'delegated-existing-command',destination:id,focusTarget:null,shortcut:id==='commands.open'?'Mod+K':null});
 }
-export const workspaceCommands=Object.freeze([...rows.map(descriptor),...tools.map(([id,label])=>descriptor([`design.${id}`,label,'Tools',`design optimize ${id}`])),...researchProjects.map(([id,label])=>descriptor([`research.${id}`,label,'Tools',`research simulation ${id}`])),...settings.map(([id,label,keywords])=>descriptor([`settings.${id}`,label,'Settings',keywords]))]);
+export const workspaceCommands=Object.freeze([...rows.map(descriptor),...tools.map(([id,label])=>descriptor([`design.${id}`,label,'Tools',`design optimize ${id}`])),...researchProjects.map(([id,label])=>descriptor([`research.${id}`,label,'Tools',`research simulation ${id}`])),...settings.map(([id,label,keywords])=>descriptor([`settings.${id}`,label,'Settings',keywords])),...workspaceSettingsLeaves.map(leaf=>Object.freeze({...leaf,path:`Settings > ${leaf.label}`,shortcut:null}))]);
 const byId=new Map(workspaceCommands.map(command=>[command.id,command]));
 export function resolveWorkspaceCommand(id,context={},handlers={}){
  const command=byId.get(id);if(!command)return null;const declared=context.commandState?.[id];

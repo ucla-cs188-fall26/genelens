@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {createScientificDestinationFocus} from '../shared/scientific-destination-focus.js';
 import {settingsDestinationPanel,workspaceSettingsDestinations} from '../shared/workspace-settings-destinations.js';
 test('seven existing destinations use exact surfaces; future navigation/appearance are not fabricated',()=>{
- assert.deepEqual(workspaceSettingsDestinations.map(row=>row.id),['settings.layers','settings.motifs','settings.orfs','settings.guides','settings.primers','settings.transcript','settings.layout']);
- for(const row of workspaceSettingsDestinations){assert.equal(settingsDestinationPanel(row.id),row.panel);assert.ok(Object.isFrozen(row.controls));assert.ok(row.controls.length>1);}
+ const groups=workspaceSettingsDestinations.filter(row=>row.controls);
+ assert.deepEqual(groups.map(row=>row.id),['settings.layers','settings.motifs','settings.orfs','settings.guides','settings.primers','settings.transcript','settings.layout']);
+ for(const row of groups){assert.equal(settingsDestinationPanel(row.id),row.panel);assert.ok(Object.isFrozen(row.controls));assert.ok(row.controls.length>1);}
  assert.equal(settingsDestinationPanel('settings.navigation'),null);assert.equal(settingsDestinationPanel('settings.appearance'),null);
 });
 test('same one-shot controller rejects wrong panels, interrupted requests, retired owners and ABA',()=>{

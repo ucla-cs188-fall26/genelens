@@ -1,4 +1,5 @@
 import React from "react";
+import {arrangementShelf} from '../shared/arrangement-shelf.js';
 import { MousePointer2, Move3d, Scissors, Layers, Settings2, History, Maximize2, X, Search, Tag, Pencil, MapPin, Highlighter, Type } from "lucide-react";
 
 export function StudioMenu({ label, children }) {
@@ -11,7 +12,7 @@ export function StudioMenu({ label, children }) {
   </details>;
 }
 
-export const shelfLabels=['Orbit molecule','Select DNA in 3D','Pin between bases','Highlight interval','Anchored text','Free-form annotation','Toggle sequence dock','Workspace controls','Toggle properties','Open history timeline','Frame opened DNA'];
+export const shelfLabels=arrangementShelf.map(item=>item.label);
 export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, onHistory, onFrame, dockOpen, propertiesOpen, busy, order=[], density='comfortable' }) {
   const tools = [
     ["Orbit molecule", Move3d, () => onMode("orbit"), mode === "orbit"],

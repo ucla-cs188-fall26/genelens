@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act,useImperativeHandle,useLayoutEffect,useMemo} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {readFile} from 'node:fs/promises';
+import {transform} from 'esbuild';
+import {SettingsDestinationProvider} from '../src/settings-destination-context.js';
+import {workspaceSettingsLeaves} from '../shared/workspace-settings-destinations.js';
+const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
+function nodes(value,out=[]){if(!value||typeof value!=='object')return out;if(value.type)out.push(value);for(const child of Object.values(value))if(Array.isArray(child))child.forEach(item=>nodes(item,out));else if(child&&typeof child==='object')nodes(child,out);return out;}
+const attr=(node,key)=>node.openingElement.attributes.find(item=>item.name?.name===key);
+async function mounted(run,{layout=false,refProbe=false}={}){
+ const globalKey='__settingsLeaf'+(++serial),mountedNodes=new Set(),focuses=[],listeners=new Map(),changes=[],previousDocument=globalThis.document,previousAct=globalThis.IS_REACT_ACT_ENVIRONMENT;let root,writes=0;
+ const Host=React.forwardRef(function Host({tag,...props},ref){const node=useMemo(()=>({tag,isConnected:true,focus(){focuses.push(this);}}),[]);node.props=props;node.disabled=!!props.disabled;useImperativeHandle(ref,()=>node,[node]);useLayoutEffect(()=>{mountedNodes.add(node);return()=>{node.isConnected=false;mountedNodes.delete(node);};},[]);return React.createElement(React.Fragment,null,...React.Children.toArray(props.children).filter(React.isValidElement));});
+ globalThis[globalKey]={native:(type,props,...children)=>React.createElement(typeof type==='string'?Host:type,typeof type==='string'?{...props,tag:type}:props,...children)};globalThis.document={activeElement:{},addEventListener:(type,fn)=>listeners.set(type,fn),removeEventListener:(type,fn)=>{if(listeners.get(type)===fn)listeners.delete(type);}};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const native=`const native=globalThis[${JSON.stringify(globalKey)}].native;`,asModule=async source=>{const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'native'});return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');};
+ let settingsModule;
+ async function component(file){const url=new URL('../src/'+file,import.meta.url);let source=await readFile(url,'utf8');source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>`import ${binding} from ${JSON.stringify(path==='./settings-destination-context.js'?settingsModule:path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`);return asModule(source+'\n'+native);}
+ try{
+  // Adapt only actual native element output inside the actual settings helper;
+  // keep its real hooks, controller imports, clone/ref and permission behavior.
+  const helperURL=new URL('../src/settings-destination-context.js',import.meta.url);let helper=await readFile(helperURL,'utf8');helper=helper.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>`import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,helperURL).href:pathToFileURL(require.resolve(path)).href)};`);settingsModule=await asModule(helper.replaceAll('React.createElement','native')+'\n'+native);
+  let View;
+  if(refProbe){const {SettingsControl}=await import(settingsModule);View=({externalRef})=>React.createElement(SettingsControl,{id:'settings.motifs.threshold'},React.createElement(Host,{tag:'input',ref:externalRef,value:'unchanged'}));}
+  else if(layout)View=(await import(await component('LayoutArrangement.jsx'))).default;
+  else{
+   const source=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),ast=nodes(parse(source,{sourceType:'module',plugins:['jsx']})),unique=predicate=>{const found=ast.filter(predicate);assert.equal(found.length,1);return source.slice(found[0].start,found[0].end);};
+   const layers=unique(node=>node.type==='JSXElement'&&node.openingElement.name.name==='fieldset'&&source.slice(node.start,node.end).startsWith('<fieldset><legend>Local layers</legend>'));
+   const transcript=unique(node=>node.type==='JSXElement'&&node.openingElement.name.name==='fieldset'&&attr(node,'data-settings-destination')?.value?.value==='settings.transcript');
+   const missing=unique(node=>node.type==='JSXElement'&&node.openingElement.name.name==='p'&&attr(node,'data-settings-destination')?.value?.value==='settings.transcript');
+   const unavailable=ast.filter(node=>node.type==='JSXElement'&&node.openingElement.name.name==='SettingsUnavailableTargets'&&source.slice(node.start,node.end).match(/settingsPrerequisiteIds\('(transcripts|variant-samples)'\)/)).map(node=>source.slice(node.start,node.end)).join('');assert.equal((unavailable.match(/SettingsUnavailableTargets/g)||[]).length,2);
+   const declarations=['backgroundDestination','motifDestination'].map(name=>unique(node=>node.type==='VariableDeclaration'&&node.declarations.some(item=>item.id.name===name))).join('\n');
+   const orf=await component('OrfConfiguration.jsx'),guide=await component('GuideConfiguration.jsx');
+   const body=`import React from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};import {useSettingsDestination,SettingsControl,SettingsUnavailableTargets} from ${JSON.stringify(settingsModule)};import {settingsPrerequisiteIds} from ${JSON.stringify(new URL('../shared/workspace-settings-destinations.js',import.meta.url).href)};import {MOTIF_COLLECTIONS} from ${JSON.stringify(new URL('../shared/automatic-analysis.js',import.meta.url).href)};import {JASPAR_LIBRARY} from ${JSON.stringify(new URL('../shared/jaspar-library.js',import.meta.url).href)};import {transcriptSelectionKey} from ${JSON.stringify(new URL('../shared/transcript-selection.js',import.meta.url).href)};import OrfConfiguration from ${JSON.stringify(orf)};import GuideConfiguration from ${JSON.stringify(guide)};${native}export default function View({settings,mutate,models=true,samples=true}){${declarations}const update=mutate,replaceRecoveredCollection=mutate,changeProfiles=mutate,importProfiles=mutate,setPreferredTranscript=mutate,setVariantSample=mutate,effective=settings,activeCollection=null,enabled=true,state={genome:'custom',sequence:'ACGT'},domain='project',importError='',compactSources={status:'ready'},importedVariants={samples:samples?['sample-A']:[],records:[],recordCount:0},variantSample='sample-A',transcripts=models?[{id:'TX-A',name:'Actual supplied model',version:'v1',strand:'+'}]:[],preferredTranscript='',disclosure=()=>({open:false});function JasparCollection(){throw Error('excluded JASPAR cohort must not mount');}return <>{!transcripts.length&&${missing}}${unavailable}{!!transcripts.length&&${transcript}}${layers}</>;}`;
+   View=(await import(await asModule(body))).default;
+  }
+  const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  const owner={},defaults={motifs:true,collection:'',backgroundMode:'custom',background:{A:.25,C:.25,G:.25,T:.25},profileThreshold:'',orfs:true,orfMinLength:30,guides:true,primers:true,primerLength:20,primerTemplate:'genomic'};let props={},request;
+  const mutate=value=>{writes++;changes.push(value);};
+  const render=async(id,patch={},options={})=>{props={...props,...patch};if(!options.reuseRequest)request={id,token:{},isCurrent:()=>true};focuses.length=0;await act(async()=>root.render(React.createElement(SettingsDestinationProvider,{open:true,owner:options.owner||owner,request,panel:layout?'layout-arrangement':'automatic'},React.createElement(View,{layout:'studio',presentation:{panelWidths:{inspector:317,tools:620}},settings:defaults,mutate,onChange:mutate,...props}))));};
+  await run({render,focuses,nodes:mountedNodes,listeners,changes,get writes(){return writes;},get request(){return request;},unmount:async()=>{await act(async()=>root.unmount());root=null;}});
+ }finally{if(root)await act(async()=>root.unmount());delete globalThis[globalKey];if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument;if(previousAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previousAct;}
+}
+test('every first-cohort automatic leaf focuses its actual original field without any setting write',()=>mounted(async f=>{
+ for(const leaf of workspaceSettingsLeaves.filter(row=>row.panel==='automatic')){await f.render(leaf.id);assert.equal(f.focuses.length,1,leaf.id);assert.equal(f.focuses[0].props['data-settings-control'],leaf.id);assert.equal(f.writes,0);assert.equal(f.listeners.size,0);}
+}));
+test('all local layout leaves focus current native fields/actions; unavailable endpoints explain without reorder/reset',()=>mounted(async f=>{
+ for(const leaf of workspaceSettingsLeaves.filter(row=>row.panel==='layout-arrangement')){await f.render(leaf.id);assert.equal(f.focuses.length,1,leaf.id);const target=f.focuses[0];assert.equal(target.props['data-settings-control']||target.props['data-settings-unavailable'],leaf.id);assert.equal(f.writes,0);}
+},{layout:true}));
+test('off prerequisites focus real enable controls and explain without enabling or changing default mode',()=>mounted(async f=>{
+ for(const [id,key,group]of [['settings.orfs.code','orfs','settings.orfs'],['settings.guides.pam','guides','settings.guides'],['settings.primers.template','primers','settings.primers']]){await f.render(id,{settings:{motifs:true,backgroundMode:'uniform',[key]:false}});assert.equal(f.focuses.length,1);assert.equal(f.focuses[0].props['data-settings-destination'],group);assert.equal(f.focuses[0].props.checked,false);assert.ok([...f.nodes].some(node=>node.props['data-settings-prerequisite']===id));}
+ await f.render('settings.motifs.background.a',{settings:{motifs:true,backgroundMode:'uniform'}});assert.equal(f.focuses[0].props['data-settings-control'],'settings.motifs.background');assert.equal(f.focuses[0].props.value,'uniform');assert.equal(f.writes,0);
+ await f.render('settings.transcript.preferred',{models:false});assert.equal(f.focuses[0].props['data-settings-destination'],'settings.transcript');await f.render('settings.transcript.variant-sample',{samples:false});assert.equal(f.focuses[0].props['data-settings-prerequisite'],'settings.transcript.variant-sample');assert.equal(f.writes,0);
+}));
+test('wrapping retains actual native values/handlers/identity; consumed requests never refocus ordinary rerenders',()=>mounted(async f=>{
+ await f.render('settings.motifs.threshold');const target=f.focuses[0];assert.equal(target.props.value,'');await act(async()=>target.props.onChange({target:{value:'2.5'}}));assert.deepEqual(f.changes,[{profileThreshold:'2.5'}]);
+ await f.render('settings.motifs.threshold',{}, {reuseRequest:true});assert.deepEqual(f.focuses,[]);assert.equal([...f.nodes].find(node=>node.props['data-settings-control']==='settings.motifs.threshold'),target);
+ await f.render('settings.orfs.code');await act(async()=>f.focuses[0].props.onChange({target:{value:'2'}}));assert.equal(f.changes[1].orfConfig.geneticCode,2);assert.deepEqual(f.changes[1].orfConfig.frames,[1,2,3]);
+}));
+test('layout reset and reorder still require their explicit native action after arrival',()=>mounted(async f=>{
+ await f.render('settings.layout.reset');assert.equal(f.writes,0);await act(async()=>f.focuses[0].props.onClick());assert.equal(f.writes,1);assert.deepEqual(f.changes[0],{panelWidths:{inspector:290,tools:650},windowSizes:{},shelfOrder:[],shelfDensity:'comfortable',cardPositions:{}});
+ await f.render('settings.layout.shelf.frame.earlier');assert.equal(f.writes,1);await act(async()=>f.focuses[0].props.onClick());assert.equal(f.changes[1].shelfOrder.at(-2),'Frame opened DNA');
+},{layout:true}));
+test('actual React19 callback-ref cleanup is forwarded exactly once without extra null callbacks',()=>mounted(async f=>{
+ const calls=[];let cleanup=0;const externalRef=node=>{calls.push(node);return()=>cleanup++;};await f.render('settings.motifs.threshold',{externalRef});assert.equal(calls.length,1);assert.ok(calls[0]);assert.equal(cleanup,0);
+ await f.render('settings.motifs.threshold',{}, {reuseRequest:true});assert.equal(calls.length,1);assert.equal(cleanup,0);await f.unmount();assert.equal(cleanup,1);assert.equal(calls.length,1,'React19 cleanup replaces legacy ref(null), not both');
+},{refProbe:true}));

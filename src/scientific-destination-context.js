@@ -4,9 +4,10 @@ const Context=createContext(null);
 export function ScientificDestinationProvider({request,open,panel,owner,children,destinationPanel=scientificDestinationPanel}){
  const controller=useMemo(()=>createScientificDestinationFocus({destinationPanel}),[destinationPanel]),scope=useMemo(()=>({}),[open,panel,owner]);
  useLayoutEffect(()=>controller.begin({request:open?request:null,scope,panel,document:globalThis.document}),[controller,scope,panel,request,open]);
- const value=useMemo(()=>({controller,scope,token:request?.token}),[controller,scope,request?.token]);
+ const value=useMemo(()=>({controller,scope,token:request?.token,id:request?.id}),[controller,scope,request?.token,request?.id]);
  return React.createElement(Context.Provider,{value},children);
 }
+export function useScientificDestinationContext(){return useContext(Context);}
 export function useScientificDestination(id){
  const destination=useContext(Context),fieldRef=useRef(null),headingRef=useRef(null);
  // Parent layout commit admits the request before passive child effects. This

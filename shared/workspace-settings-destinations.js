@@ -1,4 +1,5 @@
 /** Existing controls only. Inventory is not a claim of native focus/parity. */
+import {arrangementShelf} from './arrangement-shelf.js';
 const rows=[
  ['layers','collection','Add UCSC track',['Each saved overlay toggle','Add UCSC track','Add UCSC data track','Evidence sources and coverage disclosure','Retry enabled evidence','Stop evidence retrieval','Resume retrieval for source','Retry this source','Observed density summary','Tile coverage and recovery','Original source record inspector','Source metadata and completeness','Signal scale minimum','Signal scale maximum','Lock scale','Automatic scale','Shared scales disclosure','Each comparable source selection','Shared scale minimum','Shared scale maximum','Lock shared scale','Release shared scale']],
  ['motifs','automatic','Automatic motifs',['Automatic motifs','Motif collection','Motif background','Custom background A / C / G / T','Global profile log2-odds threshold','Profile collection import disclosure','Profile collection file','JASPAR collection disclosure','Retry JASPAR collection','Find JASPAR profiles','Each profile selection','Restore core preset','Clear profile selection','Previous profiles','Next profiles']],
@@ -8,7 +9,38 @@ const rows=[
  ['transcript','automatic','Preferred transcript',['Preferred transcript','Imported variant sample']],
  ['layout','layout-arrangement','Properties width (pixels)',['Properties width (pixels)','Tool panel width (pixels)','Tool shelf density','Each shelf item Earlier / Later','Reset this layout\'s arrangement']]
 ];
-export const workspaceSettingsDestinations=Object.freeze(rows.map(([name,panel,control,controls])=>Object.freeze({id:`settings.${name}`,panel,control,controls:Object.freeze(controls)})));
+const leafRows=[
+ ['motifs.collection','Motif collection','collection model bank','motifs'],
+ ['motifs.background','Motif background','background uniform custom probabilities','motifs'],
+ ...['A','C','G','T'].map(base=>[`motifs.background.${base.toLowerCase()}`,`Motif background ${base}`,`background ${base.toLowerCase()} probability custom`,'motifs','custom-background']),
+ ['motifs.threshold','Global profile log2-odds threshold','motif score threshold log2 odds','motifs'],
+ ['orfs.code','ORF genetic code','orf genetic code ncbi translation table','orfs','orfs'],
+ ['orfs.initiation','ORF initiation policy','orf initiation start atg table','orfs','orfs'],
+ ['orfs.strands','ORF strands','orf forward reverse both strands','orfs','orfs'],
+ ['orfs.frames','ORF reading frames','orf frames reading','orfs','orfs'],
+ ['orfs.circular','Circular ORF template','orf circular template origin','orfs','orfs'],
+ ['orfs.partial','Partial ORF candidates','orf partial truncated complete stop policy','orfs','orfs'],
+ ['orfs.minimum','Minimum ORF bases','orf minimum length bases','orfs','orfs'],
+ ['guides.nuclease','Guide nuclease preset','guide nuclease pam preset','guides','guides'],
+ ['guides.pam','Guide PAM pattern','guide pam pattern geometry','guides','guides'],
+ ['guides.pam-side','Guide PAM position','guide pam position side 3prime 5prime','guides','guides'],
+ ['guides.length','Guide length','guide length bases','guides','guides'],
+ ['primers.template','Primer template','primer genomic spliced transcript template','primers','primers'],
+ ['primers.length','Primer length','primer length bases','primers','primers'],
+ ['transcript.preferred','Preferred transcript','transcript isoform preference protein handoff','transcript','transcripts'],
+ ['transcript.variant-sample','Imported variant sample','variant vcf sample interpretation transcript','transcript','variant-samples'],
+ ['layout.properties-width','Properties width','layout inspector properties width pixels','layout'],
+ ['layout.tools-width','Tool panel width','layout tools width pixels','layout'],
+ ['layout.density','Tool shelf density','layout shelf density compact comfortable','layout'],
+ ['layout.reset','Reset this layout arrangement','layout reset arrangement local','layout'],
+ ...arrangementShelf.flatMap(item=>['earlier','later'].map(direction=>[`layout.shelf.${item.id}.${direction}`,`Move ${item.label} ${direction}`,`layout shelf reorder ${item.label.toLowerCase()} ${direction}`,'layout']))
+];
+export const workspaceSettingsLeaves=Object.freeze(leafRows.map(([name,label,keywords,group,prerequisite=null])=>{
+ const id=`settings.${name}`,panel=group==='layout'?'layout-arrangement':'automatic';
+ return Object.freeze({id,label,category:'Settings',keywords:Object.freeze(keywords.split(' ')),group:`settings.${group}`,panel,control:label,prerequisite,permission:'inspect-settings',scope:group==='layout'?'Current local layout arrangement':'Settings for the named working/reference automatic-analysis sequence',persistence:group==='layout'?'Existing private named-layout preferences':group==='transcript'?'Existing workspace transcript/sample preference':'Existing browser-local automatic preferences: biolens:automatic-local:v1',studioRoute:`Command search > ${label}`,immersiveRoute:`Menu > Command search > ${label}`,focusOwner:'Explicit request in committed actor/workspace/history/session lifetime',pointer:'Open and focus only; no implicit value change',keyboard:'Native field behavior after one-shot focus',sideEffect:'focus-existing-control',destination:id,focusTarget:id});
+}));
+export const workspaceSettingsDestinations=Object.freeze([...rows.map(([name,panel,control,controls])=>Object.freeze({id:`settings.${name}`,panel,control,controls:Object.freeze(controls)})),...workspaceSettingsLeaves]);
+export const settingsPrerequisiteIds=prerequisite=>workspaceSettingsLeaves.filter(row=>row.prerequisite===prerequisite).map(row=>row.id);
 export function settingsDestinationPanel(id){return workspaceSettingsDestinations.find(row=>row.id===id)?.panel||null;}
 // Associated controls stay in their real surface: global Pause/Run, per-layer
 // Pause/Resume/Run/Why, frozen exports and collection recovery. Navigation

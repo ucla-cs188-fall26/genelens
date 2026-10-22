@@ -1,0 +1,71 @@
+V5 FIRST EXACT SETTINGS CONTROL COHORT — 2026-10-22
+Base 3f038ab, feature/v5-settings-leaf-destinations, isolated D worktree.
+Existing authority: IMM09/10, MENU13/AC25 and v5.2 DS03/04. No new version.
+
+48 stable leaf entries: 22 Automatic controls and 26 layout controls (two
+widths, density, reset, 11 original shelf items x Earlier/Later). Commands are
+derived directly from the same leaf records, not a second keyword registry.
+Each leaf records both layout routes, focus owner, permission/scope/persistence,
+native input behavior, target and explicit conditional prerequisite. Group
+destinations remain intact; existing command IDs/handlers are not replaced.
+
+Controls: motif collection, background mode, A/C/G/T probabilities, score
+threshold; ORF genetic code/initiation/strand/frame/circular/partial/minimum;
+guide preset/PAM/side/length; primer template/length; preferred transcript;
+imported variant sample; exact local layout fields and all shelf move controls.
+The shelf's original IDs/labels/order move to one pure shared identity array;
+StudioChrome and LayoutArrangement derive the same original label list.
+
+Existing native controls are children of SettingsControl: no settings state
+copy, changed value/handler, auto-enable, scientific Run or side effect on
+arrival. Existing group refs are preserved. Disabled action focuses only its
+own unavailable explanation. Unavailable-target registration is explicit per
+prerequisite, never a blanket prefix fallback that could consume available
+leaf focus. Off ORF/guide/primer fields focus the existing enable checkbox and
+explain that the request did not enable it. Uniform-background probability
+requests focus the existing background mode; missing models/sample records
+focus truthful current explanations. No guessed transcript or sample choice.
+
+Actual source persistence clarification: ordinary Automatic settings currently
+use browser-local biolens:automatic-local:v1, not a new per-workspace store.
+Transcript preference/sample use existing workspace-field scopes. Named layout
+preferences retain their existing private per-layout persistence. The first
+foundation receipt's shorthand 'workspace settings' describes the destination,
+not a change to that pre-existing browser-local settings key. No storage schema
+or ownership policy is changed here.
+
+Root owns App provider/handler wiring. Its iteration over settings destinations
+will pick up leaf IDs; existing opaque command owner/token checks remain the
+admission. This candidate does not edit App or launch it.
+
+Proof: settings-leaf-fields-mounted compiles the ACTUAL full ORF, guide and
+layout components, plus AST-unique actual Local layers/transcript blocks and
+their real hooks from AutomaticAnalysis. Only native output is adapted. Actual
+settings helper is compiled with native output translation; real hooks/context,
+clone/ref/guards remain. This is not full App/native focus proof. All 48 leaves
+are exercised with actual target IDs, zero arrival writes; conditional cases
+and actual value/handler/node identity retention are checked. Explicit reset
+and reorder require a subsequent real handler invocation. Existing scientific
+lazy/user-interrupt/ABA tests remain separate lifecycle proof.
+
+Initial new run 14 PASS / 2 host-adapter FAIL / 571.4501ms: actual helper-created
+native span/p needed the same native-output adapter as the JSX fields. Neither
+was a product red. Corrected new set 5 PASS / 583.8051ms. Expanded 8-file focused
+set 46 PASS / 0 FAIL / 0 skipped/cancelled / 741.1564ms. Additional 11-file
+legacy controller/science/menu/dialog set 41 PASS / 647.2735ms. No fullsuite,
+build, server, browser, discovery, scientific/network run was performed here.
+Root reviewed AutomaticAnalysis blob b1240aaf799505410dd4ef23e9b829ddcabfa1f4
+and approved the two exact fixture pin updates; original assertions intact.
+Additional real React19 callback-ref test verifies cleanup return forwarding,
+one cleanup on unmount, no ordinary rerender churn and no extra null callback.
+Corrected leaf+registry set: 8 PASS / 742.769ms. Final expanded 22-file focused
+compatibility command (all earlier selected tests plus source-pinned primer /
+working-transcript cases, leaf and registry cases) reports 102 PASS / 0 FAIL /
+0 skipped/cancelled / Node EXIT0 / 2053.9001ms. No fullsuite/build/browser.
+
+Open inventory, not acceptance: evidence dynamic visibility/retrieval/scales,
+JASPAR profile selection/query/paging/retry, advanced profile-file disclosure,
+global/per-layer refresh actions and recovery/export routes still require their
+own exact-control registration/reveal handling. They are not advertised as leaf
+destinations by this cohort. Navigation/appearance and actual native both-layout
+focus/modal restoration/AT parity remain required. No module-level blanket pass.
