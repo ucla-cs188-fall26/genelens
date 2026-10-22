@@ -52,3 +52,19 @@ test('already dispatched inverse remains acknowledged when its presentation owne
  const result=await finishing;assert.equal(result.status,'saved','durable inverse must not be resent after owner retirement');
  assert.equal(f.restored.length,0);assert.equal(journal.list({workspaceId:'work',userId:'actor'}).length,0);
 }));
+
+test('aggregate existing journal budget refuses duplicated target evidence without dropping retained input',()=>{
+ const previous=globalThis.localStorage,values=new Map();
+ globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index],getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
+ let controller;
+ try{
+  const initial=initialState(),load={id:'load',revision:1,userId:'actor',type:'load',payload:{genome:'custom',chrom:'large',start:0,sequence:'A'.repeat(600000),source:'SIMULATED'}},base=applyAction(initial,load);
+  const identity={workspaceId:'large-work',userId:'actor'},payload={start:0,end:1,sequence:'C',transactionId:'group'};
+  const current={...identity,owner:{},initial,events:[load],revision:1,state:base,isLive:true,canEdit:true};
+  const existing=journal.enqueue({...identity,id:'original-input',revision:1,type:'edit',payload:{start:0,end:0,sequence:'G'.repeat(1200000)}});
+  controller=createRetainedUndoController({readCanonical:()=>current,journal,makeId:()=> 'inverse',sendUndo:()=>{throw Error('No inverse may be issued.');}});
+  controller.registerUndoTargetProvider(()=>({targetOperationIds:['target'],transactionId:'group',baselineRevision:1,display:{strand:'+',selection:{start:4,end:5}},journal:{baseRevision:1,baseSequence:base.sequence,source:base,operations:[{id:'target',payload,expectedSequence:base.sequence,nextSequence:'C'+base.sequence.slice(1)}]}}),{});
+  const result=controller.request();assert.equal(result.status,'recovery-required');assert.match(result.message,/budget|capacity|limit|full/i);
+  assert.deepEqual(journal.list(identity).map(entry=>entry.request.id),[existing.request.id],'refusal must preserve all original retained input');
+ }finally{controller?.dispose();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+});
