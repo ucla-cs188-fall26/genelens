@@ -45,7 +45,7 @@ test('actual current-workspace lifecycle discovers a later collaborator job from
   const retired=[...timers.values()][0].fn;await render({replay:true});assert.equal(timers.size,0);retired();assert.equal(calls.length,before+4);
   await render({replay:false});assert.equal(timers.size,1);
   const actorRetired=[...timers.values()][0].fn;await render({userId:null});const count=calls.length;actorRetired();assert.equal(calls.length,count);assert.equal(timers.size,0);
-  await render({userId:'verified-B'});assert.equal(timers.size,1);
+  later=false;await render({userId:'verified-B'});assert.equal(timers.size,1);
   await act(async()=>root.unmount());root=null;assert.equal(timers.size,0,'lifecycle owner unmount retires idle discovery');
   const last=scheduled.at(-1).fn;last();assert.equal(timers.size,0);
  }finally{
