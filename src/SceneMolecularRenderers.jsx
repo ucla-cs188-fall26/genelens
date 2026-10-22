@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {Html,HtmlPortalContext,PresentationBudgetContext} from './ScenePresentationContext.jsx';
 import Line from './StableLine.jsx';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
-import {sequenceBase} from '../shared/sequence-navigation.js';
+import {createSequenceBaseLookup} from '../shared/sequence-navigation.js';
 import {createViewportEvidenceReader,createEvidenceSelectionReader} from './evidence-projection-cache.js';
 import {annotationFragments,semanticDetail} from './scene-targets.js';
 import {TranscriptParts,GeneSpanMarker} from './SceneTranscriptRenderers.jsx';
@@ -29,7 +29,7 @@ const INSTANCE_CAPACITY = 384;
 const BASE_GLYPHS="ACGTRYSWKMBDHVN";
 // Three's raycaster does not exclude invisible objects automatically.
 // Hidden precision targets must never occlude a visible evidence object.
-function visibleInstanceRaycast(raycaster,hits){if(this.visible)THREE.InstancedMesh.prototype.raycast.call(this,raycaster,hits);}
+function visibleInstanceRaycast(raycaster,hits){if(this.visible){const first=hits.length;THREE.InstancedMesh.prototype.raycast.call(this,raycaster,hits);if(this.userData.readyBases)for(let i=hits.length-1;i>=first;i--)if(!this.userData.readyBases[Math.floor(hits[i].instanceId/2)])hits.splice(i,1);}}
 function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,workspaceId,peers=[],strand="+",transcriptScope,canInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels}){
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const min=view.center-view.span/2,max=view.center+view.span/2;
@@ -70,6 +70,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
   </group>;
 }
 function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, radialScale, chrom, onSelect, onHover, interactionMode, onRange, selectedRange, selectedIntervals, editableStart, editableLength, displayedStrand="+", theme="dark" }) {
+  const readyBases=useMemo(()=>points.map(point=>!!point.base),[points]);
   const phaseRender=beginPhaseRender(globalThis.window,'BasePairs');
   const bonds=useRef(),sugars=useRef(),letters=useRef(),pickTargets=useRef();
   const {camera,size}=useThree();
@@ -101,11 +102,11 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
   },[]);
   const labelMaterial=useMemo(()=>new THREE.ShaderMaterial({
     uniforms:{atlas:{value:atlas}},transparent:true,depthWrite:false,
-    vertexShader:`attribute float glyph; attribute vec3 letterColor; varying vec2 letterUV; varying vec3 tint;
-      void main(){letterUV=vec2((uv.x+glyph)/15.0,uv.y);tint=letterColor;
+    vertexShader:`attribute float glyph; attribute vec3 letterColor; varying vec2 letterUV; varying vec3 tint; varying float exactBase;
+      void main(){exactBase=step(0.0,glyph);letterUV=vec2((uv.x+max(0.0,glyph))/15.0,uv.y);tint=letterColor;
       gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0);}`,
-    fragmentShader:`uniform sampler2D atlas; varying vec2 letterUV; varying vec3 tint;
-      void main(){vec4 ink=texture2D(atlas,letterUV);if(ink.a<0.05)discard;gl_FragColor=vec4(tint,ink.a);
+    fragmentShader:`uniform sampler2D atlas; varying vec2 letterUV; varying vec3 tint; varying float exactBase;
+      void main(){if(exactBase<0.5)discard;vec4 ink=texture2D(atlas,letterUV);if(ink.a<0.05)discard;gl_FragColor=vec4(tint,ink.a);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }`,
@@ -145,11 +146,11 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
     if(!bonds.current.instanceColor&&points.length)bonds.current.setColorAt(0,color.set(0));
     const attribute=bonds.current.instanceColor;
     for(const [index,point] of points.entries())for(let strand=0;strand<2;strand++){
-      const base=(strand^(displayedStrand==="-"?1:0))?complement(point.base):point.base;
+      const base=point.base?((strand^(displayedStrand==="-"?1:0))?complement(point.base):point.base):null;
       const offset=Math.floor(point.coord)-editableStart;
       const highlighted=ranges.some(range=>offset>=range.start&&offset<range.end);
       const baseColor=theme==="light"?({A:"#147e68",T:"#946c09",G:"#6544a0",C:"#16658a",N:"#56626d"}[base]||"#56626d"):(BASE_COLORS[base]||BASE_COLORS.N);
-      color.set(highlighted?theme==="light"?"#a35a00":"#fff19c":baseColor);
+      color.set(!base?'#8596a6':highlighted?theme==="light"?"#a35a00":"#fff19c":baseColor);
       const colorOffset=(index*2+strand)*3;
       dirty=writeDirtyFloatComponent(attribute,colorOffset,color.r)||dirty;
       dirty=writeDirtyFloatComponent(attribute,colorOffset+1,color.g)||dirty;
@@ -160,9 +161,9 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
   useLayoutEffect(()=>{
     const color=new THREE.Color(),glyph=labelGeometry.attributes.glyph,letterColor=labelGeometry.attributes.letterColor;let glyphDirty=false,colorDirty=false;
     for(const [index,point] of points.entries())for(let strand=0;strand<2;strand++){
-      const instance=index*2+strand,base=(strand^(displayedStrand==="-"?1:0))?complement(point.base):point.base;
+      const instance=index*2+strand,base=point.base?((strand^(displayedStrand==="-"?1:0))?complement(point.base):point.base):null;
       const baseColor=theme==="light"?({A:"#147e68",T:"#946c09",G:"#6544a0",C:"#16658a",N:"#56626d"}[base]||"#56626d"):(BASE_COLORS[base]||BASE_COLORS.N);
-      glyphDirty=writeDirtyFloatComponent(glyph,instance,Math.max(0,BASE_GLYPHS.indexOf(base)))||glyphDirty;
+      glyphDirty=writeDirtyFloatComponent(glyph,instance,base?Math.max(0,BASE_GLYPHS.indexOf(base)):-1)||glyphDirty;
       color.set(baseColor);const offset=instance*3;
       colorDirty=writeDirtyFloatComponent(letterColor,offset,color.r)||colorDirty;
       colorDirty=writeDirtyFloatComponent(letterColor,offset+1,color.g)||colorDirty;
@@ -172,7 +173,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
   },[points,labelGeometry,displayedStrand,theme]);
   const feature=(event)=>{
     const point=points[Math.floor(event.instanceId/2)];
-    return point?{kind:"Base pair",name:`${point.base} · ${complement(point.base)}`,start:Math.floor(point.coord),end:Math.floor(point.coord)+1,
+    return point?.base?{kind:"Base pair",name:`${point.base} · ${complement(point.base)}`,start:Math.floor(point.coord),end:Math.floor(point.coord)+1,
       description:`Watson–Crick pairing · ${chrom}:${Math.floor(point.coord)+1}`}:null;
   };
   const publishRange=(offset,final=false)=>{
@@ -197,7 +198,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
       event?.stopPropagation?.();
       const point=points[Math.floor(event.instanceId/2)];
       const offset=point?Math.floor(point.coord)-editableStart:-1;
-      if(offset<0||offset>=editableLength)return;
+      if(!point?.base||offset<0||offset>=editableLength)return;
       selectionDrag.current={start:offset,end:offset,x:event.clientX,y:event.clientY,moved:false};publishRange(offset);
       event.target.setPointerCapture?.(event.pointerId);
     },
@@ -219,16 +220,16 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
     {/* Selection targets cover each base's column, not only its tiny bond.
         This makes an initial drag reliable without requiring a preparatory click. */}
     <instancedMesh ref={pickTargets} args={[undefined,undefined,INSTANCE_CAPACITY]}
-      visible={interactionMode==="select"&&detailed} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence"}} {...interaction}>
+      visible={interactionMode==="select"&&detailed} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence",readyBases}} {...interaction}>
       <boxGeometry args={[1,1,1]}/><meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false}/>
     </instancedMesh>
-    <instancedMesh ref={bonds} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={!skeleton} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence"}} {...interaction}>
+    <instancedMesh ref={bonds} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={!skeleton} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence",readyBases}} {...interaction}>
       <cylinderGeometry args={[1,1,1,6]}/><meshStandardMaterial/>
     </instancedMesh>
-    <instancedMesh ref={sugars} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={detailed} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence"}} {...interaction}>
+    <instancedMesh ref={sugars} args={[undefined,undefined,INSTANCE_CAPACITY]} visible={detailed} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence",readyBases}} {...interaction}>
       <sphereGeometry args={[.13,10,8]}/><meshStandardMaterial roughness={.4}/>
     </instancedMesh>
-    <instancedMesh ref={letters} args={[labelGeometry,labelMaterial,INSTANCE_CAPACITY]} visible={labels} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence"}} {...interaction}/>
+    <instancedMesh ref={letters} args={[labelGeometry,labelMaterial,INSTANCE_CAPACITY]} visible={labels} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence",readyBases}} {...interaction}/>
   </group>);
 }
 function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,transcriptScope,canInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels }) {
@@ -273,9 +274,8 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
       }),
     [count, step, min, span, view.center, detailed, skeleton,radialScale,transition],
   );
-  const points=useMemo(()=>geometryPoints.map(point=>({...point,
-    base:sequenceBase(point.coord,state,data),index:Math.floor(point.coord-state.start),
-  })),[geometryPoints,data?.sequence,data?.start,state.start,state.sequence]);
+  const lookupBase=useMemo(()=>createSequenceBaseLookup(state,data),[state.genome,state.chrom,state.start,state.sequence,state.browsingReference,data?.genome,data?.chrom,data?.start,data?.end,data?.sequence,data?.sequenceStatus,data?.sequenceError,data?.chromosomeSize]);
+  const points=useMemo(()=>geometryPoints.map(point=>{const readiness=lookupBase(point.coord);return {...point,base:readiness.base??null,sequenceStatus:readiness.status,index:Math.floor(point.coord-state.start)};}),[geometryPoints,lookupBase,state.start]);
   const lines = useMemo(
     () => [geometryPoints.map((p) => p.a), geometryPoints.map((p) => p.b)],
     [geometryPoints],
@@ -400,7 +400,7 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
         labels={detail.labels && Boolean(data?.sequence)} chrom={state.chrom}
         onSelect={onSelect} onHover={onHover} interactionMode="inspect" onRange={onRange}
         selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>
-      <SceneWindowCaption span={span} skeleton={skeleton} labels={detail.labels} strand={strand} theme={view.theme} portalTarget={captionPortal?.current}/>
+      <SceneWindowCaption span={span} skeleton={skeleton} labels={detail.labels} strand={strand} theme={view.theme} sequenceUnavailable={!skeleton&&points.some(point=>!point.base)} portalTarget={captionPortal?.current}/>
       {displayedGenes.map((gene,index)=><GeneSpanMarker key={transcriptSourceIdentity(gene)} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand} showControls={false}/>)}
       <TranscriptContextPresentation models={canonicalTranscriptModels||geneMarkers} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onSelect} channel={transcriptReportChannel}/>
       {guideComplexes.total>guideComplexes.displayed.length&&<Html position={[0,4.1,0]} center style={{pointerEvents:'none',fontSize:11,whiteSpace:'nowrap'}}>Guide complexes {guideComplexes.displayed.length}/{guideComplexes.total}; remaining verified sites available in tracks, all results in the analysis panel.</Html>}
@@ -470,9 +470,9 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
 // Primitive presentation inputs plus the current portal target identity cross
 // this boundary. The target is an invalidation token only: Html still consumes
 // its original context and runs Drei's camera/frame subscriptions normally.
-const SceneWindowCaption=React.memo(function SceneWindowCaption({span,skeleton,labels,strand,theme}){
+const SceneWindowCaption=React.memo(function SceneWindowCaption({span,skeleton,labels,strand,theme,sequenceUnavailable=false}){
   return <Html position={[0,-2.35,0]} center style={{pointerEvents:"none",whiteSpace:"nowrap",fontSize:12,color:theme==="light"?"#435669":"#a5b6c3"}}>
-    {Math.round(span).toLocaleString()} bp window · {skeleton?"coarse coordinate backbone; individual turns not rendered":labels?`Sequence layout · ${strand} strand · 5′ → 3′ · schematic`:"idealized DNA helix, not predicted conformation"}
+    {Math.round(span).toLocaleString()} bp window · {skeleton?"coarse coordinate backbone; individual turns not rendered":sequenceUnavailable?'Exact sequence not loaded at every displayed coordinate; neutral scaffold':labels?`Sequence layout · ${strand} strand · 5′ → 3′ · schematic`:"idealized DNA helix, not predicted conformation"}
   </Html>;
 });
 export {GeneStructure,BasePairs,Molecule};

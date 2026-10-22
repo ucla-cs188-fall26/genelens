@@ -1,0 +1,38 @@
+LOAD02 tagged-readiness source checkpoint, pending independent review
+Baseline84997d4: final corrected run5PASS4FAIL667.4159ms (initial corrected
+run1108.289ms also retained); genuine missing/source mismatch and actual2D/3D
+invented-letter failures. No product code in baseline.
+
+createSequenceBaseLookup validates source/locus/declaredspan/exactlength/IUPAC
+once per input, returns ready/unloaded/failed/out-of-bounds. Only ready has
+base. Working DNA wins, except while explicitly browsing reference. Failed
+requires explicit compatible sequenceStatus failure within its declared span;
+out-of-bounds requires compatible explicit chromosomeSize. Missing payloads,
+unrelated failures and unknown extent remain unloaded, not inferred failure.
+The actual server region shape has genome/chrom/start/end/sequence; tests
+exercise this shape and every IUPAC symbol, plus wrong/short/invalid payloads.
+
+2D unknown positions render neutral dots and readiness labels without exact
+base hover/select handlers. Existing reference range source checks remain
+separate. 3D positions/geometry stay stable; unknown bonds are neutral, glyph
+attribute-1 suppresses letters through explicit shader discard, and hit masks
+remove unknown instances from real Three ray intersections. Callbacks also
+reject unknown exact-base actions. Working editing and range bounds unchanged.
+Caption identifies unavailable exact sequence rather than implying letters.
+
+New downstream oracles now reached: no unknownBasePairs selection, missing
+glyph sentinel, actual THREE geometric ray nohit while unknown then positive
+on same geometry after real N arrives, exact N selection, geometry identity,
+and actual conventional ready N/otherIUPAC selection/wronglocus suppression.
+26focusedPASS1651.3498ms across sevenfiles before final caption clarification.
+
+Broader compatibility attempt18PASS3FAIL2165.223ms, retained and not fullgreen:
+- molecule-edit-lifecycle has whole-source pin requiring reviewed update;
+- molecule-geometry extracted block lacks new imported helper binding, and
+  old reference fixture omits declared source locus/end;
+- static-caption at500bp expects prior idealized helix copy whereas exact
+  sequence is unavailable and new neutral-scaffold qualifier is intentional.
+Adapters/pins and precise expected copy await explicit root source review.
+No default fullsuite/build/browser/GPU/native proof, performance speedup or
+acceptance claim. Full shared store/broker/cache/cancellation requirements
+remain OPEN and are not replaced by this bounded truthful presentation slice.

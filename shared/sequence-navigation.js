@@ -12,11 +12,28 @@ export function referenceTile(center, span, chromosomeSize = 1e12) {
   return { start, end: Math.min(chromosomeSize, start + size) };
 }
 
-export function sequenceBase(coordinate, project, reference) {
-  const local = Math.floor(coordinate - project.start);
-  if (local >= 0 && local < project.sequence.length) return project.sequence[local];
-  return reference?.sequence?.[Math.floor(coordinate - reference.start)] || 'N';
+/** Validate each immutable sequence input once, not once per displayed base. */
+export function createSequenceBaseLookup(project,reference){
+ const dna=value=>typeof value==='string'&&/^[ACGTRYSWKMBDHVN]*$/i.test(value);
+ const working=Number.isSafeInteger(project?.start)&&project.start>=0&&dna(project?.sequence)&&!project.browsingReference;
+ const compatible=!!project&&['genome','chrom'].every(key=>typeof project[key]==='string'&&project[key].length&&reference?.[key]===project[key]);
+ const declared=compatible&&Number.isSafeInteger(reference.start)&&Number.isSafeInteger(reference.end)&&reference.start>=0&&reference.end>=reference.start;
+ const ready=declared&&dna(reference.sequence)&&reference.sequence.length===reference.end-reference.start;
+ return coordinate=>{
+  if(!Number.isFinite(coordinate))return {status:'unloaded',reason:'No exact coordinate.'};
+  const position=Math.floor(coordinate),local=position-project?.start;
+  if(working&&local>=0&&local<project.sequence.length)return {status:'ready',base:project.sequence[local].toUpperCase(),domain:'project'};
+  if(compatible&&Number.isSafeInteger(reference.chromosomeSize)&&reference.chromosomeSize>=0&&(position<0||position>=reference.chromosomeSize))return {status:'out-of-bounds'};
+  if(declared&&position>=reference.start&&position<reference.end){
+   if(reference.sequenceStatus==='failed')return {status:'failed',reason:reference.sequenceError||'Sequence request failed.'};
+   if(ready)return {status:'ready',base:reference.sequence[position-reference.start].toUpperCase(),domain:'reference'};
+  }
+  return {status:'unloaded',reason:'Exact sequence is not loaded for this source and coordinate.'};
+ };
 }
+export function lookupSequenceBase(coordinate,project,reference){return createSequenceBaseLookup(project,reference)(coordinate);}
+/** Legacy callers receive a real source base or null, never invented ambiguity. */
+export function sequenceBase(coordinate,project,reference){return lookupSequenceBase(coordinate,project,reference).base??null;}
 
 /** Bounded reference excerpt for the genomic viewport, never an editable target. */
 export function referenceExcerpt(reference, view, limit = 200) {

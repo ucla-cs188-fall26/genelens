@@ -29,12 +29,13 @@ test('mounted production Molecule keeps DNA-only geometry reuse, exact selection
 
 test('actual Molecule and BasePairs do not turn absent reference sequence into an N base selection',async()=>{
  const previousDocument=globalThis.document;globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({fillText(){}})})};
- const f=await fixture();let tree;function Capture(props){tree=Molecule(props);return null;}
+ const f=await fixture();let tree,mountPairs=false;function Capture(props){tree=Molecule(props);return mountPairs?React.createElement(BasePairs,nodes(tree).find(node=>node.type===BasePairs).props):null;}
  const state={...initialState(),genome:'hg38',chrom:'chr1',start:100,sequence:'ACGT',annotations:[]},view={...state.view,center:2,span:4,reducedMotion:true},calls=[],props={state,view,data:{genome:'hg38',chrom:'chr1',start:0,end:4,tracks:[]},peers:[],strand:'-',onSelect:record=>calls.push(record),onHover(){},onRange(){}};
  try{
   await f.render(Capture,props);const pair=nodes(tree).find(node=>node.type===BasePairs);assert.ok(pair);assert.equal(pair.props.points.filter(point=>point.base!=null).length,0,'missing transport must not manufacture ambiguity letters');
-  await f.render(BasePairs,pair.props);let mesh;f.scene.traverse(node=>{if(node.isInstancedMesh&&node.__r3f?.handlers?.onClick)mesh=node;});assert.ok(mesh);mesh.__r3f.handlers.onClick({instanceId:0,stopPropagation(){}});assert.deepEqual(calls,[],'coordinate scaffold is not an exact base pair');
-  await f.render(Capture,{...props,data:{...props.data,sequence:'NRYA'}});const ready=nodes(tree).find(node=>node.type===BasePairs);assert.equal(ready.props.points[0].base,'N');assert.equal(ready.props.geometryPoints,pair.props.geometryPoints,'sequence arrival does not reset geometry/view');
+  mountPairs=true;await f.render(Capture,props);let mesh,bond;f.scene.traverse(node=>{if(node.isInstancedMesh&&node.material.isShaderMaterial)mesh=node;if(node.isInstancedMesh&&node.geometry.type==='CylinderGeometry')bond=node;});assert.ok(mesh);assert.ok(bond);assert.equal(mesh.geometry.attributes.glyph.array[0],-1);assert.equal(mesh.userData.readyBases[0],false);mesh.__r3f.handlers.onClick({instanceId:0,stopPropagation(){}});assert.deepEqual(calls,[],'coordinate scaffold is not an exact base pair');
+  const ray=new THREE.Raycaster(new THREE.Vector3(pair.props.points[0].x,.575,10),new THREE.Vector3(0,0,-1)),hits=[];f.scene.updateMatrixWorld(true);bond.raycast(ray,hits);assert.equal(hits.length,0,'unknown scaffold cannot occlude exact evidence picking');
+  await f.render(Capture,{...props,data:{...props.data,sequence:'NRYA'}});const ready=nodes(tree).find(node=>node.type===BasePairs);assert.equal(ready.props.points[0].base,'N');assert.equal(ready.props.geometryPoints,pair.props.geometryPoints,'sequence arrival does not reset geometry/view');assert.ok(mesh.geometry.attributes.glyph.array[0]>=0);mesh.__r3f.handlers.onClick({instanceId:0,stopPropagation(){}});assert.equal(calls[0].name,'N · N');f.scene.updateMatrixWorld(true);bond.raycast(ray,hits);assert.ok(hits.length>0,'the same actual geometric ray hits once source DNA is ready');
  }finally{await f.close();if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument;}
 });
 

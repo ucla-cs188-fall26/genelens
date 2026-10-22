@@ -12,6 +12,7 @@ import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {transcriptDisplayLabel,transcriptSourceIdentity} from '../shared/transcript-display.js';
 import {recordReferenceAnchor} from '../shared/record-reference-anchor.js';
+import {createSequenceBaseLookup} from '../shared/sequence-navigation.js';
 function GatedTrackRow({track,children}){
   const gate=track[AUTOMATIC_PRESENTATION_GATE],ref=useAutomaticDOMGate(gate);
   const guard=event=>{if(!automaticGateCurrent(gate)){event.stopPropagation();event.preventDefault();}};
@@ -146,7 +147,7 @@ function SequenceTracks({
   const workingAt=p=>!state.browsingReference&&p>=state.start&&p<state.start+state.sequence.length;
   const referenceAt=p=>data?.genome!=='custom'&&[data?.genome,data?.chrom].every(value=>typeof value==='string'&&/^[\w.-]{1,80}$/.test(value))&&data.genome===state.genome&&data.chrom===state.chrom&&Number.isSafeInteger(data.start)&&data.start>=0&&typeof data.sequence==='string'&&p>=data.start&&p<data.start+data.sequence.length;
   const sourceAt=p=>workingAt(p)?'project':referenceAt(p)?'reference':null;
-  const baseAt=p=>workingAt(p)?state.sequence[p-state.start]:(data?.sequence?.[p-data.start]||'N');
+  const lookupBase=useMemo(()=>createSequenceBaseLookup(state,data),[state.genome,state.chrom,state.start,state.sequence,state.browsingReference,data?.genome,data?.chrom,data?.start,data?.end,data?.sequence,data?.sequenceStatus,data?.sequenceError,data?.chromosomeSize]);
   const workingVisible=!state.browsingReference&&state.sequence.length&&Math.max(min,state.start)<Math.min(max,state.start+state.sequence.length);
   const referenceFlanks=[Math.ceil(min),Math.ceil(max)-1].some(p=>referenceAt(p)&&!workingAt(p));
   const publishRange = (event, final = false) => {
@@ -218,7 +219,7 @@ function SequenceTracks({
           );
         })}
         <text x="14" y="45" className="svg-label">
-          {sequenceLabel || (baseVisible ? (workingVisible?(referenceFlanks?'Working DNA + reference flanks (inspection only outside)':'Working DNA'):(referenceFlanks?'Reference DNA (inspection only)':'Sequence outside loaded DNA')) : "Sequence interval")}
+          {sequenceLabel || (baseVisible ? (workingVisible?(referenceFlanks?'Working DNA + reference flanks (inspection only outside)':'Working DNA'):(referenceFlanks?'Reference DNA (inspection only)':'Sequence not loaded — coordinate scaffold')) : "Sequence interval")}
         </text>
         {(state.selection?.kind === "interval-set" ? state.selection.intervals : [selectedRange]).filter(r => r?.end > r?.start && r.end + state.start > min && r.start + state.start < max).map((r, index) =>
           <rect key={index} x={Math.max(left, x(r.start + state.start))} y="32"
@@ -227,7 +228,7 @@ function SequenceTracks({
         {baseVisible ? (
           Array.from({ length: Math.ceil(view.span) }, (_, i) => {
             const p = Math.ceil(min) + i,
-              b = baseAt(p);
+              readiness=lookupBase(p),b=readiness.base;
             return (
               <text
                 data-base="true"
@@ -235,10 +236,12 @@ function SequenceTracks({
                 x={x(p + 0.5)}
                 y="47"
                 textAnchor="middle"
-                fill={BASE_COLORS[b]}
+                data-sequence-status={readiness.status}
+                aria-label={!b?`${readiness.status} sequence at base ${p+1}`:undefined}
+                fill={b?BASE_COLORS[b]:'#8596a6'}
                 fontFamily="monospace"
                 fontSize={view.span < 75 ? 13 : 10}
-                onPointerOver={() =>
+                onPointerOver={!b?undefined:() =>
                   onHover({
                     name: `${b} · ${complement(b)}`,
                     kind: "Base pair",
@@ -247,14 +250,14 @@ function SequenceTracks({
                   })
                 }
                 onPointerOut={() => onHover(null)}
-                onClick={event =>
+                onClick={!b?undefined:event =>
                   onSelect({ name: b, kind: "Base pair", start: p, end: p + 1,
                     domain:sourceAt(p)||'unresolved',genome:workingAt(p)?state.genome:data.genome,chrom:workingAt(p)?state.chrom:data.chrom,
                     ...(sourceAt(p)==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:data.genome,contig:data.chrom,start:p,end:p+1}}:{})
                   },{zoom:event.ctrlKey===true})
                 }
               >
-                {b}
+                {b??'·'}
               </text>
             );
           })

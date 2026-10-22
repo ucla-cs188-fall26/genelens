@@ -43,10 +43,10 @@ test('buffered tiles cover the viewport before and after an aligned tile transit
   assert.equal(referenceTile(1000, 100001), null);
 });
 test('streamed flanks do not replace local edits with reference DNA', () => {
-  const project = {start: 100, sequence: 'ATGC'};
-  const reference = {start: 98, sequence: 'CCCCCCCC'};
+  const project = {genome:'hg38',chrom:'chr1',start: 100, sequence: 'ATGC'};
+  const reference = {genome:'hg38',chrom:'chr1',start: 98,end:106, sequence: 'CCCCCCCC'};
   assert.equal(sequenceBase(100, project, reference), 'A');
   assert.equal(sequenceBase(101.5, project, reference), 'T');
   assert.equal(sequenceBase(98, project, reference), 'C');
-  assert.equal(sequenceBase(106, project, reference), 'N');
+  assert.equal(sequenceBase(106, project, reference), null,'missing transport no longer synthesizes N');
 });
