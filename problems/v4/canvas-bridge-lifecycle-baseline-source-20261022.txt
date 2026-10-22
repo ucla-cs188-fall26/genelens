@@ -1,0 +1,29 @@
+AC26/AC38 canvas bridge lifetime -- TEST-ONLY, author UNRUN
+
+Base fd782ed; actual GenomeScene module source-pinned with actual App
+onContextLost/onContextRestored expressions located by unique JSX AST nodes.
+Actual React hooks and real dockVisibility execute. Actual fallback notice
+executes with native-host adaptation. Actual source import graph is compiled;
+no biological child/source/ownership method is replaced with fake results.
+
+Only Canvas is a controlled boundary: a React layout-effect invokes the real
+onCreated registration against a native Node EventTarget, then renders no scene
+children. Outer R3F mounted fixture uses an inert GL-shaped host, creates no
+WebGL context and forces no frames. This is registration/callback/React lifetime
+evidence, NOT actual R3F teardown events, browser WebGL recovery, hardware,
+selection/camera preservation, resource disposal or latency acceptance.
+
+Four cases, unchanged product source:
+  current actual readiness/loss/Retry with same pending-draft dock and unchanged
+  remembered false preference/source DNA (positive control);
+  healthy scene retirement removes both listeners and queued captured callbacks
+  cannot publish global failure/open the dock;
+  replacement/scene-key ABA retains current canvas readiness/fallback ownership;
+  StrictMode layout replay leaves one current listener per bridge event and
+  one legitimate failure notification, no registration-time failure.
+
+Expected red paths are cleanup/retired callbacks/StrictMode duplicate listeners.
+Root must execute before any production fix. No claim that a native renderer
+teardown emitted the event; exact installed renderer source only supplied the
+reason this lifetime boundary warrants testing. Original native recovery
+fixtures/assertions/deadlines and scientific behavior are untouched.
