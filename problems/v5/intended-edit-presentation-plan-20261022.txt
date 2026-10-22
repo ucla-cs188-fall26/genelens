@@ -33,3 +33,19 @@ Post-ACK persistent change markers need a later exact canonical-event anchor
 adapter; this initial helper does not invent that mapping or historical draft
 generation. Unknown recovered drafts remain explicit nonspatial, not fake
 mapped intervals. Pure checks do not close EDIT06/native or analysis gates.
+
+Frozen evidence:
+7dbf76f TESTONLY baseline: module missing,1FAIL69.5746ms Node exit1.
+This is a capability baseline, not an algorithmic disagreement observation.
+0b00482 pure helper successor: original12tests PASS198.2393ms Node exit0,
+no skip/cancel. Actual model/prepareAnalysisDraft fields are used by both-
+strand substitution/insertion/deletion/replacement fixtures; source/actor /
+history,operation/revision/body/context/length and50000-base constant-mark
+controls remain exact. No App, scene, browser or performance run occurred.
+
+Integration still requires parent source review and current committed opaque
+owner authority in App. This helper deliberately does NOT require unchanged
+canonical parentSequence: an earlier queued ACK may change acknowledged DNA
+while the same exact latest local working revision/edit remains valid. The
+checked actual revision parentId/edit supplies that local mapping, not a
+guessed before/after string difference. No canonical state is replaced.
