@@ -10,6 +10,7 @@ import React, {
   startTransition,
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
+import {useChromosomeOverview} from './use-chromosome-overview.js';
 import {useAnnotationDensityReport} from './use-annotation-density-report.js';
 import {useTranscriptContextReport} from './use-transcript-context-report.js';
 import TranscriptContextFallback from './TranscriptContextFallback.jsx';
@@ -228,8 +229,6 @@ export default function App() {
     [interactionMode, rawSetInteractionMode] = useState("orbit"),
     [advancedEditing, setAdvancedEditing] = useState(false),
     [contextMenu, setContextMenu] = useState(null),
-    [chromosomeOverview, setChromosomeOverview] = useState(null),
-    [loadingOverview, setLoadingOverview] = useState(false),
     [lensOpen, setLensOpen] = useState(false),
     [focusToken, setFocusToken] = useState(0),
     [pinPreview, setPinPreview] = useState(null),
@@ -421,16 +420,8 @@ export default function App() {
   const workingGeneOverview=useMemo(()=>['chromosome','genome'].includes(sceneLevel)?customGeneOverview(sceneState):null,[sceneLevel,sceneState.genome,sceneState.chrom,sceneState.start,sceneState.sequence,sceneState.reference,sceneState.sequenceRevision,sceneState.tracks,sceneState.overlays,sceneState.browsingReference]);
   const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null,work?.id,automaticPublisher.sceneDiagnostics);
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
-  useEffect(() => {
-    if (historyIndex !== null || state.genome === "custom" || !wideTrackView || sceneLevel === "genome") {setLoadingOverview(false);return;}
-    let cancelled = false;
-    setLoadingOverview(true);
-    api(`/genome/${encodeURIComponent(state.genome)}/chromosome-overview?` + new URLSearchParams({ chrom: state.chrom }))
-      .then(result => { if (!cancelled) setChromosomeOverview(result); })
-      .catch(error => { if (!cancelled) setChromosomeOverview({ genome: state.genome, chrom: state.chrom, genes: [], bins: [], warnings: [error.message] }); })
-      .finally(() => { if (!cancelled) setLoadingOverview(false); });
-    return () => { cancelled = true; };
-  }, [state.genome, state.chrom, wideTrackView, sceneLevel, historyIndex]);
+  const chromosomeOverviewRead=useChromosomeOverview({genome:state.genome,chrom:state.chrom,size:chromosomes.find(item=>item.name===state.chrom)?.size,enabled:historyIndex===null&&state.genome!=="custom"&&wideTrackView&&sceneLevel!=="genome",ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),request:api});
+  const chromosomeOverview=chromosomeOverviewRead.overview,loadingOverview=chromosomeOverviewRead.loading;
   const toolOpen = ["alphafold", "research", "training", "analysis"].includes(shownPanel);
   useEffect(() => {
     if (shownPanel === "edit") setDockOpen(true);
@@ -786,7 +777,7 @@ export default function App() {
       ...(sceneLevel!=="sequence"&&!["Chromosome","Genome"].includes(label)&&state.sequence.length?{center:state.start+state.sequence.length/2}:{}),
       ...(label==="Chromosome"?{center:span/2,sceneLevel:"chromosome"}:{sceneLevel:label==="Genome"?"genome":"sequence"}),
     })} onRotationChange={e=>updateView({rotation:Number(e.target.value)})}/>;
-  const sceneControlContext=<GenomeContext state={state} view={shownView} data={trackData} level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} workingGeneOverview={workingGeneOverview} onTracks={() => handoffSceneControl(()=>setPresentation({tracksOpen:true}))} embedded={modal==='scene-controls'}/>;
+  const sceneControlContext=<GenomeContext state={state} view={shownView} data={trackData} level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} overviewStatus={chromosomeOverviewRead.status} overviewError={chromosomeOverviewRead.error} onRetryOverview={chromosomeOverviewRead.retry} workingGeneOverview={workingGeneOverview} onTracks={() => handoffSceneControl(()=>setPresentation({tracksOpen:true}))} embedded={modal==='scene-controls'}/>;
   return endPhaseRender(phaseRender,(
     <WindowArrangementContext.Provider value={windowArrangement}><div className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
       <header className="topbar">
@@ -979,6 +970,9 @@ export default function App() {
                           view={{ ...shownView, dockOpen }}
                           data={trackData}
                           chromosomeOverview={matchingOverview}
+                          chromosomeOverviewStatus={chromosomeOverviewRead.status}
+                          chromosomeOverviewError={chromosomeOverviewRead.error}
+                          onRetryChromosomeOverview={chromosomeOverviewRead.retry}
                           workingGeneOverview={workingGeneOverview}
                           geneView={!!shownView.geneView}
                           chromosomes={chromosomes}

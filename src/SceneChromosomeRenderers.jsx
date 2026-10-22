@@ -156,7 +156,7 @@ export function WorkingGeneDensityBands({overview,onHover,onSelect,onNavigate}){
   </instancedMesh>;
 }
 
-export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover,onSelect,onFocusRecord, chromosomeOverview,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview }) {
+export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHover,onSelect,onFocusRecord, chromosomeOverview,chromosomeOverviewStatus,chromosomeOverviewError,onRetryChromosomeOverview,interactionMode,readOnly,onReferenceHighlight,workspaceId,highlightChromosomeAssembly=state.genome,workingGeneOverview }) {
   const workingOverview=useMemo(()=>workingGeneOverview===undefined?customGeneOverview(state):workingGeneOverview,[workingGeneOverview,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision,state.tracks,state.overlays,state.browsingReference]);
   const project=state.genome==='custom';
   if(project&&!state.sequence.length)return <group><Html center>Empty working construct · add DNA before highlighting bases</Html></group>;
@@ -210,9 +210,11 @@ export function ChromosomeOverview({ chromosomes, state, view, onNavigate, onHov
       </group>;
     })}
     <Html position={[0, -3, 0]} center style={{ whiteSpace: "nowrap", pointerEvents: "none", color: "#a9bbc8", fontSize: 12 }}>
+      {!project&&chromosomeOverviewStatus==='failed'&&<span role="status">Gene annotation read failed; evidence unavailable. {chromosomeOverviewError}<button type="button" style={{pointerEvents:'auto'}} onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();onRetryChromosomeOverview?.();}}>Retry chromosome genes</button></span>}
       Ctrl-click chromosome to explore · {project?'orange bracket: opened working DNA':'orange marker: opened DNA locus'} · schematic, not physical folding
       <br/><span style={{display:"block",textAlign:"center",marginTop:8,color:"#8acfb6"}}>
-        {overview?.genes?.length?`${overview.truncated?"PARTIAL · ":""}Colored regions: annotated gene spans · color = gene identity, not expression · neutral = no displayed annotation`:project?"No displayed working gene annotation; neutral does not imply absent genes":overview&&!(overview.warnings?.length)?"0 returned gene regions; neutral rod does not imply absent genes":"Gene annotation overview loading or unavailable; neutral rod does not imply absent genes"}
+        {overview?.genes?.length?`${overview.truncated?"PARTIAL · ":""}Colored regions: annotated gene spans · color = gene identity, not expression · neutral = no displayed annotation`:project?"No displayed working gene annotation; neutral does not imply absent genes":overview?`${overview.truncated?'PARTIAL · ':''}0 returned gene regions; neutral rod does not imply absent genes`:chromosomeOverviewStatus==='failed'?"Gene annotation unavailable; neutral rod does not imply absent genes":chromosomeOverviewStatus==='pending'?"Loading chromosome gene annotation; neutral rod does not imply absent genes":"Gene annotation overview unavailable; neutral rod does not imply absent genes"}
+        {overview?.warnings?.map((warning,index)=><span key={index} style={{display:'block'}}>{warning}</span>)}
       </span>
       {project&&overview?.bins?.length>0&&<span style={{display:'block'}}>Lower strip: full observed gene/transcript source-record coverage bins, not individual gene intervals{overview.counts?.omittedFragments?` · ${overview.counts.omittedFragments} exact fragments omitted by display budget`:''}</span>}
     </Html>

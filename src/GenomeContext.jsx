@@ -9,7 +9,7 @@ import {evidenceDisplayStatus,emptyEvidenceMessage} from '../shared/evidence-dis
 const contextHorizontalAnchor=panel=>window.innerWidth>=900&&panel?.closest?.('.scene-with-dock')?'right':'left';
 
 /** Visible metadata context; absence is not interpreted as a negative assay. */
-export default function GenomeContext({ state, view, data, level, overview, loadingOverview, workingGeneOverview, onTracks,embedded=false }) {
+export default function GenomeContext({ state, view, data, level, overview, loadingOverview, overviewStatus,overviewError,onRetryOverview,workingGeneOverview, onTracks,embedded=false }) {
   const minimum = view.center - view.span / 2, maximum = view.center + view.span / 2;
   const tracks = (data?.tracks || []).filter(track => state.overlays[track.kind] !== false && state.overlays[track.id] !== false);
   const genes = tracks.filter(track => track.kind === "genes").flatMap(track => track.features || [])
@@ -35,7 +35,8 @@ export default function GenomeContext({ state, view, data, level, overview, load
         <strong>Annotated gene regions</strong>
         <div className="gene-identity-legend" aria-label="Gene region colors">{["#b789c5", "#72bac8", "#cdae70", "#82bc82", "#c58d85"].map(color => <i key={color} style={{ background: color }} />)}</div>
         <small>Distinct colors identify genes · not gene expression</small><small>Neutral regions: intergenic or unobserved when data is partial.</small>
-        <p>{loadingOverview ? "Loading chromosome gene map…" : overview ? `${overview.track?.label || "Gene annotations"}${overview.truncated ? " · partial data" : ""}` : "Gene map unavailable"}</p>
+        <p>{loadingOverview ? "Loading chromosome gene map…" : overviewStatus==='failed'?"Chromosome gene map read failed; evidence unavailable.":overview ? `${overview.track?.label || "Gene annotations"}${overview.truncated ? " · partial data" : ""}` : "Gene map unavailable"}</p>
+        {overviewStatus==='failed'&&<><small>{overviewError}</small><button type="button" onClick={onRetryOverview}>Retry chromosome genes</button></>}
         {overview?.warnings?.map((warning, index) => <small key={index}>{warning}</small>)}
       </> : level === "genome" && project ? <>
         <strong>Working construct atlas</strong><small>Opened DNA length scaled to base pairs; local project coordinates, not a complete reference genome or physical folding.</small>
