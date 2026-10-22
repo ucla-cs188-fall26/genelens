@@ -5,7 +5,7 @@ import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
 async function productionTree(name,props){return mountedChrome(name,props,({all,env})=>{
  const native=all.map(node=>({...node,props:{...node.props,children:chromeText(node)}})),root=native.find(node=>node.props.className===(name==='WorkspaceViewFooter'?'view-footer':'viewer-toolbar'));
  root.props.children=native.filter(node=>node!==root);
- return name==='WorkspaceViewFooter'?root:{type:Symbol.for('react.fragment'),props:{children:[{type:'test-tool-shelf',props:env.shelf},root]}};
+ return name==='WorkspaceViewFooter'?root:{...env.output,actualOutput:env.output,props:{...env.output.props,children:native}};
 });}
 const Footer=props=>productionTree('WorkspaceViewFooter',props),Toolbar=props=>productionTree('WorkspaceViewportToolbar',props);
 
@@ -18,7 +18,7 @@ function text(node){if(node==null||typeof node==='boolean')return '';if(typeof n
 
 test('production viewport toolbar preserves canonical shelf, sibling DOM and independent recovery/navigation gates',async()=>{
  const names=['onMode','onDock','onLayers','onProperties','onHistory','onFrame','onToggleTracks','onPanLeft','onPanRight','onResetHeadOn'],callbacks=Object.fromEntries(names.map(name=>[name,()=>{}])),zooms=[],props={shelfOrder:['select','orbit'],shelfDensity:'compact',busy:true,mode:'select',dockOpen:true,propertiesOpen:false,tracksVisible:true,graphicsLost:true,navigationDisabled:false,spanLabel:'72 bp',onZoom:value=>zooms.push(value),...callbacks},tree=await Toolbar(props),all=nodes(tree);
- assert.equal(tree.type,Symbol.for('react.fragment'));const [shelf,toolbar]=tree.props.children;assert.equal(shelf.type,'test-tool-shelf');assert.equal(toolbar.props.className,'viewer-toolbar');assert.deepEqual(shelf.props,{order:props.shelfOrder,density:'compact',busy:true,mode:'select',onMode:callbacks.onMode,onDock:callbacks.onDock,dockOpen:true,onLayers:callbacks.onLayers,onProperties:callbacks.onProperties,propertiesOpen:false,onHistory:callbacks.onHistory,onFrame:callbacks.onFrame});
+ const actual=tree.actualOutput;assert.equal(actual.type,Symbol.for('react.fragment'));assert.equal(actual.props.children.length,2,'actual production root retains exactly two siblings');const [shelf,toolbar]=actual.props.children;assert.equal(shelf.type.name,'StudioToolShelf');assert.equal(toolbar.props.tag,'div');assert.equal(toolbar.props.className,'viewer-toolbar');assert.deepEqual(shelf.props,{order:props.shelfOrder,density:'compact',busy:true,mode:'select',onMode:callbacks.onMode,onDock:callbacks.onDock,dockOpen:true,onLayers:callbacks.onLayers,onProperties:callbacks.onProperties,propertiesOpen:false,onHistory:callbacks.onHistory,onFrame:callbacks.onFrame});
  const tracks=all.find(n=>n.type==='button'&&text(n)==='2D tracks');assert.equal(tracks.props['aria-pressed'],true);assert.equal(tracks.props.disabled,true);assert.equal(tracks.props.onClick,callbacks.onToggleTracks);assert.equal(tracks.props.title,'Tracks remain available during graphics recovery.');assert.ok(text(tree).includes('Selecting DNA · base snap'));assert.ok(text(tree).includes('72 bp'));
  for(const [label,callback] of [['Pan left','onPanLeft'],['Pan right','onPanRight'],['Reset to head-on view','onResetHeadOn']])assert.equal(all.find(n=>n.props?.['aria-label']===label).props.onClick,callbacks[callback]);
  for(const label of ['Zoom out','Zoom in'])all.find(n=>n.props?.['aria-label']===label).props.onClick();assert.deepEqual(zooms,[2,.5]);

@@ -14,8 +14,13 @@ export async function mountedChrome(name,props,run){
  globalThis[key]=env;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  async function compile(url){
   if(cache.has(url.href))return cache.get(url.href);
-  const task=(async()=>{let source=await readFile(url,'utf8'),changes=[];
-   for(const item of parse(source,{sourceType:'module',plugins:['jsx']}).program.body.filter(node=>node.type==='ImportDeclaration')){
+  const task=(async()=>{let source=await readFile(url,'utf8'),changes=[],body=parse(source,{sourceType:'module',plugins:['jsx']}).program.body;
+   if(url.pathname.endsWith('/'+name+'.jsx')){
+    const component=body.find(node=>node.type==='ExportDefaultDeclaration')?.declaration,returned=component?.body?.body.find(node=>node.type==='ReturnStatement');
+    if(!returned?.argument)throw new Error('Expected actual component root return expression');
+    changes.push({start:returned.argument.start,end:returned.argument.end,text:'(globalThis['+JSON.stringify(key)+'].output=('+source.slice(returned.argument.start,returned.argument.end)+'))'});
+   }
+   for(const item of body.filter(node=>node.type==='ImportDeclaration')){
     const path=item.source.value;
     if(path==='./StudioChrome.jsx'){changes.push({start:item.start,end:item.end,text:'function StudioToolShelf(props){globalThis['+JSON.stringify(key)+'].shelf=props;return null;}'});continue;}
     if(path==='lucide-react'){changes.push({start:item.start,end:item.end,text:'const '+item.specifiers.map(spec=>spec.local.name+'=()=>null').join(',')+';'});continue;}
