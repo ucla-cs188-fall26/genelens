@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import React,{act,useMemo,useState} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {useEvidenceTracks} from '../src/useEvidenceTracks.js';
+import {evidenceWireResponse} from './helpers/evidence-wire-response.js';
 import {createAutomaticProjectionReader} from '../shared/automatic-projection-reader.js';
 import {projectEvidenceData} from '../shared/automatic-presentation.js';
 import {signalMaximum} from '../src/track-projection.js';
@@ -42,7 +43,7 @@ async function mounted(run,initial={}){
  const canvas={width:20,height:20},root=createRoot(canvas);
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
  const fire=async()=>{const item=timers.entries().next().value;assert.ok(item,'Actual evidence debounce exists');timers.delete(item[0]);await act(async()=>item[1]());};
- const respond=async(request,body)=>act(async()=>request.resolve({ok:true,status:200,headers:{get:()=>null},json:async()=>body}));
+ const respond=async(request,body)=>act(async()=>request.resolve(evidenceWireResponse(request.url,body)));
  const finishWorker=async worker=>{
   const {id,track,range}=worker.message;
   // Exact existing materializer, not fabricated result records.

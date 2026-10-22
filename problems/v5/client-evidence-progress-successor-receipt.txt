@@ -1,0 +1,38 @@
+Client progressive evidence integration checkpoint
+
+Actual mounted baseline e7ef299: 0 PASS / 1 FAIL, 327.283 ms.
+Real useEvidenceTracks remained loading after valid root while EOF was held.
+This was the existing JSON-read integration, not a missing-helper setup failure.
+
+Production touches only remote UCSC acquisition in useEvidenceTracks and a new
+private client helper. Ordinary api.js, document/durable reads and local compact
+branches are unchanged. Existing three-attempt policy remains outside helper.
+Only fetch/native body-reader rejection is tagged transportFailure; framing,
+resource, version and JSON refusals are not retried. HTTP status policy remains
+the existing bounded retry helper. No JSON fallback or client priority parameter.
+
+Root-only onPage publication is explicit partial, retaining raw returnedRows,
+mappingIncomplete/invalid count, origin retrieval and unknown-version status.
+Children stay private until exact terminal+clean EOF. A failed pin is latched
+outside the decoder's retained-root fallback. Current actor/session/intent guards
+apply at every publication and cache boundary. Late unconsumed responses and HTTP
+refusals cancel bodies without waiting for arbitrary cancellation completion.
+
+Existing remote fixtures now emit canonical wire anchors/provenance using the
+strict actual decoder. Original biological IDs/coordinates/values and original
+assertions remain. Source-version replacement fixture now returns its requested
+version; an independent pinned mismatch rejection remains tested. Actual App
+invocations, selected/default dedup, DNA independence, compact membership, retry,
+cancelled rows, oversized dormant cache and array memo controls are included.
+
+Focused command (11 files):
+node --test tests/evidence-progress-client.test.js tests/evidence-retrieval-mounted.test.js tests/evidence-viewport.test.js tests/v5-evidence-source-intent.test.js tests/v5-reference-app-cutover.test.js tests/evidence-track-array-memo-mounted.test.js tests/compact-parent-membership-mounted.test.js tests/compact-source-parent-retry-mounted.test.js tests/v5-evidence-progress-wire.test.js tests/evidence-completion.test.js tests/evidence-transport-retry.test.js
+
+OPEN original LOAD02/14 scope: trusted P2 gene/P3 selected/P4 optional scheduling,
+promotion/demotion, fairness/reserved foreground, aggregate active payload byte
+accounting and shared subscribers/coalescing are not established by per-stream
+32MiB limits or the existing 32MiB dormant cache. Active source aliases can still
+own independent bounded readers. No broker policy implementation in this slice.
+No actual route HTTP-to-hook/browser/live provider proof, full suite, build,
+native responsiveness or strict latency acceptance is claimed. Root integration
+and broader current-root verification remain required.

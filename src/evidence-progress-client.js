@@ -17,8 +17,9 @@ export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,i
  let response;
  try{response=await fetch('/api/track?'+new URLSearchParams({genome:assembly,chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{}),delivery:'progressive'}),{signal});}
  catch(error){if(error&&typeof error==='object'&&error.name!=='AbortError')error.transportFailure=true;throw error;}
- assertCurrent();
- if(!response.ok){const error=Error('Evidence request failed.');error.status=response.status;error.retryAfterMs=retryAfterMilliseconds(response.headers?.get?.('retry-after'));await response.body?.cancel?.();throw error;}
+ const cancelBody=()=>{try{Promise.resolve(response.body?.cancel?.()).catch(()=>{});}catch{}};
+ if(!current()){cancelBody();assertCurrent();}
+ if(!response.ok){const error=Error('Evidence request failed.');error.status=response.status;error.retryAfterMs=retryAfterMilliseconds(response.headers?.get?.('retry-after'));cancelBody();throw error;}
  // Mark only a rejection from the native body reader as transport failure;
  // malformed framing/JSON/authority refusals must never consume retry budget.
  let bodyFailure=null;
@@ -29,7 +30,8 @@ export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,i
   assertCurrent();validatePin(page);
   if(rootPublished)return;
   rootPublished=true;
-  await onRoot?.({...page,id:intent.id,status:'partial',truncated:true,completeness:{complete:false,returned:page.features.length}});
+  const origin={start:page.start,end:page.end,sourceVersion:page.sourceVersion,fetchedAt:page.fetchedAt};
+  await onRoot?.({...page,id:intent.id,status:'partial',truncated:true,sourceVersions:page.sourceVersion?[page.sourceVersion]:[],versionStatus:page.sourceVersion?'consistent':'unverified',retrievals:[origin],completeness:{complete:false,returned:page.returnedRows,mappingIncomplete:page.mappingIncomplete===true,invalidRows:Math.max(0,page.returnedRows-page.features.length)}});
   assertCurrent();
  }});
  assertCurrent();if(pinFailure)throw pinFailure;

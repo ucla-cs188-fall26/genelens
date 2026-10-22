@@ -31,3 +31,14 @@ test('held stream retirement cancels actual reader and does not publish terminal
 });
 
 test('valid clean EOF terminal preserves exact empty result and independently verified caller pin',()=>fixture(async()=>response(new ReadableStream({start(controller){controller.enqueue(bytes(page));controller.enqueue(bytes(terminal));controller.close();}})),async acquire=>{const result=await acquire({intent:{...intent,sourceVersion:'v1'}});assert.equal(result.status,'empty');assert.equal(result.completeness.complete,true);assert.deepEqual(result.retrievals,terminal.snapshot.retrievals);}));
+
+test('root publication retains raw mapping loss and unknown version provenance before terminal',()=>fixture(async()=>response(bytes({...page,page:{...page.page,returnedRows:3,mappingIncomplete:true,sourceVersion:null}})),async acquire=>{
+ let root;const result=await acquire({onRoot:value=>root=value});assert.equal(root.completeness.returned,3);assert.equal(root.completeness.invalidRows,3);assert.equal(root.completeness.mappingIncomplete,true);assert.equal(root.versionStatus,'unverified');assert.deepEqual(root.sourceVersions,[]);assert.deepEqual(root.retrievals,[{...tile,sourceVersion:null,fetchedAt:'observed'}]);assert.equal(result.status,'partial');assert.equal(result.completeness.complete,false);
+}));
+
+test('HTTP refusal cleanup cannot await a hostile body cancellation promise',()=>fixture(async()=>({ok:false,status:503,headers:new Headers(),body:{cancel:()=>new Promise(()=>{})}}),async acquire=>{await assert.rejects(acquire({}),error=>error.status===503); }));
+
+test('late fetch response after owner retirement cancels unconsumed body without publication',async()=>{
+ let resolveFetch,current=true,cancelled=0,roots=0;const body=new ReadableStream({cancel(){cancelled++;}});
+ await fixture(()=>new Promise(resolve=>resolveFetch=resolve),async acquire=>{const pending=acquire({isCurrent:()=>current,onRoot:()=>roots++});current=false;resolveFetch(response(body));await assert.rejects(pending,{name:'AbortError'});assert.equal(cancelled,1);assert.equal(roots,0);assert.equal(body.locked,false);});
+});

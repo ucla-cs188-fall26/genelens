@@ -4,6 +4,7 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {useEvidenceTracks} from '../src/useEvidenceTracks.js';
 import {EvidenceCache} from '../shared/evidence-cache.js';
+import {evidenceWireResponse} from './helpers/evidence-wire-response.js';
 
 async function transportFixture(run,locationPatch={}){
  const originals={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT,cacheSet:EvidenceCache.prototype.set};
@@ -17,7 +18,7 @@ async function transportFixture(run,locationPatch={}){
  const respond=async(request,{status=200,body,network=false}={})=>act(async()=>{
   request.done=true;
   if(network){request.reject(TypeError('offline'));return;}
-  request.resolve({ok:status<400,status,headers:{get:()=>null},json:async()=>body??(status>=400?{error:'temporary transport failure'}:{id:intent.id,status:'complete',sourceVersion:'v1',features:[{id:'observed',start:500,end:501,value:2}],completeness:{complete:true}})});
+  request.resolve(status>=400?new Response('{}',{status}):evidenceWireResponse(request.url,body??{id:intent.id,status:'complete',sourceVersion:props.state.trackIntents[0].sourceVersion||'v1',features:[{id:'observed',start:500,end:501,value:2}],completeness:{complete:true}}));
  });
  try{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -57,6 +58,18 @@ test('actual mounted remote evidence publishes zero-row root before completion a
   await act(async()=>{stream.enqueue(encode({...authority,seq:1,type:'complete',snapshot:{id:'transport',features:[],status:'empty',truncated:false,sourceVersion:'v1',sourceVersions:['v1'],versionStatus:'consistent',retrievals:[origin],completeness:{complete:true,returned:0}}}));stream.close();stream=null;});
   assert.equal(f.current.tracks[0].status,'empty');assert.equal(f.current.tracks[0].completeness.complete,true);assert.equal(f.cached.length,1);
  }finally{if(stream)await act(async()=>stream.close());}
+}));
+
+for(const retirement of ['cancel','owner','source'])test(`mounted progressive ${retirement} retires held reader and blocks terminal/cache publication`,()=>transportFixture(async f=>{
+ const source={assembly:'hg38',source:'UCSC',hubUrl:null,catalogId:'transport',sourceTrack:'transport',sample:null,snapshotId:null};
+ const authority={schema:'biolens-evidence-progress/1',streamId:'held',source,chrom:'chr1',start:0,end:1024,requestedSourceVersion:null};
+ let cancelled=0;const body=new ReadableStream({start(controller){controller.enqueue(new TextEncoder().encode(JSON.stringify({...authority,seq:0,type:'page',page:{start:0,end:1024,depth:0,features:[],returnedRows:0,truncated:false,sourceVersion:'v1',fetchedAt:'observed',rowProvenance:[]}})+'\n'));},cancel(){cancelled++;}});
+ await act(async()=>f.requests[0].resolve(new Response(body,{headers:{'content-type':'application/x-ndjson','x-biolens-evidence-stream':'held'}})));
+ assert.equal(f.current.tracks[0].status,'partial');assert.equal(f.cached.length,0);
+ if(retirement==='cancel')await act(async()=>f.current.cancel('transport'));
+ else await f.render(retirement==='owner'?{owner:'replacement'}:{state:{...f.props.state,trackIntents:[{...f.props.state.trackIntents[0],sourceVersion:'v2'}]}});
+ assert.equal(f.requests[0].options.signal.aborted,true);assert.equal(cancelled,1);assert.equal(body.locked,false);assert.equal(f.cached.length,0);assert.deepEqual(f.current.tracks[0].features,[]);
+ if(retirement==='cancel')assert.equal(f.current.tracks[0].status,'cancelled');
 }));
 
 for(const network of [true,false])test(`mounted evidence automatically recovers ${network?'network':'HTTP503'} failure and retains observed rows`,()=>transportFixture(async f=>{
@@ -103,14 +116,14 @@ test('actual mounted subscriber cancels publication, retains retry rows, resumes
  function Harness(){current=useEvidenceTracks(props.state,props.location,props.view,true,props.owner);return null;}
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
  const start=async()=>act(async()=>{const callbacks=[...timers.values()];timers.clear();callbacks.forEach(callback=>callback());});
- const finish=async(request,tag='observed')=>act(async()=>{request.done=true;request.resolve({ok:true,json:async()=>({id:request.id,status:'complete',sourceVersion:request.start===0?'v1':'v2',features:[{id:`${tag}-${request.id}-${request.start}`,start:request.start+600,end:request.start+601,value:2}],completeness:{complete:true}})});});
+ const finish=async(request,tag='observed')=>act(async()=>{request.done=true;request.resolve(evidenceWireResponse(request.url,{id:request.id,status:'complete',sourceVersion:request.start===0?'v1':'v2',features:[{id:`${tag}-${request.id}-${request.start}`,start:request.start+600,end:request.start+601,value:2}],completeness:{complete:true}}));});
  const drain=async()=>{for(let index=0;index<12;index++){const pending=requests.filter(request=>!request.done);if(!pending.length)return;for(const request of pending)await finish(request);}assert.fail('Unbounded tile requests');};
  try{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
   // Force the real dormant cache's payload-too-large path without allocating
   // a huge fixture; active exact pages must independently survive retries.
   EvidenceCache.prototype.set=function(key,value){this.maxBytes=1;return originals.cacheSet.call(this,key,value);};
-  globalThis.fetch=url=>new Promise(resolve=>{const parsed=new URL(url,'http://test');requests.push({id:parsed.searchParams.get('id'),start:Number(parsed.searchParams.get('start')),resolve,done:false});});
+  globalThis.fetch=url=>new Promise(resolve=>{const parsed=new URL(url,'http://test');requests.push({url,id:parsed.searchParams.get('id'),start:Number(parsed.searchParams.get('start')),resolve,done:false});});
   globalThis.setTimeout=(callback,delay,...args)=>{if(delay!==100)return originals.setTimeout(callback,delay,...args);const id={testTimer:++timerId};timers.set(id,()=>callback(...args));return id;};
   globalThis.clearTimeout=id=>timers.delete(id)||originals.clearTimeout(id);
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
