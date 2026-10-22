@@ -96,6 +96,20 @@ test('interior insertion keeps every captured identity and follows the exact aut
  const result=resolveUndoTarget(captured,next,'actor',inverse);assert.equal(result.status,'available');assert.deepEqual(result.range,{start:3,end:6});assert.equal(next.state.sequence.slice(result.range.start,result.range.end),'CGC');
 });
 
+for(const strand of ['+','-'])for(const deletion of [false,true])test(`${strand}: canonical interior ${deletion?'deletion':'insertion'} BEFORE inverse uses proven captured identities`,async()=>{
+ const {captureUndoTarget,resolveUndoTarget}=await mapping(),f=fixture(strand);
+ const captured=captureUndoTarget({workspace:f.work,userId:'actor',journal:f.journal,display:f.display});
+ let state=f.base,events=[...f.work.events],last;
+ for(const original of f.journal.operations){const event={id:original.id,userId:'actor',revision:events.length+1,type:'edit',payload:original.payload};event.inverse=inverseAction(state,event);state=applyAction(state,event);events.push(event);last=event;}
+ const remote={id:'between-capture-and-inverse',userId:'peer',revision:events.length+1,type:'edit',payload:deletion?{start:3,end:4,sequence:''}:{start:4,end:4,sequence:'G'}};
+ state=applyAction(state,remote);events.push(remote);
+ const inverse={...last.inverse,id:'actual-inverse',userId:'actor',revision:events.length+1,undoOf:last.id,payload:transformEdit(last.inverse.payload,[remote])};
+ const next={...f.work,events:[...events,inverse],revision:inverse.revision,state:applyAction(state,inverse)};
+ const result=resolveUndoTarget(captured,next,'actor',inverse);
+ if(deletion){assert.equal(result.status,'unavailable');assert.match(result.reason,/deleted|disjoint/);}
+ else{assert.equal(result.status,'available');assert.deepEqual(result.range,{start:3,end:6});assert.equal(next.state.sequence.slice(3,6),'CGC');assert.equal(result.strand,strand);}
+});
+
 for(const strand of ['+','-'])test(`${strand}: surviving endpoint and interior carets preserve captured affinity through actual inverse batch`,async()=>{
  const {captureUndoTarget,resolveUndoTarget}=await mapping(),f=fixture(strand);
  for(const boundary of [0,4,f.draft.sequence.length]){
