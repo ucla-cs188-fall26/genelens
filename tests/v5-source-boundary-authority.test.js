@@ -5,6 +5,7 @@ import {partitionImportedRecords,sourceScopedImportedTracks,projectImportedTrack
 import {sequenceRevision,reviseSequence} from '../shared/coordinate-model.js';
 import {featureWorkingRange} from '../shared/feature-working-range.js';
 import {createEvidenceRecordCommands} from '../src/workspace-evidence-record-commands.js';
+import {projectSourceBoundary} from '../shared/source-boundary-projection.js';
 
 function fixture(position=103){
  const original=normalizeEvidence({chrom:'source',chromStart:position,chromEnd:position,name:'Source boundary'},{assembly:'custom',chrom:'source',track:'input',family:'interval',format:'bed',sourceVersion:'sha-v1'});
@@ -44,4 +45,15 @@ test('source start and terminal boundary retain their existing inward neighbor u
 test('duplicate retained source positions cannot provide unique boundary mapping authority',()=>{
  const f=fixture(),segment=f.state.sequenceRevision.segments[0],state={...f.state,sequence:f.state.sequence.repeat(2),sequenceRevision:{...f.state.sequenceRevision,segments:[segment,{...segment,id:'duplicate-source'}]}};
  assert.deepEqual(projectImportedTracks([f.track],state)[0].features,[]);
+});
+test('retained-neighbor controls distinguish deletion, insertion affinity, ambiguity and unsupported maps',()=>{
+ const f=fixture(),revision=f.state.sequenceRevision;assert.equal(projectSourceBoundary(revision,103).start,3);
+ assert.equal(projectSourceBoundary(edited(f.state,2,3,'','deleted').sequenceRevision,103),null);
+ const inserted=edited(f.state,3,3,'TT','at-boundary').sequenceRevision;assert.equal(projectSourceBoundary(inserted,103).start,3);assert.equal(projectSourceBoundary(inserted,103,'right').start,5);
+ assert.equal(projectSourceBoundary({...revision,segments:[...revision.segments,...revision.segments]},103),null);assert.equal(projectSourceBoundary(revision,107),null);assert.equal(projectSourceBoundary(revision,103,'unknown'),null);
+});
+test('cross-contig open fetches a surrounding window while preserving the exact source boundary',async()=>{
+ const f=fixture(),record=normalizeEvidence({chrom:'chr2',chromStart:103,chromEnd:103,name:'Reference boundary'},{assembly:'hg38',chrom:'chr2',track:'remote',family:'interval',format:'bed',sourceVersion:'sha-v1'}),before=structuredClone(record),state={...f.state,genome:'hg38',chrom:'chr1'},work={id:'work',state,revision:0,events:[]},calls=[];
+ const commands=createEvidenceRecordCommands({work,user:{id:'actor'},historyIndex:null,documentState:state,displayState:state,workingStrand:'+',workRef:{current:work},statusIdentity:{current:{userId:'actor'}},loadGeneration:{current:0},readCommittedHistory:()=>null,readSceneCardContext:()=>({}),isCurrentInteraction:()=>true,selectFeature:()=>true,sceneSelectFeature:()=>true,setSelected(){},setPropertiesOpen(){},setRange(){},setReplayView(){},frameWorkingDNA:patch=>calls.push(['frame',patch]),updateView:patch=>calls.push(['view',patch]),navigate:target=>calls.push(['navigate',target]),fail:reason=>calls.push(['error',reason])});
+ await commands.focus({...record,assembly:'hg38',chrom:'chr2',domain:'reference'});assert.deepEqual(calls,[['navigate',{chrom:'chr2',start:91,end:115}]]);assert.deepEqual(record,before);
 });

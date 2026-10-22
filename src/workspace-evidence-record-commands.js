@@ -43,7 +43,9 @@ export function createEvidenceRecordCommands({work,user,historyIndex,documentSta
   if(genome!==displayState.genome)return fail("Switch to the record's assembly before opening its region.");
   if(chrom===displayState.chrom)return updateView(patch);
   let requested=generation;
-  try{const pending=navigate({chrom,start,end:Math.max(start+1,end)});requested=loadGeneration.current;await pending;}
+  // Fetch a surrounding window for a point without changing its source target.
+  const destination=context.boundary?{chrom,start:Math.max(0,start-12),end:Math.min(5e9,start+12)}:{chrom,start,end:Math.max(start+1,end)};
+  try{const pending=navigate(destination);requested=loadGeneration.current;await pending;}
   catch(error){if(owns(requested))fail(error.message);}
  }
  function select(feature,{zoom=false,scene=false}={}){

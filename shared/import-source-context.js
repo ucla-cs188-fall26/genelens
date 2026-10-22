@@ -1,4 +1,5 @@
 import {projectReferenceInterval} from './coordinate-model.js';
+import {projectSourceBoundary} from './source-boundary-projection.js';
 
 export const IMPORT_CONTEXT_SCHEMA='biolens-import-context/1';
 /** Original saved reference only; never substitute edited or browsed DNA. */
@@ -27,7 +28,8 @@ export function importedRecordIdentity(track,feature){
  const assemblies=strings([track.importDataset?.context?.assembly,track.assembly,track.genome,track.scope?.assembly,track.sourceScope?.assembly,feature?.anchor?.assembly,feature?.assembly,feature?.genome,feature?.details?.transcriptModel?.genome,...variants.map(v=>v?.genome)]);
  const contigs=strings([track.contig,track.chrom,track.scope?.contig,track.sourceScope?.contig,feature?.anchor?.contig,feature?.contig,feature?.chrom,feature?.details?.chrom,feature?.details?.transcriptModel?.chrom,...variants.map(v=>v?.chrom)]);
  const anchor=feature?.anchor,start=anchor?.start0,end=anchor?.end0;
- const resolved=assemblies.length===1&&contigs.length===1&&track.importDataset?.context?.coordinatePolicy!=='unresolved'&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&end>start&&(!feature?.details?.variantRecords||Array.isArray(feature.details.variantRecords))&&variants.every(v=>v&&v.genome===assemblies[0]&&v.chrom===contigs[0]&&v.start===start&&v.end===end);
+ const boundary=anchor?.kind==='boundary'&&start===end;
+ const resolved=assemblies.length===1&&contigs.length===1&&track.importDataset?.context?.coordinatePolicy!=='unresolved'&&Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&(end>start||boundary)&&(!feature?.details?.variantRecords||Array.isArray(feature.details.variantRecords))&&variants.every(v=>v&&v.genome===assemblies[0]&&v.chrom===contigs[0]&&v.start===start&&v.end===end);
  return {resolved,assembly:assemblies.length===1?assemblies[0]:null,contig:contigs.length===1?contigs[0]:null,start,end};
 }
 /** Scientific consumers receive original source coordinates, never display maps. */
@@ -69,7 +71,9 @@ export function projectImportedTracks(tracks,state){
   const validMap=reference?.assembly===state.genome&&reference?.contig===state.chrom&&Array.isArray(segments)&&segments.every(s=>s&&Number.isSafeInteger(s.length)&&s.length>0&&(!s.orientation||s.orientation==='+')&&(s.referenceStart===null||Number.isSafeInteger(s.referenceStart)&&s.referenceStart>=0))&&segments.reduce((n,s)=>n+s.length,0)===state.sequence?.length;
   if(!validMap)return !state.sequenceRevision&&state.sequence===state.reference?track:{...track,features:[],status:'unavailable',error:'Working coordinate map unavailable; original imported records retained.'};
   return {...track,features:track.features.flatMap((feature,recordIndex)=>{
-   const pieces=projectReferenceInterval(state.sequenceRevision,feature.start,feature.end).map(p=>({...p,start:p.start+state.start,end:p.end+state.start}));
+   const boundary=feature.anchor?.kind==='boundary'&&feature.start===feature.end;
+   const mapped=boundary?projectSourceBoundary(state.sequenceRevision,feature.start,feature.anchor.affinity):null;
+   const pieces=(boundary?(mapped?[mapped]:[]):projectReferenceInterval(state.sequenceRevision,feature.start,feature.end)).map(p=>({...p,start:p.start+state.start,end:p.end+state.start}));
    const sourceRecordId=feature.id||`${track.id}:source-record:${recordIndex}`;
    return pieces.map((piece,index)=>({...feature,id:pieces.length>1?`${sourceRecordId}:display:${index}`:sourceRecordId,sourceRecordId,referenceStart:feature.start,referenceEnd:feature.end,mappedSegments:[piece],start:piece.start,end:piece.end,mappingStatus:'source-evidence-mapped-to-draft'}));
   })};

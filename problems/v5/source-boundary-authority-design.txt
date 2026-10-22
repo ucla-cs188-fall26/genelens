@@ -33,3 +33,25 @@ Proposed isolated implementation, pending root review of tests:
 Tests also cover inward start/terminal identity under outside insertions and
 duplicate source positions. Additional post-fix controls must make deletion
 and ambiguity guards non-vacuous. No browser/full suite/performance claim.
+
+Implementation checkpoint:
+Separate projectSourceBoundary uses the revision's preserved source extent,
+positive forward segments and exactly one retained attached source-base hit.
+Explicit unsupported affinity/orientation and deleted/duplicate attachment
+fail closed. Import source identity now admits explicit boundary anchors only;
+canonical projected records remain zero width with original source anchor.
+feature context and working-range paths recognize that explicit point type;
+positive interval validation functions themselves are unchanged. Reference
+cross-contig opening requests a separate 24-base surrounding fetch window.
+The source record is not changed into that window or a one-base interval.
+
+Actual final focused successor: 39 passed / 0 failed,182.3348 ms, exit0:
+node --test tests/v5-source-boundary-authority.test.js
+ tests/feature-context.test.js tests/evidence-record-focus-commands.test.js
+ tests/coordinate-model.test.js
+The new nine-case file includes non-vacuous positive and deleted/duplicated
+authority comparisons and exact cross-contig fetch-window/record immutability.
+An earlier expanded check had32 pass/1 module bootstrap failure solely because
+this new D worktree lacked existing dependencies. Added a junction to existing
+root node_modules (no dependency copy/install), then the above run passed.
+No full suite, browser/native Ctrl action, GPU, or latency acceptance claim.

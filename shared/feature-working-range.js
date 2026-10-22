@@ -2,6 +2,7 @@ import {resolveFeatureContext} from './feature-context.js';
 import {resolveAnnotationInspection} from './annotation-inspection.js';
 import {isImportedTrack,projectImportedTracks} from './import-source-context.js';
 import {projectReferenceInterval} from './coordinate-model.js';
+import {projectSourceBoundary} from './source-boundary-projection.js';
 import {declaredSourceVersion} from './local-layer-state.js';
 import {joinAnnotationRanges} from './annotation-projection.js';
 import {customGeneOverview} from './custom-gene-overview.js';
@@ -79,6 +80,7 @@ export function featureWorkingRange(feature,{workspaceId,state}){
  if(explicitReference){
   const revision=state.sequenceRevision;
   if(revision?.reference?.assembly!==context.genome||revision.reference.contig!==context.chrom||!Array.isArray(revision.segments)||revision.segments.some(segment=>segment.orientation==='-'))return null;
+  if(context.boundary){const piece=projectSourceBoundary(revision,context.start,feature.anchor?.affinity);return piece?valid({start:piece.start,end:piece.end}):null;}
   const pieces=projectReferenceInterval(revision,context.start,context.end);
   if(!pieces.length||pieces[0].referenceStart!==context.start||pieces.at(-1).referenceEnd!==context.end||pieces.some((piece,index)=>index>0&&piece.referenceStart!==pieces[index-1].referenceEnd))return null;
   const ranges=joinAnnotationRanges(pieces.map(piece=>({start:piece.start,end:piece.end})));
