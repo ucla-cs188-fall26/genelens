@@ -1,0 +1,36 @@
+Draft experiment phase-only diagnostic -- preparation, NOT acceptance
+21 October2026 PDT
+
+Candidate9ecb40b86401e7b01bf07ff270d537e2951cf4c1 remains isolated in
+problems/v4/draft-canonical-current. Full2635PASS/defaultbuild11.52s and actual
+701/176 discovery are version-scoped in draft-current-experiment-verification-
+20261021.txt. Actual default-only synthetic browser2layouts PASS; independent
+reviewer read toolbadbca83 patch plus actual inputs/result/supervision and found
+no blocker. This is not realserver persistence,100kb,minimumdevice or latency.
+
+Root read current metadata publisher, generic quiet/diagnostic runner and base
+launcher source; no workload, cap, retry, deadline, strict gate or collector edit.
+Original40 includes firstkey in eachlayout; PHASE1/other7diagnosticsOFF.
+Fixed1000pertype/fullphase validator remains authoritative. Retained267 phase
+globalrenderoverflow remains REJECTED; no unchanged baseline rerun. Exact-pair
+exploration, if justified, must remain separately partial/nonacceptance, without
+cross-capture timestamp fusion, nested span sums or quiet speedup claims.
+
+Metadata-only publisher actual27170 TERMINAL0, no browser or execution authority:
+D:/BioLens-Verification-Archive/audits/draft-phase-metadata-faf4102981754394b95a93817bd9ae96/publisher.log
+Root read actual completeplan+17assetinventory. Fresh files:
+D:/BioLens-Verification-Archive/native-phase-9ecb40b-authority-inputs-v1/plan.json
+SHA256 a8340dd32bf36ec4b546ba62f48055b75bc3680c152c5e250c5dc3ca2e494b64
+inventory.json SHA25634db16bef5fc5cd7dd3f21657666be5663545b3f9ef626e7f49753ed85edf779
+Build receipt9e0f458675d3f596670dfb7654cbcefc9e7c1acfaa43229db84cd88b4ff80724;
+discovery7c796dd6621ca75b25d76074d3c1f6b2ac01f60ace5e18dc7fe4d75f6f57a8dc.
+Capture name v4-phase-diagnostic-9ecb40b-v1. Plan typed phase-only/nonacceptance,
+full701/176, exact originalnative fixture927fc6c35770ef7037d1de6481e45dc6709efaa8.
+
+Preparation started ONCE actual live session96323; no GO/capture started by root.
+Fresh D TEMP/TMP wrapper restores finally when terminal. It archives source and
+copies defaultbuild, pins dependencies, verifies raw and filteredGit source,
+and obtains owned full/native discovery. Completion/preparedSHA must be observed,
+not inferred from directory or elapsed time. Root and independent prepared audit,
+explicit active-agent WAIT/MESSAGE-ONLY acknowledgments, then one GO remain
+required before measurement. Do not start a replacement if observation times out.
