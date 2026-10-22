@@ -1,0 +1,30 @@
+Dense annotation native2 -- current verification checkpoint,21October2026 PDT
+
+Real-server bothlayout cases authored6a652e0, root complete source read and
+independent source review no blocker; integrated004c1af. New file
+e2e/v4-dense-scene-annotations.spec.js adds two cases; expected703/177 is a
+prospective census until actual discovery. No browser run has occurred.
+51real savedpins/sourceorigin100; exactly50labels, count51/50/1, native End
+inspects omittedpin with samecamera/view/DNA/annotations; explicit CtrlEnd must
+ACK exact center151/span24 then canonical saved-record inspection. No injected
+picks/viewchanges, deadline/retry changes or scientific requests permitted.
+
+Root actual fullunit004c1af session79278 TERMINAL1:2626PASS3FAIL103795.0879ms,
+no skipped/cancelled/todo. Build NOT invoked after failure.
+D:/BioLens-Verification-Archive/audits/dense-lane-full-build-8963ac4bfccb4c6c96e86b955f166028/test.log
+Three existing fixture modules cannot load newly imported SceneOverflowChoice
+JSX through rawNode: broad-highlight-record-card, scene-gesture-origin-owner,
+scene-record-card-drag-ownership. They did not execute their assertions, so the
+reduced reported total is not a full2643case pass. Original failure retained;
+test-only actual-helper compilation fixes assigned, no assertion weakening,
+timeout increase or unchanged-source rerun. No current fullbuild/native claim.
+
+Additive focused profile8d4a2ba: root full newdiff review and independent source
+no-blocker; exact dense-annotations2-v1/703177/newwholefile2 and exactplanGO
+guards +independent audit map; historical profiles/census/defaultlimits unchanged.
+Root pure542PowerShellprofilechecksPASS and28Pythonaudit testsPASS.244s,exit0:
+D:/BioLens-Verification-Archive/audits/dense-profile-pure-aacf604df5594d95a6e40c266db1f5e5/
+No capture/discovery/browser by these purefixtures; source and test guards are
+not native acceptance. Future preparation requires actual newbuild/fullcensus,
+17assets/sourcepins/exactplan, independent preflight and ownedcleanup evidence.
+All runtime checks used fresh D TEMP/TMP with finally restoration.
