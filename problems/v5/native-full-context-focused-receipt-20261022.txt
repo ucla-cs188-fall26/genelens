@@ -1,0 +1,44 @@
+Default full native context focused receipt; no nativeApp/performance claim.
+
+Base67b497c; TESTFIRST71aa6b1/7d8e940. Original17case baseline1PASS16FAIL
+710.5563ms, NodeEXIT1 skip/cancel0. readonly/retired controlPASS. Other cases
+failed fullvalue200 vs100kb, artificial modified window-edge edit, off-context
+missingreview/earlyissue. Mounted host permits out-of-range selection unlike
+browser; baseline is source/algorithm proof, not old browser50000 delivery.
+
+Initial product17newPASS571.1982ms. Original12file cohort49PASS36FAIL
+576.7422ms retained: fixtures still supplied window-local offsets, and manual
+scene node still used clipped value. Parent explicitly approved equivalent
+global gesture migration, retaining all payload/ACK/undo/noPOST/bulk checks.
+
+acac7c7 product only InlineSequenceEditor.jsx: full displayed nativeValue,
+global displayed native offsets, existing single canonical conversion; real
+node beforeinput fullvalue receipt; remove artificial window-edge key edit;
+composition no longer conflicts merely from camera context movement. Keep
+bounded200 visible context/labels/reverse excerpt and original >1000 or
+outside-context explicit bulk Apply. Whole intended copy and retention remain.
+No App/reveal helper/sourcepin/deterministic draft-ID changes.
+
+9cdd333 fixture-only: central helper explicitly exposes nativeDisplayOffset
+from actual component windowStart for original gestures. DOM offsets are not
+silently translated; original tests opt in at input calls. Separate SelectAll
+fixture mirrors utility; original worddeletion expected canonical205..210 /
+399..404 unchanged. DOMlength200 assertions become609; all noPOST/Apply/copy
+assertions retained. Scene handoff adapter uses actual full nativeValue rather
+than clipped presentation text, preserving original exact issued actions.
+
+First corrected13file102PASS2046.7621ms; final frozen9cdd333 exactsame13files
+102PASS0FAIL827.1876ms NodeEXIT0,skip/cancel0. Full command:
+node --test tests/inline-full-native-context-mounted.test.js
+ tests/editor-select-all-mounted.test.js tests/inline-camera-follow-intent-mounted.test.js
+ tests/native-editor-selection.test.js tests/scene-typing-editor-mounted.test.js
+ tests/retained-undo-editor-mounted.test.js tests/edit-feedback-producers-mounted.test.js
+ tests/edit-feedback-recovery-mounted.test.js tests/inline-readonly-keyboard-mounted.test.js
+ tests/workspace-history-editor-boundaries.test.js tests/editor-logical-target.test.js
+ tests/editor-input-intent.test.js tests/editor-strand-snapshot.test.js
+
+Native follow/reveal deliberately not integrated. setSelectionRange still
+does not prove scrolling; default native fullvalue alone does not close camera
+follow, actual App word/line/IME/device interaction, strict latency or biology.
+Parent owns before-anchor factory/ACK and separate Inline397-409 patch: merge
+must preserve those lines; this product does not alter operation/revision IDs.
