@@ -14,7 +14,12 @@ export function checkAuthFixture(source,label){
   const before=source.slice(Math.max(0,match.index-60),match.index),after=source.slice(match.index+match[0].length);
   if(/\.request\.get\(\s*$/.test(before))continue; // Real server identity, not a fixture.
   assert.match(before,/(?:path|p)\s*===\s*$/,`${label}: unreviewed auth/me call shape`);
-  assert.match(after,/^\s*\)\s*(?:data|json|value)\s*=\s*\{\s*user(?:\s*:\s*sessionUser)?\s*\}/,`${label}: unreviewed auth/me response shape`);
+  assert.match(after,/^\s*\)\s*(?:(?:data|json|value)\s*=\s*\{\s*user(?:\s*:\s*sessionUser)?\s*\}|data\s*=\s*\{user:loggedOut\?null:user\})/,`${label}: unreviewed auth/me response shape`);
+  if(/^\s*\)\s*data\s*=\s*\{user:loggedOut\?null:user\}/.test(after)){
+   assert.match(source,/\bloggedOut=false\b/,`${label}: logout fixture must begin with the declared user`);
+   assert.equal([...source.matchAll(/\bloggedOut\s*=/g)].length,2,`${label}: unreviewed logout identity transitions`);
+   assert.match(source,/if\(path==='\/api\/auth\/logout'\)\{loggedOut=true;return route\.fulfill\(\{json:\{user:null\}\}\);\}/,`${label}: logout must publish anonymous identity explicitly`);
+  }
   if(/^\s*\)\s*data\s*=\s*\{user:sessionUser\}/.test(after)){
    assert.match(source,/let sessionUser=newUser\?null:user;/,`${label}: unreviewed initial session identity`);
    assert.match(source,/else if\(path==='\/api\/auth\/guest'&&route\.request\(\)\.method\(\)==='POST'\)\{user\.guest=true;sessionUser=user;data=\{user\};\}/,`${label}: unreviewed guest session transition`);
@@ -44,4 +49,7 @@ test('auth fixture guard rejects absent/nonboolean guest and unknown route, resp
  assert.equal(checkAuthFixture("const me=await page.request.get('/api/auth/me');",'real server'),0);
  const stateful="const user={id:'u',name:'User',guest:false};let sessionUser=newUser?null:user;if(path==='/api/auth/me')data={user:sessionUser};else if(path==='/api/auth/guest'&&route.request().method()==='POST'){user.guest=true;sessionUser=user;data={user};}";
  assert.equal(checkAuthFixture(stateful,'reviewed stateful fixture'),1);assert.throws(()=>checkAuthFixture(stateful.replace('sessionUser=user;',''),'missing guest identity publication'));assert.throws(()=>checkAuthFixture(stateful.replace('user.guest=true;',''),'wrong guest contract'));assert.throws(()=>checkAuthFixture(fixture.replace("'/api/auth/me'","'**/api/auth/me'"),'unknown glob route'));
+ const logout="const user={id:'u',name:'User',guest:false};let loggedOut=false;if(path==='/api/auth/logout'){loggedOut=true;return route.fulfill({json:{user:null}});}if(path==='/api/auth/me')data={user:loggedOut?null:user};";
+ assert.equal(checkAuthFixture(logout,'reviewed logout fixture'),1);
+ for(const invalid of [logout.replace('loggedOut=false','loggedOut=true'),logout.replace('loggedOut=true;return','return'),logout.replace('json:{user:null}','json:{user}'),logout.replace('data={user:','value={user:'),logout+'loggedOut=false;'])assert.throws(()=>checkAuthFixture(invalid,'invalid logout transition'));
 });

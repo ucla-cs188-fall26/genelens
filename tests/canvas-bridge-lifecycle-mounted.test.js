@@ -33,7 +33,9 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // this fixture's actual Canvas registration/callback expressions are unchanged.
 // Also reviewed full ordinary-surface projection/entry/scroll/command delta;
 // original canvas callbacks and distinct settings/science authorities preserved.
-for(const [source,pin]of[[sceneSource,'9bec458cf85f982eca235df205b75f4e99a1fa1d'],[appSource,'ffba92548026e34bb3551d60e551972e37387a3c'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+// Root reviewed complete bd6b42c App delta: presentation-only location helper
+// import/GenomeSearch prop. Actual Canvas registration and callbacks unchanged.
+for(const [source,pin]of[[sceneSource,'9bec458cf85f982eca235df205b75f4e99a1fa1d'],[appSource,'7505ec1ff7583e19eb31a7aec7c92fda7ba36bc7'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
