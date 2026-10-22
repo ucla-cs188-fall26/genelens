@@ -1,10 +1,14 @@
 import {api} from './api.js';
 
-export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction=()=>true,queue,accept,action,captureModalSession,isCurrentModalSession,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName}){
+export function createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction=()=>true,retainedUndo,queue,accept,action,captureModalSession,isCurrentModalSession,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName}){
   const bookmarkRenderIntent=bookmarkNameIntent.current;
-  async function undo(redo = false) {
+  function undo(redo = false) {
     if(!isCurrentInteraction()||!work?.id||workRef.current?.id!==work.id||statusIdentity.current?.userId!==user?.id)return;
     if(historyIndex!==null||readOnlyProject){setNotice('Return to an editable live project before undoing or redoing a change.');return;}
+    if(retainedUndo)return retainedUndo.request(redo);
+    return legacyAcknowledgedUndo(redo);
+  }
+  async function legacyAcknowledgedUndo(redo){
     const workspaceId=work.id,actor=user?.id,generation=loadGeneration.current;
     const owns=()=>isCurrentInteraction()&&!!workspaceId&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===null;
     const editable=()=>!navigationPreviewRef.current&&!(workRef.current?.owner!==actor&&workRef.current?.roles?.[actor]==='viewer');

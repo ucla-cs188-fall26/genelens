@@ -21,6 +21,7 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
   try{
    let evidence=!redo?provider?.read({closeTransaction:true}):null;
    if(!evidence){
+    if(value.hasPendingDraft||journal.list(value).some(entry=>entry.request.type==='edit'))throw Error('The original pending edit target must be recovered before undo can be captured.');
     const operation=prepareUndo(value.events,value.userId,{redo,initialState:value.initial});
     const targets=redo?[operation.redoOf]:operation.undoGroup||[operation.undoOf];
     const first=value.events.find(event=>event.id===targets[0]);
@@ -41,11 +42,13 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
  function dispatcher(mode){return {
   admit(request){
    const value=current();if(!value)return {status:'waiting',reason:'Original workspace owner is unavailable.'};
+   if(value.canDispatch===false)return {status:'waiting',reason:'Undo is retained while synchronization is paused or offline.'};
    try{prepareRetainedUndo({...value,id:value.workspaceId}, {id:request.id,revision:request.revision,redo:mode==='redo',payload:request.payload},value.userId);return {status:'ready'};}
    catch(error){return {status:'waiting',reason:error.message};}
   },
   async dispatch(request){
    const value=current();if(!value)throw Error('Original workspace owner retired before undo dispatch.');
+   if(value.canDispatch===false)throw Error('Undo is retained while synchronization is paused or offline.');
    const body={id:request.id,revision:request.revision,redo:mode==='redo',payload:request.payload};
    prepareRetainedUndo({...value,id:value.workspaceId},body,value.userId);
    const result=await sendUndo(body);
@@ -55,12 +58,13 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
   }
  };}
  async function reconcile(){
-  const value=current();if(!value)return {status:'paused'};
-  const result=await journal.replay({workspaceId:value.workspaceId,userId:value.userId,shouldContinue:()=>!!current(),dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},send:async request=>{
+  const value=current();if(!value||value.canDispatch===false)return {status:'paused'};
+  const hadIntent=journal.list(value).some(entry=>entry.request.type==='undo'||entry.request.type==='redo');
+  const result=await journal.replay({workspaceId:value.workspaceId,userId:value.userId,shouldContinue:()=>{const live=current();return !!live&&live.canDispatch!==false;},dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},send:async request=>{
    if(!current())throw Error('Original workspace owner retired.');
    const response=await sendOperation(request);if(current())await accept(response);return response;
   }});
-  return publish({...result,message:result.status==='waiting-intent'?result.reason:result.status==='saved'?'Undo and retained operations acknowledged.':'Original requests remain retained until reconciliation.'});
+  return publish({...result,message:result.status==='waiting-intent'?result.reason:result.status==='saved'?(hadIntent?'Undo and retained operations acknowledged.':undefined):'Original requests remain retained until reconciliation.'});
  }
  return {request,reconcile,registerUndoTargetProvider,dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},dispose(){disposed=true;provider=null;}};
 }

@@ -75,6 +75,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const [undoNotice,setUndoNotice]=useState(null);
   useLayoutEffect(()=>{
     const owner={};let active=true;
+    if(!focusEnabled||readOnly||!isLive)return()=>{active=false;};
     const unregister=registerUndoTargetProvider?.(({closeTransaction=false}={})=>{
       if(!active||readOnly||!isLive||compositionBlocked())return null;
       const captured=draftStorage.captureCurrent(),journal=captured?.draft?.journal;
