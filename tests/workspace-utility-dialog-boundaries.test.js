@@ -6,6 +6,9 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {createEvidenceRecordCommands} from '../src/workspace-evidence-record-commands.js';
 import {initialState,applyAction} from '../shared/model.js';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url);
 async function production(name){
  let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');
@@ -15,13 +18,23 @@ async function production(name){
  .replace("import LayoutArrangement from './LayoutArrangement.jsx';",'const LayoutArrangement="test-arrangement";');
  const {code}=await transform(source,{loader:'jsx',format:'esm'});return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 }
-const Palette=await production('CommandPaletteDialog'),Features=await production('FeatureListDialog'),Arrangement=await production('LayoutArrangementDialog');
+const Features=await production('FeatureListDialog'),Arrangement=await production('LayoutArrangementDialog');
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
 
-test('production command palette retains canonical modal, exact choices/keys and command delegation',()=>{
- const calls=[],close=()=>{},props={onClose:close,onTutorial:()=>calls.push(['tutorial']),onLayout:name=>calls.push(['layout',name]),onSearch:()=>calls.push(['search']),onBrowser:()=>calls.push(['browser']),onAnnotations:()=>calls.push(['annotations'])},tree=Palette(props),all=nodes(tree),buttons=all.filter(n=>n.type==='button');
- assert.equal(tree.type,'test-modal');assert.equal(tree.props.title,'Command palette');assert.equal(tree.props.onClose,close);assert.equal(tree.props.children.props.className,'command-list');assert.deepEqual(buttons.map(text),['Personalized tutorial','Switch to Studio','Switch to Immersive','Search genome','Open conventional sequence browser','Manage annotations']);assert.deepEqual(buttons.filter(n=>n.key!==null).map(n=>n.key),['studio','immersive']);buttons.forEach(n=>n.props.onClick());assert.deepEqual(calls,[['tutorial'],['layout','studio'],['layout','immersive'],['search'],['browser'],['annotations']]);
+test('mounted production command palette retains canonical modal ownership, legacy choices/stable keys and delegation',async()=>{
+ const calls=[],close=()=>{},props={onClose:close,onTutorial:()=>calls.push(['tutorial']),onLayout:name=>calls.push(['layout',name]),onSearch:()=>calls.push(['search']),onBrowser:()=>calls.push(['browser']),onAnnotations:()=>calls.push(['annotations'])},host=createMountedNativeHost(),prior=globalThis.__utilityPalette,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,keys=new Map();let root;
+ const env={create:(type,properties,...children)=>{if(type==='button')keys.set(properties['aria-label'],properties.key);return host.create(type,properties,...children);}};globalThis.__utilityPalette=env;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ try{
+  const url=new URL('../src/CommandPaletteDialog.jsx',import.meta.url);let source=await readFile(url,'utf8');assert.match(source,/import Modal from '\.\/WorkspaceModal\.jsx'/,'actual palette still delegates to canonical modal');
+  source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>path==='./WorkspaceModal.jsx'?'function Modal(props){globalThis.__utilityPalette.modal=props;return React.createElement(React.Fragment,null,props.children);}':`import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`);source+='\nconst {create}=globalThis.__utilityPalette;';
+  const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'create'}),{default:Palette}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#utility-mounted');
+  const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Palette,props)));
+  assert.equal(env.modal.title,'Command palette');assert.equal(env.modal.onClose,close);assert.ok(host.snapshot().children.some(node=>node.props.className==='command-list'));
+  const labels=['Personalized tutorial','Switch to Studio','Switch to Immersive','Search genome','Open conventional sequence browser','Manage annotations'],ids=['help.tutorial','layout.studio','layout.immersive','view.search','view.dock','annotations.open'];
+  for(const [index,label]of labels.entries()){const button=host.snapshot().children.find(node=>node.type==='button'&&node.props['aria-label']===label);assert.ok(button,label);assert.equal(button.props['aria-disabled'],false);assert.equal(keys.get(label),ids[index],'stable registry identity replaces old presentation-only array keys');await act(async()=>button.props.onClick());}
+  assert.deepEqual(calls,[['tutorial'],['layout','studio'],['layout','immersive'],['search'],['browser'],['annotations']]);env.modal.onClose();assert.equal(env.modal.onClose,close);
+ }finally{if(root)await act(async()=>root.unmount());if(prior===undefined)delete globalThis.__utilityPalette;else globalThis.__utilityPalette=prior;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}
 });
 
 test('production feature list dialog preserves canonical data/view/selection callback ownership',()=>{

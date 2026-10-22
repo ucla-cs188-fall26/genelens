@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {tutorialSteps} from '../shared/adaptive-tutorial.js';
+import {resolveWorkspaceCommand} from '../shared/workspace-command-registry.js';
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
 
 test('pretrained tutorial route names actual accessible task and existing playground controls, not a training prerequisite',async()=>{
@@ -11,7 +12,7 @@ test('pretrained tutorial route names actual accessible task and existing playgr
 
 test('annotation tutorial names actual manager recovery controls and keeps view-ink removal separate',async()=>{
  const manager=await read('src/AnnotationManager.jsx'),palette=await read('src/CommandPaletteDialog.jsx'),menu=await read('src/WorkspaceMenubar.jsx'),app=await read('src/App.jsx'),ink=await read('src/ViewportInkList.jsx'),body=tutorialSteps({goals:['annotate']}).map(step=>step.body).join(' ');
- assert.match(menu,/<StudioMenu label="Annotate">/);assert.ok(menu.includes('Search and manage annotations'));assert.ok(palette.includes('Manage annotations'));for(const label of ['Delete','Include deleted targets and notes','Restore at current selection']){assert.ok(manager.includes(label));assert.ok(body.includes(label));}assert.match(app,/<ViewportInkList\b/);assert.ok(ink.includes('Remove freeform annotation'));assert.ok(body.includes('separate Remove freeform annotation controls'));
+ assert.match(menu,/<StudioMenu label="Annotate">/);assert.ok(menu.includes('Search and manage annotations'));assert.equal(resolveWorkspaceCommand('annotations.open').label,'Manage annotations');assert.match(palette,/searchWorkspaceCommands/);assert.ok(palette.includes("'annotations.open'"),'actual palette legacy route resolves the same named destination');for(const label of ['Delete','Include deleted targets and notes','Restore at current selection']){assert.ok(manager.includes(label));assert.ok(body.includes(label));}assert.match(app,/<ViewportInkList\b/);assert.ok(ink.includes('Remove freeform annotation'));assert.ok(body.includes('separate Remove freeform annotation controls'));
 });
 
 test('navigation tutorial distinguishes actual pose-reset, working-frame and overview controls',async()=>{

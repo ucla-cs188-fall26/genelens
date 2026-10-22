@@ -1,0 +1,39 @@
+V5 input ownership and integration checkpoint
+
+Root regression-first wheel fixture: 0 pass / 2 fail. Native textarea wheel was
+cancelled by scene zoom, and zero-delta wheel was treated as navigation. First
+successor exposed a fixture/composed-path mismatch; including explicit target
+alongside composedPath preserves both real DOM and shadow-surface ownership.
+Final focused input/view/registry set: 34 pass. Additional offscreen-anchor
+regression: 4 pass / 1 fail before correction, then selection/view/input 29 pass.
+
+Embedded native controls, actual .scene-sequence-lens and .molecule-tooltip /
+role=tooltip, dialogs/menus and explicit data-genome-input-owner surfaces now
+retain input. Parent scene context/pointer/keyboard handlers also respect this
+ownership. Actual App handlers are AST-extracted in focused tests; no native
+browser/context-menu/paint claim. Canvas ordinary mouse wheel zoom remains;
+zero/nonfinite or already-consumed events do not issue camera zoom.
+
+Zoom's implicit local-selection anchor now must intersect the current view.
+Pointer anchor still wins. Offscreen selections require explicit Frame; this
+does not alter selection or working/source mapping. Independent UI review
+approved narrow ownership and anchor scope. Trackpad profiles, shared 2D router,
+focus-scoped arrows and complete gesture routing remain unfinished.
+
+First full integrated unit run: 2856 pass / 5 fail, 36697.8316 ms, exit 1.
+Evidence retained at D:/BioLens-Verification-Archive/audits/
+v5-first-integration-units-6946ee58b0484bc3874d960044543201.
+Failures: exact App source pin before canvas tests; palette data-URL import /
+old direct-hook invocation fixture; annotation label moved into registry;
+historical comparison now has explicit status; new server transaction import.
+Corrected fixtures preserve actual callback, modal, lifecycle and source tests.
+Root focused canvas/history/import/input/selection rerun: 33 pass.
+UI reviewer focused palette/tutorial/registry rerun: 17 pass.
+Actor candidate independently reviewed and integrated at 4dd671c; root17 pass.
+Build of integrated root product succeeded, 2535 modules, 12.90 seconds.
+No claim the full suite is green until a new complete run proves it.
+
+The shared command registry/palette is foundation, not complete field-level
+parity. Current source truthfully marks unwired commands unavailable. Minimal
+Immersive composition, real command/settings wiring, native usability, loading,
+scientific/provider and other inherited gates remain open.

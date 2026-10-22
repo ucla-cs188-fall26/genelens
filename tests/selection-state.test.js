@@ -15,6 +15,12 @@ test('exact shallow range and plain selected target reuse prior references',()=>
   assert.equal(retainExactSelectionState(range,{end:4,start:4}),range);
   assert.equal(retainExactSelectionState(target,{...target}),target);
 });
+test('implicit selection zoom anchor must intersect current view; an offscreen selection needs explicit framing',()=>{
+ const state={genome:'custom',chrom:'A',start:100,sequence:'A'.repeat(100)},range={start:80,end:90},selected={start:180,end:190};
+ assert.equal(localSelectionZoomAnchor(state,range,selected,{center:120,span:20}),undefined);
+ assert.equal(localSelectionZoomAnchor(state,range,selected,{center:180,span:20}),185);
+ assert.equal(localSelectionZoomAnchor(state,{start:30,end:30},{start:130,end:130},{center:120,span:20}),130,'visible boundary caret remains eligible');
+});
 test('changed range, absolute source coordinates, feature and extra metadata are replaced',()=>{
   const range={start:4,end:4},changed={start:5,end:5};
   assert.equal(retainExactSelectionState(range,changed),changed);

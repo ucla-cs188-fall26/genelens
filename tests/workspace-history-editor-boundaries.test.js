@@ -35,7 +35,7 @@ test('production history callbacks remain delegated with precise event revision 
  for(const [label,name] of [['Return to live','onReturnLive'],['Pause','onPlay'],['Restore this version','onRestore']])assert.equal(all.find(n=>n.type==='button'&&text(n).trim()===label).props.onClick,callbacks[name]);
  assert.equal(all.find(n=>n.props?.['aria-label']==='Close history panel').props.onClick,callbacks.onClose);assert.equal(all.find(n=>n.props?.['aria-label']==='Stop replay').props.onClick,callbacks.onStop);
  for(const [label,name] of [['Replay speed','onSpeedChange'],['History revision','onRevisionChange'],['Diff base revision','onDiffFromChange']])assert.equal(all.find(n=>n.props?.['aria-label']===label).props.onChange,callbacks[name]);
- const event=all.find(n=>n.key==='event');assert.equal(event.props.className,'active');event.props.onClick();assert.deepEqual(calls,[['event',2]]);assert.ok(text(event).includes('unknown'));assert.ok(all.some(n=>text(n)==='No sequence changes.'));assert.ok(!all.some(n=>n.props?.role==='status'));
+ const event=all.find(n=>n.key==='event');assert.equal(event.props.className,'active');event.props.onClick();assert.deepEqual(calls,[['event',2]]);assert.ok(text(event).includes('unknown'));assert.ok(all.some(n=>text(n)==='No sequence changes.'));assert.ok(all.some(n=>n.props?.role==='status'&&/Comparing historical revision 2.*revision 0/.test(text(n))));
 });
 
 test('production advanced editor retains controlled local fields, bounded preview and exact selection intents',()=>{

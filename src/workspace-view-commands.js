@@ -60,7 +60,7 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
     else {const timer=setTimeout(()=>{if(viewTimer.current!==timer||!owns()||serial!==flushGeneration)return;viewTimer.current=null;flush();},350);viewTimer.current=timer;}
   }
   function zoom(factor, anchorCoordinate) {
-    if(!Number.isFinite(anchorCoordinate))anchorCoordinate=localSelectionZoomAnchor(state,range,selected);
+    if(!Number.isFinite(anchorCoordinate))anchorCoordinate=localSelectionZoomAnchor(state,range,selected,viewRef.current);
     const span = viewRef.current.span * factor;
     const center = Number.isFinite(anchorCoordinate)
       ? anchorCoordinate + (viewRef.current.center - anchorCoordinate) * factor

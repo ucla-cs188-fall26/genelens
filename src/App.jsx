@@ -29,6 +29,7 @@ import {useReferenceViewport} from './use-reference-viewport.js';
 import {matchingChromosomeMetadata,ownsChromosomeDescriptor} from '../shared/chromosome-metadata.js';
 import {useWorkspacePlayback} from './use-workspace-playback.js';
 import {useViewportWheel} from './use-viewport-wheel.js';
+import {genomeControlOwnsInput} from '../shared/genome-input-ownership.js';
 import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
 import {createWorkspaceAuthTransitions} from './workspace-auth-transitions.js';
 import {createWorkspaceCreation} from './workspace-creation.js';
@@ -918,15 +919,16 @@ export default function App() {
                     tabIndex={0}
                     aria-label="3D genome viewport"
                     onPointerMoveCapture={event => { scenePointer.current = { x: event.clientX, y: event.clientY }; }}
-                    onContextMenu={event => event.preventDefault()}
-                    onPointerDown={event => { if (event.button === 2) contextGesture.current = { x: event.clientX, y: event.clientY }; }}
+                    onContextMenu={event => {if(!genomeControlOwnsInput(event))event.preventDefault();}}
+                    onPointerDown={event => { if(genomeControlOwnsInput(event))return;if (event.button === 2) contextGesture.current = { x: event.clientX, y: event.clientY }; }}
                     onPointerUp={event => {
                       const start = contextGesture.current;
-                      if (event.button === 2 && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5)
+                      if (!genomeControlOwnsInput(event)&&event.button === 2 && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5)
                         setContextMenu({ x: event.clientX, y: event.clientY });
                       contextGesture.current = null;
                     }}
                     onKeyDown={event => {
+                      if(genomeControlOwnsInput(event))return;
                       typeFromScene(event);
                       if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
                         event.preventDefault();
