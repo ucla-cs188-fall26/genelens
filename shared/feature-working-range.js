@@ -59,15 +59,20 @@ export function featureWorkingRange(feature,{workspaceId,state}){
   return valid({start:matches[0].start-state.start,end:matches[0].end-state.start});
  }
  if(['unmapped','stale','deleted-target'].includes(feature.mappingStatus))return null;
+ let canonicalBoundary=null;
  if(track&&feature.id){
   const records=Array.isArray(track.features)?track.features:[];
   const current=records.filter(record=>record.id===feature.id&&record.start===feature.start&&record.end===feature.end);
   if(current.length!==1)return null;
+  if(feature.anchor?.kind==='boundary'){
+   if(JSON.stringify(current[0].anchor)!==JSON.stringify(feature.anchor))return null;
+   canonicalBoundary=current[0];
+  }
   if(feature.mappedSegments!==undefined&&JSON.stringify(current[0].mappedSegments)!==JSON.stringify(feature.mappedSegments))return null;
  }
  const context=resolveFeatureContext(feature,state);
  if(context?.status!=='available'||context.genome!==state.genome||context.chrom!==state.chrom)return null;
- if(track){const source=resolveFeatureContext({track:feature.track,start:feature.start,end:feature.end},state);if(source.status!=='available'||source.genome!==state.genome||source.chrom!==state.chrom)return null;}
+ if(track){const source=resolveFeatureContext(canonicalBoundary?{...canonicalBoundary,track:track.id}:{track:feature.track,start:feature.start,end:feature.end},state);if(source.status!=='available'||source.genome!==state.genome||source.chrom!==state.chrom)return null;}
  if(feature.mappedSegments!==undefined){
   if(!Array.isArray(feature.mappedSegments)||feature.mappedSegments.length!==1)return null;
   const piece=feature.mappedSegments[0];

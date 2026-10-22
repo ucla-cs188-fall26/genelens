@@ -1,0 +1,22 @@
+Non-imported canonical boundary successor to frozen9dcfad4
+Test-only ea1f49c: actual normalized UCSC source track, both strands,
+featureWorkingRange and actual record command boundary path. Baseline1PASS /
+2FAIL112.4319ms: both exact working ranges were null, so command assertions
+in those cases were not yet reached. Tamper control passed vacuously.
+
+Fix preserves canonical boundary anchor when rebuilding source track context,
+after verifying unique current record and exact anchor equality. Context also
+verifies non-imported boundary membership/declared assembly and contig before
+record commands may frame or navigate. This does not allow anchorless zero-
+width intervals. Imported display records keep their separate reconstructed
+projection authority in featureWorkingRange; source coordinates are not
+compared directly to shifted display positions.
+
+Final five-file focused run:42PASS/0FAIL165.9437ms exit0.
+node --test tests/v5-canonical-source-boundary.test.js
+ tests/v5-source-boundary-authority.test.js tests/feature-context.test.js
+ tests/evidence-record-focus-commands.test.js tests/coordinate-model.test.js
+Tampered anchor source coordinates, assembly, contig, affinity, kind, declared
+source identity/version now each verify no frame/view/navigation as well as
+unavailable working range. Original imported insertion projection stays green.
+No App, global interval validator, native browser or full-suite changes/claims.

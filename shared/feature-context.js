@@ -1,3 +1,4 @@
+import {isImportedTrack} from './import-source-context.js';
 // Ordinary source records are not saved annotations. Preserve their supplied
 // locus, and use the displayed locus only when no identity was supplied.
 export function resolveFeatureContext(feature,current){
@@ -16,6 +17,13 @@ export function resolveFeatureContext(feature,current){
  const start=reference?reference.start:feature.start,end=reference?reference.end:feature.end;
  if(![genome,chrom].every(value=>typeof value==='string'&&value.length>0))return {status:'unavailable',reason:'This feature has no usable reference identity.'};
  const boundary=feature.anchor?.kind==='boundary'&&start===end&&feature.anchor.start0===feature.anchor.end0&&Number.isSafeInteger(feature.anchor.start0);
+ // Imported display records are verified against their reconstructed projection
+ // by featureWorkingRange; their current positions differ from source rows.
+ if(boundary&&feature.track&&!isImportedTrack(tracks[0])){
+  const records=tracks.length===1&&Array.isArray(tracks[0].features)?tracks[0].features:[];
+  const matches=records.filter(record=>record.id===feature.id&&record.start===feature.start&&record.end===feature.end);
+  if(matches.length!==1||JSON.stringify(matches[0].anchor)!==JSON.stringify(feature.anchor)||['genome','assembly'].some(key=>feature[key]!==undefined&&feature[key]!==feature.anchor.assembly)||['chrom','contig'].some(key=>feature[key]!==undefined&&feature[key]!==feature.anchor.contig))return {status:'unavailable',reason:'This boundary has no matching canonical source identity.'};
+ }
  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||!(end>start||boundary)||end>5e9)return {status:'unavailable',reason:'This feature has no usable genomic interval.'};
  const domain=feature.domain??feature.anchor?.domain??(genome==='custom'||['Selection','Base pair'].includes(feature.kind)?'project':'reference');
  if(!['project','reference'].includes(domain))return {status:'unavailable',reason:'This feature has no supported coordinate mapping. Inspect its original source rather than opening an inferred interval.'};
