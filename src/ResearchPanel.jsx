@@ -1,4 +1,5 @@
 import React, { useState, useEffect,useRef } from "react";
+import ToolResultDisclosure from './ToolResultDisclosure.jsx';
 import {createToolOwnerGuard} from '../shared/tool-field-scope.js';
 import {historicalToolSnapshot,historicalPanelScope} from '../shared/historical-tool-snapshot.js';
 import {
@@ -375,15 +376,13 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
               ]
                 .filter((k) => result[k])
                 .map((k) => (
-                  <details key={k}>
+                  <ToolResultDisclosure key={k} owner={runManifest} value={result[k]}>
                     <summary>{k.replaceAll("_", " ")}</summary>
-                    <pre>{JSON.stringify(result[k], null, 2)}</pre>
-                  </details>
+                  </ToolResultDisclosure>
                 ))}
-              <details>
+              <ToolResultDisclosure owner={runManifest} value={result}>
                 <summary>Full run output</summary>
-                <pre>{JSON.stringify(result, null, 2)}</pre>
-              </details>
+              </ToolResultDisclosure>
             </>
           )}
         </div>

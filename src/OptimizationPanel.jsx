@@ -1,4 +1,5 @@
 import React, { useState,useRef,useEffect,useMemo,useLayoutEffect } from "react";
+import ToolResultDisclosure from './ToolResultDisclosure.jsx';
 import {collectImportedVariants} from '../shared/variant-consequences.js';
 import {validateAncestryPanel,prepareAncestryInput} from '../shared/ancestry-input.js';
 import {prepareClassifierInput,packClassifierInput,classifierGenotypeQC,classifierQualityReview} from '../shared/ancestry-classifier-input.js';
@@ -463,9 +464,11 @@ export default function OptimizationPanel({
               ].map(
                 (k) =>
                   result[k] && (
-                    <details
+                    <ToolResultDisclosure
                       key={k}
-                      open={[
+                      owner={runManifest}
+                      value={result[k]}
+                      initialOpen={[
                         "fluxes",
                         "haplotypes",
                         "route",
@@ -475,14 +478,12 @@ export default function OptimizationPanel({
                       <summary>
                         {k.replace(/^[a-z]/, (s) => s.toUpperCase())}
                       </summary>
-                      <pre>{JSON.stringify(result[k], null, 2)}</pre>
-                    </details>
+                    </ToolResultDisclosure>
                   ),
               )}
-              <details>
+              <ToolResultDisclosure owner={runManifest} value={result}>
                 <summary>Full result and solver model</summary>
-                <pre>{JSON.stringify(result, null, 2)}</pre>
-              </details>
+              </ToolResultDisclosure>
             </>
           )}
         </div>
