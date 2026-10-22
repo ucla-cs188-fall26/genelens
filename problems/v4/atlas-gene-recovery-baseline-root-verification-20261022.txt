@@ -1,0 +1,26 @@
+Atlas gene failure recovery baseline --22October2026 PDT
+
+Root+independentpeer read full TESTONLYacc97578b833584f4888899c261d0f44507db31a
+and actual use-atlas-genes hook/SceneChromosomeRenderers. Actual targethooks/
+renderer run with deferred fetch; childgeometry/Html capture is deliberately
+inert. No nativegeometry/browser/provider/scientific claim.
+
+Original rootrun exactacc97578 identicalHEADbeforeafter, freshD TEMP/TMP
+restored, no overlapping verification runtime (prepare12051alreadyterminal):
+0PASS2FAIL502.4356ms/no skipcancel/todo. Intendedfailures: failedchr1 has no
+explicit Retry genes control; successfulmatching emptychr1 overview still
+says loading or unavailable. Two initialworkers and valid readyemptychr2
+receipt passed before first missingcontrol assertion. Downstreamretry notrun.
+Original log retained at D:/BioLens-Verification-Archive/audits/
+atlas-genes-baseline-f79207cc78524173a86123bd33cd6224/test.log.
+
+Prospective isolated successor approved: explicit failed-source retry only,
+preserved ready siblings/sourcevalidation/twoworkerbound, single-use/lateowner/
+ABA/unmountguards and truthfulcompletedempty detail. No automaticretry,
+navigation/source mutation or inferred absentgenes. Fullchromdetail network
+failure statuses/retry may require separate App wiring; author must disclose
+scope. No production successor is integrated or verified by this baseline.
+
+Separateoriginal working/AF3 PrepareOnly12051 now TERMINAL0, full721/185,
+selected4/sources2975/assets17/ports0/envrestored. Capture
+working-af3-recovery4-5c66172-v1 remains PREPARED ONLY, no browserGO yet.
