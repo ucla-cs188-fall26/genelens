@@ -54,3 +54,8 @@ ca54a96 diff afterward. Production/scientific contracts unchanged.
 Integrated through62790a3 after denseGOterminal; root actualproduction/test
 diff vs isolatedca54a96 empty. Combined fullunit/defaultbuild79753 started,
 not yet terminal. No native guide/physical-AT/scientific acceptance inferred.
+
+Combined79753 now actualTERMINAL0 at62790a3:2655PASS0FAIL94646.3986ms,
+defaultbuild37.26s EXIT0/sourceclosureunchanged/environmentrestored. Retained
+D:/BioLens-Verification-Archive/audits/guide-exon-full-build-a94b3d8892bf409f846c57cf23eb68a9/
+No native guide/scientific/human acceptance inferred from normal fullunit/build.

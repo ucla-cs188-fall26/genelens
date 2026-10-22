@@ -1,0 +1,34 @@
+Dense CtrlEnd native diagnostic -- preparation checkpoint,21October2026 PDT
+
+Original cf71754 dense native2 FAILED both120s waits for view151/24. Original
+source/build/attempt/trace integrity verified; failure artifacts unchanged.
+Offline traces lack nativechange/value/modifier observations, no cause claim.
+
+Test-only observer successorc4171f97640adb9c8c3dea52e68e8c60fef45d9e,
+isolated problems/v4/dense-native-observer BASEcf71754. Same original2titles,
+actions, response-wait-before-action, exact15124/other assertions and deadlines.
+Passive intended-select capture/bubble listeners,200records+droppedcount;
+trusted/key/ctrl/value/index/defaultPrevented/ordering timestamps. Eager snapshot
+afterCtrlEnd before originalresponseawait plus finally attempt/error prevents
+silent loss on testtimeout. No value/selection/pick/event/focus/handler mutation.
+Root complete original+successor diff read and independent UI source review
+no blocker. Missing bubble events/dropped data remain unknown, not absence.
+App/shared/server/public/package/config closure vs cf71754 empty; no new app
+or scientific behavior. Diagnostic instrumentation is not performance acceptance.
+
+Root validated all17 original retained snapshot/dist assetSHA256 against exact
+original plan, copied only those17 to a new isolated dist and revalidated17.
+No originalcapture writes/overwrites. First copy command then reported missing
+node_modules lookup (exit1 AFTER successful17copy/hash); dependency junction
+subsequently created at isolated node_modules to existingrootnode_modules.
+No install/package mutation. Defaultcompiled code remains exact originalcf71754,
+not newer mainroot627/a9 assets; source identity above is appclosure proof.
+
+One preparation28211 started using existing original dense-annotations2-v1
+profile/full703177/selected2, newcapture dense-native-observer-c4171f9-v1,
+explicitrootPython, freshDtemp/finallyrestoration. No GO/browser yet by root.
+Beforelaunch Dfree3,344,621,568bytes; full705 browser remains storageHOLD.
+Await samehandle terminal/sourceassetpins/discovery/exactplan; then independent
+preflight before any prospectiveGO. Original settings/retries/caps unchanged.
+Current mainroot source fixes are separate; do not interpret this old-app
+diagnostic as acceptance of the newer product. No unchanged acceptance reroll.

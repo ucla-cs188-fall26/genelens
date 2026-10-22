@@ -46,3 +46,21 @@ Integrated original sequence through69af719 only AFTER denseGOterminal.
 Root production/unit/native-file diff vs isolated23be692 empty. Combined normal
 full-unit/default-build started79753 at62790a3 with integrated guide fix;
 await actualterminal, no full-pass/native-exon claim yet.
+
+Combined79753 actualTERMINAL0 at62790a3:2655PASS0FAIL94646.3986ms,
+no skipped/cancelled/todo; defaultbuild37.26s EXIT0, exactruntime/test/config
+closure unchanged. D:/BioLens-Verification-Archive/audits/
+guide-exon-full-build-a94b3d8892bf409f846c57cf23eb68a9/{unit/test.log,unit/result.json,build.log}
+Actual assets index-khfq4f1T.js / GenomeScene-TlnR-E94.js /
+import-worker-CXw7Ua1J.js. This is fullunit/build, not native-exon acceptance.
+Full discovery705cases/178files/errors0 from retainedmixedstdout/stderr JSON
+in audits/guide-exon-discovery-cbc1d24a2d7045a29a2ced811d5368dd/discovery.json.
+Initial parser failed on523-character warningprefix; root read-only exact JSON
+suffix parsed afterward, original bytes retained. No browser rerun/execution.
+
+Additive isolatedb5f99a3 exon-overflow2-v1 profile: root complete diff review
+and independent source no-blocker, historical profiles and limits unchanged.
+Root actual561PowerShellpurechecksPASS +29PythonpuretestsPASS.143s EXIT0:
+D:/BioLens-Verification-Archive/audits/exon-profile-pure-2a50d2e8465641a6a18371a8e82ae18b/
+Not integrated during existing observerpipeline; puretests do not certify
+source/assets/discovery/cases/traces/nativeacceptance. Nativeexon2 stillUNRUN.

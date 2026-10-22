@@ -34,7 +34,15 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
-Newest integrated UI checkpoint cf71754: dense saved-annotation disclosure
+Newest integrated UI a9d88b6: unresolved ORF/primer totals are explicitly
+unknown, not false zero; actual producer-state baseline2PASS4FAIL, fixed6PASS.
+Fullunit/defaultbuild pending78366; see analysis-unknown-counts-root-verification-20261021.txt.
+Prior integrated62790a3 includes exon omission/source-transcript identity and
+guide evaluated/skipped/unknown/retained-versus-visible disclosure; focused6
+eachPASS, normal full2655PASS/defaultbuild37.26s EXIT0. Nativeexon2 UNRUN.
+See exon-overflow-root-verification-20261021.txt and guide-coverage-root-verification-20261021.txt.
+
+Prior integrated UI checkpoint cf71754: dense saved-annotation disclosure
 preserves the50-label scene budget while exposing51/50/1 counts and access to
 the omitted original record; canonical/legacy boundary coordinates and explicit
 Ctrl-only framing have focused mounted coverage. Stable evidence-panel ref
@@ -42,7 +50,9 @@ avoids same-input ref reattachment; this is not measured latency acceptance.
 Corrected normal full2643PASS0FAIL/defaultbuildEXIT0 (35.24s), with original
 three fixture-import failures retained. See dense-browser-readiness-20261021.txt
 and evidence-lane-ref-root-verification-20261021.txt. Selected dense native2
-preparation is in flight; no native outcome or full703-suite pass is established.
+bothcases FAILED original120s CtrlEnd framing wait; source/asset/2attempt/trace
+integrity and recordedcleanupPASS. Cause not yet established, passive observer
+preparation separate. No full703-suite pass or current nativeacceptance.
 All scientific, human and numerical performance gates remain separate/open.
 
 Prior UI implementation40d0592: deliberate same-source catalog reload works;
@@ -171,7 +181,7 @@ pins and original capture remain in timeline-ee70e2f-readiness-20261020.txt.
 Missing task categories are unknown, not zero work; clock bounds are not an
 exact clock. No exclusiveCPU/GPU/presented-frame/photons claim is established.
 
-FULL CURRENT: actual cf71754 discovery703cases/177files; fresh full browser
+FULL CURRENT: actual62790a3 discovery705cases/178files; fresh full browser
 outcome remains OPEN and storage-held. Earlier699/175 counts below/above
 describe older version scopes, not the current discovered census.
 Prepared/discovered/preflight scopes are not browser outcomes or permission to

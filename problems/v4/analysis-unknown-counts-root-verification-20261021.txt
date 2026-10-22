@@ -1,0 +1,24 @@
+ORF/primer unknown totals -- root verification,21October2026 PDT
+
+Actual supported producer states: ORF code27 context-dependent termination
+and unsupported code9999 return empty candidates with no total; missing primer
+target/template likewise unresolved with no total. Existing total||0 disclosure
+falsely presents a completed zero. AUT06/07/26 require unknown!=absence.
+Test-only isolatede0c95a3 complete source read; root baseline2PASS4FAIL
+571.2039ms EXIT1, four intended missing-total-not-zero assertions, true ORF0
+and insufficient-primer-flanks0 controlsPASS; no skipped/cancelled/todo:
+D:/BioLens-Verification-Archive/audits/analysis-unknown-baseline-6b0a9ea7f11e4acab47ddde767849d4b/test.log
+
+Successor3c6039b changes ONLY two AutomaticAnalysis summary lines: lifecycle,
+actual retained count, safeinteger known total or explicit unknown and outputcap
+qualifier. Exact reasons, children, callbacks and scientific producers unchanged.
+Root complete diff read and independent source no-blocker. SAMEsix tests:
+6PASS0FAIL265.1046ms EXIT0, no skipped/cancelled/todo:
+D:/BioLens-Verification-Archive/audits/analysis-unknown-fixed-82711c31c4e74b509131745270e8c6b4/test.log
+Fresh D TEMP/TMP restored finally. Actual source expressions/ResultList with
+real hooks/context through capturehost; not fullApp/native/physicalAT evidence.
+
+Integrateda9d88b6080169397e5818c9f97ca19b6bcf5e512; rootproduction/test
+diff vs isolated3c6039b empty. Normal fullunit/defaultbuild78366 started with
+explicitPython/freshDtemp and sourceguard; await actualterminal. No full-pass
+or native/scientific acceptance claim for this newest checkpoint yet.
