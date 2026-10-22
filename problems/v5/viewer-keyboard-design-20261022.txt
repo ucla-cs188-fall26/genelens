@@ -1,0 +1,38 @@
+V5 NAV01–04 / AC04 — source design and original baseline
+
+Scope: scene-local keyboard adapter, pure genomic navigation transform, optional
+committed actual R3F camera projection reader. Root owns App wiring. No scientific
+state, selection, sequence, permission, publication, or network command changes.
+
+Original actual App scene onKeyDown was extracted from its parsed JSX and invoked
+with a neutral focused viewer ArrowRight. Node test failed 0 navigation calls vs1
+(217.396 ms). This proves the missing action in that handler, not native focus or
+camera behavior. Its historical probe lives outside the default test glob.
+
+Projection: sample declared genomic endpoints through actual camera matrices and
+the existing localXAtCoordinate/RC scene transform. Never infer screen direction
+from strand alone. Rear-facing cameras reverse direction. Edge-on/unavailable
+projections must report unavailable rather than guessing. No matrix updates,
+frame invalidation, GPU reads, diagnostics events, or DOM geometry reads.
+
+Ownership: register only after commit; retire literal provider on cleanup and
+context replacement, including ABA. Local listener accepts only focused viewer
+arrows, preserving IME, modifiers and embedded control/menu/dialog ownership.
+Compose pending key intents in constant storage and one animation frame. A
+committed context/view change, blur, modal or disposal retires pending work.
+Root callback must apply local presentation even in replay/read-only mode while
+retaining its existing permission/network publication policy.
+
+Limits: 10 percent span pan; zoom factor1.15; existing span and document bounds.
+Pointer anchor must be validated by caller, else intersecting current selection,
+else center. No old offscreen selection anchoring. Clamped no-op schedules no work.
+
+Explicit integration gaps: current SequenceTracks x(p) always increases even in
+RC while actual 3D group reflects X. Shared 2D/drag/wheel parity is NOT established
+by this slice alone. Broad chromosome/genome scene axes require their actual
+layout projection, not a sequence-X guess. Focus indication/hint, root App
+wiring, native macOS/browser/assistive-technology checks remain separate.
+
+New focused projection tests use actual THREE cameras for front/rear/RC/edge-on.
+Their initial missing-module failure is a capability baseline only; no product
+implementation or acceptance is claimed by this TESTONLY checkpoint.
