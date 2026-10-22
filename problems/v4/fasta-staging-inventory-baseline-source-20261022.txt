@@ -1,0 +1,25 @@
+AUT08 named multiFASTA staging -- TEST-ONLY baseline, author UNRUN
+
+Actual ImportPreview/full hooks/nativehost/StrictMode, actual parser worker
+adapter using its existing Node no-Worker fallback and real parseImport.
+Delegation records original input/result without substituting scientific data.
+Source component/parser are exact Git-blob pinned. No altered import semantics,
+mock parse outputs, existing working source mutation or server writes.
+
+51 synthetic named/description-distinct records exercise50-row bounded staging,
+original order/identifier/description/length, lastrecord and Previous access,
+explicit resulting51-workspace count before import. Positive control invokes
+actual all-record import handler and proves every original parsed record plus
+complete source/context remains unchanged. Replacement staging/pending control
+uses literal old function references, not mutable Host props aliases.
+
+Expected baseline: missing named roster/Next controls, while original actual
+parser and all-record import positive control passes. Root must verify before
+production. Fixture is not full App/browser/native keyboard/large import/server
+durability or biological acceptance; no runtime by author.
+
+Bounded successor after red proof: original50 rows/page, keyboard-capable
+Previous/Next to all original records, explicit all-record document count.
+No selection/join redesign, record renaming, parser caps or source conversion.
+New staged owner resets/clamps page; retired callback cannot page another
+preview. Preserve original pending/source invalidation/import claim guards.
