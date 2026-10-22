@@ -48,6 +48,35 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
+Later22October recovery delta (earlier exact-source registers below retained):
+normal original full units on b77f60ca62ca4f29b24c9460051886bc47654860:
+2756PASS/0FAIL/0skip/cancel/todo,63501.381ms. Atlas failed-source explicit
+retry preserves two-request bound, ready siblings and source/owner guards;
+focused4PASS466.4414ms before integration. See
+atlas-gene-retry-integrated-root-verification-20261022.txt.
+Prior AF3 recovery integrated normal2752PASS63724.0663ms on4775cb0; earlier
+8 legacy useMemo adapter failures retained and corrected with realReact hook,
+no assertion removal. See af3-recovery-integrated-unit-root-verification-20261022.txt.
+
+Original working/AF3 browser4 on5c66172: working-transcript BOTH PASS actual
+609base reviewededit/203mappings201changes/bothstrands/nativepaging/immutability.
+AF3 BOTH FAIL only finalevent equality: deliberatepanelclose/reopen adds two
+viewevents, after all earlier retry/export/readiness/consent assertions passed.
+Overall2PASS2FAIL43219.872ms. FinalintegrityPASS2975sources17assets/identities/
+singleattempts/traceCRCs/cleanup; functional/launcherFALSE. Root+peer reviewed
+exactnavigation/requestcorrelation TESTONLY successor6d90bb9/b77f60c; native
+successor remains open. See working-af3-native-root-verification-20261022.txt.
+
+Newatlas native wholefile2 is integratedb3e1299, source-reviewed/syntaxchecked,
+NOT run. AdditiveAF3/atlas profile9212998 prospective723/186 selected4:
+809PowerShell/42PythonPASS0.243s. Actual723 discovery/build/native pending.
+Full App chromosome-detail failed-read/retry baselinea875998 reproduced
+1PASS1FAIL365.7533ms (settledfailure still says loading or unavailable).
+Positive source-retirement/requestgates PASS; production successor pending.
+See chromosome-detail-recovery-baseline-root-verification-20261022.txt.
+No full-suite browser, strict latency, liveprovider/scientific, physicaldevice
+or human usability acceptance follows from these scoped results.
+
 Current normal units: exact3229629e1ee2701c6086e7b7b6d28067762c8a36,
 original node --test tests/*.test.js, diagnostics disabled, explicit root Python:
 2748PASS/0FAIL/0cancelled/0skipped/0todo,60114.0289ms. Earlier1171 normal2723
