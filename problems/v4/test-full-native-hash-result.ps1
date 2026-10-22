@@ -19,7 +19,7 @@ else{
  if(!$observed.Success){throw 'Reviewed observed hash-result source was not found.'}
  $script:observedHashBlock=[scriptblock]::Create($observed.Value)
 }
-function Invoke-Fixture($Lines,[int]$ExitCode,[string]$Expected,[string]$Path){
+function Invoke-Fixture($Lines,$ExitCode,[string]$Expected,[string]$Path){
  if(Get-Command Assert-FullNativeHashResult -CommandType Function -ErrorAction SilentlyContinue){return Assert-FullNativeHashResult -Lines $Lines -ExitCode $ExitCode -Expected $Expected -Path $Path}
  $script:fixtureLines=$Lines;$script:fixtureExit=$ExitCode
  function git { $global:LASTEXITCODE=$script:fixtureExit;foreach($row in $script:fixtureLines){$row} }
@@ -28,7 +28,7 @@ function Invoke-Fixture($Lines,[int]$ExitCode,[string]$Expected,[string]$Path){
  return $actual
 }
 $expected='a'*40;$path='src/source with spaces.js';$checks=0
-function Reject($Lines,[int]$ExitCode,[string]$Prefix){
+function Reject($Lines,$ExitCode,[string]$Prefix){
  $message=$null
  try{Invoke-Fixture $Lines $ExitCode $expected $path|Out-Null}catch{$message=$_.Exception.Message}
  if(!$message -or !$message.StartsWith($Prefix) -or !$message.Contains($path)){throw "Expected contextual $Prefix failure, got: $message"}
@@ -38,6 +38,9 @@ function Reject($Lines,[int]$ExitCode,[string]$Prefix){
 Reject $null 128 'Native Git hash failed'
 Reject @() 1 'Native Git hash failed'
 Reject @($expected) 7 'Native Git hash failed'
+Reject @($expected) $null 'Invalid native Git exit status'
+Reject @($expected) $false 'Invalid native Git exit status'
+Reject @($expected) '' 'Invalid native Git exit status'
 Reject $null 0 'Invalid native Git hash output'
 Reject @('') 0 'Invalid native Git hash output'
 Reject @('malformed') 0 'Invalid native Git hash output'
