@@ -35,6 +35,9 @@ import {matchingChromosomeMetadata,ownsChromosomeDescriptor} from '../shared/chr
 import {useWorkspacePlayback} from './use-workspace-playback.js';
 import {useViewportWheel} from './use-viewport-wheel.js';
 import {useWorkspaceCommands} from './use-workspace-commands.js';
+import {useProfileSettingsCatalog} from './use-profile-settings-catalog.js';
+import {ProfileSettingsCatalogContext} from './profile-settings-catalog-context.js';
+import {PROFILE_SETTINGS_HANDLER} from '../shared/profile-settings.js';
 import {useWorkspaceViewerNavigation} from './use-workspace-viewer-navigation.js';
 import {createWorkspaceMenuCommandHandlers,bindWorkspaceMenuCommands} from '../shared/workspace-menu-commands.js';
 import {tools} from '../shared/examples.js';
@@ -836,6 +839,8 @@ export default function App() {
   const committedSettingsSourceOwner=useRef(null);
   useLayoutEffect(()=>{committedSettingsSourceOwner.current=settingsSourceOwner;return()=>{if(committedSettingsSourceOwner.current===settingsSourceOwner)committedSettingsSourceOwner.current=null;};},[settingsSourceOwner]);
   const settingsDestinationLatest=useRef(null),[settingsDestinationRequest,setSettingsDestinationRequest]=useState(null);
+  const profileCatalogOwner=useMemo(()=>({}),[settingsSourceOwner,layout]);
+  const profileCatalog=useProfileSettingsCatalog({owner:profileCatalogOwner,isCurrent:()=>committedSettingsSourceOwner.current===settingsSourceOwner&&settingsSourceGuard(workRef.current)&&authIdentity.current===commandSession&&isCommandOwnerCurrent()});
   useLayoutEffect(()=>{
     const request=settingsDestinationLatest.current;
     if(request&&(!request.isCurrent()||!(request.panel==='automatic'?automaticVisible:request.panel==='collection'?collectionVisible:modal===request.panel)))retireSettingsDestination();
@@ -867,13 +872,14 @@ export default function App() {
   }
   const commandHandlers=createWorkspaceMenuCommandHandlers(menuCallbacks);
   for(const {id,panel}of workspaceSettingsDestinations)commandHandlers[id]=()=>openSettingsDestination(id,panel);
+  commandHandlers[PROFILE_SETTINGS_HANDLER]=metadata=>openSettingsDestination(metadata.command.id,'automatic');
   for(const id of ['models.pretrained','models.train','models.generate'])commandHandlers[id]=()=>openScientificDestination(id,'training');
   for(const id of ['protein.existing','protein.similarity','protein.predict'])commandHandlers[id]=()=>openScientificDestination(id,'alphafold');
   for(const [id]of tools)commandHandlers[`design.${id}`]=()=>{setCommandDesignKind(id);activatePanel('analysis');};
   for(const [id]of researchProjects)commandHandlers[`research.${id}`]=()=>{setCommandResearchKind(id);activatePanel('research');};
   Object.assign(commandHandlers,{'tracks.open':()=>setModal('tracks'),'view.dock':()=>setDockOpen(true),'view.search':()=>requestAnimationFrame(()=>{if(isCommandOwnerCurrent())document.querySelector('[aria-label="Search genome"]')?.focus();}),'share.open':()=>share(),'account.open':()=>{setAuthMode(user?.guest?'register':'login');setModal('auth');}});
   const workspaceCommands=useWorkspaceCommands({actorId:commandActor,workspaceId:commandWorkspace,historyIndex,sessionToken:authIdentity.current,verified:authPhase==='verified',
-    context:{canEdit:!readOnlyProject&&historyIndex===null&&!navigationPreview&&!busy,readOnly:readOnlyProject,replaying:historyIndex!==null,commandState:{'annotate.select':{enabled:!busy,reason:'Wait for the current operation to finish before selecting bases.'},'layout.studio':{checked:layout==='studio'},'layout.immersive':{checked:layout==='immersive'},'view.dock.toggle':{checked:dockOpen},'view.properties':{checked:ordinarySurfaces.owned('inspector',propertiesOpen)},'view.collection':{checked:ordinarySurfaces.owned('collection',menuOpen)},'view.reverse':{checked:activeStrand==='-'},'view.theme':{checked:shownView.theme==='light'},'view.motion':{checked:!!shownView.reducedMotion},'automatic.open':{checked:ordinarySurfaces.owned('automatic',automationOpen)},'share.open':{enabled:work?.owner===commandActor,reason:'Only the workspace owner can manage invitation links.'}}},
+    context:{profileSettingsCatalog:profileCatalog.catalog,canEdit:!readOnlyProject&&historyIndex===null&&!navigationPreview&&!busy,readOnly:readOnlyProject,replaying:historyIndex!==null,commandState:{'annotate.select':{enabled:!busy,reason:'Wait for the current operation to finish before selecting bases.'},'layout.studio':{checked:layout==='studio'},'layout.immersive':{checked:layout==='immersive'},'view.dock.toggle':{checked:dockOpen},'view.properties':{checked:ordinarySurfaces.owned('inspector',propertiesOpen)},'view.collection':{checked:ordinarySurfaces.owned('collection',menuOpen)},'view.reverse':{checked:activeStrand==='-'},'view.theme':{checked:shownView.theme==='light'},'view.motion':{checked:!!shownView.reducedMotion},'automatic.open':{checked:ordinarySurfaces.owned('automatic',automationOpen)},'share.open':{enabled:work?.owner===commandActor,reason:'Only the workspace owner can manage invitation links.'}}},
     handlers:Object.fromEntries(Object.entries(commandHandlers).map(([id,handler])=>[id,metadata=>{if(!ordinarySurfaces.activate(metadata.command.surface))return false;retireScientificDestination();if(['commands','workspace-menu'].includes(modal))setModal(null);return handler(metadata);}])),
     isCurrent:isCommandOwnerCurrent,
     onUnavailable:setNotice});
@@ -1013,9 +1019,9 @@ export default function App() {
         <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="automatic" open={automaticVisible}><section className="automation-panel" hidden={!automaticVisible} ref={ordinarySurfaces.refs.automatic} data-ordinary-surface="automatic" aria-label="Automatic context controls">
           <WindowResize label="automatic context" anchoredRight resetKey={layout}/>
           <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>{retireSettingsDestination();setAutomationOpen(false);}}>×</button></header>
-          <AutomaticAnalysis actorId={referenceAuthority.actorId} referenceLocation={state} layout={layout} enabled={historyIndex===null} presentationVisible={automaticVisible} state={historyIndex===null?work.state:state} selected={selected} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
+          <ProfileSettingsCatalogContext.Provider value={profileCatalog.channel}><AutomaticAnalysis actorId={referenceAuthority.actorId} referenceLocation={state} layout={layout} enabled={historyIndex===null} presentationVisible={automaticVisible} state={historyIndex===null?work.state:state} selected={selected} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
             onResults={automaticPublisher.publish} onSelect={automaticResultCommands.onSelect}
-            onAnnotate={historyIndex===null&&!readOnlyProject?hit=>submitPreparedAnnotation('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}):undefined}/>
+            onAnnotate={historyIndex===null&&!readOnlyProject?hit=>submitPreparedAnnotation('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}):undefined}/></ProfileSettingsCatalogContext.Provider>
         </section></SettingsDestinationProvider>
         <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="collection" open={collectionVisible}><WorkspaceCollectionSidebar open={collectionVisible} scrollRef={ordinarySurfaces.refs.collection} layout={layout} workspaceId={work.id} workspaceName={work.state.name} workspaces={workspaces}
           onRefreshList={refreshList} onWorkspaceChange={changeWorkspace}

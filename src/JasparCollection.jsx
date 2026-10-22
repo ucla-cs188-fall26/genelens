@@ -1,4 +1,5 @@
-import React,{useEffect,useState,useMemo,useRef,useLayoutEffect,useCallback} from 'react';
+import React,{useEffect,useState,useMemo,useRef,useLayoutEffect,useCallback,useContext} from 'react';
+import {ProfileSettingsCatalogContext} from './profile-settings-catalog-context.js';
 import {JASPAR_LIBRARY,loadJasparVertebrates} from '../shared/jaspar-library.js';
 import {JASPAR_PRESET} from '../shared/jaspar-core-preset.js';
 import {useResultPresentation,useAutomaticDetail} from './automatic-result-presentation-context.js';
@@ -27,6 +28,8 @@ function JasparCollection({value,onChange,sequenceLength,controller,presentation
   const localController=useJasparCollectionController({enabled:!providedController});
   const [localQuery,setLocalQuery]=useState(''),[localPage,setLocalPage]=useState(0),localDetail=useAutomaticDetail('jaspar:collection');
   controller=providedController||localController;presentation=presentation||owned;
+  const profileChannel=useContext(ProfileSettingsCatalogContext);
+  useEffect(()=>profileChannel?.claim({status:controller.status,library:controller.library,rowTargetsReady:false}),[profileChannel,controller.status,controller.library]);
   const detail=presentation?presentation.detail('jaspar:collection',false):localDetail;
   useSettingsDisclosure({ids:['query','preset','clear','previous','next','retry'].map(id=>'settings.jaspar.'+id),open:detail.open,onOpen:()=>detail.setOpen(true)});
   const {library,error}=controller;
