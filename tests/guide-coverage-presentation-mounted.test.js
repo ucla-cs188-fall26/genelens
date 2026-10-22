@@ -59,7 +59,7 @@ for(const entry of cases)test('actual guide result presentation: '+entry.name,as
  try{
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await act(async()=>root.render(React.createElement(Harness,{guides,onSelect:(...args)=>picks.push(args)})));
-  const rendered=text(globalThis.__guideCoverageTree);
+  const rendered=text(globalThis.__guideCoverageTree).replace(/\s+/g,' ').trim();
   assert.ok(rendered.includes(guides.specificity),'existing non-specificity warning remains');
   if(guides.coverage){
    assert.ok(rendered.includes(`${guides.coverage.evaluated}/${guides.coverage.windows} windows evaluated`),'actual evaluated/window counts must be visible');
