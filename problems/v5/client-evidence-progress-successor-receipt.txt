@@ -28,6 +28,10 @@ cancelled rows, oversized dormant cache and array memo controls are included.
 Focused command (11 files):
 node --test tests/evidence-progress-client.test.js tests/evidence-retrieval-mounted.test.js tests/evidence-viewport.test.js tests/v5-evidence-source-intent.test.js tests/v5-reference-app-cutover.test.js tests/evidence-track-array-memo-mounted.test.js tests/compact-parent-membership-mounted.test.js tests/compact-source-parent-retry-mounted.test.js tests/v5-evidence-progress-wire.test.js tests/evidence-completion.test.js tests/evidence-transport-retry.test.js
 
+Actual final focused result: 83 PASS / 0 FAIL, 554.1311 ms, exit 0.
+The exact tested source/test closure was committed as 6d7d180; this follow-up
+changes only this receipt to record that terminal result.
+
 OPEN original LOAD02/14 scope: trusted P2 gene/P3 selected/P4 optional scheduling,
 promotion/demotion, fairness/reserved foreground, aggregate active payload byte
 accounting and shared subscribers/coalescing are not established by per-stream
