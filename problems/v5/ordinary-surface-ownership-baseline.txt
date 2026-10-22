@@ -1,0 +1,42 @@
+IMM05 ORDINARY SURFACE OWNERSHIP — TESTONLY BASELINE 2026-10-22
+Isolated D feature/v5-ordinary-surface-ownership from7369397.
+Existing IMM05/06/09/10 + LAY01 + MENU13; no new spec/version required.
+No product changes in this checkpoint. Four tests initially UNRUN.
+
+Actual App top-level declarations, exact selected menu callback expressions,
+command adapter/admission block and real JSX open/hidden props are composed.
+Real useLayoutPreferences/private arrangement, useModalSession, source/request
+guard and command hook run; real verified actor useWorkspaceField probe shares
+the exact training/functionText scope used by the actual Models panel.
+Actual ScientificToolDrawer opening/native wrapper template runs with a bounded
+field probe child. The complete scientific panels are NOT mounted. Native host
+scrollTop/instance retention is controlled lifecycle evidence, not real browser
+scroll range/clamping or all21scientific forms. Actual browser evidence needed.
+
+Source correction: actual ScientificToolDrawer is already mounted with hidden
+when closed; it does not unmount merely from openfalse. Switching shownPanel
+does replace its actual conditional family children. Do not hide tools by
+setting shownPanel=explore. AutomaticAnalysis hides its content via earlyreturn
+on presentationVisiblefalse, so owned capture/restore of actual scroll needs
+separate tests and eventual native proof; an ordinary boolean alone isn't all
+of IMM05. Collection/Inspector outer containers already remain mounted too.
+
+Intended reds: actual Immersive collection->automatic still bothvisible;
+Models->collection leaves scientific presentation visible; Inspector->Scene
+dialog leaves inspectorvisible. Dock deliberatelyopened and exact pinned card
+are outside ordinary arbitration. Source/DNA/localdraft/operationID immutable;
+ordinary inspection must not dispatch a scientific/document action. Separate
+Studio positive retains independent panels and field/dock/pin behavior.
+Failures before later preservation assertions must not claim those assertions
+reached. Actor/workspace/history/source/ABA/unmount/current writer controls and
+actual native form/scroll retention follow an approved scoped implementation.
+
+Proposed product shape after actual baseline red: immutable explicit command
+owning-surface metadata, not another permission/state registry; current actor/
+workspace/history presentation lifetime and idempotent owned open/hide intents;
+different ordinary surface replaces visibility only in Immersive. Preserve
+explicit dock/pinned comparisons. Command toggle intent must reflect effective
+visible state, not a hidden-but-retained underlying bool. Modals and close/Escape
+need deliberate prior-surface/focus semantics, not accidental unmount/discard.
+No blanket chrome hiding or complete26family parity claim. Root must merge App
+delta with retained-undo work; this branch owns no editor/undo/recovery changes.
