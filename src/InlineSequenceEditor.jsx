@@ -18,9 +18,13 @@ import {useSketchPreparation} from './use-sketch-preparation.js';
 import {sketchPayloadDigest,sameSketchBaseline,sketchAcknowledgementMatches} from '../shared/sketch-preparation-draft.js';
 import {sequenceRevision} from '../shared/coordinate-model.js';
 import {createNeverIssuedFailure,isNeverIssuedFailure} from '../shared/never-issued-operation.js';
+import {createEditDescriptor,withEditStatus} from '../shared/edit-operation-descriptor.js';
+import {undoSource} from '../shared/retained-undo.js';
+import {acknowledgeEditFeedback} from './edit-feedback-evidence.js';
+import EditFeedback from './EditFeedback.js';
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
-export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, registerUndoTargetProvider, undoStatus, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, focusEnabled=true, sceneTypingRequest=null, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
+export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, registerUndoTargetProvider, undoStatus, onEditFeedback,editFeedback,onDismissEditFeedback,readEditEvidence,onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, focusEnabled=true, sceneTypingRequest=null, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
   const phaseRender=beginPhaseRender(globalThis.window,'InlineSequenceEditor',compact?'lens':'dock');
   useCommitDiagnostic('InlineSequenceEditor',compact?'lens':'dock');
   const reverse = strand === "-", id = useId();
@@ -74,6 +78,19 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   function clearRetained(version){const cleared=draftStorage.clear(version);refreshRecovery(value=>value+1);return cleared;}
   const [undoNotice,setUndoNotice]=useState(null);
   const undoProviderOwner=useMemo(()=>({}),[recoveryKey,userId,state.genome,state.chrom,state.start,state.source,declaredSourceVersion(state),readOnly,focusEnabled]);
+  const [localFeedback,setLocalFeedback]=useState(null),[feedbackProblem,setFeedbackProblem]=useState(null);
+  const feedbackLatest=useRef(null),feedbackGeneration=useRef(0),feedbackCommitted=useRef(null);
+  useLayoutEffect(()=>{feedbackCommitted.current=undoProviderOwner;return()=>{if(feedbackCommitted.current===undoProviderOwner)feedbackCommitted.current=null;};},[undoProviderOwner]);
+  function publishEditFeedback(descriptor,replace=false){
+    if(feedbackCommitted.current!==undoProviderOwner||!replace&&feedbackLatest.current?.descriptor.operationId!==descriptor.operationId)return;
+    const next={owner:undoProviderOwner,descriptor};feedbackLatest.current=next;setLocalFeedback(next);setFeedbackProblem(null);onEditFeedback?.(descriptor);
+  }
+  function dismissEditFeedback(operationId){
+    if(feedbackCommitted.current!==undoProviderOwner)return;
+    if(editFeedback!==undefined){onDismissEditFeedback?.(operationId);return;}
+    if(feedbackLatest.current?.owner===undoProviderOwner&&feedbackLatest.current.descriptor.operationId===operationId){feedbackLatest.current=null;setLocalFeedback(null);}
+  }
+  const displayedFeedback=editFeedback!==undefined?editFeedback:localFeedback?.owner===undoProviderOwner?localFeedback.descriptor:null;
   useLayoutEffect(()=>{
     const owner=undoProviderOwner;let active=true;
     if(!focusEnabled||readOnly||!isLive)return()=>{active=false;};
@@ -361,35 +378,45 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     recordDiagnosticTrigger(globalThis.window,'editor-prepare-begin');
     // Recovered journals retain exact DNA, but may not retain a verified mapping.
     // Never invent that mapping when extending a recovered local-only draft.
+    const feedbackBaseline=analysisDraft.current?.sequenceRevision?.id??(canonical.expected===canonicalAuthoritative?sequenceRevision(state).id:null);
     const draft=canonical.expected!==canonicalAuthoritative&&!analysisDraft.current?.sequenceRevision
       ?{sequence:canonical.next,sequenceRevision:null}
       :prepareAnalysisDraft(state,analysisDraft.current,canonicalPayload,`draft:${crypto.randomUUID()}`);
     recordDiagnosticTrigger(globalThis.window,'editor-prepare-end');
     analysisDraft.current=draft;
+    let descriptor=null;
+    try{
+      descriptor=createEditDescriptor({operationId,transactionId:grouping.id,actorId:userId,workspaceId:recoveryKey,source:undoSource(state),baseline:{acknowledgedRevision,sequenceRevision:feedbackBaseline},beforeSequence:canonical.expected,splice:canonicalPayload,strand,draftGeneration:++feedbackGeneration.current,mapping:feedbackBaseline&&draft.sequenceRevision?{status:'mapped',beforeRevision:feedbackBaseline,afterRevision:draft.sequenceRevision.id,provenance:{kind:'canonical-working-splice'}}:null});
+      publishEditFeedback(descriptor,true);
+    }catch(error){if(feedbackCommitted.current===undoProviderOwner)setFeedbackProblem({owner:undoProviderOwner,reason:`Exact edit explanation unavailable: ${error.message} The original edit is still retained and handled normally.`});}
     recordDiagnosticTrigger(globalThis.window,'editor-draft-publication');
-    onDraft?.({...draft,operationId,owner:recoveryKey,genome:state.genome,chrom:state.chrom,start:state.start,parentSequence:canonicalAuthoritative,status:'pending'});
+    onDraft?.({...draft,operationId,owner:recoveryKey,genome:state.genome,chrom:state.chrom,start:state.start,parentSequence:canonicalAuthoritative,status:'pending',...(descriptor?{editDescriptor:descriptor}:{})});
     if(!maySend()||deferred.current){
       deferred.current=true;
       setFailed({...retention.draft,message:'Local draft retained. Resume sync, then retry to save these edits.'});
+      if(descriptor)publishEditFeedback(withEditStatus(descriptor,'sync-paused'));
       onApplied?.();
       return 'retained';
     }
     pending.current++;
     recordDiagnosticTrigger(globalThis.window,'editor-saving');
     setSaving(pending.current);
+    if(descriptor)publishEditFeedback(withEditStatus(descriptor,'saving'));
     const generation = epoch.current;
     const currentOperation=()=>editorOperationCurrent(lifetimeIdentity,generation,currentLifetime.current,epoch.current);
     queue.current = queue.current.catch(() => {}).then(async () => {
       if (!currentOperation()) return;
       if(!maySend()||deferred.current){
         deferred.current=true;pending.current--;setSaving(pending.current);
+        if(descriptor)publishEditFeedback(withEditStatus(descriptor,'sync-paused'));
         setFailed({...draftStorage.status().draft,message:'Local draft retained. Resume sync, then retry to save these edits.'});
         onApplied?.();return;
       }
       try {
         recordDiagnosticTrigger(globalThis.window,'editor-submit-queue');
-        await onEdit(canonicalPayload, { expectedSequence: canonical.expected,operationId });
+        const acknowledged=await onEdit(canonicalPayload, { expectedSequence: canonical.expected,operationId });
         if (currentOperation()) {
+          if(descriptor)publishEditFeedback(acknowledgeEditFeedback(descriptor,{workspace:readEditEvidence?.({workspaceId:recoveryKey,userId}),event:acknowledged,journal:recoveryJournal.current}));
           pending.current--;
           setSaving(pending.current);
           if (!pending.current&&!deferred.current) clearRetained(retention.version);
@@ -403,6 +430,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
         setSaving(0);
         const draft = { sequence: shadow.current, parentSequence: expectedSequence,journal:recoveryJournal.current, message: error.message, time: Date.now() };
         retain(draft); setFailed(draft);
+        if(descriptor)publishEditFeedback(withEditStatus(descriptor,error.status===409||error.conflict?'conflict':'outcome-unconfirmed'));
         report(error);
       }
     });
@@ -530,6 +558,8 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       }}
       onChange={edit} onSelect={select} onPointerDown={() => {if(committedClipboardOwner.current!==clipboardOwner)return;transaction.current=null;logicalTarget.current=null;setWholeSelection(null);nativeSelectionReceipt.current=null;}} onMouseDown={() => {if(committedClipboardOwner.current!==clipboardOwner)return;transaction.current = null;logicalTarget.current=null;setWholeSelection(null);nativeSelectionReceipt.current=null; }} onMouseUp={select} onKeyUp={select} />
     {reverse && <small>Canonical (+) preview: {reverseComplement(visible)}</small>}
+    <EditFeedback descriptor={displayedFeedback} onDismiss={dismissEditFeedback}/>
+    {feedbackProblem?.owner===undoProviderOwner&&<p role="status">{feedbackProblem.reason}</p>}
     {compositionConflict&&<p role="alert">DNA changed during composition. Copy the retained text before discarding it; it has not been submitted. <button onClick={()=>{compositionConflictRef.current=false;setCompositionText(null);setCompositionConflict(false);}}>Discard conflicting composition</button></p>}
     {normalization && <small role="status">{normalization}</small>}
     {(recoveryStatus.blocked||recoveryStatus.message)&&<div role="alert" className="editor-recovery-warning"><p>{recoveryStatus.message}{recoveryStatus.blocked?' Original persisted text is retained; editing is blocked until you explicitly resolve or discard it.':''}</p>

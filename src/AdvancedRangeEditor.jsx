@@ -2,8 +2,9 @@ import React from 'react';
 import {X,Download,Save,Plus,Scissors,Tag} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import {BASE_COLORS} from '../shared/model.js';
+import EditFeedback from './EditFeedback.js';
 
-export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,annotationLabel,color,annotations,mutationDisabled,onClose,onExport,onSelectRange,onApplyEdit,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange}) {
+export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,annotationLabel,color,annotations,mutationDisabled,onClose,onExport,onSelectRange,onApplyEdit,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
   return (
                   <section className="editor-panel">
                     <WindowResize label="sequence editor" minWidth={320} anchoredBottom resetKey={layout}/>
@@ -31,6 +32,7 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                         FASTA
                       </button>
                     </div>
+                    <EditFeedback descriptor={editFeedback} onDismiss={onDismissEditFeedback}/>
                     <div className="sequence-preview">
                       {sequence
                         .slice(

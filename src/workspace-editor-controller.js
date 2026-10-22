@@ -3,6 +3,11 @@ import {acknowledgedLocalDraft} from '../shared/acknowledged-local-draft.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import {acceptEditorDraft,editorDraftOrigin} from '../shared/accept-editor-draft.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
+import {createEditDescriptor,withEditStatus} from '../shared/edit-operation-descriptor.js';
+import {prepareAnalysisDraft} from '../shared/automatic-analysis.js';
+import {sequenceRevision} from '../shared/coordinate-model.js';
+import {undoSource} from '../shared/retained-undo.js';
+import {acknowledgeEditFeedback} from './edit-feedback-evidence.js';
 
 export function useAcknowledgedEditorDraft({localDraft,work,setLocalDraft}){
   useEffect(()=>{
@@ -33,7 +38,8 @@ export function useAutomaticDraftContext({work,historyIndex,browsingOutsideProje
   },[work,historyIndex,browsingOutsideProject,sourceData,draftPending,localDraft]);
 }
 
-export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail}){
+export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand='+',onEditFeedback,onEditorDraft,readEditEvidence}){
+  let feedbackGeneration=0;
   function editDNA(payload, { expectedSequence, operationId, retry = false }) {
     if (state.selection?.kind === "interval-set") return Promise.reject(new Error("Choose one contiguous interval before editing DNA."));
     if (workRef.current?.id !== work.id) return Promise.reject(new Error("Workspace switched. Your draft is retained locally."));
@@ -43,14 +49,27 @@ export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRe
   }
   async function applyEdit(mode) {
     if (state.selection?.kind === "interval-set") return fail("Choose one contiguous interval before editing DNA.");
+    const current=workRef.current,identity={workspaceId:work?.id,userId:user?.id};
+    if(current?.id!==work?.id||readEditEvidence&& !readEditEvidence(identity))return fail('The original editable source is unavailable. Review this edit in its original workspace.');
+    const owner=current;
+    const active=()=>workRef.current?.id===owner.id&&(!readEditEvidence||!!readEditEvidence(identity));
+    const operationId=crypto.randomUUID(),payload={start:range.start,end:mode==='insert'?range.start:range.end,sequence:mode==='delete'?'':editSequence.replace(/\s/g,'')};
+    let descriptor=null;
+    try{
+      const draft=prepareAnalysisDraft(current.state,null,payload,`draft:${operationId}`);
+      descriptor=createEditDescriptor({operationId,actorId:user?.id,workspaceId:current.id,source:undoSource(current.state),baseline:{acknowledgedRevision:current.revision,sequenceRevision:sequenceRevision(current.state).id},beforeSequence:current.state.sequence,splice:{...payload,sequence:payload.sequence.toUpperCase()},strand,draftGeneration:++feedbackGeneration,mapping:{status:'mapped',beforeRevision:sequenceRevision(current.state).id,afterRevision:draft.sequenceRevision.id,provenance:{kind:'canonical-working-splice'}}});
+      onEditFeedback?.(descriptor);
+      onEditorDraft?.({...draft,operationId,owner:current.id,genome:current.state.genome,chrom:current.state.chrom,start:current.state.start,parentSequence:current.state.sequence,status:'pending',editDescriptor:descriptor});
+      onEditFeedback?.(withEditStatus(descriptor,'saving'));
+    }catch(error){setNotice(`Exact edit explanation unavailable: ${error.message} The original operation will still be handled normally.`);}
     try {
-      await action("edit", {
-        start: range.start,
-        end: mode === "insert" ? range.start : range.end,
-        sequence: mode === "delete" ? "" : editSequence.replace(/\s/g, ""),
-      });
-      setNotice("Sequence edit saved to version history.");
-    } catch {}
+      const event=await action('edit',payload,false,null,operationId);
+      if(!active())return;
+      const journal={baseRevision:owner.revision,baseSequence:owner.state.sequence,source:owner.state,operations:[{id:operationId,payload,expectedSequence:owner.state.sequence,nextSequence:owner.state.sequence.slice(0,payload.start)+payload.sequence.toUpperCase()+owner.state.sequence.slice(payload.end)}]};
+      const confirmed=descriptor?acknowledgeEditFeedback(descriptor,{workspace:readEditEvidence?.(identity)||workRef.current,event,journal}):null;
+      if(confirmed)onEditFeedback?.(confirmed);
+      setNotice(confirmed?.persistence.state==='saved'?`Sequence edit saved to version history at revision ${confirmed.persistence.revision}.`:'Original edit outcome is unconfirmed. Reconcile its existing operation before retrying.');
+    } catch(error) {if(active()&&descriptor)onEditFeedback?.(withEditStatus(descriptor,error.status===409||error.conflict?'conflict':'outcome-unconfirmed'));}
   }
   return {editDNA,applyEdit};
 }
