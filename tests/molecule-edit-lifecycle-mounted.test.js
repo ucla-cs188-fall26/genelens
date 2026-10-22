@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {BASE_COLORS,complement} from '../shared/model.js';
+
+// Reuse the existing actual Fiber/THREE/Drei mounted fixture, not a second
+// renderer implementation. Its native ReactDOM output adapter does not execute
+// WebGL or prove shader compilation, GPU uploads, browser cost or latency.
+const templateURL=new URL('./static-scene-caption-mounted.test.js',import.meta.url);
+const pins={
+ '../src/SceneMolecularRenderers.jsx':'135101912eb204645ffe6377fc2cbadfaac33456',
+ '../shared/model.js':'947b871e94d76350571da90411bb244347dbb6ca',
+ './static-scene-caption-mounted.test.js':'498dbb298ad92bc5c76f110f8aa0520aec9a93e3',
+};
+for(const [path,expected] of Object.entries(pins)){
+ const raw=await readFile(new URL(path,import.meta.url)),body=Buffer.from(raw.toString('utf8').replace(/\r\n/g,'\n'));
+ const blob=createHash('sha1').update(`blob ${body.length}\0`).update(body).digest('hex');
+ assert.equal(blob,expected,`Reviewed source blob changed: ${path}; review proof before updating pin`);
+}
+let fixtureSource=await readFile(templateURL,'utf8');
+const end=fixtureSource.indexOf("test('actual Molecule held draft");assert.ok(end>0);
+fixtureSource=fixtureSource.slice(0,end);
+function replaceOnce(source,needle,replacement){assert.equal(source.split(needle).length,2,`Unique fixture anchor: ${needle}`);return source.replace(needle,replacement);}
+// Delegating source-local observations: preserve all actual effect bodies,
+// ordering, dependencies and scientific computations. No classifier stubs or
+// global serialization observers are installed.
+const effectAnchors=[
+ ['matrix','    // Base substitutions change glyphs/colors, not positions or pick bounds.'],
+ ['color','    const color=new THREE.Color(),ranges=selectedIntervals||(selectedRange?[selectedRange]:[]);let dirty=false;'],
+ ['glyph','    const color=new THREE.Color(),glyph=labelGeometry.attributes.glyph,letterColor=labelGeometry.attributes.letterColor;let glyphDirty=false,colorDirty=false;'],
+];
+fixtureSource=replaceOnce(fixtureSource,'const compiledMolecule=await compile(imports(molecularSource,molecularURL,{',`
+  let countedSource=molecularSource;
+  for(const [label,anchor] of ${JSON.stringify(effectAnchors)}){
+   assert.equal(countedSource.split(anchor).length,2);
+   countedSource=countedSource.replace(anchor,'globalThis.__moleculeLifecycleEffects.push('+JSON.stringify(label)+');\\n'+anchor);
+  }
+  const compiledMolecule=await compile(imports(countedSource,molecularURL,{`);
+fixtureSource=replaceOnce(fixtureSource,'async heldDraft(){',`async substitution(offset,base){
+    state=applyAction(state,{id:'actual-substitution-'+(++serial),type:'edit',payload:{start:offset,end:offset+1,sequence:base,strand:'+'}});draftPending=false;
+    await render({state,data:projectEvidenceData(context(),null),selectedRange:{start:offset+1,end:offset+1}});
+   },
+   async heldDraft(){`);
+fixtureSource=fixtureSource.replace(/^import (.+?) from (['"])(\.[^'"]+)\2;/gm,(_,binding,quote,path)=>`import ${binding} from ${JSON.stringify(new URL(path,templateURL).href)};`);
+fixtureSource=fixtureSource.replaceAll('import.meta.url',JSON.stringify(templateURL.href));
+const {default:fixture}=await import('data:text/javascript;base64,'+Buffer.from(fixtureSource+'\nexport default fixture;').toString('base64'));
+
+test('composed actual Molecule/BasePairs substitutions and ACK preserve resources; only required effects execute',async()=>{
+ const previous=globalThis.__moleculeLifecycleEffects;globalThis.__moleculeLifecycleEffects=[];
+ try{await fixture(async f=>{
+  const meshes=()=>{const result=[];f.store.scene.traverse(node=>{if(node.isInstancedMesh)result.push(node);});assert.equal(result.length,4);return result;};
+  const initial=meshes(),[picks,bonds,sugars,letters]=initial;
+  const effects=()=>Object.fromEntries(['matrix','color','glyph'].map(label=>[label,globalThis.__moleculeLifecycleEffects.filter(value=>value===label).length]));
+  assert.deepEqual(effects(),{matrix:1,color:1,glyph:1});
+  const resources=initial.map(mesh=>({mesh,geometry:mesh.geometry,material:mesh.material,matrix:mesh.instanceMatrix,color:mesh.instanceColor,attributes:{...mesh.geometry.attributes}}));
+  const atlas=letters.material.uniforms.atlas.value,defines=structuredClone(letters.material.defines||{}),shader=[letters.material.vertexShader,letters.material.fragmentShader],versions=initial.map(mesh=>mesh.instanceMatrix.version),matrices=initial.map(mesh=>Array.from(mesh.instanceMatrix.array));
+  const disposal=new Map(),watched=new Set([...initial.flatMap(mesh=>[mesh.geometry,mesh.material]),atlas]);
+  for(const resource of watched){disposal.set(resource,0);resource.addEventListener('dispose',()=>disposal.set(resource,disposal.get(resource)+1));}
+  const calls={matrix:0,bounds:0};
+  for(const mesh of initial)for(const [method,key] of [['setMatrixAt','matrix'],['computeBoundingSphere','bounds']]){const original=mesh[method];mesh[method]=function(...args){calls[key]++;return Reflect.apply(original,this,args);};}
+  const stable=()=>{
+   assert.deepEqual(meshes(),initial);
+   for(const entry of resources){assert.equal(entry.mesh.geometry,entry.geometry);assert.equal(entry.mesh.material,entry.material);assert.equal(entry.mesh.instanceMatrix,entry.matrix);assert.equal(entry.mesh.instanceColor,entry.color);assert.deepEqual(Object.keys(entry.geometry.attributes),Object.keys(entry.attributes));for(const [name,attribute] of Object.entries(entry.attributes))assert.equal(entry.geometry.attributes[name],attribute);}
+   assert.equal(letters.material.uniforms.atlas.value,atlas);assert.deepEqual(letters.material.defines||{},defines);assert.deepEqual([letters.material.vertexShader,letters.material.fragmentShader],shader);
+   assert.deepEqual(initial.map(mesh=>mesh.instanceMatrix.version),versions);assert.deepEqual(initial.map(mesh=>Array.from(mesh.instanceMatrix.array)),matrices);assert.deepEqual(calls,{matrix:0,bounds:0});assert.ok([...disposal.values()].every(value=>value===0));
+  };
+  const correctBase=(offset,base)=>{
+   assert.equal(f.props.state.sequence[offset],base);assert.equal(letters.geometry.attributes.glyph.getX(offset*2),'ACGTRYSWKMBDHVN'.indexOf(base));assert.equal(letters.geometry.attributes.glyph.getX(offset*2+1),'ACGTRYSWKMBDHVN'.indexOf(complement(base)));
+   // Caret lies after the substituted base, so this is its ordinary base color.
+   const actual=bonds.instanceColor.array.slice(offset*6,offset*6+3),expected=new (bonds.material.color.constructor)(BASE_COLORS[base]).toArray();actual.forEach((value,index)=>assert.ok(Math.abs(value-expected[index])<1e-6));
+  };
+  const original=f.props.state.sequence;
+  await f.heldDraft();stable();assert.deepEqual(effects(),{matrix:1,color:1,glyph:1});assert.equal(f.props.state.sequence,original);
+  await f.substitution(0,'T');stable();correctBase(0,'T');assert.equal(f.props.state.sequence,'T'+original.slice(1));assert.deepEqual(effects(),{matrix:1,color:2,glyph:2});
+  const firstGlyphVersion=letters.geometry.attributes.glyph.version,firstColorVersion=bonds.instanceColor.version;
+  // Model acknowledgement is a real immutable model output with identical DNA;
+  // it may rerun effects, but must not allocate resources or mark equal data dirty.
+  await f.substitution(0,'T');stable();correctBase(0,'T');assert.deepEqual(effects(),{matrix:1,color:3,glyph:2});assert.equal(letters.geometry.attributes.glyph.version,firstGlyphVersion);assert.equal(bonds.instanceColor.version,firstColorVersion);
+  await f.substitution(1,'A');stable();correctBase(0,'T');correctBase(1,'A');assert.equal(f.props.state.sequence,'TA'+original.slice(2));assert.deepEqual(effects(),{matrix:1,color:4,glyph:3});assert.ok(letters.geometry.attributes.glyph.version>firstGlyphVersion);
+  await f.render({view:{...f.props.view,layout:'immersive',dockOpen:true,dockHeight:20}});stable();assert.deepEqual(effects(),{matrix:1,color:4,glyph:3});
+  await f.portal({current:f.containerB});stable();assert.deepEqual(effects(),{matrix:1,color:4,glyph:3});
+  // Changing the Molecule workspace prop alone does not remount this subtree.
+  // The following explicit unmount/remount is a fixture lifetime control, not
+  // proof of the actual App's owner/layout host reconciliation policy.
+  await f.render({workspaceId:'next-owner'});stable();
+  await f.remount();assert.notEqual(meshes()[1],bonds);assert.notEqual(meshes()[3].material,letters.material);assert.equal(disposal.get(atlas),1);assert.equal(disposal.get(letters.geometry),1);assert.equal(disposal.get(letters.material),1);assert.deepEqual(effects(),{matrix:2,color:5,glyph:4});
+  await f.close();
+ });}finally{if(previous===undefined)delete globalThis.__moleculeLifecycleEffects;else globalThis.__moleculeLifecycleEffects=previous;}
+});
