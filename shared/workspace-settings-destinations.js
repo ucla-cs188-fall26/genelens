@@ -1,5 +1,6 @@
 /** Existing controls only. Inventory is not a claim of native focus/parity. */
 import {arrangementShelf} from './arrangement-shelf.js';
+import {parseProfileSettingsId} from './profile-settings.js';
 const rows=[
  ['appearance','workspace-menu','Theme and motion',['Theme','Reduced motion']],
  ['layers','collection','Add UCSC track',['Each saved overlay toggle','Add UCSC track','Add UCSC data track','Evidence sources and coverage disclosure','Retry enabled evidence','Stop evidence retrieval','Resume retrieval for source','Retry this source','Observed density summary','Tile coverage and recovery','Original source record inspector','Source metadata and completeness','Signal scale minimum','Signal scale maximum','Lock scale','Automatic scale','Shared scales disclosure','Each comparable source selection','Shared scale minimum','Shared scale maximum','Lock shared scale','Release shared scale']],
@@ -55,7 +56,7 @@ return Object.freeze({id,label,category:'Settings',keywords:Object.freeze(keywor
 }));
 export const workspaceSettingsDestinations=Object.freeze([...rows.map(([name,panel,control,controls])=>Object.freeze({id:`settings.${name}`,panel,control,controls:Object.freeze(controls)})),...workspaceSettingsLeaves]);
 export const settingsPrerequisiteIds=prerequisite=>workspaceSettingsLeaves.filter(row=>row.prerequisite===prerequisite).map(row=>row.id);
-export function settingsDestinationPanel(id){return workspaceSettingsDestinations.find(row=>row.id===id)?.panel||null;}
+export function settingsDestinationPanel(id){return parseProfileSettingsId(id)?'automatic':workspaceSettingsDestinations.find(row=>row.id===id)?.panel||null;}
 // Fixed refresh/profile/JASPAR controls stay in their real surface. Dynamic
 // evidence/profile rows, frozen exports, navigation and combined appearance
 // remain separate inventory/implementation work; 72 leaves are not full parity.

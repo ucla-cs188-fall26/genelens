@@ -4,6 +4,7 @@ import {settingsDestinationPanel} from '../shared/workspace-settings-destination
 /** Wrap only the currently opened destination surface. No configuration writes. */
 export function SettingsDestinationProvider(props){return React.createElement(ScientificDestinationProvider,{...props,destinationPanel:settingsDestinationPanel});}
 export const useSettingsDestination=useScientificDestination;
+export const useSettingsDestinationContext=useScientificDestinationContext;
 /** Preserve the actual native child, handler, value and any existing group ref. */
 export function SettingsControl({id,children,ready=true,unavailableReason='This control is unavailable in the current context.'}){
  const destination=useSettingsDestination(id,{ready}),child=React.Children.only(children),priorRef=child.props.ref;

@@ -37,7 +37,7 @@ import {useViewportWheel} from './use-viewport-wheel.js';
 import {useWorkspaceCommands} from './use-workspace-commands.js';
 import {useProfileSettingsCatalog} from './use-profile-settings-catalog.js';
 import {ProfileSettingsCatalogContext} from './profile-settings-catalog-context.js';
-import {PROFILE_SETTINGS_HANDLER} from '../shared/profile-settings.js';
+import {PROFILE_SETTINGS_HANDLER,verifiedProfileTarget} from '../shared/profile-settings.js';
 import {useWorkspaceViewerNavigation} from './use-workspace-viewer-navigation.js';
 import {createWorkspaceMenuCommandHandlers,bindWorkspaceMenuCommands} from '../shared/workspace-menu-commands.js';
 import {tools} from '../shared/examples.js';
@@ -848,9 +848,9 @@ export default function App() {
   useLayoutEffect(()=>()=>{scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;scientificTaskPanelLatest.current=null;settingsDestinationLatest.current=null;},[scientificTaskOwner]);
   function retireSettingsDestination(){settingsDestinationLatest.current=null;setSettingsDestinationRequest(null);}
   function retireScientificDestination(clearPanel=false){scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;setScientificDestinationRequest(null);retireSettingsDestination();if(clearPanel){scientificTaskPanelLatest.current=null;setScientificTaskPanel(null);}}
-  function openSettingsDestination(id,panel){
+  function openSettingsDestination(id,panel,isTargetCurrent=()=>true){
     if(!isCommandOwnerCurrent())return;
-    const request={id,panel,token:{},isCurrent:()=>settingsDestinationLatest.current===request&&committedSettingsSourceOwner.current===settingsSourceOwner&&settingsSourceGuard(workRef.current)&&authIdentity.current===commandSession&&isCommandOwnerCurrent()};
+    const request={id,panel,token:{},isCurrent:()=>settingsDestinationLatest.current===request&&committedSettingsSourceOwner.current===settingsSourceOwner&&settingsSourceGuard(workRef.current)&&authIdentity.current===commandSession&&isCommandOwnerCurrent()&&isTargetCurrent()===true};
     settingsDestinationLatest.current=request;setSettingsDestinationRequest(request);setContextMenu(null);
     if(panel==='automatic')setAutomationOpen(true);
     else if(panel==='collection')setMenuOpen(true);
@@ -872,7 +872,7 @@ export default function App() {
   }
   const commandHandlers=createWorkspaceMenuCommandHandlers(menuCallbacks);
   for(const {id,panel}of workspaceSettingsDestinations)commandHandlers[id]=()=>openSettingsDestination(id,panel);
-  commandHandlers[PROFILE_SETTINGS_HANDLER]=metadata=>openSettingsDestination(metadata.command.id,'automatic');
+  commandHandlers[PROFILE_SETTINGS_HANDLER]=metadata=>openSettingsDestination(metadata.command.id,'automatic',()=>metadata.context.profileSettingsCatalog?.isCurrent()===true&&!!verifiedProfileTarget(metadata.command.id,metadata.context.profileSettingsCatalog.library));
   for(const id of ['models.pretrained','models.train','models.generate'])commandHandlers[id]=()=>openScientificDestination(id,'training');
   for(const id of ['protein.existing','protein.similarity','protein.predict'])commandHandlers[id]=()=>openScientificDestination(id,'alphafold');
   for(const [id]of tools)commandHandlers[`design.${id}`]=()=>{setCommandDesignKind(id);activatePanel('analysis');};
