@@ -1,0 +1,80 @@
+Trusted evidence priority / subscriber scheduling: source-only proposal
+Original scope: specs/v5/biolens-experience-spec-v5.txt LOAD02/03/04/11/13/14,
+priority table P0-P5; existing v5.4 PB01-PB06 remains in force. No product edits.
+
+Actual source findings
+server/provider-start-broker.js ranks only foreground/background/prefetch.
+liveKind recomputes the minimum subscriber rank; joining/releasing a subscriber
+already promotes/demotes queued work without duplicate transport. Active dispatch
+permit.kind is immutable, while backgroundActive counts CURRENT subscriber class.
+Principal RR charges exactly one selected live share even for cross-account
+coalescing. Candidate selection preserves 1050ms spacing/global backoff and at
+most6 active,5 background-only new admissions. Demotion can transiently yield6
+background-only transports; drain, never preempt surviving consumers.
+Current aging protects ordinary background only after4 foreground starts and
+8400ms demand age. Merely adding ranks would permit a constant P2 stream to
+starve P3/P4 even though the old foreground-burst test still passes.
+
+server/genome-reference-routes.js and evidence-progress-response.js classify
+all evidence as background. trackData uses that same demand for root and all
+bounded completion children. Catalog compatibility is verified before getData,
+but req.query.kind is merely output presentation, NOT trusted gene classification.
+region forces optional tracks to background, independent of DNA foreground.
+ucsc acquires/coalesces per exact resource URL before disk hydration, so class
+must remain per subscriber, never become part of the resource key.
+
+Proposed regression-first nets (root review required before product)
+A. Broker internal vocabulary, no HTTP trust changes:
+Keep legacy foreground/background/prefetch valid. Add finite internal structure,
+evidence,analysis,completion classes. Foreground is P1; structure P2; evidence P3;
+analysis and legacy background P4; completion lower than its initial acquisition;
+prefetch last P5. All nonforeground classes count against backgroundLimit.
+No numeric rank/account/class query is admitted by the broker HTTP bridge.
+Tests actual fake-clock broker, not duplicated scheduling implementation:
+ P1>P2>P3>P4>completion>P5 within one share; RR other share still next;
+ shared P4+P2+P1 subscribers promote, release separately demotes, run executes1;
+ active P1 release counts sixth background task without abort/minted permits;
+ repeats/retries reenter exact spacing/backoff, same256/1024/64 bounds.
+
+B. Aging extension needs explicit policy approval, not silent numerical change:
+Preserve4 higher-priority starts +8400ms age as the bounded opportunity. Fixed
+per-principal per-class counters track higher-priority dispatches while lower
+classes wait; another principal cannot reset debt. At most one aged ordinary
+opportunity per bounded burst, oldest eligible aged task chosen; prefetch never
+consumes ordinary opportunity. This extends existing foreground protection to
+P2/P3/P4 without moving rate/timeout/retry/cap constants. Tests must prove lower
+classes eventually start under continuous P2 as well as continuous P1 and that
+bulk continuation/prefetch cannot displace all newly queued visible DNA.
+Existing11 broker tests remain unchanged; add class-specific counters tests,
+not merely rename background to structure in old fixtures.
+
+C. Trusted actual producer classification and lower-priority completion:
+Inside trackData AFTER canonical catalog/hub/source/compatibility validation,
+derive minimal gene root from definition.compatibility.renderer==='gene', not
+client kind or track-name substring. Default other supported evidence roots get
+P3. Progressive descendants use internal completion class by exact depth/scope;
+root observer publication precedes any child provider call. Metadata dependency
+requests retain their own bounded demand; no whole acquisition P1 promotion.
+Ordinary JSON DTO/call shape/durable track semantics remain unchanged. Analysis
+halo/flank endpoint purposes receive internal P4, not public numeric priority.
+Actualproducer tests inspect broker dispatch with root held, child queued, new
+P1, other principal, same seven-provider-request ceiling and original versions.
+
+D. Selected/pinned P2 promotion remains a separate required authority bridge:
+Canonical session proves a principal, NOT that arbitrary query IDs are selected.
+Current workspace-request-access validates membership but /track has no current
+workspace selection receipt. A client 'selected' flag/workspace.owner is not
+sufficient. Need an actual verified current workspace source/selection identity
+or narrowly server-owned dependency grant; ephemeral local pins cannot be assumed
+durably selected. First inspect actual saved selection/anchor/source invariants
+and route GET authorization; add unauthorized/expired/replaced-source controls
+before exposing any public P2 promotion. Until implemented, mark LOAD03 selected
+promotion OPEN rather than silently claiming canonical genes satisfy all P2.
+
+Resources and proof boundaries
+All class metadata is fixed-size per bounded principal/subscriber; no extra queue
+outside existing caps. Live resources retain one key regardless of class or
+subscriber account. Provider limits1050ms/20s/retries/backoff unchanged. Broker
+tests do not prove decode/render/worker priority, active client payload aggregate
+accounting, shared evidence readers, P0 latency, browser/provider throughput or
+whole LOAD acceptance. Those remain explicit separate original requirements.
