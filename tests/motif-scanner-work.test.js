@@ -42,3 +42,8 @@ test('alternating synchronous/work edits retain exact literal original results a
  const scanner=module.createMotifScanner(),oracle=createOriginalMotifScanner();let sequence='ACGTNNACG'.repeat(10),seed=41;
  for(let index=0;index<40;index++){seed=(seed*1664525+1013904223)>>>0;const start=seed%(sequence.length+1),insert=['A','NG',''][index%3];sequence=sequence.slice(0,start)+insert+sequence.slice(start+index%3);const config={...options,cap:index%4===0?1:4},actual=index%2?scanner.scan(sequence,config):drain(scanner.scanWork(sequence,config,{workQuantum:7})).result;assert.deepEqual(actual,oracle.scan(sequence,config));}
 });
+
+test('reentrant current predicate cannot complete an older task after a newer scan commits',()=>{
+ const scanner=module.createMotifScanner(),oracle=createOriginalMotifScanner(),config={motifs:[{id:'exact',pattern:'ACG'}]};let replace=false;
+ const held=scanner.scanWork('ACGACG',config,{workQuantum:7,isCurrent:()=>{if(replace){replace=false;assert.deepEqual(scanner.scan('TTACGT',config),oracle.scan('TTACGT',config));}return true;}});until(held,'report');replace=true;assert.throws(()=>held.next(),{name:'AbortError'});assert.deepEqual(scanner.scan('TTTCGT',config),oracle.scan('TTTCGT',config));
+});
