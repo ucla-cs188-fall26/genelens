@@ -1,0 +1,37 @@
+Retained Undo same-journal reservation contract — TESTONLY UNRUN
+
+Recognized undo/redo entries reserve their chronological position. Generic replay
+MUST NOT send them to /events, even when no caller configured new intent support.
+Explicit dispatchers[type]={admit,dispatch} are required. Missing dispatcher or
+unready target produces waiting-intent with original entry/reason, never Saved.
+
+Only exact captured original target IDs may pass a waiting reservation: same
+actor/workspace, existing non-undo original request, matching declared typinggroup
+when present. Original body/ID stays unchanged. A rejected/conflicting dependency
+retains both recovery records. A later unrelated input cannot pass the reservation;
+it stays retained, not discarded or silently issued ahead. Later undo/redo entries
+also wait in chronological order. Recheck current ownership before every issue.
+
+After a successful dependency, require its exact acknowledgment; re-evaluate first
+intent admission against canonical current event evidence before dispatch. Once
+that reserved intent succeeds, ordinary later operations may resume under existing
+transform/conflict checks. No inversion of unrelated operations or invented request.
+If target entry is missing/unconfirmed, retain waiting and existing recovery route.
+
+Public replay options keep existing ordinary send behavior; recognized intent types
+always use explicit per-type admission/dispatch, default failclosed. Status is not
+a fake network failure or false durable saved result. Retry/status UI must render
+waiting-intent as its actual reason, retaining original IDs/counts. App/controller
+reconciliation on acknowledged history drives readiness, not a blind retry loop.
+
+Live transport must share reservation gate before independent new edit dispatch.
+Already typed DNA is retained by the original editor draft/journal and generic
+operation identity before gate refusal; no dropped keystrokes. Captured dependencies
+may issue. Other new input waits/recovery, never auto-rebased across an undo. This
+requires root App/transport wiring review, not a second action store or silent
+read-only switch that swallows native input. Full completion requires this gate.
+
+Repeated gesture for same owner/group coalesces to original retained intent ID and
+visible one-request status; metadata remains immutable. Different target intents
+preserve order, not resolve as latest-when-finished. This is controller proof still
+pending, not claimed by these routing-only tests. No product change by this TXT.
