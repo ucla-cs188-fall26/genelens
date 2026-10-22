@@ -1,4 +1,5 @@
 import React from 'react';
+import {transcriptChangePresentation} from '../shared/transcript-change-presentation.js';
 import {AutomaticDetails} from './automatic-result-presentation-context.js';
 function CodonChanges({result,interpretation,entry}){
   const changes=entry.consequences.changes||[],token=React.useMemo(()=>({}),[result,interpretation,entry,changes]),committed=React.useRef(null),[position,setPosition]=React.useState(null),pages=Math.max(1,Math.ceil(changes.length/100)),page=position?.owner===token?Math.min(position.page,pages-1):0,start=page*100,displayed=changes.slice(start,start+100),remaining=Math.max(0,changes.length-start-displayed.length);
@@ -7,7 +8,7 @@ function CodonChanges({result,interpretation,entry}){
   // formerly selected page. The render above is already clamped before paint.
   React.useLayoutEffect(()=>{setPosition(previous=>previous?.owner===token&&previous.page>=pages?{owner:token,page:pages-1}:previous);},[token,pages]);
   const move=next=>{if(committed.current!==token)return;setPosition({owner:token,page:Math.max(0,Math.min(pages-1,next))});};
-  return <><p>{changes.length} retained · {displayed.length} displayed · {remaining} remaining after this page</p><ul>{displayed.map(change=><li key={change.residue}>Residue {change.residue}: {change.before} ({change.beforeAminoAcid}) → {change.after} ({change.afterAminoAcid}) · {change.type}</li>)}</ul>{pages>1&&<p><button type="button" onClick={()=>move(page-1)} disabled={page===0}>Previous codon changes</button> Page {page+1}/{pages} <button type="button" onClick={()=>move(page+1)} disabled={page===pages-1}>Next codon changes</button></p>}</>;
+  return <><p>{changes.length} retained · {displayed.length} displayed · {remaining} remaining after this page</p><ul>{displayed.map((change,index)=>{const presentation=transcriptChangePresentation(change,start+index);return <li key={presentation.key}>{presentation.label}: {change.before} ({change.beforeAminoAcid}) → {change.after} ({change.afterAminoAcid}) · {change.type}</li>;})}</ul>{pages>1&&<p><button type="button" onClick={()=>move(page-1)} disabled={page===0}>Previous codon changes</button> Page {page+1}/{pages} <button type="button" onClick={()=>move(page+1)} disabled={page===pages-1}>Next codon changes</button></p>}</>;
 }
 export default function VariantConsequenceResults({result}) {
   if(!result)return null;

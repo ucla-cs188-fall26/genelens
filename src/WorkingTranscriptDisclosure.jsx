@@ -1,4 +1,5 @@
 import React,{useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {transcriptChangePresentation} from '../shared/transcript-change-presentation.js';
 
 const PAGE_SIZE=200;
 function useInventoryPage(result,context,rows){
@@ -21,5 +22,5 @@ export function ResidueMappings({result}){
 }
 export function DraftCodonChanges({result}){
   const rows=result.consequences.changes,inventory=useInventoryPage(result,result.consequences,rows);
-  return <><Controls inventory={inventory} total={rows.length} label="draft codon changes"/><ul>{inventory.shown.map(change=><li key={change.residue}>Residue {change.residue}: {change.before||'—'} ({change.beforeAminoAcid||'—'}) → {change.after||'—'} ({change.afterAminoAcid||'—'}) · {change.type}</li>)}</ul></>;
+  return <><Controls inventory={inventory} total={rows.length} label="draft codon changes"/><ul>{inventory.shown.map((change,index)=>{const presentation=transcriptChangePresentation(change,inventory.start+index);return <li key={presentation.key}>{presentation.label}: {change.before||'—'} ({change.beforeAminoAcid||'—'}) → {change.after||'—'} ({change.afterAminoAcid||'—'}) · {change.type}</li>;})}</ul></>;
 }
