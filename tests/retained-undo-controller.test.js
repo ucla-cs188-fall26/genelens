@@ -20,6 +20,17 @@ test('controller retains/coalesces exact pending target, waits, restores and nev
   assert.equal((await controller.reconcile()).status,'waiting-intent','restored original intent stays waiting without its target');
   current={...current,events:[load,edit],revision:2,state:applyAction(state,edit)};
   assert.equal((await controller.reconcile()).status,'saved');assert.equal(calls.length,1);assert.equal(calls[0].id,'undo-intent');assert.deepEqual(calls[0].payload.targetOperationIds,['edit']);assert.equal(calls[0].payload.display.strand,'-');
+  assert.equal(controller.request().count,1,'acknowledged intent press metadata must not accumulate into a new retained request');
   const retired=controller.request;current=null;assert.equal(retired().status,'unavailable');assert.equal(calls.length,1);controller.dispose();
  }finally{if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+});
+
+test('press metadata exists only for currently retained intents',async()=>{
+ let entries=[];const initial=initialState(),owner={};
+ const current={workspaceId:'work',userId:'actor',owner,initial,events:[],revision:0,state:initial,isLive:true,canEdit:true};
+ const journal={list:()=>entries,enqueue:request=>{const entry={request};entries.push(entry);return entry;},replay:async()=>{entries=[];return {status:'saved'};}};
+ const controller=createRetainedUndoController({readCanonical:()=>current,journal,makeId:()=> 'same-unit-id',sendUndo:async()=>{throw Error('Not part of metadata-unit scope.');}});
+ controller.registerUndoTargetProvider(()=>({targetOperationIds:['pending'],transactionId:'typing',baselineRevision:0,display:{strand:'+',selection:{start:0,end:1}}}),{});
+ assert.equal(controller.request().count,1);assert.equal(controller.request().count,2);await controller.reconcile();
+ assert.equal(controller.request().count,1,'completed intent count must be released rather than growing for the controller lifetime');controller.dispose();
 });
