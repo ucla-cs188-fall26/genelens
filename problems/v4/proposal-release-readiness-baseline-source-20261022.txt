@@ -1,0 +1,26 @@
+AC38/AC41 proposal readiness -- TEST-ONLY baseline, author UNRUN
+
+Base171245e. Actual mounted SequenceProposal/React hooks/native-host adapter,
+actual createAnalysisRun/finishAnalysisRun producer, prepareSequenceProposal
+translation/applicability and actual createWorkspaceScience apply guard.
+Synthetic synonymous codon candidate is not a solver/biological acceptance.
+Source component/command/helper contracts are exact Git-blob pinned.
+
+Four supported declared-release paths: sourceVersion and sourceManifest's
+sourceVersion/version/release. Each creates an actual release1 run with exact
+same DNA/revision/source interval, then an immutable release2 state replacement.
+Actual pure preparation rejects applicability. Actual apply command rejects
+the prior ready proposal before UI-red assertion; traps record zero document
+or DNA actions, with no external requests or state mutation. Mounted component
+must update visible reason/disabled Apply while retaining separate construct
+and proposal export actions. Original candidate/source/manifests remain intact.
+Fifth positive control preserves valid readiness under unrelated metadata and
+read-only presentation while keeping all mutations explicit.
+
+Expected red: component memo omits declared source release dependencies, leaving
+old visible readiness. Real command guard already prevents the wrong-DNA write;
+this baseline must not claim an unsafe successful application. Independent
+release-only transition in a current native App workflow is NOT established.
+This is component-contract evidence, not full App/native/user incidence,
+provider/science or performance proof. Original requirements suffice; no new
+specification version or production changes before root execution/review.
