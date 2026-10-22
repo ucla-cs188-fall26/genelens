@@ -1,0 +1,44 @@
+V5 EDIT11 logical Select All verification, 2026-10-22
+Isolated base754325e; no App/settings/navigation/loading/sourcepoint edits.
+
+TESTONLY590c743 actual mounted original editor baseline0PASS2FAIL406.032ms
+NodeEXIT1. Both609bp strand cases first fail native CmdA preventDefaultfalse vs
+explicit whole-sequence interception. Count/copy/no-edit checks downstream were
+not established by the baseline. Dependency junction target/destination verified.
+
+Successor: focused Cmd/Ctrl+A names ALL current intended working DNA (read-only
+recorded DNA separately), full count, displayed strand/orientation; DOM stays200.
+Logical target retains source/version/revision/owner/orientation context. Native
+event clipboardData writes displayed orientation only; no navigator clipboard
+permission or external clipboard API. Failed copy reports explicitly and cannot
+cut DNA. Native ordinary/window selection keeps its existing default when no
+whole logical target owns the operation.
+
+Off-window replacement/paste/cut/deletion route through existing commit fullTarget
+bulk review; no onEdit before explicit Apply. Cut first copies then previews an
+empty replacement; no automatic off-window deletion. Fully visible small whole
+selection retains immediate small edit behavior, not a new confirmation dialog.
+Existing limits, journal, transaction IDs, pending/unconfirmed/IME/recovery guards
+and canonical reverse-complement conversion remain. No second submission path.
+
+Committed clipboard owner retires on user/workspace/source/sequence/revision/
+strand/read-only/focus-surface changes and unmount. Literal old select/copy/key
+handlers cannot borrow current data; pointer/arrows/Escape/blur retire logical
+scope. Matching range/caret echo preserves full scope rather than clipping200.
+System modifier variants and composition do not claim whole selection.
+
+Actual full editor JSX mounted with native-only Host replacement for DOM nodes,
+refs, focus/selection and callbacks/hooks. ToolDraftStatus alone omitted as an
+unrelated child; editor's own storage, retention and operation guards are actual.
+ClipboardData is controlled test event storage, NOT native OS clipboard evidence.
+
+Focused command:
+node --test tests/editor-select-all-mounted.test.js tests/editor-logical-target.test.js tests/native-editor-selection.test.js tests/editor-paused-sync-mounted.test.js tests/scene-typing-editor-mounted.test.js tests/editor-input-intent.test.js tests/editor-strand-snapshot.test.js tests/broad-lod-editor-window.test.js
+Final39PASS0FAIL435.0902ms NodeEXIT0, no skips/cancelled/todo. Nine new actual-mounted
+cases and30 existing focused checks. Earlier new-only2PASS261.1853ms,7PASS342.9272ms,
+expanded38PASS409.1653ms and39PASS439.0597ms precede final callback guard refinement.
+
+No full suite/build/server/browser/network/scientific execution by author.
+Native Mac/browser clipboard/selection/IME/AT acceptance remains OPEN. Word/line/
+document navigation and deletion across windows remain separate EDIT11 work.
+No complete EDIT11, AC22 or V5 acceptance claim; all original gates retained.
