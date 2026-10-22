@@ -1,4 +1,5 @@
-import React,{useRef,useState,useMemo,useCallback,useLayoutEffect} from 'react';
+import React,{useRef,useState,useMemo,useCallback,useLayoutEffect,useContext} from 'react';
+import {SceneOrdinarySurfaceContext} from './scene-ordinary-surface-context.js';
 import {useThree,useFrame} from '@react-three/fiber';
 import * as THREE from 'three';
 import {Html} from './ScenePresentationContext.jsx';
@@ -35,6 +36,7 @@ function CollapsedEvidenceLabel({track}){const element=useAutomaticDOMGate(track
 function CollapsedEvidenceOption({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <option ref={element} value={track.id}>{track.label||track.id}</option>;}
 function EvidenceLegendDetails({track}){const element=useAutomaticDOMGate(track[AUTOMATIC_PRESENTATION_GATE]);return <section ref={element} className="scene-evidence-legend" aria-label={`Evidence legend ${track.id}`}><strong>{track.label||track.id}</strong><p>{evidenceLegend(track)}</p></section>;}
 export function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeature,min,max,center,span,baseY=-3,rowSpacing=.8}){
+  const ordinarySurface=useContext(SceneOrdinarySurfaceContext);
   const [pinned,setPinned]=useState([]);
   const [navigation,setNavigation]=useState({page:0,selectedTrack:null});
   const {camera,gl}=useThree(),controls=useRef(),screenPanel=useRef(),direction=useMemo(()=>new THREE.Vector3(),[]);
@@ -60,7 +62,11 @@ export function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeatur
     node.style.left=`${position?.left??lefts[0]}px`;node.style.right='auto';
     if(position){node.style.top=`${position.top}px`;node.style.maxHeight=`${position.height}px`;}
   },[gl]);
-  const attachControls=useCallback(node=>{screenPanel.current=node;placeControls(node);},[placeControls]);
+  const attachControls=useCallback(node=>{
+    screenPanel.current=node;placeControls(node);
+    const release=ordinarySurface?.ref?.(node);
+    return ()=>{if(screenPanel.current===node)screenPanel.current=null;release?.();};
+  },[placeControls,ordinarySurface?.ref]);
   // Html still checks whether its world anchor is behind the camera. Keep only
   // this screen control's anchor in front; never move the user's camera/data.
   useFrame(()=>{placeControls(screenPanel.current);if(!controls.current)return;camera.getWorldPosition(controls.current.position);controls.current.position.add(camera.getWorldDirection(direction));controls.current.parent?.worldToLocal(controls.current.position);controls.current.updateMatrixWorld();});
@@ -75,7 +81,7 @@ export function EvidenceLanes({tracks,onSelect,onHover,onNavigate,selectedFeatur
   const go=index=>setNavigation({page:index,selectedTrack});
   return <group>
     {expanded.map((track,row)=><EvidenceLane key={track.id} track={track} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>)}
-    {scaled.length>0&&<group ref={controls}><Html fullscreen calculatePosition={(_object,_camera,size)=>[size.width/2,size.height/2]} style={{pointerEvents:'none'}}><div ref={attachControls} data-ordinary-surface="evidence" className="scene-user scene-evidence-browser" role="group" aria-label="3D evidence layer browser" style={{position:'absolute',top:8,right:8,maxWidth:'min(340px,calc(100% - 80px))',maxHeight:'35%',overflow:'auto',pointerEvents:'auto',whiteSpace:'normal',padding:8,color:'var(--panel-text,#e4e9f0)',background:'var(--panel-surface,#303238f5)',border:'1px solid var(--panel-border,#636a77)'}} onPointerDown={event=>event.stopPropagation()} onWheel={event=>event.stopPropagation()}>
+    {scaled.length>0&&<group ref={controls}><Html fullscreen calculatePosition={(_object,_camera,size)=>[size.width/2,size.height/2]} style={{pointerEvents:'none'}}><div ref={attachControls} hidden={ordinarySurface?.visible===false} data-ordinary-surface="evidence" className="scene-user scene-evidence-browser" role="group" aria-label="3D evidence layer browser" style={{position:'absolute',top:8,right:8,maxWidth:'min(340px,calc(100% - 80px))',maxHeight:'35%',overflow:'auto',pointerEvents:'auto',whiteSpace:'normal',padding:8,color:'var(--panel-text,#e4e9f0)',background:'var(--panel-surface,#303238f5)',border:'1px solid var(--panel-border,#636a77)'}} onPointerDown={event=>event.stopPropagation()} onWheel={event=>event.stopPropagation()}>
       {(collapsed.length>0||pinned.length>0)&&<><div role="status">{expanded.length} of {scaled.length} evidence layers shown in 3D · page {page.page+1} of {page.pageCount}</div>
       <div><button aria-label="Previous 3D evidence layers" disabled={page.page===0} onClick={()=>go(page.page-1)}>Previous</button> <button aria-label="Next 3D evidence layers" disabled={page.page===page.pageCount-1} onClick={()=>go(page.page+1)}>Next</button></div></>}
       <details className="scene-evidence-details"><summary>Evidence legend details ({expanded.length} layers)</summary>{expanded.map(track=><EvidenceLegendDetails key={track.id} track={track}/>)}</details>

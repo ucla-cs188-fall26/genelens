@@ -23,6 +23,7 @@ import { localXAtCoordinate } from "./scene-targets.js";
 import { initialRenderLoad, observeRenderLoad, presentationBudgets } from '../shared/adaptive-presentation.js';
 import {createDemandFrameSampler} from '../shared/demand-frame-sampler.js';
 import ViewerProjection from './ViewerProjection.jsx';
+import {SceneOrdinarySurfaceContext} from './scene-ordinary-surface-context.js';
 function RenderLoadGovernor({onTier}) {
   const {gl,get}=useThree(),load=useRef(initialRenderLoad()),sampler=useRef(null),activeUntil=useRef(performance.now()+2000);
   useLayoutEffect(()=>{
@@ -211,6 +212,7 @@ export default function GenomeScene(props) {
       <button onClick={()=>{setLost(false);props.onContextRestored?.();}}>Retry 3D</button>
     </div>
   ) : (
+    <SceneOrdinarySurfaceContext.Provider value={props.evidenceOrdinarySurface}>
     <HtmlPortalContext.Provider value={htmlPortal}>
     <PresentationBudgetContext.Provider value={presentationBudgets[renderTier]}>
     {renderTier!=='full'&&<div role="status" data-render-tier={renderTier} style={{position:'absolute',left:65,bottom:22,zIndex:6,fontSize:11,pointerEvents:'none'}}>Rendering: {renderTier} detail · scheduling load adaptation; scientific data and exact targets unchanged</div>}
@@ -290,5 +292,6 @@ export default function GenomeScene(props) {
     </Canvas>
     </PresentationBudgetContext.Provider>
     </HtmlPortalContext.Provider>
+    </SceneOrdinarySurfaceContext.Provider>
   ));
 }

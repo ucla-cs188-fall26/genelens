@@ -20,6 +20,15 @@ export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPrese
  const keyFor=id=>id==='tool'?'tool:'+committed.current.toolKey:id;
  const capture=()=>{if(!current())return;for(const record of registrations.values())if(record.node&&record.visible&&record.node.hidden!==true)cache().set(record.key,record.node.scrollTop);};
  const detach=record=>{if(record.listen)record.node?.removeEventListener?.('scroll',record.listen);record.node=null;record.listen=null;record.visible=false;record.key=null;};
+ const reconcile=record=>{
+  if(!current()||!record.node)return;
+  const node=record.node,shown=node.hidden!==true,key=keyFor(record.id);
+  if(shown&&(!record.visible||record.key!==key)){
+   const saved=cache().get(key);if(Number.isFinite(saved)&&node.scrollTop!==saved)node.scrollTop=saved;
+   cache().set(key,node.scrollTop);
+  }
+  record.key=key;record.visible=shown;
+ };
  const focus=useRef(null);
  useInsertionEffect(()=>{lifetime.current=token;return()=>{for(const record of registrations.values())detach(record);if(lifetime.current===token)lifetime.current=null;if(committed.current?.token===token)committed.current=null;};},[token,registrations]);
  useLayoutEffect(()=>{committed.current={token,layout,modal,isCurrent,isFocusCurrent,runLocalPresentation,onBlocked,toolKey,openStates};pendingWrites.current.clear();if(intent.current?.token!==token)intent.current={token,id:renderOwner};if(layout==='immersive'&&current()&&!ownerClaims.current.get(owner)?.has(layout)){let layouts=ownerClaims.current.get(owner);if(!layouts){layouts=new Map();ownerClaims.current.set(owner,layouts);}layouts.set(layout,renderOwner);}});
@@ -28,19 +37,13 @@ export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPrese
   if(record.node===node)return;
   detach(record);if(!node||lifetime.current!==token)return;record.node=node;
   record.listen=()=>{if(!current()||record.node!==node||node.hidden===true||!record.visible)return;cache().set(record.key,node.scrollTop);};node.addEventListener?.('scroll',record.listen,{passive:true});
+  reconcile(record);
   return()=>{if(record.node===node)detach(record);};
  }])),[registrations,token]);
  useLayoutEffect(()=>{
   if(!current())return;
   for(const record of registrations.values()){
-   const node=record.node;if(!node)continue;const shown=node.hidden!==true,key=keyFor(record.id);
-   if(shown&&(!record.visible||record.key!==key)){
-    record.key=key;const saved=cache().get(key);if(Number.isFinite(saved)&&node.scrollTop!==saved)node.scrollTop=saved;
-    // Persist achieved position: a genuine content shrink must not resurrect
-    // a stale offset on later growth. This is one read on reveal/key change.
-    cache().set(key,node.scrollTop);
-   }
-   record.key=key;record.visible=shown;
+   reconcile(record);
   }
  });
  // Modal suspension is not a user close. Checked/toggle semantics describe

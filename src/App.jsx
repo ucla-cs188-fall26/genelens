@@ -1111,6 +1111,7 @@ export default function App() {
                         }
                       >
                         <GenomeScene
+                          evidenceOrdinarySurface={{ref:ordinarySurfaces.refs.evidence,visible:evidenceVisible}}
                           registerViewerProjection={viewerNavigation.registerProjection}
                           viewerNavigationOwner={viewerNavigation.owner}
                           highlightStatusPortal={highlightStatusPortal}
