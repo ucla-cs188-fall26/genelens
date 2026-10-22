@@ -5,6 +5,14 @@ import {createRoot} from '@react-three/fiber';
 import {useReferenceViewport} from '../src/use-reference-viewport.js';
 import {createSequenceBaseLookup} from '../shared/sequence-navigation.js';
 
+test('pinned DNA version never labels mismatched optional context as the pinned source',async()=>{
+ const previous={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT},timers=new Map(),streams=[],errors=[];let serial=0,root;
+ function Harness(){useReferenceViewport({work:{id:'work'},state:{genome:'hg38',chrom:'chr1',start:100,end:104,sequence:'ACGT'},view:{center:2,span:4},sceneLevel:'sequence',chromosomes:[{name:'chr1',size:1000}],historyIndex:null,actorId:'actor',sessionToken,referenceSource:{provider:'UCSC',assembly:'hg38',hubUrl:null,version:'v1'},setChromosomeAssembly(){},setChromosomes(){},setStream:value=>streams.push(value),setLoadingTiles(){},fail:error=>errors.push(error)});return null;}
+ const sessionToken={};
+ try{globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.setTimeout=(callback,delay,...args)=>{if(delay!==80)return previous.setTimeout(callback,delay,...args);timers.set(++serial,()=>callback(...args));return serial;};globalThis.clearTimeout=id=>timers.delete(id)||previous.clearTimeout(id);globalThis.fetch=async input=>{const url=new URL(input,'http://fixture'),optional=url.searchParams.get('tracks')==='true',start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));return {ok:true,json:async()=>url.pathname.endsWith('/chromosomes')?[{name:'chr1',size:1000}]:{genome:'hg38',chrom:'chr1',start,end,sequence:'N'.repeat(end-start),source:'UCSC',sourceVersion:optional?'v2':'v1',tracks:optional?[{id:'wrong-version',features:[]}]:[]}};};const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Harness)));await act(async()=>{for(const [id,callback]of [...timers]){timers.delete(id);await callback();}});assert.equal(streams.at(-1).sequence,'NNNN');assert.equal(streams.at(-1).optionalContextStatus,'failed');assert.deepEqual(streams.at(-1).tracks,[]);assert.match(errors.at(-1),/version/i);
+ }finally{if(root)await act(async()=>root.unmount());globalThis.fetch=previous.fetch;globalThis.setTimeout=previous.setTimeout;globalThis.clearTimeout=previous.clearTimeout;if(previous.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous.act;}
+});
+
 // Actual hook/api, controlled transport and80ms scheduling, no DOM/camera mocks
 // that can claim native responsiveness. All returned DNA has exact bounds.
 test('actual reference viewport reuses a compatible100kb tile for contained closer views',async()=>{
