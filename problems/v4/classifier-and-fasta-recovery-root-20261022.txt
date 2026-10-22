@@ -1,0 +1,32 @@
+Classifier metadata and multiFASTA staging -- root evidence, 22 October 2026
+
+Classifier test-only baseline180bc32bb997faa6e56a7570fd2fc1c29001880d:
+1 PASS,1 FAIL,442.5605 ms, intended missing Retry classifier metadata after
+actual failure status/draft/policy setup. Replay retirement control passed.
+Evidence D:/BioLens-Verification-Archive/audits/
+classifier-read-baseline-99bbd3d173f1411884848110d18549bd/test.log.
+
+Candidate038cccf202aebdd2e86366e4e804d0bb22fc6aa2:
+7 PASS,0 FAIL,491.275 ms across mounted recovery and legacy UI tests.
+Actual panel with controlled metadata API and inert unrelated child tools;
+actual local metadata artifact verifier, no Python/inference/provider requests.
+Tests preserve draft/policy/scientific ineligibility, GET-only recovery,
+single-use/request-owned retries, unmount and workspace ABA retirement.
+Evidence D:/BioLens-Verification-Archive/audits/
+classifier-read-candidate-ce2a5df4b76f4454a7c7dfba3541d50c/test.log.
+Candidate source independently under review; not yet root-integrated here.
+Does not qualify scientific ancestry accuracy or full native workflow.
+
+MultiFASTA baseline67363021921a50ec14dc999d61ce2ae8c9b9cb00:
+1 PASS,2 FAIL,430.243 ms. Actual parser accepts 51 named records and actual
+all-record import preserves every ID/description/sequence/source/context.
+Intended failures: no bounded 50-record roster and no Next FASTA records.
+Later replacement/pending assertions not reached; not independently proved.
+Evidence D:/BioLens-Verification-Archive/audits/
+fasta-roster-baseline-a272c124417b4eabbbd1929010f27e50/test.log.
+Source-reviewed baseline author authorized isolated presentation-only fix;
+all-record import semantics unchanged, no record-selection/join redesign.
+
+Each original run terminal; exact isolated HEAD unchanged before/after,
+fresh D TEMP/TMP restored finally; no overlapping runtime checks.
+These are bounded evidence scopes, not full v4 or scientific acceptance.
