@@ -5,7 +5,7 @@ import {EvidenceCache} from '../shared/evidence-cache.js';
 import {validChromosomeMetadata} from '../shared/chromosome-metadata.js';
 import {createChromosomeMetadataRequest} from './chromosome-metadata-request.js';
 
-export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,actorId,sessionToken,referenceSource,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch=0,metadataOwnerToken,setMetadataStatus=()=>{},readMetadataScope,metadataSetTimer,metadataClearTimer}){
+export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,actorId,sessionToken,referenceSource,evidenceContextOwner,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch=0,metadataOwnerToken,setMetadataStatus=()=>{},readMetadataScope,metadataSetTimer,metadataClearTimer}){
   const storeOwner=useRef(null),committedScope=useRef(null);
   const scope=useMemo(()=>({actorId,sessionToken}),[actorId,sessionToken]);
   useInsertionEffect(()=>{committedScope.current=scope;return()=>{if(committedScope.current===scope)committedScope.current=null;};},[scope]);
@@ -74,7 +74,7 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
     let dead=false,lease=null,timer=null,optionalError=null;const controller=new AbortController(),generation={};
     const query={source:JSON.parse(sourceKey),chrom:state.chrom,start:tilePlan.start,end:tilePlan.end};
     const owns=()=>!dead&&storeOwner.current===owner&&committedScope.current===scope;
-    const optional=()=>[...owner.optional.entries.values()].map(entry=>entry.value).reverse().find(value=>value.sourceKey===sourceKey&&value.chrom===query.chrom&&value.start<=query.start&&value.end>=query.end);
+    const optional=()=>evidenceContextOwner==='source-intent'?null:[...owner.optional.entries.values()].map(entry=>entry.value).reverse().find(value=>value.sourceKey===sourceKey&&value.chrom===query.chrom&&value.start<=query.start&&value.end>=query.end);
     const region=coverage=>{const context=optional();return {genome:state.genome,chrom:state.chrom,start:coverage.start,end:coverage.end,...(coverage.status==='ready'?{sequence:coverage.sequence}:{}),source:'UCSC',tracks:context?.tracks??[],warnings:[...(context?.warnings??[]),...(coverage.status==='ready'?[]:['Reference sequence coverage is incomplete; gaps are not DNA ambiguity.']),...(optionalError?[optionalError]:[])],optionalContextStatus:context?'ready':optionalError?'failed':'loading',optionalContextScope:context?{start:context.start,end:context.end}:null,referenceCoverage:coverage,versionStatus:coverage.versionStatus,fetchedAt:coverage.provenance?.[0]?.fetchedAt??null,sequenceStatus:coverage.status==='failed'?'failed':coverage.status==='ready'?'ready':'loading',sequenceError:coverage.error};};
     const publish=coverage=>{if(owns())startTransition(()=>{if(owns())setStream(region(coverage));});};
     let cached;
@@ -82,7 +82,7 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
     // Preserve legacy implicit gene context without putting optional payloads in
     // immutable DNA chunks. Unified enabled-source acquisition remains LOAD14.
     const startOptional=()=>{
-      if(optional()||query.source.hubUrl!==null)return;
+      if(evidenceContextOwner==='source-intent'||optional()||query.source.hubUrl!==null)return;
       api('/region?'+new URLSearchParams({genome:state.genome,chrom:query.chrom,start:query.start,end:query.end,tracks:'true'}),undefined,{signal:controller.signal}).then(body=>{
         if(!owns()||controller.signal.aborted)return;
         if(body.genome!==state.genome||body.chrom!==query.chrom||body.start!==query.start||body.end!==query.end||body.source!=='UCSC'||(body.hubUrl??null)!==query.source.hubUrl||!Array.isArray(body.tracks))throw Error('Optional reference context has invalid source or bounds.');
@@ -120,6 +120,6 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
     state.end,
     historyIndex,
     !!work,
-    work?.id,scope,sourceKey,
+    work?.id,scope,sourceKey,evidenceContextOwner,
   ]);
 }

@@ -1,19 +1,25 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useInsertionEffect } from 'react';
+import {resolveEvidenceSourceIntents} from '../shared/evidence-source-intents.js';
 import { api } from './api.js';
 import {isImportedTrack,sourceScopedImportedTracks} from '../shared/import-source-context.js';
 import { enabledTrackIntents } from '../shared/browsing.js';
 import { evidenceTiles, mergeEvidenceTiles } from '../shared/evidence-viewport.js';
 import { EvidenceCache } from '../shared/evidence-cache.js';
-import {evidenceProviderId} from '../shared/evidence-source-identity.js';
+import {evidenceProviderId,evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
 import {useMountedResourceDiagnostics} from './use-resource-snapshot.js';
 import {cancelledEvidence,initialRetrievalTracks,evidenceRetrievalIdentity} from '../shared/evidence-retrieval-state.js';
 import {useCompactVcfTracks} from './use-compact-vcf-tracks.js';
 import {retryEvidenceTransport} from '../shared/evidence-transport-retry.js';
 
 // One intent list survives all viewport/layout changes. Cache data, never intent.
-export function useEvidenceTracks(state, location, view, enabled = true, owner = null, readAutomaticScene = null) {
+export function useEvidenceTracks(state, location, view, enabled = true, owner = null, readAutomaticScene = null, acquisition = null) {
+  const scope=useMemo(()=>({actorId:acquisition?.actorId,sessionToken:acquisition?.sessionToken}),[acquisition?.actorId,acquisition?.sessionToken]),committedScope=useRef(null);
+  useInsertionEffect(()=>{committedScope.current=scope;return()=>{if(committedScope.current===scope)committedScope.current=null;};},[scope]);
+  const acquisitionValid=!acquisition||typeof scope.actorId==='string'&&scope.actorId.length>0&&scope.sessionToken&&typeof scope.sessionToken==='object';
+  const resolution=acquisition?resolveEvidenceSourceIntents({state,assembly:location.genome,catalog:acquisition.catalog,geneSource:acquisition.geneSource}):null;
   const cache = useRef(null);
   const cacheOwner=useRef(owner);
+  const cacheScope=useRef(scope);
   if (!cache.current) cache.current = new EvidenceCache();
   useMountedResourceDiagnostics(owner,location,view,enabled,cache,readAutomaticScene);
   const [result, setResult] = useState({ key: '', tracks: [] });
@@ -21,7 +27,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   const lastRetry = useRef(0);
   const retrySource = useRef(null);
   const published=useRef(null),active=useRef(null),stopped=useRef(new Set()),activePages=useRef(null);
-  const intentsKey = JSON.stringify(enabledTrackIntents(state, location.genome));
+  const intentsKey = JSON.stringify(resolution?.intents??enabledTrackIntents(state, location.genome));
   const intents = useMemo(() => JSON.parse(intentsKey), [intentsKey]);
   const start=Math.max(0,Math.floor(view.center-view.span/2)),end=Math.min(location.size||5e9,Math.ceil(view.center+view.span/2));
   const canonicalCompactSources=useMemo(()=>{
@@ -40,20 +46,20 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   const localInputs=useMemo(()=>!enabled||location.genome==='custom'?state.tracks||[]:(state.tracks||[]).filter(track=>!track.vcfDataset||compactSources.get(track.id)===track),[state.tracks,enabled,location.genome,compactSources]);
   const localCompact=useCompactVcfTracks(localInputs,{genome:location.genome,chrom:location.chrom,start,end},owner,state.overlays||{});
   const tiles = evidenceTiles(view.center, view.span, location.size).sort((a,b)=>Number(!(a.end>start&&a.start<end))-Number(!(b.end>start&&b.start<end))||Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
-  const sourceKeys=new Map(intents.map(intent=>[intent.id,evidenceRetrievalIdentity(intent,location.genome,owner)]));
+  const sourceKeys=new Map(intents.map(intent=>[intent.id,acquisition?JSON.stringify([evidenceRetrievalIdentity(intent,location.genome,owner),evidenceSourceIdentity(intent)]):evidenceRetrievalIdentity(intent,location.genome,owner)]));
   const sourceEnd=Number.isSafeInteger(location.size)&&location.size>=0?location.size:null;
   const key = JSON.stringify([owner,location.genome,location.chrom,start,end,sourceEnd]);
   const cachedViewportTrack=intent=>{
     const identity=sourceKeys.get(intent.id);
     if(stopped.current.has(identity))return cancelledEvidence({...intent,features:[]});
-    if(cacheOwner.current!==owner||intent.assembly&&intent.assembly!==location.genome)return {...intent,features:[],status:'waiting'};
+    if(cacheOwner.current!==owner||cacheScope.current!==scope||intent.assembly&&intent.assembly!==location.genome)return {...intent,features:[],status:'waiting'};
     const sourceIdentity=JSON.stringify([identity,location.chrom]);
     const pages=tiles.map(tile=>{const pageKey=`${sourceIdentity}:${tile.start}:${tile.end}`;return activePages.current?.pages.get(pageKey)||cache.current.peek(pageKey);});
     return pages.some(Boolean)?mergeEvidenceTiles(intent,tiles,pages,{start,end,sourceEnd:location.size}):{...intent,features:[],status:'waiting'};
   };
   useEffect(() => {
-    if (!enabled || location.genome === 'custom') return;
-    if(cacheOwner.current!==owner){cache.current=new EvidenceCache();cacheOwner.current=owner;}
+    if (!enabled || !acquisitionValid || location.genome === 'custom') return;
+    if(cacheOwner.current!==owner||cacheScope.current!==scope){cache.current=new EvidenceCache();cacheOwner.current=owner;cacheScope.current=scope;published.current=null;activePages.current=null;stopped.current=new Set();}
     const requestCache=cache.current;
     const forceRetry = retry !== lastRetry.current;
     lastRetry.current = retry;
@@ -68,12 +74,12 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     const pageSnapshot={key,pages:new Map(activePages.current?[...activePages.current.pages].filter(([pageKey])=>pageKeys.has(pageKey)):[])};activePages.current=pageSnapshot;
     const tracks = initialRetrievalTracks(intents,published.current,{key,retry:forceRetry,source:target,cancelled,identities:sourceKeys}).map((track,index)=>
       track.features.length||cancelled.has(track.id)?track:cachedViewportTrack(intents[index]));
-    const publishAll=()=>{if(dead)return;const next={key,intentsKey,identities:sourceKeys,tracks:[...tracks]};published.current=next;setResult(next);};
+    const publishAll=()=>{if(dead||committedScope.current!==scope)return;const next={key,intentsKey,scope,identities:sourceKeys,tracks:[...tracks]};published.current=next;setResult(next);};
     const session={key,cancel(id){for(let index=0;index<intents.length;index++)if(!id||intents[index].id===id){cancelled.add(intents[index].id);sourceControllers.get(intents[index].id)?.abort();tracks[index]=cancelledEvidence(tracks[index]);}publishAll();}};
     active.current=session;publishAll();
     const timer = setTimeout(() => {
       Promise.all(intents.map(async (intent, index) => {
-        if(dead||cancelled.has(intent.id))return;
+        if(dead||committedScope.current!==scope||cancelled.has(intent.id))return;
         const retryThisSource=forceRetry&&(!target||target===intent.id);
         const sourceIdentity=JSON.stringify([sourceKeys.get(intent.id),location.chrom]);
         const sourceKey = `${sourceIdentity}:${start}:${end}`;
@@ -114,8 +120,9 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
               }});
               // Some transports can still resolve after abort. Never admit an
               // obsolete page into either the active pages or dormant cache.
-              if(dead||cancelled.has(intent.id)||signal.aborted)return;
+              if(dead||committedScope.current!==scope||cancelled.has(intent.id)||signal.aborted)return;
               if(!data||!Array.isArray(data.features))throw new Error('Source returned an invalid evidence record list; coverage is unavailable.');
+              if(acquisition&&intent.sourceVersion&&intent.sourceVersion!=='not supplied'&&(data.sourceVersion!==intent.sourceVersion||data.versionStatus==='conflicting'||data.sourceVersions?.some(version=>version!==intent.sourceVersion)))throw Error('Evidence context source version differs from the requested source; no coherent context was admitted.');
               requestCache.set(tileKey,data);pages[tileIndex]=data;pageSnapshot.pages.set(tileKey,data);
             } catch(error){if(dead||cancelled.has(intent.id))return;pages[tileIndex]={...pages[tileIndex],features:pages[tileIndex]?.features||[],status:'failed',error:error.message};}
             publish();
@@ -127,11 +134,11 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
       }));
     }, 100);
     return () => { dead = true;for(const controller of sourceControllers.values())controller.abort();clearTimeout(timer);if(active.current===session)active.current=null; };
-  }, [key,intentsKey, enabled, retry,compactOwnershipKey]);
+  }, [key,intentsKey, enabled, retry,compactOwnershipKey,scope,acquisitionValid]);
   // Zoom often stays within already fetched tiles. Project those exact pages
   // immediately instead of blanking the overlays until the retrieval effect runs.
   // Keys bind owner/source/chromosome; missing coverage retains loading semantics.
-  const waitingTracks=result.key===key&&result.intentsKey===intentsKey?null:intents.map(cachedViewportTrack);
+  const waitingTracks=result.key===key&&result.intentsKey===intentsKey&&result.scope===scope?null:intents.map(cachedViewportTrack);
   const rendered=!enabled||location.genome==='custom'?state.tracks:waitingTracks||result.tracks;
   // Preserve unchanged immutable evidence through caret/status renders. Keep
   // fresh waiting/retrieval arrays and compact completions as real invalidations;
@@ -141,7 +148,8 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     const compatible=canonical&&evidenceRetrievalIdentity(track,location.genome,owner)===evidenceRetrievalIdentity(canonical,location.genome,owner);
     return (track.vcfDataset||compatible)?localCompact.tracks.find(item=>item.id===track.id&&item.vcfDataset===canonical?.vcfDataset)||track:track;
   }),[rendered,localCompact.tracks,key,enabled,compactSources,canonicalCompactSources]);
-  return { tracks: materializedTracks,
-    cancel:enabled&&location.genome!=='custom'?id=>{if(active.current?.key!==key)return;const target=typeof id==='string'?id:null;localCompact.cancel(target);for(const intent of intents)if(!target||target===intent.id)stopped.current.add(sourceKeys.get(intent.id));active.current.cancel(target);}:undefined,
-    retry: id => {const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.delete(sourceKeys.get(intent.id));if(!target||localRoutingSources.get(target))localCompact.retry(target);if(target&&localRoutingSources.get(target))return;retrySource.current=target;setRetry(value => value + 1);}, hasIntent: enabled && intents.length > 0 };
+  return { tracks: resolution?materializedTracks.filter(track=>resolution.enabledIds.includes(track.id)):materializedTracks,
+    contextTracks:resolution?materializedTracks.filter(track=>resolution.contextIds.includes(track.id)):[],contextResolution:resolution?.status??'legacy',contextReason:resolution?.reason??null,
+    cancel:enabled&&location.genome!=='custom'?id=>{if(committedScope.current!==scope||active.current?.key!==key)return;const target=typeof id==='string'?id:null;localCompact.cancel(target);for(const intent of intents)if(!target||target===intent.id)stopped.current.add(sourceKeys.get(intent.id));active.current.cancel(target);}:undefined,
+    retry: id => {if(committedScope.current!==scope)return;const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.delete(sourceKeys.get(intent.id));if(!target||localRoutingSources.get(target))localCompact.retry(target);if(target&&localRoutingSources.get(target))return;retrySource.current=target;setRetry(value => value + 1);}, hasIntent: enabled && (resolution?resolution.enabledIds.length:intents.length) > 0 };
 }

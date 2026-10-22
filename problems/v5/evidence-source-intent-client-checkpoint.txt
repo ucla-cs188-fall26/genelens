@@ -1,0 +1,36 @@
+LOAD14 client acquisition checkpoint; NOT complete server pagination/broker.
+
+Baseline 3b90e6a: 0 passed / 2 failed, 307.0037ms. Missing resolver is a
+new contract; actual composed hooks reached extra tracks=true count1vs0.
+Production now has an opt-in seventh useEvidenceTracks argument containing
+verified actorId/sessionToken, actual assembly catalog and optional geneSource.
+Resolver keeps enabled intent IDs separate from implicit context IDs, dedups
+only exact assembly/provider/hub/catalog/sourceTrack/sample/snapshot/version,
+never writes saved intents or adds an implicit enabled overlay. No compatible
+configured source reports unavailable without substitution. Cache/active pages
+are retired across actor/session, including same-actor new session; retained
+callbacks check committed scope. Versions and duplicate raw records retained.
+
+Root App integration prerequisite (not changed here): pass verified actor and
+session plus actual current catalog/configured gene source; project returned
+contextTracks as implicit source context and tracks as selected overlays.
+hasIntent counts enabled overlays ONLY. Set evidenceContextOwner='source-intent'
+on viewport in the SAME cutover. Until then legacy optional transport remains.
+Do not remove legacy context in App without consuming the new implicit output.
+The viewport switch also ignores its old optional metadata cache.
+
+Pinned legacy optional version hole separately red058d7a7: 2pass/1fail,
+181.7497ms; fix530067d: 3pass186.7125ms. Mismatch fails context only, DNA ready.
+
+Focused command:
+node --test tests/v5-evidence-source-intent.test.js tests/evidence-retrieval-mounted.test.js tests/reference-viewport-hook.test.js tests/v5-reference-store-viewport.test.js
+31 passed, 0 failed, 315.8987ms. Controlled actual hooks/API/timers, no native
+browser/provider/science claim. Tests include held gene with independently
+ready DNA, exact selected/default single acquisition, empty enabled intent
+retaining gene context, provenance/multiplicity, new-session cache retirement,
+pinned mismatch rejection and no POST. Existing bounded retry/permission and
+failure/cancel/owner/source tests remain intact. No source pins refreshed.
+
+Still OPEN: server first capped-page publication/continuation, lower-priority
+completion, provider scheduling/fairness, shared server subscriber ownership,
+source catalog acquisition authority in actual App and native integration.
