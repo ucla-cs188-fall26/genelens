@@ -18,7 +18,7 @@ export function prioritizeTranscripts(records,selected,limit){
  * immutable; editing projects each part through the existing reference map.
  * Unknown coding metadata is not evidence of a UTR or a noncoding transcript. */
 export function transcriptDisplaySegments(feature){
-  const raw=feature.details||{},model=raw.transcriptModel,transcriptId=transcriptDisplayIdentity(feature),sourceRecordKey=transcriptSourceIdentity(feature),strand=model?.strand||feature.strand||raw.strand||'.';
+  const raw=feature.details||{},model=feature.structuralAnnotation?.model||raw.transcriptModel,transcriptId=transcriptDisplayIdentity(feature),sourceRecordKey=transcriptSourceIdentity(feature),strand=model?.strand||feature.strand||raw.strand||'.';
   const exons=(model?.exons||geneExons({...feature,mappedSegments:undefined})).filter(interval).sort((a,b)=>a.start-b.start);
   const start=model?.cdsStart??raw.cdsStart,end=model?.cdsEnd??raw.cdsEnd;
   const bounded=start!==undefined&&end!==undefined&&start!==null&&end!==null&&start!==''&&end!==''&&Number.isSafeInteger(Number(start))&&Number.isSafeInteger(Number(end))&&Number(start)>=0&&Number(end)>=Number(start);

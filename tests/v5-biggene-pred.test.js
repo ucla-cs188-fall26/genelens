@@ -59,3 +59,22 @@ test('ordinary genePred remains unchanged and malformed bigGenePred never masque
   const malformed=normalizeEvidence({...row(),chromStarts:undefined},context);
   assert.equal(transcriptModel(malformed)?.status,'unresolved');
 });
+
+test('projected exon geometry keeps original source model and declared unclipped phases',()=>{
+  const feature=normalizeEvidence(row(),context),before=structuredClone(feature);
+  const projected={...feature,start:0,end:12,mappedSegments:[{start:0,end:12,referenceStart:103,referenceEnd:115,orientation:'+'}]};
+  assert.deepEqual(geneExons(projected),[{start:0,end:3,referenceStart:103,referenceEnd:106},{start:9,end:12,referenceStart:112,referenceEnd:115}]);
+  const parts=transcriptDisplaySegments(projected);
+  assert.deepEqual(parts.map(part=>[part.start,part.end,part.referenceStart,part.referenceEnd,part.details.phase]),[[0,3,103,106,0],[9,12,112,115,2]]);
+  assert.equal(transcriptModel(projected),transcriptModel(feature));
+  assert.deepEqual(feature,before);
+});
+
+test('declared adapter limits fail explicitly without truncating excessive block declarations',()=>{
+  for(const patch of [{blockCount:10001},{chromStarts:'0,'.repeat(100001)}]){
+    const raw={...row(),...patch},feature=normalizeEvidence(raw,context);
+    assert.deepEqual(geneExons(feature),[]);assert.equal(transcriptModel(feature).status,'unresolved');
+    assert.match(transcriptModel(feature).diagnostics.join(' '),/block declaration/);
+    assert.equal(feature.details,raw);
+  }
+});

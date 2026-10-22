@@ -5,7 +5,7 @@ function numbers(value){
 export function geneExons(gene){
   const details=gene.details||{},starts=numbers(details.exonStarts),ends=numbers(details.exonEnds);
   const blocks=numbers(details.blockStarts),sizes=numbers(details.blockSizes),origin=Number(details.chromStart??details.txStart??gene.start);
-  const exons=starts.length&&ends.length?starts.map((start,index)=>({start,end:ends[index]})).filter(exon=>exon.end>exon.start):blocks.map((start,index)=>({start:origin+start,end:origin+start+sizes[index]})).filter(exon=>Number.isFinite(exon.start)&&exon.end>exon.start);
+  const exons=gene.structuralAnnotation?.format==='bigGenePred'?gene.structuralAnnotation.exons:starts.length&&ends.length?starts.map((start,index)=>({start,end:ends[index]})).filter(exon=>exon.end>exon.start):blocks.map((start,index)=>({start:origin+start,end:origin+start+sizes[index]})).filter(exon=>Number.isFinite(exon.start)&&exon.end>exon.start);
   if(!Array.isArray(gene.mappedSegments))return exons;
   return exons.flatMap(exon=>gene.mappedSegments.flatMap(segment=>{
     const start=Math.max(exon.start,segment.referenceStart),end=Math.min(exon.end,segment.referenceEnd);

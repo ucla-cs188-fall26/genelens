@@ -1,0 +1,64 @@
+V5 AC12 / DATA04: declared bigGenePred structural normalization
+2026-10-22; isolated base75040ec, D: worktree v5-biggene-normalization.
+
+Regression-first baseline25febd4: tests/v5-biggene-pred.test.js original6 methods,
+0 PASS /6 FAIL193.1611ms, Node exit1. Bothstrand pipeline cases reached empty exon
+geometry. Missing-frame group stopped at the same geometry oracle; malformed and
+noncoding cases reached absent transcript model. Existing ordinary genePred
+positive control executed before the final malformed-bigGenePred assertion failed.
+Later translation/phase/display checks were not established by that baseline.
+
+Implementation
+Broker forwards its declared track format to normalizeEvidence. Only declared
+bigGenePred receives additive structuralAnnotation; original feature.details is
+the original unmodified source row, and IDs/provenance/occurrence remain unchanged.
+geneExons, transcriptModel and transcriptDisplaySegments consume the normalized
+structure. Existing ordinary genePred/GFF/GTF paths remain separate.
+Absolute exon bounds derive chromStart + chromStarts and blockSizes; CDS uses
+thickStart/thickEnd. Arrays are strict: invalid members/counts/order/bounds do not
+silently disappear into a plausible model. Adapter supports1--10000 blocks and
+at most200000 characters per serialized integer list; unsupported declarations
+are explicitly unresolved with no truncated exon array. No provider cap is raised.
+Equal thick bounds declare noncoding, not geneType or a completeness string.
+Coding models require usable declared frames/completeness; missing, partial or
+contradictory metadata cannot claim ready definitive translation. Standard genetic
+code is explicitly a default, not inferred from organism. No stop is fabricated.
+
+Primary-source interpretation (read-only web access; no data files acquired)
+https://genome.ucsc.edu/goldenPath/help/bigGenePred.html
+https://raw.githubusercontent.com/ucscGenomeBrowser/kent/master/src/hg/lib/bigGenePred.as
+Schema establishes relative chromStarts, absolute thick bounds and per-exon frame
+values. Help prose about minus-strand array order is not used to independently
+reverse the frame array: actual Kent conversion copies it alongside genomic blocks.
+https://raw.githubusercontent.com/ucscGenomeBrowser/kent/master/src/hg/utils/genePredToBigGenePred/genePredToBigGenePred.c
+outBigGenePred preserves genePred exon/frame index correspondence.
+https://raw.githubusercontent.com/ucscGenomeBrowser/kent/master/src/hg/lib/genePred.c
+genePredAddExonFrames traverses genomic indexes in transcription direction and
+stores consumed coding bases modulo3 at each index. Preserve those sourceFrame
+values; normalized GFF-style phase is (3-sourceFrame)%3. Validate continuity in
+strand-aware transcription order. These URLs were inspected2026-10-22; no claim
+of immutable upstream revision pins or copied implementation oracle is made.
+
+Verification and limits
+Original6 new methods first successor6 PASS110.5317ms. Initial expanded12-file
+run68 PASS2 module-load failures2502.3611ms: D: checkout could not resolve installed
+@noble/hashes in evidence-import/transcript-model tests. Retained tool transcript
+and bounded diagnostic output identify setup failures, not adapter correctness.
+Root authorized exact D: worktree/node_modules junction to existing root modules;
+target existence/destination absence verified, no dependency install/copy/network.
+Expanded13-file successor80 PASS2358.025ms, exit0. Added projected-geometry/source
+phase and explicit adapter-limit controls; final same13 files82 PASS, dot exit0.
+Fresh D: TEMP/TMP restored after each final expanded run; git diff --check passes.
+New actual broker test replaces fetch with bounded synthetic UCSC-shaped replies,
+exercises real catalog/trackData/normalization, and preserves pacing. No live UCSC
+dataset, server listener, genotype, training, fitting or biological claim.
+
+Fixtures include both strands with unequal4/5-base coding exon lengths and
+genomic-indexed minus frames[2,0], producing independently declared CDS ATGGCTTAA
+and protein MA*. Raw unknown fields/source versions, actual display UTR/CDS parts,
+missing/contradictory metadata, noncoding, malformed arrays and unchanged existing
+genePred behavior are checked. Projection clips through existing reference mapping
+without recomputing declared source phase or mutating original model/row.
+No App edit, full suite, build, browser/native UI, performance, universal source
+support or biological validation claim. Boundary-event density remains a separate
+AC12 gap; this adapter does not close all AC12 or DATA01 capability inventory.

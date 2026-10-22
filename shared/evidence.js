@@ -1,4 +1,5 @@
 import {compactEmptyQueryMessage} from './compact-query-presentation.js';
+import {normalizeBigGenePred} from './biggene-pred.js';
 // Versioned source semantics shared by the broker, imports, and both renderers.
 export const EVIDENCE_VERSION = 1;
 const restTypes = new Set('altGraphX barChart bigBarChart bed bigBed bigChain bigGenePred bigLolly bigNarrowPeak bigMethyl bigMaf bigNet bigPsl bigWig chain ctgPos expRatio factorSource genePred gvf interact bigInteract narrowPeak netAlign peptideMapping pgSnp psl rmsk wiggle wig'.split(' '));
@@ -38,7 +39,9 @@ export function normalizeEvidence(row, context, occurrence=0) {
   if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start)return null;
   const strand=['+','-'].includes(row.strand)?row.strand:'.';
   const id=`${context.assembly}:${context.track}:${recordFingerprint(row)}:${occurrence}`;
+  const structuralAnnotation=String(context.format||'').split(/\s+/)[0]==='bigGenePred'?normalizeBigGenePred(row,context):null;
   return {id,start,end,name:row.name2||row.geneName||row.name||context.track,strand,
+    ...(structuralAnnotation?{structuralAnnotation}:{}),
     value:finiteSignal(row.value??row.score),details:row,
     geometry:context.family||'interval',
     anchor:{kind:start===end?'boundary':'interval',assembly:context.assembly,contig:context.chrom,revision:context.sourceVersion||'reference',coordinateDomain:'reference',start0:start,end0:end,strand,sample:context.sample||null},

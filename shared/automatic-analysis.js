@@ -115,6 +115,7 @@ export function compareMotifScans(before,after,state) {
 export {enumerateOrfs,translateCodon} from './local-orfs.js';
 const list=value=>Array.isArray(value)?value:String(value??'').split(',').filter(Boolean).map(Number);
 export function transcriptModel(feature) {
+  if(feature?.structuralAnnotation?.format==='bigGenePred')return feature.structuralAnnotation.model;
   if(feature?.details?.transcriptModel?.schema==='biolens-transcript-model/1')return feature.details.transcriptModel;
   if(feature?.schema==='biolens-transcript-model/1')return feature;
   // Ordinary imported JSON without exon starts cannot be genePred. Avoid

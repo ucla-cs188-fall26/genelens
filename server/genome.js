@@ -327,7 +327,7 @@ export async function trackData(
   });
   const raw = completed.rows;
   const occurrences=new Map(),fetchedAt=completed.fetchedAt,sourceVersion=completed.sourceVersion||'not supplied';
-  const features = raw.map((r,index)=>{const key=recordFingerprint(r),occurrence=occurrences.get(key)||0;occurrences.set(key,occurrence+1);const origin=completed.rowProvenance[index];const feature=normalizeEvidence(r,{assembly:genome,chrom,track,fetchedAt:origin.fetchedAt,family:definition.compatibility.renderer,sourceVersion:origin.sourceVersion,sample:definition.sample,units:definition.units},occurrence);return feature?{...feature,provenance:{...feature.provenance,retrievals:origin.retrievals}}:null;}).filter(Boolean);
+  const features = raw.map((r,index)=>{const key=recordFingerprint(r),occurrence=occurrences.get(key)||0;occurrences.set(key,occurrence+1);const origin=completed.rowProvenance[index];const feature=normalizeEvidence(r,{assembly:genome,chrom,track,format:definition.type,fetchedAt:origin.fetchedAt,family:definition.compatibility.renderer,sourceVersion:origin.sourceVersion,sample:definition.sample,units:definition.units},occurrence);return feature?{...feature,provenance:{...feature.provenance,retrievals:origin.retrievals}}:null;}).filter(Boolean);
   const truncated=completed.truncated;
   return {
     ...definition,
