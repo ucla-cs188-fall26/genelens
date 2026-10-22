@@ -9,6 +9,14 @@ caret API is explicit failure, no guessed row/pixel formula or focus fallback.
 Use ownerDocument/defaultView in production, not unrelated global document.
 Prototype remains standalone and not a substitute for App/device acceptance.
 
+Latest parent-reported ACTUAL App evidence (not this author execution):
+f70541b original4cases4PASS12726.74ms. Trusted deleteWordBackward at50050
+in full100000 value produced observed49950-value/caret0; zeroPOST until
+explicitApply, then exactly1POST each, plus0..50050/minus49950..100000,
+Savedrevision1/no pageerrors in bothlayouts/strands. This is stronger than
+plain textarea feasibility for that exact editing/review path, but does not
+prove idle viewport scrolling, IME/Mac/all-device or strict performance.
+
 New useNativeEditorViewport({owner,inputRef,target,enabled,value,readCurrent,
 reveal?,onResult?}) commits current authority in layout. Requests use private
 AbortController and monotonically retired instance; cleanup/unmount/owner,
