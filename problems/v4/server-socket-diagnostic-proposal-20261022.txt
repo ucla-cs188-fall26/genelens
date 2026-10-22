@@ -23,7 +23,10 @@ post-write sink failure but is NOT persistent authority. Missing final summary i
 incomplete. External owned-log byte/hash/completeness verification must separately
 admit diagnostic evidence; never treat captureComplete alone as acceptance.
 Complete DIAGNOSTIC coverage is not HTTP success, causal proof or acceptance.
-Server-close/process-exit finalize; stop observing afterwards. No new process,
+Server-close finalizes only after actual tracked socket close AND each request's
+request-close/response-close have drained; no timer or server timeout change.
+Process-exit/explicit-stop still finalize immediately as incomplete when tracked
+lifecycles remain. Stop observing afterwards. No new process,
 network request, browser capture or activation is authorized by these files.
 
 Regression-first test-only checkpoint exercises new optional contract via pure

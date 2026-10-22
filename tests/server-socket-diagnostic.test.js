@@ -24,7 +24,7 @@ test('socket and request lifecycles retain monotonic IDs but never request ident
 test('error monitoring is passive and reset/aborted evidence is not success or cause proof',()=>{
  const f=fixture(),socket=connect(f),{req,res}=request(f,socket);const error=Object.assign(Error('SECRET-path /private'),{code:'ECONNRESET'});
  assert.throws(()=>socket.emit('error',error),/SECRET-path/,'Observer cannot swallow otherwise unhandled socket errors');
- req.emit('aborted');res.emit('close');socket.emit('close',true);f.server.emit('close');
+ req.emit('aborted');res.emit('close');req.emit('close');socket.emit('close',true);f.server.emit('close');
  assert.equal(f.lines.at(-1).captureComplete,true,'Complete diagnostic observation can contain a failed request');assert.equal(f.lines.at(-1).accepted,false,'Persistent delivery is externally unconfirmed');assert.ok(f.lines.some(row=>row.event==='socket-error'&&row.code==='ECONNRESET'));assert.ok(f.lines.some(row=>row.event==='request-aborted'));assert.equal(JSON.stringify(f.lines).includes('SECRET-path'),false);
  assert.equal(socket.listenerCount(errorMonitor),0);
 });
@@ -35,8 +35,8 @@ test('overflow incomplete lifecycle and failed sink remain explicitly unconfirme
  const clock=fixture({now:()=>NaN});connect(clock);assert.equal(clock.capture.finish('explicit-stop').accepted,false);
 });
 test('unknown codes and URL classes cannot disclose literal identifiers and bounds cannot increase',()=>{
- const f=fixture(),socket=connect(f),{res}=request(f,socket,'/api/workspaces/PRIVATE-123/unknown/PRIVATE-456?cookie=SECRET');
- socket.on('error',()=>{});socket.emit('error',Object.assign(Error('SECRET message'),{code:'PRIVATE_SECRET_CODE'}));res.emit('close');socket.emit('close',false);f.server.emit('close');
+ const f=fixture(),socket=connect(f),{req,res}=request(f,socket,'/api/workspaces/PRIVATE-123/unknown/PRIVATE-456?cookie=SECRET');
+ socket.on('error',()=>{});socket.emit('error',Object.assign(Error('SECRET message'),{code:'PRIVATE_SECRET_CODE'}));res.emit('close');req.emit('close');socket.emit('close',false);f.server.emit('close');
  assert.equal(f.lines.find(row=>row.event==='request-ingress').routeClass,'other-api');assert.equal(f.lines.find(row=>row.event==='socket-error').code,'OTHER');assert.equal(JSON.stringify(f.lines).includes('PRIVATE'),false);
  assert.throws(()=>fixture({recordLimit:2049}),/only be reduced/);assert.throws(()=>fixture({socketLimit:257}),/only be reduced/);assert.throws(()=>fixture({requestLimit:1025}),/only be reduced/);
  const missing=fixture();request(missing,new EventEmitter());assert.equal(missing.capture.finish('explicit-stop').accepted,false);
@@ -48,4 +48,11 @@ test('final-summary-only sink failure cannot emit accepted evidence before rejec
   assert.equal(result.accepted,false);assert.equal(result.sinkFailed,true);
   assert.equal(delivered.at(-1).accepted,false,'A handed-off summary cannot claim acceptance before its own delivery outcome');
  }
+});
+test('server close waits for both actual request and response close plus socket close',()=>{
+ const f=fixture(),socket=connect(f),{req,res}=request(f,socket);res.emit('close');f.server.emit('close');
+ assert.equal(f.lines.some(row=>row.kind==='summary'),false);assert.equal(f.capture.snapshot().remainingRequests,1);
+ socket.emit('close',false);assert.equal(f.lines.some(row=>row.kind==='summary'),false);
+ req.emit('close');assert.equal(f.lines.at(-1).kind,'summary');assert.equal(f.lines.at(-1).captureComplete,true);assert.equal(f.capture.finish().accepted,true);
+ assert.equal(f.lines.filter(row=>row.event==='request-close').length,1);
 });

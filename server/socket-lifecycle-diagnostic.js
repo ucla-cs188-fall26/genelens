@@ -20,7 +20,7 @@ export function createSocketLifecycleDiagnostic(server,{enabled=false,now=()=>pe
  if(!enabled)return {snapshot:()=>({enabled:false}),finish:()=>({enabled:false})};
  for(const [value,max]of [[recordLimit,2048],[socketLimit,256],[requestLimit,1024]])if(!Number.isSafeInteger(value)||value<1||value>max)throw Error('Diagnostic bounds may only be reduced.');
  const sockets=new WeakMap(),liveSockets=new Set(),liveRequests=new Set(),serverCleanups=[];
- let socketCount=0,requestCount=0,records=0,droppedRecords=0,overflow=false,sinkFailed=false,invalidEmitted=false,done=false,final=null,lastTime=0,start;
+ let socketCount=0,requestCount=0,records=0,droppedRecords=0,overflow=false,sinkFailed=false,invalidEmitted=false,done=false,serverClosed=false,final=null,lastTime=0,start;
  const reasons=new Set();
  try{start=now();}catch{reasons.add('clock-failure');}
  if(typeof start!=='number'||!Number.isFinite(start)){reasons.add('clock-failure');start=0;}
@@ -40,6 +40,7 @@ export function createSocketLifecycleDiagnostic(server,{enabled=false,now=()=>pe
   target.on(event,guarded);cleanups.push(()=>target.off(event,guarded));
  }
  const detach=cleanups=>{for(const cleanup of cleanups.splice(0))try{cleanup();}catch{invalid('cleanup-failure');}};
+ const finishWhenDrained=()=>{if(serverClosed&&!done&&!liveSockets.size&&!liveRequests.size)finish('server-close');};
  function connection(socket){
   if(sockets.has(socket))return sockets.get(socket);
   if(socketCount>=socketLimit){overflow=true;invalid('socket-cap');return null;}
@@ -47,23 +48,24 @@ export function createSocketLifecycleDiagnostic(server,{enabled=false,now=()=>pe
   record('socket-open',{socketId:entry.id});
   listen(socket,'end',()=>record('socket-end',{socketId:entry.id}),entry.cleanups);
   listen(socket,errorMonitor,error=>record('socket-error',{socketId:entry.id,code:codeOf(error)}),entry.cleanups);
-  listen(socket,'close',hadError=>{record('socket-close',{socketId:entry.id,hadError:hadError===true});liveSockets.delete(entry);detach(entry.cleanups);},entry.cleanups);
+  listen(socket,'close',hadError=>{record('socket-close',{socketId:entry.id,hadError:hadError===true});liveSockets.delete(entry);detach(entry.cleanups);finishWhenDrained();},entry.cleanups);
   return entry;
  }
  function request(req,res){
   const socket=sockets.get(req.socket);
   if(!socket){invalid('unobserved-connection');return;}
   if(requestCount>=requestLimit){overflow=true;invalid('request-cap');return;}
-  const entry={id:++requestCount,cleanups:[],finished:false};liveRequests.add(entry);
+  const entry={id:++requestCount,cleanups:[],finished:false,requestClosed:false,responseClosed:false};liveRequests.add(entry);
   const ids={socketId:socket.id,requestId:entry.id};
+  const retire=()=>{if(entry.requestClosed&&entry.responseClosed){liveRequests.delete(entry);detach(entry.cleanups);finishWhenDrained();}};
   record('request-ingress',{...ids,method:methods.has(req.method)?req.method:'OTHER',routeClass:routeClass(req.url)});
   listen(req,'aborted',()=>record('request-aborted',ids),entry.cleanups);
-  listen(req,'close',()=>record('request-close',{...ids,complete:req.complete===true}),entry.cleanups);
+  listen(req,'close',()=>{entry.requestClosed=true;record('request-close',{...ids,complete:req.complete===true});retire();},entry.cleanups);
   listen(req,errorMonitor,error=>record('request-error',{...ids,code:codeOf(error)}),entry.cleanups);
   const status=()=>Number.isInteger(res.statusCode)&&res.statusCode>=100&&res.statusCode<=599?res.statusCode:null;
   listen(res,'finish',()=>{entry.finished=true;record('response-finish',{...ids,status:status()});},entry.cleanups);
   listen(res,errorMonitor,error=>record('response-error',{...ids,code:codeOf(error)}),entry.cleanups);
-  listen(res,'close',()=>{record('response-close',{...ids,status:status(),finished:entry.finished,writableFinished:res.writableFinished===true});liveRequests.delete(entry);detach(entry.cleanups);},entry.cleanups);
+  listen(res,'close',()=>{entry.responseClosed=true;record('response-close',{...ids,status:status(),finished:entry.finished,writableFinished:res.writableFinished===true});retire();},entry.cleanups);
  }
  function snapshot(){return {...common,enabled:true,accepted:done&&final?.accepted===true,records,droppedRecords,overflow,sinkFailed,reasons:[...reasons],socketsObserved:socketCount,requestsObserved:requestCount,remainingSockets:liveSockets.size,remainingRequests:liveRequests.size};}
  function finish(reason='explicit-stop'){
@@ -91,7 +93,7 @@ export function createSocketLifecycleDiagnostic(server,{enabled=false,now=()=>pe
  const onRequest=(req,res)=>{try{request(req,res);}catch{invalid('observer-failure');}};
  server.prependListener('connection',onConnection);server.prependListener('request',onRequest);
  serverCleanups.push(()=>server.off('connection',onConnection),()=>server.off('request',onRequest));
- listen(server,'close',()=>finish('server-close'),serverCleanups);
+ listen(server,'close',()=>{serverClosed=true;finishWhenDrained();},serverCleanups);
  listen(server,errorMonitor,error=>record('server-error',{code:codeOf(error)}),serverCleanups);
  return {snapshot,finish};
 }
