@@ -1,0 +1,33 @@
+Working transcript / AF3 original browser verification --22October2026 PDT
+
+Runtime5c66172cdcf18a20cbb40e7f06adb5d02a36f3cc, capture
+working-af3-recovery4-5c66172-v1, profileworking-af3-recovery4-v1.
+Planecd94d4754e2cb5ba30ee6ede0a1b8ea7f846c6bcd989fa1f81370ae90450b1c.
+Actualfull721/185/whole2files4cases/sources2975/assets17. Root+peer actual
+metadata reviewed/preflightEXIT0; all3explicitWAIT-ONLY/rootquiet throughout.
+OriginalGO5604 TERMINAL1:2PASS2FAIL43219.872ms/retry,skip,flaky0.
+Ports0/environmentrestored. ReportSHA:
+b56654bd0ac656e271cfa677893c75a567c855f4ae2b86446bd13db100b24db1.
+Originalgo.log audits/working-af3-go-f5e67b7465504bc0abe8457467dc2aec/.
+FinalauditorEXIT1: integrityPASS2975sources/17assets/identities andsingle
+attempts/alltraceCRCs/cleanuprecordedtrue; functional/launcherFALSE.
+Accountedread125649627bytes. Finalaudit audits/
+working-af3-final-772d4266e8954e2d9de34b7ad0b7f242/audit.json.
+All audit paths under D:/BioLens-Verification-Archive/.
+
+PASS both working-transcript layouts: native exact609base target/explicitbulk
+review/actual singleedit, actualproducer203mappings201changes/bothstrands,
+keyboardindependentNextPrevious/exactterminalsourcecoordinates/fullstateand
+eventimmutability duringinspection. Priorfailedfixturecapturesremain retained.
+This is syntheticDNA/annotation realUI+producer, not biological/human/performance
+or full721case acceptance.
+
+BothAF3 cases FAIL onlyfinaleventinventory equality: deliberate Close tool panel
+and AlphaFold reopen append exactly view{panel:explore},view{panel:alphafold}.
+App source deliberately emits these navigationevents. Allpriorstatus/4config
+GET/export/nativekeyboardRetry/ready/missing/consent andfinalstateequality pass.
+Subsequent POSTlist/errors assertions andsuccessattachment are UNREACHED;
+do not infer their pass. Root+independentpeer confirmed actualreport/source.
+Approved TESTONLY successor must assert exactoldprefix+exacttwonavigationevents,
+rejectallotheredits/scientificdispatch, preservetransportoracle after actual
+POST/socket verification. No production retry defect proved by these failures.
