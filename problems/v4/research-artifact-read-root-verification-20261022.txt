@@ -54,3 +54,17 @@ Focused three files:24PASS0FAIL425.0116ms, exit0, fresh D TEMP/TMP restored.
 Evidence audits/research-harness-focused-2dc58b352342483594ed2b6ed5942cfe/test.log.
 Full successor suite/build and native both-layout acceptance remain pending.
 No old ff4b browser plan is certification of this later Research source.
+
+Successor exact rootd56b889a609216a9e76eda6190f3ed34ac3d8ef2 before/after:
+Original full node --test tests/*.test.js:2825PASS0FAIL64146.5483ms,
+original exit0/result passedtrue/environmentRestoredtrue. Both classifier and
+server socket diagnostic variables unset for normal run, restored afterward;
+explicit root .venv Python, fresh D TEMP/TMP restored. No filtering/retries.
+Evidence audits/research-successor-units-9d54f4a3173f41fdbe97182239818986/.
+SameHEAD npm run build exit0/18.36s, fresh D TEMP/TMP restored.
+Evidence audits/research-successor-build-f5460cbae6c64263acbf121b7a8e0429/build.log.
+Assets index-Z_GeuukO.js / GenomeScene-C91BvmBD.js /
+import-worker-CXw7Ua1J.js. Independent reviewer approved both minimal fixture
+repairs; no scientific permission/disclosure/export assertions weakened.
+Full successor units/build are now verified; native both-layout Research
+workflow, current full browser suite and original acceptance gates remain OPEN.

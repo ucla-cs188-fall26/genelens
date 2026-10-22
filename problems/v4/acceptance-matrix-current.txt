@@ -62,8 +62,15 @@ AF3Studio FAIL workspace GET ECONNRESET before baseline/export/retry; no server
 or product cause proven, no recovery claim from this attempt. IntegrityPASS
 3009sources17assets/singleattempts/traceCRCs/cleanup; overallfunctionalFALSE.
 See canonical-detail-and-factored-timeline-root-20261022.txt. No full725pass.
-Latest exact committed closure ff4b080:2817PASS62562.6915ms,
-sameHEAD buildEXIT0/17.30s; earlier024d2b2 units2817PASS63718.2487ms retained.
+Latest exact committed closure d56b889:2825PASS64146.5483ms,
+sameHEAD buildEXIT0/18.36s. Research catalog owned reads/local retry/explicit
+empty states and completed-run latency separation integrated;8focused recovery
+cases PASS, not native both-layout/scientific execution acceptance.
+See research-artifact-read-root-verification-20261022.txt. Initial integrated
+2820PASS5FAIL preserved: four reviewed source pins and one mutation-fixture
+auxiliary-read isolation corrected without changing permission assertions.
+Earlier ff4b080:2817PASS62562.6915ms/buildEXIT0/17.30s and
+024d2b2 units2817PASS63718.2487ms retained.
 Ordinary OFF preparation actual725/187/whole6/source3061/assets17 and independent
 preflightPASS; separately typed metadata plan prepared capacitynull/GOHOLD.
 No browser/server/typed attempt was launched; not a recovery/latency pass.
@@ -84,7 +91,8 @@ Earlier ba16cf3 full units2797PASS62282.0919ms/buildEXIT0/16.85s remain retained
 Optional passive socket observer is OFF by default;
 real HTTP/default-off/abort lifecycle checks passed within their scoped tests.
 See socket-real-http-root-baselines-20261022.txt. Subsequent changes are
-diagnostic tooling/docs/tests, not a full current browser acceptance result.
+diagnostic tooling/docs/tests and separately recorded product repairs, not a
+full current browser acceptance result.
 Canvas baseline760e7c and explicit re-registration ddf27 failures remain retained;
 old-created f0895PASS1FAIL then captured-incarnation successor8f5d6PASS establish
 the scoped correction. Earlier import failures are setup failures, not lifecycle
