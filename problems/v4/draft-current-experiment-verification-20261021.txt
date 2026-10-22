@@ -1,0 +1,45 @@
+Current draft canonicalization experiment -- isolated, not promoted
+21 October2026 PDT
+
+Successor9ecb40b from corrected normal477072c, isolated worktree
+problems/v4/draft-canonical-current. Only eb7797b two-file semantic delta applied:
+sync draft JSON replacer uses legacy default-locale localeCompare; count proof
+adapted honestly. Scientific canonicalInput, async encoder, decoder/hash/schema,
+durability and newly integrated owned classifier cleanup remain unchanged.
+Root verified complete diff against477072c and clean application/test/config
+closure against9ecb40b after runtime verification. Prior negative cold Node
+evidence and eb failed full suite remain retained; no speedup claim.
+
+Root actual57focusedPASS634.4271ms, exit0: eight compatibility/draft files plus
+classifier-owned-cleanup and python-shutdown. Fresh D TEMP/TMP finally restored.
+D:/BioLens-Verification-Archive/audits/draft-current-compat-0769536d4e5a4236ad46d1bc9b3b775e/test.log
+
+Root full actual2635PASS0FAIL53523.1837ms, no skip/cancel/todo, terminal15138
+exit0. Exact complete unit command via explicit interpreter launcher, root
+.venv/Scripts/python.exe selected; result.json environmentRestored:true.
+D:/BioLens-Verification-Archive/audits/draft-current-full-24987c1a1fc24c6294f7a1e118c8d9b2/test.log
+Same directory build.log: actual default Vite build exit0,11.52s.
+Assets index-BhP2OStJ.js, GenomeScene-CLG7gmau.js, import-worker-CXw7Ua1J.js.
+Build used restored fresh D caller temp. No profile build or collector added.
+
+Actual Playwright list discovery terminal23253 exit0/source closure0:
+701cases/176files; listing is NOT browser execution.
+D:/BioLens-Verification-Archive/audits/draft-current-discovery-b8899982ddcb42c58f0d17afa64fd5e7/
+Original PowerShell UTF16 full-discovery.json retained SHA256
+26eb1a0506ba138d168d5036dd6d37ea965b0523b0294fa6eddbe2c53c569ac7.
+Mechanical encoding-only full-discovery-utf8.json for existing publisher:
+7c796dd6621ca75b25d76074d3c1f6b2ac01f60ace5e18dc7fe4d75f6f57a8dc.
+No discovery rerun, cases or source rows changed by conversion.
+
+No browser functional or measured diagnostic run on successor yet. Existing
+dual-build profile smoke is implicitly Studio and requires real profile marker;
+using default bytes as profile would be invalid. Separate minimal default-only
+both-layout smoke extension is being authored under existing owned supervisor.
+It must disclose synthetic API scope, not replace real-server compact recovery,
+peer-ACK, quota/corrupt recovery or native viewport/latency cases.
+
+Only after source/pure/functional review may one original40 PHASE-only successor
+diagnostic be considered, with original fixed1000 collector/full validator and
+explicit holds/readiness. Retain baseline267 global render-overflow rejection;
+do not rerun unchanged baseline or relabel pair-only exploratory facts as full
+phase/quiet acceptance. No ship, lag-resolution, scientific or full V4 claim.
