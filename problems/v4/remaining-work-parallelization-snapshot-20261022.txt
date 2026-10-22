@@ -1,0 +1,131 @@
+BioLens V4 remaining-work and parallelization snapshot -- 22 October 2026
+
+Scope and authority
+
+This is a dated review snapshot, not a replacement acceptance matrix, a new
+product specification or release approval. All original V4 AUT01-27, LAY01-10,
+44 acceptance criteria, invariants, numerical targets, inherited V2/V3 scope
+and V4.1-V4.9 clarifications remain binding. Historical files remain unchanged.
+Source review is not runtime proof; scoped native passes cannot be aggregated
+across versions into a full-suite or scientific acceptance claim.
+
+Current verified baseline
+
+Exact application checkpoint1171b1f8e28db568c1b3dc1d235992344b4ddc81:
+normal node --test tests/*.test.js, explicit root Python and classifier
+diagnostic disabled:2723PASS/0FAIL/0cancelled/0skipped/0todo,62243.5337ms.
+Normal default build EXIT0,17.00s; no overlapping verification runtime.
+Assets index-Db6mYSW2.js, GenomeScene-DLwICh9D.js, import-worker-CXw7Ua1J.js.
+Authoritative receipt: integrated-unit-build-root-verification-20261022.txt.
+This supersedes the earlier non-green normal unit status, not its chronology.
+
+Separately recorded original23770-marker full VCF case, same checkpoint,
+trusted diagnostic ENV1, explicit root Python/fresh D temp:1PASS9636.3688ms.
+Original parse/archive/materialization/classification assertions and30s
+inference plus5s cleanup deadlines were unchanged. No timeout stage surfaced
+because the diagnostic case succeeded. Earlier timeout cause remains unknown;
+this diagnostic pass is not a timeout fix, normal-suite substitute, classifier
+scientific validation, or performance acceptance.
+Receipt: audits/classifier-full-vcf-diagnostic-d82381b6d65248788ff5467892e9ba92/test.log
+under D:/BioLens-Verification-Archive/.
+
+Recent independent native scopes -- not full713 acceptance
+
+Readable annotation/exon8 on exacte1880ef:8PASS92706.060ms, single attempts,
+no retries/skips/flaky/errors; independently audited2906sources/17assets,
+identities, all trace CRCs, launcher/functional/cleanup PASS. Both layouts
+reached actual short-viewport external annotation fallback, original record
+identities, native nested-list scroll, and normalized SIMULATED source plus
+ordinary/Ctrl exon inspection/pose assertions. Receipt:
+audits/readable8-e188-final-audit-e8cbe778630a404f8f38d142601e7b6e/audit.json.
+
+Live structure residue inventory2 on exact0fb54b7:2PASS17243.034ms, audited
+2917sources/17assets and single attempts/trace CRCs/cleanup. Both actual UI
+lists page100+29; original atom101 chain/model/altloc and full129 exports stay
+intact. Mock HTTP/synthetic polymer plus real application/worker: not live
+AlphaFold/provider fidelity. See structure-residue-inventory-root-verification-20261022.txt.
+
+Feature inventory/Follow whole-file6 on originalGO93533:6PASS49.1s;
+real server/socket collaborator-driven101-to-one viewport shrink, page clamp,
+ordinary inspection pausing Follow, exact canonical selection and no automatic
+frame assertions. Root reported ports0/environment restored; retain exact
+capture/final audit as separate authority, not an inference from unit tests.
+See feature-list-page-root-verification-20261022.txt and
+feature-inventory-profile-root-verification-20261022.txt for source/focused scope.
+
+Transcript context native remains OPEN. Retained baseline and successor
+failures are not erased by the normal unit pass. Latest source includes a
+passive bounded event observer; its delivery evidence is pending. A selection
+POST during Ctrl+Enter does not by itself prove that Ctrl reached the React
+handler or that earlier End committed a selection. Do not change scientific
+ownership/selection policy or weaken the exact613/24 frame oracle on that
+unproven premise. UI author owns this investigation.
+
+Highest-impact open gates and next admissible work
+
+1. Full current713/181 browser census remains storage-held, not green.
+   Need sufficient retained trace/evidence capacity, current exact source and
+   asset closure, original settings/selection/plan hashes, preflight and owned
+   cleanup before one authorized full run. Old full695 failures and all later
+   selected passes remain separately recorded. No reduced census certification.
+
+2. Strict original native first-input <50ms gate remains FAILED.
+   Current unit/build and scoped native success do not change it. Preserve
+   original40 observations, first samples, deadlines, rich workload, conservative
+   bounds and retained failed captures. No unchanged reroll/prewarm/sample drop.
+   Safe parallel task: source/pin review of existing offline attribution only.
+   Retained-first-input plan dc8425f and addendum72abf4 distinguish actual
+   WASM backend entry in Studio retain ancestry from startup self-test, without
+   claiming successful completion, exclusive cost or latency causation. Immersive
+   unsampled backend remains unresolved. Rejected phase captures with global
+   dropped records cannot supply valid aggregate phase attribution.
+
+3. Ancestry percentages/scientific validation remain OPEN.
+   Preserve original23770 markers, source-qualified cohort identities, frozen
+   TRAIN/CAL/TEST independence and >=3 held-out TEST donors. Original10/9/1
+   split fails that gate. Native-CAL adapter and lossless HGDP literal-prefix
+   parser are bounded synthetic/source contracts, not fitted or approved models.
+   UCSC chain rights HOLD persists; no acquisition/conversion authorization.
+   Safe parallel task: independently review retained producer/schema contracts
+   for exact pins, coordinate domain and missing-versus-literal evidence; do not
+   run science, acquire data, invent reference calls, borrow donors or relax gates.
+
+4. Live full AF3 submission/poll/export integration and external provider
+   validation remain OPEN under actual credentials/authority and provider
+   availability. Mocked DB/inventory tests are not live submission proof.
+
+5. Physical accessibility/device coverage and human skill-level/intuitiveness
+   pilot remain OPEN. Native keyboard tests/source review are useful scoped
+   evidence, not physical assistive-technology or human validation.
+
+Disjoint work allocation and dependencies
+
+UI workflow author: transcript native modifier-delivery evidence, exact same
+gesture/oracle, then only an evidence-justified bounded correction. Own related
+transcript UI/native files; independent reviewer checks identity/ownership and
+no automatic framing from ordinary selection.
+
+Performance reviewer: existing pinned first-input source/compiled call-chain
+and attribution-method review only. No production optimization until a concrete
+causal boundary is supported; no new capture without root serialization and
+explicit quiet ACKs. Keep performance tools/receipts disjoint from UI changes.
+
+Scientific contract reviewer: dataset-free source/input-contract audit only,
+preserving rights/cohort/model gates. Classifier diagnostic capability is now
+implemented/tested; no new timer change or repeated successful inference is
+justified as remaining implementation work without a new finding.
+
+Verification coordinator/root: exact-source build, profile/admission audit,
+storage readiness and owned runtime scheduling. Stop all reviewer source work
+for requested quiet holds. No agent independently starts tests, browsers,
+parsers, training, downloads or performance captures.
+
+Documentation reviewer: reconcile current compact matrix's stale latest-register
+entries (feature native still described as authored, transcript source status,
+normal unit baseline) against named receipts, preserving historical chronology.
+This is a clarity update, not a new requirement/version or acceptance promotion.
+
+No additional production defect is asserted by this snapshot. New tiny UI
+changes are not a substitute for the larger open gates. A new specification is
+appropriate only for a concrete uncovered user-facing requirement, not green
+status, profiling instrumentation or periodic version-number churn.
