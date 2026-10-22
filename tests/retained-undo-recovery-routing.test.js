@@ -49,3 +49,12 @@ test('dependency rejection retains reservation and never reports all work saved'
  const result=await journal.replay({...f.options(),dispatchers:f.dispatchers,send:async()=>{throw Object.assign(Error('original target conflict'),{status:409});}});
  assert.equal(result.status,'conflict');assert.equal(journal.list(identity).length,2);assert.deepEqual(f.calls,[]);
 }));
+
+test('direct dispatch is denied for intents and independent input while exact targets remain eligible',()=>fixture(async()=>{
+ journal.enqueue(undo());journal.enqueue(edit('later','other-group'));
+ assert.equal(journal.admitDirectRequest(undo()).status,'waiting-intent');
+ assert.equal(journal.admitDirectRequest(edit('later','other-group')).status,'waiting-intent');
+ assert.equal(journal.admitDirectRequest(edit()).status,'ready');
+ assert.equal(journal.admitDirectRequest(edit('target-B','wrong-group')).status,'waiting-intent');
+ assert.equal(journal.list(identity).length,2,'admission never discards retained input');
+}));
