@@ -9,6 +9,7 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {locationPreview,locationPreviewIssue} from '../shared/location-preview.js';
+import {workspaceLocationContext} from '../shared/workspace-location-context.js';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
 const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),ast=parse(app,{sourceType:'module',plugins:['jsx']}),effects=[],submits=[],elements=[],declarations=new Map(),names=['search','matches','searching','suggestionIndex','searchComposing','searchOutcome','searchEpoch','searchComposition'];
@@ -24,13 +25,13 @@ for(const name of names)assert.ok(declarations.has(name),'actual App declares '+
 const slice=node=>app.slice(node.start,node.end),content=x=>typeof x==='string'||typeof x==='number'?String(x):Array.isArray(x)?x.map(content).join(''):content(x?.children||[]);
 async function fixture(run){
  const key='__searchEmptyFixture',previous=globalThis[key],priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT,host=createMountedNativeHost(),reads=[],errors=[],navigations=[],timers=new Map();let tick=0,root;
- const env={React,locationPreview,locationPreviewIssue,create:host.create,api:path=>new Promise((resolve,reject)=>reads.push({path,resolve,reject})),fail:error=>errors.push(error),navigate:value=>navigations.push(value),setTimeout:fn=>{const id=++tick;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)};globalThis[key]=env;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const env={React,locationPreview,locationPreviewIssue,workspaceLocationContext,create:host.create,api:path=>new Promise((resolve,reject)=>reads.push({path,resolve,reject})),fail:error=>errors.push(error),navigate:value=>navigations.push(value),setTimeout:fn=>{const id=++tick;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id)};globalThis[key]=env;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  try{
   const url=new URL('../src/GenomeSearch.jsx',import.meta.url);let source=await readFile(url,'utf8');source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>path==='lucide-react'?'const Search=()=>null,Loader2=()=>null;':`import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`);
   source=source.replace('export default function GenomeSearch','function GenomeSearch');
-  source+=`\nconst {locationPreview,locationPreviewIssue,create,api,fail,navigate,setTimeout,clearTimeout}=globalThis.${key};const {useState,useRef,useEffect}=React;
+  source+=`\nconst {locationPreview,locationPreviewIssue,workspaceLocationContext,create,api,fail,navigate,setTimeout,clearTimeout}=globalThis.${key};const {useState,useRef,useEffect}=React;
  export function Mounted({assembly='SIMULATED',metadata=null}){
- const state={genome:assembly},chromosomes=React.useMemo(()=>metadata||[{name:'chr1',size:1000}],[metadata]),chromosomeAssembly=assembly;
+ const state={genome:assembly,chrom:'chr1',browsingReference:true},shownView={center:50,span:100},activeStrand='+',sceneLevel='sequence',historyIndex=null,chromosomes=React.useMemo(()=>metadata||[{name:'chr1',size:1000}],[metadata]),chromosomeAssembly=assembly;
  ${names.map(name=>'const '+slice(declarations.get(name))+';').join('\n')}
  const decode=value=>String(value??'');
  ${slice(effects[0])}\n${slice(submits[0])}

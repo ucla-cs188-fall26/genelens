@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
+import {mountedChrome} from './helpers/mounted-workspace-chrome.js';
 
 const require=createRequire(import.meta.url);
 async function production(name){
@@ -16,7 +17,7 @@ async function production(name){
  const {code}=await transform(source,{loader:'jsx',format:'esm'});
  return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 }
-const Menu=await production('WorkspaceMenubar'),Search=await production('GenomeSearch'),Layouts=await production('WorkspaceLayoutSwitch'),Actions=await production('WorkspaceHeaderActions');
+const Menu=await production('WorkspaceMenubar'),Layouts=await production('WorkspaceLayoutSwitch'),Actions=await production('WorkspaceHeaderActions');
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
 
@@ -42,16 +43,17 @@ test('production menubar retains every menu/action, tool/peer identity and busy 
  const replay=Menu({...props,replaying:true,busy:''});assert.match(nodes(replay).find(n=>n.type==='button'&&text(n).startsWith('Export DNA FASTA')).props.title,/historical snapshot/);
 });
 
-test('production controlled search retains native combobox/results, source disclosure and callback ownership',()=>{
+test('production controlled search retains native combobox/results, source disclosure and callback ownership',async()=>{
  const result={name:'Gene',chrom:'chr11',start:4,end:9,description:'Evidence',source:'UCSC',track:'refSeq'},calls=[],submit=()=>{},key=()=>{},start=()=>{},end=()=>{},blur=()=>{},change=()=>{};
  const props={value:'Gene',matches:[result],suggestionIndex:0,searching:false,onSubmit:submit,onKeyDown:key,onCompositionStart:start,onCompositionEnd:end,onBlur:blur,onChange:change,onNavigate:value=>calls.push(value),decode:value=>String(value||'')};
- const tree=Search(props),all=nodes(tree),input=all.find(n=>n.type==='input');
+ await mountedChrome('GenomeSearch',props,({all,env})=>{const tree=all.find(n=>n.type==='form'),input=all.find(n=>n.type==='input');
  assert.equal(tree.type,'form');assert.equal(tree.props.className,'search-form');assert.equal(tree.props.onSubmit,submit);
  assert.equal(input.props.value,'Gene');assert.equal(input.props.role,'combobox');assert.equal(input.props['aria-controls'],'genome-suggestions');assert.equal(input.props['aria-activedescendant'],'genome-suggestion-0');assert.equal(input.props['aria-expanded'],true);
  for(const [name,fn] of [['onKeyDown',key],['onCompositionStart',start],['onCompositionEnd',end],['onBlur',blur],['onChange',change]])assert.equal(input.props[name],fn);
- const option=all.find(n=>n.props?.role==='option');assert.equal(option.key,'0');assert.equal(option.props.type,'button');assert.equal(option.props.id,input.props['aria-activedescendant']);assert.equal(option.props['aria-selected'],true);option.props.onClick();assert.deepEqual(calls,[result]);
+ const option=all.find(n=>n.props?.role==='option'),actualList=env.output.props.children.flat(Infinity).find(node=>node?.props?.role==='listbox');assert.equal(actualList.props.children[0].key,'0');assert.equal(option.props.type,'button');assert.equal(option.props.id,input.props['aria-activedescendant']);assert.equal(option.props['aria-selected'],true);option.props.onClick();assert.deepEqual(calls,[result]);
  assert.ok(text(option).includes('Source: UCSC · refSeq'));assert.equal(all.find(n=>n.props?.role==='listbox').props.id,input.props['aria-controls']);
- const empty=nodes(Search({...props,matches:[],suggestionIndex:-1,searching:true}));assert.ok(!empty.some(n=>n.props?.role==='listbox'));assert.equal(empty.find(n=>n.type==='input').props['aria-activedescendant'],undefined);assert.equal(empty.find(n=>n.props?.['aria-label']==='Search').props.disabled,true);
+ });
+ await mountedChrome('GenomeSearch',{...props,matches:[],suggestionIndex:-1,searching:true},({all:empty})=>{assert.ok(!empty.some(n=>n.props?.role==='listbox'));assert.equal(empty.find(n=>n.type==='input').props['aria-activedescendant'],undefined);assert.equal(empty.find(n=>n.props?.['aria-label']==='Search').props.disabled,true);});
 });
 
 test('production layout switch and account actions preserve selection, focus prevention and peer caps',()=>{

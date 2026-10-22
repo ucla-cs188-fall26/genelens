@@ -24,3 +24,33 @@ is sufficient authority; no specification version increment is warranted.
 New baseline test targets actual mounted GenomeSearch native output/handlers and
 actual App JSX bindings. Existing complete search effect/manual-submit fixtures
 remain separate controls; no claim of full App/native rendering.
+
+Frozen baseline172ebcb: 1 PASS / 6 FAIL, 358.9387 ms, skip/cancel0. Existing
+handler/selected-record identity passed; five missing descriptions and missing
+actual App location binding were intended failures. Product76a2a1c is separate.
+
+Source refinement follows root review: atlas has no selected-chromosome interval
+or global strand claim. Replay is explicit. Bounds are actual working start/
+sequence length or verified matching-assembly chromosome metadata, never partial
+reference-read length. Fractional view bounds round outward in zero-based
+half-open coordinates, then display one-based inclusive. Unknown extents are
+explicit; disjoint known bounds and invalid view do not invent an interval.
+
+React useId provides per-instance stable description identity. The original
+baseline's fixed-ID expectation is replaced with the same accessible relationship
+assertion against the actual generated ID; uniqueness and rerender stability are
+now tested, without a camera-motion live region. This adds a hook, so the legacy
+direct-call search fixture is mounted under actual React. All its original
+combobox/source/callback/suggestion-key assertions remain. The actual App-search
+effect/submit fixture imports the real presentation helper and supplies declared
+controlled camera/domain props required by the new actual JSX; it retains all
+query/assembly/epoch/IME/coordinate-invalid/no-navigation assertions unchanged.
+
+Focused six-file command:
+node --test tests/combined-location-search-mounted.test.js tests/workspace-location-context.test.js tests/genome-search-empty-feedback-mounted.test.js tests/workspace-topbar-boundaries.test.js tests/workspace-statusbar-boundary.test.js tests/workspace-viewport-chrome-boundaries.test.js
+43 PASS / 0 FAIL, 949.6838 ms, skip/cancel0, exit0.
+
+No App/source pins refreshed. Native ellipsis/readability/keyboard/modal-return,
+small screens and geometry/chrome budget remain required. This does not complete
+the three-primary-control resting shell or full 26-family parity. No new spec
+version is warranted by implementation of this existing IMM02 requirement.

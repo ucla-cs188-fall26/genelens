@@ -39,8 +39,8 @@ export async function mountedChrome(name,props,run){
  try{
   const Component=(await import(await compile(new URL('../../src/'+name+'.jsx',import.meta.url)))).default,{SettingsDestinationProvider}=await import(await compile(new URL('../../src/settings-destination-context.js',import.meta.url))),canvas={width:20,height:20};root=createRoot(canvas);
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
-  await act(async()=>root.render(React.createElement(SettingsDestinationProvider,{owner:{},panel:'scene-controls',open:true},React.createElement(Component,props))));
-  return await run({all:host.snapshot().children,env});
+  const owner={},render=async changes=>{props={...props,...changes};await act(async()=>root.render(React.createElement(SettingsDestinationProvider,{owner,panel:'scene-controls',open:true},React.createElement(Component,props))));return host.snapshot().children;};
+  await render({});return await run({all:host.snapshot().children,env,render});
  }finally{if(root)await act(async()=>root.unmount());delete globalThis[key];if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
 export function chromeText(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(chromeText).join('');}
