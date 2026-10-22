@@ -8,7 +8,7 @@ COUNTS={'v4-af3-declaration-recovery.spec.js':2,'v4-atlas-gene-recovery.spec.js'
 SETTINGS={'ack':'original default','renderer':'SwiftShader','diagnostics':'all8OFF','retries':0,'trace':'on','port':3114,'viewport':[1440,1000],'deadlines':'original unchanged'}
 PREFIX='[biolens-socket-lifecycle]'
 SOCKET_SCHEMA='biolens-server-socket-lifecycle/1'
-REQUIRED_TOOLS={'problems/v4/'+name for name in ('audit-focused-ui34.py','socket-diagnostic-contract.py','socket-diagnostic-capture.py','socket-diagnostic-driver.js','socket-diagnostic-driver-flow.js','socket-diagnostic-playwright.config.js','native-phase-windows-job.py','private-socket-server-bootstrap.js','private-socket-stop-protocol.js','private-socket-fixture-retention.js')}
+REQUIRED_TOOLS={'problems/v4/'+name for name in ('audit-focused-ui34.py','socket-diagnostic-contract.py','socket-diagnostic-capture.py','socket-diagnostic-driver.js','socket-diagnostic-driver-flow.js','socket-diagnostic-owned-child.js','socket-diagnostic-playwright.config.js','native-phase-windows-job.py','private-socket-server-bootstrap.js','private-socket-stop-protocol.js','private-socket-fixture-retention.js')}
 def require(value,label):
     if not value:raise ValueError(label)
 def sha(value):return hashlib.sha256(value).hexdigest()

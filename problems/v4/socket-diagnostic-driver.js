@@ -5,18 +5,11 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import path from 'node:path';
 import http from 'node:http';
 import {runDiagnosticFlow} from './socket-diagnostic-driver-flow.js';
+import {ownedChild as owned} from './socket-diagnostic-owned-child.js';
 import {retainedFixture} from './private-socket-fixture-retention.js';
 import {STOP_SCHEMA} from './private-socket-stop-protocol.js';
 const hash=raw=>createHash('sha256').update(raw).digest('hex');
 async function bounded(promise,ms,label){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error(label)),ms))]);}finally{clearTimeout(timer);}}
-function owned(child,label,caps){
- const chunks={stdout:[],stderr:[]},size={stdout:0,stderr:0};let failure=null,exit=null,eof=false;
- const invalidate=reason=>{if(!failure){failure=Error(reason);child.kill('SIGKILL');}};
- for(const name of ['stdout','stderr'])child[name].on('data',raw=>{if(failure)return;size[name]+=raw.length;if(size[name]>caps[name]){invalidate(label+' logcap');return;}chunks[name].push(raw);});
- const exited=new Promise(resolve=>child.once('exit',(code,signal)=>{exit={code,signal};resolve(exit);})),closed=new Promise(resolve=>child.once('close',()=>{eof=true;resolve();}));
- const failed=new Promise((_,reject)=>child.once('error',()=>{failure=Error(label+' process error');reject(failure);}));failed.catch(()=>{});
- return {child,exited:Promise.race([exited,failed]),closed,failed,invalidate,get exit(){return exit;},get eof(){return eof;},get failure(){return failure;},bytes:name=>Buffer.concat(chunks[name])};
-}
 async function main(){
  if(process.argv.length!==4)throw Error('Typed request path and exactSHA required');
  const [requestPath,expected]=process.argv.slice(2),raw=await readFile(requestPath);if(!/^[a-f0-9]{64}$/.test(expected)||hash(raw)!==expected)throw Error('Typed request hash changed');

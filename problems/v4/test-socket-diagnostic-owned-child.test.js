@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
+import {ownedChild} from './socket-diagnostic-owned-child.js';
+function fixture(){const child=new EventEmitter();child.stdout=new EventEmitter();child.stderr=new EventEmitter();child.kills=[];child.kill=signal=>child.kills.push(signal);return {child,owner:ownedChild(child,'fake',{stdout:4,stderr:4})};}
+test('cap retains bounded prefix and kills owned child only once despite later flood',()=>{const {child,owner}=fixture();child.stdout.emit('data',Buffer.from('abc'));child.stdout.emit('data',Buffer.from('de'));for(let i=0;i<10000;i++)child.stderr.emit('data',Buffer.from('more'));assert.deepEqual(child.kills,['SIGKILL']);assert.equal(owner.bytes('stdout').toString(),'abc');assert.equal(owner.bytes('stderr').length,0);assert.ok(owner.failure);assert.equal(owner.exit,null);assert.equal(owner.eof,false);});
+test('actual exit and pipeEOF are independently observed not inferred',async()=>{const {child,owner}=fixture();child.emit('exit',0,null);assert.deepEqual(await owner.exited,{code:0,signal:null});assert.equal(owner.eof,false);child.emit('close');await owner.closed;assert.equal(owner.eof,true);});
+test('spawn error rejects await without fabricating exit or leaking original error',async()=>{const {child,owner}=fixture();child.emit('error',Error('PRIVATE'));await assert.rejects(owner.exited,error=>error.message==='fake process error');assert.equal(owner.exit,null);assert.equal(owner.eof,false);});
+test('invalid private control evidence marks failure and does not repeatedly kill',()=>{const {child,owner}=fixture();owner.invalidate('Invalid private IPC evidence');owner.invalidate('again');assert.deepEqual(child.kills,['SIGKILL']);assert.equal(owner.failure.message,'Invalid private IPC evidence');});

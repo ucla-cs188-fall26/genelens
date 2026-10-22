@@ -13,7 +13,7 @@ REPO=HERE.parent.parent
 def load(name):
     spec=importlib.util.spec_from_file_location(name.replace('-','_'),HERE/(name+'.py'));module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
 base=load('audit-focused-ui34');contract=load('socket-diagnostic-contract')
-TOOLS=('audit-focused-ui34.py','socket-diagnostic-contract.py','socket-diagnostic-capture.py','socket-diagnostic-driver.js','socket-diagnostic-driver-flow.js','socket-diagnostic-playwright.config.js','native-phase-windows-job.py','private-socket-server-bootstrap.js','private-socket-stop-protocol.js','private-socket-fixture-retention.js')
+TOOLS=('audit-focused-ui34.py','socket-diagnostic-contract.py','socket-diagnostic-capture.py','socket-diagnostic-driver.js','socket-diagnostic-driver-flow.js','socket-diagnostic-owned-child.js','socket-diagnostic-playwright.config.js','native-phase-windows-job.py','private-socket-server-bootstrap.js','private-socket-stop-protocol.js','private-socket-fixture-retention.js')
 def publish(path,value):
     with path.open('x',encoding='utf-8',newline='\n')as stream:json.dump(value,stream,sort_keys=True,indent=2);stream.write('\n')
 def root_for(name):return base.CAPTURE_BASE/base.capture_name(name)
