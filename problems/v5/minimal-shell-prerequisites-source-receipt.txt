@@ -1,0 +1,93 @@
+V5 MINIMAL-SHELL PREREQUISITES — SOURCE / FOCUSED RECEIPT 2026-10-22
+
+Isolated D worktree v5-minimal-shell-prerequisites-20261022, base161476e.
+TESTONLY396da960a8cdee0cab776842bbd808057af40e7d -> source inventoryd5e38a5
+-> production4c33022 -> status readabilityfef06a7 -> bounded artifacta87eab6
+-> final source/tests/native-authoring ba43f83db8dfd7a479fa59b568b358e141424272.
+Existing IMM01–10 / MENU13 / v5.2 authority. No new version, no reduced gates.
+This implements stage1 source inventory and stage2 first-cohort actual routes.
+It does NOT implement default minimal chrome or prove complete family parity.
+
+ACTUAL RED
+node --test tests/scene-control-destinations-mounted.test.js
+Frozen396/d5 baseline0PASS4FAIL266.5273ms, skip/cancel0, Node1. Intended
+failures: missing Scene-controls shared descriptor; Footer6buttons/rotation0
+then Bases focus0vs1; actual2Dtracks/failedmetadata controls then Tracks focus0;
+actual Sync/Retry present then Sync focus0. All original/no-action preconditions
+reached. Later loop fields and explicit retry assertion were not proved by red.
+No harness setup failure. Original4cases unchanged and now4PASS886.8211ms.
+
+SOURCE
+Real View menu + shared registry/adapter routes view.scene-controls and
+workspace.status delegate exact App callbacks. Legacy callers without new
+callbacks retain their prior items; current wired callers use shared reasons
+and committed admission. Short HUD invokes same Scene command, not another UI.
+18 additional exact fields:6representation buttons, rotation,2Dtracks,5existing
+pan/zoom/head-on controls,2metadata controls,3Sync/Retry/Review controls.
+No action on arrival. Original values, disabled predicates and handlers/args
+remain. Missing/disabled controls explain current prerequisites without guessed
+chromosome spans, extra metadata reads, science jobs or blind save resubmission.
+Original7surfaces/48leaves plus prior24reveal leaves remain explicitly asserted;
+new2surfaces/18leaves are additive (9groups/90leaves, not full settings parity).
+
+App uses the existing settingsSourceOwner/request/controller for actual Scene
+and Status modal providers and retires on close/replacement/source/actor/history.
+Modal visibility compares the actual requested panel. Source handlers still use
+the existing metadata/modal/replay policies. No scientific/draft/transport edits.
+Status dialog and original footer receive SAME workspaceStatusProps object,
+SAME ActionStatus store subscription and original callbacks. There is no new
+Saved counter, inferred ACK, pause/retry policy or cancellation authority.
+Status dialog alone wraps/expands footer layout; default footer CSS is unchanged.
+Unavailable paragraphs are outside the inline save-state span. Original primary
+metadata status remains first in toolbar flow; no assertion was dropped for it.
+Root final App source review/pin remains required:
+App Git blob2f06cb747160d0de477022d7aa46398ef3a0db71. Canvas pin untouched.
+
+FOCUSED PROOF
+Expanded9file route/settings/menu cohort:70PASS1096.8166ms Node0.
+Legacy metadata/shortscene/topbar/cascade cohort:17PASS314.619ms Node0; only
+actual new .js helper import rebasing in2legacy fixtures, assertions unchanged.
+Final combined14files:91PASS0FAIL11060.2339ms, skip/cancel0, Node0:
+node --test tests/scene-control-destinations-mounted.test.js tests/app-scientific-destination-mounted.test.js tests/workspace-command-registry.test.js tests/workspace-menu-commands.test.js tests/workspace-menubar-availability-mounted.test.js tests/settings-destination-focus.test.js tests/settings-leaf-registry.test.js tests/settings-leaf-fields-mounted.test.js tests/settings-disclosure-arrival-mounted.test.js tests/chromosome-metadata-toolbar.test.js tests/short-scene-controls.test.js tests/workspace-topbar-boundaries.test.js tests/immersive-inspector-toolbar-cascade.test.js tests/workspace-surface-inventory.test.js
+Expanded actual-control tests include disabled/unknown chromosome, pending/ready
+metadata, replay/graphics disabled reasons, all actual pan/zoom/head-on controls,
+rejected Review vs exhausted Retry, original explicit callbacks, current store
+pending/draft truth, real App modal routes/provider close, no source/science
+changes, and preserved menu/earlier settings contracts. Actual App command block
+is AST-composed with real hooks; this is not a whole App/browser mount.
+One intermediate combined run69/1 exposed the explicit old menu callback audit
+requiring the2new reviewed callbacks; exact original mapping retained+extended.
+
+READ-ONLY SOURCE INVENTORY ARTIFACT
+Generated at clean ba43f83 using real source closure, no application import or
+browser/science execution. Generator follows App/family static imports,
+re-exports/literal dynamic imports across src/shared. Native JSX handlers,
+interactive/spread templates and source SHA/spans/expressions retained; all
+native/computed createElement/customcomponent/external/nonliteral boundaries
+explicitly OPEN. Runtime source identities/permissions/operability not inferred.
+Audit file-offset IDs are NOT executable stable command IDs. All26family roots
+remain OPEN; parent opening and import reachability never certify family parity.
+18original optimizer and3research domains preserved. File/byte/output caps fail
+closed. --output accepts absolute .json and wx forbids evidence overwrites.
+Final D:/BioLens-Verification-Archive/audits/v5-control-inventory-20261022-4c33022/inventory-final.json
+SHA256 ddd9c02a2637b12c8850b81f2c5821a2eef69124fc919a24c80a9f5f01b02c11
+1593145bytes;26families;388sourcefiles;767controltemplates;707OPENboundaries;
+acceptancefalse. Earlier inventory.json remains retained with c18afe7d SHA and
+same counts; final file reflects final metadata-helper source ordering.
+No huge JSON tool output was emitted. CSS/imperative DOM/external runtime and
+dynamic source cardinalities remain explicitly outside positive coverage.
+
+NATIVE AUTHORING / REMAINING GATES
+New e2e/v5-scene-status-destinations.spec.js has2cases, one/layout; source checked
+only (node --check0), UNRUN. Existing browser cases/config unchanged. Synthetic
+API fixture, all nonGET writes bounded+strict0, errors bounded/overflow fails.
+Palette -> real Scene/Status dialogs -> exact dialog-scoped field focus, native
+close, original source/events unchanged. No global matching target when footer
+also exists outside dialog. It does not certify real retry network/durability or
+physical input/AT. Root must execute/read native result and visual evidence.
+No author fullsuite/build/server/discovery/browser run. No blanket hiding or
+minimum3control claim. All26family runtime parity, dynamic evidence/profile
+targets, one-transient-surface/pinned states, <=5%actual chrome union, native
+devices/AT/human/scientific/performance gates remain open. Undo v5.3 is separately
+owned; no duplicate proposal. Root must merge App delta without overwriting its
+newer App/browser tests or the parallel retained-undo integration.
