@@ -15,7 +15,7 @@ import {retryEvidenceTransport} from '../shared/evidence-transport-retry.js';
 export function useEvidenceTracks(state, location, view, enabled = true, owner = null, readAutomaticScene = null, acquisition = null) {
   const scope=useMemo(()=>({actorId:acquisition?.actorId,sessionToken:acquisition?.sessionToken,isCurrent:acquisition?.isCurrent}),[acquisition?.actorId,acquisition?.sessionToken,acquisition?.isCurrent]),committedScope=useRef(null);
   useInsertionEffect(()=>{committedScope.current=scope;return()=>{if(committedScope.current===scope)committedScope.current=null;};},[scope]);
-  const ownsScope=()=>committedScope.current===scope&&(!scope.isCurrent||scope.isCurrent());
+  const ownsScope=()=>committedScope.current===scope&&(!scope.isCurrent||scope.isCurrent())&&(!acquisition?.intent||acquisition.intent.isCurrent());
   const acquisitionValid=!acquisition||typeof scope.actorId==='string'&&scope.actorId.length>0&&scope.sessionToken&&typeof scope.sessionToken==='object';
   const resolution=acquisition?resolveEvidenceSourceIntents({state,assembly:location.genome,catalog:acquisition.catalog,geneSource:acquisition.geneSource}):null;
   const cache = useRef(null);
@@ -135,7 +135,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
       }));
     }, 100);
     return () => { dead = true;for(const controller of sourceControllers.values())controller.abort();clearTimeout(timer);if(active.current===session)active.current=null; };
-  }, [key,intentsKey, enabled, retry,compactOwnershipKey,scope,acquisitionValid]);
+  }, [key,intentsKey, enabled, retry,compactOwnershipKey,scope,acquisitionValid,acquisition?.intent]);
   // Zoom often stays within already fetched tiles. Project those exact pages
   // immediately instead of blanking the overlays until the retrieval effect runs.
   // Keys bind owner/source/chromosome; missing coverage retains loading semantics.

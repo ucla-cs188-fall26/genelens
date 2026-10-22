@@ -3,6 +3,12 @@ import {bytesToHex} from '@noble/hashes/utils.js';
 
 const purposes=new Set(['visible-sequence','motif-halo','transcript-flank','prefetch']);
 const coverageOwners=new WeakMap();
+const intentPredicates=new WeakMap();
+export function scopeReferenceSequenceCoverage(value,isCurrent){
+ const owner=coverageOwners.get(value);if(!owner||typeof isCurrent!=='function')throw Error('Verified coverage and intent authority required.');
+ let predicates=intentPredicates.get(owner.isCurrent);if(!predicates){predicates=new WeakMap();intentPredicates.set(owner.isCurrent,predicates);}let predicate=predicates.get(isCurrent);if(!predicate){predicate=()=>owner.isCurrent()&&isCurrent();predicates.set(isCurrent,predicate);}
+ const scoped=Object.freeze({...value});coverageOwners.set(scoped,{...owner,isCurrent:predicate,acquire:input=>{if(!predicate())throw Error('Reference intent retired.');return owner.acquire(input);}});return scoped;
+}
 /** JSON/provider payloads cannot manufacture this private in-process brand. */
 export function readReferenceSequenceCoverage(value,{genome,chrom,actorId}={}){
  const owner=value&&coverageOwners.get(value);
@@ -50,7 +56,7 @@ export function createReferenceSequenceStore({actorId,sessionToken,request,maxBy
   const status=conflict?'failed':!missing.length?'ready':slices.length?'partial':'unloaded';
   return freeze({status,source:{...query.source},chrom:query.chrom,start:query.start,end:query.end,slices,missing,provenance:slices.map(slice=>slice.provenance),...(status==='ready'?{sequence:slices.map(slice=>slice.sequence).join('')}:{}),versionStatus:slices.length&&slices.every(slice=>slice.provenance.versionStatus==='verified')?'verified':'unverified',...(conflict?{error:'Conflicting reference sequence or provider versions; coverage is not coherent.'}:{}),limitation:'Payload identity is verified; unknown provider versions are not an upstream version guarantee.'});
  }
- function lookup(input){const query=queryIdentity(input,maxRequestBases);if(!current())return freeze({status:'unloaded',slices:[],missing:[{start:query.start,end:query.end}],provenance:[]});for(const [key,entry]of [...cache])if(entry.chunk.key===query.key&&entry.chunk.end>query.start&&entry.chunk.start<query.end){cache.delete(key);cache.set(key,entry);}return snapshot(query);}
+ function lookup(input){const query=queryIdentity(input,Math.max(maxRequestBases,Math.floor(maxSnapshotBytes/4)));if(!current())return freeze({status:'unloaded',slices:[],missing:[{start:query.start,end:query.end}],provenance:[]});for(const [key,entry]of [...cache])if(entry.chunk.key===query.key&&entry.chunk.end>query.start&&entry.chunk.start<query.end){cache.delete(key);cache.set(key,entry);}return snapshot(query);}
  function admit(task,body){
   const query=task.query;
   if(body?.genome!==query.source.assembly||body.chrom!==query.chrom||body.start!==query.start||body.end!==query.end||typeof body.sequence!=='string'||body.sequence.length!==query.end-query.start||!/^[ACGTRYSWKMBDHVN]+$/i.test(body.sequence))throw Error('Reference response identity, bounds or exact DNA payload is invalid.');
@@ -99,7 +105,7 @@ export function createReferenceSequenceStore({actorId,sessionToken,request,maxBy
   });
  }
  function acquire(input){
-  if(!current())throw Error('Reference store is retired.');const query=queryIdentity(input,maxRequestBases);
+  if(!current())throw Error('Reference store is retired.');const query=queryIdentity(input,Math.max(maxRequestBases,Math.floor(maxSnapshotBytes/4)));
   if(typeof input.consumerId!=='string'||!input.consumerId.length||input.consumerId.length>128||!input.generation||typeof input.generation!=='object'||!purposes.has(input.purpose))throw Error('Explicit reference consumer, generation and purpose required.');
   if(input.signal!==undefined&&!(input.signal instanceof AbortSignal))throw Error('A native cancellation signal is required.');
   // Conservative retained snapshot accounting, not a JS heap-size guarantee.
@@ -108,7 +114,8 @@ export function createReferenceSequenceStore({actorId,sessionToken,request,maxBy
   const retained=knownChunks(query.key).filter(chunk=>chunk.end>query.start&&chunk.start<query.end);
   if(retained.length>64)throw Error('Reference coverage fragmentation exceeds its snapshot bound.');
   let resolve;const ready=new Promise(yes=>{resolve=yes;}),consumer={query,resolve,tasks:new Set(),chunks:retained,released:false,done:false,reserved,signal:input.signal,onUpdate:typeof input.onUpdate==='function'?input.onUpdate:null};
-  const initial=snapshot(query),missing=initial.missing,existing=[...tasks].filter(task=>!task.cancelled&&task.query.key===query.key&&missing.some(part=>task.query.end>part.start&&task.query.start<part.end)),needed=missing.flatMap(part=>subtract(part.start,part.end,existing.map(task=>task.query)));
+  const initial=snapshot(query),missing=initial.missing,existing=[...tasks].filter(task=>!task.cancelled&&task.query.key===query.key&&missing.some(part=>task.query.end>part.start&&task.query.start<part.end)),gaps=missing.flatMap(part=>subtract(part.start,part.end,existing.map(task=>task.query))),needed=[];
+  for(const gap of gaps)for(let start=gap.start;start<gap.end;start+=maxRequestBases){if(tasks.size+needed.length>=maxPending)throw Error('Reference pending request budget exhausted.');needed.push({start,end:Math.min(gap.end,start+maxRequestBases)});}
   if(tasks.size+needed.length>maxPending)throw Error('Reference pending request budget exhausted.');
   consumers.add(consumer);reservedBytes+=reserved;
   for(const task of existing){task.subscribers.add(consumer);consumer.tasks.add(task);if(input.purpose==='visible-sequence')task.purpose=input.purpose;}

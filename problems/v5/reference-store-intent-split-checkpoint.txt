@@ -1,0 +1,26 @@
+Corrections to ce04786 regression checkpoint
+Actual App A→B→A red2pass/1fail335.0102ms: visible DNA3 vs2.
+Fractional100kb red3pass/1fail181.3938ms: ready logical100001 missing.
+
+Storage lifetime now verified actor/auth session/workspace only. Locus/history/
+navigation generation create separate committed reference intent, synchronously
+checking existing generation/history refs. Viewport leases and evidence queries
+own that intent; cache itself remains valid across compatible navigation.
+Published immutable branded coverage is scoped to intent using private weak
+authority registry, not serialized functions. Old exact picks/science predicates
+cannot revive on A→B→A; new current coverage reuses verified cached sequence.
+Held worker test additionally proves same-store/same-byte retired intent reply
+drains slot without adopting or blocking current intent. Camera remains stable.
+
+Logical coverage interval validation is separate from provider task span. Query
+bound derives from existing snapshot byte budget (with prior single-request
+validation floor); unchanged conservative reservation still rejects excess live
+consumer bytes. Missing gaps split into tasks <= existing maxRequestBases100000,
+within unchanged maxPending. No visible base dropped or provider bound raised.
+Actual fractional view gets100001 exact bases in two bounded requests.
+
+Focused14file command is prior11file reference command plus
+tests/v5-document-open-acquisition.test.js tests/workspace-navigation-factory.test.js
+tests/workspace-auth-transition-factory.test.js; --test-concurrency=1.
+92 passed, 0 failed, 2847.4494ms. No source pins/full/build/browser/server.
+Root must review new use-reference-intent hook/weak scope capability before pins.
