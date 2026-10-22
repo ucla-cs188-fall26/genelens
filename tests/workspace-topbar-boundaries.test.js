@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import React from 'react';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
@@ -17,30 +18,33 @@ async function production(name){
  const {code}=await transform(source,{loader:'jsx',format:'esm'});
  return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 }
-const Menu=await production('WorkspaceMenubar'),Layouts=await production('WorkspaceLayoutSwitch'),Actions=await production('WorkspaceHeaderActions');
+const Layouts=await production('WorkspaceLayoutSwitch'),Actions=await production('WorkspaceHeaderActions');
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
 
-test('production menubar retains every menu/action, tool/peer identity and busy annotation gates',()=>{
+test('production menubar retains every menu/action, tool/peer identity and busy annotation gates',async()=>{
  const calls=[],callbacks=['onNew','onOpenControls','onImport','onCopy','onExportWorkspace','onExportFasta','onExportAnnotations','onExportVcf','onEditDNA','onConflicts','onAdvancedEditor','onCommands','onArrange','onFrame','onResetHeadOn','onToggleProperties','onToggleDock','onToggleCollection','onReverseComplement','onToggleTheme','onToggleMotion','onConventional','onImmersive','onFeatures','onToggleAutomatic','onSelect','onAnnotations','onTutorial','onHints'];
  const props={replaying:false,conflictCount:3,peers:[{connectionId:'self-connection',user:{id:'self',name:'Self'}},{connectionId:'peer-connection',user:{id:'peer',name:'Researcher'}}],userId:'self',activeStrand:'-',theme:'light',reducedMotion:true,nav:[['explore','icon-explore','Explore'],['analysis','icon-analysis','Analysis']],busy:'Saving'};
  for(const name of callbacks)props[name]=()=>calls.push([name]);
  for(const name of ['onUndo','onActivatePanel','onFollow','onRequestLayout','onChooseTool'])props[name]=value=>calls.push([name,value]);
- const tree=Menu(props),all=nodes(tree),menus=all.filter(n=>n.type==='test-menu');
- assert.equal(tree.type,'div');assert.equal(tree.props.className,'studio-menubar');assert.deepEqual(menus.map(n=>n.props.label),['File','Edit','View','Tools','Annotate','Help']);
+ const commands={resolve:id=>({id,enabled:true,label:id}),invoke:()=>{}};
+ await mountedChrome('WorkspaceMenuDialog',{commands,onClose:()=>{}},async({all,render})=>{
+ const tree=all.find(n=>n.type==='div'&&n.props.className==='studio-menubar');assert.ok(tree);assert.equal(tree.type,'div');assert.equal(tree.props.className,'studio-menubar');assert.deepEqual(all.filter(n=>n.type==='summary').map(text),['File','Edit','View','Tools','Annotate','Help']);
  for(const name of callbacks){const matching=all.filter(n=>n.type==='button'&&n.props.onClick===props[name]);assert.equal(matching.length,1,name);matching[0].props.onClick();}
  assert.deepEqual(calls,callbacks.map(name=>[name]));calls.length=0;
  const byText=label=>all.find(n=>n.type==='button'&&text(n).startsWith(label));
  byText('Undo my last').props.onClick();byText('Redo my change').props.onClick();byText('History & replay').props.onClick();
- const peer=byText('Follow Researcher');assert.equal(peer.key,'peer-connection');assert.equal(peer.props['data-follow-command'],true);peer.props.onClick();assert.ok(!byText('Follow Self'));
+ const peer=byText('Follow Researcher');assert.deepEqual(JSON.parse(peer.props['data-workspace-command-args']),['peer']);assert.equal(peer.props['data-follow-command'],true);peer.props.onClick();assert.ok(!byText('Follow Self'));
  byText('Studio layout').props.onClick();byText('Immersive layout').props.onClick();
- const tool=byText('Analysis');assert.equal(tool.key,'analysis');tool.props.onClick();
+ const tool=byText('Analysis');assert.deepEqual(JSON.parse(tool.props['data-workspace-command-args']),['analysis']);tool.props.onClick();
  for(const label of ['Pin between bases','Highlight interval','Anchored text','Locus sketch','View sketch'])byText(label).props.onClick();
  assert.deepEqual(calls,[['onUndo',false],['onUndo',true],['onActivatePanel','history'],['onFollow','peer'],['onRequestLayout','studio'],['onRequestLayout','immersive'],['onActivatePanel','analysis'],...['pin','highlight','text','draw','view-sketch'].map(mode=>['onChooseTool',mode])]);
- assert.equal(nodes(menus.find(n=>n.props.label==='Annotate')).filter(n=>n.type==='button'&&n.props.disabled).length,6);
+ assert.equal(all.filter(n=>n.type==='button'&&n.props['data-workspace-command']?.startsWith('annotate.')&&n.props.disabled).length,6);
  assert.ok(text(tree).includes('Dark theme'));assert.ok(text(tree).includes('Allow motion'));assert.ok(text(tree).includes('Review edit conflicts (3)'));
  assert.match(byText('Export DNA FASTA').props.title,/saved working construct/);
- const replay=Menu({...props,replaying:true,busy:''});assert.match(nodes(replay).find(n=>n.type==='button'&&text(n).startsWith('Export DNA FASTA')).props.title,/historical snapshot/);
+ const replay=await render({replaying:true,busy:''});assert.match(replay.find(n=>n.type==='button'&&text(n).startsWith('Export DNA FASTA')).props.title,/historical snapshot/);
+ const actualSource=await readFile(new URL('../src/WorkspaceMenubar.jsx',import.meta.url),'utf8');assert.match(actualSource,/key=\{peer\.connectionId\|\|peer\.user\.id\}/);assert.match(actualSource,/<button key=\{id\}.*menuRoute\('onActivatePanel',id\)/);
+ },{components:['WorkspaceMenubar'],useProps:(value,{WorkspaceMenubar})=>({...value,children:React.createElement(WorkspaceMenubar,{...props,replaying:value.replaying??props.replaying,busy:value.busy??props.busy})})});
 });
 
 test('production controlled search retains native combobox/results, source disclosure and callback ownership',async()=>{

@@ -30,3 +30,18 @@ source-owned remote edit versus harmless view delivery, layout/account ABA and
 Menu close focus-return regression with actual appearance route; explicit native
 exact field focus/no toggle. Dynamic source/profile controls still remain open.
 Original V5/V5.2 requirements already cover this work; no new version warranted.
+
+Correction to compatibility classification above
+The settings-loop failure was a REAL missing App route, not fixture modal state:
+the fixture already updated environment.modal. Actual openSettingsDestination's
+finite modal whitelist omitted workspace-menu. The original all-destination App
+loop therefore correctly rejected this incomplete integration. Product successor
+78ff1cf9 adds only workspace-menu to that same whitelist, with no guard change.
+Same actual App suite then14 pass /1 provider-census failure, 322.5132 ms.
+Adapter adds the sixth actual provider with identical request/owner/open checks;
+all original task, replay, source, close and lifecycle oracles retained: 15 pass,
+327.3328 ms. Legacy topbar now mounts actual Menu/StudioMenu/settings hooks rather
+than direct-calling a function and skipping the hook child. Native callback/order/
+busy gates retained; original key expressions checked against real source plus
+actual peer/tool command arguments (no invented DOM key). Four pass447.8281 ms.
+No native/physical focus or complete settings parity claimed by these adapters.

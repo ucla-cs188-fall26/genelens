@@ -77,8 +77,8 @@ test('actual settings handlers open their existing surfaces without changing his
 },{historical:true}));
 
 test('settings providers wrap actual surfaces with their real visibility and shared owner',()=>{
- const providers=nodes.filter(node=>node.type==='JSXElement'&&node.openingElement.name.name==='SettingsDestinationProvider');assert.equal(providers.length,5);
- for(const [panel,child,open]of [['automatic','section','automaticVisible'],['collection','WorkspaceCollectionSidebar','collectionVisible'],['layout-arrangement','LayoutArrangementDialog',true],['scene-controls','SceneControlsDialog',true],['workspace-status','WorkspaceStatusDialog',true]]){
+ const providers=nodes.filter(node=>node.type==='JSXElement'&&node.openingElement.name.name==='SettingsDestinationProvider');assert.equal(providers.length,6);
+ for(const [panel,child,open]of [['automatic','section','automaticVisible'],['collection','WorkspaceCollectionSidebar','collectionVisible'],['layout-arrangement','LayoutArrangementDialog',true],['scene-controls','SceneControlsDialog',true],['workspace-status','WorkspaceStatusDialog',true],['workspace-menu','WorkspaceMenuDialog',true]]){
   const provider=providers.find(node=>node.openingElement.attributes.some(item=>item.name?.name==='panel'&&item.value.value===panel));assert.ok(provider,panel);
   const attr=name=>provider.openingElement.attributes.find(item=>item.name?.name===name).value.expression;
   assert.equal(attr('owner').name,'settingsSourceOwner');assert.equal(attr('request').name,'settingsDestinationRequest');assert.equal(open===true?attr('open').value:attr('open').name,open);
