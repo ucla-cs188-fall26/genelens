@@ -1,0 +1,36 @@
+Pure before-anchor capture API checkpoint; TEST-FIRST, UNRUN.
+
+captureEditBeforeAnchors({beforeState,beforeSequence,beforeRevision,splice,
+strand,affinity?}) returns available immutable target + boundary anchors or
+explicit unavailable reason. Actual createAnchor is the anchor authority;
+no inferred revision, sequence-diff, full revision/DNA copy or new journal.
+Both strands use canonical working offsets. Default boundary affinity is
+the existing model policy: right at0, left otherwise; explicit left/right
+may override. Empty sequence lacks a stable neighbor and stays nonspatial.
+
+Validate exact actual before sequence/revision identity, dense safe segments
+whose lengths sum exactly to DNA length, valid splice/strand/affinity. The
+target is only the removed interval's intersecting segments; insertion has
+null removedTarget. Preserve chosen-neighbor evidence even if future mapping
+cannot locate it; no opposite-neighbor fallback or invented source interval.
+Bound encoded evidence by existing JOURNAL_LIMITS.bytes (not a new limit).
+Overflow means unavailable presentation, never lost/blocked valid mutation.
+
+No editor/ACK wiring in this slice. Later Inline must capture previous
+analysisDraft BEFORE prepareAnalysisDraft/assignment and verify exact
+canonical.expected. Advanced uses current.state. Store under existing
+descriptor.mapping.provenance.beforeAnchors; independent ORIGINAL capture
+receipt and raw-prefix ACK proof must cover new provenance, not merely pass
+descriptor.mapping back into createEditDescriptor. Existing whole descriptor
+equality remains required. No duplicate retained raw operations/DNA/history.
+
+Tests cover queued insertion before latest target on both strands, removed
+identities unavailable in after revision, model boundary affinity, local-only
+insert identities without canonical coverage, missing/malformed proof. They
+do not claim source projection, remote OT rendering, producer lifetime/ACK
+ownership, native geometry or full queued-edit preview completion.
+
+Future regression scope before wiring: chosen-neighbor deletion; fragmented
+coverage and remote insertion vs deletion; aggregate descriptor budget;
+real producer queued2 ACK and provenance forgery; actor/source/history ABA;
+guarded original capture evidence. Consumers must not bound unrelated pieces.
