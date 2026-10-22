@@ -1,0 +1,35 @@
+WORKING TRANSCRIPT DISCLOSURE -- TEST-ONLY BASELINE, AUTHOR-UNRUN
+
+Existing v4.9/v4.10 inspection principles; no new specification version.
+Original AUT21 preserves residue-to-genome mapping; AUT07 readable contextual
+records and AUT26 conventional dense-result access apply to retained outputs.
+Current AutomaticAnalysis.jsx codon-maps and consequences disclosures retain
+complete producer arrays but show first200 with no later-row control. Caps are
+disclosed: not false absence, missing computation or a scientific cap defect.
+
+Base e94a634; production unchanged. New four-case mounted test pins actual
+AutomaticAnalysis, transcript-consequences and coordinate-model Git blobs.
+Babel parses UNIQUE actual conditional JSX AST ranges by disclosure key;
+no adjacent-text slicing or rewritten scientific/render body. Actual disclosure
+handler AST range, actual useWorkspaceField and real React children/hooks;
+only native output uses existing mounted-native-host. Both sections are opened
+through the extracted actual handler before inspection assertions.
+
+Producer:609bp ATG+AAA*201+TAA, source interval1000..1609. Actual displayedEdit
+and reviseSequence replace local3..606 with CCC*201; transcriptContext and
+localConsequences produce203 mapped codons (including declared terminal codon)
+and201 changes. Both strands independently assert exact source/working order,
+revision, transcript/source identity and immutability. Plus lastmapping203
+TAA/* has working606,607,608/source1606,1607,1608; minus CAT/H has working2,1,0
+and source1002,1001,1000. Lastchange202 is AAA/K->CCC/P plus, TTT/F->GGG/G minus.
+
+Baseline must reach original200-row assertions then fail missing bounded
+Next residue mappings / Next draft codon changes inspection access. Those
+prospective controls keep200-row pages rather than raising scientific limits.
+Original draft/reference/revision/result arrays remain byte-value identical.
+
+Scope: actual extracted app disclosure blocks, producer, React/workspace hooks
+and controlled native host, NOT full AutomaticAnalysis controller/App, browser
+layout, event trust, provider, latency, GPU, biological or human acceptance.
+No runtime by author. Root owns original baseline execution and retention;
+no production successor before actual baseline and independent source review.
