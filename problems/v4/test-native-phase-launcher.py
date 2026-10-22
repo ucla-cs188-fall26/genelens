@@ -215,7 +215,7 @@ class Tests(unittest.TestCase):
             if args==('rev-parse',policy.LEGACY_BASELINE+':'+policy.NATIVE_FIXTURE_PATH):return policy.LEGACY_NATIVE_FIXTURE_BLOB
             if args==('rev-parse','c'*40+':'+policy.NATIVE_FIXTURE_PATH):return policy.CURRENT_NATIVE_FIXTURE_BLOB
             if args[:3]==('diff','--name-only',policy.LEGACY_BASELINE):return '\n'.join(changes)
-            if args[0]=='ls-tree':return 'src/App.jsx'
+            if args[0]=='ls-tree':return '100644 blob '+'f'*40+'\tsrc/App.jsx\0'
             if args[0]=='rev-parse':return 'f'*40
             return ''
         with patch.object(launcher,'git',side_effect=fake_git):

@@ -1,0 +1,24 @@
+Native expected source inventory batching -- SOURCE ONLY / UNRUN
+
+Isolated feature/v4-native-source-tree-batch from ec0c936. The currently running
+publisher/preparation tools and their historical pins are not modified.
+
+verify_source retains exact commit, baseline closure, original measurement blob,
+dirty/untracked, snapshot path, per-file explicit hash-object --path clean-filter,
+and raw SHA256 guards. Only expected commit:path blob lookup is batched into one
+NUL ls-tree inventory. snapshot=None still returns empty receipt but validates
+the inventory without one rev-parse process for every unused expected blob.
+
+Parser fails closed on empty/truncated output, >8MiB, >10000 entries, >4096-byte
+paths, unsafe/control paths, duplicate paths, invalid40hex blob, nonregular modes
+or entries outside the existing closure. Normal/executable blobs and literal
+spaces/Unicode remain supported. No stdin-paths hashing, raw-only substitution,
+filter bypass, authority, measurement or acceptance changes are introduced.
+
+Authored tests retain the existing reviewed-native-fixture guard with updated
+actual ls-tree protocol. Additional pure/mocked cases pin parser/one tree lookup
+and explicit per-file filter/raw receipt. Temporary-Git differential fixture
+compares each expected blob against original rev-parse commit:path, CRLF/text
+and -text snapshot hashes against original explicit --path, executable/Unicode/
+space paths and mutation rejection. No test, Git fixture, build, browser,
+preparation or diagnostic was executed by author. Root owns serialized runs.

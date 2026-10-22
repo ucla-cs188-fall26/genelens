@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import re
 import shutil
 import socket
 import subprocess
@@ -135,16 +136,34 @@ def port_clear():
         probe.settimeout(.5)
         if probe.connect_ex(('127.0.0.1',3114))==0: raise ValueError('Isolated3114 occupied; never reuse or kill unrelated listener')
 
+def source_tree_inventory(value):
+    """Parse one bounded exact Git tree; never replace snapshot clean filters."""
+    if type(value) is not str or not value or len(value.encode('utf-8'))>8*1024*1024 or not value.endswith('\0'):
+        raise ValueError('Bounded NUL-terminated source tree required')
+    if value.count('\0')>10000: raise ValueError('Source tree entry bound exceeded')
+    records={}
+    for row in value[:-1].split('\0'):
+        header,separator,name=row.partition('\t')
+        fields=header.split(' ')
+        if not separator or len(fields)!=3 or fields[0] not in ('100644','100755') or fields[1]!='blob' or not re.fullmatch('[0-9a-f]{40}',fields[2]):
+            raise ValueError('Exact regular source blob required')
+        policy.relative(name)
+        if len(name.encode('utf-8'))>4096 or any(ord(character)<32 or ord(character)==127 for character in name):
+            raise ValueError('Bounded portable source path required')
+        if name not in CLOSURE and not any(name.startswith(prefix+'/') for prefix in CLOSURE[:4]):
+            raise ValueError('Source path outside frozen closure')
+        if name in records: raise ValueError('Duplicate source tree path')
+        records[name]=fields[2]
+    return records
+
 def verify_source(commit,baseline,snapshot=None,native_fixture_blob=None):
     if git('rev-parse',commit)!=commit: raise ValueError('Exact immutable revision required')
     if git('diff','--name-only',baseline,commit,'--',*CLOSURE): raise ValueError('Chosen source closure differs from separately verified build')
     measurement_changes=git('diff','--name-only',policy.LEGACY_BASELINE,commit,'--',*ORIGINAL_MEASUREMENT).splitlines()
     policy.validate_measurement_change(measurement_changes,git('rev-parse',policy.LEGACY_BASELINE+':'+policy.NATIVE_FIXTURE_PATH),git('rev-parse',commit+':'+policy.NATIVE_FIXTURE_PATH),native_fixture_blob)
     if git('diff','--name-only',commit,'--',*CLOSURE) or git('ls-files','--others','--exclude-standard','--',*CLOSURE): raise ValueError('Relevant working/untracked source differs from frozen revision')
-    files=git('ls-tree','-r','--name-only',commit,'--',*CLOSURE).splitlines();records={}
-    if not files: raise ValueError('Empty frozen source closure')
-    for name in files:
-        policy.relative(name);expected=git('rev-parse',commit+':'+name)
+    files=source_tree_inventory(git('ls-tree','-r','-z','--full-tree',commit,'--',*CLOSURE));records={}
+    for name,expected in files.items():
         if snapshot is not None:
             path=snapshot/name;safe(path)
             if git('hash-object','--path='+name,str(path))!=expected: raise ValueError('Archived canonical source changed: '+name)
