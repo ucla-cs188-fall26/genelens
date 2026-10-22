@@ -42,6 +42,10 @@ test('actual pointerdown popup lifecycle preserves context containment and insid
  }finally{await f.close();}
 });
 
-test('keyboard hook keeps exact fourteen original dependencies and App late controller initialization position',async()=>{
- const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),panel=app.indexOf('  function activatePanel('),call=app.indexOf('  useWorkspaceKeyboard('),history=app.indexOf('  const historyTarget =');assert.ok(panel<call&&call<history);assert.match(source,/\[toolOpen, historyIndex, work\?\.id, user\?\.id, readOnlyProject, state.genome, state.chrom, state.browsingReference, state.start, state.sequence.length, range.start, range.end,runSnapshotInspection,modal\]/);assert.doesNotMatch(source,/useRef|useState|useMemo|useCallback|useSyncExternalStore/);assert.match(source,/authIdentity.current.phase!==\'verified\'/);assert.doesNotMatch(app,/const closePopups = event|const shortcuts = event/);
+test('keyboard hook keeps exact fourteen original dependencies plus rootRef and App late controller initialization position',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),panel=app.indexOf('  function activatePanel('),call=app.indexOf('  useWorkspaceKeyboard('),history=app.indexOf('  const historyTarget =');assert.ok(panel<call&&call<history);assert.match(source,/\[toolOpen, historyIndex, work\?\.id, user\?\.id, readOnlyProject, state.genome, state.chrom, state.browsingReference, state.start, state.sequence.length, range.start, range.end,runSnapshotInspection,modal,rootRef\]/);assert.match(app,/useWorkspaceKeyboard\(\{rootRef:workspaceRoot,/);assert.doesNotMatch(source,/useRef|useState|useMemo|useCallback|useSyncExternalStore/);assert.match(source,/authIdentity.current.phase!==\'verified\'/);assert.doesNotMatch(app,/const closePopups = event|const shortcuts = event/);
+});
+
+test('explicit root owns popup queries and null root cannot fall back to another workspace',async()=>{
+ const f=await fixture();let queries=0;const element=target(),owned={isConnected:true,contains:node=>node===element,querySelectorAll:()=>{queries++;return [f.menus[0]];}},rootRef={current:owned};try{await f.render({rootRef});f.pointer(element);assert.equal(queries,1);assert.equal(f.menus[0].open,false);assert.equal(f.menus[1].open,true);f.calls.length=0;rootRef.current=null;f.pointer(element);assert.equal(queries,1);assert.deepEqual(f.calls,[]);}finally{await f.close();}
 });
