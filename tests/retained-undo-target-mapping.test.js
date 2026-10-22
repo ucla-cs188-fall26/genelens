@@ -68,6 +68,14 @@ test('capture refuses changed raw sequence chain and incomplete acknowledged bas
  assert.equal(captureUndoTarget({workspace:{...f.work,events:[]},userId:'actor',journal:f.journal,display:f.display}).status,'unavailable');
 });
 
+test('an original insertion into an exactly identified empty construct can be acknowledged without a fictional neighbor',async()=>{
+ const {captureUndoTarget,inspectUndoPrerequisites}=await mapping(),initial=initialState(),load={id:'empty-load',userId:'actor',revision:1,type:'load',payload:{genome:'custom',chrom:'empty',start:0,sequence:'',source:'SIMULATED'}};
+ const base=applyAction(initial,load),edit={id:'first-insertion',userId:'actor',revision:2,type:'edit',payload:{start:0,end:0,sequence:'AC',transactionId:'first'}};
+ const next=applyAction(base,edit),work={id:'empty-work',initial,events:[load],revision:1,state:base};
+ const captured=captureUndoTarget({workspace:work,userId:'actor',journal:{baseRevision:1,baseSequence:'',source:base,operations:[{id:edit.id,payload:edit.payload,expectedSequence:'',nextSequence:'AC'}]},display:{strand:'+',selection:{start:0,end:1}}});
+ const proof=inspectUndoPrerequisites(captured,{...work,events:[load,edit],revision:2,state:next},'actor');assert.equal(proof.status,'ready');assert.deepEqual(proof.acknowledgedIds,[edit.id]);assert.equal(proof.nextOperation,null);
+});
+
 test('partially deleted captured interval is review-required rather than silently narrowed',async()=>{
  const {captureUndoTarget,resolveUndoTarget}=await mapping(),f=fixture();
  const captured=captureUndoTarget({workspace:f.work,userId:'actor',journal:f.journal,display:f.display});
