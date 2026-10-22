@@ -8,13 +8,13 @@ Retained eager native observer established trusted CtrlEnd keydown reached the
 native select but no immediate input/change, while ordinaryEnd selected51.
 This successor retains ordinaryEnd omitted51 exactcard/pose/count/data checks;
 uses explicit named cardFocus to require exact boundary151/span24 actualACK;
-then Ctrl-clicks FIRST actually visible scene annotation label exactly once.
+then Ctrl-clicks FIRST actually visible non-current scene annotation label exactly once.
 Its name Dense pinN maps to original immutable fixture/canonicalannotationID and
 boundary100+N, with actual saved target/span24 and canonical inspection domain,
 assembly/contig/localboundary/sourceorigin. No hunting another label on failure,
 forceclick, event/value injection, new timeout, or coordinate compensation.
 
-The first visible label may be51; then view already151/24 may deduplicate the
-patch, so Ctrl-click coverage proves native inspection of that exact record,
-not a second distinct navigation. All51 immutable annotation IDs and no DNA/
+Pin51 is excluded before taking the first label, so a distinct center actualACK
+is required to prove Ctrl framing, not a deduplicated no-op. No alternative is
+chosen if that one click fails. All51 immutable annotation IDs and no DNA/
 annotation mutation assertions remain. No browser/native acceptance claimed.

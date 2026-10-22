@@ -32,16 +32,14 @@ for(const layout of ['studio','immersive'])test(`${layout}: dense annotation cou
  await expect(card.locator('header strong')).toHaveText('Dense pin 51');await card.getByRole('button',{name:'All source fields',exact:true}).click();
  const inspection=page.getByLabel('Saved annotation inspection',{exact:true});await expect(inspection).toBeVisible();await expect(inspection.getByRole('heading',{name:'Dense pin 51',exact:true})).toBeVisible();await expect(inspection).toContainText('Working construct (project-local)');
  // The caption budget may collapse any particular pin. Choose exactly the
- // first actually visible admitted label, then bind its text to the immutable
+ // first actually visible non-current admitted label, then bind its text to the immutable
  // fixture. Do not search for another target if this native click fails.
- const visibleLabel=page.locator('.scene-annotation-label:visible').first();await expect(visibleLabel).toBeVisible();
+ const visibleLabel=page.locator('.scene-annotation-label:visible').filter({hasNotText:/^Dense pin 51$/}).first();await expect(visibleLabel).toBeVisible();
  const labelText=(await visibleLabel.innerText()).trim(),match=/^Dense pin ([1-9]|[1-4][0-9]|5[01])$/.exec(labelText);expect(match,'Visible label must name an original fixture pin').toBeTruthy();
  const boundary=Number(match[1]),canonicalId=ids[boundary-1],absoluteBoundary=100+boundary;
- const canonical=original.annotations.find(annotation=>annotation.id===canonicalId);expect(canonical).toBeTruthy();expect(canonical.label).toBe(labelText);expect(canonical.boundary??canonical.start).toBe(boundary);
- // Focus51 could itself be the first admitted label. Even then the native
- // Ctrl click must deliver its canonical inspection identity; a no-op view
- // patch need not produce an HTTP event when already at the exact target.
- await visibleLabel.click({modifiers:['Control']});await expect(card.locator('header strong')).toHaveText(labelText);
+ const canonical=original.annotations.find(annotation=>annotation.id===canonicalId);expect(canonical).toBeTruthy();expect(canonicalId).not.toBe(ids[50]);expect(canonical.label).toBe(labelText);expect(canonical.boundary??canonical.start).toBe(boundary);
+ const ctrlAck=page.waitForResponse(response=>{if(response.request().method()!=='POST'||new URL(response.url()).pathname!==`/api/workspaces/${work.id}/events`)return false;const body=response.request().postDataJSON();return body.type==='view'&&body.payload.center===absoluteBoundary&&body.payload.span===24;});
+ await visibleLabel.click({modifiers:['Control']});const ctrlResponse=await ctrlAck;expect(ctrlResponse.ok()).toBe(true);expect(await ctrlResponse.finished()).toBeNull();expect((await ctrlResponse.json()).event).toMatchObject({type:'view',userId:user.id,payload:{center:absoluteBoundary,span:24}});await expect(card.locator('header strong')).toHaveText(labelText);
  await expect.poll(async()=>{const saved=await read();return {center:saved.state.view.center,span:saved.state.view.span};}).toEqual({center:absoluteBoundary,span:24});
  await card.getByRole('button',{name:'All source fields',exact:true}).click();await expect(inspection).toBeVisible();await expect(inspection.getByRole('heading',{name:labelText,exact:true})).toBeVisible();
  await expect(inspection).toContainText('Working construct (project-local)');
