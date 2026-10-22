@@ -4,8 +4,8 @@ OUTSIDE e2e/default discovery. No current725/187 census/profile change.
 No production/parser/schema/edit/network fixture changes; no execution byauthor.
 
 Actual guest/server/workspace/import UI, actual parser worker and all-record
-App creation flow; synthetic51 named records including IUPAC symbols, unique
-lengths/sequences and full shared-prefix IDs/descriptions. No provider mocking,
+App creation flow; synthetic51 named records including IUPAC symbols, distinct
+IDs/sequences, varied lengths and full shared-prefix IDs/descriptions. No provider mocking,
 injected parsing/results/DOM selection/synthetic toggle or hidden source writes.
 Native summary controls Space/Enter inspect every first50+last1 descriptions,
 real Previous+Next and ordinal51, complete original input retained, zeroPOSTs
