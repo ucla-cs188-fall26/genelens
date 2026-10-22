@@ -1,4 +1,5 @@
 import express from "express";
+import {createSocketLifecycleDiagnostic} from './socket-lifecycle-diagnostic.js';
 import {createServerShutdown} from './server-shutdown.js';
 import {createHttpRequestPolicy} from './http-request-policy.js';
 import {startWorkspacePeerHeartbeat} from './workspace-peer-heartbeat.js';
@@ -79,6 +80,9 @@ const app = express(),
   wss = new WebSocketServer({ noServer: true, maxPayload: 20000 }),
   peers = new Map(),
   rates = new Map();
+// Separate diagnostic authority only; default creates no observer or clock read.
+const socketDiagnostic=process.env.BIOLENS_SERVER_SOCKET_DIAGNOSTIC==='1'?createSocketLifecycleDiagnostic(server,{enabled:true}):null;
+if(socketDiagnostic)process.once('exit',()=>socketDiagnostic.finish('process-exit'));
 const port = Number(process.env.PORT || 3001),
   host = process.env.HOST || "127.0.0.1";
 const startupRecoveries=new Set();

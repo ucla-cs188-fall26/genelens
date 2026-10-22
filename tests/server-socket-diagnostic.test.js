@@ -34,3 +34,10 @@ test('overflow incomplete lifecycle and failed sink remain explicitly unconfirme
  let writes=0;const broken=fixture({emit:()=>{writes++;throw Error('PRIVATE sink');}});connect(broken);assert.equal(broken.capture.finish('explicit-stop').accepted,false);assert.ok(writes>0);
  const clock=fixture({now:()=>NaN});connect(clock);assert.equal(clock.capture.finish('explicit-stop').accepted,false);
 });
+test('unknown codes and URL classes cannot disclose literal identifiers and bounds cannot increase',()=>{
+ const f=fixture(),socket=connect(f),{res}=request(f,socket,'/api/workspaces/PRIVATE-123/unknown/PRIVATE-456?cookie=SECRET');
+ socket.on('error',()=>{});socket.emit('error',Object.assign(Error('SECRET message'),{code:'PRIVATE_SECRET_CODE'}));res.emit('close');socket.emit('close',false);f.server.emit('close');
+ assert.equal(f.lines.find(row=>row.event==='request-ingress').routeClass,'other-api');assert.equal(f.lines.find(row=>row.event==='socket-error').code,'OTHER');assert.equal(JSON.stringify(f.lines).includes('PRIVATE'),false);
+ assert.throws(()=>fixture({recordLimit:2049}),/only be reduced/);assert.throws(()=>fixture({socketLimit:257}),/only be reduced/);assert.throws(()=>fixture({requestLimit:1025}),/only be reduced/);
+ const missing=fixture();request(missing,new EventEmitter());assert.equal(missing.capture.finish('explicit-stop').accepted,false);
+});
