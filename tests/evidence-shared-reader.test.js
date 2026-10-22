@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {evidenceWireResponse} from './helpers/evidence-wire-response.js';
 const library=()=>import('../src/evidence-shared-reader.js');
 const first={id:'alias-a',catalogId:'catalog',sourceTrack:'provider',assembly:'hg38',source:'UCSC',kind:'genes'},tile={start:0,end:16};
 function transport(){const calls=[];return {calls,request:input=>new Promise((resolve,reject)=>calls.push({input,resolve,reject}))};}
@@ -20,4 +21,11 @@ test('hub/sample/pinned version/snapshot/contig/tile never share and disposed ac
  for(const patch of [{hubUrl:'https://example.org/hub'},{sourceSample:'heart'},{sourceVersion:'v2'},{snapshotId:'snapshot'}])leases.push(factory.acquire(input({...first,...patch})));
  leases.push(factory.acquire(input(first,{chrom:'chr2'})),factory.acquire(input(first,{tile:{start:16,end:32}})));assert.equal(f.calls.length,7);factory.dispose();for(const lease of leases)await assert.rejects(lease.ready,{name:'AbortError'});assert.equal(f.calls.every(call=>call.input.signal.aborted),true);assert.throws(()=>factory.acquire(input()),/retired|disposed/i);
  const next=createEvidenceSharedReader({actorId:'actor',sessionToken:{},request:f.request}),lease=next.acquire(input());assert.equal(f.calls.length,8);for(const call of f.calls.slice(0,7))call.resolve({features:[],status:'empty'});f.calls[7].resolve({features:[],status:'empty'});assert.equal((await lease.ready).id,'alias-a');next.dispose();
+});
+
+test('default factory uses actual fetch and strict reader once for two aliases, retaining shared immutable rows',async()=>{
+ const {createEvidenceSharedReader}=await library(),original=globalThis.fetch;let fetches=0;const roots=[];
+ globalThis.fetch=async url=>{fetches++;return evidenceWireResponse(url,{sourceVersion:'v1',features:[{id:'original',start:1,end:4,value:0}]},{sourceTrack:'provider'});};
+ const factory=createEvidenceSharedReader({actorId:'actor',sessionToken:{}});
+ try{const a=factory.acquire(input(first,{onRoot:value=>roots.push(value)})),b=factory.acquire(input({...first,id:'alias-b'},{onRoot:value=>roots.push(value)}));const [left,right]=await Promise.all([a.ready,b.ready]);assert.equal(fetches,1);assert.deepEqual(roots.map(x=>x.id),['alias-a','alias-b']);assert.equal(left.features,right.features);assert.equal(left.features[0].id,'original');assert.equal(left.features[0].value,0);assert.equal(left.id,'alias-a');assert.equal(right.id,'alias-b');assert.ok(Object.isFrozen(left.features));assert.equal(factory.diagnostics().resources,0);}finally{factory.dispose();globalThis.fetch=original;}
 });
