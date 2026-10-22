@@ -28,7 +28,7 @@ const body=source.slice(declaration[0].declaration.start,declaration[0].declarat
  .replaceAll('import.meta.url',JSON.stringify(new URL('../src/AutomaticAnalysis.jsx',import.meta.url).href));
 const useActualHook=new Function(...Object.keys(bindings),body+';return useAutomaticAnalysis;')(...Object.values(bindings));
 const settings={motifs:true,collection:'restriction-v1',orfs:false,guides:false,primers:false,suppressTranscriptLayer:true};
-const initial=()=>({state:{genome:'custom',chrom:'construct',start:0,sequence:'GAATTCACGT',reference:'GAATTCACGT',sourceVersion:'v1'},owner:'actorA:workspace',settings,isSourceCurrent:()=>true});
+const initial=()=>({state:{genome:'custom',chrom:'construct',start:0,sequence:'GAATTCACGT',reference:'GAATTCACGT',sourceVersion:'v1'},owner:'workspace',taskOwner:{},settings,isSourceCurrent:()=>true});
 async function fixture(run){
  const prior={Worker:globalThis.Worker,window:globalThis.window,act:globalThis.IS_REACT_ACT_ENVIRONMENT},workers=[];
  let latest,closed=false;const canvas={width:10,height:10},root=createRoot(canvas);
@@ -63,12 +63,22 @@ test('actual hook requests one matching cancellation, ignores unknown/stale ACK,
 }));
 test('actual owner/source-session retirement terminates private worker cache and captured old delivery cannot publish into new incarnation',()=>fixture(async f=>{
  const props=initial();await f.render(props);const old=f.workers[0],request=requests(old)[0],captured=old.onmessage;
- await f.render({...props,owner:'actorB:workspace',isSourceCurrent:()=>true});
+ await f.render({...props,taskOwner:{}});
  assert.equal(old.terminated,true,'actor/session private cache cannot survive owner replacement');assert.equal(f.workers.length,2);
  await act(async()=>captured({data:{id:request.id,key:request.key,result:runAutomaticAnalysis(request.input)}}));
  assert.equal(f.value.status,'pending');assert.equal(f.value.result,null);
  const current=f.workers[1],task=requests(current)[0];await f.deliver(current,{id:task.id,key:task.key,result:runAutomaticAnalysis(task.input)});assert.equal(f.value.status,'ready');
  const currentDelivery=current.onmessage;await f.close();await act(async()=>currentDelivery({data:{id:task.id,key:task.key,cancelled:true}}));
+}));
+test('App passes actual opaque scientificTaskOwner through AutomaticAnalysis into the actual hook',async()=>{
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
+ const nodes=[];function visit(value){if(!value||typeof value!=='object')return;if(value.type)nodes.push(value);for(const [key,child]of Object.entries(value))if(key!=='loc'&&key!=='extra'){if(Array.isArray(child))child.forEach(visit);else visit(child);}}
+ visit(parse(app,{sourceType:'module',plugins:['jsx']}));
+ const invocations=nodes.filter(node=>node.type==='JSXOpeningElement'&&node.name?.name==='AutomaticAnalysis');assert.equal(invocations.length,1);
+ const prop=invocations[0].attributes.find(attr=>attr.name?.name==='taskOwner');assert.equal(prop?.value?.expression?.name,'scientificTaskOwner','verified App actor/auth/load/history scope must reach panel');
+ const panelNodes=[];function collect(value){if(!value||typeof value!=='object')return;if(value.type)panelNodes.push(value);for(const [key,child]of Object.entries(value))if(key!=='loc'&&key!=='extra'){if(Array.isArray(child))child.forEach(collect);else collect(child);}}
+ collect(parse(source,{sourceType:'module',plugins:['jsx']}));const calls=panelNodes.filter(node=>node.type==='CallExpression'&&node.callee?.name==='useAutomaticAnalysis');assert.equal(calls.length,1);
+ const forwarded=calls[0].arguments[0].properties.find(prop=>prop.key?.name==='taskOwner');assert.equal(forwarded?.value?.name,'taskOwner','panel must forward exact opaque scope, not workspace string');
 }));
 test('same actor new verified source predicate retires private worker, including equal-key ABA',()=>fixture(async f=>{
  const props=initial();await f.render(props);const old=f.workers[0];

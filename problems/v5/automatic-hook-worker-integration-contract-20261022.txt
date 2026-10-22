@@ -10,10 +10,15 @@ is independently exercised by automatic-analysis-worker-protocol.test.js.
 Required hook adapter: optional cancel posts finite {type:'cancel',id}; queue slot
 retained until matching ACK; unknown/stale ACK cannot free a newer task. Worker
 private cache lifetime is actor/source incarnation, not mere workspace ownership.
-The hook has an actual owner string and opaque isSourceCurrent predicate supplied
-by the verified caller; WORKSPACE owner alone is not a user identity. Changed
-verified predicate retires worker even for equal-key ABA. Production caller
-plumbing and actual native Worker behavior remain distinct proof obligations.
+Actual App scientificTaskOwner is the verified opaque actor/workspace/history/
+auth identity/load generation token. Additive taskOwner prop must flow through
+AutomaticAnalysis into the hook; workspace owner string is NOT actor identity.
+The same-workspace taskOwner replacement case deliberately preserves source
+predicate and all science inputs. Changed reference predicate additionally
+retires worker even for equal-key ABA. Legacy isolated hook callers may fall
+back to owner only with no claim that this is verified real App actor authority.
+AST wiring assertion verifies actual App token and actual panel forwarding.
+Actual native Worker behavior remains a distinct proof obligation.
 
 Current source lifetime [] retains one private worker cache across owner/predicate
 replacement. These tests demand retirement, fresh worker and reject old captured
