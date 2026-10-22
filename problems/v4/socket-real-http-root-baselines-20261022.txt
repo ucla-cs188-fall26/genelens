@@ -1,0 +1,31 @@
+Real HTTP socket diagnostic baselines --22 October2026
+
+Source-only author50fd13da6e9b0e67ea196d54ee4523c78c3253c9 test3 actualowned
+loopback/ephemeralHTTP paths. Root read whole fixture then original execution:
+1PASS2FAIL139.7224ms. Defaultoff listener/clock/output invariance passes;
+normal keepalive closes with localacceptedfalse, aborted body lacks request-close.
+Evidence D:/BioLens-Verification-Archive/audits/
+socket-real-http-baseline-e8f974f1a3e94a5898abcd3a0a36f3b5/test.log.
+
+Test-only37cde29 adds bounded literal lifecycle/snapshot assertion evidence,
+no changed assertions/waits/helper/timeouts. Actual1PASS2FAIL115.5633ms:
+socket-http-order-evidence-c5f826af13814f72addbc46e5fb99e77/test.log.
+Normal two keepalive responses: summary server-close with records7,
+remainingSockets1/remainingRequests0 and incomplete-lifecycle; no socket-close
+or request-close observed. Server close callback is not proof every owned
+socket observer has received its close event.
+Controlled incomplete-body abort: socket-close,request-aborted,response-close,
+then summary; request-close omitted yet localacceptedtrue. Response-close
+cleanup currently retires request listener too early.
+
+Approved isolated successor: preserve request observation until BOTH request
+and response close; automatic server-close finalization must wait for tracked
+lifecycles, while explicitstop/process-exit retain incomplete rejection.
+Fixture must await actual OWNED socket-close, not infer it from server callback;
+add exact two complete normal request-close assertions, no sleeps/retries or
+weakened old oracle. Author source-only; no successor execution at this entry.
+
+Each root run exact isolatedHEAD unchanged/freshD TEMP+TMP restored/nooverlap.
+These failures concern optional observer completeness, NOT a diagnosis of the
+original AF3 browser ECONNRESET. Defaultoff full application2793unitPASS remains
+separately scoped; no enabled diagnostic capture or full acceptance follows.
