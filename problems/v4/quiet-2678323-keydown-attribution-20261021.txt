@@ -1,0 +1,37 @@
+Retained strict capture keydown decomposition | 21 October 2026
+
+Read-only analysis of original native-report.json, no new browser observation:
+D:/BioLens-Verification-Archive/captures/v4-quiet-native-2678323-v1/native-report.json
+RawSHA4f38e116e8758c64c56eec063517b8fcf1bd5e0c57359f3526ac8b72e701f79a.
+Root extracted exactly one original observation and all20 observed key samples,
+each one original trusted keydown/one Event Timing entry. Complete unrounded
+decomposition retained (fresh D TEMP/TMP restored):
+D:/BioLens-Verification-Archive/audits/quiet-2678323-keydown-decomposition-ca502d1b6ec54c54902618ad174e5ffc/decomposition.log
+Independent reviewer matched raw report hash and numeric results.
+
+First Studio: dispatch-to-event1.5ms; keydown input delay1.1ms, keydown handler
+.8ms, duration96ms with quantization bounds92..100; post-keydown-handler
+interval90.1..98.1ms. Later9 keydown input delay.1..2.6ms, handler.1...3ms,
+post-keydown interval11.5..27.7ms across the samples.
+First Immersive: dispatch-to-event.8ms; keydown input delay.1ms, keydown handler
+4.9ms, duration64ms with bounds60..68; post-keydown interval55..63ms. Later9
+keydown input delay.1..1.5ms, handler.1..4.3ms, interval10.4..26.7ms overall.
+Ranges above rounded for reading; unrounded original numbers remain in the log.
+
+Formula: [original duration quantization low, high] minus
+(keydown.processingEnd - keydown.startTime). Dispatch-to-event is separate,
+not part of the Event Timing duration or subtracted a second time.
+
+Important: these are KEYDOWN handler boundaries. Native text default actions,
+beforeinput/input processing, React scheduling, rendering, paint/compositing,
+driver work and other browser work can occur later. The remaining interval is
+not exclusive CPU, React time, GPU time or proof of a dominant bottleneck.
+Original fixture measures keydown while using native keyboard.press default
+replacement; DOM/ACK verification does not isolate those later stages.
+Do not infer that the actual DNA input handler lasted only .8/4.9ms.
+
+The largest first-only interval is after this keydown handler, directing next
+attribution toward actual input/default-action and presentation scheduling.
+Existing component/gate unit proofs cannot settle that browser boundary. No
+optimization, threshold relaxation, first-sample removal or unchanged-source
+quiet reroll follows. Strict latency and overall v4 remain unachieved.
