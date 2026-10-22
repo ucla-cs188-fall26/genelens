@@ -1,0 +1,29 @@
+Atlas gene retry integrated verification --22October2026 PDT
+
+Root+independentpeer fullsource reviewed authore67b049 hook/renderer/testdelta.
+Actual isolated4PASS466.4414ms at samee67HEADbeforeafter, freshD/temp restored,
+no overlappingruntime; original0PASS2FAIL baseline remains retained.
+Log audits/atlas-genes-successor-b4c0c41d8d5646cfbd1f342aad0ebaf0/test.log.
+Integrated baselinef1a8009/fix6b46e1a. Failedsource only explicitretry/single-use,
+active<=2 scheduler/retainedready siblings/coordinatevalidation/committedowner
+ABA/unmount/latecompletion guards and truthful completedemptycopy covered.
+No nativegeometry/realprovider/human/scientific acceptance inferred.
+
+Separate AF3 TESTONLY exactnavigation correction6d90bb9/b77f60c reviewed by
+root+peer: exactoldprefix + exactlytwoowned navigationevents matched sameworkspace
+POST IDs/payloads; bounded16request/4096char capturefailsclosed. Existing
+scientific/input/state/consent/export assertions retained. Native successor open.
+
+Original fullunit94092 TERMINAL0 exact
+b77f60ca62ca4f29b24c9460051886bc47654860 sameHEADbeforeafter:
+2756PASS/0FAIL/0cancelled/0skipped/0todo,63501.381ms.
+Original node --test tests/*.test.js, diagnosticdisabled/explicitrootPython,
+freshD TEMP/TMP restored, no overlappingruntime/filters/retries/gatechanges.
+Receipt/log audits/atlas-genes-integrated-units-
+1fc77bae7f7d4872b4866081bb038a14/{result.json,test.log}.
+All audit paths under D:/BioLens-Verification-Archive/.
+
+Full App chromosome-detail failed-read status/retry remains OPEN; a separate
+test-only actualeffect+renderer baselinea875998 is authored/unrun. Current
+source build/nativeatlasretry/full721suite/performance/science/provider/human
+gates remain open; this unit pass does not close them.
