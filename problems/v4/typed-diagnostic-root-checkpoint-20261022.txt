@@ -36,3 +36,15 @@ No browser launch is authorized by this receipt.
 UI review continued separately: retained Studio/Immersive frames and current
 export/replay source yielded no distinct material UI gap warranting v4.13.
 Latest proposal remains v4.12; broader AC27 execution evidence remains open.
+
+Successor root verification at frozen97b7e427172313b9341fc757b4ee323f9267c441:
+shared3PASS0.007s and contract8PASS0.005s, both original exit0, root Python
+-I -S -B, fresh D TEMP/TMP restored. Evidence:
+D:/BioLens-Verification-Archive/audits/
+typed-contract-successor-4a303d74775c467a856406f84645082f/{shared,contract}.log
+Independent source review approved the full five-commit chain after boolean/
+nonfinite/tail and retired-request/duplicate-finish corrections. Root integrated
+5d601cb, bb77a626, 8642f3, c62cb957 and97b7e427. The earlier statement that
+checkpoints were not integrated describes the first-run state only.
+This module proof does not establish actual IO/path/tool-pin/process ownership;
+the typed capture runner and browser execution remain unfinished/unrun.

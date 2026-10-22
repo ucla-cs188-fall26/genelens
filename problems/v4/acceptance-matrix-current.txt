@@ -19,6 +19,9 @@ Variant/inspection clarification problems/v4/biolens-ui-followthrough-review-v4.
 preserves truthful full original consequence access; no scientific cap/target changes.
 Auxiliary read recovery proposal problems/v4/biolens-ui-followthrough-review-v4.11-proposal.txt
 distinguishes pending/failure/unknown/empty and same-source retry from computation.
+Named-source staging proposal problems/v4/biolens-ui-followthrough-review-v4.12-proposal.txt
+clarifies complete record inspection and all-record document creation scope;
+mounted evidence is scoped, not full native or human acceptance.
 Original v3/v2 coordinate, editing, data fidelity, accessibility and research requirements
 remain binding unless expressly refined. No requirement or target changes here.
 The original specifications take precedence over this compact evidence index.
@@ -58,9 +61,14 @@ AF3Studio FAIL workspace GET ECONNRESET before baseline/export/retry; no server
 or product cause proven, no recovery claim from this attempt. IntegrityPASS
 3009sources17assets/singleattempts/traceCRCs/cleanup; overallfunctionalFALSE.
 See canonical-detail-and-factored-timeline-root-20261022.txt. No full725pass.
-Latest production-bearing full units on d1a8425:2787PASS63137.2409ms,
-sameHEAD buildEXIT0/17.21s; later changes test/tooling/docs only.
-See classifier-and-fasta-recovery-root-20261022.txt.
+Latest production-bearing full units on ba16cf3:2797PASS62282.0919ms,
+sameHEAD buildEXIT0/16.85s. Optional passive socket observer is OFF by default;
+real HTTP/default-off/abort lifecycle checks passed within their scoped tests.
+See socket-real-http-root-baselines-20261022.txt. Subsequent changes are
+diagnostic tooling/docs/tests, not a full current browser acceptance result.
+Private bootstrap actual-fork2PASS4325.2699ms proves bounded owned shutdown
+feasibility only, not the original ECONNRESET cause or browser performance.
+See private-bootstrap-actual-fork-root-20261022.txt.
 Additive workflow-core102-v1 sourceapproved/pure864PowerShell+44PythonPASS;
 actual102case discovery/browser acceptance NOT established. Full725/187scope
 and historical profiles/settings/caps remain unchanged. StorageD currently
