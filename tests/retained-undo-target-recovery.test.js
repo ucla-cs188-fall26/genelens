@@ -71,20 +71,21 @@ test('aggregate existing journal budget refuses duplicated target evidence witho
  }finally{controller?.dispose();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
 });
 
-for(const redo of [false,true])test(`acknowledged ${redo?'redo':'undo'} captures the actual committed current editor target, never synthetic zero`,async()=>{
+for(const [redo,liveEditor]of [false,true].flatMap(redo=>[true,false].map(live=>[redo,live])))test(`acknowledged ${redo?'redo':'undo'} captures the actual committed current editor target, never synthetic zero${liveEditor?'':' (no live editor)'}`,async()=>{
  const previous=globalThis.localStorage,values=new Map();globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index],getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
  let controller;
  try{
   const initial=initialState(),load={id:'load',userId:'actor',revision:1,type:'load',payload:{genome:'custom',chrom:'saved',start:0,sequence:'AACCGG',source:'SIMULATED'}};
   let state=applyAction(initial,load);const edit={id:'edit',userId:'actor',revision:2,type:'edit',payload:{start:0,end:1,sequence:'T'}};edit.inverse=inverseAction(state,edit);state=applyAction(state,edit);const events=[load,edit];
   if(redo){const undo={...edit.inverse,id:'previous-undo',userId:'actor',revision:3,undoOf:'edit'};undo.inverse=inverseAction(state,undo);state=applyAction(state,undo);events.push(undo);}
-  let current={workspaceId:'saved',userId:'actor',owner:{},initial,events,revision:events.length,state,isLive:true,canEdit:true,editorTarget:{selection:{start:4,end:5},strand:'-'}};
+  let current={workspaceId:'saved',userId:'actor',owner:{},initial,events,revision:events.length,state,isLive:true,canEdit:true,...(liveEditor?{editorTarget:{selection:{start:4,end:5},strand:'-'}}:{})};
   const restored=[];let recovery;
   controller=createRetainedUndoController({readCanonical:()=>current,journal,makeId:()=> 'new-inverse',captureSelectionIntent:()=> 'token',isSelectionIntentCurrent:token=>token==='token',restoreTarget:target=>restored.push(target),onTargetState:value=>{recovery=value;},sendUndo:async body=>{
    const original=events.at(-1),event={...original.inverse,id:body.id,userId:'actor',revision:events.length+1,...(redo?{redoOf:original.id}:{undoOf:original.id}),retainedUndo:{schema:'biolens-undo-intent/1',request:{revision:body.revision,redo:body.redo,payload:body.payload}}};
    return {event,workspace:{id:'saved',initial,events:[...events,event],revision:event.revision,state:applyAction(state,event)}};
   },accept:result=>{current={...current,...result.workspace,workspaceId:'saved'};}});
   assert.equal(controller.request(redo).status,'waiting-for-target');assert.equal((await controller.reconcile()).status,'saved');
-  assert.deepEqual(restored,[{range:{start:4,end:5},strand:'-'}]);assert.equal(recovery,null);
+  if(liveEditor){assert.deepEqual(restored,[{range:{start:4,end:5},strand:'-'}]);assert.equal(recovery,null);}
+  else{assert.deepEqual(restored,[]);assert.equal(recovery.status,'unavailable');assert.match(recovery.reason,/evidence.*not retained/);assert.equal(recovery.restore,undefined);}
  }finally{controller?.dispose();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
 });
