@@ -66,3 +66,12 @@ Root source-reviewed blob0c176df19948926cc0642c5b5925d8915989e89e before the
 exact test pin update. Original four behavioral assertions remain; added fifth
 case delegates actual App setter and proves callback-only owner change uses
 current delivery without re-registering the unchanged canvas. Author UNRUN.
+
+Independent source review found an additional pre-integration counterexample:
+stable onCreated in fcb649 can read/borrow a later retry lifetime. New TESTONLY
+case retains the actual earlier onCreated callback, then invokes it after a
+legitimate loss/Retry/current readiness and again after keyed replacement.
+Current listeners/readiness/fallback must remain authoritative; old creation
+cannot reinstall old listeners. This is controlled asynchronous callback proof,
+not a claim that the native renderer delivered that sequence. Product remains
+fcb649 at this counterexample checkpoint; no author execution or integration.

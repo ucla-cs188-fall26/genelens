@@ -36,11 +36,11 @@ class CanvasTarget extends EventTarget{
 }
 
 async function mounted(run,{strict=false,pending=false}={}){
- const globalKey='__canvasBridge'+(++serial),host=createMountedNativeHost(),canvases=[],notifications=[],lostOwners=[],priorWindow=globalThis.window,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT;
+ const globalKey='__canvasBridge'+(++serial),host=createMountedNativeHost(),canvases=[],creations=[],notifications=[],lostOwners=[],priorWindow=globalThis.window,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT;
  const windowTarget=new EventTarget();windowTarget.navigator=globalThis.navigator??Object.freeze({userAgent:'Node controlled canvas bridge fixture'});windowTarget.addEventListener('biolens-renderer-failed',()=>notifications.push('failed'));globalThis.window=windowTarget;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  let root,current,props={shown:true,sceneKey:'A',workspaceId:'A'},created=0,registrationVersion=0;
  const state=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'SIMULATED-canvas-lifecycle',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}}),before=structuredClone(state),presentation=Object.freeze({dockOpen:false,tracksOpen:false});
- function CanvasBoundary(value){const canvas=useRef(null);if(!canvas.current){canvas.current=new CanvasTarget();canvases.push(canvas.current);}useLayoutEffect(()=>{created++;value.onCreated({gl:{domElement:canvas.current}});},[registrationVersion]);return null;}
+ function CanvasBoundary(value){const canvas=useRef(null);if(!canvas.current){canvas.current=new CanvasTarget();canvases.push(canvas.current);}useLayoutEffect(()=>{created++;creations.push(value.onCreated);value.onCreated({gl:{domElement:canvas.current}});},[registrationVersion]);return null;}
  globalThis[globalKey]={native:host.create,CanvasBoundary};
  try{
   // Compile the complete actual scene module, not a manually called hook or a
@@ -74,7 +74,7 @@ async function mounted(run,{strict=false,pending=false}={}){
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(strict?React.createElement(React.StrictMode,null,React.createElement(Bridge)):React.createElement(Bridge)));};await render({});
   const nodes=()=>host.snapshot().children,text=node=>node.children.join(''),button=name=>nodes().find(node=>node.type==='button'&&text(node)===name),loading=()=>nodes().some(node=>node.props.role==='status'&&text(node).includes('Loading interactive 3D view'));
-  await run({render,reregister:async()=>{registrationVersion++;await render({});},canvases,notifications,lostOwners,nodes,button,loading,get current(){return current;},get created(){return created;},presentation,state});assert.deepEqual(state,before,'Graphics lifecycle cannot mutate working DNA/source');assert.deepEqual(presentation,{dockOpen:false,tracksOpen:false});
+  await run({render,reregister:async()=>{registrationVersion++;await render({});},canvases,creations,notifications,lostOwners,nodes,button,loading,get current(){return current;},get created(){return created;},presentation,state});assert.deepEqual(state,before,'Graphics lifecycle cannot mutate working DNA/source');assert.deepEqual(presentation,{dockOpen:false,tracksOpen:false});
  }finally{if(root)await act(async()=>root.unmount());delete globalThis[globalKey];if(priorWindow===undefined)delete globalThis.window;else globalThis.window=priorWindow;if(priorAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=priorAct;}
 }
 
@@ -108,4 +108,11 @@ test('unchanged current canvas delivers loss through latest committed App callba
  const canvas=f.canvases[0],created=f.created;await act(async()=>canvas.fire('biolens-interaction-ready'));await f.render({workspaceId:'B'});
  assert.equal(f.canvases.length,1);assert.equal(f.created,created);assert.equal(canvas.callbacks('webglcontextlost').length,1,'Callback-only update cannot re-register canvas listeners');assert.equal(f.loading(),false);
  await act(async()=>canvas.fire('webglcontextlost'));assert.deepEqual(f.lostOwners,['B']);assert.equal(f.notifications.length,1);assert.equal(f.current.graphicsLost,true);assert.equal(f.current.dock.editorOpen,true);
+}));
+
+test('delayed earlier onCreated cannot borrow retry incarnation or replace its current registration',()=>mounted(async f=>{
+ const oldCanvas=f.canvases[0],oldCreated=f.creations[0];await act(async()=>oldCanvas.fire('webglcontextlost'));await act(async()=>f.button('Retry 3D').props.onClick());const current=f.canvases[1];await act(async()=>current.fire('biolens-interaction-ready'));assert.equal(f.loading(),false);
+ await act(async()=>oldCreated({gl:{domElement:oldCanvas}}));assert.equal(oldCanvas.count('webglcontextlost'),0,'Retired creation callback cannot reinstall retired canvas');assert.equal(current.count('webglcontextlost'),1);assert.equal(f.loading(),false,'Retired creation cannot clear current readiness');assert.equal(f.current.graphicsLost,false);assert.equal(f.notifications.length,1);
+ await act(async()=>current.fire('webglcontextlost'));assert.equal(f.notifications.length,2);assert.equal(f.current.graphicsLost,true);
+ await f.render({sceneKey:'B',workspaceId:'B'});const replacement=f.canvases.at(-1);await act(async()=>replacement.fire('biolens-interaction-ready'));await act(async()=>oldCreated({gl:{domElement:oldCanvas}}));assert.equal(oldCanvas.count('webglcontextlost'),0);assert.equal(replacement.count('webglcontextlost'),1);assert.equal(f.loading(),false);
 }));
