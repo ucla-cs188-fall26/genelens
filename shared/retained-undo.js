@@ -7,7 +7,7 @@ export const UNDO_INTENT_SCHEMA='biolens-undo-intent/1';
 export const UNDO_TARGET_LIMIT=1000;
 const id=value=>typeof value==='string'&&value.length>0&&value.length<=128;
 const refuse=message=>{throw Object.assign(Error(message),{status:409});};
-export function undoSource(state){return {genome:state.genome,chrom:state.chrom,start:state.start,source:state.source,sourceVersion:declaredSourceVersion(state)};}
+export function undoSource(state){return {genome:state.genome,chrom:state.chrom,start:state.start,source:state.source??null,sourceVersion:declaredSourceVersion(state)};}
 export function validateUndoIntent(body){
  const intent=body?.payload;
  const only=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>keys.includes(key));

@@ -64,7 +64,8 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
    if(!current())throw Error('Original workspace owner retired.');
    const response=await sendOperation(request);if(current())await accept(response);return response;
   }});
-  return publish({...result,message:result.status==='waiting-intent'?result.reason:result.status==='saved'?(hadIntent?'Undo and retained operations acknowledged.':undefined):'Original requests remain retained until reconciliation.'});
+  const count=result.entry?(presses.get(result.entry.request.id)||1):undefined;
+  return publish({...result,...(count?{count}:{}),message:result.status==='waiting-intent'?`Undo requested${count>1?` (${count} presses coalesced)`:''}; waiting for reconciliation. ${result.reason||''}`:result.status==='saved'?(hadIntent?'Undo and retained operations acknowledged.':undefined):'Original requests remain retained until reconciliation.'});
  }
  return {request,reconcile,registerUndoTargetProvider,dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},dispose(){disposed=true;provider=null;}};
 }

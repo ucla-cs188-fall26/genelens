@@ -5,6 +5,8 @@ import {initialState,applyAction} from '../shared/model.js';
 import {createActionStatus} from '../shared/action-status.js';
 import {createPendingActionIdentities} from '../shared/pending-action-identities.js';
 import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
+import * as actualRecoveryJournal from '../src/recovery-journal.js';
+import {undoSource} from '../shared/retained-undo.js';
 const source=await readFile(new URL('../src/workspace-transport.js',import.meta.url),'utf8');
 const isolated=source.replace("import {api} from './api.js';",'').replace("import * as recoveryJournal from './recovery-journal.js';",'').replace("import {isSyncPaused} from './sync-pause.js';",'').replace(/from '(\.\.?\/[^']+)'/g,(_,path)=>`from ${JSON.stringify(new URL('../src/'+path,import.meta.url).href)}`).replace('  function accept(w) {','  const {api,recoveryJournal,isSyncPaused}=environment;\n  function accept(w) {');
 const {createWorkspaceTransport,setup}=await import('data:text/javascript;base64,'+Buffer.from('let environment;export function setup(value){environment=value;}\n'+isolated).toString('base64'));
@@ -14,9 +16,25 @@ function fixture({gate=Promise.resolve(),api:customApi}={}){
  let range={start:2,end:4},draft=null;
  const refs={workRef:{current:work},statusIdentity:{current:{workspaceId:'A',userId:'u'}},workingTargets:{current:new Map()},loadGeneration:{current:0},navigationPreviewRef:{current:null},viewTimer:{current:null},gestureSamples:{current:[]},viewDirty:{current:false},viewRef:{current:state.view},submittedActions:{current:createPendingActionIdentities()},queue:{current:gate},recoveryRetry:{current:null}},status=createActionStatus(()=>refs.statusIdentity.current);
  const environment={isSyncPaused:()=>false,recoveryJournal:{acknowledgeResolutions:()=>false,list:()=>retained,enqueue:request=>{retained.push(request);return {request};},remove:request=>removed.push(request),update:(...args)=>events.push(['journal-update',...args])},api:async(url,request)=>{requests.push({url,request});if(customApi)return customApi(url,request,refs);const current=refs.workRef.current,event={...request,userId:'u',revision:current.revision+1,time:1},next={...current,state:applyAction(current.state,event),events:[...current.events,event],revision:event.revision};return {workspace:next,event};}};
+ // Ordinary factory fixtures model no reserved intent. The reservation control
+ // below replaces this entire journal adapter with the actual implementation.
+ environment.recoveryJournal.admitDirectRequest=()=>({status:'ready'});
  setup(environment);const input={user:{id:'u'},historyIndex:null,browsingReference:false,...refs,setPendingActions:status.setPending,setRecoveryCount:status.setRecovery,fail:message=>events.push(['error',message])};for(const name of ['invalidateModalOwner','setLensOpen','setSelected','setNavigationPreview','setLocalBrowse','setFollowing','setStream','setPanel','setHover','setPropertiesOpen','setAdvancedEditing','setContextMenu','setInteractionMode','setView','setPresentation','setModal'])input[name]=(...args)=>events.push([name,...args]);input.setRange=value=>{range=typeof value==='function'?value(range):value;events.push(['setRange',range]);};input.setLocalDraft=value=>{draft=typeof value==='function'?value(draft):value;events.push(['setLocalDraft',draft]);};input.setWork=value=>{assert.equal(refs.workRef.current,value,'canonical workRef publishes before React workspace');events.push(['setWork',value]);};
  return {input,refs,status,events,requests,retained,removed,environment,get range(){return range;},get draft(){return draft;},set draft(value){draft=value;},create:patch=>createWorkspaceTransport({...input,...patch})};
 }
+
+test('actual transport and journal retain later input behind undo without sending it; original target still issues',async()=>{
+ const previous=globalThis.localStorage,values=new Map();globalThis.localStorage={get length(){return values.size;},key:index=>[...values.keys()][index],getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
+ try{
+  const f=fixture();f.environment.recoveryJournal=actualRecoveryJournal;const transport=f.create(),identity={workspaceId:'A',userId:'u'};
+  const intent={...identity,id:'intent',revision:0,type:'undo',payload:{schema:'biolens-undo-intent/1',mode:'undo',targetOperationIds:['original-target'],transactionId:'typing',baselineRevision:0,source:undoSource(f.refs.workRef.current.state),display:{strand:'+',selection:{start:0,end:1}}}};
+  actualRecoveryJournal.enqueue(intent);
+  await assert.rejects(transport.action('edit',{start:1,end:2,sequence:'T',transactionId:'later'},false,null,'later-input'),error=>error.waitingUndo===true);
+  assert.equal(f.requests.length,0);assert.deepEqual(actualRecoveryJournal.list(identity).map(entry=>entry.request.id),['intent','later-input']);
+  await transport.action('edit',{start:0,end:1,sequence:'G',transactionId:'typing'},false,null,'original-target');
+  assert.deepEqual(f.requests.map(value=>value.request.id),['original-target']);assert.deepEqual(actualRecoveryJournal.list(identity).map(entry=>entry.request.id),['intent','later-input']);assert.equal(f.status.getSnapshot().pending,0);
+ }finally{if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
+});
 
 test('real factory is inert and fresh render closures share queue while preserving captured payload and parent revision',async()=>{
  const gate=deferred(),f=fixture({gate:gate.promise}),first=f.create(),second=f.create();assert.notEqual(first.action,second.action);assert.notEqual(first.accept,second.accept);assert.equal(f.requests.length,0);assert.equal(f.status.getSnapshot().pending,0);const payload={start:0,end:1,sequence:'T'},a=first.action('edit',payload),b=second.action('edit',{start:2,end:3,sequence:'G'});payload.sequence='C';assert.equal(f.status.getSnapshot().pending,2);assert.equal(f.refs.submittedActions.current.pending,2);gate.resolve();await Promise.all([a,b]);assert.deepEqual(f.requests.map(r=>r.request.revision),[0,0]);assert.equal(f.requests[0].request.payload.sequence,'T');assert.equal(f.refs.workRef.current.revision,2);assert.equal(f.status.getSnapshot().pending,0);assert.equal(f.refs.submittedActions.current.pending,0);assert.equal(f.removed.length,2);
