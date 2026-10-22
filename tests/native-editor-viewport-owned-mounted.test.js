@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {useNativeEditorViewport,nativeViewportOffset} from '../src/use-native-editor-viewport.js';
+
+test('viewport target is global displayed canonical offset, independent of200context and camera orientation',()=>{
+ assert.equal(nativeViewportOffset({center:50100,start:100,length:100000,strand:'+'}),50000);
+ assert.equal(nativeViewportOffset({center:50100,start:100,length:100000,strand:'-'}),50000);
+ assert.equal(nativeViewportOffset({center:200,start:100,length:100000,strand:'-'}),99900);
+ assert.equal(nativeViewportOffset({center:-10,start:100,length:100000,strand:'+'}),0);
+ assert.equal(nativeViewportOffset({center:Infinity,start:100,length:100000,strand:'+'}),null);
+});
+
+test('actual hook admits only enabled committed current owner, cancels superseded requests and never replays consumed same target',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const root=createRoot({width:20,height:20}),node={value:'A'.repeat(100000),isConnected:true},inputRef={current:node};
+ let owner={},target=50000,enabled=false,current=true,commands;const calls=[],results=[];
+ function reveal(node,target,options){let finish;const promise=new Promise(resolve=>{finish=resolve;});calls.push({node,target,...options,finish});return promise;}
+ function View(){commands=useNativeEditorViewport({owner,inputRef,target,enabled,value:node.value,readCurrent:()=>current,reveal,onResult:result=>results.push(result)});return null;}
+ const render=()=>act(async()=>root.render(React.createElement(React.StrictMode,null,React.createElement(View))));
+ try{
+  await root.configure({gl:{render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();assert.equal(calls.length,0);
+  enabled=true;await render();assert.equal(calls.length,1);const first=calls[0];assert.equal(first.node,node);assert.equal(first.target,50000);assert.equal(first.isCurrent(),true);
+  target=60000;await render();assert.equal(first.signal.aborted,true);assert.equal(first.isCurrent(),false);assert.equal(calls.length,2);
+  first.finish({revealed:true,target:50000});await act(async()=>Promise.resolve());assert.deepEqual(results,[]);
+  commands.cancel();assert.equal(calls[1].signal.aborted,true);enabled=false;await render();enabled=true;await render();assert.equal(calls.length,2,'user cancellation does not replay consumed camera target');
+  owner={};await render();assert.equal(calls.length,3);const old=calls[2];current=false;await render();assert.equal(old.isCurrent(),false);assert.equal(old.signal.aborted,true);
+  await act(async()=>root.unmount());assert.equal(old.signal.aborted,true);old.finish({revealed:true,target:60000});await Promise.resolve();assert.deepEqual(results,[]);
+ }finally{try{await act(async()=>root.unmount());}catch{}globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});

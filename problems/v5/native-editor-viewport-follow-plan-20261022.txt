@@ -1,0 +1,40 @@
+Native viewport follow ownership/cancellation API TESTFIRST, UNRUN.
+
+Extract observed reveal algorithm to shared/native-offset-reveal.js. Preserve
+original20scroll/16row/24column/256hit/22write/5000ms budgets. Add optional
+AbortSignal; abort MUST settle pending RAF promise immediately, cancelRAF and
+deadline timer, detach listener in finally. Check signal/current/node/native
+value/focus/selection before every read/write and after each yield. Unsupported
+caret API is explicit failure, no guessed row/pixel formula or focus fallback.
+Use ownerDocument/defaultView in production, not unrelated global document.
+Prototype remains standalone and not a substitute for App/device acceptance.
+
+New useNativeEditorViewport({owner,inputRef,target,enabled,value,readCurrent,
+reveal?,onResult?}) commits current authority in layout. Requests use private
+AbortController and monotonically retired instance; cleanup/unmount/owner,
+node/value/target/permission change cancels immediately. Literal old callbacks
+cannot cancel/revive new owner's request. Only current completion may notify.
+One consumed owner+target+value key avoids repeated work every parent commit
+or replay of user-cancelled same camera target. New target while disabled is
+not consumed; may follow once all existing gates release. StrictMode needs
+fresh admission after rehearsal cleanup, without obsolete async completions.
+nativeViewportOffset maps real canonical center-start to global display index
+(minus =length-canonical), finite bounds only, no strand/camera orientation guess.
+
+Inline integration later: enabled only actual visible focusEnabled node, real
+viewport, !isFocused, !saving/pending, !failed/recoveryblocked/retainedDraft,
+!bulk, !composition/currentconflict; readCurrent checks actual committed owner,
+same node/value/native selection and no newer typing/pointer/key/scroll intent.
+Preserve original layout/camera context follow semantics. Cancel synchronously
+on focus/pointer/key/beforeinput/composition/native wheel (not programmatic
+scroll echoes); don't steal focus, setSelectionRange, range or draft authority.
+Do not mark a target as revealed merely from changing200presentation context.
+FocusToken/scene typing remains explicit existing focus/caret handoff path;
+this phase handles idle camera reveal only, then actual-native handoff proof.
+
+Tests first: real algorithm with measured fake native offset/rect oracle,
+abort-beforestart/pendingRAF/staleowner/selectionchange/no afterlife; actual
+mounted hook explicit injected reveal for lifecycle only. Fake geometry is
+test data, not physical native capability. No browser, App writes, settings,
+sourcepin refresh or root fullsuite. Add actual Inline gate/cancel bindings
+tests before product review. Root owns final browser/longword regressions.
