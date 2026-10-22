@@ -58,3 +58,15 @@ test('first Immersive commit chooses declared priority independent of raw host o
 test('Studio default visible task can dismiss before explicit open intent without closing other independent panels',()=>mounted(async f=>{
  await f.render({layout:'studio'});assert.equal(f.nodes.get('tool').hidden,false);await act(async()=>assert.equal(f.current.s.dismiss(),true));assert.equal(f.nodes.get('tool').hidden,true);assert.equal(f.current.open.tool,true,'hide does not replace underlying selected task eligibility');await act(async()=>f.current.activate('models.open'));assert.equal(f.nodes.get('tool').hidden,false);
 }));
+
+test('late portal attachment after the last parent commit restores current cached scroll without another render',()=>mounted(async f=>{
+ const original=f.nodes.get('tool');original.scrollTop=127;for(const listener of original.listeners)listener();
+ const ref=f.current.s.refs.tool;ref(null);
+ const listeners=new Set();let offset=0;
+ const portal={hidden:false,addEventListener(type,fn){listeners.add(fn);},removeEventListener(type,fn){listeners.delete(fn);},get scrollTop(){return offset;},set scrollTop(value){offset=value;}};
+ const cleanup=ref(portal);
+ assert.equal(offset,127,'a separately committed Html portal cannot wait for unrelated parent work');
+ assert.equal(listeners.size,1);offset=63;for(const listener of listeners)listener();cleanup?.();assert.equal(listeners.size,0);
+ const successor={...portal};Object.defineProperty(successor,'scrollTop',{get:()=>offset,set:value=>{offset=value;}});offset=0;ref(successor);assert.equal(offset,63);
+ cleanup?.();assert.equal(listeners.size,1,'retained old cleanup cannot detach the current portal');
+}));
