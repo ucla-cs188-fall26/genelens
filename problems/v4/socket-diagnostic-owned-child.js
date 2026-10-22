@@ -1,7 +1,9 @@
 // Injectable EventEmitter child contract, shared by actual driver and pure fakes.
 export function ownedChild(child,label,caps){
  const chunks = {stdout: [], stderr: []}, size = {stdout: 0, stderr: 0};
- let failure = null, exit = null, eof = false;
+ let failure = null, exit = null, eof = false, rejectFailure;
+ const failed = new Promise((_, reject) => rejectFailure = reject);
+ failed.catch(() => {});
  const invalidate = reason => {
   if (!failure) {
    failure = Error(reason);
@@ -11,6 +13,7 @@ export function ownedChild(child,label,caps){
     // Outer owned Job remains responsible; never throw from a data/IPC listener.
     failure = Error(label + ' owned kill uncertain');
    }
+   rejectFailure(failure);
   }
  };
  for (const name of ['stdout', 'stderr']) child[name].on('data', raw => {
@@ -29,11 +32,10 @@ export function ownedChild(child,label,caps){
   eof = true;
   resolve();
  }));
- const failed = new Promise((_, reject) => child.once('error', () => {
+ child.once('error', () => {
   failure = Error(label + ' process error');
-  reject(failure);
- }));
- failed.catch(() => {});
+  rejectFailure(failure);
+ });
  const exited = Promise.race([actualExit, failed]);
  exited.catch(() => {});
  return {
