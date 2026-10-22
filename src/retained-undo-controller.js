@@ -1,0 +1,66 @@
+import {canonicalInput} from '../shared/analysis-run.js';
+import {prepareUndo,replay} from '../shared/model.js';
+import {prepareRetainedUndo,sameUndoRequest,undoSource,UNDO_INTENT_SCHEMA} from '../shared/retained-undo.js';
+
+/** One committed actor/workspace lifetime. The existing recovery journal is the
+ * only retained request store; the provider is evidence, never a second queue. */
+export function createRetainedUndoController({readCanonical,journal,sendUndo,sendOperation,accept=()=>{},onState=()=>{},makeId=()=>crypto.randomUUID()}){
+ const origin=readCanonical();let disposed=false,provider=null;
+ const presses=new Map();
+ function current(){
+  const value=readCanonical();
+  return !disposed&&origin&&value&&value.owner===origin.owner&&value.workspaceId===origin.workspaceId&&value.userId===origin.userId&&value.isLive===true&&value.canEdit===true?value:null;
+ }
+ function publish(value){if(current())onState(value);return value;}
+ function registerUndoTargetProvider(read,owner){
+  if(!current()||typeof read!=='function')return()=>{};
+  const record={read,owner};provider=record;return()=>{if(provider===record)provider=null;};
+ }
+ function request(redo=false){
+  const value=current();if(!value)return {status:'unavailable',message:'Return to the original editable live workspace.'};
+  try{
+   let evidence=!redo?provider?.read({closeTransaction:true}):null;
+   if(!evidence){
+    const operation=prepareUndo(value.events,value.userId,{redo,initialState:value.initial});
+    const targets=redo?[operation.redoOf]:operation.undoGroup||[operation.undoOf];
+    const first=value.events.find(event=>event.id===targets[0]);
+    if(!first)throw Error('Original undo target is unavailable.');
+    evidence={targetOperationIds:targets,transactionId:redo?null:(first.payload?.transactionId??null),baselineRevision:first.revision-1,display:{strand:value.state?.view?.strand||'+',selection:{start:0,end:0}}};
+   }
+   if(!current())return {status:'unavailable'};
+   const prefix=Array.from(value.events.slice(0,evidence.baselineRevision));
+   if(prefix.length!==evidence.baselineRevision||prefix.some((event,index)=>!event||!event.id||event.revision!==index+1))throw Error('Original acknowledged prefix requires recovery.');
+   const source=undoSource(replay(value.initial,prefix,evidence.baselineRevision));
+   const payload={schema:UNDO_INTENT_SCHEMA,mode:redo?'redo':'undo',targetOperationIds:evidence.targetOperationIds,transactionId:evidence.transactionId??null,baselineRevision:evidence.baselineRevision,source,display:evidence.display};
+   const existing=journal.list(value).find(entry=>entry.request.type===payload.mode&&canonicalInput(entry.request.payload)===canonicalInput(payload));
+   const retained=existing||journal.enqueue({workspaceId:value.workspaceId,userId:value.userId,id:makeId(),revision:evidence.baselineRevision,type:payload.mode,payload});
+   const count=(presses.get(retained.request.id)||0)+1;presses.set(retained.request.id,count);
+   return publish({status:'waiting-for-target',id:retained.request.id,count,message:`Undo requested${count>1?` (${count} presses coalesced)`:''}; waiting for original edit acknowledgment and reconciliation.`});
+  }catch(error){return publish({status:'recovery-required',message:error.message});}
+ }
+ function dispatcher(mode){return {
+  admit(request){
+   const value=current();if(!value)return {status:'waiting',reason:'Original workspace owner is unavailable.'};
+   try{prepareRetainedUndo({...value,id:value.workspaceId}, {id:request.id,revision:request.revision,redo:mode==='redo',payload:request.payload},value.userId);return {status:'ready'};}
+   catch(error){return {status:'waiting',reason:error.message};}
+  },
+  async dispatch(request){
+   const value=current();if(!value)throw Error('Original workspace owner retired before undo dispatch.');
+   const body={id:request.id,revision:request.revision,redo:mode==='redo',payload:request.payload};
+   prepareRetainedUndo({...value,id:value.workspaceId},body,value.userId);
+   const result=await sendUndo(body);
+   if(result?.event?.id!==body.id||!sameUndoRequest(result.event,body,value.userId))throw Error('Original conditional inverse acknowledgment is unconfirmed.');
+   if(current())await accept(result);
+   return result;
+  }
+ };}
+ async function reconcile(){
+  const value=current();if(!value)return {status:'paused'};
+  const result=await journal.replay({workspaceId:value.workspaceId,userId:value.userId,shouldContinue:()=>!!current(),dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},send:async request=>{
+   if(!current())throw Error('Original workspace owner retired.');
+   const response=await sendOperation(request);if(current())await accept(response);return response;
+  }});
+  return publish({...result,message:result.status==='waiting-intent'?result.reason:result.status==='saved'?'Undo and retained operations acknowledged.':'Original requests remain retained until reconciliation.'});
+ }
+ return {request,reconcile,registerUndoTargetProvider,dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},dispose(){disposed=true;provider=null;}};
+}
