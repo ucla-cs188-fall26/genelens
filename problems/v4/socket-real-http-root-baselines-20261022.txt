@@ -29,3 +29,26 @@ Each root run exact isolatedHEAD unchanged/freshD TEMP+TMP restored/nooverlap.
 These failures concern optional observer completeness, NOT a diagnosis of the
 original AF3 browser ECONNRESET. Defaultoff full application2793unitPASS remains
 separately scoped; no enabled diagnostic capture or full acceptance follows.
+
+Reviewed successor8abba638c23e47c38234fb1a8562fecc36e67d4e actual10PASS,
+0FAIL111.9596ms across7pure+3realHTTP cases; exactHEADunchanged/freshD/
+restored/nooverlap. socket-http-successor-c7f2b4c71ef4436dbe6e8c8748b2b5f7/.
+Independent fullsource approval; originalclose oracles retained and normal
+case strengthened to exacttwo complete request-close events. Helper waits
+request+response lifecycle and trackeddrain before automaticserverclose summary;
+explicitstop/process-exit still reject incomplete observation.
+
+Integratedba16cf37bd6ed5bd1d87dc3dbedf1aef2667938b full original units:
+2797PASS0FAIL62282.0919ms, no skip/cancel/todo; original39830terminal,
+runnerexit0/resultpassedtrue/environmentRestoredtrue. OuterPSexit1 recorded,
+not substituted for originalrunner result. ExplicitrootPython, both diagnostic
+flags removed/restored, freshD,HEADequal/nooverlap.
+socket-http-integrated-units-eb7bb91a9d704b79b26a2c0ec21bb0dc/.
+Same exactHEAD buildexit0/16.85s, original97641terminal/freshD/restored:
+socket-http-integrated-build-b237e171a3ab463584b46ff821d14856/build.log.
+This proves actualownedNodeHTTP observer behavior, not originalAF3resetcause.
+EnabledWindowsbrowserdiagnostic still needs separately admitted lifecycleplan.
+
+UI v4.12 named-source staging proposal integrated753fa6d/0afc8da after root+
+independent review; exactmounted guards included in prior7PASS receipt, native
+51-document fan-out remains pending. No selectiveimport/threshold/gate change.
