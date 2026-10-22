@@ -1,0 +1,36 @@
+Local guide result coverage -- root baseline verification,21October2026 PDT
+
+Existing AUT06/07/26 require unknown/partial evidence not appear as absence.
+Actual guideCandidates counts both-strand eligible complete guide/PAM windows,
+skips windows containing ambiguous bases, counts evaluated unambiguous windows
+and exhaustive matching total independently of capped candidate materialization.
+Actual AutomaticAnalysis guide disclosure currently shows total||0 and generic
+specificity only: all-N skipped windows appear indistinguishable from evaluated
+no-match windows; missing legacy total also becomes apparent zero.
+
+Isolated test-only8fa8f81 failed fixture setup: root0PASS5FAIL1116.5353ms,
+TypeError missing real presentation context, NOT product assertion evidence.
+Original retained D:/BioLens-Verification-Archive/audits/
+guide-coverage-baseline-6645d83d13594d22aa785998da0f6232/test.log.
+Test-only corrected e7783bad0dc92e6cf021598105ed5e00f1d50fae mounts actual
+AutomaticPresentationContext.Provider, workspace-field hook and presentation
+helpers; all five scientific/output/coverage assertions unchanged. Production
+unchanged. Root read complete original test and correction diff.
+
+Root corrected baseline actual0PASS5FAIL1093.2874ms EXIT1, no skipped/cancelled
+or todo. Four intended missing evaluated/window-count assertions and fifth
+missing-total-not-zero assertion fail, not fixture setup. Retained:
+D:/BioLens-Verification-Archive/audits/guide-coverage-corrected-baseline-a2522ddb7c494405b6728e721e038cad/test.log
+Fresh D TEMP/TMP restored finally; exact baseline HEAD checked before launch.
+The five cases use actual guideCandidates for all-N, concrete no-hit, cap1 and
+too-short DNA, plus legacy unknown metadata. Actual guide disclosure expression
+and ResultList body run through a capture host with real provider/hooks;
+this is bounded presentation-chain coverage, not full controller/App/native
+browser, biological validation or physical accessibility acceptance.
+
+Independent source reviewer confirms eligibility/ambiguity/count semantics.
+Requested isolated successor must expose existing coverage/policy/scope/method
+and actual displayed/total counts without scanner/scoring/input/cap changes.
+No complete windows, all windows skipped, evaluated no-match and unknown
+legacy coverage remain distinct. Successor not yet verified/integrated.
+Main runtime/test closure stays frozen for existing dense browserGO82239.
