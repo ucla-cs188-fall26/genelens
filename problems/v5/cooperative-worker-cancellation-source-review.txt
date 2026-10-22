@@ -1,0 +1,94 @@
+LOAD17 cooperative worker cancellation source review / regression-first proposal
+Source-only; no product, benchmark, timeouts, science thresholds or data edits.
+
+Confirmed automatic worker gap
+src/automatic-analysis.worker.js runs runAutomaticAnalysis(data.input,cache)
+synchronously inside one onmessage. There is no cancel message handler or yield.
+AutomaticAnalysis.jsx creates a persistent worker once and uses the actual
+createLatestOnlyController. submit replaces pending; invalidate drops current
+publication/pending but intentionally holds active slot until old response.
+New latest work therefore waits for old synchronous computation to finish.
+Existing latest-only-controller tests prove stale result suppression, not early
+termination or bounded units of obsolete work. Existing source/actor predicates
+protect dispatch/publication, not execution time already spent in worker.
+Worker unmount/crash terminates whole worker; normal edit/viewport retirement does
+not. Queue is bounded1active+1pending, but that bound is not cooperative cancellation.
+
+Longest source-backed synchronous work (no measured timing claim)
+shared/motif-statistics.js profileScoreDistribution: profile columns, dense
+distribution states up to200000, up to4base transitions, plus reverse tail loop.
+Motif width<=100; foreground scanner supports up to100motifs and1000000model
+windows. Both strand-specific distributions may be computed before first position
+loop. Window cap does NOT itself bound null-distribution transition work.
+shared/motif-scanner.js scan: model/window loops, up to100base score checks per
+window/two strands, then a second full valid-position reporting traversal.
+The incremental scanner assigns previous only at completion; a future abort must
+not assign partial score arrays or distribution cache entries as completed data.
+shared/automatic-analysis.js runAutomaticAnalysis loops requested layers; its
+compute calls are synchronous. primerCandidates nests left/right flank starts
+(flank accepted up to1000), reverse-complements each pair even beyond output cap
+because total count must remain exact. Transcript primer analogue also loops
+pairs; transcript-consequences constructs per-base mapping and repeatedly scans
+it per coding interval/transcript. ORF/guide scans are additional independent
+loops. Yielding only BETWEEN layers leaves an entire motif/primer task indivisible.
+
+Import / compact VCF distinction (do not report a false missing-native-abort bug)
+parse-import-worker.js starts a dedicated Worker per parse; abort terminates it,
+removes signal listener and clears its existing timeout. vcf-source-worker.js
+also creates a dedicated Worker per actual execute; shared region consumers only
+abort that job's controller after LAST release. useCompactVcfTracks retires old
+entry, aborts its controller and can pump current work without waiting for old
+result. Those real Worker paths already support hard cancellation; they do not
+share automatic worker's persistent synchronous head-of-line slot.
+However no-Worker fallback materialize/parse paths execute synchronously and can
+block their calling thread. verifyVcfSourceDataset synchronously joins/hashes/
+splits/checks source before awaited crypto; parseVcfImport performs whole-text
+split/header prepasses and up to100000sample-record normalization/UTF8 size checks
+inside one call, despite vcfRange discarding off-window records later. Limits are
+10MBinput/100000rows/sample-records/128MBnormalized/100samples and must remain.
+prepareCompactVariantRequest/genotypes additionally loops whole sources and
+scientific aggregation; parser slicing is a separate substantial follow-on.
+Do not change hash, row ordinal, phase grouping or whole-chromosome consequence
+authority merely to accelerate viewport parsing.
+
+Recommended first implementation net (root approval before product)
+1 Regression actual automatic worker/controller: hold a real cooperative yield
+boundary during an obsolete run, queue newer input, request cancellation and
+assert old task executes no further scientific units before cancelled ACK; latest
+then starts/publishes exact normal result. No imaginary cancel message can run
+while old code remains synchronous. Baseline should expose absence of actual
+yield/cancel integration, not a harness navigator/import failure. Keep existing
+stale publication/actor/session/current-source and latest-only tests unchanged.
+2 Refactor ONE deterministic expensive core first, profileScoreDistribution,
+into a shared generator/cursor calculation. Existing synchronous API drains that
+same core without changing arithmetic/iteration order; asynchronous worker path
+drains fixed bounded transition units then yields a real MACROTASK so incoming
+messages can set cancellation. Promise.resolve microtasks alone do NOT admit
+worker message tasks. No timing threshold or new rejection of valid profiles.
+Use old implementation differential exact tail/weights/method outputs and
+unsupported-state controls; retain existing independent full-width score tests.
+3 Scanner must also yield within position scoring/reporting, not only DP or
+between models. Reuse the SAME core for sync/async APIs, preserving plus/minus
+order, ambiguity counts, family-wide test correction, caps, ID order and edit
+reuse. Partial per-task arrays/cache mutations remain private; commit previous/
+cache entries only for complete current scope. Abort cannot publish partial
+scientific results as ready or mutate current history as if completed.
+4 Add finite cancel-by-request-id worker protocol and optional cancellation
+adapter on latest-only controller. Default existing controller semantics remain
+unchanged where transport lacks cancellation. Send at most one cancel per active
+generation; keep active slot until that worker's cancelled ACK (or actual owned
+termination), then drain newest pending. Unknown/stale ACKs cannot release a
+different active task. Source/actor ABA and unmount preserve existing guards.
+5 Follow up primer/transcript/ORF/guide work-unit slicing, then VCF parser/hash
+fallback using the same scientific core and exact parse errors/ordinals. No
+claim first motif-only net closes every LOAD17 layer or import main-thread path.
+
+Resource / acceptance limits
+Unit budget must count deterministic scientific operations and retained cursors,
+not fake wall-clock speed. Choose an explicit fixed work quantum only after root
+reviews generator operations; no provider pacing/deadline/output threshold change.
+Pending newest input remains one bounded request. No cancel/restart storm on
+camera/layout or compatible cache hit; scientific dependency keys remain exact.
+Controlled worker tests do not establish real browser message responsiveness,
+first-input latency or numerical V5 gates. Native worker workload trace later
+required; no reroll/prewarm/sample discard is proposed here.
