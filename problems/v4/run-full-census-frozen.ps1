@@ -43,6 +43,16 @@ foreach($asset in @($IndexAsset,$SceneAsset,$ImportWorkerAsset)){if($asset -notm
 $repo='C:\Safe Room\Code\BioLens Example'
 $capture=Join-Path 'D:\BioLens-Verification-Archive\captures' $CaptureName
 $snapshot=Join-Path $capture 'snapshot'
+function Assert-FullNativeHashResult($Lines,[int]$ExitCode,[string]$Expected,[string]$Path){
+ # Preserve the primary native failure before inspecting possibly absent output.
+ if($ExitCode -ne 0){throw "Native Git hash failed (exit $ExitCode): $Path"}
+ $rows=@($Lines)
+ if($rows.Count -ne 1 -or $rows[0] -isnot [string]){throw "Invalid native Git hash output: $Path"}
+ $actual=$rows[0].Trim()
+ if($actual -cnotmatch '^[a-f0-9]{40}$'){throw "Invalid native Git hash output: $Path"}
+ if($actual -cne $Expected){throw "Frozen committed closure differs: $Path"}
+ return $actual
+}
 function Assert-FullSpecs($specs,[int]$expectedCases,[int]$expectedFiles){
  if($specs.Count -ne $expectedCases -or @($specs|Group-Object file).Count -ne $expectedFiles){throw 'Actual full discovery differs from root predeclared full census.'}
  $identities=@{}
@@ -266,8 +276,9 @@ try{
  foreach($file in $committedTree.Keys){
   Assert-SafeAncestors (Join-Path $snapshot $file)
   $expected=$committedTree[$file].blob
-  $actual=(& git -C $repo hash-object "--path=$file" (Join-Path $snapshot $file)).Trim()
-  if($LASTEXITCODE -or $actual -ne $expected){throw "Frozen committed closure differs: $file"}
+  $nativeOutput=@(& git -C $repo hash-object "--path=$file" (Join-Path $snapshot $file))
+  $nativeExit=$LASTEXITCODE
+  $actual=Assert-FullNativeHashResult -Lines $nativeOutput -ExitCode $nativeExit -Expected $expected -Path $file
   $item=Get-Item -LiteralPath (Join-Path $snapshot $file)
   $sources[$file]=@{bytes=$item.Length;gitBlob=$actual;sha256=(Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash}
  }

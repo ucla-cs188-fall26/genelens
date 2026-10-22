@@ -8,7 +8,11 @@ $ast=[Management.Automation.Language.Parser]::ParseFile($sourcePath,[ref]$tokens
 if($parseErrors.Count){throw 'Full launcher source parse failed.'}
 $definitions=@($ast.FindAll({param($node)$node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq 'Assert-FullNativeHashResult'},$true))
 if($definitions.Count -gt 1){throw 'Duplicate native hash result authority.'}
-if($definitions.Count){Invoke-Expression $definitions[0].Extent.Text}
+if($definitions.Count){
+ Invoke-Expression $definitions[0].Extent.Text
+ $wiring=[regex]::Match($source,'(?m)^  \$nativeOutput=@\(& git -C \$repo hash-object "--path=\$file" \(Join-Path \$snapshot \$file\)\)\r?\n  \$nativeExit=\$LASTEXITCODE\r?\n  \$actual=Assert-FullNativeHashResult -Lines \$nativeOutput -ExitCode \$nativeExit -Expected \$expected -Path \$file$')
+ if(!$wiring.Success){throw 'Actual native hash command/filter or immediate exit capture changed.'}
+}
 else{
  # Baseline executes the ACTUAL old two statements, including null.Trim order.
  $observed=[regex]::Match($source,'(?m)^  \$actual=\(& git -C \$repo hash-object "--path=\$file" \(Join-Path \$snapshot \$file\)\)\.Trim\(\)\r?\n  if\(\$LASTEXITCODE -or \$actual -ne \$expected\)\{throw "Frozen committed closure differs: \$file"\}')
