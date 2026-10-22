@@ -25,7 +25,7 @@ export function useWorkspaceCommands({actorId,workspaceId,historyIndex=null,sess
  },[ownerToken,readContext,readHandlers]);
  const resolve=id=>{
   const command=resolveWorkspaceCommand(id,displayContext,handlers);
-  return verified===true&&actorId&&workspaceId&&isCurrent?.()===true?command:command?{...command,enabled:false,disabledReason:'Wait for a verified account and current workspace.'}:null;
+  return verified===true&&actorId&&workspaceId?command:command?{...command,enabled:false,disabledReason:'Wait for a verified account and current workspace.'}:null;
  };
  const readCommand=useCallback(id=>{
   const current=readContext(),command=resolveWorkspaceCommand(id,current,readHandlers());

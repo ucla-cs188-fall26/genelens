@@ -1,0 +1,52 @@
+V5 menu and scientific destination integration, 2026-10-22
+
+Root integrated reviewed menu fca12be and wired it in aa55742. Separate render
+resolver reads current presentation props; committed click reader checks opaque
+owner/current authority before the existing guarded executor. Render availability
+also rejects unverified account/workspace. It intentionally does not read the
+previous commit's authority refs during render: a legitimate new-history render
+must not stay visually disabled merely because its layout commit has not run yet.
+Actual menu reader test verifies enabled rendered item can still be denied at
+invocation. Central command state supplies layout/panel/theme/motion checks and
+busy base-selection restriction; scientific mutation permission remains shared.
+UI reviewer independently reviewed these source boundaries, no scoped blocker.
+
+Integrated historical pretrained fix afafc13: actual read-only TrainingPanel
+contains a matching explanation heading; missing/disabled fields may focus only
+the destination's matching heading. No live prompt or historical execution.
+
+Integrated bigGenePred baseline6074638/implementation699a8a6. Root read complete
+adapter/consumer/server deltas and pipeline/broker fixtures, and independently
+checked official Kent schema, converter block/frame index correspondence, and
+genePredAddExonFrames transcript-direction frame accumulation. URLs and author
+scope/limits are in biggene-pred-normalization-verification-20261022.txt.
+Independent scientific reviewer found no declared-path false-ready/strand/phase
+blocker; no universal format, biological, or whole AC12 acceptance claim.
+
+Root seven-file focused run: 35 PASS / 0 FAIL / 2372.3767 ms.
+Root actual canvas/menu/hook checks after reviewed App pin: 13 PASS / 0 FAIL /
+15390.416 ms (first actual-scene compilation dominates; not a UI latency claim).
+
+Full original suite, fresh retained evidence:
+D:/BioLens-Verification-Archive/audits/v5-sixth-integration-units-75691bb76ae4441380e1835c36cb9490
+Node child AND outer wrapper terminal exit1. 2958 PASS / 1 FAIL /
+46056.1871 ms; result.json environmentRestored true. Original assertions,
+concurrency, deadlines and diagnostic-off policy unchanged. Sole failing case:
+tests/ancestry-full-vcf-pipeline.test.js full 23770-marker path hit the unchanged
+30000ms classifier inference timeout. No failed evidence replaced or hidden.
+
+Separate diagnostic-only focused invocation enabled the existing bounded stage
+diagnostic with the same explicit Python interpreter, unchanged test/assertions/
+30000ms deadline: 1 PASS / 0 FAIL / 9903.9289ms, terminal0; restored environment.
+This does not prove a root cause, fix the timeout, or supersede the failed full
+run. Runtime contention is a hypothesis, not established evidence. No timeout,
+retries, concurrency, classifier threshold, model, or scientific output changed.
+All latest full acceptance and native/browser/performance gates remain open.
+
+Production build on integrated source after the render resolver refinement:
+node node_modules/vite/bin/vite.js build --outDir
+ D:/BioLens-Verification-Archive/builds/v5-699a8a6-integrated-20261022
+TERMINAL0, 2542 modules, 26.10 seconds. Fresh D output, no existing output
+emptied. This verifies compilation/bundling only, not native UI acceptance.
+Additional actual menu/hook controls after explicit unverified render assertion:
+7 PASS / 0 FAIL / 399.5161 ms.

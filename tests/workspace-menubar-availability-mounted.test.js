@@ -50,3 +50,9 @@ test('dynamic peer arguments resolve independently and declared false checked st
  const peers=f.buttons().filter(node=>node.props['data-workspace-command']==='collaboration.follow');assert.equal(peers.length,2);assert.equal(peers[0].props['aria-disabled'],false);assert.equal(peers[0].props['aria-pressed'],true);assert.equal(peers[1].props['aria-disabled'],true);assert.equal(peers[1].props['aria-pressed'],false);assert.equal(f.button('view.motion').props['aria-pressed'],false);
  await f.click(peers[1]);assert.deepEqual(f.calls,[]);await f.click(peers[0]);assert.deepEqual(f.calls,[{prop:'onFollow',args:['peer-A']}]);
 }));
+
+test('render metadata and committed click admission remain separate at the actual menu boundary',()=>fixture(async f=>{
+ await f.render({readCommand:id=>({id,enabled:false,disabledReason:'Retired owner'})});
+ const frame=f.button('view.frame');assert.equal(frame.props['aria-disabled'],false,'render uses current presentation metadata');
+ await f.click(frame);assert.deepEqual(f.calls,[],'committed admission can reject a retained rendered item');
+}));

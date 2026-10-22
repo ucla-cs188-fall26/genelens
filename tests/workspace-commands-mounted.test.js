@@ -18,6 +18,7 @@ test('committed command adapter shares current handlers and retires permission, 
   live=false;assert.equal(current.readCommand('view.frame').enabled,false);assert.equal(current.invoke('view.frame').executed,false,'synchronous retirement precedes React commit');live=true;
   await render({actorId:'B'});assert.equal(initial('view.frame').executed,false);
   await render({actorId:'A'});assert.equal(initialReader('view.frame').enabled,false);assert.equal(initial('view.frame').executed,false,'ABA never revives old invoker');
+  await render({verified:false});assert.equal(current.resolve('view.frame').enabled,false,'unverified render never advertises an enabled command');assert.equal(current.readCommand('view.frame').enabled,false);await render({verified:true});
   const liveCallback=current.invoke;await act(async()=>root.unmount());assert.equal(liveCallback('view.frame').executed,false);assert.ok(reasons.length>=3);
  }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 });
