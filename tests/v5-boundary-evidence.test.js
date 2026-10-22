@@ -30,6 +30,12 @@ test('ordinary interval union coverage and missing signal remain distinct and un
  assert.equal(summary.bins.length,1);assert.equal(summary.bins[0].recordCount,2);assert.equal(summary.bins[0].coveredBases,8);assert.equal(summary.bins[0].unobservedBases,2);assert.equal(summary.bins[0].missingCount,1);
  assert.equal(summary.bins[0].minimum,0);assert.equal(summary.bins[0].maximum,0);assert.deepEqual(features,before);
 });
+
+test('point viewport preserves existing spanning-interval inspection but assigns no boundary bin membership',()=>{
+ const interval={start:10,end:18};assert.equal(evidenceOverlaps(interval,14,14),true);
+ assert.deepEqual(visibleEvidenceFragments([interval,point(14,'point')],14,14),[interval]);
+ assert.equal(evidenceOverlaps(point(14,'point'),14,14),false);
+});
 test('right edge is half-open unless it is the explicitly known final source boundary',()=>{
  const features=[point(10,'left'),point(19,'interior'),point(20,'terminal'),point(21,'beyond')],unknown=merge(features,{start:10,end:20}),known=merge(features,{start:10,end:20,sourceEnd:20});
  assert.deepEqual(unknown.features.map(feature=>feature.start),[10,19]);assert.deepEqual(known.features.map(feature=>feature.start),[10,19,20]);

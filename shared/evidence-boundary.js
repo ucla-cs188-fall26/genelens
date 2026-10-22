@@ -1,8 +1,8 @@
 /** Coordinates stay zero-width. A display marker's pixel width is not coverage. */
 export const isEvidenceBoundary=feature=>Number.isFinite(feature?.start)&&feature.start===feature.end;
 export function evidenceOverlaps(feature,start,end,sourceEnd=null){
- if(!feature||!Number.isFinite(feature.start)||!Number.isFinite(feature.end)||!Number.isFinite(start)||!Number.isFinite(end)||end<=start)return false;
- if(isEvidenceBoundary(feature))return feature.start>=start&&(!Number.isSafeInteger(sourceEnd)||sourceEnd<0||feature.start<=sourceEnd)&&(feature.start<end||Number.isSafeInteger(sourceEnd)&&sourceEnd>=0&&feature.start===sourceEnd&&end===sourceEnd);
+ if(!feature||!Number.isFinite(feature.start)||!Number.isFinite(feature.end)||!Number.isFinite(start)||!Number.isFinite(end))return false;
+ if(isEvidenceBoundary(feature))return end>start&&feature.start>=start&&(!Number.isSafeInteger(sourceEnd)||sourceEnd<0||feature.start<=sourceEnd)&&(feature.start<end||Number.isSafeInteger(sourceEnd)&&sourceEnd>=0&&feature.start===sourceEnd&&end===sourceEnd);
  return feature.end>feature.start&&feature.end>start&&feature.start<end;
 }
 export function evidenceCoordinateLabel(feature,sourceEnd=null){

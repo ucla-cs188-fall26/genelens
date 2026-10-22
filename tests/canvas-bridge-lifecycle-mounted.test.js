@@ -22,9 +22,10 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // actor-owned task-kind hooks, replay presentation and named local reset.
 // Also reviewed actual task-focus owner/panel override and separate render/click
 // menu metadata wiring through aa55742 and reviewed settings provider/retirement
-// wiring (14cf7ed App blob). Extracted canvas callbacks, scene source
-// and dock policy remain unchanged; this is not native rendering acceptance.
-for(const [source,pin]of[[sceneSource,'f1cd8240f0b10502a154a7214f56543306e15cc7'],[appSource,'14cf7ed986307b69b13a5e17250c7f41095d0a17'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+// wiring (14cf7ed App blob). Scene delta adds only the reviewed optional camera
+// projection registration child/import (1dcc424); existing Canvas registration,
+// extracted App callbacks and dock policy unchanged. Not native acceptance.
+for(const [source,pin]of[[sceneSource,'e92b06e69cfac7c1f73d8f6384e57cb101e4841a'],[appSource,'14cf7ed986307b69b13a5e17250c7f41095d0a17'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}

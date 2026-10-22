@@ -1,0 +1,46 @@
+V5 boundary and navigation foundation integration, 2026-10-22
+
+Reviewed density baseline d9e7383 and complete successor19c3dfe, integrated
+f67cfbb/050a35b. Root read actual overlap helper, viewport summaries, projection
+cache, scene fragments, 2D renderer, retrieval changes and original mounted SVG.
+Zero-width events retain exact coordinates, count as events with zero covered
+bases/mean weight, include left edge, and only include a right-edge terminal
+boundary when explicit known source extent proves it. Original records retained.
+
+Root found late location.size was missing from useEvidenceTracks ownership key.
+Separate actual-hook baseline20510d7 reproduced0PASS1FAIL321.8251ms. Reviewed
+source correction5011218 integratedf4d322e/eea129e adds validated scalar extent
+to viewport key only; source retrieval cache identity unchanged. Root focused
+20PASS315.5815ms including source extent arriving without viewport movement.
+
+Navigation foundation reviewed shared camera projection/math, local controller,
+hook and optional GenomeScene reader registration; integrated3855b5f/8a23278/
+1dcc424. Actual THREE front/rear/reverse/edge-on direction evidence, no guessed
+strand sign. Root found hook could miss viewer mounting after boot-null ref.
+Reviewed independent baselinec6755a8/successorc18d471 and integrated985e1ef/
+81b6c7a. Committed element identity reconciliation, stable-element no reattach,
+StrictMode/hide/show/owner cleanup controls; root9focusedPASS257.959ms.
+App keyboard wiring, broad-LOD direction, 2D parity and native controls remain
+required. An optional unused adapter is not claimed as delivered navigation.
+
+Original full run retained:
+D:/BioLens-Verification-Archive/audits/v5-seventh-integration-units-7138908249e64f29ba5f9230d4a54d46
+2993PASS1FAIL36635.1163ms, terminal1. Actual regression in new overlap helper:
+zero-width viewport previously retained ordinary spanning intervals, but new
+boundary-only viewport validation inadvertently rejected those intervals too.
+Root moved positive-width requirement only to boundary membership; retained
+original full-expansion oracle unchanged and added explicit interval-vs-point
+viewport control. Root23focusedPASS301.8443ms, no assertion relaxation.
+
+Corrected full original command, no filters/retries/deadline/concurrency changes:
+D:/BioLens-Verification-Archive/audits/v5-eighth-integration-units-85629a17f40747a691555b67c0e8938c
+2998PASS0FAIL36014.9062ms, child/outer TERMINAL0, environmentRestored true.
+Source81b6c7a plus reviewed overlap correction/test and Scene pin update. Explicit
+same Python interpreter, diagnostic flags absent, fresh D temp/output as before.
+Previous ancestry timeout evidence remains retained; this pass does not establish
+its cause or a runtime fix. No production inference deadline/model changed.
+
+Full v5 completion, native/browser/AT, biological and performance acceptance
+remain unproven. Source-point framing/edit authority has a separate candidate
+under review; ordinary normalized non-imported source points need a verified
+canonical-anchor check, not relaxed global interval validation.
