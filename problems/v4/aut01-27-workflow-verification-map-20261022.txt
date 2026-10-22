@@ -1,0 +1,265 @@
+V4 AUT01-27 actual-versus-controlled workflow verification map
+22 October2026 PDT | source-only review at d1a8425
+
+Purpose and authority
+
+This is a verification planning map, not acceptance or a replacement spec.
+Original V4 sections4-12, all27AUT/10LAY/44AC, inheritedV2/V3 contracts,
+invariants, numerical targets and open gates remain authoritative. No tests,
+profiles, settings, scientific policies or runtime work are changed here.
+Source existence is not a passing execution; earlier native passes belong only
+to their recorded application/assets/workloads. Default unit success is not
+full browser, live provider, scientific or human validation.
+
+Boundary vocabulary
+
+REAL-SERVER: test calls actual local authenticated HTTP/event/socket handlers.
+REAL-WORKER: unmodified local producer runs; observations may wrap its messages.
+CONTROLLED-HTTP: intercepted response or complete synthetic workspace/API; this
+cannot establish real server persistence or live provider behavior.
+STORED-RESULT: an explicitly seeded result proves presentation/ownership only.
+MOUNTED: actual React/hooks/module path with controlled native-host output;
+not browser layout, trusted input or physical accessibility.
+None of these labels authorizes genotype acquisition, fitting or transmission.
+
+Latest exact-source evidence anchors (not combinable certification)
+
+Normal843bc1e full2770PASS62834.3795ms; lazy result focused9PASS383.5755ms.
+See lazy-tool-result-root-verification-20261022.txt. Source-only map checkout
+d1a8425 includes later FASTA roster source; its current full unit run was still
+root-owned/live when assigned, so no new result is inferred here.
+
+Combined10 da545ea:8PASS2FAIL, both importedvariant failures pre-panel FILTER
+string-versus-array fixture mismatch; integrity2964/17/attempts/CRCs/cleanupPASS,
+functionalfalse. Both transcript/exon and six graphics cases PASS there.
+WorkingAF3 on5c66172: working2PASS; AF32 failed final navigation-event fixture
+assumption, not earlier read recovery. Later907f original54355: AF32PASS,
+atlas/detail4 failed invalid simulated-reference load setup before product
+oracles. Corrected88061 original90435: AF32+atlas2PASS, detail2 FAIL exact halo
+request allowlist; latest detail fixture correction has no native result yet.
+Named receipt/audit paths remain in current matrix and root verification files.
+No selected group above is the full725-case browser suite.
+
+Feature wholefile6: native93533 all6PASS49149.079ms, actual713/181/2921source17
+assets/full independent integrity+functional auditPASS. Structure inventory2:
+0fb54b7 native2PASS17243.034ms, actual711/181/2917source17assets audited.
+Readable annotation/exon8 e1880ef:8PASS92706.060ms,2906/17 audited, both layouts
+include real short-viewport external fallback. These are historical exact scopes.
+
+Workflow map: original requirement -> actual paths and remaining proof boundary
+
+AUT01 Resume workspace and intended target.
+  use-workspace-resume/target restoration; v4-resume-target.spec.js has an
+  intercepted complete workspace/API with seeded collaborator indel, saved
+  revision and target. CONTROLLED-HTTP verifies remapping, not durable server
+  restart. v4-auth-session-ownership covers actor transitions separately.
+  Current-source full rerun after App/resume/layout changes remains required.
+
+AUT02 Resolve/search genomic location.
+  v4-reference-catalog.spec.js uses synthetic full reference catalog/API and
+  applies allowed browse/view/selection events in fixture. Category/contig and
+  exact navigation are UI contracts; live annotation/search resolution and
+  provider schemas remain independent. Test every supported assembly only
+  under its declared source capability; do not infer completeness from names.
+
+AUT03 Browse without replacing working construct.
+  v4-browsing-working-ownership.spec.js REAL-SERVER, only external search/
+  region metadata CONTROLLED-HTTP. v4-result-source-navigation likewise uses
+  real run/event/browse path and synthetic external reference. It explicitly
+  preserves custom working DNA, revision and annotations. Latest reference
+  retry fixtures now use this separation; no source relabelling is legitimate.
+
+AUT04 Source discovery/catalog.
+  TrackCatalog/SourceCatalogDialog; v4-source-qualified-catalog.spec.js is
+  CONTROLLED-HTTP for source-qualified same-provider IDs/preset/sample/pins.
+  Companion server evidence-routes tests cover actual source resolution.
+  Catalog reload mounted proof is not live UCSC/hub/assay certification.
+
+AUT05 Preserve track intent across viewport changes.
+  v4-tracks-ownership.spec.js REAL-SERVER with real graphics loss and native
+  editor/dock arrangements; source intent/visibility is separate from loaded
+  tile records. v4-evidence.spec.js provides additional synthetic-source UI.
+  Latest graphics cases do not replace all source/sample/scale combinations.
+
+AUT06 Complete/qualify data and recover transient failures.
+  v4-evidence-transient-retry.spec.js CONTROLLED-HTTP503/network failure and
+  Retry-After, not live outage. v4-compact-source-recovery actual worker with
+  first-operation failure scheduling; imported raw source retained. Current
+  AF3/atlas/detail native groups cover distinct metadata identities, not a
+  universal retry policy. Need same-source late/cancel/error owner controls
+  and honest partial/empty coverage; preserve all unsupported/access gates.
+
+AUT07 Typed evidence legends/records.
+  v4-evidence-legend-details.spec.js REAL-SERVER synthetic signed source,
+  desktop/narrow native disclosure. v4-exon-overflow and scroll cases now
+  expose original transcript identities/parts and conventional scrolling.
+  Units/zero/missing/normalization are producer/schema assertions, not inferred
+  from a screenshot. Latest auxiliary read fixes do not establish all formats.
+
+AUT08 Structured import/staging.
+  v4-import-staging.spec.js REAL-SERVER actual importer; explicit/automatic
+  format parsing and no-write-before-confirmation. Import source context/
+  VCF reference/project-FASTA files cover distinct domains. New FASTA roster
+  has actual parser + full mounted component baseline1PASS2FAIL then focused
+  successor evidence; native complete roster is still unverified. No parser
+  record loss was established: missing named confirmation was UI staging.
+
+AUT09 Actual-geometry gesture ownership/direct typing.
+  v4-exact-scene-targets/cross-geometry-selection/gesture-matrix inspect real
+  rendered scene contacts; legacy arbitrary canvas centers were invalid gap
+  targets and retained failures were corrected test-only. v4-scene-first-
+  character covers direct editing; touch CDP tests are not physical device
+  evidence. Re-run exact geometry/native ownership on current scene changes.
+
+AUT10 One exact identity/revision/domain/strand selection.
+  v4-native-selection-sync.spec.js REAL-SERVER/socket; original four native
+  selection probes explicitly use programmatic native selection, not physical
+  AT. Added peer Follow inventory cases use actual peer input/server updates.
+  Canonical payload and scene/editor context must stay coherent at all LODs.
+
+AUT11 Range/pin/freeform annotations.
+  v4-annotation-endpoint-drafts and original-operation/preparation files use
+  real durable request paths plus controlled save faults; freeform-annotations
+  and cross-level highlight suites cover distinct drawing semantics. Existing
+  source snapshots and exact boundary IDs matter; not all tests are a single
+  continuous end-to-end gesture. Device/pen/physical touch remains open.
+
+AUT12 Intended editing and difference display.
+  v4-draft-difference.spec.js REAL-SERVER with controlled failed edit response;
+  long-selection uses real bulk preview and canonical operation. Native
+  working-transcript fixture now proves609-base target through200-base window,
+  not Ctrl+A window expansion. Draft/base/source domains must remain separate.
+
+AUT13 Versioned motif recognition and baseline comparison.
+  v4-automatic.spec.js uses CONTROLLED-HTTP document transport but actual local
+  worker; default/scoped JASPAR settings are declared, not biological binding
+  proof. motif settings/import/foreign-source suites exercise user authority.
+  Current JASPAR coordinated loader fix needs its own current native evidence;
+  five-profile benchmark is not all1019 profiles or full significance coverage.
+
+AUT14 Summary/ORF context.
+  v4-gc-summary.spec.js REAL-SERVER, rejects only saves and separately checks
+  authoritative/historical GC denominator. v4-orf-candidate-disclosure tests
+  candidate completeness/code/ambiguity interpretation. Local worker summary
+  denominators differ intentionally from immutable inspector summaries.
+
+AUT15 Transcript-specific translation/mapping.
+  v4-transcripts-scales.spec.js REAL-SERVER synthetic exon/CDS annotation and
+  local worker. Working inventory native2 PASS on5c66172 proves both strands
+  and exact terminal mappings, not every genetic code/phase/reference segment.
+  Need original producer pure tests plus current import/browse/handoff paths.
+
+AUT16 Consequences of full constructed draft and imported alleles.
+  v4-variants.spec.js REAL-SERVER GFF/VCF imports/local producer; phase and
+  REF mismatch are explicit. Working203/201 native output is distinct from
+  imported variant changes. New variant native2 later passed pending6 capture
+  after literal storage-contract fixes; do not conflate arbitrary simulated
+  sequence with trusted reference input or infer measured function.
+
+AUT17 Local guide candidates distinct from guide optimization.
+  v4-pending-guide-freshness covers real producer/publication owner; v4-guide-
+  output-eligibility seeds STORED-RESULT completed/failed runs using real server
+  to inspect whether scientific complex rendering is permitted. Stored output
+  eligibility is NOT guide solver accuracy or genomewide specificity.
+
+AUT18 Exact-target genomic/transcript primers.
+  v4-primer-pair-selection.spec.js explicitly REAL-WORKER + REAL-SERVER, both
+  layouts/templates; message observer delegates unchanged worker. Native pair
+  selection highlights sites/amplicon without rescan or changing target; edit
+  save fault invalidates pre-edit pair. Geometry is not wet-lab/thermodynamic
+  validation or broader specificity. This important producer path should be
+  in the next broad current-source group, not replaced by mocked tool parity.
+
+AUT19 Linked/default/user-owned analysis inputs.
+  v4-context-input-ownership.spec.js REAL-SERVER, retains manual constraints
+  and imported omissions until explicit relink, records incidental scientific
+  POSTs. v4-population-input-readiness REAL-SERVER actual run plus pinned
+  synthetic cohort; compatibility-map review is deliberate exact identity.
+  This cannot generate patient/cohort data or validate scientific assumptions.
+
+AUT20 Immutable result layers and deliberate sequence proposals.
+  v4-proposals.spec.js CONTROLLED-HTTP/STORED-RESULT isolates preview/apply and
+  stale branches; it does not run codon solver. Real model/event/transaction
+  tests separately prove actual command mapping. v4-producer-lineage and
+  result-source-navigation provide complementary current-result/source checks.
+
+AUT21 Structure workflow/protein identity/residue mapping.
+  v4-structure-residue-inventory CONTROLLED-HTTP/synthetic mmCIF but real local
+  worker/parser/mapping/export/native keyboard. Source/chain/model/altloc and
+  exact matching matter; DB manual lookup, alignment and AF3 jobs are separate.
+  Latest AF3 declaration native2 PASS only metadata recovery; it is not live
+  backend model acceptance, job submission, privacy or cancellation evidence.
+
+AUT22 Freshness/revision/dependency invalidation.
+  v4-compute-ownership/reference-ownership/pending-guide-freshness and actual
+  automatic publisher mounted tests address different owners/dependencies.
+  Real worker execution can coexist with CONTROLLED-HTTP document replies;
+  current committed result gates cannot be inferred from raw status completed.
+  App/hook refactors warrant a broad same-source rerun, not just leaf pures.
+
+AUT23 Durable scientific dispatch/unknown outcomes/policy.
+  v4-analysis-jobs.spec.js CONTROLLED-HTTP queued/errors/polls; no liveAF3.
+  v4-generation-lost-ack uses actual installed route/reservation/event recorder
+  but provider stub and in-memory captured persistence: not disk restart.
+  generation-recovery-archive/server persistence tests must remain separate.
+  Policy/consent/cancellation authority is not exercised by metadata GET retry.
+
+AUT24 Local draft/save/reload/conflict recovery.
+  v4-sync-pause.spec.js REAL-SERVER, controlled edit503 then deliberate resume;
+  v4-compound-recovery real collaborators/socket/lostACK/reconnect. Graphics
+  pending-retry native2 passes on81cb8b4 after actual context loss, retained
+  same operation/baseRevision and original ACK. No physical GPU reset claim.
+
+AUT25 Explicit Follow/local-intent ownership.
+  v4-compound-recovery plus feature wholefile6 REAL-SERVER/socket peers.
+  Presentation/layout/menu/scroll may preserve Follow; actual local command
+  stops it synchronously. Original source/mounted semantic intent tests cover
+  keyboard/AT dispatch too; physical AT remains separate. A pane's loading
+  recovery success does not prove its unrelated Follow command boundaries.
+
+AUT26 Density/degradation/conventional recovery.
+  Caption density/dense marker/exon scroll native8 include real server/model
+  invariance and native DOM geometry; optional provider metadata controlled.
+  Graphics context loss is actual extension-induced browser loss, not hardware
+  failure. Current tool JSON lazy mounted proof is not browser latency.
+  Original strict40 native gate remains FAILED, not repaired by functionality.
+
+AUT27 Original run/input inspection and new-intent preparation.
+  v4-tool-parity.spec.js explicitly MOCKS all scientific execution across the
+  registered optimization/research tools. It proves routing/input/export/layout
+  behavior, not solver/adapters. v4-computation-completion-intent and invocation
+  race/history suites separately enforce original A vs current B/no autoapply.
+  New tool-file/draft changes must preserve original stored results and IDs.
+
+Next broad verification plan -- proposal, no profile authored or count claimed
+
+First finish already-prepared exact AF3/atlas/detail recovery scope; do not run
+unrelated captures concurrently or infer native PASS from mounted results.
+Then root may approve ONE current-source whole-file union spanning:
+  v4-browsing-working-ownership; v4-import-staging; v4-native-selection-sync;
+  v4-annotation-endpoint-drafts; v4-draft-difference; v4-automatic;
+  v4-gc-summary; v4-transcripts-scales; v4-variants;
+  v4-pending-guide-freshness; v4-primer-pair-selection;
+  v4-context-input-ownership; v4-proposals; v4-compound-recovery;
+  v4-sync-pause; v4-tool-parity.
+This is a review candidate list, NOT a ready admission profile or actual count.
+Root must inspect full cases/helpers, derive exact discovery, original full
+census and plan pins, resource capacity and independent preflight. Preserve
+all existing cases/settings/deadlines/retries; no 'representative subset' may
+be called full acceptance. One frozen group amortizes prep without turning
+mocked tool outputs into scientific validation. Whole original full browser
+suite still required; source review does not silently retire untouched files.
+
+Untouched/current-source risks are verification gaps, not newly proved bugs:
+App command changes can affect real selection/import/primer/source ownership;
+new result disclosure JSX can break captured legacy harnesses (actual focused
+tests already identified/fixed these rather than dropping assertions); old
+provider-shaped load fixtures can violate newer source guards. Real paths and
+bounded fixture contract corrections must precede oracle changes.
+
+No map row certifies clinical/biological truth, ancestry percentages or provider
+terms. Original23770 markers/cohort TRAIN/CAL/TEST/rights HOLD and proposed
+external TEST decision remain unchanged. Full browser storage, strict latency,
+live providers, minimum hardware/physical input/AT and>=8-user human pilot
+gates retain their original acceptance criteria. No new spec version is needed
+for this planning map or for a green verification checkpoint.
