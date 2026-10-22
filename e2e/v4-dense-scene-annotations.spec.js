@@ -16,14 +16,26 @@ for(const layout of ['studio','immersive'])test(`${layout}: dense annotation cou
  await page.addInitScript(({userId,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem(`biolens:resume:${userId}`,JSON.stringify({workspaceId:id}));localStorage.setItem(`biolens:layout:${userId}`,JSON.stringify({layout,arrangements:{studio:{dockOpen:false,tracksOpen:false},immersive:{dockOpen:false,tracksOpen:false}}}));},{userId:user.id,id:work.id,layout});
  const read=async()=>{const response=await page.request.get(`/api/workspaces/${work.id}`);expect(response.ok()).toBe(true);return response.json();};
  await page.goto('/');await expect(page.locator('.app')).toHaveAttribute('data-layout',layout);const canvas=page.locator('.scene canvas');await expect(canvas).toHaveAttribute('data-interaction-ready','true');
- const labels=page.locator('.scene-annotation-label');await expect(labels).toHaveCount(50);await expect(labels.filter({hasText:/^Dense pin 51$/})).toHaveCount(0);
- const disclosure=page.locator('.scene-annotation-overflow'),summary=disclosure.locator(':scope > summary');await expect(summary).toHaveText('51 locus annotations in view · 50 rendered · 1 not rendered');await summary.click();
- const picker=disclosure.getByRole('combobox',{name:'Inspect all locus annotations (51)',exact:true});await expect(picker).toBeVisible();await expect(picker.locator('option')).toHaveCount(52);
- for(let boundary=1;boundary<=51;boundary++)await expect(picker.locator(`option[value="${boundary-1}"]`)).toHaveText(`Dense pin ${boundary} · Boundary ${100+boundary}`);
+ const labels=page.locator('.scene-annotation-label');await expect(labels.filter({hasText:/^Dense pin 51$/})).toHaveCount(0);
+ const disclosure=page.locator('.scene-annotation-overflow'),summary=disclosure.locator(':scope > summary'),external=page.locator('.annotation-density-fallback');
+ // Markers retain their fifty-record bound; captions obey the actual tier and
+ // screen-space admission. All fifty-one original records remain inspectable.
+ let settled=null,previous=null,stable=0;await expect.poll(async()=>{await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));const next=await page.evaluate(()=>{const canvas=document.querySelector('.scene canvas'),r=canvas.getBoundingClientRect();return {labels:[...document.querySelectorAll('.scene-annotation-label')].map(node=>({text:node.innerText,rect:node.getBoundingClientRect().toJSON()})),summary:document.querySelector('.scene-annotation-overflow > summary')?.innerText??null,external:document.querySelector('.annotation-density-fallback')?.innerText??null,canvas:r.toJSON()};});const key=JSON.stringify(next);stable=key===previous?stable+1:0;previous=key;settled=next;return stable;}).toBeGreaterThanOrEqual(3);
+ const labelCount=settled.labels.length;expect(labelCount).toBeLessThanOrEqual(24);expect(labelCount).toBeLessThan(51);
+ const countCopy=new RegExp(`51 locus annotations in view.*50 markers.*${labelCount} labels.*${51-labelCount} labels collapsed`);
  const pose=({position,quaternion,target})=>({position,quaternion,target}),before=pose(await inspectSequencePoint(canvas,[0,0,0]));
- await picker.focus();await page.keyboard.press('End');
+ if(settled.external){
+  await expect(external).toContainText(countCopy);expect(await external.evaluate(node=>!!node.closest('.scene'))).toBe(false);await expect(disclosure).toHaveCount(0);
+  await external.getByRole('button',{name:'Open all locus annotations',exact:true}).click();const manager=page.getByRole('region',{name:'Project annotations',exact:true});await expect(manager.locator('article')).toHaveCount(51);
+  for(let index=0;index<51;index++){const row=manager.locator('article').filter({has:page.getByLabel(`Rename annotation ${ids[index]}`,{exact:true})});await expect(row.locator('button[title="Inspect annotation; Ctrl-click to frame"]')).toHaveText(`Dense pin ${index+1}`);}
+  const omitted=manager.locator('article').filter({has:page.getByLabel(`Rename annotation ${ids[50]}`,{exact:true})});await omitted.locator('button[title="Inspect annotation; Ctrl-click to frame"]').click();
+ }else{
+  await expect(summary).toHaveText(countCopy);await summary.click();const picker=disclosure.getByRole('combobox',{name:'Inspect all locus annotations (51)',exact:true});await expect(picker).toBeVisible();await expect(picker.locator('option')).toHaveCount(52);
+  for(let boundary=1;boundary<=51;boundary++)await expect(picker.locator(`option[value="${boundary-1}"]`)).toHaveText(`Dense pin ${boundary} · Boundary ${100+boundary}`);
+  await picker.focus();await page.keyboard.press('End');
+ }
  const card=page.getByRole('article',{name:'Anchored feature details',exact:true});await expect(card.locator('header strong')).toHaveText('Dense pin 51');await expect(card).toContainText('Boundary 51');
- expect(pose(await inspectSequencePoint(canvas,[0,0,0]))).toEqual(before);const ordinary=await read();expect(ordinary.state.view.center).toBe(130);expect(ordinary.state.view.span).toBe(60);expect(ordinary.state.sequence).toBe(sequence);expect(ordinary.state.annotations).toEqual(original.annotations);await expect(labels).toHaveCount(50);await expect(summary).toHaveText('51 locus annotations in view · 50 rendered · 1 not rendered');
+ expect(pose(await inspectSequencePoint(canvas,[0,0,0]))).toEqual(before);const ordinary=await read();expect(ordinary.state.view.center).toBe(130);expect(ordinary.state.view.span).toBe(60);expect(ordinary.state.sequence).toBe(sequence);expect(ordinary.state.annotations).toEqual(original.annotations);expect(await labels.count()).toBeLessThanOrEqual(24);
  // Native Ctrl+End did not emit a select change in the retained diagnostic.
  // Use the explicit named card action for the omitted record's exact source.
  const framedAck=page.waitForResponse(response=>{if(response.request().method()!=='POST'||new URL(response.url()).pathname!==`/api/workspaces/${work.id}/events`)return false;const body=response.request().postDataJSON();return body.type==='view'&&body.payload.center===151&&body.payload.span===24;});
