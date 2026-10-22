@@ -1,0 +1,16 @@
+Observed full-runner native hash reporting -- TESTONLY baseline, UNRUN
+
+Basec56cff6; original full-1c5c832-725-v1 GO failed BEFORE browser after Git
+memory initialization failure, followed by null.Trim at runner269. Primary OS
+resource cause remains root investigation; this task ONLY preserves error order.
+No retry, skipped path, filter/scope/cap/process ownership or source proof change.
+
+Pure test extracts actual old two source statements and uses local fake git
+emitting only supplied stdout/exit (no native command). Once production helper
+exists test extracts actual helper instead. Nonzero/null,empty,plausibleblob;
+zero/null,empty,malformed,multiple,uppercase,mismatch; exactsuccess and existing
+whitespace/CRLFtrim behavior are required, exact source-path context retained.
+Testfirst checkpoint must run by root BEFORE implementation; expected observed
+null.Trim masks primary native failure. No memory-pressure fix or GO promotion.
+Subsequent narrow helper will inspect saved exit and one40lowerhex output before
+trim/comparison. Exact git -C repo hash-object --path=file snapshotfile unchanged.
