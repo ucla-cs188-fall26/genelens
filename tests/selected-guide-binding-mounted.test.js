@@ -138,3 +138,17 @@ test('target filtering is half-open guide overlap, never PAM-only or guessed pos
  assert.deepEqual(guidesForPreparationTarget(records,target),[records[1]]);
  assert.deepEqual(records.map(record=>record.id),['pam-only','left-overlap','right-touch','unknown-geometry','invalid-geometry']);
 });
+
+test('verified actor retirement blocks new preparation and old completion until explicit B activation',async()=>{
+ await fixture('crispr',async f=>{
+  f.holdNext();await f.render({start:2,end:18});
+  assert.equal(f.requests.length,1);
+  await act(async()=>f.actor.activate(null));
+  assert.equal(f.requests.length,1,'null actor is not authority to start a new guide request');
+  const writes=f.inputWrites;await f.release();
+  assert.equal(f.inputWrites,writes,'retired A completion cannot write while unverified');
+  await act(async()=>f.actor.activate('verified-explicit-B'));
+  assert.equal(f.requests.length,2,'verified B deliberately re-enables current preparation');
+  assert.equal(f.current.input.targets[0].id,'chrSynthetic:1003-1018');
+ });
+});
