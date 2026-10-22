@@ -72,3 +72,20 @@ window baseline still intentionally fails (not implemented). Current App does
 not yet publish the claim or wire the generic settings handler, and palette
 must render the bounded-result qualifier before dynamic claims become reachable.
 Next source checkpoint must preserve root's latest feedback/boot/rootRef edits.
+
+Additive stage1 App checkpoint d5189493 (latest root base5c12b99)
+Current source/layout-scoped claim hook feeds command context; the actual existing
+JasparCollection passively publishes its provided controller status/library, after
+parent layout guards settle. No AutomaticAnalysis science body/input changed.
+Generic handler only opens existing settings surface. Actual rowTargetsReady is
+FALSE until row-window implementation; exact commands remain searchable but
+truthfully unavailable, no fake focus success. Palette shows40/1019 qualifier and
+asks for narrower matrix ID/name. Source App+publisher baseline0/3fail428.793ms;
+fixed three pass. Capability fixture explicitly marks target-ready only in pure
+dispatch positive control, adds real negative false-capability case.
+Actual JasparCollection + claim-hook composed control tests pending/failed/forged
+producer identity/synchronous revocation/owner ABA/unmount and no selection/retry.
+New helper supports actual memo-exported component without direct-calling hooks.
+Four stage1 test files10 pass407.5341ms. Actual App wiring is source-extracted
+assertion scope here; full App source/actor/layout transition composition remains
+to extend. Stage2 exact row target still intentionally absent, so no native proof.

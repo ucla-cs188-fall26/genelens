@@ -16,7 +16,7 @@ export async function mountedChrome(name,props,run,{useProps=value=>value,wrap=(
   if(cache.has(url.href))return cache.get(url.href);
   const task=(async()=>{let source=await readFile(url,'utf8'),changes=[],body=parse(source,{sourceType:'module',plugins:['jsx']}).program.body;
    if(url.pathname.endsWith('/'+name+'.jsx')){
-    const component=body.find(node=>node.type==='ExportDefaultDeclaration')?.declaration,returned=component?.body?.body.find(node=>node.type==='ReturnStatement');
+    const exported=body.find(node=>node.type==='ExportDefaultDeclaration')?.declaration,component=exported?.type==='FunctionDeclaration'?exported:body.find(node=>node.type==='FunctionDeclaration'&&node.id?.name===name),returned=component?.body?.body.find(node=>node.type==='ReturnStatement');
     if(!returned?.argument)throw new Error('Expected actual component root return expression');
     changes.push({start:returned.argument.start,end:returned.argument.end,text:'(globalThis['+JSON.stringify(key)+'].output=('+source.slice(returned.argument.start,returned.argument.end)+'))'});
    }

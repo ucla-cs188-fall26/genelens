@@ -23,6 +23,10 @@ test('broad query retains truthful matching count while bounding dynamic rows at
 });
 
 test('dispatch revalidates opaque owner and current catalog before delegating only the existing settings intent',()=>{
- let current=true,calls=0;const owner={},context={ownerToken:owner,profileSettingsCatalog:{library,status:'ready',isCurrent:()=>current}},handlers={[PROFILE_SETTINGS_HANDLER]:({command})=>{calls++;assert.equal(command.id,id);return 'focus-only';}},invoke=()=>dispatchWorkspaceCommand(id,{expectedOwner:owner,readContext:()=>context,readHandlers:()=>handlers});
+ let current=true,calls=0;const owner={},context={ownerToken:owner,profileSettingsCatalog:{library,status:'ready',rowTargetsReady:true,isCurrent:()=>current}},handlers={[PROFILE_SETTINGS_HANDLER]:({command})=>{calls++;assert.equal(command.id,id);return 'focus-only';}},invoke=()=>dispatchWorkspaceCommand(id,{expectedOwner:owner,readContext:()=>context,readHandlers:()=>handlers});
  assert.equal(calls,0);assert.equal(invoke().executed,true);assert.equal(calls,1);current=false;assert.equal(invoke().executed,false);assert.equal(calls,1);current=true;context.ownerToken={};assert.equal(invoke().executed,false);assert.equal(calls,1);
+});
+
+test('published library does not impersonate a connected exact checkbox before row targets are ready',()=>{
+ let calls=0;const context={profileSettingsCatalog:{library,status:'ready',rowTargetsReady:false,isCurrent:()=>true}},handlers={[PROFILE_SETTINGS_HANDLER]:()=>calls++};const command=resolveWorkspaceCommand(id,context,handlers);assert.equal(command.enabled,false);assert.match(command.disabledReason,/checkbox destination is not connected/);assert.equal(dispatchWorkspaceCommand(id,{readContext:()=>context,readHandlers:()=>handlers}).executed,false);assert.equal(calls,0);
 });
