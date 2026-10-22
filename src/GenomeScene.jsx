@@ -93,6 +93,7 @@ export default function GenomeScene(props) {
   const [lost, setLost] = useState(false);
   const [interactiveReady,setInteractiveReady]=useState(false);
   const canvasRegistration=useRef(null),canvasLifetime=useRef(null),canvasCallbacks=useRef(null);
+  const canvasIncarnation=useMemo(()=>({active:false}),[lost]);
   const retireCanvasRegistration=useCallback(registration=>{
     if(!registration)return;
     registration.active=false;
@@ -104,17 +105,17 @@ export default function GenomeScene(props) {
   // A lost branch and an unmounted scene both retire their exact canvas; an
   // earlier cleanup can never revoke a later retry registration or ABA mount.
   useInsertionEffect(()=>{
-    const lifetime={active:!lost};canvasLifetime.current=lifetime;
+    const lifetime=canvasIncarnation;lifetime.active=!lost;canvasLifetime.current=lifetime;
     return()=>{
       lifetime.active=false;
       if(canvasRegistration.current?.lifetime===lifetime)retireCanvasRegistration(canvasRegistration.current);
       if(canvasLifetime.current===lifetime)canvasLifetime.current=null;
     };
-  },[lost,retireCanvasRegistration]);
+  },[canvasIncarnation,lost,retireCanvasRegistration]);
   useInsertionEffect(()=>{canvasCallbacks.current={onContextLost:props.onContextLost};});
   const onCanvasCreated=useCallback(({gl})=>{
-    const lifetime=canvasLifetime.current;
-    if(!lifetime?.active)return;
+    const lifetime=canvasIncarnation;
+    if(canvasLifetime.current!==lifetime||!lifetime.active)return;
     retireCanvasRegistration(canvasRegistration.current);
     const registration={canvas:gl.domElement,lifetime,active:true,ready:null,lost:null};
     const owns=()=>registration.active&&lifetime.active&&canvasLifetime.current===lifetime&&canvasRegistration.current===registration;
@@ -128,7 +129,7 @@ export default function GenomeScene(props) {
     registration.canvas.addEventListener('biolens-interaction-ready',registration.ready,{once:true});
     registration.canvas.addEventListener('webglcontextlost',registration.lost,{once:true});
     setInteractiveReady(registration.canvas.dataset.interactionReady==='true');
-  },[retireCanvasRegistration]);
+  },[canvasIncarnation,retireCanvasRegistration]);
   const [record,setRecord]=useState(null);
   const [candidates,setCandidates]=useState([]);
   const [comparisons,setComparisons]=useState(()=>props.view.pinnedCards||[]);

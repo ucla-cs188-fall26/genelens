@@ -59,7 +59,8 @@ Production successor is scoped to GenomeScene exact registrations. A ref-only
 insertion-effect lifetime retires matching listeners before descendant teardown
 and on lost-branch replacement. Each ready/lost callback requires exact active
 registration/lifetime identity. Legitimate loss retires before outward state/
-App notification; onCreated is stable and uses latest committed App delivery.
+App notification; onCreated is stable within an incarnation and uses latest
+committed App delivery.
 No render-time callback, insertion-effect state publication, frame scheduling,
 GL/vendor changes, scientific policy or saved arrangement changes are added.
 Root source-reviewed blob0c176df19948926cc0642c5b5925d8915989e89e before the
@@ -75,3 +76,13 @@ Current listeners/readiness/fallback must remain authoritative; old creation
 cannot reinstall old listeners. This is controlled asynchronous callback proof,
 not a claim that the native renderer delivered that sequence. Product remains
 fcb649 at this counterexample checkpoint; no author execution or integration.
+
+Root f089 counterexample run:5PASS1FAIL1654.3519ms, exact oldCreated reinstalls
+old listener1vs0; earlier five passed. Retained audits/canvas-old-created-
+baseline-2f39b444d01c4eab840bb1d5255af0ea/test.log. No native emitter or timing
+claim follows. Captured-incarnation correction uses a pure memo token per lost
+transition; insertion effect commits that exact token, and onCreated captures
+it rather than borrowing whatever lifetime is current when invoked. Root read
+the exact f1cd8240f0b10502a154a7214f56543306e15cc7 source delta before pin update.
+All six oracles unchanged; author UNRUN, independent source review/root focused
+verification still required before integration. No new WebGL context policy.
