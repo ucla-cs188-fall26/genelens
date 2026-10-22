@@ -1,0 +1,28 @@
+Research artifact read recovery: TESTONLY checkpoint, 2026-10-22
+
+Base c52e75f5ac342d54986ecdc92c34d7625fd7bf63.
+Actual src/ResearchPanel.jsx mount GET at108-111 and benchmark-section are
+compiled with actual React hooks, workspace field store, history ownership,
+mutation permission and scoped file-import helpers. JSX output is captured;
+unrelated child tool UI and workspace job monitoring are inert boundaries.
+R3F hosts only the hook-bearing component, not WebGL or browser DOM.
+
+Three baseline cases require pending/failure/retry truth, explicit settled
+global-empty truth, and actor ABA/unmount retirement. First case edits the
+actual manual JSON handler and preserves exact draft and scientific state;
+all requests must remain GET/body undefined. Catalog success metadata uses
+actual researchArtifactEntry/researchArtifactUrl for declared corrected rare
+SIMULATED publication, not patient or current-engine evidence.
+
+This checkpoint does NOT yet exercise scientific run completion/postrun
+refresh, stored terminal result preservation, invalid payload, module-empty
+versus global-empty, or workspace/replay retirement. Those remain required
+successor coverage before accepting a fix. In particular mount and postrun
+refresh must share one authority, and auxiliary catalog failure must not
+mark successfully recorded science as failed. No claim that this initial
+three-case baseline closes those additional boundaries.
+
+No production edits, runtime, tests, browser, network or scientific execution
+performed by author. Root owns first execution and classification of red
+assertions versus harness failures. Original requirements/gates unchanged;
+no new specification version or performance/acceptance claim.
