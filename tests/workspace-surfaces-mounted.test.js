@@ -42,3 +42,10 @@ test('replacement/ABA and unmount retire old setters, refs and captured scroll l
 test('revoked admission cannot publish presentation or cache via retained callbacks',()=>mounted(async f=>{
  const old=f.current,node=f.nodes.get('tool'),read=node.reads;await f.render({valid:false});assert.equal(old.change('automatic',true),false);assert.equal(old.activate('workspace.open'),false);for(const listener of node.listeners)listener();assert.equal(node.reads,read);assert.equal(f.current.open.automatic,false);
 }));
+
+test('initial multiple raw flags and layout reentry have one deterministic owner, preserving explicit per-layout intent',()=>mounted(async f=>{
+ await f.render({layout:'studio'});await act(async()=>{f.current.change('collection',true);f.current.change('automatic',true);f.current.change('inspector',true);});assert.equal([...f.nodes.values()].filter(node=>!node.hidden).length,4);
+ await f.render({layout:'immersive'});assert.equal([...f.nodes.values()].filter(node=>!node.hidden).length,1,'entry must not project four retained raw panels');
+ await act(async()=>f.current.change('automatic',true));await f.render({layout:'studio'});assert.equal([...f.nodes.values()].filter(node=>!node.hidden).length,4);
+ await f.render({layout:'immersive'});assert.equal(f.nodes.get('automatic').hidden,false,'last private Immersive owner survives layout reentry');assert.equal([...f.nodes.values()].filter(node=>!node.hidden).length,1);
+}));
