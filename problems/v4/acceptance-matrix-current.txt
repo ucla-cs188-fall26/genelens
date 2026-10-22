@@ -62,8 +62,13 @@ AF3Studio FAIL workspace GET ECONNRESET before baseline/export/retry; no server
 or product cause proven, no recovery claim from this attempt. IntegrityPASS
 3009sources17assets/singleattempts/traceCRCs/cleanup; overallfunctionalFALSE.
 See canonical-detail-and-factored-timeline-root-20261022.txt. No full725pass.
-Latest production-bearing full units on5fdbc78:2806PASS62452.2862ms,
-sameHEAD buildEXIT0/18.46s. Exact canvas callback retirement/incarnation fix
+Latest exact committed closure ff4b080:2817PASS62562.6915ms,
+sameHEAD buildEXIT0/17.30s; earlier024d2b2 units2817PASS63718.2487ms retained.
+Ordinary OFF preparation actual725/187/whole6/source3061/assets17 and independent
+preflightPASS; separately typed metadata plan prepared capacitynull/GOHOLD.
+No browser/server/typed attempt was launched; not a recovery/latency pass.
+See socket-prepared-authority-root-20261022.txt. Earlier5fdbc78 units2806PASS
+62452.2862ms/buildEXIT0/18.46s retained. Exact canvas callback retirement/incarnation fix
 integrated; six scoped lifecycle checks pass, not native WebGL certification.
 Earlier171245e2800PASS6FAIL64466.121ms retained: older popup extraction harness
 omitted actual useInsertionEffect; reviewed real-hook injection only corrected

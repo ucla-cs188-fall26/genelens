@@ -1,0 +1,58 @@
+Prepared diagnostic authority -- root actual evidence, 22 October 2026
+
+Exact024d2b21686907d94843869ebb38de655249ed00 full default units:
+2817PASS0FAIL63718.2487ms, original runner0/result passedtrue/restoredtrue.
+Evidence D:/BioLens-Verification-Archive/audits/
+context-proposal-integrated-units-08ed6cb329644a88be2cdc1fbf8be226/.
+
+Exactff4b08021ba527da4267634db438e4a1bbf55069 after narrow checkout-policy fix:
+2817PASS0FAIL62562.6915ms, original64057 terminal runner0, sameHEAD before/after;
+result passedtrue/restoredtrue. Both diagnostic flags unset, explicit root Python.
+Evidence audits/snapshot-policy-integrated-units-16f9cf437d814276889db1aaec3a617c/.
+Sequential sameHEAD build EXIT0/17.30s; index-Cl9x-yy3.js,
+GenomeScene-EvWC_YmU.js, import-worker-CXw7Ua1J.js,17 assets.
+Evidence audits/snapshot-policy-integrated-build-07b8e112f17940ada79493ae24ddcf6c/build.log.
+Fresh D TEMP/TMP/environment restored, no overlapping runtime or source edits.
+
+Metadata-only preparation storage check before launch:
+3061 tracked files,46667158 logical source bytes,53157888 rounded4096 source
+allocation estimate,17 existing dist files/2814087 logical bytes. Checked Dfree
+653197312 >=320MiB metadata preparation reservation +256MiB remaining headroom.
+This is conservative planning for tar/snapshot/dist/discovery/log/temp only,
+not measured peak browser storage and NOT typed capacity authority.
+
+Unchanged ordinary OFF PrepareOnly original82316 terminalEXIT0:
+capture socket-off-base-ff4b080-v1, profile af3-atlas-detail6-v1,
+runtimeff4b080, actual725cases/187files, original6 across3wholefiles2each,
+3061 committed source pins/17 asset pins. All8diagnosticsOFF/socketOFF;
+original ACK/deadlines/SwiftShader/retries0/traceon/3114/1440x1000 unchanged.
+Plan SHA256 c26a82c9414cb1616f72708b5289e96d2d82fc4d7c337ed25e1e763533e4fb09.
+No server/browser launched. Preparation receipt18samples/exit0/noexecutionfailure/
+reporting0/remainingOwned[]/ports0/skippedIdentity[], environment restored.
+Evidence audits/socket-off-base-prepare-e840c99222c744eab73ccb81e40a5181/prepare.log.
+
+Root independent auditor preflightEXIT0/integrityPASS/preflightOnlytrue,
+source3061/dist17/identity+discoveryPASS, accountedReadBudgetBytes54007288.
+Attempt/traceCRC/browser/functional acceptance NOT_EVALUATED, not passing.
+Evidence audits/socket-off-base-preflight-e04ff24befb042fd89fdfeabbd8d3662/audit.json.
+Three independent bounded metadata reviews approved original scope/settings/
+cleanup; root audit supplies actual full source/asset/discovery integrity proof.
+
+New separately typed metadata preparation actualEXIT0, no capacity file:
+socket-typed-ff4b080-v1 contains ONLY diagnostic-plan.json4406bytes.
+SHA256 9d6bf2a1bad192a43ed2e04d8b6d02620cc92e23ba6c06af5b69a4669e9a2111.
+Schema biolens-socket-recovery6-diagnostic/1; diagnosticOnlytrue,
+acceptancefalse/strictAcceptancefalse, capacitynull/capacityHoldtrue.
+Actual11externaltool rawpins and explicit Node80511640bytes/SHA
+7447c4ece014aa41fb2ff866c993c708e5a8213a00913cc2ac5049ea3ffc230d bind the
+immutable OFF base plan/preparation receipt and exact six identities. Independent
+review verified these current metadata/pins. No attempt-started/driver-request/
+report, server or browser exists from this plan. No GO was called.
+Evidence audits/socket-typed-metadata-prepare-2ad941dc5d2d47adacca581ccfd8dc1f/prepare.json.
+
+All audit/capture paths above are under D:/BioLens-Verification-Archive.
+Observed Dfree after ordinary preparation524132352; archive space remains low.
+User asked asynchronously for a larger location or freed space; unanswered.
+Typed GO remains HOLD until explicit capacity authority and complete original
+readiness/ownership protocol. This does not resolve original ECONNRESET, strict
+latency, full725 browser, provider/scientific, physical-input or human gates.
