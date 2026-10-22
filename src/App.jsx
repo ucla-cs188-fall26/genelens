@@ -953,8 +953,8 @@ export default function App() {
                         }
                       >
                         <GenomeScene
-                          onAnnotationDensityReport={annotationDensity.publish}
                           highlightStatusPortal={highlightStatusPortal}
+                          onAnnotationDensityReport={annotationDensity.publish}
                           onKeepConventional={()=>setDockOpen(true)}
                           workspaceId={work.id}
                           userId={user.id}

@@ -15,7 +15,8 @@ const source=await readFile(new URL('../src/ScenePresentationContext.jsx',import
 const isolated=source
   .replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
   .replace("import {Html as DreiHtml} from '@react-three/drei';",'const DreiHtml=props=>{globalThis.__scenePresentationLeaf=props;return null;};')
-  .replace("from '../shared/adaptive-presentation.js'",`from ${JSON.stringify(new URL('../shared/adaptive-presentation.js',import.meta.url).href)}`);
+  .replace("from '../shared/adaptive-presentation.js'",`from ${JSON.stringify(new URL('../shared/adaptive-presentation.js',import.meta.url).href)}`)
+  .replace("from './presentation-budget-context.js'",`from ${JSON.stringify(new URL('../src/presentation-budget-context.js',import.meta.url).href)}`);
 const {code}=await transform(isolated,{loader:'jsx',format:'esm'});
 const module=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 const {Html,HtmlPortalContext,PresentationBudgetContext}=module;
