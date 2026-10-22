@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import os from 'node:os';
 
 async function turns(count=40){for(let i=0;i<count;i++)await new Promise(resolve=>setImmediate(resolve));}
 async function fixture(run){
- const directory=await fs.mkdtemp('D:/BioLens-Verification-Archive/audits/provider-cancel-bound-');
+ const directory=await fs.mkdtemp(path.join(os.tmpdir(),'biolens-provider-cancel-bound-'));
  const prior={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,now:Date.now,timeout:AbortSignal.timeout,data:process.env.BIOLENS_DATA};
  const deadlines=[],requests=[];let module,releaseCancel,cancelEntered;
  const cancelStarted=new Promise(resolve=>{cancelEntered=resolve;}),heldCancel=new Promise(resolve=>{releaseCancel=resolve;});

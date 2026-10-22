@@ -1,0 +1,65 @@
+PROVIDER BROKER IMPLEMENTATION CHECKPOINT 2026-10-22
+
+Isolated feature/v5-provider-start-broker, base688fb98. Proposal/root baseline
+already integrated separately. Retained actual FIFO extraction at2fc8b23 gave
+21starts with DNA21st and1050ms spacing; this is controlled ordering, not a
+measured user's latency. Historical probe expects original pacedStart source;
+reproduce it on that frozen checkpoint, not the replaced current implementation.
+
+Pure capability TESTONLY2a91f8b:0PASS8FAIL73.1948ms, missing new module, not eight
+old product defects. Earlier malformed-arrow fixture failed parsing before any
+behavior; corrected before this baseline. Productiond92c72f10PASS82.4524ms.
+Independent reviewer found queue wait included prior transport duration;34d95bb
+records per-attempt wait and separate original demand age.11PASS88.8328ms.
+
+Actual acquisition TESTONLY57df152:0PASS2FAIL149.0281ms; actual body decode reached
+but cancellation did not reject either obsolete reader.6b6c1f8 integrates broker
+for entire acquisition before disk lookup, native aggregate signals, current
+checks after disk/body and before memory/nonblocking persistence. Subscriber
+release preserves a second reader; last release prevents late publication.
+Same3attempts,20s original timeout,1050ms start spacing, bounded Retry-After and
+backoff. Existing cache hit/TTL/pre-disk coalescing/replacement bounds preserved.
+
+Actual route TESTONLY896d75d:0PASS3FAIL88.234ms, handlers reached but no canonical
+demand/signal parameter. d56f53d adds canonical session dependency at bootstrap,
+one anonymous share, finite endpoint-purpose mapping, independent disconnect
+signals and literal finally listener cleanup. Query principal/account/priority
+cannot choose shares. Optional region enrichment explicitly stays background.
+All service layers forward principal/signal, including recursive track reads.
+Original public route order, original query/service arguments, numeric coordinate
+validation and actual error propagation remain. Existing assertions retained;
+test adapters inspect the new separate final demand argument, not erase inputs.
+
+Independent review found held stream.cancel could outlive attempt deadline.
+TEST81d3e7c0PASS2FAIL143.0221ms; dd09dd4/canonical7690480 races cleanup against SAME
+attempt signal, no new timer/deadline. Timeout follows existing retries; last
+subscriber cancellation does not retry. Tiny fixture uses portable os.tmpdir,
+not a hard-coded machine drive. All timeout factory calls assert exactly20000.
+
+Upstream transport fixture now advances Date.now with a cancelable timer. An
+instant callback at unchanged time cannot represent elapsed pacing when actual
+dispatch rechecks eligibility. All original transport/cache/status assertions
+unchanged. No retries, assertions or provider deadlines relaxed.
+
+Final focused command:
+node --test tests/genome-provider-cancel-bound.test.js tests/genome-provider-route-demand.test.js tests/genome-reference-routes.test.js tests/genome-provider-demand.test.js tests/provider-start-broker.test.js tests/genome-upstream-transport.test.js tests/genome-cache-bound.test.js tests/genome.test.js tests/reference-cache-delivery.test.js
+58PASS0FAIL0skip0cancel4421.0046ms, Node0.
+Supplemental actual acquisition20background+DNA controlled disk/clock case:
+all21 disk misses held before any eligible provider start, DNAfirst, all21
+starts1050ms apart. This exercises actual ucsc+broker, not HTTP/browser latency.
+Real elapsed original launch-spacing regression also retained and passing.
+
+Bounds:256resource tasks,1024subscribers,64live principals,6active transports.
+Five-background limit is NEW ADMISSION, not forced preemption: sixth foreground
+can demote while a background reader survives. Drain without aborting it; count
+live class and block further background admission. Explicit regression covers
+demotion/re-promotion/no duplicate slot and <=6hardcap. Bounds concern retained
+metadata, not whole process/render/response heap. Empty wake timers avoided.
+
+OPEN: client finite-purpose/signal integration is frozen in separate reference
+chain, NOT merged here; until merged halo/flank bare region URLs default visible.
+Internal durable workspace validation calls still default anonymous; separate
+canonical-account forwarding must preserve already-authorized write semantics.
+Required-dependency promotion, transport/body/decode budgets, telemetry consumer,
+server first-page/lowerpriority evidence completion, full suite/build/browser,
+cold/warm/ten-locus hardware traces and full V5 acceptance remain OPEN.
