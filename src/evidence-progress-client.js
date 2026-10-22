@@ -24,18 +24,20 @@ export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,i
  // malformed framing/JSON/authority refusals must never consume retry budget.
  let bodyFailure=null;
  const wrapped={ok:response.ok,headers:response.headers,body:{getReader(){const reader=response.body.getReader();return {async read(){try{return await reader.read();}catch(error){if(error&&typeof error==='object'&&error.name!=='AbortError'){error.transportFailure=true;bodyFailure=error;}throw error;}},cancel:reason=>reader.cancel(reason),releaseLock:()=>reader.releaseLock()};}}};
- let pinFailure=null,rootPublished=false;
+ let pinFailure=null,rootPublished=false,rootProjection=null;
  const validatePin=value=>{if(requestedSourceVersion&&(value.sourceVersion!==requestedSourceVersion||value.versionStatus==='conflicting'||value.sourceVersions?.some(version=>version!==requestedSourceVersion))){pinFailure=Error('Evidence source version differs from the requested source.');throw pinFailure;}};
  const result=await readEvidenceProgress(wrapped,{expected,signal,isCurrent:current,onPage:async page=>{
   assertCurrent();validatePin(page);
   if(rootPublished)return;
   rootPublished=true;
   const origin={start:page.start,end:page.end,sourceVersion:page.sourceVersion,fetchedAt:page.fetchedAt};
-  await onRoot?.({...page,id:intent.id,status:'partial',truncated:true,sourceVersions:page.sourceVersion?[page.sourceVersion]:[],versionStatus:page.sourceVersion?'consistent':'unverified',retrievals:[origin],completeness:{complete:false,returned:page.returnedRows,mappingIncomplete:page.mappingIncomplete===true,invalidRows:Math.max(0,page.returnedRows-page.features.length)}});
+  rootProjection={...page,id:intent.id,status:'partial',truncated:true,sourceVersions:page.sourceVersion?[page.sourceVersion]:[],versionStatus:page.sourceVersion?'consistent':'unverified',retrievals:[origin],completeness:{complete:false,returned:page.returnedRows,mappingIncomplete:page.mappingIncomplete===true,invalidRows:Math.max(0,page.returnedRows-page.features.length)}};
+  await onRoot?.(rootProjection);
   assertCurrent();
  }});
  assertCurrent();if(pinFailure)throw pinFailure;
  if(bodyFailure)throw bodyFailure;
  validatePin(result.snapshot);
- return {...result.snapshot,id:intent.id,...(result.status==='complete'?{}:{status:'partial',truncated:true,completionError:result.error?.message,completeness:{...result.snapshot.completeness,complete:false}})};
+ if(result.status==='complete')return {...result.snapshot,id:intent.id};
+ return {...rootProjection,...result.snapshot,id:intent.id,status:'partial',truncated:true,completionError:result.error?.message,completeness:{...result.snapshot.completeness,...rootProjection.completeness,complete:false}};
 }

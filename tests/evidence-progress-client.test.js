@@ -43,3 +43,9 @@ test('late fetch response after owner retirement cancels unconsumed body without
  let resolveFetch,current=true,cancelled=0,roots=0;const body=new ReadableStream({cancel(){cancelled++;}});
  await fixture(()=>new Promise(resolve=>resolveFetch=resolve),async acquire=>{const pending=acquire({isCurrent:()=>current,onRoot:()=>roots++});current=false;resolveFetch(response(body));await assert.rejects(pending,{name:'AbortError'});assert.equal(cancelled,1);assert.equal(roots,0);assert.equal(body.locked,false);});
 });
+
+for(const version of ['v1',null])test(`sanitized incomplete terminal preserves original ${version??'unknown'} root ledger and raw mapping loss`,()=>fixture(async()=>response(new ReadableStream({start(controller){controller.enqueue(bytes({...page,page:{...page.page,sourceVersion:version,returnedRows:2,mappingIncomplete:true}}));controller.enqueue(bytes({...common,seq:1,type:'incomplete',lastPageSeq:0,error:{code:'COMPLETION_FAILED',message:'Completion unavailable.'}}));controller.close();}})),async acquire=>{
+ let root;const result=await acquire({onRoot:value=>root=value});
+ for(const key of ['features','rowProvenance','sourceVersion','sourceVersions','versionStatus','retrievals','fetchedAt','returnedRows','mappingIncomplete','completeness'])assert.deepEqual(result[key],root[key],key);
+ assert.equal(result.status,'partial');assert.equal(result.completionError,'Completion unavailable.');assert.equal(result.completeness.returned,2);assert.equal(result.completeness.invalidRows,2);
+}));
