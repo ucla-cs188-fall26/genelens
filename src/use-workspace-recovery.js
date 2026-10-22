@@ -4,7 +4,7 @@ import * as recoveryJournal from './recovery-journal.js';
 import {isSyncPaused} from './sync-pause.js';
 import {createRecoveryRetryController} from '../shared/recovery-retry-controller.js';
 
-export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,syncPaused,canDispatch=()=>true,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration}){
+export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,syncPaused,canDispatch=()=>true,readUndoDispatchers=()=>undefined,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration}){
   useEffect(() => {
     if (!workspaceId || !userId) {setRecoveryCount(0,statusIdentity.current);return;}
     const identity = { workspaceId, userId };
@@ -15,7 +15,7 @@ export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,
       try {
         setRecoveryCount(recoveryJournal.list(identity).length,identity);
         if (!canRun()) return {status:'paused'};
-        const replayOptions={ ...identity, shouldContinue:canRun, send: async request => {
+        const replayOptions={ ...identity, dispatchers:readUndoDispatchers(), shouldContinue:canRun, send: async request => {
           const response = await api(`/workspaces/${request.workspaceId}/events`, { id: request.id, revision: request.revision, type: request.type, payload: request.payload });
           // Pausing cancels future dispatch, not an already-sent acknowledgment.
           if (workRef.current?.id === request.workspaceId && statusIdentity.current?.userId === identity.userId && response.workspace?.revision >= workRef.current.revision) accept(response.workspace);
@@ -27,6 +27,7 @@ export function useWorkspaceRecovery({workspaceId,userId,isLive,readOnlyProject,
         if(result.status==='paused'&&canRun())result=await recoveryJournal.replay(replayOptions);
         if (!cancelled) {
           setRecoveryCount(recoveryJournal.list(identity).length,identity);
+          if(result.status==='waiting-intent'&&currentOwner())setNotice(result.reason||'Undo remains retained while its original target is reconciled.');
           if (result.status === "conflict"&&canRun()) {
             // A 409 records an authoritative conflict but carries no successful
             // edit acknowledgment. Refresh that workspace's review inventory.

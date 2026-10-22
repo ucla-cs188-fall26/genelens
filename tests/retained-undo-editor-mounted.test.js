@@ -27,3 +27,17 @@ for(const strand of ['+','-'])test(`${strand}: issued pending edit shortcut capt
   assert.equal(issued.length,1,'no speculative inverse/edit submission while target acknowledgment unknown');
  }finally{release();await act(async()=>new Promise(resolve=>setImmediate(resolve)));}
 }));
+
+test('literal provider retires on committed replacement/unmount and changed raw storage cannot supply evidence',()=>mountedUndoEditor('+',async f=>{
+ let provider,release;const held=new Promise(resolve=>{release=resolve;});
+ const registerUndoTargetProvider=(read,owner)=>{const record={read,owner};provider=record;return()=>{if(provider===record)provider=null;};};
+ await f.render({registerUndoTargetProvider,onEdit:async()=>held});
+ try{
+  f.input().setSelectionRange(0,1);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'T'}}));await new Promise(resolve=>setImmediate(resolve));});
+  const original=provider.read;assert.ok(original());
+  await f.render({userId:'actor-B',recoveryKey:'actor-B'});assert.equal(original(),null);
+  await f.render({userId:'select-all-actor',recoveryKey:'select-all-+'});assert.equal(original(),null,'ABA cannot revive literal old provider');
+  const current=provider.read;const key=[...f.storage.keys()][0];f.storage.set(key,'foreign replacement');assert.equal(current(),null);
+  await f.unmount();assert.equal(current(),null);
+ }finally{release();await act(async()=>new Promise(resolve=>setImmediate(resolve)));}
+}));

@@ -39,7 +39,7 @@ export async function mountedUndoEditor(strand,run,{length=609}={}){
  try{
   root=createRoot({width:20,height:20});await root.configure({gl:{render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});
   await act(async()=>input().focus());
-  await run({input,summary,event,render,calls,errors,nodes,dna,state,async unmount(){await act(async()=>root.unmount());root=null;},get props(){return props;}});
+  await run({input,summary,event,render,calls,errors,nodes,dna,state,storage,async unmount(){await act(async()=>root.unmount());root=null;},get props(){return props;}});
  }finally{
   if(root)await act(async()=>root.unmount());
   for(const [key,value]of previous){if(value.exists)globalThis[key]=value.value;else delete globalThis[key];}

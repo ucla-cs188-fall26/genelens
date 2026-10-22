@@ -16,6 +16,7 @@ export function createRecoveryRetryController({run,canRun=()=>true,onState=()=>{
   if(value?.status==='saved')return 'idle';
   if(value?.status==='conflict'||value?.conflict||value?.status===409)return 'conflict';
   if(value?.status==='paused'||value?.syncPaused)return 'paused';
+  if(value?.status==='waiting-intent')return 'waiting-intent';
   return value?.status==='pending'?(value.retryable===true?'retry':'permanent'):(retryableRecoveryError(value)?'retry':'permanent');
  }
  function schedule(value){
