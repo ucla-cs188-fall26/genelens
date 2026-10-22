@@ -50,6 +50,7 @@ test('both bounded live inventories state exact shown total and remaining origin
 test('shared deliberate paging exposes every original coordinate and genomic correspondence without changing export',()=>fixture(129,async f=>{
  const before=f.exported(),next=f.findButton('Next residue mappings');assert.ok(next);assert.equal(next.props.disabled,false);
  await act(async()=>next.props.onClick());const lists=f.lists();assert.deepEqual(lists.map(rows=>rows.length),[29,29]);
+ assert.equal([...f.nodes].find(node=>node.tag==='ol').props.start,101,'native ordinal tracks the displayed inventory page, not a reset to one');
  assert.match(lists[0][0],/^Query 101: missing/);assert.match(lists[0].at(-1),/^Query 129: missing/);
  assert.match(lists[1][0],/^Residue 101 A.*working \[300, 301, 302\].*source \[1300, 1301, 1302\]/);
  assert.match(lists[1].at(-1),/^Residue 129 A/);assert.equal(f.findButton('Next residue mappings').props.disabled,true);
