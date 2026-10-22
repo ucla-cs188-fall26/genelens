@@ -38,3 +38,29 @@ Reviewers active: undo target restoration (unmerged), UI owned dismissal/focus
 (unmerged), bounded progressive evidence design/observer (unmerged). Original
 V5 remains authoritative; no new duplicate requirement/version claimed solely
 because implementation now addresses an existing requirement. Goal active.
+
+Normal full20 snapshot40e9720: Node exit0/signalnull/passedtrue in result.json,
+3196PASS0FAIL,74941.1571ms,skip/cancel0. Original full npm-test command,
+selection/concurrency/deadlines unchanged, explicit repository Python, fresh
+TEMP/TMP, environmentRestoredtrue. Outer PowerShell session54719 reported exit1
+because cleanup Remove-Item of already-absent optional Env entries sets the
+shell success status; this is distinct from the actual Node/result evidence.
+Future wrapper must preserve actual Node exit explicitly through cleanup.
+Evidence D:/BioLens-Verification-Archive/audits/v5-twentieth-integration-units-645cafe9ec6c4591b08bd666c7354426
+
+Root fully reviewed f0da0c3 navigation test-only correction and source receipt,
+integrated7720505 after full20 terminal. Same literal coordinates; submitpreview,
+assert unique exactchromosome/localpreview option, native click, original ACK
+predicate. No programmatic state/handler shortcut, forceclick or deadlinechange.
+Browser session89409 TERMINAL0: Studio10.0s/Immersive9.2s,2PASS22.3s total.
+Evidence D:/BioLens-Verification-Archive/audits/v5-reference-native-root-20261022-c
+Both now reach all original heldoptionalgenes/DNAready, exactsource/baseinterval,
+samecamera/canvas/rayobject, A-to-B-to-A singleAread, heldchr3navigation/account
+cancellation and preservedworkingDNA/revision/source checks. API responses are
+controlled SIMULATED records; no live UCSC/broker/performance/GPUidentity claim.
+Expected refused mock-workspace websocket connections remain outside proofscope.
+
+Root reviewed full observere146 and targetrestoration0afa products but has NOT
+integrated either. Requested synchronous-abort/reject race regression for the
+observer and stale recovery-button unavailability/update controls for undo.
+Both are separate pending author work; green root tests do not prove them.
