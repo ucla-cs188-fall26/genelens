@@ -71,7 +71,7 @@ class Tests(unittest.TestCase):
   self.assertIs(plain[0],plain[1]);self.assertIs(plain[3].load_numeric_model,plain[4]);self.assertIs(plain[3].raw_numeric_prediction,plain[5])
   stages=[];actual,result,calls,numeric,original_load,original_raw,arrays,dosages=wrapper_fixture(stages.append)
   self.assertIs(actual,result);self.assertEqual(stages,['import-numeric-begin','import-numeric-end','evidence-begin','evidence-end','array-load-begin','array-load-end','predict-begin','predict-end'])
-  self.assertEqual(calls[0][0],'predict');self.assertIs(calls[0][3],dosages);self.assertEqual(calls[0][4:],[ 'GRCh37',['controlled-marker'] ])
+  self.assertEqual(calls[0][0],'predict');self.assertIs(calls[0][3],dosages);self.assertEqual(calls[0][4:],('GRCh37',['controlled-marker']))
   self.assertEqual(calls[1][1].name,'classifier.npz');self.assertTrue(calls[1][2]['numericRuntimeParityVerified']);self.assertIs(calls[2][1],arrays);self.assertIs(calls[2][2][0],dosages)
   self.assertIsNot(numeric.load_numeric_model,original_load);self.assertIsNot(numeric.raw_numeric_prediction,original_raw)
 
