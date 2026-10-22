@@ -20,7 +20,7 @@ import {sequenceRevision} from '../shared/coordinate-model.js';
 import {createNeverIssuedFailure,isNeverIssuedFailure} from '../shared/never-issued-operation.js';
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
-export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, focusEnabled=true, sceneTypingRequest=null, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
+export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, registerUndoTargetProvider, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, focusEnabled=true, sceneTypingRequest=null, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
   const phaseRender=beginPhaseRender(globalThis.window,'InlineSequenceEditor',compact?'lens':'dock');
   useCommitDiagnostic('InlineSequenceEditor',compact?'lens':'dock');
   const reverse = strand === "-", id = useId();
@@ -72,6 +72,29 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const [,refreshRecovery]=useState(0),recoveryStatus=draftStorage.status();
   function retain(draft) {const receipt=draftStorage.retain(draft);refreshRecovery(value=>value+1);return receipt;}
   function clearRetained(version){const cleared=draftStorage.clear(version);refreshRecovery(value=>value+1);return cleared;}
+  const [undoNotice,setUndoNotice]=useState(null);
+  useLayoutEffect(()=>{
+    const owner={};let active=true;
+    const unregister=registerUndoTargetProvider?.(({closeTransaction=false}={})=>{
+      if(!active||readOnly||!isLive||compositionBlocked())return null;
+      const captured=draftStorage.captureCurrent(),journal=captured?.draft?.journal;
+      if(!journal?.operations?.length)return null;
+      const transactionId=journal.operations.at(-1).payload?.transactionId??null;
+      const operations=[];
+      for(let index=journal.operations.length-1;index>=0;index--){const operation=journal.operations[index];if((operation.payload?.transactionId??null)!==transactionId)break;operations.unshift(operation);if(transactionId===null)break;}
+      if(operations.length>1000)return null;
+      if(closeTransaction)transaction.current=null;
+      return {targetOperationIds:operations.map(operation=>operation.id),transactionId,baselineRevision:journal.baseRevision,
+        source:{...journal.source,source:state.source,sourceVersion:declaredSourceVersion(state)},
+        display:{strand,selection:{start:range?.start??0,end:range?.end??0}},operations:structuredClone(operations),storageVersion:captured.version};
+    },owner);
+    return()=>{active=false;unregister?.();};
+  });
+  function requestUndo(redo=false){
+    if(committedClipboardOwner.current!==clipboardOwner||readOnly||compositionBlocked())return;
+    const result=(redo?onRedo:onUndo)?.();
+    if(result?.message)setUndoNotice({owner:labelOwner,message:result.message});
+  }
   const visible = sequence.slice(windowStart, windowStart + 200);
   const visibleBounds = editorWindowBounds({ windowStart, visibleLength: visible.length, length: sequence.length, start: state.start, strand });
   const report = error => onError?.(error?.message || String(error));
@@ -474,7 +497,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
         if(event.key==='Escape'){logicalTarget.current=null;setWholeSelection(null);if(!readOnly&&!pending.current)setBulk(null);transaction.current=null;}
         if((event.ctrlKey||event.metaKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='a'){selectWholeSequence(event);return;}
         if(bulk&&['Backspace','Delete'].includes(event.key)){event.preventDefault();return;}
-        if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase()) && (readOnly || onUndo)) { event.preventDefault(); transaction.current = null; if (readOnly) { event.stopPropagation(); return; } if (!saving && !failed) (event.key.toLowerCase() === "y" || event.shiftKey ? onRedo : onUndo)?.(); return; }
+        if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase()) && (readOnly || onUndo)) { event.preventDefault(); transaction.current = null; if (readOnly) { event.stopPropagation(); return; } requestUndo(event.key.toLowerCase() === "y" || event.shiftKey); return; }
         if (event.key.startsWith("Arrow")||['Home','End','PageUp','PageDown'].includes(event.key)) {transaction.current = null;logicalTarget.current=null;setWholeSelection(null);nativeSelectionReceipt.current=null;}
         // React's synthetic beforeInput does not expose inputType consistently
         // across browsers. Preserve the actual insertion/deletion coordinate,
@@ -538,7 +561,8 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       {annotationPreparation.evidenceError&&annotationMessage&&<small role="status">{annotationPreparation.evidenceError}</small>}
       {annotationPreparation.parsed.status==='unknown'&&<details><summary>Review unrecognized highlight preparation</summary><p>Copy this retained preparation before deliberate discard. Preview is limited to 262,144 characters; the original stored value is not rewritten. Issued requests may still complete; discarding preparation does not cancel or remove their original recovery operations.</p><textarea aria-label="Unrecognized highlight preparation" readOnly value={unknownAnnotationRaw}/><button type="button" disabled={readOnly||!isLive||!annotationPreparation.verified} onClick={()=>discardUnknownAnnotation()}>Discard unrecognized highlight preparation</button></details>}
       {!!annotationPreparation.parsed.record?.submissions.length&&<button type="button" onClick={onOpenRecovery} disabled={!onOpenRecovery}>Review original highlight operation (Edit &gt; Review edit conflicts)</button>}
-      {onUndo && <button disabled={readOnly || compositionText!==null || saving > 0 || !!failed} onClick={()=>{if(!compositionBlocked())onUndo();}}>Undo</button>}{onRedo && <button disabled={readOnly || compositionText!==null || saving > 0 || !!failed} onClick={()=>{if(!compositionBlocked())onRedo();}}>Redo</button>}
+      {undoNotice?.owner===labelOwner&&<span role="status">{undoNotice.message}</span>}
+      {onUndo && <button disabled={readOnly || compositionText!==null} onClick={()=>requestUndo()}>Undo</button>}{onRedo && <button disabled={readOnly || compositionText!==null} onClick={()=>requestUndo(true)}>Redo</button>}
       <small>{range?.end > range?.start ? `${range.end - range.start} bases highlighted` : "Drag across bases to select"}</small>
     </div>
   </section>);

@@ -17,6 +17,10 @@ export function createEditorDraftStorage({storage,key,strand='+',source}){
  try{raw=key?backend().getItem(key):null;if(raw!==null){const decoded=decodeEditorDraftSync(raw,{strand});if(decoded.status==='ready'){if(source&&decoded.draft.journal&&['genome','chrom','start'].some(field=>source[field]!==decoded.draft.journal.source[field])){blocked=true;message='Persisted draft belongs to a different source locus.';}else{draft=decoded.draft;ownedRaw=raw;}}else{blocked=true;message=decoded.reason;}}}catch(error){blocked=true;message=`Recovery storage cannot be read: ${error.message}`;}
  const status=()=>({raw,draft,blocked,memoryOnly,message,version});
  return {status,
+  captureCurrent(){
+   if(blocked||memoryOnly||!draft||!key)return null;
+   try{if(backend().getItem(key)!==raw||ownedRaw!==raw)return null;return {version,draft:structuredClone(draft)};}catch{return null;}
+  },
   retain(next){
    if(blocked)return status();draft=next;version++;
    try{if(!key)throw new Error('No recovery owner is available.');retentionPhase('editor-storage-read-begin');const current=backend().getItem(key);if(current!==raw){raw=current;blocked=true;throw new Error('Another recovery snapshot replaced this owner’s stored value; it will not be overwritten');}retentionPhase('editor-storage-read-end');retentionPhase('editor-codec-begin');const encoded=encoder.encode(next,{strand,observe:codecObserver()});retentionPhase('editor-codec-end');retentionPhase('editor-storage-write-begin');backend().setItem(key,encoded);retentionPhase('editor-storage-write-end');raw=encoded;ownedRaw=encoded;memoryOnly=false;message='';}
