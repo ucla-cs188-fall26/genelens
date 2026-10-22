@@ -1,0 +1,34 @@
+LOAD02 / F11 exact base readiness: test-only checkpoint
+Base5a20d543244d6857797d87177e48648105bf798c.
+Confirmed existing sequenceBase returns N for absence and accepts mismatched
+or short reference payloads. Conventional SequenceTracks separately synthesizes
+N; Molecule sends these strings to BasePairs. This conflates source ambiguity
+with unloaded data. Working DNA precedence is a positive unchanged control.
+
+Actual corrected baseline:5PASS4FAIL1108.289ms exit1, three focused files.
+Pure missing lookup returns N instead ofnull; wrong-source lookup returns A
+instead ofnull. Actual Molecule points have4 invented base letters rather
+than0; actual mounted SequenceTracks body has4 synthetic N labels rather
+than0. Existing molecular lifecycle/control cases pass. Downstream missing-
+base mesh selection and same-geometry sequence-arrival assertions have not
+yet been reached. Initial conventional fixture tried calling memo object;
+corrected test executes its actual component body under real mounted hooks.
+No browser paint/nativehit/GPU evidence is claimed by controlled renderers.
+
+Proposed bounded product slice, pending root baseline/design review:
+- Add tagged lookup ready/unloaded/failed/out-of-bounds. Only ready has base.
+  Working DNA remains first, never replaced by reference flanks. Real N and
+  all valid IUPAC symbols remain ready; no substitute for missing transport.
+- Reference readiness checks matching available source locus, declared span,
+  exact payload length and valid IUPAC. Missing extent does not by itself
+  prove out-of-bounds. Failed requires explicit current-source failure;
+  out-of-bounds requires authoritative compatible extent, not guessed tiles.
+- Existing sequenceBase compatibility wrapper returns base ornull. Migrate
+  actual2D and3D consumers to tagged state, neutral coordinate scaffold, no
+  fake base letters/Watson-Crick claim or exact-base selection when unloaded.
+  Preserve reference interval inspection/highlight authority separately from
+  base readiness, and keep working editing unchanged.
+- Arrival updates only sequence inputs; preserve geometry/view/camera intent.
+Shared interval store, byte-budgeted cache, fair broker and dependent-consumer
+cancellation remain separate OPEN requirements. No runtime other than focused
+Node tests; no App/NAV/settings changes in this task.

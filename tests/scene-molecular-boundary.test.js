@@ -27,6 +27,17 @@ test('mounted production Molecule keeps DNA-only geometry reuse, exact selection
  }finally{await f.close();}
 });
 
+test('actual Molecule and BasePairs do not turn absent reference sequence into an N base selection',async()=>{
+ const previousDocument=globalThis.document;globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>({fillText(){}})})};
+ const f=await fixture();let tree;function Capture(props){tree=Molecule(props);return null;}
+ const state={...initialState(),genome:'hg38',chrom:'chr1',start:100,sequence:'ACGT',annotations:[]},view={...state.view,center:2,span:4,reducedMotion:true},calls=[],props={state,view,data:{genome:'hg38',chrom:'chr1',start:0,end:4,tracks:[]},peers:[],strand:'-',onSelect:record=>calls.push(record),onHover(){},onRange(){}};
+ try{
+  await f.render(Capture,props);const pair=nodes(tree).find(node=>node.type===BasePairs);assert.ok(pair);assert.equal(pair.props.points.filter(point=>point.base!=null).length,0,'missing transport must not manufacture ambiguity letters');
+  await f.render(BasePairs,pair.props);let mesh;f.scene.traverse(node=>{if(node.isInstancedMesh&&node.__r3f?.handlers?.onClick)mesh=node;});assert.ok(mesh);mesh.__r3f.handlers.onClick({instanceId:0,stopPropagation(){}});assert.deepEqual(calls,[],'coordinate scaffold is not an exact base pair');
+  await f.render(Capture,{...props,data:{...props.data,sequence:'NRYA'}});const ready=nodes(tree).find(node=>node.type===BasePairs);assert.equal(ready.props.points[0].base,'N');assert.equal(ready.props.geometryPoints,pair.props.geometryPoints,'sequence arrival does not reset geometry/view');
+ }finally{await f.close();if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument;}
+});
+
 test('mounted production GeneStructure retains source-aware overflow, selection and canonical evidence budget',async()=>{
  const f=await fixture();let tree;function Capture(props){tree=GeneStructure(props);return null;}const genes=Array.from({length:3},(_,i)=>({id:'g'+i,name:'G'+i,start:5+i*10,end:15+i*10,strand:'+'})),state={...initialState(),genome:'hg38',chrom:'chr1',annotations:[]},data={tracks:[{id:'source',kind:'genes',source:'UCSC',sourceVersion:'v1',features:genes}]},calls=[],props={state,data,view:{center:25,span:50},workspaceId:'w',onSelect:record=>calls.push(record),onHover(){},onNavigate(){}};
  try{await f.render(Capture,props,{geometrySamples:20,evidenceBins:2});const all=nodes(tree),parts=all.filter(n=>n.type==='test-transcript'),presentation=all.find(n=>n.type===Presentation);assert.equal(parts.length,2);assert.ok(presentation);assert.equal(presentation.props.models.length,3);assert.equal(presentation.props.displayed.length,2);assert.equal(presentation.props.models[0].transcriptSource.sourceVersion,'v1');assert.equal(parts[0].props.onSelect,props.onSelect);assert.equal(presentation.props.onSelect,props.onSelect);assert.equal(presentation.props.geneView,true);assert.equal(parts.every(part=>part.props.showControls===false),true);assert.equal(all.filter(n=>n.type==='test-evidence').length,1);
