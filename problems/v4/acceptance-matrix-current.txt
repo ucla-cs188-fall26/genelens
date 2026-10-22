@@ -33,6 +33,13 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
+Latest strict native40 on clean2678323 FAILED: original workload all40observed,
+functional1PASS; Studio keyboardp9596/upper100ms,Immersive64/upper68ms do not
+establish<50ms. Dock24/upper28 and16/upper20PASS. All first samples retained,
+both owned jobs cleanup0/environmentrestored; no unchanged-source reroll.
+See quiet-2678323-readiness-20261021.txt. Caption/tooltip correctness does not
+establish lag resolution; numerical performance remains OPEN.
+
 Newest implementation5fe626a: revoked automatic tooltip capability guards both
 placement scheduling and queued delivery. SAME mounted regression baseline
 3PASS1FAIL; fixed candidate17ee8e2 full2625PASS/defaultbuildEXIT0; integrated

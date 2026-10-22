@@ -34,3 +34,37 @@ source/assets/dependencies/manifests/history/environment/owned cleanup, then
 explicit WAIT/MESSAGE-ONLY holds from ALL running agents and root no unrelated
 work during measurement. No capture or numerical acceptance claimed here.
 Full701 storage/scientific/provider/physical-device/human gates remain open.
+
+Original PREP61713 now TERMINAL0, actual full701176/native1 discovery;
+preparedSHA6e930e32eba146a33218ddcf0e4abda4e140070d7312a444f637803f8e29435d.
+D:/BioLens-Verification-Archive/audits/tooltip-quiet-prepare-6bd7f9cf57314071a91ed768bf1d583a/prepare.log
+Initial read-only readiness auditEXIT1 retained: caller normalized the historical
+attribution raw path's slashes, violating exact path identity. Corrected only
+audit invocation to the original explicit path, with no cap/policy change:
+D:/BioLens-Verification-Archive/audits/tooltip-quiet-prepared-audit-eef0f39a0ea64b4e8daf2def871bb16d/audit.log
+Separate corrected audit25439 TERMINAL0 PASS627raw+filteredGit source pins,
+17assets/701176/native1/history/measuredfingerprint/dependencies/all8OFF/
+discoveryowned0/environmentrestored,11391318accountedbytes. Runtime executables
+separately streamed under256MiB each; source64MiB/file256MiBtotal unchanged.
+D:/BioLens-Verification-Archive/audits/tooltip-quiet-prepared-audit-exactpath-1998e97db5b14e93ba8c6a54b306ed20/audit.log
+Independent reviewer read actual prepared metadata and owned discovery receipts.
+
+Both running reviewers explicitly ACKed WAIT/MESSAGE-ONLY; root did no unrelated
+work during ONE original GO83419. Terminal1: strict native<50 gate FAILED.
+Holds released only after terminal; no reroll authorized or performed.
+D:/BioLens-Verification-Archive/audits/tooltip-quiet-go-2fc12a940cd441a5a9e724d97603b6fb/capture.log
+Capture D:/BioLens-Verification-Archive/captures/v4-quiet-native-2678323-v1/.
+Native functional1PASS/report12651.653ms, all40observed/visible; scientific0,
+errors[]/unexpected[]/protocolFailures[]. First samples retained exactly:
+Studio keys96,24,24,24,24,24,24,24,16,16: p9596/upper100ms FAIL.
+Immersive keys64,16,16,16,16,16,24,16,16,24: p9564/upper68ms FAIL.
+Studio dock16,24,16,16,16,16,16,16,16,16: p9524/upper28ms PASS.
+Immersive dock16,16,16,16,16,16,16,16,16,16: p9516/upper20ms PASS.
+Native owned exit0/13.3233017s; gate exit1/.0823401s; both timedOutfalse,
+ownedJobActiveProcessesAfterCleanup0/callerTempTmpUnchangedtrue. Fresh caller
+D TEMP/TMP restored. No quiet acceptance artifact or latency-resolution claim.
+Root and independent reviewer inspected actual report, gate and owned receipts.
+Offline Node summary command separately failed due shell quoting before reading
+data; retained at audits/tooltip-quiet-offline-summary-f2395810d4b34cefa44059e47062b819/summary.log.
+Root instead independently parsed the original report read-only in PowerShell;
+this is not a new measurement. No unchanged-source capture retry is allowed.
