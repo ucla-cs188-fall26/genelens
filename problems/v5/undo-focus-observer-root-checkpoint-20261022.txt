@@ -1,0 +1,57 @@
+Root integration 2026-10-22
+Previous turn made verified integration progress; this continuation remains active.
+
+Observer core: full reviewed chain98536ce..9f44978 integrated70e5f11..9d23299.
+Optional awaited immutable page observer plus owned abort/error propagation;
+legacy default return/reconciliation unchanged. Root identified synchronous-abort
+late-rejection race, reproduced author7PASS1FAIL, narrow promise observation fix.
+Root actual2-file command v5-evidence-progress-contract/evidence-completion:
+15PASS136.7477ms,skip/cancel0,exit0. HTTP/client/broker subclass work remains open.
+
+Owned dismissal/focus: full reviewed d303c51/4387d12/183012f/04e5fe5/d2d1b10,
+integrated2933c80..d08aa4d. Actual scientific Drawer close retains family/form,
+not Explore navigation. Escape private owner in both layouts; existing modal/
+native-input/IME/gesture barriers retained. Native invoker return is current-root,
+actor/layout/source guarded. Root10-file71PASS635.5063ms; additional6-file merge
+check66PASS2050.7404ms. Complete source pin updated only after full App review.
+V5.5 proposal reviewed and integratedcfa9cb3; not replacement/complete acceptance.
+
+New native cases e296dd2 exercise actual lazy TrainingPanel prompt, input Escape,
+tool Escape/explicit close, collection replacement and same retained field node,
+with no document/scientific writes. Original8-case run8990 terminal6PASS2FAIL:
+new both-layout cases stopped at missing lazy prompt focus before dismissal.
+Root inspected screenshot and source: mandated modal Search return emits trusted
+focusin while exact lazy scientific arrival is pending and cancels it as user
+intent. Actual controller reproduction35a01dd:1PASS1FAIL83.3681ms. Narrowf621174
+adds synchronous private modal-return provenance; no timeout/event-property
+bypass. Later genuine user focus still cancels. Focused6files23PASS217.6703ms.
+Native successor73490 terminal7PASS1FAIL53.0s. New cases bothPASS6.3/4.3s;
+original settings/status and Immersive reference pass. Studio reference reached
+all cancellation/data guards but final POST policy rejected canonical auth/guest
+after logout. Source auth-session-controller requires this transition; old fixture
+passes raced it. No scientific/write policy loosened; separately authored stricter
+guest/session fixture is under review. No claimed all-native green.
+Original evidence:
+D:/BioLens-Verification-Archive/audits/v5-owned-dismissal-native-root-20261022-a
+D:/BioLens-Verification-Archive/audits/v5-owned-dismissal-native-root-20261022-b
+
+Atomic retained undo: full production graph from a6b0f39 through3b01964 reviewed
+including original server receipt/save barriers, existing journal reservation,
+transport admission, exact prerequisite order/body/actor proof, controller/hook,
+actual editor providers, both App surface bindings, strand intent and recovery UI.
+Whole chain integrated tocd62929, clean automatic merges preserve current root
+reference/settings/scene/status/provider code. First2acd doc was already identical
+and cherry-pick empty; skipped only that already-present document.
+Root23-file original focused command from author verification receipt:
+200PASS1497.0393ms,skip/cancel0,exit0. Newer selection/strand wins, exact immutable
+target uses stable identity and actual canonical inverse; deleted target is not
+silently narrowed. Actual original prerequisites cannot deadlock behind inverse;
+unrelated later writes cannot cross. Existing2MB aggregate journal limit unchanged.
+Explicit guarded Restore undo target action and controller-owned status present.
+This is not full-suite/build/native pending-save acceptance. Full dense history
+required; no compact-history claim. Root App pin2e748a5 rechecked after merged delta.
+
+Pending: full integrated units/build, native guest fixture, actual native retained
+undo, minimal3-control shell/parity/geometry, progressive wire/writer/route/client/
+P2-P4 scheduling, edit descriptors/feedback/native word commands and ALL other
+original V5 gates. No goal completion, pause or scope reduction.

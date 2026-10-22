@@ -37,7 +37,10 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // import/GenomeSearch prop. Actual Canvas registration and callbacks unchanged.
 // Root then reviewed full owned Escape/dismissal/focus chain through d70d866,
 // including distinct focus/source lifetime and current-root ref. Canvas unchanged.
-for(const [source,pin]of[[sceneSource,'9bec458cf85f982eca235df205b75f4e99a1fa1d'],[appSource,'e2fdab51b708e6a485aa8e434177bd082cf6eb2e'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+// Complete retained undo protocol/journal/controller/editor/App chain reviewed
+// through cd62929, including the actual merged App delta against f621174.
+// Existing Canvas registration, callbacks, source and settings owners retained.
+for(const [source,pin]of[[sceneSource,'9bec458cf85f982eca235df205b75f4e99a1fa1d'],[appSource,'2e748a51d375f6e523be4340a73bea154ac9aa49'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
