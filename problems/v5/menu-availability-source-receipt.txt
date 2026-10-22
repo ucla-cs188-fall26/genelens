@@ -1,0 +1,48 @@
+V5 Studio menu command availability -- source candidate, no App wiring
+Worktree D:/BioLens-Verification-Archive/worktrees/v5-menu-availability-20261022
+Base3f8126c. Root owns App integration and current committed authority.
+
+API: optional resolveCommand(id,...actualArgs) -> actual resolved descriptor.
+Use existing resolveWorkspaceCommand(id,currentCommittedContext,currentHandlers)
+plus any current argument-qualified peer metadata in root's adapter. No local
+permission/readiness/scientific predicates copied. Missing/invalid/throwing wired
+reader or mismatched descriptor ID fails closed. Undefined prop alone preserves
+the old native-button/callback/busy behavior for legacy callers.
+
+Wired caller MUST include the former busy annotation-selection restriction in
+central commandState['annotate.select']; it is temporary selection, not an edit
+permission. The other five annotation commands inherit central canEdit/readiness.
+The component intentionally does not duplicate either predicate. Root owns this
+adapter wiring and exact busy reason before integration acceptance.
+
+Every actual fixed/dynamic button uses workspaceMenuRoutes to identify its
+existing callback prop + fixed tool/layout/panel/undo args or dynamic peer ID.
+Original callback/event arguments remain unchanged. Wired rendering uses native
+focusable buttons with aria-disabled and nearby visible reason aria-describedby;
+checked metadata becomes aria-pressed (true/false/mixed), with selected checkmark.
+Invocation rereads committed metadata and refuses before calling original
+callback; disabled activation stops bubbling so a native details menu does not
+close before the reason can be inspected. Root's bound executor remains the
+actual actor/workspace/permission authority; this component cannot authorize it.
+
+Native details/summary + group semantics are retained, no incomplete menubar or
+listbox roles introduced. The child wrapper is stable across renders and useId
+keeps reason linkage distinct, including dynamic peers. No source scientific
+form state, App composition, server, reset or context predicates changed here.
+
+Tests mount actual WorkspaceMenubar and actual StudioMenu with only decorative
+icons inert. AST output adapters replace native host output only (not target
+handlers/metadata): real React children/hooks execute. Test controls actual
+registry resolver; all route IDs and undo/tool/panel/layout/peer arguments,
+viewer/replay no-invoke, inspect allowed, fresh denial, invalid wired reader,
+legacy busy behavior and per-peer checked/availability are pinned. Existing
+topbar fixture only rebases the actual new shared import; assertions unchanged.
+Controlled host inventory is not browser focus/propagation geometry or AT proof.
+
+Authorized focused Node command:
+node --test tests/workspace-menubar-availability-mounted.test.js tests/workspace-topbar-boundaries.test.js tests/workspace-command-registry.test.js tests/workspace-menu-commands.test.js
+Initial focused19 PASS/0FAIL353.9515ms; final per-peer successor20 PASS/0FAIL,
+372.5892ms, including all existing topbar/registry/menu-adapter controls.
+No build/server/browser/full-suite run. No AC02/21/25 complete-parity claim,
+no new spec version; per-field destinations and root availability matrix remain
+separate. Exact UI wiring and native keyboard/200%-zoom checks are still required.

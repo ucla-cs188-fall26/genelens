@@ -11,7 +11,8 @@ async function production(name){
  source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
    .replace(/import \{([^}]+)\} from 'lucide-react';/g,(_,names)=>'const '+names.split(',').map(name=>`${name.trim()}=${JSON.stringify('test-'+name.trim())}`).join(',')+';')
    .replace("import {StudioMenu} from './StudioChrome.jsx';",'const StudioMenu="test-menu";')
-   .replace("from '../shared/search-suggestion-source.js'",`from ${JSON.stringify(new URL('../shared/search-suggestion-source.js',import.meta.url).href)}`);
+   .replace("from '../shared/search-suggestion-source.js'",`from ${JSON.stringify(new URL('../shared/search-suggestion-source.js',import.meta.url).href)}`)
+   .replace("from '../shared/workspace-menu-commands.js'",`from ${JSON.stringify(new URL('../shared/workspace-menu-commands.js',import.meta.url).href)}`);
  const {code}=await transform(source,{loader:'jsx',format:'esm'});
  return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 }

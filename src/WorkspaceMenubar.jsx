@@ -1,61 +1,85 @@
-import React from 'react';
+import React,{useId} from 'react';
 import {FilePlus,Layers,Download,Dna,Scissors,Settings2,History,Maximize2,RotateCcw,MousePointer2,Tag} from 'lucide-react';
 import {StudioMenu} from './StudioChrome.jsx';
+import {workspaceMenuRoutes} from '../shared/workspace-menu-commands.js';
 
-export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,activeStrand,theme,reducedMotion,nav,busy,onNew,onOpenControls,onImport,onCopy,onExportWorkspace,onExportFasta,onExportAnnotations,onExportVcf,onEditDNA,onUndo,onConflicts,onAdvancedEditor,onActivatePanel,onFollow,onRequestLayout,onCommands,onArrange,onFrame,onResetHeadOn,onToggleProperties,onToggleDock,onToggleCollection,onReverseComplement,onToggleTheme,onToggleMotion,onConventional,onImmersive,onFeatures,onToggleAutomatic,onSelect,onChooseTool,onAnnotations,onTutorial,onHints}) {
-  return (
+function menuRoute(prop,...args){
+ const route=workspaceMenuRoutes.find(item=>item.prop===prop&&(!item.args||item.args.length===args.length&&item.args.every((value,index)=>Object.is(value,args[index]))));
+ return {'data-workspace-command':route?.id||'', 'data-workspace-command-args':JSON.stringify(args)};
+}
+function availability(resolve,id,args){
+ try{const value=typeof resolve==='function'?resolve(id,...args):null;if(value?.id===id)return {enabled:value.enabled===true,reason:value.enabled===true?null:value.disabledReason||'This command is unavailable in the current context.',checked:typeof value.checked==='boolean'||value.checked==='mixed'?value.checked:undefined};}catch{/* Unknown authority is not permission. */}
+ return {enabled:false,reason:'Command availability could not be verified.',checked:undefined};
+}
+function ResolvedMenuItem({button,resolveCommand}){
+ const reasonId=useId(),id=button.props['data-workspace-command'],args=JSON.parse(button.props['data-workspace-command-args']||'[]'),state=availability(resolveCommand,id,args);
+ return <>{React.cloneElement(button,{disabled:undefined,'aria-disabled':!state.enabled,'aria-pressed':state.checked,'aria-describedby':state.reason?[button.props['aria-describedby'],reasonId].filter(Boolean).join(' '):button.props['aria-describedby'],onClick:event=>{
+  if(!availability(resolveCommand,id,args).enabled){event.preventDefault?.();event.stopPropagation?.();return;}
+  button.props.onClick?.(event);
+ }},state.checked===true?<><span aria-hidden="true">✓ </span>{button.props.children}</>:button.props.children)}
+ {state.reason&&<small id={reasonId} style={{display:'block',padding:'0 12px 8px',maxWidth:'100%',whiteSpace:'normal',overflowWrap:'anywhere'}}>{state.reason}</small>}</>;
+}
+function resolveTree(node,resolveCommand){
+ if(!React.isValidElement(node))return node;
+ if(node.type==='button')return <ResolvedMenuItem key={node.key} button={node} resolveCommand={resolveCommand}/>;
+ return React.cloneElement(node,{},React.Children.map(node.props.children,child=>resolveTree(child,resolveCommand)));
+}
+
+export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,activeStrand,theme,reducedMotion,nav,busy,onNew,onOpenControls,onImport,onCopy,onExportWorkspace,onExportFasta,onExportAnnotations,onExportVcf,onEditDNA,onUndo,onConflicts,onAdvancedEditor,onActivatePanel,onFollow,onRequestLayout,onCommands,onArrange,onFrame,onResetHeadOn,onToggleProperties,onToggleDock,onToggleCollection,onReverseComplement,onToggleTheme,onToggleMotion,onConventional,onImmersive,onFeatures,onToggleAutomatic,onSelect,onChooseTool,onAnnotations,onTutorial,onHints,resolveCommand}) {
+  const tree=(
         <div className="studio-menubar">
           <StudioMenu label="File">
-            <button onClick={onNew}><FilePlus size={14} />New DNA workspace</button>
-            <button onClick={onOpenControls}><Layers size={14} />Open workspace controls</button>
-            <button onClick={onImport}><FilePlus size={14} />Import sequence, tracks or project</button>
-            <button onClick={onCopy}>Create my copy</button>
-            <button onClick={onExportWorkspace}><Download size={14} />Export workspace</button>
-            <button title={!replaying ? 'Export the saved working construct; excludes reference browsing and unsaved editor drafts.' : 'Export the working construct at the selected historical snapshot.'} onClick={onExportFasta}><Dna size={14} />Export DNA FASTA</button>
-            <button title="Export saved project and reference interval annotations at the current document or selected historical snapshot, independent of reference browsing." onClick={onExportAnnotations}><Download size={14} />Export interval annotations (mapped BED)</button>
-            <button title="Saved working construct or selected historical snapshot: one complex allele for a verified linear reference window; no inferred genotype. Unmapped/rearranged or ambiguous DNA is rejected." onClick={onExportVcf}>Export compatible difference (VCF)</button>
+            <button {...menuRoute('onNew')} onClick={onNew}><FilePlus size={14} />New DNA workspace</button>
+            <button {...menuRoute('onOpenControls')} onClick={onOpenControls}><Layers size={14} />Open workspace controls</button>
+            <button {...menuRoute('onImport')} onClick={onImport}><FilePlus size={14} />Import sequence, tracks or project</button>
+            <button {...menuRoute('onCopy')} onClick={onCopy}>Create my copy</button>
+            <button {...menuRoute('onExportWorkspace')} onClick={onExportWorkspace}><Download size={14} />Export workspace</button>
+            <button title={!replaying ? 'Export the saved working construct; excludes reference browsing and unsaved editor drafts.' : 'Export the working construct at the selected historical snapshot.'} {...menuRoute('onExportFasta')} onClick={onExportFasta}><Dna size={14} />Export DNA FASTA</button>
+            <button title="Export saved project and reference interval annotations at the current document or selected historical snapshot, independent of reference browsing." {...menuRoute('onExportAnnotations')} onClick={onExportAnnotations}><Download size={14} />Export interval annotations (mapped BED)</button>
+            <button title="Saved working construct or selected historical snapshot: one complex allele for a verified linear reference window; no inferred genotype. Unmapped/rearranged or ambiguous DNA is rejected." {...menuRoute('onExportVcf')} onClick={onExportVcf}>Export compatible difference (VCF)</button>
           </StudioMenu>
           <StudioMenu label="Edit">
-            <button onClick={onEditDNA}><Scissors size={14} />Edit DNA directly</button>
-            <button onClick={()=>onUndo(false)}>Undo my last change <kbd>Ctrl Z</kbd></button>
-            <button onClick={()=>onUndo(true)}>Redo my change <kbd>Ctrl Shift Z</kbd></button>
-            <button onClick={onConflicts}>Review edit conflicts ({conflictCount})</button>
-            <button onClick={onAdvancedEditor}><Settings2 size={14} />Advanced range editor</button>
-            <button onClick={()=>onActivatePanel("history")}><History size={14} />History & replay</button>
+            <button {...menuRoute('onEditDNA')} onClick={onEditDNA}><Scissors size={14} />Edit DNA directly</button>
+            <button {...menuRoute('onUndo',false)} onClick={()=>onUndo(false)}>Undo my last change <kbd>Ctrl Z</kbd></button>
+            <button {...menuRoute('onUndo',true)} onClick={()=>onUndo(true)}>Redo my change <kbd>Ctrl Shift Z</kbd></button>
+            <button {...menuRoute('onConflicts')} onClick={onConflicts}>Review edit conflicts ({conflictCount})</button>
+            <button {...menuRoute('onAdvancedEditor')} onClick={onAdvancedEditor}><Settings2 size={14} />Advanced range editor</button>
+            <button {...menuRoute('onActivatePanel','history')} onClick={()=>onActivatePanel("history")}><History size={14} />History & replay</button>
           </StudioMenu>
           <StudioMenu label="View">
-            {peers.filter(peer=>peer.user.id!==userId).map(peer=><button key={peer.connectionId||peer.user.id} data-follow-command onClick={()=>onFollow(peer.user.id)}>Follow {peer.user.name}</button>)}
-            <button data-follow-presentation onClick={()=>onRequestLayout('studio')}>Studio layout</button>
-            <button data-follow-presentation onClick={()=>onRequestLayout('immersive')}>Immersive layout</button>
-            <button onClick={onCommands}>Command palette <kbd>Ctrl K</kbd></button>
-            <button onClick={onArrange}>Arrange this layout</button>
-            <button onClick={onFrame}><Maximize2 size={14} />Frame opened DNA</button>
-            <button onClick={onResetHeadOn}><RotateCcw size={14} />Reset to head-on view</button>
-            <button onClick={onToggleProperties}><Settings2 size={14} />Properties panel <kbd>N</kbd></button>
-            <button onClick={onToggleDock}><Scissors size={14} />Sequence dock</button>
-            <button onClick={onToggleCollection}><Layers size={14} />Scene collection</button>
-            <button onClick={onReverseComplement}>Reverse-complement display · {activeStrand}</button>
-            <button onClick={onToggleTheme}>{theme === "light" ? "Dark" : "Light"} theme</button>
-            <button onClick={onToggleMotion}>{reducedMotion ? "Allow" : "Reduce"} motion</button>
-            <button onClick={onConventional}>Conventional preset</button>
-            <button onClick={onImmersive}>Reset this Immersive arrangement</button>
-            <button onClick={onFeatures}>Accessible feature list</button>
+            {peers.filter(peer=>peer.user.id!==userId).map(peer=><button key={peer.connectionId||peer.user.id} data-follow-command {...menuRoute('onFollow',peer.user.id)} onClick={()=>onFollow(peer.user.id)}>Follow {peer.user.name}</button>)}
+            <button data-follow-presentation {...menuRoute('onRequestLayout','studio')} onClick={()=>onRequestLayout('studio')}>Studio layout</button>
+            <button data-follow-presentation {...menuRoute('onRequestLayout','immersive')} onClick={()=>onRequestLayout('immersive')}>Immersive layout</button>
+            <button {...menuRoute('onCommands')} onClick={onCommands}>Command palette <kbd>Ctrl K</kbd></button>
+            <button {...menuRoute('onArrange')} onClick={onArrange}>Arrange this layout</button>
+            <button {...menuRoute('onFrame')} onClick={onFrame}><Maximize2 size={14} />Frame opened DNA</button>
+            <button {...menuRoute('onResetHeadOn')} onClick={onResetHeadOn}><RotateCcw size={14} />Reset to head-on view</button>
+            <button {...menuRoute('onToggleProperties')} onClick={onToggleProperties}><Settings2 size={14} />Properties panel <kbd>N</kbd></button>
+            <button {...menuRoute('onToggleDock')} onClick={onToggleDock}><Scissors size={14} />Sequence dock</button>
+            <button {...menuRoute('onToggleCollection')} onClick={onToggleCollection}><Layers size={14} />Scene collection</button>
+            <button {...menuRoute('onReverseComplement')} onClick={onReverseComplement}>Reverse-complement display · {activeStrand}</button>
+            <button {...menuRoute('onToggleTheme')} onClick={onToggleTheme}>{theme === "light" ? "Dark" : "Light"} theme</button>
+            <button {...menuRoute('onToggleMotion')} onClick={onToggleMotion}>{reducedMotion ? "Allow" : "Reduce"} motion</button>
+            <button {...menuRoute('onConventional')} onClick={onConventional}>Conventional preset</button>
+            <button {...menuRoute('onImmersive')} onClick={onImmersive}>Reset this Immersive arrangement</button>
+            <button {...menuRoute('onFeatures')} onClick={onFeatures}>Accessible feature list</button>
           </StudioMenu>
           <StudioMenu label="Tools">
-            <button onClick={onToggleAutomatic}>Automatic local context</button>
+            <button {...menuRoute('onToggleAutomatic')} onClick={onToggleAutomatic}>Automatic local context</button>
             {nav.filter(([id]) => ["analysis", "training", "alphafold", "research"].includes(id)).map(([id, Icon, label]) =>
-              <button key={id} onClick={()=>onActivatePanel(id)}><Icon size={14} />{label}</button>)}
+              <button key={id} {...menuRoute('onActivatePanel',id)} onClick={()=>onActivatePanel(id)}><Icon size={14} />{label}</button>)}
           </StudioMenu>
           <StudioMenu label="Annotate">
-            <button disabled={!!busy} onClick={onSelect}><MousePointer2 size={14} />Base-snapped range</button>
-            <button disabled={!!busy} onClick={()=>onChooseTool("pin")}>Pin between bases</button>
-            <button disabled={!!busy} onClick={()=>onChooseTool("highlight")}>Highlight interval</button>
-            <button disabled={!!busy} onClick={()=>onChooseTool("text")}>Anchored text</button>
-            <button disabled={!!busy} onClick={()=>onChooseTool("draw")}><Tag size={14} />Locus sketch</button>
-            <button disabled={!!busy} onClick={()=>onChooseTool("view-sketch")}>View sketch (camera attached)</button>
-            <button onClick={onAnnotations}>Search and manage annotations</button>
+            <button disabled={!!busy} {...menuRoute('onSelect')} onClick={onSelect}><MousePointer2 size={14} />Base-snapped range</button>
+            <button disabled={!!busy} {...menuRoute('onChooseTool','pin')} onClick={()=>onChooseTool("pin")}>Pin between bases</button>
+            <button disabled={!!busy} {...menuRoute('onChooseTool','highlight')} onClick={()=>onChooseTool("highlight")}>Highlight interval</button>
+            <button disabled={!!busy} {...menuRoute('onChooseTool','text')} onClick={()=>onChooseTool("text")}>Anchored text</button>
+            <button disabled={!!busy} {...menuRoute('onChooseTool','draw')} onClick={()=>onChooseTool("draw")}><Tag size={14} />Locus sketch</button>
+            <button disabled={!!busy} {...menuRoute('onChooseTool','view-sketch')} onClick={()=>onChooseTool("view-sketch")}>View sketch (camera attached)</button>
+            <button {...menuRoute('onAnnotations')} onClick={onAnnotations}>Search and manage annotations</button>
           </StudioMenu>
-          <StudioMenu label="Help"><button onClick={onTutorial}>Personalized tutorial</button><button onClick={onHints}>Navigation and editing hints</button></StudioMenu>
+          <StudioMenu label="Help"><button {...menuRoute('onTutorial')} onClick={onTutorial}>Personalized tutorial</button><button {...menuRoute('onHints')} onClick={onHints}>Navigation and editing hints</button></StudioMenu>
         </div>
   );
+  return resolveCommand===undefined?tree:resolveTree(tree,resolveCommand);
 }
