@@ -1,0 +1,40 @@
+Owned transcript native framing boundary -- root verification22October2026
+
+Runtimee94a63487337b6bdcb492c0f1e2a62e6aa0d3a38 includes stableauthoritycallback
+repair; capturetranscript-owned2-e94a634-v1/profiletranscript-context2-v3.
+Plan2d25bafdc22b308f41d21ef750383386711761467ff95887b603156abfcfd181.
+Prepare64671 terminal0/full715182/selected2/2954sources17assets/ports0/envrestored.
+RootpreflightEXIT0 and independentactualmetadata review no blocker.
+All3agents explicitWAIT-only; rootquiet through originalGO22679 terminal1.
+0PASS2FAIL72388.453ms,retry0/skipflaky0,same final613/24 vs357/616.8.
+Lastpart/source/selection+1 reached; final postframe assertions NOTreached.
+Cleanupports0/environmentrestored; holdsreleased afterterminal.
+
+Final auditEXIT1 integrityPASS2954/17/attemptidentities/alltraceCRCs/
+cleanuprecorded, functionalfalse/launcherfalse,expanded15617385bytes:
+D:/BioLens-Verification-Archive/audits/transcript-owned-final-adcb74184b3549f698bbb6a5f6589f29/audit.json
+ReportSHA4b0ee5b585de1950e207d106a65c12a08ffba5851a1ddc5296799ddd7473e1af.
+Root and peer decoded actual passive evidence BOTH21trustedrows/oneDOMnode/
+drop0/errors[]; Controlkeydowntrue AND pointerdowntrue beforechange128.
+Stablecallback source repair remains valid but did not alone close nativefailure.
+
+Root and peer independently read bounded1-trace.trace entries, Studio806504bytes
+and Immersive791453bytes. Exactnotice occurs ONCE in each actual DOMsnapshot:
+'This record has no verified target in the opened working DNA.'
+It is absent from finalerror-context; that absence did not prove no notice.
+No traceviewer/browser or new capture was launched for this inspection.
+
+Source path: App inspectTranscript forwards options correctly. Derivedpart
+track is populated by transcriptContextParts; its derivedID is not raw
+track.features.id. featureWorkingRange exact raw-ID membership returnsnull;
+real evidence commands focus(project) refuses a missing verified workingrange.
+New regression-first canonicalderivedpart→realcommands proof requested; no
+general ID/coordinate guard relaxation or unchanged browser rerun authorized.
+
+Separate workingdraft TESTONLYbaseline65a6651f417fab2a245ac6b8963f9691a15b9c9b:
+0PASS4FAIL519.9116ms,exit1,sameHEADbeforeafter/freshDtemp/restored.
+D:/BioLens-Verification-Archive/audits/working-transcript-baseline-dc90deb90e24421ba0ae090a93cae950/test.log
+Actual203mapping/201changes independentplus/minus source/working/revision
+producerproof and initial200rows/disclosurehandler pass; both missingNext paths
+fail. Design approved focused200-row presentation components/ownership guards;
+scientific arrays/caps/draft unchanged. No production successor accepted yet.
