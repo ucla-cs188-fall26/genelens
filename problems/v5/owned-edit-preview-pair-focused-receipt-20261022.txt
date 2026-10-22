@@ -1,0 +1,29 @@
+Owned feedback/draft pair focused receipt; not App/native acceptance.
+
+Test-first3600041 + strengthened65a6a68 baseline:
+node --test tests/edit-feedback-draft-pair-mounted.test.js
+0PASS5FAIL258.9677ms, NodeEXIT1; skip/cancel0. First missing intendedEdit
+null API, remaining missing acceptDraft API. This is capability baseline;
+downstream lifetime/body/ACK cleanup assertions were not yet reached.
+
+Narrow production: src/use-edit-feedback.js only. Optional committed accept
+delegate, opaque-slot pair, same-body guard, current source/context admission.
+Does not alter original acceptEditorDraft, editor producers, App or scene.
+
+Successor command:
+node --test tests/edit-feedback-draft-pair-mounted.test.js
+  tests/edit-feedback-owner-mounted.test.js tests/edit-feedback-app-mounted.test.js
+Actual8PASS0FAIL277.5577ms, NodeEXIT0; skip/cancel0. Existing3cases preserved.
+Five new cases now reach downstream oracles. Saved in pairing test is a
+synthetic status-propagation input, not independent canonical ACK proof.
+
+Explicit context controls: isLivefalse, canEditfalse, otheractor, null,
+sourcechromchanged with same owner. Repeated opaque replacement loop tests
+literal owner retirement, not actual browser session/history integration.
+ReadContext remains caller's current verified authority contract. Actual App
+currently does not pass acceptDraft and has no intendedEdit wiring.
+
+Verified D node_modules junction targets existing root dependency directory;
+no install/copy. No fullsuite, build, discovery, browser or science run.
+Queued/OT working-preview geometry and before-anchor original capture proof
+remain separate obligations. Pair admission is presentation ownership only.
