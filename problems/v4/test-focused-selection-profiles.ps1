@@ -196,9 +196,9 @@ Check ($source.Contains("`$phase=if(`$PrepareOnly){'preparation'}else{'browser'}
 Check ($source.Contains("`$receiptName=if(`$PrepareOnly){'preparation-process-observations.json'}else{'owned-process-observations.json'}")) 'Preparation and browser receipts must not collide or overwrite each other.'
 Check ($source.Contains('remainingOwned=$remainingOwned') -and $source.Contains('if($remainingOwned.Count){$result=1;')) 'Surviving exactly-owned processes not reported as failure.'
 Check ($source.Contains("if(Test-Path -LiteralPath `$receiptPath){throw 'Ownership receipt already exists; never overwrite.'}")) 'Ownership evidence can be overwritten.'
-foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1','transcript-context2-v2')){
+foreach($name in @('completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1','transcript-context2-v2','variant-changes2-v1','transcript-context2-v3')){
  Check ($ast.ParamBlock.Extent.Text.Contains("'$name'")) 'Completion profile missing from parameter validation.'
- Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1','transcript-context2-v2') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
+ Check ($source.Contains("'regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1','transcript-context2-v2','variant-changes2-v1','transcript-context2-v3') -and `$ExpectedPlanSha256")) 'Completion prepared preflight pin guard missing.'
 }
  $recovery=Get-FocusedSelectionProfile 'generation-recovery17-v1'
  Check ($recovery.fullCases -eq 691 -and $recovery.fullFiles -eq 172 -and $recovery.selectedCases -eq 17 -and $recovery.caseCounts.Count -eq 9) 'Recovery profile census changed.'
@@ -558,4 +558,51 @@ Reject {Assert-FocusedPreparedProfile (New-Plan $transcriptCurrent) $transcript}
 foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'transcript-context2-v2' $hash ('a'*64)} 'Current transcript missing/mismatched pin accepted.'}
 Assert-FocusedPlanHash 'transcript-context2-v2' ('a'*64) ('A'*64);$checks++
 Reject {Get-FocusedSelectionProfile 'TRANSCRIPT-CONTEXT2-V2'} 'Nonexact current transcript profile accepted.'
+$variantChanges=Get-FocusedSelectionProfile 'variant-changes2-v1'
+Check ($variantChanges.fullCases -eq 715 -and $variantChanges.fullFiles -eq 182 -and $variantChanges.selectedCases -eq 2 -and $variantChanges.caseCounts.Count -eq 1 -and $variantChanges.caseCounts['v4-variant-change-disclosure.spec.js'] -eq 2) 'Current transcript exact scope changed.'
+Check ($transcript.fullCases -eq 709 -and $transcript.fullFiles -eq 180 -and $readable.selectedCases -eq 8) 'Current transcript profile mutated historical scopes.'
+Assert-FocusedPreparedProfile (New-Plan $variantChanges) $variantChanges;$checks++
+foreach($mutation in @('missing','reduced','extra','wrong-file','full-cases','full-files','cross-profile')){
+ $p=New-Plan $variantChanges
+ switch($mutation){
+ 'missing' {$p.expectedDiscovery.caseCounts=[ordered]@{}}
+ 'reduced' {$p.expectedDiscovery.caseCounts.'v4-variant-change-disclosure.spec.js'=1}
+ 'extra' {$p.caseFiles+=@('e2e/extra.spec.js')}
+ 'wrong-file' {$p.caseFiles[0]='e2e/wrong.spec.js'}
+ 'full-cases' {$p.fullCases=711}
+ 'full-files' {$p.fullFiles=180}
+ 'cross-profile' {$p.selectionProfile='transcript-context2-v1'}
+ }
+ Reject {Assert-FocusedPreparedProfile $p $variantChanges} 'Current transcript altered scope accepted.'
+}
+Reject {Assert-FocusedPreparedProfile (New-Plan $transcript) $variantChanges} 'Transcript plan accepted as current transcript.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $variantChanges) $transcript} 'Current transcript plan accepted as transcript.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'variant-changes2-v1' $hash ('a'*64)} 'Current transcript missing/mismatched pin accepted.'}
+Assert-FocusedPlanHash 'variant-changes2-v1' ('a'*64) ('A'*64);$checks++
+Reject {Get-FocusedSelectionProfile 'VARIANT-CHANGES2-V1'} 'Nonexact current transcript profile accepted.'
+$transcriptLatest=Get-FocusedSelectionProfile 'transcript-context2-v3'
+Check ($transcriptLatest.fullCases -eq 715 -and $transcriptLatest.fullFiles -eq 182 -and $transcriptLatest.selectedCases -eq 2 -and $transcriptLatest.caseCounts.Count -eq 1 -and $transcriptLatest.caseCounts['v4-exon-overflow.spec.js'] -eq 2) 'Current transcript exact scope changed.'
+Check ($transcript.fullCases -eq 709 -and $transcript.fullFiles -eq 180 -and $readable.selectedCases -eq 8) 'Current transcript profile mutated historical scopes.'
+Assert-FocusedPreparedProfile (New-Plan $transcriptLatest) $transcriptLatest;$checks++
+foreach($mutation in @('missing','reduced','extra','wrong-file','full-cases','full-files','cross-profile')){
+ $p=New-Plan $transcriptLatest
+ switch($mutation){
+ 'missing' {$p.expectedDiscovery.caseCounts=[ordered]@{}}
+ 'reduced' {$p.expectedDiscovery.caseCounts.'v4-exon-overflow.spec.js'=1}
+ 'extra' {$p.caseFiles+=@('e2e/extra.spec.js')}
+ 'wrong-file' {$p.caseFiles[0]='e2e/wrong.spec.js'}
+ 'full-cases' {$p.fullCases=711}
+ 'full-files' {$p.fullFiles=180}
+ 'cross-profile' {$p.selectionProfile='transcript-context2-v1'}
+ }
+ Reject {Assert-FocusedPreparedProfile $p $transcriptLatest} 'Current transcript altered scope accepted.'
+}
+Reject {Assert-FocusedPreparedProfile (New-Plan $transcript) $transcriptLatest} 'Transcript plan accepted as current transcript.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $transcriptLatest) $transcript} 'Current transcript plan accepted as transcript.'
+foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'transcript-context2-v3' $hash ('a'*64)} 'Current transcript missing/mismatched pin accepted.'}
+Assert-FocusedPlanHash 'transcript-context2-v3' ('a'*64) ('A'*64);$checks++
+Reject {Get-FocusedSelectionProfile 'TRANSCRIPT-CONTEXT2-V3'} 'Nonexact current transcript profile accepted.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $variantChanges) $transcriptLatest} 'Variant plan accepted as latest transcript.'
+Reject {Assert-FocusedPreparedProfile (New-Plan $transcriptLatest) $variantChanges} 'Latest transcript plan accepted as variant.'
+Check ($transcriptCurrent.fullCases -eq 713 -and $transcriptCurrent.fullFiles -eq 181) 'Historical transcript v2 census changed.'
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."
