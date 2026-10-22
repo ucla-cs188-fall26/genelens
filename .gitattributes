@@ -34,3 +34,8 @@ problems/v4/ancestry-mixture/parse-gnomad-nested-metadata.mjs -text
 problems/v4/run-full-census-frozen.ps1 -text
 problems/v4/audit-focused-ui34.py -text
 problems/v4/test-audit-focused-ui34.py -text
+# Preparation compares these executing tools directly with archived raw bytes.
+# Keep checkout and archive identical without weakening the existing guards.
+problems/v4/committed-tree-inventory.ps1 text eol=lf
+problems/v4/private-socket-server-bootstrap.js text eol=lf
+problems/v4/private-socket-stop-protocol.js text eol=lf

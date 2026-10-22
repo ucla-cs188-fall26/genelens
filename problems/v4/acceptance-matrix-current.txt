@@ -8,7 +8,8 @@ biolens-ui-followthrough-review-v4.1.txt, v4.2.txt and v4.3.txt; stationary-popu
 clarification problems/v4/biolens-ui-followthrough-review-v4.4.txt and catalog
 retry clarification specs/v4/biolens-ui-followthrough-review-v4.5.txt.
 Readable annotation-density clarification problems/v4/biolens-ui-followthrough-review-v4.6.txt
-separates marker ceilings from caption readability; design only, not acceptance.
+separates marker ceilings from caption readability; scoped native evidence below,
+not whole acceptance.
 Nested-list wheel ownership clarification problems/v4/biolens-ui-followthrough-review-v4.7.txt
 preserves native record-list scrolling without genomic navigation; not acceptance.
 Transcript context proposal problems/v4/biolens-ui-followthrough-review-v4.8-proposal.txt
@@ -83,8 +84,9 @@ Canvas baseline760e7c and explicit re-registration ddf27 failures remain retaine
 old-created f0895PASS1FAIL then captured-incarnation successor8f5d6PASS establish
 the scoped correction. Earlier import failures are setup failures, not lifecycle
 proof; original AC26/AC38/native assertions remain. New compact-context and
-proposal-release readiness baselines reproduced bounded UI gaps; fixes awaiting
-integration/verification. See context-and-proposal-root-baselines-20261022.txt.
+proposal-release readiness baselines reproduced bounded UI gaps; both fixes
+integrated024d2b2 with scoped3/8PASS, not native workflow acceptance. See
+context-and-proposal-root-baselines-20261022.txt.
 Private bootstrap actual-fork2PASS4325.2699ms proves bounded owned shutdown
 feasibility only, not the original ECONNRESET cause or browser performance.
 See private-bootstrap-actual-fork-root-20261022.txt.
@@ -97,7 +99,7 @@ Retained267 timeline lossless replay admitted all85238events/40operations,
 This improves diagnostic coverage, not latency: strict first-input gate remains
 FAILED. No compositor/CPU/physical-presentation attribution follows from IDs.
 
-Current22October checkpoint (supersedes historical LIVE/pending wording below):
+Historical exact-source22October register (not the latest source checkpoint):
 Exact3e194d9562e4b9b1dca509770ea60383e7bba5ae normal full units:
 2779PASS/0FAIL,64071.8005ms; sameHEAD production build EXIT0/18.47s.
 ExplicitrootPython/diagnosticdisabled/freshD/restored/nooverlap. Prior integrated

@@ -1,0 +1,27 @@
+Windows raw-byte preparation prerequisite, 22 October 2026
+
+Before launching new preparation, root checked executing helper/bootstrap/
+protocol raw Git hashes (--no-filters) versus committed archive blob identities.
+Raw working hashes15f117d/61c0cb/c4465f differed from committed9c666e/57d0a15/
+e29097 due Windows CRLF checkout. Existing strict helper comparison and typed
+bootstrap source comparison would reject this; no failed capture was launched.
+
+Independent reviewers confirmed exactly three current archive/root raw-equality
+paths. Added exact-path text eol=lf checkout policy to .gitattributes and applied
+mechanical LF-only normalization to these three clean files:
+problems/v4/committed-tree-inventory.ps1
+problems/v4/private-socket-server-bootstrap.js
+problems/v4/private-socket-stop-protocol.js
+Post-normalization raw hashes exactly equal the existing committed blobs:
+9c666e3deda151a8367b226cd7b2513ca4a735e6
+57d0a15b054ccdd3b372330901312cf33c318c28
+e290972cb7f6c3e7b67cc0ef34315e3828338031
+git diff --exit-code on the three paths returned0; no source semantic/content
+change, broad renormalization, guard weakening or historical evidence rewrite.
+All other typed roles use separately pinned external root bytes; no assumed
+raw archive equality. This is source-readiness, not actual preparation/GO proof.
+
+Full units just completed before this checkout-policy change at exact024d2b2,
+original runner0 and restored environment. Its scope is that earlier commit;
+new same-closure verification/build still required before selecting preparation.
+No server/browser/model/network execution was used for this check.
