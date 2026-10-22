@@ -1,0 +1,32 @@
+Root integration verification, 2026-10-22
+
+Original full unit selection at be73d4c completed: 3534 PASS, 0 FAIL,
+0 skipped/cancelled/todo, 79153.4131 ms. Node and launcher exit0,
+signal null, passed true, environmentRestored true. Root read result.json
+and original test.log final summary, not merely a launch receipt.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-twentyeighth-integration-units-25f0f457fe954de48097b483bcba10e2
+Original launcher records acceptanceEligible:false; this is unit evidence,
+not full scientific/native/human/performance acceptance.
+
+Production build at the same be73d4c snapshot exited0: 2590 modules,
+31.65s. Existing >1200 kB warning remains; main bundle 2046.05 kB,
+gzip607.03 kB. No performance acceptance claim.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-profile-history-root-build-20261022-a
+
+After both handles were terminal, root fully read comparator contract,
+production delta and differential tests before integrating b0239a3/e0f7774.
+The wire-only refactor removes serialized canonical subtree comparisons,
+retains exact finite JSON field equality and original origin exclusions,
+and does not change record fingerprints, scientific serialization, parser
+depth, byte/row/page limits or selected-source authority.
+
+Root successor command:
+node --test tests/evidence-wire-equality.test.js tests/v5-evidence-progress-wire.test.js tests/evidence-progress-client.test.js tests/v5-evidence-progress-route-producer.test.js tests/evidence-browser-wire-fixture.test.js tests/v5-evidence-progress-route-wiring.test.js tests/v5-evidence-progress-postheader.test.js tests/v5-evidence-progress-writer.test.js
+69 PASS, 0 FAIL/skip/cancel/todo, 370.5406ms, exit0.
+This eight-file cohort excludes the unmerged shared-reader candidate;
+do not misattribute the author's nine-file 76-case result to root.
+Full28 predates this refactor and the subsequent documentation addenda.
+
+V5 remains incomplete. Aggregate client admission, worker cancellation,
+default full-context editor, queued/OT intended-edit projection, complete
+settings parity and remaining original acceptance gates remain open.
