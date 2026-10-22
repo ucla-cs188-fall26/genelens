@@ -1,0 +1,36 @@
+Fresh strict original40 readiness | 21 October 2026 | NOT acceptance
+
+Frozen clean candidate2678323f300587799b8c8320d983b7e55e5f7fd8 in
+problems/v4/tooltip-native-performance, new branch feature/v4-tooltip-native-performance.
+Independent reviewer compared b05: original event-timing fixture, helpers,
+Playwright configuration, package/lock, Vite and strict gate unchanged.
+Measured application delta is real caption boundary plus tooltip scoped
+observer/lifetime/gate work. This permits ONE fresh original evaluation, not
+an unchanged-source b05 reroll or predicted speedup. Original failures retained.
+Candidate app/shared/server/tests/package/config closure matches full2625PASS
+17ee8e2; corrected selected native2 previously passed/audited on eb059f4.
+
+Root clean default-config build34994 TERMINAL0,9.73s; both optional profiler
+flags absent/restored, fresh D TEMP/TMP restored. New dist, never overwritten:
+D:/BioLens-Verification-Archive/audits/tooltip-performance-clean-build-59414d8533e1485ebe8745b1cd9e39be/build.log
+Raw receiptSHA191621a2733e2492e49254a1f5fa7f48cdc1dd3ae94c62a61887b4c3435a02f0.
+Actual assets index-Cl7KLSrS.js/GenomeScene-j7U2Q7ws.js/import-worker-CXw7Ua1J.js.
+Root actual discovery89099 TERMINAL0,701/176:
+D:/BioLens-Verification-Archive/audits/tooltip-performance-discovery-49546230cf2945d19d1e086c3c888b08/full-discovery.json
+RawSHAbd96c7145793c58a2324683030c89dc986bfea639ec418e2462f93cc2e67a6c5.
+
+Unchanged generic metadata publisher16940 TERMINAL0 metadataOnlytrue,
+browserLaunchedfalse/executionAuthorizedfalse; root read actual plan/inventory:
+D:/BioLens-Verification-Archive/audits/tooltip-quiet-metadata-784071cd295c4bea9a6f63b6e14a3e67/publisher.log
+D:/BioLens-Verification-Archive/native-quiet-2678323-authority-inputs-v1/plan.json
+PlanSHA20ac55f5d739f71c5cf0ae9962a0a4e8602046909fad2058019323f043e3916b.
+InventorySHAc14cdf7cf5269a5b0868540a6fb9cce3545358a464dd20d3bffc169bb86a3627.
+Exactly original quiet/native40 schema,701/176,complete17dist and embeddedWASM
+license/bytes pinned. No diagnostic flag, deadline/retry/threshold/cap change.
+
+Original PREP61713 started, terminal outcome not yet recorded at this entry.
+Before GO: successful preparation, independently audited complete prepared
+source/assets/dependencies/manifests/history/environment/owned cleanup, then
+explicit WAIT/MESSAGE-ONLY holds from ALL running agents and root no unrelated
+work during measurement. No capture or numerical acceptance claimed here.
+Full701 storage/scientific/provider/physical-device/human gates remain open.
