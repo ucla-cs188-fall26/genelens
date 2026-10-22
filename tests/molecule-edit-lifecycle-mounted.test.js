@@ -13,7 +13,9 @@ const templateURL=new URL('./static-scene-caption-mounted.test.js',import.meta.u
 const pins={
  // Reviewed tagged readiness and unknown-scaffold range-color priority only;
  // scientific source, geometry effects and lifetime assertions remain actual.
- '../src/SceneMolecularRenderers.jsx':'f3d3384b57cfe4ba2c5b53d2a851f8e14547f1cb',
+ // Reviewed private current-reference lookup/pick/frame guards and actor input;
+ // no geometry algorithm/effect ordering or original lifecycle oracle changed.
+ '../src/SceneMolecularRenderers.jsx':'d2ea4017ae2fb83053a5c4da79b9758817cd4bf9',
  '../shared/model.js':'947b871e94d76350571da90411bb244347dbb6ca',
  './static-scene-caption-mounted.test.js':'3fcb6ac66227e21f0d2cd093cc14540776d71006',
 };

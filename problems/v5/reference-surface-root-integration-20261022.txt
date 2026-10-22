@@ -1,0 +1,51 @@
+ROOT REFERENCE + ORDINARY-SURFACE INTEGRATION 2026-10-22
+
+Reference author chain280901a..ff8ba67 reviewed production in full, integrated
+through c25886f. Actor/session/workspace storage is separate from committed
+generation/history/locus intent. Same-session A->B->A retains verified intervals
+while old picks/workers stay retired. Fractional100kb viewport's100001 exact
+bases split within unchanged100000 provider-task limit and pending/byte budgets.
+Private branded gap coverage drives actual2D/3D readiness; missing DNA is not N.
+Working construct precedence remains; reference picks carry exact source domain.
+Halo/flanks share store; finite bounded purposes/signals reach canonical server
+broker. Optional gene catalog/evidence acquisition cannot delay DNA, does not
+enable an implicit overlay, and no longer reacquires combined DNA. Verified
+provider version propagates from private slice evidence, never mutable header.
+Disposable document-open GETs now retire on replacement/auth/owner; already
+dispatched durable load events retain original acknowledgment semantics.
+
+Root source counterexamples retained before fixes: chromosome navigation erased
+cache; fractional rounding exceeded provider bound; known version was lost at
+science boundary. Author regression receipts qualify each actual observation.
+Root eighteen-file focused command (serial diagnostic scheduling, not full-suite
+acceptance) at c25886f plus reviewed source pins:108PASS6685.9688ms, Node0:
+node --test --test-concurrency=1 tests/v5-reference-app-cutover.test.js tests/v5-evidence-source-intent.test.js tests/v5-reference-science-authority.test.js tests/v5-reference-store-viewport.test.js tests/evidence-retrieval-mounted.test.js tests/v5-reference-sequence-store.test.js tests/v5-sequence-readiness-mounted.test.js tests/scene-molecular-boundary.test.js tests/automatic-analysis-hook.test.js tests/selection-binding-mounted.test.js tests/reference-viewport-hook.test.js tests/v5-document-open-acquisition.test.js tests/workspace-navigation-factory.test.js tests/workspace-auth-transition-factory.test.js tests/canvas-bridge-lifecycle-mounted.test.js tests/molecule-edit-lifecycle-mounted.test.js tests/closed-transcript-primer-mounted.test.js tests/working-transcript-disclosure-mounted.test.js
+
+Ordinary-surface chain c38d1c7/efba27c/001a833/aa9d420/a63e862/d2f552e/987df51
+reviewed complete hook/metadata/App/containers/CSS and tests, integrated e1d14c9.
+Only App merge conflict was AutomaticAnalysis props: retain verified actor and
+referenceLocation AND new effective presentationVisible. No authority weakened.
+Immersive owns one ordinary surface; raw Studio arrangement/forms/dock/pins
+remain. Palette suspension is not a close, so checked/toggle state uses underlying
+owner. Entry/reentry has declared finite priority and opaque-owner/per-layout
+private memory; it does not expose every retained raw flag simultaneously.
+Scroll caches attach bounded native listeners and restore on reveal, no polling.
+This is NOT minimal-three-control chrome, complete26-family parity or <=5% proof.
+
+Root seven-file cross-slice check:39PASS14FAIL567.8614ms. Actual reference App
+pipeline and new ordinary lifecycle controls pass; older scientific-destination
+extraction fixture lacks new effective-visibility bindings (automaticVisible).
+Adapters must execute real hooks/owners and preserve original assertions.
+No failing case silently dropped or permission fallback added.
+
+After full source review, exact pins approved:
+App ffba92548026e34bb3551d60e551972e37387a3c
+AutomaticAnalysis b1870d33989ca8174819790ace58541c84c620d7
+SceneMolecularRenderers d2ea4017ae2fb83053a5c4da79b9758817cd4bf9
+Original Canvas/geometry/scientific mapping/action assertions unchanged. Root
+four pinned files16PASS3596.4993ms, Node0 on merged App. No blind pin refresh.
+
+Current full3138PASS proof predates this reference/surface integration. These
+merged changes still need whole-suite/build/native-browser verification.
+Undo target restoration/atomic integration, server first-page continuation,
+resource/decode budgets, native input/AT/human tests and full V5 remain OPEN.
