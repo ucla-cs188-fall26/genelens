@@ -1,0 +1,24 @@
+Feature inventory page ownership -- root regression checkpoint
+22 October 2026 | Existing AUT06/AUT22/AUT26, no new acceptance gate
+
+Root read full test-onlyd44809a06300c3b19bc1054d53f1bd10830fb949 and
+clean isolated feature-list-page-ownership source before executing exactly:
+node --test tests/feature-list-page-ownership-mounted.test.js
+Fresh D TEMP/TMP restored in finally, explicit NodeEXIT1.
+
+Baseline0PASS3FAIL302.2834ms, skip/cancel/todo zero:
+D:/BioLens-Verification-Archive/audits/feature-page-baseline-75f934ee942d47848aa675e21b80a982/test.log
+Actual complete FeatureList/hooks with controlled native hosts. First case
+reaches page3/101records then source shrink1 incorrectly displays zero rows;
+subsequent original-record selection/empty/growth assertions are not reached.
+Second proves valid page2 survives growth and unchanged render, then view shrink
+incorrectly displays zero rows instead of the available original record.
+Third captures actual callback function before replacement (not mutable host
+props), which incorrectly advances the replacement page. Later ABA/unmount
+assertions are not reached, not yet proven.
+
+Production authorized separately: bound visible page and persist invalid-page
+correction so growth cannot revive it; retain valid page on growth; committed
+source/view pagination authority rejects retired callbacks including ABA/unmount.
+Do not change record filtering, original data, hidden-layer/gate rules or
+ordinary/Ctrl feature selection. No fixed/native/full-suite result claimed.
