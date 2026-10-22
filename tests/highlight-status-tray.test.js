@@ -68,7 +68,9 @@ test('App reserves only one empty local-status host outside all scene chrome',as
  assert.equal(app.split(host).length-1,1,'Exactly one empty host remains outside scene chrome');
  const savedStatus=app.indexOf('<SavedWorkspaceReadStatus '),hostPosition=app.indexOf(host),body=app.indexOf('<div className="app-body">');
  assert.ok(savedStatus>=0&&savedStatus<hostPosition&&hostPosition<body,'Saved-read status precedes the reserved host; all scene chrome remains inside the later app body');
- assert.match(app,/<GenomeScene\s+highlightStatusPortal=\{highlightStatusPortal\}/);
+ // Attribute order is not the portal contract: viewer registration may precede
+ // it, but the same actual GenomeScene opening tag must retain this binding.
+ assert.match(app,/<GenomeScene\b[^>]*\bhighlightStatusPortal=\{highlightStatusPortal\}/);
  assert.match(scene,/<SceneInteraction \{\.\.\.props\}/);
 });
 

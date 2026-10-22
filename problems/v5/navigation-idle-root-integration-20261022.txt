@@ -21,6 +21,22 @@ node --test tests/workspace-idle-discovery.test.js tests/workspace-idle-discover
 24PASS,0FAIL,236.0997ms. This is scoped evidence, not fullTOOL03 acceptance.
 
 Normal full-suite, native/browser, hardware and full v5 acceptance remain OPEN.
+Tenth original normal full command at0dcefa2 terminal:3049PASS,1FAIL,
+0cancelled,0skipped,66278.7327ms. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-tenth-integration-units-cf310a0390da4a788b1666ac66318207
+Sole failure: highlight-status-tray source assertion required portal binding
+to be the FIRST GenomeScene attribute. Reviewed NAV registration props precede
+the unchanged binding. Fixture now requires the same binding within the same
+opening tag without imposing attribute order. No product/selection assertions
+removed. All nine original highlight tray cases pass separately346.6599ms.
+This focused repair is not a replacement normal full pass.
+
+Production build at0dcefa2: node node_modules/vite/bin/vite.js build --outDir
+D:/BioLens-Verification-Archive/audits/v5-navigation-idle-build-2281da4650fc4332bb8b7fc5313bac55
+Exit0,2552modules,22.23s; large chunk warning remains. Initial npm invocation
+lost --outDir through PowerShell/npm argument forwarding, failed entry lookup
+before transforming modules; corrected direct Vite CLI above, not productfix.
+
 Latest normal full run failed; separate serial diagnostic failed then its
 fixture-only resolver repair passed six focused cases. Neither is a new full
 acceptance pass. See source-point-and-serial-checkpoint-20261022.txt.
