@@ -17,7 +17,19 @@ ordered stage-only records, malformed provenance rejection, scientific stdout
 preservation and timeout snapshot BEFORE owned cleanup, excluding later stages.
 The earlier missing-capability baseline remains retained separately.
 
-Pending: independent review and numeric wrapper argument/result/exception controls;
-root integration and a separately recorded diagnostic inference. No 30s/5s
+Independent reviewer read all four production files and reported no blocker.
+Root integrated production at a5c130a019e4f473b2e484f0cadc730f4c2c6ee5.
+Five related Node files (classifier adapter/input/owned cleanup/stage diagnostic/
+Python shutdown) passed all25 cases, 820.1726ms, exit0, same HEAD before/after:
+D:/BioLens-Verification-Archive/audits/classifier-integrated-controls-aa20016b91684138b3dc7881a90502f5
+
+Root then read and integrated test-only wrapper controls through
+d2df279dd76b8758d57de92a129745f29bca129e. Python5 PASS, 0.039s, exit0:
+D:/BioLens-Verification-Archive/audits/classifier-wrapper-controls-6eb5d123e86c496eac57a886c083ef8d
+Actual infer with mechanical numeric/import/file doubles proves default original
+function identities, opt-in exact argument/array/return forwarding and original
+exception propagation without a fabricated completed stage. No real model ran.
+
+Pending: a separately recorded diagnostic inference. No 30s/5s
 deadline, scientific model, marker count or acceptance threshold was changed.
 The full normal unit run remains non-green; its ancestry timeout cause is unknown.
