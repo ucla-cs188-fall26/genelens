@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React,{act} from 'react';
+import React,{act,useMemo} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {transform} from 'esbuild';
 import {guideCandidates} from '../shared/local-guides.js';
-import {useResultPresentation} from '../src/automatic-result-presentation-context.js';
+import {AutomaticPresentationContext,useResultPresentation} from '../src/automatic-result-presentation-context.js';
+import {useWorkspaceField} from '../src/use-workspace-field.js';
+import {automaticPresentationValue,updateAutomaticPresentation} from '../shared/automatic-result-presentation.js';
 
 // Mount the actual guide disclosure expression and actual ResultList body.
 // This isolates presentation, not the full AutomaticAnalysis controller/App.
@@ -31,6 +33,15 @@ try{
 }finally{if(previousBindings===undefined)delete globalThis.__guideCoverageBindings;else globalThis.__guideCoverageBindings=previousBindings;}
 const text=node=>Array.isArray(node)?node.map(text).join(' '):node&&typeof node==='object'?text(node.children):node==null?'':String(node);
 const all=node=>Array.isArray(node)?node.flatMap(all):node&&typeof node==='object'?[node,...all(node.children)]:[];
+function Harness(props){
+ const [record,setRecord]=useWorkspaceField('guide-coverage-proof','automatic-result-presentation:studio','input',{});
+ const presentation=useMemo(()=>({
+  value:(key,fallback)=>automaticPresentationValue(record,key,fallback),
+  set:(key,next,fallback)=>setRecord(previous=>updateAutomaticPresentation(previous,key,next,fallback)),
+  detail:(key,initial=false)=>({open:automaticPresentationValue(record,'detail:'+key,initial),onClick:event=>{if(event.target.closest('summary')?.parentElement!==event.currentTarget)return;event.preventDefault();setRecord(previous=>updateAutomaticPresentation(previous,'detail:'+key,value=>!value,initial));}}),
+ }),[record,setRecord]);
+ return React.createElement(AutomaticPresentationContext.Provider,{value:presentation},React.createElement(Mounted,props));
+}
 
 const cases=[
  {name:'ambiguous windows are unevaluated, not a negative search',sequence:'N'.repeat(100),options:{},check:result=>{assert.equal(result.total,0);assert.equal(result.coverage.evaluated,0);assert.ok(result.coverage.skipped>0);},expected:/No guide\/PAM windows evaluated/i},
@@ -46,7 +57,7 @@ for(const entry of cases)test('actual guide result presentation: '+entry.name,as
  const canvas={width:20,height:20},root=createRoot(canvas),picks=[];
  try{
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
-  await act(async()=>root.render(React.createElement(Mounted,{guides,onSelect:(...args)=>picks.push(args)})));
+  await act(async()=>root.render(React.createElement(Harness,{guides,onSelect:(...args)=>picks.push(args)})));
   const rendered=text(globalThis.__guideCoverageTree);
   assert.ok(rendered.includes(guides.specificity),'existing non-specificity warning remains');
   if(guides.coverage){
