@@ -20,7 +20,7 @@ import {sequenceRevision} from '../shared/coordinate-model.js';
 import {createNeverIssuedFailure,isNeverIssuedFailure} from '../shared/never-issued-operation.js';
 
 /** Bounded native text editing; queued edits remain optimistic while saving. */
-export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, registerUndoTargetProvider, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, focusEnabled=true, sceneTypingRequest=null, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
+export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, registerUndoTargetProvider, undoStatus, onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, focusEnabled=true, sceneTypingRequest=null, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
   const phaseRender=beginPhaseRender(globalThis.window,'InlineSequenceEditor',compact?'lens':'dock');
   useCommitDiagnostic('InlineSequenceEditor',compact?'lens':'dock');
   const reverse = strand === "-", id = useId();
@@ -563,7 +563,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       {annotationPreparation.evidenceError&&annotationMessage&&<small role="status">{annotationPreparation.evidenceError}</small>}
       {annotationPreparation.parsed.status==='unknown'&&<details><summary>Review unrecognized highlight preparation</summary><p>Copy this retained preparation before deliberate discard. Preview is limited to 262,144 characters; the original stored value is not rewritten. Issued requests may still complete; discarding preparation does not cancel or remove their original recovery operations.</p><textarea aria-label="Unrecognized highlight preparation" readOnly value={unknownAnnotationRaw}/><button type="button" disabled={readOnly||!isLive||!annotationPreparation.verified} onClick={()=>discardUnknownAnnotation()}>Discard unrecognized highlight preparation</button></details>}
       {!!annotationPreparation.parsed.record?.submissions.length&&<button type="button" onClick={onOpenRecovery} disabled={!onOpenRecovery}>Review original highlight operation (Edit &gt; Review edit conflicts)</button>}
-      {undoNotice?.owner===labelOwner&&<span role="status">{undoNotice.message}</span>}
+      {undoStatus!==undefined?(undoStatus?.message&&<span role="status">{undoStatus.message}</span>):undoNotice?.owner===labelOwner&&<span role="status">{undoNotice.message}</span>}
       {onUndo && <button disabled={readOnly || compositionText!==null} onClick={()=>requestUndo()}>Undo</button>}{onRedo && <button disabled={readOnly || compositionText!==null} onClick={()=>requestUndo(true)}>Redo</button>}
       <small>{range?.end > range?.start ? `${range.end - range.start} bases highlighted` : "Drag across bases to select"}</small>
     </div>

@@ -7,6 +7,7 @@ import * as journal from './recovery-journal.js';
 export function useRetainedWorkspaceUndo({lifetime,revision,readCanonical,sendUndo,sendOperation,accept,onState,captureSelectionIntent,isSelectionIntentCurrent,restoreTarget}){
  const committed=useRef(null);
  const [targetState,setTargetState]=useState(null);
+ const [controllerState,setControllerState]=useState(null);
  const slot=useMemo(()=>({controller:null,provider:null,retired:false}),[lifetime]);
  useLayoutEffect(()=>{committed.current={slot,readCanonical,sendUndo,sendOperation,accept,onState,captureSelectionIntent,isSelectionIntentCurrent,restoreTarget};});
  useLayoutEffect(()=>{
@@ -16,7 +17,7 @@ export function useRetainedWorkspaceUndo({lifetime,revision,readCanonical,sendUn
    readCanonical:()=>input()?.readCanonical()||null,
    sendUndo:body=>{const current=input();if(!current)throw Error('Undo owner retired.');return current.sendUndo(body);},
    sendOperation:request=>{const current=input();if(!current)throw Error('Undo owner retired.');return current.sendOperation(request);},
-   accept:response=>input()?.accept(response),onState:state=>input()?.onState(state),
+   accept:response=>input()?.accept(response),onState:state=>{const owner=input();if(owner){setControllerState({slot,value:state});owner.onState(state);}},
    captureSelectionIntent:()=>input()?.captureSelectionIntent?.(),
    isSelectionIntentCurrent:token=>input()?.isSelectionIntentCurrent?.(token)===true,
    restoreTarget:target=>input()?.restoreTarget?.(target),
@@ -31,5 +32,5 @@ export function useRetainedWorkspaceUndo({lifetime,revision,readCanonical,sendUn
   registerUndoTargetProvider(read,owner){if(slot.retired)return()=>{};const provider={read,owner};slot.provider=provider;return()=>{if(slot.provider===provider)slot.provider=null;};},
   readDispatchers:()=>slot.controller?.dispatchers,
  }),[slot]);
- return {...commands,targetRecovery:targetState?.slot===slot?targetState.value:null};
+ return {...commands,status:controllerState?.slot===slot?controllerState.value:null,targetRecovery:targetState?.slot===slot?targetState.value:null};
 }
