@@ -50,13 +50,19 @@ turn. Other subscribers do not mint additional turns or duplicate requests.
 
 PB04 Bounded capacity, separate from pacing
 Proposed admission caps:256 live resource tasks,1024 live subscribers,64 principal
-shares,6 active transports with one reserved for current foreground; no more than
-5 background-only transports. Count retries, promoted tasks and released demand
+shares,6 active transports hard cap. At new admission, no more than5 transports
+may be background-only, reserving capacity for foreground when possible.
+Count retries, promoted tasks and released demand
 consistently; no hidden extra queue beyond these caps.
 Dispatch-class accounting and live-demand accounting must be explicit: a task
 promoted after transport start cannot retroactively claim a foreground start.
 Its live subscriber classes still determine current reservation eligibility;
 release/demotion must not leave a stale foreground reservation exemption.
+A foreground-admitted transport can become the sixth background-only transport
+by subscriber demotion. Preserve its surviving consumers and drain it without
+preemption; count its live class against new admission. This can temporarily
+consume all foreground capacity. Re-promotion creates neither a slot nor another
+transport, and the original dispatch class remains immutable for audit.
 Explicit saturation is an infrastructure/waiting state, not fabricated missing biological data or retry
 storms. Document retained/transient memory scope, not just entry counts.
 Decoding/rendering/worker budgets remain separate LOAD04/17 obligations.
