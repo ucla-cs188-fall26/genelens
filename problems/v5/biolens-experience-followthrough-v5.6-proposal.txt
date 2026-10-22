@@ -108,3 +108,15 @@ publisher-lifetime successor31PASS844.9604ms qualify source structure only; this
 does NOT convert the failed native case into a pass. Original two-layout native
 oracles/deadlines remain unchanged for root verification. Full26-family parity,
 human and scientific/performance gates remain independent and open.
+
+Native successor evidence update — 2026-10-22
+Root runtime3da09bf run B reports2 expected,0unexpected/flaky/skipped,
+14,374.442ms total. This agent independently read those report statistics at
+D:/BioLens-Verification-Archive/audits/v5-profile-settings-native-root-20261022-b/report.json.
+Root records Studio7.132s/Immersive4.350s, retry0/exit0, original exact-profile
+oracles unchanged; only fixture local response→value strict-shape migration and
+actual controller-publication fix differ. Both layouts now reach actual native
+exact checkbox focus/visibility, original page/query restoration, arrival without
+selection and explicit checkbox change. The original run A failure remains.
+This closes that two-case controlled native verification need, not human/device
+acceptance, arbitrary owner transitions, all26-family parity or input latency.
