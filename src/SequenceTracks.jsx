@@ -20,7 +20,7 @@ function ExonOmissionDetails({track,items,onSelect}){
   const gate=track[AUTOMATIC_PRESENTATION_GATE],ref=useAutomaticDOMGate(gate);
   const omitted=items.reduce((total,item)=>total+item.count-128,0);
   return <details ref={ref} className="exon-omission-details" open>
-    <summary>{track.label||track.id}: {omitted} omitted in-view exon boxes across {items.length} gene{items.length===1?'':'s'}</summary>
+    <summary>{track.label||track.id}: {omitted} omitted in-view exon boxes across {items.length} gene/transcript record{items.length===1?'':'s'}</summary>
     <p>Source track {track.id} · {track.source||'source not supplied'} · version {declaredSourceVersion(track)??'not supplied'}</p>
     <p>Display budget only, not absent exons. Inspect an original gene for all source intervals.</p>
     <ul style={{maxHeight:220,overflowY:'auto',overflowWrap:'anywhere'}}>{items.map(({feature,count})=>{const anchor=recordReferenceAnchor(feature);return <li key={transcriptSourceIdentity(feature)}>

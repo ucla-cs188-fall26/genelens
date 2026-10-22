@@ -68,7 +68,7 @@ test('two dense genes use separate HTML rows below SVG and each original inspect
  await f.render({data:{...f.data,tracks:[{...f.track,features:[f.gene,other]}]}});
  assert.equal(f.nodes().filter(node=>node.props['data-exon']==='true').length,256);
  const disclosure=f.nodes().find(node=>node.tagName==='DETAILS'&&node.props.className==='exon-omission-details');assert.ok(disclosure);assert.equal(disclosure.props.open,true);
- const summary=f.nodes().find(node=>node.tagName==='SUMMARY'&&node.parent===disclosure);assert.ok(summary);assert.match(f.readable(),/2 omitted in-view exon boxes across 2 genes/);
+ const summary=f.nodes().find(node=>node.tagName==='SUMMARY'&&node.parent===disclosure);assert.ok(summary);assert.match(f.readable(),/2 omitted in-view exon boxes across 2 gene\/transcript records/);
  const list=f.nodes().find(node=>node.tagName==='UL'&&node.parent===disclosure);assert.ok(list);assert.equal(list.props.style.maxHeight,220);assert.equal(list.props.style.overflowY,'auto');
  const buttons=f.nodes().filter(node=>node.tagName==='BUTTON'&&node.parent?.parent===list);assert.equal(buttons.length,2);
  assert.equal(f.nodes().filter(node=>node.tagName==='TEXT').some(node=>/omitted/.test(String(node.props.children))),false,'No count is painted over SVG gene labels');
