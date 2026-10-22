@@ -4,7 +4,7 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {useEditFeedback} from '../src/use-edit-feedback.js';
 import {createEditDescriptor,withEditStatus} from '../shared/edit-operation-descriptor.js';
-import {createAnchor,sequenceRevision} from '../shared/coordinate-model.js';
+import {sequenceRevision} from '../shared/coordinate-model.js';
 import {undoSource} from '../shared/retained-undo.js';
 import {acceptEditorDraft,editorDraftOrigin} from '../shared/accept-editor-draft.js';
 
@@ -59,6 +59,9 @@ test('missing or mismatched feedback never weakens separate original acceptance 
  const mismatched={...draft,operationId:'different'};
  await act(async()=>assert.equal(f.current.acceptDraft(mismatched),true));
  assert.equal(f.accepted,mismatched);assert.equal(f.current.intendedEdit,null);
+ const changedBody={...draft,editDescriptor:{...descriptor,inserted:'G'}};
+ await act(async()=>assert.equal(f.current.acceptDraft(changedBody),true));
+ assert.equal(f.accepted,changedBody);assert.equal(f.current.intendedEdit,null,'same operation ID cannot bless changed descriptor body');
  f.setAllow(false);await act(async()=>assert.equal(f.current.acceptDraft(draft),false));
  assert.equal(f.current.intendedEdit,null,'failed original admission cannot create pair');
 }));
@@ -77,9 +80,9 @@ test('explicit dismissal and ACK draft cleanup do not resurrect preview or erase
  assert.equal(f.accepted,null);assert.equal(f.current.intendedEdit,null);assert.equal(f.current.descriptor,saved);
 }));
 
-test('literal draft callbacks retire across actor/session/source/history ABA and unmount',async()=>fixture(async f=>{
+test('literal draft callbacks retire across repeated opaque-owner ABA and unmount',async()=>fixture(async f=>{
  const first=f.pair();await act(async()=>{f.current.publish(first.descriptor);f.current.acceptDraft(first.draft);});
- for(const reason of ['actor','session','source','history']){
+ for(const reason of ['opaque retirement1','opaque retirement2','opaque retirement3','opaque retirement4']){
   const old=f.current,prior=f.context();
   f.setContext(null);f.changeOwner();await f.render();
   assert.equal(f.current.intendedEdit,null,reason);
@@ -97,7 +100,12 @@ test('literal draft callbacks retire across actor/session/source/history ABA and
 
 test('unavailable current context and changed source revoke pair without promoting serialized identity',async()=>fixture(async f=>{
  const pair=f.pair();await act(async()=>{f.current.publish(pair.descriptor);f.current.acceptDraft(pair.draft);});
- const prior=f.context();f.setContext({...prior,isLive:false});await f.render();assert.equal(f.current.intendedEdit,null);
- assert.equal(f.current.acceptDraft(pair.draft),false);
- f.setContext({...prior,workspace:{...f.workspace,state:{...f.state,chrom:'other'}}});await f.render();assert.equal(f.current.intendedEdit,null);
+ const prior=f.context();
+ for(const context of [{...prior,isLive:false},{...prior,canEdit:false},{...prior,userId:'other-actor'},null,
+  {...prior,workspace:{...f.workspace,state:{...f.state,chrom:'other'}}}]){
+  f.setContext(context);await f.render();assert.equal(f.current.intendedEdit,null);
+  const calls=f.delegateCalls;
+  assert.equal(f.current.acceptDraft(pair.draft),false);
+  assert.equal(f.delegateCalls,calls,'unavailable or changed-source context cannot invoke original acceptance');
+ }
 }));
