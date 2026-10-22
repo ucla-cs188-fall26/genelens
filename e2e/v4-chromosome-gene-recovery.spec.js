@@ -21,7 +21,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: chromosome gene read
   if(calls.length===3){await emptyGate;return route.fulfill({json:receipt(false)});}
   await nonemptyGate;return route.fulfill({json:receipt(true)});
  });
- const canvas=page.locator('.scene canvas'),context=page.locator('.genome-context'),contextRetry=context.getByRole('button',{name:'Retry chromosome genes',exact:true}),sceneRetry=page.locator('.scene').getByRole('button',{name:'Retry chromosome genes',exact:true});
+ const canvas=page.locator('.scene canvas'),context=page.locator('.genome-context'),contextRetry=context.getByRole('button',{name:'Retry chromosome genes',exact:true}),sceneRetry=page.locator('.scene button:not(.genome-context button)').filter({hasText:/^Retry chromosome genes$/});
  const pose=()=>canvas.evaluate(node=>{const detail={point:[0,0,0]};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const snapshot=detail.snapshot;if(!snapshot)throw Error('Actual camera snapshot unavailable');return {position:snapshot.position,quaternion:snapshot.quaternion,target:snapshot.target,projection:snapshot.projectionMatrix};});
  const openContext=async()=>{await expect(context).toBeVisible();if(await context.getAttribute('open')===null)await context.locator('summary').click();};
  const evidence={layout,scope:'SIMULATED GET metadata; native explicit same-source retries, no genomic navigation/scientific submission',calls,posts,errors,poses:[]};
