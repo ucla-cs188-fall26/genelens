@@ -1,0 +1,26 @@
+Known coordinate feedback: TESTONLY baseline, 2026-10-22
+
+Base120ed82; no changes to the integrated search/other production source.
+Existing shared/location-preview.js returns [] for invalid recognized known
+chromosome intervals (existing tests already pin zero start/oversized end).
+Both actual App search branches treat [] as completed local preview, clear
+suggestions and return without a status. The safety rejection is correct;
+the proposed defect is missing actionable validation feedback, not navigation
+or biological/scientific coordinate corruption.
+
+Extends existing AST-extracted App effect+submit+complete GenomeSearch JSX
+fixture with six cases: displayed zero start, reversed interval, end past known
+size1000, each through automatic preview and explicit submit. All require no
+API/navigation/global error/options before requiring local query/assembly/
+known-bound-qualified invalid-coordinate feedback, not remote zero matches.
+Seventh positive pins displayed10-20 -> halfopen9..20, explicit suggestion
+click, no automatic navigation from preview/submit and no API.
+
+Actual locationPreview, React hooks/state declarations, GenomeSearch and source
+handlers execute. Only native hosts/decorative icons/API/navigation and lexical
+timer delivery are controlled as in the root-reviewed integrated fixture.
+Existing seven tests retained unchanged. This is not full App/browser/physical
+keyboard or human usability evidence. No production changes, parser policy,
+thresholds/retries/deadlines or source/scientific requirements changed.
+No author runtime; root first execution must classify reached assertions versus
+setup failures. Existing v4.11 applies, no new spec version or acceptance claim.

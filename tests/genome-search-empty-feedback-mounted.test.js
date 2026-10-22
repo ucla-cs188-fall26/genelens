@@ -70,3 +70,14 @@ test('successful suggestions preserve real ArrowDown and Enter selected-record n
  const record={name:'SIMULATED_GENE',chrom:'chr1',start:10,end:30,description:'SIMULATED control',source:'controlled search receipt'};await f.flush();await f.settle(0,[record]);assert.doesNotMatch(f.text(),/No matches|Searching for|Search unavailable/);assert.ok(f.all().some(n=>n.props.role==='option'));
  await act(async()=>f.input().props.onKeyDown({key:'ArrowDown',nativeEvent:{isComposing:false,keyCode:0},preventDefault(){}}));await act(async()=>{await f.form().props.onSubmit({preventDefault(){}});});assert.deepEqual(f.navigations,[record]);assert.equal(f.reads.length,1,'selected suggestion bypasses a new search GET');
 }));
+for(const query of ['chr1:0-20','chr1:20-10','chr1:1-1001'])for(const route of ['preview','submit'])test(`known coordinate ${query} has local validation feedback through ${route}`,()=>fixture(async f=>{
+ await act(async()=>f.input().props.onChange({target:{value:query}}));
+ if(route==='submit')await act(async()=>{await f.form().props.onSubmit({preventDefault(){}});});
+ await f.flush();assert.equal(f.reads.length,0,'known invalid bounds never delegate to a search service');assert.deepEqual(f.navigations,[]);assert.deepEqual(f.errors,[]);assert.equal(f.all().filter(n=>n.props.role==='option').length,0);
+ assert.match(f.text(),/Invalid.*coordinate|coordinate.*invalid/i,'recognized invalid interval needs validation feedback, not silent empty suggestions');assert.ok(f.text().includes(query),'identify exact rejected displayed query');assert.match(f.text(),/SIMULATED/);assert.match(f.text(),/1.*1,?000/,'show locally known valid displayed bounds');assert.doesNotMatch(f.text(),/No matches|biological absence|Search unavailable/);
+}));
+test('valid local displayed interval retains exact half-open suggestion and ordinary explicit navigation',()=>fixture(async f=>{
+ await act(async()=>f.input().props.onChange({target:{value:'chr1:10-20'}}));await f.flush();const option=()=>f.all().find(n=>n.props.role==='option');assert.ok(option());assert.match(content(option()),/chr1:10.*20/);assert.equal(f.reads.length,0);assert.deepEqual(f.navigations,[]);
+ await act(async()=>{await f.form().props.onSubmit({preventDefault(){}});});assert.equal(f.reads.length,0);assert.deepEqual(f.navigations,[],'preview submit does not invent automatic navigation');assert.doesNotMatch(f.text(),/Invalid.*coordinate|No matches|Search unavailable/);
+ await act(async()=>option().props.onClick());assert.equal(f.navigations.length,1);assert.deepEqual({chrom:f.navigations[0].chrom,start:f.navigations[0].start,end:f.navigations[0].end},{chrom:'chr1',start:9,end:20});assert.equal(f.navigations[0].source,'Local coordinate preview');
+}));
