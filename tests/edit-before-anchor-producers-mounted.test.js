@@ -18,9 +18,9 @@ for(const strand of ['+','-'])test(`${strand}: actual queued producer captures p
    work={...work,events:[...work.events,event],revision:event.revision,state:applyAction(work.state,event)};return event;
   }});
   try{
-   f.input().setSelectionRange(2,2);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'TT'}}));await new Promise(resolve=>setImmediate(resolve));});
+   f.input().setSelectionRange(f.nativeDisplayOffset(2),f.nativeDisplayOffset(2));await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'TT'}}));await new Promise(resolve=>setImmediate(resolve));});
    const beforeDraft=drafts.at(-1);assert.ok(beforeDraft?.sequenceRevision);
-   f.input().setSelectionRange(6,7);await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'A'}}));await new Promise(resolve=>setImmediate(resolve));});
+   f.input().setSelectionRange(f.nativeDisplayOffset(6),f.nativeDisplayOffset(7));await act(async()=>{f.input().props.onPaste(f.event({clipboardData:{getData:()=> 'A'}}));await new Promise(resolve=>setImmediate(resolve));});
    assert.equal(issued.length,1);const descriptor=published.at(-1),anchors=descriptor.mapping.provenance.beforeAnchors;
    assert.equal(anchors?.status,'available');assert.equal(anchors.revision,beforeDraft.sequenceRevision.id);
    const beforeState={...work.state,sequence:beforeDraft.sequence,sequenceRevision:beforeDraft.sequenceRevision};
