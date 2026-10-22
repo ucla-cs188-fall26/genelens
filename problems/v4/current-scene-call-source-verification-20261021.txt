@@ -1,0 +1,51 @@
+Current scene-call diagnostic source verification | 21 October 2026
+
+Isolated application7e9073b93c689cba0fb464e1025ccf6aec766437 in
+problems/v4/current-scene-call-profile from normal245b44a. NOT integrated into
+normal application and NOT a performance optimization. Actual synchronous
+BasePairs three effect bodies and renderer invocation are the unmeasured lead;
+prior aef original40 censored click rejection remains unchanged/no retry.
+Current caption/tooltip source differs genuinely from that old application.
+
+Root read all10files and exact current/aef deltas; independent UI source review
+found no preservation blocker. Caption memo/portal preserved verbatim, tooltip
+unchanged. Three effect bodies/dependencies retained inside try/finally timers;
+Canvas diagnostic appended as a null sibling only explicitON, no forced frames.
+Fixed4labels/2048firstrecords/startup/noreset/dropped+invalid+pending failclosed;
+renderer Reflect.apply preserves descriptor/receiver/args/result/error/retirement.
+DefaultOFF no clock/global/wrapper; Vite explicitly rejects unsupported React
+profiling or mixed modes rather than advertising missing collector boundaries.
+Tests retain existing oracles, add actual disabled import to extraction adapter,
+and update only reviewed Molecular source pin in composed lifecycle test.
+
+Root focused6files18PASS2865.1631ms/EXIT0:
+D:/BioLens-Verification-Archive/audits/current-scene-call-focused-76c816c2c6d442d6afbeea2dba25c838/test.log
+Root full31615 TERMINAL0:2638PASS33817.0865ms,zero fail/skip/cancel/todo.
+DefaultbuildEXIT0/9.89s; scenebuildEXIT0/9.80s; separate retained output dirs:
+D:/BioLens-Verification-Archive/audits/current-scene-call-full-builds-9404640d5ce64f988f66b94bf81b8633/
+test.log/default-build.log/scene-build.log and default-dist/scene-dist.
+DefaultreceiptSHA9f73f7fe5d76344d66f90915b8c24272485745cd6f1c4f8773dbf37d38cec2ef.
+ScenereceiptSHA865a5085ee61fc45a239021dc286b24fa68c9c37d9b7b7967eeefba90c36a2e5.
+Root scanned ALL emitted JS/HTML:17files each, both exact clean7e9073b lineage.
+Defaultindex-0GyS5aty/GenomeScene-mnSa8efh has neither scene nor React collector
+and no HTMLmode marker. Sceneindex-CoPnrocr/GenomeScene-Clsjg8W7 has scene only
+and scene-call-profile-v1 marker, no React collector. Both import-worker-CXw7Ua1J.
+Fresh D TEMP/TMP and BOTH profiling flags restored after each runtime command.
+
+Isolated tools46a127fb83a21f95f6b33c33c61530867600b2f6 in
+problems/v4/current-scene-call-tooling has exact same app/workload closure as7e.
+Old699/175 plan format retained; successor plan/2 explicitly requires pinned
+fullCaseCount/fullFileCount and actual unique IDs/native1/discovery hash. Full
+prepared plan+rawSHA exact binding prevents census/manifest switches at GO.
+No collector/workload/child/deadline/retry/cap/strictvalidator change.
+Root reviewed entire successor delta; pure13PASS/.060s/EXIT0:
+D:/BioLens-Verification-Archive/audits/current-scene-call-tool-pure-7aa9b182622e494ea5a5e87d7a7e14f3/test.log
+PowerShell wraps benign unittest stderr progress as NativeCommandError text;
+actual terminal EXIT0/OK, not an inferred status.
+
+No current native scene-call capture or browser smoke yet. Next: browser wiring
+and source-preserving functionality, then separately pinned new plan/inventory,
+prepared integrity audit and explicit all-agent quiet holds before one diagnostic
+original40. Any censor/drop/incomplete capture must reject without reroll. Even
+complete data measure synchronous calls only, not exclusiveCPU/GPU completion,
+host reconciliation/paint or quiet latency acceptance. Overall v4 remains active.
