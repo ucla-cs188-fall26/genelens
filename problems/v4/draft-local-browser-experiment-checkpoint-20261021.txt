@@ -1,0 +1,36 @@
+Draft-local serialization experiment -- root verification checkpoint
+21 October 2026 PDT
+
+Isolated candidate eb7797b42b3d66d2312589c2c1ad6de45ada710c lives in
+problems/v4/draft-canonical-browser-experiment. It is NOT integrated into main.
+Root read the complete two-file diff and codec. Only synchronous draft encoding
+uses the legacy localeCompare replacer; shared scientific canonicalInput,
+async encoding, decoding, hash algorithm, schema, validation and storage remain
+unchanged. Independent source reviewer found no native-semantic blocker for
+an isolated experiment. This is not universal equivalence under monkeypatched
+localeCompare or changing host locale after cached comparator initialization.
+
+Fresh D: TEMP/TMP, restored in finally; shared dependency junction only.
+Focused actual eight files: cold-count, canonical compatibility, draft codec,
+storage, recovery, prefix reuse, hash and publication: 45 PASS, 0 FAIL,
+1639.6257 ms, exit 0.
+D:/BioLens-Verification-Archive/audits/draft-local-compat-fcc8dd7d11b8416b992dc98dbf3786d4/test.log
+
+Full actual node --test tests/*.test.js: 2627 PASS, 1 FAIL, no skipped,
+cancelled or todo; 39467.1263 ms, exit 1, terminal session39744.
+D:/BioLens-Verification-Archive/audits/draft-local-full-build-83e6569e8b4344ef8fd5d74951c3322a/test.log
+Failure: ancestry-full-vcf-pipeline.test.js all 23,770 public markers case,
+Classifier inference timeout, server/ancestry-classifier.js:44.
+The default build was deliberately not invoked after full-suite failure.
+Do not describe this candidate as full-suite verified or browser-ready.
+The failed result is retained; no unchanged-source rerun or timeout increase.
+Source-only diagnosis assigned to independent reviewer.
+
+Retain the prior negative Node cold timing evidence in
+draft-canonical-experiment-checkpoint-20261020.txt. Explicit JS constructor
+counts do not establish absence of internal ICU initialization or speedup.
+Browser comparison is not yet authorized by these compatibility results.
+If later admitted, reuse retained phase267 baseline rather than rerunning it;
+retain all original40 operations and fixed collector limits. Any render overflow
+still rejects the overall diagnostic, even if exact canonical/input pairs allow
+separately labeled exploratory analysis. No quiet speedup or shipping claim.
