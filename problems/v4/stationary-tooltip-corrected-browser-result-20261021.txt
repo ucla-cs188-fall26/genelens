@@ -1,0 +1,47 @@
+Stationary tooltip corrected native result | 21 October 2026
+
+Frozen clean checkout problems/v4/tooltip-corrected-browser, exact runtime
+eb059f4ee3b4b7d393b86c15e731cf97f6b6f5c1; source/fixture integration described
+in stationary-tooltip-corrected-fixture-integration-20261021.txt. All17 copied
+compiled assets hash-matched the retained successful default-config build.
+No previous failure overwritten, rerun or promoted; fixture authority corrected
+before this new separately pinned namespace.
+
+Capture stationary-tooltip2-eb059f4-v1, profile stationary-tooltip2-v1.
+Actual plan SHA256:
+bfe5ccfed1f3f2da625ca86d4f2f9f6c5daacc2234c55b69cda3187cfcad89e1
+Root and independent reviewer read actual plan. Settings unchanged: original
+ACK/deadlines, all8OFF, SwiftShader,1440x1000,3114,traceon,retries0. Actual full
+discovery701/176; exactly2 distinct Studio/Immersive cases from one whole file.
+Preparation17765 TERMINAL0,2835 committed paths/17assets,ownedport0/envrestored:
+D:/BioLens-Verification-Archive/audits/stationary-tooltip2-corrected-prepare-d2da2230e6dd4135aa4c051714b984a3/prepare.log
+Independent preflightEXIT0,2835source17asset/discovery/plan integrityPASS:
+D:/BioLens-Verification-Archive/audits/stationary-tooltip2-corrected-preflight-bc84d0370dee40f5b9aec135d4e36adf/audit.log
+
+ONE GO58054 TERMINAL0:2PASS/report13868.816ms,zero retry/skipped/unexpected/
+flaky/reporterrors. Both layouts retain same tooltip DOM/exact innerText,
+zero pointermove/windowresize while native keyboard opens dock/properties and
+resizes inspector. Actual new bounds/max sizes apply; original point remains
+unoccluded. Camera pose, DNA/tracks/annotations/locus and selection assertions
+pass; issued writes restricted to presentation-only view events.
+D:/BioLens-Verification-Archive/audits/stationary-tooltip2-corrected-go-8439ac44f9774dbfad7ef89de885e927/go.log
+Cleanup remainingPortListeners0/environmentrestored; caller fresh D TEMP/TMP
+also restored. No permanent polling or performance inference introduced.
+
+Final bounded auditorEXIT0:integrityPASS/2835sources17assets/2singleattempts/
+alltraceCRC/functionalPASS/cleanupRecordedtrue/launcherPassedtrue.
+112entries/4039542expandedbytes/65114183accountedreadbytes; unchanged caps.
+ReportSHA256:
+8a95e879b49a2dfc9d9ba0d4050f82c328d7a58b12677c5334fb7bbd350bfd53
+D:/BioLens-Verification-Archive/audits/stationary-tooltip2-corrected-final-07864a701e194c5f8821458516ab938a/audit.log
+Periodic owned-process sampling does not prove absence of every short-lived
+orphan. Audit is read-only and kills no process.
+Independent reviewer additionally read retained report/raw SHA and owned receipt:
+exact two planned IDs,one passed retry0 attempt each,errors[],remainingOwned[],
+remainingPortListeners0,launcherExitCode0/reportingFailureCount0. Environment
+restoration evidence is launcher output, not an invented receipt field.
+
+Scope: selected native stationary tooltip geometry, not full701 browser,
+strict latency, real biological validity, live AF3, physical device or human
+acceptance. Hidden automatic revocation has separate mounted unit evidence,
+not a new native draft-revocation claim. Overall v4 remains active/incomplete.

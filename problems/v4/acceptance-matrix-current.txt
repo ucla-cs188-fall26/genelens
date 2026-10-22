@@ -38,7 +38,10 @@ placement scheduling and queued delivery. SAME mounted regression baseline
 3PASS1FAIL; fixed candidate17ee8e2 full2625PASS/defaultbuildEXIT0; integrated
 17focusedPASS. See tooltip-hidden-gate-verification-20261021.txt. This prevents
 hidden geometry work; it is not evidence of prior scientific-content exposure
-or a measured latency improvement. Native/browser acceptance remains OPEN.
+or a measured latency improvement. Selected stationary native2 on frozen
+eb059f4 PASS with independent2835source17asset/2singleattempt/traceCRC/cleanup
+audit PASS; see stationary-tooltip-corrected-browser-result-20261021.txt.
+This does not add native draft-revocation coverage or full-suite acceptance.
 
 Prior implementationc0d8156: stationary contextual tooltip follows scoped
 scene/dock/inspector/tooltip resize; retired callbacks inert. SAME original
@@ -47,8 +50,8 @@ integrated exact app/test/config closure and normal16focusedPASS. See tooltip-
 layout-fix-verification-20261021.txt. Two native fixture iterations failed and
 are retained in stationary-tooltip-original-browser-result-20261021.txt and
 stationary-tooltip-accessor-browser-result-20261021.txt. Corrected fixture now
-integrated through d1f216f; no successful native execution established;
-no current native/performance/full-suite acceptance. v4.4 clarifies original
+integrated through d1f216f; corrected native2 now PASS on frozen eb059f4;
+no current native latency/performance/full-suite acceptance. v4.4 clarifies original
 contextual readability, never weakens scope/targets. Prior evidence below does
 NOT certify this newer tooltip behavior.
 
