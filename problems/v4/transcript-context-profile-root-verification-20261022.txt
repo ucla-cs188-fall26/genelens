@@ -1,0 +1,19 @@
+Transcript context pair profile -- root verification,22 October2026
+
+Purpose: establish the v4.8 readable transcript-control browser baseline with
+the whole existing exon2 file, without rerunning six unrelated passing cases.
+This does not reduce the full709-case release goal or reinterpret old profiles.
+
+Frozen four-file candidate7afd20dc3e09a66ae90c8636067236597c2c6325:
+transcript-context2-v1 declares full709/180,selected2,sole whole file
+v4-exon-overflow.spec.js. Historical705/178 exon2 and709/180 readable8 remain
+unchanged. Exact profile allowlists/plan pins and independent auditor mapping
+updated additively; default settings/deadlines/retries/caps/cleanup untouched.
+Root read complete four-file diff; independent source reviewer no blocker.
+Actual628 PowerShell pure checks PASS;32 Python pure tests PASS(.160s),
+both exit0. Fresh D temporary environment restored; explicit root Python.
+D:/BioLens-Verification-Archive/audits/transcript-profile-pure-e0d6630a3f754421a571d5681e8788b0/
+Tests did not prepare captures, discover/run browsers or claim acceptance.
+Integrated3b2cf56. Actual baseline test source/plan/build/preflight and original
+execution still required. The isolated55b7367 observer has not run and is not
+retroactively part of the earlier passing e1880ef browser8 capture.
