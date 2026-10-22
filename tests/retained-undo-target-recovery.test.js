@@ -22,7 +22,7 @@ async function fixture(run){
  controller=create();
  const provide=(strand='+')=>controller.registerUndoTargetProvider(()=>({targetOperationIds:['edit'],transactionId:'group',baselineRevision:1,display:{strand,selection:{start:4,end:5}},journal:{baseSequence:base.sequence,baseRevision:1,source:{genome:base.genome,chrom:base.chrom,start:base.start},operations:[{id:'edit',payload:edit.payload,expectedSequence:base.sequence,nextSequence:applyAction(base,edit).sequence}]}}),{});
  const ackOriginal=()=>{current={...current,events:[load,edit],revision:2,state:applyAction(base,edit)};};
- try{await run({provide,ackOriginal,release,dispatched,restored,accepted,get controller(){return controller;},get targetState(){return targetState;},changeSelection(){selectionToken={};},replaceOwner(){current={...current,owner:{}};},retire(){current=null;},reload(){controller.dispose();controller=create();},get current(){return current;}});}
+ try{await run({provide,ackOriginal,release,dispatched,restored,accepted,get controller(){return controller;},get targetState(){return targetState;},changeSelection(){selectionToken={};},replaceOwner(){current={...current,owner:{}};},changeCanonical(kind){if(kind==='missing'){current={...current,events:[null,...current.events.slice(1)]};return;}const event={id:'later',userId:'actor',revision:current.revision+1,type:kind==='load'?'load':'edit',payload:kind==='load'?{genome:'custom',chrom:'replacement',start:0,sequence:'AACCGG',source:'SIMULATED'}:{start:4,end:5,sequence:''}};current={...current,events:[...current.events,event],revision:event.revision,state:applyAction(current.state,event)};},retire(){current=null;},reload(){controller.dispose();controller=create();},get current(){return current;}});}
  finally{release();controller.dispose();if(previous===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous;}
 }
 
@@ -51,6 +51,12 @@ test('already dispatched inverse remains acknowledged when its presentation owne
  f.provide();f.controller.request();f.ackOriginal();const finishing=f.controller.reconcile();await f.dispatched;f.retire();f.release();
  const result=await finishing;assert.equal(result.status,'saved','durable inverse must not be resent after owner retirement');
  assert.equal(f.restored.length,0);assert.equal(journal.list({workspaceId:'work',userId:'actor'}).length,0);
+}));
+
+for(const kind of ['delete','load','missing'])test(`available restore action becomes precisely unavailable after later canonical ${kind}`,async()=>fixture(async f=>{
+ f.provide();f.controller.request();f.changeSelection();f.ackOriginal();f.release();await f.controller.reconcile();
+ const restore=f.targetState.restore;assert.equal(typeof restore,'function');f.changeCanonical(kind);
+ assert.equal(restore(),false);assert.equal(f.targetState.status,'unavailable');assert.equal(f.targetState.restore,undefined);assert.match(f.targetState.reason,/deleted|replaced|history|incomplete/i);assert.equal(f.restored.length,0);
 }));
 
 test('aggregate existing journal budget refuses duplicated target evidence without dropping retained input',()=>{
