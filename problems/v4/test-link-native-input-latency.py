@@ -165,6 +165,49 @@ class Tests(unittest.TestCase):
             with self.subTest(mutation=mutation.__name__), self.assertRaises(ValueError):
                 self.analyze([input_event()], mutation)
 
+    def test_separate_keyboard_kind_view_preserves_original_keyup_ambiguity_all40(self):
+        up = input_event(BIG + 1)
+        up['name'] = 'InputLatency::KeyUp'
+        released = compositor_event(BIG + 1)
+        released['args']['event_latency']['event_type'] = 'KEY_RELEASED'
+        events = [input_event(), compositor_event(), up, released]
+        result = self.analyze(events)
+        self.assertEqual(result['operations'][0]['status'], 'ambiguous-inputs')
+        self.assertEqual(len(result['keyboardKindCompatibility']), 40)
+        first = result['keyboardKindCompatibility'][0]
+        self.assertEqual(first['originalAllCandidateStatus'], 'ambiguous-inputs')
+        self.assertEqual(first['status'], 'unique-literal-kind-compatible')
+        values = first['compatibleCandidates']
+        self.assertEqual(len(values), 1)
+        self.assertEqual(values[0]['latencyId'], BIG)
+        self.assertEqual([row['recordedElapsedUs'] for row in values[0]['recordedEndpointIntervals']
+                          if row['status'] == 'recorded-interval'], [20000])
+        self.assertEqual(result['keyboardKindCompatibility'][1]['status'], 'unmatched-keydown')
+        clicks = [row for row in result['keyboardKindCompatibility'] if row['status'] == 'not-interpreted-nonkeyboard']
+        self.assertEqual(len(clicks), 20)
+        self.assertEqual([row['rawEvent'] for row in result['candidates']], events)
+
+    def test_kind_compatibility_never_hides_wrong_type_duplicates_coalescing_or_missing_components(self):
+        wrong = compositor_event()
+        wrong['args']['event_latency']['event_type'] = 'KEY_RELEASED'
+        coalesced = input_event()
+        coalesced['args']['chrome_latency_info']['is_coalesced'] = True
+        for events in ([input_event(), wrong], [input_event(), compositor_event(), compositor_event()],
+                       [coalesced, compositor_event()]):
+            with self.subTest(events=events):
+                result = self.analyze(events)
+                self.assertEqual(result['keyboardKindCompatibility'][0]['status'],
+                                 'ambiguous-or-unmatched-kind-compatible')
+                self.assertEqual(result['candidateCount'], len(events))
+        result = self.analyze([input_event(), compositor_event(), input_event(BIG + 1)])
+        self.assertEqual(result['keyboardKindCompatibility'][0]['status'], 'ambiguous-keydowns')
+        event = input_event()
+        event['args']['chrome_latency_info']['component_info'].pop()
+        result = self.analyze([event, compositor_event()])
+        interval = result['keyboardKindCompatibility'][0]['compatibleCandidates'][0]['recordedEndpointIntervals'][0]
+        self.assertEqual(interval['status'], 'missing')
+        self.assertNotIn('recordedElapsedUs', interval)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -92,6 +92,68 @@ def components(event):
     return original, intervals
 
 
+def component_interval(event, start_name, end_name):
+    rows = (latency_payload(event) or {}).get('component_info', [])
+    starts = [row['time_us'] for row in rows if row['component_type'] == start_name]
+    ends = [row['time_us'] for row in rows if row['component_type'] == end_name]
+    result = {'from': start_name, 'to': end_name, 'recordedStartsUs': starts, 'recordedEndsUs': ends}
+    result['status'] = ('missing' if not starts or not ends else
+                        'ambiguous-components' if len(starts) != 1 or len(ends) != 1 else
+                        'inverted' if ends[0] < starts[0] else 'recorded-interval')
+    if result['status'] == 'recorded-interval':
+        result['recordedElapsedUs'] = ends[0] - starts[0]
+    return result
+
+
+def keyboard_compatibility(candidates, joins, operations):
+    """Additional literal-type view; never rewrites all-candidate ambiguity."""
+    by_index = {row['traceIndex']: row for row in candidates}
+    by_id = {row['latencyId']: row for row in joins}
+    result = []
+    endpoint_pairs = [
+        ('COMPONENT_INPUT_EVENT_LATENCY_ORIGINAL', 'COMPONENT_INPUT_EVENT_LATENCY_FRAME_SWAP'),
+        ('COMPONENT_INPUT_EVENT_LATENCY_RENDERING_SCHEDULED_MAIN', 'COMPONENT_INPUT_EVENT_LATENCY_RENDERER_SWAP'),
+        ('COMPONENT_DISPLAY_COMPOSITOR_RECEIVED_FRAME', 'COMPONENT_INPUT_EVENT_GPU_SWAP_BUFFER')]
+    for operation in operations:
+        entry = {'id': operation['id'], 'originalAllCandidateStatus': operation['status'],
+                 'status': 'not-interpreted-nonkeyboard', 'compatibleCandidates': []}
+        if operation['kind'] != 'keyboard-substitution':
+            result.append(entry)
+            continue
+        for index in operation['inputBeginTraceIndices']:
+            row = by_index[index]
+            event = row['rawEvent']
+            if event['name'] != 'InputLatency::KeyDown':
+                continue
+            join = by_id.get(row['latencyId'])
+            matched, incompatible = [], []
+            for right in join['eventLatencyBeginTraceIndices'] if join else []:
+                target = by_index[right]['rawEvent']
+                (matched if (latency_payload(target) or {}).get('event_type') == 'KEY_PRESSED' else incompatible).append(right)
+            coalesced = (latency_payload(event) or {}).get('is_coalesced')
+            entry['compatibleCandidates'].append({
+                'inputBeginTraceIndex': index, 'latencyId': row['latencyId'],
+                'keyPressedEventLatencyBeginTraceIndices': matched,
+                'otherTypeEventLatencyBeginTraceIndices': incompatible,
+                'explicitIdStatus': join['status'] if join else 'unmatched',
+                'windowAssociation': row['windowAssociation'], 'isCoalesced': coalesced,
+                'recordedEndpointIntervals': [component_interval(event, left, right) for left, right in endpoint_pairs]})
+        values = entry['compatibleCandidates']
+        if not values:
+            entry['status'] = 'unmatched-keydown'
+        elif len(values) != 1:
+            entry['status'] = 'ambiguous-keydowns'
+        else:
+            value = values[0]
+            entry['status'] = ('unique-literal-kind-compatible' if
+                value['explicitIdStatus'] == 'unique-explicit-id' and
+                len(value['keyPressedEventLatencyBeginTraceIndices']) == 1 and
+                value['windowAssociation'] == 'unique-window' and value['isCoalesced'] is False else
+                'ambiguous-or-unmatched-kind-compatible')
+        result.append(entry)
+    return result
+
+
 def linkage(trace, admitted):
     events = trace.get('traceEvents')
     if type(events) is not list or len(events) > EVENT_LIMIT:
@@ -167,6 +229,7 @@ def linkage(trace, admitted):
                         'status': 'unique-window-input' if len(begins) == 1 and by_index[begins[0]]['windowAssociation'] == 'unique-window' else 'ambiguous-inputs' if begins else 'unmatched'})
     return {'traceEventCount': len(events), 'candidateCount': len(candidates),
             'candidates': candidates, 'explicitIdJoins': joins, 'operations': op_rows,
+            'keyboardKindCompatibility': keyboard_compatibility(candidates, joins, op_rows),
             'literalNamespaceLifoPairs': pairs, 'orphanEndTraceIndices': orphan_ends,
             'orphanBeginTraceIndices': sorted(index for stack in stacks.values() for index in stack),
             'unpairableTraceIndices': unpairable}
@@ -196,7 +259,7 @@ def analyze(report_raw, validation_raw, report_sha, validation_sha, trace_sha):
               'originalMarks': admitted['originalMarks'],
               'inferredTraceClockOffsetMs': admitted['inferredTraceClockOffsetMs'],
               **linkage(base.decode(raw), admitted),
-              'limitations': 'Exact integer JSON reader required; IDs beyond2^53 must never be parsed as floating Numbers. All40 original operations and all raw InputLatency/EventLatency candidates retained, including outside-window/coalesced/duplicate/unmatched/non-b/e events. Explicit payload-ID equality is not causal content inclusion. Operation association is possible calibrated-window membership, never nearest timestamp. Namespace LIFO pairs are literal matching, not version-verified emitter semantics. Component elapsed intervals and nested async intervals are not exclusive CPU/app/GPU/paint/photon cost; do not sum them. No new capture or performance acceptance.'}
+              'limitations': 'Exact integer JSON reader required; IDs beyond2^53 must never be parsed as floating Numbers. All40 original operations and all raw InputLatency/EventLatency candidates retained, including outside-window/coalesced/duplicate/unmatched/non-b/e events. Explicit payload-ID equality is not causal content inclusion. Operation association is possible calibrated-window membership, never nearest timestamp. Separate keyboardKindCompatibility is only literal InputLatency::KeyDown plus EventLatency.KEY_PRESSED type compatibility; it does not rewrite original ambiguity or establish causality. Nonkeyboard kinds are not interpreted; no click/MouseUp equivalence is inferred. Namespace LIFO pairs are literal matching, not version-verified emitter semantics. Component elapsed intervals and nested async intervals are not exclusive CPU/app/GPU/paint/photon cost; do not sum them. No new capture or performance acceptance.'}
     if len(json.dumps(result, allow_nan=False).encode('utf8')) > OUTPUT_LIMIT:
         raise ValueError('Output cap exceeded; no partial output')
     return result
