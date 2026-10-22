@@ -1,0 +1,24 @@
+Transcript context composed mounted baseline -- 22 October 2026
+
+Root inspected the complete test-only dec4ca30a39c925674ee663bc0401ec31d7e5ab5
+source and clean isolated worktree, then executed exactly:
+node --test tests/transcript-context-presentation-mounted.test.js
+in problems/v4/readable-transcript-context, with fresh D TEMP/TMP restored in
+finally. No production implementation was present in that frozen baseline.
+
+Node EXIT1, 1 PASS / 1 FAIL, 749.9304ms; skipped/cancelled/todo zero.
+D:/BioLens-Verification-Archive/audits/transcript-mounted-baseline-c8d1164436234358a1727dab079bb520/test.log
+
+Failure: independent controls0/1 overlap at declared28px intrinsic height after
+actual 256 instanced transcript parts (128 per model), both same-name isoform
+headers and source immutability assertions passed. Host rectangles are controlled
+test projections, not native browser measurements or an additional contrast test.
+
+Positive control: actual chooser Next exposes the final29 records, and original
+last-part ID/source key/version/negative strand/interval survive both ordinary
+and Ctrl-qualified inspection with zoomfalse/true respectively.
+
+Native ded5 baseline is separate evidence with a measured0.25148010253908px
+header edge intersection. Neither baseline authorizes changing record retention,
+geometry budgets, original acceptance thresholds or science/source semantics.
+Implementation remains in progress; no fixed mounted/native pass claimed.
