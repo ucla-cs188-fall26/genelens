@@ -32,8 +32,11 @@ export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPrese
    record.key=key;record.visible=shown;
   }
  });
- const visible=(id,open)=>layout!=='immersive'?!!open:!!open&&!modal&&(claim?.token!==token||claim.id===undefined||claim.id===id);
- const readVisible=(id,open)=>layout!=='immersive'?!!open:!!open&&!committed.current?.modal&&(intent.current?.token!==token||intent.current.id===undefined||intent.current.id===id);
+ // Modal suspension is not a user close. Checked/toggle semantics describe
+ // the underlying ordinary owner; only the rendered projection is suspended.
+ const owned=(id,open)=>layout!=='immersive'?!!open:!!open&&(claim?.token!==token||claim.id===undefined||claim.id===id);
+ const visible=(id,open)=>owned(id,open)&&(layout!=='immersive'||!modal);
+ const readVisible=(id,open)=>layout!=='immersive'?!!open:!!open&&(intent.current?.token!==token||intent.current.id===undefined||intent.current.id===id);
  function writeClaim(id){if(layout!=='immersive')return;const next={token,id};intent.current=next;setClaim(previous=>previous?.token===token&&previous.id===id?previous:next);}
  function guarded(callback,{idle=true}={}){
   if(!current())return false;
@@ -43,5 +46,5 @@ export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPrese
  }
  function activate(surface){return !surface?current():guarded(()=>{if(surface.kind==='ordinary'&&surface.intent!=='toggle')writeClaim(surface.id);});}
  function change(id,value,open,writer){return guarded(()=>{const raw=pendingWrites.current.has(id)?pendingWrites.current.get(id):committed.current.openStates[id]??open,before=readVisible(id,raw),next=typeof value==='function'?value(before):value;if(next)writeClaim(id);else if(intent.current?.token===token&&intent.current.id===id)writeClaim(null);pendingWrites.current.set(id,!!next);writer(!!next);},{idle:false});}
- return {visible,readVisible,activate,change,refs};
+ return {visible,owned,readVisible,activate,change,refs};
 }
