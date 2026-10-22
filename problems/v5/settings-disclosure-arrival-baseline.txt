@@ -1,0 +1,34 @@
+V5 REVEAL-BEFORE-FOCUS BASELINE — 2026-10-22
+Base 0dcefa2, isolated feature/v5-dynamic-settings-review. Test-only.
+Existing IMM09/MENU13 and v5.2 DS02–04; no new version or reduced acceptance.
+
+tests/settings-disclosure-arrival-mounted.test.js mounts actual AST-unique
+AutomaticAnalysis profile-import/global controls and actual disclosure /
+presentation declarations, using the actual useWorkspaceField verified-actor
+store. Actual AnalysisLayerControls and actual JASPAR collection/controller
+mount with canonical shared context identity inside the fixture compiler.
+Bundled JASPAR gzip/SHA/count parser validation is real, no network/download;
+actual page remains40. Native output/focus is controlled, not real browser DOM.
+
+First author run had four setup failures because a presentation declaration
+selector searched all helper functions instead of the actual AutomaticAnalysis
+function scope; only the separate readiness API assertion reached its failure.
+That run is not product evidence for the four mounted scenarios. Selector now
+requires the exact actual function bounds; no product code changed.
+
+Corrected focused command:
+node --test tests/settings-disclosure-arrival-mounted.test.js
+Result: 1 PASS / 5 FAIL / 0 skipped/cancelled / Node EXIT1 / 476.391ms.
+Explicit actual Run positive passes. Missing behavior reached: profile import
+stays closed; global Pause gets no focus; per-layer Run disclosure stays closed;
+verified JASPAR search stays closed. Readiness=false currently still consumes
+focus (true expectedfalse). Later exact-target/no-action assertions following
+each first failure were not reached and are not claimed as proved.
+
+Proposed scoped correction: idempotent private disclosure opening after current
+pending-owner check, explicit ready gate that does not consume a hidden field,
+and registered exact IDs for existing profile-file/global+per-layer Pause/Run/Why
+and fixed JASPAR controls. No synthetic click, Run/Retry/import/profile change,
+automatic collection switch, dataset/threshold/deadline/cap change on arrival.
+Current actor/source/request cancellation must retire both reveal and focus.
+Dynamic evidence/source/profile rows remain a separate required continuation.
