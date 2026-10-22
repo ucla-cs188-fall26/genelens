@@ -55,3 +55,9 @@ for(const strand of ['+','-'])test(`${strand}: actual queued two-edit producer a
   }finally{release();await act(async()=>new Promise(resolve=>setImmediate(resolve)));}
  });
 });
+
+test('advanced descriptor failure explicitly withdraws prior feedback while retaining the original valid mutation',async()=>{
+ const initial=initialState(),load={id:'load',userId:'actor',revision:1,type:'load',payload:{genome:'custom',chrom:'advanced',start:0,sequence:'AAAAAA',source:'SIMULATED'}},state=applyAction(initial,load),work={id:'work',initial,events:[load],revision:1,state},workRef={current:work},requests=[],notices=[];let current={operationId:'previous'},withdrawn=0;
+ const commands=createWorkspaceDraftCommands({state,work,user:{id:'actor'},workRef,recoveryRetry:{current:null},range:{start:3,end:4},editSequence:'T',strand:'unsupported',readEditEvidence:()=>workRef.current,onEditFeedback:value=>{current=value;},onEditFeedbackUnavailable:()=>{withdrawn++;current=null;},action:async(...args)=>{requests.push(args);return {};},setNotice:value=>notices.push(value),fail:message=>assert.fail(message)});
+ await commands.applyEdit('replace');assert.equal(requests.length,1);assert.equal(withdrawn,1);assert.equal(current,null);assert.ok(notices.some(message=>/Exact edit explanation unavailable/.test(message)));
+});
