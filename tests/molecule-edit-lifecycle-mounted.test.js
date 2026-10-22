@@ -53,7 +53,7 @@ fixtureSource=fixtureSource.replace(/^import (.+?) from (['"])([^'"]+)\2;/gm,(or
 fixtureSource=fixtureSource.replaceAll('import.meta.url',JSON.stringify(templateURL.href));
 const {default:fixture}=await import('data:text/javascript;base64,'+Buffer.from(fixtureSource+'\nexport default fixture;').toString('base64'));
 
-test('composed actual Molecule/BasePairs substitutions and ACK preserve resources; only required effects execute',async()=>{
+test('composed actual Molecule/BasePairs substitutions and same-DNA model updates preserve resources; only required effects execute',async()=>{
  const previous=globalThis.__moleculeLifecycleEffects;globalThis.__moleculeLifecycleEffects=[];
  try{await fixture(async f=>{
   const meshes=()=>{const result=[];f.store.scene.traverse(node=>{if(node.isInstancedMesh)result.push(node);});assert.equal(result.length,4);return result;};
@@ -81,7 +81,8 @@ test('composed actual Molecule/BasePairs substitutions and ACK preserve resource
   await f.heldDraft();stable();assert.deepEqual(effects(),{matrix:1,color:1,glyph:1});assert.equal(f.props.state.sequence,original);
   await f.substitution(0,'T');stable();correctBase(0,'T');assert.equal(f.props.state.sequence,'T'+original.slice(1));assert.deepEqual(effects(),{matrix:1,color:2,glyph:2});
   const firstGlyphVersion=letters.geometry.attributes.glyph.version,firstColorVersion=bonds.instanceColor.version;
-  // Model acknowledgement is a real immutable model output with identical DNA;
+  // This control is a real immutable model output with identical DNA, not a
+  // transport acknowledgement or proof of actual App reconciliation;
   // it may rerun effects, but must not allocate resources or mark equal data dirty.
   await f.substitution(0,'T');stable();correctBase(0,'T');assert.deepEqual(effects(),{matrix:1,color:3,glyph:2});assert.equal(letters.geometry.attributes.glyph.version,firstGlyphVersion);assert.equal(bonds.instanceColor.version,firstColorVersion);
   await f.substitution(1,'A');stable();correctBase(0,'T');correctBase(1,'A');assert.equal(f.props.state.sequence,'TA'+original.slice(2));assert.deepEqual(effects(),{matrix:1,color:4,glyph:3});assert.ok(letters.geometry.attributes.glyph.version>firstGlyphVersion);
