@@ -1,0 +1,33 @@
+Distinct classifier stage diagnostic | SOURCE DESIGN ONLY
+
+Trusted opt-in only: BIOLENS_CLASSIFIER_STAGE_DIAGNOSTIC exactly1 in the server
+environment, never scientific request JSON or HTTP authorization. Default path
+must not create captures, listeners or numeric wrappers. Existing30s inference,
+5s separate owned cleanup,23770 markers, numerics/stdout/results remain unchanged.
+
+Planned files: pure server/classifier-stage-diagnostic.js parser; narrow adapter
+gate in server/ancestry-classifier.js; pure Python classifier_stage_diagnostic.py
+emitter; predict-classifier.py opt-in stages/wrappers. numeric-predictor.py and
+all model/data/scientific evidence remain untouched. No new job authorization.
+
+Channel: BIOLENS_CLASSIFIER_STAGE followed by strict JSON stage/elapsedMs only.
+Maximum13 ordered stage records,256bytes per line, bounded8192 input chunks,
+ordinary stderr tail capacity2000 retained separately. Labels: startup,
+stdin-begin/end,import-numeric-begin/end,evidence-begin/end,array-load-begin/end,
+predict-begin/end,output-begin/end. Times relative to monotonic Python clock.
+No sample/genotypes/paths/arbitrary attributes. Reject malformed, duplicate,
+reversed/nonmonotonic/oversized records; no unverified last-stage attribution.
+
+Python wraps existing load_numeric_model/raw_numeric_prediction ONLY opt-in,
+forwards original arguments/return unchanged, and marks end only on success.
+Startup/stdin/import/evidence/output surround existing operations. Numeric import
+stage names the numeric module, not a claim all NumPy/sklearn imports finished;
+those dependencies currently load inside array loading. Partial stages are not
+causes, exclusive time or proof of successful model inference.
+
+Node fake-child/timer tests exercise actual adapter and original30,000ms timer,
+owned-exit barrier, exact stdout/result/input and stderr preservation. Pure Python
+fake clock/sink controls verify no-op/default and no payload/diagnostic exception
+changes. Test-only baseline before production; no author runtime. Future root
+diagnostic must be distinctly recorded, retain all original23770 assertions and
+deadline, and cannot substitute for a normal full-suite pass or quiet benchmark.
