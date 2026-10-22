@@ -4,9 +4,10 @@ import {initialState,applyAction,inverseAction} from '../shared/model.js';
 // Actual native input and App transport with controlled canonical API receipts.
 // Not a live save/durability, biological, performance or physical-device proof.
 for(const layout of ['studio','immersive'])for(const strand of ['+','-'])test(`${layout} ${strand}: native edit retains exact explanation through canonical acknowledgment`,async({page})=>{
- const user={id:'feedback-native-'+layout+'-'+strand,name:'SIMULATED native feedback',guest:false,color:'#66dfb1'},state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'SIMULATED-feedback',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}});
+ const strandId=strand==='+'?'plus':'minus';
+ const user={id:'feedback-native-'+layout+'-'+strandId,name:'SIMULATED native feedback',guest:false,color:'#66dfb1'},state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'SIMULATED-feedback',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}});
  state.view={...state.view,strand,center:48,span:96,sceneLevel:'sequence'};
- const original=structuredClone(state),work={id:'feedback-work-'+layout+'-'+strand,owner:user.id,members:[user.id],roles:{[user.id]:'owner'},state,initial:structuredClone(state),revision:0,events:[]},writes=[],errors=[];let overflow=false,release;
+ const original=structuredClone(state),work={id:'feedback-work-'+layout+'-'+strandId,owner:user.id,members:[user.id],roles:{[user.id]:'owner'},state,initial:structuredClone(state),revision:0,events:[]},writes=[],errors=[];let overflow=false,release;
  const acknowledgment=new Promise(resolve=>{release=resolve;});
  await page.addInitScript(({id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:layout:'+id,JSON.stringify({layout,arrangements:{studio:{dockOpen:true},immersive:{dockOpen:true}}}));localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false,transcripts:false}));},{id:user.id,layout});
  page.on('pageerror',error=>{if(errors.length<16)errors.push(error.message.slice(0,2000));else overflow=true;});
