@@ -1,0 +1,38 @@
+Chromosome detail integrated verification --22October2026 PDT
+
+Author9e76138 actual focused5PASS452.2581ms, sameHEADbeforeafter/freshD
+TEMP/TMP restored/nooverlap. Root+peer fullfive-file source approval includes
+actualAppcall/GenomeSceneprops forwarding/contextcontrol and actualserver
+short/occupiedzero-width bin receipts. Log audits/
+chromosome-detail-successor-ee38d9286985406c82885354fa8929e6/test.log.
+Integrated8089d72/dfa0eb8/388a12f/6d8f222.
+
+Original fullunit18585 exact6d8f222 TERMINAL1:
+2759PASS2FAIL61848.5925ms, sameHEADbeforeafter, diagnosticdisabled/explicit
+rootPython/freshD/temp restored. Retained audits/
+chromosome-detail-integrated-units-dac52843a48d4e71aaebe335404bf41a/.
+Failures: legacygenomic-context stringextraction targeted removedApp effect;
+alphafold-routes serverstartup failed10953.5753ms with emptystderr. Original
+startupcause UNKNOWN, not proved productfailure, portcollision or timeoutfix.
+
+TESTONLY actualhook/Appcall adapter22073ca→root76b4fd1 preserves allold
+ineligible/loading/latecompletion/newrequest assertions with validreceipts.
+Focused3files12PASS505.8246ms, audits/chromosome-detail-adapter-focused-
+7c81f44c29f548028ec051b079f21dce/test.log.
+Diagnostic-only8061db9→rootd1b929d consumes bounded4096byte stdout/stderr
+tails, records phase/child/probes onfailure, no deadline/poll/retry/assertion
+change. Originalroute focused1PASS2564.5674ms (case2368.3913ms), audits/
+af3-startup-diagnostic-focused-e889d70ba4084b94afc3ced73d12f0a9/test.log.
+Success did not reproduce or diagnose original startupfailure.
+
+Original fullunit63160 TERMINAL0 exact
+d1b929d9f3a8059e099d25877c25b2f4abf45b6a, sameHEADbeforeafter:
+2761PASS/0FAIL/0skip/cancel/todo,63790.5964ms. Originaldefault node --test
+tests/*.test.js, diagnosticdisabled/explicitrootPython/freshD/restored,
+no overlappingruntime/filters/retries/deadlinechanges.
+Receipt audits/detail-adapter-fixed-integrated-units-
+dfa3b1d407054ffda657b653b1a0d03a/{test.log,result.json}.
+All audit paths under D:/BioLens-Verification-Archive/.
+
+Currentbuild/nativeAF3corrected/atlas/detail/fullbrowser/performance/science/
+provider/human/device gates remain open. No fullgoal completion inferred.
