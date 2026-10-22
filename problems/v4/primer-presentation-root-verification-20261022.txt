@@ -1,0 +1,19 @@
+Transcript-primer presentation verification, 22 October 2026
+
+Scope: original AC42 repeated presentation work and AUT26 exact usable evidence.
+Source review found projectTranscriptPrimer runs for each listed candidate even
+while its inner details is closed. Outer primers initially opens by default;
+it can be closed by the user. Do not describe it as initially closed.
+This is not measured strict-input latency attribution or a scientific defect.
+
+Existing regression baseline, exact root fd782ed533864ec6dd63b81513ae1e3111006ce2:
+node --test tests/transcript-primer-projection.test.js
+            tests/automatic-result-children-mounted.test.js
+8 PASS / 0 FAIL, 633.0282ms, original exit0. Root fresh D TEMP/TMP restored.
+Retained log D:/BioLens-Verification-Archive/audits/
+primer-existing-baseline-0b249d424e2e4172b4c099661bc049d4/test.log
+This covers existing independent exon segments, strand, omitted/unmapped bases,
+source revision rejection and mounted action/presentation ownership. It does
+not assert zero closed-panel projection work; a new actual-producer delegated
+count regression is being authored in isolation before any implementation fix.
+No application change, native run or performance acceptance in this receipt.
