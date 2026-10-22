@@ -1,0 +1,50 @@
+All-shipped motif software fidelity -- TESTONLY SOURCE DESIGN, UNRUN
+Base95d71ed; no production changes/new data/network/science/training.
+
+Gap:existing motif-scanner.test.js verifies1019 catalogue checksum/normalization,
+but score/strand/edit/cap math uses one synthetic3-column profile. This explicit
+test OUTSIDE default tests/*.test.js uses actual fullwidth shipped1019 profiles,
+real loader+scanner+DP, no score-helper imports/mock/bypass/column truncation.
+
+Independent oracle derives probabilities from original PFM (.25 pseudocount,
+denominator originalcountsum+1), sums log2 probabilities over original width;
+manual reversecomplement plus complemented asymmetricbackground(.4,.1,.2,.3).
+Scope perprofile AC+consensus+N+reverseconsensus+GT has width+6 candidatewindows,
+6 canonical windows, skips allN-containing windows; original0-based halfopen
+coordinates/IDs/version/source preserved, bothstrands but totalcountspositions.
+Each CLONED fixture profile overrides its own scorethreshold to independent
+finite scorefloor-1/pValueThreshold1; globaloptions do NOT override record fields.
+Original catalogue JSON exact unchanged afterwards. This is NOT default settings
+or predicted binding incidence. Each profile is a separately declared statistical
+family; no claim that isolated family correction equals simultaneous1019testing.
+
+Original engine limits preserved:<=100profiles/selectedbatch(here1),100kbDNA,
+width100,1Mmodelwindows,outputcap<=10000,DPstates<=200000,0.01-bit bins unchanged.
+Maxscope205bases/106windows,10000 outputcap then SAMEscanner cap1 comparetotal/
+coverage/family/exactfirsthit; too-short scope zero/absence checked separately.
+Every1019profile enumerated. Widthunsupported and independently predicted DP
+overbudget entries require actual scanner rejection and explicit ID/version/
+status list, NOT silent skip or blanket all1019 validated claim. Any unsupported
+rows mean full-width score coverage is only the reported verified subset.
+
+Deterministic preflight BEFORE any scanner execution computes conservative
+transition visit upperbound:sum(previousdenseStateLength*4) for both original
+oriented distributions, respecting existing200000 rejection. Aggregate HARD
+4,000,000,000 visits; exceeding fails before scoring, no automatic adjustment.
+This conservative loop bound is not measured CPU/time/memory or acceptance.
+Root must read actual cost calculation/source before ANY run.
+
+Prospective harddeadline120000ms includes worker load/preflight/scoring; parent
+timer is separate thread so synchronous scanner work cannot defer enforcement.
+Owned worker terminate bound5000ms; new standalone Node testcase126000ms.
+These are PROPOSED fixed resource limits for ROOT approval, no prior timeout is
+extended and no original browser/native/unit target or workload changes.
+Maximum19 worker messages:onebudget,<=15progress,onecomplete (headroom2), each
+<=256KiB. Full ID/status inventory retained in terminal diagnostic; timeout/
+error/missingterminal record rejects, no retries/latepartial-as-complete.
+No execution authored, no performance prediction; default unit suite unchanged.
+
+Score oracle does NOT independently validate DP p-tail bounds, statistical
+calibration/FIMO equivalence, real binding, cell/sample expression or wetlab.
+Existing independent3column exhaustive-null test remains separately scoped;
+all scientific/provider/performance/human/full-browser gates remain OPEN.
