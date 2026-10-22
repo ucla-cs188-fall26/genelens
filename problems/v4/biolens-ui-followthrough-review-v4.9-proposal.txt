@@ -1,0 +1,43 @@
+BioLens UI follow-through review v4.9 -- PROPOSAL
+22 October 2026 PDT | Complete residue correspondence inspection
+
+Authority
+Clarifies original AUT21 preservation of residue-to-genome mapping/unavailable
+residue ranges and AUT26 explicit dense-result counts/usable conventional access.
+No new acceptance gate, scientific interpretation, provider permission or job.
+
+Source evidence at c05b38a
+src/AlphaFoldPanel.jsx StructureMapping renders coordinate-presence rows using
+mapping.mapped.slice(0,100) under sequence-validated coordinates. Its copy says
+all mapped positions are exported but does not state visible/omitted counts.
+The residue-to-genome list independently slices the same first100 and discloses
+the cap, but has no native control to inspect later rows in this surface.
+Exports and original mapping arrays are not shown to be truncated. The source
+gap is bounded UI access/disclosure, NOT absent scientific data or failed mapping.
+
+Clarified behavior
+1. State exact available/visible/remaining row counts for each bounded list.
+   For more than100 mapped residues, expose a native keyboard-accessible route
+   to ALL original rows (bounded paging or progressive disclosure is sufficient).
+   Coordinate-presence and genome-correspondence controls must not misidentify
+   query index, aligned target index, chain/model/altloc or working/source bases.
+2. Preserve missing coordinates versus unresolved correspondence, explicit
+   unavailable ranges, inserted/reference bases and exact applicability labels.
+   Do not infer coordinate presence from sequence correspondence or confidence.
+3. Disclosure/paging must not retrieve coordinates, transmit sequence, save
+   evidence, submit jobs, alter selection/camera or reinterpret historical rows.
+   Reset/admit presentation against the current record/context without stale
+   page state hiding a replacement record; export contents remain unchanged.
+
+Regression-first scope
+Use actual StructureMapping/scientific mapping output with more than100 rows,
+including a later distinctive chain/unavailable or base-coordinate value. Prove
+exact counts, native access beyond100, preserved row identity and no retrieval/
+mutation callbacks. Include <=100/empty/unavailable controls and record/context
+replacement. Both lists need independent coverage; a full export alone is not
+proof of in-panel access. Existing provider/scientific/full/native gates remain.
+
+Status
+Source-only proposal, not acceptance. Root assigned isolated regression-first
+implementation separately. This author ran no tests/browser/builds/jobs; no
+native actionability, scientific validation, contrast or performance gain claimed.
