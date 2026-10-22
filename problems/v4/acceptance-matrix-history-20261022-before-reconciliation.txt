@@ -1,0 +1,593 @@
+BioLens V4 CURRENT requirement/evidence map -- 22 October 2026
+Current evidence index, NOT release acceptance or a completion declaration.
+
+1. Authority, scope and evidence conventions
+
+Authority: specs/v4/biolens-automation-and-layout-spec-v4.txt sections1-12,
+biolens-ui-followthrough-review-v4.1.txt, v4.2.txt and v4.3.txt; stationary-popup
+clarification problems/v4/biolens-ui-followthrough-review-v4.4.txt and catalog
+retry clarification specs/v4/biolens-ui-followthrough-review-v4.5.txt.
+Readable annotation-density clarification problems/v4/biolens-ui-followthrough-review-v4.6.txt
+separates marker ceilings from caption readability; design only, not acceptance.
+Nested-list wheel ownership clarification problems/v4/biolens-ui-followthrough-review-v4.7.txt
+preserves native record-list scrolling without genomic navigation; not acceptance.
+Transcript context proposal problems/v4/biolens-ui-followthrough-review-v4.8-proposal.txt
+requires coordinated readable controls and full-source no-room access; not acceptance.
+Residue inspection clarification problems/v4/biolens-ui-followthrough-review-v4.9-proposal.txt
+requires bounded access to all original mappings; scoped native evidence below.
+Original v3/v2 coordinate, editing, data fidelity, accessibility and research requirements
+remain binding unless expressly refined. No requirement or target changes here.
+The original specifications take precedence over this compact evidence index.
+
+I/D = implementation and direct relevant assertions inspected, not universal
+certification or a claim all named tests ran against the newest application.
+I/P = implementation present; required acceptance is only partially evidenced.
+OPEN = required measurement, workflow verification or validation unestablished.
+These categories are evidence scope, not product-release or scientific approval.
+Test names below refer to e2e/ unless prefixed tests/. Historical baseline defect
+descriptions are not current defects without checking the current implementation.
+
+Never combine different application versions, workloads or mocked/live providers
+into one certification. A selected regression pass is not a full-suite pass.
+Functional success, integrity success and numerical performance gates differ.
+Pure/synthetic fixtures and source reviews are not scientific or human acceptance.
+
+Full pre-refactor chronology is preserved byte-for-byte (152108 bytes) in
+acceptance-matrix-history-through-20261020-ee70e2f.txt, committed a582370.
+Verified raw SHA256:
+1350965fa92fd44d1771ef7f244633c8187c6676b3b07d0e312957433d958e4b.
+Existing acceptance-matrix-history-20261009.txt remains untouched.
+Detailed execution provenance remains in full-completion-ledger.txt and the
+named readiness/review documents; original failed attempts remain retained.
+
+2. Latest verified register -- independent, non-combinable evidence scopes
+
+Feature inventory paging repair integratede984f28: original mountedbaseline
+0PASS3FAIL302.2834ms reproduces hidden available rows and retired page action.
+Fixed focused4file23PASS878.5909ms retains valid growth pages and existing
+hidden-layer/gate/ordinaryCtrl controls. Exacte456999 build17.87sEXIT0.
+Native collaboration/Follow-driven shrink case is being authored, not yet run.
+See feature-list-page-root-verification-20261022.txt. No native/full-suite claim.
+
+Isolated transcript successor7a8d439: source/part/gate pure4PASS84.4089ms.
+Root+peer reviewed core/correction; parent/child publication lifecycle, composed
+layout and native fallback verification pending. Not integrated or accepted.
+See transcript-context-successor-root-verification-20261022.txt.
+
+V4.9 live residue inventory repair: both coordinate/genomic lists use current-
+owner bounded100-row paging with exact counts and unchanged full exports.
+Focused27PASS423.3572ms; exact0fb54b7 build16.54sEXIT0. Selectednative2 on
+that source BOTH PASS17243.034ms/retry0, actualfull711/181 discovery, independent
+2917source17asset/twoattempt/alltraceCRC/functional/cleanup/launcher auditPASS.
+Native keyboard pages100+29, exact atom101/sourcebases and unchanged full129
+exports reached in both layouts; root decoded actual request/error attachments.
+MockHTTP/syntheticpolymer+realapp/worker, not liveprovider/science/full711suite/
+latency/human acceptance. See structure-residue-inventory-root-verification-20261022.txt.
+
+V4.8 exactded5c10 native baseline:2 FAIL,19487.92ms, retry/skip/flaky0.
+Both completed original source/2D/ordinary/Ctrl/pose/immutability guards before
+the new final overlap assertion failed. Actual two name-header rectangles
+intersect by0.25148010253908px vertically in each layout; do not infer severe
+text occlusion. Both part qualifiers record9px/darkrgb11,37,26/transparent.
+Independent integrityPASS2908sources17assets/two singleattempts/alltraceCRC/
+recordedcleanuptrue does NOT mean functional success. See v4.8 proposal and
+transcript-mounted-baseline-root-verification-20261022.txt for evidence paths.
+
+Rootcc22342 separates OverflowChoice from peer-badge styles (opaque12px
+qualifier, wrapping), preserving records/pagination/owner/inspection semantics.
+Actual focused3PASS, expanded7file36PASS713.2443ms on b69a73e. These are source,
+SSR and mounted boundary results, not native layout/contrast acceptance.
+Composed transcript baseline on isolateddec4ca3:1PASS1FAIL749.9304ms; declared
+intrinsic overlap reproduces, actualNext29/source/strand/ordinaryCtrl passes.
+Coordinated layout and conventional no-room fallback implementation IN PROGRESS.
+The new failing regression is integrated; no newer full-suite green claimed.
+See overflow-control-style-root-verification-20261022.txt.
+
+Newest exacte1880ef: normal full2688PASS60860.8079ms/defaultbuild16.80s EXIT0,
+including preserved-ID annotation tutorial inspection/count guidance.
+Corrective selected browser8 ALL PASS92706.060ms, retry/skip/flaky0. Actual
+external fallback now exercised and visually reviewed in BOTH layouts with
+stable small canvas/all33records/ordinary nozoom; original exon2 reaches all
+source/pose/Ctrl616.8 assertions after explicit server-normalization controls.
+Independent2906source17asset/8singleattempt/traceCRC/cleanup/launcher/functional
+audit PASS. See readable-annotation-exon-browser-readiness-20261022.txt and
+annotation-tutorial-guidance-root-verification-20261022.txt. Prior6PASS2FAIL
+capture remains immutable below. This is NOT full709/native latency/science/
+human/device/AT/live-provider acceptance. V4.8 precise browser baseline is now
+recorded above; coordinated repair and new native acceptance remain pending.
+
+Historical selected browser8 on frozen576f817:6 PASS,2 FAIL,119263.823ms,
+retry/skip/flaky0. Both layouts PASS caption readability/pan/orbit/resize,
+dense51 ordinary inspection/named15124/native distinctCtrl14124 and actual
+long-exon-list scrolling. Original exon inspection2 fails normalized source
+header assertion BEFORE downstream inspection/framing; those remain unproven.
+Independent integrityPASS2903source17assets/8singleattempts/alltraceCRCs/
+recordedcleanuptrue is NOT functional acceptance. All original evidence kept.
+At that original capture all density phases had externalfalse; native whole-App
+external fallback was then UNPROVEN. Correctionsb098c14/b238a33 were then UNRUN;
+their later exacte1880ef native8 verification is recorded above, not inferred
+retroactively into this original failed capture.
+See readable-annotation-exon-browser-readiness-20261022.txt. No full709,
+strict latency, physical/human/provider/scientific acceptance inferred.
+
+Compact literal intake integrated b3adc70: requested first-record FORMAT values,
+QUAL/INFO and header FORMAT declarations retained without QC interpretation.
+Original11 synthetic tests PASS; new5 PASS including large-key shape and
+unknown-identity/key controls. Unsafe intermediate resource-amplifying design
+was never executed/integrated. See ancestry-mixture/hgdp-literal-root-verification-20261021.txt.
+This is not cohort admission, fitting or ancestry/scientific acceptance.
+
+Annotation-density successor4563b54 with corrected test-only13d92f8:
+all39 focused tests PASS (1508.0468ms), no skips/retries. Actual JSX aria-hidden
+string and declared controlled camera repaired two fixture assumptions; earlier
+failures remain retained, not presented as proven production late-portal bugs.
+Source-reviewed external fallback reuses the existing annotation manager.
+Integrated81583f5 plus fixture-only/context-import repair8de6299: normal full
+2680 PASS,0 FAIL,63380.6192ms; default build19.14s EXIT0. Earlier full3FAIL
+retained. Real browser geometry remains pending. Subsequent exon wheel fix
+throughff177ad has4 focusedPASS. Exact integratedf764118 normal full2684PASS,
+62523.9263ms/defaultbuild17.44s EXIT0, no skips/cancellations. Its native2
+source now integrated0d30319 but UNRUN; see exon-wheel-root-verification-20261022.txt.
+Do not extend numerical/browser/scientific acceptance from unit/build results.
+See annotation-density-root-verification-20261021.txt. These mounted results
+do not supersede the failed original native framing/latency evidence below.
+
+V4.6 new source-backed clarification313bb39: root personally inspected BOTH
+retained dense screenshots; adjacent saved-pin captions overlap unreadably.
+SceneAnnotations unchanged from cf71754 through currenta9. Marker50 ceiling
+does not establish readable labels; existing load-tier labelCount24/12/6 is
+not consumed there. Fullrecord access/counts required even when <=50captions
+collapse. No biological/eligibility/gate changes; implementation and native
+readability verification pending, separate from CtrlEnd failure diagnosis.
+
+Newest integrated UI a9d88b6: unresolved ORF/primer totals are explicitly
+unknown, not false zero; actual producer-state baseline2PASS4FAIL, fixed6PASS.
+Actualfull2661PASS0FAIL41464.894ms/defaultbuild11.69sEXIT0 at exacta9d88b6;
+see analysis-unknown-counts-root-verification-20261021.txt. No native/science/
+physicalAT/latency acceptance inferred; original gates remain open.
+Prior integrated62790a3 includes exon omission/source-transcript identity and
+guide evaluated/skipped/unknown/retained-versus-visible disclosure; focused6
+eachPASS, normal full2655PASS/defaultbuild37.26s EXIT0. Nativeexon2 UNRUN.
+See exon-overflow-root-verification-20261021.txt and guide-coverage-root-verification-20261021.txt.
+
+Prior integrated UI checkpoint cf71754: dense saved-annotation disclosure
+preserves the50-label scene budget while exposing51/50/1 counts and access to
+the omitted original record; canonical/legacy boundary coordinates and explicit
+Ctrl-only framing have focused mounted coverage. Stable evidence-panel ref
+avoids same-input ref reattachment; this is not measured latency acceptance.
+Corrected normal full2643PASS0FAIL/defaultbuildEXIT0 (35.24s), with original
+three fixture-import failures retained. See dense-browser-readiness-20261021.txt
+and evidence-lane-ref-root-verification-20261021.txt. Selected dense native2
+bothcases FAILED original120s CtrlEnd framing wait; source/asset/2attempt/trace
+integrity and recordedcleanupPASS. Passive observer confirmed CtrlEnd reached
+native select but generated no immediate input/change; lateeventabsence is not
+proved. Corrected nativefixture161afdc preserves named15124 and adds realCtrl
+click distinct-target ACK, source/syntax reviewed, UNRUN. See
+annotation-exon-browser-readiness-20261021.txt. No full703/nativeacceptance.
+All scientific, human and numerical performance gates remain separate/open.
+
+Prior UI implementation40d0592: deliberate same-source catalog reload works;
+committed source/owner lifetime guards late catalog/schema completion. Original
+corrected baseline1PASS3FAIL, fixed4PASS, normal full2639PASS/defaultbuildEXIT0.
+V4.5 clarifies existing AUT04/06, not automatic retries or relaxed gates. See
+catalog-reload-baseline-verification-20261021.txt; native/live catalog retry and
+human acceptance remain unverified. Separate isolated9ec phase diagnostic was
+REJECTED(renderdrop161); retained pair evidence shows no substantial cold codec
+benefit, so serializer is NOT promoted. See phase-9ecb40b-readiness-20261021.txt.
+
+Newest server implementation61bfb5d: classifier timeout/overflow observes owned
+immediate-child exit with bounded cleanup, explicit unconfirmed failures; original
+30s inference/scientific contracts unchanged. Original adapter baseline early
+settlement reproduced; fixed12focusedPASS, normal full2635PASS/defaultbuildEXIT0
+with explicit recorded Python. See classifier-owned-cleanup-verification-20261021.txt.
+This does not diagnose retained eb timeout, establish descendant cleanup, or
+close browser/performance/scientific gates. Draft serializer experiment remains
+isolated and unpromoted; no browser speedup is established.
+
+Latest strict native40 on clean2678323 FAILED: original workload all40observed,
+functional1PASS; Studio keyboardp9596/upper100ms,Immersive64/upper68ms do not
+establish<50ms. Dock24/upper28 and16/upper20PASS. All first samples retained,
+both owned jobs cleanup0/environmentrestored; no unchanged-source reroll.
+See quiet-2678323-readiness-20261021.txt. Caption/tooltip correctness does not
+establish lag resolution; numerical performance remains OPEN.
+
+Newest implementation5fe626a: revoked automatic tooltip capability guards both
+placement scheduling and queued delivery. SAME mounted regression baseline
+3PASS1FAIL; fixed candidate17ee8e2 full2625PASS/defaultbuildEXIT0; integrated
+17focusedPASS. See tooltip-hidden-gate-verification-20261021.txt. This prevents
+hidden geometry work; it is not evidence of prior scientific-content exposure
+or a measured latency improvement. Selected stationary native2 on frozen
+eb059f4 PASS with independent2835source17asset/2singleattempt/traceCRC/cleanup
+audit PASS; see stationary-tooltip-corrected-browser-result-20261021.txt.
+This does not add native draft-revocation coverage or full-suite acceptance.
+
+Prior implementationc0d8156: stationary contextual tooltip follows scoped
+scene/dock/inspector/tooltip resize; retired callbacks inert. SAME original
+baseline0PASS3FAIL; fixed16focusedPASS, candidate5758236 full2624PASS/buildEXIT0,
+integrated exact app/test/config closure and normal16focusedPASS. See tooltip-
+layout-fix-verification-20261021.txt. Two native fixture iterations failed and
+are retained in stationary-tooltip-original-browser-result-20261021.txt and
+stationary-tooltip-accessor-browser-result-20261021.txt. Corrected fixture now
+integrated through d1f216f; corrected native2 now PASS on frozen eb059f4;
+no current native latency/performance/full-suite acceptance. v4.4 clarifies original
+contextual readability, never weakens scope/targets. Prior evidence below does
+NOT certify this newer tooltip behavior.
+
+Prior implementationbfafb25: static scene-window caption memo preserves
+display inputs/context/portal/frame behavior while skipping unchanged native
+HTML-root submissions on held draft/model ACK. SAMEtest original1PASS1FAIL,
+candidate7focusedPASS; successor7c8cbe4 full2621PASS/defaultbuildEXIT0, complete
+integrated source/test/config closure matched and normal18focusedPASS.
+See static-caption-source-verification-20261020.txt. Selected browser82 on frozen
+7c8cbe4 PASS with independent2817source/17asset/82singleattempt/traceCRC/cleanup
+audit PASS. See static-caption82-readiness-20261020.txt. That historical
+checkpoint had no native measurement; newest2678323 strict measurement above
+FAILED. No speedup/latency-resolution claim. Prior evidence below is
+version-scoped and does NOT certify this newer production change.
+
+Prior implementation747ab3f: demand-driven viewport-note layout; hidden
+preparation no longer measures DOM or retains resize observers/listeners.
+Visible/read-only preparation still measures current geometry before reveal.
+Candidateb05c75bf417dfac1f2563faa67198e326a0b64d9 full2619unitPASS/buildEXIT0;
+normal integrated23focusedPASS and complete application/test closure matched.
+New mounted3PASS versus SAMEtests original0PASS3FAIL; original full setup
+ENOENT failure retained separately. See viewport-note-layout-demand-verification-
+20261020.txt. Browser82 selected regression PASS on frozenb05:82single attempts,
+no retries/skips/flaky/unexpected/errors; independent source/asset/identity/trace
+CRC audit PASS, cleanup0listeners/environment restored. See viewport-note82-
+b05c75b-readiness-20261020.txt. Fresh original b05 native40 functional PASS but
+strict latency FAIL: Studio keyboardp9596/upper100ms, Immersive64/upper68ms;
+dock24/upper28 and16/upper20 PASS. All40firstsamples retained, no retries;
+errors/protocol[]/ownedcleanup0. See quiet-b05c75b-readiness-20261020.txt.
+No speedup or lag-resolution claim; unchanged-source reroll prohibited.
+
+Prior verified browser/native application/test closure: frozen
+ee70e2fb515dbb28bd35b59d3b6a6f419cc36cf0,
+including lazy evidence JSON and native keyboard disclosure regression changes;
+test-only integration29239ca matched the frozen application/test closure EXIT0.
+Later documentation or diagnostic-tool commits are not new application evidence.
+
+PRIOR UNIT/BUILD: normal lazy integration3a3bb35 root83182 TERMINAL0,2616PASS0FAIL,
+68505.4843ms/buildEXIT0; no skips/cancelled/todos. Candidate2616PASS68340.1733ms
+and build10.57s. Same application/test closure as frozena5378f7 before the
+test-only keyboard strengthening. See lazy evidence disclosure source notes
+and disclosure73-readiness-20261020.txt for exact commits and original logs.
+
+SELECTED FUNCTIONAL: original15937 TERMINAL0,73PASS272693.62ms on ee70,
+no retries/skips/unexpected/flaky. Independent final auditPASS2772sources/
+17assets/all73singleattempt identities and traceCRCs/functional/launcher/
+recordedcleanup, errors[],ports0,environment restored. This verifies that exact
+selected73/18 scope, including both native keyboard disclosure/recovery cases.
+See disclosure73-readiness-20261020.txt; not fresh full699/175 acceptance.
+
+ORIGINAL FULL BASELINE: retained full695 has EXACT12 functional failures.
+Root reconciled their exact caseIDs/titles to12unique cases in the latest audited
+73; each has one passed attempt/retry0. No original12 remains unreverified.
+This does NOT turn the historical full695 failure into a pass or establish a
+fresh full699/175 outcome. See original-full695-failure-reverification-20261020.txt.
+Original failure artifacts and independent full integrity audit remain retained.
+
+STRICT NATIVE: original ee70 capture12801 TERMINAL1. All40 operations completed,
+all4x10 observed; first samples retained; errors/protocol[]; strict<50ms FAILED.
+Both layout keyboard p95=56ms/quantization upper60ms. Studio dock16/upper20ms,
+Immersive dock24/upper28ms pass that discrete target. Both jobs owned0,
+timedOutfalse,environment restored/port clear; independent readiness passed
+and active reviewers quiet-held throughout. No unchanged-source retry allowed.
+See quiet-ee70e2f-readiness-20261020.txt. Functional40 is not latency acceptance.
+
+CPU DIAGNOSTIC: original59757 TERMINAL0,original40 validator passed/all5227
+samples retained with uncertainty-aware attribution. Not strict acceptance,
+exclusive CPU attribution or proof of a dominant cause. Separate source-pinned
+eligibility proofb52f3cc focused4PASS: held draft0, actual editACK2400unique
+feature decisions, viewACK no increase. No redundant eligibility cache justified.
+General reference-sharing adapter was rejected, not promoted as an optimization.
+See cpu-ee70e2f-readiness-20261020.txt and first-edit source verification notes.
+
+TIMELINE DIAGNOSTIC: original13550 TERMINAL0,validatorVALID40operations/122marks,
+complete17,204,759bytes/87,957events, no loss/cap substitution. Readiness and
+recorded cleanup passed, all active reviewers quiet-held through capture.
+Offline uncertainty-aware attributor has6pure tests PASS; that is tooling
+verification, not a new workload or performance acceptance. Exact report/trace
+pins and original capture remain in timeline-ee70e2f-readiness-20261020.txt.
+Missing task categories are unknown, not zero work; clock bounds are not an
+exact clock. No exclusiveCPU/GPU/presented-frame/photons claim is established.
+
+FULL CURRENT: actual62790a3 discovery705cases/178files; fresh full browser
+outcome remains OPEN and storage-held. Earlier699/175 counts below/above
+describe older version scopes, not the current discovered census.
+Prepared/discovered/preflight scopes are not browser outcomes or permission to
+reuse an obsolete source snapshot. Fresh storage/source/assets/plan/readiness
+checks are required before any new original full GO. No retained data deletion
+or acquisition authorization is inferred by this map.
+
+ISOLATED PROFILING TOOLING (not integrated product/performance acceptance):
+React render profiling candidatec43 full2624unitPASS, separate default/profile
+builds PASS. Owned functional dual-build smoke4d832b1 PASS: actual DOM callbacks
+and retained edit/caret/journal/ACK preserved; default collector absent. Exact
+optional font stylesheet attempt recorded and blocked, not zeroexternalattempts.
+See react-render-profiler-candidate-verification-20261020.txt. Offline window
+association helper98d23c4 has4purePASS; actual original40 association below.
+Nested render durations overlap; Canvas/host layout/paint remain unattributed.
+Original40 profiler-only capture PASS diagnostic admission:1154records retained,
+no drops/invalid; source/runtime/assets postchecks/ownedcleanup0 passed. Offline
+association preserves all1154,482within/672outside/0ambiguous. Firstkey largest
+individual App inclusive render3.6msStudio/2.5Immersive; not dominant-cause proof
+or subtraction from EventTiming. See react-profiler-c43-readiness-20261020.txt.
+
+Separate scene-call candidateaef1fde:2634unitPASS and independent default,
+scene-profile and React-profile builds PASS. Frozen smoke tool0bb6f81 passed
+owned default/scene functional check and separate React compatibility check;
+natural effects/render callbacks and edit/caret/journal/ACK preserved, owned0,
+build bytes unchanged. Default has neither collector. Optional font stylesheet
+aborted/recorded, not zeroexternalattempts. See scene-call-profile-candidate-
+verification-20261020.txt and scene-call-browser-smoke-verification-20261020.txt.
+Synchronous scene call timing only: original scene40 capture REJECTED because
+Studio-click-2 is censored (entries[],durationnull). Functional reporterPASS,
+186complete scene rows/ownedcleanup0 do NOT admit full40 or invent click timing.
+See scene-original40-preparation-20261020.txt; no reroll or admitted association.
+No GPU,
+total reconciler, paint, exclusive CPU or latency acceptance. Production Fiber
+capability probe confirms actual production commits without Profiler callbacks;
+absence is a measurement limit, NOT zero Canvas cost. See fiber-profiler-
+capability-verification-20261020.txt. These isolated tools are not product fixes.
+
+3. Workflow acceptance -- all AC01-27 retain their AUT01-27 requirement
+
+AC01 / AUT01 -- I/D. Resume deliberately active workspace, mapped target,
+layout and recoverable draft; invitations override destination, not other work.
+Evidence: v4-resume-target,v4-continuity,tests/session-resume and resume hook tests.
+Unmappable/deleted targets retain unresolved original context; no offset guess.
+
+AC02 / AUT02 -- I/D. Assembly-scoped debounced latest-query suggestions,
+coordinate preview, explicit ambiguous choice, Escape and keyboard composition.
+Evidence: v4-continuity,v4-gesture-cancellation; receiving results never navigates.
+
+AC03 / AUT03 -- I/D. Browse B without replacing edited/annotated working A;
+return restores A with working/reference label and drafts, not a recovery load.
+Evidence: v4-continuity,v4-reference-ownership; reference inspection is not editing.
+
+AC04 / AUT04 -- I/D, capability limits OPEN. Discover supported, unsupported
+and metadata-only sources; preserve explicit sample/tissue/source choices.
+Evidence: v4-evidence,source-qualified catalog/route/archive tests. Not all hubs.
+
+AC05 / AUT05 -- I/D. Persistent enabled source/sample/aggregation/scale intent
+across pan, scale and layouts; bounded tiles/cache/prefetch independent of DNA LOD.
+Evidence: v4-evidence,tests/evidence-viewport/cache/broker; missing stays visible.
+
+AC06 / AUT06 -- I/D, full generality unclaimed. Bounded transport retry,
+capped completion or explicit partial, stable IDs and distinct co-located rows.
+Evidence: evidence completion/retrieval tests; audited compact-source recovery.
+Actual failed/loading/cancelled/ready-empty states survive source projection;
+targeted local retry has one owner, preserves sibling intent and scientific data.
+
+AC07 / AUT07 -- I/D. Typed geometry/units, signed and zero values versus gaps,
+compatible user-requested scales, immutable source records and readable metadata.
+Evidence: v4-transcripts-scales,v4-reference-records,v4-evidence-archive.
+Lazy inspectors preserve exact data/status and native keyboard access; bounded
+empty source-query facts never certify current display or genome-wide absence.
+
+AC08 / AUT08 -- I/P. Detect/stage/validate imports, keep separate FASTA records,
+IUPAC/IDs/source coordinates and unresolved assembly; explicit reversible apply.
+Evidence: import staging/continuity/source safety suites and typed import tests.
+No silent correction, liftover, concatenation or reference-allele substitution.
+
+AC09 / AUT09 -- I/D. Actual visible DNA owns initial selection, blank navigates,
+captured owner survives gaps, first typed base reaches the resolved native lens.
+Evidence: scene/editor/gesture tests and audited exact-contact/cross-geometry cases.
+Explicit annotation tools retain placement semantics; no phantom-plane selection.
+
+AC10 / AUT10 -- I/D. One typed identity/revision/domain/strand selection across
+3D, dock, lens and native caret; pointer/pinch focus and deliberate pan preserved.
+Evidence: v4-editor-selection-zoom,editor-viewport,v4-camera-layout.
+
+AC11 / AUT11 -- I/D. Ghost/preparation, exact boundary pin, range handles/numeric
+alternatives and locus drawing plane; deliberate one-undo placement, safe cancel.
+Evidence: annotation lifecycle/freeform and gesture matrix, both layouts.
+No ordinary selection/automatic analysis creates permanent notes.
+
+AC12 / AUT12 -- I/D. Full intended edit, difference and operation-aware anchors,
+tombstones/source-to-working mapping; inserted bases inherit no measurements.
+Evidence: coordinate/edit/difference tests,v4-compound-recovery and long edits.
+
+AC13 / AUT13 -- I/D, capability scope explicit. Versioned motif engines/sets,
+background/threshold/ambiguity/halo, both strands and gains/losses after edits.
+Evidence: scanner oracle/incremental tests,v4-automatic. Prediction is not binding;
+caps/approximate significance and evaluated scope remain visible, not exhaustive.
+
+AC14 / AUT14 -- I/D. Correct summary denominators/unknowns and optional ORFs
+with explicit code/frame/strand/start-stop/circularity/partial policies.
+Evidence: local ORF/automatic analysis tests,v4-automatic; candidates not genes.
+
+AC15 / AUT15 -- I/D. Exon/phase/strand/CDS/code-aware translation with residue
+working/source maps and labeled composite reference completion, no invented CDS.
+Evidence: transcript model/reference/import tests,v4-transcripts-scales.
+
+AC16 / AUT16 -- I/D. Complete declared draft/transcript-specific codon edits,
+frame/stop changes and splice overlap; phased versus unphased alternatives differ.
+Evidence: transcript-frame/variant consequences,v4-variants; no phenotype claim.
+
+AC17 / AUT17 -- I/D. Explicit nuclease/PAM oriented local guide candidates,
+immediate pending/invalidation, declared enumeration/count/specificity scope.
+Evidence: local guides/geometry/presentation tests,v4-automatic; optimize separately.
+
+AC18 / AUT18 -- I/D. Selected target/flanks drive genomic or transcript-product
+primer geometry, binding/amplicon orientation and completeness; preserve overrides.
+Evidence: primer projection tests,v4-transcripts-scales; not experimental validation.
+
+AC19 / AUT19 -- I/D. Automatically linked validated context versus defaulted/
+user-supplied fields; explicit relink, pinned imported datasets, no invented science.
+Evidence: tool parity/draft preservation/binding/catalog tests; all tools scoped.
+
+AC20 / AUT20 -- I/D. Immutable run-owned typed layers and deliberate proposals;
+compatible active results display, retired-context completion never steals task.
+Evidence: result/proposal tests,v4-analysis-jobs,tool parity and invocation race.
+
+AC21 / AUT21 -- I/D, live provider certification OPEN. Verified protein identity,
+explicit structural correspondence/mmCIF availability and original residue mapping.
+Evidence: v4-structure-policy,structure export/correspondence,manual AF intent.
+Reference structure is not an edited-protein prediction; transmission remains explicit.
+
+AC22 / AUT22 -- I/D. Relevant dependencies become pending/stale immediately;
+annotation/camera/layout independence, paused stale labels and latest-intent guards.
+Evidence: local layer/binding/memo/scene barrier and AlphaFold manual intent cases.
+Late A lookup/error/finally cannot overwrite or unlock B; saved evidence survives.
+
+AC23 / AUT23 -- I/D, live services OPEN. Durable same-ID jobs/unknown recovery,
+shared monitoring outside panels, correct replay snapshots and cancel-vs-pause.
+Evidence: analysis jobs/unknown computation/policy/provider tests. BLAST cancel
+unsupported remains explicit. Monitoring pause does not cancel/refund/re-ID jobs.
+
+AC24 / AUT24 -- I/P. Stable-ID durable drafts, acknowledgment reconciliation,
+bounded retry/conflict review and explicit pause/discard; visible storage failure.
+Evidence: compound/compact/native recovery suites; no lost-ACK duplicate operation.
+
+AC25 / AUT25 -- I/D. Explicit continuous follow, local navigation/selection/
+drawing/typing pauses first; layout/samples/parameters/focus remain local.
+Evidence: compound recovery/collaboration tests; not every network topology.
+
+AC26 / AUT26 -- I/D; device validation OPEN. Adaptive density preserves exact
+meaning; confirmed renderer failure opens usable conventional target/draft/status.
+Evidence: layout/gesture/graphics recovery tests; separate fallback preferences,
+explicit retry and no hiding a still-active edit or repeated failure oscillation.
+
+AC27 / AUT27 -- I/D. Immutable pre-execution input/run provenance, coherent
+checksummed export/applicability, original executed input versus current draft.
+Evidence: evidence archive/producer lineage/all-tool replay/export and generation
+recovery receipts; replay is inert, no current-code reconstruction or new compute.
+
+4. Layout acceptance -- equal scientific and feature contracts in both layouts
+
+AC28 / LAY10 -- I/D. Preserve recognizable Studio against committed visual
+references; document intentional corrections. Screenshots are not human signoff.
+Evidence: visual-comparison/README.txt and both-layout interaction regressions.
+
+AC29 / LAY04/05/09 -- I/D. One construct/history/note across layout changes;
+no DNA event, undo consumption or duplicate document from presentation.
+Evidence: v4-layout-compound and document command/history assertions.
+
+AC30 / LAY04/06 -- I/P. Full draft/caret/range/next-character continuity;
+queue latest layout request during composition. Native OS IME remains OPEN.
+Evidence: gesture cancellation/native editor and queued composition regressions.
+
+AC31 / LAY06 -- I/D; physical touch OPEN. Selection/pin/freehand release,
+pointercancel/lostcapture/blur/renderer failure: no false commit/stuck barrier.
+Evidence: audited30 gesture matrix with real DNA-contact/live-range precondition;
+controlled CDP touch-end IDs prove ignored secondary release versus owner release.
+
+AC32 / LAY04/05 -- I/D. Off-center locus, camera orientation/aspect/zoom retained,
+not merely the same Canvas object; explicit reset remains distinct from framing.
+Evidence: camera/layout demand snapshots and viewport/selection regressions.
+
+AC33 / LAY05/09 -- I/D. Jobs/results/authoritative subscriptions do not multiply
+on layout switches; late work attaches exactly once to original owner/input.
+Evidence: compute ownership/jobs and resource/socket mixed-workflow assertions.
+
+AC34 / LAY01/02/03 -- I/D. Discoverable one-action switch; new Immersive,
+legacy-no-preference Studio; explicit per-user/device choice beats defaults.
+Evidence: layout entry/preferences/invitation tests; failure changes fallback only.
+
+AC35 / LAY07/08/10 -- I/P. Both-layout parity covers17 optimization+3 research
+tools plus AF lookup/similarity/AF3,training/generation,saved runs/exports.
+Evidence: tool parity/manual/pretrained/historical/proposal/export suites.
+Physical input/AT and live provider matrices remain OPEN, no hidden mode mandate.
+
+AC36 / LAY04/09 -- I/D. Independent panel/dock/card/shelf arrangements restored
+without changing shared sources/scales/samples/parameters/results.
+Evidence: layout-compound,accessible arrangement and preferences tests.
+
+5. Cross-cutting acceptance
+
+AC37 / AUT03/13/22 -- I/D. Reference B analysis names its actual source and
+cannot mutate working A through offset reuse. Evidence: reference ownership worker.
+AC38 / AUT20/22/23 -- I/D. Immutable owner/input late-result isolation across
+workspace and revision ABA. Evidence: compute ownership/import/manual intent tests.
+AC39 / AUT05/06/07/27 -- I/D. Unknown bases/tiles,zero/partial/empty source facts
+remain distinct into export. Evidence: archives,compact lifecycle/query disclosure.
+AC40 / AUT13/22 -- I/D. Correct cache lineage/dependency reuse, no scanning from
+unrelated presentation/annotation; changed scientific inputs invalidate coherently.
+AC41 / AUT20/24 -- I/D. Candidate/current document both preserved after conflict;
+explicit compatible apply or separate construct. Evidence: v4-proposals.
+AC42 / AUT22/26,LAY05 -- OPEN. Strict native and declared minimum-device,
+feedback/frame/resource targets require their own current workload evidence.
+AC43 / AUT06/23/24/26,LAY05 -- I/P. Bounded mixed recovery40 plus historical
+paced20minute/80cycle,96entry cache/resource/subscription evidence, not all-day proof.
+AC44 / AUT23 -- I/D. Exact-input named policies,budget/concurrency/expiry/revoke
+and idempotent dispatch; incompatible policy submits zero, no auto DNA application.
+
+6. Complete traceability and architecture invariants
+
+AUT01-27 map respectively to AC01-27 without omitted workflows; crosscutAC37-44
+adds obligations, never replaces those rows. Full source-spec text remains binding.
+LAY01 AC34/35; LAY02 AC01/34; LAY03 AC26/34; LAY04 AC10/29/30/32/36;
+LAY05 AC29/32/33/42/43; LAY06 AC30/31; LAY07 AC07/17/35;
+LAY08 AC19/20/35; LAY09 AC22/25/29/33/36/40; LAY10 AC28/30/31/35/42.
+
+Section9.1: separate WorkingConstruct,BrowseLocation,Selection,CameraState,
+TrackIntent,RunStore,DraftJournal,LayoutPreferences; shared semantic commands.
+Document/presentation/derived-result updates have distinct authority; React
+components must not own the sole draft/job/result copy. Workers/services do scans.
+Section9.2: stable run/operation/owner,input hash/revision/domain/strand,target,
+dependencies,trigger/policy,execution,applicability,completeness,outputs/provenance.
+Completed does not imply current; current does not imply complete or biological truth.
+Section9.3: direct input before optional jobs/prefetch; correct scoped cache keys,
+no scan in render loop; authoritative atomic budget/concurrency before extended
+compute; distinct subscriber/shared-work/provider cancellation and save retry.
+Section9.4: ordered mapping+invalidation transaction, sufficient halo/full CDS,
+scope-statistic invalidation; verify immutable context before coherent publication.
+Section9.5: accessible local status/why/Pause/Resume/Run now without toast floods;
+optional pause cannot disable coordinate integrity,draft retention or save reporting.
+
+Section10 journeys retained: browse/search→evidence→transcript→pin once without
+replacing work; type→full intended edit→motif/transcript consequences→durable draft;
+switch layouts during one job without duplicate subscriptions or losing context;
+inspect older-locus result through original source/revision without overwriting A.
+
+Section12 delivery gates are NOT declared exited by this index:
+Gate1 shared state+dual layouts: preserve Studio/switch and layout/draft ownership.
+Gate2 continuity: navigation,input/source coordinates,drafts,intent,runs,staleness.
+Gate3 local context: motifs,summaries,annotations,transcripts,consequences,candidates.
+Gate4 handoffs: typed layers,proposals,imports,structure identity,jobs,exports.
+Gate5 broad data/research: explicit adapters/extended analyses preserve contracts.
+Both layouts pass every applicable exit; science refresh never precedes identity.
+
+7. Open release gates and non-substitutable validation
+
+FULL CURRENT remains storage-held; root must obtain adequate declared workspace
+or user-directed capacity, fresh original699/175 capture+independent full audit.
+Retained failures are not removed or renamed to pass; selected82 is not full699.
+AC42 unchanged: p95 visible acknowledgment<50ms; local short-edit feedback<100ms;
+>=95% frame intervals within33ms on declared minimum profile; aim60FPS where able.
+Declare device/browser/GPU/viewport/DPR/source hashes/layers/cache/network.
+Use bounded100kb evidence-rich plus dense/edit fixtures with equivalent layouts.
+Original40 first samples and quantization retained; no RAF proxy proves photons.
+Historical proxy failures/passes remain workload-specific, not current certification.
+
+HUMAN: recruit>=8 new+experienced users; >=90%unaided core task completion,
+zero wrong-locus/wrong-strand commits or lost drafts, median ease>=5/7. Include
+layout switching and experienced Studio continuation; test explanation of active
+sequence/sample/freshness and predicted-vs-measured evidence. Still OPEN.
+DEVICE: physical touch,OS IME candidate windows,assistive technology and declared
+minimum hardware remain OPEN; controlled CDP/native keyboard is not physical AT.
+SCIENCE: inherited ancestry/native mixture acceptance remains OPEN: source-qualified
+donor/component independence, frozen TRAIN/CAL/TEST, calibration and eligible held-out
+TEST requirements cannot be replaced by synthetic adapters. Native originalTEST1
+shortage (required>=3) and assembly mapping/license HOLD remain; no acquisition,
+fitting, approval, actual ancestry percentages or invented biological evidence.
+PROVIDER: live AF3 deployment/cancellation/transmission/privacy/provider contract,
+all UCSC/hub/schema/assay/network capabilities remain explicit validation scopes.
+RESEARCH: declared datasets/feasibility/time limits/warnings, not global optimality,
+unlimited budgets or arbitrary cohort correctness. Manual structured inputs remain.
+METHOD: five JASPAR profiles/499900model windows benchmark is not all1019 profiles;
+scanner limits/caps/approximate significance stay explicit, not hidden completeness.
+No local uniqueness/primer geometry/structural similarity/variant prediction implies
+experimental validation,genomewide specificity,clinical interpretation or universal
+biology. User-supplied/imported scientific assumptions are never invented.
+
+8. Maintenance rule
+
+Update a CURRENT row only with named exact-source evidence and its remaining scope;
+append full chronological execution details to retained ledgers/history instead.
+Never leave an older LIVE checkpoint as present tense below terminal evidence.
+No new specification version solely for a checkpoint, green test or timing noise.
+Keep inherited-v3-acceptance-current.txt and its v2 references traceable separately;
+passing tests never means no bugs remain or every original requirement is accepted.
