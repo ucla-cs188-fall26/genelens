@@ -33,3 +33,14 @@ and full queued/OT preview remain unimplemented and required.
 
 Original full29 green3547 at0f52f24 predates all changes recorded here.
 No blanket full-suite or full V5 completion claim from these focused results.
+
+DP work foundation8c841c5/091f259/5a46157 fully reviewed against literal
+original source and independent differential oracle. Root six-file scientific
+cohort45PASS365.9985ms, 0FAIL/skip/cancel/todo, exit0. Dense-index/tail visits
+yield after2048units by default (zero states counted; <=4BASES-order transitions
+per dense index). Synchronous API drains the identical arithmetic core and
+retains its original option signature. Original tails, significance, errors,
+scanner caps/edit-local equivalence and baseline reuse checks included.
+Current worker still calls synchronously: this foundation alone DOES NOT
+provide cooperative worker cancellation. Scanner and actual macrotask/cancel
+ACK integration remain necessary, as do all other expensive layer slices.
