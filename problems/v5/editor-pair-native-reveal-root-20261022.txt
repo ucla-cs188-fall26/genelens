@@ -1,0 +1,35 @@
+Root editor integration checkpoint, 2026-10-22
+
+Standalone native offset reveal at2a13713: original three cases PASS,
+2194.071ms overall, expected3, unexpected/flaky/skipped0, exit0.
+Root read original report statistics AND decoded final evidence attachments.
+Targets0/50000/100000: exact native caret offsets observed, respectively
+12/21/12 hit-tests and1/2/1 scroll writes. Scroll changed17834->0,
+17834->8917 and0->17841. Focus remained outside; actual DNA/selection
+unchanged, errors/network0. Existing bounded algorithm/test limits unchanged.
+D:/BioLens-Verification-Archive/audits/v5-native-offset-reveal-root-20261022-a
+This is a synthetic plain textarea feasibility diagnostic, not App/editor
+integration, default full-context editing, physical paint/latency, all-browser,
+IME or device acceptance. No product editor code uses this prototype yet.
+
+Hook-owned intended pair32a2b36/e8154be/706c629 fully source-reviewed:
+optional committed original acceptance delegate, opaque owner/current source
+checks, exact descriptor body pairing, no retroactive draft blessing, original
+accepted mismatches remain accepted without a presentation pair. Explicit
+dismissal and null-draft cleanup remain distinct from Saved explanation.
+Root three-file8PASS300.5748ms; broader ten-file75PASS661.8217ms, exit0,
+0FAIL/skip/cancel/todo. Existing producers/recovery/ACK evidence and scene/
+track guards included. App does not yet use the new pair API at this snapshot.
+Synthetic Saved status in pair test is not independent ACK-proof evidence.
+
+Before-anchor helper test-first404950c: actual missing-module baseline
+0PASS1FAIL80.5926ms (file-level; five downstream tests not reached).
+Source-reviewed2953d46/c2aaa16 then three-file20PASS145.5463ms, exit0,
+0FAIL/skip/cancel/todo. Uses actual stable identity anchors BEFORE exact splice;
+no DNA/full-revision copy, no inferred opposite-neighbor or canonical coverage
+for local inserted identities. Existing recovery-metadata budget refusal is
+presentation-unavailable only. Producer capture, original receipt/ACK validation
+and full queued/OT preview remain unimplemented and required.
+
+Original full29 green3547 at0f52f24 predates all changes recorded here.
+No blanket full-suite or full V5 completion claim from these focused results.
