@@ -1,0 +1,22 @@
+User-authorized obsolete-output cleanup, 22 October 2026
+
+User approved scoped cleanup preserving recent results, unresolved failures and
+scientific datasets. No archive runtime processes were present before deletion.
+cleanup-obsolete-passing-traces.ps1 selected only existing trace.zip attachments
+of wholly passing expected tests from seven explicitly named obsolete captures.
+Validated absolute paths and every target ancestor; rejected reparse points.
+No recursive directory deletion or unrelated D: path touched.
+
+Deleted2399 files,6967824109 logical bytes (6.489GiB).
+Postcheck all2399 targets absent. Reports/metadata/failed traces/snapshots/current
+captures and scientific datasets retained. Deleted passing traces cannot be
+recovered from this archive. Historical claims retain their original reports,
+but those pruned trace attachments can no longer be independently replayed or
+reaudited; do not present the old captures as fully intact evidence.
+
+Exact per-file path/bytes/report inventory and completion log:
+D:/BioLens-Verification-Archive/audits/obsolete-passing-traces-cleanup-20261022.jsonl
+2400JSONL records (one summary plus2399 deletions).
+D: postcheck230.88GiB free. Observed drive-wide free-space change exceeded the
+logical bytes removed; do not attribute all that change to these deletions.
+Storage-only blocker relieved; no new test pass or goal completion implied.
