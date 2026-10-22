@@ -34,3 +34,8 @@ contains only the final two-file change; root verified both file diffs against
 cabbf13 were empty before cherry-picking as b3adc70. Unsafe intermediate
 implementation was not integrated. Existing GT dictionaries, validation and
 scientific eligibility flags are unchanged. This is not v4 ancestry acceptance.
+
+Actual integrated main checkpoint e466169 recheck: new5 PASS in 0.069s,
+original11 PASS in 0.244s, both exit0; same explicit isolated interpreter,
+fresh D TEMP/TMP restored, no datasets or acquisition invoked.
+D:/BioLens-Verification-Archive/audits/hgdp-literal-integrated-5db2b119219a435c95079cfcb1054f5a/
