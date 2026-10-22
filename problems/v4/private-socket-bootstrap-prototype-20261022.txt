@@ -1,0 +1,31 @@
+Private socket bootstrap PROTOTYPE -- authored UNRUN22October2026
+
+Base ba16cf37bd6ed5bd1d87dc3dbedf1aef2667938b; source/tool design only.
+No browser launcher, public route, normal server edit or scientific submission.
+Actual ../../server/index.js imported once after fork IPC/parent/nonce/exactENV1
+and loopback/data prerequisites. Existing pre-import signal listeners must be
+empty, post-import SIGTERM/SIGINT must share the same single named start handler.
+Authenticated exact STOP invokes process.emit('SIGTERM'), NOT OSsignal/kill;
+existing shutdown retains10000ms bound and persistence/worker cleanup logic.
+Nonce consumed from ENV before application import and never sent/logged; parent
+PID check plus fork-private channel binds commands. Strict3-key schema rejects
+malformed/foreign/duplicate/replaced-handler commands without invoking shutdown.
+INSTALLED means handlers installed, NOT socket listening/model/provider ready.
+
+Parent launcher remains UNIMPLEMENTED and unauthorized:must fork hidden/owned,
+verify installed child PID versus actual fork identity, privately retain nonce,
+wait actual declared listen/readiness, preserve original six cases/settings,
+close browser contexts then send one STOP and independently await exit AND
+stdout/stderr EOF. Existing timeout is not extended; parent drain allowance
+must be predeclared. Abrupt disconnect/crash/kill/missing summary rejects; this
+prototype does not manufacture graceful completion when parent disappears.
+Missing socket-summary/sequence/count/hash or final-write delivery rejects
+even if child exit0. Protocol STOPPING is not completion or durability proof.
+Existing focused/quiet guards stay unchanged; default normal server unaffected.
+
+Four pure protocol tests authored, UNRUN. Actual-fork server fixture is deferred
+until root approves source/ownership boundaries; no test or capture executed.
+Before any real fork root must authorize fresh isolated BIOLENS_DATA/TEMP,
+PORT0+HOST127.0.0.1, owned logs/caps, actual server no POST/scientific work, EOF
+and socket summary admission plus orphan cleanup. It cannot validate original
+ECONNRESET cause, browser performance, full suite or scientific correctness.
