@@ -46,3 +46,15 @@ platform popup/IME/assistive-tech behavior, native StrictMode lifecycle proof,
 full root App integration, build/full-suite or scientific/provider acceptance.
 No App edits, remote jobs, browser, server, builds or full suite were run.
 Worktree uses a node_modules junction to the existing dependencies; no copies.
+
+Root review follow-through
+Root found App passes a fresh historyToken object on ordinary renders. Test-only
+002e7f7 extracts the ACTUAL Drawer owner memo; original object dependency reaches
+9 passed /1 failed,370.4597ms: equal fresh history values incorrectly mint owner.
+Successor depends on eventCount/headEventId scalars. Real key/actor/workspace/
+replay/count/head changes and ABA still retire owner.
+Expanded existing panel controls first reached32passed/7failed,1008.3363ms;
+seven linked-context extracted-body fixtures lacked the newly imported hook.
+Their adapter now injects the ACTUAL default-no-provider useScientificDestination
+hook (not a stub), preserving every prior lookup/state/action assertion.
+Expanded eight-file successor:54passed/0failed,861.8047ms. No full-suite claim.
