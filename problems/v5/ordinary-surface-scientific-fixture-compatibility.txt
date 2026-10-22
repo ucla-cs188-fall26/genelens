@@ -1,0 +1,31 @@
+Actual App scientific/settings fixture compatibility
+Base a322789; tests only, no product, source-pin or authority changes.
+
+Root merged cross-check retained 39 PASS / 14 FAIL with legacy fixture missing
+automaticVisible/ordinary-surface bindings. The correction imports the REAL
+useWorkspaceSurfaces and extracts actual App surface owner/session/generation,
+hook, visibility and setter declarations. The existing controlled writer
+boundary still records original presentation calls and updates fixture inputs;
+it does not replace the real hook with permissive visibility values. Admission
+uses the actual assertLocalPresentationIdle check with idle controlled inputs.
+Actual session/history/load refs remain responsible for retirement tests.
+
+All original task/focus/replay/settings assertions retained. Structural checks
+now verify actual scientificVisible derives ordinarySurfaces.visible('tool',
+toolOpen), surface admission precedes prior activatePanel retirement, and real
+provider open props use actual effective visibility. No arbitrary true aliases.
+The first author iteration reached 13 PASS / 2 FAIL on old structural names;
+these were fixture source expectations, not product failures.
+
+Nearby App-extraction audit: commandGeneration/scientificDestinationEpoch occur
+in this fixture, ordinary-surface-app-mounted, and v5-workspace-viewer-app-mounted.
+The latter extracts only independent navigation declarations, not the command
+handler/settings visibility block; both neighboring fixtures pass unchanged.
+
+Focused command (actual five existing files):
+node --test tests/app-scientific-destination-mounted.test.js tests/ordinary-surface-app-mounted.test.js tests/workspace-surfaces-mounted.test.js tests/workspace-task-command-mounted.test.js tests/v5-workspace-viewer-app-mounted.test.js
+38 PASS / 0 FAIL, 503.8948 ms, skip/cancel 0, Node exit 0.
+
+Scope remains selected actual App declarations and real hooks in controlled
+React host, not complete App rendering, native scroll/focus/CSS, device or
+all-workflow acceptance. No new specification version is warranted.
