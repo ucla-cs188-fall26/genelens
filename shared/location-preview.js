@@ -7,13 +7,13 @@ function knownLocation(query, chromosomes) {
   const chromosome = chromosomes.find(item => item.name.toLowerCase() === match[1].toLowerCase());
   if (!chromosome) return null;
   const start = match[2] ? Number(match[2]) - 1 : 0, end = match[3] ? Number(match[3]) : chromosome.size;
-  return {chromosome,start,end,valid:Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start>=0&&end>start&&end<=chromosome.size};
+  return {chromosome,start,end,valid:!(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start||end>chromosome.size)};
 }
 // Exposes only the bounds already used for local validation; no guessing or
 // service lookup for unknown contigs. locationPreview's null/[] contract stays.
 export function locationPreviewIssue(query,chromosomes){
   const location=knownLocation(query,chromosomes);
-  return location&&!location.valid?{chrom:location.chromosome.name,size:location.chromosome.size}:null;
+  return location&&!location.valid?{chrom:location.chromosome.name,...(Number.isSafeInteger(location.chromosome.size)&&location.chromosome.size>0?{size:location.chromosome.size}:{})}:null;
 }
 export function locationPreview(query, chromosomes) {
   const location=knownLocation(query,chromosomes);
