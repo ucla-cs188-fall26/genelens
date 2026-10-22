@@ -16,7 +16,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: exact appearance arr
  await page.route('**/api/**',async route=>{
   const request=route.request(),path=new URL(request.url()).pathname;
   if(request.method()!=='GET'){const body=request.postData()||'';if(writes.length>=32||Buffer.byteLength(body)>8192)overflow=true;else writes.push({path,body});return route.fulfill({status:500,json:{error:'Appearance must not write scientific or view events.'}});}
-  let data=work;if(path==='/api/auth/me')data={user};else if(path==='/api/organisms')data=[];else if(path==='/api/workspaces')data=[work];else if(path.endsWith('/computation-policies'))data={policies:[],runs:[]};else if(path.endsWith('/models')||path.includes('/alphafold/'))data=[];
+  let data=work;if(path==='/api/auth/me')data={user};else if(path==='/api/organisms'||path.endsWith('/chromosomes'))data=[];else if(path==='/api/workspaces')data=[work];else if(path.endsWith('/computation-policies'))data={policies:[],runs:[]};else if(path.endsWith('/models')||path.includes('/alphafold/'))data=[];
   await route.fulfill({json:data});
  });
  await page.goto('/');const root=page.locator('[data-layout]');try{await expect(root).toHaveAttribute('data-layout',layout);}catch(error){error.message+='\nBounded page errors: '+JSON.stringify({errors,overflow});throw error;}
