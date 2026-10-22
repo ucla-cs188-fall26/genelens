@@ -1,4 +1,4 @@
-BioLens V4 CURRENT requirement/evidence map -- 21 October 2026
+BioLens V4 CURRENT requirement/evidence map -- 22 October 2026
 Current evidence index, NOT release acceptance or a completion declaration.
 
 1. Authority, scope and evidence conventions
@@ -11,6 +11,8 @@ Readable annotation-density clarification problems/v4/biolens-ui-followthrough-r
 separates marker ceilings from caption readability; design only, not acceptance.
 Nested-list wheel ownership clarification problems/v4/biolens-ui-followthrough-review-v4.7.txt
 preserves native record-list scrolling without genomic navigation; not acceptance.
+Transcript context proposal problems/v4/biolens-ui-followthrough-review-v4.8-proposal.txt
+requires coordinated readable controls and full-source no-room access; not acceptance.
 Original v3/v2 coordinate, editing, data fidelity, accessibility and research requirements
 remain binding unless expressly refined. No requirement or target changes here.
 The original specifications take precedence over this compact evidence index.
@@ -38,6 +40,25 @@ named readiness/review documents; original failed attempts remain retained.
 
 2. Latest verified register -- independent, non-combinable evidence scopes
 
+V4.8 exactded5c10 native baseline:2 FAIL,19487.92ms, retry/skip/flaky0.
+Both completed original source/2D/ordinary/Ctrl/pose/immutability guards before
+the new final overlap assertion failed. Actual two name-header rectangles
+intersect by0.25148010253908px vertically in each layout; do not infer severe
+text occlusion. Both part qualifiers record9px/darkrgb11,37,26/transparent.
+Independent integrityPASS2908sources17assets/two singleattempts/alltraceCRC/
+recordedcleanuptrue does NOT mean functional success. See v4.8 proposal and
+transcript-mounted-baseline-root-verification-20261022.txt for evidence paths.
+
+Rootcc22342 separates OverflowChoice from peer-badge styles (opaque12px
+qualifier, wrapping), preserving records/pagination/owner/inspection semantics.
+Actual focused3PASS, expanded7file36PASS713.2443ms on b69a73e. These are source,
+SSR and mounted boundary results, not native layout/contrast acceptance.
+Composed transcript baseline on isolateddec4ca3:1PASS1FAIL749.9304ms; declared
+intrinsic overlap reproduces, actualNext29/source/strand/ordinaryCtrl passes.
+Coordinated layout and conventional no-room fallback implementation IN PROGRESS.
+The new failing regression is integrated; no newer full-suite green claimed.
+See overflow-control-style-root-verification-20261022.txt.
+
 Newest exacte1880ef: normal full2688PASS60860.8079ms/defaultbuild16.80s EXIT0,
 including preserved-ID annotation tutorial inspection/count guidance.
 Corrective selected browser8 ALL PASS92706.060ms, retry/skip/flaky0. Actual
@@ -48,8 +69,8 @@ Independent2906source17asset/8singleattempt/traceCRC/cleanup/launcher/functional
 audit PASS. See readable-annotation-exon-browser-readiness-20261022.txt and
 annotation-tutorial-guidance-root-verification-20261022.txt. Prior6PASS2FAIL
 capture remains immutable below. This is NOT full709/native latency/science/
-human/device/AT/live-provider acceptance. V4.8 transcript-context proposal is
-source/Studio-screenshot-backed only; precise browser baseline/repair pending.
+human/device/AT/live-provider acceptance. V4.8 precise browser baseline is now
+recorded above; coordinated repair and new native acceptance remain pending.
 
 Actual selected browser8 on frozen576f817:6 PASS,2 FAIL,119263.823ms,
 retry/skip/flaky0. Both layouts PASS caption readability/pan/orbit/resize,
