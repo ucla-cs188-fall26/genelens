@@ -33,13 +33,13 @@ for(const layout of ['studio','immersive'])test(`${layout}: exact appearance arr
  await expect(root).toHaveAttribute('data-theme','dark');await expect(root).toHaveAttribute('data-reduced-motion','false');
  await expect(theme.field).toHaveText('Light theme');await theme.field.click();await expect(root).toHaveAttribute('data-theme','light');
  await expect(theme.menu).toHaveCount(0);await expect(search).toBeFocused();
- const themeClose=await arrive('Theme control','settings.appearance.theme',false);await expect(themeClose.field).toHaveText('Dark theme');await expect(root).toHaveAttribute('data-theme','light');await expect(root).toHaveAttribute('data-reduced-motion','false');
+ const themeClose=await arrive('Theme control','settings.appearance.theme',false);await expect(themeClose.field).toHaveAccessibleName('Dark theme');await expect(themeClose.field).toHaveAttribute('aria-pressed','true');await expect(root).toHaveAttribute('data-theme','light');await expect(root).toHaveAttribute('data-reduced-motion','false');
  await themeClose.menu.getByRole('button',{name:'Close dialog',exact:true}).click();await expect(themeClose.menu).toHaveCount(0);await expect(search).toBeFocused();
  const motion=await arrive('Reduced motion control','settings.appearance.motion',false);
  await expect(root).toHaveAttribute('data-theme','light');await expect(root).toHaveAttribute('data-reduced-motion','false');
  await expect(motion.field).toHaveText('Reduce motion');await motion.field.click();await expect(root).toHaveAttribute('data-reduced-motion','true');
  await expect(motion.menu).toHaveCount(0);await expect(search).toBeFocused();
- const motionClose=await arrive('Reduced motion control','settings.appearance.motion',false);await expect(motionClose.field).toHaveText('Allow motion');await expect(root).toHaveAttribute('data-theme','light');await expect(root).toHaveAttribute('data-reduced-motion','true');
+ const motionClose=await arrive('Reduced motion control','settings.appearance.motion',false);await expect(motionClose.field).toHaveAccessibleName('Allow motion');await expect(motionClose.field).toHaveAttribute('aria-pressed','true');await expect(root).toHaveAttribute('data-theme','light');await expect(root).toHaveAttribute('data-reduced-motion','true');
  await motionClose.menu.getByRole('button',{name:'Close dialog',exact:true}).focus();await page.keyboard.press('Escape');await expect(motionClose.menu).toHaveCount(0);await expect(search).toBeFocused();
  expect(overflow).toBe(false);expect(errors).toEqual([]);expect(writes).toEqual([]);expect(work.state).toEqual(original);expect(work.events).toEqual([]);expect(work.revision).toBe(0);
 });
