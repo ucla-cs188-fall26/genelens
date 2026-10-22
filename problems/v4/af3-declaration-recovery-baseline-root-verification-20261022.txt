@@ -1,0 +1,20 @@
+AF3 declaration failure/retry baseline --22 October2026 PDT
+
+Root and independent reviewer read actual AlphaFoldPanel config effect and
+TESTONLY0ecd328e127f50a838c327770ca25d32890684b9. Actual target panel/hooks
+mount; child tools/job monitoring are explicitly inert, deferred API boundary
+is controlled. This is not native browser/provider/network/scientific proof.
+
+Original root execution exact0ecd328e sameHEADbefore/after:
+1PASS1FAIL403.7476ms, no skips/cancellation/todo, freshD TEMP/TMP restored,
+no overlapping verification runtime (pending6 preparation alreadyterminal).
+Failure is intended: rejected config request still displays Checking backend
+declaration. Positive retired-workspace late-completion guard passes.
+Retained original test.log under D:/BioLens-Verification-Archive/audits/
+af3-declaration-baseline-715f0575d47440a3835ee6215d2304b8/.
+
+Approved prospective isolated successor: explicit pending/failed/retry state,
+no replay reads, revoke previous config readiness/consent on a new read,
+late-owner/unmount/overlap guards, preserved draft and zero job mutation.
+No production fix is integrated or verified by this receipt. Original failure
+must remain retained; no new requirement/version or provider authority inferred.
