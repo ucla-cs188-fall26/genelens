@@ -1,0 +1,34 @@
+Hidden automatic tooltip placement repair | 21 October 2026
+
+Scope: existing v4.4 hidden-context/retired-work requirement, not a new spec
+version or a scientific-content exposure claim. Revoking an automatic publication
+already hid its tooltip; the defect was subsequent unnecessary geometry work.
+
+Original test-only candidate c78aa8e: 3 PASS / 1 FAIL at the intended hidden-work
+oracle, retained unchanged at:
+D:/BioLens-Verification-Archive/audits/tooltip-hidden-gate-baseline-f280c41d89894d0c907bcd417e6711a7/test.log
+
+Fixed candidate 17ee8e21f91a45df4804b4a5a75339f368bd7f16 checks the actual
+automatic publication capability both before scheduling and when delivering
+placement. Ordinary ungated tooltips remain eligible. No polling, new state,
+observer scope change, camera mutation, selection mutation or source change.
+Independent source reviewer found no blocker. The mounted regression uses the
+real publisher/projector and same feature/ref identity through draft revocation;
+legitimate gate hide writes are excluded from forbidden placement writes.
+
+Root focused candidate: 17 PASS, 296.7972 ms.
+D:/BioLens-Verification-Archive/audits/tooltip-hidden-gate-focused-476f55eb955440b59c9b3bcc2de0ed2e/test.log
+Root full candidate: 2625 PASS, zero failed/skipped/cancelled, 37261.597 ms.
+Default production build: EXIT 0, 20.39 s.
+D:/BioLens-Verification-Archive/audits/tooltip-hidden-gate-full-build-36dbc14f52eb4985a52ff2426f76936f/test.log
+D:/BioLens-Verification-Archive/audits/tooltip-hidden-gate-full-build-36dbc14f52eb4985a52ff2426f76936f/build.log
+
+Integrated separately as a59cc99 (test) and 5fe626a (production). Root integrated
+focused run: 17 PASS, zero failed/skipped/cancelled, 1818.7333 ms, EXIT 0.
+D:/BioLens-Verification-Archive/audits/tooltip-hidden-gate-integrated-52dcb08ab27b43349828fa1523dfe97f/test.log
+Every run used a fresh D: TEMP/TMP and restored the prior environment afterward.
+
+This is unit/build evidence only. Retained native tooltip fixture failures are
+not relabeled. Corrected native fixture, strict latency, full browser suite,
+scientific admission, physical device and human acceptance remain independent
+open gates. No deadline, retry, threshold, audit cap or acceptance scope changed.
