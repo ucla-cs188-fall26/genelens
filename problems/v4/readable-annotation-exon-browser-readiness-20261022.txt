@@ -1,0 +1,37 @@
+Readable annotation/exon browser checkpoint --22 October2026 PDT
+
+Actual integrated application full checkpoint f764118:
+2684 tests PASS,0 FAIL,62523.9263ms/defaultbuild17.44s EXIT0. No skips,
+retries or cancellations. Later commits throughdda89bd change only native
+test/spec/evidence documents, not application/unit/package/build configuration.
+Build assets index-v8iU955N.js / GenomeScene-BVQF2P4-.js.
+See exon-wheel-root-verification-20261022.txt for immutable original receipts.
+
+Native exon long-list2 integrated0d30319, original exon inspection2 unchanged.
+Root full source read plus independent source review; all12 original transcript,
+track/version labels asserted, actual trusted wheel/default scrolling required,
+unchanged exact camera/view/events/source and no scientific writes. UNRUN.
+
+New caption-density2 draftc49a682 exists only in isolated author checkout;
+not execution-ready or integrated. Existing dense51 native2 still needs
+separate stronger marker/caption/bounds/fullrecord assertions and current
+external-manager compatibility without losing original151/24/nonnavigating
+inspection/distinct native Ctrl target/source/event guards.
+
+Prospective additive profile c0feb9bf6f4727023f3904f8eb9926845d12bdfc:
+readable-annotation-exon8-v1 declares709cases/180files, selected8 over four
+whole files, two each: v4-dense-scene-annotations.spec.js,
+v4-exon-overflow.spec.js, v4-annotation-caption-density.spec.js,
+v4-exon-overflow-scroll.spec.js. This is NOT actual discovery or permission
+to reinterpret historical705/178 combined4 or703/177 dense2 profiles.
+Root complete four-file diff review found no weakening: additive selection,
+exact plan/source/census guards and independent auditor mapping preserved.
+Actual pure609 PowerShell checks and31Python tests PASS(.151s), both exit0;
+fresh D temporary environment restored. These tests did not capture/launch
+browsers or establish actual discovery, native results or data accuracy.
+D:/BioLens-Verification-Archive/audits/readable-profile-pure-1074060e6c924be4817b546f435d2b38/
+
+Next authority requires final native source review/integration, actual full
+and selected discovery, fresh pinned preparation and independent preflight,
+one recorded actual execution and independent final integrity/result audit.
+Original deadlines/retries/numerical gates and all failed evidence retained.
