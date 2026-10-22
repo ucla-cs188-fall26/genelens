@@ -1,0 +1,27 @@
+Evidence panel ref stability -- root verification,21October2026 PDT
+
+Root read complete actual EvidenceLanes source and baseline test/scopecheckpoint.
+Actual parent/companion gates/helpers and registered useFrame execute; native
+Html adapter replaces separate browser root, geometry-only EvidenceLane null.
+Not scientificgeometry/browserphysicalpaint/GPU/native latency certification.
+
+Baseline4cfb6ca actual2PASS1FAIL531.2091ms, EXIT1, no skipped/cancelled:
+D:/BioLens-Verification-Archive/audits/evidence-lane-ref-baseline-846bb10422ac42abae3206bd815024ec/test.log
+Same-input retained-panel callback detach/attach assertion failed. Following
+geometry-count assertion was NOT reached; no measured readcount claimed from
+that failure. Resize/chrome/camera and paging/content actualframe controls PASS.
+
+Successor5ff3ec8 only production delta is stable attachControls useCallback
+depending existing placeControls(gl). Initial attachment still places directly;
+detach null semantics retained. Existing useFrame placement/dimensions/camera
+anchoring untouched; no newframes/observers/subscriptions or safety changes.
+Test assertions unchanged, fullsource pin updated to exactad4ac552 blob.
+Root complete diff review, independent reviewer no blocker. Actual21focused
+PASS944.6814ms EXIT0:
+D:/BioLens-Verification-Archive/audits/evidence-lane-ref-fixed-ebd4b69f03cc4f2092c507ca066f2eb1/test.log
+Includes parent3, lane pages, evidence module resource boundary and Ctrl surfaces.
+Same-input successful case now reaches/ref/read/styles assertions; initial,
+resize/chrome/camera/paging obligations preserved in controlled mounted fixture.
+Fresh D TEMP/TMP restored finally in bothruns. Integratedc2ebb94; fullunit/build
+and real separateHtml-root browser checks pending. No latency improvement or
+all geometry reads elimination claimed; strict267performanceFAIL stays OPEN.

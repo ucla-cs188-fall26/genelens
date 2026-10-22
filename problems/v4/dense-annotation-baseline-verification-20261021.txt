@@ -19,3 +19,27 @@ Later selector/omittedrecordinspection assertions not reached; do not claim
 they independently reproduced. Fresh D TEMP/TMP restored finally.
 Fix assigned preserving50renderbudget and SAMEassertions. No runtimefix,
 sourceintegration/browseracceptance claim yet; no gratuitousV4.6spec needed.
+
+Subsequent source72315ca retains50 marker/labelbudget and adds exact omitted
+counts plus existing paginated OverflowChoice over all eligible records. Root
+review found its generic interval formatting wrong for boundary records: current
+model pins have start=end (producing reversed interval copy), while legacy
+boundary-only records can produce NaN/undefined. Candidate71a8d5f adds compatible
+display-only recordLocation callback, default formatter unchanged for other
+consumers. Dense picker distinguishes absolute Boundary151 from interval
+111-112 etc; original annotation/project fields remain unchanged and source
+origin is added once in the existing selection path, not stored back into DNA.
+
+Root actual initial71focused19PASS1FAIL1357.7854ms: dense test itself PASS;
+existing evidence-surface Ctrl fixture failed loading newly imported JSXhelper.
+D:/BioLens-Verification-Archive/audits/dense-annotation-fixed-eda90551f7b74714871b724406520a36/test.log
+Test-only de2d705 compiles/rebases actual OverflowChoice JSX, not a behavior stub
+or changed assertion. Root read full successor diff and actualhelper; actual
+30focusedPASS1266.2542ms EXIT0:
+D:/BioLens-Verification-Archive/audits/dense-annotation-loader-fixed-82d7573538eb4c98abd16afc6e75a5ee/test.log
+Includes exact boundary/text/sketch/legacy option copy, canonical inspectionID,
+ordinaryfalse/Ctrltrue consumedonce, delete/hide/add freshcounts, retiredpicker
+inert and no data writes. Original baseline assertions retained; appended
+controls strengthen them. Independent source review no blocker.
+Integrated through5854714. No fullsuite/build or nativebrowser proof yet for
+new dense behavior; bothlayout native cases are being authored separately.

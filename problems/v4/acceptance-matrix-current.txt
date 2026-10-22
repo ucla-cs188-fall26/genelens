@@ -5,9 +5,9 @@ Current evidence index, NOT release acceptance or a completion declaration.
 
 Authority: specs/v4/biolens-automation-and-layout-spec-v4.txt sections1-12,
 biolens-ui-followthrough-review-v4.1.txt, v4.2.txt and v4.3.txt; stationary-popup
-clarification problems/v4/biolens-ui-followthrough-review-v4.4.txt; original v3/v2
-and specs/v4/biolens-ui-followthrough-review-v4.5.txt catalog retry clarification;
-coordinate, editing, data fidelity, accessibility and research requirements
+clarification problems/v4/biolens-ui-followthrough-review-v4.4.txt and catalog
+retry clarification specs/v4/biolens-ui-followthrough-review-v4.5.txt. Original
+v3/v2 coordinate, editing, data fidelity, accessibility and research requirements
 remain binding unless expressly refined. No requirement or target changes here.
 The original specifications take precedence over this compact evidence index.
 
