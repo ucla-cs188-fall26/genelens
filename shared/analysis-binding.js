@@ -54,6 +54,20 @@ export function selectedPrimerTarget(sequence, selection) {
   if (!Number.isSafeInteger(selection?.start) || !Number.isSafeInteger(selection?.end) || selection.start < 0 || selection.end <= selection.start || selection.end > length) return null;
   return { id: 'selected-target', start: selection.start, end: selection.end };
 }
+/** Target overlap is distinct from the full template used for local uniqueness. */
+export function guidePreparationScope(state,selection) {
+  const selected=selectedPrimerTarget(state.sequence,selection);
+  const start=state.start+(selected?.start??0),end=state.start+(selected?.end??state.sequence.length);
+  const id=`${state.chrom}:${start+1}-${end}`;
+  const supplied=selection!==undefined&&selection!==null;
+  return {id,start,end,selected:!!selected,
+    description:selected?`Selected guide target [${start}, ${end}); guide-interval overlap only.`:
+      `${supplied?'Invalid or outside selection; ':''}existing default whole-construct target [${start}, ${end}).`};
+}
+export function guidesForPreparationTarget(candidates,target) {
+  if(!target.selected)return candidates;
+  return candidates.filter(guide=>Number.isSafeInteger(guide.guideInterval?.start)&&Number.isSafeInteger(guide.guideInterval?.end)&&guide.guideInterval.end>guide.guideInterval.start&&guide.guideInterval.start<target.end&&guide.guideInterval.end>target.start);
+}
 export function codonContextBinding(transcript,ownership={},currentInput=null,state=null) {
   // Clearing an inherited opposite input is necessary; inserting an absent
   // empty field is not. The optional draft preserves legacy preparation callers.

@@ -1,13 +1,15 @@
-import { useEffect, useRef,useMemo } from 'react';
+import { useEffect, useRef,useMemo,useSyncExternalStore } from 'react';
 import { api } from './api.js';
-import { mergeLinkedDraft, editedInputOwnership, selectedPrimerTarget, codonContextBinding, contextRelinkOwnership, analysisContextFields } from '../shared/analysis-binding.js';
+import { mergeLinkedDraft, editedInputOwnership, selectedPrimerTarget, codonContextBinding, contextRelinkOwnership, analysisContextFields,guidePreparationScope,guidesForPreparationTarget } from '../shared/analysis-binding.js';
 import { useWorkspaceField } from './use-workspace-field.js';
 import {editedPopulationReview,populationCompatibilityReview,populationCompatibilityReadiness,isSyntheticPopulation} from '../shared/population-readiness.js';
 import {populationGuideContext} from '../shared/population-source.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
+import {workspaceFieldStore} from './workspace-field-owner.js';
 const importedStatus='Imported dataset is pinned, including omitted fields. Relink context fields explicitly to derive inputs from this workspace.';
 
 export function useAnalysisBinding({ workspaceId, kind, state, selection, input, setInput, transcript, enabled = true, scope='optimization' }) {
+  const actorEpoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
   const [ownership, setOwnership] = useWorkspaceField(workspaceId, scope, 'ownership:' + kind, {});
   const [status, setStatus] = useWorkspaceField(workspaceId, scope, 'bindingStatus:'+kind, 'defaulted');
   const [relink, setRelink] = useWorkspaceField(workspaceId, scope, 'relink:'+kind, 0);
@@ -20,6 +22,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   const codonParameterKey=JSON.stringify([parameters.sequence,parameters.protein,parameters.geneticCode,parameters.translationTable,ownership.sequence,ownership.protein,ownership.geneticCode,ownership.translationTable]);
   const codonSourceKey=useMemo(()=>kind==='codon'?JSON.stringify([transcript?.origin,transcript?.transcript,transcript?.referenceSegments,transcript?.residues]):null,[kind,transcript?.origin,transcript?.transcript,transcript?.referenceSegments,transcript?.residues]);
   const primer = ['primer','multiplex-pcr'].includes(kind);
+  const guide = ['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind);
   function edit(text, imported = false) {
     try {
       if(kind==='population-crispr'){let previous;try{previous=JSON.parse(input);}catch{}setPopulationReview(editedPopulationReview(previous,JSON.parse(text),populationReview,{imported,context:imported?null:populationContext}));}
@@ -34,15 +37,17 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    const finishPreparation=message=>{if(!cancelled)setStatus(ownerRef.current.$dataset==='user-supplied'?importedStatus:message);};
+    const owns=()=>!cancelled&&workspaceFieldStore.actorVersion()===actorEpoch;
+    const finishPreparation=message=>{if(owns())setStatus(ownerRef.current.$dataset==='user-supplied'?importedStatus:message);};
     const bind = derived => {
-      if (cancelled) return;
+      if (!owns()) return;
       setInput(current => {
+        if(!owns())return current;
         if(ownerRef.current.$dataset==='user-supplied')return current;
         let merged; try { merged = mergeLinkedDraft(current,derived,ownerRef.current); } catch { return current; }
         ownerRef.current = merged.ownership;
         // Avoid notifying a second external store during render/update calculation.
-        queueMicrotask(() => { if (!cancelled) setOwnership(merged.ownership); });
+        queueMicrotask(() => { if (owns()) setOwnership(merged.ownership); });
         return merged.text;
       });
     };
@@ -65,19 +70,20 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
       }
       if (['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind)) {
         if (ownerRef.current.candidates === 'user-supplied' || ownerRef.current.targets === 'user-supplied') { setStatus('User-supplied guide dataset is pinned. Relink context fields to regenerate local candidates.'); return; }
-        const target = `${state.chrom}:${state.start + 1}-${state.start + state.sequence.length}`;
+        const target = guidePreparationScope(state,selection);
         setStatus('Preparing local guide candidates…'); bind({ candidates: [] });
-        const candidates = await api('/guides', { sequence: state.sequence, offset: state.start, target, chrom: state.chrom });
+        const allCandidates = await api('/guides', { sequence: state.sequence, offset: state.start, target:target.id, chrom: state.chrom });
+        const candidates=guidesForPreparationTarget(allCandidates,target);
         const coverage=kind==='population-crispr'?1:2;
-        bind({ targets: [{ id: target, coverage }], candidates,...(kind==='population-crispr'?{populationGuideContext:populationGuideContext(state)}:{}) });
-        finishPreparation(`Guide positions linked to working sequence; local heuristic scores, not genome-wide specificity. Coverage ${coverage} is an editable default objective. Population/cohort inputs remain supplied data.`);
+        bind({ targets: [{ id: target.id, coverage }], candidates,...(kind==='population-crispr'?{populationGuideContext:populationGuideContext(state)}:{}) });
+        finishPreparation(`Whole working search template [${state.start}, ${state.start+state.sequence.length}); local matches and scores retain that template. ${target.description} ${candidates.length} guide candidates. Local heuristic scores, not genome-wide specificity. Coverage ${coverage} is an editable default objective. Population/cohort inputs remain supplied data.`);
         return;
       }
       setStatus(kind === 'codon' ? 'Choose a coding interpretation before supplying a CDS; arbitrary genomic DNA is not automatically translated.' : 'Structured scientific dataset required. Example values are simulated defaults, not inferred from the selected gene.');
     }
     prepare().catch(error => finishPreparation('Input preparation failed: ' + error.message));
     return () => { cancelled = true; };
-  }, [workspaceId, kind, state?.sequence, state?.start, state?.chrom,state?.genome,declaredSourceVersion(state||{}),state?.sequenceRevision?.id, primer ? selection?.start : null, primer ? selection?.end : null, primer ? parameterKey : null, kind==='codon'?transcript?.cds:null,kind==='codon'?transcript?.protein:null,kind==='codon'?(transcript?.transcript?.geneticCode??transcript?.geneticCode):null,kind==='codon'?transcript?.status:null,kind==='codon'?codonParameterKey:null,codonSourceKey,relink, enabled]);
+  }, [actorEpoch,workspaceId, kind, state?.sequence, state?.start, state?.chrom,state?.genome,state?.source,declaredSourceVersion(state||{}),state?.sequenceRevision?.id, primer||guide ? selection?.start : null, primer||guide ? selection?.end : null, guide?selection!=null:null, primer ? parameterKey : null, kind==='codon'?transcript?.cds:null,kind==='codon'?transcript?.protein:null,kind==='codon'?(transcript?.transcript?.geneticCode??transcript?.geneticCode):null,kind==='codon'?transcript?.status:null,kind==='codon'?codonParameterKey:null,codonSourceKey,relink, enabled]);
   function reviewPopulation(){setPopulationReview(populationCompatibilityReview(parameters,populationContext));}
   return { ownership, status, edit, link, linkFields, reviewPopulation, populationReadiness:kind==='population-crispr'?populationCompatibilityReadiness(parameters,populationReview,populationContext):null, preparing: status.startsWith('Preparing') };
 }

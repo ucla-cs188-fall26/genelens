@@ -1,0 +1,44 @@
+V5 AC13 / TOOL01–02 selected guide preparation, 2026-10-22
+Isolated base3f038ab; no App/settings/NAV/boundary edits.
+
+TESTONLY4010a69 initial original baseline1PASS5FAIL352.1671ms. Four target-ID
+failures were intended; final scope case reused an actor/workspace and restored
+the prior imported draft, a fixture-isolation defect, not product evidence.
+TESTONLY correctiona1400ef gives unique actor/workspace per fixture. Original
+baseline1PASS5FAIL220.270ms: all four guide kinds actualwhole1001-1110 vs selected
+1003-1018; imported-pinning controlPASS; absent-selection scope wording failed.
+Candidate/strand/source and transition checks downstream of target failure were
+not established by original baseline. Both actual Node exits1 retained as above.
+
+Successor keeps the whole request template/offset/chrom unchanged. Only intended
+target label and guideInterval-overlap membership change. Local match counts,
+scores, IDs, positions, PAMs and full populationGuideContext stay original. No
+solver/biological hypothesis/provider/document operation is introduced. Scope
+status explicitly distinguishes full search template from selected target, and
+labels absent/invalid selection as existing whole-construct default/fallback.
+Manual/imported fields and omissions remain pinned. Existing coverage defaults
+remain editable2, population1; no cohort compatibility is inferred.
+
+Actor epoch is subscribed through the existing canonical store and captured by
+preparation ownership. Async bind/updater/status/microtask paths reject retired
+epoch. Source identity and selection dependencies now cause explicit reprepare;
+existing source version/revision cancellation remains. No global compatibility
+mode or draft-store authority change.
+
+Focused command:
+node --test tests/selected-guide-binding-mounted.test.js tests/analysis-binding.test.js tests/population-binding-mounted.test.js tests/optimization-source.test.js
+Final23PASS0FAIL297.2997ms NodeEXIT0, no skips/cancelled/todo.
+Earlier original six successor6PASS231.0645ms; expanded21PASS346.6854ms,
+then22PASS277.572ms; final adds independent half-open/PAM-only geometry controls.
+
+Actual-hook tests use verified actor lifecycle and actual API client with a
+controlled in-process fetch response from actual discoverGuides, not a mocked
+binding/store/scientific result. Both strands, exact source validation, per-source
+and revision-only reprepare, selection transition, imported/manual pinning,
+literal late response after retirement/ABA/unmount, and input-setter noninvocation
+are checked. No server/network/native/browser/build/full-suite execution occurred.
+Existing population and codon/source fixtures pass in the focused command.
+
+No whole AC13 acceptance, complete per-tool scope summary, population scientific
+qualification or biological specificity claim. Full application actor permissions,
+native usability and all inherited open gates remain distinct.
