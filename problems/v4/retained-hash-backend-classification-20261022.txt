@@ -1,0 +1,43 @@
+Retained first-input hash backend -- narrow root finding
+22 October 2026 | Offline source/profile inspection, not latency acceptance
+
+Inputs/authentication: retained-hash-backend-input-authentication-20261022.txt.
+Raw report/profile/source/index/lazy chunk pins were checked before this query.
+Existing CPU output preserves all40 operations/5138 samples; no new clock/window
+estimator, sample deletion or top-N-only substitute was introduced. Rejected
+phase captures are excluded, timeline clocks not combined with CPU capture.
+
+Existing per-operation attribution for Studio-key-0 whole-interaction includes
+wasm-function[3], wasm://wasm/80d293ba, line1/column714 (one-based display).
+Raw authenticated profile nodes use zero-based coordinates. Root reconstructed
+the full parent ancestry, with cycle/depth64 guard, for all three WASM nodes:
+148 wasm-function[3] ->147 wasm-function[2] ->146 js-to-wasm ->145 w ->144 k
+->143 update (lazy hash chunk line4 col17879) ->142 h (index line269 col15395)
+->138 MN ->137 encode ->136 retain ->135 _s ->134 Ar ->133 Bs ->132 ov
+->130 anonymous ->129 vi ->128 $m ->127 dp ->126 oj ->1 root.
+These are original raw node IDs, not functions inferred from names alone.
+
+Root read exact authenticated compiled offsets. h checks ready/busy then calls
+candidate.init().update(bytes).digest('hex'); its catch can fall back to noble.
+MN canonicalizes/UTF8encodes then invokes i1.hash; encode calls MN, retain calls
+the codec. Lazy chunk update delegates the initialized hash-wasm candidate.
+This ancestry is editor retention, not the startup selftest path.
+
+Narrow conclusion: the initialized WASM candidate path was ENTERED in sampled
+editor retention work belonging to the first Studio interaction in this CPU
+diagnostic. It is not merely an import-download observation. It does NOT prove
+successful/exclusive WASM completion or rule out a subsequent caught failure/
+noble fallback. Source-only reviewer independently confirmed this interpretation
+and catch/fallback limitation, without parsing artifacts themselves.
+
+First Immersive interaction has no sampled hash-backend frame in the existing
+per-operation register. Its backend remains UNRESOLVED, not inferred noble or
+zero hashing. Sampling absence cannot establish branch absence.
+
+Existing Studio WASM-frame2.935ms is a conservative window-membership sample
+weight, not exclusive duration, exact hash cost or statistical confidence.
+Instrumented first durations112/80ms are NOT quiet96/64ms acceptance samples.
+No new causal explanation of quiet latency, improvement, optimization authority,
+prewarm/readiness wait/deferred durability, benchmark rerun or new hook/capture
+follows. This closes only the branch-entry question; strict gate remains OPEN.
+No original report/profile/derived output was rewritten; no new browser run.
