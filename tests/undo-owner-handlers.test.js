@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const source=await readFile(new URL('../src/workspace-revision-commands.js',import.meta.url),'utf8'),start=source.indexOf('  async function undo('),end=source.indexOf('  function previewRestore(',start);assert.ok(start>=0&&end>start);const body=source.slice(start,end);
+const source=await readFile(new URL('../src/workspace-revision-commands.js',import.meta.url),'utf8'),start=source.indexOf('  function undo('),end=source.indexOf('  function previewRestore(',start);assert.ok(start>=0&&end>start);const body=source.slice(start,end);assert.match(body,/async function legacyAcknowledgedUndo/);
 function fixture(){
- const calls=[],pending=[],env={historyIndex:null,readOnlyProject:false,user:{id:'u'},work:{id:'A'},workRef:{current:{id:'A',owner:'u',roles:{}}},statusIdentity:{current:{userId:'u'}},loadGeneration:{current:4},committedDraftAcceptance:{current:{historyIndex:null}},navigationPreviewRef:{current:null},queue:{current:Promise.resolve()},api:(...args)=>new Promise((resolve,reject)=>pending.push({args,resolve,reject}))};
+ const calls=[],pending=[],env={historyIndex:null,readOnlyProject:false,retainedUndo:undefined,user:{id:'u'},work:{id:'A'},workRef:{current:{id:'A',owner:'u',roles:{}}},statusIdentity:{current:{userId:'u'}},loadGeneration:{current:4},committedDraftAcceptance:{current:{historyIndex:null}},navigationPreviewRef:{current:null},queue:{current:Promise.resolve()},api:(...args)=>new Promise((resolve,reject)=>pending.push({args,resolve,reject}))};
  for(const name of ['accept','setNotice','fail'])env[name]=(...args)=>calls.push([name,...args]);
  env.isCurrentInteraction=()=>true;
  const undo=Function('env',`with(env){${body};return undo;}`)(env);return {env,calls,pending,undo};
@@ -11,6 +11,13 @@ function fixture(){
 
 test('retained rendered A Undo/Redo cannot adopt current B before invocation',async()=>{
  for(const redo of [false,true]){const f=fixture();f.env.workRef.current={id:'B',owner:'u',roles:{}};f.env.loadGeneration.current++;await f.undo(redo);assert.equal(f.pending.length,0);assert.deepEqual(f.calls,[]);}
+});
+
+test('actual synchronous router forwards retained undo intent without entering legacy endpoint path',()=>{
+ const f=fixture(),requests=[];f.env.retainedUndo={request:redo=>{requests.push(redo);return {status:'waiting-for-target',message:'Original edit acknowledgment is pending.'};}};
+ for(const redo of [false,true])assert.equal(f.undo(redo).status,'waiting-for-target');
+ assert.deepEqual(requests,[false,true]);assert.equal(f.pending.length,0);assert.deepEqual(f.calls,[]);
+ f.env.statusIdentity.current.userId='other';assert.equal(f.undo(),undefined);assert.deepEqual(requests,[false,true]);
 });
 
 test('committed interaction lifetime retires Undo across workspace and history ABA',async()=>{
