@@ -35,7 +35,15 @@ function deriveTranscriptContext(state,transcript) {
       // An insertion belongs to a CDS only when both surviving source neighbors are inside that same exon.
       let inside=base.source!=null&&base.source>=interval.start&&base.source<interval.end;
       if(base.source==null) {
-        inside=base.leftSource!=null&&base.rightSource!=null&&base.leftSource>=interval.start&&base.rightSource<interval.end;
+        let left=base.leftSource,right=base.rightSource;
+        const originalEnd=state.start+state.reference.length;
+        // Only the original construct edges can borrow an adjacent pinned base.
+        // Never infer a missing neighbor across deleted source or an exon edge.
+        if(left==null&&right===state.start&&state.start>interval.start)left=state.start-1;
+        if(right==null&&left===originalEnd-1&&originalEnd<interval.end)right=originalEnd;
+        if((left==null&&right==null&&state.start<interval.end&&originalEnd>interval.start)||(left==null&&state.start>interval.start&&state.start<interval.end)||(right==null&&originalEnd>interval.start&&originalEnd<interval.end))
+          return {status:'unresolved',reason:'Insertion membership cannot be resolved from retained source neighbors at the construct edge.',transcript};
+        inside=left!=null&&right!=null&&left>=interval.start&&right<interval.end;
       }
       if(inside)coding.push({...base,base:state.sequence[i]});
     }
@@ -69,14 +77,47 @@ export function codingFrameDisruptions(current,baseline) {
     coordinateConvention:'zero-based half-open current CDS offsets in transcript 5-prime to 3-prime order',
     interpretation:'Phase displacement of retained source bases; inserted and incomplete terminal bases are not assigned a reference codon phase. Restored net frame does not erase an intervening disruption.'};
 }
+/** Exact retained source triplets anchor codons across insertions/deletions.
+ * Between anchors, report ordered codon differences, not protein homology. */
+function alignedCodonChanges(current,baseline){
+  const sourceOrder=new Map();let index=0;
+  for(const residue of baseline.residues)for(const base of residue.bases){
+    if(!Number.isSafeInteger(base.source)||sourceOrder.has(base.source))return null;
+    sourceOrder.set(base.source,index++);
+  }
+  let previous=-1;
+  for(const residue of current.residues)for(const base of residue.bases){
+    if(base.source==null)continue;
+    const position=sourceOrder.get(base.source);
+    if(position===undefined||position<=previous)return null;
+    previous=position;
+  }
+  const key=residue=>residue.bases.every(base=>base.source!=null)?residue.bases.map(base=>base.source).join(','):null;
+  const baselineByKey=new Map(baseline.residues.map((residue,i)=>[key(residue),i]));
+  const anchors=[];
+  for(let after=0;after<current.residues.length;after++){
+    const identity=key(current.residues[after]),before=identity===null?undefined:baselineByKey.get(identity);
+    if(before!==undefined)anchors.push({before,after});
+  }
+  const changes=[];
+  function compare(before,after,alignment){
+    if(before?.codon===after?.codon&&before?.aminoAcid===after?.aminoAcid)return;
+    changes.push({residue:after?.index??before.index,before:before?.codon||null,after:after?.codon||null,beforeAminoAcid:before?.aminoAcid||null,afterAminoAcid:after?.aminoAcid||null,type:before?.aminoAcid===after?.aminoAcid?'synonymous':after?.aminoAcid==='*'?'stop-gained':before?.aminoAcid==='*'?'stop-lost':'amino-acid-changing',baselineResidue:before?.index??null,currentResidue:after?.index??null,alignment});
+  }
+  let beforeStart=0,afterStart=0;
+  for(const anchor of [...anchors,{before:baseline.residues.length,after:current.residues.length}]){
+    const length=Math.max(anchor.before-beforeStart,anchor.after-afterStart);
+    for(let i=0;i<length;i++)compare(i<anchor.before-beforeStart?baseline.residues[beforeStart+i]:undefined,i<anchor.after-afterStart?current.residues[afterStart+i]:undefined,'source-anchored-block-order');
+    if(anchor.before<baseline.residues.length)compare(baseline.residues[anchor.before],current.residues[anchor.after],'retained-source-triplet');
+    beforeStart=anchor.before+1;afterStart=anchor.after+1;
+  }
+  return changes;
+}
 export function localConsequences(state,transcript) {
   const current=transcriptContext(state,transcript),baseline=transcriptContext({...state,sequence:state.reference,sequenceRevision:null},transcript);
   if(current.status!=='ready'||baseline.status!=='ready')return {status:'unresolved',reason:current.reason||baseline.reason||'Ambiguous CDS prevents definitive consequences.',current,baseline};
-  const changes=[];const length=Math.max(current.residues.length,baseline.residues.length);
-  for(let i=0;i<length;i++) {
-    const before=baseline.residues[i],after=current.residues[i];
-    if(before?.codon!==after?.codon)changes.push({residue:i+1,before:before?.codon||null,after:after?.codon||null,beforeAminoAcid:before?.aminoAcid||null,afterAminoAcid:after?.aminoAcid||null,type:before?.aminoAcid===after?.aminoAcid?'synonymous':after?.aminoAcid==='*'?'stop-gained':before?.aminoAcid==='*'?'stop-lost':'amino-acid-changing'});
-  }
+  const changes=alignedCodonChanges(current,baseline);
+  if(changes===null)return {status:'unresolved',reason:'Codon comparison requires unique, ordered retained source identities; alignment is unavailable.',current,baseline,frameChanged:(current.cds.length-baseline.cds.length)%3!==0,frameDisruptions:codingFrameDisruptions(current,baseline)};
   let annotatedStop=null;
   if(transcript.format==='gtf'&&transcript.stopCodonSegments?.length) {
     const stopModel={...transcript,translationRole:'stop-codon',cdsSegments:transcript.stopCodonSegments,cdsStart:Math.min(...transcript.stopCodonSegments.map(segment=>segment.start)),cdsEnd:Math.max(...transcript.stopCodonSegments.map(segment=>segment.end))};
@@ -90,5 +131,5 @@ export function localConsequences(state,transcript) {
   const mapped=new Set(revision.segments.flatMap(segment=>segment.referenceStart==null?[]:Array.from({length:segment.length},(_,i)=>segment.referenceStart+i)));
   const insertedNear=revision.segments.flatMap((segment,index)=>segment.referenceStart==null?[revision.segments[index-1]?.referenceStart==null?null:revision.segments[index-1].referenceStart+revision.segments[index-1].length,revision.segments[index+1]?.referenceStart].filter(source=>source!=null):[]);
   const spliceOverlap=spliceBoundaries.filter(boundary=>insertedNear.some(source=>Math.abs(source-boundary)<=2)||[-2,-1,0,1].some(delta=>{const source=boundary+delta;return source>=state.start&&source<state.start+state.reference.length&&(changedSources.has(source)||!mapped.has(source));}));
-  return {status:'ready',changes,annotatedStop,frameChanged:(current.cds.length-baseline.cds.length)%3!==0,frameDisruptions:codingFrameDisruptions(current,baseline),spliceOverlap,spliceAssessment:transcript.exonCompleteness==='coding-segments-only'?'unresolved: exon boundaries unavailable':'annotated-boundary-overlap-only',interpretation:'Annotation-based complete constructed draft, not phenotype or experimental validation. Splice overlap does not predict a spliced product.',current,baseline};
+  return {status:'ready',changes,annotatedStop,frameChanged:(current.cds.length-baseline.cds.length)%3!==0,frameDisruptions:codingFrameDisruptions(current,baseline),spliceOverlap,spliceAssessment:transcript.exonCompleteness==='coding-segments-only'?'unresolved: exon boundaries unavailable':'annotated-boundary-overlap-only',interpretation:'Annotation-based complete constructed draft, not phenotype or experimental validation. Retained source triplets anchor codons; between anchors, differences are in codon order, not inferred protein homology. Splice overlap does not predict a spliced product.',current,baseline};
 }

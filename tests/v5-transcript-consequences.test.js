@@ -41,3 +41,31 @@ test('compensating indels retain source-phase disruption even when final frame i
   assert.equal(result.status,'ready');assert.equal(result.frameChanged,false);assert.ok(result.frameDisruptions.intervals.length>0);
  }
 });
+for(const strand of ['+','-'])test(`${strand} actual exon junction excludes junction insertions and retains deleted coding-base consequences`,()=>{
+ const sequence='ATGAAANNNCCCTAA',state={genome:'custom',chrom:'SIMULATED',start:100,sequence,reference:sequence},transcript={...model(strand,100,115),exons:[{start:100,end:106},{start:109,end:115}]};
+ for(const position of [6,9]){
+  const context=transcriptContext(edit(state,position,position,'G'),transcript);
+  assert.equal(context.cds,strand==='+'?'ATGAAACCCTAA':rc('ATGAAACCCTAA'));
+  assert.equal(localConsequences(edit(state,position,position,'G'),transcript).changes.length,0);
+ }
+ const context=transcriptContext(edit(state,5,7,''),transcript);
+ assert.equal(context.cds,strand==='+'?'ATGAACCCTAA':rc('ATGAACCCTAA'));
+ assert.equal(localConsequences(edit(state,5,7,''),transcript).frameChanged,true);
+});
+for(const strand of ['+','-'])for(const [position,base,type] of [[3,'T','stop-gained'],[9,'C','stop-lost']])test(`${strand} genuine source-codon ${type} remains definitive`,()=>{
+ const state=full(strand),offset=strand==='+'?position:state.sequence.length-position-1,replacement=strand==='+'?base:IUPAC_COMPLEMENT[base];
+ const result=localConsequences(edit(state,offset,offset+1,replacement),model(strand));
+ assert.equal(result.status,'ready');assert.deepEqual(result.changes.map(change=>change.type),[type]);
+ assert.equal(result.changes[0].alignment,'retained-source-triplet');
+});
+test('missing, duplicate and nonmonotone source authority cannot publish resolved codon comparisons',()=>{
+ const state=full('+');
+ const allInserted=edit(state,0,12,'ATGAAACCCTAAG');
+ assert.equal(localConsequences(allInserted,model('+')).status,'unresolved');
+ for(const starts of [[100,100],[106,100]]){
+  const draft={...state,sequenceRevision:{id:'SIMULATED-invalid',segments:starts.map((referenceStart,i)=>({id:`part-${i}`,offset:0,length:6,referenceStart}))}};
+  const result=localConsequences(draft,model('+'));
+  assert.equal(result.status,'unresolved');assert.match(result.reason,/identit|alignment/i);
+  assert.ok(result.frameDisruptions,'phase facts remain available even when comparison is unresolved');
+ }
+});
