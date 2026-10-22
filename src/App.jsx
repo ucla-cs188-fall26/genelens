@@ -34,6 +34,8 @@ import {createWorkspaceMenuCommandHandlers,bindWorkspaceMenuCommands} from '../s
 import {tools} from '../shared/examples.js';
 import {researchProjects} from '../shared/research-examples.js';
 import {historicalPanelScope} from '../shared/historical-tool-snapshot.js';
+import {workspaceSettingsDestinations} from '../shared/workspace-settings-destinations.js';
+import {SettingsDestinationProvider} from './settings-destination-context.js';
 import {genomeControlOwnsInput} from '../shared/genome-input-ownership.js';
 import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
 import {createWorkspaceAuthTransitions} from './workspace-auth-transitions.js';
@@ -750,8 +752,22 @@ export default function App() {
   const commandGeneration=loadGeneration.current,commandActor=user?.id,commandWorkspace=work?.id;
   const isCommandOwnerCurrent=()=>authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===commandActor&&workRef.current?.id===commandWorkspace&&loadGeneration.current===commandGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex;
   const commandSession=authIdentity.current;
-  useLayoutEffect(()=>()=>{scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;scientificTaskPanelLatest.current=null;},[scientificTaskOwner]);
-  function retireScientificDestination(clearPanel=false){scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;setScientificDestinationRequest(null);if(clearPanel){scientificTaskPanelLatest.current=null;setScientificTaskPanel(null);}}
+  const settingsDestinationLatest=useRef(null),[settingsDestinationRequest,setSettingsDestinationRequest]=useState(null);
+  useLayoutEffect(()=>{
+    const request=settingsDestinationLatest.current;
+    if(request&&!(request.panel==='automatic'?automationOpen:request.panel==='collection'?menuOpen:modal==='layout-arrangement'))retireSettingsDestination();
+  },[automationOpen,menuOpen,modal]);
+  useLayoutEffect(()=>()=>{scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;scientificTaskPanelLatest.current=null;settingsDestinationLatest.current=null;},[scientificTaskOwner]);
+  function retireSettingsDestination(){settingsDestinationLatest.current=null;setSettingsDestinationRequest(null);}
+  function retireScientificDestination(clearPanel=false){scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;setScientificDestinationRequest(null);retireSettingsDestination();if(clearPanel){scientificTaskPanelLatest.current=null;setScientificTaskPanel(null);}}
+  function openSettingsDestination(id,panel){
+    if(!isCommandOwnerCurrent())return;
+    const request={id,panel,token:{},isCurrent:()=>settingsDestinationLatest.current===request&&authIdentity.current===commandSession&&isCommandOwnerCurrent()};
+    settingsDestinationLatest.current=request;setSettingsDestinationRequest(request);setContextMenu(null);
+    if(panel==='automatic')setAutomationOpen(true);
+    else if(panel==='collection')setMenuOpen(true);
+    else if(panel==='layout-arrangement')setModal('layout-arrangement');
+  }
   function showScientificTaskPanel(panel){
     if(!isCommandOwnerCurrent())return;
     const presentation={panel,owner:scientificTaskOwner,isCurrent:()=>scientificTaskPanelLatest.current===presentation&&authIdentity.current===commandSession&&isCommandOwnerCurrent()};
@@ -767,6 +783,7 @@ export default function App() {
     showScientificTaskPanel(panel);setPanel(panel);setMenuOpen(false);setContextMenu(null);
   }
   const commandHandlers=createWorkspaceMenuCommandHandlers(menuCallbacks);
+  for(const {id,panel}of workspaceSettingsDestinations)commandHandlers[id]=()=>openSettingsDestination(id,panel);
   for(const id of ['models.pretrained','models.train','models.generate'])commandHandlers[id]=()=>openScientificDestination(id,'training');
   for(const id of ['protein.existing','protein.similarity','protein.predict'])commandHandlers[id]=()=>openScientificDestination(id,'alphafold');
   for(const [id]of tools)commandHandlers[`design.${id}`]=()=>{setCommandDesignKind(id);activatePanel('analysis');};
@@ -894,23 +911,23 @@ export default function App() {
       <div className="highlight-status-host" data-highlight-tool-active={interactionMode==='highlight'} ref={highlightStatusPortal}/>
       <div className="app-body">
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
-        <section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
+        <SettingsDestinationProvider request={settingsDestinationRequest} owner={scientificTaskOwner} panel="automatic" open={automationOpen}><section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
           <WindowResize label="automatic context" anchoredRight resetKey={layout}/>
-          <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>setAutomationOpen(false)}>×</button></header>
+          <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>{retireSettingsDestination();setAutomationOpen(false);}}>×</button></header>
           <AutomaticAnalysis layout={layout} enabled={historyIndex===null} presentationVisible={automationOpen} state={historyIndex===null?work.state:state} selected={selected} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
             onResults={automaticPublisher.publish} onSelect={automaticResultCommands.onSelect}
             onAnnotate={historyIndex===null&&!readOnlyProject?hit=>submitPreparedAnnotation('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}):undefined}/>
-        </section>
-        <WorkspaceCollectionSidebar open={menuOpen} layout={layout} workspaceId={work.id} workspaceName={work.state.name} workspaces={workspaces}
+        </section></SettingsDestinationProvider>
+        <SettingsDestinationProvider request={settingsDestinationRequest} owner={scientificTaskOwner} panel="collection" open={menuOpen}><WorkspaceCollectionSidebar open={menuOpen} layout={layout} workspaceId={work.id} workspaceName={work.state.name} workspaces={workspaces}
           onRefreshList={refreshList} onWorkspaceChange={changeWorkspace}
           online={online} actionStatus={actionStatus} statusIdentity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirty={viewDirty} syncPaused={syncPause.paused}
-          onClose={()=>setMenuOpen(false)} assembly={state.genome} organisms={organisms} onOrganismChange={organismChange}
+          onClose={()=>{retireSettingsDestination();setMenuOpen(false);}} assembly={state.genome} organisms={organisms} onOrganismChange={organismChange}
           referenceSequences={chromosomeAssembly===state.genome?chromosomes:[]} referenceDisabled={historyIndex!==null || state.genome==='custom'}
           onReferenceOpen={openReferenceChromosome}
           overlays={state.overlays} tracks={state.tracks} onBrowseTracks={browseTracks} onToggleOverlay={(key,enabled)=>action("overlay",{key,enabled:!enabled}).catch(()=>{})}
           evidenceKey={`${work.id}:${historyIndex??'live'}`} evidenceReadOnly={viewerProject||historyIndex!==null} evidenceTracks={trackData.tracks||[]} onEvidenceRetry={evidence.retry} onEvidenceCancel={evidence.cancel}
           onScale={historyIndex===null&&!viewerProject?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}):undefined} onSharedScale={historyIndex===null&&!viewerProject?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}
-          onNew={()=>setModal("new")} onExport={exportWorkspaceArchive}/>
+          onNew={()=>setModal("new")} onExport={exportWorkspaceArchive}/></SettingsDestinationProvider>
         <main className="main">
           <WorkspaceHeaderNotices organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>{setNewName(state.name);setModal("rename");}}
             replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}
@@ -1284,7 +1301,7 @@ export default function App() {
       {modal === "import" && <WorkspaceImportDialog state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} pending={documentCreationPending} onInputIntent={documentInputIntent} onImport={importData} onError={fail} onClose={()=>setModal(null)}/>}
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
       {modal === "annotations" && <AnnotationManagerDialog readContext={readMotifAnnotationContext} onClose={() => setModal(null)} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={inspectionDocument} range={range} chromosomes={annotationManagerChromosomes} referenceState={state} referenceChromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} selectionAvailable={annotationManagerSelectionAvailable} browsingReference={!!state.browsingReference} canEditNote={annotationManagerCommands.canEditNote} onReturnWorking={annotationManagerCommands.onReturnWorking} onAction={annotationManagerCommands.onAction} onEditNote={annotationManagerCommands.onEditNote} onError={error => fail(error.message || error)} onFocus={annotationManagerCommands.onFocus}/>}
-      {modal === 'layout-arrangement' && <LayoutArrangementDialog layout={layout} presentation={presentation} onChange={setPresentation} onClose={()=>setModal(null)}/>}
+      {modal === 'layout-arrangement' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={scientificTaskOwner} panel="layout-arrangement" open={true}><LayoutArrangementDialog layout={layout} presentation={presentation} onChange={setPresentation} onClose={()=>{retireSettingsDestination();setModal(null);}}/></SettingsDestinationProvider>}
       {modal === "features" && <FeatureListDialog data={{...trackData,overlays:state.overlays}} view={shownView} onSelect={(feature,options) => { if(evidenceRecordCommands.select(feature,options)!==false)setModal(null); }} onClose={()=>setModal(null)}/>}
       {modal === "conflicts" && <RecoveryConflictDialog store={actionStatus} identity={statusIdentity.current} readLocalEntries={()=>recoveryJournal.list({workspaceId:work.id,userId:user.id})}
         events={work.events} syncPaused={syncPause.paused} recoveryRetryStatus={recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus:null}

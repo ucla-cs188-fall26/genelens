@@ -4,12 +4,15 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
+import {createMountedJsxTreeCapture} from './helpers/mounted-jsx-tree-capture.js';
 const require=createRequire(import.meta.url);
+const capture=createMountedJsxTreeCapture();
 async function load(name,replacements){
  let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');
  source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`);
  for(const [before,after] of replacements)source=source.replace(before,after);
- const {code}=await transform(source,{loader:'jsx',format:'esm'});
+ if(name==='WorkspaceCollectionSidebar')source=source.replace("from './settings-destination-context.js'",`from ${JSON.stringify(new URL('../src/settings-destination-context.js',import.meta.url).href)}`)+'\nconst native=(...args)=>globalThis.__sidebarBoundaryCapture.create(...args);';
+ const {code}=await transform(source,{loader:'jsx',format:'esm',...(name==='WorkspaceCollectionSidebar'?{jsxFactory:'native'}:{})});
  return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 }
 const Sidebar=await load('WorkspaceCollectionSidebar',[
@@ -21,12 +24,13 @@ const Sidebar=await load('WorkspaceCollectionSidebar',[
  ["import {TRACK_COLORS} from './SequenceTracks.jsx';",'const TRACK_COLORS={gene:"#123456",custom:"#abcdef"};'],
 ]);
 const Header=await load('WorkspaceHeaderNotices',[["import {ChevronRight,Settings2,X,Check} from 'lucide-react';",'const ChevronRight="i-right",Settings2="i-settings",X="i-x",Check="i-check";']]);
+async function sidebarTree(props){const prior=globalThis.__sidebarBoundaryCapture;globalThis.__sidebarBoundaryCapture=capture;try{return await capture.render(Sidebar,props);}finally{if(prior===undefined)delete globalThis.__sidebarBoundaryCapture;else globalThis.__sidebarBoundaryCapture=prior;}}
 function all(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(all)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
 function sidebarProps(){return {open:true,layout:'immersive',workspaceId:'w',workspaceName:'Current',workspaces:[],online:false,actionStatus:{},statusIdentity:{workspaceId:'w',userId:'u'},viewDirty:{current:true},syncPaused:true,assembly:'hg38',organisms:[{id:'hg38',name:'Human',scientific:'Homo sapiens',assembly:'hg38'}],referenceSequences:[{name:'chr11',size:100}],referenceDisabled:false,overlays:{genes:true,unknown:false},tracks:[{id:'genes',label:'Genes',kind:'gene'}],evidenceKey:'w:live',evidenceReadOnly:false,evidenceTracks:[{id:'genes'}]};}
 
-test('production full sidebar preserves host DOM, canonical status and scope-dependent child keys',()=>{
- const props=sidebarProps(),tree=Sidebar(props),nodes=all(tree);
+test('production full sidebar preserves host DOM, canonical status and scope-dependent child keys',async()=>{
+ const props=sidebarProps(),tree=await sidebarTree(props),nodes=all(tree);
  assert.equal(tree.type,'aside');assert.equal(tree.props.className,'sidebar open');
  const resize=nodes.find(n=>n.type==='test-resize');assert.deepEqual(resize.props,{label:'scene collection',resetKey:'immersive'});
  const status=nodes.find(n=>n.type==='test-status');
@@ -35,13 +39,13 @@ test('production full sidebar preserves host DOM, canonical status and scope-dep
  const evidence=nodes.find(n=>n.type==='test-evidence');assert.equal(evidence.key,'w:live');assert.equal(evidence.props.tracks,props.evidenceTracks);assert.equal(evidence.props.readOnly,false);
  const workspace=nodes.find(n=>n.props?.['aria-label']==='Select workspace');assert.equal(workspace.props.value,'w');assert.equal(text(workspace),'Current');
  assert.ok(text(tree).includes('Homo sapiens'));assert.ok(text(tree).includes('Reference data provider: UCSC Genome Browser'));
- const closed=Sidebar({...props,open:false});assert.equal(closed.props.className,'sidebar ');assert.ok(all(closed).some(n=>n.type==='test-reference'),'closed sidebar remains mounted');
+ const closed=await sidebarTree({...props,open:false});assert.equal(closed.props.className,'sidebar ');assert.ok(all(closed).some(n=>n.type==='test-reference'),'closed sidebar remains mounted');
 });
 
 test('production sidebar passes scope/refetch/evidence callbacks and overlay intent without swallowing scale errors',async()=>{
  const props=sidebarProps(),calls=[],change=e=>calls.push(['workspace',e.target.value]),refresh=()=>{},open=()=>{},retry=()=>{},cancel=()=>{},scale=()=>Promise.reject(new Error('scale rejected')),shared=()=>{},close=()=>{},create=()=>{},exportWork=()=>{};
  Object.assign(props,{onWorkspaceChange:change,onRefreshList:refresh,onReferenceOpen:open,onEvidenceRetry:retry,onEvidenceCancel:cancel,onScale:scale,onSharedScale:shared,onClose:close,onNew:create,onExport:exportWork,onOrganismChange:value=>calls.push(['assembly',value]),onToggleOverlay:(key,enabled)=>calls.push(['overlay',key,enabled])});
- const nodes=all(Sidebar(props)),workspace=nodes.find(n=>n.props?.['aria-label']==='Select workspace');
+ const nodes=all(await sidebarTree(props)),workspace=nodes.find(n=>n.props?.['aria-label']==='Select workspace');
  assert.equal(workspace.props.onFocus,refresh);assert.equal(workspace.props.onChange,change);workspace.props.onChange({target:{value:'other'}});
  nodes.find(n=>n.props?.['aria-label']==='Select organism').props.onChange({target:{value:'hg19'}});
  const toggles=nodes.filter(n=>n.props?.className==='layer-toggle');assert.deepEqual(toggles.map(n=>n.key),['genes','unknown']);toggles[0].props.onClick();
@@ -50,7 +54,7 @@ test('production sidebar passes scope/refetch/evidence callbacks and overlay int
  const evidence=nodes.find(n=>n.type==='test-evidence');assert.equal(evidence.props.onRetry,retry);assert.equal(evidence.props.onCancel,cancel);assert.equal(evidence.props.onSharedScale,shared);assert.equal(evidence.props.onScale,scale);await assert.rejects(evidence.props.onScale(),/scale rejected/);
  assert.equal(nodes.find(n=>n.props?.['aria-label']==='Close workspace controls').props.onClick,close);
  assert.equal(nodes.find(n=>n.type==='button'&&text(n).includes('Create DNA')).props.onClick,create);assert.equal(nodes.find(n=>n.type==='button'&&text(n).includes('Export workspace')).props.onClick,exportWork);
- const custom=all(Sidebar({...props,assembly:'custom',referenceDisabled:true,evidenceReadOnly:true,onScale:undefined,onSharedScale:undefined}));
+ const custom=all(await sidebarTree({...props,assembly:'custom',referenceDisabled:true,evidenceReadOnly:true,onScale:undefined,onSharedScale:undefined}));
  assert.equal(custom.find(n=>n.type==='test-reference').key,'custom');assert.equal(custom.find(n=>n.type==='test-reference').props.disabled,true);assert.equal(custom.find(n=>n.type==='test-evidence').props.readOnly,true);assert.equal(custom.find(n=>n.type==='test-evidence').props.onScale,undefined);
 });
 

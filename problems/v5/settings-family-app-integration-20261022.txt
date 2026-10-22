@@ -1,0 +1,37 @@
+V5 settings family App integration, 2026-10-22
+
+Root reviewed full source/field tests/inventory and integrated author0b52f76
+as3f038ab. Seven family destinations route to original AutomaticAnalysis,
+WorkspaceCollectionSidebar or LayoutArrangementDialog controls. Providers wrap
+the real surface with real visible/open state and opaque actor/work/history/
+session owner. Commands retain input values and do not enable/run science.
+No document state, action, consent or result mutation on settings arrival.
+
+Root review of two approved AutomaticAnalysis source pins retained original
+control/oracle assertions. Actual Sidebar boundary test now mounts its real
+new hook instead of calling the hook component as a plain function. A reusable
+native-only JSX capture helper preserves original keys/props for assertions
+while running all real hook/function children. No production hook stub.
+
+UI review caught layout close -> legacy reopen request revival: explicit target
+closes now retire settings intent synchronously; visibility commit retirement
+also catches Escape/general modal, sidebar and automatic close paths. New
+commands, generic panel intent and owner retirement revoke old requests.
+Independent parallel reviewer examined correction, no scoped blocker. A prior
+provider-cleanup concern was withdrawn: concise effect returns begin cleanup.
+
+Root four-file actual field/provider/App route checks:31PASS0FAIL480.4909ms,
+including close/reopen and non-command visibility retirement. Root actual
+Sidebar/App/utility boundary checks:20PASS0FAIL364.0705ms. Earlier family
+integration run30PASS before additional lifecycle negative controls is retained
+in tool output; neither is full native focus or full-unit acceptance.
+
+Production build: node node_modules/vite/bin/vite.js build --outDir
+D:/BioLens-Verification-Archive/builds/v5-settings-family-integration-20261022
+TERMINAL0,2544modules,10.34seconds; fresh D output, no old directory emptied.
+
+All exact per-control settings-search inventory/focus routes remain required;
+seven group entries are not full IMM09/MENU13 parity. See justified v5.2
+follow-through clarification. Navigation/appearance, minimal shell, broader
+native/browser/AT and science/performance acceptance remain open. Last complete
+suite before this integration had2958PASS1classifier timeout, not full green.

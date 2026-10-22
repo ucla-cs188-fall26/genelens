@@ -6,6 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {useWorkspaceCommands} from '../src/use-workspace-commands.js';
 import {createWorkspaceMenuCommandHandlers,bindWorkspaceMenuCommands} from '../shared/workspace-menu-commands.js';
+import {workspaceSettingsDestinations} from '../shared/workspace-settings-destinations.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),{parse}=createRequire(import.meta.url)('@babel/parser'),nodes=[];
 function visit(node){if(!node||typeof node!=='object')return;if(node.type)nodes.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')visit(value);}
 visit(parse(source,{sourceType:'module',plugins:['jsx']}));
@@ -13,11 +14,13 @@ const declaration=name=>{const matches=nodes.filter(node=>node.type==='VariableD
 const start=declaration('commandGeneration').start,end=declaration('boundMenuCommands').end;assert.ok(start>0&&end>start);
 const body=['scientificDestinationEpoch','scientificTaskOwner','shownPanel','toolOpen'].map(name=>{const node=declaration(name);return source.slice(node.start,node.end);}).join('\n')+'\n'+source.slice(start,end),ids=['models.pretrained','models.train','models.generate','protein.existing','protein.similarity','protein.predict'];
 const drawer=nodes.find(node=>node.type==='JSXOpeningElement'&&node.name.name==='ScientificToolDrawer'),closeNode=drawer.attributes.find(item=>item.name?.name==='onClose').value.expression,closeSource=source.slice(closeNode.start,closeNode.end);
+const settingsDialog=nodes.find(node=>node.type==='JSXOpeningElement'&&node.name.name==='LayoutArrangementDialog'),settingsCloseNode=settingsDialog.attributes.find(item=>item.name?.name==='onClose').value.expression,settingsCloseSource=source.slice(settingsCloseNode.start,settingsCloseNode.end);
 async function mounted(run,{historical=false,savedPanel='explore'}={}){
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let current;
  const calls=[],environment={useRef,useState,useLayoutEffect,useWorkspaceCommands,createWorkspaceMenuCommandHandlers,bindWorkspaceMenuCommands,menuCallbacks:{},tools:[],researchProjects:[],user:{id:'actor-A'},work:{id:'workspace-A',owner:'actor-A'},workRef:{current:{id:'workspace-A'}},statusIdentity:{current:{userId:'actor-A'}},loadGeneration:{current:4},committedDraftAcceptance:{current:{historyIndex:historical?3:null}},historyIndex:historical?3:null,authIdentity:{current:{phase:'verified'}},authPhase:'verified',readOnlyProject:historical,navigationPreview:null,busy:false,modal:'commands',setModal:value=>calls.push(['modal',value]),setPanel:value=>calls.push(['panel',value]),setMenuOpen:value=>calls.push(['menu',value]),setContextMenu:value=>calls.push(['context',value]),setNotice:value=>calls.push(['notice',value]),setDockOpen:value=>calls.push(['dock',value]),setAuthMode:value=>calls.push(['auth',value]),setCommandDesignKind:()=>{throw Error('unrelated scientific form change');},setCommandResearchKind:()=>{throw Error('unrelated scientific form change');},activatePanel:()=>{throw Error('generic panel activation would leave historical replay');},share:()=>{throw Error('no sharing from task focus');},capture:value=>{current=value;}};
- Object.assign(environment,{useMemo,panel:'explore',state:{view:{panel:savedPanel}},layout:'studio',dockOpen:false,propertiesOpen:false,menuOpen:false,activeStrand:'+',shownView:{theme:'dark',reducedMotion:false},automationOpen:false,action:async(...args)=>calls.push(['action',...args])});
- const Component=Function('environment',`return function View(){with(environment){${body};useLayoutEffect(()=>capture({commands:workspaceCommands,request:scientificDestinationRequest,retire:retireScientificDestination,shownPanel,toolOpen,close:${closeSource}}));return null;}};`)(environment);
+ Object.assign(environment,{useMemo,workspaceSettingsDestinations,setAutomationOpen:value=>calls.push(['automatic',value]),panel:'explore',state:{view:{panel:savedPanel}},layout:'studio',dockOpen:false,propertiesOpen:false,menuOpen:false,activeStrand:'+',shownView:{theme:'dark',reducedMotion:false},automationOpen:false,action:async(...args)=>calls.push(['action',...args])});
+ for(const [setter,key,label]of [['setModal','modal','modal'],['setMenuOpen','menuOpen','menu'],['setAutomationOpen','automationOpen','automatic']])environment[setter]=value=>{environment[key]=value;calls.push([label,value]);};
+ const Component=Function('environment',`return function View(){with(environment){${body};useLayoutEffect(()=>capture({commands:workspaceCommands,request:scientificDestinationRequest,settingsRequest:settingsDestinationRequest,retire:retireScientificDestination,shownPanel,toolOpen,close:${closeSource},closeSettings:${settingsCloseSource}}));return null;}};`)(environment);
  const canvas={width:20,height:20},root=createRoot(canvas),render=async()=>act(async()=>root.render(React.createElement(Component)));
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();await run({get current(){return current;},environment,calls,render,unmount:async()=>act(async()=>root.unmount())});}
  finally{await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
@@ -53,3 +56,33 @@ test('actual close hides historical saved tool panel without changing replay or 
  assert.equal(f.environment.historyIndex,3);assert.equal(f.environment.state.view.panel,'training');
  f.environment.authIdentity.current={phase:'verified'};await f.render();assert.equal(f.current.shownPanel,'training','retired local override must not affect the next owner');
 },{historical:true,savedPanel:'training'}));
+
+test('actual settings handlers open their existing surfaces without changing history or running science',()=>mounted(async f=>{
+ let old;
+ for(const {id,panel}of workspaceSettingsDestinations){
+  f.calls.length=0;await act(async()=>{assert.equal(f.current.commands.invoke(id).executed,true);});
+  const request=f.current.settingsRequest;assert.equal(request.id,id);assert.equal(request.isCurrent(),true);if(old)assert.equal(old.isCurrent(),false);old=request;
+  const destination=panel==='automatic'?['automatic',true]:panel==='collection'?['menu',true]:['modal','layout-arrangement'];
+  assert.ok(f.calls.some(call=>JSON.stringify(call)===JSON.stringify(destination)));assert.equal(f.calls.some(call=>['action','panel'].includes(call[0])),false);assert.equal(f.environment.historyIndex,3);
+ }
+ await act(async()=>f.current.commands.invoke('view.dock'));assert.equal(old.isCurrent(),false);assert.equal(f.current.settingsRequest,null);
+},{historical:true}));
+
+test('settings providers wrap actual surfaces with their real visibility and shared owner',()=>{
+ const providers=nodes.filter(node=>node.type==='JSXElement'&&node.openingElement.name.name==='SettingsDestinationProvider');assert.equal(providers.length,3);
+ for(const [panel,child,open]of [['automatic','section','automationOpen'],['collection','WorkspaceCollectionSidebar','menuOpen'],['layout-arrangement','LayoutArrangementDialog',true]]){
+  const provider=providers.find(node=>node.openingElement.attributes.some(item=>item.name?.name==='panel'&&item.value.value===panel));assert.ok(provider,panel);
+  const attr=name=>provider.openingElement.attributes.find(item=>item.name?.name===name).value.expression;
+  assert.equal(attr('owner').name,'scientificTaskOwner');assert.equal(attr('request').name,'settingsDestinationRequest');assert.equal(open===true?attr('open').value:attr('open').name,open);
+  assert.ok(provider.children.some(node=>node.type==='JSXElement'&&node.openingElement.name.name===child));
+ }
+});
+
+test('settings close and visibility retirement prevent an old request reviving on a legacy reopen',()=>mounted(async f=>{
+ await act(async()=>f.current.commands.invoke('settings.layout'));const request=f.current.settingsRequest;assert.equal(request.isCurrent(),true);
+ await act(async()=>f.current.closeSettings());assert.equal(request.isCurrent(),false);assert.equal(f.current.settingsRequest,null);
+ f.environment.modal='layout-arrangement';await f.render();assert.equal(f.current.settingsRequest,null);assert.equal(request.isCurrent(),false);
+ await act(async()=>f.current.commands.invoke('settings.layout'));const escaped=f.current.settingsRequest;f.environment.modal=null;await f.render();assert.equal(escaped.isCurrent(),false);assert.equal(f.current.settingsRequest,null,'Escape/general modal close must also retire');
+ await act(async()=>f.current.commands.invoke('settings.orfs'));const automatic=f.current.settingsRequest;f.environment.automationOpen=false;await f.render();assert.equal(automatic.isCurrent(),false);
+ await act(async()=>f.current.commands.invoke('settings.layers'));const collection=f.current.settingsRequest;f.environment.menuOpen=false;await f.render();assert.equal(collection.isCurrent(),false);
+}));
