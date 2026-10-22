@@ -17,9 +17,14 @@ export function createScientificDestinationFocus({destinationPanel=scientificDes
   if(document?.addEventListener)for(const type of ['pointerdown','keydown','focusin']){record.listeners.push([type,interrupt]);document.addEventListener(type,interrupt,true);}
   return()=>retire(record);
  }
- function focus(scope,id,field,heading){
+ function pending(scope,id){
   const record=active;if(!record||record.scope!==scope||record.request.id!==id)return false;
   if(!current(record)){consumedTokens.add(record.request.token);retire(record);return false;}
+  return true;
+ }
+ function focus(scope,id,field,heading,{ready=true}={}){
+  if(!pending(scope,id)||ready!==true)return false;
+  const record=active;
   const target=!field||field.disabled===true?heading:field;
   consumedTokens.add(record.request.token);
   if(!target||target.isConnected===false||typeof target.focus!=='function'){retire(record);return false;}
@@ -27,5 +32,5 @@ export function createScientificDestinationFocus({destinationPanel=scientificDes
   // must not revive or redirect the same request to another task.
   retire(record);try{target.focus();return true;}catch{return false;}
  }
- return {begin,focus};
+ return {begin,focus,pending};
 }

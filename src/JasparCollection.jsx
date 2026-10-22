@@ -2,6 +2,7 @@ import React,{useEffect,useState,useMemo,useRef,useLayoutEffect,useCallback} fro
 import {JASPAR_LIBRARY,loadJasparVertebrates} from '../shared/jaspar-library.js';
 import {JASPAR_PRESET} from '../shared/jaspar-core-preset.js';
 import {useResultPresentation,useAutomaticDetail} from './automatic-result-presentation-context.js';
+import {SettingsControl,SettingsUnavailableTargets,useSettingsDisclosure} from './settings-destination-context.js';
 
 export function useJasparCollectionController({enabled=true,scope=''}){
   const [snapshot,setSnapshot]=useState(null),[epoch,setEpoch]=useState(0),owner=useMemo(()=>({}),[enabled,scope]),committed=useRef(null),flight=useRef(null);
@@ -26,6 +27,8 @@ function JasparCollection({value,onChange,sequenceLength,controller,presentation
   const localController=useJasparCollectionController({enabled:!providedController});
   const [localQuery,setLocalQuery]=useState(''),[localPage,setLocalPage]=useState(0),localDetail=useAutomaticDetail('jaspar:collection');
   controller=providedController||localController;presentation=presentation||owned;
+  const detail=presentation?presentation.detail('jaspar:collection',false):localDetail;
+  useSettingsDisclosure({ids:['query','preset','clear','previous','next','retry'].map(id=>'settings.jaspar.'+id),open:detail.open,onOpen:()=>detail.setOpen(true)});
   const {library,error}=controller;
   const query=presentation?presentation.value('jaspar:query',''):localQuery,page=presentation?presentation.value('jaspar:page',0):localPage;
   const setQuery=value=>presentation?presentation.set('jaspar:query',value.slice(0,512),''):setLocalQuery(value.slice(0,512));
@@ -33,15 +36,15 @@ function JasparCollection({value,onChange,sequenceLength,controller,presentation
   const selected=value||JASPAR_PRESET.map(motif=>motif.id),filtered=(library?.motifs||[]).filter(motif=>`${motif.id} ${motif.name}`.toLowerCase().includes(query.toLowerCase()));
   const windows=(library?.motifs||[]).filter(motif=>selected.includes(motif.id)).reduce((sum,motif)=>sum+Math.max(0,sequenceLength-motif.width+1),0);
   function toggle(id){onChange(selected.includes(id)?selected.filter(value=>value!==id):[...selected,id]);}
-  return <details {...(presentation?presentation.detail('jaspar:collection',false):localDetail)}><summary>Choose regulatory profiles · {selected.length}/{JASPAR_LIBRARY.count} selected</summary>
+  return <details {...detail}><summary>Choose regulatory profiles · {selected.length}/{JASPAR_LIBRARY.count} selected</summary>
     <p>Complete pinned JASPAR 2026 CORE vertebrate library. Defaults select five TP53/CTCF/MYC profiles; other models are not evaluated until selected. Up to 100 models / 1,000,000 model windows per local batch. Declared reporting threshold: conservative p ≤ 0.0001 and log2-odds ≥ 0 (unless overridden). This is not an adjusted-p or FDR significance cutoff.</p>
     <a href={JASPAR_LIBRARY.source} target="_blank" rel="noreferrer">Original collection · CC BY 4.0</a>
-    {error&&<p role="alert">{error}</p>}{controller.status==='failed'&&<button type="button" onClick={controller.retry}>Retry JASPAR collection</button>}{!library&&!error&&controller.status!=='disabled'&&<p role="status">Loading and verifying collection checksum…</p>}
-    <label>Find JASPAR profiles <input value={query} onChange={event=>{setQuery(event.target.value);setPage(0);}}/></label>
+    {error&&<p role="alert">{error}</p>}<SettingsUnavailableTargets ids={['settings.jaspar.retry']} available={controller.status==='failed'} ready={detail.open} reason="Retry is available only after collection verification fails; arrival did not start a retry."/>{controller.status==='failed'&&<SettingsControl id="settings.jaspar.retry" ready={detail.open}><button type="button" onClick={controller.retry}>Retry JASPAR collection</button></SettingsControl>}{!library&&!error&&controller.status!=='disabled'&&<p role="status">Loading and verifying collection checksum…</p>}
+    <label>Find JASPAR profiles <SettingsControl id="settings.jaspar.query" ready={detail.open}><input value={query} onChange={event=>{setQuery(event.target.value);setPage(0);}}/></SettingsControl></label>
     <p>{library?<>{filtered.length} matching catalog records · {windows.toLocaleString()} selected model windows {windows>1000000?'— exceeds local batch budget':''}.</>:<>Catalog records and selected model windows unavailable until the pinned collection is verified.</>}</p>
-    <button onClick={()=>onChange(JASPAR_PRESET.map(motif=>motif.id))}>Restore core preset</button><button onClick={()=>onChange([])}>Clear profile selection</button>
+    <SettingsControl id="settings.jaspar.preset" ready={detail.open}><button onClick={()=>onChange(JASPAR_PRESET.map(motif=>motif.id))}>Restore core preset</button></SettingsControl><SettingsControl id="settings.jaspar.clear" ready={detail.open}><button onClick={()=>onChange([])}>Clear profile selection</button></SettingsControl>
     <ul>{filtered.slice(page*40,(page+1)*40).map(motif=><li key={motif.id}><label><input type="checkbox" checked={selected.includes(motif.id)} disabled={!selected.includes(motif.id)&&(selected.length>=100||!motif.supported)} onChange={()=>toggle(motif.id)}/>{motif.id} · {motif.name} · {motif.width} bases{!motif.supported?' · unsupported width':''}</label></li>)}</ul>
-    <button disabled={page===0} onClick={()=>setPage(value=>value-1)}>Previous profiles</button><button disabled={(page+1)*40>=filtered.length} onClick={()=>setPage(value=>value+1)}>Next profiles</button>
+    <SettingsControl id="settings.jaspar.previous" ready={detail.open} unavailableReason="Already on the first profile page."><button disabled={page===0} onClick={()=>setPage(value=>value-1)}>Previous profiles</button></SettingsControl><SettingsControl id="settings.jaspar.next" ready={detail.open} unavailableReason="No further matching profile page is available."><button disabled={(page+1)*40>=filtered.length} onClick={()=>setPage(value=>value+1)}>Next profiles</button></SettingsControl>
     {library&&<small>Verified {library.motifs.length}/{JASPAR_LIBRARY.count} profiles · SHA-256 {library.sha256} · retrieved {library.retrievedAt}. PFM pseudocount: 1 total, uniform prior.</small>}
   </details>;
 }

@@ -36,6 +36,7 @@ import {tools} from '../shared/examples.js';
 import {researchProjects} from '../shared/research-examples.js';
 import {historicalPanelScope} from '../shared/historical-tool-snapshot.js';
 import {workspaceSettingsDestinations} from '../shared/workspace-settings-destinations.js';
+import {createSettingsSourceGuard} from '../shared/settings-source-guard.js';
 import {SettingsDestinationProvider} from './settings-destination-context.js';
 import {genomeControlOwnsInput} from '../shared/genome-input-ownership.js';
 import {useWorkspaceKeyboard} from './use-workspace-keyboard.js';
@@ -753,17 +754,21 @@ export default function App() {
   const commandGeneration=loadGeneration.current,commandActor=user?.id,commandWorkspace=work?.id;
   const isCommandOwnerCurrent=()=>authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===commandActor&&workRef.current?.id===commandWorkspace&&loadGeneration.current===commandGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex;
   const commandSession=authIdentity.current;
+  const settingsSourceOwner=useMemo(()=>({}),[scientificTaskOwner,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),state.browsingReference]);
+  const settingsSourceGuard=useMemo(()=>createSettingsSourceGuard(work),[settingsSourceOwner]);
+  const committedSettingsSourceOwner=useRef(null);
+  useLayoutEffect(()=>{committedSettingsSourceOwner.current=settingsSourceOwner;return()=>{if(committedSettingsSourceOwner.current===settingsSourceOwner)committedSettingsSourceOwner.current=null;};},[settingsSourceOwner]);
   const settingsDestinationLatest=useRef(null),[settingsDestinationRequest,setSettingsDestinationRequest]=useState(null);
   useLayoutEffect(()=>{
     const request=settingsDestinationLatest.current;
-    if(request&&!(request.panel==='automatic'?automationOpen:request.panel==='collection'?menuOpen:modal==='layout-arrangement'))retireSettingsDestination();
-  },[automationOpen,menuOpen,modal]);
+    if(request&&(!request.isCurrent()||!(request.panel==='automatic'?automationOpen:request.panel==='collection'?menuOpen:modal==='layout-arrangement')))retireSettingsDestination();
+  },[automationOpen,menuOpen,modal,settingsSourceOwner,work?.revision]);
   useLayoutEffect(()=>()=>{scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;scientificTaskPanelLatest.current=null;settingsDestinationLatest.current=null;},[scientificTaskOwner]);
   function retireSettingsDestination(){settingsDestinationLatest.current=null;setSettingsDestinationRequest(null);}
   function retireScientificDestination(clearPanel=false){scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;setScientificDestinationRequest(null);retireSettingsDestination();if(clearPanel){scientificTaskPanelLatest.current=null;setScientificTaskPanel(null);}}
   function openSettingsDestination(id,panel){
     if(!isCommandOwnerCurrent())return;
-    const request={id,panel,token:{},isCurrent:()=>settingsDestinationLatest.current===request&&authIdentity.current===commandSession&&isCommandOwnerCurrent()};
+    const request={id,panel,token:{},isCurrent:()=>settingsDestinationLatest.current===request&&committedSettingsSourceOwner.current===settingsSourceOwner&&settingsSourceGuard(workRef.current)&&authIdentity.current===commandSession&&isCommandOwnerCurrent()};
     settingsDestinationLatest.current=request;setSettingsDestinationRequest(request);setContextMenu(null);
     if(panel==='automatic')setAutomationOpen(true);
     else if(panel==='collection')setMenuOpen(true);
@@ -920,14 +925,14 @@ export default function App() {
       <div className="highlight-status-host" data-highlight-tool-active={interactionMode==='highlight'} ref={highlightStatusPortal}/>
       <div className="app-body">
         {following&&<div className="follow-status" role="status">Following {peers.find(peer=>peer.user.id===following)?.user.name||'collaborator'} · local interaction pauses follow <button data-follow-command onClick={()=>setFollowing(null)}>Stop following</button></div>}
-        <SettingsDestinationProvider request={settingsDestinationRequest} owner={scientificTaskOwner} panel="automatic" open={automationOpen}><section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
+        <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="automatic" open={automationOpen}><section className="automation-panel" hidden={!automationOpen} aria-label="Automatic context controls">
           <WindowResize label="automatic context" anchoredRight resetKey={layout}/>
           <header><strong>Automatic context</strong><button aria-label="Close automatic context" onClick={()=>{retireSettingsDestination();setAutomationOpen(false);}}>×</button></header>
           <AutomaticAnalysis layout={layout} enabled={historyIndex===null} presentationVisible={automationOpen} state={historyIndex===null?work.state:state} selected={selected} selectedPrimerPair={data!==automaticData?primerPairSelection:null} selectedPrimerGate={data!==automaticData?data.tracks[0][AUTOMATIC_PRESENTATION_GATE]:null} onSelectPrimerPair={setPrimerPairSelection} tracks={automaticData.tracks||[]} range={range} owner={work.id} reference={sourceData} browsingReference={browsingOutsideProject} draft={localDraft}
             onResults={automaticPublisher.publish} onSelect={automaticResultCommands.onSelect}
             onAnnotate={historyIndex===null&&!readOnlyProject?hit=>submitPreparedAnnotation('annotation',{kind:'highlight',start:hit.start,end:hit.end,label:hit.name||hit.id,color,provenance:hit.provenance,...(hit.domain==='reference'?{anchor:{domain:'reference',kind:'interval',assembly:hit.assembly,contig:hit.contig,start:hit.start,end:hit.end}}:{})}):undefined}/>
         </section></SettingsDestinationProvider>
-        <SettingsDestinationProvider request={settingsDestinationRequest} owner={scientificTaskOwner} panel="collection" open={menuOpen}><WorkspaceCollectionSidebar open={menuOpen} layout={layout} workspaceId={work.id} workspaceName={work.state.name} workspaces={workspaces}
+        <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="collection" open={menuOpen}><WorkspaceCollectionSidebar open={menuOpen} layout={layout} workspaceId={work.id} workspaceName={work.state.name} workspaces={workspaces}
           onRefreshList={refreshList} onWorkspaceChange={changeWorkspace}
           online={online} actionStatus={actionStatus} statusIdentity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirty={viewDirty} syncPaused={syncPause.paused}
           onClose={()=>{retireSettingsDestination();setMenuOpen(false);}} assembly={state.genome} organisms={organisms} onOrganismChange={organismChange}
@@ -1317,7 +1322,7 @@ export default function App() {
       {modal === "import" && <WorkspaceImportDialog state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} pending={documentCreationPending} onInputIntent={documentInputIntent} onImport={importData} onError={fail} onClose={()=>setModal(null)}/>}
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
       {modal === "annotations" && <AnnotationManagerDialog readContext={readMotifAnnotationContext} onClose={() => setModal(null)} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={inspectionDocument} range={range} chromosomes={annotationManagerChromosomes} referenceState={state} referenceChromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} selectionAvailable={annotationManagerSelectionAvailable} browsingReference={!!state.browsingReference} canEditNote={annotationManagerCommands.canEditNote} onReturnWorking={annotationManagerCommands.onReturnWorking} onAction={annotationManagerCommands.onAction} onEditNote={annotationManagerCommands.onEditNote} onError={error => fail(error.message || error)} onFocus={annotationManagerCommands.onFocus}/>}
-      {modal === 'layout-arrangement' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={scientificTaskOwner} panel="layout-arrangement" open={true}><LayoutArrangementDialog layout={layout} presentation={presentation} onChange={setPresentation} onClose={()=>{retireSettingsDestination();setModal(null);}}/></SettingsDestinationProvider>}
+      {modal === 'layout-arrangement' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="layout-arrangement" open={true}><LayoutArrangementDialog layout={layout} presentation={presentation} onChange={setPresentation} onClose={()=>{retireSettingsDestination();setModal(null);}}/></SettingsDestinationProvider>}
       {modal === "features" && <FeatureListDialog data={{...trackData,overlays:state.overlays}} view={shownView} onSelect={(feature,options) => { if(evidenceRecordCommands.select(feature,options)!==false)setModal(null); }} onClose={()=>setModal(null)}/>}
       {modal === "conflicts" && <RecoveryConflictDialog store={actionStatus} identity={statusIdentity.current} readLocalEntries={()=>recoveryJournal.list({workspaceId:work.id,userId:user.id})}
         events={work.events} syncPaused={syncPause.paused} recoveryRetryStatus={recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus:null}

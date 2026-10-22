@@ -1,0 +1,68 @@
+V5 EXACT SETTINGS REVEAL / READINESS — SOURCE CHECKPOINT 2026-10-22
+
+Isolated feature/v5-dynamic-settings-review, production delta atop baseline
+9059cdb47b047399d7c36e3064a72ba3cd6ecec0 (disclosure baseline 6a051887).
+Existing IMM09 / MENU13 / v5.2 DS01–04 authority. No new version is warranted:
+connected does not mean revealed, and a late current control must not consume
+one-shot focus until its actual disclosure is open. Original gates unchanged.
+
+SOURCE
+24 additive fixed targets preserve the 48 original leaf IDs (72 total): profile
+file; global Pause/Run; five layers x Pause/Run/Why; six JASPAR catalog controls.
+No dynamic evidence/profile roster or complete settings parity is claimed.
+Private owner/layout disclosure state opens idempotently under a non-consuming
+current request check. Hidden fields/explanations wait for explicit readiness.
+Nested Why waits for both disclosures. Existing actual native fields, values,
+handlers, page40, profile/model-window budgets and scientific contracts remain.
+Disabled controls use their matching explanation, never automatic enabling.
+Arrival never imports, runs, retries, clears query/profiles or chooses JASPAR.
+The private setOpen helper is non-enumerable on both presentation/local detail
+objects, so ALL existing spread consumers omit it from native DOM props.
+
+App owns a distinct settingsSourceOwner; scientificTaskOwner is unchanged.
+Guard snapshots canonical source scalars/effective declared version and the
+complete captured event-prefix IDs. Current full event history through current
+revision is required. Missing/truncated/sparse/rewritten prefixes fail closed;
+source edit/batch/load/restore ABA cannot revive a pending source intent.
+Harmless view delivery is accepted. Existing actor/auth/workspace/history/load
+admission remains; new/current source and closed surfaces retire settings only.
+No edits to shared actor-store or viewport actorId plumbing in this checkpoint.
+
+RETAINED REDS / ADAPTER QUALIFICATIONS
+Original corrected disclosure baseline: 1 PASS / 5 FAIL / 476.391ms, Node1.
+App source baseline: 12 PASS / 1 FAIL / 302.1802ms, Node1. Exact first failures
+and later-unreached assertions remain in settings-disclosure-arrival-baseline.txt.
+Initial successor 20/1: the outer layer-details selector needed its exact real
+summary because extracted child Why components mount before the parent host.
+No open/focus/no-action assertion removed. A later compatibility run 72/3 failed
+only because the old first-cohort AST fixture did not bind profileImportOpen;
+it now extracts the actual declaration with its existing closed scaffold. Its
+22 original automatic controls remain explicitly counted and fully asserted.
+New disclosure controls have their separate actual mounted fixture.
+The first cold Retry extension passed arrival/no-retry assertions but did not
+await gzip verification before counting recovered rows. Fixture now awaits the
+same adapted real loader promise, not a timer/retry or changed production path.
+
+FINAL FOCUSED COMMAND (author permitted focused Node only)
+node --test tests/settings-disclosure-arrival-mounted.test.js tests/settings-source-guard.test.js tests/app-scientific-destination-mounted.test.js tests/settings-leaf-registry.test.js tests/settings-leaf-fields-mounted.test.js tests/settings-destination-focus.test.js tests/settings-destination-fields-mounted.test.js tests/scientific-destination-focus.test.js tests/scientific-destination-fields-mounted.test.js tests/jaspar-recovery-mounted.test.js tests/jaspar-collection-component.test.js
+76 PASS / 0 FAIL / 0 skipped/cancelled / Node0 / 1232.8514ms.
+Includes all original six disclosure assertions and original App assertions,
+all15 layer targets, all fixed JASPAR targets, actual failed controller Retry
+focus with no read on arrival and explicit Retry alone recovering real shipped
+gzip/SHA/count-verified page40, nested/current/no-provider disclosures, consumed
+user-close, trusted interruption, lazy retired child, native helper no-leak,
+React19 callback-ref cleanup, exact source/ABA/truncated prefix and precedence.
+Transport/data-import seam is held only in the cold catalog control; parser and
+checksum/count validation are actual. No network/download/server/science run.
+
+LIMITS / REVIEW NEXT
+Controlled R3F native-host adapters are not browser DOM focus, keyboard/AT,
+scroll/obstruction, CSS or physical-device proof. Whole App is not mounted;
+actual App command source and actual real hooks are composed in its AST fixture.
+No full suite/build/discovery/browser/native run by this author. Native parity,
+dynamic source/profile controls, other inventory families and minimal-shell
+acceptance remain open. Root must review final source before author updates the
+two existing AutomaticAnalysis source pins (closed-transcript-primer-mounted
+and working-transcript-disclosure-mounted); pins are intentionally unchanged.
+Root integration must retain its newer App changes; this commit is a narrow
+patch, not a whole App replacement or an integration-complete claim.

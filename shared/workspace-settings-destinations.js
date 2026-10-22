@@ -10,6 +10,11 @@ const rows=[
  ['layout','layout-arrangement','Properties width (pixels)',['Properties width (pixels)','Tool panel width (pixels)','Tool shelf density','Each shelf item Earlier / Later','Reset this layout\'s arrangement']]
 ];
 const leafRows=[
+ ['motifs.profile-file','Profile collection file','motif profile collection import json file','motifs','profile-import'],
+ ['automatic.pause','Pause local refresh control','automatic global pause refresh','automatic'],
+ ['automatic.run','Local refresh Run now control','automatic global run once refresh','automatic'],
+ ...['motifs','orfs','guides','primers','transcripts'].flatMap(layer=>[['pause',`${layer} Pause/Resume control`],['run',`${layer} Run now control`],['why',`Why this ${layer} result`]].map(([action,label])=>[`automatic.${layer}.${action}`,label,`automatic ${layer} ${action} refresh why result`,'automatic','layer-controls'])),
+ ...[['query','Find JASPAR profiles'],['preset','Restore JASPAR core preset control'],['clear','Clear JASPAR profile selection control'],['previous','Previous JASPAR profiles control'],['next','Next JASPAR profiles control'],['retry','Retry JASPAR collection control']].map(([action,label])=>[`jaspar.${action}`,label,`jaspar catalog regulatory profiles ${action}`,'jaspar','jaspar']),
  ['motifs.collection','Motif collection','collection model bank','motifs'],
  ['motifs.background','Motif background','background uniform custom probabilities','motifs'],
  ...['A','C','G','T'].map(base=>[`motifs.background.${base.toLowerCase()}`,`Motif background ${base}`,`background ${base.toLowerCase()} probability custom`,'motifs','custom-background']),
@@ -37,11 +42,12 @@ const leafRows=[
 ];
 export const workspaceSettingsLeaves=Object.freeze(leafRows.map(([name,label,keywords,group,prerequisite=null])=>{
  const id=`settings.${name}`,panel=group==='layout'?'layout-arrangement':'automatic';
- return Object.freeze({id,label,category:'Settings',keywords:Object.freeze(keywords.split(' ')),group:`settings.${group}`,panel,control:label,prerequisite,permission:'inspect-settings',scope:group==='layout'?'Current local layout arrangement':'Settings for the named working/reference automatic-analysis sequence',persistence:group==='layout'?'Existing private named-layout preferences':group==='transcript'?'Existing workspace transcript/sample preference':'Existing browser-local automatic preferences: biolens:automatic-local:v1',studioRoute:`Command search > ${label}`,immersiveRoute:`Menu > Command search > ${label}`,focusOwner:'Explicit request in committed actor/workspace/history/session lifetime',pointer:'Open and focus only; no implicit value change',keyboard:'Native field behavior after one-shot focus',sideEffect:'focus-existing-control',destination:id,focusTarget:id});
+ const persistence=name==='motifs.profile-file'?'Explicit import only; arrival preserves the current profile collection':name.endsWith('.why')?'Existing private owner/layout result disclosure':name==='automatic.run'||name.match(/^automatic\..+\.run$/)?'One explicit local computation; arrival does not run':name.startsWith('jaspar.')?(['jaspar.query','jaspar.previous','jaspar.next'].includes(name)?'Existing private owner/layout catalog query/page':name==='jaspar.retry'?'Current verified-library controller attempt; explicit failed-state retry only':'Existing browser-local selected profile IDs'):group==='layout'?'Existing private named-layout preferences':group==='transcript'?'Existing workspace transcript/sample preference':'Existing browser-local automatic preferences: biolens:automatic-local:v1';
+ return Object.freeze({id,label,category:'Settings',keywords:Object.freeze(keywords.split(' ')),group:`settings.${group}`,panel,control:label,prerequisite,permission:'inspect-settings',scope:group==='layout'?'Current local layout arrangement':'Settings for the named working/reference automatic-analysis sequence',persistence,studioRoute:`Command search > ${label}`,immersiveRoute:`Menu > Command search > ${label}`,focusOwner:'Explicit request in committed actor/workspace/history/session lifetime',pointer:'Open and focus only; no implicit value change',keyboard:'Native field behavior after one-shot focus',sideEffect:'focus-existing-control',destination:id,focusTarget:id});
 }));
 export const workspaceSettingsDestinations=Object.freeze([...rows.map(([name,panel,control,controls])=>Object.freeze({id:`settings.${name}`,panel,control,controls:Object.freeze(controls)})),...workspaceSettingsLeaves]);
 export const settingsPrerequisiteIds=prerequisite=>workspaceSettingsLeaves.filter(row=>row.prerequisite===prerequisite).map(row=>row.id);
 export function settingsDestinationPanel(id){return workspaceSettingsDestinations.find(row=>row.id===id)?.panel||null;}
-// Associated controls stay in their real surface: global Pause/Run, per-layer
-// Pause/Resume/Run/Why, frozen exports and collection recovery. Navigation
-// profile and combined appearance are not implemented by this slice.
+// Fixed refresh/profile/JASPAR controls stay in their real surface. Dynamic
+// evidence/profile rows, frozen exports, navigation and combined appearance
+// remain separate inventory/implementation work; 72 leaves are not full parity.

@@ -8,10 +8,10 @@ export function ScientificDestinationProvider({request,open,panel,owner,children
  return React.createElement(Context.Provider,{value},children);
 }
 export function useScientificDestinationContext(){return useContext(Context);}
-export function useScientificDestination(id){
+export function useScientificDestination(id,{ready=true}={}){
  const destination=useContext(Context),fieldRef=useRef(null),headingRef=useRef(null);
  // Parent layout commit admits the request before passive child effects. This
  // also runs when a suspended lazy child finally mounts, without polling.
- useEffect(()=>{destination?.controller.focus(destination.scope,id,fieldRef.current,headingRef.current);},[destination,id]);
+ useEffect(()=>{destination?.controller.focus(destination.scope,id,fieldRef.current,headingRef.current,{ready});},[destination,id,ready]);
  return {fieldRef,headingRef};
 }

@@ -6,6 +6,8 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {useWorkspaceCommands} from '../src/use-workspace-commands.js';
 import {createWorkspaceMenuCommandHandlers,bindWorkspaceMenuCommands} from '../shared/workspace-menu-commands.js';
+import {createSettingsSourceGuard} from '../shared/settings-source-guard.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {workspaceSettingsDestinations} from '../shared/workspace-settings-destinations.js';
 const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),{parse}=createRequire(import.meta.url)('@babel/parser'),nodes=[];
 function visit(node){if(!node||typeof node!=='object')return;if(node.type)nodes.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')visit(value);}
@@ -18,7 +20,7 @@ const settingsDialog=nodes.find(node=>node.type==='JSXOpeningElement'&&node.name
 async function mounted(run,{historical=false,savedPanel='explore'}={}){
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let current;
  const calls=[],environment={useRef,useState,useLayoutEffect,useWorkspaceCommands,createWorkspaceMenuCommandHandlers,bindWorkspaceMenuCommands,menuCallbacks:{},tools:[],researchProjects:[],user:{id:'actor-A'},work:{id:'workspace-A',owner:'actor-A'},workRef:{current:{id:'workspace-A'}},statusIdentity:{current:{userId:'actor-A'}},loadGeneration:{current:4},committedDraftAcceptance:{current:{historyIndex:historical?3:null}},historyIndex:historical?3:null,authIdentity:{current:{phase:'verified'}},authPhase:'verified',readOnlyProject:historical,navigationPreview:null,busy:false,modal:'commands',setModal:value=>calls.push(['modal',value]),setPanel:value=>calls.push(['panel',value]),setMenuOpen:value=>calls.push(['menu',value]),setContextMenu:value=>calls.push(['context',value]),setNotice:value=>calls.push(['notice',value]),setDockOpen:value=>calls.push(['dock',value]),setAuthMode:value=>calls.push(['auth',value]),setCommandDesignKind:()=>{throw Error('unrelated scientific form change');},setCommandResearchKind:()=>{throw Error('unrelated scientific form change');},activatePanel:()=>{throw Error('generic panel activation would leave historical replay');},share:()=>{throw Error('no sharing from task focus');},capture:value=>{current=value;}};
- Object.assign(environment,{useMemo,workspaceSettingsDestinations,setAutomationOpen:value=>calls.push(['automatic',value]),panel:'explore',state:{view:{panel:savedPanel}},layout:'studio',dockOpen:false,propertiesOpen:false,menuOpen:false,activeStrand:'+',shownView:{theme:'dark',reducedMotion:false},automationOpen:false,action:async(...args)=>calls.push(['action',...args])});
+ Object.assign(environment,{useMemo,createSettingsSourceGuard,declaredSourceVersion,workspaceSettingsDestinations,setAutomationOpen:value=>calls.push(['automatic',value]),panel:'explore',state:{view:{panel:savedPanel}},layout:'studio',dockOpen:false,propertiesOpen:false,menuOpen:false,activeStrand:'+',shownView:{theme:'dark',reducedMotion:false},automationOpen:false,action:async(...args)=>calls.push(['action',...args])});
  environment.work={...environment.work,state:{genome:'custom',chrom:'SIMULATED',start:0,sequence:'ACGT',reference:'ACGT',sourceVersion:'SIMULATED-v1'},events:[],revision:0};environment.workRef.current=environment.work;environment.state={...environment.work.state,view:{panel:savedPanel}};
  for(const [setter,key,label]of [['setModal','modal','modal'],['setMenuOpen','menuOpen','menu'],['setAutomationOpen','automationOpen','automatic']])environment[setter]=value=>{environment[key]=value;calls.push([label,value]);};
  const Component=Function('environment',`return function View(){with(environment){${body};useLayoutEffect(()=>capture({commands:workspaceCommands,request:scientificDestinationRequest,settingsRequest:settingsDestinationRequest,retire:retireScientificDestination,shownPanel,toolOpen,close:${closeSource},closeSettings:${settingsCloseSource}}));return null;}};`)(environment);
@@ -74,7 +76,7 @@ test('settings providers wrap actual surfaces with their real visibility and sha
  for(const [panel,child,open]of [['automatic','section','automationOpen'],['collection','WorkspaceCollectionSidebar','menuOpen'],['layout-arrangement','LayoutArrangementDialog',true]]){
   const provider=providers.find(node=>node.openingElement.attributes.some(item=>item.name?.name==='panel'&&item.value.value===panel));assert.ok(provider,panel);
   const attr=name=>provider.openingElement.attributes.find(item=>item.name?.name===name).value.expression;
-  assert.equal(attr('owner').name,'scientificTaskOwner');assert.equal(attr('request').name,'settingsDestinationRequest');assert.equal(open===true?attr('open').value:attr('open').name,open);
+  assert.equal(attr('owner').name,'settingsSourceOwner');assert.equal(attr('request').name,'settingsDestinationRequest');assert.equal(open===true?attr('open').value:attr('open').name,open);
   assert.ok(provider.children.some(node=>node.type==='JSXElement'&&node.openingElement.name.name===child));
  }
 });
