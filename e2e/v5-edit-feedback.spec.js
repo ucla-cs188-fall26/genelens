@@ -30,9 +30,12 @@ for(const layout of ['studio','immersive'])for(const strand of ['+','-'])test(`$
   const editor=page.getByRole('textbox',{name:'Edit DNA bases directly',exact:true}),feedback=page.locator('.edit-feedback:visible');await expect(editor).toBeVisible();await expect(editor).toBeEditable();
   await editor.focus();await page.keyboard.press('Control+Home');await page.keyboard.press('Shift+ArrowRight');await page.keyboard.type('T');
   await expect.poll(()=>writes.length).toBe(1);await expect(feedback).toContainText('Saving');await expect(feedback).toContainText(strand+' display');
+  const scenePreview=page.getByText(/^Intended substitution/);
+  await expect(scenePreview).toBeVisible();await expect(scenePreview).toContainText('preview only; source measurements unchanged.');
   const payload=writes[0].body.payload,coordinate=strand==='+'?0:95;
   expect(payload.start).toBe(coordinate);expect(payload.end).toBe(coordinate+1);expect(payload.sequence).toBe(strand==='+'?'T':'A');
   release();await expect(feedback).toContainText('Saved at revision 1');await expect(feedback).toContainText('Replace working base');
+  await expect(scenePreview).toHaveCount(0);
   await feedback.getByText('Expand change',{exact:true}).click();await expect(feedback).toContainText('Before');await expect(feedback).toContainText('After');await expect(feedback).toContainText(writes[0].body.id);
   await feedback.getByRole('button',{name:'Dismiss edit explanation',exact:true}).click();await expect(feedback).toHaveCount(0);
   expect(writes).toHaveLength(1);expect(work.events).toHaveLength(1);expect(work.state.sequence).toBe(original.sequence.slice(0,coordinate)+payload.sequence+original.sequence.slice(coordinate+1));
