@@ -77,6 +77,9 @@ test('actual short-chromosome producer empty bins remain valid without admitting
  const summary=summarizeChromosomeGenes([],4),receipt={genome:'hg38',chrom:'short',size:4,...summary,warnings:[]};
  assert.equal(summary.bins.length,128);assert.ok(summary.bins.some(bin=>bin.start===bin.end));
  assert.equal(validateChromosomeOverview(receipt,{genome:'hg38',chrom:'short',size:4}),receipt);
+ const occupied=summarizeChromosomeGenes([{name:'Observed',start:10,end:20}],100),occupiedReceipt={genome:'hg38',chrom:'short',size:100,...occupied,warnings:[]};
+ assert.ok(occupied.bins.some(bin=>bin.start===bin.end&&bin.geneCount>0&&bin.coverage===0));
+ assert.equal(validateChromosomeOverview(occupiedReceipt,{genome:'hg38',chrom:'short',size:100}),occupiedReceipt);
  assert.throws(()=>validateChromosomeOverview({...receipt,genes:[{start:1,end:1}]},{genome:'hg38',chrom:'short',size:4}));
  assert.throws(()=>validateChromosomeOverview({...receipt,bins:[{start:1,end:1,coverage:1,geneCount:0}]},{genome:'hg38',chrom:'short',size:4}));
 });
