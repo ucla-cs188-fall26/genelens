@@ -1,0 +1,32 @@
+Owned modal Close pointerdown — source/controlled evidence, not native acceptance
+
+Root native appearance attempt C retained both failures after exact Theme arrival,
+native toggle/automatic close/Search return, then exact reopened field. Close
+pointer activation leaves dialog mounted and View collapsed. Author personally
+viewed retained Immersive screenshot:
+D:/BioLens-Verification-Archive/audits/v5-appearance-native-root-20261022-c/
+v5-appearance-settings-arr-c07c5-ggling-and-preserves-source/test-failed-1.png
+Screenshot alone does not prove exact pointerup retargeting.
+
+Actual registered useWorkspaceKeyboard closePopups used window pointerdown and
+globally closed every .studio-menu[open] outside target, including in-flow View
+inside modal. That causes synchronous disclosure/layout change before Close's
+native release/click; source and failed native evidence establish the problem.
+
+Baseline66ab0bf2 actual hook3cases:1 pass /2 fail168.7841ms. Same-modal pointerdown
+closes View; explicit-null ownership still queries document. Legacy omitted-root
+compatibility passes. Other-root/retired assertions later in red cases not reached.
+
+Scoped product: optional rootRef, actual App supplies workspaceRoot. Root supplied
+but absent/replaced/disconnected/foreign target fails closed; query uses own root.
+Omitted root preserves external caller document compatibility. Only categories
+inside actual .workspace-menu-content whose containing [data-workspace-modal]
+also owns pointer target avoid pointerdown collapse. Native category toggles,
+Escape, command activation and whole-modal close remain unchanged. Inline Studio
+outside-close/context handling remains; cleanup makes retained old callback inert.
+No global timing change, forced click, synthetic native gesture or pin update.
+
+Same3 + legacy keyboard + actual ordinary-App suite:20 pass499.1298ms. Actual
+geometry/click completion remains for root's unchanged native appearance oracle.
+App source delta is exactly rootRef:workspaceRoot on the existing hook call;
+root must merge this line with latest editor feedback/bootguard, not replace App.
