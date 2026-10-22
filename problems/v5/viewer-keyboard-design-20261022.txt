@@ -34,5 +34,6 @@ layout projection, not a sequence-X guess. Focus indication/hint, root App
 wiring, native macOS/browser/assistive-technology checks remain separate.
 
 New focused projection tests use actual THREE cameras for front/rear/RC/edge-on.
-Their initial missing-module failure is a capability baseline only; no product
-implementation or acceptance is claimed by this TESTONLY checkpoint.
+These new tests are UNRUN at this checkpoint; their anticipated missing-module
+failure would be a capability baseline only. No product implementation or
+acceptance is claimed by this TESTONLY checkpoint.
