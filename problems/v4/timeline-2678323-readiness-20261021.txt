@@ -1,0 +1,32 @@
+Current timeline-only attribution readiness | 21 October 2026
+
+Reason: current phase has incomplete render coverage, admitted scene-call probe
+measures only effect bodies/synchronous renderer invocation. Old ee70complete
+timeline is a different application before current caption/tooltip changes.
+Existing unchanged timeline-only original40 can inspect current task categories
+and callsites through full Event Timing endpoint bounds, not only verifiedAt.
+No new production hook, combined profiler, workload or quiet retry is needed.
+Independent source reviewer found this a concrete missing attribution boundary.
+
+Same clean frozen2678323f300587799b8c8320d983b7e55e5f7fd8/default17build and
+actual701/176 discovery as quiet267 readiness; no new quiet acceptance trial.
+Publisher81575 TERMINAL0 metadataOnlytrue/browserLaunchedfalse/
+executionAuthorizedfalse; fresh D TEMP/TMP restored:
+D:/BioLens-Verification-Archive/audits/current-timeline-metadata-39a4151854374328bdd35ca73f656313/publisher.log
+Actual plan root+reviewer read, distinct typed timeline-notacceptance:
+D:/BioLens-Verification-Archive/native-timeline-2678323-authority-inputs-v1/plan.json
+RawSHA33d021b42e7e38da6e20a1c07087537f43904fa20e4f3e08c810c0e4137c2f36.
+Inventoryc14cdf7cf5269a5b0868540a6fb9cce3545358a464dd20d3bffc169bb86a3627.
+Original40/fixture927fc6/full701176 retained, TIMELINE1/other7OFF, original
+20MiB trace stream cap/122marks/clock interval validator; no reset/prewarm/
+firstsample removal/retry/deadline/threshold change. Plan alone proves no future
+completeness; successful actual validation is required independently.
+
+Original PREP68038 active at this entry. Before diagnostic GO: successful
+preparation, independent complete prepared source/build/dependency/mode audit,
+explicit all-running-agent quiet holds. Any censor/cap/error/incomplete capture
+must reject without reroll. Use unchanged uncertainty-aware offline attribution
+only after admitted complete report/trace/mark identity. Nested mainthreadX
+categories cannot be added as exclusive CPU; missing/unclassified/otherthread
+coverage is unknown, not idle/GPU. Instrumented timeline is never quiet latency,
+physical presentation, provider/scientific/human or overall v4 acceptance.

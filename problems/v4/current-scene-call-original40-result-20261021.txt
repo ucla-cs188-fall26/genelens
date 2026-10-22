@@ -47,3 +47,16 @@ No clipping/subtraction/causal or GPU-completion/DOM-layout/reconciler/paint/
 quiet-latency claim. Next offline read must preserve that window distinction.
 Overall v4 and strict performance remain unachieved; diagnostic not merged
 into normal app. No cap/deadline/retry/workload/assertion change or reroll.
+
+Root independently completed ALL183-record first native Event Timing endpoint
+inspection, including calls outside DOM/ACK windows; rawreportSHA rechecked:
+D:/BioLens-Verification-Archive/audits/current-scene-native-endpoints-1f4e6ee8cfc24298a22b2727937fe7e3/endpoints.json
+First Studio native5033.2/endbounds5069.2..5077.2/verified5096.6: overlapping
+GL.4/.6ms andcolor.3ms, all before lower endpoint. First Immersive8878.7/
+end8946.7..8954.7/verified8905.9: colors.2/.1,GL.4 before verification;
+color.1/glyph.1 after verification; GL8948.6..8949.1(.5ms) within endpoint
+uncertainty band. No clipping/sums or uncertain endpoint attribution promoted.
+Global124.5ms GL3467.3..3591.8 precedes first native5033.2 (startup).
+Independent reviewer reproduced all183 scan. No large synchronous measured
+call overlaps either first endpoint window, but this does not measure async
+GPU completion/hostcommit/browser paint or establish quiet performance cause.
