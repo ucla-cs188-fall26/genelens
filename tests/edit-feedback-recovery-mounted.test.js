@@ -53,6 +53,15 @@ for(const strand of ['+','-'])test(`${strand}: dismissed explanation is not revi
  });
 });
 
+for(const strand of ['+','-'])test(`${strand}: shared-owner dismissal retires the capture before a held retry continuation`,async()=>{
+ await uncertainEditor(strand,async f=>{
+  await f.render({editFeedback:f.published.at(-1)});
+  let pending;await act(async()=>{pending=f.retry();await new Promise(resolve=>setImmediate(resolve));});
+  await f.render({editFeedback:null});const count=f.published.length;
+  f.retryRelease();await act(async()=>{await pending;});assert.equal(f.published.length,count);assert.equal(f.issued.length,2);assert.equal([...f.nodes].some(node=>node.props['aria-label']==='Last DNA edit'),false);
+ });
+});
+
 for(const strand of ['+','-'])for(const retirement of ['account ABA','source ABA','unmount'])test(`${strand}: held original retry ACK cannot publish after ${retirement}`,async()=>{
  await uncertainEditor(strand,async f=>{
   let pending;await act(async()=>{pending=f.retry();await new Promise(resolve=>setImmediate(resolve));});assert.equal(f.issued.length,2);
