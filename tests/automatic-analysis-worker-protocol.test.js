@@ -29,3 +29,8 @@ test('optional controller cancellation is one-shot and stale ACK cannot release 
  const sent=[],cancelled=[],shown=[],queue=createLatestOnlyController({send:task=>sent.push(task),cancel:task=>cancelled.push(task.id),publish:value=>shown.push(value)});
  queue.submit({key:'a'});queue.submit({key:'b'});queue.submit({key:'c'});queue.invalidate();queue.submit({key:'d'});assert.deepEqual(cancelled,[1]);assert.equal(queue.complete({id:999,cancelled:true}),false);assert.equal(sent.length,1);queue.complete({id:1,key:'a',cancelled:true});assert.equal(sent.length,2);assert.equal(sent[1].key,'d');assert.equal(shown.length,0);assert.equal(queue.complete({id:1,cancelled:true}),false);queue.complete({id:4,key:'d',result:'current'});assert.deepEqual(shown,[{id:4,key:'d',result:'current'}]);queue.dispose();
 });
+
+test('actual worker ignores idle/stale cancellation and emits one matching cancellation ACK for duplicate cancels',()=>fixture(async f=>{
+ f.receive({type:'cancel',id:99});await f.flush();assert.deepEqual(f.messages,[],'unknown idle cancel is not a run or scientific error');
+ f.receive({id:1,key:'current',input:input('GAATTCACGT'.repeat(3000))});await f.flush();assert.ok(f.timers.size>0);f.receive({type:'cancel',id:99});await f.flush();assert.deepEqual(f.messages,[]);f.receive({type:'cancel',id:1});f.receive({type:'cancel',id:1});await f.drain();assert.deepEqual(f.messages,[{id:1,key:'current',cancelled:true}]);
+}));
