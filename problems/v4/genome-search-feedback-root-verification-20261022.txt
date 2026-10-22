@@ -57,3 +57,25 @@ fanout; request FASTA source vs canonical Custom sequence explicitly distinct.
 Descriptions proven only by prospective pre-import assertions, no durable
 description claim/schema. Both cases UNRUN: no browser/capture/capacity authority
 or actual102POST/deadline/functionality proof inferred from source approval.
+
+Corrected exact rootb943ac8374d3301a6352819541e178c360478941 before/after:
+Full original node --test tests/*.test.js:2832PASS0FAIL62014.639ms,
+exit0/result passedtrue/environmentRestoredtrue, explicit root .venv Python,
+fresh D TEMP/TMP and both diagnostic variables restored after normal OFF run.
+Evidence audits/search-corrected-units-14c0afa840354b47b7557685e6d57404/.
+SameHEAD npm run build exit0/17.80s, fresh D TEMP/TMP restored.
+Evidence audits/search-corrected-build-31532310ee39435f8ca34afa33dead40/build.log.
+Assets index-BzOLq9YE.js / GenomeScene-Cy8yoPj2.js / import-worker-CXw7Ua1J.js.
+This supersedes pending corrected units/build only, not native/release gates.
+
+Separate coordinate-feedback TESTONLY e004088e623806fcb69358f802022c62efe45c4a
+root read full and executed exactHEAD before/after:8PASS6FAIL389.9415ms, exit1,
+fresh D TEMP/TMP restored. All six zero/reverse/out-of-bounds cases (automatic
+preview and explicit submit) reach noAPI/noNAV/noerror/nooption safety controls
+then fail missing invalid-coordinate feedback. Exact query/assembly/bounds text
+assertions after that failure are NOT reached. Valid displayed10-20=>[9,20)
+explicit-navigation positive and original seven controls pass.
+Evidence audits/coordinate-feedback-baseline-7beb5063707b44a88eb0d318199e1e22/test.log.
+Safety/parser rejection is correct; missing local validation explanation is the
+demonstrated controlled defect, not coordinate corruption or native incidence.
+Production successor0d08b92 source read, still separate/unverified/unintegrated.

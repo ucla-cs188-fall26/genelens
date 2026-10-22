@@ -62,8 +62,16 @@ AF3Studio FAIL workspace GET ECONNRESET before baseline/export/retry; no server
 or product cause proven, no recovery claim from this attempt. IntegrityPASS
 3009sources17assets/singleattempts/traceCRCs/cleanup; overallfunctionalFALSE.
 See canonical-detail-and-factored-timeline-root-20261022.txt. No full725pass.
-Latest exact committed closure d56b889:2825PASS64146.5483ms,
-sameHEAD buildEXIT0/18.36s. Research catalog owned reads/local retry/explicit
+Latest exact committed closure b943ac8:2832PASS62014.639ms,
+sameHEAD buildEXIT0/17.80s. Search query/assembly-qualified local outcomes and
+obsolete debounce guard integrated;11focusedsearch/topbar and17canvascombined
+PASS. Initial2826PASS1FAIL retained: whole-App canvas fixture pin stopped module
+before six cases; reviewed search-only delta/pin refresh leaves callbacks and
+assertions unchanged. See genome-search-feedback-root-verification-20261022.txt.
+Native51 FASTA cases authored/source-reviewed outside default e2e census,
+both UNRUN; no browser fanout/102POST/deadline proof inferred.
+Earlier d56b889:2825PASS64146.5483ms/buildEXIT0/18.36s retained.
+Research catalog owned reads/local retry/explicit
 empty states and completed-run latency separation integrated;8focused recovery
 cases PASS, not native both-layout/scientific execution acceptance.
 See research-artifact-read-root-verification-20261022.txt. Initial integrated
