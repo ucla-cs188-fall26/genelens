@@ -87,9 +87,11 @@ def admit_socket_stream(raw,exit_record,eof):
         elif event!='server-error':require(type(sid)is int and sid in sockets and (not sockets[sid] or event.startswith(('request-','response-')) and event!='request-ingress'),'Event outside observed socket')
         if event=='socket-close':require(type(row['hadError'])is bool,'Invalid socket close');sockets[sid]=True
         if event=='request-ingress':
-            rid=row['requestId'];require(type(rid)is int and rid==len(requests)+1<=1024 and row['method']in methods and row['routeClass']in routes,'Request identity/class changed');requests[rid]={'socket':sid,'request':False,'response':False}
+            rid=row['requestId'];require(type(rid)is int and rid==len(requests)+1<=1024 and row['method']in methods and row['routeClass']in routes,'Request identity/class changed');requests[rid]={'socket':sid,'request':False,'response':False,'finished':False}
         elif 'requestId'in row:
             rid=row['requestId'];require(type(rid)is int and rid in requests and requests[rid]['socket']==sid,'Request owner changed')
+            require(not(requests[rid]['request']and requests[rid]['response']),'Event after retired request')
+            if event=='response-finish':require(not requests[rid]['finished'] and not requests[rid]['response'],'Duplicate or late response finish');requests[rid]['finished']=True
             if event=='request-close':require(not requests[rid]['request'] and type(row['complete'])is bool,'Duplicate request close');requests[rid]['request']=True
             if event=='response-close':require(not requests[rid]['response'] and type(row['finished'])is bool and type(row['writableFinished'])is bool,'Duplicate response close');requests[rid]['response']=True
         if 'code'in row:require(row['code']in codes,'Unqualified error code')

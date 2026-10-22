@@ -55,4 +55,14 @@ class Tests(unittest.TestCase):
             with self.subTest(raw=raw),self.assertRaises(ValueError):contract.exact_json(raw)
         for raw in (b'[biolens-socket',b'[biolens-socket-broken]\n',b'[biolens-socket-lifecycle]{\n'):
             with self.subTest(raw=raw),self.assertRaises(ValueError):contract.admit_socket_stream(raw,{'code':0,'signal':None},True)
+    def test_retired_request_and_duplicate_response_finish_reject(self):
+        for event in ['request-aborted','response-error']:
+            rows=self.rows();extra={**rows[4],'event':event,'sequence':6,'elapsedMs':6};extra.pop('complete');
+            if event=='response-error':extra['code']='OTHER'
+            rows.insert(-1,extra);rows[-1].update(records=6,elapsedMs=7)
+            with self.subTest(event=event),self.assertRaises(ValueError):self.admit(rows)
+        rows=self.rows();finish={**rows[2],'event':'response-finish','status':200};finish.pop('finished');finish.pop('writableFinished');rows.insert(2,finish);rows.insert(3,copy.deepcopy(finish))
+        for index,row in enumerate(rows[:-1],1):row.update(sequence=index,elapsedMs=index)
+        rows[-1].update(records=7,elapsedMs=8)
+        with self.assertRaises(ValueError):self.admit(rows)
 if __name__=='__main__':unittest.main()
