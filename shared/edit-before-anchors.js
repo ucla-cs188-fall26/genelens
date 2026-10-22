@@ -35,6 +35,7 @@ export function captureEditBeforeAnchors({beforeState,beforeSequence,beforeRevis
     if(!Array.isArray(revision.segments))return unavailable('Before-splice identities are unavailable.');
     let length=0;
     const seen=new Map();
+    const segments=[];
     for(let index=0;index<revision.segments.length;index++){
       if(!Object.hasOwn(revision.segments,index))return unavailable('Before-splice identities are incomplete.');
       const segment=revision.segments[index];
@@ -46,20 +47,28 @@ export function captureEditBeforeAnchors({beforeState,beforeSequence,beforeRevis
         return unavailable('Before-splice identities are malformed.');
       const ranges=seen.get(segment.id)||[];
       const end=segment.offset+segment.length;
-      if(ranges.some(range=>segment.offset<range.end&&end>range.start))
-        return unavailable('Before-splice identities are ambiguous.');
       ranges.push({start:segment.offset,end});seen.set(segment.id,ranges);
+      segments.push({id:segment.id,offset:segment.offset,length:segment.length,
+        referenceStart:segment.referenceStart??null,orientation:segment.orientation??'+'});
       length+=segment.length;
       if(!Number.isSafeInteger(length)||length>beforeSequence.length)
         return unavailable('Before-splice identity coverage is invalid.');
     }
     if(length!==beforeSequence.length)return unavailable('Before-splice identity coverage is incomplete.');
+    for(const ranges of seen.values()){
+      ranges.sort((a,b)=>a.start-b.start);
+      for(let index=1;index<ranges.length;index++)
+        if(ranges[index].start<ranges[index-1].end)
+          return unavailable('Before-splice identities are ambiguous.');
+    }
+    const anchorState={genome:beforeState.genome,chrom:beforeState.chrom,start:beforeState.start,
+      sequence:beforeSequence,sequenceRevision:{id:beforeRevision,segments}};
     const chosenAffinity=affinity??(splice.start===0?'right':'left');
-    const boundary=createAnchor(beforeState,{kind:'boundary',boundary:splice.start,strand,affinity:chosenAffinity});
+    const boundary=createAnchor(anchorState,{kind:'boundary',boundary:splice.start,strand,affinity:chosenAffinity});
     if(!(chosenAffinity==='right'?boundary.rightNeighbor:boundary.leftNeighbor))
       return unavailable('The chosen before-splice boundary has no stable neighbor.');
     const removedTarget=splice.end>splice.start
-      ?createAnchor(beforeState,{start:splice.start,end:splice.end,strand}):null;
+      ?createAnchor(anchorState,{start:splice.start,end:splice.end,strand}):null;
     const result={status:'available',schema:'biolens-edit-before-anchors/1',revision:beforeRevision,removedTarget,boundary};
     const encoded=JSON.stringify(result);
     if(new TextEncoder().encode(encoded).length>JOURNAL_LIMITS.bytes)
