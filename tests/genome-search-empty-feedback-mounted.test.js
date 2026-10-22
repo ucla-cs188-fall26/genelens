@@ -51,3 +51,7 @@ test('retired query results cannot publish and actual composition guard prevents
  await f.flush();await act(async()=>f.input().props.onChange({target:{value:'CURRENT_QUERY'}}));await f.flush();assert.equal(f.reads.length,2);await f.settle(0,[{name:'RETIRED',chrom:'chr1',start:1,end:2,description:'retired'}]);assert.doesNotMatch(f.text(),/RETIRED/);await f.settle(1,[]);
  await act(async()=>f.input().props.onCompositionStart());await act(async()=>{await f.form().props.onSubmit({preventDefault(){},nativeEvent:{isComposing:true}});});assert.equal(f.reads.length,2);assert.deepEqual(f.navigations,[]);
 }));
+test('obsolete debounce delivered after explicit submit settles cannot strand the search spinner',()=>fixture(async f=>{
+ let pending;await act(async()=>{pending=f.form().props.onSubmit({preventDefault(){}});});assert.equal(f.reads.length,1);await f.settle(0,[]);await act(async()=>{await pending;});const searchButton=()=>f.all().find(n=>n.type==='button'&&n.props['aria-label']==='Search');assert.equal(searchButton().props.disabled,false,'explicit submit completed');
+ await f.flush();for(let index=1;index<f.reads.length;index++)await f.settle(index,[]);assert.equal(searchButton().props.disabled,false,'retired debounce must not leave pending presentation after every delivered read settled');assert.deepEqual(f.navigations,[]);
+}));

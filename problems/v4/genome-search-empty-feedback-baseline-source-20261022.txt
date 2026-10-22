@@ -1,0 +1,26 @@
+Genome search feedback TESTONLY baseline, 2026-10-22
+
+Base d56b889a609216a9e76eda6190f3ed34ac3d8ef2.
+Initial baseline 0c6ebe3 remains frozen in history: two successful empty-read
+feedback requirements plus stale-query/composition positive control.
+Successor adds separately identified obsolete-debounce/explicit-submit race.
+
+AST unique-node extraction compiles actual App search effect, searchGenome
+submit handler, and complete GenomeSearch JSX call including keyboard and IME
+handlers. Actual GenomeSearch mounts through the real React/R3F host helper;
+only native DOM host objects are replaced. Actual locationPreview retained.
+Fixture-local timer delivery is controlled, without global timer mutation;
+API is a deferred read boundary and navigation is recorded, not performed.
+State scaffolding matches current search state; this is not a full App mount,
+DOM/assistive technology/physical keyboard/browser/server/scientific proof.
+
+Both debounced and explicit success [] must visibly identify no matches for
+the exact current query/assembly, not biological absence. Existing Search
+command is the deliberate retry, no new action requested. Separate timer
+test delivers original scheduled callback AFTER manual submit settled, then
+settles every resulting read before checking spinner retirement. No timings,
+deadline/retry changes or guessed event ordering are asserted.
+
+No production changes or author executions. Root must classify first results
+as reached product assertions vs fixture errors. Existing v4.11/AUT04/06
+truthful scoped discovery applies; no new version or acceptance assertion.
