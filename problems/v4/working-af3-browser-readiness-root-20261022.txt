@@ -1,0 +1,27 @@
+Working transcript and AF3 declaration native readiness --22October2026 PDT
+
+NewAF3 wholefile2 author0586ed1→rootefa82c9: actualnative panel/configGET
+failure→explicitkeyboardRetry/heldpending→ready; close/reopenfailure→Retry
+heldpending→missing. Offline input/export/consent/noPOST/state invariants;
+mock declaration, not actualprovider verification or livejob acceptance.
+Root read entirefile, real panel labels/manifest/source contracts. Independent
+peer source review requested; browser outcome remains pending.
+
+Additive profile authora2ad0cb→root5c66172 fullprospective721/185, whole
+working-transcript2+AF3declaration2; historical profiles/caps/settings unchanged.
+Root full four-tool diff reviewed. Pure checks at exact
+5c66172cdcf18a20cbb40e7f06adb5d02a36f3cc:
+789PowerShellPASS/41PythonPASS0.229s, bothEXIT0/freshD/temp restored.
+Logs audits/working-af3-profile-pure-f0e707a946d445ed8d043298edeb639f/.
+Normalbuild sameHEADbeforeafter EXIT0,16.64s/freshD/temp restored/nooverlap.
+Log audits/working-af3-build-b82425b037884594ae2f46a2a27db4fe/build.log.
+Assets index-CP-9WOTX.js/GenomeScene-BEj_7i0t.js/import-worker-CXw7Ua1J.js.
+All audit paths under D:/BioLens-Verification-Archive/.
+
+OriginalPrepareOnly12051 started and stillLIVE at this checkpoint, capture
+working-af3-recovery4-5c66172-v1. Original log audits/
+working-af3-prepare-6e0596129b2a4324954e301e1a5c10c5/prepare.log.
+No browserGO/actualdiscovery/functional acceptance claimed yet.
+Latest normal2752unitpass remains exact4775cb0 separate scope before test-only
+newnativefile/profile additions. No full721/strictlatency/science/provider/
+human/device acceptance follows from this build or readiness record.
