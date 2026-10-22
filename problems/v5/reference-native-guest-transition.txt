@@ -24,6 +24,18 @@ original workingDNA/reference/sequenceRevision/customlocus/event guards remain.
 Guest document fullsnapshot is immutable. Auth reads and both auth POST exact
 bodies/counts are asserted and attached under original bounded ledgers.
 
+Follow-on reviewed by source only: no guest-avatar/header dependency. Native
+CtrlK registry commands open Account and workspace controls; the collection and
+actual workspace selector must be visible. Guest Account dialog must show the
+actual 'Save your research' branch without Sign out; it intentionally renders
+no guest username. Exact auth/me ledger separately records verified id/name/
+boolean guest. Existing restrictive e2e-auth-fixture-contract guard now admits
+only the exact reviewed phase response, three exact assignments, exact phase
+policy helper import/call, exact logout/guest publication and two separate flat
+identity declarations. Positive/negative contract fixtures exercise all these;
+not a regex bypass or generic dynamic-identity exception. Original author run
+remains NONE, including guard tests; root review/execution required.
+
 No production edits, thresholds, retries, deadlines, case titles/census or live
 provider claims. No tests/browser/build/server run by author. Root review first.
 Prospective focused command:node --test tests/reference-pipeline-post-policy.test.js

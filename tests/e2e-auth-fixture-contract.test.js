@@ -7,14 +7,23 @@ import {readdir,readFile} from 'node:fs/promises';
 // than silently falling outside a loose regex that only finds valid fixtures.
 const flatUser=/\buser\s*=\s*(\{(?:(?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`)|[^{}'"`])*\})/g;
 export function checkAuthFixture(source,label){
- let mocks=0;
+ let mocks=0,phasedGuest=false;
  const endpoints=[...source.matchAll(/(['"])\/api\/auth\/me\1/g)];
  assert.equal(endpoints.length,[...source.matchAll(/\/api\/auth\/me/g)].length,`${label}: unreviewed nonliteral/glob auth/me shape`);
  for(const match of endpoints){
   const before=source.slice(Math.max(0,match.index-60),match.index),after=source.slice(match.index+match[0].length);
   if(/\.request\.get\(\s*$/.test(before))continue; // Real server identity, not a fixture.
   assert.match(before,/(?:path|p)\s*===\s*$/,`${label}: unreviewed auth/me call shape`);
-  assert.match(after,/^\s*\)\s*(?:(?:data|json|value)\s*=\s*\{\s*user(?:\s*:\s*sessionUser)?\s*\}|data\s*=\s*\{user:loggedOut\?null:user\})/,`${label}: unreviewed auth/me response shape`);
+  const phaseResponse="){const current=phase==='guest'?guest:phase==='signed-out'?null:user;bounded(authReads,{phase,userId:current?.id??null,name:current?.name??null,guest:current?.guest??null});data={user:current};}";
+  if(after.startsWith(phaseResponse)){
+   phasedGuest=true;
+   assert.match(source,/\bphase='signed-in'/,`${label}: initial signed-in phase required`);
+   assert.equal([...source.matchAll(/\bphase\s*=(?!=)/g)].length,3,`${label}: unreviewed phase identity assignments`);
+   assert.ok(source.includes("if(kind==='logout'){loggedOut=true;phase='signed-out';return route.fulfill({json:{user:null}});}"),`${label}: exact anonymous logout publication required`);
+   assert.ok(source.includes("if(kind==='guest'){guestCreated=true;phase='guest';return route.fulfill({json:{user:guest}});}"),`${label}: exact guest publication required`);
+   assert.ok(source.includes("const kind=referencePipelinePostKind(path,body,{phase,workspaceId:work.id});"),`${label}: phase transitions require reviewed exact POST policy`);
+   assert.ok(source.includes("import {referencePipelinePostKind} from './helpers/reference-pipeline-post-policy.js';"),`${label}: phase policy must be actual reviewed helper`);
+  }else assert.match(after,/^\s*\)\s*(?:(?:data|json|value)\s*=\s*\{\s*user(?:\s*:\s*sessionUser)?\s*\}|data\s*=\s*\{user:loggedOut\?null:user\})/,`${label}: unreviewed auth/me response shape`);
   if(/^\s*\)\s*data\s*=\s*\{user:loggedOut\?null:user\}/.test(after)){
    assert.match(source,/\bloggedOut=false\b/,`${label}: logout fixture must begin with the declared user`);
    assert.equal([...source.matchAll(/\bloggedOut\s*=/g)].length,2,`${label}: unreviewed logout identity transitions`);
@@ -34,6 +43,13 @@ export function checkAuthFixture(source,label){
  assert.match(literal,/\bid\s*:/,`${label}: user id missing`);assert.match(literal,/\bname\s*:/,`${label}: user name missing`);
  const guest=[...literal.matchAll(/\bguest\s*:\s*(true|false)\s*(?=[,}])/g)];
  assert.equal(guest.length,1,`${label}: auth/me fixture requires explicit boolean guest`);
+ if(phasedGuest){
+  assert.equal(guest[0][1],'false',`${label}: original phase user must be signed in`);
+  const declarations=[...source.matchAll(/\bguest\s*=/g)],literals=[...source.matchAll(new RegExp(flatUser.source.replace('\\buser','\\bguest'),'g'))];
+  assert.equal(declarations.length,1,`${label}: one guest identity declaration required`);assert.equal(literals.length,1,`${label}: guest must be a flat literal`);
+  const value=literals[0][1];assert.match(value,/\bguest\s*:\s*true\s*(?=[,}])/,`${label}: explicit true guest required`);
+  for(const key of ['id','name']){const field=new RegExp('\\b'+key+"\\s*:\\s*'[^'\\n]+'(?:\\+layout)?\\s*(?=[,}])");assert.match(value,field,`${label}: literal guest ${key} required`);assert.notEqual(value.match(field)?.[0],literal.match(field)?.[0],`${label}: guest ${key} must differ from original`);}
+ }
  return mocks;
 }
 async function sources(directory){const result=[];for(const entry of await readdir(directory,{withFileTypes:true})){const path=new URL(entry.name+(entry.isDirectory()?'/':''),directory);if(entry.isDirectory())result.push(...await sources(path));else if(entry.isFile()&&entry.name.endsWith('.js'))result.push(path);}return result;}
@@ -52,4 +68,11 @@ test('auth fixture guard rejects absent/nonboolean guest and unknown route, resp
  const logout="const user={id:'u',name:'User',guest:false};let loggedOut=false;if(path==='/api/auth/logout'){loggedOut=true;return route.fulfill({json:{user:null}});}if(path==='/api/auth/me')data={user:loggedOut?null:user};";
  assert.equal(checkAuthFixture(logout,'reviewed logout fixture'),1);
  for(const invalid of [logout.replace('loggedOut=false','loggedOut=true'),logout.replace('loggedOut=true;return','return'),logout.replace('json:{user:null}','json:{user}'),logout.replace('data={user:','value={user:'),logout+'loggedOut=false;'])assert.throws(()=>checkAuthFixture(invalid,'invalid logout transition'));
+});
+
+test('phase guest reconciliation guard admits only reviewed flat identities, exact transitions and auth response',()=>{
+ const fixture="import {referencePipelinePostKind} from './helpers/reference-pipeline-post-policy.js';const user={id:'original-'+layout,name:'Original '+layout,guest:false};const guest={id:'new-guest-'+layout,name:'New guest '+layout,guest:true};let phase='signed-in';const kind=referencePipelinePostKind(path,body,{phase,workspaceId:work.id});if(kind==='logout'){loggedOut=true;phase='signed-out';return route.fulfill({json:{user:null}});}if(kind==='guest'){guestCreated=true;phase='guest';return route.fulfill({json:{user:guest}});}if(path==='/api/auth/me'){const current=phase==='guest'?guest:phase==='signed-out'?null:user;bounded(authReads,{phase,userId:current?.id??null,name:current?.name??null,guest:current?.guest??null});data={user:current};}";
+ assert.equal(checkAuthFixture(fixture,'reviewed phased guest'),1);
+ for(const invalid of [fixture.replace('guest:true','guest:false'),fixture.replace('guest:true',"guest:'true'"),fixture.replace("id:'new-guest-'+layout","id:{value:'guest'}"),fixture.replace("name:'New guest '+layout","name:null"),fixture.replace("phase='signed-in'","phase='guest'"),fixture.replace("phase='signed-out';",''),fixture.replace('json:{user:guest}','json:{user}'),fixture.replace('json:{user:null}','json:{user:guest}'),fixture.replace('data={user:current}','data={user}'),fixture.replace('referencePipelinePostKind(path,body,{phase,workspaceId:work.id})','loosePostPolicy(path)'),fixture+"phase='signed-in';"])
+  assert.throws(()=>checkAuthFixture(invalid,'unreviewed phase guest'));
 });
