@@ -545,12 +545,13 @@ export default function App() {
   const {committedDraftAcceptance,onEditorDraft}=useEditorDraftAcceptance({work,historyIndex,workRef,automaticPublisher,setLocalDraft});
   const undoSourceEvent=useMemo(()=>work?.events?.findLast(event=>event.type==='load'||event.type==='restore')?.id??null,[work?.events]);
   const undoLifetime=useMemo(()=>({workspaceId:work?.id,userId:user?.id,auth:authIdentity.current,generation:loadGeneration.current,historyIndex,sourceEvent:undoSourceEvent}),[work?.id,user?.id,authIdentity.current,loadGeneration.current,historyIndex,readOnlyProject,undoSourceEvent]);
-  const editFeedback=useEditFeedback({owner:undoLifetime,readContext:()=>{
+  const editFeedback=useEditFeedback({owner:undoLifetime,acceptDraft:onEditorDraft,readContext:()=>{
     const current=workRef.current,actor=statusIdentity.current?.userId;
     if(!current||!actor||!undoLifetime.workspaceId||!undoLifetime.userId||authIdentity.current!==undoLifetime.auth||authIdentity.current.phase!=='verified'||actor!==undoLifetime.userId||current.id!==undoLifetime.workspaceId||loadGeneration.current!==undoLifetime.generation||committedDraftAcceptance.current?.historyIndex!==undoLifetime.historyIndex)return null;
     if((current.events.findLast(event=>event.type==='load'||event.type==='restore')?.id??null)!==undoLifetime.sourceEvent)return null;
     return {workspaceId:current.id,userId:actor,workspace:current,isLive:committedDraftAcceptance.current.historyIndex===null,canEdit:canDispatchWorkspaceRecovery()};
   }});
+  const intendedEdit=editFeedback.intendedEdit?.draft===localDraft&&authPhase==='verified'&&historyIndex===null&&!readOnlyProject&&!browsingOutsideProject&&!state.browsingReference?editFeedback.intendedEdit:null;
   const retainedUndo=useRetainedWorkspaceUndo({lifetime:undoLifetime,revision:work?.revision,
     captureSelectionIntent:()=>({selection:selectionIntent.capture(),strand:viewRef.current.strand||'+'}),
     isSelectionIntentCurrent:token=>selectionIntent.isCurrent(token.selection)&&(viewRef.current.strand||'+')===token.strand,
@@ -652,7 +653,7 @@ export default function App() {
     if (shownView.span > 180) updateView({ center: state.start + (range.start + range.end) / 2, span: 36, sceneLevel: "sequence", geneView: false, camera: null });
   }
   const {undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,saveNamedVersion,selectNamedVersion}=createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,retainedUndo,queue,accept,action,captureModalSession,isCurrentModalSession,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName});
-  const {editDNA,applyEdit}=createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand:activeStrand,onEditorDraft,onEditFeedback:editFeedback.publish,readEditEvidence:editFeedback.readEvidence,onEditFeedbackUnavailable:()=>editFeedback.dismiss(editFeedback.descriptor?.operationId)});
+  const {editDNA,applyEdit}=createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand:activeStrand,onEditorDraft:editFeedback.acceptDraft,onEditFeedback:editFeedback.publish,readEditEvidence:editFeedback.readEvidence,onEditFeedbackUnavailable:()=>editFeedback.dismiss(editFeedback.descriptor?.operationId)});
   const {recordAnalysis,applySequenceProposal,scientificToolError,focusAnalysisResult,inspectRun,showGuides}=createWorkspaceScience({work,user,state,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail});
   const {documentInputIntent,copyDocument,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail});
   async function exportWorkspaceArchive() {
@@ -1124,6 +1125,7 @@ export default function App() {
                         }
                       >
                         <GenomeScene
+                          intendedEdit={intendedEdit}
                           evidenceOrdinarySurface={{ref:ordinarySurfaces.refs.evidence,visible:evidenceVisible}}
                           registerViewerProjection={viewerNavigation.registerProjection}
                           viewerNavigationOwner={viewerNavigation.owner}
@@ -1236,7 +1238,7 @@ export default function App() {
                       editFeedback={editFeedback.descriptor} onEditFeedback={editFeedback.publish} onDismissEditFeedback={editFeedback.dismiss} readEditEvidence={editFeedback.readEvidence}
                       sceneTypingRequest={sceneTyping?.status==='pending'&&sceneTyping.userId===user.id&&sceneTyping.workspaceId===work.id&&sceneTyping.surface==='lens'?sceneTyping:null}
                       syncPaused={syncPause.paused} canSyncDraft={canSyncDraft} color={color} bulkEditPreview={bulkEditPreview} activeStrand={activeStrand} focusToken={focusToken}
-                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} registerUndoTargetProvider={retainedUndo.registerUndoTargetProvider} undoStatus={retainedUndo.status} onError={fail}
+                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={editFeedback.acceptDraft} onEditorRange={r=>selectRange(r,false)} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} registerUndoTargetProvider={retainedUndo.registerUndoTargetProvider} undoStatus={retainedUndo.status} onError={fail}
                       onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
                       lensAnchors={lensAnchors} lensAnchorScope={lensAnchorScope} sceneElement={sceneElement} onClose={()=>setLensOpen(false)}/>}
                     {hover && <SceneTooltip feature={hover} chrom={state.chrom} sceneRef={sceneElement} pointerRef={scenePointer}/>}
@@ -1269,7 +1271,8 @@ export default function App() {
                       editFeedback={editFeedback.descriptor} onEditFeedback={editFeedback.publish} onDismissEditFeedback={editFeedback.dismiss} readEditEvidence={editFeedback.readEvidence}
                       sceneTypingRequest={sceneTyping?.status==='pending'&&sceneTyping.userId===user.id&&sceneTyping.workspaceId===work.id&&sceneTyping.surface==='dock'?sceneTyping:null}
                       syncPaused={syncPause.paused} canSyncDraft={canSyncDraft} color={color} bulkEditPreview={bulkEditPreview} activeStrand={activeStrand} focusToken={focusToken}
-                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={onEditorDraft} onEditorRange={dockEditorReadOnly?undefined:onDockEditorRange} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} registerUndoTargetProvider={retainedUndo.registerUndoTargetProvider} undoStatus={retainedUndo.status} onError={fail}
+                      intendedEdit={intendedEdit}
+                      onBulkPreviewChange={setBulkEditPreview} onEditorDraft={editFeedback.acceptDraft} onEditorRange={dockEditorReadOnly?undefined:onDockEditorRange} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} registerUndoTargetProvider={retainedUndo.registerUndoTargetProvider} undoStatus={retainedUndo.status} onError={fail}
                       onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
                     dockOpen={dockOpen} editorDockOpen={editorDockOpen} tracksVisible={tracksVisible} graphicsLost={graphicsLost} shownView={shownView} advancedEditing={advancedEditing}
                     stream={stream} canOpenStream={canOpenStream} navigationPending={!!navigationPreview} sceneLevel={sceneLevel} browsingOutsideProject={browsingOutsideProject} hasWorkingSequence={work.state.sequence.length>0} visibleReference={visibleReference}

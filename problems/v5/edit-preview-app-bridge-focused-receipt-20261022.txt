@@ -1,0 +1,34 @@
+App/dock shared pair bridge focused receipt, not fullApp/native acceptance.
+
+Test-first b2bfd31 baseline: original3cases0PASS3FAIL404.6041ms NodeEXIT1,
+skip/cancel0. Actual App missing intendedEdit declaration, GenomeScene missing
+prop, actual compiled dock output missing forwarded pair. All3 reached.
+
+Product only App.jsx +WorkspaceSequenceSurfaces.jsx: optional hook delegate
+bound to existing onEditorDraft; both editor callbacks and advanced command
+use editFeedback.acceptDraft. One intendedEdit expression requires exact
+accepted localDraft pointer +verified/live/notreadonly/notreference browsing.
+Same object to scene/dock; dock forwards unchanged to tracks. No changes to
+canonical state/sourceData/automatic/evidence/sceneState or editor handlers.
+
+First successor5file run15PASS1FAIL445.2293ms NodeEXIT1: old extracted feedback
+reader fixture lacked newly referenced onEditorDraft variable. Adapter adds
+throw-on-use binding (this reader test must never invoke draft acceptance),
+preserving every original ownership assertion. No sourcepin refresh performed.
+
+Corrected same5file command16PASS0FAIL481.6378ms NodeEXIT0,skip/cancel0:
+tests/edit-preview-app-bridge-mounted.test.js
+tests/workspace-sequence-surfaces.test.js
+tests/edit-feedback-owner-mounted.test.js
+tests/edit-feedback-draft-pair-mounted.test.js
+tests/edit-feedback-app-mounted.test.js
+
+App declaration fixture's acceptance delegate is a controlled surrogate;
+real acceptEditorDraft belongs to preceding hook cohort. Dock loop verifies
+forwarding only (function has no actual layout branch), leaf symbolic adapter
+does not prove rendered scene/SVG geometry. Saved input is status propagation,
+not independent ACK validation. Root hook successor must remain intact during
+integration; this branch uses earlier809 hook only for local cohort execution.
+
+Full queued/remoteOT intended-preview mapping, actual browser appearance,
+native editor migration and original performance/scientific gates remain open.

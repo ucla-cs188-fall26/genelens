@@ -21,7 +21,7 @@ test('actual App feedback reader rejects verified null workspace, retires author
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const initial=initialState(),load={id:'load',userId:'actor',revision:1,type:'load',payload:{genome:'custom',chrom:'feedback',start:0,sequence:'AACG',source:'SIMULATED'}},work={id:'work',initial,events:[load],revision:1,state:applyAction(initial,load)};
  const auth={phase:'verified'},lifetime={workspaceId:undefined,userId:undefined,auth,generation:1,historyIndex:null,sourceEvent:null};let captured;
- const env={useEditFeedback,useLayoutEffect,undoLifetime:lifetime,workRef:{current:null},statusIdentity:{current:{}},authIdentity:{current:auth},loadGeneration:{current:1},committedDraftAcceptance:{current:{historyIndex:null}},canDispatchWorkspaceRecovery:()=>true,capture:value=>{captured=value;}};
+ const env={useEditFeedback,useLayoutEffect,onEditorDraft:()=>{throw Error('This feedback-reader fixture must not accept a draft.');},undoLifetime:lifetime,workRef:{current:null},statusIdentity:{current:{}},authIdentity:{current:auth},loadGeneration:{current:1},committedDraftAcceptance:{current:{historyIndex:null}},canDispatchWorkspaceRecovery:()=>true,capture:value=>{captured=value;}};
  const View=Function('env',`return function View(){with(env){${declaration};useLayoutEffect(()=>capture(editFeedback));return null;}}`)(env);
  const root=createRoot({width:20,height:20}),render=()=>act(async()=>root.render(React.createElement(React.StrictMode,null,React.createElement(View))));
  try{
