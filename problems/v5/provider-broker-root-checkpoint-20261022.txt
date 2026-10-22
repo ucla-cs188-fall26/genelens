@@ -1,0 +1,54 @@
+ROOT PROVIDER BROKER INTEGRATION / ORIGINAL FULL EVIDENCE 2026-10-22
+
+Reviewed broker/subscriber/UCSC/canonical-route chain integrated at a3ab08a.
+Additional authorized durable mutation share chain9c8a996/adf2a20/890aa05 reviewed
+in full and integrated4f8426d. Actor comes from authorize middleware, never the
+workspace owner or query. Foreground reference validation and background track
+reads preserve original durable save-before-broadcast/ACK behavior; no request
+disconnect cancellation was added to accepted writes.
+Root node --test tests/workspace-mutation-provider-demand.test.js tests/workspace-mutation-routes.test.js tests/genome-provider-route-demand.test.js
+19PASS0FAIL0skip0cancel144.0409ms, Node0.
+
+Original normal full at a3ab08a, session29421 TERMINAL EXIT1:
+3124PASS3FAIL0cancel0skip75743.6809ms. Original selection, concurrency, assertions,
+retry policy and deadlines unchanged. Explicit root .venv Python and fresh D
+TEMP/TMP, both optional diagnostic flags absent; caller environment restored.
+D:/BioLens-Verification-Archive/audits/v5-sixteenth-integration-units-3b98a800f83048948764a1482e9e4d65
+result.json exitCode1/signalnull/passedfalse/environmentRestoredtrue.
+Failures retained, NOT a passing acceptance snapshot:
+1 ancestry-full-vcf-pipeline actual23770-marker classifier inference timeout,
+  original30s child deadline, total case45800.4131ms including preparation/cleanup.
+2 workspace-statusbar-boundary legacy direct/relative-import JSX fixture cannot
+  load new hook-based settings controls; original assertions require adapters.
+3 workspace-viewport-chrome-boundaries same legacy JSX import fixture gap, plus
+  reviewed sliderstep .01 supersedes old .03 expectation (native zero bug).
+Root read both full fixtures; adapters delegated preserving actual callback,
+status/source/retry/LOD behavior, not bypassing hooks or dropping assertions.
+
+Separate classifier focused diagnostic at unchanged a3ab08a:
+original23770 case PASS17147.5708ms (total17266.9909), explicit same interpreter,
+existing BIOLENS_CLASSIFIER_STAGE_DIAGNOSTIC=1. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-classifier-focused-diagnostic-667c11e5f7f244e593e6b7e71817fb59
+Successful path does not expose captured stages; no causal attribution possible.
+This is diagnostic evidence, NOT replacement for the failed normal full run.
+
+Separate original-full-workload diagnostic at unchanged4f8426d, session96676
+TERMINAL EXIT1:3125PASS5FAIL0skip0cancel80395.4459ms. Original23770 case passed
+21665.5743ms, no timeout stage surfaced. Three classifier-cleanup Function
+fixtures lacked createClassifierStageCapture injection when diagnosticflag1;
+plus the same2UI fixture failures. No deadline/concurrency change or retry.
+D:/BioLens-Verification-Archive/audits/v5-classifier-full-workload-diagnostic-5966a3c577914afc966b0387251cb9b1
+stdout SHA256 F6F9DC24766819913F1C4BB3C055D393981765D2C206FD347AB18FCF37B71750
+Environment restored; no owned Python left. Original timeout cause UNRESOLVED.
+No external process kills, new RAM pause, or performance-gate relaxation.
+
+Production build at4f8426d, session65202 TERMINAL EXIT0:
+2554modules33.00s. Existing large chunk warning remains.
+D:/BioLens-Verification-Archive/audits/v5-provider-broker-build-20261022-a
+Fresh external output was not emptied; source/build thresholds unchanged.
+
+Still OPEN: complete normal full acceptance after fixture fixes; unresolved
+classifier under-load timeout; separate reference-client purpose/source-store
+App integration; reference cache/locus/fractional-span review corrections;
+atomic retained undo integration; actual route->browser/native hardware and
+full V5 latency/resource/human/scientific gates. No full-V5 completion claim.
