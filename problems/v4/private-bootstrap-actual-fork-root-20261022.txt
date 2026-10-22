@@ -1,0 +1,35 @@
+Private bootstrap actualfork -- root verification,22 October2026
+
+Root read fulla6d fixture plus failure-retention successors8f/f577/69; peer
+required failure-path persistence before execution. Unredacted bytes now stay
+exact even invalidUTF8/partialmultibyte; nonce-transformed logs cannot qualify;
+retention admission requires observed cleanexit/EOF/no cleanup uncertainty.
+Independent fullsource approval69e339eaff653d35df14d38e5bdbbb6cdf9afba3.
+
+Pure protocol+retention12PASS90.8823ms:
+D:/BioLens-Verification-Archive/audits/
+private-fixture-retention-pure-419cd9a450424e89b986e9f92c6c967d/test.log.
+Actualownedfork2PASS4325.2699ms, no retry:
+private-bootstrap-actual-fork-e37ce4952ac9462ba8c285b338158b77/test.log.
+ExactisolatedHEAD unchangedbefore/after; freshD TEMP/TMP +explicitfixture-root
+restoredfinally. ChildstripsinheritedBIOLENS/VITE, setsprivateIPC/socketflag1,
+freshowneddata/temp,HOSTloopback/PORT0. No browser/scientific/providerPOST.
+
+Positivefixture private-socket-xAhfgq:actualPID44696, existingprivateSTOP invokes
+existingSIGTERMstart, exit0/signalnull/actualpipeEOF,6completeobservedrecords,
+stdout51bytes/stderr1931bytes. Persistedsummary remains acceptedfalse and
+deliveryConfirmedfalse; independentreceivedlog/hash/count/EOF admission succeeds.
+Root separately compared BOTH original and retained log hashes to receipts.
+Retainedmetadata stageadmitted/admittedtrue/failedfalse/cleanupFailedfalse/
+partialfalse/EOFtrue. Recordedchild no longer exists.
+Negativefixture private-socket-rH8Y7N:actualforcedSIGKILL, EOFtrue, stagekilled,
+admittedfalse, cleanupFailedfalse; forcedstop never substituted for exit0.
+Both actualephemeralports63223/63225 have0listeners; no nodebootstrap process
+remaining in bounded command-line inspection. Files/data/logs retained.
+
+Integrated source chain ends e6e755c. This establishes actualserver/private
+ownership/gracefulcleanup feasibility, NOT originalECONNRESETcause, browser
+recovery, strictlatency or full725acceptance. Typedbrowserdiagnostic supervisor/
+config/plan/admission remain separately prospective and need exactsource/assets/
+full-discovery pins, capacity, peerreview and all-agent hold before ONE GO.
+Existingfocused/native diagnosticOFF guards are not bypassed or weakened.
