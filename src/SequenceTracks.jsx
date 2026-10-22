@@ -13,6 +13,8 @@ import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {transcriptDisplayLabel,transcriptSourceIdentity} from '../shared/transcript-display.js';
 import {recordReferenceAnchor} from '../shared/record-reference-anchor.js';
 import {createSequenceBaseLookup,referenceCoordinateAvailable} from '../shared/sequence-navigation.js';
+import {projectIntendedEdit} from '../shared/edit-presentation-projection.js';
+import {TrackEditPreview,editPreviewLabel} from './TrackEditPreview.js';
 function GatedTrackRow({track,children}){
   const gate=track[AUTOMATIC_PRESENTATION_GATE],ref=useAutomaticDOMGate(gate);
   const guard=event=>{if(!automaticGateCurrent(gate)){event.stopPropagation();event.preventDefault();}};
@@ -56,7 +58,10 @@ function SequenceTracks({
   peers,
   onZoom,
   sequenceLabel,
+  intendedEdit,
 }) {
+  const editProjection=useMemo(()=>projectIntendedEdit(intendedEdit||{}),[intendedEdit]);
+  const editLabel=editPreviewLabel(editProjection);
   const scroll=useRef(),zoom=useRef(onZoom),windowView=useRef(view);
   zoom.current=onZoom;windowView.current=view;
   useEffect(()=>{
@@ -169,6 +174,7 @@ function SequenceTracks({
   return (
     <div className="track-scroll" ref={scroll}>
       {dragNotice&&<div role="status" className="track-drag-status">{dragNotice}</div>}
+      {editLabel&&<p className="edit-preview-status" aria-live="off" style={{fontSize:12,pointerEvents:'none'}}>{editLabel}</p>}
       <svg
         className="sequence-svg"
         viewBox={`0 0 ${width} ${height}`}
@@ -269,6 +275,7 @@ function SequenceTracks({
             </text>
           </>
         )}
+        <TrackEditPreview projection={editProjection} view={view}/>
         {rows.map((t, row) => {
           const { signal, visible, displayed, overflow } = projectedTracks.get(t.id);
           const featureViews=displayed.map(f=>{
