@@ -1,0 +1,45 @@
+Cold canonical counts and retained input boundaries | 21 October 2026
+
+No production serializer change. Earlier draft-canonical-experiment-checkpoint-
+20261020.txt already compared5fresh Node process pairs: explicitCollator about
+9..10ms versus localeCompare about9..9.4ms, no substantial benefit. Those were
+en-US observations, NOT cross-locale/browser proof. Do not repeat or adopt that
+candidate on compatibility alone; existing artifacts remain unchanged.
+
+New TESTONLY add49c9/normalaf517fa proves previously unmeasured stage/count
+ownership with cold actual source-pinned canonical/codec modules. Import does
+not construct comparator; first public100kb encode constructs exactly once
+inside canonical stage; second reuses it. Both sort same structure and each
+perform one large canonical-body stringify plus small integrity stringify.
+Exact legacy bytes/SHA256 oracle runs afterward; native delegates preserve
+behavior, globals restore in finally. No timings/warmup/production patch.
+Root read entire test and independent source reviewer found no blocker.
+Candidate three-file17PASS497.1211ms/EXIT0:
+D:/BioLens-Verification-Archive/audits/cold-canonical-count-focused-b00a98d03d1843deb61b41212f4b2c3b/test.log
+Integrated three-file17PASS477.373ms/EXIT0:
+D:/BioLens-Verification-Archive/audits/cold-canonical-count-integrated-c5d4c239ae34470792e20d723e1803ba/test.log
+Each uses fresh D TEMP/TMP restored afterward.
+
+Separate read-only retained phase267 boundary analysis: all20 key operations,
+80 exact native eventID/type/operationID trusted editor-target capture/bubble
+pairs. Render43drops/global attributionCompletefalse explicitly preserved:
+D:/BioLens-Verification-Archive/audits/phase-2678323-all-input-boundaries-e39466d9a63c477b9a2fb586362472d4/boundaries.log
+No new browser observations, no phase-validator promotion. Original reportSHA
+5b02cb3ced73b8550c9ee534f12a13046acf4d4f77b332a5b271bedbe02b984b.
+
+Instrumented first Studio: input document span44.8ms; inclusive retain25.9,
+canonical19; input-bubble-to-quantized-event-end42.7..50.7. Later9 inputs6.9..10,
+canonical.1...2, retain<=1.6ms. First Immersive: input6.4ms, retain1.1,
+canonical.1; post-input quantized interval47.9..55.9. Later9 inputs5.9..11.9,
+canonical0...7, retain<=1.5ms. Numeric display rounded, complete raw arithmetic
+retained in log. Independent reviewer checked interpretation/formulas.
+
+Document capture/bubble encompasses intervening listeners, not exclusive editor
+CPU. Post-input bounds subtract original keydown-start->input-bubble elapsed
+from original quantized Event Timing bounds; verifiedAt is separate DOM/ACK
+observation, not physical paint. Do not combine these instrumented intervals
+with quiet96/64 as exclusive causal accounting. No nested inclusive sums.
+Cold canonical work may contribute locally in first Studio, but does not
+explain first Immersive's large post-input interval. Next investigation must
+account for post-input reconciliation/browser scheduling rather than ship a
+localeCompare rewrite, defer durability, prewarm or retry unchanged quiet source.
