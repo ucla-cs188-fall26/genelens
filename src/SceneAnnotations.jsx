@@ -1,4 +1,4 @@
-import React, { useRef, useCallback, useLayoutEffect, useEffect,useMemo } from "react";
+import React, { useRef, useCallback, useLayoutEffect, useEffect,useMemo,useContext,useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import Line from './StableLine.jsx';
 import * as THREE from "three";
@@ -9,36 +9,64 @@ import {placedCard,normalizedCardPosition} from '../shared/layout-preferences.js
 import {recordReferenceAnchor} from '../shared/record-reference-anchor.js';
 import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 import OverflowChoice from './SceneOverflowChoice.jsx';
+import {PresentationBudgetContext} from './presentation-budget-context.js';
+import {useAnnotationCaptionLayout} from './use-annotation-caption-layout.js';
 
-export function SceneAnnotations({state,view,Html,onSelect,workspaceId,strand="+",onAnnotationPresentation,onRemoveAnnotation,readOnly,readSceneCardContext}){
+export function SceneAnnotations({state,view,Html,onSelect,workspaceId,strand="+",onAnnotationPresentation,onRemoveAnnotation,readOnly,readSceneCardContext,onAnnotationDensityReport}){
   const {camera}=useThree();
+  const budget=useContext(PresentationBudgetContext),root=useRef(),committedActions=useRef(null),[choice,setChoice]=useState(null);
+  const actionOwner=useMemo(()=>({}),[workspaceId,state.genome,state.chrom,state.start,state.annotations,readOnly]);
+  useLayoutEffect(()=>{committedActions.current=actionOwner;return()=>{if(committedActions.current===actionOwner)committedActions.current=null;};},[actionOwner]);
   const ownsAction=()=>!readOnly&&(!readSceneCardContext||!!readSceneCardContext());
   const min=view.center-view.span/2,max=view.center+view.span/2;
   const annotations=(state.annotations||[]).filter(a=>!a.hidden&&a.status!=="resolved"&&a.kind!=="highlight"&&["pin","text","locus-sketch"].includes(a.kind)).filter(a=>{
     const start=state.start+(a.boundary??a.start??a.anchor?.start??0),end=state.start+(a.end??a.boundary??a.anchor?.end??a.start??0);
     return start<=max&&end>=min;
   });
+  const markerRecords=annotations.slice(0,50),ownerKey=JSON.stringify([workspaceId,state.genome,state.chrom,state.start,view.center,view.span,strand,readOnly]);
+  const inputs=markerRecords.map(annotation=>({id:annotation.id,offset:annotation.boundary??((annotation.start??annotation.anchor?.start??0)+(annotation.end??annotation.anchor?.end??annotation.start??0))/2,text:annotation.label||(annotation.kind==='locus-sketch'?'Locus sketch':'Untitled pin'),changed:annotation.mappingStatus==='sequence-changed',sketch:annotation.kind==='locus-sketch',origin:annotation.plane?.origin||[0,0,0],quaternion:annotation.presentation?.quaternion||annotation.plane?.quaternion||[0,0,0,1],face:!readOnly&&!!onAnnotationPresentation,erase:!readOnly&&!!onRemoveAnnotation}));
+  const descriptorKey=JSON.stringify([ownerKey,inputs]),specs=useMemo(()=>inputs.map(input=>{
+    const x=localXAtCoordinate(state.start+input.offset,view)*(strand==='-'?-1:1),position=new THREE.Vector3(0,input.sketch?-.6:2.65,0);
+    if(input.sketch)position.applyQuaternion(new THREE.Quaternion().fromArray(input.quaternion));
+    position.add(new THREE.Vector3(x,input.sketch?input.origin[1]||0:0,input.sketch?input.origin[2]||0:2.4));
+    return {...input,position:position.toArray()};
+  }),[descriptorKey]);
+  const captionLayout=useAnnotationCaptionLayout({ownerKey,specs,limit:budget.labelCount,root}),captionIds=new Set(captionLayout.ids),collapsed=annotations.length-captionIds.size;
+  const reportKey=JSON.stringify([captionLayout.ready,captionLayout.panel.external,annotations.length,markerRecords.length,captionIds.size,collapsed]),lastReport=useRef(null);
+  useLayoutEffect(()=>{
+    if(!captionLayout.ready||!onAnnotationDensityReport)return;
+    if(lastReport.current?.callback===onAnnotationDensityReport&&lastReport.current?.key===reportKey)return;
+    lastReport.current={callback:onAnnotationDensityReport,key:reportKey};
+    onAnnotationDensityReport(captionLayout.panel.external&&collapsed>0?{external:true,eligible:annotations.length,markers:markerRecords.length,labels:captionIds.size,collapsed}:null);
+  },[reportKey,onAnnotationDensityReport]);
+  useLayoutEffect(()=>()=>onAnnotationDensityReport?.(null),[onAnnotationDensityReport]);
+  const selectedSketch=choice?.owner===actionOwner&&annotations.find(annotation=>annotation===choice.record&&annotation.id===choice.id&&annotation.kind==='locus-sketch'&&!captionIds.has(annotation.id));
+  const ownsSaved=annotation=>committedActions.current===actionOwner&&ownsAction()&&annotations.some(current=>current===annotation&&current.id===annotation.id);
+  const sketchActions=annotation=><>{onAnnotationPresentation&&!readOnly&&<button aria-label={`Face sketch to view ${annotation.id}`} onClick={()=>{if(ownsSaved(annotation))return onAnnotationPresentation(annotation.id,{...annotation.presentation,quaternion:camera.quaternion.toArray()});}}>Face sketch to view</button>}{onRemoveAnnotation&&!readOnly&&<button aria-label={`Erase sketch ${annotation.id}`} onClick={()=>{if(ownsSaved(annotation))return onRemoveAnnotation(annotation.id);}}>Erase sketch</button>}</>;
   const selectAnnotation=(annotation,event)=>{
+    if(committedActions.current!==actionOwner||!annotations.some(current=>current.id===annotation.id))return;
     const offset=annotation.boundary??((annotation.start??annotation.anchor?.start??0)+(annotation.end??annotation.anchor?.end??annotation.start??0))/2;
     return onSelect({...markAnnotationInspection(annotation,workspaceId),kind:annotation.kind==="pin"?"Boundary pin":"Locus annotation",name:annotation.label||annotation.kind,start:state.start+(annotation.start??annotation.boundary??offset),end:state.start+(annotation.end??annotation.boundary??offset)},{zoom:event?.ctrlKey===true});
   };
-  return <group>{annotations.slice(0,50).map(annotation=>{
+  return <group ref={root}>{markerRecords.map(annotation=>{
     const offset=annotation.boundary??((annotation.start??annotation.anchor?.start??0)+(annotation.end??annotation.anchor?.end??annotation.start??0))/2;
     const x=localXAtCoordinate(state.start+offset,view)*(strand==="-"?-1:1),color=annotation.color||annotation.style?.color||"#f6bd60";
     const select=event=>selectAnnotation(annotation,event);
     if(annotation.kind==="locus-sketch")return <group key={annotation.id} position={[x,annotation.plane?.origin?.[1]||0,annotation.plane?.origin?.[2]||0]} quaternion={annotation.presentation?.quaternion||annotation.plane?.quaternion||[0,0,0,1]}>
       {annotation.points?.length>1&&<Line points={annotation.points.map(p=>[p[0],p[1],.02])} color={color} lineWidth={annotation.style?.width||2} onClick={event=>{event.stopPropagation();select(event);}}/>}
       <Line points={[[0,0,0],[0,-.5,0]]} color={color} dashed dashSize={.1} gapSize={.07}/>
-      <Html position={[0,-.6,0]} center><div className="scene-sketch-actions"><button className="scene-annotation-label" onClick={select}>{annotation.label||"Locus sketch"}</button>{onAnnotationPresentation&&!readOnly&&<button aria-label={`Face sketch to view ${annotation.id}`} onClick={()=>{if(ownsAction())return onAnnotationPresentation(annotation.id,{...annotation.presentation,quaternion:camera.quaternion.toArray()});}}>Face sketch to view</button>}{onRemoveAnnotation&&!readOnly&&<button aria-label={`Erase sketch ${annotation.id}`} onClick={()=>{if(ownsAction())return onRemoveAnnotation(annotation.id);}}>Erase sketch</button>}</div></Html>
+      {captionIds.has(annotation.id)&&<Html position={[0,-.6,0]} center><div className="scene-sketch-actions" style={{width:'max-content'}}><button className="scene-annotation-label" onClick={select}>{annotation.label||"Locus sketch"}</button>{sketchActions(annotation)}</div></Html>}
     </group>;
     return <group key={annotation.id} position={[x,0,2.4]}>
       <Line points={[[0,0,0],[0,2.3,0]]} color={color} lineWidth={2}/>
       <mesh position={[0,2.3,0]} onClick={event=>{event.stopPropagation();select(event);}}><sphereGeometry args={[.12,10,8]}/><meshBasicMaterial color={color}/></mesh>
-      <Html position={[0,2.65,0]} center><button className="scene-annotation-label" onClick={select}>{annotation.label||"Untitled pin"}{annotation.mappingStatus==="sequence-changed"?" · sequence changed":""}</button></Html>
+      {captionIds.has(annotation.id)&&<Html position={[0,2.65,0]} center><button className="scene-annotation-label" onClick={select}>{annotation.label||"Untitled pin"}{annotation.mappingStatus==="sequence-changed"?" · sequence changed":""}</button></Html>}
     </group>;
-  })}{annotations.length>50&&<Html position={[0,3.4,2.4]} center><details className="scene-annotation-overflow"><summary>{annotations.length} locus annotations in view · 50 rendered · {annotations.length-50} not rendered</summary>
+  })}{specs.length>0&&<Html fullscreen calculatePosition={(_,__,size)=>[size.width/2,size.height/2]} style={{pointerEvents:'none'}}><div aria-hidden="true" inert style={{position:'absolute',left:0,top:0,visibility:'hidden',pointerEvents:'none',display:'flex',flexDirection:'column',alignItems:'flex-start'}}>{specs.map(spec=>spec.sketch?<div key={spec.id} ref={captionLayout.refFor(spec.id)} className="scene-sketch-actions" style={{width:'max-content'}}><button type="button" tabIndex={-1} className="scene-annotation-measure">{spec.text}</button>{spec.face&&<button type="button" tabIndex={-1}>Face sketch to view</button>}{spec.erase&&<button type="button" tabIndex={-1}>Erase sketch</button>}</div>:<button type="button" tabIndex={-1} key={spec.id} ref={captionLayout.refFor(spec.id)} className="scene-annotation-measure" style={{width:'max-content'}}>{spec.text}{spec.changed?' · sequence changed':''}</button>)}</div></Html>}
+  {collapsed>0&&!captionLayout.panel.external&&<Html fullscreen calculatePosition={(_,__,size)=>[size.width/2,size.height/2]} style={{pointerEvents:'none'}}><details ref={captionLayout.panelRef} className="scene-annotation-overflow" style={{position:'absolute',left:captionLayout.panel.left,top:captionLayout.panel.top,width:captionLayout.panel.width||360,maxWidth:'calc(100% - 24px)',maxHeight:Math.min(220,captionLayout.panel.maxHeight||220),overflow:'auto',pointerEvents:'auto'}}><summary>{annotations.length} locus annotations in view · {markerRecords.length} markers · {captionIds.size} labels · {collapsed} labels collapsed</summary>
     <p>Scene labels are bounded to avoid clutter. All eligible saved records remain available for inspection; ordinary inspection does not frame the view.</p>
-    <OverflowChoice records={annotations} label={`all locus annotations (${annotations.length})`} recordLabel={annotation=>annotation.label||annotation.kind||'Untitled annotation'} recordLocation={annotation=>annotation.kind==='pin'||annotation.anchor?.kind==='boundary'?`Boundary ${state.start+(annotation.boundary??annotation.start??annotation.anchor?.boundary??annotation.anchor?.start??0)}`:`${state.start+(annotation.start??annotation.anchor?.start??0)+1}–${state.start+(annotation.end??annotation.anchor?.end??annotation.start??0)}`} onSelect={(annotation,options)=>selectAnnotation(annotation,{ctrlKey:options?.zoom===true})}/>
+    <OverflowChoice records={annotations} label={`all locus annotations (${annotations.length})`} recordLabel={annotation=>annotation.label||annotation.kind||'Untitled annotation'} recordLocation={annotation=>annotation.kind==='pin'||annotation.anchor?.kind==='boundary'?`Boundary ${state.start+(annotation.boundary??annotation.start??annotation.anchor?.boundary??annotation.anchor?.start??0)}`:`${state.start+(annotation.start??annotation.anchor?.start??0)+1}–${state.start+(annotation.end??annotation.anchor?.end??annotation.start??0)}`} onSelect={(annotation,options)=>{if(committedActions.current!==actionOwner)return;const original=annotations.find(current=>current.id===annotation.id);if(!original)return;if(original.kind==='locus-sketch')setChoice({owner:actionOwner,id:original.id,record:original});else if(choice)setChoice(null);selectAnnotation(annotation,{ctrlKey:options?.zoom===true});}}/>
+    {selectedSketch&&<div className="scene-sketch-actions"><strong>{selectedSketch.label||'Locus sketch'}</strong>{sketchActions(selectedSketch)}</div>}
   </details></Html>}</group>;
 }
 

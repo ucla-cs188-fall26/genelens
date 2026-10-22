@@ -8,6 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {initialState,applyAction} from '../shared/model.js';
 import {createEvidenceRecordCommands} from '../src/workspace-evidence-record-commands.js';
+import {createMountedAnnotationPresenter} from './helpers/mounted-annotation-presenter.js';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 const contextPath=new URL('../src/ScenePresentationContext.jsx',import.meta.url);
 let contextSource=await readFile(contextPath,'utf8');
@@ -28,7 +29,7 @@ async function load(name,{capture=false,tail=''}={}){
 }
 const Tracks=await load('SequenceTracks',{capture:true,tail:'export function Mounted(props){globalThis.__evidenceSurfaceTree=SequenceTracks(props);return null;}'}),List=await load('FeatureList',{capture:true,tail:'export function Mounted(props){globalThis.__evidenceSurfaceTree=FeatureList(props);return null;}'}),Overflow=await load('SceneOverflowChoice',{capture:true,tail:'export function Mounted(props){globalThis.__evidenceSurfaceTree=OverflowChoice(props);return null;}'}),Evidence=await load('SceneEvidenceRenderers',{tail:'export {TrackInstancesContent};'});
 const nodes=tree=>tree&&typeof tree==='object'?[tree,...(tree.children||[]).flatMap(nodes)]:[];
-const Annotations=await load('SceneAnnotations',{capture:true,tail:'export function Mounted(props){globalThis.__evidenceSurfaceTree=SceneAnnotations(props);return null;}'});
+const annotationPresenter=await createMountedAnnotationPresenter(),Annotations={Mounted:annotationPresenter.Component};
 const Molecular=await load('SceneMolecularRenderers',{capture:true,tail:'export function MountedGene(props){globalThis.__evidenceSurfaceTree=GeneStructure(props);return null;} export function MountedMolecule(props){globalThis.__evidenceSurfaceTree=Molecule(props);return null;}'}),Transcript=await load('SceneTranscriptRenderers',{capture:true,tail:'export function MountedLabel(props){globalThis.__evidenceSurfaceTree=GeneSpanMarkerContent(props);return null;}'}),TranscriptMesh=await load('SceneTranscriptRenderers');
 async function fixture(run){
  const names=['window','IS_REACT_ACT_ENVIRONMENT','__evidenceSurfaceTree'],previous=Object.fromEntries(names.map(key=>[key,globalThis[key]]));globalThis.window=new EventTarget();globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -91,7 +92,11 @@ test('actual mounted pin sketch and label clicks preserve saved identity and fra
  const readContext=Function('committedSceneCardContext','sceneCardContext','authIdentity','workRef','statusIdentity','committedDraftAcceptance','loadGeneration','return ('+app.slice(start,end).trim()+');')(committed,context,auth,workRef,identity,history,generation),calls=[],selected=[];
  const commands=createEvidenceRecordCommands({work,user:{id:'u'},historyIndex:null,documentState:state,displayState:state,workingStrand:'-',workRef,statusIdentity:identity,loadGeneration:generation,readCommittedHistory:()=>history.current.historyIndex,readSceneCardContext:readContext,isCurrentInteraction:()=>true,selectFeature:feature=>{selected.push(feature);return true;},sceneSelectFeature:feature=>{selected.push(feature);return true;},frameWorkingDNA:(...args)=>calls.push(args),fail:message=>assert.fail(message)});
  const onSelect=(feature,options)=>commands.select(feature,options);await f.render(Annotations.Mounted,{state,workspaceId:'A',view:{center:120,span:40},onSelect,readSceneCardContext:readContext,Html:'test-html'});
- const targets=nodes(f.tree()).filter(node=>node.props?.onClick&&(node.type==='mesh'||node.type==='test-line'||node.props.className==='scene-annotation-label'));assert.equal(targets.length,4);
+ const geometry=[];f.scene.traverse(node=>{if(node.__r3f?.handlers.onClick&&(node.geometry?.type==='SphereGeometry'||node.isLine2))geometry.push({type:'geometry',props:node.__r3f.handlers});});assert.equal(geometry.length,2,'original pin and sketch geometry still inspect exact saved records');
+ const picker=()=>annotationPresenter.nodes().find(node=>node.type==='select');assert.ok(picker(),'collapsed captions retain actual native chooser');
+ const choices=['0','1'].map(value=>({type:'chooser',props:{onClick:event=>{picker().props.onKeyDown({key:'Enter',ctrlKey:event.ctrlKey});picker().props.onChange({target:{value}});}}}));
+ const targets=[...geometry,...choices];assert.equal(targets.length,4,'both geometry and accessible original-record inspection paths retain ordinary/Ctrl controls');
+ targets.push(...annotationPresenter.nodes().filter(node=>node.props.className==='scene-annotation-label'&&node.props.onClick));
  for(const target of targets){const before=calls.length;await act(async()=>target.props.onClick({ctrlKey:false,stopPropagation(){}}));assert.equal(calls.length,before);assert.equal(selected.at(-1).inspectionTarget.workspaceId,'A');assert.ok(['pin','sketch'].includes(selected.at(-1).inspectionTarget.annotationId));await act(async()=>target.props.onClick({ctrlKey:true,stopPropagation(){}}));assert.equal(calls.length,before+1);assert.equal(calls.at(-1)[0].strand,'-');}
  const before=calls.length,selectionCount=selected.length;workRef.current={...work,id:'B'};await act(async()=>targets[0].props.onClick({ctrlKey:true,stopPropagation(){}}));assert.equal(calls.length,before);assert.equal(selected.length,selectionCount);
 }));

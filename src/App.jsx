@@ -10,6 +10,7 @@ import React, {
   startTransition,
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
+import {useAnnotationDensityReport} from './use-annotation-density-report.js';
 import {followInputTakesControl,bindFollowLocalCommands,followViewPatchTakesControl} from '../shared/follow-input-intent.js';
 import {useModalSession} from './use-modal-session.js';
 import {useWorkspaceRecovery} from './use-workspace-recovery.js';
@@ -409,6 +410,7 @@ export default function App() {
   useWorkspaceRecovery({workspaceId:work?.id,userId:user?.id,isLive:historyIndex===null,readOnlyProject,syncPaused:syncPause.paused,canDispatch:canDispatchWorkspaceRecovery,workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration});
   const shownPanel = historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
+  const annotationDensity=useAnnotationDensityReport([user?.id,work?.id,historyIndex,state.genome,state.chrom,state.start,state.sequenceRevision?.id,shownView.center,shownView.span,activeStrand,sceneLevel]);
   const draftPending = hasPendingWorkingDraft(localDraft,work);
   const sceneState = useMemo(()=>{
     return {...state,analyses:sceneAnalyses(state,{activeAnalysis,workspaceId:work?.id,draftPending,historyIndex})};
@@ -844,6 +846,7 @@ export default function App() {
         <WorkspaceHeaderActions user={user} peers={peers} onShare={share} onAccount={()=>{setModal("auth");setAuthMode(user.guest?"register":"login");}}/>
       </header>
       <WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel} showHints={hintOpen&&!toolOpen} onHints={()=>setModal('workspace-hints')}/>
+      {annotationDensity.report&&<aside className="annotation-density-fallback" data-annotation-layout-fallback="external" aria-label="Annotation display fallback" style={{padding:'4px 12px',fontSize:12}}><span role="status">{annotationDensity.report.eligible} locus annotations in view · {annotationDensity.report.markers} markers · {annotationDensity.report.labels} labels · {annotationDensity.report.collapsed} labels collapsed. {annotationDensity.report.reason}</span> <button type="button" onClick={()=>setModal('annotations')}>Open all locus annotations</button></aside>}
       <SavedWorkspaceReadStatus status={savedReadStatus} onRetry={retrySavedWorkspace}/>
       {sceneTyping?.capacity?.userId===user.id&&<div role="alert" className="notice">{sceneTyping.capacity.reason}</div>}
       {(sceneTyping?.retained||[]).filter(item=>item.userId===user.id).map(item=><div key={item.id} role="alert" className="notice">{item.reason} Retained scene text: <code>{item.text}</code> · workspace {item.workspaceId}, {item.genome} {item.chrom}. Copy this text before discarding it. <button onClick={()=>{const actor=statusIdentity.current?.userId;if(actor===user.id)sceneTypingController.discard(item.id,actor);}}>Discard retained scene typing</button></div>)}
@@ -950,6 +953,7 @@ export default function App() {
                         }
                       >
                         <GenomeScene
+                          onAnnotationDensityReport={annotationDensity.publish}
                           highlightStatusPortal={highlightStatusPortal}
                           onKeepConventional={()=>setDockOpen(true)}
                           workspaceId={work.id}

@@ -8,16 +8,14 @@ import {createRoot,extend} from '@react-three/fiber';
 import {transform} from 'esbuild';
 import {initialState,applyAction} from '../shared/model.js';
 import {createPreparedAnnotationSubmitter} from '../src/prepared-annotation-submit.js';
+import {createMountedAnnotationPresenter} from './helpers/mounted-annotation-presenter.js';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
-const overflowFile=new URL('../src/SceneOverflowChoice.jsx',import.meta.url);
-const overflowSource=(await readFile(overflowFile,'utf8')).replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,overflowFile).href:pathToFileURL(require.resolve(specifier)).href)}`);
-const actualOverflowURL='data:text/javascript;base64,'+Buffer.from((await transform(overflowSource,{loader:'jsx',format:'esm'})).code).toString('base64');
 const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
 const submitterLine=app.split('\n').find(line=>line.includes('const preparedAnnotationSubmitter=createPreparedAnnotationSubmitter('));
 const predicateSource=submitterLine?.match(/isCurrentInteraction:(.*),action\}\);/)?.[1];assert.ok(predicateSource,'actual App prepared submission predicate');
 function attribute(name,from=app.indexOf('<GenomeScene')){const marker=name+'={',begin=app.indexOf(marker,from);assert.ok(begin>=0,name);let depth=1,quote=null,index=begin+marker.length,start=index;for(;index<app.length;index++){const ch=app[index];if(quote){if(ch==='\\'){index++;continue;}if(ch===quote)quote=null;continue;}if(['"',"'",'`'].includes(ch)){quote=ch;continue;}if(ch==='{')depth++;if(ch==='}'&&!--depth)break;}assert.equal(depth,0);return app.slice(start,index);}
-async function load(relative){const file=new URL(relative,import.meta.url);let source=await readFile(file,'utf8');source=source.replace(/^import .* from ['"](.+)['"];$/gm,(line,spec)=>spec.includes('StableLine')?'const Line=()=>null;':line.replace(spec,spec==='./SceneOverflowChoice.jsx'?actualOverflowURL:spec.startsWith('.')?new URL(spec,file).href:pathToFileURL(require.resolve(spec)).href));const {code}=await transform(source,{loader:'jsx',format:'esm'});return import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));}
-const Interaction=(await load('../src/SceneInteraction.jsx')).default,Annotations=(await load('../src/SceneAnnotations.jsx')).SceneAnnotations;
+async function load(relative){const file=new URL(relative,import.meta.url);let source=await readFile(file,'utf8');source=source.replace(/^import .* from ['"](.+)['"];$/gm,(line,spec)=>spec.includes('StableLine')?'const Line=()=>null;':line.replace(spec,spec.startsWith('.')?new URL(spec,file).href:pathToFileURL(require.resolve(spec)).href));const {code}=await transform(source,{loader:'jsx',format:'esm'});return import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));}
+const Interaction=(await load('../src/SceneInteraction.jsx')).default,annotationPresenter=await createMountedAnnotationPresenter(),Annotations=annotationPresenter.Component;
 class Pointer extends Event{constructor(type,fields={}){super(type,{cancelable:true,bubbles:true});Object.assign(this,{pointerType:'mouse',pointerId:1,button:0,buttons:type==='pointerup'?0:1,...fields});}}
 const nodes=tree=>tree&&typeof tree==='object'?[tree,...React.Children.toArray(tree.props?.children).flatMap(nodes)]:[];
 async function fixture(run,mode='draw'){
@@ -38,6 +36,12 @@ async function fixture(run,mode='draw'){
  const render=()=>act(async()=>root.render(React.createElement(Tree)));
  function send(type,x=0,y=0){camera.updateMatrixWorld();const point=new THREE.Vector3(x,y,0).project(camera);canvas.dispatchEvent(new Pointer(type,{clientX:(point.x+1)*500,clientY:(1-point.y)*400}));}
  const f={workRef,env,writes,finals,ranges,render,get captured(){return captured.size;},async pointer(type,x=0,y=0){await act(async()=>send(type,x,y));},async begin(){await act(async()=>{send('pointerdown',mode==='handle'?-1.1:-3,mode==='handle'?-1.9:0);send('pointermove',3,0);});},async retire(kind,{prepassive=false}={}){if(kind==='workspace'){workRef.current={...workRef.current,id:'B'};statusIdentity.current.workspaceId='B';committedSceneCardLifetime.current={};}if(kind==='load'){workRef.current={...workRef.current,state:applyAction(workRef.current.state,{id:'new-load',type:'load',payload:{genome:'custom',chrom:'new-source',start:100,sequence:'C'.repeat(1000),source:'SIMULATED'}})};loadGeneration.current++;}if(kind==='history-ABA')committedSceneCardLifetime.current={};if(kind==='actor')statusIdentity.current.userId='other';if(kind==='readonly')authIdentity.current.phase='unknown';if(prepassive){displayed=workRef.current;layoutProbe=()=>send('pointerup',3,0);await render();layoutProbe=null;}else await act(async()=>send('pointerup',3,0));},async pan(){view={center:520,span:150};await render();},async savedSketch(){const event={id:'shared-sketch',type:'annotation',payload:{kind:'locus-sketch',start:490,end:510,label:'Saved',points:[[0,0],[1,1]],plane:{origin:[0,0,0],quaternion:[0,0,0,1]},style:{color:'#123456',width:2}}};workRef.current={...workRef.current,state:applyAction(workRef.current.state,event)};displayed=workRef.current;await render();const all=trees.flatMap(nodes);return {erase:all.find(node=>node.props?.['aria-label']==='Erase sketch shared-sketch'),face:all.find(node=>node.props?.['aria-label']==='Face sketch to view shared-sketch'),direct:callbacks()};}};
+ const saveOriginalSketch=f.savedSketch;
+ f.savedSketch=async()=>{
+  const original=await saveOriginalSketch(),picker=annotationPresenter.nodes().find(node=>node.type==='select');assert.ok(picker,'actual collapsed sketch remains discoverable');
+  await act(async()=>picker.props.onChange({target:{value:'0'}}));
+  const actual=annotationPresenter.nodes();return {...original,erase:actual.find(node=>node.props['aria-label']==='Erase sketch shared-sketch'),face:actual.find(node=>node.props['aria-label']==='Face sketch to view shared-sketch')};
+ };
  if(mode==='handle')f.begin=async()=>{mode='select';await render();await act(async()=>{send('pointerdown',-1.1,-1.9);send('pointermove',3,0);});};
  const enter=()=>window.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{key:'Enter'}));
  f.preparePreview=async kind=>{if(kind==='numeric'){numericBoundary=500;await render();}else await f.pointer('pointermove',3,0);assert.ok(trees.flatMap(nodes).some(node=>node.props?.className==='scene-pin-preview'),kind+' publishes actual preview');};

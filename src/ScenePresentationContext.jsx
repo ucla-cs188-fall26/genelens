@@ -1,10 +1,10 @@
 import React, {createContext, useContext} from 'react';
 import {Html as DreiHtml} from '@react-three/drei';
-import {presentationBudgets} from '../shared/adaptive-presentation.js';
+import {PresentationBudgetContext} from './presentation-budget-context.js';
 
 // One shared pair of context identities for the scene assembly and every
 // renderer family. This module must not import the scene or its renderers.
-export const PresentationBudgetContext=createContext(presentationBudgets.full);
+export {PresentationBudgetContext};
 export const HtmlPortalContext=createContext(null);
 
 export function Html({style,portal:explicitPortal,...props}){

@@ -48,6 +48,13 @@ Proposed minimal implementation, subject to source review
    marker is collapsed. Place this control within current usable popup bounds
    outside the protected DNA interaction envelope; do not recreate an occluding
    band of label controls. All full texts remain readable in its native options.
+   If there is no clear in-scene placement, do not publish a panel whose own
+   placement result reports an overlap. Report current bounded counts/reason
+   to a conventional control outside the3D interaction surface. Its deliberate
+   action opens the EXISTING annotation manager with original records, not a
+   duplicate list store or new scientific workflow. No automatic modal, focus,
+   inspection, camera movement or document write follows crowding. A subsequently
+   expanded panel must also remain clear or use this same conventional fallback.
 4. Counts describe each budget separately. Marker50 remains a maximum, not a
    new test requiring50simultaneous captions. No arbitrary font shrinking,
    truncation-only "fix", automatic zoom, label-triggered source changes, or
@@ -66,7 +73,31 @@ explicit original151/24framing, full records/DNA/event invariants and original
 deadlines. Existing assertions that equated50markers with50captions must be
 replaced by separate STRONG marker-budget and label-readability oracles, not
 dropped. Mocked geometry tests alone are not native overlap or human proof.
+Also verify late portal-host attachment without unrelated resize, stable
+unchanged frames, current-owner report deduplication and crowded/open-height
+fallback without an occluding scene control or a measurement/remount loop.
 
 Status
-Design/spec only. No production implementation, tests, build or capture run by
-the author. Original failed captures and all existing gates remain retained.
+Clarification and isolated source candidate only; not acceptance. Root ran the
+regression-first mounted baselines and retains their original failures. The
+author has run no tests, build or capture. Native overlap in BOTH layouts and
+the separate sparse/dense controls remain pending. Original failed captures
+and all existing gates remain retained.
+
+Fixture-evidence correction (retained, not relabelled)
+The feccd counterexample run and be551 successor run do NOT yet prove the
+intended late-portal path. The fixture tested aria-hidden===true, whereas the
+actual JSX attribute is the string "true"; measurements were not deferred.
+The successor failed its INITIALlabels0 check. A corrected test-only fixture
+accepts the actual string/boolean attribute before exercising late child commit.
+The earlier failures remain in their original logs; a new verified baseline is
+required before calling this a functional regression demonstration.
+Likewise the legacy dense fixture's default camera atz5 fills the usable
+viewport with its protected DNA envelope and legitimately chooses external
+fallback. Its inline-summary-only expectation requires an explicit controlled
+camera z30/fov45, not removal of collision protection or fallback. These camera
+and portal-fixture corrections change no production logic or original record,
+marker, ordinary/Ctrl, ownership or source assertions; native proof is separate.
+Retained logs:
+D:/BioLens-Verification-Archive/audits/annotation-density-counterexamples-544ad4b5b10f4355843121af3d65c2ea/test.log
+D:/BioLens-Verification-Archive/audits/annotation-density-successor-71401135e7974c3fb2e49909d88105c3/test.log
