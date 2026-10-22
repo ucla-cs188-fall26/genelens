@@ -1,0 +1,38 @@
+Minimal shell root integration — 2026-10-22
+
+Reviewed isolated UI chain 49d31c9..7f534b0 integrated through root e2a12ef.
+Complete merged App diff was read against a998851. Existing retained undo,
+scientific/modal focus helpers and source/actor guards were preserved. Scene
+provider/ref/visibility and bounded late registration deltas were read in full.
+
+Root focused UI command covered immersive-shell-composition, immersive-quiet-
+status, workspace-surfaces-mounted, ordinary-surface-app-mounted,
+scientific-modal-return, scientific-destination-app-mounted,
+workspace-topbar-mounted and workspace-statusbar-mounted test files.
+36 PASS / 0 FAIL / 0 skipped / 0 cancelled; 567.9589 ms; exit 0.
+Canvas source pins updated only after full merged App/scene review:
+App c7cdd56e2996ba348d4ff88919690e5b70512cf6
+GenomeScene 1d66ef29a3699ee0a1cd91b678253b37d8a9e7f4
+Original canvas lifecycle file: 6 PASS, 1980.6806 ms, exit 0.
+
+Production build at e2a12ef (subsequent changes only test fixtures/pins):
+node node_modules/vite/bin/vite.js build --outDir
+D:/BioLens-Verification-Archive/audits/v5-minimal-shell-root-build-20261022-a
+2576 modules, 21.51 seconds, exit 0. Existing >1200 kB chunk warning remains;
+main bundle 1994.58 kB. This is not performance acceptance.
+
+Full21 undo fixture failures reviewed against actual retained-intent contract:
+ffa3a8d integrated as 6739ea3, tests only. Pending gestures now assert one owned
+callback, preventDefault and no global duplicate rather than obsolete dropped
+gestures. Read-only checks unchanged. Legacy undo extractor includes actual
+router and legacy implementation; retained router gets a separate no-POST test.
+Root exact two failing files now 12 PASS, 381.2128 ms, exit 0.
+This focused successor does not replace the still-failed full21 evidence.
+
+Native owned-dismissal/reference successor launched at 2d81ee1 with original
+settings-browser config, deadlines, one worker, no retries or force clicks.
+Output: D:/BioLens-Verification-Archive/audits/v5-minimal-shell-native-root-20261022-a
+Result pending at this checkpoint. Mock API means not live science/broker proof.
+
+All 26-family runtime parity, healthy-resting <=5% union, touch/human/device
+verification, actual evidence renderer retention and broader V5 remain open.
