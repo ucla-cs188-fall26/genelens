@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {transform} from 'esbuild';
+import {createMountedNativeHost} from './helpers/mounted-native-host.js';
+const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
+let serial=0;
+function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
+const text=node=>node.children.join('');
+async function fixture(panel,run,{partKey=panel==='ResearchPanel'?'reads':'coverage'}={}){
+ const source=await readFile(new URL(`../src/${panel}.jsx`,import.meta.url),'utf8'),nodes=walk(parse(source,{sourceType:'module',plugins:['jsx']}));
+ const details=nodes.filter(node=>node.type==='JSXElement'&&node.openingElement.name.name==='details');
+ const full=details.filter(node=>source.slice(node.start,node.end).includes(panel==='ResearchPanel'?'Full run output':'Full result and solver model'));
+ const parts=details.filter(node=>source.slice(node.start,node.end).includes('JSON.stringify(result[k], null, 2)'));assert.equal(full.length,1);assert.equal(parts.length,1);
+ const exportButton=nodes.filter(node=>node.type==='JSXElement'&&node.openingElement.name.name==='button'&&node.openingElement.attributes.some(attribute=>attribute.name?.name==='aria-label'&&attribute.value?.value===(panel==='ResearchPanel'?'Export research result':'Export solution')));assert.equal(exportButton.length,1);const exportHandler=exportButton[0].openingElement.attributes.find(attribute=>attribute.name?.name==='onClick').value.expression;
+ const key='__toolResultDisclosure'+(++serial),host=createMountedNativeHost(),prior=globalThis.IS_REACT_ACT_ENVIRONMENT,counters=new WeakMap(),exports=[];
+ const original={status:'completed',source:{workspaceId:'SIMULATED-A',revision:'r1',strand:'+',domain:'working',genome:'custom',chrom:'SIMULATED'},[partKey]:[{id:'original-row',literal:'ACGT',positions:[0,1,2,3]}],tail:{retained:true}};
+ let result=original,root;const mark=value=>{counters.set(value,0);if(value[partKey])counters.set(value[partKey],0);return value;};mark(result);
+ // Source-local delegation counts only exact builder identities. Native JSON
+ // and renderer serialization are untouched; no toJSON side effects or mocks.
+ globalThis[key]={native:host.create,stringify(value,...args){if(counters.has(value))counters.set(value,counters.get(value)+1);return JSON.stringify(value,...args);},download:(name,raw)=>exports.push({name,raw})};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ try{
+  const body=`import React from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};const native=globalThis[${JSON.stringify(key)}].native;const JSON={stringify:(...args)=>globalThis[${JSON.stringify(key)}].stringify(...args)};const download=(...args)=>globalThis[${JSON.stringify(key)}].download(...args);export default function View({result}){const k=${JSON.stringify(partKey)},kind='SIMULATED-tool',runManifest={module:kind,inputs:{declared:true},id:'original-run'},resultInput={declared:true},readOnly=false,historical={input:{declared:true}};return <>${source.slice(parts[0].start,parts[0].end)}${source.slice(full[0].start,full[0].end)}<button onClick={${source.slice(exportHandler.start,exportHandler.end)}}>Actual export</button></>;}`;
+  const {code}=await transform(body,{loader:'jsx',format:'esm',jsxFactory:'native'}),View=(await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))).default,canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  const render=async value=>{result=value;mark(value);await act(async()=>root.render(React.createElement(React.StrictMode,null,React.createElement(View,{result}))));};await render(original);
+  const current=()=>host.snapshot().children,detail=label=>current().find(node=>node.type==='details'&&text(node).startsWith(label)),toggle=async(label,open)=>{const node=detail(label);assert.ok(node);assert.equal(typeof node.props.onToggle,'function','Actual disclosure must own native toggle state');const target={open};await act(async()=>node.props.onToggle({target,currentTarget:target}));};
+  await run({original,partKey,fullLabel:panel==='ResearchPanel'?'Full run output':'Full result and solver model',partLabel:partKey[0].toUpperCase()+partKey.slice(1),current,detail,toggle,render,count:value=>counters.get(value),exports,export:async()=>{await act(async()=>current().find(node=>node.type==='button'&&text(node)==='Actual export').props.onClick());}});
+ }finally{if(root)await act(async()=>root.unmount());delete globalThis[key];if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+}
+for(const panel of ['ResearchPanel','OptimizationPanel']){
+ test(`${panel} closed full and closed component disclosures perform zero JSON builder work`,()=>fixture(panel,async f=>{assert.equal(f.count(f.original),0,'Closed full result must not serialize');assert.equal(f.count(f.original[f.partKey]),0,'Closed component must not serialize');await f.render(f.original);assert.equal(f.count(f.original),0);assert.equal(f.count(f.original[f.partKey]),0);}));
+ test(`${panel} native disclosure state exposes exact current JSON and suspends closed updates`,()=>fixture(panel,async f=>{
+  const partLabel=panel==='ResearchPanel'?'reads':'Coverage';await f.toggle(f.fullLabel,true);await f.toggle(partLabel,true);let pre=f.current().filter(node=>node.type==='pre');assert.deepEqual(pre.map(text).sort(),[JSON.stringify(f.original[f.partKey],null,2),JSON.stringify(f.original,null,2)].sort());
+  const replacement={...f.original,source:{...f.original.source,workspaceId:'SIMULATED-B',revision:'r2',strand:'-'},[f.partKey]:[{id:'replacement-row',literal:'TGCA',positions:[8,7,6,5]}]};await f.render(replacement);pre=f.current().filter(node=>node.type==='pre');assert.ok(pre.some(node=>text(node)===JSON.stringify(replacement,null,2)),'Open disclosure shows current exact owner, not previous result');assert.ok(pre.every(node=>!text(node).includes('original-row')));
+  await f.toggle(f.fullLabel,false);await f.toggle(partLabel,false);const closed={...replacement,[f.partKey]:[{id:'closed-update'}]};await f.render(closed);assert.equal(f.count(closed),0);assert.equal(f.count(closed[f.partKey]),0);await f.toggle(f.fullLabel,true);assert.ok(f.current().some(node=>node.type==='pre'&&text(node)===JSON.stringify(closed,null,2)));
+ }));
+ test(`${panel} actual export retains complete original output and source lineage`,()=>fixture(panel,async f=>{const before=structuredClone(f.original);await f.export();assert.equal(f.exports.length,1);const parsed=JSON.parse(f.exports[0].raw);assert.deepEqual(parsed.result,before);assert.deepEqual(parsed.manifest,{module:'SIMULATED-tool',inputs:{declared:true},id:'original-run'});assert.deepEqual(parsed.input,{declared:true});assert.deepEqual(f.original,before);}));
+}
+test('OptimizationPanel originally-open fluxes remain immediately inspectable',()=>fixture('OptimizationPanel',async f=>{assert.equal(f.detail('Fluxes').props.open,true);assert.ok(f.current().some(node=>node.type==='pre'&&text(node)===JSON.stringify(f.original.fluxes,null,2)));},{partKey:'fluxes'}));
