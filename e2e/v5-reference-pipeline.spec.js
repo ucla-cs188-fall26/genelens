@@ -45,7 +45,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: verified reference p
   await route.fulfill({json:data}).catch(error=>{if(!request.failure())throw error;});
  });
  const canvas=page.locator('.scene canvas'),pose=()=>canvas.evaluate(node=>{const detail={point:[0,0,0]};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));if(!detail.snapshot)throw Error('Actual camera snapshot unavailable');const {position,quaternion,target,projectionMatrix,resources}=detail.snapshot;return {position,quaternion,target,projectionMatrix,resources};});
- const navigate=async chrom=>{const input=page.getByRole('combobox',{name:'Search genome',exact:true});await input.fill(`${chrom}:983-1054`);await input.press('Enter');await expect.poll(()=>work.state.browseLocation?.chrom).toBe(chrom);};
+ const navigate=async chrom=>{const input=page.getByRole('combobox',{name:'Search genome',exact:true});await input.fill(`${chrom}:983-1054`);await input.press('Enter');const option=page.getByRole('listbox').getByRole('option');await expect(option).toHaveCount(1);await expect(option.locator('strong')).toHaveText(chrom);await expect(option).toContainText('Local coordinate preview');await option.click();await expect.poll(()=>work.state.browseLocation?.chrom).toBe(chrom);};
  let contact,readyPose,afterContextPose;
  try{
   await page.goto('/');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);await expect(canvas).toHaveAttribute('data-interaction-ready','true');

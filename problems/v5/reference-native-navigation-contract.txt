@@ -1,0 +1,14 @@
+Source-only test correction after root successor70456
+Both layouts failed native navigate chr2 predicate with local coordinate preview
+expanded, no browse event. Earlier corrected card→All source fields→Inspector
+exact source/base interval assertions passed. Source App.searchGenome explicitly
+publishes coordinate preview unless suggestionIndex identifies active option;
+fill+Enter alone does not promise navigation. GenomeSearch option onClick invokes
+actual onNavigate; source label Local coordinate preview is independently shown.
+
+Helper now fills same literal coordinates, submits to expose exactly one option,
+asserts exact chromosome and local-source label, then NATIVE option.click before
+original browse acknowledgment wait. No direct handler/state/API invocation,
+alternate target or force click. Original ranges/cache/cancel/auth assertions,
+test deadlines/titles/count/layouts unchanged. No product or runtime change.
+Later cache/cancel/auth still not established by failed70456; no rerun by author.
