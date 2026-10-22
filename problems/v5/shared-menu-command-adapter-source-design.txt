@@ -1,0 +1,38 @@
+V5 menu adapter foundation -- prospective integration, not App/menu parity
+
+Owned files: shared/workspace-menu-commands.js, new focused test and this receipt.
+No App, menu renderer, scientific task/setting, persistence or server changes.
+
+Cross-contract confirmed with root:
+  invoke(id,...args) -> dispatch metadata {command,context,args}
+  createWorkspaceMenuCommandHandlers(actualMenuCallbacks) -> handlersById
+  bindWorkspaceMenuCommands(guardedInvoke) -> WorkspaceMenubar callback props
+
+resolveWorkspaceMenuCommand returns the SAME actual callback reference and its
+exact fixed argument array or supplied invocation arguments. Invocation uses
+Reflect.apply with normal undefined receiver. Immutable route table encodes
+Undofalse/Redotrue, existing panel IDs analysis/training/alphafold/research/history,
+layout IDs, annotation tool IDs. Dynamic peer identity and native direct-action
+event arguments pass through unchanged; no peer name is interpreted as an ID.
+Unknown multiplexed values, including inherited object property names, reject
+without invoking the executor. Missing callback does not create fake handler.
+
+Registry guard reasons/current committed owner are exclusively enforced by
+root invoke/dispatch, not bypassed by this helper. Do NOT hand bind an unguarded
+executor in production. Existing guarded source actions remain authoritative.
+Do not register old unsafe layout-reset or invitation mutation just because
+the adapter has a route: root must supply corrected handler or leave absent.
+
+Per-mode design/research commands, actual settings control focus and dynamic
+peer picker remain separate. This adapter covers the actual menubar callback
+contract, not every nested control in the application. Task-open callbacks are
+only existing onActivatePanel; no Run/Apply is added. Mapping cannot certify
+that arbitrary caller-supplied handler itself is harmless: actual root wiring
+must be reviewed and tested. Existing policy/source/draft guards stay intact.
+
+Focused tests derive actual onClick callbacks from WorkspaceMenubar AST and
+require exact table coverage, stable registry identity, original callback ref,
+argument and return preservation, one call, prototype-key rejection, guard
+reason and no registration of supplied scientific Run/Apply callbacks.
+No browser/native/menu-keyboard/focus parity, human intuition, performance or
+v4 completion claim. No new specification version. Root review before commit.
