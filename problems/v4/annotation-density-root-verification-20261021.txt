@@ -65,3 +65,19 @@ report lifetime/slot tests and retain all original source/readOnly contracts.
 Late-ref attach measurement must be guarded and batched; avoid per-frame DOM
 reads, ref-remount loops or reading all unchanged intrinsic sizes on pan.
 Targeted source/fixture successors and native707/179 BOTHlayout proof pending.
+Frozen successor review and focused verification (21 October, later checkpoint)
+Source 4563b54c1f5ebb252a1cbe9d4c7e47530fd67989; clarification HEAD
+be551932f086da0c5c7430cb46f4fceeb52386cd. Root read complete changed
+production hook/report/scene/App integration and new/changed test sources;
+two independent source reviewers found no demonstrated new blocker.
+Immutable root worktree: problems/v4/annotation-density-successor-root.
+Six-file focused run: 37 PASS, 2 FAIL, 1788.5018 ms, exit 1; no skips,
+retries or cancellations. Fresh D TEMP/TMP restored in finally.
+D:/BioLens-Verification-Archive/audits/annotation-density-successor-71401135e7974c3fb2e49909d88105c3/test.log
+Failures: old dense fixture expected a floating summary but found none;
+late-portal fixture unexpectedly had three labels BEFORE explicit reveal.
+These require diagnosis, not an unchanged rerun or a claim of readiness.
+Crowded fallback, actual extracted App slot, report ABA/dedup, view-only
+cache and expanded-panel stability controls passed within mounted scope.
+Full real browser layout/portal/geometry and latency remain unproven.
+
