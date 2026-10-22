@@ -1,0 +1,21 @@
+Input latency endpoint negative coverage, 22 October 2026
+
+Test-only addition: duplicate start/end and inverted endpoint timestamps must
+remain explicit ambiguous-components/inverted, never receive fabricated elapsed
+values. Raw events and all40 operations remain retained, performanceAcceptance
+false. A duplicated ORIGINAL component correctly prevents operation assignment.
+No analyzer, capture, application, threshold or acceptance rule changed.
+
+First root generated-fixture run: 11 tests, 10 pass/1 error, 0.077s, exit1.
+The new fixture mistakenly assumed a duplicated ORIGINAL could still have a
+compatible operation candidate. Corrected the test to inspect the pure endpoint
+function and explicitly assert the existing unassigned/empty-candidate behavior.
+Retained log: D:/BioLens-Verification-Archive/audits/
+input-endpoint-negatives-455765165ad6443ebc80f6c06372bf50/test.log
+
+Successor: 11 tests pass, 0.076s, original exit0.
+Retained log: D:/BioLens-Verification-Archive/audits/
+input-endpoint-successor-19ed6b4bfc3a4d6caa5f57cf77a8197c/test.log
+Both root runs used explicit root Python -I -S -B and fresh D TEMP/TMP,
+restored finally. No subprocess, browser, server or retained capture replay.
+The original strict native latency gate remains failed.

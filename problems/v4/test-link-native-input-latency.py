@@ -187,6 +187,29 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(clicks), 20)
         self.assertEqual([row['rawEvent'] for row in result['candidates']], events)
 
+    def test_duplicate_and_inverted_endpoints_preserve_raw_without_inventing_duration(self):
+        for mode in ('duplicate-start', 'duplicate-end', 'inverted'):
+            event = input_event()
+            rows = event['args']['chrome_latency_info']['component_info']
+            if mode == 'duplicate-start':
+                rows.append(copy.deepcopy(rows[0]))
+            elif mode == 'duplicate-end':
+                rows.append(copy.deepcopy(rows[-1]))
+            else:
+                rows[-1]['time_us'] = rows[0]['time_us'] - 1
+            with self.subTest(mode=mode):
+                result = self.analyze([event, compositor_event()])
+                interval = m.component_interval(event, 'COMPONENT_INPUT_EVENT_LATENCY_ORIGINAL',
+                                                'COMPONENT_INPUT_EVENT_LATENCY_FRAME_SWAP')
+                self.assertEqual(interval['status'], 'inverted' if mode == 'inverted' else 'ambiguous-components')
+                self.assertNotIn('recordedElapsedUs', interval)
+                if mode == 'duplicate-start':
+                    self.assertEqual(result['candidates'][0]['possibleOperationIds'], [])
+                    self.assertEqual(result['keyboardKindCompatibility'][0]['compatibleCandidates'], [])
+                self.assertEqual(result['candidates'][0]['rawEvent'], event)
+                self.assertEqual(len(result['operations']), 40)
+                self.assertFalse(result['performanceAcceptance'])
+
     def test_kind_compatibility_never_hides_wrong_type_duplicates_coalescing_or_missing_components(self):
         wrong = compositor_event()
         wrong['args']['event_latency']['event_type'] = 'KEY_RELEASED'
