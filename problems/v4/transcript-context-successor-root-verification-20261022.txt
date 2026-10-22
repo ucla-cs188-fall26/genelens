@@ -40,3 +40,16 @@ and automatic gate revocation without rerender, and unmount retirement.
 External layout classification is DECLARED fixture input, not actual presenter
 placement, native no-room App access, browser contrast or human proof. Core is
 still isolated while composed presenter/Inspector and legacy/native tests adapt.
+
+Composed test-only5d6e139de357c4544f24d3e3015d4d12518bfbe4 fully read by
+root/independent reviewer. Actual3files source5+ownership6+composed5 =16PASS,
+0FAIL10177.8743ms,NodeEXIT0,sameisolatedHEADbefore/after,skip/cancel/todo zero:
+D:/BioLens-Verification-Archive/audits/transcript-composed-successor-ce161214a5724ea39843c52d8b30a4c8/test.log
+Actual parentreport/coordinator/Fallback/PartInspection/OverflowChoice hooks and
+THREE retain256boxes, twoisoforms/all129parts, sourceordinaryCtrl inspection;
+crowded declaredhost eightcanonical/twogeometry reports1032/256, noautoselection,
+explicitmodelchoice leads to full129partinspection, zero-modelclear/stableframes.
+Native hosts substitute DOM/Drei only. Normal-flow structure replaces controlled
+world-rectangle oracle, not original retained browser-overlap evidence. Actual
+HTML rectangles/scrolling/lateportal/RO/font/chrome/reentry and full App command
+wiring remain distinct pending verification. No native layout acceptance here.

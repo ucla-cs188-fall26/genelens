@@ -47,3 +47,38 @@ before/after:EXIT0,17.87s, fresh D TEMP/TMP restored:
 D:/BioLens-Verification-Archive/audits/feature-page-build-701dbe2a48134862a3c2c261b40339ef/build.log
 Assets index-BHg_CiM_.js/GenomeScene-Dz_dP92X.js/import-worker-CXw7Ua1J.js.
 Native Follow-driven shrink regression is separately being authored, not yet run.
+
+Native Follow verification on exactf24def91ee6fd1312a928fe7b8652b595b53ece6:
+Appendedtwo cases to WHOLE existing v4-native-selection-sync.spec.js, original
+fourcaretcases retained. Peer review required exact canonical serverselection
+payload/actor and errors from BOTH collaborators, added before execution.
+DefaultbuildEXIT0,34.04s,sameHEADbeforeafter:
+D:/BioLens-Verification-Archive/audits/feature-inventory-native-build-65c6973033a4424c98f9498a5ab1a69c/build.log
+Assets index-DkS-Fik1.js/GenomeScene-8gAeeIXE.js/workerCXw7Ua1J.
+
+Capture feature-inventory6-f24def9-v1, planSHA256
+662cce126acfa390c75d0af3b3d8042e4a0506af4d8a19535c61f67f183b1e93.
+Prepare99412terminal0 actual2921sources17assets/full713cases181files/selected6;
+no browser/server launched,recordedports0/environmentrestored:
+D:/BioLens-Verification-Archive/audits/feature-inventory-native-prepare-88da7fb9179c4b588ca4c35d1d696a20/prepare.log
+RootpreflightPASS plus peeractualplan/receipt/discovery/settingsreview:
+D:/BioLens-Verification-Archive/audits/feature-inventory-preflight-7d1e7c41e2334060ab6987206e257c0b/audit.json
+Two reviewers explicitWAIT-ONLY. Implementation agent was interrupted/stopped,
+authoritative status confirmed beforeGO; NOT falsely described as ACK. Root no
+unrelated work through originalGO93533terminal0; all holds then released via
+explicit followup_task to prevent completed ACK turns remaining idle.
+
+All6PASS49149.079ms,retry0/skipflakyunexpected0:
+D:/BioLens-Verification-Archive/audits/feature-inventory-native-go-6c8351dbfdfd4894af60c8f0acd3bb46/go.log
+FinalauditorEXIT0 integrity/source/assets/sixsingleattempt/alltraceCRCs/
+functional/recordedcleanup/launcherPASS,14669980expandedbytes:
+D:/BioLens-Verification-Archive/audits/feature-inventory-final-audit-843b6b22f0c540dda26d247f9d467a99/audit.json
+ReportSHA2560e1a73e3dac733260329c62a7d4b7443c4649de2c2a7ff5f47fc0325b57efba0.
+All executions fresh D TEMP/TMP restored. RootdecodedBOTH actualFollowattachments:
+101originalrecords/page3→realpeer/socketview1001span12→originalrecord50[1000,1002)
+onpage1. NativeEnter inspection pausesFollow, retains settledpostFollowcamera/
+view, sends exactlyowned selection{start1000,end1002,namePaging record50}, no
+othernew event, errorsnone; DNA/reference/tracks/annotations unchanged. Original
+four nativecaret ±strand/layout cases also pass. Real localserver/socket path,
+not injectedsourceupdates. This is selected6, not full713suite, strictlatency,
+physicalAT/device, humanpilot or scientific/provider acceptance.
