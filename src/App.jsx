@@ -842,7 +842,7 @@ export default function App() {
     settingsDestinationLatest.current=request;setSettingsDestinationRequest(request);setContextMenu(null);
     if(panel==='automatic')setAutomationOpen(true);
     else if(panel==='collection')setMenuOpen(true);
-    else if(['layout-arrangement','scene-controls','workspace-status'].includes(panel))setModal(panel);
+    else if(['layout-arrangement','scene-controls','workspace-status','workspace-menu'].includes(panel))setModal(panel);
   }
   function showScientificTaskPanel(panel){
     if(!isCommandOwnerCurrent())return;
