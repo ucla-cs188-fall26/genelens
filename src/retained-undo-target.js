@@ -1,5 +1,5 @@
 import {applyAction,mapSelectionAfterEdit,replay} from '../shared/model.js';
-import {anchoredPieces,createAnchor,sequenceRevision} from '../shared/coordinate-model.js';
+import {anchoredPieces,createAnchor,mapAnnotation,sequenceRevision} from '../shared/coordinate-model.js';
 import {annotationProjectPieces,joinAnnotationRanges} from '../shared/annotation-projection.js';
 import {canonicalInput} from '../shared/analysis-run.js';
 import {undoSource} from '../shared/retained-undo.js';
@@ -53,6 +53,31 @@ function projectAnchor(anchor,state){
  return createAnchor(state,{...ranges[0],strand:anchor.strand});
 }
 
+function projectCapturedAnchor(captured,workspace,index,before){
+ const anchor=captured.anchor;if(anchor.kind==='boundary')return projectAnchor(anchor,before);
+ const originalIds=new Set(anchor.segments.map(segment=>segment.id)),included=[];
+ let state=replay(workspace.initial,workspace.events,captured.baselineRevision);
+ const step=event=>{
+  if(event.type==='batch'){event.payload.actions.forEach((child,childIndex)=>step({...child,id:`${event.id}:${childIndex}`,userId:event.userId}));return;}
+  const next=applyAction(state,event);
+  if(event.type==='edit'&&event.payload.start===event.payload.end&&event.payload.sequence.length){
+   // The shared mapper admits insertion identity only when BOTH immediate
+   // pre-insertion neighbors already belong to the captured/admitted target.
+   // Keep original future draft identities until their canonical ACK appears.
+   const mapped=mapAnnotation({start:anchor.start,end:anchor.end,anchor:{...anchor,segments:[...anchor.segments,...included]}},state,event.payload,sequenceRevision(next));
+   for(const segment of mapped.anchor.segments){
+    if(segment.id===`${event.id}:insert`&&!originalIds.has(segment.id)&&!included.some(previous=>canonicalInput(previous)===canonicalInput(segment)))included.push(segment);
+   }
+  }
+  state=next;
+ };
+ workspace.events.slice(captured.baselineRevision,index).forEach(step);
+ const originalCoverage=anchoredPieces(anchor.segments,sequenceRevision(before)).reduce((sum,piece)=>sum+piece.end-piece.start,0);
+ if(originalCoverage!==anchor.segments.reduce((sum,segment)=>sum+segment.length,0))throw Error('The captured target identities were deleted before inverse acknowledgment.');
+ const survivingInsertions=anchoredPieces(included,sequenceRevision(before)).map(piece=>piece.segment);
+ return projectAnchor({...anchor,segments:[...anchor.segments,...survivingInsertions]},before);
+}
+
 /** Prove the original raw prefix against canonical ACKs, including legitimate
  * OT coordinate changes. Missing earlier operations never authorize later ones. */
 export function inspectUndoPrerequisites(captured,workspace,userId){
@@ -99,7 +124,7 @@ export function resolveUndoTarget(captured,workspace,userId,inverse){
    last=event.revision;
   }
   if(events.slice(captured.baselineRevision,index).some(event=>['load','restore'].includes(event.type)))throw Error('The captured target construct was replaced.');
-  let before=replay(workspace.initial,events,index),selection=projectAnchor(captured.anchor,before);
+  let before=replay(workspace.initial,events,index),selection=projectCapturedAnchor(captured,workspace,index,before);
   for(const event of events.slice(index)){
    const previous=selection;
    selection=mapSelectionAfterEdit(selection,before,event);
