@@ -3,8 +3,9 @@ import {MousePointer2,X,ArrowUpRight,GitBranch,ChevronRight} from 'lucide-react'
 import WindowResize from './PersistedWindowResize.jsx';
 import AnnotationInspection from './AnnotationInspection.jsx';
 import {resolveFeatureContext} from '../shared/feature-context.js';
+import TranscriptPartInspection from './TranscriptPartInspection.jsx';
 
-export default function WorkspaceInspector({open,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,tracks,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers}) {
+export default function WorkspaceInspector({open,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,tracks,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers,transcriptModels=[],transcriptScope,canInspectTranscript,onInspectTranscript}) {
   const featureContext=resolveFeatureContext(selected,{genome:assembly,chrom,tracks});
   return (
               <aside className={"inspector" + (open ? " open" : "") + (selected ? " has-selection" : "")}>
@@ -58,6 +59,7 @@ export default function WorkspaceInspector({open,width,selected,annotationInspec
                         </div>
                       </details>
                     )}
+                    <TranscriptPartInspection selected={selected} models={transcriptModels} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onInspectTranscript}/>
                     {featureContext.ucscURL&&<a
                       className="button ucsc-link"
                       href={featureContext.ucscURL}

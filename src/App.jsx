@@ -11,6 +11,9 @@ import React, {
 } from "react";
 import {useReducedMotion} from './use-reduced-motion.js';
 import {useAnnotationDensityReport} from './use-annotation-density-report.js';
+import {useTranscriptContextReport} from './use-transcript-context-report.js';
+import TranscriptContextFallback from './TranscriptContextFallback.jsx';
+import {transcriptContextModels} from '../shared/transcript-context.js';
 import {followInputTakesControl,bindFollowLocalCommands,followViewPatchTakesControl} from '../shared/follow-input-intent.js';
 import {useModalSession} from './use-modal-session.js';
 import {useWorkspaceRecovery} from './use-workspace-recovery.js';
@@ -501,6 +504,9 @@ export default function App() {
   const visibleReference=canOpenStream?referenceExcerpt(stream,shownView):null;
   const matchingOverview = historyIndex === null && chromosomeOverview?.genome === state.genome && chromosomeOverview?.chrom === state.chrom ? chromosomeOverview : null;
   const trackData=useMemo(()=>projectOverviewTracks(data,{wideTrackView,matchingOverview,state}),[wideTrackView,matchingOverview,data,state.end]);
+  const transcriptScope=JSON.stringify([user?.id,work?.id,historyIndex,loadGeneration.current,state.genome,state.chrom,state.start,state.sequenceRevision?.id,shownView.center,shownView.span,activeStrand,sceneLevel,!!shownView.geneView]);
+  const transcriptModels=useMemo(()=>sceneLevel==='sequence'?transcriptContextModels(trackData.tracks,{min:shownView.center-shownView.span/2,max:shownView.center+shownView.span/2,overlays:state.overlays,overview:shownView.geneView?matchingOverview:null}):[],[trackData.tracks,state.overlays,shownView.center,shownView.span,shownView.geneView,matchingOverview,sceneLevel]);
+  const transcriptPresentation=useTranscriptContextReport([transcriptScope,transcriptModels]);
   const annotationAnchor = { genome: state.genome, chrom: state.chrom, sceneLevel, center: shownView.center, span: shownView.span };
   async function openInspectedFeature(){
     if(annotationInspection)return;
@@ -745,6 +751,8 @@ export default function App() {
   const annotationManagerSelectionAvailable=!state.browsingReference&&!navigationPreview&&inspectionDocument.selection?.kind!=='interval-set';
   const automaticResultCommands=createAutomaticResultCommands({work,user,historyIndex,workRef,statusIdentity,loadGeneration,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',readAutomaticContext:()=>automaticPublicationContext.current,displayState:state,workingStrand:dockEditorStrand,setSelected,setPropertiesOpen,frameWorkingDNA,updateView,navigate,fail});
   const evidenceRecordCommands=createEvidenceRecordCommands({work,user,historyIndex,documentState:inspectionDocument,displayState:state,sourceTracks:trackData.tracks||[],workingStrand:dockEditorStrand,workRef,statusIdentity,loadGeneration,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readSceneCardContext,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',selectFeature,sceneSelectFeature,setSelected,setPropertiesOpen,setRange,setReplayView,frameWorkingDNA,updateView,navigate,fail});
+  const canInspectTranscript=()=>!!readSceneCardContext();
+  const inspectTranscript=(feature,options)=>evidenceRecordCommands.select(feature,options);
   const frameSelection=createSelectionFocusCommand({selected,range,work,user,displayState:state,workingStrand:dockEditorStrand,workingTargets,readSceneCardContext,evidenceRecordCommands,automaticResultCommands,focusSceneRecord,frameWorkingDNA,fail});
   function typeFromScene(event){
     if(!sceneOwnsTypingEvent(event)||modal||historyIndex!==null||readOnlyProject||busy||draftPending||bulkEditPreview||state.browsingReference||state.selection?.kind==='interval-set'||navigationPreviewRef.current||!['orbit','select'].includes(interactionMode))return;
@@ -847,6 +855,7 @@ export default function App() {
       </header>
       <WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel} showHints={hintOpen&&!toolOpen} onHints={()=>setModal('workspace-hints')}/>
       {annotationDensity.report&&<aside className="annotation-density-fallback" data-annotation-layout-fallback="external" aria-label="Annotation display fallback" style={{padding:'4px 12px',fontSize:12}}><span role="status">{annotationDensity.report.eligible} locus annotations in view · {annotationDensity.report.markers} markers · {annotationDensity.report.labels} labels · {annotationDensity.report.collapsed} labels collapsed. {annotationDensity.report.reason}</span> <button type="button" onClick={()=>setModal('annotations')}>Open all locus annotations</button></aside>}
+      <TranscriptContextFallback report={transcriptPresentation.report} models={transcriptModels} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={inspectTranscript}/>
       <SavedWorkspaceReadStatus status={savedReadStatus} onRetry={retrySavedWorkspace}/>
       {sceneTyping?.capacity?.userId===user.id&&<div role="alert" className="notice">{sceneTyping.capacity.reason}</div>}
       {(sceneTyping?.retained||[]).filter(item=>item.userId===user.id).map(item=><div key={item.id} role="alert" className="notice">{item.reason} Retained scene text: <code>{item.text}</code> · workspace {item.workspaceId}, {item.genome} {item.chrom}. Copy this text before discarding it. <button onClick={()=>{const actor=statusIdentity.current?.userId;if(actor===user.id)sceneTypingController.discard(item.id,actor);}}>Discard retained scene typing</button></div>)}
@@ -955,6 +964,9 @@ export default function App() {
                         <GenomeScene
                           highlightStatusPortal={highlightStatusPortal}
                           onAnnotationDensityReport={annotationDensity.publish}
+                          transcriptReportChannel={transcriptPresentation.channel}
+                          transcriptScope={transcriptScope}
+                          canInspectTranscript={canInspectTranscript}
                           onKeepConventional={()=>setDockOpen(true)}
                           workspaceId={work.id}
                           userId={user.id}
@@ -1181,6 +1193,7 @@ export default function App() {
                 ) : null}
               </div>
               <WorkspaceInspector open={propertiesOpen} width={presentation.panelWidths?.inspector} selected={selected} tracks={state.tracks} annotationInspection={annotationInspection} isLive={historyIndex===null}
+                transcriptModels={transcriptModels} transcriptScope={transcriptScope} canInspectTranscript={canInspectTranscript} onInspectTranscript={inspectTranscript}
                 onClose={() => setPropertiesOpen(false)} onShowProject={showInspectedProject} onBrowseReference={browseInspectedReference}
                 onOpenFeature={openInspectedFeature} onHistory={() => setPanel("history")} decode={decode}
                 assembly={state.genome} chrom={state.chrom} annotationLibrary={state.annotationLibrary} sequenceLength={state.sequence.length} gcContent={sequenceGCContent}
