@@ -5,7 +5,7 @@ import {createOrdinarySurfaceFocus} from './ordinary-surface-focus.js';
 // Declared entry policy, not render/mount order: retain an explicit current
 // owner first; otherwise prefer the selected scientific/history task, then
 // inspector, automatic context, collection. Raw Studio flags are never edited.
-const entryPriority=Object.freeze(['history','tool','inspector','automatic','collection']);
+const entryPriority=Object.freeze(['history','tool','inspector','automatic','collection','evidence']);
 
 /** Private presentation arbitration. Never changes selected tool, saved DNA,
  * field stores, jobs, deliberate dock or pinned cards. No frame polling. */

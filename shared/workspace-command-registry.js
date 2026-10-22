@@ -3,6 +3,9 @@ import {researchProjects} from './research-examples.js';
 import {workspaceSettingsLeaves} from './workspace-settings-destinations.js';
 import {workspaceCommandSurface} from './workspace-command-surfaces.js';
 const rows=[
+ ['workspace.menu','Workspace menu','View','menu all commands'],
+ ['settings.open','Find a setting','View','settings preferences exact controls'],
+ ['view.evidence-controls','3D evidence layer controls','View','legend evidence layers page pin'],
  ['workspace.new','New DNA workspace','File','new create molecule'],
  ['workspace.open','Open workspace controls','File','open switch sources collection'],
  ['workspace.import','Import sequence, tracks or project','File','import fasta bed gff vcf archive'],

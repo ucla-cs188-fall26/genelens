@@ -1,6 +1,7 @@
 // Actual WorkspaceMenubar prop contract. Destinations select existing UI; they
 // do not substitute Run/Apply or copy scientific form state.
 const rows=[
+ ['workspace.menu','onWorkspaceMenu'],['settings.open','onSettings'],['view.evidence-controls','onEvidenceControls'],
  ['workspace.new','onNew'],['workspace.open','onOpenControls'],['workspace.import','onImport'],['workspace.copy','onCopy'],
  ['export.workspace','onExportWorkspace'],['export.fasta','onExportFasta'],['export.annotations','onExportAnnotations'],['export.vcf','onExportVcf'],
  ['edit.dna','onEditDNA'],['edit.undo','onUndo',[false]],['edit.redo','onUndo',[true]],['recovery.open','onConflicts'],['edit.advanced','onAdvancedEditor'],

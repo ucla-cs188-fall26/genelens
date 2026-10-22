@@ -2,8 +2,8 @@ import React,{useLayoutEffect,useMemo,useRef,useState} from 'react';
 import Modal from './WorkspaceModal.jsx';
 import {searchWorkspaceCommands,dispatchWorkspaceCommand} from '../shared/workspace-command-registry.js';
 
-export default function CommandPaletteDialog({onClose,onTutorial,onLayout,onSearch,onBrowser,onAnnotations,context={},handlers={},readContext,readHandlers}) {
- const [query,setQuery]=useState(''),[active,setActive]=useState(-1),[message,setMessage]=useState('');
+export default function CommandPaletteDialog({onClose,onTutorial,onLayout,onSearch,onBrowser,onAnnotations,context={},handlers={},readContext,readHandlers,initialQuery=''}) {
+ const [query,setQuery]=useState(initialQuery),[active,setActive]=useState(-1),[message,setMessage]=useState('');
  const legacy=useMemo(()=>Object.fromEntries([['help.tutorial',onTutorial],['layout.studio',onLayout?()=>onLayout('studio'):null],['layout.immersive',onLayout?()=>onLayout('immersive'):null],['view.search',onSearch],['view.dock',onBrowser],['annotations.open',onAnnotations]].filter(([,handler])=>typeof handler==='function')),[onTutorial,onLayout,onSearch,onBrowser,onAnnotations]);
  const current=useRef(null),items=useRef([]);
  useLayoutEffect(()=>{const token={context,handlers:{...legacy,...handlers},readContext,readHandlers};current.current=token;return()=>{if(current.current===token)current.current=null;};},[context,handlers,legacy,readContext,readHandlers]);

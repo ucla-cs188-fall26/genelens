@@ -1,0 +1,21 @@
+/* Actual Immersive composition. Studio remains unchanged. Geometry requires
+   browser union measurement; these declarations are not a <=5% proof. */
+.studio-app.spec2-app.layout-immersive .immersive-topbar { position:absolute; top:8px; left:8px; right:auto; width:min(580px,calc(100% - 16px)); height:44px; min-height:44px; padding:0; gap:6px; z-index:45; border:0; background:transparent; box-shadow:none; pointer-events:none; }
+.studio-app.spec2-app.layout-immersive .immersive-topbar > * { pointer-events:auto; }
+.studio-app.spec2-app.layout-immersive .immersive-topbar .search-form { min-width:0; width:0; flex:1; height:44px; min-height:44px; margin:0; }
+.studio-app.spec2-app.layout-immersive .immersive-topbar button { min-height:44px; min-width:44px; }
+.studio-app.spec2-app.layout-immersive .immersive-frame { position:absolute; right:12px; bottom:12px; z-index:25; }
+.studio-app.spec2-app.layout-immersive .immersive-frame button { min-height:44px; }
+.studio-app.spec2-app.layout-immersive .browser-card > .scene { inset:0; top:0; height:100%; }
+.studio-app.spec2-app[data-evidence-controls="closed"] .scene-evidence-browser { display:none; }
+.studio-app.spec2-app.layout-immersive .workspace-quiet-status { position:absolute; z-index:42; top:58px; left:8px; max-width:min(580px,calc(100% - 16px)); padding:4px 6px; background:var(--panel-surface); border:1px solid var(--panel-border); border-radius:5px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.workspace-command-control { display:inline-flex; align-items:flex-start; flex-direction:column; min-width:0; }
+.workspace-command-reason { max-width:260px; overflow-wrap:anywhere; }
+.studio-app.spec2-app .workspace-menu-content .studio-menubar { display:block; width:100%; height:auto; border:0; padding:0; background:none; }
+.studio-app.spec2-app .workspace-menu-content .studio-menu { display:block; position:relative; }
+.studio-app.spec2-app .workspace-menu-content .studio-menu > summary { min-height:44px; }
+.studio-app.spec2-app .workspace-menu-content .studio-popover { position:static; width:100%; max-width:100%; box-shadow:none; }
+.studio-app.spec2-app .workspace-menu-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:8px 0; }
+.studio-app.spec2-app .workspace-menu-actions button { min-height:44px; width:100%; text-align:left; white-space:normal; }
+.studio-app.spec2-app .scene-controls-content .scene-bottom { position:static; display:flex; flex-wrap:wrap; gap:8px; pointer-events:auto; }
+@media(max-width:480px) { .studio-app.spec2-app .workspace-menu-actions { grid-template-columns:1fr; } .studio-app.spec2-app.layout-immersive .immersive-frame { right:8px; bottom:8px; } }

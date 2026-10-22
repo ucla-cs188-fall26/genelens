@@ -105,6 +105,9 @@ import {atlasCaption} from '../shared/atlas-caption.js';
 import WorkspaceCollectionSidebar from './WorkspaceCollectionSidebar.jsx';
 import WorkspaceHeaderNotices from './WorkspaceHeaderNotices.jsx';
 import WorkspaceMenubar from './WorkspaceMenubar.jsx';
+import WorkspaceMenuDialog from './WorkspaceMenuDialog.jsx';
+import WorkspaceCommandButton from './WorkspaceCommandButton.jsx';
+import WorkspaceQuietStatus from './WorkspaceQuietStatus.jsx';
 import GenomeSearch from './GenomeSearch.jsx';
 import {workspaceLocationContext} from '../shared/workspace-location-context.js';
 import WorkspaceLayoutSwitch from './WorkspaceLayoutSwitch.jsx';
@@ -162,6 +165,7 @@ import {syncPauseState,setSyncPaused,subscribeSyncPause,isSyncPaused} from './sy
 import { useLayoutPreferences } from './use-layout-preferences.js';
 import { dockVisibility } from '../shared/layout-preferences.js';
 import './v4.css';
+import './v5.css';
 import { browsingState } from '../shared/browsing.js';
 import SourceCatalogDialog from './SourceCatalogDialog.jsx';
 import WorkspaceShareDialog from './WorkspaceShareDialog.jsx';
@@ -198,6 +202,7 @@ export default function App() {
     [navigationPreview, setNavigationPreview] = useState(null),
     [localBrowse, setLocalBrowse] = useState(null),
     [automationOpen, setAutomationOpenRaw] = useState(false),
+    [shellMenuQuery,setShellMenuQuery]=useState(''),[evidenceControlsOpen,setEvidenceControlsOpenRaw]=useState(false),
     [tutorialOpen,setTutorialOpen] = useState(false),
     [tutorialCollapsed,setTutorialCollapsed] = useState(false),
     [automaticResult, setAutomaticResult] = useState(null),
@@ -298,6 +303,7 @@ export default function App() {
   const menuOpen = !!presentation.menuOpen;
   const setMenuOpen = value => ordinarySurfaces.change('collection',value,menuOpen,next=>setPresentation({menuOpen:next}));
   const setAutomationOpen = value => ordinarySurfaces.change('automatic',value,automationOpen,setAutomationOpenRaw);
+  const setEvidenceControlsOpen = value => ordinarySurfaces.change('evidence',value,evidenceControlsOpen,setEvidenceControlsOpenRaw);
   const setDockOpen = value => {setKeepDraftDock(false);setPresentation(old => ({dockOpen: typeof value === 'function' ? value(old.dockOpen) : value}));};
   function toggleTracks(){if(!graphicsLost)setPresentation(old=>({tracksOpen:!old.tracksOpen}));}
   const setPropertiesOpen = value => ordinarySurfaces.change('inspector',value,propertiesOpen,next=>setPresentation({propertiesOpen:next}));
@@ -466,9 +472,9 @@ export default function App() {
   const surfaceFocusOwner=useMemo(()=>({}),[scientificTaskOwner,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),state.browsingReference]);
   const surfaceFocusGuard=useMemo(()=>createSettingsSourceGuard(work),[surfaceFocusOwner]);
   const ordinarySurfaces=useWorkspaceSurfaces({owner:scientificTaskOwner,layout,modal,toolKey:shownPanel,
-    rootRef:workspaceRoot,focusOwner:surfaceFocusOwner,isFocusCurrent:()=>surfaceFocusGuard(workRef.current),openStates:{collection:menuOpen,automatic:automationOpen,inspector:propertiesOpen,tool:toolOpen,history:shownPanel==='history'},runLocalPresentation,onBlocked:setNotice,
+    rootRef:workspaceRoot,focusOwner:surfaceFocusOwner,isFocusCurrent:()=>surfaceFocusGuard(workRef.current),openStates:{collection:menuOpen,automatic:automationOpen,inspector:propertiesOpen,tool:toolOpen,history:shownPanel==='history',evidence:layout==='studio'||evidenceControlsOpen},runLocalPresentation,onBlocked:setNotice,
     isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex});
-  const collectionVisible=ordinarySurfaces.visible('collection',menuOpen),automaticVisible=ordinarySurfaces.visible('automatic',automationOpen),inspectorVisible=ordinarySurfaces.visible('inspector',propertiesOpen),scientificVisible=ordinarySurfaces.visible('tool',toolOpen),historyVisible=ordinarySurfaces.visible('history',shownPanel==='history');
+  const collectionVisible=ordinarySurfaces.visible('collection',menuOpen),automaticVisible=ordinarySurfaces.visible('automatic',automationOpen),inspectorVisible=ordinarySurfaces.visible('inspector',propertiesOpen),scientificVisible=ordinarySurfaces.visible('tool',toolOpen),historyVisible=ordinarySurfaces.visible('history',shownPanel==='history'),evidenceVisible=ordinarySurfaces.visible('evidence',layout==='studio'||evidenceControlsOpen);
   useEffect(() => {
     if (shownPanel === "edit") setDockOpen(true);
   }, [shownPanel, work?.id]);
@@ -800,13 +806,14 @@ export default function App() {
   const [commandDesignKind,setCommandDesignKind]=useWorkspaceField(work?.id,historicalPanelScope('optimization',historyIndex!==null,historyIndex,commandAnalysisState?.analyses||[]),'kind',(historyIndex!==null?commandAnalysisState?.analyses?.findLast(record=>tools.some(([id])=>record.kind===id))?.kind:null)||'crispr');
   const [commandResearchKind,setCommandResearchKind]=useWorkspaceField(work?.id,historicalPanelScope('research',historyIndex!==null,historyIndex,commandAnalysisState?.researchRuns||[]),'kind',(historyIndex!==null?commandAnalysisState?.researchRuns?.findLast(record=>researchProjects.some(([id])=>record.kind===id))?.kind:null)||'rare');
   const menuCallbacks={
+    onWorkspaceMenu:()=>setModal('workspace-menu'),onSettings:()=>{setShellMenuQuery('settings');setModal('commands');},onEvidenceControls:()=>setEvidenceControlsOpen(true),
     onNew:()=>{setNewSequence('');setModal('new');},onOpenControls:()=>setMenuOpen(true),onImport:()=>setModal('import'),onCopy:copyDocument,
     onExportWorkspace:exportWorkspaceArchive,onExportFasta:()=>download('sequence.fasta',projectFastaExport(work,historyIndex)),
     onExportAnnotations:()=>{try{download('annotations.bed',exportAnnotationBed(projectExportState(work,historyIndex),work.id));}catch(error){fail(error.message);}},
     onExportVcf:()=>{try{download('working-copy-difference.vcf',exportVariantVcf(projectExportState(work,historyIndex)),'text/plain');}catch(error){fail(error.message);}},
     onEditDNA:openLens,onUndo:undo,onConflicts:()=>setModal('conflicts'),onAdvancedEditor:()=>{activatePanel('edit');setAdvancedEditing(true);},onActivatePanel:activatePanel,
     onFollow:peerId=>{if(!peers.some(peer=>peer.user.id===peerId&&peerId!==user?.id)){setNotice('Choose a collaborator from the View menu to follow.');return;}setFollowing(peerId);},
-    onRequestLayout:requestLayout,onCommands:()=>setModal('commands'),onArrange:()=>setModal('layout-arrangement'),onFrame:frameOpenedDNA,onResetHeadOn:()=>{if(historyIndex!==null)setReplayView({...shownView,camera:null,rotation:0});else resetHeadOn();},
+    onRequestLayout:requestLayout,onCommands:()=>{setShellMenuQuery('');setModal('commands');},onArrange:()=>setModal('layout-arrangement'),onFrame:frameOpenedDNA,onResetHeadOn:()=>{if(historyIndex!==null)setReplayView({...shownView,camera:null,rotation:0});else resetHeadOn();},
     onToggleProperties:()=>setPropertiesOpen(open=>!open),onToggleDock:()=>setDockOpen(open=>!open),onToggleCollection:()=>setMenuOpen(open=>!open),
     onReverseComplement:()=>{const strand=activeStrand==='+'?'-':'+';if(historyIndex!==null)setReplayView({...shownView,strand});else updateView({strand});},onToggleTheme:()=>setPresentation({theme:shownView.theme==='light'?'dark':'light'}),onToggleMotion:()=>setPresentation({reducedMotion:!shownView.reducedMotion}),
     onConventional:()=>{setDockOpen(true);setPresentation({tracksOpen:true});},
@@ -860,10 +867,11 @@ export default function App() {
   Object.assign(commandHandlers,{'tracks.open':()=>setModal('tracks'),'view.dock':()=>setDockOpen(true),'view.search':()=>requestAnimationFrame(()=>{if(isCommandOwnerCurrent())document.querySelector('[aria-label="Search genome"]')?.focus();}),'share.open':()=>share(),'account.open':()=>{setAuthMode(user?.guest?'register':'login');setModal('auth');}});
   const workspaceCommands=useWorkspaceCommands({actorId:commandActor,workspaceId:commandWorkspace,historyIndex,sessionToken:authIdentity.current,verified:authPhase==='verified',
     context:{canEdit:!readOnlyProject&&historyIndex===null&&!navigationPreview&&!busy,readOnly:readOnlyProject,replaying:historyIndex!==null,commandState:{'annotate.select':{enabled:!busy,reason:'Wait for the current operation to finish before selecting bases.'},'layout.studio':{checked:layout==='studio'},'layout.immersive':{checked:layout==='immersive'},'view.dock.toggle':{checked:dockOpen},'view.properties':{checked:ordinarySurfaces.owned('inspector',propertiesOpen)},'view.collection':{checked:ordinarySurfaces.owned('collection',menuOpen)},'view.reverse':{checked:activeStrand==='-'},'view.theme':{checked:shownView.theme==='light'},'view.motion':{checked:!!shownView.reducedMotion},'automatic.open':{checked:ordinarySurfaces.owned('automatic',automationOpen)},'share.open':{enabled:work?.owner===commandActor,reason:'Only the workspace owner can manage invitation links.'}}},
-    handlers:Object.fromEntries(Object.entries(commandHandlers).map(([id,handler])=>[id,metadata=>{if(!ordinarySurfaces.activate(metadata.command.surface))return false;retireScientificDestination();if(modal==='commands')setModal(null);return handler(metadata);}])),
+    handlers:Object.fromEntries(Object.entries(commandHandlers).map(([id,handler])=>[id,metadata=>{if(!ordinarySurfaces.activate(metadata.command.surface))return false;retireScientificDestination();if(['commands','workspace-menu'].includes(modal))setModal(null);return handler(metadata);}])),
     isCurrent:isCommandOwnerCurrent,
     onUnavailable:setNotice});
   const boundMenuCommands=bindWorkspaceMenuCommands(workspaceCommands.invoke);
+  useEffect(()=>{if(modal!=='commands')setShellMenuQuery('');},[modal]);
   const viewerPointer=useRef(null);
   const viewerNavigationOwner=useMemo(()=>({}),[commandActor,commandWorkspace,commandSession,authPhase,historyIndex,commandGeneration,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),state.browsingReference,activeStrand]);
   const viewerNavigationHead=work?.state;
@@ -946,9 +954,16 @@ export default function App() {
     })} onRotationChange={e=>updateView({rotation:Number(e.target.value)})}/>;
   const sceneControlContext=<GenomeContext state={state} view={shownView} data={trackData} level={sceneLevel} overview={matchingOverview} loadingOverview={loadingOverview} overviewStatus={chromosomeOverviewRead.status} overviewError={chromosomeOverviewRead.error} onRetryOverview={chromosomeOverviewRead.retry} workingGeneOverview={workingGeneOverview} onTracks={() => handoffSceneControl(()=>setPresentation({tracksOpen:true}))} embedded={modal==='scene-controls'}/>;
   const workspaceStatusProps={actionStatus,statusIdentity:statusIdentity.current,draftPending,busy,viewDirty,online,syncPaused:syncPause.paused,syncError:syncPause.error,canToggleSync:!!syncIdentity,onToggleSync:()=>setSyncPaused(syncIdentity,!syncPause.paused),retryState:recoveryRetryStatus?.workspaceId===work.id&&recoveryRetryStatus?.userId===user.id?recoveryRetryStatus.status:null,retryAttempt:recoveryRetryStatus?.attempt,retryNextDelay:recoveryRetryStatus?.nextDelay,onRetry:()=>recoveryRetry.current?.controller.start(),onReviewRejected:()=>setModal('conflicts'),source:state.source,unknownSequence:state.syntheticReference?.unknownSequence,genome:state.genome,chrom:state.chrom,sequenceLength:state.sequence.length};
+  const sceneLegend=<div className="scene-bottom"><div className="base-legend">{Object.entries(BASE_COLORS).filter(([base])=>base!=='N').map(([base,color])=><span key={base}><i style={{background:color}}/>{base}</span>)}<span className="legend-detail">Watson–Crick pairing</span></div><span>Wheel: zoom · Ctrl-click: zoom to target · Drag: select DNA / orbit background · Right-drag: pan</span></div>;
+  const workspaceMenubar=<WorkspaceMenubar replaying={historyIndex!==null} conflictCount={(work.conflicts||[]).filter(c=>c.status==="open").length} peers={peers} userId={user.id}
+    resolveCommand={workspaceCommands.resolve} readCommand={workspaceCommands.readCommand}
+    activeStrand={activeStrand} theme={shownView.theme} reducedMotion={shownView.reducedMotion} nav={nav} busy={busy}
+    {...boundMenuCommands}/>;
   return endPhaseRender(phaseRender,(
-    <WindowArrangementContext.Provider value={windowArrangement}><div ref={workspaceRoot} className={`app studio-app spec2-app layout-${layout}${propertiesOpen ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
-      <header className="topbar">
+    <WindowArrangementContext.Provider value={windowArrangement}><div ref={workspaceRoot} className={`app studio-app spec2-app layout-${layout}${inspectorVisible ? " has-properties" : ""}`} style={{'--inspector-width':`${presentation.panelWidths?.inspector||290}px`,'--tools-width':`${presentation.panelWidths?.tools||650}px`}} data-layout={layout} data-evidence-controls={evidenceVisible?'open':'closed'} onPointerDownCapture={pauseFollow} onWheelCapture={pauseFollow} onBeforeInputCapture={pauseFollow} onPasteCapture={pauseFollow} onCompositionStartCapture={pauseFollow} onKeyDownCapture={pauseFollow} data-theme={shownView.theme || "dark"} data-reduced-motion={shownView.reducedMotion || systemReducedMotion}>
+      <header className={layout==='immersive'?'topbar immersive-topbar':'topbar'}>
+        {layout==='immersive'&&<WorkspaceCommandButton commandId="workspace.menu" commands={workspaceCommands} label="Menu" aria-label="Workspace menu" aria-haspopup="dialog"/>}
+        {layout==='studio'&&<>
         <button
           className="mobile-menu"
           aria-label="Toggle navigation"
@@ -963,12 +978,10 @@ export default function App() {
           <strong>BioLens</strong>
           <span className="brand-sub">STUDIO</span>
         </div>
-        <WorkspaceMenubar replaying={historyIndex!==null} conflictCount={(work.conflicts||[]).filter(c=>c.status==="open").length} peers={peers} userId={user.id}
-          resolveCommand={workspaceCommands.resolve} readCommand={workspaceCommands.readCommand}
-          activeStrand={activeStrand} theme={shownView.theme} reducedMotion={shownView.reducedMotion} nav={nav} busy={busy}
-          {...boundMenuCommands}/>
+        {layout==='studio'&&workspaceMenubar}
         <WorkspaceLayoutSwitch layout={layout} pendingLayout={pendingLayout} layoutError={layoutError} onRequestLayout={requestLayout}/>
-        <GenomeSearch location={workspaceLocationContext({state,view:shownView,strand:activeStrand,level:sceneLevel,replaying:historyIndex!==null,chromosomeAssembly,chromosomes})} value={search} matches={matches} suggestionIndex={suggestionIndex} searching={searching} outcome={!searchComposing&&searchOutcome?.query===search.trim()&&searchOutcome?.assembly===state.genome?searchOutcome:null} onSubmit={searchGenome} decode={decode}
+        </>}
+        <GenomeSearch key="workspace-search" location={workspaceLocationContext({state,view:shownView,strand:activeStrand,level:sceneLevel,replaying:historyIndex!==null,chromosomeAssembly,chromosomes})} value={search} matches={matches} suggestionIndex={suggestionIndex} searching={searching} outcome={!searchComposing&&searchOutcome?.query===search.trim()&&searchOutcome?.assembly===state.genome?searchOutcome:null} onSubmit={searchGenome} decode={decode}
           onKeyDown={event=>{
             if(searchComposition.current||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229){event.stopPropagation();return;}
             if(event.key==='Escape'){event.stopPropagation();searchEpoch.current++;setMatches([]);setSearching(false);setSearchOutcome(null);setSuggestionIndex(-1);}
@@ -978,9 +991,10 @@ export default function App() {
           onCompositionEnd={event=>{searchComposition.current=false;setSearchComposing(false);setSearch(event.currentTarget.value);}}
           onBlur={()=>{searchComposition.current=false;setSearchComposing(false);}}
           onChange={(e)=>setSearch(e.target.value)} onNavigate={navigate}/>
-        <WorkspaceHeaderActions user={user} peers={peers} onShare={share} onAccount={()=>{setModal("auth");setAuthMode(user.guest?"register":"login");}}/>
+        {layout==='studio'&&<WorkspaceHeaderActions user={user} peers={peers} onShare={share} onAccount={()=>{setModal("auth");setAuthMode(user.guest?"register":"login");}}/>}
       </header>
-      <WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel} showHints={hintOpen&&!toolOpen} onHints={()=>setModal('workspace-hints')}/>
+      {layout==='immersive'&&<div className="immersive-frame"><WorkspaceCommandButton commandId="view.frame" commands={workspaceCommands} label="Frame view"/></div>}
+      {layout==='studio'&&<WorkspaceModebar nav={nav} shownPanel={shownPanel} projectName={state.name} onActivatePanel={activatePanel} showHints={hintOpen&&!toolOpen} onHints={()=>setModal('workspace-hints')}/>}
       {annotationDensity.report&&<aside className="annotation-density-fallback" data-annotation-layout-fallback="external" aria-label="Annotation display fallback" style={{padding:'4px 12px',fontSize:12}}><span role="status">{annotationDensity.report.eligible} locus annotations in view · {annotationDensity.report.markers} markers · {annotationDensity.report.labels} labels · {annotationDensity.report.collapsed} labels collapsed. {annotationDensity.report.reason}</span> <button type="button" onClick={()=>setModal('annotations')}>Open all locus annotations</button></aside>}
       <TranscriptContextFallback report={transcriptPresentation.report} models={transcriptModels} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={inspectTranscript}/>
       <SavedWorkspaceReadStatus status={savedReadStatus} onRetry={retrySavedWorkspace}/>
@@ -999,7 +1013,7 @@ export default function App() {
         <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="collection" open={collectionVisible}><WorkspaceCollectionSidebar open={collectionVisible} scrollRef={ordinarySurfaces.refs.collection} layout={layout} workspaceId={work.id} workspaceName={work.state.name} workspaces={workspaces}
           onRefreshList={refreshList} onWorkspaceChange={changeWorkspace}
           online={online} actionStatus={actionStatus} statusIdentity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirty={viewDirty} syncPaused={syncPause.paused}
-          onClose={()=>{retireSettingsDestination();setMenuOpen(false);}} assembly={state.genome} organisms={organisms} onOrganismChange={organismChange}
+          onClose={()=>{if(ordinarySurfaces.dismiss('collection')){retireSettingsDestination();setMenuOpen(false);}}} assembly={state.genome} organisms={organisms} onOrganismChange={organismChange}
           referenceSequences={chromosomeAssembly===state.genome?chromosomes:[]} referenceDisabled={historyIndex!==null || state.genome==='custom'}
           onReferenceOpen={openReferenceChromosome}
           overlays={state.overlays} tracks={state.tracks} onBrowseTracks={browseTracks} onToggleOverlay={(key,enabled)=>action("overlay",{key,enabled:!enabled}).catch(()=>{})}
@@ -1007,7 +1021,7 @@ export default function App() {
           onScale={historyIndex===null&&!viewerProject?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}):undefined} onSharedScale={historyIndex===null&&!viewerProject?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}
           onNew={()=>setModal("new")} onExport={exportWorkspaceArchive}/></SettingsDestinationProvider>
         <main className="main">
-          <WorkspaceHeaderNotices organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>{setNewName(state.name);setModal("rename");}}
+          <WorkspaceHeaderNotices compact={layout==='immersive'} organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>{setNewName(state.name);setModal("rename");}}
             replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}
             error={error} notice={notice} unresolvedResume={unresolvedResume?.workspaceId===work?.id?unresolvedResume:null}
             onDismissError={()=>setError("")} onDismissNotice={()=>setNotice("")} onDismissResume={()=>setUnresolvedResume(null)}/>
@@ -1033,8 +1047,8 @@ export default function App() {
             <div className="browser-layout" style={{'--sequence-dock-height':`${Number.isFinite(shownView.dockHeight||28)&&(shownView.dockHeight||28)>0?Math.min(50,shownView.dockHeight||28):50}%`}}>
               <div className="browser-main">
                 <section className="browser-card">
-                  <ShortSceneHud genome={state.genome} chrom={state.chrom} mode={interactionMode} replaying={historyIndex!==null} onOpen={()=>workspaceCommands.invoke('view.scene-controls')}/>
-                  {modal!=='scene-controls'&&sceneControlToolbar}
+                  {layout==='studio'&&<ShortSceneHud genome={state.genome} chrom={state.chrom} mode={interactionMode} replaying={historyIndex!==null} onOpen={()=>workspaceCommands.invoke('view.scene-controls')}/>}
+                  {layout==='studio'&&modal!=='scene-controls'&&sceneControlToolbar}
                   <div
                     className={`scene${dockOpen ? " scene-with-dock" : ""}`}
                     ref={sceneElement}
@@ -1211,25 +1225,10 @@ export default function App() {
                       onReverseStrand={()=>updateView({strand:activeStrand==="+"?"-":"+"})}
                       lensAnchors={lensAnchors} lensAnchorScope={lensAnchorScope} sceneElement={sceneElement} onClose={()=>setLensOpen(false)}/>}
                     {hover && <SceneTooltip feature={hover} chrom={state.chrom} sceneRef={sceneElement} pointerRef={scenePointer}/>}
-                    <div className="scene-bottom">
-                      <div className="base-legend">
-                        {Object.entries(BASE_COLORS)
-                          .filter(([b]) => b !== "N")
-                          .map(([b, c]) => (
-                            <span key={b}>
-                              <i style={{ background: c }} />
-                              {b}
-                            </span>
-                          ))}
-                        <span className="legend-detail">
-                          Watson–Crick pairing
-                        </span>
-                      </div>
-                      <span>Wheel: zoom · Ctrl-click: zoom to target · Drag: select DNA / orbit background · Right-drag: pan</span>
-                    </div>
+                    {layout==='studio'&&sceneLegend}
                   </div>
                   {noteEditor && state.annotations.find(a => a.id === noteEditor) && <AnchoredNoteEditor key={`${work.id}:${noteEditor}`} workspaceId={work.id} userId={user.id} readOnly={historyIndex!==null||readOnlyProject} annotation={state.annotations.find(a => a.id === noteEditor)} onSave={payload => submitPreparedAnnotation("updateAnnotation", payload)} onClose={() => setNoteEditor(null)} onError={fail}/>}
-                  {modal!=='scene-controls'&&sceneControlContext}
+                  {layout==='studio'&&modal!=='scene-controls'&&sceneControlContext}
                   {(state.deletedAnnotations || []).filter(a => a.mappingStatus === "deleted-target").length > 0 && <button className="deleted-target-marker" onClick={() => setModal("annotations")}>{state.deletedAnnotations.filter(a => a.mappingStatus === "deleted-target").length} annotations have deleted targets</button>}
                   {["pin", "select", "highlight", "text"].includes(interactionMode) && <ExactTools state={state} range={range} strand={activeStrand} mode={interactionMode} preview={pinPreview}
                     key={`${preparedNoteOwner}:${preparedNotePanel}`} noteText={preparedNote} onNoteTextChange={setPreparedNote} onDiscardNote={()=>setPreparedNote('')} draftStatus={preparedNoteStatus}
@@ -1250,7 +1249,7 @@ export default function App() {
                     <ViewportInkList annotations={state.freeformAnnotations||[]} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} readOnly={readOnlyProject||historyIndex!==null}
                       onRemove={id=>{const current=workRef.current,actor=statusIdentity.current?.userId;if(current?.id!==work.id||actor!==user?.id)return;if(!canDispatchWorkspaceRecovery())throw Error('Return to the live, editable workspace and finish navigation before removing saved viewport ink.');return action('removeFreeformAnnotation',{id});}} onError={fail}/>
                   </div>}
-                  {modal!=='scene-controls'&&sceneControlFooter}
+                  {layout==='studio'&&modal!=='scene-controls'&&sceneControlFooter}
                   <WorkspaceSequenceDock state={state} editorStrand={dockEditorStrand} editorState={dockEditorState} editorRange={dockEditorRange} editorViewport={dockEditorViewport} editorReadOnly={dockEditorReadOnly} editorReadOnlyDescription={dockEditorReadOnlyDescription} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} interactionMode={interactionMode} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
                       sceneTypingRequest={sceneTyping?.status==='pending'&&sceneTyping.userId===user.id&&sceneTyping.workspaceId===work.id&&sceneTyping.surface==='dock'?sceneTyping:null}
                       syncPaused={syncPause.paused} canSyncDraft={canSyncDraft} color={color} bulkEditPreview={bulkEditPreview} activeStrand={activeStrand} focusToken={focusToken}
@@ -1335,14 +1334,14 @@ export default function App() {
               </div>
               <WorkspaceInspector open={inspectorVisible} scrollRef={ordinarySurfaces.refs.inspector} width={presentation.panelWidths?.inspector} selected={selected} tracks={state.tracks} annotationInspection={annotationInspection} isLive={historyIndex===null}
                 transcriptModels={transcriptModels} transcriptScope={transcriptScope} canInspectTranscript={canInspectTranscript} onInspectTranscript={inspectTranscript}
-                onClose={() => setPropertiesOpen(false)} onShowProject={showInspectedProject} onBrowseReference={browseInspectedReference}
+                onClose={() => {if(ordinarySurfaces.dismiss('inspector'))setPropertiesOpen(false);}} onShowProject={showInspectedProject} onBrowseReference={browseInspectedReference}
                 onOpenFeature={openInspectedFeature} onHistory={() => setPanel("history")} decode={decode}
                 assembly={state.genome} chrom={state.chrom} annotationLibrary={state.annotationLibrary} sequenceLength={state.sequence.length} gcContent={sequenceGCContent}
                 annotationCount={state.annotations.length} source={state.source} user={user} peers={peers}/>
             </div>
         </main>
       </div>
-          <WorkspaceStatusbar {...workspaceStatusProps}/>
+          {layout==='studio'?<WorkspaceStatusbar {...workspaceStatusProps}/>:<WorkspaceQuietStatus statusProps={workspaceStatusProps} commands={workspaceCommands} readOnly={readOnlyProject} replaying={historyIndex!==null} following={following} evidence={evidence.tracks}/>}
       <StudioContextMenu position={contextMenu} onClose={() => setContextMenu(null)}
         onFrame={frameOpenedDNA} onSelect={() => setInteractionMode("select")}
         onEdit={() => activatePanel("edit")}
@@ -1350,7 +1349,8 @@ export default function App() {
         onProperties={() => setPropertiesOpen(true)}
         onSearch={() => document.querySelector('[aria-label="Search genome"]')?.focus()} />
       {tutorialOpen&&user?.id&&work&&<TutorialWindow userId={user.id} currentLayout={layout} collapsed={tutorialCollapsed} modalOpen={modal} onToggle={()=>setTutorialCollapsed(value=>!value)} onClose={()=>setTutorialOpen(false)} onApply={applyTutorialSetup}/>}
-      {modal === 'commands' && <CommandPaletteDialog onClose={()=>setModal(null)} context={workspaceCommands.context} handlers={workspaceCommands.handlers}
+      {modal === 'workspace-menu' && <WorkspaceMenuDialog commands={workspaceCommands} onClose={()=>setModal(null)}>{workspaceMenubar}</WorkspaceMenuDialog>}
+      {modal === 'commands' && <CommandPaletteDialog initialQuery={shellMenuQuery} onClose={()=>setModal(null)} context={workspaceCommands.context} handlers={workspaceCommands.handlers}
         readContext={workspaceCommands.readContext} readHandlers={workspaceCommands.readHandlers}/>}
       {modal === "new" && <NewWorkspaceDialog name={newName} sequence={newSequence} preview={newSequencePreview} pending={documentCreationPending} pendingLabel={documentSubmission?.label} onNameChange={e=>{documentInputIntent();setNewName(e.target.value);}}
         onSequenceChange={e=>{documentInputIntent();setNewSequence(e.target.value);}} onCreate={newDocument} onClose={()=>setModal(null)}/>}
@@ -1375,7 +1375,7 @@ export default function App() {
             if(workRef.current?.id!==work.id || browsingState(workRef.current.state).genome!==state.genome)return Promise.reject(new Error('The workspace or assembly changed. Reopen the source catalog for the intended context.'));
             return action('track',payload);
           }}/>}
-      {modal === 'scene-controls' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="scene-controls" open={true}><SceneControlsDialog onClose={()=>{retireSettingsDestination();setModal(null);}} toolbar={sceneControlToolbar} footer={sceneControlFooter} context={sceneControlContext} caption={sceneLevel==='genome'?atlasCaption(state,sceneChromosomeLayout(state,chromosomes)):null}
+      {modal === 'scene-controls' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="scene-controls" open={true}><SceneControlsDialog legend={sceneLegend} onClose={()=>{retireSettingsDestination();setModal(null);}} toolbar={sceneControlToolbar} footer={sceneControlFooter} context={sceneControlContext} caption={sceneLevel==='genome'?atlasCaption(state,sceneChromosomeLayout(state,chromosomes)):null}
         location={<WorkspaceHeaderNotices organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>{setNewName(state.name);setModal('rename');}} replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}/>}/></SettingsDestinationProvider>}
       {modal === 'workspace-status' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="workspace-status" open={true}><WorkspaceStatusDialog statusProps={workspaceStatusProps} onClose={()=>{retireSettingsDestination();setModal(null);}}/></SettingsDestinationProvider>}
       {modal === 'workspace-hints' && <NavigationHintsDialog onClose={()=>setModal(null)} onDismiss={()=>{setHintOpen(false);localStorage.setItem("biolens:hints-dismissed","1");setModal(null);}}/>}

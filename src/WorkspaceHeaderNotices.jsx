@@ -1,9 +1,9 @@
 import React from 'react';
 import {ChevronRight,Settings2,X,Check} from 'lucide-react';
 
-export default function WorkspaceHeaderNotices({organisms,assembly,chrom,workspaceName,onRename,replaying,center,span,source,openSpan,revision,error,notice,unresolvedResume,onDismissError,onDismissNotice,onDismissResume}) {
+export default function WorkspaceHeaderNotices({organisms,assembly,chrom,workspaceName,onRename,replaying,center,span,source,openSpan,revision,error,notice,unresolvedResume,onDismissError,onDismissNotice,onDismissResume,compact=false}) {
   return <>
-          <div className="workspace-top viewport-title">
+          {!compact&&<div className="workspace-top viewport-title">
             <div>
               <div className="breadcrumb">
                 {organisms.find((o) => o.id === assembly)?.name ||
@@ -41,7 +41,7 @@ export default function WorkspaceHeaderNotices({organisms,assembly,chrom,workspa
                 revision {revision}
               </span>
             </div>
-          </div>
+          </div>}
           {error && (
             <div className="toast error" role="alert">
               <X size={15} />
