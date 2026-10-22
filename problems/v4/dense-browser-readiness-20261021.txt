@@ -50,3 +50,18 @@ bounds; full703 browser evidence remains separate storageHOLD. Preparation must
 return actualterminal/703177/selected2/committedsource17asset/exactplan before
 independentpreflight and a separateGO. Do not infer readiness from directories
 or restart because observing the originalhandle times out.
+
+Preparation81693 now actualTERMINAL0: full703/177, selected2,
+committed2873/compiled17; no server/browser launched by preparation,
+remainingPortListeners0/environmentrestored. Outer audit:
+D:/BioLens-Verification-Archive/audits/dense-browser-prepare-097f318d22484eef836a7c1e6ff32e94/
+PlanSHA25633f446b047ca12270c5c55ec04ada94d67dfb96fa5ac0fabb85439947f546b56.
+Independent source reviewer read exact plan/settings and owned preparation
+receipt, no blocker. Root actual read-only stdlib preflight EXIT0/integrityPASS:
+2873source/17assets, exact703177/selected2,52,555,202 accountedreadbytes;
+D:/BioLens-Verification-Archive/audits/dense-browser-preflight-c603de2d6b7e47669923cd2fc65c3e00/audit.json
+Preflight explicitly does NOT evaluate attempts/traceCRC/browsercleanup or
+functional/performance acceptance. One functionalGO started82239 with SAME
+frozen runtime/profile/capture/exactplan, fresh D TEMP/TMP; all reviewers
+source-only, isolated exon candidate not integrated. Await sameprocess terminal
+before final independent trace/attempt/source/asset/cleanup audit. No reroll.

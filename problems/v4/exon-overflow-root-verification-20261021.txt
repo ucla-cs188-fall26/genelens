@@ -1,0 +1,37 @@
+Conventional exon overflow -- root verification,21October2026 PDT
+
+Original isolated baseline9e84b4d: one exact gene with129 in-view exons
+renders128boxes with no omission disclosure. Root actual2PASS1FAIL769.241ms,
+EXIT1, retained at D:/BioLens-Verification-Archive/audits/
+exon-overflow-baseline-20d8ed0703e84a5ab529fb99e86b6b80/test.log.
+Original gene keyboard inspection/full129sourceintervals and ordinaryfalse,
+128ordinary/no-false-omission viewport-edge controls remain unchanged.
+
+First SVG-label successor9b8d6d1 was withdrawn before runtime: same-row text
+could overlap and nested selection could bubble twice. Corrected d98bf1b
+places separate bounded native HTML omission rows below SVG with explicit
+counts, original-gene inspection and Ctrl-only navigation. Independent UI
+review identified same-name isoform ambiguity under existing v4.1 section4.
+Successor202575c adds existing transcript/source/version identity and clearly
+labels validated source-anchor intervals versus fallback display intervals.
+
+Final isolated successor f9e85781361a96fb88cc0a786f3494abac64c7fd retains
+original projectedTracks memo and uses a render-local lazy Map only for
+visible gene tracks: geometry and omission counts share the same viewport
+exon lists without persistent cache or hidden-overlay exon parsing.
+Root complete production/test deltas read; independent source reviewers found
+no blocker in final sharing/identity scope. No speedup is measured or claimed.
+
+Root focused actual6PASS0FAIL2382.3763ms EXIT0, no skipped/cancelled/todo:
+D:/BioLens-Verification-Archive/audits/exon-overflow-fixed-eaec690b482149348474e511d28980a8/test.log
+Fresh D TEMP/TMP restored finally; exact HEAD checked before/after.
+Complete actual SequenceTracks and gated hooks run through native SVG/DOM
+host adapters. Additional controls cover two dense genes without overlapping
+SVG disclosure, single-dispatch ordinary/native-default activation, distinct
+same-name transcript/source labels with exact original selection, and hidden
+overlay no-parsing. These are not browser paint, hit-testing or AT acceptance.
+
+Not integrated into root app/test closure yet: dense-annotations2 browser
+preparation/GO must retain frozen cf71754 source. Full-unit/default-build and
+native exon workflow verification of this successor remain unestablished.
+All original rendering budgets, scientific data and acceptance gates remain.
