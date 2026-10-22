@@ -14,7 +14,7 @@ test('disabled socket diagnostics attach no listeners read no clock and write no
 test('socket and request lifecycles retain monotonic IDs but never request identity values',()=>{
  const f=fixture(),socket=connect(f),{req,res}=request(f,socket,'/api/workspaces/PRIVATE-owner/events?token=SECRET-query');
  req.emit('close');res.writableFinished=true;res.emit('finish');res.emit('close');socket.emit('end');socket.emit('close',false);f.server.emit('close');
- const final=f.lines.at(-1);assert.equal(final.kind,'summary');assert.equal(final.accepted,true);assert.equal(final.remainingSockets,0);assert.equal(final.remainingRequests,0);
+ const final=f.lines.at(-1);assert.equal(final.kind,'summary');assert.equal(final.accepted,false);assert.equal(final.captureComplete,true);assert.equal(final.deliveryConfirmed,false);assert.equal(f.capture.finish().accepted,true);assert.equal(final.remainingSockets,0);assert.equal(final.remainingRequests,0);
  const rows=f.lines.filter(row=>row.kind==='event');assert.deepEqual(rows.map(row=>row.event),['socket-open','request-ingress','request-close','response-finish','response-close','socket-end','socket-close']);
  assert.equal(rows.find(row=>row.event==='request-ingress').routeClass,'workspace-events');assert.ok(rows.every((row,index)=>index===0||row.elapsedMs>=rows[index-1].elapsedMs));
  assert.ok(rows.filter(row=>row.requestId).every(row=>row.requestId===1));assert.ok(rows.every(row=>row.socketId===1));
@@ -25,7 +25,7 @@ test('error monitoring is passive and reset/aborted evidence is not success or c
  const f=fixture(),socket=connect(f),{req,res}=request(f,socket);const error=Object.assign(Error('SECRET-path /private'),{code:'ECONNRESET'});
  assert.throws(()=>socket.emit('error',error),/SECRET-path/,'Observer cannot swallow otherwise unhandled socket errors');
  req.emit('aborted');res.emit('close');socket.emit('close',true);f.server.emit('close');
- assert.equal(f.lines.at(-1).accepted,true,'Complete diagnostic evidence can contain a failed request');assert.ok(f.lines.some(row=>row.event==='socket-error'&&row.code==='ECONNRESET'));assert.ok(f.lines.some(row=>row.event==='request-aborted'));assert.equal(JSON.stringify(f.lines).includes('SECRET-path'),false);
+ assert.equal(f.lines.at(-1).captureComplete,true,'Complete diagnostic observation can contain a failed request');assert.equal(f.lines.at(-1).accepted,false,'Persistent delivery is externally unconfirmed');assert.ok(f.lines.some(row=>row.event==='socket-error'&&row.code==='ECONNRESET'));assert.ok(f.lines.some(row=>row.event==='request-aborted'));assert.equal(JSON.stringify(f.lines).includes('SECRET-path'),false);
  assert.equal(socket.listenerCount(errorMonitor),0);
 });
 test('overflow incomplete lifecycle and failed sink remain explicitly unconfirmed without killing server',()=>{

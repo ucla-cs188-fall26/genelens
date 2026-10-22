@@ -16,9 +16,13 @@ or provider/scientific actions. ErrorMonitor does not swallow original errors.
 
 Fixed limits: 2048 records, 256 socket identities, 1024 request identities.
 Overflow, invalid clock, missing connection or sink failure invalidates evidence.
-Stream an explicit invalid marker and final accepted=false summary where sink
-permits. Missing final summary is incomplete, never accepted. Successful capture
-means complete DIAGNOSTIC coverage, not HTTP success, causal proof or acceptance.
+Stream an explicit invalid marker and final accepted=false/deliveryConfirmed=false
+summary where sink permits. captureComplete describes observed lifecycle only;
+the final write cannot certify its own delivery. A localResultOnly return reports
+post-write sink failure but is NOT persistent authority. Missing final summary is
+incomplete. External owned-log byte/hash/completeness verification must separately
+admit diagnostic evidence; never treat captureComplete alone as acceptance.
+Complete DIAGNOSTIC coverage is not HTTP success, causal proof or acceptance.
 Server-close/process-exit finalize; stop observing afterwards. No new process,
 network request, browser capture or activation is authorized by these files.
 
@@ -26,6 +30,10 @@ Regression-first test-only checkpoint exercises new optional contract via pure
 EventEmitter fixtures; missing helper is expected before implementation, not a
 newly proven preexisting product failure. Root owns execution. Runtime activation
 requires a separately reviewed plan/current tool/source pins and all-agent hold.
-This extra flag must be OFF for original quiet/CPU/timeline/phase acceptance or
-diagnostic paths unless separately scoped; never silently inherit it in a quiet
-measurement. No gate/cap changes to existing capture tooling are proposed here.
+Existing quiet/CPU/timeline/phase and focused launchers now reject ANY inherited
+value of the extra flag (including '0' or empty); it must be unset. This is a
+separate OFF guard, not a rename of the historical all8OFF diagnostic controls.
+New prepared/focused metadata explicitly records serverSocketDiagnostic='OFF';
+absent historical fields remain compatible, but explicit altered fields reject.
+The default unit-test owner must remove/restore this flag in its outer wrapper.
+No old capture/evidence is rewritten; no cap/threshold/deadline/retry changes.

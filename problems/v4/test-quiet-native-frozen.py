@@ -10,6 +10,22 @@ spec=importlib.util.spec_from_file_location('quiet_generic_fixture',pathlib.Path
 runner=importlib.util.module_from_spec(spec);spec.loader.exec_module(runner)
 
 class Tests(unittest.TestCase):
+    def test_socket_diagnostic_is_separately_off_in_all_existing_native_modes(self):
+        for cpu,timeline,phase in ((False,False,False),(True,False,False),(False,True,False),(False,False,True)):
+            with patch.object(runner,'CPU_DIAGNOSTIC',cpu),patch.object(runner,'TIMELINE_DIAGNOSTIC',timeline),patch.object(runner,'PHASE_DIAGNOSTIC',phase):
+                env=runner.environment({},pathlib.Path('capture'),pathlib.Path('python.exe'),pathlib.Path('report'))
+                prepared={'schema':runner.mode_contract()['preparedSchema'],'captureStarted':False,'environment':env,**runner.mode_fields()}
+                runner.validate_prepared_mode(prepared)  # Existing absent-field receipts remain compatible.
+                runner.validate_prepared_mode({**prepared,'serverSocketDiagnostic':'OFF'})
+                for value in ('1','0','','true'):
+                    with self.subTest(cpu=cpu,timeline=timeline,phase=phase,value=value):
+                        with self.assertRaises(ValueError):runner.environment({'BIOLENS_SERVER_SOCKET_DIAGNOSTIC':value},pathlib.Path('capture'),pathlib.Path('python.exe'),pathlib.Path('report'))
+                        with self.assertRaises(ValueError):runner.validate_mode_environment({**env,'BIOLENS_SERVER_SOCKET_DIAGNOSTIC':value})
+                with self.assertRaises(ValueError):runner.validate_prepared_mode({**prepared,'serverSocketDiagnostic':'ON'})
+        with patch.dict(runner.os.environ,{'BIOLENS_SERVER_SOCKET_DIAGNOSTIC':'1'}),patch.object(runner,'configure',side_effect=AssertionError('IO reached')):
+            with self.assertRaises(ValueError):runner.prepare(SimpleNamespace(plan_sha256='a'*64))
+            with self.assertRaises(ValueError):runner.capture_once(SimpleNamespace(plan_sha256='a'*64,prepared_sha256='b'*64))
+
     def setUp(self):
         runner._measured_identities.clear()
         runner.configure_expectations(SimpleNamespace(expected_commit='a'*40,expected_full_cases=691,expected_full_files=172))

@@ -209,7 +209,11 @@ def verify_asset_roles(directory,inventory):
     for role in ('mainScript','stylesheet'):
         if '"/'+inventory['assetRoles'][role]+'"'not in html:raise ValueError('Actual pinned HTML does not reference declared entry role')
 
+def assert_socket_diagnostic_off(value):
+    if value is not None:raise ValueError('Server socket diagnostic must be unset for existing native modes')
+
 def environment(original,capture,python,report):
+    assert_socket_diagnostic_off(original.get('BIOLENS_SERVER_SOCKET_DIAGNOSTIC'))
     env=dict(original)
     for name in policy.TOUCHED:env.pop(name,None)
     env.update(TEMP=str(capture/'temp'),TMP=str(capture/'temp'),BIOLENS_DATA=str(capture/'data'),BIOLENS_PYTHON=str(python),BIOLENS_ACK_MODE='production-compact',BIOLENS_BENCHMARK_STRAND='forward',BIOLENS_E2E_PRODUCTION='1',BIOLENS_E2E_PORT='3114',BIOLENS_NATIVE_GPU='1',PLAYWRIGHT_JSON_OUTPUT_FILE=str(report))
@@ -220,12 +224,14 @@ def environment(original,capture,python,report):
     return env
 
 def validate_mode_environment(env):
+    assert_socket_diagnostic_off(env.get('BIOLENS_SERVER_SOCKET_DIAGNOSTIC'))
     for key in policy.SWITCHES:
         if env.get(key)!=('1'if CPU_DIAGNOSTIC and key=='BIOLENS_CPU_PROFILE'or TIMELINE_DIAGNOSTIC and key=='BIOLENS_TIMELINE_TRACE'or PHASE_DIAGNOSTIC and key=='BIOLENS_PHASE_TRACE'else None):raise ValueError('Diagnostic environment mode changed')
     for key,value in {'BIOLENS_ACK_MODE':'production-compact','BIOLENS_BENCHMARK_STRAND':'forward','BIOLENS_NATIVE_GPU':'1','BIOLENS_E2E_PRODUCTION':'1','BIOLENS_E2E_PORT':'3114','BIOLENS_E2E_ACK_MODE':None}.items():
         if env.get(key)!=value:raise ValueError('Native/ACK/orientation environment changed')
 
 def validate_prepared_mode(prepared):
+    if prepared.get('serverSocketDiagnostic','OFF')!='OFF':raise ValueError('Server socket diagnostic prepared mode changed')
     validate_mode_record(prepared)
     if prepared.get('schema')!=mode_contract()['preparedSchema']or prepared.get('captureStarted')is not False:raise ValueError('Prepared diagnostic/quiet schema changed')
     validate_mode_environment(prepared.get('environment',{}))
@@ -312,6 +318,7 @@ def owned(arguments,snapshot,env,stdout,receipt,seconds):
 
 def prepare(args):
     policy.authorized(args.plan_sha256,'Explicit quiet preparation plan') # Before IO.
+    assert_socket_diagnostic_off(os.environ.get('BIOLENS_SERVER_SOCKET_DIAGNOSTIC'))
     configure(args);plan,capture,inventory,expected=verify(args.plan_sha256);base.port_clear()
     if capture.exists():raise ValueError('Fresh one-shot capture only; no reroll/overwrite')
     measured_identity=measured_source_identity(COMMIT)if diagnostic_mode() else reject_prior_quiet_attempt()
@@ -335,7 +342,7 @@ def prepare(args):
         native_job=owned([node,cli,'test','e2e/v4-event-timing.spec.js','--list','--reporter=json'],snapshot,env,capture/'native-discovery-stdout.txt',capture/'native-discovery-job.json',120)
         if native_job['timedOut']or native_job['exitCode']!=0:raise ValueError('Actual selected discovery failed')
         selected=policy.validate_manifests(json.loads(base.raw(capture/'full-discovery.json')),json.loads(base.raw(capture/'native-discovery.json')),expected,plan)
-        receipt={'schema':mode_contract()['preparedSchema'],'rootPlanSha256':args.plan_sha256,'commit':COMMIT,'measuredSourceIdentity':measured_identity,'source':sources,'dependencies':dependencies,'selectedId':selected,'fullDiscoverySha256':base.sha(capture/'full-discovery.json'),'nativeDiscoverySha256':base.sha(capture/'native-discovery.json'),'repository':str(base.REPO),'pythonExecutable':str(python),'dependencyRoot':str(base.DEPENDENCY_ROOT),'metadataPaths':base.metadata_identity(),'captureStarted':False,**mode_fields(),'environment':{key:env.get(key)for key in policy.TOUCHED}}
+        receipt={'schema':mode_contract()['preparedSchema'],'rootPlanSha256':args.plan_sha256,'commit':COMMIT,'measuredSourceIdentity':measured_identity,'source':sources,'dependencies':dependencies,'selectedId':selected,'fullDiscoverySha256':base.sha(capture/'full-discovery.json'),'nativeDiscoverySha256':base.sha(capture/'native-discovery.json'),'repository':str(base.REPO),'pythonExecutable':str(python),'dependencyRoot':str(base.DEPENDENCY_ROOT),'metadataPaths':base.metadata_identity(),'captureStarted':False,'serverSocketDiagnostic':'OFF',**mode_fields(),'environment':{key:env.get(key)for key in (*policy.TOUCHED,'BIOLENS_SERVER_SOCKET_DIAGNOSTIC')}}
         receipt['historicalAttribution']=HISTORICAL_ATTRIBUTION
         print('PREPARED ONLY SHA256='+base.publish(capture/'prepared.json',receipt),flush=True)
     except Exception as error:
@@ -600,6 +607,7 @@ def validate_cpu_profile(attachments,observation):
 
 def capture_once(args):
     policy.authorized(args.plan_sha256,'Explicit quiet preparation plan');policy.authorized(args.prepared_sha256,'Explicit quiet GO prepared receipt') # Before IO.
+    assert_socket_diagnostic_off(os.environ.get('BIOLENS_SERVER_SOCKET_DIAGNOSTIC'))
     configure(args);plan,capture,inventory,expected=verify(args.plan_sha256);snapshot=capture/'snapshot'
     if base.sha(capture/'prepared.json')!=args.prepared_sha256:raise ValueError('Exact reviewed quiet prepared receipt required')
     prepared=json.loads(base.raw(capture/'prepared.json'));validate_prepared_mode(prepared);base.validate_prepared_runtime(prepared);base.validate_snapshot_dependencies(snapshot)

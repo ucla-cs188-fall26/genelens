@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 $tokens=$null;$parseErrors=$null
 $ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'run-focused-regressions-frozen.ps1'),[ref]$tokens,[ref]$parseErrors)
 if($parseErrors.Count){throw 'Launcher source parse failed.'}
-foreach($name in @('Get-FocusedSelectionProfile','Assert-FocusedPreparedProfile','Assert-FocusedPlanHash','Assert-FocusedRepositoryRoot')){
+foreach($name in @('Get-FocusedSelectionProfile','Assert-FocusedPreparedProfile','Assert-FocusedPlanHash','Assert-FocusedRepositoryRoot','Assert-FocusedSocketDiagnosticOff')){
  $definitions=@($ast.FindAll({param($node)$node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name},$true))
  if($definitions.Count -ne 1){throw "Expected one pure function: $name"}
  Invoke-Expression $definitions[0].Extent.Text
@@ -738,4 +738,10 @@ Reject {Assert-FocusedPreparedProfile (New-Plan $workflowCore) $atlasDetailAF3} 
 foreach($hash in @('',('a'*63),('b'*64))){Reject {Assert-FocusedPlanHash 'workflow-core102-v1' $hash ('a'*64)} 'Broad core missing or wrong pin accepted.'}
 Assert-FocusedPlanHash 'workflow-core102-v1' ('a'*64) ('A'*64);$checks++
 Reject {Get-FocusedSelectionProfile 'WORKFLOW-CORE102-V1'} 'Nonexact broad core name accepted.'
+Assert-FocusedSocketDiagnosticOff $null;$checks++
+foreach($value in @('1','0','','true')){Reject {Assert-FocusedSocketDiagnosticOff $value} 'Inherited server socket diagnostic accepted.'}
+Check ($source.Contains("Assert-FocusedSocketDiagnosticOff ([Environment]::GetEnvironmentVariable('BIOLENS_SERVER_SOCKET_DIAGNOSTIC','Process'))")) 'Focused entrypoint socket guard missing.'
+Check ($source.Contains("serverSocketDiagnostic='OFF';selectionProfile=")) 'Focused explicit socket OFF manifest missing.'
+foreach($value in @('ON','1',$null)){$p=New-Plan $old;$p|Add-Member -NotePropertyName serverSocketDiagnostic -NotePropertyValue $value;Reject {Assert-FocusedPreparedProfile $p $old} 'Altered server socket diagnostic manifest accepted.'}
+$p=New-Plan $old;$p|Add-Member -NotePropertyName serverSocketDiagnostic -NotePropertyValue 'OFF';Assert-FocusedPreparedProfile $p $old;$checks++
 Write-Output "PURE PROFILE CHECKS PASSED: $checks. No capture, discovery, hash or browser executed."

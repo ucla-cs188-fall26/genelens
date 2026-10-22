@@ -346,6 +346,7 @@ def audit_capture(capture, runtime_commit, plan_sha, profile='ui34-v1', prefligh
     expected_scope = plan['expectedDiscovery']
     require(expected_scope == {'fullCases': full_cases, 'fullFiles': full_files, 'selectedCases': selected_count, 'caseCounts': case_counts}, 'Expected profile census mismatch')
     require(sorted(plan['caseFiles']) == sorted('e2e/' + name for name in case_counts), 'Whole-file selection mismatch')
+    require(plan.get('serverSocketDiagnostic','OFF') == 'OFF', 'Server socket diagnostic scope changed')
     settings = plan['settings']
     require(settings == {'ack': 'original default', 'renderer': 'SwiftShader', 'diagnostics': 'all8OFF', 'retries': 0, 'trace': 'on', 'port': 3114, 'viewport': [1440, 1000], 'deadlines': 'original unchanged'}, 'Original runtime settings changed')
     selected_expected = identities(plan['selected'], selected_count)

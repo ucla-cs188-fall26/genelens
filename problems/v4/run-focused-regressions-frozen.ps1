@@ -37,6 +37,8 @@ function Save-LauncherReportingErrors{
  }
 }
 if($PrepareOnly.IsPresent -eq $Prepared.IsPresent){throw 'Choose exactly one: PrepareOnly or Prepared. Browser GO is never the default.'}
+function Assert-FocusedSocketDiagnosticOff($value){if($null -ne $value){throw 'Server socket diagnostic must be unset for existing focused profiles.'}}
+Assert-FocusedSocketDiagnosticOff ([Environment]::GetEnvironmentVariable('BIOLENS_SERVER_SOCKET_DIAGNOSTIC','Process'))
 if($Prepared -and $SelectionProfile -cin @('repairs60-v1','repairs66-v1','editor4-v1','editor-manager6-v1','regression18-v1','completion15-v1','completion-performance1-v1','generation-recovery17-v1','computation-intent21-v1','exact-gesture23-v1','visible-contact34-v1','visible-contact64-v1','visible-contact66-v1','visible-contact69-v1','compact-recovery71-v1','af-intent73-v1','viewport-note82-v1','stationary-tooltip2-v1','dense-annotations2-v1','exon-overflow2-v1','annotation-exon4-v1','readable-annotation-exon8-v1','transcript-context2-v1','structure-residue2-v1','feature-inventory6-v1','transcript-context2-v2','variant-changes2-v1','transcript-context2-v3','transcript-variant-recovery10-v1','variant-working-pending6-v1','working-af3-recovery4-v1','af3-atlas-recovery4-v1','af3-atlas-detail6-v1','workflow-core102-v1') -and $ExpectedPlanSha256 -notmatch '^[a-fA-F0-9]{64}$'){throw 'Prepared repairs/editor/regression/completion profiles require the reviewed exact plan SHA256.'}
 if($RuntimeCommit -notmatch '^[a-f0-9]{40}$'){throw 'Root must supply the exact verified build source commit.'}
 if($CaptureName -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,120}$' -or $CaptureName.Contains('..')){throw 'CaptureName must be a new single directory name.'}
@@ -267,6 +269,7 @@ function Assert-FocusedPlanHash([string]$profileName,[string]$expected,[string]$
  }
 }
 function Assert-FocusedPreparedProfile($plan,$profile){
+ if($null -ne $plan.PSObject.Properties['serverSocketDiagnostic'] -and $plan.serverSocketDiagnostic -cne 'OFF'){throw 'Server socket diagnostic prepared scope changed.'}
  $hasProfile=$null -ne $plan.PSObject.Properties['selectionProfile']
  $hasExpected=$null -ne $plan.PSObject.Properties['expectedDiscovery']
  if($hasProfile -ne $hasExpected){throw 'Prepared profile fields are incomplete.'}
@@ -482,7 +485,7 @@ try{
  foreach($file in $caseCounts.Keys){if(@($selected|Where-Object file -eq $file).Count -ne $caseCounts[$file]){throw "Actual file selection mismatch: $file"}}
  $manifestHashes=@{full=(Get-FileHash -LiteralPath $fullPath -Algorithm SHA256).Hash;selected=(Get-FileHash -LiteralPath $selectedPath -Algorithm SHA256).Hash}
  if($PrepareOnly){
-  $plan=@{selectionProfile=$profile.name;expectedDiscovery=@{fullCases=$profile.fullCases;fullFiles=$profile.fullFiles;selectedCases=$profile.selectedCases;caseCounts=$caseCounts};runtimeCommit=$RuntimeCommit;entryAssets=@($IndexAsset,$SceneAsset,$ImportWorkerAsset);sources=$sources;dist=$frozenDist;manifests=$manifestHashes;fullCases=$full.Count;fullFiles=@($full|Group-Object file).Count;selected=@($selected|Select-Object id,title,file,line);caseFiles=$caseFiles;settings=@{ack='original default';renderer='SwiftShader';diagnostics='all8OFF';retries=0;trace='on';port=3114;viewport=@(1440,1000);deadlines='original unchanged'}}
+  $plan=@{serverSocketDiagnostic='OFF';selectionProfile=$profile.name;expectedDiscovery=@{fullCases=$profile.fullCases;fullFiles=$profile.fullFiles;selectedCases=$profile.selectedCases;caseCounts=$caseCounts};runtimeCommit=$RuntimeCommit;entryAssets=@($IndexAsset,$SceneAsset,$ImportWorkerAsset);sources=$sources;dist=$frozenDist;manifests=$manifestHashes;fullCases=$full.Count;fullFiles=@($full|Group-Object file).Count;selected=@($selected|Select-Object id,title,file,line);caseFiles=$caseFiles;settings=@{ack='original default';renderer='SwiftShader';diagnostics='all8OFF';retries=0;trace='on';port=3114;viewport=@(1440,1000);deadlines='original unchanged'}}
   if(Test-Path -LiteralPath (Join-Path $capture 'plan.json')){throw 'Plan already exists.'}
   $plan|ConvertTo-Json -Depth 9|Set-Content -LiteralPath (Join-Path $capture 'plan.json') -Encoding UTF8
   Write-LauncherDiagnostic "PREPARED ONLY runtime=$RuntimeCommit profile=$($profile.name) full=$($full.Count)/$($profile.fullFiles) selected=$($selected.Count) committedPaths=$($sources.Count) compiledPaths=$($frozenDist.Count); no server/browser launched."

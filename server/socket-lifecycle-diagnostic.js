@@ -76,9 +76,13 @@ export function createSocketLifecycleDiagnostic(server,{enabled=false,now=()=>pe
   const remainingSockets=liveSockets.size,remainingRequests=liveRequests.size;
   detach(serverCleanups);for(const entry of liveSockets)detach(entry.cleanups);for(const entry of liveRequests)detach(entry.cleanups);
   done=true;
-  final={...snapshot(),kind:'summary',finishReason,elapsedMs,remainingSockets,remainingRequests,accepted:!overflow&&!sinkFailed&&reasons.size===0};
-  write(final);
-  if(sinkFailed)final={...final,sinkFailed:true,accepted:false};
+  const captureComplete=!overflow&&reasons.size===0;
+  // A summary cannot attest to delivery of its own write. Persist only an
+  // unconfirmed observation; an external owned-log/hash audit must admit it.
+  const summary={...snapshot(),kind:'summary',finishReason,elapsedMs,remainingSockets,remainingRequests,captureComplete,deliveryConfirmed:false,accepted:false};
+  write(summary);
+  // This post-write local return is not the persisted evidence authority.
+  final={...summary,localResultOnly:true,sinkFailed,accepted:captureComplete&&!sinkFailed};
   return final;
  }
  // Observe ingress before a synchronous application response can finish. Never

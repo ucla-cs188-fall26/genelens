@@ -15,6 +15,16 @@ spec.loader.exec_module(audit)
 
 
 class AuditHelpers(unittest.TestCase):
+    def test_server_socket_diagnostic_manifest_cannot_enter_focused_scope(self):
+        profile='af3-atlas-detail6-v1'
+        for value in ('ON','1',None,True):
+            documents=self.completion_fixture(profile);documents['plan.json']['serverSocketDiagnostic']=value
+            with self.subTest(value=value),patch.object(audit.Audit,'load',side_effect=lambda name:copy.deepcopy(documents[name])),patch.object(audit.Audit,'digest',return_value='a'*64),self.assertRaises(ValueError):
+                audit.audit_capture('unused','0'*40,'a'*64,profile,preflight_only=True)
+        documents=self.completion_fixture(profile);documents['plan.json']['serverSocketDiagnostic']='OFF'
+        with patch.object(audit.Audit,'load',side_effect=lambda name:copy.deepcopy(documents[name])),patch.object(audit.Audit,'digest',return_value='a'*64):
+            audit.audit_capture('unused','0'*40,'a'*64,profile,preflight_only=True)
+
     def completion_fixture(self, profile):
         full_cases, full_files, counts = audit.PROFILES[profile]
         selected = [{'id': f'{name}-{index}', 'title': f'Original {name} {index}', 'file': name, 'line': index + 1}
