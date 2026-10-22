@@ -1,0 +1,85 @@
+BioLens UI follow-through v4.12 -- PROPOSAL
+22 October 2026 PDT | Named-source staging before document creation
+
+1. Existing authority and distinct scope
+
+Clarifies original AUT08 reversible staging, record parsing and identifier
+preservation, plus AC08 separate records/ambiguity symbols/unresolved assembly.
+The original requirement already forbids implicit multiFASTA concatenation.
+This proposal clarifies how the user can know WHICH named documents an explicit
+all-record import will create, not just how many bases or records were parsed.
+It is upstream source identity and mutation-scope review, not v4.9 residue or
+v4.10 consequence-result pagination. It introduces no selective-record import,
+joining workflow, parser format, export operation, record cap or scientific rule.
+
+2. Concrete source and red evidence
+
+Root baseline67363021921a50ec14dc999d61ce2ae8c9b9cb00:
+1 PASS,2 FAIL,430.243ms. Actual parser accepted51 distinct named/description
+records; actual all-record handler preserved every original ID, description,
+sequence and source/context. Missing bounded roster and Next controls failed.
+Replacement/pending assertions were not reached in that red run; do not claim
+the original red independently proved a stale-owner product defect.
+Evidence: D:/BioLens-Verification-Archive/audits/
+fasta-roster-baseline-a272c124417b4eabbbd1929010f27e50/test.log.
+
+Fixed source integrated55ea237; ImportPreview.jsx reviewed Git blob
+4760dee6b34736df3c2c486fc331cf1bb1d29c61. FastaRecordInventory now exposes
+original ordinal, ID, description and length,50 records/page and explicit
+all-record workspace count. Its pager is presentation-only; the original
+complete preview/text/context still goes to the unchanged import handler.
+tests/fasta-staging-inventory-mounted.test.js uses actual component/hooks and
+actual parser worker adapter with its Node fallback, not mocked parse output.
+
+Root candidate3d216875 plus existing import-preview tests:7 PASS,0 FAIL,
+1372.1226ms. Evidence: audits/fasta-roster-candidate-
+b19c0d270b9d4d90b0c5e34dfd1a36b4/test.log. Integrated d1a8425 original
+full units2787 PASS/build17.21s are separately recorded in
+classifier-and-fasta-recovery-root-20261022.txt; not native roster acceptance.
+The current additional mounted workspace-ABA/pending/unmount controls are
+source evidence unless their exact execution receipt is separately supplied.
+
+3. Clarified presentation and mutation boundary
+
+Before explicit import, show the complete accepted record count and resulting
+document/workspace count for the existing all-record FASTA action. Let users
+inspect every accepted original record through bounded keyboard-capable native
+controls, retaining original order/ordinals, complete IDs and descriptions,
+lengths and parser qualifications. Long labels may wrap; a shared prefix or
+aggregate count must not make distinct source records indistinguishable.
+These are source record identifiers, not a promise that generated workspace
+database IDs equal FASTA IDs. Do not manufacture uniqueness by silently renaming
+or merging records; existing parser validation remains authoritative.
+
+Differentiate the displayed page from the complete accepted set. Navigating a
+roster page does not select a subset, change the import claim, create documents,
+edit working DNA or truncate the original source. Existing full-source download,
+import and supported export contents stay independent of the displayed page;
+this clarification does not require a new export button or format.
+
+A replacement source, workspace/revision, parser/assembly or relevant context
+invalidates the former preview under existing authority. Reset/clamp the new
+roster without leaving later original records inaccessible. Retired/ABA/unmount
+controls cannot page a new source or initiate import. Pending import retains
+the original duplicate-claim guard and disables conflicting staging controls.
+No automatic submission or retry is added. N/R and other supported symbols,
+unresolved intervals, coordinate conventions and exact source identity remain
+governed by the original importer; a readable roster cannot qualify them anew.
+
+4. Remaining verification and unchanged gates
+
+The mounted51-record proof establishes source/handler/paging behavior under a
+controlled native-host adapter, NOT actual browser layout, native keyboard/AT,
+full App document creation, server durability, large-file performance or human
+understanding. Existing v4-import-staging.spec.js exercises two-record detection
+then other formats, not the complete51-record roster/document fan-out workflow.
+A future explicit both-layout native proof should inspect last/Previous pages,
+exact identities and counts, then confirm all original documents and contents
+after one intentional import with no existing-document replacement. Such a
+proof is pending; this proposal neither adds cases nor claims one has run.
+
+All original AUT01-27,44AC,LAY01-10,section9-12/inherited requirements remain.
+No numerical threshold, deadline/retry, permission, scientific budget, parser
+limit or acceptance gate changes. Full-browser, physical input/AT, scientific,
+strict performance and >=8-person pilot outcomes remain separately open.
+No runtime, browser, test, acquisition or participant activity by this author.
