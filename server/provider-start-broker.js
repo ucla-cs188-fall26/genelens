@@ -82,7 +82,7 @@ export function createProviderStartBroker({now=Date.now,setTimer=setTimeout,clea
     }};
    Promise.resolve().then(()=>{if(task.cancelled||disposed)throw aborted();task.started=true;return run(context);}).then(value=>finish(task,null,value),error=>finish(task,error));
   }else schedule();
-  return {ready,release:()=>release(sub)};
+  return {ready,coalesced:!!existing,release:()=>release(sub)};
  }
  function dispose(){if(disposed)return;disposed=true;if(timer!==null)clearTimer(timer);timer=null;for(const task of [...tasks])for(const sub of [...task.subscribers])release(sub);}
  return {acquire,dispose,deferUntil(until){if(!Number.isFinite(until))throw Error('Finite provider backoff required.');backoffUntil=Math.max(backoffUntil,Math.min(now()+60000,until));schedule();},stats:()=>({tasks:tasks.size,subscribers:subscriberCount,principals:principals.size,active,backgroundActive:backgroundActive(),disposed})};

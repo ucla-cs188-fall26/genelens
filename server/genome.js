@@ -5,6 +5,7 @@ import {referenceSequenceCatalog} from '../shared/reference-sequences.js';
 import {selectCoreEvidence} from '../shared/evidence-source-identity.js';
 import { completeEvidence } from './evidence-completion.js';
 import {createDisposableCacheWrites} from './disposable-cache-writes.js';
+import {createProviderStartBroker} from './provider-start-broker.js';
 import {trackCompatibility,normalizeEvidence,recordFingerprint} from '../shared/evidence.js';
 const demoPath=new URL('../problems/spec2/fixtures/hbb-hg38-ucsc.json',import.meta.url);
 const sha256=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -96,8 +97,7 @@ export const organisms = [
   },
 ];
 const dir = path.resolve(process.env.BIOLENS_DATA || "data", "cache"),
-  memory = new Map(),
-  pending = new Map();
+  memory = new Map();
 const retrievalTimes = new WeakMap();
 // UCSC endpoints used here return named-field JSON envelopes. Payload arrays
 // belong inside that envelope (tracks/search/schema), never at its root.
@@ -109,11 +109,8 @@ function remember(key, entry) {
   memory.set(key, entry);
   while (memory.size > 128) memory.delete(memory.keys().next().value);
 }
-let queue = Promise.resolve(), last = 0, backoffUntil = 0;
-function pacedStart(){
-  const started=queue.catch(()=>{}).then(async()=>{await new Promise(resolve=>setTimeout(resolve,Math.max(0,1050-(Date.now()-last),backoffUntil-Date.now())));last=Date.now();});
-  queue=started;return started;
-}
+const providerBroker=createProviderStartBroker();
+export const referenceProviderStats=()=>providerBroker.stats();
 export const stats = { hits: 0, misses: 0, upstream: 0, cacheWriteFailures:0, cacheWriteDrops:0 };
 const cacheWrites=createDisposableCacheWrites({
   write:async(key,payload)=>{await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,key+'.json'),payload);},
@@ -125,7 +122,8 @@ export function genomeId(id) {
     throw new Error("Unsupported organism.");
   return id;
 }
-export async function ucsc(endpoint, params, ttl = 86400000) {
+export async function ucsc(endpoint, params, ttl = 86400000, demand = {}) {
+  if(demand.signal?.aborted)throw new DOMException('Provider demand was released.','AbortError');
   const url =
       "https://api.genome.ucsc.edu/" +
       endpoint +
@@ -138,17 +136,16 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
     stats.hits++;
     return memory.get(key).value;
   }
-  if (pending.has(key)) {
-    stats.hits++;
-    return pending.get(key);
-  }
   // Reserve the whole acquisition synchronously, including disk lookup. A
   // forced-refresh consumer must share a live job even if disk returns late.
-  const job = (async () => {
+  const lease = providerBroker.acquire({key,principal:demand.principal??'anonymous',kind:demand.kind??'background',signal:demand.signal},async context => {
+  const ensureCurrent=()=>{if(!context.isCurrent())throw new DOMException('Provider demand was released.','AbortError');};
+  ensureCurrent();
   try {
     const c = JSON.parse(
       await fs.readFile(path.join(dir, key + ".json"), "utf8"),
     );
+    ensureCurrent();
     // A coalesced/upstream read may have completed while this disk read was
     // pending. Never overwrite its newer memory identity with disk hydration.
     if(memory.has(key)&&Date.now()-memory.get(key).time<ttl){stats.hits++;return memory.get(key).value;}
@@ -159,6 +156,7 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
       return c.value;
     }
   } catch {}
+  ensureCurrent();
   // Includes a late disk miss after another consumer has delivered and removed
   // its pending job. Nonblocking persistence makes this race observable.
   if(memory.has(key)&&Date.now()-memory.get(key).time<ttl){stats.hits++;return memory.get(key).value;}
@@ -167,37 +165,44 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
   // must not stall sequence delivery while still respecting UCSC spacing.
       let j;
       for(let attempt=0;attempt<3;attempt++){
-      await pacedStart();
+      const permit=await context.startAttempt();
+      try {
+      ensureCurrent();
       stats.upstream++;
       let r;
-      const signal=AbortSignal.timeout(20000);
+      const signal=AbortSignal.any([AbortSignal.timeout(20000),context.signal]);
       const transportFailure=error=>Object.assign(new Error(`UCSC transport ${signal.aborted||error?.name==='TimeoutError'?'timed out':'failed'}: ${error?.message||'upstream connection unavailable'}`,{cause:error}),{status:signal.aborted||error?.name==='TimeoutError'?504:502});
       try { r = await fetch(url, { signal }); }
-      catch (error) { if (attempt >= 2) throw transportFailure(error); backoffUntil = Date.now() + 2000 * 2 ** attempt; continue; }
+      catch (error) { ensureCurrent();if (attempt >= 2) throw transportFailure(error); providerBroker.deferUntil(Date.now() + 2000 * 2 ** attempt); continue; }
+      ensureCurrent();
       if([429,500,502,503,504].includes(r.status)){
         const retry=r.headers?.get('retry-after');
         const delay=retry&&Number.isFinite(Number(retry))?Number(retry)*1000:retry?Math.max(0,Date.parse(retry)-Date.now()):2000*2**attempt;
-        backoffUntil=Date.now()+Math.min(60000,Math.max(1050,Number.isFinite(delay)?delay:2000));
-        if(attempt<2)continue;
+        providerBroker.deferUntil(Date.now()+Math.min(60000,Math.max(1050,Number.isFinite(delay)?delay:2000)));
+        if(attempt<2){try{await r.body?.cancel();}catch{}ensureCurrent();continue;}
       }
       try { j = await r.json(); } catch(error) {
+        ensureCurrent();
         // Access/request failures retain their real HTTP classification even
         // when a proxy returns HTML. A broken successful response body is a
         // transport failure only for stream/timeout errors, not JSON syntax.
         if(!r.ok)throw Object.assign(new Error(`UCSC returned a non-JSON response (HTTP ${r.status}); source access may be unavailable.`,{cause:error}),{status:r.status>=400&&r.status<500?r.status:r.status===504?504:502});
         if(error?.name==='TypeError'||error?.name==='TimeoutError'||signal.aborted){
           if(attempt>=2)throw transportFailure(error);
-          backoffUntil=Date.now()+2000*2**attempt;continue;
+          providerBroker.deferUntil(Date.now()+2000*2**attempt);continue;
         }
         // Nonretryable provider data failure, not an invalid browser request
         // and not a transient gateway status that triggers another tile retry.
         throw Object.assign(new Error(`UCSC returned malformed JSON (HTTP ${r.status}); source data could not be read.`,{cause:error}),{status:422});
       }
+      ensureCurrent();
       if (!r.ok || j?.error)
         throw Object.assign(new Error("UCSC: " + (j?.error || r.statusText)),{status:r.status>=400&&r.status<500?r.status:r.status===504?504:502});
       if(!providerEnvelope(j))throw Object.assign(new Error('UCSC returned an invalid JSON envelope; expected an object containing named source fields.'),{status:422});
       break;
+      } finally {permit.release();}
       }
+      ensureCurrent();
       const c = { time: Date.now(), value: j };
       retrievalTimes.set(j, new Date(c.time).toISOString());
       remember(key, c);
@@ -205,12 +210,12 @@ export async function ucsc(endpoint, params, ttl = 86400000) {
       // This queue is deliberately separate from durable workspace storage.
       cacheWrites.enqueue(key,c);
       return j;
-    })();
-  pending.set(key, job);
+    });
+  if(lease.coalesced)stats.hits++;
   try {
-    return await job;
+    return await lease.ready;
   } finally {
-    pending.delete(key);
+    lease.release();
   }
 }
 export async function chromosomes(genome) {
