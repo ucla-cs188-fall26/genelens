@@ -1,0 +1,40 @@
+Root checkpoint 2026-10-22
+
+Previous goal turn made product and verification progress; no pause/restart.
+Root read all3b8cc6e fixture deltas + actual lifecycle helper and mounted
+surface helper before integratingc94c397. Existing cases/ordering/scientific
+guards retained, no product/source-pin mutation in that integration.
+Exact12-file focused command in reference-integration-fixture-adapters.txt:
+73 PASS,0FAIL,523.1472ms,skip/cancel0,exit0 atc94c397.
+
+Normal full19 snapshotc94c397 session27016 TERMINAL exit1,3189PASS2FAIL,
+79592.5467ms,skip/cancel0; original command/selection/concurrency/deadlines.
+Evidence D:/BioLens-Verification-Archive/audits/v5-nineteenth-integration-units-28aa6d1551a14320a389b51ddaa5573c
+Failures: canvas source pin still previous reviewed App before new location
+description; restrictive e2e public-user contract lacked reviewed logout shape.
+Root fully reviewed bd6b42c import/GenomeSearch-prop-only App delta, updated
+only that pin to7505ec1. Explicit finite logout shape admitted with negative
+controls for wrong initial state, missing/wrong logout publication, unknown
+response variable and extra identity transition. Original guards retained.
+eb4e431 commits this review. Focused2files8PASS1631.7165ms; final authguard
+refinement alone2PASS112.2929ms. Full20 not yet established here.
+
+Root read full nativecorrectore193827 + source-contract receipt, integrated
+7d5e196. Actual selected reference card requires explicit All source fields;
+literal C/G hover/ray-hit and exact source/interval retained. Successor browser
+session70456 TERMINAL exit1, Studio23.7s/Immersive21.9s. Both now pass exact
+inspector/source fields, then fail first chr2 navigation: actual Enter produces
+coordinate-preview suggestions, not committed navigation without selecting one.
+Source searchGenome632-639 confirms existing preview contract. Later cache/auth
+oracles NOT reached. No relaxed deadlines/retries or claim of native acceptance.
+Evidence D:/BioLens-Verification-Archive/audits/v5-reference-native-root-20261022-b
+
+Root visually inspected original synthetic-fixture Immersive screenshot: full
+menubar/modes/toolrail/toolbars/legend/footer are still visible. This directly
+contradicts IMM01-03 final state, not merely missing proof. Sent to UI reviewer
+as high-priority minimal-shell/parity/geometry work after owned dismissal.
+
+Reviewers active: undo target restoration (unmerged), UI owned dismissal/focus
+(unmerged), bounded progressive evidence design/observer (unmerged). Original
+V5 remains authoritative; no new duplicate requirement/version claimed solely
+because implementation now addresses an existing requirement. Goal active.
