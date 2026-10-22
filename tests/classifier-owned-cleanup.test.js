@@ -29,7 +29,10 @@ test('cleanup deadline also bounds hung stop command and keeps exit scope explic
  const f=fixture();const task=shutdown.stopOwnedPythonWithDeadline(f.child,()=>new Promise(()=>{}),{setTimeout:f.schedule,clearTimeout:f.unschedule});const rejected=assert.rejects(task,/termination unconfirmed/);
  await tick();[...f.timers.values()][0].fn();await rejected;assert.equal(f.child.listenerCount('exit'),0);assert.equal(f.child.listenerCount('error'),0);assert.equal(f.timers.size,0);
  const exited=fixture();exited.child.exitCode=0;await shutdown.stopOwnedPythonWithDeadline(exited.child,()=>assert.fail('already exited child must not be stopped'));
+ const unspawned=fixture();unspawned.child.pid=undefined;await shutdown.stopOwnedPythonWithDeadline(unspawned.child,()=>assert.fail('unspawned child must not be stopped'));
+ const exitedDuringStop=fixture();const hung=shutdown.stopOwnedPythonWithDeadline(exitedDuringStop.child,()=>{exitedDuringStop.exit();return new Promise(()=>{});},{setTimeout:exitedDuringStop.schedule,clearTimeout:exitedDuringStop.unschedule});const hungRejected=assert.rejects(hung,/termination unconfirmed/);await tick();[...exitedDuringStop.timers.values()][0].fn();await hungRejected;assert.equal(exitedDuringStop.timers.size,0);assert.equal(exitedDuringStop.child.listenerCount('exit'),0);
  const failed=fixture();await assert.rejects(shutdown.stopOwnedPythonWithDeadline(failed.child,()=>failed.child.emit('error',new Error('stop emitted error')),{setTimeout:failed.schedule,clearTimeout:failed.unschedule}),/stop emitted error/);assert.equal(failed.timers.size,0);
+ const scheduler=fixture();await assert.rejects(shutdown.stopOwnedPythonWithDeadline(scheduler.child,async()=>{},{setTimeout(){throw new Error('timer unavailable');},clearTimeout:scheduler.unschedule}),/timer unavailable/);assert.equal(scheduler.child.listenerCount('exit'),0);assert.equal(scheduler.child.listenerCount('error'),0);
 });
 
 // Execute the actual promise adapter body with only the process/timer boundary
