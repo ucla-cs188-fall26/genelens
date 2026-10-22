@@ -58,3 +58,19 @@ test('direct dispatch is denied for intents and independent input while exact ta
  assert.equal(journal.admitDirectRequest(edit('target-B','wrong-group')).status,'waiting-intent');
  assert.equal(journal.list(identity).length,2,'admission never discards retained input');
 }));
+
+test('conflicted or rejected intent blocks dependencies before admission',()=>fixture(async f=>{
+ for(const status of ['conflict','rejected']){
+  const request=undo(`intent-${status}`);journal.enqueue(request);journal.enqueue(edit());journal.update(request,{status});
+  const result=await journal.replay({...f.options(),dispatchers:f.dispatchers});
+  assert.equal(result.status,status==='conflict'?'conflict':'pending');assert.deepEqual(f.calls,[]);
+  journal.remove(request);journal.remove(edit());
+ }
+}));
+
+test('earlier retained input keeps its original position ahead of the intent',()=>fixture(async f=>{
+ const prior=edit('prior','prior-group');journal.enqueue(prior);journal.enqueue(undo());journal.enqueue(edit());
+ assert.equal(journal.admitDirectRequest(prior).status,'ready');
+ const result=await journal.replay({...f.options(),dispatchers:f.dispatchers});
+ assert.equal(result.status,'saved');assert.deepEqual(f.calls,['prior','target-B','intent-B']);
+}));
