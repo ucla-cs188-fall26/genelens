@@ -1,0 +1,30 @@
+Reference native fixture logout reconciliation, TESTONLY/UNRUN, 2026-10-22
+Basef621174. Root original73490 retained7PASS1FAIL; final Studio assertion
+rejected canonical POST/auth/guest after logout. Prior apparently passing runs
+could reach the same final assertion before that automatic request, so they do
+not establish completed new-account reconciliation. No product cause inferred.
+
+Actual shared/auth-session-controller.js intentionally does logout{}, auth/me
+null, guest{}, then auth/me verified distinct guest. Actual App auth transition
+retires old workspace/read owners before opening a saved workspace for that
+verified guest. This fixture models that exact lifecycle, not an arbitrary POST
+allowlist. New fixture helper admits exact auth paths with empty objects only
+in their exact signed-in/signed-out phase; only original-workspace browse/view
+events in signed-in phase remain permitted. Dedicated positive/negative pure
+fixtures cover wrong phase/body/path/workspace and load/edit/science refusal.
+
+The new guest owns an already saved, distinct custom16bp SIMULATED workspace.
+It requires no workspace-creation, load/demonstration or scientific POST. Wait
+for guest creation, actual verified auth/me, guest workspace GET, rendered
+workspace selector and guest avatar; the original canvas handle must be
+disconnected. This replaces a racy expectation that every scene canvas remains
+absent after signout: a successfully opened guest workspace legitimately owns
+a different canvas. Original chr3 request-failure count remains exact2, and all
+original workingDNA/reference/sequenceRevision/customlocus/event guards remain.
+Guest document fullsnapshot is immutable. Auth reads and both auth POST exact
+bodies/counts are asserted and attached under original bounded ledgers.
+
+No production edits, thresholds, retries, deadlines, case titles/census or live
+provider claims. No tests/browser/build/server run by author. Root review first.
+Prospective focused command:node --test tests/reference-pipeline-post-policy.test.js
+Original native file remains e2e/v5-reference-pipeline.spec.js, two layouts.
