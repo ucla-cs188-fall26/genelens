@@ -5,12 +5,13 @@ class ProgressDeliveryError extends Error{
 }
 const abortError=()=>new DOMException('Evidence demand was released.','AbortError');
 function awaitOwned(value,signal){
- if(!signal)return Promise.resolve(value);
- if(signal.aborted)return Promise.reject(abortError());
+ const observed=Promise.resolve(value);
+ if(!signal)return observed;
+ if(signal.aborted){observed.catch(()=>{});return Promise.reject(abortError());}
  return new Promise((resolve,reject)=>{
   const abort=()=>{signal.removeEventListener('abort',abort);reject(abortError());};
   signal.addEventListener('abort',abort,{once:true});
-  Promise.resolve(value).then(result=>{signal.removeEventListener('abort',abort);if(signal.aborted)reject(abortError());else resolve(result);},error=>{signal.removeEventListener('abort',abort);reject(error);});
+  observed.then(result=>{signal.removeEventListener('abort',abort);if(signal.aborted)reject(abortError());else resolve(result);},error=>{signal.removeEventListener('abort',abort);reject(error);});
  });
 }
 function observerCopy(value){const copy=structuredClone(value);function freeze(node){if(node&&typeof node==='object'){Object.values(node).forEach(freeze);Object.freeze(node);}return node;}return freeze(copy);}
