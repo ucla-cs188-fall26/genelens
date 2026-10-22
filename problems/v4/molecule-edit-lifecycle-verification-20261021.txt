@@ -1,0 +1,33 @@
+Composed Molecule/BasePairs lifecycle proof | 21 October 2026
+
+Hypothesis following strict original40 failure: first-edit-only resource
+recreation or matrix/bounds rebuild across actual Molecule -> BasePairs.
+Existing isolated BasePairs and derivation tests did not mount that boundary.
+New test pins actual source/model/reused mounted fixture blobs and delegates
+three source-local effect-entry counters without replacing bodies/dependencies.
+Actual Fiber/THREE/Drei hooks; controlled native DOM output, no actual WebGL.
+
+Original test-only de2f73b:6PASS1FAIL396.2866ms, setup-only unresolved bare React
+import from reused dataURL fixture. No oracle or application defect reproduced.
+D:/BioLens-Verification-Archive/audits/molecule-lifecycle-focused-3b1cbe834c43442784ae731ca3e71e5b/test.log
+Successor5cca11d changes only fixture module resolution: relative templateURL,
+bare packages createRequire/pathToFileURL, node: imports direct. Pins/oracles
+unchanged. Root read complete original test and successor diff before execution.
+Four-file focused7PASS4698.829ms/EXIT0:
+D:/BioLens-Verification-Archive/audits/molecule-lifecycle-import-fixed-305ed028cce24c50b7b87d1bc053b298/test.log
+Integrated test-only0c81953+2d39bcb; root focused7PASS669.1894ms/EXIT0:
+D:/BioLens-Verification-Archive/audits/molecule-lifecycle-integrated-b71f916b22ae4ea0834be60f228addca/test.log
+Fresh D TEMP/TMP restored for each run; original failure retained unchanged.
+
+Same meshes/materials/atlas/geometries/attributes survive held draft, first and
+second real model substitutions, same-DNA immutable model update, presentation
+props, portal context and workspace prop update; disposal0/matrixwrites0/
+boundswrites0. Exact glyph/complement/colors and effect counts pass. Explicit
+fixture unmount/remount supplies positive new-resource/disposal control.
+Thus resource recreation/rebuild is not demonstrated at this tested boundary.
+
+Limits: no actual App layout/owner reconciliation or transport ACK tested;
+the same-DNA model event is only a controlled acknowledgement-shaped input.
+No GPU uploads/shader compilation/driver/browser scheduling/latency measured.
+Do not use this negative lead to claim performance acceptance or authorize an
+unchanged-source native reroll. No production change/new spec version needed.
