@@ -20,7 +20,7 @@ export default function GenomeSearch({value,matches,suggestionIndex,searching,ou
     <button aria-label="Search" disabled={searching}>
       {searching ? <Loader2 size={14} className="spin" /> : <span className="keycap">↵</span>}
     </button>
-    {outcome&&outcome.status!=='ready'&&<p role="status" aria-live="polite">
+    {outcome&&outcome.status!=='ready'&&<p className="search-status" role="status" aria-live="polite">
       {outcome.status==='pending'?`Searching for “${outcome.query}” in ${outcome.assembly}…`:outcome.status==='failed'?`Search unavailable for “${outcome.query}” in ${outcome.assembly}: ${outcome.error}. Use Search to try again.`:`No matches for “${outcome.query}” in ${outcome.assembly}. This search result does not establish biological absence.`}
     </p>}
     {matches.length > 0 && (

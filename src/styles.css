@@ -437,6 +437,23 @@ a:hover {
   overflow: auto;
   padding: 5px;
 }
+.search-status {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  margin: 0;
+  border: 1px solid #3c545f;
+  border-radius: 8px;
+  background: #13212a;
+  color: #d4e3eb;
+  box-shadow: 0 15px 40px #0008;
+  padding: 10px;
+  max-height: min(200px, 40vh);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
 .search-results button {
   display: block;
   text-align: left;
