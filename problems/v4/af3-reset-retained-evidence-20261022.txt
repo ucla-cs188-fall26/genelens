@@ -1,0 +1,29 @@
+AF3 Studio workspace-read reset -- retained evidence, 22 October2026
+
+Capture af3-atlas-detail6-cbb21c2-canonical-v1; overall5PASS1FAIL, not green.
+Assigned independent bounded ZIP inspection finds APIRequestContext0:
+guest200/create201/load200 at12:55:34.262--34.320; next sameworkspace GET
+at12:55:40.325 has status-1/time-1 and 'read ECONNRESET'. Browser context1
+loaded the same workspace200 at37.955, viewPOST200 at39.560, related read
+routes200 and controlled config503 at39.696. The failed API GET precedes
+the test's before snapshot/export/retry; those Studio assertions are unreached.
+
+Actual playwright.config.js production webServer runs npm start on3114,
+not Vite proxy. server/index.js uses http.createServer(app) with no explicit
+keepAliveTimeout or headersTimeout override. Retained console/stderr has no
+crash/proxy/socket cause, only benign NO_COLOR warnings. A pooled-connection
+hypothesis is not proved by elapsed time or later successful cases.
+
+Required missing diagnostic boundary: socket identity, request ingress,
+completion/close/error relation and close reason. Source-only opt-in bounded
+lifecycle diagnostic assigned; default off, no headers/cookies/bodies/query or
+private path values, no retry/deadline/keepalive changes. Do not rerun unchanged
+case to explain away this failure or treat optional diagnostics as a fix.
+
+Broad102/full browser still storage-held. D free686399488 bytes at root check;
+C evidence-location decision explicitly requested, unanswered at this entry.
+No evidence deletion, archive relocation or test-limit change authorized here.
+
+Measured-pilot primary-page recheck returned ENCODE403/405 and NCBI CAPTCHA.
+Earlier proposal remains source-research only; no new primary verification,
+download, fixture installation or measured-data/human acceptance follows.
