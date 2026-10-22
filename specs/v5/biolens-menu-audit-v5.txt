@@ -1,0 +1,244 @@
+BioLens Menu Audit v5
+Complete Menu Panel and Tool Surface Inventory
+Read-only source audit, 2026-10-22
+Only baseline: yum1234/BioLens-Example, feature/v4-automation-layouts,
+b3aed568d5f7d5ad3c1f368e8647677fdaea0e97.
+Repository file paths and line references below use the pinned commit.
+
+Purpose: provide a concrete source-level review and acceptance checklist for every current menu entry and 26 panel/tool surface families. This is a companion to the BioLens Experience Specification v5. Observations describe the pinned source; acceptance items are proposed implementation requirements, not completed user tests. Browser, native Mac and assistive-technology validation remains required.
+
+Shared focus, Escape, gesture, drag-selection and menu-navigation requirements are defined in section 9 of the specification. No application source was changed during this audit.
+
+GLOBAL FINDINGS THAT APPLY TO THE INVENTORY
+
+G1. Minimal Immersive must change presentation density, not capability. Persistent full menus, seven modes, 11 shelf tools, toolbar, six-scale selector/rotation, title/metadata, scene heading, legend and permanent instruction sentence remain in desktop Immersive. App.jsx:789–853,880–905,929–952,1074–1113; StudioChrome.jsx:14–36; WorkspaceViewportToolbar.jsx:17–31; WorkspaceViewFooter.jsx:4–13; v4.css:45–59. Default side panels/dock are correctly closed (shared/layout-preferences.js:61). Keep compact search/location + one Menu + truthful compact status by default. Selection/tool actions are contextual. One ordinary transient panel is visible at a time, preserving all underlying state. User-pinned controls and a deliberately opened conventional dock are explicit local preferences, not default clutter.
+
+G2. Same destination has multiple names: File/Open workspace controls, View/Scene collection, shelf/Workspace controls, sidebar title/Scene collection (WorkspaceMenubar.jsx:10,36; StudioChrome.jsx:24; WorkspaceCollectionSidebar.jsx:35). View/Properties panel opens Inspector (WorkspaceMenubar.jsx:34; WorkspaceInspector.jsx:16). Modebar/Layout means the Explore panel, while Studio/Immersive is also called layout (WorkspaceModebar.jsx:17). Tools/Training opens Inverse design lab including pretrained use (TrainingPanel.jsx:206,225). Choose one primary noun for each destination and use descriptive aliases in search. Suggested user nouns: Workspace & sources, Inspect selection, Design, Protein tools, Models, Research, History, Settings. Retain exact scientific tool names inside the relevant family.
+
+G3. All entry points need shared availability metadata. Menubar Edit actions have no disabled state (WorkspaceMenubar.jsx:19–24); Annotate disables only for busy (:50–55); collection layer toggles do not receive editability (WorkspaceCollectionSidebar.jsx:67–99); source catalog does not receive readOnly (SourceCatalogDialog.jsx:5–7, TrackCatalog.jsx:55). The transport correctly rejects forbidden replay/viewer actions (workspace-transport.js:87–105), so this is an enabled-but-unusable affordance issue, not permission bypass. Every disabled command needs a visible/accessibility-linked reason and the next useful action: Return to live, Create editable copy, Select a target, Finish current edit, Wait for source, or Retry. Read-only inspection/export remains available.
+
+G4. Every control must say which object it affects: workspace, current selection, working construct, browsed reference, saved snapshot, local draft, run or local layout. Do not make users infer scope from distant metadata or a tooltip. In particular New/Open separate construct, Apply to working DNA, Browse reference, Inspect result, Frame result, and Export saved DNA are distinct verbs.
+
+G5. Coordinate notation is inconsistent across adjacent editing surfaces. ExactTools.jsx:47–55 uses First/Last base, one-based inclusive; AdvancedRangeEditor.jsx:70–88 uses local 0-based/exclusive; AnnotationManager.jsx:75 delegates mixed source/project display; result lists show raw [start,end) values. Use human-facing first/last bases and length consistently, with domain/assembly/contig/strand and an expandable machine-coordinate equivalent. Boundary pins need a different label: between bases i and i+1, including before-first/after-last. A deliberate advanced coordinate-mode choice is acceptable; silent switching is not.
+
+G6. Searchable shared command registry is necessary before hiding chrome. CommandPaletteDialog.jsx:4–11 currently has only tutorial, two layouts, search, conventional browser and annotations; it is neither searchable nor complete. Registry fields: stable id, title, aliases, category, scope resolver, visibility/readiness predicate, disabled reason, side-effect class, shared handler, keyboard shortcut metadata, destination and return-focus behavior. Menu, Studio menus, shelf, contextual tray, help and tutorial handoffs consume the same definitions. No feature must become accessible only through a hidden icon or keyboard chord.
+
+G7. Truthful status should be layered, not removed. Show concise state beside the active operation: preparing, queued, running, saved, local-only, stale, failed, outcome unknown. Keep full source, hashes, provider contract, omitted counts and recovery originals in Details/Export. Long defensive paragraphs and raw IDs should not precede the user's ordinary next action. This preserves the branch's strong provenance while reducing cognitive load.
+
+TOP-LEVEL MENU INVENTORY (every current entry)
+
+M01 File — WorkspaceMenubar.jsx:8–16.
+Current entries: New DNA workspace; Open workspace controls; Import sequence, tracks or project; Create my copy; Export workspace; Export DNA FASTA; Export interval annotations (mapped BED); Export compatible difference (VCF).
+Issues: workspace picker is hidden behind generic controls; export scientific scope is mostly in hover titles; VCF can look generally available until rejection. New sequence and import can create multiple workspaces but buttons use singular wording. Some overlap is useful, but duplicate surfaces need common labels.
+Acceptance: Menu > Workspace offers Open/switch, New, Duplicate/copy, Import, Export. Each export choice displays saved/live/historical/draft scope, assembly/contig, records and format limits before download when choices materially differ. A one-click repeat export may use the last explicit scope. Mapped BED and compatible VCF explain unsupported/omitted data before action. Create copy clearly names its source revision and creates an editable independent workspace.
+
+M02 Edit — WorkspaceMenubar.jsx:18–24.
+Current: Edit DNA directly; Undo my last change; Redo my change; Review edit conflicts (server-open count); Advanced range editor; History & replay.
+Issues: Undo/Redo and direct-edit availability are not exposed; conflict count excludes retained local/unknown requests even though the destination includes them. "My last change" needs an actual action summary to support collaborative expectations. History appears under Edit and modebar, which is acceptable when both invoke one command.
+Acceptance: Undo label/preview names the pending reversible action and actor scope; Redo is disabled with reason when unavailable. "Recovery & conflicts" shows combined actionable badge, with separate local/server categories inside. Direct edit enters one canonical editor at a validated working selection. Read-only/browsed reference commands explain why and offer the correct handoff.
+
+M03 View — WorkspaceMenubar.jsx:26–42.
+Current: Follow each peer; Studio; Immersive; Command palette; Arrange this layout; Frame opened DNA; Reset to head-on view; Properties; Sequence dock; Scene collection; Reverse-complement display; Dark/Light theme; Allow/Reduce motion; Conventional preset; Reset immersive layout; Accessible feature list.
+Issues: toggles do not show checked/current state consistently; peer list has no inline currently-following/stop-follow entry; layout presets mix actual layout and surface presets; "Reset immersive layout" is a concrete legacy-command defect (App.jsx:831–832). "Accessible feature list" should also be useful to anyone seeking a list of evidence.
+Acceptance: checked states reflect actual presentation. Follow shows target and Stop following; local control cancels follow clearly. Group Camera/navigation, Presentation, Evidence list and Layout. Rename feature list to "Features in view" with accessibility support implicit. Use canonical layout reset; presentation-only changes never create document history. Reverse-complement display must make clear it does not reverse the underlying stored sequence.
+
+M04 Tools — WorkspaceMenubar.jsx:44–47.
+Current: Automatic local context plus Design/analysis, Training, AlphaFold, Research family routes from nav.
+Issues: users must know a broad family to find an individual task; common primer/guide/motif actions are buried with 18 optimizers; "Training" conceals pretrained chat/no-training functionality.
+Acceptance: search individual verbs and tools; context menu offers a small suitable subset for current selection; all families remain searchable and present in category navigation. Scientific configuration opens as one transient panel without switching document or camera. Preparation, explicit Run and Apply remain distinct.
+
+M05 Annotate — WorkspaceMenubar.jsx:49–56.
+Current: Base-snapped range; Pin between bases; Highlight interval; Anchored text; Locus sketch; View sketch (camera attached); Search and manage annotations.
+Issues: Base-snapped range is selection, not persistence; shelf calls locus sketch "Free-form annotation" (StudioChrome.jsx:22) while a separate true view-sketch exists; ExactTools calls Select and Highlight modes "Exact interval" and exposes Save highlight in both (ExactTools.jsx:40–61). Users cannot rely on the noun alone to predict whether dragging selects, previews or saves.
+Acceptance: use explicit temporary "Select bases" versus persistent "Highlight bases". One visible active-tool state; selection style differs from saved highlight. Highlight mode provides drag preview, exact interval/length/domain, release semantics, saved/pending feedback, Undo, and Escape cancel. Pin previews a boundary, not a base. Locus sketch and View sketch have plain distinctions about whether the mark follows DNA or the view. Numeric and keyboard equivalents remain available. See specification section 9 for physical drag lifecycle acceptance.
+
+M06 Help — WorkspaceMenubar.jsx:58.
+Current: Personalized tutorial; Navigation and editing hints.
+Issues: goal-based tutorial exists, but no first-visit offer calls mayOfferTutorial, and reopen starts configure/step zero (AdaptiveTutorial.jsx:9–15; shared/adaptive-tutorial.js:15–19,73–75). Permanent hints elsewhere add clutter without guiding a task.
+Acceptance: optional first-visit goal invitation; short relevant hints near a tool; searchable help uses command names; Resume guide remembers step id. "Open this tool" handoffs focus a control without executing scientific work. Dismissing hints does not remove Menu > Help access.
+
+GLOBAL / PRESENTATION SURFACES
+
+S01 Header, layout switch, modebar, shelf and context menu.
+Evidence: App.jsx:789–853; WorkspaceModebar.jsx:4–21; StudioChrome.jsx:14–55; WorkspaceViewportToolbar.jsx:6–34.
+Inventory: seven modes; 11 shelf buttons (Orbit, Select, Pin, Highlight, Anchored text, Free-form/locus sketch, Dock, Workspace controls, Properties, History, Frame); right-click menu (Frame, Select, Edit, Annotate, Properties, Find); 3D label/mode, 2D tracks, pan left/right, zoom in/out, reset head-on.
+Acceptance: all use shared commands and availability; active state is consistent. Immersive defaults to compact access, not four simultaneous alternate navigation systems. Studio keeps efficient permanent affordances. "Return to 3D" on the scientific drawer should be "Close tools"/"Return to workspace" if 3D never ceased being visible (ScientificToolDrawer.jsx:13).
+
+S02 Search/location — GenomeSearch.jsx:5–41; App.jsx:590–609.
+Inventory: gene/chromosome/location text, Submit, combobox suggestions with source, arrow-selection, pending/invalid/failed/empty statuses.
+Credit: source labels, assembly-specific outcomes, invalid-coordinate guidance, no-match/absence distinction already exist.
+Acceptance: compact header shows current assembly and domain; location example is human coordinates; results retain query/assembly identity. Inspect/browse result must not replace working DNA. Visible next action differentiates Browse locus from Open as editable construct. Keyboard/IME/focus behavior belongs to specification section 9. Search loading should not block other work.
+
+S03 Workspace & sources / collection — WorkspaceCollectionSidebar.jsx:13–127.
+Inventory: workspace dropdown/refresh-on-focus, ACK status, organism/assembly selector, reference sequence catalog, overlay toggles, add track, evidence status/scales, New, Export, UCSC reference link.
+Issues: panel combines project management, assembly browsing, evidence configuration and export under "Scene collection"; status duplicates footer; overlay controls have no read-only state. "Organism" actually selects an assembly-valued id.
+Acceptance: grouped sections with search/switch workspace, explicit assembly selection, evidence layers. Clarify whether changing assembly only browses. Use selected/check states and current retrieval state for layers; do not equate enabled with loaded. New/Edit/export controls use common commands; owner/viewer/replay permissions visible before activation. Compact Immersive presents this only on demand.
+
+S04 Reference sequence picker — ReferenceSequencePicker.jsx:4–29.
+Inventory: query; all/named chromosome/alternate/unplaced/unlocalized/other category; count; 50-at-a-time list and Show next 50; Open.
+Issue: every row can be disabled via parent without an explanation in the picker (:23).
+Acceptance: expose unavailable/metadata-loading/replay reason next to list and a recovery action. Keep alternate/scaffold discoverability and inferred-category caveat. Opening means browse/zoom, with current assembly and sequence length visible.
+
+S05 Inspector — WorkspaceInspector.jsx:13–165.
+Inventory: selected feature identity/descriptions, assembly/chrom/start/end/strand, source details, transcript-part links, Open in UCSC, Open feature sequence, annotation-specific inspection, saved annotation-region list, length/GC/annotations/source, collaborators, History.
+Issues: Properties/Inspector naming mismatch; selected item details and general workspace information compete; Open feature sequence disabled reason is not always nearby (:74), and its name does not distinguish browsing versus new editable construct. Annotation-library rows are informational, not reopen actions (:92–98).
+Acceptance: concise selected-item header and scope with actions Inspect/Frame/Browse reference/Open separate construct as applicable. Source metadata and workspace statistics are secondary disclosures. Disabled reason explains missing mapping/replay. Cross-source actions preserve the working sequence. One click must not silently change model ownership.
+
+S06 View scales, rotation, genomic context and feature list.
+Evidence: WorkspaceViewFooter.jsx:4–13; GenomeContext.jsx:21–62; FeatureList.jsx:29–34.
+Inventory: Bases, Helix, Sequence overview, Gene, Chromosome, Genome; rotation slider; collapsed Genomic Context provenance/coverage/track status/Open tracks; searchable paged Features in view including hidden layers.
+Acceptance: level labels describe representation and keep locus continuity; separate display scale from biological meaning. In Immersive place levels/rotation in contextual navigation or Menu. Keep source/coverage accessible in one compact disclosure. Feature list indicates hidden layer and stale automatic output, provides Inspect and an explicit Frame action, and does not make modifier-click the only framing route. Credit current paged list and retained stale details.
+
+S07 Layout arrangement — LayoutArrangement.jsx:4–11; layout switch in App.jsx:840.
+Inventory: inspector/tool widths, Comfortable/Compact shelf density, every shelf item Earlier/Later, reset arrangement.
+Issues: only reorder, not choose what is persistent; dense list of 22 reorder buttons; controlled numeric width rejects intermediate invalid text.
+Acceptance: add per-layout pin/visibility choices with a minimal default, retain accessible reorder controls, and identify reset scope. Input edits can be staged/validated before commit. Reset should not lose drafts, scientific settings, focus ownership or another layout's arrangement. Show a preview or immediate local change with Undo/reset.
+
+S08 Compact Scene controls, metadata, graphics and saved-read recovery.
+Evidence: WorkspaceSceneControls.jsx:7; App.jsx:1242–1245; ChromosomeMetadataDialog.jsx:8; GraphicsRecoveryNotice.jsx:6; SavedWorkspaceReadStatus.jsx:6–8; WorkspaceStatusbar.jsx:6–21.
+Inventory: consolidated scene controls dialog; chromosome metadata explanation/retry; 3D failure/retry/conventional fallback; saved workspace retry; pause/resume document syncing; pending-save retry/rejected-save review; source/domain footer.
+Acceptance: every failure names the affected subsystem, what is still usable, and one relevant Retry. Do not reload workspace to retry an evidence-only failure. Graphics fallback preserves working DNA and opens accessible 2D surfaces; closing dialogs does not erase recovery. Compact status expands to details. Pause sync clearly means already-sent work may still finish.
+
+ANNOTATION / EDITING SURFACES
+
+S09 Exact annotation tools — ExactTools.jsx:40–61.
+Inventory: numeric boundary with before/after words; first/last base and Select exact interval; disjoint interval strings; note; prepared-note discard/status; color; Place pin/Add anchored text/Save highlight.
+Issues: all modes share controls that may distract from the active task; temporary select and saved highlight are mixed; ordinary view exposes internal interval notation; disjoint controls may be shown even when the final annotation action uses one contiguous range.
+Acceptance: primary drag action stays central; only current tool's needed settings are initially shown. Exact coordinates/disjoint selection are optional precision controls. Before saving, show actual covered intervals and total bases; never represent a disjoint set as its enclosing span without explicit conversion. Numeric edits update preview but do not silently commit. Prepared text retained after placement must be visible as a choice, not mistaken for unsaved last annotation.
+
+S10 Annotation manager and annotation inspection.
+Evidence: AnnotationManager.jsx:68–90; AnnotationIntervalFields.jsx:55–63; AnnotationInspection.jsx; AnnotationManagerDialog.jsx:5–6.
+Inventory: query by text/author/tag/status; include-deleted; inspect/frame; inline note editing; larger note editor; first/last endpoints, save/discard/remote conflict; restore original target or current selection; resolve/reopen; hide/show; delete; reanchor current selection; color; source/project mapping inspection.
+Issues: every row renders a large editing form with many actions; no list-level type/author/status filters beyond text; framing is Ctrl-click in title (:75). Delete/Hide/Resolve/Reanchor need visible distinct outcomes. Credit retained edited rows and safe deleted-target restoration.
+Acceptance: compact searchable list first, one expanded selected annotation; non-destructive Inspect is primary. Actions use plain states and previews for reanchor/restore, preserve author/provenance. Delete remains undoable and distinguishable from hidden/resolved. Add explicit Frame. Show local/saved/conflicted text state adjacent to field; moving focus must not hide an unresolved error.
+
+S11 Anchored note, locus sketch, numeric sketch and view sketch.
+Evidence: AnchoredNoteEditor.jsx:86–89; App.jsx:1100–1111; NumericSketchTools.jsx:38–46; ViewportInkList.jsx:19–23.
+Inventory: note autosave on blur/close, retry/conflict review/discard/legacy recovery; pen/arrow/rectangle/ellipse + color + Done; numeric point preparation/create/rebind/discard/recovery; camera-attached free pen/note + saved-ink list, remove/newer/older.
+Issues: note close initiates save yet user may read closing as cancellation; locus-sketch shelf name conflicts with view sketch; saved viewport ink list is mainly removal, with raw IDs/domain metadata, rather than selecting/framing a named mark.
+Acceptance: note state says Saving/Saved/local draft, and Close never implies discard. Distinct names: Draw on DNA versus Draw on this view. Preview the attachment rule. Numeric fallback is fully usable without dragging. Saved ink needs label/preview and inspect/locate if possible, with explicit unavailable-frame reason. Remove only the intended mark and offer undo where supported; do not fabricate genomic anchors for viewport ink.
+
+S12 Sequence lens, conventional dock and advanced editor.
+Evidence: WorkspaceSequenceSurfaces.jsx:8–57; AdvancedRangeEditor.jsx:23–31,68–128,131–179.
+Inventory: strand/reverse complement, close; conventional height, editor/tracks visibility, advanced editor; working-source status, bounded reference preview, Open region for editing, Return opened DNA; advanced first/end offsets, replacement string, Replace/Insert/Delete, annotation text/color/add/list/remove, FASTA.
+Issues: different coordinate conventions and duplicate edit/annotation actions; heading may say Reference browser while retained working editor is also visible (WorkspaceSequenceSurfaces.jsx:22,32–40). Stronger domain descriptions already exist and must remain.
+Acceptance: one persistent editor ownership/source chip. Temporary selection, draft, acknowledged DNA and browsed reference are distinct. Inline editor is primary; advanced range edit stages an exact before/after preview. Choosing Insert explicitly previews its boundary; empty replacement previews deletion. Closing retains draft and reports state. Do not open both lens and dock as competing active editors. See specification sections 5 and 9 for detailed editing and drag-selection requirements.
+
+SCIENCE / ANALYSIS SURFACES
+
+S13 Automatic local context and all settings.
+Evidence: AutomaticAnalysis.jsx:235–291; AnalysisLayerControls.jsx:13–26; OrfConfiguration.jsx:6–13; GuideConfiguration.jsx:7–15; JasparCollection.jsx:36–45.
+Inventory: source/coverage/status; global Pause local refresh/Run now; per-layer Pause/Resume/Run and Why result; frozen snapshot export; transcript preference and all loaded isoform consequences; explicit imported VCF sample; motifs on/off, collection, background uniform/custom A/C/G/T, global log2 threshold, profile collection import; JASPAR filter, profile selection, preset/clear, pagination/budget; ORFs on/off, genetic code, initiation policy, strands, frames, circularity, partial policy, minimum length; guides on/off, nuclease, PAM, PAM side, length; primers on/off, genomic/spliced template and primer length. Results: summary, motifs/grouped predictions/save annotation, ORF/guide/primer selection, transcript protein/codon mappings/consequences and variant interpretation.
+Issues: all scientific settings and results share a long panel; heavy defaults/provenance text precede results. Global Pause local refresh disables Run now. A layer's own paused state permits a one-time run while global refresh remains enabled. Explain this distinction beside the controls so users understand whether pausing stops automatic refresh or all local execution. This is a terminology/workflow consistency requirement, not a new claim of scientific error.
+Acceptance: concise layer cards show On/Paused/Pending/Current/Stale and count; open one layer's settings/details. Define whether Run once while paused is allowed and apply consistently. Settings changes visibly invalidate linked results. Results highlight in 3D, with explicit Inspect/Frame, and never autoapply DNA. Preserve all listed settings and scientific caveats behind Details, with only validity-critical errors expanded.
+
+S14 Optimization studio, all 18 tool modes.
+Registry: shared/examples.js:1–87. Modes: Population-aware CRISPR; CRISPR guide selection; Minimal guide set; Multiplex CRISPR; Primer design; Multiplex PCR panel; Codon optimization; Genome assembly; Haplotype assembly; Genetic cross planner; Gene knockout selection; Metabolic engineering; Sequencing strategy; Variant panel selection; Regulatory intervention; Motif detection; Genetic ancestry classifier; Ancestry estimation.
+Controls: tool switch, Reset example, source/field ownership, Export input, Relink context fields, Use open sequence, Import JSON, JSON input, policy controls, Run optimization, result export/full model/saved runs. Extra genotype sample, panel import, QC and recognized input handoff for ancestry; explicit population compatibility review. Evidence: OptimizationPanel.jsx:238–336,341–350,415–462,502–535.
+Issues: generic Use open sequence appears across tools even when a structured external dataset is required; guide target uses whole construct (use-analysis-binding.js:66–80); Reset example can replace user input without a preview; labels describing biological goals can sound more validated than supplied/synthetic model scope unless source is prominent.
+Acceptance: common selected-target tasks get structured forms; each mode has its own required-data checklist and meaningful next step. Omit/disable inapplicable workspace handoff with reason. Example data is a separately labeled demo mode or deliberate Replace with example action. Imported/pinned fields remain unchanged on navigation. Run captures exact inputs; result selection never applies sequence. Preserve every optimizer, including advanced JSON and complete input/result/model exports.
+
+S15 Prepared sequence proposal and original run snapshot.
+Evidence: SequenceProposal.jsx:12–19; RunSnapshotInspection.jsx:35–45.
+Inventory: applicability and validation message, original/candidate length, replacement envelope/diff, comparison export, Apply reviewed proposal, Open separate construct. Original snapshot has Frame, zoom, reset, strand, 2D tracks and original result records.
+Acceptance: current applicability, original workspace/revision, and exact delta precede Apply. "Validated" states must name validation type; sequence-shape validity is not biological efficacy. Stale results can be inspected/exported/opened separately, not silently applied. Snapshot controls act only on snapshot; closing returns original live camera, target and drafts. Explicit Frame action exists without modifier-only shortcuts.
+
+S16 Models: pretrained use, supervised training and inverse generation.
+Evidence: TrainingPanel.jsx:224–290,300–318,403–455,457–528.
+Inventory: pretrained mode/prompt/Run/clear conversation/recorded-run export; dataset import/reset/export, training configuration/pairs, consent/policy, Start supervised fine-tuning, model runs/metrics/loss/cancel; completed-model selector, desired function, temperature, generation policy/Run, proposal export/Open separate candidate. Original-generation request inventory, restore inputs, retry/reconcile/archive and quarantine recovery are retained.
+Issues: Modebar/Training conceals no-training pretrained flow; JSON is primary dataset editor; training authorization checkbox (:274) sounds required for all training but actually gates policy creation, while Start training (:286) is enabled without it. Completed models are labeled by date/steps rather than meaningful dataset/model names (:467–474). Recovery detail can dominate task entry.
+Acceptance: choose Use pretrained / Train / Generate as clear task routes under Models. Structured dataset preview shows pair count/validation/source and advanced config. Label policy-only authorization consistently with LocalComputationPolicyControls. Model chooser includes name, model/version, dataset and completion. Busy state explains which operation blocks another; completion is globally discoverable. Generate yields an unapplied candidate, never a promise of desired function.
+
+S17 Protein tools: existing structures, BLAST and AF3.
+Evidence: AlphaFoldPanel.jsx:164–252,286–329.
+Inventory: UniProt accession lookup; saved record/downloads; use protein for similarity; protein/FASTA, email, transmission consent, policies, BLAST submit/query/report export; hit lookup and explicit HSP mapping; AF3 job name, DNA/protein/RNA type, sequence/upload/use current DNA, JSON partners, random seed, export AF3 JSON/Open DNA; backend declaration/readiness/retry, exact contract consent, submit, stored job input/provider metadata/cancel/results; actual coordinate retrieval, residue pagination/correspondence/evidence export.
+Issues: three substantially different tasks in one long AlphaFold panel; partner chains require JSON; a user can confuse coordinate retrieval with predicting a new structure; safe consent is present but full contract detail is verbose. The account-scoping defect for private email and input drafts is documented in finding F13 of the main specification.
+Acceptance: task chooser Existing structure / Similarity search / New prediction, each with scope/source chips and one primary next action. Partner-chain form supports type, ID, sequence and ordering with advanced JSON mirror. Destination, transmitted content, provider readiness/cost and exact consent appear before submission. Existing lookup remains distinct from external compute. Results identify exact accession/isoform/alignment, limitations and current mapping; no fabricated protein-to-DNA correspondence.
+
+S18 Research, all three projects.
+Evidence: shared/research-examples.js:1–20; ResearchPanel.jsx:167–247,328–339,389–474.
+Inventory: Rare-disease reanalysis, Tissue & depth design, Adaptive nanopore sampling; project selector/reset example/import/export config; explicit run/cancel; result/table/plot/full output/export; nanopore read timeline, original decision information, open synthetic experiment, show prefix of reads, focus hypotheses; explicitly supplied source-anchor focus for rare/tissue; benchmark artifacts, catalog retry, saved research runs.
+Acceptance: model assumptions/dataset readiness are project-specific forms, with all JSON preserved. Clearly mark scenario, synthetic default and measured source. Simulation output opens a separately named synthetic workspace, never relabels current reference. Read timeline shows information available then versus later outcome. Benchmark artifacts display their own version/date/source and do not look like current run output. All three modules remain equally reachable in both layouts.
+
+S19 Policies, job monitoring and run recovery.
+Evidence: ComputationPolicyControls.jsx:31–44; LocalComputationPolicyControls.jsx:13–18; RecoveredComputationRuns.jsx:31–47; JobMonitoringControls.jsx:6–11.
+Inventory: explicit Run vs bounded policy selection, name/max jobs/expiry, exact-once automatic arm, consent, refresh/revoke, status observations; stop/resume monitoring; immutable run export/inspect/reconcile/archive preparation.
+Issues: "Standing policy" combines manually authorized future explicit submissions and immediate exact-once execution; max-jobs field remains shown although exact-once forcibly uses one (:23,38–40). Optimization provides sourceContext.sequenceRevision but display reads sourceContext.revision (:33; OptimizationPanel.jsx:328), showing unspecified revision. Job lists emphasize raw date/status/id without human task labels.
+Acceptance: separate Run now, authorize bounded future submissions, and arm one immediate run. When exact-once is selected show fixed budget=1 and exact input/provider scope. Display the correct revision. Task center gives human task, scope, start time, progress/status, source, Open result, Cancel when supported and Details. Closing a panel stops neither task nor monitoring. Revocation and cancellation are distinct. Unknown outcome offers reconcile original request, never automatic duplicate submission.
+
+DOCUMENT / COLLABORATION / RECOVERY SURFACES
+
+S20 New workspace and rename.
+Evidence: WorkspaceCreationDialogs.jsx:5–27; App.jsx:1220–1226.
+Inventory: name, optional DNA/FASTA, record preview, create; rename field/save.
+Acceptance: name fields have associated labels; multiple records preview resulting workspaces and primary button count. Blank molecule is explicit. Sequence validation retains original text; warnings precede create. Rename shows Saving/Saved/failure and prevents duplicate submission while preserving newer typed text. User sees which workspace is renamed. Closing a creation dialog does not imply a submitted operation was cancelled.
+
+S21 Import staging.
+Evidence: ImportPreview.jsx:43–58,69–74.
+Inventory: drag/drop/paste/file; automatic format detection or FASTA/BED/GFF3/GTF/VCF/project; displayed/unknown assembly; name; bounded source preview/download/clear; parse/cancel; per-record preview/warnings; VCF reference checks/sample review/page; final Import previewed data.
+Credit: staged import, separate record inventory, provenance, cancellation and bounded original retention are substantial improvements.
+Acceptance: first step identifies destination and whether data creates workspaces or attaches evidence. Assembly is explicit for interval files; VCF does not edit DNA. Preview state cannot be mistaken for committed state. Final action displays N records/N new workspaces and current destination; context changes invalidate confirmation. Drop only stages, never submits. Parsing status/cancel and original full download remain available; task survives transient UI closure where retained state is promised.
+
+S22 Exports.
+Evidence: File entries WorkspaceMenubar.jsx:13–16; App.jsx:578–587; AdvancedRangeEditor.jsx:24–31; OptimizationPanel.jsx:298,343–350; ResearchPanel.jsx:258–265; AlphaFoldPanel.jsx:196,207,223,247,252; TrainingPanel.jsx:248,520,541.
+Inventory: coherent workspace archive; saved/historical DNA FASTA; mapped BED; compatible difference VCF; displayed recorded FASTA; per-tool input/results/model; immutable run/proposal; synthetic outputs; AF3 and BLAST input/report; structure coordinates/correspondence; recovery originals.
+Acceptance: centralized Export entry groups by Workspace, Selected evidence, Sequence, Analysis run and Recovery originals. Each selection states exact revision/source/draft inclusion and file type. Preserve rich existing archive checksums and non-atomic external-evidence snapshot note. No export silently substitutes latest tool input for original run input or omits unknown/unmapped data without listing it. Save/download completion needs concise feedback and retry if generation fails.
+
+S23 Account and sharing.
+Evidence: AccountDialog.jsx:6–27; WorkspaceShareDialog.jsx:5–20; App.jsx:633–645,1228–1235.
+Inventory: guest registration, login, signout, session retry; invitation display, editor/viewer role, replace, copy; presence avatars and explicit Follow.
+Issues: account dialog for signed-in users still shows register/login forms; invite opening rotates token; role picker can disagree with copied token; all-invitees-can-edit copy is wrong for Viewer. See findings F12 and F13 of the main specification for sharing and account ownership requirements.
+Acceptance: account summary first for signed-in users, explicit Switch account and Sign out; guest flow distinguishes browser guest session from durable account ownership. Share opens read-only, effective permissions are server-confirmed, replace is deliberate. Show workspace owner and user's role. Private local drafts never cross actors. Follow is presentation only and does not grant editing permission.
+
+S24 History, replay, bookmarks, comparison and restore.
+Evidence: WorkspaceHistoryPanel.jsx:12–142; HistoricalPlaybackControls.jsx:6–18; NamedVersionControls.jsx:4–7; VersionRestoreDialog.jsx:5–15; shared/model.js:129–437.
+Inventory: Return live/close, Play/Pause/Stop, speed 1/5/20/100, revision slider, named-version field/save/list, base revision comparison, diff, event list, Restore with preview and confirmation.
+Issues: event label map covers only a subset and displays raw keys for browse/bookmark/updateAnnotation/restoreAnnotation/freeform/training/generation/research/conflictResolution; every track event is described as added a UCSC track even when updating a scale or importing (WorkspaceHistoryPanel.jsx:120–132). Sequence diff has no textual added/removed counts/legend here. Close panel and Return live are separate but easy to conflate. History controls can appear both above and in panel.
+Acceptance: one clear Historical revision badge and Return live while replaying; close panel does not silently return live. Event summaries use registry action labels and affected target/operation, with filters by edits/annotations/navigation/analysis/actor. Compare states explicit revisions/draft scope and added/removed counts, not color alone. Restore previews actual sequence/annotations/evidence consequences, creates a new revision and never reruns jobs. Named versions retain stable identity and current target revision in button text.
+
+S25 Pending operations/conflicts/recovery.
+Evidence: RecoveryConflictDialog.jsx:7–26; OriginalOperationRecovery.jsx:29–46; SavedWorkspaceReadStatus.jsx:6–8; WorkspaceStatusbar.jsx:10–14.
+Inventory: queued original operations; resume/retry; original export; uncertain outcome references; unrecognized/legacy preparation; rejected proposal export/archive; server conflict Keep current / Apply proposal to selected interval; pending-save retry/status.
+Issues: Edit menu says conflicts but destination title says Preserved edit proposals; it includes non-edit operations and unknown outcomes. Current raw payload JSON is prominent; selecting a target elsewhere to apply a conflict is not a self-contained guided review.
+Acceptance: Recovery center separates Needs attention, Saving, Retained drafts, Conflicts and Archived. Each item has original action, target, actor/workspace, status, last attempt and one recommended safe next action. Conflicting application previews the exact target/delta before dispatch. Export/archive preserve originals; archive must not read as server cancellation. Unknown outcomes never get a blind resubmit button. Minimized UI keeps an unobtrusive actionable badge.
+
+S26 Tutorial and hints.
+Evidence: AdaptiveTutorial.jsx:23–54; NavigationHintsDialog.jsx; shared/adaptive-tutorial.js:15–19,68–75.
+Inventory: experience, task goals, keep/Studio/Immersive layout, preview setup, Apply and start/Read without applying, previous/next/finish/replay/reset/skip/close; navigation and editing hints/dismiss.
+Acceptance: start from user's goal; short action-linked steps; persistent Resume step, explicit skipped/completed. Applying tutorial setup changes local arrangement only. Replaying a guide never resets scientific settings or submits analyses. Hints accurately describe current platform/input and active tool; link to precise command.
+
+COMPLETE DIALOG ROUTE CHECKLIST
+App routes: auth, commands, new, rename, share, tracks, scene-controls, workspace-hints, chromosome-metadata, restore-preview, import, annotations, layout-arrangement, features, conflicts (App.jsx:708–710,1217–1256). Additional independently owned surfaces: TutorialWindow, RunSnapshotInspection, anchored note editor, inline/sequence bulk-edit preview and recovery, transcript/source feature disclosures, generation/motif/sketch recovery, scene overflow choice and graphics fallback. These must participate in the shared transient-panel/focus policy without discarding a task when its presentation closes. See specification section 9 for Escape, outside-click and focus-stack requirements.
+
+PER-SURFACE RELEASE CHECKLIST
+For every M/S row above, verify both Studio and Immersive through the shared command:
+1. Discoverability: reachable by Menu and search using ordinary task synonyms; no essential hover-only or modifier-only action.
+2. Scope: shows target/workspace/assembly/strand/revision/domain and whether it is preview, draft, saved state or result as relevant.
+3. State matrix: empty workspace; valid target; no target; disjoint target; browsed reference; custom DNA; pending source; partial/failed source; stale output; live editor; viewer; replay; offline; syncing paused; conflict; remote completion; account/workspace change.
+4. Availability: identical command predicate and reason across every duplicate entry point; inspection remains possible when mutation is blocked.
+5. Input: ordinary text selection/copy/paste, native arrows, IME, drag, focus and validation remain local to the active control. Scene shortcuts never hijack fields.
+6. Feedback: immediate pending state, one operation identity, clear completion/failure, no silent no-op or double-submit; next action uses normal language.
+7. Persistence: transient close/reopen, layout switch and reload preserve promised draft/config/result state with correct actor/owner identity; no reopening automatically submits work.
+8. Recovery: errors retain input; cancellation wording distinguishes UI close, stop monitoring, cancel parsing, cancel request and stop external compute. Original request recovery never creates duplicates.
+9. Minimal presentation: default Immersive shows only compact global controls; one contextual tray and one ordinary transient surface. Expanded advanced data never becomes permanent chrome.
+10. Scientific honesty: examples/predictions/simulations/source measurements remain distinct; unavailable data is unknown, not zero/absence; working DNA changes only through explicit editing/application.
+
+DRAG-TO-HIGHLIGHT USER-JOURNEY ACCEPTANCE FOR THE SPEC
+Enter Highlight through Menu/search/selection action, see a distinct highlighter cursor and a single active-tool chip. Press over an eligible base/interval, see a temporary preview as the pointer moves, with first/last base and length; leaving the molecule preserves a predictable clamped/extrapolated preview, not background orbit. On release follow one documented commit rule consistently across 3D and conventional sequence surfaces, with Saved or Pending feedback and Undo. Escape before release cancels without annotation. A simple selection drag remains temporary and must not accidentally annotate. Text selection inside menus/panels never becomes genomic highlighting. Read-only/replay/unloaded source shows a reason before drag starts. Handle reverse strand, one base, zero-length boundary, disjoint sets, inserted/deleted mapping, crossing visible limits, pointer cancel, touch/pen and second-pointer interruption. Provide keyboard/numeric equivalents. Existing low-level behavior was checked in the companion interaction audit; integrated behavior still requires browser validation; this paragraph is the target contract, not a claim that all cases currently pass.
+
+PINNED SOURCE LINKS
+
+Main menus
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/WorkspaceMenubar.jsx
+
+Application composition and dialog routes
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/App.jsx
+
+Complete design modes
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/examples.js
+
+Research modes
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/research-examples.js
+
+All other repository paths above resolve relative to this immutable source tree
+https://github.com/yum1234/BioLens-Example/tree/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97

@@ -1,0 +1,712 @@
+# BioLens Minimal Immersive Workspace and Responsive Editing Specification
+
+Version 5 draft for feature/v4-automation-layouts
+22 October 2026
+React and React Three Fiber genome browsing, annotation, sequence editing and scientific tools
+
+Purpose: make the genome the primary workspace, reduce visible interface clutter, provide predictable Mac navigation, explain every sequence edit, and prioritize loading the DNA the user is trying to inspect.
+
+Audited repository: yum1234/BioLens-Example
+Audited commit: b3aed568d5f7d5ad3c1f368e8647677fdaea0e97
+Status: proposed specification based on current source inspection and targeted executable probes. This document does not claim the proposed changes are implemented or validated on native Mac hardware.
+
+This revision supplements the v4 automation and dual-layout specification and its follow-through reviews. It replaces conflicting navigation, default Immersive presentation, edit-feedback and loading contracts. Existing requirements for source identity, coordinate correctness, scientific uncertainty, ownership, recovery, privacy and explicit remote execution remain in force.
+
+## 1 Product decision and review scope
+
+BioLens has substantial foundations for the intended experience, but the audited branch does not yet meet the interaction expectations reported by users. The remaining problems are not solved by reducing font size or adding more explanatory panels. The default workspace needs fewer persistent controls, consistent gesture ownership, immediate feedback about what an edit changed, and a loading path that does not make visible DNA wait for unrelated work.
+
+The product should offer two presentations of the same application. Studio preserves the existing Blender-style arrangement, visible menus, tool rail and configurable docks. Immersive presents the genome across the workspace with a minimal set of entry points and reveals controls when a task needs them. Both presentations use the same commands, scientific data, settings, permission checks and document state.
+
+This review covers navigation, focus, direct DNA editing, history, annotations, analysis preparation, automatic context, UCSC evidence, layouts, sharing, local draft ownership and loading. It distinguishes code-confirmed behavior from design judgments. The user's reports establish real usability concerns; the proposed timings and task-success thresholds below are acceptance targets, not measured product results.
+
+The reviewed source snapshot contains 459 core application, shared, server and configuration text files, verified against Git blob hashes at the pinned commit. Ninety-four existing checks across 18 focused test files passed under Node, covering editor intent and recovery, selection, layouts, pinch mathematics, input binding, undo ownership, workspace fields, background jobs and resume behavior. Additional isolated probes reproduced the specific defects recorded below. React-mounted, full browser and native Mac tests were not run: dependencies and browser binaries were unavailable, and dependency installation was blocked by the execution environment's network permissions.
+
+### Existing foundations to preserve
+
+The branch already retains local edit drafts, distinguishes acknowledged work from pending edits, protects input during composition, keeps source and working coordinates separate, and invalidates incompatible automatic overlays. Studio and Immersive have independent local arrangements. Analysis fields retain ownership, submitted runs preserve input identity, and background monitoring continues after a tool closes. These mechanisms should support clearer presentation rather than be replaced by optimistic labels that conceal uncertainty. [R03, R06, R09, R12, R14]
+
+UCSC integration already includes catalog and hub identities, compatibility information, selected-track continuity, bounded retrieval, provenance and partial-state handling. Signal rendering preserves signed values and missing-data distinctions. Motif, transcript and imported-variant capabilities are materially more developed than in earlier revisions. The remaining findings below are specific to this commit; earlier defects must not be carried forward without rechecking them. [R15, R16, R17]
+
+## 2 Prioritized findings from the current branch
+
+P1 means fix before relying on the affected scientific result, permission cue or edit interaction. P2 means a substantial usability, performance or coverage problem. P3 means a discoverability improvement. Priorities describe the proposed work order; they are not a certification or a complete security assessment.
+
+### F01 Immersive retains too much persistent chrome
+
+P2. The same top bar renders the six-menu menubar, layout switch, search, sharing/account controls and mode navigation. Additional viewport controls include an eleven-button shelf, navigation buttons, six scale choices, rotation control, region information, scene headings, legend and navigation text. Immersive CSS mainly repositions this chrome and hides two labels. Default collection, properties and dock panels are already closed; the clutter concern is broader than open panels. A short-screen collapse exists, but only under a combined narrow-and-short media condition. [R01, R02]
+
+Decision: implement a genuinely minimal default composition, with complete command access through a compact menu and searchable command system. Do not simply make the existing bars translucent.
+
+### F02 Horizontal trackpad input is swallowed and arrow navigation is absent
+
+P1 for the reported navigation workflow. The viewer prevents every wheel event, uses deltaY for zoom and ignores deltaX. A horizontal-only event is consumed and invokes a factor-one zoom. The current workspace keyboard handler has shortcuts for search, properties, framing and undo, but no Up/Down zoom or Left/Right genomic navigation. The conventional track surface has its own wheel handler and also uses vertical movement for zoom. [R04, R05]
+
+Decision: add focus-scoped arrows and a single gesture-routing contract shared by the scene and conventional view. Elide no-op navigation updates. The arrow mapping is a BioLens product decision informed by the user's research, not a claim that every Mac application uses those keys for zoom.
+
+### F03 Scene handlers intercept interactions inside the DNA lens
+
+P1. The anchored editing lens is a descendant of the scene. The scene wheel handler has no control-target exemption, and the parent context-menu handler cancels bubbling context menus. As a result, scrolling or secondary-clicking an embedded text surface can be handled as a scene interaction instead of a native text interaction. This is confirmed by handler ownership and propagation paths; browser-specific behavior still needs mounted and native testing. [R04, R06]
+
+Decision: the innermost eligible surface owns the gesture. Text fields, menus, scrollable cards and form controls must not drive the camera or lose their native context menu.
+
+### F04 Ordinary DNA edits lack a persistent explanation of the change
+
+P1 for editing confidence. The editor already identifies the target as an insertion boundary or replacement range, displays strand, and says that the reference is retained. It also provides substantial recovery behavior and bulk-edit previews. However, ordinary typing mainly exposes Working DNA or Saving edits. There is no shared, persistent before-and-after transaction presentation beside every ordinary edit. The scene receives acknowledged sequence data while the editor can show a newer local draft, so the user can temporarily see different versions without a clear spatial draft presentation. [R06, R07, R08]
+
+Decision: retain the existing target labels and add a local operation summary, change markings and explicit draft-versus-saved state. Show the same intended sequence in the editing surface and a clearly labeled scene preview, without relabeling the draft as acknowledged.
+
+### F05 Undo is silently ignored while an edit is saving
+
+P1. The inline editor prevents Command/Control Z and Y but invokes undo/redo only when saving and failed are both false. An isolated execution of the original handler confirms that Command Z during saving is consumed without an undo callback or explanation. Existing tests encode this behavior. Global revision commands separately wait for the edit queue, so shortcut outcomes differ by surface. [R06, R10]
+
+Decision: preserve transaction and ownership protections while recording a valid undo intent or displaying a precise reason and next action. Do not remove the guard and risk undoing the wrong operation. Silent consumption is unacceptable.
+
+### F06 Modified deletion is treated as one-base deletion at a virtual window boundary
+
+P2. At the left edge of a displayed editor window, the Backspace boundary handler does not inspect modifiers. Original-handler probes with Option Backspace and Command Backspace both delete exactly one preceding base. This differs from the native editing intent users expect from those modifiers. [R06, U01]
+
+Decision: preserve native input intent and define how word, line and document operations work across the virtualized sequence. A rendering window must not become an undisclosed editing boundary.
+
+### F07 Historical comparisons can falsely say there are no sequence changes
+
+P1. The visible-history diff helper returns an empty array whenever a historical revision is selected. The history panel still offers a comparison baseline and renders an empty diff as No sequence changes. A historical sequence different from its baseline therefore gets a misleading message. [R11]
+
+Decision: compute the selected historical comparison or explicitly show that comparison is unavailable. Empty, pending, unsupported and identical are different states.
+
+### F08 Two transcript consequence defects undermine edit explanations
+
+P1. A one-base insertion at either edge of a short working construct inside a larger CDS is omitted from the CDS completed with pinned reference flanks. The analysis returns ready, zero changes and frame retained; the same insertion one base inside the construct is detected. Separately, in-frame codon insertion/deletion compares equal residue ordinals and can label the same retained source stop codon as both lost and gained. Both defects reach ordinary automatic-analysis displays, and the shared function is also used for imported variant effects. [R18]
+
+Decision: resolve insertion boundaries against retained source identities and pinned flanks, and align retained codons when comparing proteins. If membership or alignment cannot be resolved, publish unresolved context rather than a definitive no-change result.
+
+### F09 UCSC capability labels overstate some structural support
+
+P2. A documented bigGenePred row using chromStarts and thickStart/thickEnd is classified as an available gene adapter but does not produce exon structure, a transcript model or transcript display parts in the probed normalization path. Outer boundaries can still be rendered. This is a structural coverage gap, not evidence of a fabricated protein prediction. [R19, U05]
+
+Decision: normalize each supported format fully or label the available capability precisely, such as boundaries available and transcript interpretation unavailable. Discovery, retrieval, geometry and interpretation must be separate capabilities.
+
+### F10 Boundary evidence can disappear while coverage says complete
+
+P2. Zero-length boundary records are accepted by normalization, but interval-only overlap filtering drops one at the left viewport edge. A set of 141 interior boundaries produces no density summaries. The resulting empty or absent display can look like a biological absence. [R20]
+
+Decision: preserve point/boundary semantics through clipping, hit testing and aggregation. Count events separately from interval coverage.
+
+### F11 Tool preparation does not consistently follow the selected target
+
+P2. Primer preparation uses the selected interval. Guide-oriented preparation instead uses the whole working sequence and a whole-construct coverage target; its refresh dependencies do not include the selection. A user can select a short region and reasonably expect a narrower target than the tool actually prepares. Existing run manifests and field ownership are useful safeguards, but they do not replace an obvious input-scope choice. [R12]
+
+Decision: every tool starts with a visible input-scope summary and an explicit selection, construct, transcript or supplied-data choice. Never imply that a selection is being used when it is not.
+
+### F12 Share changes access state before the user deliberately replaces a link
+
+P1. Opening Share calls the invitation creation endpoint, which replaces the previous token. Inside the dialog, changing the role selector does not update the copied token until Replace is used. The displayed role can therefore differ from the effective role of the copied invitation. The generic dialog text also says recipients can edit when the intended role may be viewer. [R13]
+
+Decision: opening Share reads current state. Creating or replacing a link is explicit. Current effective role and proposed role are distinct, and Copy always names the role of the actual link being copied.
+
+### F13 Some local scientific tool drafts lack account ownership
+
+P1. The shared workspace field store keys durable drafts by workspace, tool and field, without actor identity. The authentication transition does not rotate that store. AlphaFold and training inputs use this path, including an email field. Two accounts using the same workspace in one browser can therefore encounter the same local tool draft. Other draft systems already scope owners more carefully; this finding does not apply to every draft mechanism. [R14]
+
+Decision: scope persisted tool drafts and subscriptions by account, workspace, tool and field. Retain each account's work without exposing it to another account or silently assigning ambiguous legacy drafts to the next person signing in.
+
+### F14 Layout reset and discovery do not match their labels
+
+P2. The true Studio/Immersive switch is local. A separate Reset immersive layout action closes docks and writes a legacy view.layout property without changing the actual layout preference; that legacy property can enter a shared view event. The command palette is six buttons without search, so it cannot yet provide complete access for a minimal interface. [R02, R09]
+
+Decision: one layout API owns switching and resetting. Reset names exactly which private arrangement it changes. Expand the command system before hiding the persistent menu and tool surfaces.
+
+### F15 The request queue can put visible DNA behind optional work
+
+P1 for the reported loading workflow. Uncached UCSC request starts share a FIFO promise queue with at least 1,050 ms between starts. A newly requested DNA interval cannot pass queued track, overview, motif-halo or transcript-completion work. Several earlier jobs can therefore consume several seconds of dispatch slots. The broker spaces starts, not entire response bodies. This is a source-derived scheduling mechanism, not a measured attribution of the user's particular delay. Existing upstream pacing and retry/backoff must remain. [R23, U06]
+
+### F16 Zooming can refetch already covered sequence and retain obsolete requests
+
+P1/P2. The viewport cache holds six exact interval keys and never checks whether a larger compatible interval already contains the new target. A pure tile-planning probe found four successive smaller requests entirely inside an initially loaded 100 kb tile, each with a different cache key. The old stream may still show some sequence, so this is not proof of a blank frame. The viewport's dead flag prevents late UI publication but does not abort the request; route and broker code do not propagate consumer cancellation. Obsolete work can continue occupying paced dispatch slots. [R23, R24]
+
+### F17 Optional evidence follows overlapping retrieval paths
+
+P2. Visible DNA already requests tracks false and publishes before optional overlays. That improvement must be preserved. A later combined region request fetches default tracks while the enabled-evidence hook also requests tracks on a separate tile grid. Exact request coalescing exists, but it does not generally eliminate overlapping ranges from these two acquisition paths. Bounded evidence completion can also finish up to seven sequential subrequests before returning its first payload. Separate publication and one owner of each source intent will reduce unnecessary work and expose useful partial data sooner. [R24, R25]
+
+### F18 Loading placeholders can look like genuine ambiguous DNA
+
+P1 for data interpretation. Sequence lookup falls back to N outside available working/reference sequence; the dock has a similar fallback. N is also a real ambiguity symbol in retrieved DNA. Transport absence should therefore use a distinct tagged state and neutral placeholder, so a user never mistakes unloaded sequence for source ambiguity. The source also waits for optional disk-cache persistence before delivering a valid upstream response; move that persistence off the delivery path without weakening document durability. [R23, R26]
+
+### F19 Menu focus and Escape do not have a consistent owner
+
+P2. Studio menus are native disclosure groups with click-to-close behavior, without desktop-style menu traversal or focus restoration. The viewport context menu declares menu roles but has no initial-focus or arrow-navigation handling. The global Escape handler closes several independent surfaces and changes interaction mode before checking whether a text control owns the event. These are interaction gaps, not a claim that native disclosure markup is intrinsically invalid. [R05, R28]
+
+Decision: choose and implement one complete menu interaction pattern, and let the innermost open surface consume Escape. Preserve the existing modal focus protections where they already work.
+
+### F20 Selection behavior differs across apparently similar sequence surfaces
+
+P2. The native DNA textarea and 2D/3D sequence surfaces already support important range-selection behavior. The advanced editor's sequence preview instead consists of single-base click buttons, with no drag or Shift-range handler. Search also has a specific keyboard defect: Arrow Up from no active suggestion and five results chooses index three rather than the final result. A user should not have to discover different selection conventions for similar-looking sequence displays. [R07, R29]
+
+Decision: implement the selection and menu contracts in section 9, including drag-to-select in the advanced sequence preview, correct suggestion traversal and consistent coordinate explanations. Do not confuse temporary range selection with saving a highlight annotation.
+
+### Further interaction and monitoring findings
+
+Annotation pin preview handles arrow and Enter keys without sufficient modifier or focus restrictions, so modified navigation can move or place a pin. Zoom can anchor to an old offscreen selection, moving the viewport unexpectedly while leaving the selected locus offscreen. Background job monitoring survives panel closure, but an already-idle monitor does not discover a later collaborator job merely through ensure. These are targeted P2 follow-ups under the contracts below, not reasons to discard the existing selection or monitoring architecture. [R05, R21, R22]
+
+## 3 Minimal Immersive mode with complete feature access
+
+### Default visual composition
+
+IMM01 The canvas fills the available application workspace. Immersive starts with no menubar, mode strip, vertical tool rail, properties panel, collection panel, automatic-analysis panel, sequence dock, persistent legend or multi-line status bar. This is a presentation default; saved content, enabled data and tool settings remain available.
+
+IMM02 The resting interface has three persistent primary controls: Menu, a combined location/search control, and Frame view. Menu and location/search form one compact top cluster; Frame view sits at an unobtrusive edge. Location shows assembly, chromosome or custom construct, visible interval and strand in one concise line. A small noninteractive scale can remain on the genomic axis. Do not add separate always-visible controls for mode, account, sharing, every zoom level or every tool.
+
+IMM03 On a desktop viewport at least 1280 by 800 CSS pixels, the default resting chrome must cover no more than 5 percent of the workspace area, leaving at least 95 percent geometrically unobscured. This is a proposed visual budget, measured from the union of actual chrome rectangles; genomic features and their essential coordinate labels are scientific content, not chrome. Small screens use the same three entry points, with a compact location label and touch-sized hit regions. Larger hit regions must not create large opaque bars.
+
+IMM04 Default quietness must not hide an active error, unsaved draft, read-only state, following state or incomplete evidence. Show a short contextual status beside the affected control or locus, and expose the details on activation. Routine successful background work does not create a toast, open a panel or add another permanent toolbar. A persistent failure remains recoverable after its initial message is dismissed.
+
+### Reveal controls according to the current task
+
+| State | Visible additions | What remains available |
+| --- | --- | --- |
+| Resting or navigating | Only the three primary controls, coordinate scale and essential source state | Every menu and setting through Menu or command search |
+| Feature hover | One small identity label after a short dwell; no full inspector | Click or keyboard selection for details |
+| Feature or range selected | One compact action row with at most four direct actions and More | Edit, annotate, inspect and applicable analysis actions |
+| Editing DNA | One anchored sequence lens, target label, change summary and save state | Native editing, undo, review, advanced range editor and conventional dock |
+| Placing an annotation | One preview and a small placement toolbar | Snap mode, precise coordinates, save/cancel and annotation settings |
+| Inspecting data | One anchored card or one temporary inspector | Complete record, source, legend, filters and evidence controls |
+| Running analysis | A quiet activity indicator only while work is active | Activity list, input manifest, progress and original results |
+| Recovery required | A concise persistent status with a direct recovery action | Original draft, acknowledgment details and conflict review |
+
+IMM05 Use one transient task surface at a time by default. Opening a different tool replaces the visible transient surface while preserving its draft and scroll position. The DNA lens owns its edit summary; it must not spawn a second inspector to explain the same edit. Users may deliberately pin comparison cards or open the conventional dock. Explicitly pinned content is never silently closed to enforce minimalism. Offer Return to minimal view to hide optional presentation surfaces without discarding their content.
+
+IMM06 Hover is a convenience, never the only route. Controls revealed by hover also reveal on focus, selection or activation. A focused surface does not auto-hide. Escape closes only the innermost dismissible surface and restores focus to its invoker; it does not discard an unsaved draft or consume a native composition action. Dragging, text composition, saving and pending recovery keep their existing ownership barriers.
+
+### One menu and one shared command inventory
+
+IMM07 Menu exposes the same File, Edit, View, Tools, Annotate and Help categories as Studio, plus clear routes to Tracks, Settings, Account and Share. Keep existing action names unless this specification corrects a misleading name. Layout switching is available directly in Menu; it does not require a permanent two-button switch. The conventional 2D sequence browser remains available from View and command search.
+
+IMM08 Command search is searchable, keyboard navigable and available through the visible Menu plus Command K on Mac and Control K elsewhere. It indexes every user-facing action and setting destination, with synonyms such as zoom, fit, frame, base pairs, tracks, motifs, edit and export. Search results show the owning menu path and a short explanation when a command is unavailable. Dynamic genome and track searches remain identifiable as data searches, rather than being mixed indistinguishably with commands.
+
+IMM09 Maintain one command registry and one settings-destination registry. Each entry has a stable identifier, label, category, keywords, applicable context, permission predicate, action handler, focus destination and optional platform shortcut. Studio menus, Immersive Menu, contextual actions and command search resolve to the same entry. A settings search result opens and focuses the actual control; it does not create a second copy of its state.
+
+IMM10 Feature parity is a release gate. Every Studio action, menu item, setting and supported tool has an Immersive route under the same account and document context. A top-level command must be available within three pointer activations from rest, or by one command-search invocation plus a typed query. Deep settings may require one additional field choice. Common actions use at most two activations. Permission-restricted or context-inapplicable actions explain the restriction in both layouts.
+
+### Scientific content also needs a density policy
+
+IMM11 Minimal chrome is insufficient if every track, label and prediction competes with the molecule. Default evidence visibility starts with the sequence, appropriate gene context and the user's explicitly chosen evidence. Automatic analyses can run without displaying every result. At broad scales, use honest aggregates with counts and coverage; at base scale, reveal exact features relevant to the inspected region. Selection raises the selected feature and its related evidence above background annotations.
+
+IMM12 Keep the primary sequence visually stable. Collision handling may combine overlapping labels into a count marker, prioritize a selected label or offer a stack selector. It must not silently erase selected or pinned evidence. A compact Layers control within Menu lists enabled, visible, aggregated and temporarily hidden layers separately. Users can pin a layer's visibility and inspect why another layer is absent.
+
+LAY01 Studio retains its existing Blender-style appearance and arrangements. Switching layouts changes presentation only and preserves source, camera target, selection, draft, tools, analysis input, job ownership and scientific settings. Each account retains independent arrangements for each layout and workspace. A first-time Immersive session uses the minimal default; existing customized arrangements are preserved, with an explicit Reset this Immersive arrangement command.
+
+LAY02 A layout reset changes only the named local arrangement. It does not create document history, broadcast a collaborator view, alter camera/source state, reset scientific defaults or regenerate data. A pending gesture or composition defers the switch with a short explanation. Once safe, the switch occurs once and restores an appropriate visible focus target.
+
+## 4 Mac controls and gesture ownership
+
+Apple documents two-finger scrolling, trackpad pinch and secondary-click gestures, and distinguishes Command, Option and function-key behavior. Web wheel events can represent different device gestures, including zoom-associated events; they are not equivalent to content scroll events. The implementation therefore needs explicit ownership and a declared navigation profile, not a blanket wheel cancellation rule. [U01, U02, U03]
+
+### Control map
+
+| Input | When the genome viewer owns focus | Inside text or another control |
+| --- | --- | --- |
+| Up arrow | Zoom in about the active visible anchor | Native caret, list or widget behavior |
+| Down arrow | Zoom out about the active visible anchor | Native caret, list or widget behavior |
+| Left or Right arrow | Move the view toward sequence off the corresponding screen edge | Native caret, selection or widget behavior |
+| Two-finger horizontal scroll | Pan along the genome | Scroll the intended surface |
+| Two-finger vertical scroll | Pan along the genome in the trackpad profile, with a documented direction | Scroll the intended surface |
+| Trackpad pinch | Zoom toward or away from the locus under the pointer | Preserve browser or control behavior outside the viewer |
+| Primary drag on empty scene | Orbit in 3D navigation mode; visible mode cue while active | Native control interaction |
+| Secondary click or Control click | Open the locus context menu | Native text or control context menu |
+| F | Frame the current eligible selection; otherwise frame the working locus | Type F or retain the control's shortcut |
+| Command Z and Shift Command Z | Undo or redo the appropriate document operation | Native text intent routed to the focused editor's transaction model |
+| Command K | Open command search when no protected modal/composition owns the event | Same documented app shortcut, without corrupting composition |
+| Escape | Cancel the current transient interaction or close its surface | Preserve composition, native popup and draft ownership rules |
+
+NAV01 Viewer shortcuts apply only to a labeled, focusable genome region or an explicitly delegated viewer control. Clicking empty scene gives that region focus. A visible focus indication and brief control hint appear on keyboard entry. Do not install global arrow interception or apply role application to the entire interface. Menus, sliders, lists, fields, dialogs and assistive technology retain their own keyboard semantics. [U04]
+
+NAV02 Left/Right describe screen direction, including a reverse-complement display. The coordinate readout makes increasing or decreasing genomic coordinates visible. Use a single coordinate transform for arrows, drag pan, wheel pan and the 2D view. Do not let the 3D and conventional views disagree about the same action.
+
+NAV03 Initial discrete arrow pan is 10 percent of the visible genomic span per press, clamped to valid bounds. Initial zoom changes span by a factor of 1.15 per press. These are tunable defaults to evaluate with users. Key repeat coalesces into animation frames; release, blur, modal opening or context change stops it. A press must visibly respond without waiting for a network response or a server view event.
+
+NAV04 Zoom anchors to the pointer's valid genomic coordinate, then a selection intersecting the current view, then the viewport center. An old offscreen selection is not an implicit anchor. Frame selection is the explicit way to return to an offscreen target. Keep the anchor stable across LOD transitions and data arrival; geometry replacement must not move the camera.
+
+NAV05 Provide Trackpad and Mouse wheel profiles, with a plainly labeled legacy navigation option if needed. Device or platform detection may suggest a profile but must not be the sole authority: wheel deltas do not reliably identify hardware. Trackpad scroll pans; pinch zooms. Mouse wheel can zoom by explicit profile. Offer a direction preference and describe it visually. Preserve operating-system natural-scrolling behavior rather than applying an undocumented second inversion.
+
+NAV06 Normalize delta units, use the relevant delta axis, and route each gesture once. A diagonal gesture has a stable owner and axis policy for its lifetime. A zero-motion or clamped no-op does not schedule a new fetch, rebuild geometry or append view samples. A panel keeps scroll ownership even at its edge; scrolling it must not suddenly zoom the scene. Pointer pinch and wheel-based trackpad pinch share zoom mathematics but have separate event adapters.
+
+NAV07 Preserve browser Command plus/minus/zero zoom, system shortcuts, native selection, copy/paste and Option/Command text navigation. Show platform-appropriate shortcut labels. Search and framing always have visible routes, because function keys may require Fn on Mac keyboards. Control click remains a secondary-click gesture, not a hidden primary navigation requirement. [U01]
+
+## 5 DNA editing that explains itself
+
+### The target is visible before the edit
+
+EDIT01 Entering DNA edit mode opens one anchored lens at the selected range or insertion boundary. Show working construct identity, orientation, selected span and operation intent. A range uses human-readable inclusive base numbers; an insertion uses a boundary phrase such as between working bases 102 and 103. Internal zero-based half-open coordinates remain available in details, not as the only explanation.
+
+EDIT02 The reference is immutable and visibly distinct from the working sequence. A reverse-complement display presents sequence in its declared 5-prime to 3-prime direction and converts an edit to canonical coordinates exactly once. A base-pair graphic updates the complementary display from the edited strand; this is one sequence edit, not two independently saved mutations. Inserted bases get stable working identities and no invented reference coordinate. Deleted source intervals remain identifiable in a comparison view. [R06, R08, U07]
+
+### Immediate local feedback without extra confirmation clicks
+
+EDIT03 Ordinary valid typing, deletion and small paste modify the local intended sequence immediately. Do not add an Apply dialog to every keystroke. Keep the existing logical-target and large-operation preview safeguards. Destructive multi-range operations, invalid input, orientation conflicts and edits whose target is outside the visible window receive an appropriate review surface before submission.
+
+EDIT04 Every operation produces a shared edit descriptor used by the direct editor, advanced editor, scene, 2D dock, history and activity log. It contains the operation identifier, account/workspace owner, source and baseline revision, canonical target, display orientation, removed and inserted sequence, length delta, resulting draft generation, mapping provenance and persistence state. The UI derives its explanation from this descriptor rather than independently diffing repeated base strings to guess the target.
+
+EDIT05 Show a concise after-change message adjacent to the edited sequence. Examples using illustrative working coordinates are Replace base 102 C to T, length unchanged; Insert GGA between bases 102 and 103, plus 3 bases; or Delete bases 102 to 104, minus 3 bases. Keep the message until the next transaction or an explicit dismissal; it must not vanish before a user can understand it. Expand opens an aligned before/after view with coordinate labels and the relevant flanks.
+
+EDIT06 The scene displays a bounded preview of the current intended draft while saving. Substitutions get a change outline distinct from selection; insertions get an insertion marker and clearly placed new bases; deletions get a gap or ghost comparison marker. Use shape, label and pattern as well as color. At broad LOD, use a change marker with a count rather than trying to draw unreadable bases. Acknowledge receipt changes the save label, not the camera or the identity of the edited locus.
+
+EDIT07 The draft overlay is not evidence that a prediction or experimental track has been recalculated. Invalidate dependent results immediately, mark their recalculation state and retain source measurements on their original source coordinates. Source-to-working projection after an indel must expose gaps or unmapped regions. Never stretch reference measurements across inserted sequence to make the display look continuous.
+
+### Persistence and analysis are separate states
+
+| State | User-facing meaning | Required behavior |
+| --- | --- | --- |
+| Local change | The intended DNA is present locally | Show the change and its target immediately |
+| Saving | The operation has been issued or queued for acknowledgment | Keep the draft visible and show pending count or progress |
+| Saved | The server acknowledged this exact operation and revision | Show Saved with revision/time in details |
+| Sync paused | Local editing is retained but submission is paused | Explain how to resume; preserve the original operation identities |
+| Outcome unconfirmed | Submission may have succeeded but acknowledgment is unknown | Reconcile the original operation before retry or undo |
+| Conflict | Current source or revision cannot safely accept the draft | Keep the draft and show a comparison/recovery action |
+| Analysis updating | DNA state is known but dependent analysis is not current | Mark affected results as updating or unavailable |
+
+EDIT08 Announce transaction-level changes and save/error transitions through an accessible status region without moving focus. Do not announce every rendered base or every animation frame. Errors and recovery actions remain discoverable. The status wording must describe the exact operation and must not use connectivity as a substitute for successful saving. [U08]
+
+### Undo and virtualized native editing
+
+EDIT09 A recognized undo/redo gesture must either carry out the intended transaction or visibly explain why it is waiting. If an operation is queued but not issued, a safe local inverse may be applied under the same owner. If it is issued with known pending acknowledgment, record an undo intent tied to that operation and execute it after reconciliation. If the outcome is unconfirmed or conflicting, retain the intent and expose recovery; never guess which saved event to reverse. Repeated presses must be idempotently counted or coalesced according to a visible transaction boundary.
+
+EDIT10 Preserve the current typing-group transaction semantics, but give each group a meaningful label and changed range. Paste, bulk replacement, annotation and generated proposals remain distinct transactions. Undo restores sequence, mapping and the relevant editor target together. It must not alter another account's operation, a newly opened workspace or a historical inspection.
+
+EDIT11 A 200-base render window is an implementation detail. Define Select all as the editable sequence or an explicitly named scope, and show the selected count. Word deletion/navigation and line/document commands must retain their native meaning or provide an explicitly documented equivalent across loaded window boundaries. Do not turn Option Backspace into one-base deletion or silently select only the visible slice. Preserve IME composition, extended selections and paste normalization without losing raw invalid input.
+
+EDIT12 Historical comparison names both baseline and target revisions. A live local draft, acknowledged head and historical snapshot are distinct target types. Compute the actual comparison before saying no changes; otherwise show pending, unavailable or incomplete. Restoring a historical version previews the resulting working sequence and does not destroy the original history.
+
+## 6 Priority loading and responsive base inspection
+
+The loading plan must make the visible genomic target usable before optional detail is complete. The current DNA-first request, exact-request coalescing, server caches, bounded evidence caches, latest-only analysis workers and limited molecular samples are already useful. The changes below address FIFO priority inversion, containment cache misses, incomplete cancellation and duplicate acquisition paths. Performance numbers are proposed service objectives requiring measurement on designated hardware and network profiles; source inspection does not establish the production duration of a reported delay. [R23, R24, R25, R27]
+
+LOAD01 A navigation intent is represented by a generation containing account/workspace, assembly or hub source, chromosome, genomic interval, strand, requested LOD and source-version context. The viewport responds to navigation immediately. Data arriving for a retired generation may populate a compatible cache, but it must not replace the current view, reset the camera or publish analysis for a different sequence.
+
+LOAD02 Separate essential sequence readiness from track, annotation and analysis readiness. Show each layer as ready, loading, partial, failed or unavailable. Verified reference DNA is inspectable immediately; editing remains limited to an explicitly opened working construct under its existing ownership and mapping checks. An optional conservation or regulatory track must not delay the base letters. If sequence itself is absent, show a coordinate scaffold and Loading sequence. Base lookup returns a tagged ready, unloaded, failed or out-of-bounds state. Only ready carries a source base. Never synthesize N for transport absence; genuine retrieved IUPAC ambiguity codes remain intact. Do not present a lower-resolution aggregate as exact sequence.
+
+### Priority classes
+
+| Priority | Work | Scheduling rule |
+| --- | --- | --- |
+| P0 Interaction | Input, camera target, selection feedback, current draft, cancellation | Runs before background work; never waits for remote tracks |
+| P1 Visible DNA | Exact sequence for the visible base-scale interval and required identity metadata | Highest network and decode priority; smallest useful verified window first |
+| P2 Relevant structure | Minimal gene/exon context and currently selected or pinned feature | Follows or runs independently of DNA within the concurrency budget |
+| P3 Chosen evidence | Other enabled evidence tracks for the current viewport | Incremental independent publication with coverage and provenance |
+| P4 Analysis | Motif, ORF, guide/primer context and transcript consequences | Latest compatible input only; interruptible workers and bounded batches |
+| P5 Speculation | Nearby sequence prefetch, broad summaries and nonvisible details | Uses spare capacity; pauses or yields immediately for P0/P1 |
+
+LOAD03 A deliberate request can promote its required dependencies. Selecting a conservation value promotes that track; opening a transcript tool promotes the relevant transcript model and required flanks. Promotion does not give every associated dataset the same priority. Explain the missing dependency when a requested action cannot proceed.
+
+LOAD04 Use a bounded scheduler with separate network, decoding and main-thread rendering budgets. Reserve capacity for current visible sequence so long-running evidence queries cannot occupy every slot. Cancel obsolete work where the transport supports cancellation, suppress obsolete publication in all cases, and coalesce duplicate in-flight requests. An abort means no longer needed by this view; it must not evict a result still needed by another subscriber.
+
+LOAD05 Cache exact sequence by source identity, chromosome, interval and version evidence, using reusable tiles or interval coverage. Do not key biological data by camera rotation, layout or every small span change. Keep acknowledged working DNA and local draft material separate from public reference caches. Use compatible cached sequence immediately, assemble adjacent tiles without gaps, and expose stale or unknown source-version status rather than silently mixing versions. Account-sensitive data never crosses account caches.
+
+LOAD06 Start a small directional prefetch after navigation settles and the visible target is ready. Fetch adjacent sequence at the next useful scale, bounded by byte and request budgets. Reverse direction, a new locus, a memory warning or higher-priority work cancels speculative demand. Do not prefetch whole chromosomes because the user might zoom there.
+
+LOAD07 Publish independent resources as they complete. Sequence geometry and letters must not wait for a Promise.all of unrelated track requests. Track results update their own stable scene groups without remounting the whole canvas. Reuse geometries and materials; batch instance updates; move parsing, aggregation and local scientific scans off the input-critical path where practical. Create only the detail justified by the current LOD and readable screen spacing.
+
+LOAD08 Debounce expensive automatic analysis after the latest edit or viewport change, while keeping local edit feedback immediate. Independent layers retain their own freshness and budget. A slow motif scan does not block transcript metadata, and a failed transcript fetch does not erase a valid sequence. Results record the exact input generation, collection/model version, analyzed interval and completeness before they may become active overlays.
+
+LOAD09 Use progressive, quiet loading feedback. First show the coordinate scaffold, then exact bases, then relevant structural/evidence detail. A small status near the location control can say Sequence ready, 2 layers loading. Failed layers retain a targeted Retry action. Do not cover the scene with a full-screen spinner, display several competing progress toasts, or repeatedly move labels as unrelated resources arrive.
+
+LOAD10 Instrument navigation intent, cache lookup, request queue time, network start/end, decode, first exact bases, interactive base picking, critical frame work and final enabled-layer completion separately. Segment results by warm/cold cache, LOD transition, interval size, device, network profile and source. Record cancellations, obsolete completions, cache hit rate and long tasks without recording users' sequence contents in telemetry.
+
+### Shared reference storage and broker ownership
+
+LOAD11 Replace the irrevocable FIFO promise chain with a broker that chooses the highest-priority eligible live request at each permitted provider start. Keep the provider's pacing, backoff and retry limits. Within an account's eligible share, a new visible-DNA request receives the next slot ahead of that account's queued background work; it cannot undo an already-started request or bypass provider backoff. Allocate a documented fair foreground budget across accounts, and use bounded background aging without allowing bulk prefetch to displace all foreground capacity. The server derives trusted request classes from bounded endpoint purposes and validated context, not an arbitrary priority number a client can use to bypass limits.
+
+LOAD12 A shared reference store serves the viewport, motif halos and transcript flanks. Its acquire operation accepts source identity, chromosome, a zero-based half-open interval, consumer identity, intent generation, purpose and cancellation signal. It returns verified covered slices, missing intervals, independent loading/error states, provenance and a release operation. Ready requires matching source, assembly and chromosome; declared returned bounds; sequence length equal to end minus start; valid IUPAC content; retained provenance; and explicit gap-free coverage for the requested ready span. Lookup of covered sequence is synchronous. Store immutable chunks in a byte-budgeted LRU; retain original fetched-at time, sequence hash and provider version when supplied, with explicit unverified version status otherwise. Verified payload identity does not imply that an upstream source supplied a version guarantee.
+
+LOAD13 Broker tasks have live subscriber sets. Coalescing shares work, and a foreground subscriber promotes an existing background task. Releasing the last subscriber removes an unstarted task immediately; cancellation propagates from the browser through the route to the broker. Active transport can be aborted only when no other consumer needs it. Keep upstream timeout as a separate bound. Disconnect is not sufficient proof that a shared task is unwanted by every tab or workspace.
+
+LOAD14 One evidence source-intent owner replaces overlapping combined-region and enabled-track enrichment. DNA delivery is sequence-only. Request the configured gene source and selected evidence independently; publish a capped initial page as partial, then continue bounded completion at lower priority. Preserve row provenance, multiplicity, coverage, source-version conflict checks and the existing bounded retry policy. Never merge incompatible pages into an apparently coherent complete result.
+
+LOAD15 Visible working-sequence coverage uses the actual visible interval. Optional margins are separate speculative demand. A cached 100 kb interval must satisfy any fully contained valid closer view without another visible-DNA fetch. If the visible interval has a gap, request the missing span while displaying the verified parts with a distinct gap state. Do not blend differently sourced or unverified conflicting chunks merely because their coordinates overlap.
+
+LOAD16 Deliver validated upstream reads from memory before optional disk-cache persistence completes. Use a bounded asynchronous cache-write queue and report cache-write failure as an infrastructure condition, rather than turning a valid remote read into a failed data result. This exception applies to disposable reference caches, never to acknowledged document edits, recovery journals or promised durable user data.
+
+LOAD17 Network priority and worker priority are separate queues. A local motif scan may start after verified DNA is visible without waiting for every remote evidence track. A transcript consequence waits only for its own required model and flanks. Existing latest-only workers remain; add cooperative cancellation or bounded work slices where an active obsolete computation would delay the current result. Do not restart all analyses for layout changes or a containment cache hit with unchanged scientific input.
+
+### Initial performance acceptance targets
+
+| Measure | Proposed target | Conditions and interpretation |
+| --- | --- | --- |
+| Input to visible camera or selection feedback | p95 at or below 50 ms | Supported desktop reference device; no network dependency |
+| Warm-cache base view ready | p95 at or below 150 ms | Requested sequence already in compatible local cache |
+| Cold visible DNA dispatch | Next eligible provider start ahead of queued background work | Preserve pacing and backoff; report actual upstream latency separately |
+| Sequence publication after bytes arrive | p95 at or below 100 ms | Includes decode and first exact usable representation |
+| Background work blocking input | No application task over 50 ms during the core navigation scenario | Split or move work; investigate any exception |
+| Obsolete result changes current locus | Zero occurrences | Rapid zoom, pan, reverse direction and workspace switch tests |
+| Optional layer delays ready DNA | Zero dependency cases | A deliberately delayed or failed track must not gate exact bases |
+
+These targets are starting budgets to calibrate with traces; they are not promises about uncontrolled UCSC latency. A mandatory scheduling fixture uses one account with 20 queued background jobs and no competing foreground work, adds one current visible-DNA job and verifies that DNA takes the next eligible provider slot. A separate multi-account fixture verifies the documented fair foreground budget. A cache fixture zooms repeatedly inside a compatible 100 kb tile and expects zero new visible-DNA requests. A ten-locus traversal releases obsolete consumers while preserving any second consumer still using the same task. Wrong-source, short-response, missing-span and genuine-N fixtures verify that readiness is truthful. Keep local responsiveness and data correctness gates even when an external source is slow. Baseline traces must identify queueing, network waterfalls, aggregation, parsing, geometry and analysis costs before implementation claims a speedup.
+
+## 7 Evidence and automatic analysis that remain understandable
+
+DATA01 Replace the phrase all UCSC data supported with an auditable capability model. The catalog must distinguish discoverable, retrievable, structurally normalized, rendered, interactive and analytically interpreted capabilities for each assembly/source/track. The current branch includes an assembly allowlist and specialized-format limits; catalog presence alone does not establish complete support. UCSC itself documents REST scope and alternative access methods for bulk or specialized data. [R15, R16, U06]
+
+DATA02 A selected track stays connected to the 3D model through coordinate-based geometry, a linked marker, a quantitative ribbon or an honest summary at the current scale. Use gene blocks for exon/CDS structure, signed ribbons with explicit zero for quantitative signal, event markers for variants and boundaries, and arcs only when interaction data supports them. A helix or spatial arrangement is a schematic navigation representation unless a measured or computed structure is explicitly identified. Do not turn track values into implied physical DNA deformation.
+
+DATA03 Every representation exposes source, assembly, interval, retrieval time/version evidence, coverage and any cap or unavailable segment through a compact disclosure. Missing values, zero, no records, not loaded, unsupported and failed are separate states. A visual aggregation preserves counts, gaps, sign and scope; it must not silently imply complete coverage or absence.
+
+DATA04 Normalize bigGenePred and other declared structural formats using their actual schema, including exon starts, sizes, CDS boundaries, frame information and completeness. Preserve raw source fields for inspection and validate the normalized model. Until a format passes adapter acceptance cases, advertise only the capabilities implemented. Boundary records need their own overlap and density rules, with a documented policy for the terminal coordinate of a source. [U05]
+
+AUTO01 Automatic motif detection remains a local, versioned prediction layer. It runs only for a compatible selected collection and a known sequence scope, and it records model version, strand policy, score/threshold, background assumptions, multiplicity treatment where applicable and evaluated/skipped coverage. It does not establish experimentally observed binding. Current motif and layer freshness infrastructure should be reused. [R17]
+
+AUTO02 In minimal mode, automatic results do not open their own panels. A selected base or range may show a small relevant count or consequence summary; full results open on demand and link back to their positions in the scene. Show zero matches only when the declared scope was actually evaluated. Pending, paused, capped, ambiguous or incompatible scans remain explicit.
+
+AUTO03 Recompute cheap local summaries, relevant motif context and selected transcript consequences automatically under the priority scheduler. Reuse selection-independent results when their exact inputs remain valid. Fetch optional source data only when the user enables that data or a chosen task requires it. Preparing candidate inputs is different from executing a remote job or applying a sequence proposal; remote execution and document mutation retain explicit actions and their existing policy checks.
+
+AUTO04 Correct the transcript edge-insertion and codon-alignment defects before presenting definitive consequence summaries as edit feedback. Test both strands, construct edges inside an exon, actual exon boundaries, pinned reference flanks, in-frame and frame-changing indels, compensating indels, ambiguous bases and separately annotated stop codons. Retain the existing source-phase disruption reporting; a restored net frame does not erase an intervening disruption. Unresolved context must explain what is missing. [R18]
+
+## 8 Annotations tools sharing and recovery
+
+ANN01 Dragging a pin onto the molecule previews the exact inter-base boundary, snaps with a clear marker and displays its working/source identity. Placing a range previews both endpoints and length. Freeform locus drawing, anchored text and camera-attached sketching are visibly different attachment types. A small preview label explains whether the result follows the genome or the current camera.
+
+ANN02 Provide click-to-place, click-start/click-end and precise coordinate entry in addition to dragging. These alternatives remain reachable from the minimal context action and Menu. Keyboard nudging applies only while the annotation preview owns focus and uses unmodified keys; system/browser modifier shortcuts must not move or commit an annotation. Enter commits only the focused valid preview; Escape cancels an unissued preparation without discarding an issued or unconfirmed operation. [R21, U09]
+
+TOOL01 Every analysis tool exposes a compact input summary before execution: source, working or reference domain, selection/whole-construct/transcript/supplied-data scope, strand, sequence revision and whether fields are linked or manually pinned. A target-based workflow defaults to a valid selection when no explicit or supplied target already owns the field. Distinguish the candidate search window from the intended coverage target. A narrower selection does not silently replace a user's supplied dataset. When a tool cannot use a selected interval directly, explain the actual whole-construct scope and let the user choose a supported target strategy. [R12]
+
+TOOL02 Make common local preparation automatic when inputs are unambiguous and compatible, but never silently select a biological hypothesis, overwrite edited fields, submit a remote job, apply an optimized sequence or resolve a scientific conflict. Offer Open current result, Inspect original input and Relink to current selection as distinct actions. A stale result remains inspectable without becoming a current overlay.
+
+TOOL03 Activity is a single quiet workspace destination. It lists active, completed, failed, paused and unconfirmed jobs with owner, input revision and next action. Closing a tool does not stop monitoring. Discover collaborator jobs through the existing workspace update channel or a bounded reconciliation policy; an idle monitor must not remain permanently unaware of later jobs. Completion adds a count or status without opening a panel or moving the camera. Stop monitoring and Cancel job remain separate commands. [R22]
+
+TOOL04 Computation policy controls distinguish explicit Run, a reusable bounded authorization and an armed one-time automatic execution. Wording names which action the consent enables and whether it may dispatch immediately or continue after the panel closes. A one-time policy displays a fixed one-job budget instead of an editable maximum that the submission ignores. Show the actual prepared sequence revision from the supplied sourceContext.sequenceRevision field. In this commit the policy display reads revision instead, and the training checkbox's wording is broader than the policy-creation action it gates. Correct these presentation mismatches without weakening the existing provider/input/permission checks. [R36]
+
+SHARE01 Opening Share is read-only. Display the current invitation's effective role and whether a proposed role has unsaved changes. Create link or Replace link is an explicit mutation; only after successful acknowledgment may Copy expose the new link with its actual role. A failed replacement keeps the prior state identifiable. Existing member access and link replacement have separate explanations. [R13]
+
+OWNER01 Persist local tool drafts by actor, workspace, tool and field, and retire subscriptions and pending setters on account change. Do not migrate an unowned legacy draft into a newly signed-in account without provenance. Quarantine ambiguous drafts for deliberate recovery while preserving their original bytes; do not display another account's email or sequence. This must coexist with existing durable edit and annotation recovery rather than introducing a new global draft store. [R14]
+
+## 9 Complete menu and control interaction specification
+
+The review treats menu as the entire control surface: top-level commands, context actions, popovers, dialogs, inspectors, scientific forms, data lists, sequence controls and recovery flows. The goal is complete access with predictable behavior, rather than forcing every control to behave like a desktop menu. Native text selection, application range selection, list selection, object movement and command activation are different interactions and need distinct ownership.
+
+### Menu and dialog behavior
+
+MENU01 Studio's app menus and the Immersive command menu use a complete accessible menu pattern when they present commands as menus. Opening from the keyboard focuses the appropriate first or last item; Up/Down moves within a menu; Left/Right traverses the menubar or opens/closes a submenu; Enter activates; Escape closes one level and returns focus. Home/End and type-ahead support longer command lists. A top-level disclosure used as ordinary content retains normal Tab navigation instead of receiving incomplete menu roles. Use check/radio state for toggles and mutually exclusive choices, and name actions that open a dialog distinctly. [U10]
+
+MENU02 A keyboard-opened context menu anchors to the focused locus or selected object and moves focus into the menu. A pointer-opened menu stays within the viewport and has a clear selected target. Invocation never changes the selection merely because the menu is opening. Hovering an item highlights it without executing it. Ordinary menus support click activation; optional press-drag-release tracking, if implemented, fires at most once on release over an enabled item and cancels when released outside. Dragging over menu items does not create a genomic selection.
+
+MENU03 Escape follows an ownership stack: native composition or popup, then nested menu, then current transient dialog/tool, then an active scene preview. It must not close every panel or reset the application mode in one press. After a surface closes, restore focus to its visible invoker or the same selected locus. If an invoker no longer exists, choose a documented nearby fallback. Existing modal trapping, background inertness, draft protection and ownership checks remain mandatory.
+
+MENU04 Labels describe the next action and its scope. Replace raw internal event keys with readable history descriptions, and distinguish add track, remove track, change track scale and toggle visibility. Use one consistent name for Workspace controls or Scene collection. Show a disabled reason before an action is attempted when role, replay, source readiness or an unresolved edit prevents it. The server remains authoritative; this is an affordance improvement, not a replacement for server checks. [R30]
+
+### Drag selection and expected pointer behavior
+
+MENU05 In normal selection mode, dragging across readable DNA selects an interval. In the native editor, preserve native text selection. In the advanced sequence preview and graphical 2D/3D sequence surfaces, use one shared genomic selection model: primary drag across bases previews a range, release commits that range, Shift click extends from the stable anchor, and an explicitly supported additive gesture builds disjoint intervals. Pointer capture keeps the drag coherent outside the initial hit target; edge autoscroll is bounded and stops on release, cancel or lost ownership. A click below the drag threshold remains a click. A visibly active annotation tool may own a different declared gesture, as specified in MENU07.
+
+MENU06 The default target resolves the drag: DNA selects, empty 3D background navigates, a marked panel handle moves/resizes the panel, and ordinary text selects for copying. A selected object is not moved just because the user drags over its caption. Text in provenance, errors, notes, code and read-only sequence must remain copyable. Movement requires a visible handle or an explicit move tool. Do not disable browser text selection across an entire panel to make its header draggable.
+
+MENU07 Temporary selection uses a consistent outline and range label across all views. Save highlight or Annotate selection explicitly creates a durable annotation from an existing range. The dedicated Highlight tool may instead save exactly once on a valid drag release, preserving the current low-click workflow: its owning surface must visibly say Highlight mode and Release to save highlight, then show the saved result and Undo. Exact coordinate entry in that mode previews the target before a clearly labeled Save highlight action. Ordinary selection, inspection, context-menu opening and native text-copy dragging create no annotation and never mutate DNA. A hidden retained Highlight mode must not change an unrelated panel's selection into a save. The selection summary shows count, strand, working/source domain and contiguity; unsupported editing of disjoint ranges explains its limitation before an edit begins. [R34]
+
+MENU08 Lists that genuinely support batch operations provide visible selection controls, Shift range selection and Command click on Mac or Control click elsewhere for toggling individual rows. Keyboard users can move focus without automatically running an item and can select with Space and the documented range commands. Single-choice lists do not pretend to support multi-selection. Rows containing several buttons/links use appropriate table/grid or ordinary markup rather than putting interactive descendants inside listbox options. Reordering is a separate handle-based action with Move up/down equivalents. [U11]
+
+### Search forms sliders and numeric controls
+
+MENU09 Genome search, command search, annotation search and catalog search preserve typed text during loading. Down from no active result chooses the first result; Up chooses the last. Keep the active result scrolled into view, expose its accessible active state and distinguish keyboard focus from committed navigation. Enter selects the active result or submits a clearly defined query. Escape first closes suggestions while retaining the query. Composition does not submit or navigate. Results show enough assembly, chromosome, source and feature identity to distinguish duplicates.
+
+MENU10 Numeric fields support temporary empty/partial text while editing, clear units, valid bounds and a nearby validation message. A typed value is not silently coerced to zero on each keystroke. Enter commits a valid draft; Escape restores the last committed value when the field owns that action. Sliders show their current value, support keyboard adjustment and offer numeric entry for precision. Scrolling a form does not silently alter a scientific numeric parameter merely because a number field is focused. Editable scale ranges and coordinate pairs validate together.
+
+MENU11 Human-facing sequence coordinates default to one-based inclusive bases and explicit insertion boundaries. The advanced editor may offer an expert internal-coordinate view, but it must clearly select that convention, persist the preference and preview the same human-readable target. Exports and source schemas retain their required native conventions. Conversion occurs at the boundary once, never independently in multiple widgets. Mixed 0-based/exclusive and 1-based/inclusive controls currently exist and are labeled, but a shared explanatory target will make them safer to use. [R07, R31, U07]
+
+MENU12 Common scientific tasks use structured fields, units, defaults and dataset previews. Preserve an Advanced JSON view for full configuration, with validation and synchronized ownership. Editing structured controls must not silently remove unknown advanced fields; conflicts are shown before overwrite. Show linked, manually overridden and imported field groups beside the relevant control, with one clear relink action explaining which groups will change. Plain actions should not require editing JSON merely to choose a target, collection or routine parameter. [R32]
+
+### Surface coverage and required behavior
+
+| Surface | Interaction contract | Specific review and acceptance focus |
+| --- | --- | --- |
+| File and workspace controls | Clear New/Open/Import/Copy/Export routes with source and destination scope | Preserve drafts during switches; show pending creation; file validation before mutation |
+| Import and export | Preview content, format, coordinate convention and affected data | Saved sequence versus local draft is explicit; export original run inputs; avoid misleading success before download preparation |
+| Edit and advanced editor | Native editing plus drag/Shift range selection, exact target and undo state | Same canonical edit in either layout; no click-only range limitation |
+| View and layout | Shared local commands, visible current choices, precise reset labels | Theme, motion, frame, orientation, dock and layout cannot diverge between duplicate routes |
+| Genome search and reference picker | Searchable identity, correct arrows, Enter and visible active result | No active-result off-by-one; keyboard choice does not refetch or navigate twice |
+| Tracks and source catalog | Search/filter, capability state, chosen source and compatible settings | Loading, empty, unsupported and failed differ; unavailable mutations explain role/readiness |
+| Evidence scales and legends | Units, signed range, zero, missing values and numeric precision | Auto/manual/shared scale choices are clear; selected scale does not imply measurement equivalence |
+| Properties and feature cards | Copyable values, source disclosure, focused actions and return path | Scrolling/text selection never pans the scene; focus/inspect does not change the analysis target implicitly |
+| Annotation tools and manager | Snap preview, text editing, drag range, exact entry and selection list | Temporary selection versus saved annotation; visible attachment type; original-operation recovery |
+| Automatic local context | Quiet layer state, compatible collection and scope, explicit pause/retry | No unsolicited panel; stale/capped/skipped states readable; result selection maps to 3D |
+| Transcript chooser and residue maps | Explicit isoform, genetic code, domain and reference-flank disclosure | Preference selects a handoff without claiming annotation completeness; mapped codons remain inspectable |
+| Design and optimization | Task-based entry, structured common parameters and input-scope summary | Selection-aware targets, manual-field preservation, explicit run and explicit apply |
+| Training and pretrained tools | Model/task identity, data origin and staged configuration | Prepare, run, inspect, generate and apply remain separate; account-scoped drafts |
+| AlphaFold and protein similarity | Protein source, method/provider, run state and result provenance | Retrieval versus remote prediction is clear; email/configuration stays with its account |
+| Research tools | Named workflow, dataset preview, assumptions and validated configuration | Advanced JSON remains available; results retain original manifest and do not become current silently |
+| History playback and bookmarks | Scrubbable timeline, keyboard slider, readable event descriptions and named comparison | Inspecting history is read-only; selected revision versus head versus draft remains clear |
+| Activity and recovery | Original operation/job identity, honest status and direct next action | Retry does not duplicate an uncertain submission; close does not destroy retained work |
+| Computation policies | Explicit execution mode, real input revision, budget and expiry | One-time budget cannot be edited misleadingly; consent names the action it enables |
+| Share account and collaboration | Explicit role, link lifecycle, following state and account context | Read-only Share opening; effective copied role; local gestures stop following predictably |
+| Help tutorial and accessibility | Searchable task help and direct tool handoff | Instructions match current shortcuts; help never counts reading as task completion or runs a tool automatically |
+
+MENU13 The implementation inventory must enumerate every actual command and setting within these families, including every optimizer mode, research project, training/pretrained action, protein action and automatic layer. Each inventory entry records Studio route, Immersive route, focus owner, enabled reason, pointer behavior, keyboard behavior, input scope and persistence effect. Reviewers must inspect the actual control, not mark an entire module complete because its parent menu opens.
+
+MENU14 Verify combinations, not only isolated controls: a menu over the scene, a dropdown inside a scrollable inspector, a range selection while data arrives, a modal opened during save, a panel switched with unsaved JSON, a user role changing while a command is open, and a history snapshot while a job completes. These states must preserve the same ownership, scope and feedback rules. All purely presentational interactions remain available to read-only users unless they would expose unavailable data or violate a specific role restriction.
+
+MENU15 Resize and move controls have a visible handle, a clear cursor, keyboard operation and click/tap alternatives such as size presets or numeric dimensions. Only the handle captures the gesture. Preview locally, commit on successful release and restore the prior size/position on deliberate cancel. Custom key handlers ignore undocumented Command/Option/Control combinations, composition and already-owned events. A resize crossing the canvas cannot select DNA or rotate the model. The current resize control already has keyboard and pointer support; modifier discipline and cancellation semantics need explicit completion. [R33]
+
+MENU16 Every popup, menu and tooltip uses measured available space or reliable anchored collision handling, with safe margins, internal scrolling and a visible close route. Keep the active item visible. Test the longest menu at 200 percent browser zoom and in narrow/short viewports. Fixed assumed dimensions are insufficient: the current context-position formula can produce negative coordinates in a 200 by 200 CSS-pixel viewport. This is a source arithmetic finding, not a claim of a reproduced screenshot. [R28, R33]
+
+MENU17 Product messages lead with the user's state and next action. Keep source coordinates, revisions, manifests, recovery identities and diagnostic details available in an expandable disclosure. Do not fill the default tool surface with raw ownership strings, event names, JSON or transport explanations when a concise summary and a precise action can explain the situation. Full details remain copyable for expert use and troubleshooting.
+
+### Audited command and module inventory
+
+The following is the current command inventory used for parity review, not a proposed deletion or renaming list. Every listed route must survive in Immersive through the shared registry; duplicate routes can share a single implementation. The companion BioLens Menu Audit v5 provides the detailed source observations and acceptance checklist for 26 surface families. [R02, R35]
+
+- File: New DNA workspace; Open workspace controls; Import sequence, tracks or project; Create my copy; Export workspace; Export DNA FASTA; Export interval annotations as mapped BED; Export compatible difference as VCF.
+- Edit: Edit DNA directly; Undo my last change; Redo my change; Review edit conflicts; Advanced range editor; History and replay.
+- View: Follow each peer; Studio; Immersive; Command palette; Arrange this layout; Frame opened DNA; Reset to head-on view; Properties panel; Sequence dock; Scene collection; Reverse-complement display; theme; motion; Conventional preset; Reset immersive layout; Accessible feature list.
+- Tools: Automatic local context; Design; Training; AlphaFold; Research. Individual tasks inside each family are searchable commands rather than requiring users to know the parent family in advance.
+- Annotate: Base-snapped range; Pin between bases; Highlight interval; Anchored text; Locus sketch; View sketch; Search and manage annotations.
+- Help: Personalized tutorial; Navigation and editing hints. Both remain available after a hint or tutorial is dismissed.
+
+Design includes all 18 current modes: Population-aware CRISPR; CRISPR guide selection; Minimal guide set; Multiplex CRISPR; Primer design; Multiplex PCR panel; Codon optimization; Genome assembly; Haplotype assembly; Genetic cross planner; Gene knockout selection; Metabolic engineering; Sequencing strategy; Variant panel selection; Regulatory intervention; Motif detection; Genetic ancestry classifier; Ancestry estimation. Review each mode's inputs, result selection, export and apply behavior individually. Do not count the shared Design selector as evidence that every underlying workflow is intuitive. [R35]
+
+Research includes Rare-disease reanalysis, Tissue and depth design, and Adaptive nanopore sampling. Models retain distinct pretrained, training and generation workflows. Protein tools retain existing-structure lookup, similarity search and new prediction preparation/submission. Automatic context includes its per-layer settings, collection selection/import, transcript preference, source/coverage disclosure and recovery states. Each family uses the same structured-input, provenance, availability and explicit-execution contracts. [R17, R32, R35]
+
+Dialog routes include account, commands, new workspace, rename, share, tracks, scene controls, navigation hints, chromosome metadata, restore preview, import, annotation manager, layout arrangement, feature list and recovery/conflicts. Independently owned tutorial, original-run inspection, note editing, bulk-edit preview, transcript/source disclosures, generation/motif/sketch recovery, scene overflow and graphics fallback must also participate in the ownership and focus policy. A nominal menu entry is not complete until its destination's controls work under that policy. [R37]
+
+## 10 Implementation sequence and release gates
+
+### Recommended delivery order
+
+1. Correct misleading scientific, permission and comparison results: transcript indels, historical diff, invitation state and account ownership. Preserve the existing recovery and source-identity contracts.
+2. Introduce the shared input router and fix native control ownership, arrow navigation, modified deletion and explicit undo intent. Add operation descriptors and local edit feedback.
+3. Instrument the zoom-to-bases path, split sequence readiness from optional layers, and introduce priority scheduling, cancellation and compatible caching. Compare traces before claiming improvement.
+4. Build the complete command/settings inventory and parity tests, then replace the Immersive composition with the minimal presentation. Keep Studio available throughout.
+5. Complete format/boundary normalization, input-scope summaries, activity reconciliation, accessible alternatives and native Mac usability validation.
+
+The source findings do not require rewriting the application or replacing React Three Fiber. Changes should reuse the current document model, event ownership, draft journal, source cache boundaries and analysis publishers wherever those contracts are already correct.
+
+### Acceptance scenarios
+
+| ID | Scenario | Required result |
+| --- | --- | --- |
+| AC01 | First Immersive visit at desktop size | Three persistent primary controls; optional panels closed; chrome meets the area budget |
+| AC02 | Find any Studio action or setting in Immersive | Same handler, state and permission outcome; complete registry coverage |
+| AC03 | Switch layouts with a draft, selected feature and running job | All work retained; only presentation changes; no shared layout event |
+| AC04 | Viewer arrows versus arrows in DNA, search, menu and slider | Viewer navigation only in its focus scope; native widget behavior elsewhere |
+| AC05 | Mac trackpad horizontal/vertical scroll, pinch and secondary click | Declared routing, stable anchor, native text context menu and no double handling |
+| AC06 | Scroll a lens, card or panel to either edge | Surface retains ownership; no unintended camera movement |
+| AC07 | Type, paste, insert and delete in either strand | Immediate exact draft, target and change summary; canonical edit applied once |
+| AC08 | Undo during queued, issued, failed and unconfirmed save states | Correct owner/transaction or explicit waiting/recovery state; no silent loss |
+| AC09 | Option/Command deletion and Select all across a window boundary | Declared logical editing scope; no accidental one-base substitution for native intent |
+| AC10 | Compare a changed historical snapshot with an earlier revision | Actual diff or explicit unavailable state; never false no-change text |
+| AC11 | Edge insertion and in-frame codon insertion/deletion fixtures | No omitted working bases and no false stop gained/lost from an ordinal shift |
+| AC12 | bigGenePred and dense/edge boundary records | Declared normalized structure; events retained through clipping and aggregation |
+| AC13 | Select a narrow range and open each analysis tool | Visible actual input scope; compatible fields prepared; manual inputs preserved |
+| AC14 | Open Share, change role, replace, fail replacement and copy | No mutation on open; copied token and role match acknowledged state |
+| AC15 | Change accounts in one browser within the same workspace | No cross-account tool draft or email disclosure; prior draft retained for its owner |
+| AC16 | Repeated fast zoom/pan with slow evidence and local analysis | Exact visible DNA wins priority; obsolete completion never takes over |
+| AC17 | Cold load, warm revisit, adjacent pan and reverse direction | Traced cache/scheduler behavior; no duplicate request storm or fabricated bases |
+| AC18 | Optional track fails while sequence succeeds | Exact DNA becomes usable; failed layer is independently labeled and retryable |
+| AC19 | Background job starts after the local monitor becomes idle | Activity discovers it without opening the originating tool |
+| AC20 | Keyboard, VoiceOver, reduced motion and non-drag annotation | Complete task access, predictable focus, readable status and equivalent placement |
+| AC21 | Traverse every app/context menu and nested surface with keys | Correct initial focus, arrows, activation, one-level Escape and return focus |
+| AC22 | Drag, Shift click and copy across sequence/text/list surfaces | Shared genomic ranges where applicable; native text selection elsewhere; no accidental save or navigation |
+| AC23 | Search from no active suggestion, including a long list and IME | Up selects last, Down first, active item visible, no premature submission |
+| AC24 | Edit numeric parameters and structured/JSON configuration | Validated drafts, declared units, no scroll mutation or silent loss of advanced fields |
+| AC25 | Enumerate every command/setting and test nested control ownership | Complete per-control inventory in both layouts; no module-level blanket pass |
+
+### Native Mac and user research validation
+
+Test current supported Safari and Chrome on a MacBook trackpad and with an external mouse. Include ordinary and natural-scroll settings, pinch behavior, momentum scrolling, modifier shortcuts, function-key variants, reverse-complement view, input composition, browser zoom and VoiceOver. Use real hardware for gesture feel; synthetic events alone cannot validate native trackpad behavior.
+
+Run moderated tasks with both genome-domain newcomers and experienced browser users. Ask participants to navigate to a locus, zoom to bases, explain the selected coordinates, replace one base, insert three bases, undo during a delayed save, place an inter-base annotation, inspect evidence provenance, open the 2D view, find an advanced setting and switch layouts. Ask what changed, where it changed and whether it is saved before giving hints.
+
+Initial product targets are at least 90 percent unassisted success for core navigation and single-edit tasks, no mistaken belief that an unconfirmed edit is saved, no wrong-scope analysis submission, and full feature-route parity across layouts. Record sample size, experience, device and failure causes; do not convert a small usability sample into a claim of universal intuition. Compare task success and accidental actions before and after the revision, alongside loading traces and chrome measurements.
+
+## 11 Source register and verification notes
+
+All repository references below point to the audited immutable commit. Line ranges in the review describe that snapshot. Source inspection and isolated harness execution are distinguished from native/browser testing throughout this document.
+
+R01 Current application composition and Immersive styling
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/App.jsx#L789-L952
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/v4.css#L17-L59
+
+R02 Menus tool shelf and viewport controls
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/WorkspaceMenubar.jsx
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/StudioChrome.jsx#L14-L36
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/CommandPaletteDialog.jsx
+
+R03 Draft reconciliation and recovery
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/editor-draft-recovery.js
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/editor-logical-target.js
+
+R04 Wheel handlers
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/use-viewport-wheel.js#L9-L18
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/SequenceTracks.jsx#L63-L75
+
+R05 Keyboard navigation and zoom anchoring
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/use-workspace-keyboard.js#L14-L37
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/workspace-view-commands.js#L41-L69
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/selection-state.js#L10-L17
+
+R06 Direct sequence editor and scene embedding
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/InlineSequenceEditor.jsx#L247-L349
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/InlineSequenceEditor.jsx#L410-L499
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/App.jsx#L904-L927
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/App.jsx#L1067-L1072
+
+R07 Advanced editor and edit commands
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/AdvancedRangeEditor.jsx#L70-L128
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/workspace-editor-controller.js#L36-L54
+
+R08 Acknowledged scene projection and base rendering
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/App.jsx#L342-L350
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/App.jsx#L420-L493
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/automatic-presentation.js#L8-L21
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/SceneMolecularRenderers.jsx#L139-L172
+
+R09 Local layouts and legacy reset path
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/layout-preferences.js
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/App.jsx#L820-L840
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/workspace-view-commands.js#L20-L60
+
+R10 Undo commands and current keyboard contract
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/workspace-revision-commands.js
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/tests/inline-readonly-keyboard-mounted.test.js
+
+R11 Historical comparison
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/visible-history-diff.js
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/WorkspaceHistoryPanel.jsx#L61-L100
+
+R12 Analysis input preparation and ownership
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/use-analysis-binding.js#L49-L80
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/analysis-binding.js
+
+R13 Invitation creation and presentation
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/App.jsx#L633-L648
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/App.jsx#L1228-L1236
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/WorkspaceShareDialog.jsx
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/server/workspace-document-routes.js#L28-L48
+
+R14 Tool draft storage and authentication ownership
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/use-workspace-field.js
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/workspace-field-store.js
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/workspace-auth-transitions.js
+
+R15 UCSC source capabilities
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/evidence.js#L1-L15
+
+R16 Evidence retrieval and source continuity
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/server/genome.js
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/evidence-viewport.js
+
+R17 Automatic layers and motif interpretation
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/automatic-analysis.js
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/AutomaticAnalysis.jsx
+
+R18 Transcript consequences and visible labels
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/transcript-consequences.js#L17-L93
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/WorkingTranscriptDisclosure.jsx#L22-L24
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/AutomaticAnalysis.jsx#L249-L292
+
+R19 Gene format normalization and transcript display
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/gene-annotation.js
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/transcript-display.js
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/automatic-analysis.js#L117-L127
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/evidence.js#L5-L11
+
+R20 Boundary evidence geometry
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/evidence.js#L37-L44
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/evidence-viewport.js#L20-L55
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/track-projection.js#L1-L30
+
+R21 Annotation preview keyboard ownership
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/SceneInteraction.jsx#L538-L553
+
+R22 Background job service
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/workspace-jobs.js
+
+R23 UCSC broker pacing cancellation cache and sequence delivery
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/server/genome.js#L100-L199
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/server/genome-reference-routes.js#L20-L37
+
+R24 Viewport DNA cache and enrichment
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/use-reference-viewport.js#L36-L104
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/sequence-navigation.js#L6-L12
+
+R25 Evidence fanout and bounded completion
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/useEvidenceTracks.js#L74-L120
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/server/genome.js#L350-L395
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/server/evidence-completion.js#L6-L37
+
+R26 Unloaded sequence fallback
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/sequence-navigation.js#L15-L18
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/SequenceTracks.jsx#L133-L148
+
+R27 Analysis reference dependencies and worker scheduling
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/AutomaticAnalysis.jsx#L59-L128
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/latest-only-controller.js#L21-L35
+
+R28 App menu and context menu primitives
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/StudioChrome.jsx#L4-L11
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/StudioChrome.jsx#L40-L55
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/WorkspaceModal.jsx
+
+R29 Search traversal and advanced sequence selection
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/App.jsx#L841-L850
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/GenomeSearch.jsx
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/AdvancedRangeEditor.jsx#L34-L65
+
+R30 Workspace controls labels gates and history descriptions
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/WorkspaceCollectionSidebar.jsx#L35-L103
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/WorkspaceHistoryPanel.jsx#L120-L137
+
+R31 Exact tools coordinate presentation
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/ExactTools.jsx#L24-L61
+
+R32 Scientific configuration surfaces
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/OptimizationPanel.jsx#L294-L325
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/ResearchPanel.jsx#L232-L242
+
+R33 Popup dimensions and resize control behavior
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/studio.css#L69-L80
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/WindowResize.jsx#L65-L68
+
+R34 Selection versus saved highlight behavior
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/SceneInteraction.jsx#L225-L342
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/workspace-annotation-commands.js#L93-L110
+
+R35 Complete optimizer and research mode definitions
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/examples.js#L1-L87
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/shared/research-examples.js#L1-L20
+
+R36 Computation policy presentation
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/TrainingPanel.jsx#L274-L290
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/ComputationPolicyControls.jsx#L20-L42
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/OptimizationPanel.jsx#L327-L328
+
+R37 Application dialogs and independent task surfaces
+https://github.com/yum1234/BioLens-Example/blob/b3aed568d5f7d5ad3c1f368e8647677fdaea0e97/src/App.jsx#L1205-L1256
+
+U01 Apple keyboard shortcuts
+https://support.apple.com/en-us/102650
+
+U02 Apple Multi Touch gestures
+https://support.apple.com/en-us/102482
+
+U03 MDN wheel event
+https://developer.mozilla.org/en-US/docs/Web/API/Element/wheel_event
+
+U04 W3C keyboard interface guidance
+https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/
+
+U05 UCSC bigGenePred schema
+https://genome.ucsc.edu/goldenPath/help/bigGenePred.html
+
+U06 UCSC REST API scope and access methods
+https://genome.ucsc.edu/goldenPath/help/api.html
+
+U07 UCSC coordinate conventions
+https://genome.ucsc.edu/FAQ/FAQtracks.html#tracks1
+
+U08 W3C status message guidance
+https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+
+U09 W3C alternatives to dragging
+https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html
+
+U10 W3C menu and menubar interaction pattern
+https://www.w3.org/WAI/ARIA/apg/patterns/menubar/
+
+U11 W3C listbox interaction and selection pattern
+https://www.w3.org/WAI/ARIA/apg/patterns/listbox/
