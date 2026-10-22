@@ -86,3 +86,47 @@ Plan only, no new parser/harness: existing attributors already implement the
 required conservative arithmetic. No offline parsing, tests, browser execution
 or new measurements performed for this plan. Root review and serialized slot
 are required before any artifact analysis. All release/science gates unchanged.
+
+Addendum: one bounded backend-classification question
+22 October 2026 PDT | Source inspection only
+
+Exact retained source2678323f300587799b8c8320d983b7e55e5f7fd8:
+src/main.jsx calls createRoot(...).render(<App />), then starts optional
+editorDraftHash.start() without awaiting it. This is not a readiness barrier,
+and source call order does not establish whether async initialization finished
+before the first actual edit. Correctly describe this as after render() was
+requested, not as an initializer that necessarily completed before rendering.
+shared/editor-draft-hash.js hash(bytes) uses noble JS SHA256 whenever status is
+not ready or busy, otherwise the initialized candidate. Failure falls back.
+start() must complete loading AND candidate creation AND three selftests before
+publishing ready. shared/editor-draft-hash-wasm.js delegates createDraftHasher
+to hash-wasm createSHA256. shared/editor-draft-codec.js invokes that synchronous
+hash service between existing hash-stage labels; those labels do not identify
+which backend ran. A network import completion alone is not readiness proof.
+
+Retained Git blob identities, verified by source-only Git lookup:
+src/main.jsx:7866f3ab34e26a2526c75637d2fb90e5b718594e
+shared/editor-draft-hash.js:e74c65f9a04521440e5c6fc0a606ab42b2a2d9bf
+shared/editor-draft-hash-wasm.js:38d14ce61fc4df3b7204f7c75307f661da875b7c
+shared/editor-draft-codec.js:6e480c2e1d723fe180741cb0523e799161a90e6a
+These are Git blob IDs, NOT raw SHA256 manifest pins. Root must authenticate
+actual source bytes, package/lock dependency identity, retained compiled assets
+including index-Cl7KLSrS.js and the lazy hash chunk, tool bytes, report/profile/
+trace/validation and derived outputs against reviewed manifests before parsing.
+Do not substitute today's compiled offsets/names for retained267 functions.
+
+Possible bounded offline result, separately for each original capture:
+Classify observed first-key hash ancestry as noble-JS, WASM, or unresolved using
+actual sampled parent chains and pinned compiled/source definitions. Distinguish
+startup selftests from the editor retain/encode call chain. A same-run timeline
+may constrain import/module startup order, but cannot independently certify
+candidate ready or transfer that conclusion to the separate CPU run. Preserve
+all5138 CPU samples and all40 operations, including unsampled/unknown work and
+both first layout samples. Existing clock brackets and nonexclusive membership
+weights remain unchanged. No rejected phase data enters this classification.
+
+Even positive backend identification establishes a branch, not its duration,
+the cause of the quiet96/64ms failures or a benefit from changing it. If stacks
+are insufficient, report unresolved. Do not add hooks, prewarm, await startup,
+defer retention, optimize, rerun or increase any cap based on this addendum.
+Actual offline artifact parsing remains root-serialized and UNRUN here.
