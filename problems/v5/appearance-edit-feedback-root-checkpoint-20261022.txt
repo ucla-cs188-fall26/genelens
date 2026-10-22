@@ -1,0 +1,60 @@
+Appearance and edit feedback root checkpoint — 2026-10-22
+
+Appearance production c752dff/685f2ec/78ff1cf reviewed in full and integrated
+through2673cf0; actual same theme/motion buttons, reveal-before-focus settings
+registration, current existing source owner, finite modal route, no toggle on
+arrival. App merged delta againstfd48e72 reviewed. Original App boot guard stays.
+Root five-file focused appearance/menu/App compatibility run:
+35 PASS /0 FAIL,688.5765ms,exit0. Original canvas lifecycle6PASS2070.0484ms.
+
+Native cases plus geometry, original config/deadlines/retries:
+A at5e8b9b5:2PASS2FAIL4.1minutes, failures test expected explicit Close after
+theme command had intentionally closed Menu. Exact theme arrival/focus/no-toggle
+and actual toggle assertions reached before fixture error. Correction2734d1f
+reopens to test explicit Close/Escape independently, preserving product policy.
+B at2734d1f:2PASS2FAIL53.6s; exact reopened text assertion omitted existing
+aria-hidden checkmark. Corrected597ddab asserts exact accessible name AND actual
+pressed=true rather than changing decoration or loosening values.
+C at597ddab:2PASS2FAIL55.9s; BOTH layouts now reach genuine explicit Close bug:
+click returns but Workspace menu remains. Exact arrival/toggle/automatic-close/
+Search return/reopen/retained light theme/pressed state all pass before failure.
+Geometry cases remain green in all three runs.
+Evidence dirs: D:/BioLens-Verification-Archive/audits/
+v5-appearance-native-root-20261022-a, -b, -c (full suffix per directory).
+All original failed screenshots/contexts retained; no success claim for Close.
+
+Source cause under targeted regression review: existing useWorkspaceKeyboard
+window pointerdown closes outside .studio-menu disclosures before pointerup.
+Inside new in-flow Menu, collapsing View changes centered modal height/Close
+position during the gesture. Screenshot personally inspected shows View closed
+and modal retained. Exact pointerup retarget sequence not passively captured;
+controlled actual-hook regression and native successor still required. UI agent
+is implementing scoped same-modal exclusion with current-root query ownership,
+preserving Studio/context-menu outside behavior. Not yet root integrated here.
+
+Edit feedback original eight-file565c8c7 production and corrected4526003/32ea764
+read in full, all new tests/legacy canonical ACK adaptation reviewed. Integrated
+test/product chain through root5d2d90f. Root exact eight-file command includes
+edit-feedback App/producers/owner/evidence, workspace-sequence-surfaces,
+workspace-editor-controller, retained-undo-editor and bootstrap tests:
+39 PASS /0 FAIL,682.9256ms,exit0,skip/cancel0.
+One latest explanation shared by actual direct/advanced editors, exact splice
+and before/after expansion, no focus takeover. Saved now requires original
+immutable producer capture + exact raw descriptor reconstruction + canonical
+history/actor/raw OT proof. No new journal/schema or inferred saved connectivity.
+Original pure builder remains side-effect-free. Queued edits and legitimate OT
+positive controls, cloned/registered wrong descriptors and missing-prefix
+negatives pass; newer descriptor failures withdraw stale summary, keep validedit.
+App merged feedback delta read; canvas reviewed pin545cda2a7c821cda34d8c0654ddf2b10c2a59996.
+
+Build launched97f9b07 to fresh external v5-edit-feedback-root-build-20261022-a;
+pending at checkpoint. Full suite not rerun after this integration. Native editing,
+retry/recovery summary reconciliation, history/scene consumers, EDIT11 native
+word deletion and all inherited V5 scientific/performance/human gates stay open.
+
+Loading work remains isolated: root-reviewed pure writer and owned HTTP tests;
+author actual HTTP2PASS166.4624ms all resource close assertions reached. Codec
+numeric-overflow parser correction was requested after full root source review;
+proven-only integration net not root merged yet. No stream route/client or trusted
+priority implementation claimed. All three reviewers reactivated for concrete
+remaining tasks; original V5 scope unchanged.
