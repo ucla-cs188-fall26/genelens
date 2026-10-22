@@ -21,3 +21,17 @@ shared100-row presentation for both live lists, explicit exact counts and
 current committed-owner guards/reset. No changes to exports, historical
 evidence, scientific functions, retrieval, jobs or selection are authorized.
 No fixed result or native keyboard/actionability/full-suite result yet claimed.
+
+First production44ad670 integrated as0b4df49: root reviewed complete one-file
+diff; independent reviewer found no source blocker. Original4 tests executed
+once on root:3 PASS / 1 FAIL,277.5179ms, NodeEXIT1, no skips/cancellations.
+D:/BioLens-Verification-Archive/audits/structure-inventory-fixed-original4-4aa04180bf2849ca9628c6420c596000/test.log
+Counts, actual page2 coordinate/genomic rows and unchanged complete export pass.
+Owner test fails at line62 after invoking oldNext.props.onClick following record
+replacement. Controlled Host retains a stable node and mutates node.props each
+render; thus that expression reads the CURRENT function, not a retained retired
+callback. Root notified author to capture actual callback function before the
+replacement, and add ABA/unmount checks. This failure is retained, not relabelled
+as a pass or asserted to be a production stale-owner defect. Corrected tests
+and independent review remain pending. Root also requested correct ordered-list
+page numbering (page2 starts101), independent of explicit original query indexes.
