@@ -8,8 +8,9 @@ if(Buffer.byteLength(built)>1024*1024)throw Error('Diagnostic fixture bundle exc
 const hash=value=>createHash('sha256').update(value).digest('hex');
 
 for(const mode of ['bounded','full'])test(`${mode}: trusted native word backward/forward in actual React controlled textarea`,async({page,browserName},testInfo)=>{
- const errors=[],network=[];page.on('pageerror',error=>errors.push(error.message));
- await page.route('**/*',route=>{network.push(route.request().url());return route.abort();});
+ const errors=[],network=[];let overflow=false;
+ page.on('pageerror',error=>{if(errors.length<32)errors.push(error.message.slice(0,2000));else overflow=true;});
+ await page.route('**/*',route=>{if(network.length<32)network.push(route.request().url().slice(0,2000));else overflow=true;return route.abort();});
  await page.setContent('<!doctype html><html><head><meta charset="utf-8"></head><body><div id="fixture"></div></body></html>');
  await page.addScriptTag({content:built});await page.evaluate(value=>window.mountTextareaDiagnostic(value),mode);
  const input=page.getByRole('textbox',{name:'Synthetic native DNA'}),length=mode==='full'?100000:200;
@@ -44,8 +45,8 @@ for(const mode of ['bounded','full'])test(`${mode}: trusted native word backward
   expect(observation.dropped).toBe(0);
   samples.push({index,direction,key,selected,before:{...before,value:undefined,valueSHA256:hash(before.value),length:before.value.length},input:{...after,value:undefined,valueSHA256:hash(after.value),length:after.value.length},exactObservedDeletion:{start,end,removed},commits:observation.commits,afterTwoAnimationFrames:observation.afterTwoAnimationFrames});
  }
- expect(errors).toEqual([]);expect(network).toEqual([]);
- const result={schema:'biolens-native-textarea-feasibility/1',diagnosticOnly:true,performanceAcceptance:false,applicationAcceptance:false,browserName,mode,length,fixtureBundleSHA256:hash(built),samples,errors,network};
+ expect(errors).toEqual([]);expect(network).toEqual([]);expect(overflow).toBe(false);
+ const result={schema:'biolens-native-textarea-feasibility/1',diagnosticOnly:true,performanceAcceptance:false,applicationAcceptance:false,browserName,mode,length,fixtureBundleSHA256:hash(built),samples,errors,network,overflow};
  const text=JSON.stringify(result,null,2);expect(Buffer.byteLength(text)).toBeLessThan(256*1024);
  await testInfo.attach('native-textarea-feasibility',{body:text,contentType:'application/json'});
 });
