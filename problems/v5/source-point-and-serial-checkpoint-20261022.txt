@@ -1,0 +1,24 @@
+Source-point integration and separate serial diagnostic checkpoint
+
+Root source HEAD:5a20d543244d6857797d87177e48648105bf798c.
+Source-point chain preserves true zero-width source boundaries, requires
+canonical saved/materialized evidence authority, and retains saved imported
+track authority ahead of split materialized display fragments.
+Root focused verification:54PASS,0FAIL,187.0138ms:
+node --test tests/v5-source-boundary-authority.test.js tests/v5-canonical-source-boundary.test.js tests/feature-context.test.js tests/feature-working-range.test.js tests/coordinate-model.test.js
+
+Separate diagnostic command (NOT the normal acceptance command):
+node --test --test-concurrency=1 tests/*.test.js
+Evidence directory:
+D:/BioLens-Verification-Archive/audits/v5-serial-unit-diagnostic-3eadfeadfecb41f28cca7532114f2f67
+Terminal exit1;3028PASS,1FAIL,0cancelled,0skipped,211839.8833ms.
+Failure is tests/import-projection-classification.test.js file process;
+classification of its preceding error remains under review. Do not replace
+this failure with a later focused rerun or claim full acceptance.
+Launcher receipt confirms environmentRestored:true,acceptanceEligible:false.
+Serial scheduling changes no assertions, retries, deadlines or case selection.
+Original npm test/normal verification launcher remain unchanged.
+
+Latest normal full run remains ninth integration run:2837PASS,48FAIL.
+Earlier eighth2998PASS run predates this source and is historical only.
+No native/browser/full-v5 acceptance is established by this checkpoint.
