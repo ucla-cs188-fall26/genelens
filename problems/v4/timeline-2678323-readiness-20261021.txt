@@ -30,3 +30,45 @@ only after admitted complete report/trace/mark identity. Nested mainthreadX
 categories cannot be added as exclusive CPU; missing/unclassified/otherthread
 coverage is unknown, not idle/GPU. Instrumented timeline is never quiet latency,
 physical presentation, provider/scientific/human or overall v4 acceptance.
+
+Original PREP68038 now TERMINAL0:
+D:/BioLens-Verification-Archive/audits/current-timeline-prepare-e864365ca7d24229b5553c6561ea70bd/prepare.log
+PreparedSHA53a70c1fd048cdf9b0250b6c66a84fa5e09bf9f26bef064aed11a754d958a194.
+Root independent15442 TERMINAL0 readinessPASS627raw+filteredGit sources/
+17assets/701176/native1/deps/runtime/TIMELINE1other7OFF/owneddiscovery0;
+11391994accountedbytes plus separate bounded streaming runtime executable pins.
+D:/BioLens-Verification-Archive/audits/current-timeline-prepared-audit-fb9a937ae14d43589551fe8376edf969/audit.log
+Independent reviewer read actual prepared mode/pins/owned receipts. Existing
+unchanged offline attributor root6purePASS/.014s/EXIT0, fresh D TEMP restored:
+D:/BioLens-Verification-Archive/audits/current-timeline-attributor-pure-a596dc4e00a045718ef34f70a06f98b6/test.log
+
+Both running reviewers ACK WAIT/MESSAGE-ONLY; root no unrelated work during
+ONE GO83200, TERMINAL0. Holds released only after terminal.
+D:/BioLens-Verification-Archive/audits/current-timeline-go-6be96a9cee3545c69f76e7f86b25730b/capture.log
+Capture D:/BioLens-Verification-Archive/captures/v4-timeline-diagnostic-2678323-v1/.
+Actual typed validatorPASS40originalops/122marks/complete16644943byte trace/
+85238events, EOFtrue/no truncation/data loss/workload error. Original20MiB cap.
+TraceSHA48b9dcedfef5eb23ee2a235b247179de3d5329b4e307328c2d08f2a3afa74be7.
+ReportSHAa34c55d0baec4bc26b6776a39d930c20536acef6c93487b6a6248774584f38c0.
+ValidationSHAf33b15d667b7c948964f19fbf3f563c07fc545d9b1011aca899df353119cac8f.
+Mainthread4056/18716, inferredtrace-minusbrowserclock interval
+[175123107.990,175123108.531]ms,width.541ms, not exact/median offset.
+Native ownedexit0/17.3869979s/timedOutfalse/ownedAfterCleanup0/callerTEMP
+unchanged; fresh D caller TEMP/TMP restored. Independent reviewer verified
+actual metadata/decoded trace hashes/owned receipts and scoped completeness.
+No quiet gate or quiet acceptance artifact; instrumented diagnostic only.
+
+Root actual OFFLINE pinned report+validation replayEXIT0/all40 retained:
+D:/BioLens-Verification-Archive/audits/current-timeline-attribution-da07cdabd6674fc68d93c30a91e341e5/attribution.json
+It independently reconstructs original trace/marks/clockbounds, no browser run.
+The output field afterNativeProcessing means after recorded KEYDOWN handler,
+not after all subsequent native beforeinput/input/default-action handling.
+First instrumented Studio96ms: postkeydown certain/possible window83.559/
+92.641ms; selected mainthread complete-X union83.427/92.509,uncovered.132ms.
+FunctionCall category union47.749/53.184,largest individual recordedoj32.013ms
+at index-Cl7KLSrS.js50:42924. First instrumented Immersive64ms: windows54.759/
+63.841,complete-X unions34.796/36.182,uncovered19.963/27.659;FunctionCall
+21.952/22.535,largestoj3.987ms. Nested categories overlap; NEVER add them.
+Uncovered is unknown selected-event coverage, not idle/GPU. These are not
+exclusive app CPU or exact accounting against separate quiet96/64ms. Actual
+bundle/trace nesting review is needed before any input-wrapper/leaf attribution.
