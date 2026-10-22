@@ -35,9 +35,9 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   function link() { const next=contextRelinkOwnership(ownerRef.current,analysisContextFields(kind),{unpinDataset:true});ownerRef.current=next;setOwnership(next);if(kind==='population-crispr')setInput(current=>{try{const data=JSON.parse(current);if(isSyntheticPopulation(data)){delete data.provenance;return JSON.stringify(data,null,2);}}catch{}return current;});setRelink(n=>n+1); }
   function linkFields(fields) { const next=contextRelinkOwnership(ownerRef.current,fields);ownerRef.current=next;setOwnership(next);setRelink(n=>n+1); }
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled||!workspaceFieldStore.actorAvailable()) return;
     let cancelled = false;
-    const owns=()=>!cancelled&&workspaceFieldStore.actorVersion()===actorEpoch;
+    const owns=()=>!cancelled&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
     const finishPreparation=message=>{if(owns())setStatus(ownerRef.current.$dataset==='user-supplied'?importedStatus:message);};
     const bind = derived => {
       if (!owns()) return;
@@ -52,6 +52,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
       });
     };
     async function prepare() {
+      if(!owns())return;
       if(ownerRef.current.$dataset==='user-supplied'){setStatus(importedStatus);return;}
       if (!state?.sequence) { setStatus('No working sequence available; manual inputs retained.'); return; }
       if (kind === 'motif') { bind({ sequence: state.sequence }); setStatus('Working sequence linked; choose a compatible motif collection or pattern.'); return; }
@@ -63,6 +64,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
         let parameters; try { parameters = JSON.parse(input); } catch { setStatus('Finish editing valid JSON before preparing candidates.'); return; }
         setStatus('Preparing local primer candidates…');
         bind({ sequence: state.sequence, targets: [target.id], candidates: [] });
+        if(!owns())return;
         const candidates = await api('/primers', { ...parameters, sequence: state.sequence, targets: [target] });
         bind({ sequence: state.sequence, targets: [target.id], candidates });
         finishPreparation(`Genomic working template; selected target [${target.start}, ${target.end}). ${candidates.length} local pairs; search limit 500; experimental specificity not validated.`);
@@ -72,6 +74,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
         if (ownerRef.current.candidates === 'user-supplied' || ownerRef.current.targets === 'user-supplied') { setStatus('User-supplied guide dataset is pinned. Relink context fields to regenerate local candidates.'); return; }
         const target = guidePreparationScope(state,selection);
         setStatus('Preparing local guide candidates…'); bind({ candidates: [] });
+        if(!owns())return;
         const allCandidates = await api('/guides', { sequence: state.sequence, offset: state.start, target:target.id, chrom: state.chrom });
         const candidates=guidesForPreparationTarget(allCandidates,target);
         const coverage=kind==='population-crispr'?1:2;

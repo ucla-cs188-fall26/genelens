@@ -7,6 +7,7 @@ import {discoverGuides} from '../server/optimization.js';
 import {verifiedOptimizationSource} from '../shared/optimization-source.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import {guidePreparationScope,guidesForPreparationTarget} from '../shared/analysis-binding.js';
+import {createWorkspaceFieldStore} from '../shared/workspace-field-store.js';
 
 const sequence='A'.repeat(20)+'AGG'+'T'.repeat(24)+'CCT'+'T'.repeat(20)+'ACGT'.repeat(10);
 const state={sequence,start:1000,chrom:'chrSynthetic',genome:'custom',source:'SIMULATED',sequenceRevision:{id:'synthetic-revision-A'}};
@@ -151,4 +152,12 @@ test('verified actor retirement blocks new preparation and old completion until 
   assert.equal(f.requests.length,2,'verified B deliberately re-enables current preparation');
   assert.equal(f.current.input.targets[0].id,'chrSynthetic:1003-1018');
  });
+});
+
+test('strict actor availability distinguishes null from epoch and generic compatibility remains permissive',()=>{
+ const strict=createWorkspaceFieldStore({requireActor:true,storage:()=>({getItem:()=>null,setItem(){}})});
+ assert.equal(strict.actorAvailable(),false);strict.activateActor('A');assert.equal(strict.actorAvailable(),true);
+ strict.activateActor(null);assert.equal(strict.actorAvailable(),false);strict.activateActor('A');assert.equal(strict.actorAvailable(),true);
+ const generic=createWorkspaceFieldStore({storage:()=>({getItem:()=>null,setItem(){}})});
+ assert.equal(generic.actorAvailable(),true);assert.throws(()=>generic.activateActor(null),/actor-scoped/);assert.equal(generic.actorAvailable(),true);
 });

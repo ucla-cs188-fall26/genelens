@@ -1,0 +1,34 @@
+V5 OWNER01 / TOOL02 preparation availability, 2026-10-22
+Separate successor to selected-guide38cb3d8, now root-integratedcd3db44.
+
+TESTONLYf3f8bd1 actual-hook baseline0PASS1FAIL201.122ms NodeEXIT1:
+verifiedA request held, activateActor(null) triggered NEW request2 vs expected1.
+This is a dispatch-authority gap, not evidence of another actor's field being
+persisted. Existing store already rejects writes while actor is null.
+
+Narrow additive actorAvailable() exposes only whether the strict app store has
+an explicitly activated actor, not its identity. Generic requireActor:false store
+remains available; activateActor still throws for generic stores. Epoch and
+availability are independent. No auth phase is invented: actual authentication
+transitions remain responsible for activation/retirement.
+
+Preparation hook blocks disabled/unavailable dispatch at effect entry, async
+prepare entry and immediately before existing guide/primer requests. Completion
+bind, input updater, ownership microtask and status require both current epoch
+and actor availability. Original values, storage keys, quarantine and setters
+are unchanged; no compatibility mode, new route or permission bypass.
+
+Initial expanded25 run22PASS3FAIL337.7355ms retained: two older actual-hook
+fixtures stubbed field hooks but omitted strict app actor activation; one new
+generic test incorrectly attempted the already-forbidden activateActor method.
+Corrected test now asserts that unchanged prohibition. Two fixture-only changes
+explicitly activate/retire a synthetic verified actor around their original
+population/codon hook assertions; no assertions/science outputs removed.
+
+Final focused command:
+node --test tests/selected-guide-binding-mounted.test.js tests/analysis-binding.test.js tests/population-binding-mounted.test.js tests/optimization-source.test.js tests/workspace-field-actor.test.js tests/workspace-field-actor-mounted.test.js
+30PASS0FAIL310.9715ms NodeEXIT0; no skips/cancelled/todo.
+Actual A→null blocks new request and old setter invocation; verifiedB resumes.
+Original source/revision/selection/ABA/manual/imported controls and actual field
+hooks/store tests pass. No full-suite/build/browser/network/scientific execution.
+No native account-switch acceptance or server authentication proof is inferred.

@@ -65,6 +65,8 @@ test('production source-display memo skips presentation renders but verifies cha
 });
 
 test('mounted annotated codon binding refreshes durable mapping when transcript ID/exons change despite identical CDS/protein',async()=>{
+ const {createVerifiedToolActor}=await import('./helpers/verified-tool-actor.js');
+ const actor=createVerifiedToolActor('codon-mapping-fixture');
  const require=createRequire(import.meta.url),url=new URL('../src/use-analysis-binding.js',import.meta.url);let source=await readFile(url,'utf8');source=source.replace(/import\s+(.+?)\s+from\s+['"](.+?)['"];?/g,(_,binding,path)=>{
   if(path==='./api.js')return 'const api=()=>{throw Error("Codon interpretation must not submit a scientific request");};';if(path==='./use-workspace-field.js')return 'const useWorkspaceField=(_workspace,_scope,_key,initial)=>globalThis.__codonMappingUseState(initial);';return `import ${binding} from ${JSON.stringify(path==='react'?pathToFileURL(require.resolve('react')).href:new URL(path,url).href)};`;
  });const {code}=await transform(source,{loader:'js',format:'esm'}),production=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
@@ -73,5 +75,5 @@ test('mounted annotated codon binding refreshes durable mapping when transcript 
  function Harness({transcript}){const [input,setInput]=useState('{}');production.useAnalysisBinding({workspaceId:'w',kind:'codon',state,input,setInput,transcript});current=JSON.parse(input);return null;}
  try{
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Harness,{transcript:first})));assert.equal(current.codonSourceContext.transcript.id,first.transcript.id);await act(async()=>root.render(React.createElement(Harness,{transcript:second})));assert.equal(current.codonSourceContext.transcript.id,'different-transcript');assert.deepEqual(current.codonSourceContext.transcript.exons,second.transcript.exons);assert.equal(verifiedOptimizationSource('codon',current,state),true);
- }finally{await act(async()=>root.unmount());delete globalThis.__codonMappingUseState;}
+ }finally{await act(async()=>root.unmount());actor.retire();delete globalThis.__codonMappingUseState;}
 });
