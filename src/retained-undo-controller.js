@@ -48,24 +48,26 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
    return publish({status:'waiting-for-target',id:retained.request.id,count,message:`Undo requested${count>1?` (${count} presses coalesced)`:''}; waiting for original edit acknowledgment and reconciliation.`});
   }catch(error){return publish({status:'recovery-required',message:error.message});}
  }
- function publishTarget(request,result){
+ function publishTarget(captured,inverse,requestId){
   const value=current();if(!value)return;
-  const captured=request.payload.display.target;
   if(!captured){onTargetState({status:'unavailable',reason:'The original undo target evidence was not retained.'});return;}
-  const candidate={request,result};recovery=candidate;
+  // Keep only bounded capture evidence and the inverse event, never its full
+  // workspace response. A newer acknowledged target supersedes this candidate.
+  const candidate={};recovery=candidate;
   const resolve=()=>{
    const live=current();if(!live||recovery!==candidate)return {status:'unavailable',reason:'The original undo target owner retired.'};
    const workspace={...live,id:live.workspaceId};
-   return resolveUndoTarget(captured,workspace,live.userId,result.event);
+   return resolveUndoTarget(captured,workspace,live.userId,inverse);
   };
   const apply=()=>{
-   const resolved=resolve();if(resolved.status!=='available')return false;
+   const resolved=resolve();if(resolved.status!=='available'){onTargetState(resolved);return false;}
    restoreTarget({range:resolved.range,strand:resolved.strand});
    onTargetState(null);recovery=null;return true;
   };
+  candidate.refresh=()=>{const resolved=resolve();if(resolved.status!=='available')onTargetState(resolved);};
   const resolved=resolve();
   if(resolved.status!=='available'){onTargetState(resolved);return;}
-  const capturedIntent=selectionTokens.get(request.id);
+  const capturedIntent=selectionTokens.get(requestId);
   const editorCurrent=!capturedIntent?.editorOwner||provider?.read({ownerOnly:true})?.editorOwner===capturedIntent.editorOwner;
   if(capturedIntent?.token&&editorCurrent&&isSelectionIntentCurrent(capturedIntent.token)){apply();return;}
   onTargetState({status:'available',reason:'Undo was acknowledged. Your newer selection was preserved; restore the original undo target explicitly.',restore:apply});
@@ -84,12 +86,13 @@ export function createRetainedUndoController({readCanonical,journal,sendUndo,sen
    prepareRetainedUndo({...value,id:value.workspaceId},body,value.userId);
    const result=await sendUndo(body);
    if(result?.event?.id!==body.id||!sameUndoRequest(result.event,body,value.userId))throw Error('Original conditional inverse acknowledgment is unconfirmed.');
-   if(current()){await accept(result);publishTarget(request,result);}
+   if(current()){await accept(result);publishTarget(request.payload.display.target,result.event,request.id);}
    return result;
   }
  };}
  async function reconcile(){
   const value=current();if(!value||value.canDispatch===false)return {status:'paused'};
+  recovery?.refresh();
   const hadIntent=journal.list(value).some(entry=>entry.request.type==='undo'||entry.request.type==='redo');
   const result=await journal.replay({workspaceId:value.workspaceId,userId:value.userId,shouldContinue:()=>{const live=current();return !!live&&live.canDispatch!==false;},dispatchers:{undo:dispatcher('undo'),redo:dispatcher('redo')},send:async request=>{
    if(!current())throw Error('Original workspace owner retired.');
