@@ -10,7 +10,7 @@ $definitions=@($ast.FindAll({param($node)$node -is [Management.Automation.Langua
 if($definitions.Count -gt 1){throw 'Duplicate native hash result authority.'}
 if($definitions.Count){
  Invoke-Expression $definitions[0].Extent.Text
- $wiring=[regex]::Match($source,'(?m)^  \$nativeOutput=@\(& git -C \$repo hash-object "--path=\$file" \(Join-Path \$snapshot \$file\)\)\r?\n  \$nativeExit=\$LASTEXITCODE\r?\n  \$actual=Assert-FullNativeHashResult -Lines \$nativeOutput -ExitCode \$nativeExit -Expected \$expected -Path \$file$')
+ $wiring=[regex]::Match($source,'(?m)^  \$nativeOutput=@\(& git -C \$repo hash-object "--path=\$file" \(Join-Path \$snapshot \$file\)\)\r?\n  \$nativeExit=\$LASTEXITCODE\r?\n  \$actual=Assert-FullNativeHashResult -Lines \$nativeOutput -ExitCode \$nativeExit -Expected \$expected -Path \$file\r?$')
  if(!$wiring.Success){throw 'Actual native hash command/filter or immediate exit capture changed.'}
 }
 else{
