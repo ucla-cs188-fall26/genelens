@@ -1,12 +1,17 @@
-import React from 'react';
+import React,{useId} from 'react';
 import {Search,Loader2} from 'lucide-react';
 import {searchSuggestionSource} from '../shared/search-suggestion-source.js';
+import {workspaceLocationLabel} from '../shared/workspace-location-context.js';
 
-export default function GenomeSearch({value,matches,suggestionIndex,searching,outcome,onSubmit,onKeyDown,onCompositionStart,onCompositionEnd,onBlur,onChange,onNavigate,decode}) {
+export default function GenomeSearch({value,matches,suggestionIndex,searching,outcome,onSubmit,onKeyDown,onCompositionStart,onCompositionEnd,onBlur,onChange,onNavigate,decode,location}) {
+  const locationId=useId(),locationLabel=location?workspaceLocationLabel(location):null;
   return <form className="search-form" onSubmit={onSubmit}>
     <Search size={17} />
+    <div className="search-query">
+    {locationLabel&&<span className="search-location-summary" id={locationId} data-current-location title={locationLabel}>{locationLabel}</span>}
     <input
       aria-label="Search genome"
+      aria-describedby={locationLabel?locationId:undefined}
       role="combobox" aria-expanded={matches.length>0} aria-controls="genome-suggestions" aria-autocomplete="list"
       aria-activedescendant={suggestionIndex>=0?`genome-suggestion-${suggestionIndex}`:undefined}
       onKeyDown={onKeyDown}
@@ -17,6 +22,7 @@ export default function GenomeSearch({value,matches,suggestionIndex,searching,ou
       onBlur={onBlur}
       onChange={onChange}
     />
+    </div>
     <button aria-label="Search" disabled={searching}>
       {searching ? <Loader2 size={14} className="spin" /> : <span className="keycap">↵</span>}
     </button>

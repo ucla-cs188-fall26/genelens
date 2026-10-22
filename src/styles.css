@@ -369,6 +369,9 @@ a:hover {
   width: 100%;
   font-size: 12px;
 }
+.search-query { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; }
+.search-location-summary { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10px; line-height:12px; color:#b5cbd6; }
+.search-query input { min-width:0; padding-top:0; padding-bottom:0; line-height:18px; }
 .search-form button {
   background: none;
   border: 0;

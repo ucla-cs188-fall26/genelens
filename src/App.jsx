@@ -104,6 +104,7 @@ import WorkspaceCollectionSidebar from './WorkspaceCollectionSidebar.jsx';
 import WorkspaceHeaderNotices from './WorkspaceHeaderNotices.jsx';
 import WorkspaceMenubar from './WorkspaceMenubar.jsx';
 import GenomeSearch from './GenomeSearch.jsx';
+import {workspaceLocationContext} from '../shared/workspace-location-context.js';
 import WorkspaceLayoutSwitch from './WorkspaceLayoutSwitch.jsx';
 import WorkspaceHeaderActions from './WorkspaceHeaderActions.jsx';
 import ScientificToolDrawer from './ScientificToolDrawer.jsx';
@@ -932,7 +933,7 @@ export default function App() {
           activeStrand={activeStrand} theme={shownView.theme} reducedMotion={shownView.reducedMotion} nav={nav} busy={busy}
           {...boundMenuCommands}/>
         <WorkspaceLayoutSwitch layout={layout} pendingLayout={pendingLayout} layoutError={layoutError} onRequestLayout={requestLayout}/>
-        <GenomeSearch value={search} matches={matches} suggestionIndex={suggestionIndex} searching={searching} outcome={!searchComposing&&searchOutcome?.query===search.trim()&&searchOutcome?.assembly===state.genome?searchOutcome:null} onSubmit={searchGenome} decode={decode}
+        <GenomeSearch location={workspaceLocationContext({state,view:shownView,strand:activeStrand,level:sceneLevel,replaying:historyIndex!==null,chromosomeAssembly,chromosomes})} value={search} matches={matches} suggestionIndex={suggestionIndex} searching={searching} outcome={!searchComposing&&searchOutcome?.query===search.trim()&&searchOutcome?.assembly===state.genome?searchOutcome:null} onSubmit={searchGenome} decode={decode}
           onKeyDown={event=>{
             if(searchComposition.current||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229){event.stopPropagation();return;}
             if(event.key==='Escape'){event.stopPropagation();searchEpoch.current++;setMatches([]);setSearching(false);setSearchOutcome(null);setSuggestionIndex(-1);}
