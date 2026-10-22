@@ -2,6 +2,13 @@ import test from 'node:test';import assert from 'node:assert/strict';import Reac
 import {initialState,applyAction} from '../shared/model.js';import {runAutomaticAnalysis,prepareAnalysisDraft} from '../shared/automatic-analysis.js';
 const require=createRequire(import.meta.url),url=new URL('../src/AutomaticAnalysis.jsx',import.meta.url);
 let source=await readFile(url,'utf8');
+// Load the real named JSX child through the same canonical React instance.
+// This controller harness captures child elements; the dedicated working-
+// transcript mounted suite separately executes their hooks and native rows.
+const workingSource=(await readFile(new URL('../src/WorkingTranscriptDisclosure.jsx',import.meta.url),'utf8')).replace("from 'react'",'from '+JSON.stringify(pathToFileURL(require.resolve('react')).href));
+const workingCode=(await transform(workingSource+'\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}',{loader:'jsx',format:'esm',jsxFactory:'capture'})).code;
+const workingUrl='data:text/javascript;base64,'+Buffer.from(workingCode).toString('base64');
+source=source.replace("from './WorkingTranscriptDisclosure.jsx'",'from '+JSON.stringify(workingUrl));
 const jasparSource=await readFile(new URL('../src/JasparCollection.jsx',import.meta.url),'utf8');
 const jasparHook=jasparSource.slice(jasparSource.indexOf('export function useJasparCollectionController('),jasparSource.indexOf('function JasparCollection(')).replace('export function','function');
 source=source.replace("import JasparCollection,{useJasparCollectionController} from './JasparCollection.jsx';",'const JasparCollection=()=>null;'+jasparHook);
