@@ -10,6 +10,7 @@ const entryPriority=Object.freeze(['history','tool','inspector','automatic','col
  * field stores, jobs, deliberate dock or pinned cards. No frame polling. */
 export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPresentation,onBlocked,toolKey='',openStates={}}){
  const token=useMemo(()=>({owner,layout}),[owner,layout]),lifetime=useRef(null),committed=useRef(null),intent=useRef(null),pendingWrites=useRef(new Map()),[claim,setClaim]=useState(null),positions=useRef(new WeakMap()),ownerClaims=useRef(new WeakMap());
+ const [closed,setClosed]=useState(null),closedMemory=useRef(new WeakMap()),renderClosed=closed?.token===token?closed.ids:closedMemory.current.get(owner)?.get(layout);
  const remembered=ownerClaims.current.get(owner),entryOwner=remembered?.has(layout)?remembered.get(layout):entryPriority.find(id=>openStates[id])??null;
  const renderOwner=claim?.token===token?claim.id:entryOwner;
  const registrations=useMemo(()=>new Map(ordinarySurfaceIds.map(id=>[id,{id,token,node:null,listen:null,visible:false,key:null}])),[token]);
@@ -41,17 +42,19 @@ export function useWorkspaceSurfaces({owner,layout,modal,isCurrent,runLocalPrese
  });
  // Modal suspension is not a user close. Checked/toggle semantics describe
  // the underlying ordinary owner; only the rendered projection is suspended.
- const owned=(id,open)=>layout!=='immersive'?!!open:!!open&&renderOwner===id;
+ const owned=(id,open)=>layout!=='immersive'?!!open&&!renderClosed?.has(id):!!open&&renderOwner===id;
  const visible=(id,open)=>owned(id,open)&&(layout!=='immersive'||!modal);
- const readVisible=(id,open)=>layout!=='immersive'?!!open:!!open&&(intent.current?.token===token?intent.current.id:renderOwner)===id;
- function writeClaim(id){if(layout!=='immersive')return;let layouts=ownerClaims.current.get(owner);if(!layouts){layouts=new Map();ownerClaims.current.set(owner,layouts);}layouts.set(layout,id);const next={token,id};intent.current=next;setClaim(previous=>previous?.token===token&&previous.id===id?previous:next);}
+ const readVisible=(id,open)=>layout!=='immersive'?!!open&&!closedMemory.current.get(owner)?.get(layout)?.has(id):!!open&&(intent.current?.token===token?intent.current.id:renderOwner)===id;
+ function suppress(id,value){let layouts=closedMemory.current.get(owner);if(!layouts){layouts=new Map();closedMemory.current.set(owner,layouts);}const ids=new Set(layouts.get(layout));if(value)ids.add(id);else ids.delete(id);layouts.set(layout,ids);setClosed({token,ids});}
+ function writeClaim(id){if(layout!=='immersive'){intent.current={token,id};return;}let layouts=ownerClaims.current.get(owner);if(!layouts){layouts=new Map();ownerClaims.current.set(owner,layouts);}layouts.set(layout,id);const next={token,id};intent.current=next;setClaim(previous=>previous?.token===token&&previous.id===id?previous:next);}
  function guarded(callback,{idle=true}={}){
   if(!current())return false;
   const apply=()=>{if(!current())return false;capture();callback();return true;};
   try{return idle?committed.current.runLocalPresentation(apply):apply();}
   catch(error){if(current())committed.current.onBlocked?.(error?.message||'Finish the active gesture or composition first.');return false;}
  }
- function activate(surface){return !surface?current():guarded(()=>{if(surface.kind==='ordinary'&&surface.intent!=='toggle')writeClaim(surface.id);});}
- function change(id,value,open,writer){return guarded(()=>{const raw=pendingWrites.current.has(id)?pendingWrites.current.get(id):committed.current.openStates[id]??open,before=readVisible(id,raw),next=typeof value==='function'?value(before):value;if(next)writeClaim(id);else if(intent.current?.token===token&&intent.current.id===id)writeClaim(null);pendingWrites.current.set(id,!!next);writer(!!next);},{idle:false});}
- return {visible,owned,readVisible,activate,change,refs};
+ function activate(surface){return !surface?current():guarded(()=>{if(surface.kind==='ordinary'&&surface.intent!=='toggle'){if(layout!=='immersive')suppress(surface.id,false);writeClaim(surface.id);}});}
+ function change(id,value,open,writer){return guarded(()=>{const raw=pendingWrites.current.has(id)?pendingWrites.current.get(id):committed.current.openStates[id]??open,before=readVisible(id,raw),next=typeof value==='function'?value(before):value;if(next){if(layout!=='immersive')suppress(id,false);writeClaim(id);}else if(intent.current?.token===token&&intent.current.id===id)writeClaim(null);pendingWrites.current.set(id,!!next);writer(!!next);},{idle:false});}
+ function dismiss(id){if(!current()||committed.current.modal)return false;const target=id||intent.current?.id;if(!target||!readVisible(target,committed.current.openStates[target]))return false;return guarded(()=>{if(layout==='immersive')writeClaim(null);else suppress(target,true);});}
+ return {visible,owned,readVisible,activate,change,dismiss,isCurrent:current,refs};
 }

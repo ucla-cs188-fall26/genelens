@@ -2,8 +2,9 @@ import {useEffect} from 'react';
 import {keyboardControlOwnsEvent,keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {useCommittedEvent} from './use-committed-event.js';
 
-export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection}){
+export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection,onDismissTransient}){
   const frameSelection=useCommittedEvent(onFrameSelection);
+  const dismissTransient=useCommittedEvent(onDismissTransient);
   useEffect(() => {
     const closePopups = event => {
       if (!event.target.closest(".viewport-context-menu")) setContextMenu(null);
@@ -20,6 +21,7 @@ export function useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyPr
       if(!work||authIdentity.current.phase!=='verified')return;
       if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setModal('commands');return;}
       if (event.key === "Escape") {
+        const owned=dismissTransient(event);if(owned!==undefined){if(owned)event.preventDefault();return;}
         setAutomationOpen(false);
         setContextMenu(null); setMenuOpen(false); setPropertiesOpen(false); setModal(null); setAdvancedEditing(false);
         setLensOpen(false); setInteractionMode("orbit"); setNoteEditor(null);

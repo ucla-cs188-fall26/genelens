@@ -109,6 +109,7 @@ import WorkspaceLayoutSwitch from './WorkspaceLayoutSwitch.jsx';
 import WorkspaceHeaderActions from './WorkspaceHeaderActions.jsx';
 import ScientificToolDrawer from './ScientificToolDrawer.jsx';
 import {useWorkspaceSurfaces} from './use-workspace-surfaces.js';
+import {keyboardTextOwnsEvent} from '../shared/keyboard-ownership.js';
 import {workspacePanelSurface} from '../shared/workspace-command-surfaces.js';
 import HistoricalPlaybackControls from './HistoricalPlaybackControls.jsx';
 import WorkspaceHistoryPanel from './WorkspaceHistoryPanel.jsx';
@@ -741,7 +742,20 @@ export default function App() {
   }
   const preparedAnnotationSubmitter=createPreparedAnnotationSubmitter({work,user,historyIndex,workRef,statusIdentity,loadGeneration,navigationPreviewRef,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readJournalEntries:identity=>recoveryJournal.list(identity),isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime&&authIdentity.current.phase==='verified',action});
   const submitPreparedAnnotation=(...args)=>{stopFollowing();return preparedAnnotationSubmitter(...args);};
-  useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection:()=>frameSelection()});
+  function dismissWorkspaceTransient(event){
+    if(!ordinarySurfaces.isCurrent()||event.ctrlKey||event.metaKey||event.altKey||keyboardTextOwnsEvent(event.target))return false;
+    if(contextMenu){setContextMenu(null);return true;}
+    const menus=[...document.querySelectorAll('.studio-menu[open]')],menu=menus.find(item=>item.contains(event.target))||menus.at(-1);
+    if(menu){menu.open=false;menu.querySelector?.('summary')?.focus();return true;}
+    // A note editor owns save/review and persistence failure. Its explicit Close
+    // command performs the existing save path; global Escape must not bypass it.
+    if(noteEditor)return false;
+    if(lensOpen||advancedEditing){if(busy||draftPending)return false;if(lensOpen)setLensOpen(false);else setAdvancedEditing(false);return true;}
+    if(!['orbit','select'].includes(interactionMode)){if(busy)return false;setInteractionMode('orbit');return true;}
+    const surface=event.target?.closest?.('[data-ordinary-surface]')?.getAttribute('data-ordinary-surface');
+    return ordinarySurfaces.dismiss(surface);
+  }
+  useWorkspaceKeyboard({toolOpen,historyIndex,work,user,readOnlyProject,state,range,runSnapshotInspection,modal,authIdentity,setContextMenu,setModal,setAutomationOpen,setMenuOpen,setPropertiesOpen,setAdvancedEditing,setLensOpen,setInteractionMode,setNoteEditor,activatePanel,undo,frameOpenedDNA,onFrameSelection:()=>frameSelection(),onDismissTransient:dismissWorkspaceTransient});
   const historyTarget = useMemo(()=>shownPanel==='history'?historyComparisonTarget(work,localDraft,historyIndex):{sequence:work?.state.sequence,isDraft:false},[work,localDraft,historyIndex,shownPanel]);
   const diff = useMemo(() => {
     return visibleHistoryDiff({work,sequence:historyTarget.sequence,fromRevision:diffFrom,shownPanel,historyIndex},{replay,diffChars});
@@ -983,7 +997,7 @@ export default function App() {
             onBookmarkNameChange={changeBookmarkName} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}/>}
           <ScientificToolDrawer open={scientificVisible} scrollRef={ordinarySurfaces.refs.tool} toolsWidth={presentation.panelWidths?.tools} shownPanel={shownPanel}
             destinationRequest={scientificDestinationRequest}
-            onClose={() => { retireScientificDestination(); showScientificTaskPanel('explore'); setPanel("explore"); action("view", { panel: "explore" }).catch(() => {}); }}
+            onClose={() => { if(ordinarySurfaces.dismiss('tool'))retireScientificDestination(); }}
             keyedPanelIdentity={historyIndex===null?'live-'+work.id:historyPosition(work,historyIndex).key} replaySnapshot={historyPosition(work,historyIndex)}
             mutationsAllowed={!viewerProject} readOnly={historyIndex!==null} panelWorkspace={{...work,state:historyIndex===null?work.state:state}} panelState={historyIndex===null?work.state:state}
             workspaceId={work.id} workspaceRevision={work.revision} replayRevision={historyIndex} historyToken={{eventCount:work.events.length,headEventId:work.events.at(-1)?.id??null}}
