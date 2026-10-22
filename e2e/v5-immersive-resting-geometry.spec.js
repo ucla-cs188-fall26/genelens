@@ -19,6 +19,7 @@ for(const viewport of [{width:1280,height:800},{width:390,height:844}])test(`Imm
   await route.fulfill({json:value});
  });
  await page.goto('/');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout','immersive');await expect.poll(()=>socketOpened).toBe(true);
+ await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');
  await expect(page.locator('.workspace-quiet-status')).toHaveCount(0);
  const menu=page.getByRole('button',{name:'Workspace menu',exact:true}),frame=page.getByRole('button',{name:'Frame view',exact:true}),search=page.getByRole('combobox',{name:'Search genome',exact:true});
  await expect(menu).toBeVisible();await expect(frame).toBeVisible();await expect(search).toBeVisible();
