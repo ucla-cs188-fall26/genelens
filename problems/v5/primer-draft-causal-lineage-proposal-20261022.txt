@@ -1,0 +1,80 @@
+Primer cross-field draft continuity: causal publication proposal
+2026-10-22; existing V5 field/draft/ownership requirements, not a new scope/version.
+No production edit at this checkpoint. Root review required before implementation.
+
+Actual red4178bbf6, base d469c64e:
+node --test tests/primer-form-binding-mounted.test.js
+3 PASS /2 FAIL480.4426ms, skip/cancel0. Invalid tmMax '-' then valid step7, and
+invalid gcMax '.' then valid length21, both reach the second real /primers
+preparation receipt and candidate-2/lossless advanced tokens, then lose the
+unfinished first field. External explicit imported JSON replacement positive
+passes; old binding regeneration/manual-ownership tests pass. No solver/job/
+Apply request in this controlled fixture (only actual candidate preparation).
+
+Cause: PrimerPreparationFields dispatch lifetime includes input and full source
+context/ownership. Any valid field's parent input echo retires every local draft.
+Existing binding then publishes candidate-clear and candidate-result text; source
+context ownership can change as well. Merely recognizing the first exact emitted
+text is insufficient. Ignoring input/ownership or matching field values is NOT
+approved. Callback authority must still retire on every changed exact input.
+
+Proposed narrow contract (form, binding, OptimizationPanel only; no App/store schema)
+1. Keep current dispatch lifetime strict, including actor epoch, exact input,
+   actual source context, kind, owner and readOnly. Retained callbacks never gain
+   edit authority from a presentation receipt. Do not persist a second input or
+   source store. Only the existing actual input string is science/JSON authority.
+2. Add an optional structured-edit metadata argument to the form's existing
+   onChange(text, metadata): private opaque editToken generated in that current
+   event. Parent forwards it to the same binding edit path (e.g. an explicit
+   editPrimerField method that delegates existing ownership/edit logic). Existing
+   one-argument callbacks remain compatible and get no continuity guarantee.
+3. Binding owns a private lineage: opaque context incarnation + exact actor epoch,
+   workspace/tool/scope, enabled/source/template/revision/target and local token;
+   exact accepted input text; exact expected ownership state. Context A→B→A is a
+   new incarnation. This is display provenance only, not a transferable permit.
+4. Before publishing the accepted local field text through the actual writer,
+   record an acknowledgement with that exact text/token/context. Candidate-clear
+   and candidate-ready updates may carry it ONLY if current input is EXACTLY its
+   preceding acknowledged text and the actual current source/ownership lineage
+   remains current. Publish new exact text from the SAME actual mergeLinkedDraft
+   result, not independently guessed values or a regenerated string serializer.
+   Preserve original raw tokens, duplicate unrelated keys, omissions and numbers.
+5. Every unmarked manual edit/import, relink/reset, external input replacement,
+   remote/actor/source/target/context replacement retires lineage. Pending async
+   old preparation cannot transfer it to a new context. Ownership changes are
+   accepted only as exact existing editedInputOwnership / mergeLinkedDraft output
+   of this acknowledged lineage; unrelated ownership replacement retires it.
+6. Expose a readonly binding receipt for current exact input (or a current reader
+   qualified by expected input). Parent passes it back to the form. Display-only
+   draft cache can move across newly retired dispatch lifetimes only when exact
+   token/context receipt proves that publication; retain other unfinished fields
+   and their errors. Explicit JSON/import/source changes clear those drafts as
+   before. No receipt means existing failclosed behavior, not fuzzy inheritance.
+
+Important publication implementation boundary for root review
+Production OptimizationPanel input uses actual useWorkspaceToolField, whose
+workspaceFieldStore.set(entry, updater) executes synchronously before notifying
+subscribers (shared/workspace-field-store.js120). Metadata must be published
+before that exact notification, alongside actual text/ownership result, without
+scientific/source authority ref writes during React render. The present small
+form/binding fixture uses React useState for input; do NOT silently rely on its
+updater timing or treat a render-time receipt write as acceptable. Successor
+composition should use the actual strict-actor tool-field store writer, preserving
+the same scientific assertions. If an optional receipt callback is introduced,
+scope it to this explicit actual-writer path; generic/legacy binding callers
+remain unchanged. No broad store schema or persisted scientific metadata change.
+If atomic before-notify provenance cannot be maintained without a wider change,
+stop and request root design review rather than hiding a transient draft reset.
+
+Required controls before acceptance
+- both current reds through initial exact ACK, candidate-clear and ready ACK;
+- other invalid fields/errors/raw strings remain; changed valid field is current;
+- incomplete A does not generate candidates; only intentional B prepares once;
+- external JSON/import and same-content A→B→A input/source/actor changes retire;
+- stale input callbacks cannot edit after display-cache carryover;
+- unrelated manually supplied candidate/sequence/target changes retire, not adopt;
+- same-owner harmless callback replacement preserves drafts, unchanged permissions;
+- overlapping preparation/late failed or retired receipts do not certify lineage;
+- advanced lossless tokens and original pinned dataset/omission policy unchanged.
+No native/server/browser run. Native physical draft/caret continuity, actual panel
+geometry/grouping and complete scientific primer acceptance remain OPEN.
