@@ -1,0 +1,40 @@
+2026-10-22: prospective original per-source scale native evidence
+Source commit8794486e523df5f2f46163bf3504159c1190f59b, new
+e2e/v5-evidence-scale-settings-arrival.spec.js, exactly2cases one/layout.
+Base4fba03c. Author did NOT run tests/discovery/browser/server/build. Root owns
+App bridge integration, native execution and assessment of actual retained output.
+Git commit completed EXIT0 after its automatic background packing finished;
+that process is not a browser/acceptance trial or source-performance measurement.
+
+Real workflow and exact proposed gates
+Use controlled SIMULATED saved custom signal tracks through actual App sourceData/
+useEvidenceTracks/projectEvidenceData/trackData, never a test-only scale handler.
+Two same-name sources retain distinct full declared provenance and scale targets.
+Actual original minimum and maximum fields are located by existing accessible
+names; only exact registry commands reveal Collection/source disclosures and focus.
+Native edits '-3.25'/'7.50' must survive closing source disclosure and Collection,
+then exact maximum arrival without a POST or changing saved source, DNA/selection.
+Native input identity is compared, not replaced by a second numeric control.
+
+The ONE deliberate original Lock scale click must issue exactly one track event
+for the canonical second saved source with exact original metadata and scaleLock
+[-3.25,7.5]. The HTTP response is held (no injected events/state); an exact maximum
+arrival during this pending save must not consume/focus a disabled field. Release
+the actual controlled response, then require the field enabled and focused without
+a second POST. Explicit ACK may normalize '7.50' to numeric7.5; this normalization
+is a consequence of the deliberate save, not an arrival-side draft rewrite.
+An actual supported workspace switch retires old DOM/command membership and
+leaves the other document unchanged. No invocation of stale/disconnected handlers.
+All API writes/errors/unknown requests are bounded with overflow failure; only
+declared GETs and the one exact write are admitted. No live provider acquisition.
+
+Limits and remaining original V5 obligations
+These cases remain UNRUN. They assume the approved root actual evidence-current
+bridge; passing controlled hook tests does not establish that App ownership.
+The native workspace switch covers current document/source retirement, not every
+account/history/reference ABA or delayed callback ordering. Other mandatory
+mounted and eventual native cases remain independent. This case does not exercise
+Automatic scale as a second write, shared-scale selection/group fields, retrieval
+retry/cancel, every metadata/record control, all26-family parity, human first-use,
+physical devices or strict input latency. Original thresholds are unchanged.
+No new specification version is warranted merely to relabel prospective tests.
