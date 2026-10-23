@@ -40,7 +40,7 @@ export async function mountedProviderUI(file,props,services,run){
   // a unique fragment prevents another mount reusing that captured owner.
   const module=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#provider-ui-'+(++mountSerial));
   const canvas={width:20,height:20};root=createRoot(canvas);
-  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(module.Mounted,props)));};
+  const render=async patch=>{props={...props,...patch};const child=React.createElement(module.Mounted,props);await act(async()=>root.render(services.strictMode?React.createElement(React.StrictMode,null,child):child));};
   const all=predicate=>nodes(state.tree,predicate),find=predicate=>all(predicate)[0];
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({all,find,render,state,props:()=>props,act});
  }finally{

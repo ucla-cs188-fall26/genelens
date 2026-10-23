@@ -21,3 +21,17 @@ test('held original GET is retired by scope replacement and never displays old p
   assert.doesNotMatch(text(f.state.tree),/OLD-PRIVATE/);assert.equal(button(f,'Export full original record'),undefined);
  });
 });
+test('actual StrictMode rehearsal permits fresh capture and same-ID source/session replacement retires literal export',async()=>{
+ let snapshot={jobs:[{id:'same',status:'completed',source:'SOURCE-A',input:{sequence:'AAAA'}}]};const exports=[];
+ await mountedProviderUI('ActivityOriginalInspector.jsx',{workspaceId:'w',actorId:'a',scopeOwner:{},selection:{kind:'jobs',id:'same'},exportText:(name,raw)=>exports.push(JSON.parse(raw))},{strictMode:true,useWorkspaceJobs:()=>snapshot},async f=>{
+  const exportA=button(f,'Export full original record').props.onClick;
+  await f.act(async()=>exportA());assert.equal(exports[0].source,'SOURCE-A');
+  snapshot={jobs:[{id:'same',status:'completed',source:'SOURCE-B',input:{sequence:'BBBB'}}]};
+  await f.render({scopeOwner:{}});await f.act(async()=>exportA());assert.equal(exports.length,1);
+  await f.act(async()=>button(f,'Export full original record').props.onClick());assert.equal(exports[1].source,'SOURCE-B');
+  const exportB=button(f,'Export full original record').props.onClick;
+  await f.act(async()=>{activateWorkspaceFieldActor(null);});await f.act(async()=>activateWorkspaceFieldActor('a'));
+  await f.act(async()=>exportB());assert.equal(exports.length,2);
+  await f.act(async()=>button(f,'Export full original record').props.onClick());assert.equal(exports.length,3);
+ });
+});
