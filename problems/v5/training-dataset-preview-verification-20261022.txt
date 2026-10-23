@@ -1,0 +1,50 @@
+S16 passive training dataset preview: focused evidence, 2026-10-22
+Isolated base 3c38a9f17ad7829cb3e5c24e78b977c9ece70833.
+No App, Primer, evidence, server, policy/consent or scientific schema changes.
+
+Test-first 25b60e4e: pure module absent, 0 passed / 1 failed, 81.1462 ms
+(failed module 74.5872 ms), exit1. Missing capability, not an old product crash.
+Presenter 47c80cde: 3 passed / 0 failed, 148.3511 ms.
+Mounted baseline 5d86c046: 0 passed / 2 failed, 228.4124 ms, missing leaf.
+Leaf successor 43276052: pure + actual mounted 7 passed / 0 failed, 505.1367 ms.
+Panel binding baseline dd638267: 0 passed / 1 failed, 125.2213 ms, absent leaf.
+No baseline was relabeled a scientific or latency failure.
+
+Final focused command:
+node --test tests/training-preview-panel-wiring.test.js tests/training-input-preview.test.js tests/training-dataset-preview-mounted.test.js tests/training-partial-metrics-mounted.test.js tests/training-policy-consent-copy-mounted.test.js tests/training-history.test.js tests/generation-history-mounted.test.js tests/generation-history-refresh-mounted.test.js tests/historical-pretrained-destination-mounted.test.js
+Actual 18 passed / 0 failed, 642.9216 ms, exit0; no skip/cancel/retry.
+Existing generation mounted fixtures emitted React act warnings; these were
+not suppressed or represented as a warning-free browser/device result.
+
+Pure shape checks compare against actual server validateTraining on synthetic
+JSON: steps integer, fractional maxTokens accepted, original bounds and dna
+semantics, no validation-pair cap, existing falsy validationPairs behavior.
+No defaults or normalization are applied. Parsed preview is explicitly not
+server authorization, biological source certification or training efficacy.
+
+Real mounted leaf verifies closed zero inspector builds, open exactly once,
+unchanged/status rerenders and forty page transitions no whole-config rebuild,
+1003-validation-row last page (1001-1003), bounded25-row pages per list, no eager
+row JSON, explicit original parsed-row inspection, null-row inspection, and
+honest invalid-JSON unevaluated status. Actor availability must match actual
+actorId; replacement hides old private inputs. Literal callbacks cannot revive
+across actor/owner/source/config ABA, synchronous source mutation or unmount.
+Read-only/history inspection pages remain usable and never edit config.
+
+TrainingPanel net: imports useMemo/new leaf, memoized owner, one passive leaf,
+and memoization of its existing policy JSON parse by exact config. The policy
+parse and explicitly-open preview each parse once per changed input; neither
+repeats on unchanged status/caret rerenders. No reusable prepared authority token
+or cross-render scientific-validation cache is introduced. Existing Start,
+generation, policy, consent, advanced editor and raw Export dataset handlers
+are unchanged. Actual AST export callback preserves original raw text including
+large unknown numeric spelling and duplicate unknown keys.
+
+Proof boundary: real leaf/hooks/presenter + actual AST Panel bridge and original
+legacy Panel cohorts, not a full composed TrainingPanel browser/native proof.
+No model download, training, provider request, DNA application or full suite ran.
+Source labels say supplied JSON/workspace/history, not inferred experimental
+provenance. Full original configuration stays in existing editor/export; row
+inspection is labeled parsed and truncated visibly at8192UTF16 characters.
+Native/task accessibility, all-mode numeric forms, model naming, scientific,
+provider, rights, performance and full V5 acceptance remain independently open.
