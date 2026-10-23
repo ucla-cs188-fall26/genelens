@@ -54,7 +54,13 @@ for(const layout of ['studio','immersive'])test(`${layout}: tutorial resumes exa
   await page.reload();await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);await expect(guide).toHaveCount(0);
   await openFromPalette();await guide.getByRole('button',{name:'Resume guide',exact:true}).click();
   await expect(guide.getByRole('heading',{name:'Edit and inspect',exact:true})).toBeVisible();await expect(guide).toContainText('Step 2 of 5');
-  expect(await readPreferences()).toEqual(presentation);
+  // Opening the actual palette command intentionally remembers its focused
+  // aria-label. Permit exactly that metadata change, not tutorial setup changes.
+  const expectedLayout=JSON.parse(presentation.layout);
+  expectedLayout.arrangements[layout].lastFocus={kind:'label',value:'Personalized tutorial'};
+  const resumedPreferences=await readPreferences();
+  expect(JSON.parse(resumedPreferences.layout)).toEqual(expectedLayout);
+  expect(resumedPreferences.automatic).toBe(presentation.automatic);
   expect(await page.evaluate(key=>localStorage.getItem(key),foreignKey)).toBe(foreign);
   expect(work).toEqual(original);expect(writes).toEqual([]);expect(unknown).toEqual([]);expect(errors).toEqual([]);expect(overflow).toBe(false);
  }finally{await testInfo.attach('bounded-tutorial-resume-diagnostics',{body:JSON.stringify({errors,writes,unknown,overflow}),contentType:'application/json'});}
