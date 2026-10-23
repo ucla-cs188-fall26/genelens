@@ -1,4 +1,4 @@
-import { useEffect, useRef,useMemo,useSyncExternalStore } from 'react';
+import { useEffect, useRef,useMemo,useSyncExternalStore,useLayoutEffect } from 'react';
 import { api } from './api.js';
 import { mergeLinkedDraft, editedInputOwnership, selectedPrimerTarget, codonContextBinding, contextRelinkOwnership, analysisContextFields,guidePreparationScope,guidesForPreparationTarget } from '../shared/analysis-binding.js';
 import { useWorkspaceField } from './use-workspace-field.js';
@@ -8,7 +8,7 @@ import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
 const importedStatus='Imported dataset is pinned, including omitted fields. Relink context fields explicitly to derive inputs from this workspace.';
 
-export function useAnalysisBinding({ workspaceId, kind, state, selection, input, setInput, transcript, enabled = true, scope='optimization' }) {
+export function useAnalysisBinding({ workspaceId, kind, state, selection, input, setInput, transcript, enabled = true, scope='optimization',primerPresentation }) {
   const actorEpoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
   const [ownership, setOwnership] = useWorkspaceField(workspaceId, scope, 'ownership:' + kind, {});
   const [status, setStatus] = useWorkspaceField(workspaceId, scope, 'bindingStatus:'+kind, 'defaulted');
@@ -22,18 +22,39 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   const codonParameterKey=JSON.stringify([parameters.sequence,parameters.protein,parameters.geneticCode,parameters.translationTable,ownership.sequence,ownership.protein,ownership.geneticCode,ownership.translationTable]);
   const codonSourceKey=useMemo(()=>kind==='codon'?JSON.stringify([transcript?.origin,transcript?.transcript,transcript?.referenceSegments,transcript?.residues]):null,[kind,transcript?.origin,transcript?.transcript,transcript?.referenceSegments,transcript?.residues]);
   const primer = ['primer','multiplex-pcr'].includes(kind);
+  // Opt-in ONLY for the actual synchronous tool-store writer. No provenance
+  // side effects are added to legacy/generic React functional updaters.
+  const presentationEnabled=primer&&primerPresentation?.writer===setInput&&primerPresentation?.owner!=null;
+  const {ownership:_presentationOwnership,...presentationSource}=primerPresentation?.sourceContext||{};
+  const presentationSourceKey=JSON.stringify(presentationSource);
+  const presentationContext=useMemo(()=>({}),[actorEpoch,workspaceId,scope,kind,enabled,presentationEnabled,primerPresentation?.writer,primerPresentation?.owner,presentationSourceKey]);
+  const presentationCommitted=useRef(null),presentationLineage=useRef(null),presentationEpoch=useRef({});
+  const displayContext=useMemo(()=>({}),[presentationContext,presentationEpoch.current]);
+  useLayoutEffect(()=>{presentationCommitted.current=presentationContext;return()=>{if(presentationCommitted.current===presentationContext)presentationCommitted.current=null;};},[presentationContext]);
+  const presentationCurrent=()=>presentationEnabled&&enabled&&presentationCommitted.current===presentationContext&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
+  const ownershipKey=value=>JSON.stringify(value);
+  function invalidatePrimerPresentation(){presentationLineage.current=null;presentationEpoch.current={};}
+  function readPrimerPresentationReceipt(text){
+    const value=presentationLineage.current;
+    return presentationCurrent()&&value?.context===presentationContext&&value.rows.some(row=>row.text===text&&row.ownership===ownershipKey(ownership))?{token:value.token,context:displayContext,owner:primerPresentation.owner,input:text}:null;
+  }
   const guide = ['crispr','minimal-guides','multiplex-crispr','population-crispr'].includes(kind);
-  function edit(text, imported = false) {
+  function edit(text, imported = false,metadata) {
+    let presentationPrepared=false;
     try {
       if(kind==='population-crispr'){let previous;try{previous=JSON.parse(input);}catch{}setPopulationReview(editedPopulationReview(previous,JSON.parse(text),populationReview,{imported,context:imported?null:populationContext}));}
       const owned = editedInputOwnership(input,text,ownerRef.current,imported);
+      if(!imported&&presentationCurrent()&&metadata?.primerEditToken&&typeof metadata.primerEditToken==='object'){
+        presentationLineage.current={context:presentationContext,token:metadata.primerEditToken,rows:[{text:input,ownership:ownershipKey(ownerRef.current)},{text:input,ownership:ownershipKey(owned)},{text,ownership:ownershipKey(owned)}]};presentationPrepared=true;
+      }
       ownerRef.current = owned; setOwnership(owned);
       if(imported)setStatus(importedStatus);
     } catch { /* Keep incomplete JSON verbatim; no automatic replacement. */ }
+    if(!presentationPrepared)invalidatePrimerPresentation();
     setInput(text);
   }
-  function link() { const next=contextRelinkOwnership(ownerRef.current,analysisContextFields(kind),{unpinDataset:true});ownerRef.current=next;setOwnership(next);if(kind==='population-crispr')setInput(current=>{try{const data=JSON.parse(current);if(isSyntheticPopulation(data)){delete data.provenance;return JSON.stringify(data,null,2);}}catch{}return current;});setRelink(n=>n+1); }
-  function linkFields(fields) { const next=contextRelinkOwnership(ownerRef.current,fields);ownerRef.current=next;setOwnership(next);setRelink(n=>n+1); }
+  function link() { invalidatePrimerPresentation();const next=contextRelinkOwnership(ownerRef.current,analysisContextFields(kind),{unpinDataset:true});ownerRef.current=next;setOwnership(next);if(kind==='population-crispr')setInput(current=>{try{const data=JSON.parse(current);if(isSyntheticPopulation(data)){delete data.provenance;return JSON.stringify(data,null,2);}}catch{}return current;});setRelink(n=>n+1); }
+  function linkFields(fields) { invalidatePrimerPresentation();const next=contextRelinkOwnership(ownerRef.current,fields);ownerRef.current=next;setOwnership(next);setRelink(n=>n+1); }
   useEffect(() => {
     if (!enabled||!workspaceFieldStore.actorAvailable()) return;
     let cancelled = false;
@@ -45,6 +66,12 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
         if(!owns())return current;
         if(ownerRef.current.$dataset==='user-supplied')return current;
         let merged; try { merged = mergeLinkedDraft(current,derived,ownerRef.current,{preservePrimerRaw:primer}); } catch { return current; }
+        if(presentationEnabled){
+          const value=presentationLineage.current,rows=value?.rows.filter(row=>row.text===current)||[];
+          if(presentationCurrent()&&value?.context===presentationContext&&rows.some(row=>row.ownership===ownershipKey(ownerRef.current))){
+            presentationLineage.current={...value,rows:[...rows,...rows.map(row=>({text:merged.text,ownership:row.ownership})),{text:merged.text,ownership:ownershipKey(merged.ownership)}]};
+          }else invalidatePrimerPresentation();
+        }
         ownerRef.current = merged.ownership;
         // Avoid notifying a second external store during render/update calculation.
         queueMicrotask(() => { if (owns()) setOwnership(merged.ownership); });
@@ -88,5 +115,5 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
     return () => { cancelled = true; };
   }, [actorEpoch,workspaceId, kind, state?.sequence, state?.start, state?.chrom,state?.genome,state?.source,declaredSourceVersion(state||{}),state?.sequenceRevision?.id, primer||guide ? selection?.start : null, primer||guide ? selection?.end : null, guide?selection!=null:null, primer ? parameterKey : null, kind==='codon'?transcript?.cds:null,kind==='codon'?transcript?.protein:null,kind==='codon'?(transcript?.transcript?.geneticCode??transcript?.geneticCode):null,kind==='codon'?transcript?.status:null,kind==='codon'?codonParameterKey:null,codonSourceKey,relink, enabled]);
   function reviewPopulation(){setPopulationReview(populationCompatibilityReview(parameters,populationContext));}
-  return { ownership, status, edit, link, linkFields, reviewPopulation, populationReadiness:kind==='population-crispr'?populationCompatibilityReadiness(parameters,populationReview,populationContext):null, preparing: status.startsWith('Preparing') };
+  return { ownership, status, edit, link, linkFields,readPrimerPresentationReceipt,invalidatePrimerPresentation,primerPresentationContext:displayContext, reviewPopulation, populationReadiness:kind==='population-crispr'?populationCompatibilityReadiness(parameters,populationReview,populationContext):null, preparing: status.startsWith('Preparing') };
 }
