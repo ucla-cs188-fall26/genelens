@@ -1,0 +1,109 @@
+2026-10-22 -- D actual reference store integration PLAN ONLY, no product approval
+
+Inputs: C eaffb454 scoped reader, A0ac8 policy (unselected), actual root store/hook
+review. Parent/cache/UI already integrated by root; App activation still absent.
+This plan targets actual P1 foreground priority, not client-only alias promotion.
+
+1. Preserve original storage/science and add real consumer demand identity.
+createReferenceSequenceStore retains exact source/version/chrom/interval cache
+keys, 8Mi cache, 8Mi snapshots, 64 fragments, 16 pending tasks, 64 consumers and
+100000 bases/task. Existing reserved snapshot formula remains EXACT:
+4*span + 16384*(64+maxPending). Do not replace it with a smaller invented formula.
+Store consumerId, opaque generation and finite purpose on each actual consumer,
+with independent captured release/AbortSignal. Same-ID different consumers are
+independent leases, not an inferred global latest owner. No actor/work owner
+inference, private singleton, data telemetry or implicit source substitution.
+
+2. Combined scope and envelope before construction, not after stringify.
+Optional resources supplies exact governed child ledger + native/store policy.
+No resources retains original behavior. Before any budgeted cache/retained
+snapshot publication, acquire the reader0 virtual store-envelope ticket, transfer
+its private pin and finish only unspent virtual work. Its 32Mi/8192 proposed fixed
+logical allowance must be proved against original cache/snapshot accounting and
+bounded two-native-body/admit scratch, not merely asserted as an engine heap cap.
+Pending envelope yields unloaded/partial with resourceState waiting/refused; no
+provider error, fabricated N, empty assay or ready authority. Query intent remains.
+Actor/store retirement clears original cache/consumer ownership then releases
+envelope; abandoned React borrowed references are NOT claimed garbage-collected.
+
+3. Raw transport handoff is independent from cache/snapshot envelope.
+Add scoped fetchReferenceRegion wrapper ONLY to actual store standard tracks=false
+request callback; generic api(), durable/legacy/optional tracks=true unchanged.
+Use actual signal and finite purpose URL, canonical expected source/locus snapshot.
+Its C onValidatedResult transfers a captured native-ticket raw-body pin BEFORE
+EOF/cancel cleanup. C cleanup receipt alone calls captured finish; Promise
+settlement, task removal, abort request and source retirement cannot refund it.
+After actual admit verifies source/bounds/IUPAC/provider version, creates original
+hash/provenance and admits immutable chunk/snapshot, release the raw handoff pin
+only once the store envelope owns the resulting data. Errors/obsolete publication
+release raw pins in finally; native internal holds remain until confirmed cleanup.
+Neither a valid HTTP body nor a generic ownership brand proves canonical source.
+
+4. Why changing task.purpose is insufficient after HTTP dispatch.
+server/genome-reference-routes captures finite purpose to kind at ingress; actual
+region calls ucsc using only genome/chrom/start/end. ucsc key hashes that upstream
+URL, NOT purpose/principal. Distinct current same-source GET demands therefore
+share one active broker resource; canonical session determines principal. Existing
+broker liveKind derives from actual live subscriber set and route disconnect
+aborts ONLY its captured subscriber. Its pacing/backoff/RR/aging stay exact.
+If the first result already entered memory, another GET returns cached verified
+payload rather than requiring a second upstream start; no fake priority claim.
+
+5. Preferred explicit accounted foreground GET, no mutation endpoint.
+Keep one logical canonical source/locus task/adoption latch. For each REAL finite
+server demand class needed by current consumers, maintain an independently owned
+delivery lease (native ticket/body/signal/cleanup), not a mutable class on one
+already-sent request. At minimum foreground visible and nonforeground delivery:
+joining visible to already-dispatched background issues ONE additional foreground
+GET with its own charged reader/decoder/raw pin. Same foreground consumers share
+that delivery. Releasing last visible aborts only foreground delivery; remaining
+background GET/demand survives. The server thus demotes queued work from its REAL
+live subscriber set, not a local label. Already-started provider work is never
+claimed preempted/reversed; its ongoing shared transport remains if still needed.
+If background delivery is still client queued, it stays an explicit queued intent,
+not a claimed live server background lease. No token/nonce update endpoint needed.
+
+Before ANY HTTP starts, same-class consumers coalesce and captured highest live
+purpose selects URL at dispatch. After dispatch, preserve actual server classes:
+visible-sequence=foreground, motif-halo/transcript-flank=background, prefetch=
+prefetch. An in-flight prefetch cannot be relabelled background when analysis
+joins. A third finite class lease may be needed, still individually admitted under
+explicit parent/P capacities (not an uncharged hidden body). Proposed P reader2
+permits one nonforeground plus one reserved P1; a second background class can stay
+queued and benefit from the same canonical result. If full P4>P5 simultaneous
+server promotion is required beyond that, root must review an explicit P-reader3
+policy revision or trusted protocol; do NOT silently enlarge policy or declare
+that distinct boundary implemented. P1 foreground must always reach reserved
+admission and next eligible server start ahead of queued background, under backoff.
+
+6. One canonical adoption and current source fences.
+Every delivery verifies identical requested source/assembly/hub/version/chrom/
+interval and actor/session/current task generation. First current valid result
+passes actual admit and wins one adoption latch; other pending deliveries are
+then unneeded, cancelled/released independently and remain charged until cleanup.
+No second chunk/cache insertion or duplicate geometry publication. If two current
+validated bodies have both been observed and disagree on actual sequence/provider
+version, mark source coherence failed through existing conflict policy, never
+overwrite first silently or compare differing per-route fetchedAt as biology.
+If a duplicate was aborted before observation, do not invent a comparison.
+Each live subscriber receives the same owned canonical current snapshot under
+existing coverage brand; no cross-session body/result authority or stale adopts.
+
+7. Regression order BEFORE D product and actual activation.
+a Actual store existing-source tests: optional resources ignored currently starts
+2nd native during held old cleanup; prefetch starts despite reserved capacity.
+Freeze/execute those original-source reds, distinguish absent capability callbacks.
+b Governed store envelope preconstruction/failed admission, cache eviction, original
+snapshot formula/bounds, native raw handoff and actual chunk/hash/provenance,
+waiting/refused vs provider fail, held cleanup after actor/source ABA.
+c Actual store and route+broker composition: two real GET demands, one canonical
+provider execution; visible join selects next eligible start under backoff; visible
+release removes only foreground route/broker demand; background release leaves
+foreground alive; both bodies/native tickets/cleanup charged across retirement.
+d Source/hash/version conflict and duplicate winner controls, stale body/ACKs,
+purpose promotion/demotion at queued AND dispatched boundaries, cold/warm/contained
+lookup and trueN/short/wronglocus cases. No injected ready result or duplicate-row
+collapse to obtain success. Keep upstream timeout/retry/pacing and ordinary JSON.
+e Root App governor/child lifetime bridge and actual native both layouts after
+review, then original full-suite/build/performance requirements. Independent P2
+selected-source authority and other LOAD requirements are not closed by this plan.
