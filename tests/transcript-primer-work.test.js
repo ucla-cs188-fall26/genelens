@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as current from '../shared/transcript-primers.js';
 import * as original from './helpers/transcript-primers-original.js';
 import {reviseSequence} from '../shared/coordinate-model.js';
-const fixture=(strand='+')=>({state:{sequence:'ACGT'.repeat(40),reference:'ACGT'.repeat(40),genome:'custom',chrom:'x',start:100},transcript:{id:'tx',genome:'custom',chrom:'x',strand,cdsStart:107,cdsEnd:246,cdsSegments:[{start:107,end:150,phase:0},{start:190,end:246,phase:2}],exons:[{start:100,end:160},{start:190,end:260}]},target:{start:145,end:195}});
+const fixture=(strand='+')=>({state:{sequence:'ACGT'.repeat(40),reference:'ACGT'.repeat(40),genome:'custom',chrom:'x',start:100},transcript:{id:'tx',genome:'custom',chrom:'x',strand,cdsStart:107,cdsEnd:246,cdsSegments:[{start:107,end:150,phase:0},{start:190,end:246,phase:2}],exons:[{start:100,end:160},{start:190,end:260}]},target:{start:45,end:95}});
 function drain(work){const receipts=[];for(let i=0;i<100000;i++){const step=work.next();if(step.done)return {result:step.value,receipts};receipts.push(step.value);}assert.fail('Finite work fixture bound exceeded');}
 const check=(api,...args)=>assert.deepEqual(drain(current[api+'Work'](...args,{workQuantum:7})).result,original[api](...args));
 test('literal current original helper positive is independent and covers both-strand junction primer output before new APIs',()=>{
