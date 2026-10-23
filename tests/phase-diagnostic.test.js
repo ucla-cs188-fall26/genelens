@@ -58,7 +58,7 @@ test('actual worker handler preserves disabled response and first-post clone-err
   for(const enabled of [false,true]){
     const output=[],result={exact:'scientific-output'};let calls=0;
     const self={performance:{timeOrigin:100,now:()=>{if(!enabled)throw Error('disabled clock read');return ++calls;}},postMessage:response=>output.push(response)};
-    vm.runInNewContext(source,{self,runAutomaticAnalysis:()=>result,beginWorkerPhase,endWorkerPhase,Map});
+    vm.runInNewContext(source,{self,runAutomaticAnalysisWork:function*(){return result;},beginWorkerPhase,endWorkerPhase,Map});
     self.onmessage({data:{id:2,key:'key',input:{},...(enabled?{phaseDiagnostic:{enabled:true,operationId:'Studio-key-1'}}:{})}});
     assert.equal(output[0].result,result);assert.equal(output[0].key,'key');assert.equal(Boolean(output[0].phaseDiagnostic),enabled);if(!enabled)assert.equal(calls,0);
     let posts=0;self.postMessage=response=>{if(++posts===1)throw new Error('DataCloneError');output.push(response);};
