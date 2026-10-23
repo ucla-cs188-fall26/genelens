@@ -1,0 +1,86 @@
+Owned tutorial opener lifetime checkpoint, 2026-10-22
+Original M06 / V5.8 handoff followthrough. No new specification version needed.
+
+Tree D:/BioLens-Verification-Archive/worktrees/v5-owned-tutorial-window-20261022
+Baseb74b102d. Root owns App, invitation and interaction-barrier integration.
+
+Actual old App source counterexample frozen b751712a:
+tests/tutorial-opener-app-baseline.test.js AST extracts the real openTutorial
+function declaration unchanged. Its existing RAF/global selector focuses a later
+reopened guide and a replacement account's guide. These are controlled source-
+function counterexamples, NOT observed native incidence or scientific mutation.
+Combined first command:
+node --test tests/tutorial-opener-app-baseline.test.js
+ tests/owned-tutorial-window-mounted.test.js
+1 PASS /9 FAIL287.5465ms. Of those, actual App tests1 PASS /2 valid FAIL; the
+other7 fail only because the proposed hook module does not exist (setup only,
+no mounted behavior assertions reached). Never relabel those as product reds.
+
+Production2002413f changes only:
+ src/use-owned-tutorial-window.js (new)
+ src/TutorialWindow.jsx (optional refs on actual aside and existing header button)
+Same AdaptiveTutorial, user key, layout/setup callbacks, minimized mounting,
+modal inert/aria-hidden policy and header buttons remain. No duplicate guide,
+progress store, new default, scientific request, setup/apply action or global DOM
+query. Actual guide fields/refs attach in composed fixture before focus oracle.
+
+API for root
+useOwnedTutorialWindow({owner,isCurrent,modalOpen=false}) returns:
+ visible, collapsed, open(), close(optionalExactToken), toggle(), focusRef,
+ surfaceRef. owner must be the actual opaque actor/session incarnation; isCurrent
+must synchronously recheck that owner's current admission. A private memoized
+incarnation also retires A→B→A even if the original external object is reused.
+Root renders existing TutorialWindow only when visible and still under its
+verified user/work gates; pass the same refs, collapsed/toggle/close and current
+modal overlap. Root's existing command and invitation onStart call open; remove
+the old RAF/global selector rather than retaining both focus owners.
+
+open creates a private explicit token and returns it. Normal native onClose
+captures the rendered token (a button event is not an explicit token). An
+imperative same-batch open/cancel can call close(token). TESTONLY776f864d adapted
+that one pre-commit case to the declared optional-token API. Old rendered close/
+toggle cannot act on a reopened same-owner token. Closing and new ownership
+retire focus intent; there is no queued animation callback to borrow later DOM.
+
+Parent layout commit first publishes current ownership and then focuses the
+literal current connected button contained by the actual guide surface once,
+preventScroll:true, after real child refs attach. Renders, collapse, profile
+changes and effect rehearsal are not new explicit focus requests. Modal overlap
+consumes pending focus rather than surprising the user after that modal closes.
+Guard revocation before commit also consumes pending focus. No invitation
+autofocus; only a deliberate opener is the intent. Existing modal focus owner
+already declines return when a real child destination owns visible outside focus.
+Native palette/guide timing still requires actual root integration evidence.
+
+Controlled successor evidence
+Initial new7 + existing guide4:11 PASS /0 FAIL417.6562ms.
+Expanded TESTONLYa0a53adb:8 PASS /1 FAIL461.3543ms (9 new tests). A guard revoked
+between explicit open and commit could later restore and focus stale intent.
+Scoped successor328e587e consumes it. Final command:
+node --test tests/owned-tutorial-window-mounted.test.js
+ tests/workspace-guide-modebar-boundaries.test.js tests/adaptive-tutorial.test.js
+26 PASS /0 FAIL436.8384ms, skip/cancel0. Output bounded Select-Object -Last10.
+
+Harness executes actual hook, TutorialWindow, AdaptiveTutorial and real profile
+helpers in React with controlled native host/ref/focus and storage. It checks
+actual child heading, original button containment/identity, same-owner reopen,
+owner ABA, explicit same-batch close, modal/guard retirement, preserved minimized
+subtree, unmount and StrictMode. It does not establish native browser/AT focus,
+physical keyboard/touch, camera, geometry, first-visit usability or latency.
+
+IMPORTANT integration gate
+The actual-App baseline file intentionally remains1 PASS /2 FAIL at this frozen
+tree: App has not been edited. It is historical red evidence, NOT a green full-
+suite test. Root must adapt it to actual new App hook/handler composition when
+wiring, retaining close/account-ABA/current-positive behavior; do not merely
+delete the counterexamples or keep a fake unused old opener for extraction.
+Existing workspace-guide-modebar-boundaries also asserts the old App RAF source
+literal, so that source adapter needs separate reviewed integration correction.
+
+Remaining original V5 gates
+Guide close invoker-return is not implemented by this opener-only hook; do not
+claim complete IMM06/MENU03. Root must integrate literal current invoker/ordinary
+focus policy separately. Native actual invitation→guide, Menu/command→guide,
+current modal return, close/account replacement and later Help/Resume remain
+OPEN. No App, source-pin, server, browser, invitation or barrier edits here.
+All26 family and full original V5 acceptance remain unchanged and incomplete.
