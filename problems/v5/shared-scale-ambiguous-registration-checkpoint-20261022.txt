@@ -1,0 +1,25 @@
+Shared-scale ambiguous presentation registration — 2026-10-22
+
+Narrow successor to reviewed 627b5ddb (root merged through 52a6df33).
+TESTONLY 3582eb58 actual controlled baseline: 0 PASS / 2 FAIL, 271.2617 ms,
+Node EXIT1, skip/cancel 0. Discovery had two distinct source-qualified disabled
+rows and null currentTargets before rowsForGroup incorrectly returned six rows.
+Actual EvidenceStatus mounted both original unchecked/enabled checkbox controls,
+no callback/source changes, before rejecting two settings registrations vs zero.
+
+Production: evidenceSharedScaleRowsForGroup returns [] when bound group has any
+unavailableReason. Discovery remains unchanged: distinct qualified disabled rows,
+no mutation dispatch. Original ambiguous checkboxes/handlers are not reinvented.
+The existing duplicate React child-key warning remains in this malformed-ID
+fixture; this patch does not claim to fix the preexisting source-ID data problem.
+No App, source-pin, scientific producer, native or server changes.
+
+Actual successor command:
+node --test tests/shared-scale-ambiguous-registration-mounted.test.js tests/shared-scale-settings-mounted.test.js tests/shared-scale-settings-authority.test.js tests/shared-scale-settings-arrival-mounted.test.js tests/evidence-scale-exact-label-search.test.js tests/evidence-scale-authority-epoch-mounted.test.js tests/workspace-evidence-scale-settings-mounted.test.js tests/evidence-scale-receipt-epoch.test.js tests/evidence-scale-settings-mounted.test.js tests/evidence-scale-settings-authority.test.js tests/evidence-scale-settings-arrival-mounted.test.js tests/evidence-scale-source-draft-ownership.test.js tests/evidence-scale-app-owner-mounted.test.js tests/evidence-scale-permissions.test.js tests/shared-signal-scale.test.js tests/workspace-sidebar-header-boundaries.test.js tests/workspace-command-registry.test.js tests/workspace-commands-mounted.test.js tests/command-palette-foundation-mounted.test.js
+19 files, 88 PASS / 0 FAIL, 1054.5902 ms, Node EXIT0, skip/cancel 0.
+
+Scope remains controlled actual hooks/component/ref registration, not native DOM
+or browser geometry, physical device or human acceptance. Existing V5 MENU13 /
+IMM09 uncertainty and authority requirements sufficient; no new version needed.
+All remaining 26-family controls, including retrieval/status recovery controls,
+still require individual inventory, exact route, permission and evidence closure.

@@ -62,7 +62,7 @@ export function prepareEvidenceSharedScaleSettings(claim){
  const result=Object.freeze(rows);sharedBindings.set(claim,result);return result;
 }
 export function evidenceSharedScaleRowsForGroup(claim,group){
- try{if(!claim)return [];const key=sharedGroups(group.tracks).find(row=>row.units===group.units)?.key;return prepareEvidenceSharedScaleSettings(claim).filter(row=>row.group.key===key);}catch{return [];}
+ try{if(!claim)return [];const key=sharedGroups(group.tracks).find(row=>row.units===group.units)?.key,rows=prepareEvidenceSharedScaleSettings(claim).filter(row=>row.group.key===key);return rows.some(row=>row.group.unavailableReason)?[]:rows;}catch{return [];}
 }
 export function evidenceSharedScalePresentationKey(claim,group){return evidenceSharedScaleRowsForGroup(claim,group)[0]?.presentationKey??null;}
 function currentSharedRows(claim){
