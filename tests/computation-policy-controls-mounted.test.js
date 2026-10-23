@@ -41,7 +41,7 @@ async function fixture(run){
  const root=createRoot({width:20,height:20});let closed=false;
  const render=patch=>act(async()=>{props={...props,...patch};root.render(React.createElement(Component,props));});
  const field=name=>{
-  const label=[...nodes].find(node=>node.tag==='label'&&text(node.props.children).startsWith(name));assert.ok(label,`field ${name}`);
+  const label=[...nodes].find(node=>node.tag==='label'&&text(node.props.children).trimStart().startsWith(name));assert.ok(label,`field ${name}`);
   const child=React.Children.toArray(label.props.children).find(element=>React.isValidElement(element)&&['input','select'].includes(element.props.tag));assert.ok(child);return child.props;
  };
  const button=name=>{const node=[...nodes].find(node=>node.tag==='button'&&text(node.props.children)===name);assert.ok(node,`button ${name}`);return node.props;};
@@ -103,8 +103,8 @@ test('verified actor retirement and equal-ID reactivation do not adopt held priv
  await act(async()=>{pending=f.button('Refresh policy status').onClick();});
  await act(async()=>activateWorkspaceFieldActor(null));
  assert.equal(f.button('Authorize this bounded input').disabled,true,'unverified actor availability is separate from an epoch');
- await act(async()=>activateWorkspaceFieldActor('policy-actor-A'));
  f.respond(()=>Promise.resolve({policies:[]}));
+ await act(async()=>activateWorkspaceFieldActor('policy-actor-A'));
  held.resolve({policies:[{id:'retired-secret',name:'RETIRED PRIVATE POLICY',action:'optimization',provider:'local-optimizer',enabled:true,inputHash:'a'.repeat(64),expiresAt:Date.now()+10000,maxRuns:1}]});
  await act(async()=>pending);assert.doesNotMatch(f.text(),/RETIRED PRIVATE POLICY/);
 }));
