@@ -113,3 +113,46 @@ test('unmounted literal policy creation callback cannot dispatch a new mutation'
  await f.change('Policy name','Unmounted');const stale=f.button('Authorize this bounded input').onClick;
  await f.close();await stale();assert.equal(f.requests.filter(call=>call.body).length,0);
 }));
+
+test('synchronous mutable input replacement cannot reuse its previously prepared digest before another render',async()=>fixture(async f=>{
+ const input={sequence:'ACGT'};await f.render({input});await f.change('Policy name','Mutable caller');
+ const stale=f.button('Authorize this bounded input').onClick;
+ input.sequence='TGCA';await act(async()=>stale());
+ assert.equal(f.requests.filter(call=>call.body).length,0);
+}));
+
+test('revoked then restored consent or permission never revives a literal pre-retirement callback',async()=>fixture(async f=>{
+ await f.change('Policy name','Retired capability');const stale=f.button('Authorize this bounded input').onClick;
+ await f.render({consentGranted:false});await act(async()=>stale());
+ await f.render({consentGranted:true});await act(async()=>stale());
+ assert.equal(f.requests.filter(call=>call.body).length,0);
+ const beforeReadonly=f.button('Authorize this bounded input').onClick;
+ await f.render({readOnly:true});await f.render({readOnly:false});await act(async()=>beforeReadonly());
+ assert.equal(f.requests.filter(call=>call.body).length,0);
+}));
+
+test('reentrant create activation shares the current busy boundary without starting a second policy',async()=>fixture(async f=>{
+ const held=deferred();f.respond(call=>call.body?held.promise:Promise.resolve({policies:[]}));
+ await f.change('Policy name','One deliberate request');const callback=f.button('Authorize this bounded input').onClick;let first,second;
+ await act(async()=>{first=callback();second=callback();});
+ assert.equal(f.requests.filter(call=>call.body).length,1);
+ held.resolve({id:'one-policy'});await act(async()=>Promise.all([first,second]));
+ assert.equal(f.authorizations.filter(value=>value.policyId==='one-policy').length,1);
+}));
+
+test('workspace inventory is stable across prepared-input changes without becoming authorization for the new input',async()=>fixture(async f=>{
+ const held=deferred();f.respond(()=>held.promise);let pending;
+ await act(async()=>{pending=f.button('Refresh policy status').onClick();});
+ const reads=f.requests.length;
+ await f.render({input:{sequence:'TGCA'}});
+ await f.render({consentGranted:false});await f.render({consentGranted:true});
+ await f.render({mutationsAllowed:false});await f.render({mutationsAllowed:true});
+ assert.equal(f.requests.length,reads,'input, consent and mutation permission changes do not refetch workspace metadata');
+ held.resolve({policies:[{id:'original-input-policy',name:'CURRENT WORKSPACE INVENTORY',action:'optimization',provider:'local-optimizer',enabled:true,inputHash:'a'.repeat(64),expiresAt:Date.now()+10000,maxRuns:1}]});
+ await act(async()=>pending);
+ assert.match(f.text(),/CURRENT WORKSPACE INVENTORY/,'same authorized workspace inventory may complete across an input change');
+ const select=[...nodes].find(node=>node.tag==='select');
+ assert.doesNotMatch(text(select.props.children),/CURRENT WORKSPACE INVENTORY/,'old input policy cannot authorize the new digest');
+ assert.equal(f.authorizations.some(value=>value.trigger==='policy'),false);
+ assert.equal(f.requests.filter(call=>call.body).length,0);
+}));
