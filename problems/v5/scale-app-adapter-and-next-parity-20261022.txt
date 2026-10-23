@@ -1,0 +1,56 @@
+V5 UI intuition checkpoint — 2026-10-22
+
+Scope and source
+Actual App integration: root 140c5803, replayed here as 9ef9911c.
+No App, source-pin, scientific producer, native-test or server changes authored
+in this checkpoint. New test extracts actual App declaration/function AST nodes
+and executes them with actual React and actual workspace scale catalog hooks.
+The controlled R3F host is not native focus/DOM/provider evidence.
+
+Test boundary
+evidence-scale-app-owner-mounted.test.js checks actual fetched trackData catalog
+membership distinct from saved state.tracks, current committed admission, actual
+openSettingsDestination request/collection opening, source A->B->A rejection
+before render, reference/history/auth/unmount retirement. It also checks actual
+handler/context/Sidebar source wiring; those source checks do not prove complete
+rendered App composition or native command execution. No external actions run.
+Author controlled run: node --test tests/evidence-scale-app-owner-mounted.test.js
+2 PASS, 0 FAIL, skip/cancel 0, Node EXIT0, 297.1279 ms. No browser executed.
+
+Next highest-value missing exact-control cohort
+EvidenceStatus.jsx SharedScaleControl still owns real source selection checkboxes,
+Shared minimum, Shared maximum, Lock selected tracks together, and Reset selected
+tracks to automatic. These original controls have no exact SettingsControl routes;
+the parent layers inventory merely names shared scales. Individual source scale
+arrival is not shared-group completion. shared/shared-signal-scale.js requires
+explicit equal declared units and >=2 distinct IDs; shared units do not establish
+assay comparability. Keep those scientific validators and original callbacks.
+
+Disjoint proposed implementation (NOT authorized production in this checkpoint)
+1. Regression-first actual SharedScaleControl mounting: two groups, equal labels,
+   distinct source identities; preserve selected sources and raw numeric drafts;
+   exact arrival to source checkbox/min/max/Lock/Automatic without activation.
+2. Extend the existing evidence-scale helper/catalog with owner-bound group/control
+   handles based on exact current evidence membership and declared units. Do not
+   reuse saved-overlay authority or create a second selected-source/scale store.
+3. Wrap SAME controls and disclose SAME existing group container. Arrival only
+   reveals/focuses; disabled pending controls defer consumption. Existing onApply
+   and source snapshots remain mutation authority. Read-only reasons stay explicit.
+4. Tests: membership/units/source ABA, stale selected sources, unrelated source
+   drafts, owner/reference/history retirement, group removal, failed-save retry,
+   pending same-source ACK reordering, and original one explicit action behavior.
+5. Root-owned App bridge should remain unchanged if the existing same catalog can
+   represent these controls. Otherwise propose the smallest additive contract for
+   review before editing App. Native both-layout proof follows source review.
+
+Full-scope status, not a new or reduced specification
+Original V5 IMM01–12, MENU01–17 and all 26 audit families remain authoritative.
+The source-template inventory is diagnostic, not runtime per-control parity.
+Visibility/profile/individual scales are bounded cohorts, not all layers controls:
+shared-scale selection, retrieval Stop/Resume/Retry, and metadata/disclosure routes
+remain open unless separately proven. Existing scientific eligibility, unit checks,
+source provenance, read-only policies and all original thresholds are unchanged.
+Native scale ACK-focus proof remains frozen and pending root execution; this
+checkpoint does not replace it. Native device/IME/AT, full current route census,
+performance and moderated-human gates remain separately open. No new version is
+needed: this cohort implements existing MENU13/IMM09 rather than inventing scope.
