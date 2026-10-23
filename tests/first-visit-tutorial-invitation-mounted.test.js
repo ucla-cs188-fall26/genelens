@@ -53,3 +53,6 @@ test('session-only Not now is single-use even for retained callbacks when storag
  let writes=0,opens=0;const storage={getItem(){return null;},setItem(){writes++;throw Error('SIMULATED blocked');}};
  await mount(async f=>{const dismiss=button(f,'Not now').props.onClick,start=button(f,'Choose goals').props.onClick;await f.act(async()=>{dismiss();dismiss();});await f.act(async()=>{dismiss();await start();});assert.equal(writes,1);assert.equal(opens,0);assert.match(text(f.state.tree),/session only/);},{storage,onStart(){opens++;}});
 });
+test('manual Help profile arrival retires visible offer after dialog closes without resetting invitation response',()=>mount(async(f,s)=>{
+ await f.render({dialogOpen:true});s.values.set(tutorialStorageKey('a'),JSON.stringify(normalizeTutorialProfile({status:'started',goals:['edit']})));await f.render({dialogOpen:false});assert.equal(button(f,'Choose goals'),undefined);assert.equal(s.writes.length,0);
+}));
