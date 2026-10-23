@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
 import {intendedEditFixture,queuedShiftedEditFixture} from './helpers/intended-edit-fixture.js';
 import {projectIntendedEdit} from '../shared/edit-presentation-projection.js';
+import {broadSceneFeaturePosition} from '../shared/scene-chromosome-layout.js';
 
 // Geometry-only leaf adapter. Actual JSX/hooks/projection stay real; Line/Html
 // boundaries are symbolic here, not GPU, portal layout or visibility proof.
@@ -19,6 +20,13 @@ test('new-base excerpt comes from the exact intended body, never acknowledged ge
  const projection={status:'ready',counts:{inserted:2},afterInterval:{start:102,end:104},intendedInterval:{start:104,end:106}};
  assert.match(intendedPreviewBases(f.intendedEdit,projection,'+'),/new bases AA$/);
  assert.match(intendedPreviewBases(f.intendedEdit,projection,'-'),/new bases TT$/);
+});
+
+test('broad count uses actual mapped representative and explicitly names disjoint coverage',()=>{
+ const f=intendedEditFixture(),projection={status:'ready',kind:'substitution',counts:{removed:2,inserted:2},persistence:'saving',coordinateDomain:'acknowledged-working',mappedPieceCount:2,mappedIntervals:[{start:152,end:153},{start:155,end:156}],representativePosition:152,afterInterval:{start:152,end:152},marks:[{kind:'substitution',interval:{start:152,end:153},count:1},{kind:'substitution',interval:{start:155,end:156},count:1}]};
+ const plan=planSceneEditPreview({projection,state:f.state,view:f.view,chromosomes:f.chromosomes,level:'chromosome'});
+ assert.deepEqual(plan.position,broadSceneFeaturePosition({genome:f.state.genome,chrom:f.state.chrom,start:152,end:152},f.state,f.chromosomes,'chromosome'));
+ assert.match(plan.label,/2 mapped pieces/);assert.equal(plan.lines.length,1);
 });
 for(const strand of ['+','-'])test(`${strand}: scene preview plans exact bounded shapes, no canonical mutation or interaction ownership`,()=>{
  const f=intendedEditFixture(undefined,strand),before=JSON.stringify(f),projection=projectIntendedEdit(f.intendedEdit),plan=planSceneEditPreview({...f,projection,level:'sequence'});
