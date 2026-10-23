@@ -6,7 +6,7 @@ import {hubSource} from '../server/genome.js';
 import {initialState,applyAction} from '../shared/model.js';
 import {useOverlaySettingsCatalog} from '../src/use-overlay-settings-catalog.js';
 import {searchWorkspaceCommands,dispatchWorkspaceCommand} from '../shared/workspace-command-registry.js';
-import {currentOverlayTarget,parseOverlaySettingsId} from '../shared/overlay-settings.js';
+import {currentOverlayTarget,parseOverlaySettingsId,overlaySettingsSnapshot,bindOverlaySettingsHandles} from '../shared/overlay-settings.js';
 import {settingsDestinationPanel} from '../shared/workspace-settings-destinations.js';
 import {mountedChrome} from './helpers/mounted-workspace-chrome.js';
 import {createActionStatus} from '../shared/action-status.js';
@@ -35,6 +35,7 @@ for(const length of [1500,9000])test(`producer-valid hub URL ${length} character
  assert.equal(currentOverlayTarget(id,{...catalog}),null,'copying fields does not copy opaque owner capability');
  assert.equal(currentOverlayTarget(id+'x',catalog),null);
  await f.render();assert.equal(f.catalog,catalog,'harmless rerender preserves exact handle');
+ const view={id:'harmless-view',type:'view',payload:{center:40,span:40},revision:1};f.replace({...f.work,state:applyAction(f.work.state,view),events:[view],revision:1});assert.equal(catalog.isCurrent(),true);await f.render();assert.equal(f.catalog,catalog,'harmless acknowledged view keeps long-source route');assert.ok(currentOverlayTarget(id,catalog));
  f.replace({...f.work,state:{...f.work.state,tracks:[{...f.track,hubUrl:f.track.hubUrl+'?changed=1'}]}});
  assert.equal(currentOverlayTarget(id,catalog),null,'full trailing metadata change revokes before render');await f.render();const replacement=f.catalog;assert.equal(currentOverlayTarget(id,replacement),null,'old handle never transfers to replacement claim');
  f.replace({...f.work,state:{...f.work.state,tracks:[f.track]}});await f.render();assert.equal(currentOverlayTarget(id,f.catalog),null,'source metadata ABA cannot revive an old handle');
@@ -42,6 +43,14 @@ for(const length of [1500,9000])test(`producer-valid hub URL ${length} character
  f.newOwner();await f.render();assert.equal(currentOverlayTarget(freshId,f.catalog),null,'owner replacement retires handle despite same source');
  const final=f.catalog,finalId=searchWorkspaceCommands('SIMULATED long source',context(),handlers)[0].id;await f.unmount();assert.equal(currentOverlayTarget(finalId,final),null);
 }));
+
+test('opaque scope counters prevent handle transfer even when UUID entropy repeats',()=>{
+ const state={tracks:[{id:'SIMULATED-long',label:'SIMULATED',source:'UCSC',assembly:'hg38',hubUrl:'https://example.invalid/'+'x'.repeat(1500),catalogId:'SIMULATED',sourceVersion:'SIMULATED'}],overlays:{'SIMULATED-long':true}},snapshot=overlaySettingsSnapshot('SIMULATED',state),first={workspaceId:'SIMULATED',state,isCurrent:()=>true},second={...first};
+ const descriptor=Object.getOwnPropertyDescriptor(globalThis.crypto,'randomUUID');
+ Object.defineProperty(globalThis.crypto,'randomUUID',{configurable:true,value:()=> '00000000-0000-4000-8000-000000000000'});
+ try{const one=bindOverlaySettingsHandles(first,snapshot)[0],two=bindOverlaySettingsHandles(second,snapshot)[0];assert.notEqual(one.id,two.id);assert.ok(currentOverlayTarget(one.id,first));assert.equal(currentOverlayTarget(one.id,second),null);assert.equal(currentOverlayTarget(two.id,first),null);assert.throws(()=>bindOverlaySettingsHandles(first,snapshot),/already belong/);}
+ finally{if(descriptor)Object.defineProperty(globalThis.crypto,'randomUUID',descriptor);else delete globalThis.crypto.randomUUID;}
+});
 
 test('actual original Collection button uses the long-source handle without changing its action',()=>mounted(1500,async f=>{
  const calls=[],catalog=f.catalog,row=catalog.rows.find(row=>row.key===f.track.id),before=structuredClone(f.work);
