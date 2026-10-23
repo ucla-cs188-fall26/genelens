@@ -1,0 +1,179 @@
+LOAD04/13 production aggregate admission/payload policy proposal — 2026-10-22
+Source-only exact root f018d952f09b00d7f976508947a9386f64e4e072. No production,
+default, App, server, browser or test change/execution in this review.
+Original V5 scope/limits unchanged. Root native scaleA owns execution until its
+terminal; no result inferred. Guide integration3286 frozen awaiting root review.
+
+Current implementation boundary
+f018 client now forwards validated onPage/allocation, onValidatedTerminal and
+onReaderCleanup/onCleanupObserverFailure. Its pin/current checks precede retained
+callback and publication; incomplete metadata preserved. This is enabling ABI,
+NOT runtime accounting: createEvidenceSharedReader still passes only onRoot;
+useEvidenceTracks (actual hook name; evidenceTiles is a pure tiler) still creates
+an effect-local factory and unbounded-per-enabled-intent Promise.all loops.
+EvidenceCache96entries/32MiB describes dormant JSON accounting, not active/decoder.
+Root pureledger and strictreader are implemented but no production caller supplies
+quota, payload handle or cleanup finish. Do not report LOAD04 complete.
+
+Concrete lifecycle/API net to implement in reviewable phases
+A Session owner / no false transport coalescing
+New useEvidenceResourceOwner or explicit owner provider receives ACTUAL verified
+referenceAuthority.actorId/sessionToken/isCurrent from App. It survives pan,
+source intent changes and retry; retire on that actual authority replacement,
+not camera/containment. referenceIntent remains publication/consumer lifetime.
+Current App authority itself binds user/workspace/auth session, not raw workspace
+owner string. Keep that contract; do not infer actor from owner(work.id).
+Owner holds one explicit ledger, payload sidecars and retiring-cleanup registry.
+Old disposed ledger stays reachable by its native cleanup closures until finish;
+new authority never adopts old payloads/cache or calls finish by matching key.
+
+IMPORTANT existing factory is effect-local. Two separate native factories can
+request the same canonical key concurrently. Giving BOTH ledger tickets that
+same key would charge once for TWO transports! Ledger identity must represent
+one actual native task. Either centralize one actor/session shared factory, or
+minimally give each factory an opaque unique namespace and native task generation;
+ledger key=[namespace,generation,canonicalKey], reused by aliases of THAT actual
+task only. Canonical key still controls true acquisition sharing within factory;
+do not pretend ledger key equality itself coalesces transports. Last-release/
+reacquire new generation must not join retiring predecessor. No key telemetry.
+
+B Canonical task admission before fetch
+createEvidenceSharedReader optional resourceOwner+explicit policy; validated real
+App enables after policy approval. Legacy standalone no-policy behavior remains
+isolated and labelled unbudgeted (not silently advertised as protected).
+Create task, ledger.request WHOLE stream reservation, publish per-alias resource
+state waiting/refused, await ticket.ready, recheck every subscriber/current owner,
+then and only then call request/fetch. Subscriber AbortSignal removes only that
+subscriber; last waiting release never starts transport. Last active release
+requests task controller.abort and leaves ticket retiring until confirmed cleanup.
+All task aliases receive current resource state, but use only one native demand.
+onReaderCleanup confirmed invokes captured task.finish; unconfirmed diagnostic
+keeps debit. Native cancel hang/rejection cannot free credit/start replacements.
+Client early HTTP/nonOK/late body paths currently only fire-and-forget cancel:
+those need SAME finite cleanup receipt on fulfilled unconsumed body.cancel;
+fetch rejection with no body can finish once fetch settles and no decoder exists.
+Otherwise reservation stays explicit unconfirmed; no timeout-based fake refund.
+
+C Retained root/terminal handoff BEFORE finish/publication
+Shared task consumes every actual raw page metadata BEFORE client onRoot.
+ticket.retain uses immutable raw object token, observed UTF8 frame bytes/actual
+feature count, NEVER returnedRows as an allocation count or post-hoc unbounded
+JSON.stringify size. Reader's automatic internal hold covers wire.pages until
+finish. Child pages need no external UI pin unless published. Root and validated
+terminal need pending external pins before cleanup drops remaining reservation.
+Client rootProjection and returned {...snapshot,id} are new shallow wrappers;
+maintain private sidecar association to raw object token and bounded metadata
+envelope, not enumerable scientific DTO fields or a serialized capability.
+Terminal retention is not publication: pin/current/extra-frame/EOF error drops
+pending terminal pin; only the originally admitted exact root partial survives.
+
+Current pure ticket.retain refuses after finish. Aliases can join in the small
+gap between native cleanup and factory Promise settling, so do not call stale
+ticket.retain after finish. Pending payload owner must support local ref-counted
+forks of its already-held external pin. Those forks share one ledger debit and
+remain valid while any owner/factory handoff exists. Factory drops its handoff
+only after aliases acquire theirs; task.root must not outlive its own pin.
+No hash/structuredClone/plainobject may forge this token association.
+
+Explicit lease ownership API proposal (root review before implementation):
+acquire returns existing ready/shared/release plus snapshot/subscribeResource;
+onRoot(page,ownership) gives ownership.retain() fork. ready still resolves same
+DTO, but lease.takeResultOwnership() transfers pending result pin once; lease
+release always drops unclaimed handoff even when ready already resolved. Hook
+must retain lease object, not current acquire(...).ready throwaway expression.
+retryEvidenceTransport callback owns try/finally lease release on EACH attempt;
+transport-only3attempt policy unchanged. Alias callback failure releases its own
+pin, never a sibling's. Exact payload bytes once; alias envelope/derived arrays
+charged separately in row/key units, no assumed arbitrary free clones.
+
+D Active pages / cache / projection / React commit
+pageSnapshot.pages entries pair exact immutable page with owned sidecar handle.
+onRoot retains new pin BEFORE map replacement/publication; replacement releases
+superseded active pin only when no mounted/committed result still owns it. Stop
+aborts demand but loaded partial remains charged, no implicit loss of source.
+EvidenceCache.set can accept ownership.release; delete/eviction/replacement calls
+that exact cache-only release. Rejected oversized cache insertion releases its
+cache pin but MUST NOT release active/published pin. Add explicit clear/dispose.
+Equivalent cached render uses nonmutating lookup; obtain new ownership only at
+commit/effect, not by leaking retains during abandoned React render. Old published
+and new render may overlap until commit: commit-managed result owner retires old
+pins only after actual committed replacement, not setter scheduling. Actor
+retirement closes exact old scope handles, not a new actor's committed view.
+
+Projection is another budget, not covered by page decoder quota. Actual
+shared/evidence-viewport.js mergeEvidenceTiles maps/sorts all tile rows; summarize
+uses128bins and per-bin interval tuple arrays BEFORE returning scalar summaries.
+Five possible visible+margin tiles *20000final rows yields up to100000 unique
+rows; each long interval can touch128bins (~12.8million interval tuples). Existing
+4R+2N decoder rowSlots DOES NOT cover this projection scratch. Add distinct
+projection admission, using actual admitted page row count M and bin count B:
+reserve explicit key/map/sort M-scale slots plus at least tuple/numeric slots
+proportional to M*B, safe integer checked. Only release after merge/sort scratch
+is gone and hand off retained result arrays. No new row cap, bin-count reduction
+or hidden fewer-source slice. Root may alternatively approve exact-summary
+bounded-memory algorithm after its own literal differential baseline; do not
+silently assume it is already optimized. Main-thread cooperative scheduling is
+separate from memory admission; one large sync summary can still block input.
+
+Concrete capacity policy PROPOSAL, not shipping defaults
+Keep full original F8MiB/T32MiB/7frames/35000observed/20000final wire limits.
+Use explicit named accounting units, not guessed object bytes or browser heap.
+Review starting admission policy one evidence decoder + one reserved visible-DNA
+decoder (a concurrency cap, NEVER an enabled-source cap). Foreground-first/FIFO
+within class, separate projection lane. Existing proposed stream calculator's
+T+51F scratch is440MiB logical accounting, retention2T+2F=80MiB; it deliberately
+includes still-canonicalizing fingerprint output, NOT actual measured440MiB heap.
+No default must be chosen by copying a desired platform RAM number. Root chooses
+total vector, reserve, persistent payload pool and refresh overlap headroom from
+the actual paths above. Optional next optimization is exact-ID-preserving streaming
+fingerprint/summary scratch, separately tested, not removed accounting terms.
+
+Real visible-DNA bridge is required for foreground guarantee: current reference
+store/viewport uses separate acquisition and native JSON decode. A merely-unused
+reserve in evidence ledger is not proof that DNA decoding shares/respects it.
+Either wire actual bounded reference response/metadata decode into same owner, or
+keep LOAD04 cross-consumer foreground claim OPEN. Do not trust public numerical
+priority/account query, or infer selected dependency promotion from sourcekind.
+Trusted selected/pinned bridge still separate LOAD03 authority requirement.
+
+Retained-full / self-wait explicit policy
+Finish releases decoder/scratch balance; only exact payload owners remain. Ready
+cache hit does not reacquire whole decoder. New request that fits remaining quota
+can proceed while old published payload stays. If old visible data + full valid
+new stream genuinely cannot fit, do NOT await quota inside its own onRoot callback
+or silently drop the old view. Root should choose explicit ResourceRetainedError
+refusal for self-blocked forced refresh with named release action, or sufficient
+documented refresh headroom; no automatic eviction of visible/Stop-retained data.
+Inactive dormant unpinned cache can be LRU-evicted by releasing CACHE handles only.
+Every source intent remains present with resource-waiting/refused reason + Retry/
+Stop/release action. Other independent sources continue if their quota fits.
+
+E All-intent UI / diagnostics are required, not optional tool-only accounting
+mergeEvidenceTiles currently maps unknown waiting statuses to failed when empty;
+add explicit resource state before that fallback, preserving incomplete coverage
+and retained feature partials. Empty+waiting is NOT no observations. Central
+evidence status/prose and source list must show queued/resource refusal. Promise
+completion never turns a refused source into empty ready data. Parent-visible
+sequence readiness remains independent. Resource snapshot reports active,
+retiring/unconfirmed, retained/cache/published and waiting/refused by counts/units
+without URLs/keys/DNA, not dormant cache plateau as total memory.
+
+Required regression/integration order
+1 New ownership-sidecar factory/pins pure tests; no runtime activation.
+2 Actual sharedreader admission-before-fetch, alias/retry, held cleanup and
+early-HTTP body rejection tests with f018 forwarding; original suites unchanged.
+3 Cache and committed active/published handle lifecycle including rejected cache
+set, Stop, actor ABA, render discard, all intent IDs waiting/refused (no array cap).
+4 Projection accounting/algorithm baseline and real reference foreground bridge;
+root chooses explicit policy then enable in verified App. Fullsuite/build/native
+mock API ownership and resource plateau diagnostics; actual performance and
+live-provider/device/human acceptance remain separate original obligations.
+
+Critical path/ownership
+L author owns reader/client/sidecar/cache/useEvidenceTracks/resource-snapshot net;
+root owns policy, App/reference owner and active scale/inset/native source closure.
+S guide/ORF/etc helper cores remain disjoint, but shared automatic-analysis.js
+orchestration edits serialize through root. No new completion definition: pure
+ledger/optional ABI/focused tests alone are NOT production aggregate resource
+admission. LOAD06 prefetch, other LOAD17, LOAD03 authority and original numeric/
+native/human validation remain explicit original scope.
