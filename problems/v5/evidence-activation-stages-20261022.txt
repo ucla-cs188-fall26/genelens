@@ -1,0 +1,111 @@
+2026-10-22 -- actual evidence resource activation critical path (source-only)
+
+Reviewed root: 47734930c654302741fb394ec4994ad89aadac91.
+Unmerged opt-in source candidate: 7d68875d + 9ae55409, tests through 23bcd1a6.
+No App/default activation is authorized by this document.
+
+1. Existing App boundary and unresolved aggregate accounting
+src/App.jsx:468-476 constructs verified referenceAuthority from actual auth phase,
+actor, work and opaque authIdentity; useEvidenceTracks currently receives NO
+resources. Its referenceIntent is distinct current-locus publication authority.
+The actor/session token is stable across camera/contig moves, not auth/work changes.
+Do not replace it with work.owner, actor strings or a render-created token.
+
+shared/evidence-resource-ledger.js preserves a retiring reader's balance until
+captured finish, including after dispose. This is correct locally. A separate
+new ledger nevertheless has independent full capacity. New session capacity must
+not be reset while an old session's native cancellation remains unconfirmed.
+
+Next contract: App-lifetime non-payload parent governor, plus governed child
+ledger adapter. Root owns eventual App invocation. Parent survives auth/work
+replacement but never stores actor IDs, source IDs, rows, wire payloads or caches.
+It stores only private issued opaque task/payload tokens and exact logical vectors.
+Child actor/session authority remains private and cannot be borrowed by another
+child. Disposing the App retires grants but captured finish remains callable.
+
+2. Proposed API, before implementation
+shared/evidence-resource-governor.js exports:
+ createEvidenceResourceGovernor({capacity,foregroundReserve})
+ createGovernedEvidenceResourceLedger({governor,actorId,sessionToken,isCurrent,
+                                     capacity,foregroundReserve})
+Both vectors remain explicit exact safe-integer vectors; NO defaults. A private
+WeakMap brand rejects duck-typed, cloned or foreign governor capabilities.
+The governed child preserves the existing request/owns/allocateResourceKey/
+diagnostics/dispose and ticket ready/snapshot/release/retain/finish API.
+
+Reuse the existing ledger engine for parent accounting with INTERNAL constant
+authority and private opaque keys, never real data. No scientific serialization.
+Each child canonical resource generation gets one parent key; its local aliases
+get parent subscribers with matching live priority. Releasing/reacquiring an
+identical string key after last release creates a distinct parent generation.
+Both local and parent ready must succeed before exposing child ready/native start.
+Local reservation can be provisionally held while parent waits, but is not native
+admission and must appear waiting to callers. Cancellation before the combined
+grant releases that provisional reservation without pretending native cleanup.
+No parent quota may be held while waiting for an unavailable local reservation.
+
+retain creates paired local/parent handles. Parent's token is opaque, NOT the
+child's DTO token. Native finish refunds only both captured native balances;
+retained payload debit remains until its last legitimate owner releases. Last
+subscriber release/child retirement requests cancellation but never means native
+finish. Retired-child finish remains valid and cannot touch a replacement task.
+Parent disposal does not invent native cleanup. Reentrant readiness/release and
+late promise rejection must stay observed; no timers, retry or priority numbers.
+
+3. Regression-first acceptance of governor only
+Tests use tiny explicit logical vectors and no IO. Cover two retiring sessions,
+held cleanup, late old finish versus replacement; payload retention after native
+finish; aliases/live promotion and demotion; parent foreground reserve and FIFO;
+pre-admission cancellation; parent disposal with captured cleanup; no parent data
+exposure; forged capability rejection; child source/string-key collision isolation.
+These are new capability contract reds, not an old production-feature red.
+Implementation must freeze separately after root reviews this API/test checkpoint.
+
+4. Policy reference and concrete default-selection prerequisite
+Current EVIDENCE_PROGRESS_LIMITS in shared/evidence-progress-wire.js are frame8MiB,
+total32MiB, observed35000/final20000 rows. Existing calculator yields ONE reader:
+ readers1 / transient461373440 / retained83886080 / rows180000 / keys335544320.
+These are conservative logical units, NOT bytes of browser heap. Do not quietly
+raise wire limits, lower accepted rows or equate one unit to an engine allocation.
+Use an explicit immutable named policy derived from these exact limits plus the
+approved projection/envelope formulas; validate all arithmetic before activation.
+The policy must fit at least one full legal wire request and its required root,
+metadata, projection and committed/pending envelope overlap, or explicitly refuse
+that legal request without calling it provider failure. Document independent cache
+budget (current legacy defaults96entries/32MiB) and logical active budgets.
+Root must choose/reference the actual values in a reviewed policy module; neither
+this proposal nor tests select desktop defaults or claim a heap bound.
+
+5. UI and release policy before activation
+EvidenceStatus.jsx:85 displays retrievalMessage only inside each source details.
+evidence-display-status.js displays status but ignores resourceState; waiting and
+refusal are currently indistinguishable collapsed, and targeted Retry only exists
+for failed/partial, not resource-refused. Add truthful source-qualified queue/refusal
+summary and a deliberate targeted retry/resume action. All enabled IDs remain, no
+slicing or silently switching off sources, no competing toasts/fullscreen spinner.
+Do not imply that a permanently oversized request will complete merely by waiting.
+
+The candidate prunes active raw/projection pins when intents disappear, but owned
+dormant cache may still retain those disabled source pins. Add bounded cache-key
+ownership/index + disabled-source eviction regression before relying on existing
+source-disable to free quota. Stop deliberately retains loaded evidence; do not
+silently erase it as an admission trick. Define an explicit current/dormant release
+policy so retained-full waiting has an honest action, not an unresolved deadlock.
+
+6. Actual integration proof order / ownership
+A parent governor tests+product (this lane), no App. B finish review of hook/private
+wire handoff and compose the governed ledger with actual hook session replacement.
+C explicit policy + dormant-cache eviction + resource UI tests (separate reviewed
+patches). D root App exact authority/governor lifetime bridge, no render-created
+governor and no auth-dependent parent reset; actual App AST/mounted lifecycle.
+E controlled native actual-App source queue/refusal/retry/auth/Stop tests, then
+original full suite/build/source pins and original workload gates as applicable.
+
+P1 exact sequence currently uses a separate reference store, not the evidence
+ledger. A foreground reserve unused by evidence is not proof of shared P1 decode
+admission. Verify a separate bounded P1 carveout or implement its exact parent
+participation before claiming LOAD04 system-wide. Server trusted P2/P3/P4 broker,
+provider pacing/backoff, foreground fairness and source/context grants remain
+their separate authority; no public numeric priority or scheduling spoof is added.
+React abandoned references/GC, browser heap, strict input latency, all data-scale
+and native/human acceptance remain outside this logical-ownership proof.
