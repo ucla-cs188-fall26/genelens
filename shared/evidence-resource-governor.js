@@ -97,7 +97,7 @@ export function createGovernedEvidenceResourceLedger({governor,actorId,sessionTo
     const own=sub.local.snapshot(),aggregate=sub.parent?.snapshot();
     if(!sub.live)return {...own,status:'released'};
     if(sub.error?.name==='ResourceLimitError'||own.status==='refused'||aggregate?.status==='refused')return {status:'refused',priority:aggregate?.priority??own.priority,reason:'Reservation exceeds explicit local or aggregate capacity.'};
-    if(!sub.granted&&own.status!=='released')return {status:'waiting',priority:aggregate?.priority??own.priority,reason:'Waiting for local and aggregate resource capacity.'};
+    if(!sub.granted&&own.status!=='released')return {status:'waiting',priority:aggregate?.priority??own.priority,waitingFor:own.status==='waiting'?'local-capacity':aggregate?.status==='waiting'?'aggregate-capacity':'confirmation',reason:'Waiting for local and aggregate resource capacity.'};
     return own;
    },
    release:()=>release(sub),retain:options=>retain(sub,options),

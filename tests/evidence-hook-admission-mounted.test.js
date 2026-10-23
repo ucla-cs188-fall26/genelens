@@ -4,12 +4,14 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {useEvidenceTracks} from '../src/useEvidenceTracks.js';
 import {createEvidenceResourceLedger} from '../shared/evidence-resource-ledger.js';
+import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
 import {evidenceWireResponse} from './helpers/evidence-wire-response.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const reservation={readers:1,transientBytes:8192,retainedBytes:65536,rowSlots:256,keySlots:1024};
 async function fixture(intents,blocked,run,options={}){
  const original={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT,hadAct:Object.hasOwn(globalThis,'IS_REACT_ACT_ENVIRONMENT')};
- let sessionToken={};const makeLedger=()=>createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>true,capacity:options.capacity??reservation,foregroundReserve:zero});let ledger=makeLedger();const ledgers=[ledger],requests=[],timers=new Map();let next=0,current;
+ const governor=options.governed?createEvidenceResourceGovernor({capacity:options.capacity??reservation,foregroundReserve:zero}):null;
+ let sessionToken={};const makeLedger=()=>(governor?createGovernedEvidenceResourceLedger:createEvidenceResourceLedger)({...(governor?{governor}:{}),actorId:'actor',sessionToken,isCurrent:()=>true,capacity:options.capacity??reservation,foregroundReserve:zero});let ledger=makeLedger();const ledgers=[ledger],requests=[],timers=new Map();let next=0,current;
  const blocker=blocked?ledger.request({key:'fixture-blocker',subscriber:{},priority:'evidence',reservation}):null;if(blocker)await blocker.ready;
  // The reviewed policy computes logical reservations before projection; no
  // fixture-supplied output estimate can stand in for that preflight.
@@ -31,7 +33,7 @@ async function fixture(intents,blocked,run,options={}){
   await run({get current(){return current;},requests,ledger,intents,render,replaceSession,fire,setSources});
  }finally{
   try{await act(async()=>root.unmount());}
-  finally{try{blocker?.release();blocker?.finish();for(const owned of ledgers){owned.dispose();assert.deepEqual(owned.diagnostics().used,zero);}assert.equal(timers.size,0);}
+  finally{try{blocker?.release();blocker?.finish();for(const owned of ledgers){owned.dispose();assert.deepEqual(owned.diagnostics().used,zero);}governor?.dispose();if(governor)assert.deepEqual(governor.diagnostics().used,zero);assert.equal(timers.size,0);}
    finally{globalThis.fetch=original.fetch;globalThis.setTimeout=original.setTimeout;globalThis.clearTimeout=original.clearTimeout;if(original.hadAct)globalThis.IS_REACT_ACT_ENVIRONMENT=original.act;else delete globalThis.IS_REACT_ACT_ENVIRONMENT;}}
  }
 }
@@ -88,6 +90,12 @@ test('actual capacity wait evicts only dormant cache ownership once and admits n
   finally{await act(async()=>{blocker.release();blocker.finish();});}
  },{capacity:{readers:1,transientBytes:8_000_000,retainedBytes:8_000_000,rowSlots:40000,keySlots:4_000_000},response:url=>++responses===1?evidenceWireResponse(url,{id:'visible',status:'complete',sourceVersion:'v1',features:[{id:'observed',start:100,end:101,value:2}],completeness:{complete:true}}):undefined});
 });
+
+test('successful governed confirmation preserves dormant cache across locus round trip',()=>fixture([intent('visible','catalog')],false,async f=>{
+ const flush=async()=>{for(let i=0;i<16;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});};await flush();const first=f.requests.length;assert.equal(first,2);assert.equal(f.current.tracks[0].features[0].start,100);
+ await f.render({view:{center:4096,span:1024}});await f.fire();await flush();assert.equal(f.requests.length,first+4);const beforeReturn=f.requests.length;
+ await f.render({view:{center:512,span:1024}});await flush();assert.equal(f.current.tracks[0].features[0].start,100);assert.equal(f.current.tracks[0].completeness.complete,true);await f.fire();await flush();assert.equal(f.requests.length,beforeReturn,'confirmation-only waiting must never evict reusable dormant pages');
+},{governed:true,location:{size:100000},capacity:{readers:1,transientBytes:8_000_000,retainedBytes:8_000_000,rowSlots:40000,keySlots:4_000_000},response:url=>{const start=Number(new URL(url,'http://fixture').searchParams.get('start'));return evidenceWireResponse(url,{id:'visible',status:'complete',sourceVersion:'v1',features:[{id:'observed-'+start,start:start+100,end:start+101,value:2}],completeness:{complete:true}});}}));
 
 test('actual owned targeted retry preserves other source and replaces only current funded projection',async()=>{
  const counts=new Map();

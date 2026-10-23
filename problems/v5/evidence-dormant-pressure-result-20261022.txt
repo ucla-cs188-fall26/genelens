@@ -1,0 +1,30 @@
+2026-10-22 -- B one-shot dormant cache pressure candidate, unactivated
+
+TESTFIRST4ef0daaa had23PASS2FAIL475.0057ms and a teardown act warning. Test-only
+eefcd0e6 preserves both original oracles and moves owned blocker release/finish
+inside act. Corrected baseline23PASS2FAIL384.9553ms no warnings: actual new-locus
+fetch remains1vs2 because dormant cache owns the only blocking pin; initial
+combined snapshot has no confirmation-vs-capacity distinction.
+
+Two narrow product deltas: governed ticket snapshot adds finite waitingFor
+local-capacity/aggregate-capacity/confirmation metadata; actual opted-in hook
+evicts cache-owned handles once per captured view/retry effect only when actual
+capacity waiting and cache entries exist. Successful combined confirmation does
+not consume the eviction opportunity. Current/raw/projection/committed/Stop
+handles are independent and never released as an admission trick. Eviction merely
+pumps the original exact FIFO/foreground vector ledger; no forced/native refund.
+Default ungoverned ledger, wirelimits, retry/deadlines, providers, App unchanged.
+
+New actual governed hook roundtrip has two initial original tiles, four new-locus
+tiles and then zero new requests on returning; proves healthy confirmation did
+not discard its dormant reusable pages. A mere private snapshot comparison alone
+would not establish this composed property. All original Stop/cache/extent/source/
+actor/memo tests unchanged. Fixture uses a bounded explicit quota blocker, not
+reduced accepted data/protocol. Its owned release/unmount asserts all vectors0.
+
+Command:
+node --test tests/evidence-hook-admission-mounted.test.js tests/evidence-resource-governor.test.js tests/evidence-owned-cache-source-release.test.js tests/evidence-retrieval-mounted.test.js tests/evidence-track-array-memo-mounted.test.js
+51PASS439.9354ms exit0. No server/browser/build/fullsuite/App/default activation.
+Active/stopped full-quota remains explicit waiting with existing source-disable
+release; this change does not promise all arbitrary payloads fit or represent a
+browser heap/GC/latency bound. P1 transport/store participation remains separate.

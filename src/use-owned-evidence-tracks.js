@@ -55,7 +55,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
  const snapshot=useEvidencePublicationSnapshot(store);
  useEffect(()=>{
   if(!active||!enabled||session?.token!==actorToken||!session.live||publication?.token!==viewToken||!viewCurrent())return;
-  let dead=false;const fundScope={ledger,actorId:scope.actorId,sessionToken:scope.sessionToken},controllers=new Map(remote.map(intent=>[intent.id,new AbortController()]));
+  let dead=false,pressureReleased=false;const fundScope={ledger,actorId:scope.actorId,sessionToken:scope.sessionToken},controllers=new Map(remote.map(intent=>[intent.id,new AbortController()]));
   const byId=new Map(remote.map(intent=>[intent.id,intent]));
   const current=id=>!dead&&viewCurrent()&&session.live&&(!id||byId.has(id)&&!stopped.current.has(sourceKey(byId.get(id))))&&!controllers.get(id)?.signal.aborted;
   const factory=createEvidenceSharedReader({...fundScope,isCurrent:()=>!dead&&viewCurrent(),resourceLedger:ledger,resourcePolicy:resources.readerPolicy});
@@ -63,7 +63,13 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   const allowedRaw=new Set(remote.flatMap(intent=>tiles.map(tile=>tileKey(intent,tile)))),allowedProjection=new Set(remote.map(projectionKey));
   for(const [name,entry] of session.raw)if(!allowedRaw.has(name)){session.raw.delete(name);entry.ownership.release();}
   for(const [name,entry] of session.projections)if(!allowedProjection.has(name)){session.projections.delete(name);entry.ownership.release();}
-  const setResource=(id,state)=>update(id,{resourceState:state,retrievalMessage:state.status==='waiting'?'Waiting for evidence resource capacity; enabled source intent and loaded observations retained.':state.status==='refused'?'Evidence resource request cannot fit the explicit capacity; enabled source intent and loaded observations retained.':undefined});
+  const setResource=(id,state)=>{
+   if(!current(id))return;
+   // A successful governed grant still has a confirmation microtask. Evicting
+   // there would destroy warm dormant reuse even with no capacity pressure.
+   if(state.status==='waiting'&&state.waitingFor!=='confirmation'&&!pressureReleased&&session.cache.diagnostics().entries>0){pressureReleased=true;session.cache.clear();}
+   update(id,{resourceState:state,retrievalMessage:state.status==='waiting'?'Waiting for evidence resource capacity; enabled source intent and loaded observations retained.':state.status==='refused'?'Evidence resource request cannot fit the explicit capacity; enabled source intent and loaded observations retained.':undefined});
+  };
   const finish=ticket=>{if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring'].includes(status))ticket.finish();};
   async function reserve(id,estimate,signal){
    const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:resources.projectionPolicy.priority,reservation:estimate.reservation});setResource(id,{...ticket.snapshot(),kind:'projection'});
