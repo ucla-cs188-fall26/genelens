@@ -1,0 +1,107 @@
+2026-10-22: actual useEvidenceTracks owned cutover, PLAN + first composed tests
+Source useEvidenceTracks unchanged in this checkpoint. Helper54592691 awaits root
+integration review. This plan is not production/default activation authorization.
+
+ACTUAL INTEGRATION BLOCKERS (NOT CLOSED BY HELPERS)
+The hook currently throws away acquisition leases and uses .ready only; active
+pages/cache/result refs hold raw data without pin ownership. cachedViewportTrack
+performs merge/sort/summarize DURING render. That path must not remain an uncharged
+backdoor after resource activation. publishAll stores full tracks snapshots, not
+one raw payload, so a single arbitrary raw pin cannot fund its derived outputs.
+
+PROPOSED EXPLICIT OPT-IN BRIDGE
+acquisition.resources={ledger,readerPolicy,cachePolicy,projectionPolicy}; caller is
+actual verified actor/session, NOT work.owner. These are explicit injected values,
+not defaults. Keep ordinary OFF path unchanged until full cutover tests pass.
+First composed tests already use this exact opt-in field on ACTUAL hook: blocked
+ledger prevents native fetch while two aliases remain visible; ten distinct
+sources retain all IDs, one admitted native stream/nine waiting; Stop cancels all
+waiters without starting them. Test reservations are synthetic fixtures only.
+No response is published in these initial cases, so derived-output policy is not
+claimed proven by them. Further actual-progress/commit tests are required below.
+
+ACTUAL OWNERSHIP TRANSITIONS
+Actor/session scope: capture injected ledger+policies independently of viewport
+effect. Effect factory gets resourceLedger/resources.readerPolicy. Constructor
+failure/foreign ledger maps every intent to resource-refused metadata without
+fetch; never a hook crash or fake provider failure. Every canonical task gets
+its phase12 opaque native key, aliases preserve separate IDs/status/controllers.
+
+Raw active page map becomes private entries {data,ownership}; carry only exact
+compatible actor/source/version/chrom/tile entries. Borrowed reads from render
+take no handles. onRoot validates current scope/signal/source, then forks before
+adoption; swap active entry before releasing old active ownership. Never cache
+partial as a terminal. Source disable/locus retirement removes obsolete active
+owners only once publication has its own independently funded forks.
+
+For EACH retry attempt: lease=acquire; subscribe resource state; try await ready;
+takeResultOwnership ONCE; validate current source/version; fork cache/active/
+publication owners; finally release unadopted pin, unsubscribe and lease.release.
+Keep original three permitted physical transport attempts/backoff. Waiting is
+not failure or retry. Old incomplete roots keep only intentionally owned exact
+observations. Decoder credit comes only from real cleanup, even across retries.
+
+Owned cache wrapper replaces cache refs only on opt-in path. Same actor cache
+forks survive effect factory disposal. Old scope cache dispose/clear releases its
+own handles, never current committed/publication. Cache get/peek borrow; no
+ownership acquisition from cachedViewportTrack render. Default legacy cache and
+its serialization/bytes policy stay untouched for OFF callers.
+
+FUNDING A FULL PUBLISHED SNAPSHOT IS A REQUIRED ADDITION
+Need a private composite ownership constructor that forks current branded handles
+from SAME ledger/scope and releases all when its last fork releases. This joins
+raw page + per-track derived output + full-snapshot envelope allocations without
+pretending one raw pin covers every source. Private WeakMap branding remains;
+scientific row/DTO identity is checked at actual producer handoff, not inferred
+from presence of .retain or ledger identity alone.
+Root must review conservative projection reservation/retained-cost formula before
+production: new bounded summary removes M*128 tuples but still has up to M
+occurrence wrappers + M references, Map/sort/feature array/bin/result/alias shell
+work. Source metadata/IDs and full snapshot tracks array also need explicit units.
+Reserve BEFORE merge/build; transfer retained cost BEFORE finish. No silent
+source cap, omitted rows, relaxed wire bound, fake heap/default claim or uncharged
+JSON.stringify merely to estimate an already-built output. Formula/capacity is
+still pending, not supplied by synthetic waiting-only test vectors.
+
+PUBLICATION / COMMIT / STOP
+Wait for payload-less publication permit BEFORE constructing merge/projected
+snapshot, then acquire projection reservation and recheck scope after EVERY wait.
+Maintain raw inputs charged while waiting. Build exact original summaries/full
+rows, create composite funded output owner, publish, await actual commit ACK or
+caller AbortSignal. Unused permit released in finally; published permit cannot
+refund pending data. Caller cancellation releases demand, not pending loaded UI.
+Separate bounded retrieval metadata channel updates Stop/wait/refusal promptly;
+it must not require a second payload publication behind a suspended pending one.
+All enabled IDs remain shown; coverage/empty/provider error cannot be inferred
+from resource waiting. Retained Stop/retry uses independently owned observations.
+
+RENDER PATH NEEDS EXPLICIT CURRENT-LOCATION POLICY
+Do not run mergeEvidenceTiles from render merely to preserve old synchronous
+behavior. Reuse already owned exact-key projection cache if present; otherwise
+borrow current compatible committed data with clearly pending current-coverage
+metadata (no stale summary claims), or show current intent-only waiting scaffold
+for incompatible chrom/source/actor. New locus cannot display old locus rows as
+current evidence. Actual existing immediate cached/late-sourceEnd behavior must
+be preserved via funded precomputed projection or explicitly reviewed admitted
+projection scheduling, not silently weakening existing original assertions.
+
+NEXT TEST COHORT BEFORE PRODUCT
+The two actual-hook tests first expose currently ignored resource context; no
+scientific response/projection assertion reached until implementation exists.
+Extend actual hook with real client/strict reader root+terminal, mapping loss and
+unknown version, aliases+targeted retry, held cleanup, raw pin transfer/finally,
+LRU eviction with committed display, actual Suspense and cancelled publisher,
+old actor/source retirement and captured native finish. Reuse original retrieval
+mounted tests unchanged, including late known sourceEnd and finite retry budget.
+No App/default/capacity/native/fullscope completion claim until all bridges exist.
+
+FIRST ACTUAL HOOK BASELINE
+node --test tests/evidence-hook-admission-mounted.test.js
+Actual0PASS2FAIL258.4748ms exit1. Both reached mounted actual hook/native fetch
+assertions (not setup failures): blocked ledger produced1fetch rather than0;
+one-reader explicit quota produced10native fetches rather than1. All enabled IDs
+were retained before failure. Later waiting/Stop assertions remain UNREACHED in
+this baseline. Existing hook ignores proposed resources opt-in, so this is the
+confirmed missing integration boundary, not a regression in already activated
+runtime budgets. Finally unmounted actual roots, aborted controlled fetches,
+finished fixture blocker and restored fetch/timer/React-global controls.
