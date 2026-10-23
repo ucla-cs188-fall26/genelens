@@ -10,6 +10,7 @@ import {retryableRecoveryError} from '../shared/recovery-retry-controller.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
 import {inspectionSelectionContext} from '../shared/selection-source-context.js';
 import {createNeverIssuedFailure,markOperationJournalAttempt,markOperationDispatch} from '../shared/never-issued-operation.js';
+import {dispatchRecoveryOperation} from './recovery-operation-dispatch.js';
 
 // Pure per-render closure construction. All mutable owners are supplied by App.
 export function createWorkspaceTransport({user,historyIndex,readCommittedHistory,browsingReference,workRef,statusIdentity,workingTargets,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,viewDirty,viewRef,submittedActions,queue,recoveryRetry,invalidateModalOwner,setRange,setLensOpen,setSelected,setRecoveryCount,setNavigationPreview,setLocalBrowse,setFollowing,setStream,setPanel,setHover,setPropertiesOpen,setAdvancedEditing,setContextMenu,setInteractionMode,setLocalDraft,setWork,setView,setPresentation,setPendingActions,setModal,fail,readSavedWorkspace}){
@@ -187,7 +188,8 @@ export function createWorkspaceTransport({user,historyIndex,readCommittedHistory
           if(admission.status!=='ready')throw Object.assign(new Error(admission.reason),{waitingUndo:true});
           dispatched=true;
           markOperationDispatch(issueTicket,issueIdentity);
-          const r = await api("/workspaces/" + workspaceId + "/events", request);
+          const send=()=>api("/workspaces/" + workspaceId + "/events", request);
+          const r = await (recoveryRequest?dispatchRecoveryOperation(recoveryRequest,send):send());
           if (recoveryRequest) {
             if(type==='edit')recordDiagnosticTrigger(globalThis.window,'ack-recovery-begin');
             recoveryJournal.remove(recoveryRequest); setRecoveryCount(recoveryJournal.list({ workspaceId, userId: user.id }).length,{workspaceId,userId:user.id});

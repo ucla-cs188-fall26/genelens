@@ -3,6 +3,7 @@ import {isSyncPaused} from './sync-pause.js';
 import {retryableRecoveryError} from '../shared/recovery-retry-controller.js';
 import {canonicalInput} from '../shared/analysis-run.js';
 import {inspectUndoPrerequisites} from './retained-undo-target.js';
+import {dispatchRecoveryOperation} from './recovery-operation-dispatch.js';
 const PREFIX='biolens.recovery.v1:';
 const inFlight=new Map();
 function storage(){if(typeof localStorage==='undefined')throw new Error('Local recovery storage is unavailable.');return localStorage;}
@@ -97,7 +98,7 @@ async function drain({workspaceId,userId,send,shouldContinue=()=>true,dispatcher
     if(entry.status==='conflict')return {status:'conflict',acknowledged,entry};
     if(entry.status==='rejected')return {status:'pending',retryable:false,acknowledged,entry,error:entry.error};
     try{
-      const response=await dispatch(structuredClone(entry.request));
+      const response=await dispatchRecoveryOperation(entry.request,()=>dispatch(structuredClone(entry.request)));
       if(response?.conflict||response?.status==='conflict'){
         const conflict=update(entry.request,{status:'conflict',error:response.error||'Document conflict',conflict:response.conflict||response});
         return {status:'conflict',acknowledged,entry:conflict};
