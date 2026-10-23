@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mountedProviderUI,text} from './helpers/provider-ui-mounted.js';
+import {activateWorkspaceFieldActor} from '../src/workspace-field-owner.js';
+const button=(f,name)=>f.find(node=>node.type==='button'&&text(node).replace(/\s+/g,' ').trim()===name);
+test('actual original inspector opens exact owned snapshot without fetch and exports complete original',async()=>{
+ const original={id:'j',status:'completed',input:{sequence:'ACGT'},results:{answer:42}},exports=[],requests=[];
+ await mountedProviderUI('ActivityOriginalInspector.jsx',{workspaceId:'w',actorId:'a',scopeOwner:{},selection:{kind:'jobs',id:'j'},request:path=>requests.push(path),exportText:(name,raw)=>exports.push(JSON.parse(raw))},{useWorkspaceJobs:()=>({jobs:[original]})},async f=>{
+  assert.match(text(f.state.tree),/Live workspace original job observation/);assert.match(text(f.state.tree),/jobs.*j/);
+  await f.act(async()=>button(f,'Export full original record').props.onClick());assert.deepEqual(exports,[original]);assert.deepEqual(requests,[]);
+  const retired=button(f,'Export full original record').props.onClick;
+  await f.act(async()=>activateWorkspaceFieldActor(null));assert.doesNotMatch(text(f.state.tree),/ACGT/);
+  await f.act(async()=>{retired();activateWorkspaceFieldActor('a');});assert.equal(exports.length,1);
+ });
+});
+test('held original GET is retired by scope replacement and never displays old private output',async()=>{
+ let release;const held=new Promise(resolve=>release=resolve),summary={id:'run',workspaceId:'w',userId:'a',action:'research',provider:'local-research'};
+ await mountedProviderUI('ActivityOriginalInspector.jsx',{workspaceId:'w',actorId:'a',scopeOwner:{},selection:{kind:'computations',id:'run'},request:()=>held,exportText:()=>assert.fail('old export')},{useWorkspaceJobs:()=>({computations:[summary]})},async f=>{
+  assert.match(text(f.state.tree),/Loading original/);await f.render({scopeOwner:{},selection:null});
+  await f.act(async()=>release({...summary,output:{secret:'OLD-PRIVATE'}}));
+  assert.doesNotMatch(text(f.state.tree),/OLD-PRIVATE/);assert.equal(button(f,'Export full original record'),undefined);
+ });
+});
