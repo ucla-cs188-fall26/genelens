@@ -5,11 +5,13 @@ import {applyAction} from '../shared/model.js';
 import {createPendingActionIdentities} from '../shared/pending-action-identities.js';
 import {createSavedWorkspaceReader} from '../src/use-workspace-saved-read.js';
 import {createNeverIssuedFailure,markOperationJournalAttempt,markOperationDispatch} from '../shared/never-issued-operation.js';
+import {dispatchRecoveryOperation} from '../src/recovery-operation-dispatch.js';
 const source=await readFile(new URL('../src/workspace-transport.js',import.meta.url),'utf8'),body=source.slice(source.indexOf('  function action('),source.indexOf('  return {accept,action};'));
 function harness({viewer=true,historyIndex=null,owner='owner',roles,gate=Promise.resolve(),successful=false,collaborator=false,failure=false}={}){
  const effects=[],workRef={current:{id:'w',owner,roles:roles??{u:viewer?'viewer':'editor'},revision:0,events:[],state:{genome:'hg38',chrom:'chr1',start:0,sequence:'ACGT',reference:'ACGT',view:{center:2,span:12},annotations:[],tracks:[]}}};
  const queue={current:gate},viewRef={current:{center:2,span:12}},viewDirty={current:false},loadGeneration={current:0};
  const bindings={createNeverIssuedFailure,markOperationJournalAttempt,markOperationDispatch,user:{id:'u'},workRef,historyIndex,state:workRef.current.state,queue,viewRef,viewDirty,loadGeneration,applyAction,splitPresentation:p=>[{},p],setPresentation:p=>effects.push(['presentation',p]),setView:p=>effects.push(['view',p]),setLocalBrowse:p=>effects.push(['browse',p]),fail:p=>effects.push(['error',p]),navigationPreviewRef:{current:null},gestureSamples:{current:[]},submittedActions:{current:new Set()},setPendingActions:()=>{},recordDiagnosticTrigger:()=>{},recoveryJournal:{enqueue:()=>{effects.push(['journal']);throw Error('journal reached');}},api:()=>{effects.push(['HTTP']);throw Error('HTTP reached');}};
+ bindings.dispatchRecoveryOperation=dispatchRecoveryOperation;
  bindings.recoveryRetry={current:null};bindings.submittedActions.current=createPendingActionIdentities();
  bindings.statusIdentity={current:{userId:'u',workspaceId:'w'}};
  if(successful){
