@@ -1,0 +1,31 @@
+Original Activity cancellation capability — 2026-10-22
+
+Approved source/test-first2105aa71; expanded regression21e61ad9. Original
+missing-module capability baseline0 PASS/1 failed module56.074ms, not an old
+production cancellation defect. Pure product134acd7a adds only the approved
+shared predicate, no App/ActivityPanel/dispatcher/server changes.
+
+Exact command:
+node --test tests/activity-cancellation-capability.test.js tests/model-routes-boundary.test.js tests/structure-routes-boundary.test.js tests/job-cancellation.test.js
+23 PASS/0 FAIL/0 skipped/cancelled,193.7613ms, exit zero. Verified existing root
+dependency directory and absent isolated junction before creating it; no install.
+New six-case pure cohort separately6 PASS64.7298ms.
+
+Returns endpoint only for one exact original models/jobs identity with explicit
+current verified mutation admission. Model owner or unique matching canonical
+training computation submitter, never model.userId; duplicate submitter proof
+and declared foreign workspace refuse. AF3 owner/submitter requires matching
+original backend/current config identity, valid original remote ID and exact
+recorded+current or explicit legacy cancellation support. Missing/invalid config,
+pending/unknown/confirmed cancellation, terminal/unknown status deny. Route IDs
+are URL-encoded. Unsupported similarity/computations have no endpoint.
+
+Pure predicate is not authentication or guaranteed cancellation. Actual root
+bridge must capture/recheck verified actor/session/workspace/permission and
+original current record immediately before existing API request, own completion
+and refresh, preserve server failures and never adopt into replacement owner.
+Server original persistence/backend/process checks remain unchanged. No new
+provider reads, polling, cancellation authority, scientific requests or result
+application. First actual owned dispatcher and App/native integration remain
+open; all original V5 acceptance/scientific/resource/device/performance gates
+remain unchanged. Full45 evidence precedes this unintegrated pure adapter.
