@@ -8,7 +8,7 @@ import EvidenceStatus from './EvidenceStatus.jsx';
 import {ActionStatusText} from './ActionStatus.js';
 import {TRACK_COLORS} from './SequenceTracks.jsx';
 
-export default function WorkspaceCollectionSidebar({open,scrollRef,layout,workspaceId,workspaceName,workspaces,onRefreshList,onWorkspaceChange,online,actionStatus,statusIdentity,draftPending,busy,viewDirty,syncPaused,onClose,assembly,organisms,onOrganismChange,referenceSequences,referenceDisabled,onReferenceOpen,overlays,tracks,overlaySettingsSnapshot,onBrowseTracks,onToggleOverlay,evidenceKey,evidenceReadOnly,evidenceTracks,onEvidenceRetry,onEvidenceCancel,onScale,onSharedScale,onNew,onExport}) {
+export default function WorkspaceCollectionSidebar({open,scrollRef,layout,workspaceId,workspaceName,workspaces,onRefreshList,onWorkspaceChange,online,actionStatus,statusIdentity,draftPending,busy,viewDirty,syncPaused,onClose,assembly,organisms,onOrganismChange,referenceSequences,referenceDisabled,onReferenceOpen,overlays,tracks,overlaySettingsSnapshot,onBrowseTracks,onToggleOverlay,evidenceKey,evidenceReadOnly,evidenceTracks,onEvidenceRetry,onEvidenceCancel,onScale,onSharedScale,scaleSettingsCatalog,onNew,onExport}) {
   const destination=useSettingsDestination('settings.layers');
   const overlayRows=overlaySettingsSnapshot?.rows||readOverlaySettingsSnapshot(workspaceId,{overlays,tracks}).rows;
   return (
@@ -109,7 +109,7 @@ export default function WorkspaceCollectionSidebar({open,scrollRef,layout,worksp
             </small>
           </div>
           <div className="sidebar-bottom">
-            <EvidenceStatus key={evidenceKey} readOnly={evidenceReadOnly} tracks={evidenceTracks} onRetry={onEvidenceRetry} onCancel={onEvidenceCancel} onScale={onScale} onSharedScale={onSharedScale}/>
+            <EvidenceStatus key={evidenceKey} readOnly={evidenceReadOnly} tracks={evidenceTracks} onRetry={onEvidenceRetry} onCancel={onEvidenceCancel} onScale={onScale} onSharedScale={onSharedScale} scaleSettingsCatalog={scaleSettingsCatalog}/>
             <button onClick={onNew}>
               <FilePlus size={17} />
               Create DNA from scratch

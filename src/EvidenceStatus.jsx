@@ -3,7 +3,10 @@ import {isSignalTrack} from './track-projection.js';
 import {signalScaleGroups,validateSharedSignalScale} from '../shared/shared-signal-scale.js';
 import {evidenceDisplayStatus} from '../shared/evidence-display-status.js';
 import {compactEmptyQueryMessage} from '../shared/compact-query-presentation.js';
-export function ScaleControl({track,onScale,readOnly=false}){
+import {SettingsControl,useSettingsDisclosure} from './settings-destination-context.js';
+import {prepareEvidenceScaleSettings,evidenceScaleRowsForTrack} from '../shared/evidence-scale-settings.js';
+function ScaleSetting({row,ready,children}){return row?<SettingsControl id={row.id} ready={ready} unavailableReason="Enter a finite increasing scale containing zero before using Lock scale.">{children}</SettingsControl>:children;}
+export function ScaleControl({track,onScale,readOnly=false,settingsRows=[],settingsReady=true}){
   const [minimum,setMinimum]=useState(track.scaleLock?.[0]??-1),[maximum,setMaximum]=useState(track.scaleLock?.[1]??1);
   const [pending,setPending]=useState(false),[error,setError]=useState('');
   const inFlight=useRef(false),mounted=useRef(true),authority=useRef(null);
@@ -11,6 +14,7 @@ export function ScaleControl({track,onScale,readOnly=false}){
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   useEffect(()=>{setMinimum(track.scaleLock?.[0]??-1);setMaximum(track.scaleLock?.[1]??1);},[track.id,track.scaleLock?.[0],track.scaleLock?.[1]]);
   const valid=String(minimum).trim()!==''&&String(maximum).trim()!==''&&Number.isFinite(Number(minimum))&&Number.isFinite(Number(maximum))&&Number(minimum)<=0&&Number(maximum)>=0&&Number(maximum)>Number(minimum);
+  const setting=Object.fromEntries(settingsRows.map(row=>[row.control,row])),ready=settingsReady&&!pending;
   async function apply(scale){
     if(inFlight.current||typeof authority.current!=='function'||(scale!==null&&!valid))return;
     inFlight.current=true;setPending(true);setError('');
@@ -18,10 +22,10 @@ export function ScaleControl({track,onScale,readOnly=false}){
     finally{inFlight.current=false;if(mounted.current)setPending(false);}
   }
   return <fieldset><legend>Signal scale · {track.scaleLock?'locked':'automatic'}</legend>
-    <label>Minimum <input disabled={readOnly||pending} aria-label={`${track.id} scale minimum`} type="number" value={minimum} onChange={e=>setMinimum(e.target.value)}/></label>
-    <label>Maximum <input disabled={readOnly||pending} aria-label={`${track.id} scale maximum`} type="number" value={maximum} onChange={e=>setMaximum(e.target.value)}/></label>
-    <button disabled={readOnly||pending||!valid} onClick={()=>apply([Number(minimum),Number(maximum)])}>Lock scale</button>
-    <button disabled={readOnly||pending} onClick={()=>apply(null)}>Automatic scale</button>
+    <label>Minimum <ScaleSetting row={setting.minimum} ready={ready}><input disabled={readOnly||pending} aria-label={`${track.id} scale minimum`} type="number" value={minimum} onChange={e=>setMinimum(e.target.value)}/></ScaleSetting></label>
+    <label>Maximum <ScaleSetting row={setting.maximum} ready={ready}><input disabled={readOnly||pending} aria-label={`${track.id} scale maximum`} type="number" value={maximum} onChange={e=>setMaximum(e.target.value)}/></ScaleSetting></label>
+    <ScaleSetting row={setting.lock} ready={ready}><button disabled={readOnly||pending||!valid} onClick={()=>apply([Number(minimum),Number(maximum)])}>Lock scale</button></ScaleSetting>
+    <ScaleSetting row={setting.automatic} ready={ready}><button disabled={readOnly||pending} onClick={()=>apply(null)}>Automatic scale</button></ScaleSetting>
     {pending&&<p role="status">Saving signal scale…</p>}
     {error&&<p role="alert">{error}</p>}
     <small>Zero remains the baseline. Values beyond the locked range are clipped visually, not changed.</small>
@@ -67,9 +71,11 @@ function EvidenceJsonDisclosure({label,track,records=false,active}){
   const value=useMemo(()=>active&&open?JSON.stringify(records?track.features.slice(0,100).map(feature=>({id:feature.id,anchor:feature.anchor,measurement:feature.measurement,original:feature.details})):{...track,features:undefined},null,2):null,[active,open,track,records]);
   return <details onToggle={event=>{if(event.target===event.currentTarget)setOpen(event.currentTarget.open);}}><summary>{label}</summary>{value!==null&&<pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{value}</pre>}</details>;
 }
-function EvidenceSourceStatus({track,active,onRetry,onCancel,onScale}){
+function EvidenceSourceStatus({track,active,onRetry,onCancel,onScale,scaleSettingsCatalog}){
   const [open,setOpen]=useState(false);
-  return <details onToggle={event=>{if(event.target===event.currentTarget)setOpen(event.currentTarget.open);}}><summary>{track.label||track.id} · {evidenceDisplayStatus(track)}</summary>
+  const settingsRows=useMemo(()=>evidenceScaleRowsForTrack(scaleSettingsCatalog,track),[scaleSettingsCatalog,track]);
+  useSettingsDisclosure({ids:settingsRows.map(row=>row.id),open,onOpen:()=>setOpen(true)});
+  return <details open={open} onToggle={event=>{if(event.target===event.currentTarget)setOpen(event.currentTarget.open);}}><summary>{track.label||track.id} · {evidenceDisplayStatus(track)}</summary>
       <p>{track.source||'Source unspecified'} · {track.type||'Schema unspecified'} · Units: {track.units||track.metadata?.units||'unspecified'}</p>
       {compactEmptyQueryMessage(track)&&<p role="status">{compactEmptyQueryMessage(track)}</p>}
       {track.fetchedAt&&<small>Retrieved {track.fetchedAt}; displayed {track.displayedAt||track.fetchedAt}</small>}
@@ -84,18 +90,20 @@ function EvidenceSourceStatus({track,active,onRetry,onCancel,onScale}){
       </details>}
       {track.completeness?.tiles&&<details><summary>Tile coverage and recovery</summary><ul>{track.completeness.tiles.map(tile=><li key={tile.start}>{tile.start}–{tile.end}: {tile.status}{tile.error?` — ${tile.error}`:''}</li>)}</ul></details>}
       {!!track.features?.length&&<EvidenceJsonDisclosure label="Original source record inspector (first 100; zoom to inspect others)" track={track} records active={active&&open}/>}
-      {isSignalTrack(track)&&onScale&&<ScaleControl track={track} onScale={scale=>onScale(track,scale)}/>}
+      {isSignalTrack(track)&&onScale&&<ScaleControl track={track} onScale={scale=>onScale(track,scale)} settingsRows={settingsRows} settingsReady={active&&open}/>}
       <EvidenceJsonDisclosure label="Source metadata and completeness" track={track} active={active&&open}/>
     </details>;
 }
-export default function EvidenceStatus({tracks,onRetry,onCancel,onScale,onSharedScale,readOnly=false}){
+export default function EvidenceStatus({tracks,onRetry,onCancel,onScale,onSharedScale,readOnly=false,scaleSettingsCatalog}){
   const [open,setOpen]=useState(false);
+  const settingsRows=useMemo(()=>scaleSettingsCatalog?prepareEvidenceScaleSettings(scaleSettingsCatalog):[],[scaleSettingsCatalog]);
+  useSettingsDisclosure({ids:settingsRows.map(row=>row.id),open,onOpen:()=>setOpen(true)});
   if(readOnly){onScale=undefined;onSharedScale=undefined;}
-  return <details onToggle={event=>{if(event.target===event.currentTarget)setOpen(event.currentTarget.open);}}><summary>Evidence sources and coverage ({tracks.length})</summary>
+  return <details open={open} onToggle={event=>{if(event.target===event.currentTarget)setOpen(event.currentTarget.open);}}><summary>Evidence sources and coverage ({tracks.length})</summary>
     {readOnly&&tracks.some(isSignalTrack)&&<p role="status">Signal scales are read-only in this workspace. Create an editable copy to change individual or shared scale locks; evidence inspection and retrieval remain available.</p>}
     <button onClick={onRetry}>Retry enabled evidence</button>
     {onCancel&&<><button onClick={()=>onCancel()}>Stop evidence retrieval</button><small>Stops this view's pending retrieval and further publication, not shared server work already issued. Enabled sources and loaded evidence remain. Retry resumes retrieval.</small></>}
     {onSharedScale&&<details><summary>Shared scales for comparable signal tracks</summary><p>Only identical declared units are grouped. Unknown or arbitrary units never establish comparability.</p>{signalScaleGroups(tracks.filter(isSignalTrack)).map(group=><SharedScaleControl key={group.units} group={group} onSharedScale={onSharedScale}/>)}</details>}
-    {tracks.map(track=><EvidenceSourceStatus key={disclosureSourceIdentity(track)} track={track} active={open} onRetry={onRetry} onCancel={onCancel} onScale={onScale}/>)}
+    {tracks.map(track=><EvidenceSourceStatus key={disclosureSourceIdentity(track)} track={track} active={open} onRetry={onRetry} onCancel={onCancel} onScale={onScale} scaleSettingsCatalog={scaleSettingsCatalog}/>)}
   </details>;
 }

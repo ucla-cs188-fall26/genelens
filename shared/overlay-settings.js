@@ -37,6 +37,10 @@ function sourceRole(track){
  if(context&&track.importDataset?.id){const role=['import',track.importDataset.id,context.schema,context.workspaceId,context.revision,context.assembly??null,context.coordinatePolicy,context.format,context.textHash,context.contigCatalogHash,context.baselineMinimumsHash??null,context.referenceBaselineHash??null,track.assembly??null,track.contig??track.chrom??null,track.source??null,track.sourceVersion??null,track.vcfDatasetIdentity??null,track.type??null];if(validRole(role,track.id,false))return role;}
  return ['legacy',track.id,track.source??null,track.assembly??track.genome??null,track.contig??track.chrom??null,track.sourceVersion??null,track.kind??null,track.type??null];
 }
+/** Shared metadata projection only; this is NOT an overlay/evidence authority. */
+export function sourceSettingsIdentity(track){
+ try{if(typeof track?.id!=='string'||!track.id)return null;const role=sourceRole(track);return validRole(role,track.id,false)?freezeMetadata(role):null;}catch{return null;}
+}
 function sourceLabel(role){
  if(role[0]==='ucsc'){const value=role[1];return `UCSC ${value.assembly} · ${value.hubUrl??'public catalog'} · ${value.catalogId} · ${value.sourceTrack} · sample ${value.sample??'unavailable'} · snapshot ${value.snapshotId??'unavailable'} · version ${role[2]??'unavailable'}`;}
  if(role[0]==='import')return `import ${role[1]} · origin ${role[3]} · ${role[5]??'assembly unresolved'} · ${role[13]??'contig unavailable'} · SHA ${role[8]}`;

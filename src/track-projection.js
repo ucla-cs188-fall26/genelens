@@ -2,6 +2,7 @@
 import {finiteSignal} from '../shared/evidence.js';
 import { summarizeEvidence } from '../shared/evidence-viewport.js';
 import {evidenceOverlaps} from '../shared/evidence-boundary.js';
+export {isSignalTrack} from '../shared/shared-signal-scale.js';
 export function projectIntervals(features,min,max,bins=140,{sourceEnd=null}={}) {
   if(features.length<=bins)return features;
   return summarizeEvidence(features,Math.floor(min),Math.ceil(max),'interval',bins,{sourceEnd}).bins.filter(bin=>bin.recordCount).map(bin=>({
@@ -9,9 +10,6 @@ export function projectIntervals(features,min,max,bins=140,{sourceEnd=null}={}) 
     description:`Observed-record density summary; ${bin.boundaryCount} boundary events, ${bin.intervalCount} overlapping intervals; ${bin.coveredBases} covered bases, ${bin.unobservedBases} unobserved bases. Events cover zero bases. Not a gene, assay measurement, or inferred absence.`,
     details:{aggregation:{method:'overlapping-record-count',count:bin.recordCount,boundaryCount:bin.boundaryCount,intervalCount:bin.intervalCount,coveredBases:bin.coveredBases,originalFeatures:features.filter(feature=>evidenceOverlaps(feature,bin.start,bin.end,sourceEnd))}},
   }));
-}
-export function isSignalTrack(track) {
-  return /wig/i.test(track.type || "") || ["conservation", "acetylation"].includes(track.kind);
 }
 export function lockedSignalRange(track) {
   const range = track?.scaleLock;

@@ -19,3 +19,8 @@ export function validateSharedSignalScale(tracks,scale){
   if(scale!==null&&(!Array.isArray(scale)||scale.length!==2||!scale.every(Number.isFinite)||scale[0]>0||scale[1]<0||scale[0]>=scale[1]))throw new Error('Shared scale must be a finite increasing range containing zero.');
   return {units,trackIds:tracks.map(track=>track.id),scaleLock:scale===null?null:[...scale]};
 }
+/** The same eligibility predicate used by the original signal renderer. */
+export function isSignalTrack(track){
+  return /wig/i.test(track.type || "") || ["conservation", "acetylation"].includes(track.kind);
+}
+
