@@ -1,0 +1,78 @@
+Root integrations47/48 Activity checkpoint — 2026-10-22
+
+Full47 snapshot5b4cb725:
+D:/BioLens-Verification-Archive/audits/v5-fortyseventh-integration-units-20261022-a
+Original node --test tests/*.test.js, explicit-Python verification launcher.
+Terminal exit0,3897PASS0FAIL76876.9592ms,skip/cancel/todo0. Root read log and
+result.json passed=true/environmentRestored=true. Build2614modules27.27s,
+main2119.99kB/gzip629.56; existing large-chunk warning, exit0.
+This precedes same-ID recapture, strengthened App guard, historical states and
+pure cancellation capability. Do not use Full47 to cover those successors.
+
+Full48 snapshot5eb27be5:
+D:/BioLens-Verification-Archive/audits/v5-fortyeighth-integration-units-20261022-a
+Same original selection/launcher; terminal exit0,3913PASS0FAIL76830.5239ms,
+skip/cancel/todo0. Root read terminal counts AND result.json passed=true,
+environmentRestored=true. Launcher acceptanceEligible=false correctly remains
+unit-only. Build2614modules24.34s,main2121.02kB/gzip629.87,worker71.05kB;
+existing >1200kB warning remains. No test/deadline/retry/threshold reduction.
+
+Integrated Activity source
+Root reviewed original leaf/presenter/strict actor hook and reviewed successor
+regressions before merge: opaque revision IDs, visible owned pending feedback,
+retired/throwing cancellation predicate handling. Held real four-list refresh
+now permits independent idempotent local Stop; late success retains paused and
+only explicit post-settlement Resume starts next discovery. Root8file34PASS
+271.9377ms. No server/API/service behavior changed by these leaf corrections.
+
+Original inspector/controller/hook captures one unique current kind/id. Models,
+AF3 and similarity read existing monitor records without provider polling.
+Computations explicitly read existing recorded-run endpoint and require exact
+id/workspace/user/action/provider. Displayed8192UTF16 excerpt has honest total;
+export preserves the complete captured record. Old callbacks/held responses
+cannot adopt across actual actor epoch, scope/source/session or request serial.
+Explicit same-ID reselection recaptures current observation; ordinary monitor
+arrival does not silently replace it. Root13test cohort293.6057ms, all pass.
+StrictMode wrapper tests do not establish DOM StrictEffects replay acceptance.
+
+Actual menu route activity.open, Tools entry and App modal are connected.
+WorkspaceActivityDialog uses actual settingsSourceOwner, captured auth session,
+verified actor epoch, workspace/readOnly/history. Root strengthened invocation
+guard checks actual authIdentity equality, existing command lifetime AND existing
+source guard against workRef. Root reviewed full additive App delta before exact
+Canvas fixture pin updates; actual Canvas/boot/navigation unchanged. Root6file
+App/Canvas/ownership cohort46PASS1797.6992ms; earlier11file75PASS1829.5277ms.
+These controlled/adapted fixtures are not the native composed-browser evidence.
+
+Historical leaf owner is distinct from viewer readOnly; live monitor commands
+disabled AND invocation guarded in history. Idle discovery is unconfirmed;
+successful-empty, failed/stale, user pause, unknown pause and historical cached
+live observations have distinct copy. Root9file43PASS343.0997ms. Original
+record observation is not asserted to apply to today's or historical DNA.
+
+Native actual App/menu/palette/modal/monitor/inspector:
+A at2a37a16b: v5-activity-native-root-20261022-a,2PASS18225.682ms,exit0.
+B at5eb27be5: v5-activity-native-root-20261022-b,2PASS31780.103ms,exit0.
+Both evidence directories under D:/BioLens-Verification-Archive/audits/.
+Root read terminal output and report.json stats:unexpected/flaky/skipped0.
+Exact command both: node node_modules/@playwright/test/cli.js test
+e2e/v5-activity-original.spec.js --config problems/v5/integrated-browser.config.mjs
+Studio+Immersive use actual palette; B reopens from actual Tools menu too.
+Colliding model/AF3/computation IDs inspect exact kind and original full JSON;
+only computation inspection uses its exact recorded GET; complete download is
+parsed/compared with original. Stop persists across close/reopen. Zero science
+POSTs, provider polls, page errors, undeclared reads or diagnostic overflow.
+Expected dev websocket proxy3001 refusals are not page errors. Controlled API
+fixtures/software Chromium are not live-provider/device/human acceptance.
+
+Pure cancellation predicate78215143 integrated, root23PASS144.0938ms including
+unchanged existing server boundary/cancellation tests. It is NOT UI activation:
+owned dispatcher, actual permission/config bridge, cancellation UI/native and
+uncertain-result behavior remain work. No endpoint invented for unsupported jobs.
+New UI V5.7 proposal retained as prospective, not accepted by this checkpoint.
+Inspection focus/return/scroll, historical native/detail policy, all-provider
+capabilities and broad device/accessibility/human acceptance remain open.
+Resource publication helpers remain under independent review, not root merged
+or live-hook activated. Actual aggregate budget/default/reference foreground,
+cross-session retiring charges, cache/projection/commit lifetimes and original
+science/provider/performance/all26families gates remain. Goal is NOT complete.
