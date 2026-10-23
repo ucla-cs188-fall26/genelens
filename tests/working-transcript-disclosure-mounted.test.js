@@ -26,7 +26,7 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // working-transcript presentation branches and original scientific oracles remain.
 // Root reviewed complete publisher-only delta: actual controller metadata hook
 // precedes visibility return; transcript producer/JSX/action science unchanged.
-const pins={'../src/AutomaticAnalysis.jsx':'38ffc76bfce61611ebe6d6f7ffc7ce22fa7e9339','../src/WorkingTranscriptDisclosure.jsx':'a4c767de753d95e59f9673245634ad7f143de296','../shared/transcript-consequences.js':'d348a3921309602cb46cf50c992762e5ff5e9eb3','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
+const pins={'../src/AutomaticAnalysis.jsx':'ad2d9fae2c0027abeec7586858e198fd0d038456','../src/WorkingTranscriptDisclosure.jsx':'a4c767de753d95e59f9673245634ad7f143de296','../shared/transcript-consequences.js':'d348a3921309602cb46cf50c992762e5ff5e9eb3','../shared/coordinate-model.js':'f4e5de2f1c15564839ee43f26a7ef470be0df35a'};
 for(const [path,pin]of Object.entries(pins)){const bytes=Buffer.from((await readFile(new URL(path,import.meta.url),'utf8')).replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,`Review actual exercised source before updating ${path}`);}
 const source=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),ast=parse(source,{sourceType:'module',plugins:['jsx']}),found=[];
 function visit(node){if(!node||typeof node!=='object')return;if(typeof node.type==='string')found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')visit(value);}
