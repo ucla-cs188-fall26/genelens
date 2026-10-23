@@ -1,0 +1,26 @@
+Tutorial Resume focused checkpoint — 2026-10-22
+
+Baseline a164712d: actual three-test focused run 0 PASS / 3 FAIL,
+282.3585 ms. Missing allowlisted progress, missing persisted step ID, and
+retired A→B→A callback/held setup completion writing storage were reached.
+No module installation; verified junction targets existing root node_modules.
+
+Successor preserves version-one storage key and exact legacy profile shape
+when progress is absent. Progress accepts only current personalized step IDs,
+unique allowed completed IDs, and no arbitrary attributes. Resume does not
+apply setup or reset saved completed/skipped state. Deliberate Replay starts
+reading again; Next records reading progress, not scientific task completion.
+Committed opaque actor/storage lifetime rejects retired callbacks, unmount
+completion and A→B→A revival; direct actor replacement reloads its own profile.
+The existing TutorialWindow actor key remains unchanged.
+
+Final exact seven-file command:
+node --test tests/tutorial-resume.test.js tests/adaptive-tutorial.test.js tests/tutorial-skill-mounted.test.js tests/tutorial-presentation-barrier-mounted.test.js tests/tutorial-skill-guidance.test.js tests/tutorial-annotation-inspection.test.js tests/tutorial-actual-control-labels.test.js
+35 PASS / 0 FAIL / 0 skip / 0 cancelled, 307.0791 ms, exit zero.
+An added status text assertion initially failed on native JSX text-node
+whitespace (34/1); normalized whitespace only, no semantic oracle change.
+
+Actual mounted component callbacks and existing core tests, not native browser
+focus/keyboard, full-suite, human onboarding or scientific acceptance. No App
+first-visit invitation bridge, scientific action, remote persistence, setup
+reset on Resume, or new polling was added. S26 invitation remains root-owned.
