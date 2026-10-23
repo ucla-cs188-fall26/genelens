@@ -29,3 +29,58 @@ test('mismatched response or failed request never claims confirmation or retries
  await controller.cancel({kind:'models',id:'m'});assert.equal(f.states.at(-1).phase,'unconfirmed');assert.deepEqual(f.refreshes,[]);
  let attempts=0;const failed=createActivityCancellationController({...f.options,request:()=>{attempts++;throw Error('network');}});await failed.cancel({kind:'models',id:'m'});assert.equal(attempts,1);assert.equal(f.states.at(-1).phase,'unconfirmed');
 });
+test('pre-POST mutation revocation and same-ID record replacement refuse after observer callbacks',async()=>{
+ for(const mutate of [f=>f.context.mutationsAllowed=false,f=>f.context.readOnly=true,f=>f.context.snapshot.models=[{...f.context.snapshot.models[0]}]]){
+  const f=fixture();const controller=createActivityCancellationController({...f.options,onState:state=>{if(state.phase==='pending')mutate(f);}});
+  await controller.cancel({kind:'models',id:'m'});assert.equal(f.requests.length,0);
+ }
+});
+function af3Fixture(){
+ const f=fixture(),backend='a'.repeat(64);
+ f.context={...f.context,snapshot:{jobs:[{id:'j',userId:'a',status:'running',backendKey:backend,remoteId:'remote',providerContract:{providerContractHash:'original-contract',manifest:{cancellation:{supported:true}}}}]},af3Config:{configured:true,providerIdentity:backend,cancellationSupported:true}};
+ return f;
+}
+test('AF3 pre-POST backend/config mutation refuses without provider requests',async()=>{
+ for(const mutate of [f=>f.context.af3Config.cancellationSupported=false,f=>{f.context.af3Config.providerIdentity='b'.repeat(64);f.context.snapshot.jobs[0].backendKey='b'.repeat(64);},f=>f.context.snapshot.jobs[0].remoteId='different']){
+  const f=af3Fixture();const controller=createActivityCancellationController({...f.options,onState:state=>{if(state.phase==='pending')mutate(f);}});
+  await controller.cancel({kind:'jobs',id:'j'});assert.equal(f.requests.length,0);
+ }
+});
+test('every recorded response identity field must match original AF3 observation',async()=>{
+ for(const key of ['id','userId','backendKey','remoteId','providerContract']){
+  const f=af3Fixture(),original=structuredClone(f.context.snapshot.jobs[0]);
+  const response={...original,status:'cancelled',cancellation:{status:'confirmed'},[key]:key==='providerContract'?{...original.providerContract,providerContractHash:'foreign-contract'}:'foreign'};
+  const controller=createActivityCancellationController({...f.options,request:async()=>response});await controller.cancel({kind:'jobs',id:'j'});
+  assert.equal(f.states.at(-1).phase,'unconfirmed',key);assert.deepEqual(f.refreshes,[]);
+ }
+ const f=fixture();const controller=createActivityCancellationController({...f.options,request:async()=>({id:'m',workspaceId:'foreign',status:'cancelled',cancellation:{status:'confirmed'}})});
+ await controller.cancel({kind:'models',id:'m'});assert.equal(f.states.at(-1).phase,'unconfirmed');
+});
+test('requested/unknown/confirmed status is observed honestly; contradiction never claims confirmed',async()=>{
+ for(const [status,cancellation,phase] of [['cancelling','requested','observed'],['running','unknown','observed'],['cancelled','confirmed','observed'],['running','confirmed','unconfirmed'],['completed','not-cancelled','observed']]){
+  const f=fixture();const controller=createActivityCancellationController({...f.options,request:async()=>({id:'m',workspaceId:'w',status,cancellation:{status:cancellation}})});
+  await controller.cancel({kind:'models',id:'m'});assert.equal(f.states.at(-1).phase,phase);
+  if(phase==='observed'){assert.equal(f.states.at(-1).providerStatus,status);assert.equal(f.states.at(-1).cancellationStatus,cancellation);}
+ }
+});
+test('refresh error preserves valid original observation and never resends cancellation',async()=>{
+ const f=fixture();const controller=createActivityCancellationController({...f.options,refresh:async()=>{throw Error('offline refresh');}});
+ await controller.cancel({kind:'models',id:'m'});assert.equal(f.requests.length,1);assert.equal(f.states.at(-1).phase,'observed');assert.equal(f.states.at(-1).cancellationStatus,'requested');assert.match(f.states.at(-1).refreshError,/offline refresh/);
+});
+test('held A→B→A new tokens return no private DTO and cannot refresh or adopt',async()=>{
+ const f=fixture();let release;const held=new Promise(resolve=>release=resolve);
+ const controller=createActivityCancellationController({...f.options,request:()=>held});const pending=controller.cancel({kind:'models',id:'m'}),count=f.states.length;
+ f.context={...f.context,owner:{},session:{},actorEpoch:{}};f.context={...f.context,owner:{},session:{},actorEpoch:{}};
+ release({id:'m',workspaceId:'w',status:'cancelled',cancellation:{status:'confirmed'},secret:'PRIVATE'});
+ const result=await pending;assert.equal(JSON.stringify(result).includes('PRIVATE'),false);assert.equal(result.adopted,false);assert.equal(f.states.length,count);assert.deepEqual(f.refreshes,[]);
+});
+test('observer throw cannot leak pending slot; deliberate later request works and in-flight reentry cannot duplicate',async()=>{
+ const f=fixture();let requests=0,controller;
+ controller=createActivityCancellationController({...f.options,onState:()=>{throw Error('broken observer');},request:async()=>{requests++;return {id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}};}});
+ await controller.cancel({kind:'models',id:'m'});await controller.cancel({kind:'models',id:'m'});assert.equal(requests,2);
+ const other=fixture();let release;const held=new Promise(resolve=>release=resolve),calls=[];
+ const owner=createActivityCancellationController({...other.options,request:(path)=>{calls.push(path);return held;}});
+ const original=owner.cancel({kind:'models',id:'m'});await owner.cancel({kind:'models',id:'m'});assert.equal(calls.length,1);
+ release({id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}});await original;
+ await owner.cancel({kind:'models',id:'m'});assert.equal(calls.length,2);
+});
