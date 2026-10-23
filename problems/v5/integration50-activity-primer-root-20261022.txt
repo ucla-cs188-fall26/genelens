@@ -1,0 +1,28 @@
+V5 root checkpoint — integration 50 and subsequent primer safety fix
+
+Full-suite snapshot: 34ed57fb (before the primer fix).
+Original unit-verification launcher: 3972 passed, zero failures, skipped,
+cancelled, or todo; 86490.2135 ms. Result recorded environmentRestored=true.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-fiftieth-integration-units-20261022-a
+Build: 2617 modules, 36.09 seconds; existing bundle-size warning remains.
+These are unit/build results, not full V5 acceptance.
+
+Controlled native Activity cancellation at 34ed57fb: four cases passed,
+20505.142 ms, no unexpected/flaky/skipped cases. Both layouts and model/AF3
+fixtures exercised actual rendered Cancel, exactly one cancellation POST,
+close/reopen uncertainty, independent Stop, and no adoption of retired ACK.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-activity-cancel-native-root-20261022-a
+This does not exercise live provider jobs or physical-device acceptance.
+
+Subsequent root snapshot e0a794ad includes reviewed primer safety guards:
+positive safe-integer step; nonnegative safe-integer amplicon bounds;
+validation before iteration. Original valid defaults and candidate logic stay.
+Root actual tests/primer-step-safety.test.js: 16 passed, zero failures,
+skipped/cancelled/todo; 1376.2756 ms. All fifteen invalid-input children
+exited normally with rejected inputs; no watchdog termination occurred.
+Deterministic valid step controls retain nonempty candidate counts 123/65/25/20.
+Full integration 50 predates these guards and is not claimed to cover them.
+
+Still open: loading-budget runtime activation and aggregate ownership,
+first-visit App tutorial integration, Activity safe-action followthrough,
+structured scientific forms, and the broader original acceptance requirements.
