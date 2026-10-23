@@ -1,0 +1,31 @@
+Structured primer preparation: Stage A source and focused evidence
+2026-10-22
+
+Scope: TOOL01/02 and AC13/24 raw-preserving recognized-field editing.
+No App, OptimizationPanel, scientific submission, or browser changes.
+
+Checkpoints:
+3ddd8473 test-only contract; missing-module baseline: 0 passed, 1 failed
+module, 56.4352 ms. This was missing-capability evidence, not a prior
+application failure or latency measurement.
+3b002c2f pure helper implementation.
+2bef3f4b additional nested/escaped/raw-number preservation controls.
+
+Final focused command:
+node --test tests/primer-input-fields.test.js
+Actual result: 5 passed, 0 failed, 153.9619 ms, exit 0.
+
+readPrimerInputFields reports explicit values, omissions, units, usage,
+existing default hints, and invalid/ambiguous fields without modifying input.
+patchPrimerInputField changes only the selected recognized top-level value
+span, or appends that one explicit field. Unknown advanced JSON text,
+duplicate unknown keys, large numeric literal spelling, nested contents,
+and omitted defaults remain unchanged. Ambiguous duplicate edited keys,
+invalid JSON, incomplete numeric drafts, and unsupported fields refuse
+without replacing the original text. No biological qualification or
+performance claim follows from these software tests.
+
+Remaining stages: actor/source-owned structured form leaf, then narrow
+OptimizationPanel binding through its existing input-edit lifecycle.
+These are not implemented or accepted by this Stage A receipt. Full V5
+native, scientific, provider, permission, and performance gates remain.
