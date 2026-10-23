@@ -35,3 +35,12 @@ test('dialog delegates recheck actual current root authority before opening or c
   admitted=true;await f.act(async()=>child(f,'Modal').props.onClose());assert.deepEqual(closes,['close']);
  });
 });
+
+test('dialog passes original-job cancellation delegates separately from local monitoring and labels uncertain status',async()=>{
+ const cancel=()=>{},canCancel=()=>true,cancellation={requestCancellation:cancel,canCancel,status:{phase:'unconfirmed',selection:{kind:'models',id:'original'},message:'SIMULATED transport outcome unknown'}};
+ await mountedProviderUI('WorkspaceActivityDialog.jsx',{workspaceId:'w',actorId:'a',scopeOwner:{},sessionToken:{},isCurrent:()=>true,cancellation},{},async f=>{
+  assert.equal(child(f,'ActivityPanel').props.onRequestCancellation,cancel);assert.equal(child(f,'ActivityPanel').props.canCancel,canCancel);
+  assert.ok(f.find(node=>node.type==='p'&&node.props.role==='status'&&String(node.props.children).includes('Cancellation outcome unconfirmed')));
+  await f.render({readOnly:true});assert.equal(child(f,'ActivityPanel').props.onRequestCancellation,undefined);
+ });
+});
