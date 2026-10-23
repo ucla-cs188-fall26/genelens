@@ -273,7 +273,8 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           <label className="field-label" htmlFor="training-config">
             Training configuration & function/DNA pairs
           </label>
-          <label><input type="checkbox" checked={trainingConsent} onChange={event=>setTrainingConsent(event.target.checked)} /> Authorize bounded local training compute for this exact dataset.</label>
+          <label><input type="checkbox" checked={trainingConsent} onChange={event=>setTrainingConsent(event.target.checked)} /> Allow creating a training policy for this prepared dataset.</label>
+          <small>Checking this box alone does not start training. A manual policy still requires Start supervised fine-tuning; an explicitly armed one-time automatic policy may start after server acceptance and continue after this panel closes. The separate Start supervised fine-tuning action does not require this policy-creation checkbox.</small>
           <ComputationPolicyControls workspaceId={work.id} action="training" provider="local-training" input={parsedTrainingConfig} readOnly={readOnly} mutationsAllowed={mutationsAllowed} consentGranted={trainingConsent && Boolean(parsedTrainingConfig)} onAuthorization={setAuthorization} onError={onError} />
           <textarea
             ref={destinations.train.fieldRef}

@@ -16,7 +16,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: manual training, sav
   await page.getByRole('button',{name:'Inverse design lab',exact:true}).click();
   const configuration=structuredClone(trainingExample);await page.locator('#training-config').fill(JSON.stringify(configuration));
   expect(training).toHaveLength(0);expect(generations).toHaveLength(0);
-  await page.getByRole('checkbox',{name:/Authorize bounded local training compute/}).check();await page.getByRole('button',{name:'Start supervised fine-tuning',exact:true}).click();
+  await page.getByRole('checkbox',{name:'Allow creating a training policy for this prepared dataset.',exact:true}).check();await page.getByRole('button',{name:'Start supervised fine-tuning',exact:true}).click();
   await expect.poll(()=>training.length).toBe(1);const {computation,...submitted}=training[0];expect(submitted).toEqual(configuration);expect(computation.requestId).toBeTruthy();
   await expect(page.locator('.training-run')).toContainText('complete');await expect(page.getByRole('combobox',{name:'Trained model',exact:true})).toHaveValue(models[0].id);
   await page.getByRole('textbox',{name:'Desired function',exact:true}).fill('Explicit synthetic desired function');await page.getByRole('button',{name:'Generate DNA',exact:true}).click();
