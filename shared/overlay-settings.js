@@ -62,11 +62,11 @@ export function currentOverlayTarget(id,claim){
  try{const parsed=parseOverlaySettingsId(id);if(!parsed||claim?.isCurrent?.()!==true||claim.workspaceId!==parsed.workspaceId)return null;const row=overlaySettingsSnapshot(claim.workspaceId,claim.state).rows.find(row=>row.id===id);return row&&!row.unavailableReason?row:null;}catch{return null;}
 }
 function currentRows(claim){try{return claim?.isCurrent?.()===true?overlaySettingsSnapshot(claim.workspaceId,claim.state).rows:[];}catch{return [];}}
-function descriptor(row,base){return Object.freeze({...base,id:row.id,label:row.label,checked:row.enabled,path:`Settings > ${row.label}`,keywords:Object.freeze(['settings','overlay','visibility',row.key,row.label]),focusTarget:row.id,destination:row.id,dynamicUnavailableReason:row.unavailableReason,scope:'Current saved overlay identity; source availability is not data completeness',persistence:'Arrival is presentation only; explicit original overlay action changes saved visibility'});}
+function descriptor(row,base){return Object.freeze({...base,id:row.id,label:row.label,checked:row.enabled,path:`Settings > ${row.label}`,keywords:Object.freeze([...(base?.keywords||[]),'settings','overlay','visibility',row.key,row.label]),focusTarget:row.id,destination:row.id,dynamicUnavailableReason:row.unavailableReason,scope:'Current saved overlay identity; source availability is not data completeness',persistence:'Arrival is presentation only; explicit original overlay action changes saved visibility'});}
 export function resolveOverlaySetting(id,claim,base){const row=currentRows(claim).find(row=>row.id===id);return row?descriptor(row,base):null;}
 export function searchOverlaySettings(query,claim,base,limit=40){
  const words=String(query).slice(0,256).toLocaleLowerCase().trim().split(/\s+/).filter(Boolean),rows=[];let matching=0;
- if(words.length)for(const row of currentRows(claim)){if(!row.id||!words.every(word=>[row.label,row.key].join(' ').toLocaleLowerCase().includes(word)))continue;matching++;if(rows.length<limit)rows.push(descriptor(row,base));}
+ if(words.length)for(const row of currentRows(claim)){const haystack=[row.label,row.key,base?.path||'',...(base?.keywords||[]),'settings','overlay','visibility'].join(' ').toLocaleLowerCase();if(!row.id||!words.every(word=>haystack.includes(word)))continue;matching++;if(rows.length<limit)rows.push(descriptor(row,base));}
  return {rows,matching,shown:rows.length};
 }
 export function overlayReceiptEpoch(work,historyIndex){

@@ -74,7 +74,13 @@ function descriptor([id,label,category,keywords,permission=null]){
 export const workspaceCommands=Object.freeze([...rows.map(descriptor),...tools.map(([id,label])=>descriptor([`design.${id}`,label,'Tools',`design optimize ${id}`])),...researchProjects.map(([id,label])=>descriptor([`research.${id}`,label,'Tools',`research simulation ${id}`])),...settings.map(([id,label,keywords])=>descriptor([`settings.${id}`,label,'Settings',keywords])),...workspaceSettingsLeaves.map(leaf=>Object.freeze({...leaf,path:`Settings > ${leaf.label}`,shortcut:null,surface:workspaceCommandSurface(leaf.id)}))]);
 const byId=new Map(workspaceCommands.map(command=>[command.id,command]));
 export function resolveWorkspaceCommand(id,context={},handlers={}){
- const command=byId.get(id)||resolveProfileSetting(id,context.profileSettingsCatalog,byId.get('settings.jaspar.query'))||resolveOverlaySetting(id,context.overlaySettingsCatalog,byId.get('settings.layers'));if(!command)return null;const declared=context.commandState?.[id],rowUnavailable=parseProfileSettingsId(id)&&context.profileSettingsCatalog?.rowTargetsReady!==true;
+ const command=byId.get(id)||resolveProfileSetting(id,context.profileSettingsCatalog,byId.get('settings.jaspar.query'))||resolveOverlaySetting(id,context.overlaySettingsCatalog,byId.get('settings.layers'));return command?formatCurrentCommand(command,context,handlers):null;
+}
+// Private synchronous presentation only. Callers supply either fixed registry
+// rows or rows just admitted by current guarded helpers in this same search.
+// Dispatch/readCommand still enter through full resolveWorkspaceCommand above.
+function formatCurrentCommand(command,context,handlers){
+ const id=command.id,declared=context.commandState?.[id],rowUnavailable=parseProfileSettingsId(id)&&context.profileSettingsCatalog?.rowTargetsReady!==true;
  const reason=command.dynamicUnavailableReason|| (rowUnavailable?'The exact verified profile checkbox destination is not connected in this presentation yet.':command.permission==='edit'&&(context.canEdit!==true||context.readOnly||context.replaying)?'Editing authority is unavailable or this construct is read-only. Return to live editing or create an editable copy.':declared?.enabled===false?(declared.reason||'This command is unavailable in the current context.'):typeof commandHandler(command,handlers)!=='function'?'This destination is not connected in this presentation yet.':null);
  return {...command,enabled:reason===null,disabledReason:reason,checked:declared?.checked??command.checked??null};
 }
@@ -82,7 +88,7 @@ export function searchWorkspaceCommands(query='',context={},handlers={}){
  const words=String(query).slice(0,256).toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
  const fixed=workspaceCommands.filter(command=>{const haystack=[command.label,command.path,...command.keywords].join(' ').toLocaleLowerCase();return words.every(word=>haystack.includes(word));}),profiles=searchProfileSettings(query,context.profileSettingsCatalog,byId.get('settings.jaspar.query'));
  const overlays=searchOverlaySettings(query,context.overlaySettingsCatalog,byId.get('settings.layers'));
- const results=[...fixed,...profiles.rows,...overlays.rows].map(command=>resolveWorkspaceCommand(command.id,context,handlers));Object.defineProperty(results,'profileSummary',{value:Object.freeze({matching:profiles.matching,shown:profiles.shown})});Object.defineProperty(results,'overlaySummary',{value:Object.freeze({matching:overlays.matching,shown:overlays.shown})});return results;
+ const results=[...fixed,...profiles.rows,...overlays.rows].map(command=>formatCurrentCommand(command,context,handlers));Object.defineProperty(results,'profileSummary',{value:Object.freeze({matching:profiles.matching,shown:profiles.shown})});Object.defineProperty(results,'overlaySummary',{value:Object.freeze({matching:overlays.matching,shown:overlays.shown})});return results;
 }
 function commandHandler(command,handlers){return handlers[command.id]||(parseProfileSettingsId(command.id)?handlers[PROFILE_SETTINGS_HANDLER]:parseOverlaySettingsId(command.id)?handlers[OVERLAY_SETTINGS_HANDLER]:undefined);}
 // Readers MUST expose committed state. UI captures an opaque owner, not a
