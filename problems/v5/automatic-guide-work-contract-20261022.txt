@@ -1,0 +1,12 @@
+LOAD17 actual guide orchestration TEST-FIRST — 2026-10-22
+Root140c5803 plus reviewed helper496f3e5d, includes root transcript reuseWork.
+New tests require actual guide windows/reverse/report receipts after BOTH initial
+short sequence/selection summaries. Old worker science completion at that point
+is missing cooperative work, not imagined cancellation while worker is blocked.
+Actual worker script/controller/science used, native delivery/macrotask controlled;
+no result calculator interception. Original guide cache key/12eviction, exact
+science bothPAMs/targets/caps/unknown counts, aborted transaction rollback, cachehit
+no forced work, old-generation guard and explicit-refresh semantics retained.
+No App/AA/pins/protocol/L/server/browser changes. Root native scale currently
+LIVE/root-owned; this author starts no browser/server. Full39 two old extracted
+annotation fixture errors under root correction, not called fullgreen.
