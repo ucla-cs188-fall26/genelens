@@ -51,7 +51,7 @@ test('original invalid shared range and failed save remain local; explicit retry
  await act(async()=>f.field('minimum').props.onChange({target:{value:'-3.25'}}));const held=f.hold();let save;await act(async()=>{save=f.field('lock').props.onClick();});await act(async()=>{held.reject(Error('SIMULATED save failure'));await save;});assert.equal(f.calls.length,1);assert.equal(f.field('minimum').props.value,'-3.25');assert.equal(f.field('select').props.checked,true);assert.equal(f.field('lock').disabled,false);
  const retry=f.hold();await act(async()=>{save=f.field('lock').props.onClick();});assert.equal(f.calls.length,2);await act(async()=>{retry.resolve();await save;});assert.deepEqual(f.calls[1],f.calls[0]);
 }));
-test('retired pending shared request cannot refocus and disabled action arrival never auto-selects sources',()=>mounted('immersive',async f=>{
+test('retired shared request cannot refocus and disabled action arrival never auto-selects sources',()=>mounted('immersive',async f=>{
  await f.render({collectionOpen:true,request:f.request('lock')});assert.notEqual(f.host.focused.at(-1),f.field('lock'));assert.equal(f.field('select').props.checked,false);assert.deepEqual(f.calls,[]);
  const count=f.host.focused.length;f.retire();await f.render({request:f.request('minimum')});assert.equal(f.host.focused.length,count);assert.deepEqual(f.calls,[]);
 }));

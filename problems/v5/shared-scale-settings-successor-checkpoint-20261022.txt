@@ -1,0 +1,60 @@
+V5 shared-scale exact-control implementation followthrough — 2026-10-22
+
+Original requirements unchanged: MENU13/IMM09 exact original control, IMM05 draft
+retention, current source/actor/permission ownership. This is an additive cohort,
+not all 26-family parity or a new scientific/comparability requirement.
+
+Frozen chain from root a9b31873:
+c1fd86aa TESTONLY baseline + API; adce4c76 qualified result;
+3654cee7 production TWO files only;
+e93be4a1 fixture unit tokens alpha/beta;
+6c6dbc39 expanded actual catalog/control/pending tests;
+c9ba833d exact individual/shared search partitions.
+No App, source pins, server/native/config or scientific producer changes.
+
+Baseline: 1 PASS / 10 FAIL 563.3745 ms at c1fd86aa, original selected-source,
+numeric values, original callback and read-only positive passed. Ten originals
+reached missing exact command. First production attempt 3 PASS / 8 FAIL 492.5802
+ms: single-character unit-query token A also matched other strings under existing
+substring search. e93be4a1 changed ONLY fixture units/query to full alpha/beta
+tokens, preserving two distinct groups, exact one target and same registration.
+Then original 11 cases PASS 493.1935 ms. No search policy workaround.
+
+Implementation
+Same actual evidence catalog, lower/outer authority guards, handler and App bridge.
+Private shared bindings hold group/member opaque IDs; individual catalog.rows is
+unchanged. Full source metadata and exact declared units bind groups. Current
+lookups revalidate catalog, exact group/member, duplicate-ID ambiguity and readOnly.
+Source event A->B->A denied before rerender by actual workspace wrapper; restored
+metadata cannot transfer old handles. No feature/body reads for discovery.
+Same selected IDs/numeric drafts/pending/error/action callback remain solely in
+SharedScaleControl. Same native inputs/buttons wrapped, same validators/callbacks.
+Outer/shared disclosures open idempotently. Pending readiness does not consume;
+disabled action explanation does not auto-select. Group key includes full sorted
+member headers + presentation owner: first-source scale ACK reordering preserves
+original inputs/selection/raw strings; changed source resets only affected group.
+
+Additive search migration, not arbitrary count relaxation
+Old individual eight descriptors remain eight; shared two-source group adds six.
+Old 45-source individual inventory remains 180; one group adds 49 = total 229.
+Bounded shown limit remains 40 with exact truthful total. Full-source queries may
+also match differently named shared group actions. Tests explicitly assert both
+partitions, exact individual displayed button-name uniqueness and original target
+ID. Native exact button query stays unique; global matching is unchanged.
+
+Final focused command at c9ba833d (subsequent title-only clarification does not
+change assertions):
+node --test tests/shared-scale-settings-mounted.test.js tests/shared-scale-settings-authority.test.js tests/shared-scale-settings-arrival-mounted.test.js tests/evidence-scale-exact-label-search.test.js tests/evidence-scale-authority-epoch-mounted.test.js tests/workspace-evidence-scale-settings-mounted.test.js tests/evidence-scale-receipt-epoch.test.js tests/evidence-scale-settings-mounted.test.js tests/evidence-scale-settings-authority.test.js tests/evidence-scale-settings-arrival-mounted.test.js tests/evidence-scale-source-draft-ownership.test.js tests/evidence-scale-app-owner-mounted.test.js tests/evidence-scale-permissions.test.js tests/shared-signal-scale.test.js tests/workspace-sidebar-header-boundaries.test.js tests/workspace-command-registry.test.js tests/workspace-commands-mounted.test.js tests/command-palette-foundation-mounted.test.js
+18 files, 85 PASS / 0 FAIL, skip/cancel 0, 958.7655 ms, Node EXIT0.
+Earlier pre-partition combined 35 PASS / 13 FAIL 766.4028 ms retained as known
+additive count migrations, not scientific/control failures or replaced baseline.
+
+Limits / next gates
+Controlled hosts prove actual hooks/refs/control identity and callbacks, not CSS,
+native keyboard, popup actionability, native physical number-input raw formatting,
+provider transfer, network/shared save atomicity or device/human performance.
+Native original individual scale test remains unchanged in this branch; root owns
+its successor and shared-group native proof. Original shared Promise.all multi-
+source saves are not converted into atomic transactions by this presentation work.
+Retrieval Stop/Resume/Retry and remaining metadata/control families remain OPEN.
+Do not claim one completed layer module or full V5 from this bounded cohort.
