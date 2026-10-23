@@ -1,0 +1,32 @@
+Activity owned leaf checkpoint — 2026-10-22
+
+Base 52a6df33. Test/design 26aadc0a and mounted tests 85068091.
+Pure baseline: missing presenter module, 0 PASS / 1 failed module, 117.6566 ms.
+Mounted baseline: missing ActivityPanel file, 0 PASS / 2 FAIL, 238.8219 ms.
+These are missing-feature capability baselines, not proofs of an old crashing UI.
+After implementation, first combined cohort 3 PASS / 2 FAIL, 196.5854 ms:
+JSX separate text-node whitespace defeated exact fixture labels. Only fixture
+text normalization changed; all identity/action/no-action assertions remain.
+
+Final exact command:
+node --test tests/workspace-activity-presentation.test.js tests/activity-panel-mounted.test.js tests/workspace-jobs.test.js tests/workspace-job-notifications.test.js tests/workspace-job-lifecycle-hook.test.js tests/workspace-job-continuity.test.js
+29 PASS, zero failures/skips/cancelled, 240.9671 ms, exit zero.
+Verified existing root dependency directory and absent destination before
+creating isolated node_modules junction; no installation or network activity.
+
+The leaf consumes existing snapshot subscription only; no ensure, automatic
+refresh, polling, new cancellation endpoint or scientific submission. Explicit
+Refresh/Stop/Resume use existing service. Original job Open/cancellation are
+delegates, guarded by committed verified actor epoch, workspace, readOnly and
+capability/callback lifetime. Cancellation requires explicit current capability.
+Stop monitoring never cancels a job. All four original lists retain kind/id.
+Missing metadata is Unavailable; missing status Unknown; requested/unknown
+cancellation is not confirmed. Recorded creation time is not called start time.
+Historical/viewer mode is explicitly labeled Live workspace activity; it does
+not relabel today's monitor as an old document snapshot.
+
+Actual mounted owner/actor-null/ABA/unmount and held-completion controls, not
+native UI/provider/durability acceptance. Root still owns activity.open menu/
+registry dispatch, App surface, exact original-result destinations and actual
+existing cancellation delegates/capability predicates. No overall TOOL03/S19
+completion is claimed from an unconnected leaf. Original full V5 scope remains.
