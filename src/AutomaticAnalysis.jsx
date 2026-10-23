@@ -47,7 +47,10 @@ const defaults={motifs:true,collection:'',backgroundMode:'uniform',background:{A
 function readSettings(key) { try { return restoreAutomaticSettings(localStorage.getItem(key),defaults,localStorage.getItem(key+':quarantined-import')); } catch(error) { return {settings:{...defaults,collection:'quarantined-settings',motifBankQuarantined:true},recovery:{raw:null,status:'quarantined',requestedId:'quarantined-settings',error:'Saved settings storage is unavailable: '+error.message}}; } }
 
 /** The worker owns bounded local compute only; presentation changes are not dependencies. */
-export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',settings,domain='project',coverage,enabled=true,isSourceCurrent=null,acquireReference=null}) {
+export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',taskOwner,settings,domain='project',coverage,enabled=true,isSourceCurrent=null,acquireReference=null}) {
+  // Actual App supplies verified actor/auth/load/history identity. Owner fallback
+  // keeps legacy isolated callers compatible; workspace strings are not actors.
+  const workerOwner=taskOwner??owner;
   const sourceIsCurrent=predicate=>{try{return predicate==null||predicate()===true;}catch{return false;}};
   const sourceScope=useRef(null);
   useLayoutEffect(()=>{const scope={predicate:isSourceCurrent};sourceScope.current=scope;return()=>{if(sourceScope.current===scope)sourceScope.current=null;};},[isSourceCurrent]);
@@ -116,11 +119,12 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const segmentsToken=useMemo(()=>JSON.stringify(state.sequenceRevision?.segments),[state.sequenceRevision?.segments]);
   const keyReader=useRef(null);
   if(!keyReader.current)keyReader.current=createPrimitiveExecutionKeyReader();
-  const key=useMemo(()=>keyReader.current.readExecutionKey(input),localExecutionDependencies(input,segmentsToken)),[completed,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
+  const key=useMemo(()=>keyReader.current.readExecutionKey(input),localExecutionDependencies(input,segmentsToken)),[workerCompleted,setCompleted]=useState(null),[nonce,setNonce]=useState(0);
+  const completed=workerCompleted?.taskOwner===workerOwner?workerCompleted:null;
   const queueRef=useRef(null);
   const refreshNonce=useRef(nonce);
   useEffect(()=>{
-    let worker,dispatched=null;
+    let worker,dispatched=null,failedNonce=null;
     const createWorker=()=>{
       const next=new Worker(new URL('./automatic-analysis.worker.js',import.meta.url),{type:'module'});
       worker=next;
@@ -129,10 +133,28 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     };
     // Recreate a failed worker only for a new request, never an unbounded
     // crash/restart loop when the script or execution environment is broken.
-    const queue=createLatestOnlyController({send:task=>{if(!ownsSource())throw Error('Reference source authority retired.');dispatched={id:task.id,input:task.input,refreshNonce:refreshNonce.current,sourceCurrent:sourceScope.current.predicate};if(!worker)createWorker();worker.postMessage(phaseDiagnosticTask(globalThis.window,task));},publish:message=>{if(!ownsSource()||dispatched?.sourceCurrent!==sourceScope.current.predicate)return;if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'worker',publisher:queue,requestId:message.id,result:message.result});setCompleted({...message,dispatchedInput:dispatched?.id===message.id?dispatched.input:null,refreshNonce:dispatched?.id===message.id?dispatched.refreshNonce:null,sourceCurrent:dispatched.sourceCurrent});}});
+    const queue=createLatestOnlyController({
+      send:task=>{
+        if(!ownsSource())throw Error('Reference source authority retired.');
+        dispatched={id:task.id,input:task.input,refreshNonce:refreshNonce.current,sourceCurrent:sourceScope.current.predicate};
+        if(failedNonce===refreshNonce.current)throw Error('Local analysis worker failed; run again to retry.');
+        if(!worker)createWorker();
+        worker.postMessage(phaseDiagnosticTask(globalThis.window,task));
+      },
+      cancel:task=>{
+        const currentWorker=worker;if(!currentWorker)return;
+        try{currentWorker.postMessage({type:'cancel',id:task.id});}
+        catch(error){worker=null;failedNonce=refreshNonce.current;currentWorker.terminate();throw error;}
+      },
+      publish:message=>{
+        if(!ownsSource()||dispatched?.sourceCurrent!==sourceScope.current.predicate)return;
+        if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'worker',publisher:queue,requestId:message.id,result:message.result});
+        setCompleted({...message,taskOwner:workerOwner,dispatchedInput:dispatched?.id===message.id?dispatched.input:null,refreshNonce:dispatched?.id===message.id?dispatched.refreshNonce:null,sourceCurrent:dispatched.sourceCurrent});
+      },
+    });
     queueRef.current=queue;
-    return()=>{queue.dispose();worker?.terminate();dispatched=null;queueRef.current=null;};
-  },[]);
+    return()=>{queue.dispose();const retired=worker;worker=null;retired?.terminate();dispatched=null;if(queueRef.current===queue)queueRef.current=null;};
+  },[workerOwner,isSourceCurrent]);
   useEffect(()=>{
     const queue=queueRef.current;queue?.invalidate();
     refreshNonce.current=nonce;
@@ -142,17 +164,17 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     // timer task adds scheduling latency without providing an additional bound.
     queue?.submit({key,input});
     return()=>{queue?.invalidate();};
-  },[key,nonce,settings.paused,enabled,isSourceCurrent]);
+  },[key,nonce,settings.paused,enabled,isSourceCurrent,workerOwner]);
   const current=completed?.key===key&&completed?.sourceCurrent===isSourceCurrent&&sourceIsCurrent(isSourceCurrent);
   const fullResult=useMemo(()=>enabled&&sourceIsCurrent(isSourceCurrent)&&completed?.sourceCurrent===isSourceCurrent&&!settings.catalogPending?bindLocalResult(completed,input,key):null,[completed,key,state.sequenceRevision?.id,enabled,settings.catalogPending,isSourceCurrent]);
   const fullBaseline=useRef(null);
-  const boundResult=useMemo(()=>fullResult||(enabled&&sourceIsCurrent(isSourceCurrent)&&fullBaseline.current?.sourceCurrent===isSourceCurrent&&!settings.catalogPending&&!completed?.error?bindSelectionOnlyResult(fullBaseline.current,input,nonce):null),[fullResult,completed,input,nonce,enabled,settings.catalogPending,isSourceCurrent]);
+  const boundResult=useMemo(()=>fullResult||(enabled&&sourceIsCurrent(isSourceCurrent)&&fullBaseline.current?.taskOwner===workerOwner&&fullBaseline.current?.sourceCurrent===isSourceCurrent&&!settings.catalogPending&&!completed?.error?bindSelectionOnlyResult(fullBaseline.current,input,nonce):null),[fullResult,completed,input,nonce,enabled,settings.catalogPending,isSourceCurrent,workerOwner]);
   useLayoutEffect(()=>{if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'bind',publisher:queueRef.current,requestId:completed?.id,previous:completed?.result,result:boundResult});},[completed,boundResult]);
   useLayoutEffect(()=>{
     // Only a committed full-key binding can establish an acknowledged baseline.
     // Never promote partial output, an explicit refresh, or an aborted render.
     if(enabled&&!settings.paused&&!settings.catalogPending&&!completed?.error&&fullResult&&completed?.refreshNonce===nonce)
-      fullBaseline.current={result:fullResult,dispatchedInput:input,refreshNonce:nonce,sourceCurrent:isSourceCurrent};
+      fullBaseline.current={result:fullResult,dispatchedInput:input,refreshNonce:nonce,sourceCurrent:isSourceCurrent,taskOwner:workerOwner};
     else if(!boundResult?.presentation||!enabled||settings.paused||settings.catalogPending||completed?.error||fullBaseline.current?.refreshNonce!==nonce)
       fullBaseline.current=null;
   },[fullResult,boundResult,input,nonce,enabled,settings.paused,settings.catalogPending,completed,isSourceCurrent]);
@@ -160,7 +182,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   return {status:!enabled?'disabled during replay':!sourceIsCurrent(isSourceCurrent)||!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:sourceIsCurrent(isSourceCurrent)?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,runNow:()=>setNonce(value=>value+1)};
 }
 
-export default function AutomaticAnalysis({state:workingState,selected,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,actorId,onSelect,onAnnotate,onResults,reference,referenceLocation,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio'}) {
+export default function AutomaticAnalysis({state:workingState,selected,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,reference,referenceLocation,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio'}) {
   const phaseRender=beginPhaseRender(globalThis.window,'AutomaticAnalysis');
   useCommitDiagnostic('AutomaticAnalysis');
   const storageKey='biolens:automatic-local:v1';
@@ -215,7 +237,7 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   const effective=useMemo(()=>({...settings,background:settings.backgroundMode==='custom'?settings.background:undefined,collection:collectionId,catalogPending:collectionId===JASPAR_LIBRARY.id&&!!settings.profileIds&&!catalog,resolvedCollection:collectionId===JASPAR_LIBRARY.id&&settings.profileIds&&catalog?{...catalog,motifs:catalog.motifs.filter(motif=>settings.profileIds.includes(motif.id))}:undefined}),[settings,collectionId,catalog]);
   const activeCollection=effective.motifBankQuarantined?null:effective.resolvedCollection||((effective.importedCollection?.id===effective.collection)?effective.importedCollection:MOTIF_COLLECTIONS.find(collection=>collection.id===effective.collection));
   const executionSettings=useMemo(()=>({...effective,layers:executionLayerControls(effective,layerRequests,owner)}),[effective,layerRequests,owner]);
-  const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,settings:executionSettings,domain,coverage,enabled,isSourceCurrent:source.isCurrent,acquireReference:source.acquireReference});
+  const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,taskOwner,settings:executionSettings,domain,coverage,enabled,isSourceCurrent:source.isCurrent,acquireReference:source.acquireReference});
   const update=patch=>setSettings(previous=>({...previous,...patch}));
   const importProfiles=useScopedFileImport({scope:storageKey,readOnly:!enabled,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>importProfileCollection(JSON.parse(raw)),onImport:(_raw,collection)=>{if(replaceRecoveredCollection({importedCollection:collection,collection:collection.id}))setImportError('');},onError:setImportError});
   useLayoutEffect(()=>{profileImportRef.current=importProfiles;},[importProfiles]);

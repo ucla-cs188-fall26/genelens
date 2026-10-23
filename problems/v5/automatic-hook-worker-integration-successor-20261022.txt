@@ -1,0 +1,36 @@
+Automatic hook/worker authority successor — 2026-10-22
+
+Initial82cc baseline syntax failed before assertions (standalone test had an
+extra closing parenthesis). TEST-ONLY360e7e1 repairs that delimiter. Corrected
+baseline actual1PASS4FAIL313.2608ms: missing cancel, retained taskOwner worker,
+missing actual App plumbing, retained source-predicate ABA; compatible-input
+presentation/layout/coverage positive PASS. No product counterexample claimed
+from the invalid initial setup attempt.
+
+Production: exact App scientificTaskOwner passed additively through panel/hook;
+worker effect owns taskOwner+reference-predicate incarnation. No scientific key
+includes taskOwner/layout/coverage. Completed results and selection-only baseline
+also require exact opaque taskOwner, preventing a ready result from an old actor
+being rebound before new passive effects. Legacy owner fallback remains for
+isolated callers, not verified real App actor authority.
+
+Optional cancellation posts only {type:'cancel',id}. Controller waits for matching
+ACK. Cleanup disposes own controller and nulls its locally captured worker before
+terminating; old callbacks cannot borrow a replacement incarnation. A throwing
+cancel post nulls/terminates broken owned worker and marks its refresh nonce;
+same nonce cannot recreate it. Explicit Run changes nonce and may create fresh
+worker. Existing source-current, refresh-nonce and phase-diagnostic paths remain.
+
+Final command:
+node --test tests/automatic-analysis-hook-worker-mounted.test.js tests/automatic-analysis-worker-protocol.test.js tests/latest-only-controller.test.js
+16PASS0FAIL318.5391ms exit0. Controlled native-host/Worker message boundary only;
+actual hook/controller/key/science used. No native browser/full suite/build claim.
+
+Reviewed-source request, pins NOT updated:
+AutomaticAnalysis.jsx Git blob b13358409e815445340b83b40eb10627236a0aa1
+App.jsx Git blob 7b08669d9063b0f2d79b01cae6b6de2dcfef2db7 (one additive prop).
+Parent root App contains newer independent changes; integrate only the one prop,
+preserving existing catalog provider and all other later root source.
+
+Other scientific synchronous loops, fallback paths and numerical/native/human
+acceptance remain open. No claim that motif cancellation closes all LOAD17.

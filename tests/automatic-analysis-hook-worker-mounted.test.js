@@ -34,7 +34,7 @@ async function fixture(run){
  let latest,closed=false;const canvas={width:10,height:10},root=createRoot(canvas);
  class ControlledWorker{
   constructor(){this.posts=[];this.terminated=false;workers.push(this);}
-  postMessage(message){assert.equal(this.terminated,false,'no posting to retired Worker');this.posts.push(structuredClone(message));}
+  postMessage(message){assert.equal(this.terminated,false,'no posting to retired Worker');if(this.throwCancel&&message.type==='cancel')throw Error('Controlled cancellation transport failure');this.posts.push(structuredClone(message));}
   terminate(){this.terminated=true;}
   deliver(message){this.onmessage?.({data:message});}
  }
@@ -91,4 +91,13 @@ test('presentation/layout/containment and compatible coverage changes do not can
  assert.equal(f.workers.length,1);assert.equal(worker.terminated,false);assert.deepEqual(worker.posts,[task]);
  await f.deliver(worker,{id:task.id,key:task.key,result:runAutomaticAnalysis(task.input)});assert.equal(f.value.status,'ready');
  await f.render({...props,layout:'studio',containment:'primary'});assert.equal(worker.posts.length,1);assert.equal(f.value.status,'ready');
+}));
+test('throwing cancellation transport terminates owned worker, suppresses stale callbacks, and recreates only on explicit run',()=>fixture(async f=>{
+ const props=initial();await f.render(props);const worker=f.workers[0],old=requests(worker)[0],captured=worker.onmessage;worker.throwCancel=true;
+ const next={...props,state:{...props.state,sequence:'GAATTCACGA'}};await f.render(next);
+ assert.equal(worker.terminated,true);assert.equal(f.workers.length,1,'broken worker is not silently recreated');assert.equal(f.value.status,'failed');assert.match(f.value.error,/run again/);
+ await act(async()=>captured({data:{id:old.id,key:old.key,result:runAutomaticAnalysis(old.input)}}));assert.equal(f.value.status,'failed');assert.equal(f.value.result,null);
+ await f.render({...next,layout:'immersive'});assert.equal(f.workers.length,1);
+ await act(async()=>f.value.runNow());assert.equal(f.workers.length,2);const current=f.workers[1],task=requests(current)[0];assert.equal(task.input.state.sequence,next.state.sequence);
+ await f.deliver(current,{id:task.id,key:task.key,result:runAutomaticAnalysis(task.input)});assert.equal(f.value.status,'ready');
 }));
