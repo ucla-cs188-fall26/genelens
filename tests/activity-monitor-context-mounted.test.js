@@ -36,3 +36,9 @@ test('historical entry hides held refresh completion feedback without changing r
   }finally{await f.act(async()=>{release();await pending;});}
  });
 });
+test('failed refresh retains original rows and user pause remains distinct from simultaneous historical pause',async()=>{
+ const calls=[],snapshot={...empty,status:'paused',monitoringPaused:true,error:'SIMULATED recorded read failure',models:[record]},before=structuredClone(snapshot);
+ await mountedProviderUI('ActivityPanel.jsx',{workspaceId:'SIMULATED-work',actorId:'a',historical:true,canCancel:()=>true,onRequestCancellation:ref=>calls.push(['cancel',ref])},services(snapshot,calls),async f=>{
+  const content=text(f.state.tree).replace(/\s+/g,' ');assert.match(content,/SIMULATED original model/);assert.match(content,/Activity refresh failed.*Previously recorded jobs may be stale/);assert.match(content,/Monitoring stopped locally/);assert.match(content,/Historical DNA view/);assert.doesNotMatch(content,/No jobs in the last successful/);assert.equal(button(f,'Request cancellation of SIMULATED original model'),undefined);assert.deepEqual(snapshot,before);assert.deepEqual(calls,[]);
+ });
+});
