@@ -26,3 +26,8 @@ test('real original inspector remains available while one cancellation request i
   await f.click(f.find('button','Close original record'));assert.ok(f.document.activeElement===open);await f.act(async()=>{release();await pending;});assert.equal(calls,1);
  },{props:{cancellation:{canCancel:()=>true,requestCancellation(){calls++;return held;}}}}).finally(()=>release());
 });
+test('literal metadata click rechecks current relevance before invoking read; predicates do not cause GET',()=>{
+ let available=true,reads=0;return mountedProviderUI('WorkspaceActivityDialog.jsx',{workspaceId:'w',actorId:'a',scopeOwner:{},sessionToken:{},isCurrent:()=>true,cancellation:{readCapabilities(){reads++;},canReadCapabilities:()=>available,configStatus:{status:'ready'}}},{},async f=>{
+ const read=button(f,'Read AF3 cancellation capabilities');assert.equal(read.props.disabled,false);assert.equal(reads,0);available=false;await f.act(async()=>read.props.onClick());assert.equal(reads,0);available=true;await f.act(async()=>read.props.onClick());assert.equal(reads,1);await f.render({scopeOwner:{}});await f.act(async()=>read.props.onClick());assert.equal(reads,1);
+ });
+});
