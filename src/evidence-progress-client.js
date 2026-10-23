@@ -1,4 +1,4 @@
-import {readEvidenceProgress} from '../shared/evidence-progress-wire.js';
+import {readEvidenceProgress,awaitEvidenceOwnership} from '../shared/evidence-progress-wire.js';
 import {evidenceProviderId,evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
 import {retryAfterMilliseconds} from '../shared/evidence-transport-retry.js';
 
@@ -59,6 +59,6 @@ export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,i
  if(bodyFailure)throw bodyFailure;
  validatePin(result.snapshot);
  const value=result.status==='complete'?{...result.snapshot,id:intent.id}:{...rootProjection,...result.snapshot,id:intent.id,status:'partial',truncated:true,completionError:result.error?.message,completeness:{...result.snapshot.completeness,...rootProjection.completeness,complete:false}};
- if(onQualifiedResult&&(result.status==='complete'||result.error===validatedIncompleteError)){assertCurrent();await onQualifiedResult(value,Object.freeze(result.status==='complete'?{kind:'complete'}:{kind:'validated-incomplete',error:validatedIncompleteError}));assertCurrent();}
+ if(onQualifiedResult&&(result.status==='complete'||result.error===validatedIncompleteError)){assertCurrent();await awaitEvidenceOwnership(onQualifiedResult(value,Object.freeze(result.status==='complete'?{kind:'complete'}:{kind:'validated-incomplete',error:validatedIncompleteError})),signal);assertCurrent();}
  return value;
 }

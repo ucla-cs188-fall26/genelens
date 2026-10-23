@@ -1,6 +1,6 @@
 import {evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
 import {EVIDENCE_PROGRESS_LIMITS} from '../shared/evidence-progress-wire.js';
-import {createEvidencePayloadOwnership} from './evidence-payload-ownership.js';
+import {createEvidencePayloadOwnership,createEvidenceCompositeOwnership,registerEvidencePayloadView} from './evidence-payload-ownership.js';
 const abort=()=>new DOMException('Evidence subscriber retired.','AbortError');
 const fields=['readers','transientBytes','retainedBytes','rowSlots','keySlots'];
 const immutable=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))immutable(child);Object.freeze(value);}return value;};
@@ -8,7 +8,7 @@ const immutable=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(valu
 // Explicit opt-in only. No runtime capacity defaults, hook/cache activation or
 // scientific DTO ownership fields. Each native task gets a ledger-issued key.
 export function createEvidenceBudgetedReader({actorId,sessionToken,isCurrent,request,resourceLedger:ledger,resourcePolicy:policy}){
- const scope=Object.freeze({actorId,sessionToken});
+ const scope=Object.freeze({ledger,actorId,sessionToken});
  if(typeof ledger?.owns!=='function'||!ledger.owns(scope)||typeof ledger.allocateResourceKey!=='function'||!policy||!['foreground','evidence'].includes(policy.priority))throw TypeError('Current captured ledger and explicit resource policy required.');
  const reservation={};
  if(!policy.reservation||Reflect.ownKeys(policy.reservation).length!==fields.length)throw TypeError('Exact resource reservation required.');
@@ -19,7 +19,7 @@ export function createEvidenceBudgetedReader({actorId,sessionToken,isCurrent,req
  const current=()=>{try{return !disposed&&ledger.owns(scope)&&isCurrent()===true;}catch{return false;}};
  const subCurrent=sub=>{try{return current()&&!sub.released&&!sub.signal?.aborted&&(!sub.isCurrent||sub.isCurrent()===true);}catch{return false;}};
  function notify(sub){for(const listener of [...sub.listeners])try{Promise.resolve(listener(sub.ticket.snapshot())).catch(()=>{});}catch{}}
- function dropBases(task){task.rootOwner?.release();task.terminalOwner?.release();task.rootOwner=null;task.terminalOwner=null;task.root=null;}
+ function dropBases(task){for(const owner of new Set([task.rootOwner,task.terminalOwner,task.incompleteOwner,task.qualifiedOwner]))owner?.release();task.rootOwner=null;task.terminalOwner=null;task.incompleteOwner=null;task.qualifiedOwner=null;task.qualifiedValue=null;task.incompleteError=null;task.root=null;}
  function removeTask(task){if(resources.get(task.key)===task)resources.delete(task.key);}
  function release(sub){
   if(sub.released)return;sub.released=true;sub.signal?.removeEventListener('abort',sub.abort);sub.task.subscribers.delete(sub);leases.delete(sub);
@@ -31,33 +31,45 @@ export function createEvidenceBudgetedReader({actorId,sessionToken,isCurrent,req
   if(!subCurrent(sub)){release(sub);return;}
   if(!task.rootOwner)throw Error('Validated evidence root has no payload ownership.');
   const observation=task.rootOwner.retain();
-  try{await sub.onRoot?.({...task.root,id:sub.id},observation);if(!subCurrent(sub))release(sub);}
+  try{const value=immutable({...task.root,id:sub.id});registerEvidencePayloadView(observation,value,{kind:'alias',base:task.root,id:sub.id},scope);await sub.onRoot?.(value,observation);if(!subCurrent(sub))release(sub);}
   catch(error){settle(sub,error);}finally{observation.release();}
  }
  function settle(sub,error,value,owner){
   if(sub.settled||sub.released)return;
   if(!subCurrent(sub)){release(sub);return;}
-  if(!error){try{sub.resultOwner=owner.retain();}catch(failure){error=failure;}}
+  let result;
+  if(!error){try{result=immutable({...value,id:sub.id});registerEvidencePayloadView(owner,result,{kind:'alias',base:value,id:sub.id},scope);sub.resultOwner=owner.retain();}catch(failure){error=failure;}}
   sub.settled=true;sub.task.subscribers.delete(sub);
-  if(error){sub.reject(error);release(sub);}else sub.resolve({...value,id:sub.id});
+  if(error){sub.reject(error);release(sub);}else sub.resolve(result);
  }
- function retain(task,value,allocation){
+ function retain(task,value,allocation,role){
   if(!Number.isSafeInteger(allocation?.frameBytes)||allocation.frameBytes<1||!Number.isSafeInteger(allocation.rows)||allocation.rows<0)throw Error('Validated evidence allocation required.');
   const pin=task.ticket.retain({token:value,cost:{readers:0,transientBytes:0,retainedBytes:2*allocation.frameBytes,rowSlots:allocation.rows,keySlots:0}});
-  return createEvidencePayloadOwnership({pin,ledger,actorId,sessionToken});
+  try{return createEvidencePayloadOwnership({pin,ledger,actorId,sessionToken,payload:value,allocation:{...allocation,kind:'wire',role}});}catch(error){pin.release();throw error;}
  }
  function start(task,input,source){
   if(!live(task)){task.ticket.release();task.ticket.finish();return;}
   task.started=true;let pending;
   try{pending=request({...input,intent:{...input.intent,id:source.catalogId},tile:{...input.tile},signal:task.controller.signal,isCurrent:()=>live(task),
-   onPage:async(page,allocation)=>{if(!live(task))throw abort();const owner=retain(task,immutable(page),allocation);if(!task.rootOwner)task.rootOwner=owner;else owner.release();},
-   onRoot:async page=>{if(!live(task))throw abort();task.root=immutable(page);await Promise.all([...task.subscribers].map(sub=>deliver(sub,task)));if(!live(task))throw abort();},
-   onValidatedTerminal:async(value,allocation)=>{if(!live(task))throw abort();task.terminalOwner?.release();task.terminalOwner=retain(task,immutable(value),allocation);},
+   onPage:async(page,allocation)=>{if(!live(task))throw abort();const owner=retain(task,immutable(page),allocation,'page');if(!task.rootOwner)task.rootOwner=owner;else owner.release();},
+   onRoot:async page=>{if(!live(task))throw abort();task.root=immutable(page);registerEvidencePayloadView(task.rootOwner,task.root,{kind:'root',id:source.catalogId},scope);await Promise.all([...task.subscribers].map(sub=>deliver(sub,task)));if(!live(task))throw abort();},
+   onValidatedTerminal:async(value,allocation)=>{if(!live(task))throw abort();task.terminalOwner?.release();task.terminalOwner=retain(task,immutable(value),allocation,'terminal');},
+   onValidatedIncomplete:async(error,allocation)=>{if(!live(task))throw abort();task.incompleteError=error;task.incompleteOwner?.release();task.incompleteOwner=retain(task,error,allocation,'incomplete');},
+   onQualifiedResult:async(value,origin)=>{
+    if(!live(task))throw abort();immutable(value);
+    if(origin.kind==='complete'&&task.terminalOwner){registerEvidencePayloadView(task.terminalOwner,value,{kind:'terminal',id:source.catalogId},scope);task.qualifiedOwner=task.terminalOwner;}
+    else if(origin.kind==='validated-incomplete'&&origin.error===task.incompleteError&&task.rootOwner&&task.incompleteOwner){
+     const owner=createEvidenceCompositeOwnership([task.rootOwner,task.incompleteOwner],scope);
+     try{registerEvidencePayloadView(owner,value,{kind:'incomplete',base:task.root,error:origin.error,id:source.catalogId},scope);task.qualifiedOwner=owner;}catch(error){owner.release();throw error;}
+    }else throw Error('Evidence result lacks exact validated supporting producers.');
+    task.qualifiedValue=value;
+   },
    onReaderCleanup:receipt=>{task.cleanup=receipt;if(receipt.status==='confirmed')task.ticket.finish();for(const sub of task.subscribers)notify(sub);}
   });}catch(error){pending=Promise.reject(error);}
   Promise.resolve(pending).then(value=>{
-   const owner=value?.completeness?.complete===true?task.terminalOwner:task.rootOwner;
-   for(const sub of [...task.subscribers])settle(sub,owner?null:Error('Evidence result lacks validated payload ownership.'),value,owner);
+   const owner=task.qualifiedValue===value?task.qualifiedOwner:null;
+   const error=owner?null:Object.assign(Error('Evidence stream has no exact validated result; loaded observations remain partial.'),{name:'EvidenceResultQualificationError'});
+   for(const sub of [...task.subscribers])settle(sub,error,value,owner);
   },error=>{for(const sub of [...task.subscribers])settle(sub,error);}).finally(()=>{removeTask(task);dropBases(task);task.ticket.release();}).catch(()=>{});
  }
  function acquire(input={}){

@@ -1,0 +1,65 @@
+2026-10-22: pre-cleanup incomplete metadata + exact producer associations
+
+Root chose actual metadata retention, not root escrow. TESTFIRSTc71853f3 initial
+0PASS4FAIL139.2017ms also exposed a teardown unhandled request rejection after the
+missing-callback assertion. TESTONLYbc72bbbf observes/awaits that owned request in
+finally; same corrected baseline0PASS4FAIL117.7284ms, no post-test warning. These
+are missing optional-capability reds, not a prior scientific wrong-answer claim.
+
+993bd3ee adds optional onValidatedIncomplete(error,{frameBytes,rows:0}) only after
+actual source/schema/sequence/incomplete-frame validation and BEFORE native
+cleanup. Callback uses original cancellation-owned await. OFF decoder semantics
+stay unchanged; no callback means no new retention/projection/error authority.
+Client optional onQualifiedResult is called only for complete result or exact
+reader error OBJECT identity captured by validated-incomplete callback. Equal
+message text is insufficient: extra framing generates a distinct diagnostic
+origin and cannot qualify. Ordinary client DTOs/retry/partial/error output stay
+unchanged without the optional observer. Source/current guards remain required.
+
+TESTFIRST12a78887 includes a callback-aborts-synchronously/late-reject race.
+Actual selected race0PASS1FAIL109.7163ms: direct await waited for observer rather
+than immediate cancellation. Final reuses the SAME cancellation-owned await
+function from strict wire (exported awaitEvidenceOwnership), observing late
+rejection even after abort. No duplicated retry/cancel policy, timeout or poll.
+
+Sidecar private view registry now records ALL exact supporting leaf families.
+Page/terminal allocations retain original frozen features with exact row count;
+incomplete metadata role has zero scientific rows and frozen error payload.
+Metadata-only owner cannot certify scientific rows. Qualified incomplete result
+joins exact original root and exact validated metadata owner. Estimator D adds
+BOTH original raw frame byte counts; no error string hidden in root-frame cost.
+Unrelated/extra/missing supporting leaves, changed top metadata, unregistered
+clones, foreign scope and mutable qualified metadata refuse. Alias registration
+changes only ID from exact registered base; no features-only authority shortcut.
+
+Actual budgeted-reader retain call now passes captured payload/allocation role.
+Root and terminal/metadata base owners are retained BEFORE cleanup, while result
+qualification only associates already-funded producers. Ready aliases register
+exact immutable producer view before handing out result pin. Root/error/composite
+base owners release independently and once; external cache pin remains funded.
+Invalid/extra-frame fallback cannot become ready; it rejects a finite typed
+EvidenceResultQualificationError while already observed root stays partial. This
+is not a transport error/retry and does not claim biological absence/complete.
+Root's reentrant observer snapshot fix5fda08bf is preserved (locally cherried
+1049987f with its TESTFIRSTa2653663); do not duplicate those in root integration.
+
+Author intermediate four-file integration attempt14PASS9FAIL236.3412ms exposed
+missing ledger in factory's newly passed sidecar scope. Fixed explicit captured
+scope {ledger,actorId,sessionToken}; no assertion changes. Same four-file cohort
+then23PASS160.4899ms, extended actual-budgeted incomplete cases26PASS159.696ms.
+
+FINAL FOCUSED COMMAND
+node --test tests/evidence-incomplete-metadata-handoff.test.js tests/evidence-progress-client.test.js tests/evidence-client-early-cleanup.test.js tests/evidence-reader-resource-handoff.test.js tests/v5-evidence-progress-wire.test.js tests/evidence-shared-admission.test.js tests/evidence-shared-reader.test.js tests/evidence-projection-policy.test.js tests/evidence-composite-ownership.test.js tests/evidence-payload-ownership.test.js tests/evidence-payload-owner-brand.test.js tests/evidence-owned-cache.test.js tests/evidence-publication-store.test.js tests/evidence-publication-react.test.js tests/evidence-resource-ledger.test.js
+Actual108PASS0FAIL408.9177ms exit0, no warnings. Controlled Node streams/actual
+client+strict decoder+ledger, NOT browser/native provider/broker/heap proof.
+
+INTEGRATION ORDER / QUALIFICATION
+Root already owns merged original helperchain through54592691 and observer fix.
+New proven checkpoints:54c44026 contract,0e3ff3d5 tests,bdcd117a pure policy/owner
+product; c71853f3+bc72bbbf tests,993bd3ee callbacks,12a78887 extended tests, final
+handoff source/receipt. DO NOT integrate c8365186 actual-hook test-only baseline
+yet: its2tests intentionally remain red until opt-in hook cutover is implemented.
+Actual useEvidenceTracks still unchanged: no App/default policy/capacity or
+unactivated helper completion claim. Next required actual hook migration keeps
+all enabled IDs, preflight before merge (no opt-in render merge), active/cache/
+publication owners, waiting/refusal status and Stop/retry/old-session cleanup.
