@@ -18,7 +18,7 @@ export function createEvidenceBudgetedReader({actorId,sessionToken,isCurrent,req
  const resources=new Map(),leases=new Set();let disposed=false;
  const current=()=>{try{return !disposed&&ledger.owns(scope)&&isCurrent()===true;}catch{return false;}};
  const subCurrent=sub=>{try{return current()&&!sub.released&&!sub.signal?.aborted&&(!sub.isCurrent||sub.isCurrent()===true);}catch{return false;}};
- function notify(sub){for(const listener of sub.listeners)try{Promise.resolve(listener(sub.ticket.snapshot())).catch(()=>{});}catch{}}
+ function notify(sub){for(const listener of [...sub.listeners])try{Promise.resolve(listener(sub.ticket.snapshot())).catch(()=>{});}catch{}}
  function dropBases(task){task.rootOwner?.release();task.terminalOwner?.release();task.rootOwner=null;task.terminalOwner=null;task.root=null;}
  function removeTask(task){if(resources.get(task.key)===task)resources.delete(task.key);}
  function release(sub){
