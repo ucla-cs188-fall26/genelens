@@ -8,6 +8,8 @@ import {useOverlaySettingsCatalog} from '../src/use-overlay-settings-catalog.js'
 import {searchWorkspaceCommands,dispatchWorkspaceCommand} from '../shared/workspace-command-registry.js';
 import {currentOverlayTarget,parseOverlaySettingsId} from '../shared/overlay-settings.js';
 import {settingsDestinationPanel} from '../shared/workspace-settings-destinations.js';
+import {mountedChrome} from './helpers/mounted-workspace-chrome.js';
+import {createActionStatus} from '../shared/action-status.js';
 
 async function mounted(length,run){
  const hubUrl=hubSource('https://signal.example.invalid/'+ 'a'.repeat(length)+'/hub.txt').hubUrl;
@@ -39,4 +41,23 @@ for(const length of [1500,9000])test(`producer-valid hub URL ${length} character
  const freshId=searchWorkspaceCommands('SIMULATED long source',context(),handlers)[0].id;assert.notEqual(freshId,id);assert.ok(currentOverlayTarget(freshId,f.catalog));
  f.newOwner();await f.render();assert.equal(currentOverlayTarget(freshId,f.catalog),null,'owner replacement retires handle despite same source');
  const final=f.catalog,finalId=searchWorkspaceCommands('SIMULATED long source',context(),handlers)[0].id;await f.unmount();assert.equal(currentOverlayTarget(finalId,final),null);
+}));
+
+test('actual original Collection button uses the long-source handle without changing its action',()=>mounted(1500,async f=>{
+ const calls=[],catalog=f.catalog,row=catalog.rows.find(row=>row.key===f.track.id),before=structuredClone(f.work);
+ assert.ok(row.id);assert.equal(row.unavailableReason,'');
+ await mountedChrome('WorkspaceCollectionSidebar',{open:true,layout:'immersive',workspaceId:f.work.id,workspaceName:'SIMULATED long source',workspaces:[],assembly:'custom',organisms:[],referenceSequences:[],referenceDisabled:true,overlays:f.work.state.overlays,tracks:f.work.state.tracks,overlaySettingsSnapshot:catalog,evidenceTracks:[],online:true,actionStatus:createActionStatus(()=>({workspaceId:f.work.id,userId:'SIMULATED'})),statusIdentity:{workspaceId:f.work.id,userId:'SIMULATED'},viewDirty:{current:false},onToggleOverlay:(...args)=>calls.push(args)},async({all})=>{
+  const matches=all.filter(node=>node.type==='button'&&node.props['data-settings-control']===row.id);assert.equal(matches.length,1);const button=matches[0];assert.equal(button.props.className,'layer-toggle');assert.equal(button.props['aria-pressed'],true);assert.deepEqual(calls,[]);assert.deepEqual(f.work,before);
+  await act(async()=>button.props.onClick());assert.deepEqual(calls,[[f.track.id,true]]);assert.deepEqual(f.work,before,'original action recorder does not mutate source on arrival');
+ });
+}));
+
+test('long source handles preserve40-row bounds, full tail identity, no feature reads and receipt ABA retirement',()=>mounted(1500,async f=>{
+ let reads=0;const sources=Array.from({length:45},(_,index)=>{const source={...f.track,id:'SIMULATED-long-'+index,hubUrl:f.track.hubUrl+'?tail='+index};Object.defineProperty(source,'features',{get(){reads++;throw Error('Do not inspect scientific bodies');}});return source;});
+ f.replace({...f.work,state:{...f.work.state,tracks:sources,overlays:Object.fromEntries(sources.map(row=>[row.id,true]))}});await f.render();
+ const catalog=f.catalog,handlers={'settings.layers.overlay':()=>assert.fail('Discovery cannot invoke')},rows=searchWorkspaceCommands('SIMULATED long source',{overlaySettingsCatalog:catalog},handlers);assert.equal(rows.length,40);assert.deepEqual(rows.overlaySummary,{matching:45,shown:40});assert.equal(reads,0);assert.ok(rows.every(row=>row.label.length<1800));assert.equal(new Set(rows.map(row=>row.id)).size,40);
+ const last=catalog.rows.find(row=>row.key===sources[44].id);assert.ok(currentOverlayTarget(last.id,catalog));assert.equal(currentOverlayTarget(last.id,catalog).role[1].hubUrl,sources[44].hubUrl);
+ assert.equal(currentOverlayTarget(rows[0].id,catalog).role[1].hubUrl,sources[0].hubUrl);assert.notEqual(rows[0].id,rows[1].id);
+ const changed={...sources[0],hubUrl:sources[0].hubUrl+'#changed'},events=[{id:'different-tail',type:'track',payload:changed,revision:1},{id:'original-tail',type:'track',payload:sources[0],revision:2}];
+ f.replace({...f.work,revision:2,events});assert.equal(catalog.isCurrent(),false,'same final full metadata cannot erase receipt ABA');assert.equal(currentOverlayTarget(last.id,catalog),null);await f.render();assert.equal(currentOverlayTarget(last.id,f.catalog),null,'old opaque route cannot transfer to new event epoch');assert.equal(reads,0);
 }));
