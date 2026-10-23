@@ -84,3 +84,16 @@ test('observer throw cannot leak pending slot; deliberate later request works an
  release({id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}});await original;
  await owner.cancel({kind:'models',id:'m'});assert.equal(calls.length,2);
 });
+test('observer retirement after valid observation prevents refresh and rejected observers are isolated',async()=>{
+ const f=fixture();const controller=createActivityCancellationController({...f.options,onState:state=>{f.states.push(state);if(state.phase==='observed')f.context.mutationsAllowed=false;}});
+ const result=await controller.cancel({kind:'models',id:'m'});assert.equal(result.issued,true);assert.equal(result.adopted,false);assert.deepEqual(f.refreshes,[]);
+ const rejected=fixture();const asyncObserver=createActivityCancellationController({...rejected.options,onState:async()=>{throw Error('observer rejected');}});
+ await asyncObserver.cancel({kind:'models',id:'m'});await asyncObserver.cancel({kind:'models',id:'m'});assert.equal(rejected.requests.length,2);
+});
+test('dispose prevents new dispatch while already-issued original settles without private return or refresh',async()=>{
+ const f=fixture();let release;const held=new Promise(resolve=>release=resolve),calls=[];
+ const controller=createActivityCancellationController({...f.options,request:path=>{calls.push(path);return held;}});
+ const pending=controller.cancel({kind:'models',id:'m'});controller.dispose();await controller.cancel({kind:'models',id:'m'});assert.equal(calls.length,1);
+ release({id:'m',workspaceId:'w',status:'cancelled',cancellation:{status:'confirmed'},private:'record'});
+ assert.deepEqual(await pending,{issued:true,adopted:false});assert.deepEqual(f.refreshes,[]);
+});
