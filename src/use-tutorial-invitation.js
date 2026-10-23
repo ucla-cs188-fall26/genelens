@@ -9,8 +9,10 @@ export function useTutorialInvitation({actorId,sessionOwner,firstVisit=false,isC
  const committed=useRef(null),inFlight=useRef(null),acknowledged=useRef(null),[state,setState]=useState(null);
  useLayoutEffect(()=>{
   const profile=readTutorialProfile(storage,actorId),invitation=readTutorialInvitation(storage,actorId);
-  setState({owner,profile:profile.profile,profileError:profile.error,response:invitation.response,notice:invitation.error,pending:false});
- },[owner,actorId,storage]);
+  setState(value=>value?.owner===owner?{...value,profile:profile.profile,profileError:profile.error}:{owner,profile:profile.profile,profileError:profile.error,response:invitation.response,notice:invitation.error,pending:false});
+ // The existing manual Help can save a profile while a dialog owns focus.
+ // Re-read its real profile, without clearing a session-only invitation reply.
+ },[owner,actorId,storage,dialogOpen]);
  useLayoutEffect(()=>{
   const value={owner,firstVisit,isCurrent,dialogOpen,inputActive,gestureActive,composing,onStart};committed.current=value;
   return()=>{if(committed.current===value)committed.current=null;};
