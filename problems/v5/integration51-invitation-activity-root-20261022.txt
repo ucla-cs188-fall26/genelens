@@ -1,0 +1,42 @@
+V5 root integration 51 — actual first-visit invitation and Activity safe actions
+
+Full-suite snapshot bc750a97: 4035 passed, zero failed/skipped/cancelled/todo,
+76171.2264 ms. Original launcher, selection and thresholds unchanged.
+Result passed=true, environmentRestored=true; unit-only acceptanceEligible=false.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-fifty-first-integration-units-20261022-b
+
+Prior run A at1ee957f2: 4032 passed /2 failed, 85746.632 ms. One failure was
+the restricted e2e fixture verifier not recognizing the new anonymous-to-guest
+response. The exact handshake was reviewed and added with negative identity,
+method and extra-assignment controls (4 verifier cases pass193.0583ms).
+Other failure was the original classifier's unchanged30s inference timeout.
+Its exact original 23770-marker pipeline passed alone25215.2333ms; the complete
+unchanged rerun B passed. No performance claim or timeout increase follows.
+
+Build at1ee957f2:2621 modules45.52s, main2144.41kB/gzip636.57kB.
+Existing >1200kB bundle warning remains. Verifier-only successor adds no product.
+
+Controlled actual-App Chromium Activity cases:4 passed48726.685ms, no unexpected,
+skipped or flaky cases. Both layouts/model+AF3 preserve original assertions plus
+inspection during held cancellation, literal invoker focus restoration, no repeat
+authority, safe guidance, and model-only disabled metadata read with zero GET.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-activity-safe-native-root-20261022-b
+Prior A failed all4 on a new incorrect disabled-button expectation: actual issued
+latch removes repeat authority/action immediately. Replaced only that new oracle
+with exact absence; existing POST/no-repeat/workspace/retired-response checks stay.
+
+Controlled actual created-guest bootstrap:4 passed19898.238ms, no unexpected,
+skipped or flaky cases. Studio/Immersive x Choose goals/Not now; original guest
+handshake derives newSession. Typing focus suppresses invitation; native Tab
+restores it. Explicit response persists; reload has no unsolicited guide.
+Guide reading does not create a tutorial profile/apply setup, alter automatic
+preferences, mutate scientific workspace or submit a job.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-first-visit-native-root-20261022-a
+Invitation is quiet, no autofocus, separate from tutorial profile. Actual passive
+input/pointer/composition barriers and current authority are rechecked on action.
+Mounted/source invitation cohort69PASS1466.0069ms; pin cohort43PASS13586.5956ms.
+
+These are controlled fixtures, not live authentication/provider, physical IME,
+AT, human usability, data-scale or full V5 acceptance. Guide opener/close focus
+lifetime followthrough, actual aggregate loading-budget activation, structured
+science forms and the broader original acceptance requirements remain open.
