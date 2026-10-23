@@ -27,6 +27,19 @@ test('actual strict reader admits before fetch, aliases share one stream and ret
   for(const owner of roots)owner.release();assert.deepEqual(f.ledger.diagnostics().used,zero);
  },async url=>{calls++;assert.equal(f.ledger.diagnostics().used.readers,1);return evidenceWireResponse(url,{sourceVersion:'v1',features:[{id:'x',start:1,end:2}]},{sourceTrack:'provider'});});
 });
+
+test('reader admission notifies a readded observer once plus its explicit initial subscription callback',async()=>{
+ const f=fixture(),factory=f.factory();let notifications=0,atFetch=null,remove,readded=false,lease;
+ await transport(async()=>{
+  try{
+   lease=factory.acquire(input());
+   const observe=()=>{if(!remove)return;notifications++;if(!readded){readded=true;remove();remove=lease.subscribeResource(observe);}};
+   remove=lease.subscribeResource(observe); // Existing immediate callback remains part of the API.
+   await lease.ready;
+   assert.equal(atFetch,2,'one admission event plus explicit resubscribe initial callback, not an extra live-Set visit');
+  }finally{remove?.();lease?.release();factory.dispose();assert.deepEqual(f.ledger.diagnostics().used,zero);}
+ },async url=>{atFetch=notifications;return evidenceWireResponse(url,{features:[],sourceVersion:'v1'},{sourceTrack:'provider'});});
+});
 test('two factories never falsely share ledger charge, last waiting release never starts fetch',async()=>{
  const f=fixture(),first=f.factory(),second=f.factory();let calls=0,resolveFirst;
  await transport(async()=>{
