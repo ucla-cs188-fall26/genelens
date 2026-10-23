@@ -1,0 +1,126 @@
+V5 next critical-path / disjoint work update — 2026-10-22
+SOURCE-ONLY review of root a33b9d9 plus explicitly named isolated candidates.
+No product, root, server, browser or test changes/execution in this review.
+Original specs/v5/biolens-experience-spec-v5.txt is normative; no new definition
+of done, no scope reduction to tests currently available.
+
+Current evidence, not stale full32/34 status
+Parent reports full38 GREEN3691PASS81706ms and native Cmodal+idle8PASS42.7s.
+Root S1 summary/comparison9774882 integrated,55PASS416ms; root actual source now
+contains sequenceSummaryWork/compareMotifScansWork and shared work orchestration.
+RealWorker native1PASS and long native2PASS are separate narrow evidence. They do
+not establish all loading budgets, native platforms, all scientific cancellation
+or numerical performance. Inset3510 is parent-reported live/root-owned; its
+native proof remains queued, not passed. Per-source scale candidate is another
+agent's ongoing lane; App bridge OPEN. Do not label those implemented end-to-end.
+Pureledger6fa9e68 and runtime plan/tests30b5054 are NOT root-integrated. New five
+runtime tests remain UNRUN; pure26PASS proves helper/factory/equality only.
+
+Priority0 ROOT critical integration lane
+Finish root-owned inset source/native review and scale author/App bridge without
+other agents editing App, scene ownership or scale renderer files. Root reviews
+L ledger source/tests/plan before authorizing PhaseA. Atomic integrate exact
+reviewed source, legitimate fixture bindings/pins, then full/native closure.
+Keep full38 evidence attached to its exact snapshot; later edits require their
+own verification, not another claim that full38 covers them retroactively.
+
+Priority1 L actual aggregate allocation ownership (largest outstanding LOAD04/13)
+Confirmed root a33 src/evidence-shared-reader.js still explicitly states it is
+NOT an aggregate payload/reader budget. useEvidenceTracks launches independent
+enabled-source loops; activePages/published/Stop-retained data outlive readers.
+Dormant EvidenceCache32MiB does not account these or decoder scratch. Wire
+per-stream8MiBframe/32MiBtotal is not global memory admission. This is a substantial
+implementation gap, not missing proof text or a goal-wide external blocker.
+Owner: this loading reviewer; first root approves source/cleanup ABI, then PhaseA
+shared/evidence-progress-wire.js metadata and captured native cleanup receipt.
+Next src/evidence-progress-client.js +src/evidence-shared-reader.js pre-fetch
+admission and pending root/terminal retention; finally src/useEvidenceTracks.js,
+shared/evidence-cache.js +src/use-resource-snapshot.js explicit active/cache/
+published handles and visible waiting/refusal. App untouched until root grants.
+Payload must be retained BEFORE publication; abort intent never cleanupACK;
+retiring reader debit held until actual reader cancel/EOF plus releaseLock.
+Native finished scratch reservation cannot keep blocking a fitting replacement
+while its exact published payload remains correctly charged. Retained-full and
+refresh headroom policy/default capacities require root approval, not invented
+automatic eviction or hidden enabled-source caps. Proposed formula still NOT an
+endorsed heap bound. No deployment claim until actual composed hooks/native
+ownership and every intent's waiting/refusal state are verified.
+Conflict boundary: one L author owns wire/client/reader/hook/cache integration.
+Scientific S work below can remain disjoint with shared local analysis files.
+
+Priority1 S remaining LOAD17 scientific work
+Root a33 confirms motifs/summary/comparison now yield. But actual run pipeline
+still calls enumerateOrfs, guideCandidates, primerCandidates,
+transcriptPrimerCandidates, transcriptContext/localConsequences and scoped variant
+consequence work synchronously inside layer reuse. Active obsolete work can still
+hold the single worker through one such call. Source-confirmed slicing gap, NOT
+proof which loop causes a measured latency failure. Native owned importer/VCF
+workers already terminate; do not misdiagnose them as uncancellable persistent
+automatic workers.
+Disjoint next author slice: shared/transcript-primers.js original literal oracle
+plus generator mapping/pair loops. Keep original both-strand exon/junction/source
+phase/ambiguity/source identity and cap ordering. Helper-only first, then reviewed
+shared/automatic-analysis.js orchestration (reserve that file from concurrent
+guide/ORF authors). Same cache transaction and one-shot cancellation protocol,
+no new thresholds/result eligibility. Other cores separate exact scientific
+differential nets. Main-thread noWorker parsing/hash fallback is another lane in
+actual src/parse-import-worker.js, src/vcf-source-worker.js and imported-source
+producers; no root App or evidence-wire dependency. Do not call a synchronous
+generator drain cooperative on main thread merely because it has yield syntax.
+
+Priority2 P real LOAD06 directional prefetch
+Actual a33 src/use-reference-viewport.js only acquires visible-sequence. Store and
+broker prefetch support is not actual settled navigation demand. Pure planner
+regression can proceed independently: visible-ready only, useful bounded adjacent
+scale, contig extent, direction reversal, new locus/auth/source/version/current
+intent, foreground/memory-pressure cancellation and no camera reset. Planner
+product/bridge needs root-approved spare request/byte policy and resource-owner
+signal. Owner separate from L if only new planner/tests; actual viewport bridge
+must be coordinated with reference owner/ledger foreground integration. No direct
+duplicate fetch or whole-chromosome speculative request; genuine N remains real.
+
+Priority2 D trusted selected/pinned dependencies (LOAD03 authority decision)
+Canonical broker P2 gene classification and P3/P4 fairness do not establish
+deliberate selected conservation/transcript-dependency promotion. Existing
+selected-dependency-authority-review1900e18 records missing provider/source row
+proof in arbitrary saved selection/pin JSON. Root chooses exact canonical
+permission/context/grant transport before any new endpoint/crypto store. Then
+dedicated server owner edits server/provider-start-broker.js and actual route
+classification with exact identity/version/session/permission/release controls.
+Do not parallel-edit broker with an unreviewed priority API; no numeric/account/
+selected=true claim from client can buy foreground service. This decision need
+not block independent L cleanup or S literal-core tests.
+
+Existing visual-science lane ownership, not new duplicate tasks
+Agent ongoing per-source scale candidate owns shared/shared-signal-scale.js and
+its renderer/helper tests; root owns required actual App bridge and source/model
+selection. It must preserve source identity, shared range meaning, units and
+unavailable/unknown distinctions, not normalize unrelated datasets into fake
+comparability. Do not claim source helper baseline alone satisfies actual scale
+control behavior. Root owns intended inset3510 native proof; no another agent
+changes its model/render projection while capture is queued. Native modal+idle
+8PASS is current evidence, not reason to reopen already-fixed generic focus work.
+
+Verification/instrumentation still original critical path
+LOAD10 requires distinct navigation intent/cache/queue/network/decode/exact bases/
+interactive pick/frame/final-layer timing, segmented warm/cold/LOD/size/device/
+network/source and recorded cancellation/obsolete counts without DNA telemetry.
+Resource snapshot counters and controlled mocks cannot substitute. Instrument
+actual owners AFTER correct L lifecycle integration, rather than attach a second
+observer that calls early abort cleanup a finish. Preserve original numerical
+targets/workload/first samples/quiet protocol and retain previous failures. Full
+green Node/build/native features do not imply current-hardware performance.
+Original all-command/control ownership, model/scientific source validity, live
+provider behavior/rights, native Safari/Chrome/OS clipboard/IME/VoiceOver and
+moderated newcomer/domain-expert evidence remain required. No synthetic fixture
+or written protocol is equivalent to those external observations.
+
+Concrete allocation now
+ROOT: inset+scale App bridge/native and review L ABI, exact closure verification.
+L reviewer: wait root PhaseA source approval, then actual wire cleanup/payload
+handoff first; no chosen numeric defaults or runtime activation prematurely.
+Separate S author: transcript-primer literal baseline/generator helper; avoid L
+files and root App. Optional P author: pure directional planner/test proposal,
+coordinate capacity policy later. D authority remains root-led design, not a
+fabricated external impasse. This advances original implementation rather than
+creating wrapper tools, new spec versions or relaxed definitions of completion.
