@@ -22,7 +22,7 @@ function header(track){
 export function evidenceScaleSettingsSnapshot(tracks){
  const rows=[],counts=new Map();for(const track of Array.isArray(tracks)?tracks:[])if(track&&typeof track.id==='string')counts.set(track.id,(counts.get(track.id)||0)+1);
  for(const track of Array.isArray(tracks)?tracks:[]){const row=header(track);if(row)rows.push({...row,unavailableReason:counts.get(track.id)>1?'Multiple current evidence sources share this ID; an exact scale target is ambiguous.':''});}
- return {rows,membershipKey:JSON.stringify(rows.map(row=>[row.key,row.unavailableReason]))};
+ return {rows,membershipKey:JSON.stringify(rows.map(row=>[row.key,row.unavailableReason]).sort(([a],[b])=>a.localeCompare(b)))};
 }
 /** Naming a field is not admission. Public lookups always require isCurrent. */
 export function prepareEvidenceScaleSettings(claim,presentationOwner=claim){
