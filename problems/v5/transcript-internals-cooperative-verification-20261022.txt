@@ -1,0 +1,55 @@
+Transcript internals: first cooperative checkpoint, 2026-10-22
+Isolated base 375ebc65c9c36236b619f18c3443f0b41d15f0bf.
+No App, PrimerPreparationFields, provider, or variant orchestration edits.
+
+Frozen test-first 62e73d64:
+node --test tests/transcript-consequences-work.test.js
+1 passed / 3 failed, 151.2865 ms, exit 1. Original complete UTF8 source pin
+d348a3921309602cb46cf50c992762e5ff5e9eb3 passed. Missing work APIs explain two
+failures; actual automatic isoform pipeline had no internal tx-map yield.
+No latency or biological claim is derived from this baseline.
+
+Production cfdbad83; additional focused tests 597f715b.
+Adds transcriptContextWork/localConsequencesWork plus private shared work
+control and cooperative frame/codon-alignment/splice helpers. Existing public
+synchronous functions remain drains, including codingFrameDisruptions. Existing
+isoform ordering/cache keys/12-entry eviction and preferred fallback semantics
+are retained. Equal-key recreated preferred-model fallback is also cooperative;
+otherwise it could still synchronously call the same old internals on cache hit.
+
+Final focused command:
+node --test tests/transcript-consequences-work.test.js tests/transcript-worker-cancellation.test.js tests/transcript-hook-owner.test.js tests/v5-transcript-consequences.test.js tests/transcript-frame-disruptions.test.js tests/transcript-context.test.js tests/variant-consequences.test.js tests/automatic-analysis-work.test.js tests/automatic-transcript-primer-work.test.js tests/transcript-primers.test.js tests/transcript-primer-work.test.js
+Actual 62 passed / 0 failed, 644.9628 ms, exit 0; no skip/cancel/retry.
+Earlier scoped successor cohorts: 29 passed / 0 failed, 137.8961 ms;
+40 passed / 0 failed, 443.1455 ms. These are not full-suite acceptance.
+
+The new absent-Worker hook fixture initially failed 0 passed / 1 failed,
+301.8531 ms: it supplied an unsupported transcript prop, so the actual hook
+correctly had no selected model. Corrected fixture uses real parsedSelected
+and transcripts inputs; no product relaxation. This was a test-adapter error,
+not evidence of a missing transcript in a real App invocation.
+
+Evidence includes frozen complete-output equality for both strands, all
+shipped genetic codes, construct and exon edges, indels/compensating frame,
+pinned flanks, separately annotated GTF stop, source identity failures and
+original malformed-model errors. Existing independent original-science tests
+remain unchanged. Internal map/membership/translation/flank lookup/neighbor/
+alignment/frame/splice phases retire with AbortError or return, without partial
+publication or cache/history mutation. Same-key cache hits and newer-generation
+retirement preserve exact subsequent outputs and original cache ordering.
+
+Actual worker entry runs real work through a transparent receipt observer,
+holds inside transcript membership (not just summaries/between isoforms),
+receives one cancel ACK, and publishes only exact newest science. Actual AST-
+extracted hook has explicit absent-Worker failure, no hidden synchronous fallback
+or implicit retry, explicit current-owner retry, old-owner delivery rejection
+and unmount cleanup. These are controlled software proofs, not native device
+responsiveness, biological qualification or measured speed improvement.
+
+Work quanta bound declared loop visits, not milliseconds. Existing native
+array/string primitives (including model sorting, string joins and original
+splice-boundary expression) remain; no hard elapsed-time bound is claimed.
+Variant grouping, workload accounting, alternate construction, all-or-none
+summary accounting and synchronous variant orchestration are unchanged and
+remain the separately reviewed SECOND checkpoint. All original V5 scientific,
+provider, resource activation, performance, native and human gates remain.
