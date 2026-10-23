@@ -38,7 +38,9 @@ test('actual canonical membership/role/session/history and null actor refuse bef
  for(const work of [{...f.work,members:[]},{...f.work,owner:'other',roles:{a:'viewer'}}]){f.setCanonical({...f.canonical,work});assert.equal(f.value.canCancel({kind:'models',id:'m'}),false);await cancel({kind:'models',id:'m'});}
  f.setCanonical({...f.canonical,work:f.work,historyIndex:1});await cancel({kind:'models',id:'m'});
  f.setCanonical({...f.canonical,historyIndex:null,sessionToken:{}});await cancel({kind:'models',id:'m'});
- f.setCanonical({...f.canonical,sessionToken:f.session});f.setCurrent(false);await cancel({kind:'models',id:'m'});
+ f.setCanonical({...f.canonical,sessionToken:f.session,authPhase:'unknown'});await cancel({kind:'models',id:'m'});
+ f.setCanonical({...f.canonical,authPhase:'verified',actorId:'foreign'});await cancel({kind:'models',id:'m'});
+ f.setCanonical({...f.canonical,actorId:'a'});f.setCurrent(false);await cancel({kind:'models',id:'m'});
  f.setCurrent(true);await act(async()=>f.verified.activate(null));await cancel({kind:'models',id:'m'});assert.equal(f.requests.length,0);
 }));
 test('AF3 metadata is explicit-open only and never required for models',()=>mounted(async f=>{
@@ -47,12 +49,17 @@ test('AF3 metadata is explicit-open only and never required for models',()=>moun
 }));
 test('held AF3 config retires on close/ABA and permission changes do not trigger another GET',()=>mounted(async f=>{
  assert.equal(f.requests.filter(item=>item.path==='/alphafold/config').length,1);
- await f.render({enabled:false});let release;f.setRequest(path=>path==='/alphafold/config'?new Promise(resolve=>release=resolve):Promise.resolve({}));
+ await f.render({enabled:false});let release,signal;f.setRequest((path,body,options)=>{if(path!=='/alphafold/config')return Promise.resolve({});signal=options.signal;return new Promise(resolve=>release=resolve);});
  await f.render({enabled:true});await f.render({readOnly:true});await f.render({readOnly:false});
+ assert.equal(signal.aborted,true);
  assert.equal(f.requests.filter(item=>item.path==='/alphafold/config').length,2);
  await act(async()=>{f.verified.activate(null);});await act(async()=>f.verified.activate('a'));
  await act(async()=>release({configured:true,providerIdentity:f.backend,cancellationSupported:true}));
  assert.equal(f.value.canCancel({kind:'jobs',id:'j'}),false);assert.equal(f.value.canCancel({kind:'models',id:'m'}),true);
+},{af3:true}));
+test('readonly explicit open does not fetch metadata and permission gain is not another opening',()=>mounted(async f=>{
+ const before=f.requests.length;await f.render({enabled:false,readOnly:true});await f.render({enabled:true});assert.equal(f.requests.length,before);
+ await f.render({readOnly:false});assert.equal(f.requests.length,before);
 },{af3:true}));
 test('config failure never authorizes AF3 or blocks current model cancellation',()=>mounted(async f=>{
  await f.render({enabled:false});f.setRequest(path=>{if(path==='/alphafold/config')throw Error('metadata offline');return {id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}};});
