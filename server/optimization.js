@@ -341,10 +341,15 @@ export function primerCandidates(input) {
   const s = dna(input.sequence),
     l = number(input.length, 20),
     ampMin = number(input.ampliconMin, 70),
-    ampMax = number(input.ampliconMax, 180);
+    ampMax = number(input.ampliconMax, 180),
+    step = number(input.step, 5);
   if (l < 12 || l > 35) throw new Error("Primer length must be 12–35.");
+  if (!Number.isSafeInteger(step) || step <= 0)
+    throw new Error('Primer step must be a positive safe integer.');
+  if (![ampMin,ampMax].every(value=>Number.isSafeInteger(value)&&value>=0))
+    throw new Error('Amplicon bounds must be nonnegative safe integers.');
   const primers = [];
-  for (let i = 0; i + l < s.length; i += number(input.step, 5)) {
+  for (let i = 0; i + l < s.length; i += step) {
     const f = s.slice(i, i + l);
     for (
       let j = i + ampMin - l;
