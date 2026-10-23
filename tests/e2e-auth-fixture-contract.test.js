@@ -15,7 +15,14 @@ export function checkAuthFixture(source,label){
   if(/\.request\.get\(\s*$/.test(before))continue; // Real server identity, not a fixture.
   assert.match(before,/(?:path|p)\s*===\s*$/,`${label}: unreviewed auth/me call shape`);
   const phaseResponse="){const current=phase==='guest'?guest:phase==='signed-out'?null:user;bounded(authReads,{phase,userId:current?.id??null,name:current?.name??null,guest:current?.guest??null});data={user:current};}";
-  if(after.startsWith(phaseResponse)){
+  if(after.startsWith(')value={user:authenticated?user:null};')){
+   // Reviewed first-visit bootstrap: /me is anonymous until exactly the
+   // existing POST guest handshake publishes the explicit guest identity.
+   assert.match(source,/let authenticated=false,overflow=false;/,`${label}: anonymous bootstrap required`);
+   assert.equal([...source.matchAll(/\bauthenticated\s*=(?!=)/g)].length,2,`${label}: unreviewed guest identity assignments`);
+   assert.ok(source.includes("if(path==='/api/auth/guest'&&request.method()==='POST'){\n   keep(guestPosts,{path,body:request.postDataJSON()});authenticated=true;return route.fulfill({json:{user}});\n  }"),`${label}: exact guest handshake publication required`);
+   assert.match(source,/\bguest:true\s*}/,`${label}: created identity must be an explicit guest`);
+  }else if(after.startsWith(phaseResponse)){
    phasedGuest=true;
    assert.match(source,/\bphase='signed-in'/,`${label}: initial signed-in phase required`);
    assert.equal([...source.matchAll(/\bphase\s*=(?!=)/g)].length,3,`${label}: unreviewed phase identity assignments`);
@@ -68,6 +75,12 @@ test('auth fixture guard rejects absent/nonboolean guest and unknown route, resp
  const logout="const user={id:'u',name:'User',guest:false};let loggedOut=false;if(path==='/api/auth/logout'){loggedOut=true;return route.fulfill({json:{user:null}});}if(path==='/api/auth/me')data={user:loggedOut?null:user};";
  assert.equal(checkAuthFixture(logout,'reviewed logout fixture'),1);
  for(const invalid of [logout.replace('loggedOut=false','loggedOut=true'),logout.replace('loggedOut=true;return','return'),logout.replace('json:{user:null}','json:{user}'),logout.replace('data={user:','value={user:'),logout+'loggedOut=false;'])assert.throws(()=>checkAuthFixture(invalid,'invalid logout transition'));
+});
+
+test('first-visit bootstrap guard requires anonymous start and exact single guest identity publication',()=>{
+ const fixture="const user={id:'new',name:'New guest',guest:true};let authenticated=false,overflow=false;if(path==='/api/auth/guest'&&request.method()==='POST'){\n   keep(guestPosts,{path,body:request.postDataJSON()});authenticated=true;return route.fulfill({json:{user}});\n  }if(path==='/api/auth/me')value={user:authenticated?user:null};";
+ assert.equal(checkAuthFixture(fixture,'reviewed first visit'),1);
+ for(const invalid of [fixture.replace('authenticated=false','authenticated=true'),fixture.replace('authenticated=true;return','return'),fixture.replace("method()==='POST'","method()==='GET'"),fixture.replace('guest:true','guest:false'),fixture+'authenticated=false;'])assert.throws(()=>checkAuthFixture(invalid,'invalid first visit'));
 });
 
 test('phase guest reconciliation guard admits only reviewed flat identities, exact transitions and auth response',()=>{
