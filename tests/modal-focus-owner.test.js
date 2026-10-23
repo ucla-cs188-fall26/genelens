@@ -16,6 +16,17 @@ test('modal ordinary close restores connected opener, removed opener uses stable
  for(const remove of [false,true]){const f=fixture(),owner=f.acquire();owner.release();f.detach(f.element);if(remove)f.opener.isConnected=false;f.flush();assert.equal(f.doc.activeElement,remove?f.fallback:f.opener);}
 });
 
+test('return barrier settles after actual focus restoration and abort/replacement retire waiters',async()=>{
+ const f=fixture();assert.equal(typeof f.manager.waitForReturn,'function');assert.equal(f.manager.waitForReturn(),null);
+ const first=f.acquire();first.release();f.detach(f.element);
+ let settled=false;const pending=f.manager.waitForReturn();pending.then(()=>{settled=true;});
+ await Promise.resolve();assert.equal(settled,false);f.flush();await pending;assert.equal(f.doc.activeElement,f.opener);assert.equal(settled,true);
+ const next=f.node({modal:true,managed:true}),close=f.node({parent:next});next.children=[close];const second=f.acquire({element:next,preferred:close});second.release();f.detach(next);
+ const controller=new AbortController(),cancelled=f.manager.waitForReturn(controller.signal);controller.abort();await cancelled;
+ const superseded=f.manager.waitForReturn();const third=f.node({modal:true,managed:true}),thirdClose=f.node({parent:third});third.children=[thirdClose];
+ const active=f.acquire({element:third,preferred:thirdClose});await superseded;f.flush();assert.equal(f.doc.activeElement,thirdClose);active.release();f.detach(third);f.flush();
+});
+
 test('modal return permits explicit negative tabindex but rejects an unfocusable intermediate opener',()=>{
  for(const explicit of [false,true]){
   const f=fixture();f.opener.tabIndex=-1;f.opener.explicitTabIndex=explicit;

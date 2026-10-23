@@ -7,6 +7,7 @@ const visible=node=>{
 };
 export function createModalFocusOwner(doc,{schedule=callback=>requestAnimationFrame(callback),defer=schedule}={}){
  const layers=[];let generation=0,pendingReturn=null;
+ const settleReturn=record=>{for(const finish of [...record?.waiters||[]])finish();};
  const focusable=node=>visible(node)&&!node.matches?.(':disabled')&&(node.tabIndex>=0||node.isContentEditable&&!node.hasAttribute('tabindex')&&!node.parentElement?.closest('[contenteditable]:not([contenteditable="false"])'));
  const returnable=node=>node!==doc.body&&visible(node)&&!node.matches?.(':disabled')&&(focusable(node)||node.hasAttribute?.('tabindex'))&&typeof node.focus==='function';
  const externalDialog=layer=>[...doc.querySelectorAll('[role="dialog"][aria-modal="true"]')].some(node=>node!==layer.element&&!node.hasAttribute('data-workspace-modal')&&visible(node)&&!layer.element.contains(node));
@@ -15,13 +16,20 @@ export function createModalFocusOwner(doc,{schedule=callback=>requestAnimationFr
  const focusInside=layer=>{if(!top(layer))return;const target=focusable(layer.lastFocus)&&layer.element.contains(layer.lastFocus)?layer.lastFocus:focusable(layer.preferred)?layer.preferred:items(layer)[0]||layer.element;target.focus();};
  const fallback=()=>[...doc.querySelectorAll('[aria-label="Search genome"],.scene canvas,[data-modal-focus-fallback]')].find(focusable);
  return {
+  waitForReturn(signal){
+   const record=pendingReturn;if(!record||signal?.aborted)return null;
+   return new Promise(resolve=>{
+    const finish=()=>{record.waiters.delete(finish);signal?.removeEventListener('abort',finish);resolve();};
+    record.waiters.add(finish);signal?.addEventListener('abort',finish,{once:true});
+   });
+  },
   // Read-only handoff for a nonmodal task opened from command search. The
   // palette's soon-to-be-disconnected input is not the task's native invoker.
   returnTarget(){return layers.at(-1)?.rootReturn||pendingReturn?.target||null;},
   acquire({element,preferred,opener,onClose}){
    const parent=layers.at(-1),rootReturn=parent?.rootReturn||pendingReturn?.target||(returnable(opener)?opener:null);
    const layer={element,preferred,rootReturn,returnTo:returnable(opener)&&!element.contains(opener)?opener:rootReturn,onClose,allowHandoff:false,lastFocus:null};
-   generation++;pendingReturn=null;layers.push(layer);
+   generation++;settleReturn(pendingReturn);pendingReturn=null;layers.push(layer);
    const contain=event=>{if(!top(layer)||layer.allowHandoff)return;if(element.contains(event.target)){layer.lastFocus=event.target;return;}focusInside(layer);};
    doc.addEventListener('focusin',contain);
    // Preserve a child's deliberate autofocus rather than always stealing it.
@@ -44,8 +52,10 @@ export function createModalFocusOwner(doc,{schedule=callback=>requestAnimationFr
      layers.splice(index,1);doc.removeEventListener('focusin',contain);
      if(!wasTop)return;
      const token=++generation,target=returnable(layer.returnTo)?layer.returnTo:layer.rootReturn;
-     pendingReturn={target,token};
+     settleReturn(pendingReturn);
+     const returning={target,token,waiters:new Set()};pendingReturn=returning;
      schedule(()=>{
+      try{
       if(generation!==token)return;
       pendingReturn=null;
       const active=doc.activeElement;
@@ -53,6 +63,7 @@ export function createModalFocusOwner(doc,{schedule=callback=>requestAnimationFr
       if(active&&active!==doc.body&&visible(active)&&!active.matches?.(':disabled')&&!element.contains(active))return;
       const parent=layers.at(-1);if(parent){if(returnable(target)&&parent.element.contains(target))focusModalReturn(doc,target);else focusInside(parent);return;}
       const destination=returnable(target)?target:fallback();if(destination)focusModalReturn(doc,destination);
+      }finally{settleReturn(returning);}
      });
     }
    };
@@ -61,3 +72,4 @@ export function createModalFocusOwner(doc,{schedule=callback=>requestAnimationFr
 }
 const owners=new WeakMap();
 export function modalFocusOwner(doc){let owner=owners.get(doc);if(!owner){owner=createModalFocusOwner(doc);owners.set(doc,owner);}return owner;}
+export function waitForModalReturn(doc,signal){return doc&&typeof doc==='object'?modalFocusOwner(doc).waitForReturn(signal):null;}

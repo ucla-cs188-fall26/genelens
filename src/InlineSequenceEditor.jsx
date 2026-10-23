@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useId } from "react";
 import {WindowArrangementContext} from './window-arrangement-context.js';
+import {waitForModalReturn} from './modal-focus-owner.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
@@ -184,6 +185,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   const nativeSelectionContext=()=>({lifetime:lifetimeIdentity,windowStart:0,strand,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),visible:nativeValue,annotationStart:range?.start,annotationEnd:range?.end});
   useNativeEditorViewport({owner:clipboardOwner,inputRef:input,
     obstructed:viewportObstructed,
+    waitUntilReady:({signal})=>waitForModalReturn(input.current?.ownerDocument,signal),
     target:nativeViewportOffset({center:viewport?.center,start:state.start,length:sequence.length,strand}),
     value:nativeValue,
     enabled:!!viewport&&focusEnabled&&!isFocused&&!focused.current&&!saving&&!pending.current&&!failed&&!bulk&&!compositionBlocked()&&!draftStorage.status().blocked&&!draftStorage.status().draft&&shadow.current===displayedAuthoritative,

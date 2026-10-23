@@ -27,6 +27,23 @@ test('modal obstruction defers changed camera targets without replaying unchange
  }finally{await act(async()=>root.unmount());globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 });
 
+test('actual presentation-return barrier delays native capture and obsolete or user-cancelled waits cannot reveal',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const root=createRoot({width:20,height:20}),node=Object.assign(new EventTarget(),{value:'A'.repeat(100),isConnected:true}),inputRef={current:node},owner={},waits=[],calls=[];
+ let target=10;
+ function View(){useNativeEditorViewport({owner,inputRef,target,enabled:true,value:node.value,readCurrent:()=>true,
+  waitUntilReady:({signal})=>new Promise(resolve=>waits.push({resolve,signal})),
+  reveal:(node,target)=>{calls.push(target);return Promise.resolve({revealed:true});}});return null;}
+ const render=()=>act(async()=>root.render(React.createElement(View)));
+ try{
+  await root.configure({gl:{render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();assert.equal(waits.length,1);assert.deepEqual(calls,[]);
+  node.dispatchEvent(new Event('wheel'));assert.equal(waits[0].signal.aborted,true);await act(async()=>waits[0].resolve());assert.deepEqual(calls,[]);
+  target=20;await render();target=30;await render();assert.equal(waits[1].signal.aborted,true);
+  await act(async()=>waits[1].resolve());assert.deepEqual(calls,[]);
+  await act(async()=>waits[2].resolve());assert.deepEqual(calls,[30]);
+ }finally{await act(async()=>root.unmount());globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});
+
 test('actual hook admits only enabled committed current owner, cancels superseded requests and never replays consumed same target',async()=>{
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const root=createRoot({width:20,height:20}),node=Object.assign(new EventTarget(),{value:'A'.repeat(100000),isConnected:true}),inputRef={current:node};

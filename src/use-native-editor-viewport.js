@@ -14,10 +14,10 @@ function cancelActive(slot){
 }
 
 /** Idle camera reveal only. The editor remains the selection/input authority. */
-export function useNativeEditorViewport({owner,inputRef,target,enabled,value,obstructed=false,readCurrent,reveal=revealNativeOffset,onResult}){
+export function useNativeEditorViewport({owner,inputRef,target,enabled,value,obstructed=false,waitUntilReady,readCurrent,reveal=revealNativeOffset,onResult}){
   const committed=useRef(null);
   const slot=useMemo(()=>({retired:true,active:null,consumed:null}),[owner]);
-  useLayoutEffect(()=>{committed.current={slot,inputRef,target,enabled,value,obstructed,readCurrent,reveal,onResult};});
+  useLayoutEffect(()=>{committed.current={slot,inputRef,target,enabled,value,obstructed,waitUntilReady,readCurrent,reveal,onResult};});
   useLayoutEffect(()=>{
     slot.retired=false;
     return()=>{slot.retired=true;cancelActive(slot);slot.consumed=null;if(committed.current?.slot===slot)committed.current=null;};
@@ -49,7 +49,11 @@ export function useNativeEditorViewport({owner,inputRef,target,enabled,value,obs
     for(const event of events)node.addEventListener(event,cancel,{capture:true,passive:true});
     const current=()=>slot.active===active&&!controller.signal.aborted&&admitted();
     let result;
-    try{result=config.reveal(node,target,{signal:controller.signal,isCurrent:current});}
+    try{
+      const ready=config.waitUntilReady?.({signal:controller.signal});
+      const start=()=>current()?config.reveal(node,target,{signal:controller.signal,isCurrent:current}):undefined;
+      result=ready?Promise.resolve(ready).then(start):start();
+    }
     catch{cancelActive(slot);return;}
     Promise.resolve(result).then(outcome=>{
       if(current()){
