@@ -23,7 +23,8 @@ export function planSceneEditPreview({projection,intendedEdit,view,state,chromos
   const interval=projection.afterInterval;
   const position=broadSceneFeaturePosition({genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end},state,chromosomes,level);
   if(!position.every(Number.isFinite))return empty('Intended edit position unavailable.');
-  return {position,labelPosition:[0,.8,0],label:`1 intended edit · ${summary}`,lines:[{kind:'count',points:[[-.2,0,0],[0,.2,0],[.2,0,0],[0,-.2,0],[-.2,0,0]]}]};
+  const coverage=projection.mappedPieceCount>1?` · ${projection.mappedPieceCount} mapped pieces`:'';
+  return {position,labelPosition:[0,.8,0],label:`1 intended edit${coverage} · ${summary}`,lines:[{kind:'count',points:[[-.2,0,0],[0,.2,0],[.2,0,0],[0,-.2,0],[-.2,0,0]]}]};
  }
  if(!Number.isFinite(view?.center)||!Number.isFinite(view?.span)||view.span<=0)return empty('Intended edit viewport unavailable.');
  const min=view.center-view.span/2,max=view.center+view.span/2,lines=[];
