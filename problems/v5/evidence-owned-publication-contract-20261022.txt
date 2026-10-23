@@ -1,0 +1,110 @@
+2026-10-22: concrete phase3 ownership API and test-first proof, NOT production
+Isolated base67f055b8; phase12 remains unchanged. This supersedes the assertion
+that useSyncExternalStore precommit checks alone imply physical bounded memory.
+
+WHAT IS BOUNDED / WHAT IS NOT CLAIMED
+Ledger ownership means live authorized producer/cache/publication retention.
+It is not a census of arbitrary JavaScript references or browser heap bytes.
+Suspended/abandoned React work can retain a snapshot after its logical authority
+retires. Tests deliberately keep that borrowed reference accessible. No GC,
+WeakRef, FinalizationRegistry or assumed React collection event refunds quota.
+Original V5 memory/default/aggregate/native gates are NOT closed by this ABI.
+
+BOUNDED PUBLISHER OVERLAP POLICY
+One actor/session store owns at most one committed generation plus one pending
+uncommitted generation. NO superseding an uncommitted payload snapshot. A second
+publisher waits for a payload-less FIFO permit before constructing/merging its
+next projection. The raw incoming page remains funded by its native reader/
+active payload pin; the wire awaits its progress observer and therefore applies
+actual backpressure. No uncharged queue of prepared snapshots/full records.
+An indefinitely suspended component keeps the pending logical ownership charged,
+not automatically refunded. Later intents remain represented and waiting; Stop
+can cancel upstream demand without retracting/refunding loaded pending data.
+
+When React commits pending snapshot, a captured committed-connection ACK moves
+ownership to committed before retiring the old committed generation. The next
+publisher can then take a permit. getSnapshot/subscribe are pure observers: no
+retention from render. useSyncExternalStore prevents stale precommit snapshots;
+this is authorization/consistency, NOT proof that old references were collected.
+Scope/unmount retirement rejects pending ACKs/waiters and releases logical pins;
+old-session native decoder tickets still require real cleanup and stay charged.
+
+OWNERSHIP VALIDATION (ADDITIVE API, NO PHASE12 SOURCE EDIT YET)
+isEvidencePayloadOwnership(handle,{ledger,actorId,sessionToken}) uses the existing
+sidecar module's PRIVATE WeakMap, exact ledger/scope, unreleased handle and live
+ledger. Duck typing, spread/cloned handles or matching actor strings cannot grant
+authority. It returns boolean/fail-closed, never disposes a foreign ledger. This
+predicate reveals no source/private IDs and does not serialize the ownership.
+
+OWNED CACHE API
+createOwnedEvidenceCache({ledger,actorId,sessionToken,isCurrent,maxEntries,maxBytes})
+owns a legacy EvidenceCache plus private entry handles. No runtime defaults added.
+setOwned(key,value,borrowedOwner) validates brand/current scope, takes its OWN fork
+before adoption, preserves original cache serialization/refusal/eviction policy,
+then reconciles/release only cache handles for removed entries. Caller still owns
+its incoming handle. Failure releases the temporary cache fork in finally.
+get/peek borrow DTO only; forkOwnership(key) is explicit outside-render acquisition.
+delete/clear/dispose release only cache pins, never active/display/committed forks.
+Actor retirement refuses new cache access/forks; no account-private singleton.
+
+PUBLICATION STORE API (NEW MODULE, NONE IMPLEMENTED)
+createEvidencePublicationStore({ledger,actorId,sessionToken,isCurrent,initialSnapshot})
+requires a truthful empty initial snapshot (loaded initial snapshot needs a pin).
+acquirePublication({signal}) -> Promise<permit>, FIFO with no payload arguments.
+Pre-abort/scope retirement reject; cancelled waiting permit never starts build.
+permit.publish({snapshot,ownership}) transfers one caller-owned current branded
+handle to store (NOT borrowed; do not release it afterward), returns
+{committed:Promise<void>}. It requires the currently issued unused permit and
+immutable snapshot, takes no scientific ownership from snapshot shape/ID. Unused
+permit.release() is idempotent; after publication it cannot refund pending data.
+Failed publish keeps caller ownership; exact handling must be covered in product.
+getSnapshot()/subscribe(listener) expose immutable snapshot only, no handles.
+connect(opaqueCommitToken) is a COMMIT-only registration, one current consumer.
+commit(snapshot,token) ACKs only the exact pending/current snapshot with the exact
+connected token and live actor/session. Old/wrong ACKs cannot wake the next permit
+or retire new owner. disconnect/dispose are idempotent captured lifetime cleanup.
+diagnostics expose finite pendingPublications/waitingPublishers/committedSnapshots
+counts, no raw error/source/actor/session data.
+
+ACTUAL HOOK BRIDGE API
+useEvidencePublicationSnapshot(store) uses actual useSyncExternalStore to borrow
+the snapshot. A useMemo opaque connection token allocates NO ledger resource.
+Commit registration/actual-unmount disconnect use insertion effect, not a layout
+cleanup that may run merely because Suspense hides retained content. A layout
+effect ACKs the exact snapshot after real commit. Suspended/abandoned render never
+ACKs. Tests must actually demonstrate Suspense-hide behavior; it is not assumed
+from a pure model. Store is constructed purely with empty initial data; retrieval
+starts only after current hook scope committed. No creating resource pins from
+render/useMemo and no dependence on an abandoned render's cleanup callback.
+
+ACTUAL useEvidenceTracks PATH TO MIGRATE AFTER REVIEW
+- Existing actor/session owner supplies ledger/policy, not workspace owner.
+- onRoot validates source/scope/signal, retains borrowed pin, waits publication
+  turn BEFORE derived merge/sort/summary, adopts active page, publishes with a
+  separately reserved derived output handle; await commit or caller abort.
+- Each retry callback keeps explicit acquisition lease and resource subscription.
+  Await ready, takeResultOwnership once, validate current version, fork active/
+  cache/publisher owners, then finally release unadopted pin/subscription/lease.
+- Stop aborts demand/waiters, does not free active/cache/committed/pending payloads
+  still represented as loaded. Tiny retrieval status metadata must remain an
+  independent bounded state channel so Stop is not blocked behind Suspense ACK.
+- Cache eviction releases cache-only fork. View/scope retirement releases obsolete
+  active/publication ownership; borrowed JS references may remain, not a GC claim.
+- Preserve all enabled IDs; waiting/refused separate from provider failure, empty
+  evidence or transport retry. No hidden source cap/numeric priority trust.
+
+TEST-FIRST SOURCE CHECKPOINT (UNRUN, API REVIEW BEFORE PRODUCT)
+evidence-owned-cache.test.js: actual ledger+sidecar ownership, borrowed reference
+remaining readable after cache evict, independent committed fork, refusal and
+foreign/released/duck owner rejection.
+evidence-payload-owner-brand.test.js: exact WeakMap scope/unreleased/foreign guard.
+evidence-publication-react.test.js: actual React19/R3F controlled native-host root,
+real useSyncExternalStore hook contract; old commit+pending stay charged during
+actual Suspense, queued producer cannot build a third; reveal actually commits
+then retires old logical pin. Separate abandoned pending render retains charge
+until actual unmount/retirement, while kept JS borrow remains accessible afterward.
+Controlled no-GL host is NOT native browser/App/camera/heap proof. Every root has
+owned finally unmount; no servers/browser/timers/performance run. New modules do
+not exist yet, so missing-module baseline is new capability absence, not product
+red. Further original hook composition tests and derived projection reservation
+are REQUIRED before activation; these tests alone do not certify the live hook.
