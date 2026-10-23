@@ -7,16 +7,17 @@ import {workspaceFieldStore} from './workspace-field-owner.js';
 export default function PrimerPreparationFields({input,kind,owner,sourceContext,readOnly=false,onChange}){
  const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
  const sourceKey=JSON.stringify(sourceContext??null);
- const lifetime=useMemo(()=>({}),[epoch,input,kind,owner,sourceKey,readOnly,onChange]);
- const committed=useRef(null),[drafts,setDrafts]=useState(null);
+ const lifetime=useMemo(()=>({}),[epoch,input,kind,owner,sourceKey,readOnly]);
+ const committed=useRef(null),delegate=useRef(null),[drafts,setDrafts]=useState(null);
  useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
+ useInsertionEffect(()=>{const entry={owner:lifetime,onChange};delegate.current=entry;return()=>{if(delegate.current===entry)delegate.current=null;};},[lifetime,onChange]);
  const current=()=>committed.current===lifetime&&!readOnly&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===epoch&&JSON.stringify(sourceContext??null)===sourceKey;
  const model=readPrimerInputFields(input,kind),local=drafts?.owner===lifetime?drafts.values:{};
  function change(field,raw){
   if(!current())return;
   const result=patchPrimerInputField(input,kind,field.key,field.key==='requireAll'?(raw==='true'?true:raw==='false'?false:raw):raw);
   setDrafts(previous=>({owner:lifetime,values:{...(previous?.owner===lifetime?previous.values:{}),[field.key]:{raw,error:result.ok?null:result.error}}}));
-  if(result.ok&&result.text!==input&&current())onChange(result.text);
+  if(result.ok&&result.text!==input&&current()&&delegate.current?.owner===lifetime)delegate.current.onChange(result.text);
  }
  return <fieldset className="primer-preparation-fields" disabled={readOnly||!workspaceFieldStore.actorAvailable()}>
   <legend>Structured primer preparation</legend>
