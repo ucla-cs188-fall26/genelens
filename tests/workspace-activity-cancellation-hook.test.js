@@ -53,4 +53,4 @@ test('held AF3 config retires on close/ABA and permission changes do not trigger
  await act(async()=>{f.verified.activate(null);});await act(async()=>f.verified.activate('a'));
  await act(async()=>release({configured:true,providerIdentity:f.backend,cancellationSupported:true}));
  assert.equal(f.value.canCancel({kind:'jobs',id:'j'}),false);assert.equal(f.value.canCancel({kind:'models',id:'m'}),true);
-}),{af3:true});
+},{af3:true}));
