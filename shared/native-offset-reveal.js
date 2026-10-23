@@ -100,7 +100,15 @@ export async function revealNativeOffset(node,target,{isCurrent,signal}={}){
       if(target>=first.offset&&target<=last.offset){
         const caret=locate();if(!caret)throw error('exact-native-offset-not-found');
         bounds();
-        if(caret.rect.top<content.top||caret.rect.bottom>content.bottom)throw error('native-caret-not-fully-visible');
+        if(caret.rect.top<content.top||caret.rect.bottom>content.bottom){
+          if(caret.rect.height>content.bottom-content.top)throw error('native-caret-not-fully-visible');
+          // An observed row can straddle the padding edge. Align the actual
+          // native rect, then re-observe exact offset and ownership next frame.
+          const delta=caret.rect.top<content.top?caret.rect.top-content.top:caret.rect.bottom-content.bottom;
+          const next=Math.max(0,Math.min(node.scrollHeight-node.clientHeight,node.scrollTop+delta));
+          if(next===node.scrollTop)throw error('native-caret-not-fully-visible');
+          await scroll(next);continue;
+        }
         guard();return {revealed:true,target,caret,content};
       }
       const previous=node.scrollTop;

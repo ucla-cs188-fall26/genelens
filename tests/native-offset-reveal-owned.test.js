@@ -26,6 +26,16 @@ test('observed native target can be revealed without modifying value/focus/selec
  assert.equal(f.frames.size,0);
 }));
 
+test('partially clipped exact native caret is aligned by its measured rect without moving selection',()=>fixture(async f=>{
+ f.node.scrollTop=1;
+ const pending=revealNativeOffset(f.node,0,{isCurrent:()=>true,signal:new AbortController().signal});
+ assert.equal(f.frames.size,1,'the measured one-pixel correction owns a cancellable frame');
+ f.flush();const result=await pending;
+ assert.equal(result.revealed,true);assert.equal(result.caret.offset,0);assert.equal(f.node.scrollTop,0);
+ assert.equal(f.node.selectionStart,7);assert.equal(f.node.selectionEnd,9);assert.equal(document.activeElement,f.outside);
+ assert.equal(f.frames.size,0);
+}));
+
 test('abort immediately settles pending RAF and prevents every obsolete geometry read/write',()=>fixture(async f=>{
  const controller=new AbortController();const pending=revealNativeOffset(f.node,500,{isCurrent:()=>true,signal:controller.signal});
  assert.equal(f.frames.size,1);assert.equal(f.writes,1);
