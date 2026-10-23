@@ -27,3 +27,10 @@ test('declared units/ranges and mode-only solver constraints preserve original u
  const all=patchPrimerInputField(multiplex.text,'multiplex-pcr','requireAll',true);assert.equal(JSON.parse(all.text).requireAll,true);assert.deepEqual(JSON.parse(all.text).advanced,{keep:true});
  assert.equal(patchPrimerInputField(raw,'multiplex-pcr','requireAll','false').ok,false);
 });
+test('scanner handles nested JSON delimiters/escapes and preserves unknown numeric spelling/prototype keys',()=>{
+ const nested=[false,null,100,{text:'comma, close} ] quote" slash\\'},['nested']];
+ const raw=' {"unknown":'+JSON.stringify(nested)+', "__proto__":{"preserved":true}, "large":9007199254740993, "negativeZero":-0, "scientific":1e+02, "step":5}\n';
+ const changed=patchPrimerInputField(raw,'primer','step','4');assert.equal(changed.ok,true);assert.equal(changed.text,raw.replace('"step":5','"step":4'));
+ const model=JSON.parse(changed.text);assert.deepEqual(model.unknown,nested);assert.equal(Object.hasOwn(model,'__proto__'),true);assert.equal({}.preserved,undefined);
+ for(const empty of ['{}',' \n{  }\t']){const result=patchPrimerInputField(empty,'primer','length','20');assert.equal(result.ok,true);assert.deepEqual(JSON.parse(result.text),{length:20});}
+});
