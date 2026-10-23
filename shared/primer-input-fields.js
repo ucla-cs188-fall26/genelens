@@ -87,3 +87,17 @@ export function patchPrimerInputField(text,kind,key,draft){
     return {ok:true,text:next,value};
   }catch(error){return {ok:false,text,error:error.message};}
 }
+
+/** Only the existing primer binding may replace these derived context values.
+ * This does not change ownership eligibility or accept arbitrary field names. */
+export function patchPrimerDerivedContext(text,changes){
+  for(const [key,value]of Object.entries(changes)){
+    if(!['sequence','targets','candidates'].includes(key))throw Error('Unsupported derived primer context field.');
+    const parsed=parsedModel(text),matches=parsed.entries.filter(entry=>entry.key===key);
+    if(matches.length>1)throw Error('Duplicate derived primer field is ambiguous; repair Advanced JSON first.');
+    const serialized=JSON.stringify(value);
+    if(serialized===undefined)throw Error('Derived primer context must be JSON data.');
+    text=matches.length?text.slice(0,matches[0].start)+serialized+text.slice(matches[0].end):text.slice(0,parsed.close)+(parsed.entries.length?',':'')+JSON.stringify(key)+':'+serialized+text.slice(parsed.close);
+  }
+  return text;
+}

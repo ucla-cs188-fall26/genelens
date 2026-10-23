@@ -44,7 +44,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
       setInput(current => {
         if(!owns())return current;
         if(ownerRef.current.$dataset==='user-supplied')return current;
-        let merged; try { merged = mergeLinkedDraft(current,derived,ownerRef.current); } catch { return current; }
+        let merged; try { merged = mergeLinkedDraft(current,derived,ownerRef.current,{preservePrimerRaw:primer}); } catch { return current; }
         ownerRef.current = merged.ownership;
         // Avoid notifying a second external store during render/update calculation.
         queueMicrotask(() => { if (owns()) setOwnership(merged.ownership); });
