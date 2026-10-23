@@ -2,6 +2,7 @@ import {canonicalInput} from './analysis-run.js';
 import {createEditDescriptor} from './edit-operation-descriptor.js';
 import {sequenceRevision} from './coordinate-model.js';
 import {undoSource} from './retained-undo.js';
+import {projectEditSceneAnchors} from './edit-scene-anchor-projection.js';
 
 const DNA=/^[ACGTRYSWKMBDHVN]*$/;
 const withoutStatus=descriptor=>({...descriptor,persistence:{state:'local-change'}});
@@ -39,9 +40,9 @@ export function projectIntendedEdit({descriptor,draft,context}={}){
  }catch{return unavailable('Exact intended edit presentation evidence is unavailable.');}
 }
 
-/** Interim alignment proof for an acknowledged-DNA underlay. A valid local
- * working projection is not automatically a position in that different scene.
- * Full queued/OT intended geometry remains a separate requirement. */
+/** A working offset is not automatically a position in the acknowledged scene.
+ * Prefer direct exact alignment; otherwise use captured BEFORE base identities.
+ * Wholly local targets still require the separate intended-context inset. */
 export function projectIntendedEditOnAcknowledgedScene(input,state){
  const projection=projectIntendedEdit(input);
  if(projection.status!=='ready')return projection;
@@ -49,7 +50,8 @@ export function projectIntendedEditOnAcknowledgedScene(input,state){
  try{
   const {descriptor,draft,context}=input,edit=draft.sequenceRevision.edit;
   const before=draft.sequence.slice(0,edit.start)+edit.removed+draft.sequence.slice(edit.start+edit.sequence.length);
-  if(!state||canonicalInput(context.source)!==canonicalInput(undoSource(state))||descriptor.baseline.sequenceRevision!==sequenceRevision(state).id||before!==state.sequence)return nonspatial();
-  return projection;
+  if(!state||canonicalInput(context.source)!==canonicalInput(undoSource(state)))return nonspatial();
+  if(descriptor.baseline.sequenceRevision===sequenceRevision(state).id&&before===state.sequence)return projection;
+  return projectEditSceneAnchors(descriptor,state,projection)||nonspatial();
  }catch{return nonspatial();}
 }

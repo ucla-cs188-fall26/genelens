@@ -8,6 +8,12 @@ import {reverseComplement} from '../shared/model.js';
 
 const noRaycast=()=>null;
 const empty=label=>({position:[0,0,0],labelPosition:[0,2.4,.6],label,lines:[]});
+export function intendedPreviewBases(intendedEdit,projection,strand){
+ if(projection.status!=='ready'||!projection.counts.inserted)return '';
+ const sequence=intendedEdit.descriptor.inserted,length=projection.counts.inserted;
+ const excerpt=strand==='-'?reverseComplement(sequence.slice(Math.max(0,length-16))):sequence.slice(0,Math.min(16,length));
+ return ` · ${strand} display new bases ${excerpt}${length>16?'… (excerpt)':''}`;
+}
 export function planSceneEditPreview({projection,intendedEdit,view,state,chromosomes=[],level='sequence'}){
  if(projection?.status==='ready'&&intendedEdit)projection=projectIntendedEditOnAcknowledgedScene(intendedEdit,state);
  if(!projection||['none','unavailable'].includes(projection.status))return empty('');
@@ -40,12 +46,7 @@ export function planSceneEditPreview({projection,intendedEdit,view,state,chromos
 export default React.memo(function SceneEditPreview({intendedEdit,view,state,chromosomes,level,strand='+'}){
  const projection=useMemo(()=>projectIntendedEditOnAcknowledgedScene(intendedEdit||{},state),[intendedEdit,state]);
  const plan=useMemo(()=>planSceneEditPreview({projection,view,state,chromosomes,level}),[projection,view,state,chromosomes,level]);
- const bases=useMemo(()=>{
-  if(projection.status!=='ready'||!projection.counts.inserted)return '';
-  const sequence=intendedEdit.draft.sequence,start=projection.afterInterval.start-intendedEdit.context.source.start,length=projection.counts.inserted;
-  const excerpt=strand==='-'?reverseComplement(sequence.slice(start+Math.max(0,length-16),start+length)):sequence.slice(start,start+Math.min(16,length));
-  return ` · ${strand} display new bases ${excerpt}${length>16?'… (excerpt)':''}`;
- },[projection,intendedEdit,strand]);
+ const bases=useMemo(()=>intendedPreviewBases(intendedEdit,projection,strand),[projection,intendedEdit,strand]);
  if(!plan.label)return null;
  return <group position={plan.position} userData={{diagnosticRole:'intended-edit-preview',operationId:projection.operationId}}>
   {plan.lines.map((line,index)=><Line key={`${line.kind}:${index}`} points={line.points} color={line.kind==='deletion'?'#f39bc6':'#ffb347'} lineWidth={2} dashed dashSize={.12} gapSize={.08} raycast={noRaycast}/>) }

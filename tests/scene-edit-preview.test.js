@@ -11,7 +11,15 @@ const aliases=new Map([
  [new URL('../src/StableLine.jsx',import.meta.url).href,'data:text/javascript,export default "test-line";'],
  [new URL('../src/ScenePresentationContext.jsx',import.meta.url).href,'data:text/javascript,export const Html="test-html";'],
 ]);
-const {planSceneEditPreview}=await import(await actualJsxCompiler({aliases})(new URL('../src/SceneEditPreview.jsx',import.meta.url)));
+const {planSceneEditPreview,intendedPreviewBases}=await import(await actualJsxCompiler({aliases})(new URL('../src/SceneEditPreview.jsx',import.meta.url)));
+test('new-base excerpt comes from the exact intended body, never acknowledged geometry offsets',()=>{
+ const f=queuedShiftedEditFixture('+');
+ // Deliberately different acknowledged and intended offsets. At the scene
+ // interval the intended draft contains source bases, not the inserted AA.
+ const projection={status:'ready',counts:{inserted:2},afterInterval:{start:102,end:104},intendedInterval:{start:104,end:106}};
+ assert.match(intendedPreviewBases(f.intendedEdit,projection,'+'),/new bases AA$/);
+ assert.match(intendedPreviewBases(f.intendedEdit,projection,'-'),/new bases TT$/);
+});
 for(const strand of ['+','-'])test(`${strand}: scene preview plans exact bounded shapes, no canonical mutation or interaction ownership`,()=>{
  const f=intendedEditFixture(undefined,strand),before=JSON.stringify(f),projection=projectIntendedEdit(f.intendedEdit),plan=planSceneEditPreview({...f,projection,level:'sequence'});
  assert.equal(plan.lines.length,1);assert.equal(plan.lines[0].kind,'substitution');assert.deepEqual(plan.lines[0].points[0],[-5.5,-1.5,.6]);assert.deepEqual(plan.lines[0].points[1],[0,-1.5,.6]);
