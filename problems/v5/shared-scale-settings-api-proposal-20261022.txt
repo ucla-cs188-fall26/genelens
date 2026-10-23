@@ -1,0 +1,49 @@
+V5 shared signal-scale exact-control cohort — 2026-10-22
+
+Existing requirements: MENU13/IMM09 exact existing control arrival; IMM05 draft
+preservation. No new scientific operation, comparability policy or spec version.
+All 26 family parity and native/device/human/performance gates remain OPEN.
+
+Current EvidenceStatus.jsx SharedScaleControl owns selected IDs, numeric drafts,
+pending/error and original onSharedScale callback. Existing validators require
+>=2 distinct IDs and exact declared units. Source labels are not comparability.
+Use SAME existing input/button instances and original actions; arrival cannot
+select sources, change values, lock/unlock, fetch data or submit scientific work.
+
+Proposed additive API for root review BEFORE production
+- Reuse existing evidenceScaleSettingsCatalog (actual fetched evidence and outer
+  owner/source epoch) and existing settings.layers.signal-scale handler. No App
+  handler or second claim/store. Individual catalog.rows contract stays intact.
+- Add prepareEvidenceSharedScaleSettings(claim),
+  evidenceSharedScaleRowsForGroup(claim,group), and a private full-header-based
+  group presentation key. Keep opaque group/control handles bound to exact claim
+  and full original metadata. Current lookup revalidates canonical current group
+  membership/declared units, duplicate-ID ambiguity, read-only and owner lifetime.
+- Existing currentEvidenceScaleTarget/resolve/search accept additive shared IDs;
+  individual parser/IDs remain supported. Shared controls are minimum, maximum,
+  lock, automatic and select per exact original member source. No ID based solely
+  on units, label, truncation or hash. Search includes exact displayed label and
+  full original source qualification, bounded output and truthful matching count.
+- Same outer evidence disclosure reveals shared disclosure idempotently. Shared
+  controls use same SettingsControl readiness: pending does not consume; action
+  unavailable with <2 selected or invalid range explains existing requirement.
+  Do not auto-select sources to enable a disabled action.
+- Group numeric/selection UI key uses outer presentation owner + full member
+  headers sorted independently of source display order. Feature/scale ACK-only
+  updates retain drafts; replaced member/units/owner reset ONLY affected group.
+- Existing individual generic search counts may gain new valid group results.
+  Adapt only exact named individual/shared partitions, never broad count weakening.
+
+Test-only checkpoint
+shared-scale-settings-mounted.test.js executes actual EvidenceStatus and original
+SharedScaleControl/context, controlled native host. Two identical-label groups
+with distinct declared units. Ten arrival capability assertions plus original
+selection/numeric/explicit Lock/Automatic/read-only positive control. No native
+focus, geometry, App or provider-fetch claim. Baseline execution retained below
+after root/source review; no production changes in this checkpoint.
+
+Expanded successor controls required: actual reveal/focus with preserved selected
+IDs and raw numeric strings, pending save and same-source ACK reorder, unsupported
+units/duplicate IDs, source/member A->B->A before render, actor/history/reference
+retirement, unrelated group drafts, same group membership source order changes,
+failed save and explicit retry. Native two-layout proof follows root review.
