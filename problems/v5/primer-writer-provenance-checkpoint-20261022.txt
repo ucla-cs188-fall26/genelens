@@ -1,0 +1,45 @@
+Primer receipt writer provenance followthrough, 2026-10-22
+Succeeds9f19918c only after full source review; no App/store schema changes.
+
+Self-review: checking writer===setInput alone proved current Optimization use but
+did not distinguish an explicitly supplied React/custom setter. Generic callers
+without opt-in were unchanged, but that stronger failclosed contract was open.
+
+TESTONLY4f615252:
+node --test tests/workspace-tool-field-writer-provenance.test.js
+1 PASS/2 FAIL185.453ms. Valid fake React writer produced a non-null receipt;
+actual-provenance test stopped at missing boolean matcher (later assertions
+unreached). Abandoned-render zero-publication control passed. Not three complete
+product failures and not a current actual-App React setter bug.
+
+Production28c25c1b:
+use-workspace-field.js holds a PRIVATE WeakMap from stable actual tool writer to
+its existing entry. Construct once via useMemo for that entry; SAME original
+next=>store.set(entry,next) closure and function stability. No writer invocation,
+data publication or dynamic actor admission during construction. Static provenance
+is not permission. Export only boolean workspaceToolFieldWriterMatches; no raw
+entry, map or registration function. The matcher requires exact original function,
+exact existing entry and current actual actor/epoch. Clones/bind/wrappers do not
+inherit provenance; writes still use all existing store actor/epoch checks.
+
+Binding additionally requires that exact brand against its actual acquired input
+entry before enabling publication brackets/observers/receipts. Unbranded React
+or custom writer still performs its original ordinary edit, but receives no
+presentation receipt and enters no provenance-functional-updater side effect.
+No wider store mutation/schema or scientific permission is introduced.
+
+Actual tool writer positive and stable rerender; foreign/cloned/bound/custom
+function/foreign entry/copied entry negatives; actor retirement; abandoned render
+zero data publications pass. Private WeakMap construction on an uncommitted
+render does not establish committed UI readiness, which remains a separate guard.
+
+Final command:
+node --test tests/workspace-tool-field-writer-provenance.test.js
+ tests/primer-form-binding-mounted.test.js tests/primer-preparation-fields-mounted.test.js
+ tests/primer-input-fields.test.js tests/primer-panel-wiring.test.js
+ tests/primer-tolerance-binding-mounted.test.js tests/selected-guide-binding-mounted.test.js
+ tests/population-binding-mounted.test.js tests/optimization-source.test.js
+ tests/live-tool-permissions.test.js
+10files57 PASS/0 FAIL758.6454ms, skip/cancel0; bounded tail output.
+Actual source pins were NOT updated. Root still must independently full-read and
+verify all net changes. No native browser/provider/device/human/full V5 claim.
