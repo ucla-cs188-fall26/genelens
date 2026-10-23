@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {EVIDENCE_PROGRESS_LIMITS} from '../shared/evidence-progress-wire.js';
+// New helper contract baseline, not an old-product correctness counterexample.
+let api={};try{api=await import('../shared/evidence-resource-ledger.js');}catch(error){if(error.code!=='ERR_MODULE_NOT_FOUND'||!error.message.includes('evidence-resource-ledger.js'))throw error;}
+const vector=(readers=0,transientBytes=0,retainedBytes=0,rowSlots=0,keySlots=0)=>({readers,transientBytes,retainedBytes,rowSlots,keySlots});
+const setup=(options={})=>{assert.equal(typeof api.createEvidenceResourceLedger,'function');return api.createEvidenceResourceLedger({actorId:'verified-actor',sessionToken:{},isCurrent:()=>true,capacity:vector(3,30,30,30,30),foregroundReserve:vector(1,10,10,10,10),...options});};
+const claim=(ledger,key,options={})=>ledger.request({key,subscriber:{},priority:'evidence',reservation:vector(1,10,10,10,10),...options});
+const observe=promise=>promise.then(value=>({value}),error=>({error}));
+
+test('reservation formula includes actual native frame/chunk, canonical fingerprint scratch and separate row/key slots without raising wire limits',()=>{
+ assert.equal(typeof api.evidenceReservationFromLimits,'function');const limits=EVIDENCE_PROGRESS_LIMITS,original={...limits},actual=api.evidenceReservationFromLimits(limits);
+ assert.deepEqual(actual,vector(1,limits.maxTotalBytes+51*limits.maxFrameBytes,2*limits.maxTotalBytes+2*limits.maxFrameBytes,4*limits.maxObservedRows+2*limits.maxFinalRows,8*limits.maxTotalBytes+8*limits.maxFrameBytes));assert.deepEqual(limits,original);
+ assert.throws(()=>api.evidenceReservationFromLimits({...limits,maxTotalBytes:Number.MAX_SAFE_INTEGER}),/safe|overflow/i);
+});
+test('many canonical sources remain waiting explicitly, aliases share one reservation and one release cannot abort another',async()=>{
+ const ledger=setup(),aborted=[],first=claim(ledger,'canonical-A',{onLastRelease:()=>aborted.push('A')}),alias=claim(ledger,'canonical-A'),second=claim(ledger,'canonical-B'),waiting=claim(ledger,'canonical-C');
+ try{await first.ready;await alias.ready;await second.ready;assert.equal(waiting.snapshot().status,'waiting');assert.equal(ledger.diagnostics().resources,3);assert.equal(ledger.diagnostics().subscribers,4);assert.deepEqual(ledger.diagnostics().used,vector(2,20,20,20,20));
+  first.release();assert.deepEqual(aborted,[]);assert.equal(waiting.snapshot().status,'waiting');alias.release();await waiting.ready;assert.deepEqual(aborted,['A']);assert.equal(waiting.snapshot().status,'admitted');
+ }finally{first.release();alias.release();second.release();waiting.release();ledger.dispose();}assert.deepEqual(ledger.diagnostics().used,vector());
+});
+test('whole-vector admission preserves foreground reserve and waiting last release never starts a transport',async()=>{
+ const ledger=setup(),a=claim(ledger,'A'),b=claim(ledger,'B');await a.ready;await b.ready;
+ let aborted=0;const blocked=claim(ledger,'C',{onLastRelease:()=>aborted++}),observed=observe(blocked.ready),foreground=claim(ledger,'visible',{priority:'foreground'});
+ try{await foreground.ready;assert.deepEqual(ledger.diagnostics().used,vector(3,30,30,30,30));assert.equal(blocked.snapshot().status,'waiting');blocked.release();assert.equal((await observed).error.name,'AbortError');assert.equal(aborted,0);assert.equal(ledger.diagnostics().waiting,0);
+ }finally{a.release();b.release();foreground.release();ledger.dispose();}
+});
+test('retained immutable payload transfers quota once across alias/cache references and survives reader finish until last retained release',async()=>{
+ const ledger=setup(),ticket=claim(ledger,'A');await ticket.ready;const token={},cost=vector(0,0,7,4,0),active=ticket.retain({token,cost}),cache=ticket.retain({token,cost});
+ try{assert.deepEqual(ledger.diagnostics().used,vector(1,10,10,10,10));ticket.finish();assert.deepEqual(ledger.diagnostics().used,cost);ticket.release();assert.deepEqual(ledger.diagnostics().used,cost);active.release();assert.deepEqual(ledger.diagnostics().used,cost);cache.release();assert.deepEqual(ledger.diagnostics().used,vector());
+ }finally{active.release();cache.release();ticket.release();ledger.dispose();}
+});
+test('retention overdraw/mismatched aliases or payload costs refuse without debit, partial reserve or lost original intent',async()=>{
+ const ledger=setup(),ticket=claim(ledger,'A');await ticket.ready;const prior=ledger.diagnostics().used,token={};
+ try{assert.throws(()=>claim(ledger,'A',{reservation:vector(1,1,1,1,1)}),/reservation|conflict/i);assert.throws(()=>ticket.retain({token,cost:vector(0,0,11,1,0)}),/reserve|quota/i);assert.deepEqual(ledger.diagnostics().used,prior);
+  const held=ticket.retain({token,cost:vector(0,0,2,2,0)});assert.throws(()=>ticket.retain({token,cost:vector(0,0,3,2,0)}),/conflict|cost/i);held.release();
+ }finally{ticket.release();ledger.dispose();}
+});
+test('finish permits compatible new retry without stale prior-key release cancelling or debiting its replacement',async()=>{
+ const ledger=setup(),aborts=[],old=claim(ledger,'same',{onLastRelease:()=>aborts.push('old')});await old.ready;old.finish();const replacement=claim(ledger,'same',{onLastRelease:()=>aborts.push('new')}),alias=claim(ledger,'same');
+ try{await replacement.ready;await alias.ready;old.release();assert.deepEqual(aborts,[]);assert.deepEqual(ledger.diagnostics().used,vector(1,10,10,10,10));replacement.release();assert.deepEqual(aborts,[]);alias.release();assert.deepEqual(aborts,['new']);
+ }finally{old.release();replacement.release();alias.release();ledger.dispose();}
+});
+test('invalid actor/session/vector and unadmittable resource are explicit refusal, no underflow or hidden fewer-source success',async()=>{
+ assert.equal(typeof api.createEvidenceResourceLedger,'function');for(const patch of [{actorId:''},{sessionToken:null},{capacity:vector(-1)},{foregroundReserve:vector(4)}])assert.throws(()=>setup(patch));
+ const ledger=setup(),ticket=claim(ledger,'too-large',{reservation:vector(4,1,1,1,1)}),result=await observe(ticket.ready);
+ try{assert.equal(result.error.name,'ResourceLimitError');assert.equal(ticket.snapshot().status,'refused');assert.deepEqual(ledger.diagnostics().used,vector());ticket.release();ticket.release();assert.deepEqual(ledger.diagnostics().used,vector());}finally{ledger.dispose();}
+});
+test('actor/session retirement rejects held waiting work, aborts exact admitted resource once and cannot cross ledger ABA',async()=>{
+ let live=true;const ledger=setup({isCurrent:()=>live}),aborts=[],a=claim(ledger,'A',{onLastRelease:()=>aborts.push('A')}),b=claim(ledger,'B'),waiting=claim(ledger,'C'),result=observe(waiting.ready);await a.ready;await b.ready;
+ live=false;ledger.dispose();assert.equal((await result).error.name,'AbortError');assert.deepEqual(aborts,['A']);assert.deepEqual(ledger.diagnostics().used,vector());assert.throws(()=>claim(ledger,'D'),/retired|disposed/i);
+ const replacement=setup(),current=claim(replacement,'A');try{await current.ready;a.release();waiting.release();assert.deepEqual(replacement.diagnostics().used,vector(1,10,10,10,10));}finally{current.release();replacement.dispose();}
+});

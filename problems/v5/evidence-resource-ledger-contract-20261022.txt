@@ -1,0 +1,124 @@
+LOAD04/13 aggregate active evidence ledger — design/test freeze 2026-10-22
+Base611fc0c. NO product/number-policy integration approved by this checkpoint.
+
+Actual allocation/retention audit
+src/useEvidenceTracks.js creates Promise.all over ALL enabled intents and active
+pageSnapshot.pages outside EvidenceCache. Canonical aliases share one native
+reader in src/evidence-shared-reader.js, but per-alias onRoot projection and
+published arrays/cache ownership outlive native reader completion. Cache32MiB
+counts dormant UTF16 JSON+key only, and does not cover active pages/decoder.
+src/evidence-progress-client.js awaits strict reader and retains rootProjection
+until complete/incomplete. shared/evidence-progress-wire.js owns fixed8MiB
+Uint8 buffer, current read chunk (up to total32MiB refusal), UTF16 decoded frame,
+up to7 immutable pages/35000 observed rows and final20000row snapshot; completeRows
+constructs merged arrays/maps and per-feature fingerprint strings. Iterative
+sameEvidenceJSON removed canonical subtree strings, but recordFingerprint in
+shared/evidence.js STILL canonicalizes via JSON.stringify replacer/Object.entries
+sort. Do not use comparator-only formula that forgets this independent scratch.
+No arbitrary decoder/source count may be derived from dormant cache plateau.
+
+Accounting is explicit units, NOT a bound on browser/OS heap or GC collection.
+Separate bytes of input/string payload from row/reference and key-workspace
+slots; engine object/array/closure overhead is not secretly assigned a fake byte
+size. Formula proposes conservative over-accounting, not a proven tight maximum.
+Root must review arithmetic/policy/defaults BEFORE production admission.
+
+Proposed evidenceReservationFromLimits(limits) vector
+F=maxFrameBytes,T=maxTotalBytes,R=maxObservedRows,N=maxFinalRows,P=maxPageFrames.
+Default wire F8MiB/T32MiB/R35000/N20000/P7 unchanged. No raised wire/parser caps.
+ - readers:1 (one active native body decoder, coalesced aliases share).
+ - transientBytes:T + F + 2F + 48F = T + 51F.
+   Native next.value worst total,T; fixed byte bufferF; decoded frame text2F;
+   canonical fingerprint output/string workspace48F. That last term deliberately
+   allows24 characters per source byte before UTF16: JSON number formatting can
+   expand exponent literals, so 2F canonical-string scratch is NOT conservative.
+   It does not pretend to account engine object overhead; key/row slots separate.
+ - retainedBytes:2T + 2F, page payload string/data units plus terminal overlap.
+   Terminal already belongs toT but F is counted again during comparison and
+   ownership transfer. Cost based on observed frame bytes, not unbounded
+   JSON.stringify(payload) after allocation. Derived metadata/retained clones
+   require separate reservation; no automatic unaccounted spread/clone allowance.
+ - rowSlots:4R + 2N (page rows plus occurrence/group/merged/publication references;
+   conservative duplication across binary-depth2 completeRows).
+ - keySlots:8T + 8F (wire-scaled entry/key workspace quota including strictJSON
+   object sets, canonical fingerprint replacer/sort and equality key cursors).
+   These slot quotas are not bytes and must not be advertised as heap estimates.
+All arithmetic safe-integer checked; no product numerical total chosen here.
+This formula can be expensive. An exact-ID-preserving streaming fingerprint
+refactor could reduce scratch ONLY after literal identity differential review;
+do not silently omit scratch or alter scientific IDs to fit a desired default.
+
+Pure ledger API proposed for root review
+createEvidenceResourceLedger({actorId,sessionToken,isCurrent,capacity,
+ foregroundReserve}) -> request/dispose/diagnostics. Explicit actor/session owner;
+no private singleton or workspace.owner-as-user inference. Caller passes bounded
+canonical resource key built by existing reader source/version/chrom/tile/protocol
+identity. This helper validates accounting, NOT provider permission or biological
+authority. Subscriber IDs are opaque objects, never telemetry/persistent IDs.
+capacity and foregroundReserve are exact vectors with fields readers,
+transientBytes,retainedBytes,rowSlots,keySlots; explicit safe nonnegative integers,
+reserve<=capacity. NO default capacities. Tests use tiny synthetic vectors only.
+request({key,subscriber,priority:'foreground'|'evidence',reservation,onLastRelease})
+ -> {ready,snapshot(),release(),finish(),retain({token,cost})}.
+ready resolves only when whole canonical resource reservation is admitted; before
+then snapshot.status='waiting' with explicit reason. Unadmittable request rejects
+ResourceLimitError and status='refused'; callers MUST retain original enabled
+intent and expose refusal, never drop/slice source arrays or call it empty.
+Same key+EXACT vector/priority shares one reservation, independently releasable
+alias tickets; mismatched reservation cannot launder a smaller quota. Atomic
+multi-vector admission, no partial debit that deadlocks later reservations.
+Foreground is an INTERNAL trusted client callsite designation, NOT a new query/
+account/priority parameter; reference loader bridge policy remains separate.
+Evidence fits capacity-reserve, foreground fits full capacity. Visible FIFO first,
+evidence FIFO next. This is local allocation admission, not a replacement for
+server provider RR/aging/pacing. Root must review starvation/oversized-head policy
+and actual cross-consumer fairness before broad scheduler claims.
+
+Retention transfer is essential, not optional accounting cosmetics
+retain({token,cost}) transfers retainedBytes/rowSlots (no readers/transient/key
+units) from an admitted resource's already reserved amount into an opaque payload
+hold; total used does NOT grow. Same payload token/exact cost may have multiple
+independent retention references, charged once. Caller token must be the actual
+same immutable canonical payload, not a caller-chosen duplicate-hash assertion.
+Conflicting cost, overdraw or transfer before admission refuses without mutation.
+finish releases unused reader/transient/reserved balance but transferred payload
+remains charged while active page/published/cached owners hold it. Resource entry
+retires for retry; concurrent fresh compatible retries share ONE new reservation.
+Old ticket release cannot remove/abort replacement by matching string key alone.
+Last subscriber release before finish aborts admitted owned reader once; waiting
+last release never starts/aborts nonexistent transport. Releasing one alias never
+aborts another. Last payload release refunds actual transferred accounting.
+dispose closes all owned tickets/payloads and rejects waiting ready promises;
+stale releases no-op, current-authority retirement cannot debit a replacement
+actor's ledger. Native AbortSignal still belongs to actual shared reader; ledger
+callback invokes that resource's captured controller only, no global stop.
+
+Integration order AFTER root policy review; none implemented in this freeze
+1 Pure ledger + vector tests, no browser/server. New helper isolated from S1.
+2 Reader canonical task asks before native fetch/getReader; cancellation while
+waiting removes ticket immediately. Canonical aliases reuse task/ticket quota.
+3 Wire exposes bounded allocation/frame metadata to owner BEFORE decode/publish;
+root page immutable token+observed byte cost transferred BEFORE hook publication.
+No onPage exception can become fake complete; existing strict parser unchanged.
+4 Hook activePages/cache/published retain/release explicit payload handles across
+retry, Stop, equivalent view, owner retirement; old displayed partial stays
+accounted after reader stops. Derived merge/reference arrays own slot quota.
+5 Resource snapshot reports active decoder/transient/retained/waiting/aliases
+SEPARATELY from dormant cache. Mount many-source held-reader actualhook controls
+prove all intent IDs remain visible/waiting, foreground headroom and last abort.
+6 Actual reference foreground/decode ownership integration and policy validation
+before claiming LOAD04 complete. Separate reference store32MiB budgets remain;
+shared aggregate accounting does not mean evidence can evict working DNA.
+
+Potential resource deadlock requiring explicit policy, not hidden eviction
+If completed retained data fills capacity, queued sources cannot run until UI/cache
+ownership releases quota. No silent discard of visible/cancelled partials. Root
+must choose explicit retained-resource limit/refusal with actionable user-visible
+status and bounded cache eviction only for unpinned dormant data; admission FIFO
+alone does not guarantee every dataset eventually fits. No fewer-source cap.
+This contract does not authorize arbitrary runtime defaults or removing intents.
+
+Dated remaining scope: S1c417 frozen pending root review; nativeWorker1PASS and
+overlay2PASS parent-reported. L ledger here TEST/DESIGN ONLY; LOAD06 prefetch,
+LOAD03 trusted selected context, other LOAD17 loops/noWorker fallbacks and original
+numerical/native/human gates remain open. Original V5 scope not narrowed.
