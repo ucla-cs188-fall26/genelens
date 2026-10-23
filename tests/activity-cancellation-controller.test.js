@@ -77,18 +77,18 @@ test('held A→B→A new tokens return no private DTO and cannot refresh or adop
 test('observer throw cannot leak pending slot; deliberate later request works and in-flight reentry cannot duplicate',async()=>{
  const f=fixture();let requests=0,controller;
  controller=createActivityCancellationController({...f.options,onState:()=>{throw Error('broken observer');},request:async()=>{requests++;return {id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}};}});
- await controller.cancel({kind:'models',id:'m'});await controller.cancel({kind:'models',id:'m'});assert.equal(requests,2);
+ await controller.cancel({kind:'models',id:'m'});await controller.cancel({kind:'models',id:'m'});assert.equal(requests,1);
  const other=fixture();let release;const held=new Promise(resolve=>release=resolve),calls=[];
  const owner=createActivityCancellationController({...other.options,request:(path)=>{calls.push(path);return held;}});
  const original=owner.cancel({kind:'models',id:'m'});await owner.cancel({kind:'models',id:'m'});assert.equal(calls.length,1);
  release({id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}});await original;
- await owner.cancel({kind:'models',id:'m'});assert.equal(calls.length,2);
+ await owner.cancel({kind:'models',id:'m'});assert.equal(calls.length,1);
 });
 test('observer retirement after valid observation prevents refresh and rejected observers are isolated',async()=>{
  const f=fixture();const controller=createActivityCancellationController({...f.options,onState:state=>{f.states.push(state);if(state.phase==='observed')f.context.mutationsAllowed=false;}});
  const result=await controller.cancel({kind:'models',id:'m'});assert.equal(result.issued,true);assert.equal(result.adopted,false);assert.deepEqual(f.refreshes,[]);
  const rejected=fixture();const asyncObserver=createActivityCancellationController({...rejected.options,onState:async()=>{throw Error('observer rejected');}});
- await asyncObserver.cancel({kind:'models',id:'m'});await asyncObserver.cancel({kind:'models',id:'m'});assert.equal(rejected.requests.length,2);
+ await asyncObserver.cancel({kind:'models',id:'m'});await asyncObserver.cancel({kind:'models',id:'m'});assert.equal(rejected.requests.length,1);
 });
 test('dispose prevents new dispatch while already-issued original settles without private return or refresh',async()=>{
  const f=fixture();let release;const held=new Promise(resolve=>release=resolve),calls=[];
@@ -96,4 +96,21 @@ test('dispose prevents new dispatch while already-issued original settles withou
  const pending=controller.cancel({kind:'models',id:'m'});controller.dispose();await controller.cancel({kind:'models',id:'m'});assert.equal(calls.length,1);
  release({id:'m',workspaceId:'w',status:'cancelled',cancellation:{status:'confirmed'},private:'record'});
  assert.deepEqual(await pending,{issued:true,adopted:false});assert.deepEqual(f.refreshes,[]);
+});
+test('issued uncertain/requested result latches across owner rotations and fresh stale observations; no causal proof means no retry',async()=>{
+ for(const response of [null,{id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}},{id:'foreign',status:'cancelled',cancellation:{status:'confirmed'}}]){
+  const f=fixture();let calls=0;const controller=createActivityCancellationController({...f.options,request:()=>{calls++;if(response===null)throw Error('transport');return response;}});
+  await controller.cancel({kind:'models',id:'m'});f.context={...f.context,owner:{},session:{},actorEpoch:{}};
+  f.context.snapshot={...f.context.snapshot,models:[{...f.context.snapshot.models[0]}]};
+  assert.equal(controller.capability({kind:'models',id:'m'}).allowed,false);assert.ok(controller.reconciliation({kind:'models',id:'m'}).message);
+  // Even a newly allocated DTO/history is not an attempt-specific read fence.
+  f.context.snapshot.models=[{...f.context.snapshot.models[0],cancellation:{status:'not-dispatched'},statusHistory:[{status:'training',observedAt:999}]}];
+  await controller.cancel({kind:'models',id:'m'});assert.equal(calls,1);
+ }
+});
+test('unissued prePOST refusal does not latch; current deliberate action may dispatch once permission restored',async()=>{
+ const f=fixture();let revoke=true;
+ const controller=createActivityCancellationController({...f.options,onState:state=>{if(revoke&&state.phase==='pending')f.context.mutationsAllowed=false;}});
+ await controller.cancel({kind:'models',id:'m'});assert.equal(f.requests.length,0);
+ revoke=false;f.context.mutationsAllowed=true;await controller.cancel({kind:'models',id:'m'});assert.equal(f.requests.length,1);
 });

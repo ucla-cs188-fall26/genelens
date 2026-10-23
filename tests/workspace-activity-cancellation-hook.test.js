@@ -32,7 +32,8 @@ test('App-lifetime hook preserves held original dispatch slot across modal close
  await f.render({enabled:false});await f.render({enabled:true});await act(async()=>f.value.requestCancellation({kind:'models',id:'m'}));
  assert.equal(f.requests.length,1);await act(async()=>{release({id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}});await pending;});
  assert.deepEqual(f.refreshes,[]);assert.equal(f.value.status,null);
- await act(async()=>f.value.requestCancellation({kind:'models',id:'m'}));assert.equal(f.requests.length,2);
+ assert.equal(f.value.canCancel({kind:'models',id:'m'}),false);assert.ok(f.value.status?.message);
+ await act(async()=>f.value.requestCancellation({kind:'models',id:'m'}));assert.equal(f.requests.length,1);
 }));
 test('actual canonical membership/role/session/history and null actor refuse before render',()=>mounted(async f=>{
  const cancel=f.value.requestCancellation;
