@@ -205,3 +205,27 @@ Root current-evidence bridge and native both-layout proof remain REQUIRED;
 shared-scale/group/selection/retry/source inspection and all remaining26-family
 gates stay OPEN. This dated refinement preserves original requirements and
 thresholds; it does not manufacture a new version or imply complete parity.
+
+2026-10-22 refinement: semantic receipt authority versus scale acknowledgement
+Current evidence settings need a real root-owned bridge, not saved overlay
+membership. But revoking every track receipt is also wrong: the original model
+moves a replaced first track to the end even for a scale-only save. Full metadata,
+enabled intent and source meaning remain the same. A pending exact field arrival
+must survive that save and JSON-decoded equivalent workspace data, without
+resetting unrelated numeric drafts or silently weakening the native focus oracle.
+Only semantic header/units/schema/label/source/visibility/intent changes latch a
+new authority epoch. Source A->B->A must revoke old handles even when final headers
+match. Canonical view/selection, order-only and materialization/scale-only changes
+must not impersonate a new source. Preserve full prefix validation, current actor/
+reference/history/permission guards, and actual evidence membership. A committed
+metadata/prefix anchor may advance through new receipts without replaying DNA or
+serializing measurement bodies; only insertion commit publishes the new anchor.
+
+Evidence: optional-epoch baseline c411b8ad1PASS2FAIL257.804ms; coarse receipt
+baseline4566d6135PASS1FAIL280.7133ms at actual first-source scale ACK; decoded-ACK
+baselinee73440ac6PASS1FAIL204.6441ms. Successor through9d070895 actual25-file
+focused152PASS3572.6292ms includes the real pending focus controller and rejects
+source ABA while preserving same-source ACK. Exact lineage/command is retained in
+workspace-evidence-scale-bridge-checkpoint-20261022.txt. Actual App integration and
+native cases remain independent requirements, not inferred from this controlled
+proof. All remaining26-family and human/device/performance gates stay unchanged.

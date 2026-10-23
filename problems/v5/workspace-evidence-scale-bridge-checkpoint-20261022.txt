@@ -1,0 +1,71 @@
+2026-10-22: actual current evidence scale root-adapter candidate
+Base4fba03c144bc20bbceb10ce360509b653c766369. Isolated D worktree
+v5-workspace-scale-bridge-20261022. NO App/pins/server/browser/build/full-suite.
+
+Approved root API
+useWorkspaceEvidenceScaleSettings({owner,workspaceId,tracks,readOnly,work,
+ historyIndex,referenceIntent,layout,readWork,readHistory,isCurrent}) -> {catalog}.
+Root must pass actual trackData.tracks, exact readonly bit and settings source
+owner, live workRef/history readers and current reference intent. Do not pass the
+saved overlay claim or substitute saved tracks for fetched evidence membership.
+Stable presentation owner depends on owner/workspace/reference token/layout/
+readonly, NOT authority receipt epoch. Committed insertion refs hold current
+tracks and exact callbacks; no render writes to live authority.
+
+Original optional epoch regression
+TESTONLY c411b8ad actual1PASS2FAIL257.804ms: changed live epoch wrongly remained
+current; new epoch prop failed to rotate catalog. Legacy omitted-epoch positive
+passed. eb2903dc added optional authorityEpoch to catalog incarnation/current
+reader; same3PASS159.4936ms. Undefined legacy behavior unchanged. Null/invalid
+workspace receipt is not permission to admit a target.
+
+Semantic policy and retained counterexamples
+The first coarse wrapper retired on every track receipt.4566d613 mounted wrapper
+baseline5PASS1FAIL280.7133ms proved that actual model scale-only update moves
+first track to the end, but same full source+enabled intent must preserve pending
+arrival. Root explicitly required the native pending-save oracle remain intact.
+d6d366df advances a committed canonical metadata/prefix anchor through NEW
+receipts only. Header/units/type/kind/label and enabled-intent/visibility changes
+latch a source receipt even A->B->A with equal final metadata. Features, summaries,
+scaleLock, materialization and source-order differences alone preserve epoch.
+View/selection are harmless. Browse/edit/batch/load/restore/import-restore retire
+conservatively without DNA replay. Full prefix IDs/types/uniqueness and canonical
+head agreement are checked; malformed/truncated/foreign branches fail closed.
+Canonical metadata consists of explicit known source fields, never measurement
+bodies or a serialized full workspace. Unknown units/labels normalize exactly
+like the current scale-header helper, not a new scientific eligibility policy.
+
+Actual transport boundary e73440ac retained6PASS1FAIL204.6441ms: JSON decoding
+creates a fresh work.initial object. The prototype mistook that for a new source.
+workspace-transport.accept assigns decoded workspace directly, no initial
+interning. d3e98a7a compares immutable initial source scalar/declared-version and
+initial header metadata values, not object identity or a blind waiver. Same
+7PASS202.5287ms. No DNA replay or scientific body serialization is introduced.
+
+Same physical field and authority lifetimes
+evidenceScaleSettingsSnapshot membership now compares a sorted metadata SET,
+retaining original row display order. Thus first-source ACK reorder keeps catalog
+and per-source presentation keys. Genuine source receipt epoch rotates handles
+but does not reset unrelated numeric drafts. Wrapper guard combines current outer
+actor owner, referenceIntent.isCurrent, exact selected history, createSettings-
+SourceGuard(work)(readWork()), and semantic canonical receipt advancement.
+Source ABA denies immediately before render, not only after a React effect.
+The actual focus controller with a held readiness gate preserves pending request
+through decoded scale ACK and focuses once when ready, but denies source ABA.
+
+Actual tests and scope
+NEW evidence-scale-authority-epoch-mounted.test.js3cases; NEW workspace-evidence-
+scale-settings-mounted.test.js8cases; NEW evidence-scale-receipt-epoch.test.js3.
+Fetched track IDs distinct from saved canonical headers remain the actual admitted
+field set; view/selection/feature refresh, source/header/visibility ABA, browse,
+prefix errors, actor/reference/history/permission/unmount and original initial
+tampering are covered. These are controlled hook/model/controller boundaries,
+NOT actual App wiring or native focus/scroll/hardware/latency proof.
+
+Final25-file command at9d070895:152PASS0FAIL3572.6292ms, Node0 skip/cancel0:
+node --test tests/evidence-scale-authority-epoch-mounted.test.js tests/workspace-evidence-scale-settings-mounted.test.js tests/evidence-scale-receipt-epoch.test.js tests/evidence-scale-settings-mounted.test.js tests/evidence-scale-settings-authority.test.js tests/evidence-scale-settings-arrival-mounted.test.js tests/evidence-scale-source-draft-ownership.test.js tests/track-projection.test.js tests/evidence-projection-cache.test.js tests/overlay-opaque-handles-mounted.test.js tests/overlay-settings-destinations-mounted.test.js tests/overlay-settings-app-owner-mounted.test.js tests/overlay-settings-protocol.test.js tests/overlay-settings-field-mounted.test.js tests/overlay-command-checked.test.js tests/overlay-search-admission.test.js tests/workspace-sidebar-header-boundaries.test.js tests/settings-destination-fields-mounted.test.js tests/evidence-scale-permissions.test.js tests/app-scientific-destination-mounted.test.js tests/ordinary-surface-app-mounted.test.js tests/workspace-command-registry.test.js tests/workspace-commands-mounted.test.js tests/command-palette-foundation-mounted.test.js tests/profile-settings-authority.test.js
+
+Root actual App bridge/pins and original unmodified prospective native scale
+cases remain REQUIRED; no browser by author. Shared-scale groups, recovery,
+metadata/record controls, full26-family parity and all human/device/performance
+gates remain OPEN. No original threshold is replaced by this focused receipt.
