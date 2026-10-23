@@ -76,10 +76,13 @@ for(const strand of ['+','-'])test(`${strand}: both real composed leaves bind on
  for(const node of insets()){
   assert.match(text(node.props.children),/2 removed \/ 2 inserted/);
   assert.match(text(node.props.children),/not positioned on acknowledged DNA/);
+  const rows=React.Children.toArray(node.props.children).slice(-2);
+  assert.match(text(rows[0]),new RegExp(`Before .*${strand==='+'?'CC':'GG'}`));
+  assert.match(text(rows[1]),new RegExp(`After .*${strand==='+'?'AA':'TT'}`));
   assert.equal(node.props.style.pointerEvents,'none');
  }
  assert.equal([...nodes].filter(node=>node.tag==='preview-line').length,0);
- const saved=withEditStatus(f.descriptor,'saved',{revision:2});
+ const saved=withEditStatus(f.descriptor,'saved');
  await act(async()=>f.api.publish(saved));
  await act(async()=>f.clear());
  assert.equal(insets().length,0);assert.equal(f.api.descriptor,saved,'pointer cleanup preserves explanation');
