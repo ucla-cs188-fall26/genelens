@@ -34,3 +34,16 @@ test('actual local reset callback reports blocked and stale-session outcomes wit
   reset();assert.deepEqual(calls,outcome===true?[['reset','immersive']]:[['reset','immersive'],['notice',outcome===false?'The local arrangement could not be reset in this session.':outcome.message]]);
  }
 });
+
+test('actual Activity callback only opens its workspace destination and the surface receives live scope authority',()=>{
+ const callback=declarations.get('menuCallbacks').init.properties.find(node=>node.key.name==='onActivity');
+ assert.ok(callback,'App must wire the existing Activity registry command');
+ const calls=[],open=Function('setModal',`return (${source.slice(callback.value.start,callback.value.end)});`)(value=>calls.push(value));
+ open();assert.deepEqual(calls,['activity']);
+ const surface=elements.find(node=>node.name.name==='WorkspaceActivityDialog');assert.ok(surface);
+ const binding=name=>surface.attributes.find(node=>node.name?.name===name)?.value?.expression;
+ assert.equal(binding('workspaceId').object.name,'work');assert.equal(binding('workspaceId').property.name,'id');
+ assert.equal(binding('actorId').object.name,'user');assert.equal(binding('actorId').property.name,'id');
+ assert.equal(binding('scopeOwner').name,'settingsSourceOwner');assert.equal(binding('sessionToken').name,'commandSession');
+ assert.equal(binding('isCurrent').name,'isCommandOwnerCurrent');
+});
