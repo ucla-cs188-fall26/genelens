@@ -39,3 +39,14 @@ test('Open conventional browser and toggle dock are distinct intents',()=>{
  const handlers=createWorkspaceMenuCommandHandlers({onToggleDock:()=>{}});
  assert.equal(typeof handlers['view.dock.toggle'],'function');assert.equal(handlers['view.dock'],undefined,'a toggle callback must not impersonate Open');
 });
+
+test('Activity is an explicit read-only destination, never an implicit tool run',()=>{
+ const calls=[],handlers=createWorkspaceMenuCommandHandlers({onActivity:()=>calls.push('activity'),onActivatePanel:()=>{throw Error('Activity must not open or run a scientific tool');}});
+ const route=resolveWorkspaceMenuCommand({onActivity:handlers['activity.open']},'activity.open');
+ assert.equal(route?.id,'activity.open');
+ const props=bindWorkspaceMenuCommands((id,...args)=>dispatchWorkspaceCommand(id,{args,readContext:()=>({canEdit:false,readOnly:true,replaying:true}),readHandlers:()=>handlers}));
+ assert.equal(typeof props.onActivity,'function');
+ assert.equal(props.onActivity().executed,true);
+ assert.deepEqual(calls,['activity']);
+ assert.deepEqual(Object.keys(handlers).sort(),['activity.open','design.open','history.open','models.open','protein.open','research.open']);
+});
