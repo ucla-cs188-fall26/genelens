@@ -1,0 +1,82 @@
+2026-10-22: per-source original scale controls, bounded evidence-owned bridge
+Base3e13c5b (newer than requested e52b901). TESTONLY c8ac481/3faf274.
+Actual mounted EvidenceStatus10 cases:2PASS8FAIL420.6479ms at3faf274. Each red
+reaches two original Minimum/Maximum pairs, exact values/handlers, separate
+same-name original actions, no arrival calls and immutable source before missing
+exact command0expected1. Later registration assertions are NOT reached. Positive
+cases execute original Lock/Automatic callback and preserve viewer inspection.
+Earlier2/8red507.5251ms used empty registry context;3faf274 supplies the proposed
+explicit evidence-only claim to registry/actual component. This is a controlled
+component boundary, NOT App owner lifecycle/native proof. No production yet.
+
+Proposed exact API for root review (root owns App wiring/pins)
+NEW shared/evidence-scale-settings.js:
+  EVIDENCE_SCALE_SETTINGS_HANDLER='settings.layers.signal-scale'
+  parseEvidenceScaleSettingsId(id) -> syntactic opaque/control shape or null
+  currentEvidenceScaleTarget(id,claim) -> exact current original track/control
+  evidenceScaleSettingRows(claim) -> bounded descriptor admission snapshot
+  resolveEvidenceScaleSetting/searchEvidenceScaleSettings -> same registry model,
+   40 results plus matching count, no callback/GET/science invoked by search.
+Controls are exactly minimum,maximum,lock,automatic. IDs are opaque bounded
+catalog-scope handles plus a declared control suffix, NOT label/key-only aliases.
+Private per-claim table retains full metadata for each exact admitted source.
+Parsed IDs alone authorize nothing. Copied/foreign/retired claims cannot resolve.
+
+NEW src/use-evidence-scale-settings-catalog.js:
+  useEvidenceScaleSettingsCatalog({owner,workspaceId,tracks,readOnly,
+                                    readCurrent,isCurrent}) -> {catalog}
+  catalog={workspaceId,tracks,readOnly,isCurrent} is the SAME read-only context
+  passed to registry and original EvidenceStatus. Its private incarnation depends
+  on current owner/workspace/permission and full source HEADER membership, not
+  source feature arrays. Insertion refs commit the latest readers; no render
+  writes to live authority. Cleanup retires exact incarnation, including ABA.
+  readCurrent() returns {workspaceId,tracks,readOnly} from root's current admitted
+  evidence presentation. isCurrent() is root's synchronous outer committed
+  actor/document/history/reference/layout/source guard. Hook independently checks
+  live metadata membership and readonly state before every lookup/late focus.
+  Root must pass actual trackData.tracks, not inspectionDocument.tracks and not
+  overlaySettings.catalog. View/materialization feature changes that preserve
+  source identity do not by themselves retire source-wide scale destinations.
+  A newly selected reference/source/actor/history does retire through outer owner.
+  Pending reference reads may expose no current fields; no automatic fetch/retry.
+
+Root App additive adapter proposal (not authored in this branch)
+1. Above command setup, create opaque scale owner from actual settings/command
+   actor session, workspace/history/layout and reference source presentation.
+   Expose committed current trackData.tracks +readOnly via owned insertion refs;
+   outer guard must remain synchronous for actor/source/workspace retirement.
+2. Call hook with exact evidenceTracks used by Collection. Add context property
+   evidenceScaleSettingsCatalog. Generic handler invokes existing
+   openSettingsDestination(id,'collection',()=>!!currentEvidenceScaleTarget(id,
+   metadata.context.evidenceScaleSettingsCatalog)); no action/scale setter here.
+3. Pass scaleSettingsCatalog={...catalog} AS THE SAME OBJECT (do not spread it)
+   through WorkspaceCollectionSidebar to EvidenceStatus. The actual prop spelling
+   is scaleSettingsCatalog={evidenceScaleSettings.catalog}. Retain original
+   evidenceReadOnly/onScale/onSharedScale and actual callbacks byte-for-byte.
+4. Root actual App composition tests must prove the bridge's exact current
+   evidence set/reference owner; controlled child tests cannot certify that.
+
+Production files planned after protocol review
+Shared helper +hook; registry/settingsDestinationPanel exact-family integration;
+EvidenceStatus original ScaleControl controls receive SettingsControl wrappers;
+outer/source disclosures reuse useSettingsDisclosure non-consuming readiness;
+Sidebar forwards only optional scaleSettingsCatalog (legacy callers unchanged).
+No changes to App owned by author. No new UI/store/data controller.
+To avoid predicate drift, propose relocating the EXACT existing isSignalTrack
+pure predicate to shared/shared-signal-scale.js and re-exporting it from
+src/track-projection.js unchanged; both helper and existing controls use that one
+predicate. Source header extraction may reuse a narrowly exported PURE existing
+source-role metadata function, never the saved-overlay claim/receipt authority.
+That function must retain full metadata and never inspect/serialize features.
+
+Remaining tests before acceptance
+Same-name distinct source full metadata, source bit/units/schema changes and
+duplicate ambiguity; readonly/replay/unavailable source reasons; actor/source/
+reference/history/layout ABA/unmount and old-handle retirement; feature getter0;
+more than40 sources with truthful count/exact refinement. Actual child disclosure
+arrival must preserve existing numeric drafts (including nondefault strings),
+wait without consuming while pending, not reassert after user interrupt, and
+only the original explicit buttons may call unchanged callbacks/validation.
+Shared scale grouping, retry/cancel and remaining source controls stay OPEN.
+Native focus/keyboard/scroll in both layouts, human/device/performance and all
+original26-family gates remain independent, not implied by a passing source test.
