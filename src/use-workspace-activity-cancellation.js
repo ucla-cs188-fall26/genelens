@@ -6,6 +6,11 @@ import {activityCancellationCapability} from '../shared/activity-cancellation-ca
 import {createActivityCancellationController} from './activity-cancellation-controller.js';
 
 const empty=Object.freeze({models:[],jobs:[],similarity:[],computations:[]});
+function validConfig(value){
+  return value!==null&&typeof value==='object'&&!Array.isArray(value)&&typeof value.configured==='boolean'&&typeof value.cancellationSupported==='boolean'&&typeof value.legacyCancellationSupported==='boolean'
+    &&(value.configured?typeof value.providerIdentity==='string'&&/^[a-f0-9]{64}$/.test(value.providerIdentity):value.providerIdentity===null)
+    &&(!value.cancellationSupported||value.manifest?.cancellation?.supported===true);
+}
 
 // Mount unconditionally in App, NOT in the Activity modal. The controller's
 // pending original-job slots survive every per-opening authority rotation.
@@ -46,29 +51,39 @@ export function useWorkspaceActivityCancellation({enabled=false,work,actorId,ses
     return()=>{if(controllerSlot.current===controller)controllerSlot.current=null;committed.current=null;controller.dispose();};
   },[]);
 
-  // Only an explicit opening admits config metadata. Monitor/permission changes
-  // do not refetch; a new relevant job or newly granted permission needs reopen.
-  useEffect(()=>{
-    if(!enabled)return;
-    const current=read(owner);
-    if(!current)return;
-    const relevant=current.snapshot.jobs?.some(job=>job&&['submitting','queued','running'].includes(job.status)&&(current.workspace.owner===actorId||job.userId===actorId));
-    if(!relevant)return;
-    const controller=new AbortController(),capturedOwner=owner,capturedMetadata=metadataOwner;
-    const flight={owner:capturedOwner,controller};configFlight.current=flight;
+  function readCapabilities(expectedOwner){
+    const current=read(expectedOwner),value=committed.current;
+    if(!current)return Promise.resolve(false);
+    const relevant=current.snapshot.jobs?.some(job=>job&&['submitting','queued','running'].includes(job.status)&&(current.workspace.owner===current.actorId||job.userId===current.actorId));
+    if(!relevant)return Promise.resolve(false);
+    const existing=configFlight.current;
+    if(existing?.owner===expectedOwner&&!existing.controller.signal.aborted)return existing.promise;
+    existing?.controller.abort();
+    const controller=new AbortController(),capturedOwner=expectedOwner,capturedMetadata=value.metadataOwner;
+    const flight={owner:capturedOwner,controller,promise:null};configFlight.current=flight;
+    // A deliberate reread cannot silently fall back to older support metadata.
+    if(config.current?.metadataOwner===capturedMetadata)config.current=null;
     setConfigNotice({metadataOwner:capturedMetadata,status:'loading'});
-    Promise.resolve().then(()=>{
+    flight.promise=Promise.resolve().then(()=>{
       if(!read(capturedOwner)||controller.signal.aborted)return null;
-      return request('/alphafold/config',undefined,{signal:controller.signal});
+      return value.request('/alphafold/config',undefined,{signal:controller.signal});
     }).then(value=>{
-      if(!value||controller.signal.aborted||!read(capturedOwner))return;
-      if(typeof value!=='object'||Array.isArray(value))throw Error('AF3 cancellation metadata is invalid.');
+      if(controller.signal.aborted||!read(capturedOwner))return false;
+      if(!validConfig(value))throw Error('AF3 cancellation metadata is invalid or incomplete.');
       config.current={metadataOwner:capturedMetadata,value:structuredClone(value)};
       setConfigNotice({metadataOwner:capturedMetadata,status:'ready'});
+      return true;
     }).catch(error=>{
       if(!controller.signal.aborted&&read(capturedOwner))setConfigNotice({metadataOwner:capturedMetadata,status:'unavailable',message:error?.message||'AF3 cancellation metadata unavailable.'});
+      return false;
     }).finally(()=>{if(configFlight.current===flight)configFlight.current=null;});
-    return()=>controller.abort();
+    return flight.promise;
+  }
+
+  // Explicit opening or explicit metadata button only; no monitor/permission poll.
+  useEffect(()=>{
+    if(enabled)void readCapabilities(owner);
+    return()=>{const flight=configFlight.current;if(flight?.owner===owner)flight.controller.abort();};
   },[enabled]);
 
   const controls=useMemo(()=>({
@@ -76,7 +91,8 @@ export function useWorkspaceActivityCancellation({enabled=false,work,actorId,ses
     requestCancellation:selection=>{
       if(!read(owner)||!controllerSlot.current)return Promise.resolve({issued:false,adopted:false});
       return controllerSlot.current.cancel(selection);
-    }
+    },
+    readCapabilities:()=>readCapabilities(owner)
   }),[owner]);
   return {...controls,status:notice?.owner===owner&&read(owner)?notice.value:null,
     configStatus:configNotice?.metadataOwner===metadataOwner?configNotice:{status:'unavailable'}};
