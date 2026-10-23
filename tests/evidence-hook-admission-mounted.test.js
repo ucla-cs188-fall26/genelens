@@ -85,7 +85,7 @@ test('actual capacity wait evicts only dormant cache ownership once and admits n
   const flush=async()=>{for(let i=0;i<16;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});};await flush();assert.equal(f.requests.length,1);assert.equal(f.current.tracks[0].features[0].value,2);
   const blocker=f.ledger.request({key:'explicit-projection-headroom-blocker',subscriber:{},priority:'evidence',reservation:{...zero,retainedBytes:8_000_000-reservation.retainedBytes}});
   try{await f.render({location:{size:100000},view:{center:4096,span:1024}});await flush();await blocker.ready;await f.fire();await flush();assert.equal(f.requests.length,2,'old dormant page pin alone must not indefinitely block a legal current reader');assert.equal(f.current.tracks[0].id,'visible');assert.equal(f.current.tracks[0].features.length,0,'new locus never adopts old-locus records');assert.equal(f.ledger.diagnostics().used.readers,1);}
-  finally{blocker.release();blocker.finish();}
+  finally{await act(async()=>{blocker.release();blocker.finish();});}
  },{capacity:{readers:1,transientBytes:8_000_000,retainedBytes:8_000_000,rowSlots:40000,keySlots:4_000_000},response:url=>++responses===1?evidenceWireResponse(url,{id:'visible',status:'complete',sourceVersion:'v1',features:[{id:'observed',start:100,end:101,value:2}],completeness:{complete:true}}):undefined});
 });
 
