@@ -63,8 +63,9 @@ test('production modebar focus scroll uses the nav parent strip and exact signed
 test('App retains guide mount/focus policy and placement under existing context/root captures',async()=>{
   const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
   assert.match(source,/tutorialOpen&&user\?\.id&&work&&<TutorialWindow userId=\{user\.id\}/);
-  assert.match(source,/onToggle=\{\(\)=>setTutorialCollapsed\(value=>!value\)\} onClose=\{\(\)=>setTutorialOpen\(false\)\} onApply=\{applyTutorialSetup\}/);
-  assert.match(source,/requestAnimationFrame\(\(\)=>document\.querySelector\('\.tutorial-window > header button'\)\?\.focus\(\)\)/);
+  assert.match(source,/onToggle=\{ownedTutorial\.toggle\} onClose=\{ownedTutorial\.close\} focusRef=\{ownedTutorial\.focusRef\} surfaceRef=\{ownedTutorial\.surfaceRef\} onApply=\{applyTutorialSetup\}/);
+  assert.match(source,/function openTutorial\(\)\{return ownedTutorial\.open\(\);\}/);
+  assert.ok(!source.includes("document.querySelector('.tutorial-window > header button')"),'guide focus uses the owned literal ref, not a queued global lookup');
   const modebar=source.indexOf('<WorkspaceModebar '),tutorial=source.indexOf('<TutorialWindow ');
   assert.ok(source.indexOf('<WindowArrangementContext.Provider')<modebar);
   assert.ok(source.lastIndexOf('</header>',modebar)<modebar&&modebar<source.indexOf('<div className="app-body">',modebar));

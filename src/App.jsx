@@ -109,6 +109,7 @@ import FeatureListDialog from './FeatureListDialog.jsx';
 import TutorialWindow from './TutorialWindow.jsx';
 import FirstVisitTutorialInvitation from './FirstVisitTutorialInvitation.jsx';
 import {useTutorialInteractionBarriers} from './use-tutorial-interaction-barriers.js';
+import {useOwnedTutorialWindow} from './use-owned-tutorial-window.js';
 import WorkspaceModebar from './WorkspaceModebar.jsx';
 import NavigationHintsDialog from './NavigationHintsDialog.jsx';
 import {ShortSceneHud,SceneControlsDialog} from './WorkspaceSceneControls.jsx';
@@ -215,8 +216,6 @@ export default function App() {
     [localBrowse, setLocalBrowse] = useState(null),
     [automationOpen, setAutomationOpenRaw] = useState(false),
     [shellMenuQuery,setShellMenuQuery]=useState(''),[evidenceControlsOpen,setEvidenceControlsOpenRaw]=useState(false),
-    [tutorialOpen,setTutorialOpen] = useState(false),
-    [tutorialCollapsed,setTutorialCollapsed] = useState(false),
     [automaticResult, setAutomaticResult] = useState(null),
     [primerPairSelection,setPrimerPairSelection]=useState(null),
     [activeAnalysis, setActiveAnalysis] = useState(null),
@@ -321,7 +320,7 @@ export default function App() {
   const setPropertiesOpen = value => ordinarySurfaces.change('inspector',value,propertiesOpen,next=>setPresentation({propertiesOpen:next}));
   function activeDockDraft(){return document.activeElement?.matches('textarea,input[type="text"],input:not([type])')&&document.activeElement.closest('.inline-sequence-editor');}
   function requestLayout(name){if(activeDockDraft()||editorDockOpen&&localDraft&&work&&localDraft.owner===work.id&&localDraft.sequence!==work.state.sequence)setKeepDraftDock(true);changeLayout(name);}
-  function openTutorial(){setTutorialCollapsed(false);setTutorialOpen(true);requestAnimationFrame(()=>document.querySelector('.tutorial-window > header button')?.focus());}
+  function openTutorial(){return ownedTutorial.open();}
   function applyTutorialSetup(setup){
     return runLocalPresentation(()=>{
       const targetLayout=setup.layout||layout;
@@ -482,6 +481,9 @@ export default function App() {
   const toolOpen = ["alphafold", "research", "training", "analysis"].includes(shownPanel);
   const workspaceRoot=useRef(null),surfaceSession=authIdentity.current,surfaceGeneration=loadGeneration.current,surfaceActor=user?.id,surfaceWorkspace=work?.id;
   const tutorialBarriers=useTutorialInteractionBarriers({rootRef:workspaceRoot});
+  const tutorialWindowOwner=useMemo(()=>({}),[surfaceSession,surfaceActor,surfaceWorkspace,surfaceGeneration]);
+  const ownedTutorial=useOwnedTutorialWindow({owner:tutorialWindowOwner,modalOpen:!!modal,isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&loadGeneration.current===surfaceGeneration});
+  const tutorialOpen=ownedTutorial.visible,tutorialCollapsed=ownedTutorial.collapsed;
   const surfaceFocusOwner=useMemo(()=>({}),[scientificTaskOwner,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),state.browsingReference]);
   const surfaceFocusGuard=useMemo(()=>createSettingsSourceGuard(work),[surfaceFocusOwner]);
   const ordinarySurfaces=useWorkspaceSurfaces({owner:scientificTaskOwner,layout,modal,toolKey:shownPanel,
@@ -1388,7 +1390,7 @@ export default function App() {
       <FirstVisitTutorialInvitation actorId={user.id} sessionOwner={commandSession} firstVisit={user?.newSession===true}
         dialogOpen={!!modal||tutorialOpen||!!noteEditor||!!contextMenu} inputActive={tutorialBarriers.inputActive} gestureActive={tutorialBarriers.gestureActive} composing={tutorialBarriers.composing}
         isCurrent={()=>{const barriers=tutorialBarriers.readCurrent();return authIdentity.current===commandSession&&isCommandOwnerCurrent()&&settingsSourceGuard(workRef.current)&&!barriers.inputActive&&!barriers.gestureActive&&!barriers.composing;}} onStart={openTutorial}/>
-      {tutorialOpen&&user?.id&&work&&<TutorialWindow userId={user.id} currentLayout={layout} collapsed={tutorialCollapsed} modalOpen={modal} onToggle={()=>setTutorialCollapsed(value=>!value)} onClose={()=>setTutorialOpen(false)} onApply={applyTutorialSetup}/>}
+      {tutorialOpen&&user?.id&&work&&<TutorialWindow userId={user.id} currentLayout={layout} collapsed={tutorialCollapsed} modalOpen={modal} onToggle={ownedTutorial.toggle} onClose={ownedTutorial.close} focusRef={ownedTutorial.focusRef} surfaceRef={ownedTutorial.surfaceRef} onApply={applyTutorialSetup}/>}
       {modal === 'workspace-menu' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="workspace-menu" open={true}><WorkspaceMenuDialog commands={workspaceCommands} onClose={()=>{retireSettingsDestination();setModal(null);}}>{workspaceMenubar}</WorkspaceMenuDialog></SettingsDestinationProvider>}
       {modal === 'commands' && <CommandPaletteDialog initialQuery={shellMenuQuery} onClose={()=>setModal(null)} context={workspaceCommands.context} handlers={workspaceCommands.handlers}
         readContext={workspaceCommands.readContext} readHandlers={workspaceCommands.readHandlers}/>}
