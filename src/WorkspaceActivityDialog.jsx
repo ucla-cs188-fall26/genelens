@@ -5,7 +5,7 @@ import ActivityOriginalInspector from './ActivityOriginalInspector.jsx';
 import {useActivityActor,activityActorCurrent} from './use-activity-actor.js';
 
 // Presentation only: the existing App lifecycle owns the workspace monitor.
-export default function WorkspaceActivityDialog({workspaceId,actorId,scopeOwner,sessionToken,readOnly=false,historical=false,isCurrent,onClose}){
+export default function WorkspaceActivityDialog({workspaceId,actorId,scopeOwner,sessionToken,readOnly=false,historical=false,isCurrent,onClose,cancellation}){
  const actor=useActivityActor(actorId);
  const owner=useMemo(()=>({}),[workspaceId,actorId,actor.epoch,scopeOwner,sessionToken,readOnly,historical]);
  const committed=useRef(null),[selected,setSelected]=useState(null);
@@ -48,9 +48,24 @@ export default function WorkspaceActivityDialog({workspaceId,actorId,scopeOwner,
  },[owner,actorId,actor.epoch]);
  const selection=actor.available&&selected?.owner===owner?selected.selection:null;
  return <Modal title="Activity" onClose={controls.close}>
-  <ActivityPanel workspaceId={workspaceId} actorId={actorId} readOnly={readOnly} historical={historical} onOpenOriginal={controls.open} surfaceRef={surface} headingRef={listHeading}/>
+  <ActivityPanel workspaceId={workspaceId} actorId={actorId} readOnly={readOnly} historical={historical} onOpenOriginal={controls.open} surfaceRef={surface} headingRef={listHeading} canCancel={!readOnly&&!historical?cancellation?.canCancel:undefined} onRequestCancellation={!readOnly&&!historical?cancellation?.requestCancellation:undefined}/>
+  {cancellation?.status&&<p role="status">{cancellationMessage(cancellation.status)}</p>}
+  {!readOnly&&!historical&&cancellation?.readCapabilities&&<details><summary>AF3 cancellation capabilities</summary>
+   <p>Read the current backend declaration for recorded AF3 jobs. This does not submit or cancel a job. Local model cancellation does not require this declaration.</p>
+   <button disabled={cancellation.configStatus?.status==='loading'} onClick={cancellation.readCapabilities}>Read AF3 cancellation capabilities</button>
+   <p role="status">{cancellation.configStatus?.status==='loading'?'Reading AF3 cancellation capabilities…':cancellation.configStatus?.status==='ready'?'Backend declaration read; each original job still requires compatible support and current permission.':cancellation.configStatus?.message||'No current AF3 cancellation declaration is available for this opening.'}</p>
+  </details>}
   {selection&&<ActivityOriginalInspector workspaceId={workspaceId} actorId={actorId} scopeOwner={owner} selection={selection} headingRef={originalHeading} onClose={()=>controls.closeOriginal(selected)}/>}
  </Modal>;
+}
+
+function cancellationMessage(state){
+ const original=`Original ${state.selection?.kind||'job'} ${state.selection?.id||'identity unavailable'}`;
+ if(state.phase==='pending')return `${original}: requesting cancellation; termination is not confirmed.`;
+ if(state.phase==='unconfirmed')return `Cancellation outcome unconfirmed. ${original}: ${state.message||'Inspect the original job before another action.'}`;
+ if(state.phase==='blocked')return `${original}: cancellation was not dispatched. ${state.message||'Current capability is unavailable.'}`;
+ if(state.phase==='observed')return `${original}: provider status ${state.providerStatus}; cancellation ${state.cancellationStatus}. ${state.confirmed?'Cancellation confirmed.':'This observation does not confirm termination.'}${state.refreshError?' Activity refresh failed: '+state.refreshError:''}`;
+ return `${original}: cancellation state unavailable.`;
 }
 
 function focusable(node){

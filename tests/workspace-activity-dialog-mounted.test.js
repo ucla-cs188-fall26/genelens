@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mountedProviderUI} from './helpers/provider-ui-mounted.js';
+import {mountedProviderUI,text} from './helpers/provider-ui-mounted.js';
 import {activateWorkspaceFieldActor} from '../src/workspace-field-owner.js';
 const child=(f,name)=>f.find(node=>node.type?.name===name);
 test('Activity dialog keeps selection local and retires original callbacks across source/session and actor replacement',async()=>{
@@ -40,7 +40,7 @@ test('dialog passes original-job cancellation delegates separately from local mo
  const cancel=()=>{},canCancel=()=>true,cancellation={requestCancellation:cancel,canCancel,status:{phase:'unconfirmed',selection:{kind:'models',id:'original'},message:'SIMULATED transport outcome unknown'}};
  await mountedProviderUI('WorkspaceActivityDialog.jsx',{workspaceId:'w',actorId:'a',scopeOwner:{},sessionToken:{},isCurrent:()=>true,cancellation},{},async f=>{
   assert.equal(child(f,'ActivityPanel').props.onRequestCancellation,cancel);assert.equal(child(f,'ActivityPanel').props.canCancel,canCancel);
-  assert.ok(f.find(node=>node.type==='p'&&node.props.role==='status'&&String(node.props.children).includes('Cancellation outcome unconfirmed')));
+  assert.ok(f.find(node=>node.type==='p'&&node.props.role==='status'&&text(node).includes('Cancellation outcome unconfirmed')));
   await f.render({readOnly:true});assert.equal(child(f,'ActivityPanel').props.onRequestCancellation,undefined);
  });
 });

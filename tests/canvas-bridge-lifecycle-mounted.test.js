@@ -59,8 +59,10 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Root reviewed sole Activity App delta: one dialog import, explicit modal-only
 // menu callback and source/session-owned presentation; successor guard checks
 // actual captured auth session AND existing source guard at invocation.
-// Canvas/boot unchanged; exact guard positive/negative checks in App wiring test.
-for(const [source,pin]of[[sceneSource,'01809d92b22f8305242960967eef555e2dc916a2'],[appSource,'1f4fab4ebed2c16e26c3aaccc708ac8f5872f672'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+// Successor: reviewed one unconditional App-lived cancellation hook, actual
+// canonical auth/work/history reader and dialog prop; no Canvas/boot changes.
+// Exact guard/reader positive+negative checks remain in App wiring test.
+for(const [source,pin]of[[sceneSource,'01809d92b22f8305242960967eef555e2dc916a2'],[appSource,'dd9c2cdaeb8e5a67fe8479af21f1bf074a59caeb'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
