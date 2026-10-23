@@ -42,6 +42,13 @@ selection/numeric/explicit Lock/Automatic/read-only positive control. No native
 focus, geometry, App or provider-fetch claim. Baseline execution retained below
 after root/source review; no production changes in this checkpoint.
 
+Author controlled baseline at c1fd86aa:
+node --test tests/shared-scale-settings-mounted.test.js
+1 PASS / 10 FAIL, Node EXIT1, 563.3745 ms, skip/cancel 0. All ten original
+checkbox/numeric/button/source-immutability preconditions reached before missing
+exact command (0 vs 1). Subsequent registration assertion was NOT reached.
+Original explicit selected-source/Lock/Automatic/read-only control passed.
+
 Expanded successor controls required: actual reveal/focus with preserved selected
 IDs and raw numeric strings, pending save and same-source ACK reorder, unsupported
 units/duplicate IDs, source/member A->B->A before render, actor/history/reference
