@@ -9,6 +9,7 @@ import {transform} from 'esbuild';
 import {initialState} from '../shared/model.js';
 import {captureToolMutationPermission} from '../shared/tool-mutation-permission.js';
 import {useToolMutationPermission} from '../src/use-tool-mutation-permission.js';
+import {assertPolicyViewerCallbacks} from './helpers/computation-policy-viewer.js';
 
 test('captured permission rejects same-owner revocation without cancelling another owner or granting a blocked capture',()=>{
  const current={current:{owner:'a',allowed:true}},allowed=captureToolMutationPermission(current,'a');assert.equal(allowed(),true);
@@ -59,6 +60,7 @@ function nodes(tree,type){const found=[];function walk(node){if(!node||typeof no
 const label=node=>(node.children||[]).filter(value=>typeof value==='string').join('');
 
 for(const [name,actions] of [['OptimizationPanel',['Run optimization']],['ResearchPanel',['Run research model']],['TrainingPanel',['Run pretrained model','Start supervised fine-tuning','Generate DNA']],['AlphaFoldPanel',['Find similar proteins','Submit AlphaFold3 job']],['ComputationPolicyControls',['Authorize this bounded input','Revoke viewer policy']]])test(name+' viewer callbacks cannot submit or clear drafts even when directly invoked',async()=>{
+ if(name==='ComputationPolicyControls')return assertPolicyViewerCallbacks(actions);
  const writes=[],requests=[],downloads=[],errors=[],canvas={width:20,height:20},root=createRoot(canvas),raw=' \n{invalid JSON draft, do not normalize}\n ';
  const field=(...args)=>{const key=args.at(-2),[value,set]=useState(name==='OptimizationPanel'&&key==='input'?raw:args.at(-1));return [value,next=>{writes.push(key);set(next);}];};
  globalThis.__liveToolHarness={React,useState:value=>{const [current,set]=useState(name==='ComputationPolicyControls'&&Array.isArray(value)?[{id:'policy',name:'viewer policy',action:'optimization',enabled:true,expiresAt:Date.now()+60000}]:value);return [current,next=>{writes.push('react state');set(next);}];},useRef,useMemo,useCallback,useEffect:()=>{},useLayoutEffect:()=>{},components:new Proxy({},{get:(_,key)=>function Component(){return null;}}),fields:{useWorkspaceField:field,useWorkspaceToolField:field,setWorkspaceToolFields:()=>writes.push('bulk')},api:{api:async(...args)=>{requests.push(args);return {};},download:()=>{}},jobs:{useWorkspaceJobs:()=>({models:[],jobs:[],similarity:[],computations:[]}),workspaceJobs:{ensure(){},refresh:async()=>{}}},binding:{useAnalysisBinding:()=>({ownership:{},preparing:false})},submission:{useSubmissionIdentity:()=>({begin(){writes.push('submission');return {};},acknowledged(){},rejected(){}})}};
