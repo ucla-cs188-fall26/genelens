@@ -9,12 +9,14 @@ const deferred=()=>{let resolve;const promise=new Promise(yes=>resolve=yes);retu
 async function rootFixture(){
  const hadFlag=Object.hasOwn(globalThis,'IS_REACT_ACT_ENVIRONMENT'),oldFlag=globalThis.IS_REACT_ACT_ENVIRONMENT;
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- const restore=()=>{if(hadFlag)globalThis.IS_REACT_ACT_ENVIRONMENT=oldFlag;else delete globalThis.IS_REACT_ACT_ENVIRONMENT;};
+ const oldError=console.error,insertionWarnings=[];
+ console.error=(...args)=>{if(String(args[0]).includes('useInsertionEffect must not schedule updates'))insertionWarnings.push(String(args[0]));Reflect.apply(oldError,console,args);};
+ const restore=()=>{console.error=oldError;if(hadFlag)globalThis.IS_REACT_ACT_ENVIRONMENT=oldFlag;else delete globalThis.IS_REACT_ACT_ENVIRONMENT;};
  const canvas={width:100,height:100},root=createRoot(canvas);
  let closed=false;
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:100,height:100,top:0,left:0},frameloop:'never',dpr:1});}
  catch(error){try{await act(async()=>root.unmount());}finally{restore();}throw error;}
- return {render:component=>act(async()=>root.render(component)),close:async()=>{if(closed)return;closed=true;try{await act(async()=>root.unmount());}finally{restore();}}};
+ return {render:component=>act(async()=>root.render(component)),close:async()=>{if(closed)return;closed=true;try{await act(async()=>root.unmount());}finally{restore();}assert.deepEqual(insertionWarnings,[],'insertion lifecycle must never schedule React updates');}};
 }
 async function library(){return {...await import('../src/evidence-publication-store.js'),...await import('../src/use-evidence-publication-snapshot.js')};}
 test('real React suspended render keeps old committed plus pending charged; queued producer cannot build another snapshot',async()=>{
