@@ -1,5 +1,5 @@
 import {useInsertionEffect,useMemo,useRef} from 'react';
-import {overlaySettingsSnapshot,overlayReceiptEpoch,currentOverlayTarget} from '../shared/overlay-settings.js';
+import {overlaySettingsSnapshot,overlayReceiptEpoch,currentOverlayTarget,bindOverlaySettingsHandles} from '../shared/overlay-settings.js';
 
 /** App-owned saved metadata, not a child DOM publisher or scientific store. */
 export function useOverlaySettingsCatalog({owner,workspaceId,documentState,work,historyIndex,readCurrent,isCurrent}){
@@ -11,7 +11,7 @@ export function useOverlaySettingsCatalog({owner,workspaceId,documentState,work,
  const catalog=useMemo(()=>{
   const revision=work?.revision,initial=work?.initial,prefix=Number.isInteger(revision)&&revision>=0&&Array.isArray(work?.events)&&work.events.length>=revision?Array.from({length:revision},(_,index)=>work.events[index]?.id):null;
   const validPrefix=prefix!==null&&prefix.every(id=>typeof id==='string'&&id.length>0);
-  const record={workspaceId,state:documentState,rows:snapshot.rows};
+  const record={workspaceId,state:documentState};record.rows=bindOverlaySettingsHandles(record,snapshot);
   record.isCurrent=()=>{
    try{
     const current=authority.current;if(!validPrefix||epoch===null||!owner||typeof owner!=='object'||lifetime.current!==incarnation||current?.incarnation!==incarnation||current.isCurrent?.()!==true)return false;
