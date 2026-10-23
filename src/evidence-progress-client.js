@@ -14,19 +14,31 @@ export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,i
  // Current server declares no provider-side snapshot pin; enforce the caller's
  // requested version independently on every admitted observation and terminal.
  const expected={source,chrom,start:tile.start,end:tile.end,requestedSourceVersion:null};
+ let cleanupReported=false,readerAcquired=false;
+ const observerFailure=()=>{try{Promise.resolve(onCleanupObserverFailure?.(Object.freeze({code:'CLEANUP_OBSERVER_FAILED'}))).catch(()=>{});}catch{}};
+ const cleanup=receipt=>{if(cleanupReported)return;cleanupReported=true;try{Promise.resolve(onReaderCleanup?.(receipt)).catch(observerFailure);}catch{observerFailure();}};
  let response;
  try{response=await fetch('/api/track?'+new URLSearchParams({genome:assembly,chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{}),delivery:'progressive'}),{signal});}
- catch(error){if(error&&typeof error==='object'&&error.name!=='AbortError')error.transportFailure=true;throw error;}
- const cancelBody=()=>{try{Promise.resolve(response.body?.cancel?.()).catch(()=>{});}catch{}};
+ catch(error){cleanup(Object.freeze({status:'confirmed',reason:'no-body'}));if(error&&typeof error==='object'&&error.name!=='AbortError')error.transportFailure=true;throw error;}
+ let cancellationStarted=false;
+ const cancelBody=()=>{
+  if(cancellationStarted||cleanupReported)return;cancellationStarted=true;
+  const report=(status,reason)=>cleanup(Object.freeze({status,reason}));
+  if(!response.body){report('confirmed','no-body');return;}
+  if(typeof response.body.cancel!=='function'){report('unconfirmed','cancel-unavailable');return;}
+  try{Promise.resolve(response.body.cancel()).then(()=>report('confirmed','cancel-fulfilled'),()=>report('unconfirmed','cancel-rejected'));}
+  catch{report('unconfirmed','cancel-threw');}
+ };
  if(!current()){cancelBody();assertCurrent();}
  if(!response.ok){const error=Error('Evidence request failed.');error.status=response.status;error.retryAfterMs=retryAfterMilliseconds(response.headers?.get?.('retry-after'));cancelBody();throw error;}
  // Mark only a rejection from the native body reader as transport failure;
  // malformed framing/JSON/authority refusals must never consume retry budget.
  let bodyFailure=null;
- const wrapped={ok:response.ok,headers:response.headers,body:{getReader(){const reader=response.body.getReader();return {async read(){try{return await reader.read();}catch(error){if(error&&typeof error==='object'&&error.name!=='AbortError'){error.transportFailure=true;bodyFailure=error;}throw error;}},cancel:reason=>reader.cancel(reason),releaseLock:()=>reader.releaseLock()};}}};
+ const wrapped={ok:response.ok,headers:response.headers,body:{getReader(){const reader=response.body.getReader();readerAcquired=true;return {async read(){try{return await reader.read();}catch(error){if(error&&typeof error==='object'&&error.name!=='AbortError'){error.transportFailure=true;bodyFailure=error;}throw error;}},cancel:reason=>reader.cancel(reason),releaseLock:()=>reader.releaseLock()};}}};
  let pinFailure=null,rootPublished=false,rootProjection=null;
  const validatePin=value=>{if(requestedSourceVersion&&(value.sourceVersion!==requestedSourceVersion||value.versionStatus==='conflicting'||value.sourceVersions?.some(version=>version!==requestedSourceVersion))){pinFailure=Error('Evidence source version differs from the requested source.');throw pinFailure;}};
- const result=await readEvidenceProgress(wrapped,{expected,signal,isCurrent:current,onReaderCleanup,onCleanupObserverFailure,
+ let result;
+ try{result=await readEvidenceProgress(wrapped,{expected,signal,isCurrent:current,onReaderCleanup:cleanup,onCleanupObserverFailure,
  onValidatedTerminal:async(value,allocation)=>{assertCurrent();validatePin(value);await onValidatedTerminal?.(value,allocation);assertCurrent();},
  onPage:async(page,allocation)=>{
   assertCurrent();validatePin(page);
@@ -37,7 +49,7 @@ export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,i
   rootProjection={...page,id:intent.id,status:'partial',truncated:true,sourceVersions:page.sourceVersion?[page.sourceVersion]:[],versionStatus:page.sourceVersion?'consistent':'unverified',retrievals:[origin],completeness:{complete:false,returned:page.returnedRows,mappingIncomplete:page.mappingIncomplete===true,invalidRows:Math.max(0,page.returnedRows-page.features.length)}};
   await onRoot?.(rootProjection);
   assertCurrent();
- }});
+ }});}catch(error){if(!readerAcquired)cancelBody();throw error;}
  assertCurrent();if(pinFailure)throw pinFailure;
  if(bodyFailure)throw bodyFailure;
  validatePin(result.snapshot);
