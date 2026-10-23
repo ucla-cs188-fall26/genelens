@@ -47,12 +47,15 @@ export default function WorkspaceActivityDialog({workspaceId,actorId,scopeOwner,
   };
  },[owner,actorId,actor.epoch]);
  const selection=actor.available&&selected?.owner===owner?selected.selection:null;
+ let metadataAvailable=false;
+ try{metadataAvailable=cancellation?.canReadCapabilities?.()===true;}catch{}
  return <Modal title="Activity" onClose={controls.close}>
   <ActivityPanel workspaceId={workspaceId} actorId={actorId} readOnly={readOnly} historical={historical} onOpenOriginal={controls.open} surfaceRef={surface} headingRef={listHeading} canCancel={!readOnly&&!historical?cancellation?.canCancel:undefined} onRequestCancellation={!readOnly&&!historical?cancellation?.requestCancellation:undefined}/>
   {cancellation?.status&&<p role="status">{cancellationMessage(cancellation.status)}</p>}
   {!readOnly&&!historical&&cancellation?.readCapabilities&&<details><summary>AF3 cancellation capabilities</summary>
    <p>Read the current backend declaration for recorded AF3 jobs. This does not submit or cancel a job. Local model cancellation does not require this declaration.</p>
-   <button disabled={cancellation.configStatus?.status==='loading'} onClick={cancellation.readCapabilities}>Read AF3 cancellation capabilities</button>
+   <button disabled={!metadataAvailable||cancellation.configStatus?.status==='loading'} onClick={()=>{if(owns()&&cancellation.canReadCapabilities?.()===true)return cancellation.readCapabilities();}}>Read AF3 cancellation capabilities</button>
+   {!metadataAvailable&&<p>No eligible recorded AF3 job with current read authority in this current monitor snapshot. Local model cancellation does not require this declaration.</p>}
    <p role="status">{cancellation.configStatus?.status==='loading'?'Reading AF3 cancellation capabilities…':cancellation.configStatus?.status==='ready'?'Backend declaration read; each original job still requires compatible support and current permission.':cancellation.configStatus?.message||'No current AF3 cancellation declaration is available for this opening.'}</p>
   </details>}
   {selection&&<ActivityOriginalInspector workspaceId={workspaceId} actorId={actorId} scopeOwner={owner} selection={selection} headingRef={originalHeading} onClose={()=>controls.closeOriginal(selected)}/>}
@@ -61,10 +64,11 @@ export default function WorkspaceActivityDialog({workspaceId,actorId,scopeOwner,
 
 function cancellationMessage(state){
  const original=`Original ${state.selection?.kind||'job'} ${state.selection?.id||'identity unavailable'}`;
+ const safe='Do not send another cancellation. Use Refresh activity or Open original to inspect the recorded job; a refreshed observation alone does not prove termination.';
  if(state.phase==='pending')return `${original}: requesting cancellation; termination is not confirmed.`;
- if(state.phase==='unconfirmed')return `Cancellation outcome unconfirmed. ${original}: ${state.message||'Inspect the original job before another action.'}`;
+ if(state.phase==='unconfirmed')return `Cancellation outcome unconfirmed. ${original}: ${state.message||'The original outcome is unavailable.'} ${safe}`;
  if(state.phase==='blocked')return `${original}: cancellation was not dispatched. ${state.message||'Current capability is unavailable.'}`;
- if(state.phase==='observed')return `${original}: provider status ${state.providerStatus}; cancellation ${state.cancellationStatus}. ${state.confirmed?'Cancellation confirmed.':'This observation does not confirm termination.'}${state.refreshError?' Activity refresh failed: '+state.refreshError:''}`;
+ if(state.phase==='observed')return `${original}: provider status ${state.providerStatus}; cancellation ${state.cancellationStatus}. ${state.confirmed?'Cancellation confirmed. No repeat cancellation is needed.':'This observation does not confirm termination. '+safe}${state.message?' '+state.message:''}${state.refreshError?' Activity refresh failed: '+state.refreshError:''}`;
  return `${original}: cancellation state unavailable.`;
 }
 

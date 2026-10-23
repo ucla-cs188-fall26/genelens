@@ -54,11 +54,15 @@ export function useWorkspaceActivityCancellation({enabled=false,work,actorId,ses
     return()=>{if(controllerSlot.current===controller)controllerSlot.current=null;committed.current=null;controller.dispose();};
   },[]);
 
+  function canReadCapabilities(expectedOwner){
+    const current=read(expectedOwner);
+    return !!current&&current.snapshot.jobs?.some(job=>job&&['submitting','queued','running'].includes(job.status)&&(current.workspace.owner===current.actorId||job.userId===current.actorId))===true;
+  }
+
   function readCapabilities(expectedOwner){
     const current=read(expectedOwner),value=committed.current;
     if(!current)return Promise.resolve(false);
-    const relevant=current.snapshot.jobs?.some(job=>job&&['submitting','queued','running'].includes(job.status)&&(current.workspace.owner===current.actorId||job.userId===current.actorId));
-    if(!relevant)return Promise.resolve(false);
+    if(!canReadCapabilities(expectedOwner))return Promise.resolve(false);
     const existing=configFlight.current;
     if(existing?.owner===expectedOwner&&!existing.controller.signal.aborted)return existing.promise;
     existing?.controller.abort();
@@ -96,6 +100,7 @@ export function useWorkspaceActivityCancellation({enabled=false,work,actorId,ses
       return controllerSlot.current.cancel(selection);
     },
     readCapabilities:()=>readCapabilities(owner),
+    canReadCapabilities:()=>canReadCapabilities(owner),
     cancellationState:selection=>read(owner)?controllerSlot.current?.reconciliation(selection)??null:null
   }),[owner]);
   return {...controls,status:read(owner)?notice?.owner===owner?notice.value:controllerSlot.current?.reconciliation()??null:null,
