@@ -1,0 +1,39 @@
+Root V5 scale integration verification, 2026-10-22
+
+Full41 snapshot140c5803, original full unit command/launcher unchanged:
+D:/BioLens-Verification-Archive/audits/v5-fortyfirst-integration-units-20261022-a
+3771 pass,17 fail,0skip/cancel/todo;77937.3052ms;exit1.
+All17 are ordinary-surface-app-mounted cases with ReferenceError:
+useWorkspaceEvidenceScaleSettings is not defined. The actual App declaration
+extraction expanded to new hook but old adapter omitted its binding. Root now
+imports/injects ACTUAL hook/helper with actual empty evidence scope, same as
+scientific-destination adapter. Original17 assertions unchanged:
+17PASS760.1488ms,exit0. No production or stub workaround.
+
+Integrated actual App ownership test a13e45d0 after complete source review:
+2PASS498.3478ms,exit0. Actual App declarations/hooks/request execution plus
+separately labeled handler/context/Sidebar source checks, not native proof.
+
+Original native scale test snapshot140c5803:
+D:/BioLens-Verification-Archive/audits/v5-scale-arrival-native-root-20261022-a
+0 expected,2 unexpected,0skip/flaky;249299.077ms;exit1.
+Both layouts reach actual command palette and input the exact displayed first
+source minimum command label, then time out at original line48/command44:
+0 matching commands, target button absent. Root read report and both failure
+contexts. Later draft/pending ACK/source save assertions were NOT reached.
+Source counterexample: search haystack omits actual descriptor label separators
+while query words include middle-dot tokens. Reviewer has exact-label regression
+and fix task; native assertions/query/deadlines are unchanged. This is a real
+command discoverability gap, not a passing settings/native certification.
+
+Subsequent root-reviewed guide chain f501d7b1/4a87f97f/1130485c/80094f0c
+shares exact guide sync/work core and connects existing transactional reuseWork
+to actual worker scheduling. Original cache keys, 12-entry eviction, guide
+eligibility/counters/GC/PAM/order/cap/refusals remain. Controlled actual worker
+cancellation cannot emit old result and newest output matches literal original.
+Root10file successor cohort:73PASS625.7752ms,0fail/skip/cancel/todo,exit0.
+Command in automatic-guide-work-successor-20261022.txt. No native performance
+claim or full-suite claim for this newer scientific integration.
+
+Original full V5 scope remains OPEN. Full40 green predates this scale App and
+guide integration; it must not be reused as full current-tree proof.
