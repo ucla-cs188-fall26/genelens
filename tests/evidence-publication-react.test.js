@@ -4,13 +4,17 @@ import React,{act,Suspense} from 'react';
 import {createRoot,extend} from '@react-three/fiber';
 import * as THREE from 'three';
 import {ownedFixture,zeroResource} from './helpers/evidence-owned-fixture.js';
-extend(THREE);globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+extend(THREE);
 const deferred=()=>{let resolve;const promise=new Promise(yes=>resolve=yes);return {promise,resolve};};
 async function rootFixture(){
+ const hadFlag=Object.hasOwn(globalThis,'IS_REACT_ACT_ENVIRONMENT'),oldFlag=globalThis.IS_REACT_ACT_ENVIRONMENT;
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const restore=()=>{if(hadFlag)globalThis.IS_REACT_ACT_ENVIRONMENT=oldFlag;else delete globalThis.IS_REACT_ACT_ENVIRONMENT;};
  const canvas={width:100,height:100},root=createRoot(canvas);
  let closed=false;
- await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:100,height:100,top:0,left:0},frameloop:'never',dpr:1});
- return {render:component=>act(async()=>root.render(component)),close:async()=>{if(closed)return;closed=true;await act(async()=>root.unmount());}};
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:100,height:100,top:0,left:0},frameloop:'never',dpr:1});}
+ catch(error){try{await act(async()=>root.unmount());}finally{restore();}throw error;}
+ return {render:component=>act(async()=>root.render(component)),close:async()=>{if(closed)return;closed=true;try{await act(async()=>root.unmount());}finally{restore();}}};
 }
 async function library(){return {...await import('../src/evidence-publication-store.js'),...await import('../src/use-evidence-publication-snapshot.js')};}
 test('real React suspended render keeps old committed plus pending charged; queued producer cannot build another snapshot',async()=>{
