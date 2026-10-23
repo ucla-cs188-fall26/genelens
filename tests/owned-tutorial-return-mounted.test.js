@@ -21,7 +21,7 @@ test('modal overlap and missing visible scoped fallback never invent return dest
  f.find('BUTTON','Fixture invoker').focus();await f.act(async()=>f.value.open());await f.render({modalOpen:true});const external={isConnected:true};f.doc.activeElement=external;const count=f.focuses.length;await f.act(async()=>f.value.close());await f.flush();assert.ok(f.doc.activeElement===external);assert.equal(f.focuses.length,count);
 }));
 test('no connected invoker or visible helper fallback means no guessed focus destination',()=>fixture(async f=>{
- const invoker=f.find('BUTTON','Fixture invoker'),fallback=f.find('BUTTON','Fixture scoped fallback');invoker.focus();await f.act(async()=>f.value.open());invoker.isConnected=false;fallback.props.hidden=true;const count=f.focuses.length;await f.act(async()=>f.value.close());await f.flush();assert.equal(f.focuses.length,count);
+ const invoker=f.find('BUTTON','Fixture invoker');invoker.focus();await f.act(async()=>f.value.open());await f.render({removeInvoker:true,hideFallback:true});assert.equal(invoker.isConnected,false);const count=f.focuses.length;await f.act(async()=>f.value.close());await f.flush();assert.equal(f.focuses.length,count);
 }));
 test('new user focus while return is queued retires that return',()=>fixture(async f=>{
  f.find('BUTTON','Fixture invoker').focus();await f.act(async()=>f.value.open());await f.act(async()=>f.value.close());const other=f.find('BUTTON','Fixture scoped fallback');other.focus();const count=f.focuses.length;await f.flush();assert.ok(f.doc.activeElement===other);assert.equal(f.focuses.length,count);
