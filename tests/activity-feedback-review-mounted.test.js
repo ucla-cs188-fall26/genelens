@@ -38,6 +38,6 @@ test('current throwing cancellation capability becomes local failure feedback, n
  let unavailable=false;const calls=[];
  await mountedProviderUI('ActivityPanel.jsx',{workspaceId:'SIMULATED-work',actorId:'a',canCancel:()=>{if(unavailable)throw Error('SIMULATED current capability unavailable');return true;},onRequestCancellation:ref=>calls.push(ref)},services(),async f=>{
   const current=button(f,'Request cancellation of SIMULATED model').props.onClick;unavailable=true;
-  await assert.doesNotReject(()=>f.act(async()=>current()));assert.deepEqual(calls,[]);assert.match(text(f.state.tree),/SIMULATED current capability unavailable/);
+  await assert.doesNotReject(async()=>{await f.act(async()=>current());});assert.deepEqual(calls,[]);assert.match(text(f.state.tree),/SIMULATED current capability unavailable/);
  });
 });
