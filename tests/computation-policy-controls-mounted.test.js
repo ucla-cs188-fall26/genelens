@@ -156,3 +156,16 @@ test('workspace inventory is stable across prepared-input changes without becomi
  assert.equal(f.authorizations.some(value=>value.trigger==='policy'),false);
  assert.equal(f.requests.filter(call=>call.body).length,0);
 }));
+
+test('workspace action and provider replacement retire old inventory and literal refresh callbacks',async()=>{
+ for(const patch of [{workspaceId:'replacement-work'},{action:'research'},{provider:'replacement-provider'}])await fixture(async f=>{
+  const held=deferred();f.respond(()=>held.promise);
+  const stale=f.button('Refresh policy status').onClick;let pending;
+  await act(async()=>{pending=stale();});
+  f.respond(()=>Promise.resolve({policies:[]}));await f.render(patch);
+  const reads=f.requests.length;await act(async()=>stale());assert.equal(f.requests.length,reads,'retired literal callback cannot read its old private inventory');
+  held.resolve({policies:[{id:'retired-inventory',name:'RETIRED INVENTORY',action:'optimization',provider:'local-optimizer',inputHash:'a'.repeat(64),enabled:true,expiresAt:Date.now()+60000,maxRuns:1}]});
+  await act(async()=>pending);assert.doesNotMatch(f.text(),/RETIRED INVENTORY/);
+  assert.equal(f.requests.filter(call=>call.body).length,0);assert.deepEqual(f.errors,[]);
+ });
+});
