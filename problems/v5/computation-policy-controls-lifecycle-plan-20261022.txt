@@ -32,3 +32,16 @@ pending replacement hash and current permission revocation; A-null-A old private
 inventory rejection; literal unmounted callback no dispatch. New source controls
 must not be advertised as scientific eligibility, live provider, durability,
 native parity, full suite or complete TOOL04/AC24 acceptance.
+
+Reviewed refinement after baseline -- separate metadata from authorization
+Root explicitly approved stable inventory ownership by verified actor epoch and
+workspace/action/provider, versus exact input/source/permission/consent mutation
+and hash ownership. A same-workspace inventory read may complete across input
+changes: it contains authorized workspace policy metadata, not a grant for the
+new digest. It must not cause selected authorization or a new mutation. No
+automatic inventory GET per keystroke or consent/permission-only change. Retire
+inventory on actor/null/ABA/workspace/action/provider/unmount; explicit Refresh
+belongs to that inventory owner. Held POST completion retired by prepared-input
+change cannot select/status-adopt or initiate a follow-up GET. The original
+already-issued mutation still stands. This refines the earlier blanket phrase
+about retired inventory without relaxing any actor or request authority.

@@ -1,0 +1,54 @@
+TOOL04 component successor -- 2026-10-22; original scope remains open
+
+Exact original source base6b45fc95. TESTFIRST63e291b9/cfa895f5, actual seven-case
+baseline1PASS6FAIL512.5198ms NodeEXIT1, no setup/module failures. Current explicit
+manual/noPOST-on-open control passed. Reached reds: wrong revision field; automatic
+visible budget7 vs actual1; retired POST starts extra GET3vs2; stale input callback
+POST1vs0; null actor remains enabled; literal unmount callback POST1vs0. Downstream
+assertions beyond each first failure were not proof at that baseline.
+
+Approved component-only successor changes src/ComputationPolicyControls.jsx.
+No TrainingPanel/LocalComputationPolicyControls/App/server/shared-permission edits.
+Actual strict workspaceFieldStore epoch subscription plus separate actorAvailable
+gate. Actor/workspace/action/provider replacement remounts private transient form
+and inventory. Exact prepared input/source/current permission/consent owns hash,
+selection, automatic arming, busy state and asynchronous mutation adoption; committed
+insertion effects, not render-written authority. Literal old callbacks cannot
+dispatch after retirement or reuse an old digest. Same-identity mutable input is
+also compared before use. No original already-issued POST is aborted or undone.
+Late retired result cannot publish status/authorization or start another read.
+Private pending request token prevents reentrant double create; finally retires
+only its captured token. Original server policy, consent, explicit action, fixed
+automatic1 budget and off-by-default behavior remain unchanged.
+
+Separate stable workspace inventory lifetime: no auto GET on input/source/consent/
+mutation-permission-only changes. Already validated current inventory remains
+inspectable; exact new hash filters actual matching policies, never authorizes
+the new input automatically. Old actor/workspace/provider inventory cannot adopt
+into replacement. Explicit Refresh remains metadata-only and owned. New focused
+single-case baseline against initial UNCOMMITTED successor source blob
+889a8908537ea2792da11e2b96d03b082646a5b1 reached7GETvs2,0PASS1FAIL255.8355ms.
+This is a refactor-design red, not a claim about the original committed product.
+
+Presentation now reads sourceContext.sequenceRevision, never the unrelated
+revision field. Automatic Maximum jobs displays fixed disabled1; manual7 is
+retained when automatic mode ends. Account unavailable state explains the gate.
+
+Intermediate new7 tests allPASS275.3675ms. Expanded8-file cohort61PASS1FAIL
+563.7031ms: ONLY legacy live-tool-permissions policy branch failed adapter load
+(new hooks/private child not executed by old direct-function/effect-stub adapter).
+Do not call it a product permission failure. Root approved TESTONLY faithful policy
+branch migration: actual component/strict actor/permission hook, one exact declared
+readonly inventory GET, zero mutating POST/draft/control changes. Original other
+panel mutation/export/permission assertions are unchanged; no fake policy child.
+That corrected62PASS611.0591ms. Final new stable-inventory regression adds one.
+
+Final command, 8 files63PASS0FAIL526.1774ms, NodeEXIT0/skipcancel0:
+node --test tests/computation-policy-controls-mounted.test.js tests/computation-policy.test.js tests/automatic-computation-policy.test.js tests/automatic-policy-routes.test.js tests/computation-outstanding.test.js tests/live-tool-permissions.test.js tests/alphafold-linked-context.test.js tests/structure-residue-inventory-mounted.test.js
+
+Verified root node_modules target existed and D destination absent before exact
+junction creation; no install/copy. Focused Node only. Controlled HTTP/hash/native
+host boundary; actual component/hooks/store and unchanged server-policy tests.
+No browser/server/provider/full-suite/build execution or scientific eligibility,
+durable save, native focus, performance or complete TOOL04/AC24 acceptance claim.
+TrainingPanel consent wording and other original V5 obligations remain separate.
