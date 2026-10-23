@@ -1,0 +1,40 @@
+S16 training dataset preview: authorized first checkpoint design, 2026-10-22
+New pure presenter + owned leaf + narrow TrainingPanel bridge only.
+No validator extraction, server/science/Start/policy/consent/schema changes.
+
+inspectTrainingInput(raw) parses once per explicitly open exact-input owner,
+returns original raw string + parsed config and declared shape-check summary.
+It checks ALL supplied rows (checkedRows is truthful), existing primary2-1000,
+function string/nonempty/<=2000, exact existing dna acceptance, steps1-500
+integer, maxTokens32-2048 INCLUDING FRACTIONAL values, learningRate.000001-.01.
+No defaults are added. Existing falsy validationPairs means empty per server;
+UI distinguishes that from omission/empty array/malformed truthy non-array.
+No invented validation-pair cap; unknown config/row fields remain untouched.
+Independent tests compare acceptance with actual validateTraining; browser
+module never imports server process/filesystem code. Preview checks are not
+server authorization, trained-model efficacy or biological validation.
+
+trainingPreviewPage(model,list,page) renders at most25 original row references,
+original ordinals, bounded clearly-labeled function/DNA excerpts and raw lengths.
+Both lists have independent accessible pages to ALL original rows, including
+>1000 validation entries. No whole-list JSX or eager per-row JSON formatting.
+One deliberate original-row inspection may mount original content on demand;
+full config/raw advanced editor and existing Export dataset remain unchanged.
+
+TrainingDatasetPreview API: config, owner, readOnly, sourceContext. Default
+closed disclosure does zero parse/validation/row-format work. Open memoizes
+inspection by exact raw config and open state: caret/status/callback rerenders
+and pagination do not repeat whole-config parse/validation. Closed updates do
+no build; reopening inspects the current input. No cross-actor/global cache.
+Committed strict actor epoch + workspace/config/source/opaque owner lifetime
+guards literal open/page/inspect/export actions; no render-ref authority writes.
+Historical data is inspection-only; missing historical config is unavailable,
+not example substitution. No claimed source provenance absent in actual input.
+No automatic import, Run, policy creation, consent edit, generation or DNA Apply.
+
+Regression-first: pure parity/caps/falsy cases then actual mounted component
+counting exact inspector calls only (no fake output), closed/unchanged zero
+rebuild, both original lists/last page, rawJSON/export identity, permission and
+actor/source/config ABA, stale callbacks and unmount. Panel AST plus actual
+leaf composition establishes narrow binding only, not full native acceptance.
+All V5 gates and other owned App/Primer/evidence files remain untouched.
