@@ -1,0 +1,26 @@
+V5 exact displayed scale-label search — 2026-10-22
+
+Observed root native scale A Studio failure: initial exact displayed command
+query found no command before original source fields were reached. This does not
+establish failure of later save/ACK/focus assertions. Original native test remains
+unchanged; no browser or server executed by this author.
+
+Frozen test-only baseline 61eb00ec:
+node --test tests/evidence-scale-exact-label-search.test.js
+1 PASS / 1 FAIL, Node EXIT1, 116.143 ms, skip/cancel 0. Actual current catalog
+produced eight descriptors first. Searching each full displayed label failed at
+the first with zero matches. Independent full-source/count/retirement case passed.
+
+Cause: descriptor label includes literal middle-dot separators as standalone
+query tokens, but the search haystack previously contained only plain joined
+source metadata and control words. Add actual descriptor label to that haystack;
+retain full original identity words, 256-character query bound, shown limit,
+matching count and current-catalog authority. No new fuzzy matching or aliases.
+
+Successor controlled command:
+node --test tests/evidence-scale-exact-label-search.test.js tests/evidence-scale-settings-authority.test.js tests/evidence-scale-settings-mounted.test.js tests/evidence-scale-settings-arrival-mounted.test.js tests/evidence-scale-source-draft-ownership.test.js
+27 PASS / 0 FAIL, Node EXIT0, 527.1085 ms, skip/cancel 0.
+No App/pin/native assertion changes. Root native successor required; this focused
+proof does not certify full V5 settings parity, browser save ACK arrival, device
+performance or human intuitive-use gates. Shared-group scale controls remain the
+next proposed independent cohort, not implemented here.

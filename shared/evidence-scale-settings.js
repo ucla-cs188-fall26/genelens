@@ -62,7 +62,7 @@ export function resolveEvidenceScaleSetting(id,claim,base){const row=currentRows
 export function searchEvidenceScaleSettings(query,claim,base,limit=40){
  const words=String(query).slice(0,256).toLocaleLowerCase().trim().split(/\s+/).filter(Boolean),rows=[];let matching=0;
  if(words.length)for(const row of currentRows(claim)){
-  const haystack=[row.label,row.track.id,JSON.stringify(row.identity),base?.path||'',...(base?.keywords||[]),'settings signal scale',row.control].join(' ').toLocaleLowerCase();
+  const haystack=[descriptor(row,claim,base).label,row.label,row.track.id,JSON.stringify(row.identity),base?.path||'',...(base?.keywords||[]),'settings signal scale',row.control].join(' ').toLocaleLowerCase();
   if(!words.every(word=>haystack.includes(word)))continue;matching++;if(rows.length<limit)rows.push(descriptor(row,claim,base));
  }
  return {rows,matching,shown:rows.length};
