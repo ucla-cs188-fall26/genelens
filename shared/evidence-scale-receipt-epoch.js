@@ -17,8 +17,8 @@ export function evidenceScaleReceiptEpoch(work,historyIndex=null){
 }
 function entry(track){
  const identity=sourceSettingsIdentity(track),units=track?.units??track?.metadata?.units;
- if(!identity||typeof track.id!=='string'||![track.label,track.type,track.kind,units].every(value=>value==null||typeof value==='string'))throw Error('Invalid source header');
- return {id:track.id,kind:track.kind,key:JSON.stringify([track.id,track.label??null,track.type??null,track.kind??null,units??null,identity])};
+ if(!identity||typeof track.id!=='string'||![track.type,track.kind].every(value=>value==null||typeof value==='string'))throw Error('Invalid source header');
+ return {id:track.id,kind:track.kind,key:JSON.stringify([track.id,typeof track.label==='string'?track.label:track.id,track.type??null,track.kind??null,typeof units==='string'?units:null,identity])};
 }
 function mapTracks(tracks){
  if(!Array.isArray(tracks))throw Error('Invalid source list');const rows=new Map();for(const track of tracks){const row=entry(track);if(rows.has(row.id))throw Error('Ambiguous source ID');rows.set(row.id,row);}return rows;
