@@ -63,3 +63,48 @@ test('forged or cloned governor cannot supply aggregate admission authority',()=
  const f=fixture();try{for(const governor of [{},Object.freeze({...f.governor}),structuredClone({})])assert.throws(()=>createGovernedEvidenceResourceLedger({governor,actorId:'actor',sessionToken:{},isCurrent:()=>true,capacity,foregroundReserve:zero}),TypeError);
  }finally{f.cleanup();}
 });
+
+test('global same-priority FIFO survives distinct child sessions and captured late finishes',async()=>{
+ const f=fixture({capacity:vector()}),children=[f.child(),f.child(),f.child()];let active,a,b;
+ try{active=f.request(children[0],'active');await active.ready;a=f.request(children[1],'one');b=f.request(children[2],'two');const order=[];a.ready.then(()=>order.push('one'));b.ready.then(()=>order.push('two'));await tick();assert.deepEqual(order,[]);
+  active.release();active.finish();await a.ready;await tick();assert.deepEqual(order,['one']);assert.equal(b.snapshot().status,'waiting');active.finish();assert.equal(f.governor.diagnostics().used.readers,1);
+  a.release();a.finish();await b.ready;assert.deepEqual(order,['one','two']);b.release();b.finish();assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{for(const ticket of [active,a,b]){ticket?.release();ticket?.finish();}f.cleanup();}
+});
+
+test('waiting alias demotion restores parent reserve before another foreground arrival',async()=>{
+ const f=fixture({capacity:{...capacity,readers:2},foregroundReserve:{...zero,readers:1}}),one=f.child(),two=f.child();let first,second,queued,promoted,newForeground;
+ try{first=f.request(one,'first','foreground');second=f.request(one,'second','foreground');await Promise.all([first.ready,second.ready]);
+  queued=f.request(two,'queued');promoted=f.request(two,'queued','foreground');let ready=false;queued.ready.then(()=>ready=true);await tick();assert.equal(promoted.snapshot().priority,'foreground');assert.equal(ready,false);
+  promoted.release();await assert.rejects(promoted.ready,{name:'AbortError'});assert.equal(queued.snapshot().priority,'evidence');first.release();first.finish();await tick();assert.equal(ready,false,'demoted background cannot take the reserved remaining slot');
+  newForeground=f.request(one,'new','foreground');await newForeground.ready;assert.equal(ready,false);newForeground.release();newForeground.finish();second.release();second.finish();await queued.ready;assert.equal(ready,true);queued.release();queued.finish();assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{for(const ticket of [first,second,queued,promoted,newForeground]){ticket?.release();ticket?.finish();}f.cleanup();}
+});
+
+test('combined observer snapshot never reports native admission from the local ticket alone',async()=>{
+ const f=fixture({capacity:vector()}),one=f.child(),two=f.child();let active,wait;
+ try{active=f.request(one,'active');await active.ready;wait=f.request(two,'waiting');let nativeStarts=0;wait.ready.then(()=>nativeStarts++,()=>{});await tick();
+  assert.equal(two.diagnostics().used.readers,1,'local claim is provisional, not native permission');assert.equal(wait.snapshot().status,'waiting');assert.equal(nativeStarts,0);assert.throws(()=>wait.finish(),/combined ready/i);assert.equal(f.governor.diagnostics().used.readers,1);
+  active.release();active.finish();await wait.ready;assert.equal(wait.snapshot().status,'admitted');assert.equal(nativeStarts,1);wait.release();wait.finish();assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{active?.release();active?.finish();wait?.release();wait?.finish();f.cleanup();}
+});
+
+test('global refusal frees unspent local reservation and stays an explicit refused snapshot',async()=>{
+ const f=fixture({capacity:{...capacity,readers:0}}),ledger=f.child();let ticket;
+ try{ticket=f.request(ledger,'too-large');await assert.rejects(ticket.ready,{name:'ResourceLimitError'});await tick();assert.equal(ticket.snapshot().status,'refused');assert.deepEqual(ledger.diagnostics().used,zero);assert.deepEqual(f.governor.diagnostics().used,zero);assert.equal(f.governor.diagnostics().retiring,0);ticket.release();
+ }finally{ticket?.release();ticket?.finish();f.cleanup();}
+});
+
+test('reentrant cancellation and identical string reuse never borrow the old parent generation',async()=>{
+ const f=fixture({capacity:vector()}),ledger=f.child();let old,replacement,cancels=0;
+ try{old=ledger.request({key:'same',subscriber:{},priority:'evidence',reservation:vector(),onLastRelease:()=>{cancels++;replacement=f.request(ledger,'same');}});await old.ready;old.release();assert.equal(cancels,1);let starts=0;replacement.ready.then(()=>starts++,()=>{});await tick();assert.equal(starts,0);assert.equal(f.governor.diagnostics().used.readers,1);
+  old.finish();await replacement.ready;assert.equal(starts,1);old.finish();assert.equal(f.governor.diagnostics().used.readers,1);replacement.release();replacement.finish();assert.deepEqual(f.governor.diagnostics().used,zero);
+ }finally{old?.release();old?.finish();replacement?.release();replacement?.finish();f.cleanup();}
+});
+
+test('governed child preserves issued-key and original request validation boundaries',()=>{
+ const f=fixture(),one=f.child(),two=f.child();try{
+  const key=one.allocateResourceKey();assert.throws(()=>f.request(two,key),TypeError);assert.throws(()=>one.request({key:'bad',subscriber:{},priority:'evidence',reservation:vector(),onLastRelease:3}),TypeError);
+  assert.equal(one.owns({actorId:'another',sessionToken:{}}),false);assert.equal(f.governor.diagnostics().resources,0);
+ }finally{f.cleanup();}
+});

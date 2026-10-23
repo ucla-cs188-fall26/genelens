@@ -1,0 +1,51 @@
+2026-10-22 -- additive non-payload parent governor candidate, not activation
+
+Original e57c1033 contract baseline: 0 PASS / 1 module-load FAIL, 94.9916 ms,
+ERR_MODULE_NOT_FOUND. This is an absent NEW capability, NOT a production bug red.
+Initial product reached 6 PASS / 1 FAIL, 409.9004 ms: last waiter cancellation
+attempted native finish on a still-queued parent ticket. The corrected unspent
+path finishes only the provisional local grant, and releases/finishes captured
+parent state according to actual admission. No native permission had escaped.
+
+Final focused command:
+node --test tests/evidence-resource-governor.test.js tests/evidence-governor-reader-composition.test.js tests/evidence-resource-ledger.test.js tests/evidence-shared-admission.test.js
+Result: 38 PASS / 0 FAIL, 196.7347 ms, Node exit 0. No server/browser/build/fullsuite.
+
+One additive product module shared/evidence-resource-governor.js; original ledger,
+reader, wire, hook, App and capacities remain unchanged. Private WeakMap governor
+brand. Parent uses existing ledger engine with only private opaque generation and
+payload tokens; no biological DTO/source/actor keys are passed to parent. Child
+owns exact actor/session authority, and original local request validation remains.
+Caller callbacks are only lifecycle controls; the parent has no biological API.
+
+Each child resource generation gets one independent parent key. Aliases share
+that resource; cross-child or reentrant identical string keys cannot coalesce.
+Combined ready gates native start. Local vector reservations can be provisional
+while parent waits; snapshot explicitly reports waiting, not native admission.
+The parent diagnostics are the aggregate actual-admission account, NOT a sum of
+provisional child diagnostics. Refusal releases the unspent local claim and stays
+explicit. Cancellation before combined ready cannot call native cancellation or
+confirm a real decoder; internal provisional cleanup is separate from finish.
+
+Paired retained handles debit local and parent retained balances exactly once;
+parent only receives an opaque substitute for the child's payload token. Native
+finish refunds captured transient/decoder balance; retained references survive
+finish. Last subscriber/retired child cancels demand, never refunds admitted
+native balance. Parent or child retirement forbids new grants/retention, while
+captured cleanup still finishes old tickets. Parent disposal cannot manufacture
+native close. No old child/source/payload authority transfers to a new session.
+
+Thirteen pure contracts now include global FIFO across child sessions, waiting
+live promotion AND demotion, parent foreground reserve, refusal, original issued
+key/callback validation, finish-before-combined-ready refusal, same-string
+reentrant replacement, payload ownership and held old cleanup. Actual original
+shared-reader composition has one held old request, new session waiting observer,
+captured cleanup admits exactly one new request, repeated old cleanup cannot
+refund it, and new cleanup returns all aggregate vectors to zero. This controlled
+request function does NOT prove browser/native network cleanup or App lifetime.
+
+All policy/default/P1 participation/UI/disabled-cache release/App proof stages in
+evidence-activation-stages-20261022.txt remain OPEN. Foreground test priorities are
+local accounting classes, not an endpoint numeric priority or server-policy grant.
+Logical accounting is not engine heap/GC authority. Independent source review is
+required before integration and actual App activation remains unauthorized.
