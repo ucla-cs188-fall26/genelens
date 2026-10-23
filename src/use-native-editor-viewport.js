@@ -14,10 +14,10 @@ function cancelActive(slot){
 }
 
 /** Idle camera reveal only. The editor remains the selection/input authority. */
-export function useNativeEditorViewport({owner,inputRef,target,enabled,value,readCurrent,reveal=revealNativeOffset,onResult}){
+export function useNativeEditorViewport({owner,inputRef,target,enabled,value,obstructed=false,readCurrent,reveal=revealNativeOffset,onResult}){
   const committed=useRef(null);
   const slot=useMemo(()=>({retired:true,active:null,consumed:null}),[owner]);
-  useLayoutEffect(()=>{committed.current={slot,inputRef,target,enabled,value,readCurrent,reveal,onResult};});
+  useLayoutEffect(()=>{committed.current={slot,inputRef,target,enabled,value,obstructed,readCurrent,reveal,onResult};});
   useLayoutEffect(()=>{
     slot.retired=false;
     return()=>{slot.retired=true;cancelActive(slot);slot.consumed=null;if(committed.current?.slot===slot)committed.current=null;};
@@ -26,11 +26,18 @@ export function useNativeEditorViewport({owner,inputRef,target,enabled,value,rea
   useLayoutEffect(()=>{
     const config=committed.current,node=config?.inputRef.current;
     const admitted=()=>{
-      try{return !slot.retired&&committed.current?.slot===slot&&committed.current.enabled===true
+      try{return !slot.retired&&committed.current?.slot===slot&&committed.current.enabled===true&&!committed.current.obstructed
         &&committed.current.inputRef.current===node&&node?.isConnected&&node.value===committed.current.value
         &&committed.current.target===target&&committed.current.readCurrent()===true;}
       catch{return false;}
     };
+    if(config?.slot===slot&&config.obstructed){
+      // A modal is temporary presentation obstruction, not native user intent.
+      // Don't query obscured geometry or consume a changed camera target.
+      const consumed=slot.consumed;
+      if(slot.active||consumed&&(consumed.node!==node||consumed.value!==value||consumed.target!==target))slot.consumed=null;
+      cancelActive(slot);return;
+    }
     if(!config||config.slot!==slot||!admitted()||!Number.isSafeInteger(target)||target<0||target>value.length){cancelActive(slot);return;}
     if(slot.consumed?.node===node&&slot.consumed.value===value&&slot.consumed.target===target)return;
     cancelActive(slot);

@@ -12,6 +12,21 @@ test('viewport target is global displayed canonical offset, independent of200con
  assert.equal(nativeViewportOffset({center:Infinity,start:100,length:100000,strand:'+'}),null);
 });
 
+test('modal obstruction defers changed camera targets without replaying unchanged or user-cancelled targets',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const root=createRoot({width:20,height:20}),node=Object.assign(new EventTarget(),{value:'A'.repeat(100000),isConnected:true}),inputRef={current:node},owner={},calls=[];
+ let target=50000,obstructed=false;
+ function View(){useNativeEditorViewport({owner,inputRef,target,obstructed,enabled:true,value:node.value,readCurrent:()=>true,reveal:(node,target,options)=>{calls.push({target,...options});return Promise.resolve({revealed:true});}});return null;}
+ const render=()=>act(async()=>root.render(React.createElement(View)));
+ try{
+  await root.configure({gl:{render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();assert.equal(calls.length,1);
+  obstructed=true;await render();obstructed=false;await render();assert.equal(calls.length,1,'mere modal arrival/close does not replay camera');
+  obstructed=true;await render();target=60000;await render();assert.equal(calls.length,1,'obscured native geometry is not queried or consumed');
+  target=50000;await render();assert.equal(calls.length,1);obstructed=false;await render();assert.equal(calls.length,2,'latest deliberate camera intent survives modal and return to prior coordinates');
+  node.dispatchEvent(new Event('wheel'));obstructed=true;await render();obstructed=false;await render();assert.equal(calls.length,2,'modal cannot override newer user scroll at unchanged target');
+ }finally{await act(async()=>root.unmount());globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});
+
 test('actual hook admits only enabled committed current owner, cancels superseded requests and never replays consumed same target',async()=>{
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const root=createRoot({width:20,height:20}),node=Object.assign(new EventTarget(),{value:'A'.repeat(100000),isConnected:true}),inputRef={current:node};

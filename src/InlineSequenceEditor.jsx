@@ -1,4 +1,5 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useId } from "react";
+import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useId } from "react";
+import {WindowArrangementContext} from './window-arrangement-context.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
 import {recordDiagnosticTrigger} from '../shared/commit-diagnostic.js';
@@ -26,6 +27,7 @@ import {useNativeEditorViewport,nativeViewportOffset} from './use-native-editor-
 
 /** Full native editing context with bounded viewed context and explicit bulk review. */
 export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, registerUndoTargetProvider, undoStatus, onEditFeedback,editFeedback,onDismissEditFeedback,readEditEvidence,onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, focusEnabled=true, sceneTypingRequest=null, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
+  const viewportObstructed=!!useContext(WindowArrangementContext)?.modal;
   const phaseRender=beginPhaseRender(globalThis.window,'InlineSequenceEditor',compact?'lens':'dock');
   useCommitDiagnostic('InlineSequenceEditor',compact?'lens':'dock');
   const reverse = strand === "-", id = useId();
@@ -181,6 +183,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   }
   const nativeSelectionContext=()=>({lifetime:lifetimeIdentity,windowStart:0,strand,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),visible:nativeValue,annotationStart:range?.start,annotationEnd:range?.end});
   useNativeEditorViewport({owner:clipboardOwner,inputRef:input,
+    obstructed:viewportObstructed,
     target:nativeViewportOffset({center:viewport?.center,start:state.start,length:sequence.length,strand}),
     value:nativeValue,
     enabled:!!viewport&&focusEnabled&&!isFocused&&!focused.current&&!saving&&!pending.current&&!failed&&!bulk&&!compositionBlocked()&&!draftStorage.status().blocked&&!draftStorage.status().draft&&shadow.current===displayedAuthoritative,

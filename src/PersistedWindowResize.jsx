@@ -1,7 +1,8 @@
-import React, {createContext, useContext} from 'react';
+import React, {useContext} from 'react';
 import WindowResize from './WindowResize.jsx';
+import {WindowArrangementContext} from './window-arrangement-context.js';
 
-export const WindowArrangementContext=createContext(null);
+export {WindowArrangementContext} from './window-arrangement-context.js';
 const keys={
   'automatic context':'automatic-context', 'scene collection':'scene-collection',
   'tool panel':'tools', 'version history':'history', 'sequence editor':'sequence-editor',

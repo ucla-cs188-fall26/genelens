@@ -16,7 +16,7 @@ function fixture(){
  const node={isConnected:true},owner={},lifetime={};
  const env={clipboardOwner:owner,input:{current:node},viewport:{center:50100},state:{start:100},sequence:'A'.repeat(100000),strand:'-',nativeValue:'A'.repeat(100000),
   nativeViewportOffset:({center,start,length,strand})=>strand==='-'?length-(center-start):center-start,
-  focusEnabled:true,isFocused:false,focused:{current:false},saving:0,pending:{current:0},failed:null,bulk:null,
+  viewportObstructed:false,focusEnabled:true,isFocused:false,focused:{current:false},saving:0,pending:{current:0},failed:null,bulk:null,
   compositionBlocked:()=>false,draftStorage:{status:()=>({blocked:false,draft:null})},shadow:{current:'A'.repeat(100000)},displayedAuthoritative:'A'.repeat(100000),
   committedClipboardOwner:{current:owner},currentLifetime:{current:lifetime},lastIdentity:{current:lifetime},lifetimeIdentity:lifetime,readOnly:false,isLive:true};
  return env;
@@ -25,6 +25,7 @@ function fixture(){
 test('actual Inline binding uses full value/global target and all existing idle follow barriers',()=>{
  const env=fixture(),options=actualOptions(env);
  assert.equal(options.owner,env.clipboardOwner);assert.equal(options.inputRef,env.input);assert.equal(options.value,env.nativeValue);assert.equal(options.target,50000);assert.equal(options.enabled,true);assert.equal(options.readCurrent(),true);
+ assert.equal(options.obstructed,false);assert.equal(actualOptions({...env,viewportObstructed:true}).obstructed,true);
  for(const patch of [
   {focusEnabled:false},{isFocused:true},{focused:{current:true}},{saving:1},{pending:{current:1}},
   {failed:{sequence:'retained'}},{bulk:{payload:{}}},{compositionBlocked:()=>true},
