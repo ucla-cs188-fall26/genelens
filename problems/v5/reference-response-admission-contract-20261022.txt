@@ -1,0 +1,77 @@
+2026-10-22 -- P1 response/cleanup/subscriber contract, TESTS ONLY / UNRUN
+
+1. Bound proof is scoped to the ACTUAL current store, not every legacy /region.
+server/genome.js:411-459 validates assembly via the six-entry organisms allowlist,
+requests sequence and constructs exactly nine fields. For tracks=false, tracks
+and warnings are empty arrays; no upstream metadata/dataTime/sourceVersion/hub
+record is copied. Real source version therefore remains unverified when absent.
+shared/reference-sequence-store.js:20-27 bounds assembly80/chrom256, safe end<=5e9
+and per-task span100000. A valid ready sequence contains100000 ASCII IUPAC bases
+at most. Legal server chromosomes use ASCII word/dot/hyphen. ISO timestamp<=27.
+Fixed JSON overhead plus assembly<=80, chrom<=256, two10-digit coordinates,
+source4 and100000 bases is <100600 UTF8 bytes. The proposed1MiB envelope is more
+than10x that canonical maximum, NOT a smaller allowed exact-DNA span. Actual
+producer tests retain all nine exact fields and huge ignored upstream metadata.
+
+This is NOT a bound on arbitrary successful server replies: direct legacy route
+accepts unbounded chromosome strings and unsafe integer extents, and tracks=true
+can return unbounded warnings/evidence. Invalid upstream DNA length is not made
+valid by HTTP200. We do not change those callers/routes or call them bounded.
+The new refusal applies ONLY to the actor-scoped standard-source store request
+with tracks=false and existing bounded query. Hub transport is still unavailable.
+No new server version guarantee, schema, row/base cap or provider algorithm.
+
+2. Proposed transport API, no product yet
+src/reference-region-response.js:
+ readReferenceRegionResponse(response,{expected,signal,onValidatedResult,
+                                      onReaderCleanup}) -> exact body DTO
+expected={source:{provider:'UCSC',assembly,hubUrl:null,version:null|known},chrom,
+          start,end}; snapshot/validate it before awaiting any bytes.
+Actual reader maxBodyBytes1MiB, fatal fragmented UTF8, native getReader, one
+bounded decode buffer. Reuse existing finite/duplicate-key JSON structural core
+with its ACTUAL depth64 (not speculative128 in3212 proposal); exposing a generic
+parser alias requires separate narrow review and unchanged evidence behavior.
+Validate original exact source/locus/length/IUPAC and declared version, retain
+original fields and true N; callback receives frozen body and actual byte count.
+Transport JSON/error status never becomes scientific ready authority by itself.
+
+onValidatedResult occurs BEFORE native finish, allowing a captured raw body pin;
+abort while callback held stays prompt and observes later rejection. Return still
+uses exact ordinary DTO, no serialized predicate/ownership. Body pin transfers
+into actual store chunk/snapshot ownership before release. Store32Mi proposed
+logical envelope is NOT a substitute for this raw transport handoff/old debit.
+
+Cleanup ABI matches strict reader: confirmed only after EOF OR fulfilled cancel
+AND successful releaseLock. Cancellation requested/rejected/hung is unconfirmed;
+AbortError must not await hung cancel. Callback errors/rejections cannot prevent
+cleanup, alter original result or become unhandled rejections; finite diagnostic
+only. Header/status/pre-reader failures use the actual body cancel/no-body receipt.
+Generic api.js/durable JSON paths and existing retry classification stay untouched.
+
+3. Store resource bridge API and real subscriber ownership (PLAN ONLY)
+Optional createReferenceSequenceStore.resources={ledger,nativeReservation,
+ storeReservation}. Root supplies governed exact actor/session child, no inferred
+work.owner or URL account priority. No defaults/activation in this contract.
+Native task owns one ledger-issued key; every actual consumer joined to it owns
+a separate alias subscriber. Fixed purpose mapping: visible-sequence foreground;
+motif-halo/transcript-flank/prefetch evidence. New visible subscriber promotes the
+SAME waiting generation. Last visible release demotes it while background remains.
+No extra fetch or copied DNA for promotion. Last waiting release never fetches.
+Native request starts once after combined ledger ready. Request receives captured
+onReaderCleanup and onValidatedResult; resource completion never uses Promise
+settlement/AbortSignal alone as native close. Disconnected native task keeps its
+captured ticket until cleanup; replacement task uses a new issued generation.
+Reference cache/snapshot payload ownership remains actor scoped and resource pins
+must follow actual cache/consumer retain/release before full policy activation.
+
+4. Frozen tests and interpretation
+reference-region-producer-bound.test.js executes the ENTIRE actual region function
+and actual genomeId/organisms extracted via Babel source ranges. Only external
+ucsc/catalog/track reads are controlled. No server/fetch/cache/disk runtime.
+Future reader tests must distinguish missing NEW capability from old product red,
+cover cleanup races/size/trueN/current authority and avoid unbounded hidden buffers.
+Future store tests must exercise ACTUAL ignored-resource start counts BEFORE any
+new callback assertion. Store bridge product remains unapproved and separate.
+Root must review/run baselines before product. Numeric E/P3212 proposal and actual
+App reference invocation remain unselected. No P1/global heap/latency or LOAD04
+completion claim arises from canonical producer size proof alone.
