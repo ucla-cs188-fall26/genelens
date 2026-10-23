@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
+function walk(node,all=[]){if(!node||typeof node!=='object')return all;if(node.type)all.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,all));else if(value&&typeof value==='object')walk(value,all);return all;}
+const source=await readFile(new URL('../src/OptimizationPanel.jsx',import.meta.url),'utf8'),nodes=walk(parse(source,{sourceType:'module',plugins:['jsx']}));
+test('actual panel exposes primer-only owned leaf without replacing advanced editor or Run action',()=>{
+ const leaves=nodes.filter(node=>node.type==='JSXElement'&&node.openingElement.name.name==='PrimerPreparationFields');assert.equal(leaves.length,1);
+ const leaf=leaves[0],attributes=Object.fromEntries(leaf.openingElement.attributes.filter(item=>item.name).map(item=>[item.name.name,item.value?.expression]));
+ for(const key of ['input','kind','owner','sourceContext','readOnly','onChange'])assert.ok(attributes[key],key);
+ assert.equal(source.slice(attributes.input.start,attributes.input.end),'input');assert.equal(source.slice(attributes.readOnly.start,attributes.readOnly.end),'readOnly');
+ const condition=nodes.find(node=>node.type==='LogicalExpression'&&node.right===leaf);assert.ok(condition);assert.ok(source.slice(condition.left.start,condition.left.end).includes("['primer','multiplex-pcr'].includes(kind)"));
+ assert.ok(nodes.some(node=>node.type==='JSXElement'&&node.openingElement.name.name==='textarea'&&node.openingElement.attributes.some(item=>item.name?.name==='id'&&item.value?.value==='solver-input')));
+ const calls=[],classifierChoice={current:4},callback=Function('onInputIntent','classifierChoice','importJson','binding','return ('+source.slice(attributes.onChange.start,attributes.onChange.end)+')')(()=>calls.push('intent'),classifierChoice,{invalidate:()=>calls.push('invalidate')},{edit:text=>calls.push(text)});
+ callback('{"step":7,"manual":true}');assert.deepEqual(calls,['intent','invalidate','{"step":7,"manual":true}']);assert.equal(classifierChoice.current,5);
+ assert.equal(nodes.filter(node=>node.type==='JSXElement'&&node.openingElement.name.name==='button'&&source.slice(node.start,node.end).includes('Run optimization')).length,1);
+});
