@@ -22,6 +22,7 @@ export function buildAlphaFold3(input = {}) {
   const ids = new Set();
   const sequences = chains.map((chain, index) => {
     if (!chain || typeof chain !== "object") throw new Error("Each partner must specify a type and sequence.");
+    if (index > 0 && chain.type === undefined) throw new Error("Each partner must explicitly specify a type.");
     const id = chain.id || String.fromCharCode(65 + index);
     if (typeof id !== "string" || !/^[A-Z]+$/.test(id) || id.length > 4 || ids.has(id)) throw new Error("Chain IDs must be unique uppercase letters (main chain is A).");
     ids.add(id);
