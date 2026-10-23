@@ -49,3 +49,13 @@ test('skipped/completed states survive reopening and replay is deliberate readin
   await f.act(async()=>button(f,'Skip tutorial').props.onClick());assert.equal(readTutorialProfile(storage,'a').profile.status,'skipped');assert.equal(applies,0);
  });
 });
+test('literal retired Preview and Change choices cannot change replacement phase',async()=>{
+ await mountedProviderUI('AdaptiveTutorial.jsx',{userId:'a',initialProfile:{goals:['edit']}},{},async f=>{
+  const preview=button(f,'Preview setup').props.onClick;
+  await f.act(async()=>preview());const change=button(f,'Change choices').props.onClick;
+  await f.render({userId:'b'});await f.render({userId:'a'});
+  await f.act(async()=>preview());assert.ok(button(f,'Preview setup'));assert.equal(button(f,'Change choices'),undefined);
+  await f.act(async()=>button(f,'Preview setup').props.onClick());
+  await f.act(async()=>change());assert.ok(button(f,'Change choices'));assert.equal(button(f,'Preview setup'),undefined);
+ });
+});
