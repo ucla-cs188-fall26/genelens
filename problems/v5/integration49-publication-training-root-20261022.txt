@@ -1,0 +1,66 @@
+Root integration49 checkpoint — 2026-10-22
+
+Authoritative full snapshotca7ac881:
+D:/BioLens-Verification-Archive/audits/v5-fortyninth-integration-units-20261022-a
+Original node --test tests/*.test.js through unchanged explicit-Python launcher.
+Terminal exit0:3941PASS0FAIL79564.1448ms,skip/cancel/todo0. Root read terminal
+counts and result.json passed=true/environmentRestored=true. Unit-only launcher
+acceptanceEligible=false remains correct, not full V5/scientific acceptance.
+Build same snapshot2614modules33.13s exit0; main2121.11kB/gzip629.90,
+TrainingPanel48.77kB/gzip14.59, automatic worker71.05kB. Existing >1200kB
+chunk warning remains. No selection/assertion/deadline/retry reduction.
+
+Root reviewed and integrated owned cancellation controller through68dc777a.
+Explicit current admission and reentrant per-original slot precede existing POST;
+original response identity/requested/unknown/confirmed distinctions, retired ACK
+no private DTO/adoption/refresh, observer failure and original finally guards.
+Controller is NOT App cancellation activation. A per-modal instance would lose
+pending guards on reopen; approved actual App-lifetime hook remains separate
+work. Existing server permissions/endpoints/idempotency remain authoritative.
+
+Root reviewed full scoped owned-cache/publication/payload-brand source and all
+test/contract/result successors before integrating throughf6920796. Publication
+retains old committed plus one non-supersedable pending logical payload. Waiting
+publishers take no payload before permit; actual layout commit ACK releases old
+logical ownership. Real controlled React Suspense/abandoned tests retain charge
+until commit/retirement. Borrowed JS references are deliberately still readable
+after logical release; no GC/total heap claim. R3F StrictMode wrapper does not
+establish root DOM StrictEffects replay; failed prerequisite is retained honestly.
+Insertion cleanup warning corrected without suppressing console or scheduling
+deferred updates. Root independent live-Set counterexample led to bounded
+observer snapshot correction, source/error receipts retained. Combined13-file
+controller/resource cohort79PASS335.4546ms, no insertion warnings.
+Actual useEvidenceTracks/App/resource-default activation is STILL unfinished;
+pure helpers do not close original LOAD/performance requirements.
+
+TOOL04 training checkbox copy corrected inca7ac881, no execution/permission change.
+Root actual source train() does not read trainingConsent; only policy creation
+receives it. Label now names policy creation, explains manual explicit fine-tuning
+versus deliberately armed one-time automatic policy and panel-close persistence.
+Testfirst426760d3 actual0PASS1FAIL280.7126ms on misleading old label. Successor
+five-file19PASS378.2862ms checks actual rendered checkbox, unchanged explicit
+button enablement, policy consent prop and zero POSTs from checking/unchecking.
+Manual-parity browser locator updated to exact new label ONLY; that older browser
+suite was not executed here and its assertions/deadlines were not changed.
+
+POST-FULL49 reader observer correction (not covered by that full snapshot)
+Root inspected actual budgeted reader notify using live sub.listeners Set.
+TESTFIRSTfb341ef7 actual9PASS1FAIL120.5625ms: at real native fetch observer ran3
+instead of2 (one admission event plus explicit resubscribe initial notification).
+Finite bounded reentry fixture avoided hanging; exact existing initial-notify
+API preserved. One-line5fda08bf snapshots listener list before iteration.
+Actual nine-file cohort57PASS240.4934ms exit0, no assertion relaxation:
+evidence-shared-admission/shared-reader/resource-preflight-retirement,
+evidence-publication-store/publication-react/payload-ownership/resource-ledger,
+evidence-client-resource-handoff/reader-resource-handoff tests.
+Full49/build precede this one-line source successor; new full proof remains due
+with next substantial integration batch. No new browser/performance claim.
+
+Historical Activity source already covered by Full48; three reviewed dated UI
+context/focus/native PLAN docs integratedac2a8e90. They are proposals, not actual
+focus/native acceptance. Both requested reviewers remain active on actual owned
+Activity focus and cancellation hook; resource reviewer actual hook/composite/
+projection accounting also active. First-visit invitation, all26families, original
+scientific/provider/data rights, aggregate cross-session resource/default/real
+foreground, strict performance, native Mac/IME/AT and moderated human gates remain
+unclosed. This checkpoint is progress, NOT full-goal completion or a pause.
