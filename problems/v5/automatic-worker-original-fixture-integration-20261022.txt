@@ -1,0 +1,57 @@
+Original automatic-worker fixture integration — 2026-10-22
+Base58b989f; TEST ONLY, no production or source-pin changes.
+
+Read actual full34 log:
+D:/BioLens-Verification-Archive/audits/v5-thirtyfourth-integration-units-20261022-a/test.log
+Full34 at4fdb336 was3651PASS4FAIL72134ms, not green. Independently reproduced all
+four failures in original three files:7PASS4FAIL455.6489ms exit1. This is not a
+claim that every integration failure is merely a fixture: exact source/transport
+contract for these four was inspected before changing their boundaries.
+
+Diagnoses and preserved assertions
+1 automatic-analysis-hook.test.js firstcase retained workers[0] after actual
+owner retirement and checked its old sent.input.owner. New worker incarnation
+is now required to isolate private cache. Assert old terminated/new created and
+then use actual new worker for latest owner. Late OLD callback still delivered
+and cannot publish. Original primitive-reader count, exact key oracle, encoding
+counts and remount identity checks unchanged.
+2 Samefile finalcase counted cancellation messages as scientific requests.
+Separate finite cancel ledger from run inputs; global scientific request ledger
+retains original1..8 progression across legitimate owner incarnations. Deliberate
+owner replacement now creates its new slot immediately after old termination,
+not after an impossible callback from an already-terminated worker. Late old
+completion cannot dispatch another task or publish. One in-flight scientific
+task and exactly one obsolete cancel, pause/replay/catalog/resume/unmount safety,
+latest DNA/value and no timer assertions remain. Remount worker count is3 rather
+than2 because owner retirement already created one required new incarnation.
+Mock completions deliberately may deliver a raced stale RESULT after cancel;
+matching cancellation ACK protocol is separately tested against actual worker.
+3 automatic-presentation-mounted reference/project comparison case replaced its
+last science task with {type:cancel,id}, then called real runAutomaticAnalysis
+with undefined input. Separate controls preserves actual scientific requests;
+full real output, project/reference prose, collection, baseline/change counts,
+settings and source/domain invalidation assertions unchanged.
+4 v5-reference-science-authority expected one persistent worker across sessions
+and scoped reference predicates. Track scientific requests globally but deliver
+through exact current native-boundary instance; require old worker terminated.
+Session equal-byte/key replacement cannot bind retired result, old callbacks
+cannot free/reuse new slot; compatible source reuse still no restart; scoped
+intent ABA preserves exact old/new authority predicates and full latest science.
+No authority predicate enters structured-cloned inputs. Actual store/coverage/
+source creation, held network and producer result paths unchanged.
+
+Focused original command:
+node --test tests/automatic-analysis-hook.test.js tests/automatic-presentation-mounted.test.js tests/v5-reference-science-authority.test.js
+11PASS0FAIL323.1956ms exit0.
+
+Composed regression command:
+node --test tests/automatic-analysis-hook.test.js tests/automatic-presentation-mounted.test.js tests/v5-reference-science-authority.test.js tests/automatic-analysis-hook-worker-mounted.test.js tests/automatic-analysis-worker-protocol.test.js tests/latest-only-controller.test.js tests/automatic-analysis.test.js tests/motif-scanner-fork.test.js
+50PASS0FAIL404.2865ms exit0. No browser/server/build/full-suite executed.
+
+Limits/status: controlled transport fixtures prove React hook/controller/key/
+science integration, not native process disposal. Root reported realWorker1PASS
+with six bounded metadata records/no old result and overlay native2PASS; those
+are separate root evidence, not author reruns. Full34 remains failed until root
+integrates and verifies successor closure. Other LOAD17 loops/active aggregate
+budgets/prefetch/selected authority and original numerical/human gates remain
+open per847047c dated parallel-work review. No scope reduction or new spec.

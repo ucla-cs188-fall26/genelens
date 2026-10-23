@@ -40,7 +40,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 
 test('mounted range changes reuse primitive slots while owner changes reject late results',async()=>{
  const previousWorker=globalThis.Worker,workers=[];
- class Worker{sent=[];constructor(){workers.push(this);}postMessage(task){this.sent.push(task);}terminate(){}complete(task){this.onmessage({data:{id:task.id,key:task.key,result:{owner:task.input.owner,source:{revision:task.input.state.sequenceRevision.id}}}});}}
+ class Worker{sent=[];controls=[];constructor(){workers.push(this);}postMessage(task){(task.type==='cancel'?this.controls:this.sent).push(task);}terminate(){this.terminated=true;}complete(task){this.onmessage({data:{id:task.id,key:task.key,result:{owner:task.input.owner,source:{revision:task.input.state.sequenceRevision.id}}}});}}
  globalThis.Worker=Worker;
  const canvas={width:100,height:100},root=createRoot(canvas);let visible;
  let props={state:{sequence:'ACGT'.repeat(25000),reference:'ACGT'.repeat(25000),genome:'custom',chrom:'x',start:0,sequenceRevision:{id:'r',segments:[]}},owner:'one',settings:{motifs:true},range:null};
@@ -56,8 +56,9 @@ test('mounted range changes reuse primitive slots while owner changes reject lat
   }
   const previous=worker.sent.at(-1);await render({owner:'two'});assert.equal(visible.result,null);
   await act(async()=>worker.complete(previous));assert.equal(visible.result,null,'Previous owner completion cannot publish');
-  const latest=worker.sent.at(-1);assert.equal(latest.input.owner,'two');assert.notEqual(latest.key,previous.key);assert.equal(latest.key,keyOracle(latest.input));
-  await act(async()=>worker.complete(latest));assert.equal(visible.result.owner,'two');
+  assert.equal(worker.terminated,true,'owner change retires private worker cache');assert.equal(workers.length,2);
+  const currentWorker=workers.at(-1),latest=currentWorker.sent.at(-1);assert.equal(latest.input.owner,'two');assert.notEqual(latest.key,previous.key);assert.equal(latest.key,keyOracle(latest.input));
+  await act(async()=>currentWorker.complete(latest));assert.equal(visible.result.owner,'two');
   assert.equal(measurements.readers.length,initialReaders+1,'One bounded reader per mounted hook');
   assert.deepEqual(reader.diagnostics(),{primitiveEncodings:{sequence:1,reference:1},retainedSlots:2});
   await act(async()=>root.render(null));await render({});assert.equal(measurements.readers.length,initialReaders+2);
@@ -130,11 +131,11 @@ test('mounted exact mapping memo skips equal draft acknowledgment keys but rebin
 });
 
 test('mounted automatic hook dispatches after commit without timer; latest key, owner, pause, replay and disposal stay safe',async()=>{
-  const previousWorker=globalThis.Worker,workers=[];
+  const previousWorker=globalThis.Worker,workers=[],requests=[];
   class FakeWorker {
-    sent=[];terminated=false;
+    sent=[];controls=[];terminated=false;
     constructor(){workers.push(this);}
-    postMessage(task){assert.equal(this.terminated,false);this.sent.push(task);}
+    postMessage(task){assert.equal(this.terminated,false);if(task.type==='cancel')this.controls.push(task);else{this.sent.push(task);requests.push(task);}}
     terminate(){this.terminated=true;}
     complete(task){this.onmessage({data:{id:task.id,key:task.key,result:{owner:task.input.owner,source:{revision:task.input.state.sequenceRevision.id},value:task.input.state.sequence}}});}
   }
@@ -149,39 +150,39 @@ test('mounted automatic hook dispatches after commit without timer; latest key, 
   try {
     await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:100,height:100,top:0,left:0},frameloop:'never',dpr:1});
     // No wall-time sleep/timer flush is used: act flushes the actual effects.
-    await render({});const worker=workers[0];assert.equal(worker.sent.length,1);
-    await render({});assert.equal(worker.sent.length,1,'unchanged key dispatches once');
+    await render({});let worker=workers[0];assert.equal(requests.length,1);
+    await render({});assert.equal(requests.length,1,'unchanged key dispatches once');
     await render(change('TCGT'));await render(change('GCGT'));await render(change('CCGT'));
-    assert.equal(worker.sent.length,1,'one in-flight transport');assert.equal(visible.result,null);
-    await act(async()=>worker.complete(worker.sent[0]));
-    assert.equal(worker.sent.length,2);assert.equal(worker.sent[1].input.state.sequence,'CCGT');
+    assert.equal(requests.length,1,'one in-flight scientific transport');assert.equal(worker.controls.length,1,'one finite cancel for obsolete active task');assert.equal(visible.result,null);
+    await act(async()=>worker.complete(requests[0]));
+    assert.equal(requests.length,2);assert.equal(requests[1].input.state.sequence,'CCGT');
     assert.equal(visible.result,null,'old completion never publishes');
-    await act(async()=>worker.complete(worker.sent[1]));assert.equal(visible.result.value,'CCGT');
+    await act(async()=>worker.complete(requests[1]));assert.equal(visible.result.value,'CCGT');
     await render(change('CAGT'));await render({owner:'two'});
-    assert.equal(worker.sent.length,3);assert.equal(visible.result,null);
-    await act(async()=>worker.complete(worker.sent[2]));
-    assert.equal(worker.sent.length,4);assert.equal(worker.sent[3].input.owner,'two');
+    assert.equal(worker.terminated,true);assert.equal(workers.length,2);assert.equal(requests.length,4);assert.equal(visible.result,null);
+    await act(async()=>worker.complete(requests[2]));
+    assert.equal(requests.length,4);assert.equal(requests[3].input.owner,'two');worker=workers.at(-1);
     assert.equal(visible.result,null,'old owner never publishes');
     await render({...change('CATG'),settings:{motifs:true,paused:true}});
-    await act(async()=>worker.complete(worker.sent[3]));assert.equal(worker.sent.length,4);assert.equal(visible.result,null);
-    await render({enabled:false,settings:{motifs:true}});assert.equal(worker.sent.length,4,'replay never dispatches');
-    await render({enabled:true});assert.equal(worker.sent.length,5);
+    await act(async()=>worker.complete(requests[3]));assert.equal(requests.length,4);assert.equal(visible.result,null);
+    await render({enabled:false,settings:{motifs:true}});assert.equal(requests.length,4,'replay never dispatches');
+    await render({enabled:true});assert.equal(requests.length,5);
     await render({...change('TATG'),enabled:false});
-    await act(async()=>worker.complete(worker.sent[4]));assert.equal(worker.sent.length,5);
-    await render({enabled:true,settings:{motifs:true,catalogPending:true}});assert.equal(worker.sent.length,5);
-    await render({settings:{motifs:true}});assert.equal(worker.sent.length,6);
+    await act(async()=>worker.complete(requests[4]));assert.equal(requests.length,5);
+    await render({enabled:true,settings:{motifs:true,catalogPending:true}});assert.equal(requests.length,5);
+    await render({settings:{motifs:true}});assert.equal(requests.length,6);
     await render({settings:{motifs:true,catalogPending:true}});
-    await act(async()=>worker.complete(worker.sent[5]));assert.equal(worker.sent.length,6);assert.equal(visible.result,null);
-    await render({settings:{motifs:true}});assert.equal(worker.sent.length,7,'catalog-only resume dispatches');
+    await act(async()=>worker.complete(requests[5]));assert.equal(requests.length,6);assert.equal(visible.result,null);
+    await render({settings:{motifs:true}});assert.equal(requests.length,7,'catalog-only resume dispatches');
     await render({settings:{motifs:true,paused:true}});
-    await act(async()=>worker.complete(worker.sent[6]));assert.equal(worker.sent.length,7);assert.equal(visible.result,null);
-    await render({settings:{motifs:true}});assert.equal(worker.sent.length,8,'pause-only resume dispatches');
+    await act(async()=>worker.complete(requests[6]));assert.equal(requests.length,7);assert.equal(visible.result,null);
+    await render({settings:{motifs:true}});assert.equal(requests.length,8,'pause-only resume dispatches');
     await render(change('AATG'));
     await act(async()=>root.render(null));assert.equal(worker.terminated,true);
-    const count=observed.length;await act(async()=>worker.complete(worker.sent[7]));
-    assert.equal(worker.sent.length,8);assert.equal(observed.length,count,'unmounted completion cannot publish/drain');
+    const count=observed.length;await act(async()=>worker.complete(requests[7]));
+    assert.equal(requests.length,8);assert.equal(observed.length,count,'unmounted completion cannot publish/drain');
     assert.ok(observed.filter(Boolean).every(result=>result.value==='CCGT'));
-    await render({});assert.equal(workers.length,2);assert.equal(workers[1].sent.length,1,'remount gets fresh transport');
+    await render({});assert.equal(workers.length,3);assert.equal(workers[2].sent.length,1,'remount gets fresh transport');
   } finally {
     await act(async()=>root.unmount());
     if(previousWorker===undefined)delete globalThis.Worker;else globalThis.Worker=previousWorker;

@@ -43,7 +43,7 @@ test('computed reference motif presentation never claims an edited baseline; pro
  const flatten=node=>typeof node==='string'?node:node&&typeof node==='object'?(node.children||[]).map(flatten).join(' '):'';
  try{for(const layout of ['studio','immersive'])for(const domain of ['project','reference']){
   const workers=[],published=[],values=new Map();
-  class Worker{constructor(){workers.push(this);}postMessage(task){this.task=task;}terminate(){}complete(){const task=this.task,result=runAutomaticAnalysis(task.input);this.onmessage({data:{id:task.id,key:task.key,result}});}}
+  class Worker{controls=[];constructor(){workers.push(this);}postMessage(task){if(task.type==='cancel')this.controls.push(task);else this.task=task;}terminate(){}complete(){const task=this.task,result=runAutomaticAnalysis(task.input);this.onmessage({data:{id:task.id,key:task.key,result}});}}
   globalThis.Worker=Worker;globalThis.window=new EventTarget();globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
   globalThis.fetch=async address=>{assert.ok(address.startsWith('/api/region?'),'Only generated boundary-halo metadata is requested');const query=new URL(address,'https://generated.invalid').searchParams,start=Number(query.get('start')),end=Number(query.get('end'));return {ok:true,json:async()=>({genome:query.get('genome'),chrom:query.get('chrom'),start,end,sequence:'C'.repeat(end-start)})};};
   values.set('biolens:automatic-local:v1',JSON.stringify({motifs:true,collection:'restriction-v1',orfs:false,guides:false,primers:false}));
