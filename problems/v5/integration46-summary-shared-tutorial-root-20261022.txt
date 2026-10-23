@@ -1,0 +1,57 @@
+Root integration46 checkpoint — 2026-10-22
+
+Verified snapshot eff36a86; subsequent7fe159ae is independent review prose only.
+Product successor29d5d4a7 changes ONLY summarizeEvidence scratch storage.
+Root read full production delta, literal original oracle, differential/allocation
+tests and scope receipts before cherry-picking5b139781/6dff3514.
+Original stable clipped-start/input-ordinal ties, duplicate occurrences and
+fractional end-1 membership are preserved, including floating-point arithmetic.
+One occurrence wrapper replaces per-overlap numeric tuples. This does not prove
+total JS heap, cooperative execution or native/browser performance acceptance.
+Root exact seven-file author cohort:46PASS0FAIL353.358ms, native exit0.
+
+Full unchanged node --test tests/*.test.js through explicit-Python launcher:
+D:/BioLens-Verification-Archive/audits/v5-fortysixth-integration-units-20261022-a
+Terminal exit0; actual log3871PASS0FAIL82644.2559ms, no skips/cancels/todo.
+Root read terminal log AND result.json: passed=true, environmentRestored=true.
+Launcher acceptanceEligible=false correctly remains unit-only, not full V5.
+Build same snapshot:2607 modules,30.70s,exit0. Main2108.10kB/gzip626.07kB;
+automatic worker71.05kB. Existing >1200kB chunk warning remains unresolved.
+
+Native original attempt at67f055b8:
+D:/BioLens-Verification-Archive/audits/v5-shared-tutorial-native-root-20261022-a
+Two shared-scale cases PASS; both tutorial cases reached correct resumed step
+then failed exact preference equality. Both actual differences were lastFocus
+null -> {kind:'label',value:'Personalized tutorial'} from explicit palette focus.
+Root read source use-layout-preferences focusin persistence: command aria-label
+is intentionally remembered via metadata-only save, not tutorial setup apply.
+Failure evidence retained; no product change was made to hide this behavior.
+
+Test adapter correctioneff36a86 parses the ENTIRE stored layout and changes ONLY
+the expected active arrangement.lastFocus to that EXACT descriptor. All other
+layout fields, other layout focus, automatic-preference raw bytes, workspace,
+zero mutation/unknown/error and foreign-profile preservation assertions remain.
+No dropped key, broad normalization, retry or deadline change.
+
+Native rerun same two files, both studio/immersive, snapshoteff36a86:
+D:/BioLens-Verification-Archive/audits/v5-shared-tutorial-native-root-20261022-b
+node node_modules/@playwright/test/cli.js test
+  e2e/v5-shared-scale-settings-arrival.spec.js e2e/v5-tutorial-resume.spec.js
+  --config problems/v5/integrated-browser.config.mjs
+Terminal exit0; root read report.json stats:4expected,0unexpected,0flaky,
+0skipped,23809.655ms. Actual App/command/native controls, original source
+selection and same input-node drafts, BOTH serial shared-save acknowledgments;
+actual persisted tutorial exact Step2 resume after reload, no setup application.
+Expected dev websocket proxy3001 refusal logs are not captured page errors.
+Controlled fixtures/software Chromium are not live provider/auth-transition,
+first-visit invitation, human/device/accessibility or scientific acceptance.
+
+Active parallel review continues. Activity leaf still not root integrated:
+review found opaque revision IDs dropped, missing pending feedback and unsafe
+retired cancellation predicate calls. Narrow candidate fixes these; additional
+held-refresh Stop-monitoring usability regression requested before merge.
+Original-record inspector and actual App routing remain unfinished. Resource
+reader opt-in remains unactivated: cache/publication/committed projection pins,
+actual reference foreground, cross-session retiring charge and numeric budget
+policy remain original work. All original V5 scientific/provider/performance/
+human/device requirements remain; this checkpoint is NOT goal completion.
