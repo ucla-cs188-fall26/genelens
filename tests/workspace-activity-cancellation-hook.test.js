@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React,{act} from 'react';
+import React,{act,useLayoutEffect} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {useWorkspaceActivityCancellation} from '../src/use-workspace-activity-cancellation.js';
 import {createWorkspaceJobService} from '../src/workspace-jobs.js';
 import {workspaceFieldStore} from '../src/workspace-field-owner.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 
-async function mounted(run,{af3=false}={}){
+async function mounted(run,{af3=false,strictMode=false}={}){
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const verified=createVerifiedToolActor('a'),session={},work={id:'w',owner:'a',members:['a'],roles:{a:'owner'}};
  let canonical={work,actorId:'a',sessionToken:session,authPhase:'verified',historyIndex:null},current=true,requestImpl;
@@ -17,11 +17,11 @@ async function mounted(run,{af3=false}={}){
  await service.refresh('w');
  let props={enabled:true,work,actorId:'a',sessionToken:session,scopeOwner:{},readOnly:false,mutationsAllowed:true,service,readCurrent:()=>canonical,isCurrent:()=>current,
   request:async(path,body,options)=>{requests.push({path,body});return requestImpl?requestImpl(path,body,options):path==='/alphafold/config'?{configured:true,providerIdentity:backend,cancellationSupported:true}:{id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}};},refresh:async id=>refreshes.push(id)};
- let value;const canvas={width:20,height:20},root=createRoot(canvas);
- function Probe(){value=useWorkspaceActivityCancellation(props);return null;}
- async function render(patch={}){props={...props,...patch};await act(async()=>root.render(React.createElement(Probe)));}
+ let value;const rehearsal={setup:0,cleanup:0},canvas={width:20,height:20},root=createRoot(canvas);
+ function Probe(){value=useWorkspaceActivityCancellation(props);useLayoutEffect(()=>{rehearsal.setup++;return()=>rehearsal.cleanup++;},[]);return null;}
+ async function render(patch={}){props={...props,...patch};const child=React.createElement(Probe);await act(async()=>root.render(strictMode?React.createElement(React.StrictMode,null,child):child));}
  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
- try{await render();await run({get value(){return value;},render,requests,refreshes,verified,work,session,backend,setCanonical:value=>canonical=value,get canonical(){return canonical;},setCurrent:value=>current=value,setRequest:value=>requestImpl=value});}
+ try{await render();await run({get value(){return value;},render,requests,refreshes,verified,work,session,backend,rehearsal,setCanonical:value=>canonical=value,get canonical(){return canonical;},setCurrent:value=>current=value,setRequest:value=>requestImpl=value});}
  finally{await act(async()=>root.unmount());service.dispose();verified.retire();if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
 test('App-lifetime hook preserves held original dispatch slot across modal close/reopen',()=>mounted(async f=>{
@@ -54,3 +54,19 @@ test('held AF3 config retires on close/ABA and permission changes do not trigger
  await act(async()=>release({configured:true,providerIdentity:f.backend,cancellationSupported:true}));
  assert.equal(f.value.canCancel({kind:'jobs',id:'j'}),false);assert.equal(f.value.canCancel({kind:'models',id:'m'}),true);
 },{af3:true}));
+test('config failure never authorizes AF3 or blocks current model cancellation',()=>mounted(async f=>{
+ await f.render({enabled:false});f.setRequest(path=>{if(path==='/alphafold/config')throw Error('metadata offline');return {id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}};});
+ await f.render({enabled:true});assert.equal(f.value.configStatus.status,'unavailable');assert.equal(f.value.canCancel({kind:'jobs',id:'j'}),false);
+ await act(async()=>f.value.requestCancellation({kind:'models',id:'m'}));assert.equal(f.requests.filter(item=>item.path.endsWith('/models/m/cancel')).length,1);
+},{af3:true}));
+test('actual host rehearsal prerequisite is observed; explicit unmount retires callbacks and fresh mount works',async t=>{
+ let retired;
+ await mounted(async f=>{
+  assert.ok(f.rehearsal.setup>=1);
+  if(f.rehearsal.setup>=2){assert.ok(f.rehearsal.cleanup>=1);t.diagnostic('Actual host performed StrictMode effect rehearsal.');}
+  else{assert.equal(f.rehearsal.cleanup,0);t.diagnostic('Host did not replay effects: this case makes NO StrictMode rehearsal claim.');}
+  retired=f.value.requestCancellation;assert.equal(f.value.canCancel({kind:'models',id:'m'}),true);
+ },{strictMode:true});
+ assert.deepEqual(await retired({kind:'models',id:'m'}),{issued:false,adopted:false});
+ await mounted(async f=>{await act(async()=>f.value.requestCancellation({kind:'models',id:'m'}));assert.equal(f.requests.length,1);});
+});
