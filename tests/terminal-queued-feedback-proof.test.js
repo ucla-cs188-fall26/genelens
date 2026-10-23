@@ -48,3 +48,11 @@ test('terminal boundary support never accepts changed canonical actor/body/locat
  }
  assert.equal(acknowledgeEditFeedback(f.descriptor,{...f,journal:{...f.journal,operations:f.journal.operations.slice(1)}}).persistence.state,'outcome-unconfirmed');
 });
+
+test('a nonterminal original insertion cannot borrow terminal-boundary acknowledgment',()=>{
+ const f=fixture('+'),payload={...f.first.payload,start:4,end:4};
+ const event={...f.first,payload,inverse:inverseAction(f.workspace.initial,{type:'edit',payload})};
+ const workspace={...f.workspace,events:[event],revision:1,state:applyAction(f.workspace.initial,event)};
+ const result=acknowledgeEditFeedback(f.firstDescriptor,{workspace,event,journal:{...f.journal,operations:[f.firstOperation]}});
+ assert.equal(result.persistence.state,'outcome-unconfirmed');
+});
