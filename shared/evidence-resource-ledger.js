@@ -4,8 +4,9 @@ const fields=['readers','transientBytes','retainedBytes','rowSlots','keySlots'];
 const zero=()=>Object.fromEntries(fields.map(key=>[key,0]));
 const abort=()=>new DOMException('Evidence resource owner retired.','AbortError');
 function vector(value){
- if(!value||typeof value!=='object'||Object.keys(value).length!==fields.length||fields.some(key=>!Object.hasOwn(value,key)||!Number.isSafeInteger(value[key])||value[key]<0))throw TypeError('Exact nonnegative safe integer resource vector required.');
- return Object.freeze(Object.fromEntries(fields.map(key=>[key,value[key]])));
+ if(!value||typeof value!=='object'||Reflect.ownKeys(value).length!==fields.length)throw TypeError('Exact nonnegative safe integer resource vector required.');
+ const entries=fields.map(key=>{const descriptor=Object.getOwnPropertyDescriptor(value,key);if(!descriptor||!Object.hasOwn(descriptor,'value')||!Number.isSafeInteger(descriptor.value)||descriptor.value<0)throw TypeError('Exact nonnegative safe integer resource vector required.');return [key,descriptor.value];});
+ return Object.freeze(Object.fromEntries(entries));
 }
 const same=(left,right)=>fields.every(key=>left[key]===right[key]);
 const fits=(used,cost,capacity)=>fields.every(key=>cost[key]<=capacity[key]-used[key]);
@@ -53,9 +54,11 @@ export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,cap
   sub.live=false;const resource=sub.resource;resource.subscribers.delete(sub);settle(sub,abort());
   if(!resource.subscribers.size){
    const owned=resource.status==='admitted';
-   removeCurrent(resource);allResources.delete(resource);
-   if(owned)refund(resource.balance);
-   resource.balance=zero();resource.status='released';
+   removeCurrent(resource);
+   // Native abort intent is not confirmation that decoder buffers are gone.
+   // Captured finish remains callable after last subscriber / owner retirement.
+   if(owned)resource.status='retiring';
+   else if(resource.status!=='retiring'){allResources.delete(resource);resource.status='released';}
    // Retire accounting/identity BEFORE invoking captured owner cancellation.
    try{if(owned)resource.onLastRelease?.();}finally{pump();}
   }else pump();
@@ -64,11 +67,15 @@ export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,cap
   if(disposed)return;disposed=true;
   let failure;
   for(const resource of [...allResources])for(const sub of [...resource.subscribers])try{release(sub);}catch(error){failure??=error;}
-  for(const payload of payloads.values()){if(payload.live){payload.live=false;refund(payload.cost);}}
-  payloads.clear();resources.clear();allResources.clear();waiting.length=0;
+  for(const payload of [...payloads.values()])for(const handle of [...payload.handles])handle.release();
+  resources.clear();waiting.length=0;
   if(failure)throw failure;
  }
  function assertLive(){if(!live()){dispose();throw abort();}}
+ function releasePayload(payload){
+  if(!payload.live||payload.references)return;
+  payload.live=false;if(payloads.get(payload.token)===payload)payloads.delete(payload.token);refund(payload.cost);pump();
+ }
  function retain(sub,{token,cost}={}){
   assertLive();const resource=sub.resource;
   if(!sub.live||resource.status!=='admitted')throw Error('Payload transfer requires admitted resource reservation.');
@@ -80,11 +87,13 @@ export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,cap
   else{
    if(!fits(zero(),amount,resource.balance))throw Error('Payload transfer exceeds reserved quota.');
    for(const key of fields)resource.balance[key]-=amount[key];
-   payload={cost:amount,references:0,live:true};payloads.set(token,payload);
+   payload={token,cost:amount,references:0,handles:new Set(),live:true};payloads.set(token,payload);
    // Ownership transfer: amount remains in used, not another debit.
   }
+  if(!resource.payloads.has(payload)){resource.payloads.add(payload);payload.references++;}
   payload.references++;let released=false;
-  return {release(){if(released)return;released=true;if(!payload.live)return;if(--payload.references===0){payload.live=false;if(payloads.get(token)===payload)payloads.delete(token);refund(payload.cost);pump();}}};
+  const handle={release(){if(released)return;released=true;payload.handles.delete(handle);if(!payload.live)return;payload.references--;releasePayload(payload);}};
+  payload.handles.add(handle);return handle;
  }
  function request({key,subscriber,priority:category,reservation,onLastRelease}={}){
   assertLive();
@@ -92,7 +101,7 @@ export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,cap
   const amount=vector(reservation);let resource=resources.get(key);
   if(resource){if(!same(resource.reservation,amount))throw Error('Conflicting canonical resource reservation.');if([...resource.subscribers].some(sub=>sub.live&&sub.identity===subscriber))throw Error('Duplicate resource subscriber identity.');}
   else{
-   resource={key,reservation:amount,balance:zero(),onLastRelease,subscribers:new Set(),status:'waiting'};
+   resource={key,reservation:amount,balance:zero(),onLastRelease,subscribers:new Set(),payloads:new Set(),status:'waiting'};
    resources.set(key,resource);allResources.add(resource);
    if(!fits(zero(),amount,maximum))resource.status='refused';else waiting.push(resource);
   }
@@ -102,10 +111,14 @@ export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,cap
   else if(resource.status==='admitted')settle(sub);
   pump();
   return {ready,snapshot:()=>({status:sub.live?resource.status:'released',priority:priority(resource),reason:resource.status==='waiting'?'Waiting for explicit resource capacity.':resource.status==='refused'?'Reservation exceeds explicit resource capacity.':null}),release:()=>release(sub),retain:options=>retain(sub,options),finish(){
-   assertLive();if(!sub.live||resource.status==='finished')return;
-   if(resource.status!=='admitted')throw Error('Only an admitted reader may finish.');
-   refund(resource.balance);resource.balance=zero();resource.status='finished';removeCurrent(resource);pump();
+   if(['finished','released'].includes(resource.status))return;
+   if(!['admitted','retiring'].includes(resource.status))throw Error('Only an admitted or retiring reader may finish.');
+   // This handle closes only its captured resource, even after disposal or key
+   // replacement. It grants no new admission/retention authority to stale owner.
+   refund(resource.balance);resource.balance=zero();resource.status='finished';removeCurrent(resource);
+   for(const payload of resource.payloads){payload.references--;releasePayload(payload);}resource.payloads.clear();
+   if(!resource.subscribers.size)allResources.delete(resource);pump();
   }};
  }
- return {request,dispose,diagnostics:()=>({used:{...used},capacity:{...maximum},foregroundReserve:{...reserve},resources:resources.size,subscribers:[...allResources].reduce((n,resource)=>n+resource.subscribers.size,0),waiting:waiting.filter(resource=>resource.status==='waiting').length,payloads:payloads.size,disposed})};
+ return {request,dispose,diagnostics:()=>({used:{...used},capacity:{...maximum},foregroundReserve:{...reserve},resources:resources.size,subscribers:[...allResources].reduce((n,resource)=>n+resource.subscribers.size,0),waiting:waiting.filter(resource=>resource.status==='waiting').length,retiring:[...allResources].filter(resource=>resource.status==='retiring').length,payloads:payloads.size,disposed})};
 }

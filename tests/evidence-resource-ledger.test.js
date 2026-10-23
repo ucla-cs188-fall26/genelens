@@ -67,3 +67,17 @@ test('last subscriber cancellation retains transient quota until captured cleanu
  try{assert.deepEqual(aborts,['old']);assert.equal(current.snapshot().status,'waiting');assert.deepEqual(ledger.diagnostics().used,vector(1,10,10,10,10));old.finish();await current.ready;old.finish();old.release();assert.deepEqual(ledger.diagnostics().used,vector(1,10,10,10,10));}
  finally{current.release();ledger.dispose();old.finish();current.finish();}
 });
+test('FIFO whole-vector admission never partly debits a blocked resource or skips its intent for a smaller follower',async()=>{
+ const ledger=setup(),a=claim(ledger,'A',{reservation:vector(1,20,1,1,1)}),b=claim(ledger,'B',{reservation:vector(1,1,20,1,1)}),c=claim(ledger,'C',{reservation:vector(1,0,1,1,1)});await a.ready;
+ try{assert.deepEqual(ledger.diagnostics().used,vector(1,20,1,1,1));assert.equal(b.snapshot().status,'waiting');assert.equal(c.snapshot().status,'waiting');a.release();assert.equal(b.snapshot().status,'waiting');a.finish();await b.ready;assert.equal(c.snapshot().status,'waiting');b.finish();await c.ready;assert.equal(c.snapshot().status,'admitted');}
+ finally{a.release();b.release();c.release();ledger.dispose();a.finish();b.finish();c.finish();assert.deepEqual(ledger.diagnostics().used,vector());}
+});
+test('capacity/reservation snapshots are immutable values, unsafe/getter/symbol vectors never enter accounting',async()=>{
+ const capacity=vector(3,30,30,30,30),ledger=setup({capacity}),cost=vector(1,10,10,10,10),a=claim(ledger,'A',{reservation:cost});await a.ready;capacity.readers=99;cost.transientBytes=99;const snapshot=ledger.diagnostics();snapshot.used.readers=0;
+ try{assert.deepEqual(ledger.diagnostics().used,vector(1,10,10,10,10));assert.equal(ledger.diagnostics().capacity.readers,3);let reads=0;const accessor={...vector()};Object.defineProperty(accessor,'readers',{enumerable:true,get(){reads++;return 1;}});assert.throws(()=>claim(ledger,'getter',{reservation:accessor}),/vector/i);assert.equal(reads,0);assert.throws(()=>claim(ledger,'symbol',{reservation:{...vector(),[Symbol('hidden')]:1}}),/vector/i);assert.deepEqual(ledger.diagnostics().used,vector(1,10,10,10,10));}
+ finally{a.release();ledger.dispose();a.finish();}
+});
+test('throwing abort owner cannot refund retiring allocations, strand other waiting tickets or prevent remaining cleanup',async()=>{
+ const ledger=setup(),aborts=[],a=claim(ledger,'A',{onLastRelease(){aborts.push('A');throw Error('owned abort failure');}}),b=claim(ledger,'B',{onLastRelease:()=>aborts.push('B')}),waiting=claim(ledger,'C'),result=observe(waiting.ready);await a.ready;await b.ready;
+ assert.throws(()=>ledger.dispose(),/owned abort failure/);assert.equal((await result).error.name,'AbortError');assert.deepEqual(aborts,['A','B']);assert.deepEqual(ledger.diagnostics().used,vector(2,20,20,20,20));a.finish();b.finish();assert.deepEqual(ledger.diagnostics().used,vector());ledger.dispose();a.release();b.release();waiting.release();
+});

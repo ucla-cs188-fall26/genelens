@@ -1,0 +1,57 @@
+Pure resource ledger cleanup-correct successor — 2026-10-22
+No runtime integration/defaults. Formula calculator remains proposed accounting
+units, NOT approved capacity, actual browser-heap bound or production admission.
+
+Frozen history preserved:
+79bd28c/c5b0562 original design+9tests; baseline0PASS9FAIL126.1732ms missing new
+helper. af5e08b initial purehelper9PASS100.1758ms then source audit identified
+insufficient ownership model. Initial candidate explicitly not integration ready.
+Root approved dated cleanup corrections.6322047 TEST-ONLY successor retains old
+history and adds exact payload/native-cleanup controls:7PASS4FAIL82.4692ms on
+initial product. Those are intended premature-refund reds, not setup failure.
+
+Corrected ownership
+Every transferred payload holds one automatic internal resource reference until
+finish, plus independent external cache/active-page handles. External release
+cannot refund wire.pages' retained data. Exact same token/cost aliases charge
+once, with independent external releases. Immutable tokens must represent actual
+same canonical payload when integrated, not a caller-invented hash equivalence.
+Last subscriber release retires canonical lookup and requests captured abort once
+but does NOT refund transient/remaining retained debit. Explicit captured finish
+confirms native reader cleanup; it works after subscriber/actor retirement but
+can close only its captured resource, not a replacement with the same key. Actor
+dispose rejects waiting work/revokes external handles/requests all owned aborts;
+retiring reader debit and internal payloads remain until actual finish. Used
+counters need not be zero just because disposed=true. Diagnostics exposes retiring.
+Throwing abort handler does not falsify cleanup or skip other owned retirements.
+
+Explicit vectors atomic across readers/transientBytes/retainedBytes/rowSlots/
+keySlots; safe integers only, getter/symbol vectors refused without executing
+accessors; copied capacities/reservations protect later mutation. Canonical aliases
+share exact quota; live foreground promotion uses reserve and demotion cannot
+refund active allocations. FIFO within class never partly debits a blocked head
+or silently skips its intent for a smaller follower. Unfit full-capacity requests
+refuse ResourceLimitError; temporary exhaustion remains explicit waiting. No
+source-array slicing, arbitrary source cap, automatic visible-data eviction or
+foreground-query/account trust. Caller-specific biological authority is separate.
+
+Final focused command:
+node --test tests/evidence-resource-ledger.test.js
+14PASS0FAIL321.8465ms exit0.
+Composed unchanged factory/equality controls:
+node --test tests/evidence-resource-ledger.test.js tests/evidence-shared-reader.test.js tests/evidence-wire-equality.test.js
+26PASS0FAIL195.0977ms exit0.
+
+Files changed: new purehelper shared/evidence-resource-ledger.js, tests and dated
+contract/receipts only. No reader/hook/wire/client/cache/App/server edits, no
+browser/server/full-suite/default numerical policy. Actual releaseLock/body
+cleanup must call captured finish in future integration; abort alone forbidden.
+
+Parallel/spec status: pure L ledger now has focused candidate proof but no actual
+runtime adoption; decoded frame/next-chunk cost observation before allocation,
+retained active/cancelled page/cache ownership transfers, same-intent waiting UI,
+foreground/reference shared policy, chosen numerical capacity and retained-full
+resource deadlock/actionable-refusal policy remain OPEN. Other LOAD17 cores,
+LOAD06 prefetch, LOAD03 selected/pinned authority and original numerical/native/
+human gates remain. Root owns current full/native verification; no new full-green
+result inferred from this pure cohort and no original V5 scope narrowed.
