@@ -76,6 +76,7 @@ import GraphicsRecoveryNotice from './GraphicsRecoveryNotice.jsx';
 import SceneBoundary from './SceneBoundary.jsx';
 import WorkspaceStatusbar from './WorkspaceStatusbar.jsx';
 import WorkspaceStatusDialog from './WorkspaceStatusDialog.jsx';
+import WorkspaceActivityDialog from './WorkspaceActivityDialog.jsx';
 import {historyPosition} from '../shared/history-position.js';
 import {
   Dna,
@@ -834,7 +835,7 @@ export default function App() {
     onConventional:()=>{setDockOpen(true);setPresentation({tracksOpen:true});},
     onImmersive:()=>{try{if(!resetArrangement('immersive'))setNotice('The local arrangement could not be reset in this session.');}catch(error){setNotice(error.message);}},
     onFeatures:()=>setModal('features'),onSceneControls:()=>setModal('scene-controls'),onWorkspaceStatus:()=>setModal('workspace-status'),onToggleAutomatic:()=>setAutomationOpen(value=>!value),onSelect:()=>setInteractionMode('select'),onChooseTool:chooseTool,
-    onAnnotations:()=>setModal('annotations'),onTutorial:openTutorial,onHints:()=>{setHintOpen(true);setModal('workspace-hints');},
+    onAnnotations:()=>setModal('annotations'),onActivity:()=>setModal('activity'),onTutorial:openTutorial,onHints:()=>{setHintOpen(true);setModal('workspace-hints');},
   };
   const commandGeneration=loadGeneration.current,commandActor=user?.id,commandWorkspace=work?.id;
   const isCommandOwnerCurrent=()=>authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===commandActor&&workRef.current?.id===commandWorkspace&&loadGeneration.current===commandGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex;
@@ -1407,6 +1408,7 @@ export default function App() {
       {modal === 'scene-controls' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="scene-controls" open={true}><SceneControlsDialog legend={sceneLegend} onClose={()=>{retireSettingsDestination();setModal(null);}} toolbar={sceneControlToolbar} footer={sceneControlFooter} context={sceneControlContext} caption={sceneLevel==='genome'?atlasCaption(state,sceneChromosomeLayout(state,chromosomes)):null}
         location={<WorkspaceHeaderNotices organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>{setNewName(state.name);setModal('rename');}} replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}/>}/></SettingsDestinationProvider>}
       {modal === 'workspace-status' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="workspace-status" open={true}><WorkspaceStatusDialog statusProps={workspaceStatusProps} onClose={()=>{retireSettingsDestination();setModal(null);}}/></SettingsDestinationProvider>}
+      {modal === 'activity' && <WorkspaceActivityDialog workspaceId={work.id} actorId={user.id} scopeOwner={settingsSourceOwner} sessionToken={commandSession} readOnly={viewerProject||historyIndex!==null} historical={historyIndex!==null} isCurrent={isCommandOwnerCurrent} onClose={()=>setModal(null)}/>}
       {modal === 'workspace-hints' && <NavigationHintsDialog onClose={()=>setModal(null)} onDismiss={()=>{setHintOpen(false);localStorage.setItem("biolens:hints-dismissed","1");setModal(null);}}/>}
       {modal === 'chromosome-metadata' && <ChromosomeMetadataDialog message={chromosomeMetadataMessage(state.genome,currentChromosomeMetadataStatus,chromosomes.length>0)} pending={currentChromosomeMetadataStatus.status==='pending'} onRetry={retryChromosomeMetadata} onClose={()=>setModal(null)}/>}
       {modal === "restore-preview" && restorePreview && <VersionRestoreDialog preview={restorePreview} current={restorePreviewCurrent()} readOnly={readOnlyProject} onClose={()=>setModal(null)} onConfirm={confirmVersionRestore}/>}
