@@ -1,0 +1,74 @@
+V5 integration 52 — root verification, not full-goal acceptance
+
+Snapshot c4cd9c98, with the three preserved unrelated user-modified v4
+verification helpers unchanged by this work. Original full unit launcher:
+4102 passed, zero failures/skipped/cancelled/todo; 83862.4252ms, exit0.
+Result passed=true/environmentRestored=true; acceptanceEligible=false (unit-only).
+Evidence: D:/BioLens-Verification-Archive/audits/v5-fifty-second-integration-units-20261022-b
+Build same source:2629modules22.37s; main2175.47kB/gzip646.09kB;
+OptimizationPanel54.36kB/gzip18.09kB. Existing >1200kB warning remains.
+
+Prior full52A at375ebc65:4096PASS/5FAIL79469.5464ms. All five stopped at the
+same OptimizationPanel source-pin gate before disclosure assertions. Root read
+the complete five-line panel delta: import, memoized form owner, primer-only
+input leaf. Original disclosure builders and export handlers are untouched.
+Reviewed pin changed f0439458→5dd06450; all original disclosure assertions stay.
+
+Root additionally found stale rendered Activity metadata availability after a
+late monitor snapshot. Actual render-consumer red12PASS/1FAIL213.6353ms (not an
+imperative-after-act proxy). Existing committed-owner second render handled only
+owner changes; now it also publishes changed immutable monitor snapshots before
+paint. No render authority write or metadata GET from monitor/render. Successor
+18PASS314.909ms; combined disclosure/hook/safe-action27PASS492.4127ms.
+
+Guide opener integration
+Actual App no longer queues a global selector focus. Opaque session/account/
+workspace/generation owner + literal guide refs + expected explicit token guard
+visibility/open/close/toggle. Existing guide/profile/setup subtree remains.
+Mounted App extractor executes literal real guards/declarations/guide props;
+old source-function counterexamples remain in Git/dated receipt, not fake default
+state setters. Root focused cohorts61PASS695.4794ms and20PASS590.6115ms.
+Native actual-App guide snapshot017b1a36:6PASS26813.808ms, no unexpected/flaky/
+skipped. First-visit choices plus exact saved-step Resume in both layouts.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-owned-guide-native-root-20261022-a
+Intentional guide-close focus-return extension remains separately pending review.
+
+Structured primer integration
+Actual Primer design/Multiplex PCR panel uses original input/binding lifecycle.
+Explicit fields preserve unknown advanced raw JSON; defaults remain hints.
+Primer-only linked context merge preserves unknown tokens through preparation;
+manual/imported/pinned contexts remain. Numeric incomplete drafts and equivalent
+callback replacement tested. Root eight-file cohort38PASS1693.7737ms.
+Native four-layout/tool cases atd469c64e source:4PASS14833.484ms, no unexpected/
+flaky/skipped. Literal controls preserve unfinished same-field draft and unknown
+large numeric/duplicate keys; pinned contexts do not regenerate; no Run/Apply.
+The existing deliberate tool command records exactly view{panel:'analysis'};
+complete current scientific state otherwise equals original fixture state.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-primer-fields-native-root-20261022-c
+Prior A: invalid fixture workspace IDs with spaces were correctly refused before
+App workspace boot; no feature assertions reached. Prior B: control assertions
+passed, final mutation guard exposed omitted original navigation event and the
+default CRISPR preparation from generic Design opening. C uses actual direct
+tool command and admits only that exact navigation event; all solver/scientific
+mutation rejection and exact state/JSON assertions remain.
+Separate UI review subsequently reproduced invalid field A being lost after a
+valid different field B echo. Causal binding-lineage plan is approved but NOT
+implemented here; do not claim complete multi-field draft continuity.
+
+Owned loading path integrated but NOT runtime activated
+Validated incomplete metadata is separately funded before cleanup; exact private
+producer associations join root+metadata/terminal, not merely matching features
+or error text. Projection/envelope reservation precedes construction. Actual
+opt-in useEvidenceTracks keeps all enabled intent IDs, active/cache/publication
+pins, Stop/retry/alias/session cleanup and original OFF behavior. Root19file
+cohort143PASS812.8566ms. Aggregate parent governor38PASS180.6348ms, paired local/
+parent admission and retained ownership; old native debit survives retirement.
+No App resources/default policy is selected or enabled. Logical units are not
+browser heap/GC authority. P1 body/decoder accounting, exact disabled-cache release,
+resource UI/retry and policy headroom/actual runtime bridge still require review.
+
+All browser results use controlled fixtures, not live provider/medical/biological,
+physical input/IME/AT/human or performance acceptance. ORF cooperative candidate,
+transcript/variant internal cancellation, broader original scientific/data/provider
+and all26 control-family/full V5 gates remain independently unclosed. The goal
+remains active; green unit/build/checkpoint results do not substitute for it.
