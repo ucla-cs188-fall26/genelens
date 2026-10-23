@@ -1,14 +1,16 @@
 import {fetchEvidenceProgress} from './evidence-progress-client.js';
 import {evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
 import {EVIDENCE_PROGRESS_LIMITS} from '../shared/evidence-progress-wire.js';
+import {createEvidenceBudgetedReader} from './evidence-budgeted-reader.js';
 const abort=()=>new DOMException('Evidence subscriber retired.','AbortError');
 const immutable=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))immutable(child);Object.freeze(value);}return value;};
 const protocol=JSON.stringify(['biolens-evidence-progress/1',EVIDENCE_PROGRESS_LIMITS]);
 
 // Explicit actor/session lifetime; no account-private process/module singleton.
 // This shares acquisition only, NOT an aggregate payload/reader budget.
-export function createEvidenceSharedReader({actorId,sessionToken,isCurrent=()=>true,request=fetchEvidenceProgress}={}){
+export function createEvidenceSharedReader({actorId,sessionToken,isCurrent=()=>true,request=fetchEvidenceProgress,resourceLedger,resourcePolicy}={}){
  if(typeof actorId!=='string'||!actorId||!sessionToken||typeof sessionToken!=='object'||typeof request!=='function'||typeof isCurrent!=='function')throw Error('Explicit evidence actor/session authority required.');
+ if(resourceLedger!==undefined||resourcePolicy!==undefined)return createEvidenceBudgetedReader({actorId,sessionToken,isCurrent,request,resourceLedger,resourcePolicy});
  const resources=new Map();let disposed=false;
  const current=()=>{try{return !disposed&&isCurrent()===true;}catch{return false;}};
  const subCurrent=sub=>{try{return current()&&!sub.done&&!sub.signal?.aborted&&(!sub.isCurrent||sub.isCurrent()===true);}catch{return false;}};

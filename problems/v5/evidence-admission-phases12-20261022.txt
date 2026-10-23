@@ -1,0 +1,72 @@
+2026-10-22: opt-in native evidence admission and payload ownership, phases 1+2
+
+Base: f018d952f09b00d7f976508947a9386f64e4e072. Isolated worktree:
+D:/BioLens-Verification-Archive/worktrees/v5-evidence-admission
+
+IMPLEMENTED, NOT ACTIVATED IN THE APP
+createEvidenceSharedReader accepts optional resourceLedger AND resourcePolicy.
+The unchanged no-policy implementation still owns the ordinary path. Optional
+policy requires an exact explicit reservation vector (one reader) and trusted
+foreground/evidence demand. No capacities/defaults were chosen or activated.
+
+Ledger allocateResourceKey creates frozen empty objects branded by that ledger's
+private WeakSet. Existing nonempty string keys remain supported. Same captured
+token aliases share; distinct factory/task tokens cannot falsely share charges.
+owns checks exact captured actor/session plus live authority. Foreign queries do
+not retire a valid owner. No key/source/actor/session telemetry was introduced.
+
+Opt-in acquisition snapshots the requested source/tile before waiting. Native
+fetch starts only after full reservation admission. Per-alias snapshot and
+subscribeResource expose waiting/refused/admitted outcomes without dropping an
+intent. A cancelled last waiting consumer cannot fetch. Actual native abort is
+not cleanup confirmation: only the captured confirmed cleanup callback finishes
+the ticket; hung/rejected cancellation keeps its decoder debit retiring.
+
+Validated raw page and terminal allocations transfer retainedBytes=2*frameBytes
+and rowSlots=actual rows from the explicit reservation, BEFORE publication or
+reader finish. Internal reader holds remain until confirmed cleanup. Private
+forkable sidecars carry external ownership, never scientific DTO fields. Root
+observers receive a temporary owner; retain() claims a fork before publication.
+takeResultOwnership() transfers the ready result's pending owner once; otherwise
+lease release/factory dispose releases it. Consumers must release claimed pins.
+Late aliases between EOF cleanup and request settlement fork an existing funded
+root owner, not a forbidden post-finish ledger retain. Same-actor external cache
+forks survive effect-local factory disposal; retired ledger authority cannot fork.
+
+Client no-response/no-body cleanup confirms no body allocation. Early HTTP,
+invalid-header and source-retired responses observe actual body.cancel without
+awaiting a hung promise. Only fulfilled cancellation confirms cleanup. Throw,
+rejection and unavailable cancellation remain unconfirmed. Reader-acquired paths
+remain owned by the original strict decoder; no duplicate cancellation. Cleanup
+observer errors/rejections cannot replace the science/error or leak raw details.
+
+TEST-FIRST EVIDENCE
+3e52f90b: new opaque-key/owns contract, 0 PASS / 3 FAIL, 73.7573 ms,
+missing API; not an old product failure. 42a224fb implements it.
+b8da23e0: new sidecar contract, 0 PASS / 3 FAIL, 69.6014 ms,
+missing module. 91312d84 implements it.
+c410533e: actual client early cleanup, 0 PASS / 5 FAIL, 102.103 ms,
+missing cleanup acknowledgements. 810f2b1e implements it; original client and
+reader-handoff tests plus these five: 23 PASS, 145.8603 ms.
+5ddb08a5: opt-in actual fetch/strict-reader admission, 0 PASS / 4 FAIL,
+100.9478 ms against unbudgeted factory. Later controls add late-alias ownership,
+resource refusal, mutable waiting-input capture, early HTTP held cancellation,
+and actor retirement with real held decoder cleanup.
+
+Final focused command:
+node --test tests/evidence-shared-admission.test.js tests/evidence-shared-reader.test.js tests/evidence-resource-ledger.test.js tests/evidence-resource-identity.test.js tests/evidence-payload-ownership.test.js tests/evidence-client-early-cleanup.test.js tests/evidence-progress-client.test.js tests/evidence-reader-resource-handoff.test.js
+Actual result: 59 PASS / 0 FAIL, 620.8441 ms, exit 0. No browser/server/build/full
+suite run. Tests use controlled fetch/body transports with the actual strict
+wire decoder, actual client and actual ledger; this is not native browser proof.
+
+REMAINING ORIGINAL SCOPE (OPEN)
+No App/useEvidenceTracks activation, cache/committed render pin migration,
+projection/summarization scratch accounting, actor-shared runtime policy,
+P1/reference decoder participation, foreground capacity/default selection,
+actionable waiting/refusal UI, quota-full refresh policy, native integration,
+heap/performance acceptance or all-source aggregate-bound claim. Raw canonical
+payload units do not prove a JS heap bound. Existing wire limits/three transport
+attempt policy/scientific DTOs/source IDs and original bounds are unchanged.
+Injected custom request implementations must honor validated allocation/cleanup
+callbacks; a ready DTO without validated payload ownership is refused, while
+missing/unconfirmed cleanup deliberately retains debit rather than forging ACK.
