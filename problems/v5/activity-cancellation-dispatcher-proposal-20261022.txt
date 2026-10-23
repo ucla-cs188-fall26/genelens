@@ -1,0 +1,81 @@
+Owned original cancellation dispatcher — proposal, 2026-10-22
+
+New src/activity-cancellation-controller.js (not implemented here).
+createActivityCancellationController({readCommittedContext,request,refresh,
+onState}) -> {cancel({kind,id}),dispose()}. No App/ActivityPanel/wrapper edits.
+Read context must be actual committed root/leaf authority, never an arbitrary
+selection object presented as authentication. It includes opaque owner/session,
+verified store actorId+actorEpoch+available, workspace canonical id/owner,
+snapshot, readOnly, mutationsAllowed and captured current AF3 config. Root's
+adapter reads actual actor availability/epoch again on every invocation;
+layout/insertion commit owns latest props, not render-written authority refs.
+Source/history scope changes retire owner if root's live action surface closes.
+Cancel remains an original LIVE job action, not editing the current source.
+
+Admission and dispatch
+1. Read committed context; validate actor/session/workspace lifetime, then call
+   the approved pure capability predicate against exact unique current record.
+   Unavailable/denied returns issued:false and precise owned explanation; no POST.
+2. Capture immutable original identity, selection and context owner. Reserve an
+   in-flight slot BEFORE calling any state observer or request. Key is canonical
+   workspace/kind/id; repeated/reentrant same-job intent cannot start another
+   request. No cross-actor/session promise joining/adoption. A newer lifetime may
+   learn only that this controller still has an unsettled original request, not
+   receive its private response. Slot retained until request settles, then only
+   its captured finally may clear it. Different original jobs remain independent.
+3. Immediately before request (including after synchronous observer reentrancy),
+   reread committed context and reevaluate capability. Require same owner,
+   actor/session/epoch/workspace and same original identity/capability endpoint.
+   If changed, do not dispatch; pending UI cannot confer capability. Preserve
+   exact existing request(endpoint,{}) API; no extra payload/nonce/job submission.
+4. No AbortController tied to UI close/account change: an already-issued durable
+   cancellation stands. Owner retirement suppresses adoption, callback/error and
+   refresh only. It does not pretend to cancel that request or its provider job.
+
+Original response identity
+Require object/id===selected id, nonempty exact status. Model response must
+retain original workspaceId when it was recorded, and never declare a different
+workspace. Existing cancelTraining returns its captured workspace job; model
+userId is not submitter authority. AF3 response must retain exact original
+backendKey/remoteId/userId when recorded, plus recorded provider contract hash
+when present. Do not compare mutable progress/time/status fields for equality:
+completion can legitimately win a late cancellation. No remapping via job label
+or current scientific input. Missing/conflicting required original identity is
+unconfirmed and must not display success or refresh a replacement.
+
+Truthful result
+Exact returned provider status and cancellation.status are observations, not
+guaranteed termination. requested remains requested, unknown remains unknown.
+Only cancellation.status=confirmed AND job status=cancelled can be presented as
+confirmed cancellation. Completed/not-cancelled may legitimately mean original
+work finished first. Missing legacy cancellation metadata is unrecorded, never
+confirmed. Contradictory response refuses confirmation. All errors remain visible
+as unconfirmed/request-failed with original identity; never automatic retry or
+resubmit. Server may have persisted/dispatched before a transport error.
+
+Refresh existing monitor only once after a valid response AND still-current
+owner/actor/permission; recheck immediately before calling supplied refresh(id).
+No refresh/adoption from retired owner, denied or malformed response. Monitor
+refresh failure is separate from cancellation observation: retain recorded status
+and say refresh failed, not undo/cancel-request-failed. Return no private response
+DTO to an owner that retired while awaiting the request.
+dispose retires callbacks immediately but retains unsettled slots until finally;
+no arbitrary timeout/abort, persistent second journal or invented capacity cap.
+Stop monitoring is not a method on this controller and cannot call cancel.
+
+Regression-first suite before product
+Owned model/AF3 positive exact existing endpoint+empty body; callback-reentrant
+same job causes one POST; status observer retires actor or revokes permission
+before request -> zero POST; mutable same-ID record/backend/config change refuses;
+held ACK A→B→A never refreshes/adopts; already-issued request still resolves;
+response identity mismatches and unknown/requested/confirmed distinctions;
+network failure no automatic retry; valid ACK plus refresh failure keeps original
+observation; same-job slot finally releases for deliberate later valid request.
+Actual committed-context adapter and App binding require their own integration
+tests. Pure controller tests alone do not prove live actor/session wiring.
+
+Full-scope checkpoint: Full45 root3867PASS78.953s/build30.47s; tutorial native
+corrected focus-metadata oracle original four-case cohortPASS23.810s. Neither
+closes first-visit S26 or all V5. Inspector/App original scope and Activity route
+are separate integration work; resource accounting remains opt-in, not runtime
+activated. Scientific/provider/device/human/strict-performance gates preserved.
