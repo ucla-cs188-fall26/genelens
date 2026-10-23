@@ -37,7 +37,7 @@ function resolveTree(node,resolveCommand,readCommand){
  return React.cloneElement(node,{},React.Children.map(node.props.children,child=>resolveTree(child,resolveCommand,readCommand)));
 }
 
-export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,activeStrand,theme,reducedMotion,nav,busy,onNew,onOpenControls,onImport,onCopy,onExportWorkspace,onExportFasta,onExportAnnotations,onExportVcf,onEditDNA,onUndo,onConflicts,onAdvancedEditor,onActivatePanel,onFollow,onRequestLayout,onCommands,onArrange,onFrame,onResetHeadOn,onToggleProperties,onToggleDock,onToggleCollection,onReverseComplement,onToggleTheme,onToggleMotion,onConventional,onImmersive,onFeatures,onSceneControls,onWorkspaceStatus,onToggleAutomatic,onSelect,onChooseTool,onAnnotations,onTutorial,onHints,resolveCommand,readCommand=resolveCommand}) {
+export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,activeStrand,theme,reducedMotion,nav,busy,onNew,onOpenControls,onImport,onCopy,onExportWorkspace,onExportFasta,onExportAnnotations,onExportVcf,onEditDNA,onUndo,onConflicts,onAdvancedEditor,onActivatePanel,onFollow,onRequestLayout,onCommands,onArrange,onFrame,onResetHeadOn,onToggleProperties,onToggleDock,onToggleCollection,onReverseComplement,onToggleTheme,onToggleMotion,onConventional,onImmersive,onFeatures,onSceneControls,onWorkspaceStatus,onToggleAutomatic,onSelect,onChooseTool,onAnnotations,onActivity,onTutorial,onHints,resolveCommand,readCommand=resolveCommand}) {
   const tree=(
         <div className="studio-menubar">
           <StudioMenu label="File">
@@ -79,6 +79,7 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
             {onWorkspaceStatus&&<button {...menuRoute('onWorkspaceStatus')} onClick={onWorkspaceStatus}>Workspace save and synchronization status</button>}
           </AppearanceMenu>
           <StudioMenu label="Tools">
+            <button {...menuRoute('onActivity')} onClick={onActivity}>Activity</button>
             <button {...menuRoute('onToggleAutomatic')} onClick={onToggleAutomatic}>Automatic local context</button>
             {nav.filter(([id]) => ["analysis", "training", "alphafold", "research"].includes(id)).map(([id, Icon, label]) =>
               <button key={id} {...menuRoute('onActivatePanel',id)} onClick={()=>onActivatePanel(id)}><Icon size={14} />{label}</button>)}
