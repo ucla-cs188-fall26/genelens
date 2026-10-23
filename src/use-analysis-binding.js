@@ -1,7 +1,7 @@
 import { useEffect, useRef,useMemo,useSyncExternalStore,useLayoutEffect } from 'react';
 import { api } from './api.js';
 import { mergeLinkedDraft, editedInputOwnership, selectedPrimerTarget, codonContextBinding, contextRelinkOwnership, analysisContextFields,guidePreparationScope,guidesForPreparationTarget } from '../shared/analysis-binding.js';
-import { useWorkspaceField } from './use-workspace-field.js';
+import { useWorkspaceField,workspaceToolFieldWriterMatches } from './use-workspace-field.js';
 import {editedPopulationReview,populationCompatibilityReview,populationCompatibilityReadiness,isSyntheticPopulation} from '../shared/population-readiness.js';
 import {populationGuideContext} from '../shared/population-source.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
@@ -25,7 +25,9 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   const primer = ['primer','multiplex-pcr'].includes(kind);
   // Opt-in ONLY for the actual synchronous tool-store writer. No provenance
   // side effects are added to legacy/generic React functional updaters.
-  const presentationEnabled=primer&&primerPresentation?.writer===setInput&&primerPresentation?.owner!=null;
+  const presentationCandidate=primer&&primerPresentation?.writer===setInput&&primerPresentation?.owner!=null;
+  const presentationInputEntry=useMemo(()=>presentationCandidate?acquireToolField(workspaceFieldStore,workspaceId,scope,kind,'input',input).entry:null,[actorEpoch,workspaceId,scope,kind,primerPresentation?.writer,primerPresentation?.owner,setInput]);
+  const presentationEnabled=presentationCandidate&&workspaceToolFieldWriterMatches(setInput,presentationInputEntry);
   const {ownership:_presentationOwnership,...presentationSource}=primerPresentation?.sourceContext||{};
   const presentationSourceKey=JSON.stringify(presentationSource);
   const presentationContext=useMemo(()=>({}),[actorEpoch,workspaceId,scope,kind,enabled,presentationEnabled,primerPresentation?.writer,primerPresentation?.owner,presentationSourceKey]);
@@ -33,7 +35,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   const signal=useMemo(()=>{const value={epoch:{},listeners:new Set()};return {...value,subscribe:fn=>{value.listeners.add(fn);return()=>value.listeners.delete(fn);},snapshot:()=>value.epoch,retire:()=>{value.epoch={};for(const fn of value.listeners)fn();}};},[]);
   const publicationEpoch=useSyncExternalStore(signal.subscribe,signal.snapshot,signal.snapshot);
   const displayContext=useMemo(()=>({context:presentationContext,epoch:publicationEpoch}),[presentationContext,publicationEpoch]);
-  const presentationEntries=useMemo(()=>presentationEnabled?{input:acquireToolField(workspaceFieldStore,workspaceId,scope,kind,'input',input).entry,ownership:workspaceFieldStore.acquire(workspaceId,scope,'ownership:'+kind,{})}:null,[presentationContext]);
+  const presentationEntries=useMemo(()=>presentationEnabled?{input:presentationInputEntry,ownership:workspaceFieldStore.acquire(workspaceId,scope,'ownership:'+kind,{})}:null,[presentationContext,presentationInputEntry]);
   useLayoutEffect(()=>{presentationCommitted.current=presentationContext;return()=>{if(presentationCommitted.current===presentationContext)presentationCommitted.current=null;};},[presentationContext]);
   const presentationCurrent=()=>{
     const {ownership:_currentOwnership,...currentSource}=primerPresentation?.sourceContext||{};

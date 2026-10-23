@@ -1,6 +1,12 @@
-import {useCallback,useEffect,useSyncExternalStore} from 'react';
+import {useCallback,useEffect,useSyncExternalStore,useMemo} from 'react';
 import {workspaceFieldStore as store} from './workspace-field-owner.js';
 import {acquireToolField,writeToolFields} from '../shared/tool-field-scope.js';
+// Construction provenance, not permission. Actual writes retain store actor/
+// epoch checks. No entry, registration mutator or scientific state is exported.
+const toolFieldWriterEntries=new WeakMap();
+export function workspaceToolFieldWriterMatches(writer,entry){
+  return !!entry&&toolFieldWriterEntries.get(writer)===entry&&store.actorAvailable(entry.actor)&&store.actorVersion()===entry.epoch;
+}
 function useFieldActor(){return useSyncExternalStore(store.subscribeActor,store.actorVersion,store.actorVersion);}
 export const workspaceFieldDiagnostics=()=>store.diagnostics();
 export const readWorkspaceToolDraftStatus=owner=>store.status(owner);
@@ -21,7 +27,8 @@ export function useWorkspaceToolField(workspaceId,panel,kind,field,initial){
   const {entry,migration}=acquireToolField(store,workspaceId,panel,kind,field,initial);
   const value=useSyncExternalStore(useCallback(listener=>store.subscribe(entry,listener),[entry]),useCallback(()=>store.value(entry),[entry]));
   useEffect(()=>{for(const item of [migration,entry])if(item.persist&&!item.saved&&!item.storageError)store.set(item,store.value(item));},[migration,entry]);
-  return [value,useCallback(next=>store.set(entry,next),[entry])];
+  const writer=useMemo(()=>{const write=next=>store.set(entry,next);toolFieldWriterEntries.set(write,entry);return write;},[entry]);
+  return [value,writer];
 }
 export function useWorkspaceToolWriter(){
   const actorVersion=useFieldActor();
