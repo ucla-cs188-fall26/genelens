@@ -10,7 +10,7 @@ export function presentWorkspaceActivity(snapshot={}) {
       rows.push({key:JSON.stringify([kind,record.id]),kind,id:record.id,
         label:string(record.input?.name)||string(record.name)||string(record.baseModel)||string(record.action)||`${kind==='similarity'?'Protein similarity':kind==='jobs'?'Structure job':kind==='models'?'Model job':'Computation'} ${record.id}`,
         status:string(record.status)||'Unknown',owner:string(record.userId)||string(record.owner),
-        inputRevision:Number.isSafeInteger(revision)&&revision>=0?revision:null,
+        inputRevision:Number.isSafeInteger(revision)&&revision>=0||typeof revision==='string'&&revision.trim().length>0?revision:null,
         source:string(source?.sourceId)||string(source?.source)||null,
         startedAt:record.startedAt??null,createdAt:record.createdAt??null,
         cancellation:string(record.cancellation?.status),canCancel:false});
