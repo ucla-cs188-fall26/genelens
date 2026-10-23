@@ -1,0 +1,38 @@
+Root V5 integration checkpoint, 2026-10-22
+
+Full39 snapshot28e17e69:
+D:/BioLens-Verification-Archive/audits/v5-thirtyninth-integration-units-20261022-a
+Original launcher, explicit .venv Python, node --test tests/*.test.js unchanged.
+3755 passed, 2 failed, no cancelled/skipped/todo; 82186.2721 ms; exit1.
+Failed originals: cross-level-highlight-controller lost-ACK recovery and
+sketch-completion-ownership lost-ACK recovery. Both use the same extracted
+transport adapter tests/helpers/retained-highlight-action.js, missing new actual
+dispatchRecoveryOperation binding. Adapter now imports/injects real helper;
+no stub, assertions or product behavior changed. Exact original two files:
+26 passed, 0 failed/cancelled/skipped/todo; 460.4894 ms; exit0.
+
+Production build at28e17e69: npm run build, exit0, 2602 modules, 23.55s.
+Main2088.57kB/gzip620.75kB; existing >1200kB chunk warning remains.
+This build predates following terminal ACK and scientific integrations.
+
+Reviewed/integrated bf959dd2/19362031/e0b60006 terminal operation-boundary
+proof. Raw insertion at terminal boundary maps to canonical before length,
+including collaborator append, preserving exact raw-prefix/source/actor/order/
+payload checks. Caret-restoration chosen-neighbor policy is UNCHANGED.
+Tests execute private original descriptor capture, raw journal and actual ACK.
+Root six-file feedback/retained-undo cohort: 40 pass, no fail/skip/cancel/todo;
+211.5059 ms, exit0. Native revalidation is separate/pending.
+
+Reviewed full helper/core and actual-worker orchestration integrations
+5c56242c/955f4311/6baae1d0/9b8a1574/1836e439/71afcc23.
+Private shared counter threads through transcript assembly, primer pairs and
+mapping, with original scientific caps/order/thresholds/refusals untouched.
+Actual generator branch uses same cache key and 12-entry eviction; canceled
+work cannot publish partial cache. Original worker cancellation protocol stays.
+Root 11-file command in automatic-transcript-primer-integration-successor note:
+72 pass, no fail/skip/cancel/todo; 617.1103 ms, exit0.
+Literal original helper and orchestration oracles remain independent. This is
+actual worker-entry controlled-scheduler proof, not native performance proof.
+
+Full39 is explicitly failed and predates both new integrations. Follow-up full
+suite/build/browser evidence is required; V5 full scope remains open.
