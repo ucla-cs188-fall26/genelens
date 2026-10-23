@@ -10,6 +10,7 @@ import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import {useAnalysisBinding} from '../src/use-analysis-binding.js';
 import {useWorkspaceToolField} from '../src/use-workspace-field.js';
+import {workspaceFieldStore} from '../src/workspace-field-owner.js';
 
 const require=createRequire(import.meta.url);
 let serial=0;
@@ -25,8 +26,9 @@ async function fixture(run){
   const state={sequence:'ACGT'.repeat(100),start:1000,genome:'custom',chrom:'SIMULATED',source:'SIMULATED',sequenceRevision:{id:'r1'}},owner={};
   function Probe(){
    const [input,setInput]=useWorkspaceToolField('primer-roundtrip-'+serial,'optimization','primer','input','{"step":5,"unknown":9007199254740993,"duplicate":1,"duplicate":2}');
-   const binding=useAnalysisBinding({workspaceId:'primer-roundtrip-'+serial,kind:'primer',state,selection:{start:50,end:60},input,setInput});
-   current={input,binding};return React.createElement(Fields,{kind:'primer',input,owner,sourceContext:{sequenceRevision:'r1',strand:'-'},onChange:binding.edit});
+   const sourceContext={genome:state.genome,chrom:state.chrom,start:state.start,source:state.source,sourceVersion:null,sequenceRevision:'r1',workingSequence:state.sequence,selection:{start:50,end:60},strand:'-'};
+   const binding=useAnalysisBinding({workspaceId:'primer-roundtrip-'+serial,kind:'primer',state,selection:{start:50,end:60},input,setInput,primerPresentation:{writer:setInput,owner,sourceContext}});
+   current={input,binding,setInput};return React.createElement(Fields,{kind:'primer',input,owner,sourceContext:{...sourceContext,ownership:binding.ownership},presentationContext:binding.primerPresentationContext,presentationReceipt:binding.readPrimerPresentationReceipt(input),onChange:(text,metadata)=>binding.edit(text,false,metadata)});
   }
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await act(async()=>root.render(React.createElement(Probe)));
@@ -61,4 +63,12 @@ for(const [unfinished,key,valid,value]of [['-','tmMax','step','7'],['.','gcMax',
 
 test('unrelated explicit Advanced JSON replacement still retires unfinished local presentation draft',()=>fixture(async f=>{
  await f.change('tmMax','-');assert.equal(f.field('tmMax').props.value,'-');await act(async()=>f.current.binding.edit('{"step":9,"tmMax":67,"manualSource":"SIMULATED external JSON"}',true));assert.equal(f.field('tmMax').props.value,'67');assert.equal(JSON.parse(f.current.input).manualSource,'SIMULATED external JSON');
+}));
+test('unmarked actual input A→B→A before React commit retires retained display lineage',()=>fixture(async f=>{
+ await f.change('tmMax','-');await f.change('step','7');assert.equal(f.field('tmMax').props.value,'-');const original=f.current.input;
+ await act(async()=>{f.current.setInput('{"external":"SIMULATED replacement"}');f.current.setInput(original);});assert.equal(f.current.input,original);assert.equal(f.field('tmMax').props.value,'');
+}));
+test('unmarked actual ownership A→B→A before React commit retires retained display lineage',()=>fixture(async f=>{
+ await f.change('tmMax','-');await f.change('step','7');assert.equal(f.field('tmMax').props.value,'-');const original=f.current.binding.ownership,entry=workspaceFieldStore.acquire('primer-roundtrip-'+serial,'optimization','ownership:primer',{});
+ await act(async()=>{workspaceFieldStore.set(entry,{...original,external:'user-supplied'});workspaceFieldStore.set(entry,original);});assert.deepEqual(f.current.binding.ownership,original);assert.equal(f.field('tmMax').props.value,'');
 }));

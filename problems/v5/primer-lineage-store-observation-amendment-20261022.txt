@@ -1,0 +1,28 @@
+Primer display lineage: existing-entry observation amendment, 2026-10-22
+Root approved scope: actual synchronous tool-store writer only; no store schema,
+new scientific authority, generic React updater provenance or App changes.
+
+1771074b is a partial successor, not full ABA closure. Actual exact text/ownership
+receipts alone cannot detect an external A→B→A between React commits. New tests
+write the actual strict-actor input/ownership entries, return the final original
+values, and require unfinished display drafts to retire nevertheless.
+
+Use existing acquireToolField input entry and existing ownership:kind entry, not
+a guessed UI catalog. Observe existing store.subscribe notifications in committed
+context lifetime. Bracket each actual known input/ownership publication; listener
+accepts only that exact entry and Object.is(actual stored output, SAME writer
+result). Any unmarked notification retires private lineage/epoch synchronously,
+including equal-value and A→B→A writes. A reentrant different output retires;
+returning to the previous output cannot revive it. No new persisted metadata.
+
+Private ephemeral epoch subscriptions publish UI retirement even if final input
+string equals its prior snapshot. Retire cleanup/actor/source context before old
+listeners can act; source/current callbacks stay failclosed. The form receives
+a readonly epoch-current predicate so an old cached draft never grants dispatch
+authority before React commit. No generic React input writer enters this path;
+the actual store composition is tested, not timing assumptions about useState.
+
+Keep all existing scientific output/advanced raw tokens/default omissions,
+manual/import/relink/reset and source/permission/actor guards. Stop for root review
+if this needs wider store/schema mutation. This amendment is implementation
+detail under existing V5, not a new version or native acceptance.
