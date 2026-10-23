@@ -1,0 +1,42 @@
+LOAD17 actual guide orchestration successor — 2026-10-22
+Isolated root140c5803 plus reviewed GUIDE helper496f3e5d (localcherry equivalents
+5cc2b833/b67cadae). Root source already includes transcript reuseWork71afcc23.
+No duplicate cache policy added. Source integration exactly TWO changed lines:
+guideCandidatesWork import and yield* reuseWork existing guide branch. Original
+['guides',sequence,[guideConfig,validRange?range:null]] key,12entry eviction, target
+override, scientific validation/thresholds/caps/defaults/status/results unchanged.
+Public shared/automatic-analysis guideCandidates reexport remains intact.
+
+TEST-FIRST d730d969 before product:9tests4PASS5FAIL347.1021ms. Four actual pipeline
+controls miss guide-phase yields; actual worker completes old guide result after
+BOTH initial sequence/selection summaries (old result vs zero before cancel).
+Other four existing worker/motif/transcript/controller controls remain positive.
+No source hash/setup failure or false helper cancellation claim from summary yield.
+
+Actual runAutomaticAnalysisWork tests: exact both PAM sides/target/ambiguity/cap
+coverage and cache keys/order with literal original orchestration; held window/
+reverse/report .return or authority AbortError never commits partial results or
+history, future output still exact; old invocation cannot replace newer cached
+commit; complete exact cache hit emits NO guide work; ordinary invalid settings
+stay scientific layer failure; explicit paused-layer runNonce refresh recomputes.
+Actual worker script/controller/science with controlled native delivery/timer
+boundary proves cancel matchingACK/no old result and newest exact original guide
+result. No calculator/result interception and no worker protocol/product edits.
+
+Final focused command:
+node --test tests/automatic-guide-work.test.js tests/automatic-analysis-worker-protocol.test.js tests/local-guide-work.test.js tests/local-guides.test.js tests/automatic-analysis.test.js tests/automatic-analysis-work.test.js tests/automatic-transcript-primer-work.test.js tests/transcript-primer-work.test.js tests/guide-coverage-presentation-mounted.test.js tests/selected-guide-binding-mounted.test.js
+73PASS0FAIL970.369ms exit0. Existing mounted coverage/selected-guide authority and
+transcript scientific controls unchanged. No App/AA/source pins, protocol, ledger,
+server/browser/fullsuite/benchmark changes. Root reviews source before any later
+pin migration or integration; native scale root-owned LIVE at task start remains
+separate evidence, no result inferred from this cohort.
+
+Remaining original scope
+This candidate actually connects guide work to worker macrotask driver, but is
+not root-integrated/native browser/fullgoal proof. ORF emission/translation,
+genomic primers, transcript/variant consequences and noWorker import/VCF/hash
+fallback still have synchronous cores. L strictreader/pureledger are available
+root infrastructure, not active runtime budget/default/refusal UI or complete
+allocation policy. Prefetch/selected trusted dependency authority/current-source
+instrumentation/numerical/native/human gates remain. Full39 reported3755PASS2FAIL
+old annotation fixture binding; correction/root nextfull not inferred green.

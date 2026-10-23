@@ -3,7 +3,7 @@ import { verifiedProteinIdentity } from './protein-context.js';
 import {createMotifScanner} from './motif-scanner.js';
 import {JASPAR_LIBRARY} from './jaspar-library.js';
 import {JASPAR_PRESET} from './jaspar-core-preset.js';
-import {guideCandidates} from './local-guides.js';
+import {guideCandidatesWork} from './local-guides.js';
 import {transcriptPrimerCandidatesWork} from './transcript-primers.js';
 import {LOCAL_LAYERS,scientificSettings,layerPlan,declaredSourceVersion} from './local-layer-state.js';
 import {enumerateOrfs,translateCodon,resolveGeneticCode,GENETIC_CODES} from './local-orfs.js';
@@ -271,7 +271,7 @@ function* computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true,opt
     result.motifs={...scan,collection,thresholdPolicy:parameters.thresholdPolicy,comparison};
   }
   if(settings.orfs){const codeSelection=resolveGeneticCode(state.sourceManifest||{},settings.orfConfig?.geneticCode??1);result.orfs=reuse('orfs',[settings.orfMinLength,settings.orfConfig,codeSelection],()=>({...enumerateOrfs(sequence,{...settings.orfConfig,geneticCode:codeSelection.geneticCode,minLength:Number(settings.orfMinLength)||30}),codeSelection}));}
-  if(settings.guides)result.guides=reuse('guides',[settings.guideConfig,validRange?range:null],()=>guideCandidates(sequence,{...settings.guideConfig,target:validRange?range:null}));
+  if(settings.guides)result.guides=yield* reuseWork('guides',[settings.guideConfig,validRange?range:null],()=>guideCandidatesWork(sequence,{...settings.guideConfig,target:validRange?range:null},options));
   if(settings.primers)result.primers=settings.primerTemplate==='transcript'?yield* reuseWork('transcript-primers',[range,settings.primerLength,transcript,state.reference,state.sequenceRevision?.segments,state.analysisReferenceSegments,state.draftMappingUnknown],()=>transcriptPrimerCandidatesWork(state,transcript,validRange?range:null,{length:Number(settings.primerLength)||20},options)):reuse('primers',[range,settings.primerLength],()=>primerCandidates(sequence,validRange?range:null,{length:Number(settings.primerLength)||20}));
   if(result.primers?.templateContext&&result.primers.templateContext.source.revision!==result.source.revision)result.primers={...result.primers,templateContext:{...result.primers.templateContext,source:{...result.primers.templateContext.source,revision:result.source.revision}}};
   const isoforms=[...new Map([...(input.transcripts||[]),...(transcript?[transcript]:[])].map(model=>[transcriptSelectionKey(model),model])).values()];
