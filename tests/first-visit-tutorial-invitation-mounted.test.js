@@ -32,3 +32,24 @@ test('retained action is denied after barrier and session ABA without writes',()
 test('actual actor ABA and outer current authority revoke retained handoff',()=>mount(async(f,s)=>{
  let current=true;await f.render({isCurrent:()=>current});const old=button(f,'Choose goals').props.onClick;current=false;await f.act(async()=>old());assert.equal(s.writes.length,0);await f.act(async()=>{activateWorkspaceFieldActor('b');activateWorkspaceFieldActor('a');});current=true;await f.act(async()=>old());assert.equal(s.writes.length,0);
 }));
+test('held handoff rejects repeated action; owner retirement prevents late opened acknowledgement',async()=>{
+ let release,calls=0,pending;const held=new Promise(resolve=>release=resolve);
+ await mount(async(f,s)=>{const start=button(f,'Choose goals').props.onClick;await f.act(async()=>{pending=start();});assert.equal(button(f,'Choose goals').props.disabled,true);await f.act(async()=>{start();});assert.equal(calls,1);assert.equal(s.writes.length,0);await f.render({sessionOwner:{}});await f.act(async()=>{release();await pending;});assert.equal(s.writes.length,0);},{onStart(){calls++;return held;}});
+});
+test('unmounted invitation cannot invoke or persist from literal retained actions',async()=>{
+ let old;const storage=memory();let calls=0;await mount(async f=>{old=button(f,'Choose goals').props.onClick;},{storage,onStart(){calls++;}});await old();assert.equal(calls,0);assert.equal(storage.writes.length,0);
+});
+test('corrupt invitation preference is not guide completion and actor storage remains separate',async()=>{
+ const storage=memory();storage.values.set('biolens:tutorial-invitation:v1:a','INVALID');storage.values.set(tutorialStorageKey('b'),JSON.stringify(normalizeTutorialProfile({status:'completed'})));
+ await mount(async(f,s)=>{assert.ok(button(f,'Choose goals'));assert.match(text(f.state.tree),/could not be restored/);await f.act(async()=>button(f,'Not now').props.onClick());assert.equal(s.values.has(tutorialStorageKey('a')),false);assert.equal(JSON.parse(s.values.get(tutorialStorageKey('b'))).status,'completed');},{storage});
+});
+test('StrictMode mounts neither open guide nor persist invitation before explicit current choice',async()=>{
+ const storage=memory();let calls=0;await mountedProviderUI('FirstVisitTutorialInvitation.jsx',{actorId:'a',sessionOwner:{},firstVisit:true,isCurrent:()=>true,storage,onStart(){calls++;}},{strictMode:true},async f=>{assert.ok(button(f,'Choose goals'));assert.equal(calls,0);assert.equal(storage.writes.length,0);await f.act(async()=>button(f,'Choose goals').props.onClick());assert.equal(calls,1);assert.equal(storage.writes.length,1);});
+});
+test('profile created through manual Help after mount is never overwritten by retained invitation',()=>mount(async(f,s)=>{
+ const old=button(f,'Not now').props.onClick;s.values.set(tutorialStorageKey('a'),JSON.stringify(normalizeTutorialProfile({status:'started',goals:['edit']})));await f.act(async()=>old());assert.equal(s.writes.length,0);assert.deepEqual(JSON.parse(s.values.get(tutorialStorageKey('a'))).goals,['edit']);
+}));
+test('session-only Not now is single-use even for retained callbacks when storage stays blocked',async()=>{
+ let writes=0,opens=0;const storage={getItem(){return null;},setItem(){writes++;throw Error('SIMULATED blocked');}};
+ await mount(async f=>{const dismiss=button(f,'Not now').props.onClick,start=button(f,'Choose goals').props.onClick;await f.act(async()=>{dismiss();dismiss();});await f.act(async()=>{dismiss();await start();});assert.equal(writes,1);assert.equal(opens,0);assert.match(text(f.state.tree),/session only/);},{storage,onStart(){opens++;}});
+});
