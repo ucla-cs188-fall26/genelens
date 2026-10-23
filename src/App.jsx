@@ -38,6 +38,8 @@ import {useWorkspaceCommands} from './use-workspace-commands.js';
 import {useProfileSettingsCatalog} from './use-profile-settings-catalog.js';
 import {useOverlaySettingsCatalog} from './use-overlay-settings-catalog.js';
 import {OVERLAY_SETTINGS_HANDLER,currentOverlayTarget} from '../shared/overlay-settings.js';
+import {useWorkspaceEvidenceScaleSettings} from './use-workspace-evidence-scale-settings.js';
+import {EVIDENCE_SCALE_SETTINGS_HANDLER,currentEvidenceScaleTarget} from '../shared/evidence-scale-settings.js';
 import {ProfileSettingsCatalogContext} from './profile-settings-catalog-context.js';
 import {PROFILE_SETTINGS_HANDLER,verifiedProfileTarget} from '../shared/profile-settings.js';
 import {useWorkspaceViewerNavigation} from './use-workspace-viewer-navigation.js';
@@ -846,6 +848,7 @@ export default function App() {
   const profileCatalog=useProfileSettingsCatalog({owner:profileCatalogOwner,isCurrent:()=>committedSettingsSourceOwner.current===settingsSourceOwner&&settingsSourceGuard(workRef.current)&&authIdentity.current===commandSession&&isCommandOwnerCurrent()});
   const overlaySettingsOwner=useMemo(()=>({}),[scientificTaskOwner,settingsSourceOwner,layout]);
   const overlaySettings=useOverlaySettingsCatalog({owner:overlaySettingsOwner,workspaceId:commandWorkspace,documentState:inspectionDocument,work,historyIndex,readCurrent:()=>({work:workRef.current,historyIndex:committedDraftAcceptance.current?.historyIndex}),isCurrent:()=>committedSettingsSourceOwner.current===settingsSourceOwner&&settingsSourceGuard(workRef.current)&&authIdentity.current===commandSession&&isCommandOwnerCurrent()});
+  const evidenceScaleSettings=useWorkspaceEvidenceScaleSettings({owner:settingsSourceOwner,workspaceId:commandWorkspace,tracks:trackData.tracks||[],readOnly:viewerProject||historyIndex!==null,work,historyIndex,referenceIntent,layout,readWork:()=>workRef.current,readHistory:()=>committedDraftAcceptance.current?.historyIndex,isCurrent:()=>committedSettingsSourceOwner.current===settingsSourceOwner&&settingsSourceGuard(workRef.current)&&authIdentity.current===commandSession&&isCommandOwnerCurrent()});
   useLayoutEffect(()=>{
     const request=settingsDestinationLatest.current;
     if(request&&(!request.isCurrent()||!(request.panel==='automatic'?automaticVisible:request.panel==='collection'?collectionVisible:modal===request.panel)))retireSettingsDestination();
@@ -879,13 +882,14 @@ export default function App() {
   for(const {id,panel}of workspaceSettingsDestinations)commandHandlers[id]=()=>openSettingsDestination(id,panel);
   commandHandlers[PROFILE_SETTINGS_HANDLER]=metadata=>openSettingsDestination(metadata.command.id,'automatic',()=>metadata.context.profileSettingsCatalog?.isCurrent()===true&&!!verifiedProfileTarget(metadata.command.id,metadata.context.profileSettingsCatalog.library));
   commandHandlers[OVERLAY_SETTINGS_HANDLER]=metadata=>openSettingsDestination(metadata.command.id,'collection',()=>!!currentOverlayTarget(metadata.command.id,metadata.context.overlaySettingsCatalog));
+  commandHandlers[EVIDENCE_SCALE_SETTINGS_HANDLER]=metadata=>openSettingsDestination(metadata.command.id,'collection',()=>!!currentEvidenceScaleTarget(metadata.command.id,metadata.context.evidenceScaleSettingsCatalog));
   for(const id of ['models.pretrained','models.train','models.generate'])commandHandlers[id]=()=>openScientificDestination(id,'training');
   for(const id of ['protein.existing','protein.similarity','protein.predict'])commandHandlers[id]=()=>openScientificDestination(id,'alphafold');
   for(const [id]of tools)commandHandlers[`design.${id}`]=()=>{setCommandDesignKind(id);activatePanel('analysis');};
   for(const [id]of researchProjects)commandHandlers[`research.${id}`]=()=>{setCommandResearchKind(id);activatePanel('research');};
   Object.assign(commandHandlers,{'tracks.open':()=>setModal('tracks'),'view.dock':()=>setDockOpen(true),'view.search':()=>requestAnimationFrame(()=>{if(isCommandOwnerCurrent())document.querySelector('[aria-label="Search genome"]')?.focus();}),'share.open':()=>share(),'account.open':()=>{setAuthMode(user?.guest?'register':'login');setModal('auth');}});
   const workspaceCommands=useWorkspaceCommands({actorId:commandActor,workspaceId:commandWorkspace,historyIndex,sessionToken:authIdentity.current,verified:authPhase==='verified',
-    context:{overlaySettingsCatalog:overlaySettings.catalog,profileSettingsCatalog:profileCatalog.catalog,canEdit:!readOnlyProject&&historyIndex===null&&!navigationPreview&&!busy,readOnly:readOnlyProject,replaying:historyIndex!==null,commandState:{'annotate.select':{enabled:!busy,reason:'Wait for the current operation to finish before selecting bases.'},'layout.studio':{checked:layout==='studio'},'layout.immersive':{checked:layout==='immersive'},'view.dock.toggle':{checked:dockOpen},'view.properties':{checked:ordinarySurfaces.owned('inspector',propertiesOpen)},'view.collection':{checked:ordinarySurfaces.owned('collection',menuOpen)},'view.reverse':{checked:activeStrand==='-'},'view.theme':{checked:shownView.theme==='light'},'view.motion':{checked:!!shownView.reducedMotion},'automatic.open':{checked:ordinarySurfaces.owned('automatic',automationOpen)},'share.open':{enabled:work?.owner===commandActor,reason:'Only the workspace owner can manage invitation links.'}}},
+    context:{evidenceScaleSettingsCatalog:evidenceScaleSettings.catalog,overlaySettingsCatalog:overlaySettings.catalog,profileSettingsCatalog:profileCatalog.catalog,canEdit:!readOnlyProject&&historyIndex===null&&!navigationPreview&&!busy,readOnly:readOnlyProject,replaying:historyIndex!==null,commandState:{'annotate.select':{enabled:!busy,reason:'Wait for the current operation to finish before selecting bases.'},'layout.studio':{checked:layout==='studio'},'layout.immersive':{checked:layout==='immersive'},'view.dock.toggle':{checked:dockOpen},'view.properties':{checked:ordinarySurfaces.owned('inspector',propertiesOpen)},'view.collection':{checked:ordinarySurfaces.owned('collection',menuOpen)},'view.reverse':{checked:activeStrand==='-'},'view.theme':{checked:shownView.theme==='light'},'view.motion':{checked:!!shownView.reducedMotion},'automatic.open':{checked:ordinarySurfaces.owned('automatic',automationOpen)},'share.open':{enabled:work?.owner===commandActor,reason:'Only the workspace owner can manage invitation links.'}}},
     handlers:Object.fromEntries(Object.entries(commandHandlers).map(([id,handler])=>[id,metadata=>{if(!ordinarySurfaces.activate(metadata.command.surface))return false;retireScientificDestination();if(['commands','workspace-menu'].includes(modal))setModal(null);return handler(metadata);}])),
     isCurrent:isCommandOwnerCurrent,
     onUnavailable:setNotice});
@@ -1036,7 +1040,7 @@ export default function App() {
           referenceSequences={chromosomeAssembly===state.genome?chromosomes:[]} referenceDisabled={historyIndex!==null || state.genome==='custom'}
           onReferenceOpen={openReferenceChromosome}
           overlays={state.overlays} tracks={state.tracks} overlaySettingsSnapshot={overlaySettings.catalog} onBrowseTracks={browseTracks} onToggleOverlay={(key,enabled)=>action("overlay",{key,enabled:!enabled}).catch(()=>{})}
-          evidenceKey={`${work.id}:${historyIndex??'live'}`} evidenceReadOnly={viewerProject||historyIndex!==null} evidenceTracks={trackData.tracks||[]} onEvidenceRetry={evidence.retry} onEvidenceCancel={evidence.cancel}
+          scaleSettingsCatalog={evidenceScaleSettings.catalog} evidenceKey={`${work.id}:${historyIndex??'live'}`} evidenceReadOnly={viewerProject||historyIndex!==null} evidenceTracks={trackData.tracks||[]} onEvidenceRetry={evidence.retry} onEvidenceCancel={evidence.cancel}
           onScale={historyIndex===null&&!viewerProject?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}):undefined} onSharedScale={historyIndex===null&&!viewerProject?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}
           onNew={()=>setModal("new")} onExport={exportWorkspaceArchive}/></SettingsDestinationProvider>
         <main className="main">
