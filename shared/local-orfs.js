@@ -20,7 +20,8 @@ export function resolveGeneticCode(metadata={},chosen=1) {
 }
 
 export function enumerateOrfs(sequence,options={}) {
-  const work=enumerateOrfsWork(sequence,options);let step;
+  const work=enumerateOrfsWork(sequence,options);
+  let step;
   do{step=work.next();}while(!step.done);
   return step.value;
 }
@@ -29,7 +30,14 @@ export function* enumerateOrfsWork(sequence,{minLength=30,cap=500,geneticCode=1,
   if(!Number.isSafeInteger(workQuantum)||workQuantum<1)throw Error('Work quantum must be a positive safe integer.');
   const check=()=>{if(isCurrent()!==true)throw new DOMException('Analysis retired','AbortError');};
   let units=0;
-  function* tick(phase){if(++units<workQuantum)return;check();const receipt={phase,units};units=0;yield receipt;check();}
+  function* tick(phase){
+    if(++units<workQuantum)return;
+    check();
+    const receipt={phase,units};
+    units=0;
+    yield receipt;
+    check();
+  }
   check();
   if(typeof sequence!=='string'||sequence.length>100000||/[^ACGTRYSWKMBDHVN]/i.test(sequence))throw new Error('ORF discovery requires at most 100,000 IUPAC DNA bases.');
   sequence=sequence.toUpperCase();
@@ -45,7 +53,10 @@ export function* enumerateOrfsWork(sequence,{minLength=30,cap=500,geneticCode=1,
     let oriented=sequence;
     if(strand==='-'){
       const bases=[];
-      for(let index=sequence.length-1;index>=0;index--){bases.push(IUPAC_COMPLEMENT[sequence[index]]);yield* tick('orf-orient');}
+      for(let index=sequence.length-1;index>=0;index--){
+        bases.push(IUPAC_COMPLEMENT[sequence[index]]);
+        yield* tick('orf-orient');
+      }
       oriented=bases.join('');
     }
     const text=circular?oriented+oriented+oriented.slice(0,2):oriented;
@@ -57,7 +68,10 @@ export function* enumerateOrfsWork(sequence,{minLength=30,cap=500,geneticCode=1,
       const pieces=wrapped?[{start,end:n},{start:0,end:end-n}]:[{start,end}];
       const segments=pieces.filter(piece=>piece.end>piece.start).map(piece=>strand==='+'?piece:{start:n-piece.end,end:n-piece.start});
       const cds=text.slice(start,end),protein=[];
-      for(let j=0;j+3<=cds.length;j+=3){protein.push(j===0?'M':translateCodon(cds.slice(j,j+3),table.id));yield* tick('orf-translate');}
+      for(let j=0;j+3<=cds.length;j+=3){
+        protein.push(j===0?'M':translateCodon(cds.slice(j,j+3),table.id));
+        yield* tick('orf-translate');
+      }
       candidates.push({id:`orf:${strand}:${start}`,start:Math.min(...segments.map(segment=>segment.start)),end:Math.max(...segments.map(segment=>segment.end)),segments,strand,frame:start%3+1,length,wrapsOrigin:wrapped,partial:!stop,uncertainEnd,circuitLimit:limitEnd,protein:protein.join(''),geneticCode:table.id});
     }
     for(const frame of new Set(frames)) {

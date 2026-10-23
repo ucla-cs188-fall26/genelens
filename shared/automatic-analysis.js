@@ -270,7 +270,13 @@ function* computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true,opt
     }else comparison=yield* compareMotifScansWork(baseline,scan,state,options);
     result.motifs={...scan,collection,thresholdPolicy:parameters.thresholdPolicy,comparison};
   }
-  if(settings.orfs){const codeSelection=resolveGeneticCode(state.sourceManifest||{},settings.orfConfig?.geneticCode??1);const orfs=yield* reuseWork('orfs',[settings.orfMinLength,settings.orfConfig,codeSelection],function*(){return {...yield* enumerateOrfsWork(sequence,{...settings.orfConfig,geneticCode:codeSelection.geneticCode,minLength:Number(settings.orfMinLength)||30},options),codeSelection};});result.orfs=orfs;}
+  if(settings.orfs){
+    const codeSelection=resolveGeneticCode(state.sourceManifest||{},settings.orfConfig?.geneticCode??1);
+    result.orfs=yield* reuseWork('orfs',[settings.orfMinLength,settings.orfConfig,codeSelection],function*(){
+      const found=yield* enumerateOrfsWork(sequence,{...settings.orfConfig,geneticCode:codeSelection.geneticCode,minLength:Number(settings.orfMinLength)||30},options);
+      return {...found,codeSelection};
+    });
+  }
   if(settings.guides)result.guides=yield* reuseWork('guides',[settings.guideConfig,validRange?range:null],()=>guideCandidatesWork(sequence,{...settings.guideConfig,target:validRange?range:null},options));
   if(settings.primers)result.primers=settings.primerTemplate==='transcript'?yield* reuseWork('transcript-primers',[range,settings.primerLength,transcript,state.reference,state.sequenceRevision?.segments,state.analysisReferenceSegments,state.draftMappingUnknown],()=>transcriptPrimerCandidatesWork(state,transcript,validRange?range:null,{length:Number(settings.primerLength)||20},options)):reuse('primers',[range,settings.primerLength],()=>primerCandidates(sequence,validRange?range:null,{length:Number(settings.primerLength)||20}));
   if(result.primers?.templateContext&&result.primers.templateContext.source.revision!==result.source.revision)result.primers={...result.primers,templateContext:{...result.primers.templateContext,source:{...result.primers.templateContext.source,revision:result.source.revision}}};
