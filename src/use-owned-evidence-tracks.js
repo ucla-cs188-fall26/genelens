@@ -91,7 +91,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   for(const intent of remote){
    const stoppedHere=stopped.current.has(sourceKey(intent));update(intent.id,{status:stoppedHere?'cancelled':undefined,resourceState:undefined});
    for(const tile of tiles){const name=tileKey(intent,tile);if(session.raw.has(name))continue;const data=session.cache.get(name);if(data){const ownership=session.cache.forkOwnership(name);if(ownership)session.raw.set(name,{data,ownership});}}
-   if(!stoppedHere&&!session.projections.has(projectionKey(intent))&&tiles.some(tile=>session.raw.has(tileKey(intent,tile))))void project(intent).catch(error=>{if(current(intent.id)&&error.name!=='AbortError')update(intent.id,{resourceState:resourceError(error)?{status:'refused',kind:'projection'}:undefined,error:error.message,status:resourceError(error)?'waiting':'failed'});});
+   if(!stoppedHere&&!session.projections.has(projectionKey(intent))&&tiles.some(tile=>session.raw.has(tileKey(intent,tile))))void project(intent).catch(error=>{if(current(intent.id)&&error.name!=='AbortError')update(intent.id,{resourceState:resourceError(error)?{status:'refused',kind:'projection'}:undefined,error:resourceError(error)?undefined:error.message,retrievalMessage:resourceError(error)?'Evidence projection cannot fit the explicit capacity; loaded observations and enabled intent retained.':undefined,status:resourceError(error)?'waiting':'failed'});});
   }
   const timer=setTimeout(()=>{
    for(const intent of remote)void(async()=>{
@@ -108,7 +108,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
        try{const data=await lease.ready;pin=lease.takeResultOwnership();if(!current(id)||!pin)throw abort();putRaw(name,data,pin);await project(intent,{name,data,ownership:pin});return data;}
        finally{pin?.release();unsubscribe();lease.release();}
       },{signal,onRetry:({attempt,maxAttempts,delay})=>{if(current(id))update(id,{status:'retrying',retrievalMessage:`Retrying evidence transport (${attempt}/${maxAttempts}) in ${delay} ms; loaded observations retained.`});}});
-     }catch(error){if(!current(id))break;update(id,{status:resourceError(error)?'waiting':session.projections.has(projectionKey(intent))?'partial':'failed',resourceState:resourceError(error)?{status:'refused',kind:error.name==='ResourceLimitError'?'capacity':'stream'}:undefined,error:error.message});}
+     }catch(error){if(!current(id))break;update(id,{status:resourceError(error)?'waiting':session.projections.has(projectionKey(intent))?'partial':'failed',resourceState:resourceError(error)?{status:'refused',kind:'capacity'}:undefined,error:resourceError(error)?undefined:error.message,retrievalMessage:resourceError(error)?'Evidence acquisition or projection cannot fit the explicit capacity; loaded observations and enabled intent retained.':undefined});}
     }
    })();
   },100);

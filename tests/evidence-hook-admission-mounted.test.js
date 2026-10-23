@@ -9,7 +9,7 @@ const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const reservation={readers:1,transientBytes:8192,retainedBytes:65536,rowSlots:256,keySlots:1024};
 async function fixture(intents,blocked,run,options={}){
  const original={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT,hadAct:Object.hasOwn(globalThis,'IS_REACT_ACT_ENVIRONMENT')};
- const sessionToken={},ledger=createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>true,capacity:options.capacity??reservation,foregroundReserve:zero}),requests=[],timers=new Map();let next=0,current;
+ let sessionToken={};const makeLedger=()=>createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>true,capacity:options.capacity??reservation,foregroundReserve:zero});let ledger=makeLedger();const ledgers=[ledger],requests=[],timers=new Map();let next=0,current;
  const blocker=blocked?ledger.request({key:'fixture-blocker',subscriber:{},priority:'evidence',reservation}):null;if(blocker)await blocker.ready;
  // The reviewed policy computes logical reservations before projection; no
  // fixture-supplied output estimate can stand in for that preflight.
@@ -17,6 +17,7 @@ async function fixture(intents,blocked,run,options={}){
  const state={tracks:[],trackIntents:intents,overlays:{}},canvas={width:20,height:20},root=createRoot(canvas);let location={genome:'hg38',chrom:'chr1',size:1024,...options.location},view={center:512,span:1024};
  function Harness(){current=useEvidenceTracks(state,location,view,true,'workspace',null,{actorId:'actor',sessionToken,catalog:[],resources});return null;}
  const render=async patch=>{location={...location,...patch.location};view={...view,...patch.view};await act(async()=>root.render(React.createElement(Harness)));};
+ const replaceSession=async()=>{sessionToken={};ledger=makeLedger();ledgers.push(ledger);resources.ledger=ledger;await render({});return ledger;};
  try{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
   globalThis.fetch=(url,{signal})=>new Promise((resolve,reject)=>{const request={url,signal,resolve,reject};requests.push(request);const abort=()=>reject(new DOMException('Fixture request retired.','AbortError'));signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();else if(options.response)resolve(options.response(url));});
@@ -25,10 +26,10 @@ async function fixture(intents,blocked,run,options={}){
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await act(async()=>root.render(React.createElement(Harness)));
   const timer=timers.entries().next().value;assert.ok(timer,'original evidence debounce exists');timers.delete(timer[0]);await act(async()=>timer[1]());
-  await run({get current(){return current;},requests,ledger,intents,render});
+  await run({get current(){return current;},requests,ledger,intents,render,replaceSession});
  }finally{
   try{await act(async()=>root.unmount());}
-  finally{try{blocker?.release();blocker?.finish();ledger.dispose();assert.deepEqual(ledger.diagnostics().used,zero);assert.equal(timers.size,0);}
+  finally{try{blocker?.release();blocker?.finish();for(const owned of ledgers){owned.dispose();assert.deepEqual(owned.diagnostics().used,zero);}assert.equal(timers.size,0);}
    finally{globalThis.fetch=original.fetch;globalThis.setTimeout=original.setTimeout;globalThis.clearTimeout=original.clearTimeout;if(original.hadAct)globalThis.IS_REACT_ACT_ENVIRONMENT=original.act;else delete globalThis.IS_REACT_ACT_ENVIRONMENT;}}
  }
 }
@@ -40,6 +41,33 @@ test('actual hook retains both aliases while native admission waits; stopping th
  await act(async()=>f.current.cancel('b'));assert.equal(f.requests.length,0);assert.equal(f.ledger.diagnostics().waiting,0);
  assert.deepEqual(f.current.tracks.map(track=>track.id),['a','b']);assert.ok(f.current.tracks.every(track=>track.status==='cancelled'));
 }));
+
+test('actual opt-in session replacement aborts old native work but retains debit until captured cleanup fulfills',async()=>{
+ let finishCancel,cancelled=0;
+ try{await fixture([intent('visible','catalog')],false,async f=>{
+  try{
+  for(let i=0;i<8;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});
+  assert.equal(f.requests.length,1);assert.equal(f.ledger.diagnostics().used.readers,1);
+  const replacement=await f.replaceSession();for(let i=0;i<8;i++)await act(async()=>Promise.resolve());
+  assert.equal(cancelled,1);assert.equal(f.requests[0].signal.aborted,true);assert.equal(f.ledger.diagnostics().used.readers,1,'abort intent is not native cleanup ACK');assert.equal(replacement.diagnostics().used.readers,0);
+  await act(async()=>finishCancel());for(let i=0;i<8;i++)await act(async()=>Promise.resolve());
+  assert.deepEqual(f.ledger.diagnostics().used,zero);assert.deepEqual(f.current.tracks.map(track=>track.id),['visible']);assert.equal(f.current.tracks[0].features.length,0);
+  }finally{await act(async()=>finishCancel?.());}
+ },{response:()=>new Response(new ReadableStream({cancel(){cancelled++;return new Promise(resolve=>finishCancel=resolve);}}),{headers:{'content-type':'application/x-ndjson','x-biolens-evidence-stream':'held-session'}})});
+ }finally{finishCancel?.();}
+});
+
+test('actual admitted canonical aliases share one stream and preserve both funded scientific projections',()=>fixture([intent('a','catalog'),intent('b','catalog')],false,async f=>{
+ for(let i=0;i<16;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});
+ assert.equal(f.requests.length,1);assert.deepEqual(f.current.tracks.map(track=>track.id),['a','b']);
+ for(const track of f.current.tracks){assert.equal(track.completeness?.complete,true);assert.equal(track.features.length,1);assert.equal(track.features[0].start,100);assert.equal(track.features[0].value,2);}
+ assert.ok(f.ledger.diagnostics().used.retainedBytes>0);assert.equal(f.ledger.diagnostics().used.readers,0);
+},{capacity:{readers:1,transientBytes:8_000_000,retainedBytes:8_000_000,rowSlots:40000,keySlots:4_000_000},response:url=>evidenceWireResponse(url,{id:'a',status:'complete',sourceVersion:'v1',features:[{id:'observed',start:100,end:101,value:2}],completeness:{complete:true}})}));
+
+test('actual projection refusal retains intent and raw ownership without reporting provider failure',()=>fixture([intent('visible','catalog')],false,async f=>{
+ for(let i=0;i<12;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});
+ assert.equal(f.requests.length,1);assert.equal(f.current.tracks[0].id,'visible');assert.equal(f.current.tracks[0].status,'waiting');assert.equal(f.current.tracks[0].resourceState?.status,'refused');assert.equal(f.current.tracks[0].error,undefined);assert.match(f.current.tracks[0].retrievalMessage,/explicit capacity/);assert.ok(f.ledger.diagnostics().used.retainedBytes>0);
+},{response:url=>evidenceWireResponse(url,{id:'visible',status:'complete',sourceVersion:'v1',features:[],completeness:{complete:true}})}));
 
 test('owned terminal cache projects late source extent and contained zoom before another native request',()=>fixture([intent('visible','catalog')],false,async f=>{
  const flush=async()=>{for(let i=0;i<12;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});};

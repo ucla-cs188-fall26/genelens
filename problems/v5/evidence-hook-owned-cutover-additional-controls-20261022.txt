@@ -1,0 +1,25 @@
+2026-10-22 -- additional opt-in composition controls; no activation
+
+Same 19-file command as evidence-hook-owned-cutover-candidate-20261022.txt:
+141 PASS / 0 FAIL, 575.0724 ms, Node exit 0. No browser/server/full-suite.
+
+The seven actual hook cases now additionally prove:
+* A same-actor NEW opaque session aborts the original native reader; its original
+  ledger retains reader debit while actual stream.cancel is held. Only captured
+  cancel fulfillment releases it; the replacement ledger receives no false credit.
+  Fixture cleanup resolves its owned held cancellation unconditionally.
+* Two canonical aliases share one admitted stream and each retains exact original
+  feature/value and complete coverage. Both UI IDs remain present and publication
+  retains charge after native reader cleanup.
+* A reader can fit while the approved logical projection cannot. This remains
+  explicit resource refusal/waiting, retains raw pin and enabled ID, and does not
+  masquerade as a provider error. No arbitrary capacity default was added.
+
+Resource-limit publication now uses finite retrievalMessage/resourceState only;
+error is reserved for actual transport/qualification/provider failures. A strict
+framing qualification failure is not classified as a ResourceLimitError.
+
+These are additional controlled composition positives, not separately executed
+old-product counterexample baselines. Original c836 red remains the admission
+counterexample. Targeted retry, mixed local/remote opted-in paths and the real
+App policy/activation/native tests remain necessary independent follow-through.
