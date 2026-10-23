@@ -4,7 +4,7 @@ import {useActivityActor,activityActorCurrent} from './use-activity-actor.js';
 import {presentWorkspaceActivity} from '../shared/workspace-activity-presentation.js';
 
 // Subscribes only; App's existing lifecycle owns discovery and monitoring.
-export default function ActivityPanel({workspaceId,actorId,readOnly=false,historical=false,onOpenOriginal,onRequestCancellation,canCancel}) {
+export default function ActivityPanel({workspaceId,actorId,readOnly=false,historical=false,onOpenOriginal,onRequestCancellation,canCancel,surfaceRef,headingRef}) {
   const actor=useActivityActor(actorId),snapshot=useWorkspaceJobs(workspaceId);
   const owner=useMemo(()=>({}),[workspaceId,actorId,actor.epoch,readOnly,historical,onOpenOriginal,onRequestCancellation,canCancel]);
   const committed=useRef(null),pending=useRef(null),[notice,setNotice]=useState(null),[pendingAction,setPendingAction]=useState(null);
@@ -29,8 +29,8 @@ export default function ActivityPanel({workspaceId,actorId,readOnly=false,histor
   }
   const view=presentWorkspaceActivity(snapshot);
   const emptyMessage=historical?'No cached live job records are available here; this does not establish jobs at the historical revision.':view.error?'No job records are currently available; failed discovery is not proof of no jobs.':snapshot.monitoringPaused===true?'No cached job records; remote jobs may still exist or continue while monitoring is stopped locally.':view.monitorStatus==='idle'?'Job discovery has not been confirmed. No job records are available in the current monitor cache.':view.monitorStatus==='current'?'No jobs in the last successful current-workspace monitor snapshot. New work can appear later.':'No confirmed current job inventory is available from this monitor snapshot.';
-  return <section aria-label="Live workspace activity">
-    <h2>Live workspace activity</h2>
+  return <section ref={surfaceRef} aria-label="Live workspace activity">
+    <h2 ref={headingRef} tabIndex={-1}>Live workspace activity</h2>
     <p>Current workspace jobs, not a historical revision snapshot. Opening or closing this view does not start or stop work.</p>
     {!actor.available?<p role="status">Verified account unavailable. Activity is not displayed.</p>:<>
       {historical&&<p role="status">Historical DNA view: cached live workspace observations are shown, not jobs at the historical revision. Live refresh and monitoring controls are unavailable here.</p>}
@@ -50,7 +50,7 @@ export default function ActivityPanel({workspaceId,actorId,readOnly=false,histor
           <p>Owner: {row.owner??'Unavailable'}; input revision: {row.inputRevision??'Unavailable'}; source: {row.source??'Unavailable'}; started: {typeof row.startedAt==='string'||typeof row.startedAt==='number'?String(row.startedAt):'Unavailable'}.</p>
           <p>Recorded creation time: {typeof row.createdAt==='string'||typeof row.createdAt==='number'?String(row.createdAt):'Unavailable'}.</p>
           {row.cancellation&&<p>Cancellation: {row.cancellation}. A request or unknown outcome is not confirmed cancellation.</p>}
-          {onOpenOriginal&&<button disabled={busy} onClick={()=>invoke(()=>onOpenOriginal(original),'Opening original recorded details…')}>Open original {row.label}</button>}
+          {onOpenOriginal&&<button disabled={busy} onClick={event=>{const invoker=event.currentTarget;return invoke(()=>onOpenOriginal(original,{invoker}),'Opening original recorded details…');}}>Open original {row.label}</button>}
           {cancellationAllowed?<button disabled={busy} onClick={()=>invoke(()=>{if(readOnly||historical||canCancel?.(original)!==true)throw Error('Cancellation is no longer available for this original job.');return onRequestCancellation(original);},'Requesting cancellation…')}>Request cancellation of {row.label}</button>:<p>Cancellation is unavailable here; inspect the original tool/provider for supported actions.</p>}
         </article>;})}
     </>}
