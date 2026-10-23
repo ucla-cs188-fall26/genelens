@@ -1,0 +1,52 @@
+Root V5 verification, 2026-10-22
+
+Full42 frozen production snapshot a9b31873:
+D:/BioLens-Verification-Archive/audits/v5-fortysecond-integration-units-20261022-a
+Original explicit-Python launcher / node --test tests/*.test.js unchanged.
+3802PASS,0FAIL/skip/cancel/todo,82127.7853ms,exit0. Root read result.json
+passed=true/environmentRestored=true and terminal test.log. Unit evidence alone
+is not full product acceptance (launcher acceptanceEligible=false).
+Production build same product snapshot:2605modules21.15s,exit0,
+main2095.26kB/gzip622.49,worker71.05kB. Existing >1200kB warning remains.
+
+Exact-label source fix a0aedf06/a9b31873 actual five-file root cohort:
+27PASS520.0178ms,0FAIL/skip/cancel/todo,exit0. Actual original exact displayed
+command label now searchable; same owner/source/full-metadata/count bounds kept.
+
+Native scale history retained in separate D evidence directories:
+v5-scale-arrival-native-root-20261022-a: real search defect,0PASS2FAIL249299.077ms.
+B:0PASS2FAIL53556.522ms. Original hidden-exclusive role locator loses its ancestor
+after source details close. Test-only1fb4cc32 includes hidden physical field;
+all original explicit visibility/focus/identity/value assertions retained.
+C:0PASS2FAIL50127.434ms. Pending focus after actual ACK PASSES, then exact text
+expects7.5 while actual7.50. Installed React number-input equality intentionally
+preserves equivalent physical text.45e6539e changes only exact text expectation
+to7.50; no numeric/regex relaxation, blur, product reset or focus change.
+D:0PASS2FAIL12627.444ms. Original canonical numeric payload passes, but saved-state
+oracle incorrectly leaves trackIntents scale unchanged. Actual model.js track
+action307 explicitly stores new scale in BOTH tracks and trackIntents. Test-only
+26e8bb6d explicitly updates both expected lists, retaining whole-state equality,
+all other fields and original initial-state immutability. No product change.
+Root read reports and both layout failure contexts for B/C/D; later unreachable
+assertions are not counted as proof from failed runs.
+
+Native E snapshot26e8bb6d (same production as full42):
+D:/BioLens-Verification-Archive/audits/v5-scale-arrival-native-root-20261022-e
+2PASS,0unexpected/flaky/skip,11977.695ms,exit0. Root read full report and both case
+statuses; original120s/20s deadlines remain. Actual App custom sourceData to
+projectEvidenceData to trackData, actual fields and native events/controlled API.
+Exact same named commands, same ElementHandle identity and raw numeric drafts
+survive source/collection closure; arrival does not mutate source or submit.
+One actual original track POST with exact numeric[-3.25,7.5] waits held response;
+pending maximum arrival does not consume/focus disabled field, focuses once ACK
+enables it. Complete exact saved-state/initial assertions pass, workspace switch
+disconnects old node/removes old command; errors/unknown reads/overflow all empty.
+This is controlled Chromium, not live-provider/server durability/GPU/Mac/IME/
+performance or human intuitive-use certification.
+
+All later changes after full42 are native-test/documentation only; no product
+delta is smuggled into its scope. Computation-policy39f9df3 candidate is still
+UNMERGED and unreviewed; its author63PASS is not root acceptance. Shared-group
+scale and actual resource-ledger/shared-reader integration remain active work.
+Original full26-family parity, remaining loading/prefetch/scientific fallback,
+device/human/numerical and inherited scientific/data gates remain OPEN.
