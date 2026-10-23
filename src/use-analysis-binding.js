@@ -18,7 +18,7 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   const populationContext=ownership.$dataset==='user-supplied'?null:{assembly:state?.genome??null,source:state?.source??null,sourceVersion:declaredSourceVersion(state||{}),sequenceRevision:state?.sequenceRevision?.id??null};
   let parameters = {};
   try { const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))parameters=parsed; } catch { /* retain unfinished JSON */ }
-  const parameterKey = JSON.stringify(['length','step','ampliconMin','ampliconMax','tmMin','tmMax','gcMin','gcMax'].map(key => parameters[key]));
+  const parameterKey = JSON.stringify(['length','step','ampliconMin','ampliconMax','tmMin','tmMax','gcMin','gcMax','tmTolerance'].map(key => parameters[key]));
   const codonParameterKey=JSON.stringify([parameters.sequence,parameters.protein,parameters.geneticCode,parameters.translationTable,ownership.sequence,ownership.protein,ownership.geneticCode,ownership.translationTable]);
   const codonSourceKey=useMemo(()=>kind==='codon'?JSON.stringify([transcript?.origin,transcript?.transcript,transcript?.referenceSegments,transcript?.residues]):null,[kind,transcript?.origin,transcript?.transcript,transcript?.referenceSegments,transcript?.residues]);
   const primer = ['primer','multiplex-pcr'].includes(kind);
