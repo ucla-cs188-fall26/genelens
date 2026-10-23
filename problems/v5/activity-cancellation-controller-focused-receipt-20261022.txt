@@ -1,0 +1,44 @@
+Owned original cancellation controller checkpoint — 2026-10-22
+
+Proposal/test82c047a5, expanded regression3673bbcf missing-capability baseline
+0 PASS/1 failed module57.531ms (not an old production bug). Additional negative
+testse7d4a2bc; isolated product02c61e2b, new controller only. No App/Panel/hook
+wrapper/server/monitor change or live cancellation request.
+
+Exact focused command:
+node --test tests/activity-cancellation-controller.test.js tests/activity-cancellation-capability.test.js tests/model-routes-boundary.test.js tests/structure-routes-boundary.test.js tests/job-cancellation.test.js
+36 PASS/0 FAIL/0 skipped/cancelled168.3377ms, exit zero.
+
+Controller reads injected COMMITTED authority; root must supply actual verified
+store availability/epoch, authenticated session and canonical workspace/current
+permission. Unit factory contexts are explicit test doubles, not proof of App
+authentication integration. No public arbitrary actor boolean grants authority.
+Reentrant per-original slot registered before observer/request; repeated same
+job does not dispatch again. PrePOST rechecks current capability, original row
+identity, backend/remote/inputHash/recorded contract identity and lifetime.
+Models/AF3 only; unsupported kinds remain denied by pure capability predicate.
+
+Issued request stands; no UI-owned abort/retry/resubmit. Response must identify
+original job; model workspace and AF3 recorded submitter/backend/remote/contract
+hash checked. Requested/unknown are recorded observations, not termination;
+confirmed requires cancelled. Contradictory/mismatched responses unconfirmed.
+Current owner alone adopts or refreshes once; refresh error preserves original
+observation with a separate refreshError. Retired/disposed owner gets only
+issued/adopted booleans, never private response DTO. Observer synchronous throws
+and async rejections isolated; captured-slot finally only removes its own entry.
+Unsettled original slot lives until underlying request settles, including after
+dispose; no invented timeout/heap cap or false native cleanup claim.
+
+Coverage includes prePOST permission/readOnly/actor retirement, same-ID row
+replacement, in-place backend/config/remote mutation, response identity fields,
+requested/unknown/confirmed contradictions, original errors/no retry, held ABA,
+post-observation permission revocation, dispose, repeated deliberate request
+after prior completion and observer reentrancy/throw/rejection. No Stop-monitor
+method exists here; monitoring actions remain separate.
+
+Full-scope checkpoint: root reported Full47 at5b4c3897 PASS3897; Full48/native
+were underway at assignment, no result invented. Earlier Full45 PASS3867 and
+tutorial native corrected four-case PASS23.810s remain scoped historical proof.
+Activity App bridge/capability adapter lifecycle/native proof remain separate;
+resource budgeting stays opt-in until actual App activation. Original scientific,
+provider, human/device/accessibility and strict-performance gates unchanged.
