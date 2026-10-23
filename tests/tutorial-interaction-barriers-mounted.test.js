@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
-import {pathToFileURL} from 'node:url';
 
 class Target{
  constructor(){this.listeners=new Map();this.adds=0;this.removes=0;}
@@ -16,7 +15,7 @@ async function fixture(run,{strict=false,late=false}={}){
  const prior={window:globalThis.window,document:globalThis.document,act:globalThis.IS_REACT_ACT_ENVIRONMENT},window=new Target(),document=new Target();document.visibilityState='visible';document.hasFocus=()=>true;document.activeElement=null;window.document=document;
  const owner=node(),foreign=node(),rootRef={current:late?null:owner};let rendered,root;
  globalThis.window=window;globalThis.document=document;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- try{const {useTutorialInteractionBarriers}=await import(pathToFileURL(new URL('../src/use-tutorial-interaction-barriers.js',import.meta.url).pathname.replace(/^\/(\w:)/,'$1')).href);
+ try{const {useTutorialInteractionBarriers}=await import(new URL('../src/use-tutorial-interaction-barriers.js',import.meta.url).href);
   function Probe(){rendered=useTutorialInteractionBarriers({rootRef});return null;}
   const canvas={width:10,height:10};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});const render=async()=>act(async()=>root.render(strict?React.createElement(React.StrictMode,null,React.createElement(Probe)):React.createElement(Probe)));await render();
   await run({window,document,owner,foreign,rootRef,node,render,act,emit:async(type,values)=>act(async()=>window.emit(type,values)),get value(){return rendered;},unmount:async()=>{await act(async()=>root.unmount());root=null;}});
@@ -47,3 +46,15 @@ test('root replacement scopes focus, while a held physical gesture cannot evapor
 test('stable rerender does not reattach; unmount and StrictMode retire exact listeners and readCurrent',()=>fixture(async f=>{
  const adds=f.window.adds,read=f.value.readCurrent;await f.render();assert.equal(f.window.adds,adds);assert.ok(f.window.count()>0);await f.unmount();assert.equal(f.window.count(),0);assert.equal(f.document.count(),0);assert.equal(read().inputActive,true);
 },{strict:true}));
+test('invitation non-control text gesture is not excluded merely by ancestor marker',()=>fixture(async f=>{
+ const invitation=f.node('ASIDE',f.owner,{'data-tutorial-invitation':''}),paragraph=f.node('P',invitation);await f.emit('pointerdown',{target:paragraph,pointerId:1,buttons:1});assert.equal(f.value.gestureActive,true);
+}));
+test('visible document without window focus stays suppressed until real window focus',()=>fixture(async f=>{
+ f.document.visibilityState='hidden';await f.act(async()=>f.document.emit('visibilitychange'));f.document.hasFocus=()=>false;f.document.visibilityState='visible';await f.act(async()=>f.document.emit('visibilitychange'));assert.equal(f.value.readCurrent().inputActive,true);await f.emit('focus',{target:f.window});assert.equal(f.value.inputActive,false);
+}));
+test('boot-held pointer survives root attachment and pointermove chord updates until release',()=>fixture(async f=>{
+ await f.emit('pointerdown',{target:f.foreign,pointerId:4,buttons:1});f.rootRef.current=f.owner;await f.render();assert.equal(f.value.gestureActive,true);await f.emit('pointermove',{target:f.foreign,pointerId:4,buttons:3});assert.equal(f.value.readCurrent().gestureActive,true);await f.emit('pointermove',{target:f.foreign,pointerId:4,buttons:0});assert.equal(f.value.gestureActive,false);
+},{late:true}));
+test('noneditable owned focus and foreign marked controls cannot claim editable ownership',()=>fixture(async f=>{
+ await f.emit('focusin',{target:f.node('BUTTON',f.owner)});assert.equal(f.value.inputActive,false);await f.emit('focusin',{target:f.node('INPUT',f.foreign)});assert.equal(f.value.inputActive,false);const editable=f.node('DIV',f.owner);editable.isContentEditable=true;await f.emit('focusin',{target:editable});assert.equal(f.value.inputActive,true);
+}));
