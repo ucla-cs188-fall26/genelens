@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {useWorkspaceActivityCancellation} from '../src/use-workspace-activity-cancellation.js';
+import {createWorkspaceJobService} from '../src/workspace-jobs.js';
+import {workspaceFieldStore} from '../src/workspace-field-owner.js';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
+
+async function mounted(run,{af3=false}={}){
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const verified=createVerifiedToolActor('a'),session={},work={id:'w',owner:'a',members:['a'],roles:{a:'owner'}};
+ let canonical={work,actorId:'a',sessionToken:session,authPhase:'verified',historyIndex:null},current=true,requestImpl;
+ const requests=[],refreshes=[],timers=new Set(),backend='a'.repeat(64);
+ const job={id:'j',userId:'a',status:'running',backendKey:backend,remoteId:'remote',providerContract:{manifest:{cancellation:{supported:true}}}};
+ const service=createWorkspaceJobService({schedule:fn=>{timers.add(fn);return fn;},unschedule:id=>timers.delete(id),request:async path=>path.endsWith('/models')?[{id:'m',workspaceId:'w',status:'training'}]:path.endsWith('/computation-policies')?{runs:[]}:path.endsWith('/jobs')&&af3?[job]:[]});
+ await service.refresh('w');
+ let props={enabled:true,work,actorId:'a',sessionToken:session,scopeOwner:{},readOnly:false,mutationsAllowed:true,service,readCurrent:()=>canonical,isCurrent:()=>current,
+  request:async(path,body,options)=>{requests.push({path,body});return requestImpl?requestImpl(path,body,options):path==='/alphafold/config'?{configured:true,providerIdentity:backend,cancellationSupported:true}:{id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}};},refresh:async id=>refreshes.push(id)};
+ let value;const canvas={width:20,height:20},root=createRoot(canvas);
+ function Probe(){value=useWorkspaceActivityCancellation(props);return null;}
+ async function render(patch={}){props={...props,...patch};await act(async()=>root.render(React.createElement(Probe)));}
+ await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+ try{await render();await run({get value(){return value;},render,requests,refreshes,verified,work,session,backend,setCanonical:value=>canonical=value,get canonical(){return canonical;},setCurrent:value=>current=value,setRequest:value=>requestImpl=value});}
+ finally{await act(async()=>root.unmount());service.dispose();verified.retire();if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+}
+test('App-lifetime hook preserves held original dispatch slot across modal close/reopen',()=>mounted(async f=>{
+ let release;const held=new Promise(resolve=>release=resolve);f.setRequest(()=>held);
+ assert.equal(f.value.canCancel({kind:'models',id:'m'}),true);let pending;
+ await act(async()=>{pending=f.value.requestCancellation({kind:'models',id:'m'});});
+ await f.render({enabled:false});await f.render({enabled:true});await act(async()=>f.value.requestCancellation({kind:'models',id:'m'}));
+ assert.equal(f.requests.length,1);await act(async()=>{release({id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}});await pending;});
+ assert.deepEqual(f.refreshes,[]);assert.equal(f.value.status,null);
+ await act(async()=>f.value.requestCancellation({kind:'models',id:'m'}));assert.equal(f.requests.length,2);
+}));
+test('actual canonical membership/role/session/history and null actor refuse before render',()=>mounted(async f=>{
+ const cancel=f.value.requestCancellation;
+ for(const work of [{...f.work,members:[]},{...f.work,owner:'other',roles:{a:'viewer'}}]){f.setCanonical({...f.canonical,work});assert.equal(f.value.canCancel({kind:'models',id:'m'}),false);await cancel({kind:'models',id:'m'});}
+ f.setCanonical({...f.canonical,work:f.work,historyIndex:1});await cancel({kind:'models',id:'m'});
+ f.setCanonical({...f.canonical,historyIndex:null,sessionToken:{}});await cancel({kind:'models',id:'m'});
+ f.setCanonical({...f.canonical,sessionToken:f.session});f.setCurrent(false);await cancel({kind:'models',id:'m'});
+ f.setCurrent(true);await act(async()=>f.verified.activate(null));await cancel({kind:'models',id:'m'});assert.equal(f.requests.length,0);
+}));
+test('AF3 metadata is explicit-open only and never required for models',()=>mounted(async f=>{
+ assert.deepEqual(f.requests,[]);await act(async()=>f.value.requestCancellation({kind:'models',id:'m'}));assert.equal(f.requests.length,1);
+ await f.render({readOnly:true});await f.render({readOnly:false});assert.equal(f.requests.length,1);
+}));
+test('held AF3 config retires on close/ABA and permission changes do not trigger another GET',()=>mounted(async f=>{
+ assert.equal(f.requests.filter(item=>item.path==='/alphafold/config').length,1);
+ await f.render({enabled:false});let release;f.setRequest(path=>path==='/alphafold/config'?new Promise(resolve=>release=resolve):Promise.resolve({}));
+ await f.render({enabled:true});await f.render({readOnly:true});await f.render({readOnly:false});
+ assert.equal(f.requests.filter(item=>item.path==='/alphafold/config').length,2);
+ await act(async()=>{f.verified.activate(null);});await act(async()=>f.verified.activate('a'));
+ await act(async()=>release({configured:true,providerIdentity:f.backend,cancellationSupported:true}));
+ assert.equal(f.value.canCancel({kind:'jobs',id:'j'}),false);assert.equal(f.value.canCancel({kind:'models',id:'m'}),true);
+}),{af3:true});
