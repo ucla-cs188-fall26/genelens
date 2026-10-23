@@ -1,0 +1,22 @@
+Actual evidence client handoff bridge, root 2026-10-22
+
+Baseline c2de64f6: new four actual-client tests all fail (0 pass/4 fail,
+100.3216 ms). The existing client drops allocation and cleanup callbacks.
+
+Production bridge forwards validated decoder page allocation, terminal
+allocation, confirmed/unconfirmed cleanup and sanitized observer failures.
+Requested source-version validation and current-owner checks precede external
+allocation callbacks. Page receipts precede first-root publication; validated
+terminal receipt is explicitly NOT ready authority before clean EOF. Extra
+frames and refused terminal retention retain the existing partial result.
+Immutable scientific payloads, alias ID, wire schema and retry classification
+are unchanged. This is not aggregate admission or runtime budget enforcement.
+No receipt is claimed for a reader that was never acquired (e.g. HTTP refusal).
+
+Root command:
+node --test tests/evidence-client-resource-handoff.test.js tests/evidence-progress-client.test.js tests/evidence-reader-resource-handoff.test.js tests/v5-evidence-progress-wire.test.js tests/evidence-shared-reader.test.js tests/evidence-resource-ledger.test.js tests/evidence-wire-equality.test.js
+Actual result: 68 passed, 0 failed/cancelled/skipped/todo, 307.2325 ms, exit 0.
+
+Still open: real shared-reader admission, payload ownership through downstream
+cache/projection release, capacity/default policy, foreground reservation and
+all-intent waiting/refusal UI. No full-suite/native claim for this bridge.
