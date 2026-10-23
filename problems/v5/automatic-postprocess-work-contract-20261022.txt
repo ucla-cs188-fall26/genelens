@@ -1,0 +1,20 @@
+LOAD17 S1 summary / motif comparison work — 2026-10-22
+Base611fc0c; TEST-FIRST checkpoint, no product/pin changes yet.
+
+Literal old oracles already frozen in tests/helpers/automatic-analysis-original.js
+are reused unchanged. Positive old sync checks run before absent new work APIs.
+API: sequenceSummaryWork(sequence,{workQuantum=2048,isCurrent=()=>true}) and
+compareMotifScansWork(before,after,state,{workQuantum=2048,isCurrent=()=>true}).
+Synchronous exports drain the same core. Receipts scalar phase/units only, units
+<=quantum. Source expansion/map and per-hit comparison loops yield; original
+arithmetic/key/duplicate-last-source/order/unknown/capped/strand semantics stay.
+No new scientific significance, interval policy, coordinate mapping or identity.
+Original bounded native validation/string/array primitives remain finite native
+calls, not a measured CPU-deadline claim or proof every JS primitive is sliced.
+
+Actual orchestration must yield summary and comparison receipts through existing
+transactional scanner/history cache. Cancellation/.return never commits partial
+results or mutates previous completed cache/history; ordinary errors retain exact
+old messages/layer behavior. No App/AA/workerprotocol/pin changes. Other scientific
+loops/importfallback/aggregatebudget requirements remain OPEN. Source/test freeze
+before product; focused Node only, no browser/server/fullsuite/build.
