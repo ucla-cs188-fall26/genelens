@@ -1,0 +1,71 @@
+Root V5 continuation evidence, 2026-10-22
+
+Full34 original four failures independently reproduced/reviewed. Root611fc0c
+integrates author918aabc fixture-only changes: separate cancel controls from
+scientific inputs; owner/source retirement switches to newly owned worker while
+captured stale callbacks remain explicitly exercised. No original scientific,
+authority or disposal assertions removed. Root8file50PASS456.6319ms exit0.
+
+Valid long hub URL routing: root reviewed full helper/hook plus five actual
+mounted tests and dated source/spec evidence. Authorf4c455c baseline0PASS2FAIL
+281.5321ms; root successor352878e..fd85cad original16file96PASS1042.7132ms exit0.
+Full metadata lives behind exact catalog-private opaque handles, repeated UUIDs
+cannot transfer scopes, original buttons/short IDs unchanged. Native long-source
+focus proof remains separately unrun; 26-family settings parity not complete.
+
+Queued stable edit previews root6be462c:
+Root initial new fixture incorrectly omitted source fields from the draft and
+failed unavailable; fixed fixture to actual producer shape before regression.
+Then valid original actual capture baseline1PASS3FAIL118.2184ms, nonspatial versus
+expected exact acknowledged target. Successor uses BEFORE stable identity capture,
+not shifted offsets, for fully surviving source targets. Source mismatch,
+ambiguous/damaged identities, missing chosen insertion neighbor, partial and
+wholly-local targets remain explicitly nonspatial rather than fake reference
+coverage. Same scene/track projector; excerpt now exact descriptor.inserted,
+never using acknowledged geometry offsets to slice a shifted intended draft.
+Root5file32PASS401.2984ms exit0 including old guards and new gap/strand cases.
+IMPORTANT outstanding review findings: current anchoredPieces intersection has
+worst-case crossproduct cost; contiguous identity slices need merging before the
+128-piece display cap; broad summary placement must exclude irrelevant neighbor
+positions. Reviewer implementing indexed bounded intersection/geometry successor
+in isolated tree. Full intended-working inset remains OPEN. No full feature claim.
+
+Full35 snapshotc1c3d03 terminalGREEN:
+node problems/v4/run-unit-verification.mjs --repository <root> --python-executable
+<root>/.venv/Scripts/python.exe --output <directory below>
+D:/BioLens-Verification-Archive/audits/v5-thirtyfifth-integration-units-20261022-a
+Original node --test tests/*.test.js; no selection/assertion/deadline/retry change.
+3668PASS0FAIL81379.2382ms, skip/cancel/todo0, exit0. Original result.json read:
+passed=true/environmentRestored=true. This predates native pixel correction and
+upcoming bounded-intersection/scientific-work successors. Not complete V5 proof.
+
+Native idle-follow original4cases snapshotc1c3d03:
+D:/BioLens-Verification-Archive/audits/v5-idle-follow-native-root-20261022-a
+0PASS4FAIL105724.596ms exit1, unexpected4, skip/flaky0. All original predicates
+reached: trusted scene navigation to50000, unfocused native value and selection.
+Exact caret offset50000 found, but rect.top was content.top-1 in both layouts.
+Helper stopped on native-caret-not-fully-visible instead of aligning measured rect.
+Read report attachments and actual first-case screenshot. No page errors/overflow.
+
+Red unit reproducer original native fixture7PASS1FAIL72.8155ms: scrollTop1, exact
+target0 caret clipped1px, no owned corrective RAF. Root e52b901 adds measured
+rect correction inside ORIGINAL20round/22write/256hit/5000ms limits, same current
+state/selection/focus/cancellation guards. No estimated font metrics or selection
+write. Root3file15PASS169.8418ms exit0.
+
+Exact unchanged native four-case successor snapshote52b901:
+D:/BioLens-Verification-Archive/audits/v5-idle-follow-native-root-20261022-b
+4PASS18030.906ms terminalexit0, unexpected/flaky/skipped0. Read report and allfour
+bounded attachments: scroll16636->8317; exactnative50000 rect fullyinsidecontent,
+selection100000..100000 unchanged, scene retains focus, no DNA/range changes;
+native wheel600->8917 settles and stays user-owned. Exactly2 explicit viewPOSTs
+percase, zero pageerrors/overflow. Both layouts and both strands. No trustedIME,
+pendingRAF native race, modal-pan visibility, Mac/Safari/device/latency or live
+durability claims. Modal obstruction remains a source hypothesis needing a native
+counterexample, not an established bug.
+
+Parallel reviewer active on scientific postprocessing + aggregate-reader ledger
+design. UI reviewer active on exact original per-source scale controls; dated
+proposal72712a0 reviewed/authorized regression-first. Other full original V5
+requirements, budgets, prefetch, source authority and numerical/human gates remain
+open. Full35 green does not supersede these outstanding requirements.
