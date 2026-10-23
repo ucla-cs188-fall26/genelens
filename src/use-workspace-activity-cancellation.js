@@ -2,7 +2,6 @@ import {useMemo,useRef,useLayoutEffect,useEffect,useState,useSyncExternalStore} 
 import {api} from './api.js';
 import {workspaceJobs} from './use-workspace-jobs.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
-import {activityCancellationCapability} from '../shared/activity-cancellation-capability.js';
 import {createActivityCancellationController} from './activity-cancellation-controller.js';
 
 const empty=Object.freeze({models:[],jobs:[],similarity:[],computations:[]});
@@ -91,13 +90,14 @@ export function useWorkspaceActivityCancellation({enabled=false,work,actorId,ses
   },[enabled]);
 
   const controls=useMemo(()=>({
-    canCancel:selection=>{const current=read(owner);return !!current&&activityCancellationCapability({...current,selection}).allowed;},
+    canCancel:selection=>!!read(owner)&&controllerSlot.current?.capability(selection).allowed===true,
     requestCancellation:selection=>{
       if(!read(owner)||!controllerSlot.current)return Promise.resolve({issued:false,adopted:false});
       return controllerSlot.current.cancel(selection);
     },
-    readCapabilities:()=>readCapabilities(owner)
+    readCapabilities:()=>readCapabilities(owner),
+    cancellationState:selection=>read(owner)?controllerSlot.current?.reconciliation(selection)??null:null
   }),[owner]);
-  return {...controls,status:notice?.owner===owner&&read(owner)?notice.value:null,
+  return {...controls,status:read(owner)?notice?.owner===owner?notice.value:controllerSlot.current?.reconciliation()??null:null,
     configStatus:configNotice?.metadataOwner===metadataOwner?configNotice:{status:'unavailable'}};
 }
