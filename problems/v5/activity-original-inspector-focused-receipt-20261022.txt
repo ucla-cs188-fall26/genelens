@@ -1,0 +1,37 @@
+Original Activity inspector focused checkpoint — 2026-10-22
+
+Base67f055b8. Test-first6a2083fc pure missing-module baseline0 PASS/1 failed
+module65.5707ms;51922ba3 actual leaf missing-file baseline0 PASS/2 FAIL241.94ms.
+These establish missing capabilities, not an old production crash.
+Production51d95186; stale-view export controlf0c17e81; clear/failure994ab29c.
+Only new inspector/controller/hook/tests, no ActivityPanel/presenter/App edits.
+
+Exact final focused command:
+node --test tests/activity-original-inspector.test.js tests/activity-original-inspector-mounted.test.js tests/workspace-jobs.test.js tests/workspace-job-continuity.test.js tests/workspace-job-lifecycle-hook.test.js
+29 PASS/0 FAIL/0 skipped/cancelled,217.8905ms, exit zero. Existing root dependency
+directory and absent destination verified before junction; no installation.
+
+All three monitor-record kinds inspect exact unique kind/id without provider
+reads. Computations use existing actor-private GET, comparing full original
+id/workspace/user/action/provider with selected summary and current actor.
+JSON preview at most8192 UTF-16 text characters, exact total/excerpt label;
+full original export retains all recorded fields rather than the preview.
+No new response-size limit or total heap claim: one selected full JSON string
+is retained until clear/replacement/disposal. Missing/ambiguous/mismatched or
+unserializable records refuse explicitly, with no new compute or implicit retry.
+Actual leaf uses verified store availability/epoch and committed owner/scope;
+request serial/abort + postawait check prevent late revival. Export binds the
+exact ready-view capture, so an old callback cannot export a newer/same-ID
+reopened record. Layout effect constructs fresh controller lifetime for effect
+rehearsal; no permanently disposed render-memo singleton. No standalone native
+or explicit StrictMode acceptance is claimed by the current cohort.
+
+Original source/history is explicit LIVE workspace observation, not a replay
+snapshot or proof of applicability to current DNA. Root must supply actual
+session/source/history scopeOwner retirement and wire the final App route.
+Read-only inspector has no Run, Apply, Cancel, monitor ensure/refresh or draft
+mutation. Native/tutorial root corrected focus-metadata oracle separately and
+reported original four-case cohort PASS23.810s; no new first-visit S26 claim.
+Full45 root3867PASS/build30.47s predates this unintegrated inspector; all original
+scientific/provider/resource-runtime/accessibility/device/strict-latency gates
+remain. Activity completion requires its separate root integration/native proof.
