@@ -8,8 +8,9 @@ import {fulfillEvidenceFixture} from './helpers/evidence-progress-fixture.js';
 // Opaque IDs are read from native DOM, never predicted or injected into App.
 for(const layout of ['studio','immersive'])test(`${layout}: long saved hub identities retain distinct exact original controls without source truncation`,async({page})=>{
  const user={id:'overlay-long-'+layout,name:'SIMULATED long source',guest:false,color:'#66dfb1'};
- const prefix='https://signal.example.invalid/'+'a'.repeat(1300);
- const tracks=[1500,9000].map((length,index)=>({id:'SIMULATED-long-'+index,label:'SIMULATED identical long signal',kind:'signal',source:'UCSC',assembly:'hg38',catalogId:'SIMULATED-provider',sourceTrack:'SIMULATED-provider',hubUrl:prefix+'b'.repeat(length-prefix.length)+`/tail-${index}/hub.txt`,sourceSample:'SIMULATED-shared-sample',sourceVersion:'SIMULATED-v1',features:[]}));
+ const origin='https://signal.example.invalid',prefix='/'+'a'.repeat(1300);
+ const tracks=[1500,9000].map((length,index)=>{const tail=`/tail-${index}/hub.txt`;return {id:'SIMULATED-long-'+index,label:'SIMULATED identical long signal',kind:'signal',source:'UCSC',assembly:'hg38',catalogId:'SIMULATED-provider',sourceTrack:'SIMULATED-provider',hubUrl:origin+prefix+'b'.repeat(length-prefix.length-tail.length)+tail,sourceSample:'SIMULATED-shared-sample',sourceVersion:'SIMULATED-v1',features:[]};});
+ expect(tracks.map(track=>new URL(track.hubUrl).pathname.length)).toEqual([1500,9000]);
  expect(tracks[0].hubUrl.slice(0,1024)).toBe(tracks[1].hubUrl.slice(0,1024));expect(tracks[0].hubUrl).not.toBe(tracks[1].hubUrl);
  for(const track of tracks){const url=new URL(track.hubUrl);expect(url.protocol).toBe('https:');expect(url.username).toBe('');expect(url.password).toBe('');expect(url.port).toBe('');expect(track.hubUrl.length).toBeGreaterThan(1024);}
  const loaded=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'SIMULATED-long-construct',source:'SIMULATED',start:0,sequence:'ACGT'.repeat(24),tracks:[]}});
