@@ -1,0 +1,138 @@
+V5 dated parallel-work / critical-path update — 2026-10-22
+SOURCE ONLY. No tests, server, browser, source pin or root edits in this review.
+Supplement to next-work-dependency-review-20261022.txt; that older snapshot is
+historical, not the current completion map. Original V5 scope is not narrowed.
+
+Authority / evidence snapshot
+Original specs/v5/biolens-experience-spec-v5.txt LOAD03/04/06/07/08/10/11–17 and
+EDIT11 remain normative. Source inspected at root40d0408 where named below;
+subsequent facts explicitly parent-reported, not this reviewer's rerun:
+ - root integrated hook6279620:4files22PASS365.8054ms; pin/science5files25PASS.
+ - worker84ce7af preserves post-clone-error bounded fallback after completed
+   generator return;4files20PASS150.3253ms. Do not overwrite with fab5d8 copy.
+ - root long native-word4PASS12726.74ms. Full32 failed18 old native-undo offset
+   fixtures; corrected19focusedPASS is NOT a new full-green result.
+ - native realWorker protocol5c8d6a2 is source-frozen UNRUN pending root review.
+   Its one-case config is outside e2e census; it never starts a server.
+ - worker/controller/scanner orchestration and App verified opaque taskOwner are
+   now integrated. Previous review's statement that all worker work is merely
+   proposed is obsolete. Native Worker proof and remaining loops are not closed.
+
+Critical path R — root-owned atomic verification (priority0)
+Review/run5c8d6a2 against ROOT served worker, not older isolated source. Then exact
+current full selection/build and native cohorts with required legitimate fixture
+bindings/pins only after complete source review. Reconcile actual full32 failure
+closure rather than extrapolate focused successes. No automatic reroll of failed
+numerical gates, omitted first samples, changed workload/caps or quiet exceptions.
+App integration/source identity proof is separate from realWorker/noApp protocol.
+Root owns App.jsx, AutomaticAnalysis.jsx pins and global integration closure.
+This lane can run while disjoint test/design work below proceeds, except explicit
+quiet measurement holds require all agents to stop tools and source activity.
+
+S1 — LOAD17 remaining motif postprocessing and other scientific cores (priority1)
+Concrete source: shared/automatic-analysis.js sequenceSummary iterates whole DNA;
+compareMotifScans expands revision segments per base, compares before/after hits
+and source arrays synchronously AFTER scanner yields. runAutomaticAnalysisWork
+currently yields through scans, but these calls and primer/ORF/guide/transcript
+layers remain synchronous. Their outputs are not wrong merely because synchronous;
+this is a source-confirmed cooperative-work gap, NOT a measured latency cause.
+First bounded independent net: literal original sequenceSummary/compareMotifScans
+oracle + shared sync/work generator, exact mapping/plus-minus/order/caps/errors,
+held cancellation and no result/cache commit before current completion. Do not
+change motif biological classification or publication metadata to make slicing
+easy. Follow with primerCandidates +transcript-primers nested pair/mapping loops,
+then transcript-consequences and local-guides/local-orfs separate exact-result
+nets. Each must preserve actual source-triplet, exon-edge, ambiguity, strand,
+compensating-indel and residue consumer contracts from prior science work.
+Files: shared/automatic-analysis.js conflicts with the now-integrated worker
+orchestration; root must freeze a fresh base before next product. Pure helper
+tests/design can precede approval. shared/transcript-primers.js and a new literal
+oracle test are a smaller disjoint lane while root owns App/worker review.
+Proposed owner: scientific reviewer, regression-first authorization needed.
+No Worker message protocol redesign is needed for each core; reuse reviewed
+workQuantum/isCurrent semantics and same sync core. Do not call noWorker fallback
+cooperative merely because sync API drains a generator without yielding tasks.
+
+L — LOAD04/13 aggregate active-payload / decoder admission (priority1, independent)
+Actual src/evidence-shared-reader.js coalesces canonical aliases with independent
+subscribers and last-release abort. It has no byte reservation pool. Root40d
+useEvidenceTracks retains activePages separately from dormant EvidenceCache;
+resource snapshot cache diagnostics are not total memory. Existing wire limits
+are per stream; comparator integration removed recursive canonical-subtree
+scratch, NOT active source accounting or JSON fingerprint string workspace.
+Next approved-design step, NOT implemented: actor/session resource-ledger API and
+deterministic held-many-source baseline, aliases share one reservation; every
+enabled intent remains visible as queued/loading/refused rather than silently
+sliced. Separate network/decoder/retained payload accounting, independent release,
+foreground headroom, cancellation and current-generation admission. Numerical
+defaults require root review of conservative wire/input/UTF16/row/key workspace
+formula. Never label accounting a browser-heap bound. Existing b7d244b/ce0eb92
+remain proposals, not deployed budgets.
+Files:new ledger helper/tests first; later src/evidence-shared-reader.js,
+src/useEvidenceTracks.js and resource-snapshot reporting. No App/science overlap.
+One loading owner must own sharedreader/hook integration to avoid interleaving
+with any source-priority bridge. No new source-count caps or lost intent aliases.
+
+P — LOAD06 directional sequence prefetch (priority2, separable after budget policy)
+Root40d src/use-reference-viewport.js acquires visible-sequence only; no settled
+directional speculative lease. Store/server finite prefetch support alone is not
+the user behavior required by LOAD06. Next pure intent-planner tests: ready-only,
+bounded adjacent scale/window, contig clipping, reverse/newlocus/actor/version
+retirement, foreground demand and memory warning cancel, no camera reset, working
+DNA separate. Bridge later owns/retires a prefetch lease through existing store;
+no direct duplicate fetch or promotion from client numeric/account priority.
+Files:new planner +tests; then src/use-reference-viewport.js. This conflicts with
+another viewport owner, not scientific primer/core files. Root must approve
+spare-byte/request policy and memory-warning signal before product. Do not wait
+for provider/browser evidence to write the deterministic planner counterexamples.
+
+D — LOAD03 deliberate selected/pinned dependency authority (priority2 decision)
+Source decision1900e18 remains OPEN: workspace arbitrary pin JSON/selection does
+not prove canonical catalog/provider row, source fingerprint or permission.
+Server gene P2 classification cannot stand in for promotion of a selected
+conservation dependency or transcript-required flanks. Root chooses trusted
+bounded context/grant bridge; regression-first exact canonical identity,
+actor/session/membership/permissions/version/expiry/release controls follow.
+No public numeric priority, self-asserted selected=true or account spoof API.
+Files would span actual canonical selection source, server request classification
+and broker subscribers; reserve one server owner, do not parallel-edit broker
+with unreviewed crypto/context transport. This is an internal design dependency,
+not proof that the entire goal is externally blocked.
+
+I — LOAD17 import/VCF fallback (priority2, independent bounded parser design)
+Actual parse-import-worker.js and vcf-source-worker.js already terminate OWNED
+native workers; do not invent a missing-hard-abort bug. NoWorker parse/materialize
+fallback and source verify split/hash/prepasses remain synchronous; later viewport
+discard does not avoid whole-source parsing. Literal producer differential first,
+incremental bounded parsing/hash with exact raw text ordinals/phase/sample/source
+versions and same refusals. Files:shared/import/vcf producers and native worker
+helpers after confirming exact paths; avoid shared transcript consequence edits.
+No whole-source authority weakened to viewport-only biology. Can proceed as a
+source-plan/test lane with no App or running browser requirement.
+
+UI/editor lane — do not duplicate completed or currently owned work
+Parent reports long native-word4PASS. Re-read exact EDIT11 residual platform/IME/
+composition/selection/clipboard scope before assigning more editor product; old
+review's unimplemented-crosswindow claim is obsolete. NativeMac/OS input remains
+a proof obligation unless actual evidence closes it. Root/UI owns layout/menu/
+undo/modal/App files. A source-only review can identify counterexamples, not
+invent another UI clarification or wrapper as a substitute for open load work.
+
+Original full-goal obligations retained
+LOAD08 independent layer freshness/budget; LOAD10 stage-separated warm/cold,
+interval/LOD/device/network/source instrumentation and original numerical gates;
+LOAD15 verified coverage/sourceversion/authority across actual callers; original
+all-controls/action ownership; live-provider/scientific external evidence; native
+Safari/Chrome/OS input/VoiceOver; moderated newcomer/domain-expert tasks. Existing
+synthetic fixture, source counts, green Node cohort or noApp Worker probe does
+not satisfy those. No telemetry records sequence/key contents.
+
+Recommended immediate allocation
+R root: nativeWorker review + exact integration verification.
+S scientific reviewer: propose literal motif-postprocess or primer work baseline
+on fresh integrated source; product only after root chooses nonconflicting net.
+L independent loading owner: aggregate accounting API/formula+held-source tests.
+P optional next source-design lane when L policy owner is explicit.
+Keep D trusted-authority decision root-owned; do not block unrelated S/L tests.
+This is substantial original-scope work available without external recruitment,
+provider permission, new storage or another evidence-wrapper project.
