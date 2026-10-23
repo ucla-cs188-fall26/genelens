@@ -1,0 +1,66 @@
+V5 integration evidence, root, 2026-10-22
+
+Scope remains the complete original V5 goal, not the passing subset below.
+Unrelated user edits in three problems/v4 files remain untouched.
+
+Integrated production through 4fdb336:
+- Cooperative actual motif orchestration/worker cancellation and App task owner.
+- Exact saved-overlay settings discovery and original-control arrival.
+- Cancellable native idle-editor viewport geometry and hook binding.
+Reviewed focused cohorts: worker 56 PASS; hook/protocol/diagnostic 22 PASS;
+reviewed source pins/science/ownership 25 PASS; overlay 91 PASS; editor 138 PASS.
+These are narrower evidence, not full-suite or complete V5 acceptance.
+
+Full33 at a9c32c8: 3611 PASS, 1 FAIL, 81974.9551 ms, exit1,
+skip/cancel/todo0. Original worker diagnostic fixture needed the generator export
+binding, but rerunning it also exposed a REAL completed-result clone-error
+fallback regression. Root 84ce7af restored the original bounded error fallback
+without retiring a newer reentrant active task. Failure evidence retained:
+D:/BioLens-Verification-Archive/audits/v5-thirtythird-integration-units-d082ed5729804fd9859ea93f00beb391
+Original result.json confirms passed=false and environmentRestored=true.
+
+Full34 production snapshot 4fdb336 (later additions during run were browser-only
+tests/config, not product or unit-test changes): original node --test tests/*.test.js
+through explicit-Python launcher, unchanged assertions/retries/deadlines.
+3651 PASS, 4 FAIL, 72134.6538 ms, exit1, skip/cancel/todo0.
+D:/BioLens-Verification-Archive/audits/v5-thirtyfourth-integration-units-20261022-a
+Read original result.json and log. Failures:
+- automatic-analysis-hook: primitive range/current-owner result, line59.
+- automatic-analysis-hook: one-inflight transport, line155.
+- automatic-presentation-mounted: fake Worker completes undefined input, line46.
+- v5-reference-science-authority: retired reply/latest drain, line76.
+Reviewer assigned actual source/mock diagnosis; no assumption that all four are
+fixture-only, no removal of original authority/scientific assertions.
+
+Native overlay root snapshot 7d4c085, reviewed original e2e test5900268:
+2 PASS, 14531.185 ms, unexpected/flaky/skipped0, terminal exit0.
+D:/BioLens-Verification-Archive/audits/v5-overlay-native-root-20261022-a
+Actual App both layouts, controlled saved metadata and server responses:
+same-name distinct source commands reveal/focus SAME original hidden control;
+arrival zero POST/no state mutation, one deliberate original click one canonical
+overlay event, workspace change retires old source control. DNA unchanged.
+Does not prove live provider, account ABA native transition, oversized metadata
+routing, all settings families, human usability or performance thresholds.
+
+Native real-worker root snapshot 58b989f, reviewed author5c8d6a2 plus owned
+integrated browser lifecycle config. 1 PASS, 3409.324 ms, terminal exit0,
+unexpected/flaky/skipped0.
+D:/BioLens-Verification-Archive/audits/v5-worker-native-root-20261022-a
+Read report.json and bounded attachment: send1,cancel1,cancelled1,send2,result2,
+publish2; exact original scientific result=true, one old ACK, zero old results,
+active/pending null, no overflow, owned terminate invocation=true.
+Real ESM Worker and real controller, no intercepted calculator/ACK/delay.
+Controlled same-origin probe, NOT actual App worker integration, other synchronous
+scientific loops, OS termination receipt or latency acceptance.
+
+Production build at 7d4c085: exit0, 2597 modules, 24.77s;
+D:/BioLens-Verification-Archive/audits/v5-overlay-follow-worker-build-20261022-a
+Main2074.06kB/gzip616.11, worker67.12kB. Original >1200kB chunk warning remains.
+Concurrent checks: elapsed times are not performance acceptance measurements.
+
+Reviewers reactivated with dated parallel work/spec update, valid long hub URL
+route parity regression/fix, and native idle viewport-follow proof. Browser
+source alone is not a pass. Full queued/OT stable-identity intended previews,
+aggregate active-reader budgets, remaining scientific work units, prefetch,
+trusted selected dependency authority and original broad V5 requirements remain
+open; none is replaced by the focused proofs here. Goal stays active.
