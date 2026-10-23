@@ -40,14 +40,14 @@ export default function AdaptiveTutorial({userId,storage,initialProfile,onApply,
       <fieldset disabled={pending}><legend>What are you trying to accomplish?</legend>{TUTORIAL_GOALS.map(goal=><label key={goal.id}><input type="checkbox" checked={profile.goals.includes(goal.id)} onChange={event=>change({goals:event.target.checked?[...profile.goals,goal.id]:profile.goals.filter(id=>id!==goal.id)})}/>{goal.label}</label>)}</fieldset>
       <label>Workspace layout <select disabled={pending} value={profile.layout} onChange={event=>change({layout:event.target.value})}><option value="keep">Keep current layout ({currentLayout==='studio'?'Studio':'Immersive'})</option><option value="studio">Studio</option><option value="immersive">Immersive</option></select></label>
       <p>Apply setup and start guide, Read guide without applying setup, or Skip tutorial saves your choices for your account on this device when browser storage is available. Choice edits and Reset tutorial choices are temporary until one of those actions; closing alone does not save them.</p>
-      <button disabled={pending||!profile.goals.length} onClick={()=>setPhase('preview')}>Preview setup</button>
+      <button disabled={pending||!profile.goals.length} onClick={()=>{if(current())setPhase('preview');}}>Preview setup</button>
     </>}
     {phase==='preview'&&<>
       <h3>Review your starting arrangement</h3>
       <ul><li>{setup.layout?`Switch to ${setup.layout==='studio'?'Studio':'Immersive'}`:'Keep current layout'}.</li><li>Keep the 3D genome browser central.</li><li>Sequence dock: {setup.dockOpen?'open':'closed'}; workspace controls: {setup.menuOpen?'open':'closed'}; automatic context panel: {setup.automationOpen?'open':'closed'}.</li><li>Navigation hints: {setup.hintOpen?'shown':'hidden'}.</li></ul>
       <p>Setup changes local presentation only. Scientific layers and parameters stay under your control. The guide explains the explicit steps for importing, editing, placing annotations and starting analyses.</p>
       <p>{steps.length} guided steps for {profile.level} experience.</p>
-      <button disabled={pending} onClick={()=>setPhase('configure')}>Change choices</button>
+      <button disabled={pending} onClick={()=>{if(current())setPhase('configure');}}>Change choices</button>
       <button disabled={pending} onClick={apply}>{pending?'Applying setup…':'Apply setup and start guide'}</button>
       <button disabled={pending} onClick={start}>Read guide without applying setup</button>
     </>}
