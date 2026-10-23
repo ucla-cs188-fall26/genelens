@@ -8,7 +8,7 @@ import {transcriptPrimerCandidatesWork} from './transcript-primers.js';
 import {LOCAL_LAYERS,scientificSettings,layerPlan,declaredSourceVersion} from './local-layer-state.js';
 import {enumerateOrfs,enumerateOrfsWork,translateCodon,resolveGeneticCode,GENETIC_CODES} from './local-orfs.js';
 import {transcriptSelectionKey} from './transcript-selection.js';
-import {transcriptContext,localConsequences} from './transcript-consequences.js';
+import {transcriptContext,localConsequences,transcriptContextWork,localConsequencesWork} from './transcript-consequences.js';
 import {scopedVariantConsequences} from './variant-consequences.js';
 import {readReferenceSequenceCoverage} from './reference-sequence-store.js';
 export {guideCandidates} from './local-guides.js';
@@ -282,7 +282,19 @@ function* computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true,opt
   if(result.primers?.templateContext&&result.primers.templateContext.source.revision!==result.source.revision)result.primers={...result.primers,templateContext:{...result.primers.templateContext,source:{...result.primers.templateContext.source,revision:result.source.revision}}};
   const isoforms=[...new Map([...(input.transcripts||[]),...(transcript?[transcript]:[])].map(model=>[transcriptSelectionKey(model),model])).values()];
   if(!settings.suppressTranscriptLayer&&(input.variants?.length||input.variantRequest?.scope.totalEnabledRecords))result.variantConsequences=reuse('variant-consequences',[isoforms,state.reference,state.genome,state.chrom,state.start,state.analysisReferenceSegments,input.variants,input.variantSample,input.variantRequest],()=>scopedVariantConsequences(state,isoforms,input.variants,input.variantSample,input.variantRequest));
-  if(isoforms.length&&!settings.suppressTranscriptLayer)result.isoforms=reuse('transcripts',[isoforms,state.reference,state.sequenceRevision,state.draftMappingUnknown,state.analysisReferenceSegments],()=>isoforms.map(model=>({transcript:model,context:transcriptContext(state,model),consequences:localConsequences(state,model)})));
-  if(transcript&&!settings.suppressTranscriptLayer){const preferred=result.isoforms.find(item=>item.transcript===transcript)||{context:transcriptContext(state,transcript),consequences:localConsequences(state,transcript)};result.transcript=preferred.context;result.consequences=preferred.consequences;}
+  if(isoforms.length&&!settings.suppressTranscriptLayer)result.isoforms=yield* reuseWork('transcripts',[isoforms,state.reference,state.sequenceRevision,state.draftMappingUnknown,state.analysisReferenceSegments],function*(){
+    const items=[];
+    for(const model of isoforms){
+      const context=yield* transcriptContextWork(state,model,options);
+      const consequences=yield* localConsequencesWork(state,model,options);
+      items.push({transcript:model,context,consequences});
+    }
+    return items;
+  });
+  if(transcript&&!settings.suppressTranscriptLayer){
+    let preferred=result.isoforms.find(item=>item.transcript===transcript);
+    if(!preferred)preferred={context:yield* transcriptContextWork(state,transcript,options),consequences:yield* localConsequencesWork(state,transcript,options)};
+    result.transcript=preferred.context;result.consequences=preferred.consequences;
+  }
   return result;
 }
