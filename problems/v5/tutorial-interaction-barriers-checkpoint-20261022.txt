@@ -1,0 +1,54 @@
+Observed invitation interaction barriers, 2026-10-22
+Original M06 / V5.8 implementation prerequisite; not full/native acceptance.
+
+Tree D:/BioLens-Verification-Archive/worktrees/v5-tutorial-interaction-barriers-20261022
+Base34ed57fb. No App, Activity, source-pin, server or browser modifications.
+New hook: src/use-tutorial-interaction-barriers.js
+New actual-hook test: tests/tutorial-interaction-barriers-mounted.test.js
+
+API useTutorialInteractionBarriers({rootRef}) returns inputActive, gestureActive,
+composing and stable readCurrent(). The reader recomputes current root membership
+from event-owned records without React publication, DOM writes or authority grants.
+The rendered flags update only on changed values. Root must call this hook
+unconditionally before verified-guest admission and bind its actual workspace
+rootRef. Missing/detached root, hidden document, unfocused window or retired hook
+withhold invitation via conservative inputActive:true. No synthetic interaction,
+preventDefault, stopPropagation, polling, timer or focus writes.
+
+Window capture observation: focusin/out, pointerdown/move/up/cancel, captureloss,
+compositionstart/end, blur/focus; document visibilitychange. Owned root scopes
+editable focus and composition. Physical pointer ledger observes boot before
+root exists, then acquires only actual owned pointers. Pointer IDs and chord
+buttons survive captureloss/ref replacement until physical release/cancel.
+Blur/hidden cancel local gesture tracking while suppression remains active.
+Stable root rerenders do not reattach. Root replacement is checked through its
+current ref, not an old attached DOM owner. Cleanup removes exact owned listeners.
+
+Required leaf wiring: root can add data-tutorial-invitation="" to the actual
+invitation aside. Only native BUTTON descendants inside that explicitly marked
+owned ancestor are excluded from blocking-pointer acquisition, allowing their
+own pointerdown/click without self-removal. Ordinary buttons and marked region
+text gestures remain blockers. This is presentation routing, never auth.
+Root action admission must ALSO re-read readCurrent() synchronously before the
+existing invitation callback/storage actions. React flags alone are not that
+synchronous event barrier. Actual modal/tutorialOpen stays a separate App input.
+
+Evidence
+TESTONLY7fa3e3f6 first command:
+node --test tests/tutorial-interaction-barriers-mounted.test.js
+0 PASS / 8 FAIL193.7123ms, all missing-hook import/setup failures. No behavior
+assertions reached; not eight product counterexamples.
+Initial hook7ffbee23:8 PASS / 0 FAIL186.2477ms.
+Expanded TESTONLY4bfb68e0:10 PASS / 2 FAIL173.6708ms. Valid failures: invitation
+paragraph incorrectly excluded by marker alone, and visible-but-unfocused
+document incorrectly unblocked. No fake geometry or browser causality claim.
+Scoped successor1e8285a9:12 PASS / 0 FAIL172.0675ms, skip/cancel0. Same command;
+PowerShell output was bounded with Select-Object -Last10.
+
+Fixture uses real React hook/StrictMode and explicit controlled window/document
+listener hosts, actual hook cleanup and ref transitions. It throws if observer
+prevents/stops a native event. It is not a native browser focus/IME/pointer or
+physical-device measurement. Initial invocation, App verified-session bridge,
+real invitation click/focus survival, native typing/composition/noninterruption,
+small-screen geometry and AT/human acceptance remain OPEN until root evidence.
+All26 families and original full V5 thresholds remain unchanged.
