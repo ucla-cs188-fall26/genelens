@@ -9,7 +9,7 @@ import {LOCAL_LAYERS,scientificSettings,layerPlan,declaredSourceVersion} from '.
 import {enumerateOrfs,enumerateOrfsWork,translateCodon,resolveGeneticCode,GENETIC_CODES} from './local-orfs.js';
 import {transcriptSelectionKey} from './transcript-selection.js';
 import {transcriptContext,localConsequences,transcriptContextWork,localConsequencesWork} from './transcript-consequences.js';
-import {scopedVariantConsequences} from './variant-consequences.js';
+import {scopedVariantConsequencesWork} from './variant-consequences.js';
 import {readReferenceSequenceCoverage} from './reference-sequence-store.js';
 export {guideCandidates} from './local-guides.js';
 
@@ -281,7 +281,9 @@ function* computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true,opt
   if(settings.primers)result.primers=settings.primerTemplate==='transcript'?yield* reuseWork('transcript-primers',[range,settings.primerLength,transcript,state.reference,state.sequenceRevision?.segments,state.analysisReferenceSegments,state.draftMappingUnknown],()=>transcriptPrimerCandidatesWork(state,transcript,validRange?range:null,{length:Number(settings.primerLength)||20},options)):reuse('primers',[range,settings.primerLength],()=>primerCandidates(sequence,validRange?range:null,{length:Number(settings.primerLength)||20}));
   if(result.primers?.templateContext&&result.primers.templateContext.source.revision!==result.source.revision)result.primers={...result.primers,templateContext:{...result.primers.templateContext,source:{...result.primers.templateContext.source,revision:result.source.revision}}};
   const isoforms=[...new Map([...(input.transcripts||[]),...(transcript?[transcript]:[])].map(model=>[transcriptSelectionKey(model),model])).values()];
-  if(!settings.suppressTranscriptLayer&&(input.variants?.length||input.variantRequest?.scope.totalEnabledRecords))result.variantConsequences=reuse('variant-consequences',[isoforms,state.reference,state.genome,state.chrom,state.start,state.analysisReferenceSegments,input.variants,input.variantSample,input.variantRequest],()=>scopedVariantConsequences(state,isoforms,input.variants,input.variantSample,input.variantRequest));
+  if(!settings.suppressTranscriptLayer&&(input.variants?.length||input.variantRequest?.scope.totalEnabledRecords)){
+    result.variantConsequences=yield* reuseWork('variant-consequences',[isoforms,state.reference,state.genome,state.chrom,state.start,state.analysisReferenceSegments,input.variants,input.variantSample,input.variantRequest],()=>scopedVariantConsequencesWork(state,isoforms,input.variants,input.variantSample,input.variantRequest,options));
+  }
   if(isoforms.length&&!settings.suppressTranscriptLayer)result.isoforms=yield* reuseWork('transcripts',[isoforms,state.reference,state.sequenceRevision,state.draftMappingUnknown,state.analysisReferenceSegments],function*(){
     const items=[];
     for(const model of isoforms){
