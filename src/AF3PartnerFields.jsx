@@ -9,7 +9,7 @@ export default function AF3PartnerFields({workspaceId,panelScope,value,owner,sou
  const actorEpoch=useSyncExternalStore(store.subscribeActor,store.actorVersion,store.actorVersion);
  const sourceKey=JSON.stringify(sourceContext??null),scope=useMemo(()=>({}),[workspaceId,panelScope,owner,sourceKey,editable,actorEpoch]);
  const committed=useRef(null),pending=useRef(null);
- const entry=useMemo(()=>typeof workspaceId==='string'&&typeof panelScope==='string'?store.acquire(workspaceId,panelScope,'partners',value):null,[workspaceId,panelScope,actorEpoch]);
+ const entry=useMemo(()=>store.actorAvailable()&&typeof workspaceId==='string'&&typeof panelScope==='string'?store.acquire(workspaceId,panelScope,'partners',value):null,[workspaceId,panelScope,actorEpoch]);
  const channel=useMemo(()=>{
   let version={},remove=null;const listeners=new Set();
   return {snapshot:()=>version,subscribe:listener=>{
@@ -52,6 +52,7 @@ export default function AF3PartnerFields({workspaceId,panelScope,value,owner,sou
   }catch(error){if(pending.current===next&&!next.observed)pending.current=null;if(scopeCurrent())setNotice({scope,message:error?.message||'Partner draft update could not be confirmed. Review Advanced JSON.'});}
  }
  const enabled=editable&&store.actorAvailable()&&entry!=null&&store.value(entry)===value,newType=choice?.scope===scope?choice.type:'';
+ if(!store.actorAvailable())return <fieldset disabled><legend>Structured partner preparation</legend><p>Verified account unavailable. Partner preparation is not displayed.</p></fieldset>;
  return <fieldset disabled={!enabled} className="af3-partner-fields">
   <legend>Structured partner preparation</legend>
   <p>Local partner preparation, not recorded job input. Fields mirror Advanced JSON; editing does not submit, cancel, export or change an existing job. Main chain ID is A. Partner types are explicit; omitted IDs follow current order B–Z.</p>
