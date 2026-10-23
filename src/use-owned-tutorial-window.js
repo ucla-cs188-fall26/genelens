@@ -9,9 +9,9 @@ export function useOwnedTutorialWindow({owner,isCurrent,modalOpen=false}){
  useLayoutEffect(()=>{
   const value={incarnation,isCurrent,modalOpen};committed.current=value;
   const token=intent.current;
-  if(owns()&&state?.incarnation===incarnation&&state.token===token&&!token.consumed){
+  if(state?.incarnation===incarnation&&state.token===token&&!token.consumed){
    // Another dialog owns focus now. Do not save a surprise delayed focus request.
-   if(modalOpen)token.consumed=true;
+   if(!owns()||modalOpen)token.consumed=true;
    else if(focusable(focusRef.current)&&surfaceRef.current?.contains(focusRef.current)){
     token.consumed=true;focusRef.current.focus({preventScroll:true});
    }
