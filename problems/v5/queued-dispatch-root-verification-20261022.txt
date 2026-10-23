@@ -1,0 +1,40 @@
+V5 queued edit dispatch: root verification, 2026-10-22
+
+Integrated direct/recovery dispatch commits 61977649, c219c6a4, 7dade552.
+The original regression reproduced three requests for two deliberate edits.
+Direct delivery and recovery now join the same exact in-flight operation;
+conflicting bodies refuse, actors/workspaces remain separate, and completion
+does not prevent a later explicit retry. No native assertions were weakened.
+
+Root original 13-file transport/journal/annotation cohort:
+68 passed, 0 failed/skipped/cancelled/todo; 462.3822 ms; exit 0.
+Files: direct-recovery-dispatch, recovery-operation-dispatch, recovery-journal,
+workspace-transport-factory, workspace-recovery-hook,
+transport-replay-error-ownership, app-action-permission,
+never-issued-operation, motif-annotation-transport,
+prepared-annotation-queued-rejection, transport-inspection-selection,
+inline-highlight-recovery-mounted, annotation-command-invocation-owner.
+All are tests/<name>.test.js.
+
+Unchanged native test: e2e/v5-native-queued-working-context.spec.js
+Config: problems/v5/integrated-browser.config.mjs
+Snapshot: 7dade552. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-queued-context-native-root-20261022-b
+Actual result: 2 passed, 2 failed, 0 skipped/flaky; 55617.925 ms; exit 1.
+Both forward-strand layouts pass through Saved revision 2 and inset retirement.
+Both reverse-strand layouts reach exactly two compact POSTs and canonical
+revision 2, but fail the unchanged Saved assertion: Outcome unconfirmed,
+"The captured caret has no surviving chosen neighbor."
+Root read report.json, failure context, and all four bounded attachments.
+All four have errors=[], overflow=false, and exactly two distinct operation
+IDs with original expected edit payloads. This resolves the observed duplicate
+dispatch, NOT reverse-strand canonical feedback. That defect remains open.
+Controlled Chromium/native input is not live-server durability or GPU proof.
+
+Subsequently integrated single-proof presentation refactor a6de4baa,
+29e83e39, cc62a82e after source/test review. It uses one complete proof per
+leaf invocation for scene and context, without cross-render authority caching.
+Root ten-file intended/scene/track/App-bridge cohort: 59 passed,
+0 failed/skipped/cancelled/todo; 621.4395 ms; exit 0.
+Native result above predates this refactor, and is not claimed to cover it.
+V5 remains incomplete. No full-suite result is claimed for this snapshot.
