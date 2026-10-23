@@ -1,0 +1,64 @@
+Variant orchestration SECOND checkpoint, 2026-10-22
+Isolated base 764e74a0dca7a64f3c0a5c96677a3af9b003ebdc, including reviewed
+ORF and transcript internals / original Array.from ToLength correction.
+No App, Primer, evidence, Training, server or worker-entry production edits.
+
+Test-only 2375a07c:
+node --test tests/variant-consequences-work.test.js
+1 passed / 3 failed, 172.8124 ms, exit1. The exact original UTF8 source pin
+b7e0cf5a599b35b6bca1b9b4fea6f5e3ef06ce1c passed. Missing work APIs caused two
+failures; the actual automatic pipeline had no internal variant-allele yield.
+Oracle permits only its two relative import relocations.
+
+Additional default-quantum worker regression c0038ccc reached an actual missing
+boundary in the intermediate uncommitted prototype: 0 passed / 1 failed,
+101.9627 ms. Short helpers never reached their individual2048-unit thresholds,
+so the original variant edit had no yield before all results completed.
+Final product ffeb0701 flushes accumulated real work at atomic edit and
+transcript completion, including sub-quantum tails. Default2048 and all science
+remain unchanged; receipts are positive and never exceed the declared quantum.
+The reviewed transcript work APIs are reused, not changed or bypassed.
+
+Intermediate expanded pure cohort6PASS/1FAIL383.0469ms found the malformed
+non-array reduce TypeError expression differed after naming a local variable.
+The original expression was retained, preserving the original refusal message;
+successor7PASS387.7987ms. No new validation or accepted-input normalization.
+
+Production ffeb0701; final additional controls1557afe5.
+Final focused command:
+node --test tests/variant-hook-owner.test.js tests/variant-worker-cancellation.test.js tests/variant-consequences-work.test.js tests/variant-consequences.test.js tests/variant-pipeline.test.js tests/compact-vcf-consequences.test.js tests/transcript-consequences-work.test.js tests/automatic-analysis-work.test.js tests/automatic-analysis-worker-protocol.test.js tests/automatic-analysis-hook-worker-mounted.test.js
+Actual 50 passed / 0 failed, 570.9655 ms, exit0; no skip/cancel/retry.
+This result precedes the final additional serialized-output equality assertion;
+no full suite, browser, provider/scientific job or performance run occurred.
+
+Exact full-result and serialized-output oracle cases cover explicit phase sets,
+sample/slot grouping, separate unphased alternatives, repeated/multiallelic
+slots, unresolved blocked members, source mismatch, overlap and no-interpretation
+cases. Source inputs are unchanged. Existing request normalization stays exactly
+the same function; it is not reimplemented or silently truncated.
+
+Boundary evidence:100/101 records;50/51 transcripts;400 total/200 admitted whole
+interpretations;131072 request bytes and +1;30000/30001 predicted coding bases;
+2000000/2100000 reference bases;524288 encoded combined result bytes and +1,
+plus incremental result overflow. UTF8 é fixtures ensure byte rather than UTF16
+accounting. All-or-none refusals retain zero interpretations and original
+reason/workload/capped metadata. Sparse arrays, fractional source segments and
+original malformed errors retain original behavior. Nested arithmetic grouping
+matches the old reduces, not an algebraically rearranged floating-point sum.
+
+Return/current retirement in grouping/workload/edit/transcript/byte/internal CDS
+phases cannot publish partial results or mutate committed cache/history. Exact
+cache hits do not rescan; newer generation retires held work. Staged reuseWork
+keeps original cache keys/order/12-entry policy. Actual worker receipt observer
+holds inside variant-edit at DEFAULT quantum, then one cancel ACK releases the
+slot, no obsolete result publishes, and newest complete science is exact.
+Actual exported-hook absent-Worker/control proves explicit failure, no implicit
+fallback/retry, current explicit retry, old-owner delivery/unmount rejection.
+
+Scope limitations: request preparation, bounded native strings/reviseSequence,
+sort and exact JSON.stringify/TextEncoder checks remain atomic. Work receipts
+bound declared visits, not milliseconds/heap; no speedup or biological claim.
+No estimated byte counts, additional caps, early partial haplotypes, inferred
+phase, reference rewriting, protocol authority, deadlines or retries introduced.
+All original V5 native/device, human, performance, resource activation, provider,
+rights/cohort/calibration and biological gates remain independently open.
