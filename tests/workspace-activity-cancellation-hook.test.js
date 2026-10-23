@@ -103,3 +103,10 @@ test('rendered consumer receives committed model capability on initial open/reop
  await f.render({readOnly:true});assert.equal(f.renderedAllowed,false);
  await f.render({readOnly:false});assert.equal(f.renderedAllowed,true);assert.deepEqual(f.requests,[]);
 }));
+
+test('AF3 metadata read availability is pure current-owner relevance, never another GET or mutation',()=>mounted(async f=>{
+ assert.equal(typeof f.value.canReadCapabilities,'function');assert.equal(f.value.canReadCapabilities(),false);assert.equal(f.requests.length,0);
+ await f.revealAF3();assert.equal(f.value.canReadCapabilities(),true);assert.equal(f.requests.length,0);const old=f.value.canReadCapabilities;
+ await f.render({readOnly:true});assert.equal(f.value.canReadCapabilities(),false);assert.equal(old(),false);await f.render({readOnly:false});assert.equal(f.value.canReadCapabilities(),true);assert.equal(f.requests.length,0);
+ f.setCurrent(false);assert.equal(f.value.canReadCapabilities(),false);assert.equal(f.requests.length,0);
+}));
