@@ -6,7 +6,7 @@ import {useActivityActor,activityActorCurrent} from './use-activity-actor.js';
 // Invitation metadata only. The existing guide owns goals, progress and setup.
 export function useTutorialInvitation({actorId,sessionOwner,firstVisit=false,isCurrent,dialogOpen=false,inputActive=false,gestureActive=false,composing=false,onStart,storage}){
  const actor=useActivityActor(actorId),owner=useMemo(()=>({}),[actorId,actor.epoch,sessionOwner,storage]);
- const committed=useRef(null),inFlight=useRef(null),[state,setState]=useState(null);
+ const committed=useRef(null),inFlight=useRef(null),acknowledged=useRef(null),[state,setState]=useState(null);
  useLayoutEffect(()=>{
   const profile=readTutorialProfile(storage,actorId),invitation=readTutorialInvitation(storage,actorId);
   setState({owner,profile:profile.profile,profileError:profile.error,response:invitation.response,notice:invitation.error,pending:false});
@@ -19,7 +19,7 @@ export function useTutorialInvitation({actorId,sessionOwner,firstVisit=false,isC
   try{return committed.current?.owner===owner&&sessionOwner!=null&&activityActorCurrent(actorId,actor.epoch)&&committed.current.isCurrent?.()===true;}catch{return false;}
  };
  function eligible(){
-  if(!owns()||state?.owner!==owner||state.profileError||state.response)return false;
+  if(!owns()||acknowledged.current===owner||state?.owner!==owner||state.profileError||state.response)return false;
   const current=committed.current;
   return mayOfferTutorial({existingUser:current.firstVisit!==true,profile:state.profile,...current});
  }
@@ -30,7 +30,10 @@ export function useTutorialInvitation({actorId,sessionOwner,firstVisit=false,isC
   return !profile.error&&!profile.profile&&!invitation.response;
  }
  function acknowledge(response){
-  if(!owns())return;
+  if(!owns()||acknowledged.current===owner)return;
+  // Session-only dismissal is still a real acknowledgement even when writes
+  // fail. Retained callbacks must not depend on a successful storage roundtrip.
+  acknowledged.current=owner;
   const saved=saveTutorialInvitation(storage,actorId,response);
   setState(value=>value?.owner===owner?{...value,response,notice:saved.error,pending:false}:value);
  }
