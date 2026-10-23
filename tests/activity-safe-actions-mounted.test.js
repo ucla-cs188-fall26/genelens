@@ -20,7 +20,7 @@ test('real original inspector remains available while one cancellation request i
  return activityFocusComposed(async f=>{
   const cancel=f.find('button','Request cancellation of SIMULATED model one');assert.ok(cancel?.isConnected);
   await f.act(async()=>{pending=cancel.props.onClick();});assert.equal(calls,1);
-  const open=f.find('button','Open original SIMULATED model one');assert.equal(open.props.disabled,false);
+  const open=f.find('button','Open original SIMULATED model one');assert.equal(open.disabled,false);
   await f.click(open);assert.ok(f.section('Original Activity record')?.isConnected);assert.ok(f.nodes.some(n=>n.tagName==='PRE'&&String(n.props.children).includes('SIMULATED-one')));assert.ok(f.document.activeElement===f.find('h2','Live workspace original job observation'));
   assert.equal(f.find('button','Request cancellation of SIMULATED model one').props.disabled,true);assert.equal(calls,1);assert.deepEqual(f.reads,[]);
   await f.click(f.find('button','Close original record'));assert.ok(f.document.activeElement===open);await f.act(async()=>{release();await pending;});assert.equal(calls,1);
