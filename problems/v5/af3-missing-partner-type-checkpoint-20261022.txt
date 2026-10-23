@@ -1,0 +1,26 @@
+AF3 missing partner type: isolated builder correction, 2026-10-22
+Original S17 explicit-chain input contract. No form implementation in this chain.
+Base82ad413d; TESTONLY97a285ba, source76fb64fa.
+
+Baseline: node --test tests/alphafold-input.test.js
+4 PASS/1 FAIL109.0915ms, skip/cancel0. Partner lacking type but containing valid
+DNA returned native object instead of throwing. Later explicit-undefined and
+immutability assertions in that same case were not reached. Positive legal
+DNA/RNA/protein, omitted/falsy automatic IDs, omitted MAIN type defaultdna and
+25partner/26reject boundary passed. Existing3tests preserved.
+
+Fix is ONE condition: index>0 && chain.type===undefined rejects with explicit
+partner-type error before computed native entity key. It does not change main
+type default, explicit partner types, IDs/order/falsy fallback, alphabets, FASTA
+normalization, size/seed/chain limits, provider contract, consent/export dialect
+or submission policy. Legal outputs unchanged. No scientific default inferred.
+
+Successor command:
+node --test tests/alphafold-input.test.js
+ tests/alphafold-submission-preparation.test.js
+ tests/alphafold-provider-capabilities.test.js tests/alphafold-provider-portability.test.js
+4files23 PASS/0 FAIL199.5199ms, skip/cancel0, bounded tail output.
+No provider/server/browser/network launched. No App/AlphaFoldPanel/source pins.
+Root full review/integration/native checks remain separate. Structured partner
+form and replay-scoped local preparation policy remain next approved work, not
+acceptance established by this pure builder correction.
