@@ -30,6 +30,12 @@ test('retained immutable payload transfers quota once across alias/cache referen
  try{assert.deepEqual(ledger.diagnostics().used,vector(1,10,10,10,10));ticket.finish();assert.deepEqual(ledger.diagnostics().used,cost);ticket.release();assert.deepEqual(ledger.diagnostics().used,cost);active.release();assert.deepEqual(ledger.diagnostics().used,cost);cache.release();assert.deepEqual(ledger.diagnostics().used,vector());
  }finally{active.release();cache.release();ticket.release();ledger.dispose();}
 });
+test('live foreground alias promotes one waiting canonical resource and demotion never aborts a remaining evidence consumer or fabricates reserve refund',async()=>{
+ const ledger=setup(),aborts=[],a=claim(ledger,'A'),b=claim(ledger,'B'),evidence=claim(ledger,'C',{onLastRelease:()=>aborts.push('C')});await a.ready;await b.ready;assert.equal(evidence.snapshot().status,'waiting');
+ const foreground=claim(ledger,'C',{priority:'foreground'});await foreground.ready;await evidence.ready;const next=claim(ledger,'D');
+ try{assert.equal(evidence.snapshot().priority,'foreground');assert.deepEqual(ledger.diagnostics().used,vector(3,30,30,30,30));foreground.release();assert.equal(evidence.snapshot().priority,'evidence');assert.deepEqual(aborts,[]);assert.equal(next.snapshot().status,'waiting');assert.deepEqual(ledger.diagnostics().used,vector(3,30,30,30,30));a.release();assert.equal(next.snapshot().status,'waiting');b.release();await next.ready;assert.deepEqual(ledger.diagnostics().used,vector(2,20,20,20,20));
+ }finally{a.release();b.release();foreground.release();evidence.release();next.release();ledger.dispose();}
+});
 test('retention overdraw/mismatched aliases or payload costs refuse without debit, partial reserve or lost original intent',async()=>{
  const ledger=setup(),ticket=claim(ledger,'A');await ticket.ready;const prior=ledger.diagnostics().used,token={};
  try{assert.throws(()=>claim(ledger,'A',{reservation:vector(1,1,1,1,1)}),/reservation|conflict/i);assert.throws(()=>ticket.retain({token,cost:vector(0,0,11,1,0)}),/reserve|quota/i);assert.deepEqual(ledger.diagnostics().used,prior);

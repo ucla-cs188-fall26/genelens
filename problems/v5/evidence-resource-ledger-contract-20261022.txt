@@ -64,14 +64,20 @@ ready resolves only when whole canonical resource reservation is admitted; befor
 then snapshot.status='waiting' with explicit reason. Unadmittable request rejects
 ResourceLimitError and status='refused'; callers MUST retain original enabled
 intent and expose refusal, never drop/slice source arrays or call it empty.
-Same key+EXACT vector/priority shares one reservation, independently releasable
-alias tickets; mismatched reservation cannot launder a smaller quota. Atomic
+Same key+EXACT vector shares one reservation, independently releasable alias
+tickets; live priority is foreground if any current subscriber needs foreground,
+otherwise evidence. Mismatched reservation cannot launder a smaller quota. Atomic
 multi-vector admission, no partial debit that deadlocks later reservations.
 Foreground is an INTERNAL trusted client callsite designation, NOT a new query/
 account/priority parameter; reference loader bridge policy remains separate.
 Evidence fits capacity-reserve, foreground fits full capacity. Visible FIFO first,
 evidence FIFO next. This is local allocation admission, not a replacement for
-server provider RR/aging/pacing. Root must review starvation/oversized-head policy
+server provider RR/aging/pacing. A foreground alias can admit an already-waiting
+evidence resource using reserved capacity. Releasing that alias demotes demand,
+but does not cancel an admitted resource still needed by evidence subscribers:
+hold its actual debit and block further evidence admissions until reserve debt
+has drained. No pretend immediate capacity refund or silent subscriber abort.
+Root must review starvation/oversized-head policy
 and actual cross-consumer fairness before broad scheduler claims.
 
 Retention transfer is essential, not optional accounting cosmetics
