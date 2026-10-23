@@ -1,5 +1,6 @@
 import React, { useState,useRef,useEffect,useMemo,useLayoutEffect } from "react";
 import ToolResultDisclosure from './ToolResultDisclosure.jsx';
+import PrimerPreparationFields from './PrimerPreparationFields.jsx';
 import {collectImportedVariants} from '../shared/variant-consequences.js';
 import {validateAncestryPanel,prepareAncestryInput} from '../shared/ancestry-input.js';
 import {prepareClassifierInput,packClassifierInput,classifierGenotypeQC,classifierQualityReview} from '../shared/ancestry-classifier-input.js';
@@ -133,6 +134,7 @@ export default function OptimizationPanel({
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
   useEffect(()=>{activeTool.current.mount();return()=>activeTool.current.unmount();},[]);
   const binding = useAnalysisBinding({workspaceId, kind, state, selection, input, setInput, transcript, scope:panelScope,enabled: !readOnly && !inspecting});
+  const primerFieldOwner=useMemo(()=>({}),[workspaceId,panelScope,kind,annotationUserId,readOnly,mutationsAllowed,inspecting]);
   const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>binding.edit(text,true),onError});
   const importAncestryPanel=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind,'ancestry-panel']),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),maxBytes:2_000_000,maxBytesError:'Reference panel exceeds 2 MB.',parse:text=>validateAncestryPanel(JSON.parse(text)),onImport:(_text,panel)=>setAncestryPanel(panel),onError});
   const [authorization, setAuthorization] = useState({trigger:'user'});
@@ -313,6 +315,9 @@ export default function OptimizationPanel({
               />
             </label>
           </div>
+          {['primer','multiplex-pcr'].includes(kind)&&<PrimerPreparationFields kind={kind} input={input} owner={primerFieldOwner} readOnly={readOnly}
+            sourceContext={{genome:state.genome,chrom:state.chrom,start:state.start,source:state.source,sourceVersion:declaredSourceVersion(state),sequenceRevision:state.sequenceRevision?.id??null,workingSequence:state.sequence,selection,strand:state.view?.strand??'+',ownership:binding.ownership}}
+            onChange={text=>{onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(text);}}/>}
           <label className="field-label" htmlFor="solver-input">
             Input model · editable JSON
           </label>

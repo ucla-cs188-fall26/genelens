@@ -13,6 +13,8 @@ export default function PrimerPreparationFields({input,kind,owner,sourceContext,
  useInsertionEffect(()=>{const entry={owner:lifetime,onChange};delegate.current=entry;return()=>{if(delegate.current===entry)delegate.current=null;};},[lifetime,onChange]);
  const current=()=>committed.current===lifetime&&!readOnly&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===epoch&&JSON.stringify(sourceContext??null)===sourceKey;
  const model=readPrimerInputFields(input,kind),local=drafts?.owner===lifetime?drafts.values:{};
+ const target=sourceContext?.selection;
+ const validTarget=Number.isSafeInteger(target?.start)&&Number.isSafeInteger(target?.end)&&target.start>=0&&target.end>target.start&&typeof sourceContext?.workingSequence==='string'&&target.end<=sourceContext.workingSequence.length;
  function change(field,raw){
   if(!current())return;
   const result=patchPrimerInputField(input,kind,field.key,field.key==='requireAll'?(raw==='true'?true:raw==='false'?false:raw):raw);
@@ -22,6 +24,7 @@ export default function PrimerPreparationFields({input,kind,owner,sourceContext,
  return <fieldset className="primer-preparation-fields" disabled={readOnly||!workspaceFieldStore.actorAvailable()}>
   <legend>Structured primer preparation</legend>
   <p>Explicit fields edit the Advanced JSON input. Omitted values stay omitted; defaults below are hints, not applied settings. Search template, target scope, and supplied candidates remain controlled by the existing input binding.</p>
+  {sourceContext&&<p>Current workspace context (not certification of supplied inputs): {sourceContext.genome??'unspecified assembly'} / {sourceContext.chrom??'unspecified contig'} · working revision {sourceContext.sequenceRevision??'unspecified'} · display strand {sourceContext.strand??'unspecified'}. {typeof sourceContext.workingSequence==='string'?`Full working search template: ${sourceContext.workingSequence.length} bp. `:''}{validTarget?`Current local working target [${target.start}, ${target.end}); binding status above determines applicability.`:'No exact current target declared; supplied/manual fields are not replaced by this form.'}</p>}
   {!model.ok?<p role="alert">{model.error} Repair Advanced JSON to use structured fields; the original draft is unchanged.</p>:<>
    <p>Candidate preparation parameters and solver constraints are distinct. No field runs optimization or applies DNA.</p>
    {model.fields.map(field=>{

@@ -1,0 +1,39 @@
+Structured primer Stage C: actual binding and narrow panel wiring
+2026-10-22
+
+Regression eed3c6de: 0 passed / 2 failed, 491.3725 ms. Actual existing
+mergeLinkedDraft reserialization lost unknown advanced raw tokens.
+Successor 3b1ed87a preserves only primer/multiplex derived context spans
+(sequence/targets/candidates), retaining the same mergeLinkedFields ownership
+eligibility. Other tools keep their existing serializer. The new parser does
+not reinterpret unknown advanced fields, normalize their text, or add defaults.
+Duplicate derived context keys refuse ambiguous rewriting rather than guessing.
+
+Real composed form + useAnalysisBinding tests exercise linked generation,
+the full search template, exact selected target, imported omissions, and
+individually pinned sequence/targets/candidates. Controlled /api/primers is
+the only accepted network route; no optimization Run/Apply/provider calls.
+
+Callback-refresh regression a63807d4: 3 passed / 1 failed, 276.7753 ms,
+unfinished '-' incorrectly became '5'. 8cbd790a installs a latest committed
+delegate separately from actor/source/input authority; actual form/binding
+successor 6 passed, 330.9253 ms. No render-written authority reference.
+
+Panel wiring regression 8cd3f681: 0 passed / 1 failed, 136.2222 ms, missing
+leaf. Narrow product delta imports the leaf, creates its local owner, and
+renders it only for primer/multiplex-pcr. Valid field changes use exactly the
+existing input-intent/classifier/import invalidation and binding.edit path.
+The Advanced JSON editor, solver controls, authorization, Run, output/export,
+and DNA proposal handlers are unchanged. Existing historical readOnly applies;
+local draft editing follows the same policy as the existing JSON editor.
+
+Latest seven-file command (before final target-label bounds tightening):
+node --test tests/primer-panel-wiring.test.js tests/primer-input-fields.test.js tests/primer-linked-raw.test.js tests/primer-preparation-fields-mounted.test.js tests/primer-form-binding-mounted.test.js tests/primer-tolerance-binding-mounted.test.js tests/analysis-binding.test.js
+22 passed / 0 failed, 496.358 ms, exit 0.
+
+Evidence boundary: AST panel wiring plus real mounted leaf/hook composition,
+not a full OptimizationPanel browser/device acceptance claim. No root App,
+server, schema, permission policy, candidate/scientific thresholds or default
+values changed. Native numeric/keyboard/layout acceptance and original full
+V5 scientific/provider/performance/human gates remain open. The source context
+is labeled current workspace context, never certification of supplied data.
