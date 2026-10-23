@@ -1,0 +1,45 @@
+App-lifetime Activity cancellation hook checkpoint — 2026-10-22
+
+Proposal9c43de76 approved; first testsf30d35fc missing-module capability baseline
+0 PASS/1 failed module67.3151ms, not an old production bug. Fixture option was
+corrected7902ea75 before product: AF3 argument belongs to mounted fixture, not
+node:test. Additional coverage45e9e561; producte87b1941; final tests120b25a3.
+No App/WorkspaceActivityDialog/ActivityPanel/server changes.
+
+Exact final command:
+node --test tests/workspace-activity-cancellation-hook.test.js tests/activity-cancellation-controller.test.js tests/activity-cancellation-capability.test.js tests/model-routes-boundary.test.js tests/structure-routes-boundary.test.js tests/job-cancellation.test.js tests/workspace-job-lifecycle-hook.test.js
+45 PASS/0 FAIL/0 skipped/cancelled235.1163ms, exit zero.
+
+Actual React hook, strict actor store and existing workspace job service used.
+One controller created by hook/App layout lifetime; modal close/reopen rotates
+adoption owner but not pending original-job slot. Held original POST remains one
+request across reopening, old ACK cannot update new status/refresh, deliberate
+later valid request can proceed after settlement. Literal callback closes over
+its own opening token; not a fresh authority lookup into another user's action.
+
+Mandatory readCurrent supplies real committed work/session/actor/authPhase/
+history. Strict store availability+epoch checked each invocation, alongside root
+isCurrent. Canonical current members must include actor AND owner/role permits;
+nonmember arbitrary owner props cannot authorize. Session/history/auth unknown,
+readonly/current viewer, synchronous canonical role changes and null actor deny.
+Root still must wire real readCurrent closures; fixture models that interface,
+not actual App authentication or source-lifetime acceptance.
+
+Existing AF3 config metadata GET only on explicit editable relevant opening;
+model-only/readonly opening and permission-only change do not fetch. Metadata
+read is aborted on owner retirement; late result cannot cross actor ABA. Model
+cancellation does not require/await config and survives metadata failure. No new
+provider polling, model/job POST, ensure/monitor lifecycle or automatic retry.
+
+IMPORTANT host prerequisite: wrapped probe used actual React.StrictMode but
+actual R3F host setup1/cleanup0 did NOT replay effects. Test explicitly reports
+NO StrictMode rehearsal claim. Explicit unmount retires literal callbacks and
+fresh hook mount works. Do not call this a StrictMode effect-replay proof.
+Actual App mount teardown/reload is distinct from modal close/reopen and still
+relies on server original cancellation state, not client process-global guards.
+
+Full-scope handoff: root owns unconditional App hook placement before render
+returns, real auth/work/history readers, wrapper props/status, and native proof.
+Original tutorial invitation/structured scientific preparation/LOAD runtime
+activation and all provider/science/device/human/strict-performance gates remain.
+No latest full/native result is inferred from this focused unintegrated branch.
