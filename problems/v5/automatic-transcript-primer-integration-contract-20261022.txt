@@ -6,7 +6,7 @@ reuse; new tests must expose missing helper-phase yields, not just API absence.
 Hold map/pair/amplicon work, .return/current-source cancellation no cache/history
 mutation; literal old orchestration/output/order/cap/refusal and 12-entry keys;
 completed cache hit no forced helper work; explicit refresh still recomputes.
-Actual production worker test steps the initial summary receipt then requires
+Actual production worker test steps BOTH initial sequence/selection summaries then requires
 held primer continuation, matching cancel ACK and exact newest original science.
 Other transcript layer paused explicitly so unrelated consequence loops cannot
 masquerade as primer work. Actual original worker entry/controller/science used;
