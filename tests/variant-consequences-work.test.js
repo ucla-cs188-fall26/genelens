@@ -37,9 +37,9 @@ test('grouping/workload/edit/transcript/byte phases yield and cancellation retai
 });
 test('actual automatic variant phase retirement cannot mutate committed cache/history and next result is exact',()=>{
  const base=input([variant('a',103,'G')]),changed=input([variant('a',103,'G'),variant('b',104,'C')]);
- for(const phase of ['variant-allele','variant-workload-group','variant-edit','variant-transcript']){
+ for(const phase of ['variant-allele','variant-workload-group','variant-edit','variant-transcript'])for(const mode of ['return','retire']){
   const cache=new Map(),oracle=new Map();runAutomaticAnalysis(base,cache);originalAnalysis(base,oracle);const committed=[...cache];let current=true;
-  const work=runAutomaticAnalysisWork(changed,cache,{workQuantum:1,isCurrent:()=>current});hold(work,phase);current=false;assert.throws(()=>work.next(),{name:'AbortError'});assert.deepEqual([...cache],committed);
+  const work=runAutomaticAnalysisWork(changed,cache,{workQuantum:1,isCurrent:()=>current});hold(work,phase);if(mode==='return')work.return();else{current=false;assert.throws(()=>work.next(),{name:'AbortError'});}assert.deepEqual([...cache],committed);
   assert.deepEqual(drain(runAutomaticAnalysisWork(changed,cache,{workQuantum:2})).result,originalAnalysis(changed,oracle));assert.deepEqual([...cache.keys()],[...oracle.keys()]);
  }
 });
@@ -78,4 +78,6 @@ test('finite malformed/sparse inputs and exact cache hits preserve original beha
  const capture=fn=>{try{return {result:fn()};}catch(error){return {name:error.name,message:error.message};}};
  for(const transcripts of [[{...tx('+'),exons:'invalid'}],[{...tx('+'),cdsSegments:[{start:100,end:111.5}]}],Array(1)])assert.deepEqual(capture(()=>drain(actual.importedVariantConsequencesWork(state,transcripts,[variant('a',103,'G')],{}, {workQuantum:7})).result),capture(()=>original.importedVariantConsequences(state,transcripts,[variant('a',103,'G')])));
  const base=input([variant('a',103,'G')]),cache=new Map();runAutomaticAnalysis(base,cache);assert.equal(drain(runAutomaticAnalysisWork(base,cache,{workQuantum:1})).receipts.some(row=>row.phase.startsWith('variant-')),false);
+ const held=runAutomaticAnalysisWork(input([variant('a',103,'C')]),cache,{workQuantum:1});hold(held,'variant-edit');drain(runAutomaticAnalysisWork(base,cache,{workQuantum:1}));const committed=[...cache];assert.throws(()=>held.next(),{name:'AbortError'});assert.deepEqual([...cache],committed);
+ for(const [reference,transcripts,records,options]of [[{...state,reference:undefined},[tx('+')],[],{}],[state,[tx('+')],Array(101).fill(null),{}],[state,Array(51).fill(tx('+')),[],{}],[state,[],[],{maxInterpretations:201}]])assert.deepEqual(capture(()=>actual.importedVariantConsequences(reference,transcripts,records,options)),capture(()=>original.importedVariantConsequences(reference,transcripts,records,options)));
 });
