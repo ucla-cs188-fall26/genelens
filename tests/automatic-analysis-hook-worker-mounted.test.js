@@ -43,13 +43,23 @@ async function fixture(run){
   globalThis.Worker=ControlledWorker;globalThis.window={};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});
   const render=async props=>{await act(async()=>root.render(React.createElement(Harness,props)));};
-  await run({workers,render,get value(){return latest;},async deliver(worker,message){await act(async()=>worker.deliver(message));},async close(){await act(async()=>root.unmount());closed=true;}});
+  await run({workers,render,setWorker:value=>{globalThis.Worker=value;},restoreWorker:()=>{globalThis.Worker=ControlledWorker;},get value(){return latest;},async deliver(worker,message){await act(async()=>worker.deliver(message));},async close(){await act(async()=>root.unmount());closed=true;}});
  }finally{
   try{if(!closed)await act(async()=>root.unmount());for(const worker of workers)assert.equal(worker.terminated,true,'all owned worker incarnations terminate');}
   finally{for(const [key,value]of Object.entries({Worker:prior.Worker,window:prior.window,IS_REACT_ACT_ENVIRONMENT:prior.act})){if(value===undefined)delete globalThis[key];else globalThis[key]=value;}}
  }
 }
 const requests=worker=>worker.posts.filter(message=>message.type!=='cancel');
+
+test('actual ORF hook without Worker reports failure and only explicit current-owner retry can publish',()=>fixture(async f=>{
+ const props={...initial(),settings:{...settings,motifs:false,orfs:true,orfMinLength:3}};f.setWorker(undefined);
+ await f.render(props);assert.equal(f.workers.length,0);assert.equal(f.value.status,'failed');assert.equal(f.value.result,null);
+ f.restoreWorker();await f.render({...props,layout:'immersive'});assert.equal(f.workers.length,0,'no invisible fallback or automatic retry');
+ await act(async()=>f.value.runNow());assert.equal(f.workers.length,1);const old=f.workers[0],task=requests(old)[0],captured=old.onmessage;
+ await f.render({...props,taskOwner:{}});assert.equal(old.terminated,true);
+ await act(async()=>captured({data:{id:task.id,key:task.key,result:runAutomaticAnalysis(task.input)}}));assert.equal(f.value.result,null);
+ const current=f.workers[1],latest=requests(current)[0];await f.deliver(current,{id:latest.id,key:latest.key,result:runAutomaticAnalysis(latest.input)});assert.equal(f.value.status,'ready');
+}));
 test('actual hook requests one matching cancellation, ignores unknown/stale ACK, and publishes newest real science only',()=>fixture(async f=>{
  const props=initial();await f.render(props);const worker=f.workers[0],old=requests(worker)[0];assert.ok(old);
  const next={...props,state:{...props.state,sequence:'GAATTCACGA'}};await f.render(next);

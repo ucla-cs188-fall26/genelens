@@ -33,3 +33,14 @@ test('actual automatic ORF phase cancellation leaves committed cache intact and 
   assert.deepEqual([...cache],before);assert.deepEqual(drain(runAutomaticAnalysisWork(changed,cache,{workQuantum:7})).result,originalAnalysis(changed,oracle));assert.deepEqual([...cache.keys()],[...oracle.keys()]);
  }
 });
+
+test('sync refusals retain original errors and exact cached ORF hits do not rescan; newer generation retires held work',()=>{
+ for(const [sequence,options]of [['INVALID',{}],['A'.repeat(100001),{}],['ATG',{minLength:2}],['ATG',{cap:1001}],['ATG',{strands:[]}],['ATG',{frames:[0]}],['ATG',{circular:'yes'}],['ATG',{startPolicy:'invented'}]]){
+  let expected;try{original(sequence,options);}catch(error){expected=error.message;}
+  assert.ok(expected);assert.throws(()=>orfs.enumerateOrfs(sequence,options),{message:expected});assert.throws(()=>drain(orfs.enumerateOrfsWork(sequence,options)),{message:expected});
+ }
+ const base=input('ATG'.repeat(30)+'TAA'),cache=new Map();runAutomaticAnalysis(base,cache);
+ assert.equal(drain(runAutomaticAnalysisWork(base,cache,{workQuantum:7})).receipts.some(row=>row.phase.startsWith('orf-')),false);
+ const changed=input('ATG'.repeat(40)+'TAA'),old=runAutomaticAnalysisWork(changed,cache,{workQuantum:7});hold(old,'orf-translate');
+ drain(runAutomaticAnalysisWork(base,cache,{workQuantum:7}));const committed=[...cache];assert.throws(()=>old.next(),{name:'AbortError'});assert.deepEqual([...cache],committed);
+});

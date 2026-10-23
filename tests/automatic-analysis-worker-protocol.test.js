@@ -6,15 +6,29 @@ import {runAutomaticAnalysis} from './helpers/automatic-analysis-original.js';
 const originalWorker=await readFile(new URL('../src/automatic-analysis.worker.js',import.meta.url),'utf8');
 const workerSource=originalWorker.replace(/from\s+(['"])(\.\.?\/[^'"]+)\1/g,(_match,quote,path)=>'from '+quote+new URL(path,new URL('../src/automatic-analysis.worker.js',import.meta.url)).href+quote);
 const input=sequence=>({owner:'actor:workspace',domain:'project',state:{genome:'custom',chrom:'construct',start:0,sequence,reference:sequence,sourceVersion:'fixture-v1'},settings:{motifs:true,collection:'restriction-v1',orfs:false,guides:false,primers:false,suppressTranscriptLayer:true}});
-async function fixture(run){
+
+test('actual worker cancels inside ORF protein translation and only publishes exact newest result',()=>fixture(async f=>{
+ const make=cap=>({...input('ATG'.repeat(1000)+'TAA'),settings:{motifs:false,orfs:true,orfMinLength:3,orfConfig:{cap},guides:false,primers:false,suppressTranscriptLayer:true}});
+ const shown=[],queue=createLatestOnlyController({send:task=>f.receive(task),cancel:task=>f.receive({type:'cancel',id:task.id}),publish:value=>shown.push(value)});f.setQueue(queue);
+ queue.submit({key:'old-orf',input:make(2)});
+ for(let i=0;i<30&&!f.receipts.some(row=>row.phase==='orf-translate');i++)await f.step();
+ assert.ok(f.receipts.some(row=>row.phase==='orf-translate'),'actual internal translation suspended, not merely initial summary');assert.equal(f.messages.length,0);
+ queue.submit({key:'new-orf',input:make(1)});await f.drain();
+ assert.equal(f.messages.filter(row=>row.id===1&&row.cancelled===true).length,1);assert.equal(f.messages.some(row=>row.id===1&&row.result),false);assert.equal(shown.length,1);assert.deepEqual(shown[0].result,runAutomaticAnalysis(make(1)));queue.dispose();
+},{trace:true}));
+async function fixture(run,{trace=false}={}){
  const prior={self:globalThis.self,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout},timers=new Map(),messages=[],jobs=[];let serial=0,queue;
  const flush=async()=>{for(let i=0;i<40;i++)await Promise.resolve();};
  const receive=data=>{const job=globalThis.self.onmessage({data});if(job?.then){job.catch(()=>{});jobs.push(job);}return job;};
  try{
   globalThis.setTimeout=(callback,delay,...args)=>{if(delay!==0)return prior.setTimeout(callback,delay,...args);const id=++serial;timers.set(id,()=>callback(...args));return id;};globalThis.clearTimeout=id=>timers.delete(id)||prior.clearTimeout(id);
-  globalThis.self={postMessage:value=>{messages.push(value);queue?.complete(value);}};
-  await import('data:text/javascript;base64,'+Buffer.from(workerSource+'\n// instance '+Math.random()).toString('base64'));
-  await run({messages,timers,receive,flush,setQueue:value=>queue=value,async step(){const entry=timers.entries().next().value;assert.ok(entry,'real worker scheduled an owned macrotask');timers.delete(entry[0]);entry[1]();await flush();},async drain(){for(let i=0;i<1000;i++){await flush();if(!timers.size)return;const [id,callback]=timers.entries().next().value;timers.delete(id);callback();}assert.fail('Worker fixture macrotask bound exceeded');}});
+  const receipts=[];
+  globalThis.self={receipts,postMessage:value=>{messages.push(value);queue?.complete(value);}};
+  // Observe real yielded receipts without substituting science or the entry's
+  // scheduling/cancellation behavior. All original fixtures remain unwrapped.
+  const observed=trace?workerSource.replace('import { runAutomaticAnalysisWork }','import { runAutomaticAnalysisWork as actualWork }')+'\nfunction* runAutomaticAnalysisWork(...args){const work=actualWork(...args);try{while(true){const step=work.next();if(step.done)return step.value;self.receipts.push(step.value);yield step.value;}}finally{work.return();}}':workerSource;
+  await import('data:text/javascript;base64,'+Buffer.from(observed+'\n// instance '+Math.random()).toString('base64'));
+  await run({messages,timers,receipts,receive,flush,setQueue:value=>queue=value,async step(){const entry=timers.entries().next().value;assert.ok(entry,'real worker scheduled an owned macrotask');timers.delete(entry[0]);entry[1]();await flush();},async drain(){for(let i=0;i<1000;i++){await flush();if(!timers.size)return;const [id,callback]=timers.entries().next().value;timers.delete(id);callback();}assert.fail('Worker fixture macrotask bound exceeded');}});
  }finally{
   try{receive({type:'cancel',id:1});receive({type:'cancel',id:2});for(let i=0;i<1000&&timers.size;i++){const [id,callback]=timers.entries().next().value;timers.delete(id);callback();await flush();}await Promise.allSettled(jobs);assert.equal(timers.size,0,'all owned scheduled continuations retired');}
   finally{if(prior.self===undefined)delete globalThis.self;else globalThis.self=prior.self;globalThis.setTimeout=prior.setTimeout;globalThis.clearTimeout=prior.clearTimeout;}
