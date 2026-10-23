@@ -15,3 +15,15 @@ test("database download links disallow script and foreign URLs", () => {
   assert.equal(safeStructureUrl("https://example.com/test.cif"), null);
   assert.equal(safeStructureUrl("https://alphafold.ebi.ac.uk/files/test.cif"), "https://alphafold.ebi.ac.uk/files/test.cif");
 });
+
+test('partner type must be explicit even when its sequence happens to be valid DNA',()=>{
+ const input={sequence:'ACGT',partners:[{sequence:'ACGT',id:'B'}]},before=structuredClone(input);
+ assert.throws(()=>buildAlphaFold3(input),/partner.*type/i);assert.deepEqual(input,before);
+ assert.throws(()=>buildAlphaFold3({sequence:'ACGT',partners:[{type:undefined,sequence:'ACGT'}]}),/partner.*type/i);
+});
+
+test('omitted main type, all legal partner types/falsy automatic IDs and25partner boundary remain unchanged',()=>{
+ const partners=[{type:'dna',sequence:'ac gt'},{type:'rna',id:null,sequence:'ac gu'},{type:'protein',id:false,sequence:'ac de'},{type:'dna',id:0,sequence:'ACGT'},{type:'rna',id:'',sequence:'ACGU'},{type:'protein',id:'ZZZZ',sequence:'ACDE'}];
+ const output=buildAlphaFold3({sequence:'ac gt',partners});assert.deepEqual(output.sequences,[{dna:{id:'A',sequence:'ACGT'}},{dna:{id:'B',sequence:'ACGT'}},{rna:{id:'C',sequence:'ACGU'}},{protein:{id:'D',sequence:'ACDE'}},{dna:{id:'E',sequence:'ACGT'}},{rna:{id:'F',sequence:'ACGU'}},{protein:{id:'ZZZZ',sequence:'ACDE'}}]);
+ const full=Array.from({length:25},()=>({type:'dna',sequence:'ACGT'}));assert.equal(buildAlphaFold3({sequence:'ACGT',partners:full}).sequences.at(-1).dna.id,'Z');assert.throws(()=>buildAlphaFold3({sequence:'ACGT',partners:[...full,{type:'dna',sequence:'ACGT'}]}),/at most 25/);
+});
