@@ -79,7 +79,7 @@ test('App passes actual opaque scientificTaskOwner through AutomaticAnalysis int
  const panelNodes=[];function collect(value){if(!value||typeof value!=='object')return;if(value.type)panelNodes.push(value);for(const [key,child]of Object.entries(value))if(key!=='loc'&&key!=='extra'){if(Array.isArray(child))child.forEach(collect);else collect(child);}}
  collect(parse(source,{sourceType:'module',plugins:['jsx']}));const calls=panelNodes.filter(node=>node.type==='CallExpression'&&node.callee?.name==='useAutomaticAnalysis');assert.equal(calls.length,1);
  const forwarded=calls[0].arguments[0].properties.find(prop=>prop.key?.name==='taskOwner');assert.equal(forwarded?.value?.name,'taskOwner','panel must forward exact opaque scope, not workspace string');
-}));
+});
 test('same actor new verified source predicate retires private worker, including equal-key ABA',()=>fixture(async f=>{
  const props=initial();await f.render(props);const old=f.workers[0];
  await f.render({...props,isSourceCurrent:()=>true});assert.equal(old.terminated,true);assert.equal(f.workers.length,2);
