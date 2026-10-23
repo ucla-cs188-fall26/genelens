@@ -7,7 +7,7 @@ test('all four original job lists retain composite identity, recorded source and
  const before=JSON.stringify(snapshot),view=presentWorkspaceActivity(snapshot);
  assert.deepEqual(view.rows.map(row=>[row.kind,row.id]),[['models','same'],['jobs','same'],['similarity','blast'],['computations','run']]);
  assert.equal(new Set(view.rows.map(row=>row.key)).size,4);
- assert.equal(view.rows[0].label,'Model A');assert.equal(view.rows[0].owner,'alice');assert.equal(view.rows[0].inputRevision,4);assert.equal(view.rows[0].startedAt,17);
+ assert.equal(view.rows[0].label,'Model A');assert.equal(view.rows[0].owner,'alice');assert.equal(view.rows[0].inputRevision,4);assert.equal(view.rows[0].startedAt,null);assert.equal(view.rows[0].createdAt,17);
  assert.equal(view.rows[1].cancellation,'unknown');assert.equal(view.rows[2].status,'PENDING');assert.equal(view.rows[3].status,'unconfirmed');
  assert.equal(JSON.stringify(snapshot),before);assert.ok(view.rows.every(row=>!('percent'in row)));
 });
