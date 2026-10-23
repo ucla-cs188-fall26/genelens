@@ -1,0 +1,22 @@
+LOAD17 GUIDE helper TEST-FIRST — 2026-10-22, base28e17e69
+Only local-guides.js/helper tests authorized; no automatic orchestration/App/AA/
+pins/protocol/L/server/browser changes. Literal original whole helper copied with
+only relocated coordinate-model import. Old science positive must pass before new
+work-API absence/cancel controls are accepted as meaningful baseline.
+
+guideCandidatesWork(sequence,scienceOptions,workOptions) shared with sync API;
+workOptions quantum2048 default, safe positive visit bound and isCurrent guard.
+Count reverse-complement bases, EVERY candidate window including target-excluded,
+ambiguous and after cap, and matched reporting. Original windows/evaluated/skipped
+scope, exact total/order/cap/IDs/GC and PAM1..12/length15..35/strand coordinates
+stay. No activity/specificity/efficiency score, extra upstream flanks or new caps.
+Scalar phase/units receipts, no DNA/key telemetry. Sync drains same core and
+ignores work-only options passed as unknown science settings like old API.
+
+Held reverse/window/report .return/current cancellation cannot publish partials
+or mutate inputs. Native bounded validation/string primitives are not a CPU
+deadline. Actual persistent-worker integration later separate source review;
+helper-only generator does not make main-thread sync drain cooperative.
+Root reported full39terminal3755PASS2FAIL, old extracted annotation helper binding
+failure under correction; no fullgreen claimed. Transcript helper/integration
+await root review, Lruntime admission/defaults and other original V5 scope OPEN.
