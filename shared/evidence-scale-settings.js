@@ -2,7 +2,7 @@ import {isSignalTrack} from './shared-signal-scale.js';
 import {sourceSettingsIdentity} from './overlay-settings.js';
 
 export const EVIDENCE_SCALE_SETTINGS_HANDLER='settings.layers.signal-scale';
-const prefix=EVIDENCE_SCALE_SETTINGS_HANDLER+':',bindings=new WeakMap();let serial=0;
+const prefix=EVIDENCE_SCALE_SETTINGS_HANDLER+':',bindings=new WeakMap(),presentationScopes=new WeakMap();let serial=0;
 const controls=Object.freeze(['minimum','maximum','lock','automatic']);
 export function parseEvidenceScaleSettingsId(id){
  const match=typeof id==='string'&&id.length<160&&id.match(/^settings\.layers\.signal-scale:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9]\d*:(?:0|[1-9]\d*):(minimum|maximum|lock|automatic)$/);
@@ -25,12 +25,14 @@ export function evidenceScaleSettingsSnapshot(tracks){
  return {rows,membershipKey:JSON.stringify(rows.map(row=>[row.key,row.unavailableReason]))};
 }
 /** Naming a field is not admission. Public lookups always require isCurrent. */
-export function prepareEvidenceScaleSettings(claim){
+export function prepareEvidenceScaleSettings(claim,presentationOwner=claim){
  if(bindings.has(claim))return bindings.get(claim).rows;
  const snapshot=evidenceScaleSettingsSnapshot(claim.tracks);if(serial===Number.MAX_SAFE_INTEGER)throw Error('Evidence scale scope exhausted.');
  const nonce=globalThis.crypto.randomUUID()+':'+(++serial),rows=[];
  snapshot.rows.forEach((row,index)=>controls.forEach(control=>rows.push(Object.freeze({...row,id:prefix+nonce+':'+index+':'+control,control}))));
- const bound=Object.freeze(rows);bindings.set(claim,{rows:bound,membershipKey:snapshot.membershipKey});return bound;
+ if(!presentationScopes.has(presentationOwner))presentationScopes.set(presentationOwner,nonce);
+ const bound=Object.freeze(rows),byKey=new Map();for(const row of bound){const group=byKey.get(row.key)||[];group.push(row);byKey.set(row.key,group);}for(const [key,group]of byKey)byKey.set(key,Object.freeze(group));
+ bindings.set(claim,{rows:bound,byKey,membershipKey:snapshot.membershipKey,presentationScope:presentationScopes.get(presentationOwner)});return bound;
 }
 function currentRows(claim){
  try{
@@ -41,7 +43,12 @@ function currentRows(claim){
  }catch{return [];}
 }
 export function evidenceScaleRowsForTrack(claim,track){
- try{const key=header(track)?.key;if(!key||!claim)return [];return prepareEvidenceScaleSettings(claim).filter(row=>row.key===key&&!row.unavailableReason);}catch{return [];}
+ try{const key=header(track)?.key;if(!key||!claim)return [];prepareEvidenceScaleSettings(claim);const rows=bindings.get(claim).byKey.get(key)||[];return rows.some(row=>row.unavailableReason)?[]:rows;}catch{return [];}
+}
+/** Presentation lifetime only, never an authority/dispatch identifier. Full
+ * per-source headers keep unrelated drafts stable when catalog handles retire. */
+export function evidenceScaleSourcePresentationKey(claim,track){
+ const rows=evidenceScaleRowsForTrack(claim,track);return rows.length?bindings.get(claim).presentationScope+':'+rows[0].key:null;
 }
 export function currentEvidenceScaleTarget(id,claim){
  if(!parseEvidenceScaleSettingsId(id)||claim?.readOnly===true)return null;
