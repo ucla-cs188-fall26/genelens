@@ -35,3 +35,22 @@ test('actor retirement refuses ACK and future permits while native decoder charg
  assert.equal(f.ledger.diagnostics().used.readers,1);assert.throws(()=>store.acquirePublication(),{name:'AbortError'});
  ticket.finish();ticket.release();assert.deepEqual(f.ledger.diagnostics().used,zeroResource);
 });
+
+test('one publication visits a self-readded observer once, not again through the live Set',async()=>{
+ const {createEvidencePublicationStore}=await library(),f=ownedFixture(),store=createEvidencePublicationStore({...f,initialSnapshot:initialSnapshot()});let calls=0,remove;
+ const listener=()=>{calls++;if(calls<=2){remove();remove=store.subscribe(listener);}};remove=store.subscribe(listener);
+ const permit=await store.acquirePublication(),receipt=permit.publish(f.fund('reentrant'));receipt.committed.catch(()=>{});
+ try{assert.equal(calls,1);}finally{remove();store.dispose();}
+});
+test('new observer registered during notification starts with the next publication, not the current one',async()=>{
+ const {createEvidencePublicationStore}=await library(),f=ownedFixture(),store=createEvidencePublicationStore({...f,initialSnapshot:initialSnapshot()});let late=0;
+ const lateListener=()=>late++;const remove=store.subscribe(()=>store.subscribe(lateListener));
+ const permit=await store.acquirePublication(),receipt=permit.publish(f.fund('new-listener'));receipt.committed.catch(()=>{});
+ try{assert.equal(late,0);}finally{remove();store.dispose();}
+});
+test('throwing and asynchronously rejecting observers do not replace publication or leak raw diagnostics',async()=>{
+ const {createEvidencePublicationStore}=await library(),f=ownedFixture(),store=createEvidencePublicationStore({...f,initialSnapshot:initialSnapshot()}),connection=store.connect({});let positive=0;
+ const one=store.subscribe(()=>{throw Error('private detail');}),two=store.subscribe(()=>Promise.reject(Error('other private detail'))),three=store.subscribe(()=>positive++);
+ const permit=await store.acquirePublication(),receipt=permit.publish(f.fund('observers'));await Promise.resolve();await Promise.resolve();
+ try{assert.equal(positive,1);assert.equal(store.diagnostics().observerFailures,2);assert.equal(connection.commit(store.getSnapshot()),true);await receipt.committed;assert.equal(JSON.stringify(store.diagnostics()).includes('private'),false);}finally{one();two();three();store.dispose();}
+});
