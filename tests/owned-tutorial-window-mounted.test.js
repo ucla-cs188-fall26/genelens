@@ -22,3 +22,9 @@ test('current guard revocation rejects retained opener and unmount retires all l
 test('StrictMode actual guide refs focus once per current explicit open, not effect rehearsal',()=>ownedTutorialMounted(async f=>{
  await f.act(async()=>f.value.open());assert.ok(f.find('H2','Make BioLens fit your task'));assert.equal(f.focuses.length,1);await f.render({});assert.equal(f.focuses.length,1);
 },{strict:true}));
+test('literal prior close and toggle cannot affect a same-owner reopened guide',()=>ownedTutorialMounted(async f=>{
+ await f.act(async()=>f.value.open());const old=f.value;await f.act(async()=>f.value.close());await f.act(async()=>f.value.open());const count=f.focuses.length;await f.act(async()=>{old.close();old.toggle();});assert.equal(f.value.visible,true);assert.equal(f.value.collapsed,false);assert.equal(f.focuses.length,count);
+}));
+test('revoked guard before mount consumes focus intent rather than stealing focus on later recovery',()=>ownedTutorialMounted(async f=>{
+ let current=true;await f.render({isCurrent:()=>current});await f.act(async()=>{f.value.open();current=false;});assert.equal(f.focuses.length,0);const external={isConnected:true};f.doc.activeElement=external;current=true;await f.render({});assert.equal(f.focuses.length,0);assert.ok(f.doc.activeElement===external);await f.act(async()=>f.value.open());assert.equal(f.focuses.length,1);
+}));
