@@ -1,0 +1,46 @@
+LOAD17 transcript-primer actual orchestration successor — 2026-10-22
+Helper15bab is separate prerequisite awaiting root fullsource review. Integration
+source changes ONLY shared/automatic-analysis.js: import cooperative helper,
+generator reuseWork with original exact key/cache hit/set/12-entry eviction,
+yield through existing transcript-primer branch and unchanged scientific options.
+Genomic primer/other layers retain original reuse and behavior. No App/AA/pins,
+workerprotocol/worker product, L, server, browser or fullsuite changes.
+
+TEST-FIRST200f341c initially had actualworker test passing after only ONE initial
+summary yield: it was held at selection summary, not primer computation. No
+primer cancellation proof claimed from that initial false-positive path.
+TEST-ONLY af6b3ecb steps BOTH sequence and selection summaries. Corrected baseline
+3PASS5FAIL171.2701ms on old orchestration: four pipeline helper-phase controls
+fail; actual worker completes old science once summaries end (messages1 vs0).
+That is a reached old indivisible primer computation counterexample, not missing
+API/setup. Three existing motif/controller protocol controls stay positive.
+
+Successor actual worker8PASS273.2852ms: helper computation now yields owned
+macrotask after summaries, finite matching cancellation ACK/no old result, then
+exact newest literal original science. Fixture executes actual worker entry,
+controller, helper/science and scheduler boundary (controlled native delivery/
+macrotask only); no intercepted result calculator. No native browser claim.
+
+Actual run pipeline controls: both strands/exonic edit+ambiguity, cache key/order
+equivalence with literal old orchestration; map/pair/amplicon held cancellation,
+.return and current-source AbortError preserve complete committed cache/history;
+same-key complete cache hit emits NO template/primer work; latest compatible
+invocation retires older held work without overwriting latest commit; ordinary
+unresolved geometry/target and explicit paused-layer runNonce refresh retain
+original status/results/thresholds/caps and exact candidate order/counts.
+
+Final command:
+node --test tests/transcript-primer-work.test.js tests/transcript-primers.test.js tests/transcript-primer-projection.test.js tests/automatic-transcript-primer-work.test.js tests/automatic-analysis.test.js tests/automatic-analysis-work.test.js tests/automatic-analysis-worker-protocol.test.js tests/automatic-postprocess-work.test.js tests/motif-scanner-work.test.js tests/profile-distribution-work.test.js tests/transcript-consequences.test.js
+72PASS0FAIL650.9628ms exit0. No source pins refreshed; root reviews whole source
+delta before approving any required producer harness pin migration/integration.
+
+Dated parallel scope
+Transcript-primer cooperation now reaches actual worker driver in this isolated
+candidate; not merely a disconnected helper, but not root/native/full acceptance.
+Ordinary genomic primers, guide/ORF/consequence/variant cores and main-thread
+import/VCF fallback remain separate LOAD17 slices. Parent reports root pureledger
+a2761c0 and optional strictreader handoff f192a9b1 integrated64focusedPASS; actual
+runtime admission, default policy, payload/cache/UI ownership integration remain
+OPEN. Directional prefetch, trusted selected/pinned dependency promotion, original
+performance/instrumentation/native/human requirements remain. No widened proof
+from root full38 or other native features to this newer unmerged science source.

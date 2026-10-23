@@ -4,7 +4,7 @@ import {createMotifScanner} from './motif-scanner.js';
 import {JASPAR_LIBRARY} from './jaspar-library.js';
 import {JASPAR_PRESET} from './jaspar-core-preset.js';
 import {guideCandidates} from './local-guides.js';
-import {transcriptPrimerCandidates} from './transcript-primers.js';
+import {transcriptPrimerCandidatesWork} from './transcript-primers.js';
 import {LOCAL_LAYERS,scientificSettings,layerPlan,declaredSourceVersion} from './local-layer-state.js';
 import {enumerateOrfs,translateCodon,resolveGeneticCode,GENETIC_CODES} from './local-orfs.js';
 import {transcriptSelectionKey} from './transcript-selection.js';
@@ -235,6 +235,7 @@ function* computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true,opt
   const validRange=range&&range.start>=0&&range.end<=sequence.length&&range.end>range.start;
   const result={engine:LOCAL_ENGINE_VERSION,owner:input.owner,source:{genome:state.genome,chrom:state.chrom,start:state.start,revision:state.sequenceRevision?.id||'initial',sourceVersion:declaredSourceVersion(state),sequence,domain:input.domain||'project',coverage:input.coverage},...(includeSummary?{summary:yield* sequenceSummaryWork(sequence,options),selection:validRange?{...yield* sequenceSummaryWork(sequence.slice(range.start,range.end),options),range}:null}:{})};
   const reuse=(kind,parameters,compute)=>{const key=JSON.stringify([kind,sequence,parameters]);if(cache.has(key))return cache.get(key);const value=compute();cache.set(key,value);while(cache.size>12)cache.delete(cache.keys().next().value);return value;};
+  function* reuseWork(kind,parameters,compute){const key=JSON.stringify([kind,sequence,parameters]);if(cache.has(key))return cache.get(key);const value=yield* compute();cache.set(key,value);while(cache.size>12)cache.delete(cache.keys().next().value);return value;}
   if(settings.motifs&&settings.motifBankQuarantined)throw new Error('Saved motif collection is quarantined; choose a validated collection explicitly.');
   const collection=!settings.motifs?null:settings.resolvedCollection&&settings.resolvedCollection.id===settings.collection?settings.resolvedCollection:settings.importedCollection&&settings.importedCollection.id===settings.collection?validatedImportedProfileCollection(settings.importedCollection):MOTIF_COLLECTIONS.find(collection=>collection.id===settings.collection);
   if(settings.motifs&&collection){
@@ -271,7 +272,7 @@ function* computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true,opt
   }
   if(settings.orfs){const codeSelection=resolveGeneticCode(state.sourceManifest||{},settings.orfConfig?.geneticCode??1);result.orfs=reuse('orfs',[settings.orfMinLength,settings.orfConfig,codeSelection],()=>({...enumerateOrfs(sequence,{...settings.orfConfig,geneticCode:codeSelection.geneticCode,minLength:Number(settings.orfMinLength)||30}),codeSelection}));}
   if(settings.guides)result.guides=reuse('guides',[settings.guideConfig,validRange?range:null],()=>guideCandidates(sequence,{...settings.guideConfig,target:validRange?range:null}));
-  if(settings.primers)result.primers=settings.primerTemplate==='transcript'?reuse('transcript-primers',[range,settings.primerLength,transcript,state.reference,state.sequenceRevision?.segments,state.analysisReferenceSegments,state.draftMappingUnknown],()=>transcriptPrimerCandidates(state,transcript,validRange?range:null,{length:Number(settings.primerLength)||20})):reuse('primers',[range,settings.primerLength],()=>primerCandidates(sequence,validRange?range:null,{length:Number(settings.primerLength)||20}));
+  if(settings.primers)result.primers=settings.primerTemplate==='transcript'?yield* reuseWork('transcript-primers',[range,settings.primerLength,transcript,state.reference,state.sequenceRevision?.segments,state.analysisReferenceSegments,state.draftMappingUnknown],()=>transcriptPrimerCandidatesWork(state,transcript,validRange?range:null,{length:Number(settings.primerLength)||20},options)):reuse('primers',[range,settings.primerLength],()=>primerCandidates(sequence,validRange?range:null,{length:Number(settings.primerLength)||20}));
   if(result.primers?.templateContext&&result.primers.templateContext.source.revision!==result.source.revision)result.primers={...result.primers,templateContext:{...result.primers.templateContext,source:{...result.primers.templateContext.source,revision:result.source.revision}}};
   const isoforms=[...new Map([...(input.transcripts||[]),...(transcript?[transcript]:[])].map(model=>[transcriptSelectionKey(model),model])).values()];
   if(!settings.suppressTranscriptLayer&&(input.variants?.length||input.variantRequest?.scope.totalEnabledRecords))result.variantConsequences=reuse('variant-consequences',[isoforms,state.reference,state.genome,state.chrom,state.start,state.analysisReferenceSegments,input.variants,input.variantSample,input.variantRequest],()=>scopedVariantConsequences(state,isoforms,input.variants,input.variantSample,input.variantRequest));
