@@ -14,11 +14,12 @@ async function fixture(intents,blocked,run,options={}){
  // The reviewed policy computes logical reservations before projection; no
  // fixture-supplied output estimate can stand in for that preflight.
  const resources={ledger,readerPolicy:{reservation,priority:'evidence'},cachePolicy:{maxEntries:8,maxBytes:65536},projectionPolicy:{kind:'logical-v1',priority:'evidence'}};
- const state={tracks:[],trackIntents:intents,overlays:{},...options.state},canvas={width:20,height:20},root=createRoot(canvas);let location={genome:'hg38',chrom:'chr1',size:1024,...options.location},view={center:512,span:1024};
+ let state={tracks:[],trackIntents:intents,overlays:{},...options.state};const canvas={width:20,height:20},root=createRoot(canvas);let location={genome:'hg38',chrom:'chr1',size:1024,...options.location},view={center:512,span:1024};
  function Harness(){current=useEvidenceTracks(state,location,view,true,'workspace',null,{actorId:'actor',sessionToken,catalog:[],resources});return null;}
  const render=async patch=>{location={...location,...patch.location};view={...view,...patch.view};await act(async()=>root.render(React.createElement(Harness)));};
  const replaceSession=async()=>{sessionToken={};ledger=makeLedger();ledgers.push(ledger);resources.ledger=ledger;await render({});return ledger;};
  const fire=async()=>{const timer=timers.entries().next().value;assert.ok(timer,'owned evidence debounce exists');timers.delete(timer[0]);await act(async()=>timer[1]());};
+ const setSources=async(trackIntents,overlays={})=>{state={...state,trackIntents,overlays};await render({});};
  try{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
   globalThis.fetch=(url,{signal})=>new Promise((resolve,reject)=>{const request={url,signal,resolve,reject};requests.push(request);const abort=()=>reject(new DOMException('Fixture request retired.','AbortError'));signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();else if(options.response)resolve(options.response(url));});
@@ -27,7 +28,7 @@ async function fixture(intents,blocked,run,options={}){
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await act(async()=>root.render(React.createElement(Harness)));
   await fire();
-  await run({get current(){return current;},requests,ledger,intents,render,replaceSession,fire});
+  await run({get current(){return current;},requests,ledger,intents,render,replaceSession,fire,setSources});
  }finally{
   try{await act(async()=>root.unmount());}
   finally{try{blocker?.release();blocker?.finish();for(const owned of ledgers){owned.dispose();assert.deepEqual(owned.diagnostics().used,zero);}assert.equal(timers.size,0);}
@@ -69,6 +70,14 @@ test('actual projection refusal retains intent and raw ownership without reporti
  for(let i=0;i<12;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});
  assert.equal(f.requests.length,1);assert.equal(f.current.tracks[0].id,'visible');assert.equal(f.current.tracks[0].status,'waiting');assert.equal(f.current.tracks[0].resourceState?.status,'refused');assert.equal(f.current.tracks[0].error,undefined);assert.match(f.current.tracks[0].retrievalMessage,/explicit capacity/);assert.ok(f.ledger.diagnostics().used.retainedBytes>0);
 },{response:url=>evidenceWireResponse(url,{id:'visible',status:'complete',sourceVersion:'v1',features:[],completeness:{complete:true}})}));
+
+test('Stop retains loaded observations but disabling exact source releases its dormant cache pin',()=>fixture([intent('visible','catalog')],false,async f=>{
+ const flush=async()=>{for(let i=0;i<16;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});};
+ await flush();assert.equal(f.current.tracks[0].features[0].value,2);const charged=f.ledger.diagnostics().used.retainedBytes;assert.ok(charged>0);
+ await act(async()=>f.current.cancel('visible'));assert.equal(f.current.tracks[0].features[0].value,2);assert.equal(f.ledger.diagnostics().used.retainedBytes,charged,'Stop never pretends loaded ownership was released');
+ await f.setSources(f.intents,{visible:false});await flush();assert.deepEqual(f.current.tracks,[]);assert.deepEqual(f.ledger.diagnostics().used,zero,'disabled source must release its exact dormant cache pin too');
+ await f.setSources([intent('visible','replacement')]);await flush();assert.equal(f.requests.length,1);assert.equal(f.current.tracks[0].features.length,0,'same display ID cannot resurrect a disabled old provider');
+},{capacity:{readers:1,transientBytes:8_000_000,retainedBytes:8_000_000,rowSlots:40000,keySlots:4_000_000},response:url=>evidenceWireResponse(url,{id:'visible',status:'complete',sourceVersion:'v1',features:[{id:'observed',start:100,end:101,value:2}],completeness:{complete:true}})}));
 
 test('actual owned targeted retry preserves other source and replaces only current funded projection',async()=>{
  const counts=new Map();

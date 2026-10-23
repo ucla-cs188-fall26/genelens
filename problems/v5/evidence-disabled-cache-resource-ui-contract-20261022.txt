@@ -1,0 +1,43 @@
+2026-10-22 -- separate activation prerequisites, regression first
+
+Base actual opt-in hook 23bcd1a6; no App/runtime default activation.
+Two separate slices, no capacity/wire/scientific policy changes:
+
+A. Disabled/replaced source releases only its dormant cache pins.
+Extend createOwnedEvidenceCache.setOwned(key,value,ownership,sourceKey=null) with
+optional exact nonempty source identity. Keep original three-argument semantics.
+Add retainSourceKeys(arrayOfExactStrings): validate the whole input first, then
+evict only explicitly tagged entries whose exact source identity is absent.
+The identity is actual sourceKeys.get(intent.id), including retrieval owner,
+assembly/source/provider/version/presentation identity, NOT a string prefix and
+NOT merely a visible label/id. Reconcile the bounded source index on every
+existing eviction/replacement/refusal/delete/clear/dispose. No second raw cache.
+Untagged legacy entries remain unaffected. An old source's late callbacks cannot
+replace/delete a new source entry: actual current view/actor guards still apply.
+
+Actual useOwnedEvidenceTracks tags admitted terminal cache writes and prunes
+against all CURRENT remote exact source keys before new acquisition. Do not prune
+by viewport: compatible same-source dormant tiles remain reusable across loci.
+Stop does not change enabled intents, so it retains raw/projection/cache pins.
+Disabling a source (existing overlay/intent control) deliberately removes its
+active raw/projection and tagged cache ownership; other aliases keep theirs.
+No deleted authority may be inferred from feature/DTO equality or key prefixes.
+
+B. Truthful collapsed source status and targeted resource retry.
+Current EvidenceStatus displays retrievalMessage only inside source details;
+evidenceDisplayStatus ignores resourceState and failed/partial-only Retry omits
+resource-refused. Add resource-qualified source summary for waiting/refused,
+retain source-version suffix and original nonresource labels. Refusal is not a
+provider failure/empty assay or automatic progress promise. Give explicit finite
+guidance and one deliberate targeted retry action passing exact track.id. Waiting
+keeps original Stop; cancelled keeps original Resume. Retry alone cannot make an
+oversized request fit: explain that capacity/source selection must change first.
+Do not execute scientific jobs or silently disable/clear loaded sources.
+
+Proofs before source: actual hook loads and charges, Stop keeps exact rows/charge,
+disable leaves zero owned retained charge when no other source remains, same-id
+replacement cannot resurrect old-source cache. Pure cache controls exact identity,
+shared active/alias survival, index reconciliation and invalid-input atomicity.
+Actual mounted EvidenceStatus captures collapsed summary/action semantics; native
+DOM visibility/focus remains separate. No source cap, output mutation, default
+capacity, public priority, P1 participation or browser heap/latency claim.
