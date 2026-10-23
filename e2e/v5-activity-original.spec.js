@@ -67,7 +67,10 @@ for(const layout of ['studio','immersive'])test(`${layout}: Activity inspects ex
   await expect(dialog).toContainText('Monitoring stopped locally');
   await expect.poll(()=>page.evaluate(id=>localStorage.getItem('biolens:monitor-paused:'+id),work.id)).toBe('true');
   await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();await expect(dialog).toHaveCount(0);
-  const reopened=await openActivity();await expect(reopened).toContainText('Monitoring stopped locally');
+  if(layout==='immersive')await page.getByRole('button',{name:'Workspace menu',exact:true}).click();
+  await page.getByText('Tools',{exact:true}).click();
+  await page.getByRole('button',{name:'Activity',exact:true}).click();
+  const reopened=page.getByRole('dialog',{name:'Activity',exact:true});await expect(reopened).toContainText('Monitoring stopped locally');
   expect(writes).toEqual([]);expect(unknown).toEqual([]);expect(providerPolls).toEqual([]);expect(errors).toEqual([]);expect(overflow).toBe(false);expect(work).toEqual(original);
  }finally{await testInfo.attach('bounded-activity-diagnostics',{body:JSON.stringify({errors,writes,unknown,providerPolls,detailReads,overflow}),contentType:'application/json'});}
 });
