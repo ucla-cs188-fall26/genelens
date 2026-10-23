@@ -35,7 +35,10 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
   const displayContext=useMemo(()=>({context:presentationContext,epoch:publicationEpoch}),[presentationContext,publicationEpoch]);
   const presentationEntries=useMemo(()=>presentationEnabled?{input:acquireToolField(workspaceFieldStore,workspaceId,scope,kind,'input',input).entry,ownership:workspaceFieldStore.acquire(workspaceId,scope,'ownership:'+kind,{})}:null,[presentationContext]);
   useLayoutEffect(()=>{presentationCommitted.current=presentationContext;return()=>{if(presentationCommitted.current===presentationContext)presentationCommitted.current=null;};},[presentationContext]);
-  const presentationCurrent=()=>presentationEnabled&&enabled&&presentationCommitted.current===presentationContext&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
+  const presentationCurrent=()=>{
+    const {ownership:_currentOwnership,...currentSource}=primerPresentation?.sourceContext||{};
+    return presentationEnabled&&enabled&&presentationCommitted.current===presentationContext&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch&&JSON.stringify(currentSource)===presentationSourceKey;
+  };
   const ownershipKey=value=>JSON.stringify(value);
   function invalidatePrimerPresentation(){presentationLineage.current=null;if(presentationEnabled)signal.retire();}
   function isPrimerPresentationCurrent(expected){return presentationCurrent()&&expected?.context===presentationContext&&expected.epoch===signal.snapshot();}
@@ -90,7 +93,8 @@ export function useAnalysisBinding({ workspaceId, kind, state, selection, input,
         if(presentationEnabled){
           const value=presentationLineage.current,rows=value?.rows.filter(row=>row.text===current)||[];
           if(presentationCurrent()&&value?.context===presentationContext&&rows.some(row=>row.ownership===ownershipKey(ownerRef.current))){
-            presentationLineage.current={...value,rows:[...rows,...rows.map(row=>({text:merged.text,ownership:row.ownership})),{text:merged.text,ownership:ownershipKey(merged.ownership)}]};
+            const nextRows=[...rows,...rows.map(row=>({text:merged.text,ownership:row.ownership})),{text:merged.text,ownership:ownershipKey(merged.ownership)}];
+            presentationLineage.current={...value,rows:nextRows.filter((row,index)=>nextRows.findIndex(other=>other.text===row.text&&other.ownership===row.ownership)===index)};
           }else invalidatePrimerPresentation();
         }
         ownerRef.current = merged.ownership;
