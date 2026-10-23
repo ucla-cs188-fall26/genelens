@@ -1,0 +1,99 @@
+Root V5 integration evidence, 2026-10-22
+Original complete V5 scope remains active. Focused passing work is not closure.
+
+Scientific postprocessing: reviewed author bbabb69/c417d607 entire production
+delta, literal original differential tests, held cancellation and receipt.
+Root1f917e6/9774882 integrates same sync/work summary and motif-comparison cores;
+actual project/reference/selection pipeline yields bounded counted work, preserving
+original outputs/order/cache transactions. Root8file55PASS416.673ms exit0.
+Native validation/slice/join primitives and other scientific layers/fallbacks
+remain unsliced; no wall-time or complete LOAD17 claim.
+
+Stable preview successor: reviewed test-first4a3a1ee and productb4372a1.
+Rootbf20c72/798e648 indexes captured intervals rather than crossproduct scans,
+merges adjacent ranges BEFORE128-visible-piece admission, preserves unrelated
+inserted gaps and gives broad view an honest representative rather than a fake
+covered span. Root5file37PASS416.9592ms exit0. Actual source inspection/review,
+not a timing gate. Wholly local and partially missing source targets need inset.
+
+Intended context root3510e88: valid prior queued draft positive control plus new
+helper baseline1PASS3FAIL114.772ms (missing intended-context API), then bounded
+actual before/after intended-working projection and same passive HTML inset in
+actual SceneEditPreview/SequenceTracks. Exact accepted descriptor/draft check,
+single display-strand conversion,32 changed characters +exact omitted counts,
+16-base flanks, explicit not-positioned-on-acknowledged-DNA label. No canonical
+marks/measurements/selection/camera changes. Local-only real capture and deletion
+ghost controls, large50kb excerpt, owner/body/null controls. Root7file43PASS
+470.7242ms exit0. Font now explicit12px including caveat/omission text.
+Composed actual-leaf tests and native queued-local case remain separately pending;
+no native paint/nonocclusion or full EDIT requirement closure claim.
+
+Full36 snapshot3510e88 terminalGREEN original complete unit selection:
+D:/BioLens-Verification-Archive/audits/v5-thirtysixth-integration-units-20261022-a
+3688PASS0FAIL74722.1235ms, exit0, skip/cancel/todo0; original result/log read,
+passed=true/environmentRestored=true. New browser files added during execution
+were test-only, not product or unit selection changes.
+Production build at3510e88:2599modules31.99s exit0, main2080.53kB/gzip618.10,
+worker68.42kB; original >1200kB chunk warning retained. External output:
+D:/BioLens-Verification-Archive/audits/v5-intended-context-postprocess-build-20261022-a
+Concurrent elapsed times are not performance acceptance.
+
+Native long sources / modal baseline snapshot6d637c9:
+D:/BioLens-Verification-Archive/audits/v5-long-overlay-modal-native-root-20261022-a
+2PASS4FAIL102991.575ms exit1, skip/flaky0. Reviewed native long-source tests read
+actual opaque DOM IDs;1500/9000-path identities share first1024 chars but retain
+distinct originals. Both layouts PASS: reveal/focus same original control,
+zero mutation on arrival, one explicit exact canonical overlay POST, full source
+metadata unchanged. Not live provider traffic; declared-provider reads blocked.
+Four modal-pan cases FAIL after close. Actual native point hit DIV while dialog
+open, unchanged bottom scroll16636 after close, currenttarget not visible.
+
+Root1f40a33 adds actual App window-arrangement modal obstruction admission gate,
+preserves no-camera arrival/close and user-scroll cancellation, defers changed
+camera intents. Actual hook baseline4PASS1FAIL164.5518ms then successor checks.
+Native B still4PASS4FAIL115168.431ms exit1:
+D:/BioLens-Verification-Archive/audits/v5-modal-idle-native-root-20261022-b
+Original idle4PASS, modal4FAIL. After close scroll0 rather than target. Source
+review found real modal owner restores focus in RAF AFTER Inline layout effect
+can start native reveal; helper correctly retires on legitimate focus change.
+Gate alone was not a complete fix; failed evidence retained.
+
+Roota33b9d9 exposes actual modal return lifecycle barrier. Waiters settle AFTER
+focus action, also on acquire replacement/abort/early returns/finally; exact
+abort removes waiter. Hook attaches native cancellation THROUGH waiting and
+checks latest owner/node/value/target/obstruction before invoking native helper.
+No added sleep/retry, focus/selection write or extended original work limits.
+Pure owner baseline9PASS1FAIL72.0101ms missing barrier; successor composed
+modal/hook/Inline5files37PASS555.0471ms exit0. Additional source-review adversarial
+tests remain pending execution; don't count frozen source as a pass.
+
+Full37 at1f40a33 failed19:3670PASS19FAIL75186.8661ms exit1,
+D:/BioLens-Verification-Archive/audits/v5-thirtyseventh-integration-units-20261022-a
+All19 shared test-loader failure resolving a new relative re-export from a data
+URL. Roota33 uses the SAME imported context with local export declaration instead
+of export-from, no body/assertion changes or duplicate context. Original12-file
+failure cohort41PASS943.1972ms confirms those exact checks now execute.
+
+Native exact unchanged modal+idle C at a33b9d9 terminalGREEN:
+D:/BioLens-Verification-Archive/audits/v5-modal-idle-native-root-20261022-c
+8PASS42731.011ms exit0, unexpected/flaky/skipped0. Read report+all8 bounded
+attachments: exact50000 idle and50028/49971 postmodal native caret fully visible,
+unfocused editor retains100000..100000 selection and full oriented DNA/range.
+No-camera modal control unchanged, exactly one explicit pan viewPOST/modalcase;
+idle cases two deliberate viewPOSTs and manualwheel stays user-owned. No page
+errors/overflow. Controlled responses/native Chromium, not trustedIME/Mac/Safari,
+physical devices, live durability, human usability or latency gates.
+
+Full38 current product snapshota33b9d9 terminalGREEN:
+D:/BioLens-Verification-Archive/audits/v5-thirtyeighth-integration-units-20261022-a
+3691PASS0FAIL81706.9081ms exit0, skip/cancel/todo0; result/log read,
+passed=true/environmentRestored=true. Original explicit-Python launcher with
+node --test tests/*.test.js, no changed assertions/retries/deadlines/selection.
+
+Active reviewers: per-source original scale routes/owned draft keys (App bridge
+not yet integrated); pure aggregate ledger and actual reader handoff plan (not
+runtime/default capacity approval); native queued inset proof and modal adversarial
+tests. Root review rejected one unrun test's attempt to call withEditStatus(saved),
+which correctly throws without canonical proof; corrected checkpoint is still
+unrun, not a new Saved authority. All broader original V5 loading, settings,
+scientific external/native/human/numerical requirements remain open.
