@@ -41,3 +41,6 @@ test('actor/source/owner/editability retirement rejects retained callbacks',()=>
 test('replay-scoped local preparation stays editable and explicitly is not a recorded-job mutation',()=>fixture(async f=>{
  assert.equal(f.field(0,'sequence').props.disabled,false);await f.change(0,'sequence','TGCA');assert.equal(JSON.parse(f.current.value)[0].sequence,'TGCA');assert.ok(f.nodes().some(node=>node.children.join('').includes('not recorded job input')));
 },{replay:true}));
+test('unverified actor never displays a retained partner sequence from stale props',()=>fixture(async f=>{
+ assert.ok(f.field(0,'sequence'));await f.act(async()=>f.actor.retire());assert.equal(f.field(0,'sequence'),undefined);assert.ok(f.nodes().some(node=>node.children.join('').includes('Verified account unavailable')));
+}));
