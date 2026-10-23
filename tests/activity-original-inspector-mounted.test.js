@@ -35,3 +35,14 @@ test('actual StrictMode rehearsal permits fresh capture and same-ID source/sessi
   await f.act(async()=>button(f,'Export full original record').props.onClick());assert.equal(exports.length,3);
  });
 });
+test('explicit fresh same-ID selection recaptures, ordinary monitor arrival stays frozen',async()=>{
+ let snapshot={jobs:[{id:'same',status:'running',results:{value:'FIRST'}}]};const exports=[];
+ await mountedProviderUI('ActivityOriginalInspector.jsx',{workspaceId:'w',actorId:'a',scopeOwner:{},selection:{kind:'jobs',id:'same'},exportText:(name,raw)=>exports.push(JSON.parse(raw))},{useWorkspaceJobs:()=>snapshot},async f=>{
+  const oldExport=button(f,'Export full original record').props.onClick;
+  snapshot={jobs:[{id:'same',status:'completed',results:{value:'SECOND'}}]};await f.render({});
+  await f.act(async()=>button(f,'Export full original record').props.onClick());assert.equal(exports[0].results.value,'FIRST');
+  await f.render({selection:{kind:'jobs',id:'same'}});
+  await f.act(async()=>oldExport());assert.equal(exports.length,1);
+  await f.act(async()=>button(f,'Export full original record').props.onClick());assert.equal(exports[1].results.value,'SECOND');
+ });
+});
