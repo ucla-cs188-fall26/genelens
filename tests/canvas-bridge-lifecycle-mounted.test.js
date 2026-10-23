@@ -62,7 +62,7 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Successor: reviewed one unconditional App-lived cancellation hook, actual
 // canonical auth/work/history reader and dialog prop; no Canvas/boot changes.
 // Exact guard/reader positive+negative checks remain in App wiring test.
-for(const [source,pin]of[[sceneSource,'01809d92b22f8305242960967eef555e2dc916a2'],[appSource,'dd9c2cdaeb8e5a67fe8479af21f1bf074a59caeb'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+for(const [source,pin]of[[sceneSource,'01809d92b22f8305242960967eef555e2dc916a2'],[appSource,'ffe54df6928a1e7ff91397fcacd68512e3471bca'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}

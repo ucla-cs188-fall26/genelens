@@ -51,11 +51,34 @@ for(const layout of ['studio','immersive'])for(const kind of ['models','jobs'])t
   // This actual rendered positive also catches a hook whose committed capability
   // only becomes true to imperative callers, never its rendered model-only UI.
   await expect(dialog.getByRole('button',{name:cancelName,exact:true})).toBeVisible();
+  if(kind==='models'){
+   await dialog.getByText('AF3 cancellation capabilities',{exact:true}).click();
+   await expect(dialog.getByRole('button',{name:'Read AF3 cancellation capabilities',exact:true})).toBeDisabled();
+   await expect(dialog).toContainText('No eligible recorded AF3 job');
+   expect(metadata).toEqual([]);
+  }
   await dialog.getByRole('button',{name:cancelName,exact:true}).click();await expect.poll(()=>posts.length).toBe(1);
   await expect(dialog).toContainText('requesting cancellation; termination is not confirmed');
+  const originalInvoker=dialog.getByRole('button',{name:'Open original '+label,exact:true});
+  await expect(originalInvoker).toBeEnabled();
+  const literalInvoker=await originalInvoker.elementHandle();
+  await originalInvoker.click();
+  const inspector=dialog.getByRole('region',{name:'Original Activity record',exact:true});
+  await expect(inspector.getByRole('heading',{name:'Live workspace original job observation',exact:true})).toBeFocused();
+  await expect(inspector).toContainText('Complete serialized original record.');
+  await inspector.getByText('Original record JSON',{exact:true}).click();
+  await expect(inspector.locator('pre')).toContainText(id);
+  expect(settled).toBe(false);expect(posts).toHaveLength(1);
+  await inspector.getByRole('button',{name:'Close original record',exact:true}).click();
+  expect(await literalInvoker.evaluate(node=>document.activeElement===node)).toBe(true);
+  // The App-lived issued-outcome latch removes repeat authority immediately;
+  // absence, rather than a disabled stale action, is the real hook contract.
+  await expect(dialog.getByRole('button',{name:cancelName,exact:true})).toHaveCount(0);
   await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();dialog=await open();
   await expect(dialog.getByRole('button',{name:cancelName,exact:true})).toHaveCount(0);
   await expect(dialog).toContainText('Cancellation outcome unconfirmed');
+  await expect(dialog).toContainText('Do not send another cancellation.');
+  await expect(dialog).toContainText('Use Refresh activity or Open original');
   await dialog.getByRole('button',{name:'Stop monitoring',exact:true}).click();
   await expect(dialog).toContainText('Monitoring stopped locally');
   release();await expect.poll(()=>settled).toBe(true);

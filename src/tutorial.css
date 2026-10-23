@@ -1,3 +1,21 @@
+.tutorial-invitation {
+  position: fixed;
+  right: 16px;
+  bottom: 44px;
+  z-index: 40;
+  width: min(340px, calc(100vw - 32px));
+  padding: 12px;
+  color: #edf1f5;
+  background: #252a32;
+  border: 1px solid #64707e;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px #0005;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.tutorial-invitation p { margin: 0 0 8px; }
+.tutorial-invitation button { min-height: 32px; margin-right: 8px; }
+.tutorial-invitation button:focus-visible { outline: 2px solid #82d6ff; outline-offset: 2px; }
 .tutorial-window {
   position: fixed;
   right: 16px;

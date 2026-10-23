@@ -107,6 +107,8 @@ import LayoutArrangementDialog from './LayoutArrangementDialog.jsx';
 import CommandPaletteDialog from './CommandPaletteDialog.jsx';
 import FeatureListDialog from './FeatureListDialog.jsx';
 import TutorialWindow from './TutorialWindow.jsx';
+import FirstVisitTutorialInvitation from './FirstVisitTutorialInvitation.jsx';
+import {useTutorialInteractionBarriers} from './use-tutorial-interaction-barriers.js';
 import WorkspaceModebar from './WorkspaceModebar.jsx';
 import NavigationHintsDialog from './NavigationHintsDialog.jsx';
 import {ShortSceneHud,SceneControlsDialog} from './WorkspaceSceneControls.jsx';
@@ -479,6 +481,7 @@ export default function App() {
   const chromosomeOverview=chromosomeOverviewRead.overview,loadingOverview=chromosomeOverviewRead.loading;
   const toolOpen = ["alphafold", "research", "training", "analysis"].includes(shownPanel);
   const workspaceRoot=useRef(null),surfaceSession=authIdentity.current,surfaceGeneration=loadGeneration.current,surfaceActor=user?.id,surfaceWorkspace=work?.id;
+  const tutorialBarriers=useTutorialInteractionBarriers({rootRef:workspaceRoot});
   const surfaceFocusOwner=useMemo(()=>({}),[scientificTaskOwner,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),state.browsingReference]);
   const surfaceFocusGuard=useMemo(()=>createSettingsSourceGuard(work),[surfaceFocusOwner]);
   const ordinarySurfaces=useWorkspaceSurfaces({owner:scientificTaskOwner,layout,modal,toolKey:shownPanel,
@@ -1382,6 +1385,9 @@ export default function App() {
         onAnnotate={() => { setDockOpen(true); setTimeout(() => document.querySelector('[aria-label="Name highlighted DNA annotation"]')?.focus(), 0); }}
         onProperties={() => setPropertiesOpen(true)}
         onSearch={() => document.querySelector('[aria-label="Search genome"]')?.focus()} />
+      <FirstVisitTutorialInvitation actorId={user.id} sessionOwner={commandSession} firstVisit={user?.newSession===true}
+        dialogOpen={!!modal||tutorialOpen||!!noteEditor||!!contextMenu} inputActive={tutorialBarriers.inputActive} gestureActive={tutorialBarriers.gestureActive} composing={tutorialBarriers.composing}
+        isCurrent={()=>{const barriers=tutorialBarriers.readCurrent();return authIdentity.current===commandSession&&isCommandOwnerCurrent()&&settingsSourceGuard(workRef.current)&&!barriers.inputActive&&!barriers.gestureActive&&!barriers.composing;}} onStart={openTutorial}/>
       {tutorialOpen&&user?.id&&work&&<TutorialWindow userId={user.id} currentLayout={layout} collapsed={tutorialCollapsed} modalOpen={modal} onToggle={()=>setTutorialCollapsed(value=>!value)} onClose={()=>setTutorialOpen(false)} onApply={applyTutorialSetup}/>}
       {modal === 'workspace-menu' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="workspace-menu" open={true}><WorkspaceMenuDialog commands={workspaceCommands} onClose={()=>{retireSettingsDestination();setModal(null);}}>{workspaceMenubar}</WorkspaceMenuDialog></SettingsDestinationProvider>}
       {modal === 'commands' && <CommandPaletteDialog initialQuery={shellMenuQuery} onClose={()=>setModal(null)} context={workspaceCommands.context} handlers={workspaceCommands.handlers}
