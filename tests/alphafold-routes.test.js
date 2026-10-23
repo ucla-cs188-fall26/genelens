@@ -24,7 +24,13 @@ test("AlphaFold routes enforce workspace membership and retain jobs after restar
   adapter.listen(0, "127.0.0.1");
   await once(adapter, "listening");
   const dir = await mkdtemp(path.join(os.tmpdir(), "biolens-af3-"));
-  const port = 4400 + Math.floor(Math.random() * 1000);
+  // Random 4400–5399 included fetch-forbidden 5060/5061 and could collide
+  // with another parallel fixture. Ask the OS for an available loopback port.
+  const reservation = http.createServer();
+  reservation.listen(0, "127.0.0.1");
+  await once(reservation, "listening");
+  const port = reservation.address().port;
+  await new Promise((resolve,reject)=>reservation.close(error=>error?reject(error):resolve()));
   const base = `http://127.0.0.1:${port}/api`;
   let child;
   const cookies = {};
@@ -36,7 +42,7 @@ test("AlphaFold routes enforce workspace membership and retain jobs after restar
   let starts = 0;
   const start = async () => {
     const phase = ++starts, began = performance.now();
-    child = spawn(process.execPath, ["server/index.js"], { env: { ...process.env, PORT: String(port), BIOLENS_DATA: dir, BIOLENS_AF3_URL: `http://127.0.0.1:${adapter.address().port}`, BIOLENS_AF3_TOKEN: "adapter-test-secret", BIOLENS_AF3_CAPABILITIES:JSON.stringify(testAF3Capabilities()) }, stdio: "pipe" });
+    child = spawn(process.execPath, ["server/index.js"], { windowsHide:true, env: { ...process.env, PORT: String(port), BIOLENS_DATA: dir, BIOLENS_AF3_URL: `http://127.0.0.1:${adapter.address().port}`, BIOLENS_AF3_TOKEN: "adapter-test-secret", BIOLENS_AF3_CAPABILITIES:JSON.stringify(testAF3Capabilities()) }, stdio: "pipe" });
     const tail = () => ({ bytes: 0, data: Buffer.alloc(0) }), stdout = tail(), stderr = tail();
     const append = (target, chunk) => {
       const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
