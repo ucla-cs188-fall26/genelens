@@ -83,6 +83,8 @@ function EvidenceSourceStatus({track,active,onRetry,onCancel,onScale,scaleSettin
       {track.fetchedAt&&<small>Retrieved {track.fetchedAt}; displayed {track.displayedAt||track.fetchedAt}</small>}
       {(track.error||track.viewportCoverage?.partial)&&<p role="status">{track.error||track.completeness?.limitation||'Some viewport tiles are unavailable; missing observations are not evidence of absence.'}</p>}
       {track.retrievalMessage&&<p role="status">{track.retrievalMessage}</p>}
+      {track.resourceState?.status==='refused'&&<p role="status">Retrieval is paused because this request cannot fit the current resource policy. Waiting or retrying unchanged will not increase capacity. Existing observations remain available; disable the source to release its loaded evidence.</p>}
+      {track.resourceState?.status==='refused'&&onRetry&&<button onClick={()=>onRetry(track.id)}>Retry resource request for {track.label||track.id}</button>}
       {onCancel&&track.status!=='cancelled'&&<button onClick={()=>onCancel(track.id)}>Stop retrieval for {track.label||track.id}</button>}
       {track.status==='cancelled'&&<button onClick={()=>onRetry(track.id)}>Resume retrieval for {track.label||track.id}</button>}
       {['failed','partial'].includes(track.status)&&<button onClick={()=>onRetry(track.id)}>Retry this source</button>}

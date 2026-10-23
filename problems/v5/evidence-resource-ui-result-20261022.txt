@@ -1,0 +1,27 @@
+2026-10-22 -- resource-qualified evidence source presentation
+
+Actual component baseline d209d290: original5 PASS / new2 FAIL, 306.3206 ms,
+Node exit1. Source summary did not show queued resource qualification; refusal
+rendered zero targeted resource Retry buttons. Later click/guidance assertions
+were not reached on that baseline; original lazy inspector/status controls passed.
+
+Narrow product: evidenceDisplayStatus appends queued/refused qualification only
+when exact resourceState.status matches, retaining original status/partial/version
+suffixes. EvidenceStatus adds finite refusal explanation and one explicit exact-ID
+Retry resource request button. No changed job/science/coverage/source/scale data,
+automatic retry, source disabling, quota, App/default or network scheduling logic.
+The copy explicitly states unchanged waiting/retry cannot increase capacity.
+Waiting still has original exact-ID Stop, cancelled original Resume, and original
+failed/partial Retry remains. All original heavy JSON disclosures stay lazy.
+
+Command:
+node --test tests/evidence-disclosure-lazy-mounted.test.js tests/evidence-display-status.test.js tests/evidence-provenance-integration.test.js tests/evidence-owned-cache-source-release.test.js tests/evidence-owned-cache.test.js tests/evidence-hook-admission-mounted.test.js
+26 PASS / 0 FAIL, 523.1258 ms, Node exit0. Controlled native-host mounted component
+proof, not browser DOM visibility/focus or native event proof. Closed-source summary
+text is tested independently of the outer evidence disclosure; no claim that a
+closed outer native details makes all its descendants visible. Original inspector
+JSON, source replacement/remount, empty/unknown/version/provenance tests retained.
+
+Parent governor, exact capacity policy, P1 participation and actual App activation
+are separate unclosed requirements. This UI does not turn indefinite retained-full
+waiting into a claim of automatic progress and cannot make oversized inputs fit.

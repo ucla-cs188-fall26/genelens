@@ -1,7 +1,8 @@
 import {compactEmptyQueryMessage} from './compact-query-presentation.js';
 /** Coverage labels never infer a completed assay from absent metadata. */
 export function evidenceDisplayStatus(track) {
-  return `${track.status||'unknown'}${track.truncated?' · partial':''}${track.versionStatus==='unverified'?' · source version unverified':track.versionStatus==='conflicting'?' · conflicting source versions':''}`;
+  const resource=track.resourceState?.status==='waiting'?' · queued for resources':track.resourceState?.status==='refused'?' · resource limit (retrieval paused)':'';
+  return `${track.status||'unknown'}${track.truncated?' · partial':''}${resource}${track.versionStatus==='unverified'?' · source version unverified':track.versionStatus==='conflicting'?' · conflicting source versions':''}`;
 }
 export function emptyEvidenceMessage(track,scope) {
   if(['failed','unsupported','unavailable'].includes(track.status))return 'Unavailable';
