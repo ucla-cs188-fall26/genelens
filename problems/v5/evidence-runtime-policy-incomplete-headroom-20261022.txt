@@ -1,0 +1,14 @@
+2026-10-22 -- test-only headroom coverage correction
+Original364c actual estimator control covered terminal D40Mi/R100k, not the
+proposal's independently conservative D80Mi/R100k. Do not conflate those proofs.
+Added five distinct exact registered incomplete associations, each with a legal
+5000-row PAGE owner plus independently branded zero-row metadata owner. Accepted
+max-frame allocation receipts count D80Mi/R25k/V10/P5 through the actual estimator;
+they are logical upper receipts, not claims of literal8Mi fixture string encoding.
+No fabricated20000-row page or arbitrary supporting-leaf omission.
+Actual vector: transient340270080/retained170400768/rows508544/keys339747008.
+Separate explicit independent-max D80Mi/R100k uses rowSlots2008544; adding two
+original decoder reservations and actual envelope still fits proposed E vectors.
+This bound combines maxima conservatively, not a claimed simultaneous legal page.
+Same3file command as prior result:25PASS138.9032ms exit0. Production unchanged;
+policy still unconsumed, P1/D/App/native/heap and activation scope remains open.
