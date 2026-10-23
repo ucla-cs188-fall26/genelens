@@ -58,3 +58,9 @@ test('advanced invalid JSON remains raw and multiplex solver constraints are dis
  await f.change('requireAll','true');assert.deepEqual(JSON.parse(f.changes[0]),{unknown:'manual',pools:2,requireAll:true});
  assert.ok(f.nodes().some(node=>node.children.join('').includes('solver constraints')));
 }));
+
+test('equivalent parent callback replacement preserves unfinished draft and uses latest committed delegate',()=>fixture(async f=>{
+ await f.change('step','-');const latest=[];
+ await f.render({onChange:text=>latest.push(text)});assert.equal(f.field('step').props.value,'-');
+ await f.change('step','7');assert.equal(latest.length,1);assert.equal(f.changes.length,0);
+}));
