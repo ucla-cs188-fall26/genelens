@@ -8,13 +8,13 @@ const tracks=['one','two'].map((value,index)=>({id:'SIMULATED-scale-'+value,labe
 const fields=[['minimum','input'],['maximum','input'],['lock','button'],['automatic','button']];
 
 for(const layout of ['studio','immersive'])for(const [control,type]of fields)test(`${layout}: original per-source scale ${control} needs its own exact route, not overlay visibility`,async()=>{
- const before=structuredClone(tracks),calls=[],props={tracks,onRetry(){assert.fail('Arrival must not retrieve');},onCancel(){assert.fail('Arrival must not cancel');},onScale:(track,scale)=>calls.push([track.id,scale]),readOnly:false};
+ const before=structuredClone(tracks),calls=[],catalog={workspaceId:'SIMULATED-scale-document',tracks,readOnly:false,isCurrent:()=>true},props={tracks,scaleSettingsCatalog:catalog,onRetry(){assert.fail('Arrival must not retrieve');},onCancel(){assert.fail('Arrival must not cancel');},onScale:(track,scale)=>calls.push([track.id,scale]),readOnly:false};
  await mountedChrome('EvidenceStatus',props,async({all})=>{
   const inputs=all.filter(node=>node.type==='input'&&node.props.type==='number');assert.equal(inputs.length,4,'both original minimum/maximum pairs are mounted');
   for(const track of tracks){const minimum=inputs.find(node=>node.props['aria-label']===track.id+' scale minimum'),maximum=inputs.find(node=>node.props['aria-label']===track.id+' scale maximum');assert.ok(minimum);assert.ok(maximum);assert.equal(minimum.props.value,-2);assert.equal(maximum.props.value,4);assert.equal(typeof minimum.props.onChange,'function');assert.equal(typeof maximum.props.onChange,'function');}
   const buttons=all.filter(node=>node.type==='button'&&chromeText(node)===(control==='automatic'?'Automatic scale':'Lock scale'));assert.equal(buttons.length,2,'same-name source actions remain separate originals');
   const original=type==='input'?inputs.find(node=>node.props['aria-label']===tracks[1].id+' scale '+control):buttons[1];assert.equal(original.props.disabled,false);assert.deepEqual(calls,[]);assert.deepEqual(tracks,before);
-  const matches=searchWorkspaceCommands(`${tracks[1].id} scale ${control}`,{},{});assert.equal(matches.length,1,'one exact current source/control command must be searchable');
+  const matches=searchWorkspaceCommands(`${tracks[1].id} scale ${control}`,{evidenceScaleSettingsCatalog:catalog},{'settings.layers.signal-scale':()=>assert.fail('Search must not apply scale')});assert.equal(matches.length,1,'one exact current source/control command must be searchable');
   assert.equal(typeof original.props['data-settings-control'],'string','same original field must have exact registration');assert.equal(matches[0].id,original.props['data-settings-control']);
  });
 });
