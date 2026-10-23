@@ -1,8 +1,8 @@
 const retired=()=>new DOMException('Evidence payload owner retired.','AbortError');
 const owners=new WeakMap();
 
-export function isEvidencePayloadOwnership(handle,{ledger,actorId,sessionToken}={}){
- try{const owner=owners.get(handle);return !!owner&&owner.ledger===ledger&&owner.actorId===actorId&&owner.sessionToken===sessionToken&&owner.live()&&ledger.owns({actorId,sessionToken})===true;}catch{return false;}
+export function isEvidencePayloadOwnership(handle,scope={}){
+ try{const {ledger,actorId,sessionToken}=scope,owner=owners.get(handle);return !!owner&&owner.ledger===ledger&&owner.actorId===actorId&&owner.sessionToken===sessionToken&&owner.live()&&ledger.owns({actorId,sessionToken})===true;}catch{return false;}
 }
 
 // Private sidecar only: never attached to or serialized with scientific DTOs.

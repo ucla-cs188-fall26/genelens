@@ -47,12 +47,12 @@ export function createEvidencePublicationStore({ledger,actorId,sessionToken,isCu
   if(signal?.aborted){entry.abort();return promise;}
   signal?.addEventListener('abort',entry.abort,{once:true});queue.push(entry);pump();return promise;
  }
- function dispose(){
+ function dispose({notifySubscribers=true}={}){
   if(disposed)return;disposed=true;
   connection&&disconnect(connection);
   for(const entry of queue.splice(0)){entry.live=false;entry.signal?.removeEventListener('abort',entry.abort);entry.reject(abort());}
   if(active){active.live=false;active.signal?.removeEventListener('abort',active.abort);active=null;}
-  latest.receipt?.reject(abort());latest.ownership?.release();committed?.ownership?.release();committed=null;latest={snapshot:retiredSnapshot,ownership:null,receipt:null};notify();listeners.clear();
+  latest.receipt?.reject(abort());latest.ownership?.release();committed?.ownership?.release();committed=null;latest={snapshot:retiredSnapshot,ownership:null,receipt:null};if(notifySubscribers)notify();listeners.clear();
  }
  return {acquirePublication,commit,dispose,
   getSnapshot:()=>latest.snapshot,

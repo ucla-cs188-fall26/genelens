@@ -54,13 +54,15 @@ test('real React abandoned pending render and Stop retain logical data until unm
  }finally{try{await root.close();}finally{store.dispose();gate.resolve();}}
 });
 
-test('real React StrictMode layout rehearsal does not retire committed insertion authority or leak global act flag',async()=>{
+test('controlled React StrictMode wrapper preserves publication authority and restores global act flag (no replay claim)',async()=>{
  const {createEvidencePublicationStore,useEvidencePublicationSnapshot}=await library(),f=ownedFixture(),store=createEvidencePublicationStore({...f,initialSnapshot:Object.freeze({id:'initial',tracks:Object.freeze([])})});
  const hadFlag=Object.hasOwn(globalThis,'IS_REACT_ACT_ENVIRONMENT'),oldFlag=globalThis.IS_REACT_ACT_ENVIRONMENT,root=await rootFixture(),seen=[];
  function Read(){const snapshot=useEvidencePublicationSnapshot(store);React.useLayoutEffect(()=>{seen.push(snapshot.id);},[snapshot]);return React.createElement('group');}
  try{
   await root.render(React.createElement(React.StrictMode,null,React.createElement(Read)));
-  assert.ok(seen.filter(id=>id==='initial').length>=2,'actual StrictMode layout setup rehearsal reached');
+  // This R3F root does not enable root StrictEffects replay. Explicit captured
+  // disconnect/reconnect is tested in the store contract; do not claim replay.
+  assert.ok(seen.includes('initial'),'actual mounted initial layout reached');
   const permit=await store.acquirePublication();let receipt;await act(async()=>{receipt=permit.publish(f.fund('strict'));});await receipt.committed;
   assert.equal(seen.at(-1),'strict');assert.equal(store.diagnostics().disposed,false);assert.equal(f.ledger.diagnostics().used.retainedBytes,100);
  }finally{try{await root.close();}finally{store.dispose();}}

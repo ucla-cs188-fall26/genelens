@@ -17,7 +17,7 @@ export function createOwnedEvidenceCache({ledger,actorId,sessionToken,isCurrent,
     const accepted=cache.set(key,value);reconcile();
     if(accepted){owners.get(key)?.release();owners.set(key,retained);adopted=true;}
     return accepted;
-   }finally{if(!adopted)retained.release();}
+   }finally{reconcile();if(!adopted)retained.release();}
   },
   get(key){assertCurrent();return cache.get(key);},
   peek(key){assertCurrent();return cache.peek(key);},

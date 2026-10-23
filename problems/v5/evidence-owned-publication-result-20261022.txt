@@ -1,0 +1,69 @@
+2026-10-22: owned cache/publication helper implementation, NOT live hook activation
+Base67f055b8. Contractcf281b4a, extended TESTFIRST617f3f2b.
+Actual new-capability baseline0PASS10FAIL185.2756ms, all missing modules/predicate.
+This was not an old product wrong-answer proof; real React assertions were not
+reached until the helper implementation existed.
+
+44079fb4 implemented private WeakMap predicate, scoped owned-cache wrapper,
+publication store and actual React useSyncExternalStore hook. First cohort
+10PASS210.6062ms reached actual Suspense and abandoned render, but emitted an
+insertion lifecycle update warning. TESTFIRSTcd420f58 retains that independent
+regression: actual0PASS2FAIL351.9491ms on warning, without suppressing console.
+Fix: actual insertion unmount disconnect/dispose releases ownership with
+notifySubscribers:false; ordinary dispose still notifies by default. No clock,
+async deferred notification or React update is scheduled from insertion cleanup.
+
+26412753 retains additional StrictMode-effect-replay prerequisite experiment:
+actual2PASS1FAIL267.4976ms, failed prerequisite because this controlled R3F root
+does not enable root StrictEffects layout replay. Final test explicitly qualifies
+the StrictMode WRAPPER only, not actual DOM/native StrictMode effect rehearsal.
+Exact captured connection disconnect/reconnect with same supplied token is tested
+separately, including old capability/old cleanup rejection. Native DOM StrictMode
+proof remains open; no private renderer flags were patched to manufacture it.
+
+IMPLEMENTED API DETAILS
+Private isEvidencePayloadOwnership checks exact ledger/actor/session, live owner,
+unreleased handle via WeakMap. Clones/spreads/duck handles/foreign scope refuse;
+hostile/null scope query fails closed. No scientific DTO fields or serialized pin.
+Owned cache takes its own fork; get/peek borrow, forkOwnership is explicit.
+Eviction/delete/clear/replace release cache-only pins, not active/display forks;
+even exception-path reconciliation releases removed cache entries. Legacy cache
+implementation/budgets remain unchanged. Explicit budgets required in wrapper.
+
+Store has one committed snapshot plus one pending uncommitted snapshot. FIFO
+permits carry no payload; waiting abort/unused release cannot start build. Publish
+transfers caller ownership only AFTER validation. Failed publish leaves caller
+ownership intact. A publication requires a distinct immutable snapshot envelope
+(same reference as latest refuses rather than silently waiting for an impossible
+React change). Published permit.release cannot retract/refund pending data.
+
+Concrete ACK refinement: connect(token) returns an opaque CAPTURED connection
+capability {commit(snapshot),disconnect()}. Store commit(snapshot,capability)
+requires exact active connection plus exact latest snapshot. This prevents an
+old cleanup/ACK from borrowing a reconnected capability even if caller reuses the
+same supplied token. Actual hook connects at insertion commit, ACKs only in real
+layout commit, and retires captured connection/store on insertion unmount.
+No resource retain is performed in render/useMemo. global React ACT flag and
+temporary console warning observer are restored in finally, including failures.
+
+Actual React tests hold a pending Suspense render: old committed100+pending100
+accounted bytes remain charged; queued third producer cannot build. Reveal commits
+then retires only old logical pin. Abandoned pending retains charge until actual
+unmount/disposal. Tests KEEP a borrowed JS snapshot readable after logical
+release: no assertion that React or arbitrary JS references were GC-collected.
+Actor retirement denies ACK/future permits, but native reader quota stays debited
+until captured ticket.finish. Source/signal authority not replaced by pin brand.
+
+FINAL FOCUSED COMMAND
+node --test tests/evidence-owned-cache.test.js tests/evidence-payload-owner-brand.test.js tests/evidence-publication-store.test.js tests/evidence-publication-react.test.js tests/evidence-payload-ownership.test.js tests/evidence-cache.test.js tests/evidence-shared-admission.test.js tests/evidence-resource-ledger.test.js
+Actual40PASS0FAIL253.6767ms exit0, no insertion warning. Earlier six-file helper+
+original cache/sidecar cohort17PASS255.4288ms also retained before StrictMode
+prerequisite was explicitly checked/qualified. Only focused Node/control-host
+tests ran. No server/browser/fullsuite/build/default numeric policy activation.
+
+STILL REQUIRED
+Actual useEvidenceTracks lease/retry/finally migration, active-page owners,
+all-intent waiting/refusal UI, Stop metadata side channel, cache/committed actor
+cutover, separately funded derived summary/projection outputs, P1 participation,
+runtime/default/headroom policy, aggregate/native/heap/performance proof. This
+helper is unactivated and cannot be presented as original LOAD completion.
