@@ -48,3 +48,11 @@ test('literal old ready-view export cannot borrow a newer original or same-ID re
  await f.controller.inspect({kind:'jobs',id:'same'});assert.equal(f.controller.exportOriginal(old),false);
  assert.equal(f.controller.exportOriginal(f.states.at(-1)),true);assert.equal(f.exports.length,1);
 });
+test('failed readonly retrieval has no export or implicit retry, and held clear rejects late output',async()=>{
+ const f=fixture();let requests=0,release;
+ const controller=createActivityOriginalInspector({readContext:()=>f.context,request:()=>{requests++;return new Promise(resolve=>release=resolve);},onState:value=>f.states.push(value),exportText:()=>assert.fail('cleared export')});
+ const pending=controller.inspect({kind:'computations',id:'run'});controller.clear();release({...f.context.snapshot.computations[0],output:{secret:'late'}});
+ assert.equal(await pending,false);assert.equal(f.states.at(-1).status,'idle');assert.equal(controller.exportOriginal(),false);assert.equal(requests,1);
+ const failed=createActivityOriginalInspector({readContext:()=>f.context,request:()=>{requests++;throw Error('offline');},onState:value=>f.states.push(value),exportText:()=>assert.fail('failed export')});
+ assert.equal(await failed.inspect({kind:'computations',id:'run'}),false);assert.equal(f.states.at(-1).message,'offline');assert.equal(failed.exportOriginal(),false);assert.equal(requests,2);
+});
