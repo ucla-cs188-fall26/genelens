@@ -68,8 +68,8 @@ export function evidenceSharedScalePresentationKey(claim,group){return evidenceS
 function currentSharedRows(claim){
  try{
   if(!currentRows(claim).length)return [];
-  const groups=new Map(sharedGroups(claim.readTracks?.()??claim.tracks).map(group=>[group.key,group]));
-  return prepareEvidenceSharedScaleSettings(claim).filter(row=>groups.has(row.group.key)).map(row=>({...row,group:groups.get(row.group.key),track:row.track?groups.get(row.group.key).tracks.find(track=>track.id===row.track.id):null}));
+  const groups=new Map(sharedGroups(claim.readTracks?.()??claim.tracks).map(group=>[group.key,{group,byHeader:new Map(group.tracks.map(track=>[header(track).key,track]))}]));
+  return prepareEvidenceSharedScaleSettings(claim).filter(row=>groups.has(row.group.key)).map(row=>{const current=groups.get(row.group.key);return {...row,group:current.group,track:row.track?current.byHeader.get(header(row.track).key):null};});
  }catch{return [];}
 }
 export function evidenceScaleRowsForTrack(claim,track){

@@ -58,3 +58,17 @@ its successor and shared-group native proof. Original shared Promise.all multi-
 source saves are not converted into atomic transactions by this presentation work.
 Retrieval Stop/Resume/Retry and remaining metadata/control families remain OPEN.
 Do not claim one completed layer module or full V5 from this bounded cohort.
+
+Separate duplicate-member qualification successor
+75010f91 test-only 5 PASS / 1 FAIL 220.4111 ms: duplicate-ID controls remained
+disabled but displayed qualification collapsed. Fixture's 1500-character URL also
+exceeded the existing bounded label-display window, so this first result alone
+does not isolate ID-only late lookup. 078e4c63 short-URL fixture retains the exact
+same source-version distinction within the declared display bound: 5 PASS / 1
+FAIL 227.7887 ms, both denied-dispatch checks passed BEFORE distinct labels1vs2.
+Correct currentSharedRows with one full-header-key/current-track map per group,
+not first matching ID. Ambiguous members keep exact original source qualification
+while all mutation routes remain disabled; no relaxed ambiguity policy. This also
+removes repeated linear ID searches, not a measured performance claim.
+Same 18-file command above: 86 PASS / 0 FAIL, 1024.4576 ms, Node EXIT0,
+skip/cancel 0. All earlier receipts retained; no App/pin/native changes.
