@@ -41,3 +41,17 @@ retry/scale/source-control inventory and full26-family/native/human/performance
 acceptance remain open. Root's later editor/App blocks must merge additively;
 this branch changes only settings-adjacent App context/handler and Sidebar prop.
 Counted per-query header-work regression/refinement is a separate next checkpoint.
+
+2026-10-22 bounded search checkpoint
+TESTONLY 929f9d5: three counted admission/keyword cases originally1PASS2FAIL
+96.6628ms. A45-row query rebuilt current metadata41times, not the declared
+single admission. Declared settings/visibility keywords did not find those rows.
+Product b6ca540 uses a PRIVATE synchronous formatter only for fixed rows or rows
+just admitted by guarded helpers in that same search. Public resolution/dispatch
+still reconstructs and validates current membership; no cached dispatch permit.
+Search now includes actual declared base path/keywords and settings/overlay/
+visibility, not invented provider aliases. Exact IDs/source queries and40-row
+bound/total qualifier remain. Count reduction is structural, NOT latency proof.
+Final command is the above14-file command PLUS tests/overlay-search-admission.test.js:
+91PASS0FAIL962.1958ms, Node0, skip/cancel0. This author run used b6ca540.
+Native overlay arrival and complete dynamic source-control parity remain OPEN.

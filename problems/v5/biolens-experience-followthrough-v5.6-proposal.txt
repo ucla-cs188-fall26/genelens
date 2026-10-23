@@ -120,3 +120,33 @@ exact checkbox focus/visibility, original page/query restoration, arrival withou
 selection and explicit checkbox change. The original run A failure remains.
 This closes that two-case controlled native verification need, not human/device
 acceptance, arbitrary owner transitions, all26-family parity or input latency.
+
+2026-10-22 follow-through: exact saved overlay visibility cohort
+Original IMM09/MENU13 apply to existing saved visibility controls, including
+same-name physical sources. A category is not an alias for an individual source;
+category+source sharing one saved key must still resolve to its ONE actual button.
+Unknown/ambiguous provenance must be explicit, never guessed from display labels.
+Import origin is preserved rather than rewritten to the current workspace.
+Arrival focuses that existing control without toggling visibility, fetching data,
+running analysis or changing selection. Its checked state reflects the same saved
+boolean. Current actor/document/history/source membership must be revalidated at
+dispatch; source/overlay event ABA retires an old request even if labels return.
+Harmless view/selection receipts do not themselves replace overlay membership.
+
+Discoverability includes the descriptor's declared settings/path/visibility words,
+not merely its displayed label. Broad matching remains bounded40 with an honest
+matching-total qualifier and exact identity refinement. Formatting just-admitted
+rows must not repeatedly reconstruct all source headers; this does NOT relax
+current authority checks on later dispatch or establish a millisecond target.
+
+Evidence: original actual Sidebar/registry baseline0PASS3FAIL471.9828ms; checked
+state baseline0PASS2FAIL76.9874ms; counted search/keyword baseline1PASS2FAIL96.6628ms.
+Reviewed successor b6ca540 author focused15-file cohort91PASS0FAIL962.1958ms,
+including actual AST App owner transitions, canonical import/history membership,
+controlled same-button focus, unchanged original callbacks and legacy adapters.
+Exact commands/setup corrections are retained in overlay-settings-source-checkpoint-
+20261022.txt. These are controlled host/source tests, NOT native focus/scroll/CSS,
+latency, human-first-use or physical-device evidence. Native overlay arrival,
+source scale/retry/settings beyond these visibility buttons and all26-family
+runtime parity remain OPEN. This cohort clarifies existing V5 obligations; it
+does not create a new version, replace gates or imply full V5 completion.
