@@ -43,3 +43,8 @@ test('preview is explicitly bounded while full original export remains complete'
  f.controller.exportOriginal();assert.deepEqual(JSON.parse(f.exports[0].raw),f.record);
  f.controller.clear();assert.equal(f.controller.exportOriginal(),false);
 });
+test('literal old ready-view export cannot borrow a newer original or same-ID reopened capture',async()=>{
+ const f=fixture();await f.controller.inspect({kind:'jobs',id:'same'});const old=f.states.at(-1);
+ await f.controller.inspect({kind:'jobs',id:'same'});assert.equal(f.controller.exportOriginal(old),false);
+ assert.equal(f.controller.exportOriginal(f.states.at(-1)),true);assert.equal(f.exports.length,1);
+});
