@@ -21,7 +21,7 @@ test('all edit kinds have bounded distinct SVG marks; no offscreen or unmapped r
  const f=intendedEditFixture();assert.deepEqual(trackEditPreviewGeometry({projection:projectIntendedEdit(f.intendedEdit),view:{center:1000,span:8}}),[]);assert.match(editPreviewLabel({status:'nonspatial'}),/mapping unavailable/i);
 });
 test('actual track assembly uses the shared projector once and a normal-flow status, keeping base/evidence handlers unchanged',async()=>{
- const source=await readFile(new URL('../src/SequenceTracks.jsx',import.meta.url),'utf8');assert.match(source,/projectIntendedEdit/);assert.equal((source.match(/<TrackEditPreview /g)||[]).length,1);assert.match(source,/edit-preview-status/);
+ const source=await readFile(new URL('../src/SequenceTracks.jsx',import.meta.url),'utf8');assert.match(source,/projectIntendedPresentation/);assert.equal((source.match(/<TrackEditPreview /g)||[]).length,1);assert.match(source,/edit-preview-status/);
  const leaf=await readFile(new URL('../src/TrackEditPreview.js',import.meta.url),'utf8');assert.doesNotMatch(leaf,/onClick|onPointer|setSelection|setRange|requestAnimationFrame|getBoundingClientRect/);
 });
 
