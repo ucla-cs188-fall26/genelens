@@ -186,8 +186,12 @@ export function* localConsequencesWork(state,transcript,options={}){
     offset+=segment.length;
   }
   const mapped=new Set();
-  for(const segment of revision.segments)if(segment.referenceStart!=null)for(let i=0;i<segment.length;i++){
-    mapped.add(segment.referenceStart+i);yield* work.tick('tx-splice-map');
+  for(const segment of revision.segments)if(segment.referenceStart!=null){
+    // Preserve the original Array.from ToLength/coercion semantics even for
+    // reachable malformed raw revisions; other original loops intentionally
+    // have their original i < length behavior. Do not normalize the source.
+    const sources=Array.from({length:segment.length},(_,i)=>segment.referenceStart+i);
+    for(const source of sources){mapped.add(source);yield* work.tick('tx-splice-map');}
   }
   const insertedNear=[];
   for(const [index,segment]of revision.segments.entries()){
