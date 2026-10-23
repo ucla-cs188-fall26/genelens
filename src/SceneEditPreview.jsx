@@ -1,7 +1,7 @@
 import React,{useMemo} from 'react';
 import Line from './StableLine.jsx';
 import {Html} from './ScenePresentationContext.jsx';
-import {projectIntendedEditOnAcknowledgedScene,projectIntendedWorkingContext} from '../shared/edit-presentation-projection.js';
+import {projectIntendedEditOnAcknowledgedScene,projectIntendedPresentation} from '../shared/edit-presentation-projection.js';
 import {IntendedWorkingContext} from './IntendedWorkingContext.js';
 import {broadSceneFeaturePosition} from '../shared/scene-chromosome-layout.js';
 import {localXAtCoordinate} from './scene-targets.js';
@@ -46,8 +46,7 @@ export function planSceneEditPreview({projection,intendedEdit,view,state,chromos
 }
 
 export default React.memo(function SceneEditPreview({intendedEdit,view,state,chromosomes,level,strand='+'}){
- const projection=useMemo(()=>projectIntendedEditOnAcknowledgedScene(intendedEdit||{},state),[intendedEdit,state]);
- const intendedContext=useMemo(()=>projection.status==='nonspatial'?projectIntendedWorkingContext(intendedEdit):null,[projection,intendedEdit]);
+ const {scene:projection,context:intendedContext}=useMemo(()=>projectIntendedPresentation(intendedEdit||{},state),[intendedEdit,state]);
  const plan=useMemo(()=>planSceneEditPreview({projection,view,state,chromosomes,level}),[projection,view,state,chromosomes,level]);
  const bases=useMemo(()=>intendedPreviewBases(intendedEdit,projection,strand),[projection,intendedEdit,strand]);
  if(!plan.label)return null;

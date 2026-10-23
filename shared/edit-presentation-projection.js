@@ -45,6 +45,12 @@ export function projectIntendedEdit({descriptor,draft,context}={}){
  * Wholly local targets still require the separate intended-context inset. */
 export function projectIntendedEditOnAcknowledgedScene(input,state){
  const projection=projectIntendedEdit(input);
+ return sceneFromProof(input,state,projection);
+}
+
+// Private and synchronous: only the complete proof in this invocation may
+// supply this result. No prepared token or cross-render cache is exposed.
+function sceneFromProof(input,state,projection){
  if(projection.status!=='ready')return projection;
  const nonspatial=()=>({status:'nonspatial',reason:'Intended working coordinates have no verified mapping to the acknowledged scene.',operationId:projection.operationId,counts:projection.counts,persistence:projection.persistence,marks:[]});
  try{
@@ -61,6 +67,10 @@ export function projectIntendedEditOnAcknowledgedScene(input,state){
 export function projectIntendedWorkingContext(input){
  if(!input||typeof input!=='object')return null;
  const projection=projectIntendedEdit(input);
+ return contextFromProof(input,projection);
+}
+
+function contextFromProof(input,projection){
  if(!['ready','nonspatial'].includes(projection.status))return null;
  const descriptor=input.descriptor,comparison=editComparison(descriptor);
  const excerpt=sequence=>({text:sequence.length<=32?sequence:sequence.slice(0,16)+'…'+sequence.slice(-16),omitted:Math.max(0,sequence.length-32),total:sequence.length});
@@ -69,4 +79,13 @@ export function projectIntendedWorkingContext(input){
   strand:descriptor.display.strand,persistence:descriptor.persistence.state,
   beforeRevision:descriptor.baseline.sequenceRevision,afterRevision:descriptor.mapping.afterRevision??null,
   counts:projection.counts,before:row(comparison.before),after:row(comparison.after)};
+}
+
+/** One complete exact-pair proof supplies the two presentation branches.
+ * Authority, mutable input and acknowledged geometry are rechecked on every
+ * invocation; the returned presentation is not reusable validation authority. */
+export function projectIntendedPresentation(input,state){
+ const projection=projectIntendedEdit(input);
+ const scene=sceneFromProof(input,state,projection);
+ return {scene,context:scene.status==='nonspatial'?contextFromProof(input,projection):null};
 }

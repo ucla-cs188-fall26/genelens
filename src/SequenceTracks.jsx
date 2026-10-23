@@ -13,7 +13,7 @@ import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {transcriptDisplayLabel,transcriptSourceIdentity} from '../shared/transcript-display.js';
 import {recordReferenceAnchor} from '../shared/record-reference-anchor.js';
 import {createSequenceBaseLookup,referenceCoordinateAvailable} from '../shared/sequence-navigation.js';
-import {projectIntendedEditOnAcknowledgedScene,projectIntendedWorkingContext} from '../shared/edit-presentation-projection.js';
+import {projectIntendedPresentation} from '../shared/edit-presentation-projection.js';
 import {IntendedWorkingContext} from './IntendedWorkingContext.js';
 import {TrackEditPreview,editPreviewLabel} from './TrackEditPreview.js';
 function GatedTrackRow({track,children}){
@@ -61,9 +61,8 @@ function SequenceTracks({
   sequenceLabel,
   intendedEdit,
 }) {
-  const editProjection=useMemo(()=>projectIntendedEditOnAcknowledgedScene(intendedEdit||{},state),[intendedEdit,state]);
+  const {scene:editProjection,context:intendedContext}=useMemo(()=>projectIntendedPresentation(intendedEdit||{},state),[intendedEdit,state]);
   const editLabel=editPreviewLabel(editProjection);
-  const intendedContext=useMemo(()=>editProjection.status==='nonspatial'?projectIntendedWorkingContext(intendedEdit):null,[editProjection,intendedEdit]);
   const scroll=useRef(),zoom=useRef(onZoom),windowView=useRef(view);
   zoom.current=onZoom;windowView.current=view;
   useEffect(()=>{
