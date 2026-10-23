@@ -73,6 +73,27 @@ test('closed outer/source/inspector disclosures do not serialize heavy source or
  await toggle('Source A · failed',true);assert.deepEqual(counts,{metadata:0,records:0},'Opening source alone still does not inspect heavyweight data');
 }));
 
+test('collapsed actual source summaries distinguish queued capacity from refusal without building JSON',()=>mounted(async({render})=>{
+ const a=fixture('A'),b=fixture('B');
+ const queued={...a.track,id:'queued',status:'waiting',error:undefined,versionStatus:'unverified',resourceState:{status:'waiting'},retrievalMessage:'Waiting for current resource capacity.'};
+ const refused={...b.track,id:'refused',status:'waiting',error:undefined,resourceState:{status:'refused'},retrievalMessage:'Request cannot fit current resource capacity.'};
+ await render({tracks:[queued,refused],onRetry(){},onCancel(){}});
+ assert.ok([...hosts].some(node=>node.tag==='summary'&&text(node.props.children)==='Source A · waiting · queued for resources · source version unverified'));
+ assert.ok([...hosts].some(node=>node.tag==='summary'&&text(node.props.children)==='Source B · waiting · resource limit (retrieval paused)'));
+ assert.deepEqual(a.counts,{metadata:0,records:0});assert.deepEqual(b.counts,{metadata:0,records:0});assert.equal(refused.features,b.track.features);assert.equal(queued.features,a.track.features);
+}));
+
+test('actual resource refusal exposes one exact targeted retry and never claims unchanged retry creates capacity',()=>mounted(async({render})=>{
+ const {track,counts}=fixture(),retried=[],cancelled=[];
+ await render({tracks:[{...track,status:'waiting',error:undefined,resourceState:{status:'refused'}}],onRetry:id=>retried.push(id),onCancel:id=>cancelled.push(id)});
+ const buttons=[...hosts].filter(node=>node.tag==='button'&&text(node.props.children)==='Retry resource request for Source A');assert.equal(buttons.length,1);
+ assert.ok([...hosts].some(node=>node.props.role==='status'&&/retrying unchanged will not increase capacity/i.test(text(node.props.children))));
+ await act(async()=>buttons[0].props.onClick());assert.deepEqual(retried,['same-source']);assert.deepEqual(cancelled,[]);assert.deepEqual(counts,{metadata:0,records:0});
+ await render({tracks:[{...track,status:'waiting',error:undefined,resourceState:{status:'waiting'}}],onRetry:id=>retried.push(id),onCancel:id=>cancelled.push(id)});
+ assert.equal([...hosts].filter(node=>node.tag==='button'&&text(node.props.children)==='Retry resource request for Source A').length,0,'a live queue is not a failed provider');
+ const stop=[...hosts].find(node=>node.tag==='button'&&text(node.props.children)==='Stop retrieval for Source A');assert.ok(stop);await act(async()=>stop.props.onClick());assert.deepEqual(cancelled,['same-source']);assert.deepEqual(retried,['same-source']);
+}));
+
 test('opening each actual native inspector builds exact original JSON only when all ancestors open',()=>mounted(async({render})=>{
  const {track,counts}=fixture();await render({tracks:[track],onRetry(){}});
  await toggle('Evidence sources and coverage (1)',true);await toggle('Source A · failed',true);
