@@ -1,0 +1,27 @@
+2026-10-22 -- B one-shot dormant eviction contract, no App/default activation
+
+Base root82ad413d includes parent/cache/UI products. One eviction opportunity per
+captured owned-hook view/retry acquisition effect, only after actual capacity wait
+and only when cache has entries. Release cache-owned handles, never raw/projection/
+committed/current/Stop ownership. No repeated clear loop, timer, source slicing,
+fake native refund, FIFO skip, automatic retry or accepted-wire change.
+
+Governed initial ready can be waiting only for combined-ready microtask confirmation
+even when BOTH real local and parent tickets already admitted. That is NOT a reason
+to evict healthy warm cache. Add finite snapshot waitingFor metadata:
+ local-capacity / aggregate-capacity / confirmation. It is status/diagnostic only,
+not source/scientific authority. Ungoverned old ledger waiting is actual capacity
+waiting and stays source-equivalent. Default old ledger product remains unchanged.
+
+Actual hook regression: load/charge one canonical page, then hold an independently
+owned virtual quota blocker that fits after old view retires. On a new locus, only
+the old dormant cache pin prevents one legal reader reservation. Before fix native
+fetch stays unstarted; one cache ownership eviction should unblock it without
+clearing enabled intent or claiming old decoder cleanup. Blocker is explicit test
+resource, not a smaller accepted protocol. Original Stop and source-disable tests
+remain untouched. Another test distinguishes no-pressure combined confirmation
+from actual aggregate waiting. Need original cache-hit/extent/memo tests unchanged.
+
+The candidate does not solve active/stopped payload quota exhaustion by purging
+current evidence. Existing source-disable action is deliberate release in that
+case; request too large remains explicit refusal, not endless retry/progress.

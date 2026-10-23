@@ -22,7 +22,7 @@ async function fixture(intents,blocked,run,options={}){
  const setSources=async(trackIntents,overlays={})=>{state={...state,trackIntents,overlays};await render({});};
  try{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
-  globalThis.fetch=(url,{signal})=>new Promise((resolve,reject)=>{const request={url,signal,resolve,reject};requests.push(request);const abort=()=>reject(new DOMException('Fixture request retired.','AbortError'));signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();else if(options.response)resolve(options.response(url));});
+  globalThis.fetch=(url,{signal})=>new Promise((resolve,reject)=>{const request={url,signal,resolve,reject};requests.push(request);const abort=()=>reject(new DOMException('Fixture request retired.','AbortError'));signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();else if(options.response){const value=options.response(url);if(value!==undefined)resolve(value);}});
   globalThis.setTimeout=(callback,delay,...args)=>{if(delay!==100)return original.setTimeout(callback,delay,...args);const id={timer:++next};timers.set(id,()=>callback(...args));return id;};
   globalThis.clearTimeout=id=>timers.delete(id)||original.clearTimeout(id);
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
@@ -78,6 +78,16 @@ test('Stop retains loaded observations but disabling exact source releases its d
  await f.setSources(f.intents,{visible:false});await flush();assert.deepEqual(f.current.tracks,[]);assert.deepEqual(f.ledger.diagnostics().used,zero,'disabled source must release its exact dormant cache pin too');
  await f.setSources([intent('visible','replacement')]);await flush();assert.equal(f.requests.length,1);assert.equal(f.current.tracks[0].features.length,0,'same display ID cannot resurrect a disabled old provider');
 },{capacity:{readers:1,transientBytes:8_000_000,retainedBytes:8_000_000,rowSlots:40000,keySlots:4_000_000},response:url=>evidenceWireResponse(url,{id:'visible',status:'complete',sourceVersion:'v1',features:[{id:'observed',start:100,end:101,value:2}],completeness:{complete:true}})}));
+
+test('actual capacity wait evicts only dormant cache ownership once and admits new locus reader',async()=>{
+ let responses=0;
+ await fixture([intent('visible','catalog')],false,async f=>{
+  const flush=async()=>{for(let i=0;i<16;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});};await flush();assert.equal(f.requests.length,1);assert.equal(f.current.tracks[0].features[0].value,2);
+  const blocker=f.ledger.request({key:'explicit-projection-headroom-blocker',subscriber:{},priority:'evidence',reservation:{...zero,retainedBytes:8_000_000-reservation.retainedBytes}});
+  try{await f.render({location:{size:100000},view:{center:4096,span:1024}});await flush();await blocker.ready;await f.fire();await flush();assert.equal(f.requests.length,2,'old dormant page pin alone must not indefinitely block a legal current reader');assert.equal(f.current.tracks[0].id,'visible');assert.equal(f.current.tracks[0].features.length,0,'new locus never adopts old-locus records');assert.equal(f.ledger.diagnostics().used.readers,1);}
+  finally{blocker.release();blocker.finish();}
+ },{capacity:{readers:1,transientBytes:8_000_000,retainedBytes:8_000_000,rowSlots:40000,keySlots:4_000_000},response:url=>++responses===1?evidenceWireResponse(url,{id:'visible',status:'complete',sourceVersion:'v1',features:[{id:'observed',start:100,end:101,value:2}],completeness:{complete:true}}):undefined});
+});
 
 test('actual owned targeted retry preserves other source and replaces only current funded projection',async()=>{
  const counts=new Map();

@@ -89,6 +89,13 @@ test('combined observer snapshot never reports native admission from the local t
  }finally{active?.release();active?.finish();wait?.release();wait?.finish();f.cleanup();}
 });
 
+test('combined confirmation microtask is not reported as actual capacity pressure',async()=>{
+ const f=fixture({capacity:vector()}),one=f.child(),two=f.child();let active,wait;
+ try{active=f.request(one,'active');assert.equal(active.snapshot().status,'waiting');assert.equal(active.snapshot().waitingFor,'confirmation');await active.ready;
+  wait=f.request(two,'waiting');assert.equal(wait.snapshot().waitingFor,'aggregate-capacity');assert.equal(wait.snapshot().status,'waiting');wait.release();await assert.rejects(wait.ready,{name:'AbortError'});active.release();active.finish();
+ }finally{active?.release();active?.finish();wait?.release();f.cleanup();}
+});
+
 test('global refusal frees unspent local reservation and stays an explicit refused snapshot',async()=>{
  const f=fixture({capacity:{...capacity,readers:0}}),ledger=f.child();let ticket;
  try{ticket=f.request(ledger,'too-large');await assert.rejects(ticket.ready,{name:'ResourceLimitError'});await tick();assert.equal(ticket.snapshot().status,'refused');assert.deepEqual(ledger.diagnostics().used,zero);assert.deepEqual(f.governor.diagnostics().used,zero);assert.equal(f.governor.diagnostics().retiring,0);ticket.release();
