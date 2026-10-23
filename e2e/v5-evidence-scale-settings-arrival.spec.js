@@ -57,7 +57,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: exact original scale
   expect(work.revision).toBe(0);expect(work.events).toEqual([]);expect(work.state).toEqual(original);
   await command(label(target,'maximum'));await expect(maximum).not.toBeFocused();await expect(search).toBeFocused();await expect(minimum).toHaveValue('-3.25');await expect(maximum).toHaveValue('7.50');expect(writes).toHaveLength(1);
   // No timers/forced events: complete the one admitted actual HTTP response.
-  releaseSave();await expect(maximum).toBeEnabled();await expect(maximum).toBeFocused();await expect(minimum).toHaveValue('-3.25');await expect(maximum).toHaveValue('7.5');
+  releaseSave();await expect(maximum).toBeEnabled();await expect(maximum).toBeFocused();await expect(minimum).toHaveValue('-3.25');await expect(maximum).toHaveValue('7.50');
   expect(work.events).toHaveLength(1);expect(work.revision).toBe(1);const event=JSON.parse(writes[0].body);expect(event.type).toBe('track');expect(event.payload).toEqual({...original.tracks.find(track=>track.id===target.id),scaleLock:[-3.25,7.5]});
   expect(work.state).toEqual({...original,tracks:original.tracks.map(track=>track.id===target.id?{...track,scaleLock:[-3.25,7.5]}:track)});expect(work.initial).toEqual(original);
   // Actual document/source retirement, not invoking a disconnected callback.

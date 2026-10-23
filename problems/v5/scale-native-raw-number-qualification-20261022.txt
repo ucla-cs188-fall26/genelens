@@ -1,0 +1,20 @@
+Scale native ACK raw-value qualification — 2026-10-22
+
+Root native C completed 0 PASS / 2 FAIL at post-ACK exact text '7.5' vs actual
+'7.50'. Pending arrival remained unconsumed, then enabled + focused the original
+maximum field after ACK; those assertions PASSED before this failure. Later
+canonical event/state assertions were NOT reached; no science acceptance inferred.
+Earlier B hidden-role ancestor failure is retained separately, not product proof.
+
+Installed react-dom 19.3.0, cjs/react-dom-client.development.js updateInput near
+1851: type number writes physical element.value only when empty-zero special case
+or element.value != value. Numeric loose equality means raw '7.50' equals numeric
+7.5, and equivalent physical text is preserved. This is not focus-dependent in
+the installed implementation. ScaleControl's ACK effect setting numeric 7.5 does
+not require React to overwrite that equivalent raw string.
+
+One literal test correction: require exact post-ACK '7.50', consistent with the
+same-input/draft contract. No Number conversion, regex acceptance, forced blur,
+product reset, timing or threshold changes. Exact focus/identity assertions and
+canonical POST/state numeric [-3.25,7.5] assertions remain unchanged. Root native
+successor required; no author browser/server run.
