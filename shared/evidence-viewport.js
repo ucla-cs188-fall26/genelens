@@ -42,11 +42,14 @@ export function mergeEvidenceTiles(intent, tiles, pages, viewport) {
 // Covered bases are a union; weighted means weight source rows by overlap length.
 export function summarizeEvidence(features, start, end, family, count = 128,{sourceEnd=null}={}) {
   const bins = Array.from({length: Math.min(count, Math.max(1,end-start))}, () => ({}));
+  const starts=Array.from({length:bins.length},()=>[]);
   for (let i=0;i<bins.length;i++) {
     const a=Math.floor(start+(end-start)*i/bins.length), b=Math.floor(start+(end-start)*(i+1)/bins.length);
-    bins[i]={start:a,end:b,recordCount:0,boundaryCount:0,intervalCount:0,missingCount:0,minimum:null,maximum:null,weightedSum:0,weight:0,intervals:[]};
+    bins[i]={start:a,end:b,recordCount:0,boundaryCount:0,intervalCount:0,missingCount:0,minimum:null,maximum:null,weightedSum:0,weight:0};
   }
+  let ordinal=0;
   for (const feature of features) {
+    const occurrence=ordinal++;
     if(isEvidenceBoundary(feature)){
       if(!evidenceOverlaps(feature,start,end,sourceEnd))continue;
       // Search actual integer bin boundaries, not a rounded proportional bin:
@@ -61,19 +64,32 @@ export function summarizeEvidence(features, start, end, family, count = 128,{sou
     }
     const first=Math.max(0,Math.floor((feature.start-start)/(end-start)*bins.length));
     const last=Math.min(bins.length-1,Math.floor((feature.end-1-start)/(end-start)*bins.length));
+    let enqueued=false;
     for(let index=first;index<=last;index++) {
     const bin=bins[index];
     const a=Math.max(feature.start,bin.start), b=Math.min(feature.end,bin.end);
     if(b<=a)continue;
-    bin.recordCount++;bin.intervalCount++; bin.intervals.push([a,b]);
+    bin.recordCount++;bin.intervalCount++;
+    // One occurrence wrapper, not one clipped tuple per overlapping bin. Keep
+    // the original last index: accepted fractional ends use end-1 membership.
+    if(!enqueued){starts[index].push({feature,ordinal:occurrence,lastIndex:last});enqueued=true;}
     const value=finiteSignal(feature.value);
     if(value===null)bin.missingCount++;
     else {bin.minimum=bin.minimum===null?value:Math.min(bin.minimum,value);bin.maximum=bin.maximum===null?value:Math.max(bin.maximum,value);bin.weightedSum+=value*(b-a);bin.weight+=b-a;}
     }
   }
-  return {family,method:family==='signal'?'overlap-weighted observed-row mean; zero-width events have no mean weight':'observed overlapping interval and boundary event count',boundaryPolicy:'Half-open viewport/bin membership; a known final source boundary is included only when sourceEnd equals the viewport end. Boundary events cover zero bases.',bins:bins.map(({intervals,weightedSum,weight,...bin})=>{
+  const active=[];
+  return {family,method:family==='signal'?'overlap-weighted observed-row mean; zero-width events have no mean weight':'observed overlapping interval and boundary event count',boundaryPolicy:'Half-open viewport/bin membership; a known final source boundary is included only when sourceEnd equals the viewport end. Boundary events cover zero bases.',bins:bins.map(({weightedSum,weight,...bin},index)=>{
+    let retained=0;
+    for(const item of active)if(item.lastIndex>=index&&item.feature.end>bin.start)active[retained++]=item;
+    active.length=retained;
+    for(const item of starts[index])active.push(item);
+    starts[index].length=0;
+    // Original clipped tuples sorted ONLY by start. Input ordinal restores
+    // stable ties after earlier bins sorted this reusable active array.
+    active.sort((x,y)=>Math.max(x.feature.start,bin.start)-Math.max(y.feature.start,bin.start)||x.ordinal-y.ordinal);
     let coveredBases=0,right=-1;
-    for(const [a,b] of intervals.sort((x,y)=>x[0]-y[0])){coveredBases+=Math.max(0,b-Math.max(a,right));right=Math.max(right,b);}
+    for(const {feature} of active){const a=Math.max(feature.start,bin.start),b=Math.min(feature.end,bin.end);if(b<=a)continue;coveredBases+=Math.max(0,b-Math.max(a,right));right=Math.max(right,b);}
     return {...bin,coveredBases,unobservedBases:bin.end-bin.start-coveredBases,value:family==='signal'?(weight?weightedSum/weight:null):bin.recordCount};
   })};
 }

@@ -16,6 +16,11 @@ test('literal original differential preserves stable clipped-start ties, duplica
  compare(rows,0.125,128.875,128);compare(rows,0,4,4);
  const fractional=summarizeEvidence([{start:0,end:2.5,value:1}],0,4,'interval',4);
  assert.equal(fractional.bins[2].recordCount,0);assert.equal(fractional.bins[2].coveredBases,0);
+ // End sorting is observably wrong here: stable input ties yield .71, while
+ // ascending end ties yield .70 because the coveredBases arithmetic regroups.
+ const ends=[405048.9733926952,35371202230.45349,462697994.4296181,47260488290339.71,9280285378918.05,65237609.48330164,9171713003.888725,57126285.787671804];
+ const tied=ends.map(end=>({start:-1,end,value:1}));compare(tied,0,50000000000000,1);
+ assert.equal(summarizeEvidence(tied,0,50000000000000,'interval',1).bins[0].coveredBases,47260488290339.71);
 });
 test('seeded integer/fractional rows, gaps, signed/missing values and true boundaries match every original field',()=>{
  let seed=0x12345678;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};

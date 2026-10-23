@@ -1,0 +1,42 @@
+2026-10-22: exact bounded-space summary successor, qualified source evidence
+
+Base b426e8a8. TESTFIRST5b139781 actual3PASS1FAIL218.4647ms: literal original
+scientific/producer/error differential controls passed; actual original helper
+allocated32896 numeric overlap tuples for257rows*128bins, exceeding linear514.
+The original failure was allocation-mechanism, not a scientific wrong-answer or
+measured browser latency/heap failure. Original file/oracle remains in history.
+
+Production changes ONLY shared/evidence-viewport.js summarizeEvidence:
+- count/signal weighting loop and point branch unchanged;
+- one ordinal wrapper for each admitted interval OCCURRENCE, including repeated
+  references to the same object; bucket at first positive ORIGINAL bin overlap;
+- preserve original first/last calculation (including fractional end-1 oddities);
+- reuse active array, retiring at original lastIndex or geometric end;
+- sort by clipped start then original input ordinal, NOT end; same coverage
+  scalar operations in literal original stable-start order;
+- no overlap tuple stored per bin, no full row clone or changed scientific DTO.
+
+Additional adversarial stable-start tie control observes exact coverage
+47260488290339.71; erroneous ascending-end tie sorting instead yields .70.
+100seeded integer/fractional fixtures, duplicate occurrences, actual normalized
+source records, points at left/internal/final edges, signed/missing/zero signal,
+counts/units/method/copy, raw immutability and empty/count/error controls remain.
+
+Focused final command:
+node --test tests/evidence-summary-bounded-space.test.js tests/evidence-viewport.test.js tests/v5-boundary-evidence.test.js tests/shared-signal-scale.test.js tests/track-projection.test.js tests/evidence-projection-cache.test.js tests/evidence-render-isolation.test.js
+Actual46PASS0FAIL451.1819ms exit0.
+Prior same seven-file attempt had41PASS1FAIL317.9492ms: render-isolation failed
+before loading because this new worktree lacked react/node_modules. Focused
+readback confirmed ERR_MODULE_NOT_FOUND; created junction to existing root
+node_modules (no dependency install/copy), then ran exact command above.
+Earlier three-file core cohort22PASS233.8163ms also retained.
+
+Explicit live wrapper/reference scratch is O(M+B), not M*B tuples. Native sort
+workspace, projection result/alias arrays, retained summary ownership and runtime
+resource/default/foreground policy remain separate requirements. The synchronous
+Array.prototype.push fixture is restored in finally, checks actual production
+tuple mechanism, and is not an allocator/engine-heap profiler. No thresholds,
+bin count128, source multiplicity, full rows, wire limits or intent list changed.
+No App/hook/cache/ledger activation, source pins, browser/server/build/fullsuite
+or performance acceptance claim. Cooperative summary work is not implemented by
+this memory-only slice; broader original V5 resource/science gates remain open.
