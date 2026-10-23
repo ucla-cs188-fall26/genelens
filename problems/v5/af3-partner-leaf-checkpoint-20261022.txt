@@ -1,0 +1,86 @@
+S17 structured partner helper/leaf checkpoint, 2026-10-22
+Original S17 type/ID/sequence/order + Advanced JSON mirror requirement.
+This chain is separate from c1aeff9b tiny builder correction (base).
+
+Tree D:/BioLens-Verification-Archive/worktrees/v5-af3-partner-type-20261022
+Branch feature/v5-af3-partner-fields; no AlphaFoldPanel or App edits.
+Root explicitly holds parent integration while separate F13 lifecycle source
+audit/regression proceeds. This leaf does NOT fix declaration/lookup/consent/
+authorization/submission callbacks or certify their account/session lifetimes.
+
+Retained regression checkpoints
+a09fcbd8 pure contracts + actual panel AST baseline:0 PASS/7 FAIL133.8543ms.
+Six missing-helper import/setup failures reached no behavior oracles; ONE valid
+source-level panel test first proved same existing af-partners textarea/canonical
+partners value, then failed missing structured form. Its remaining wiring oracle
+was unreached. No claim of seven product bugs. Corrected unreached reorder data
+in008c9735 to explicitC: initial automaticB/explicitC is valid, moving creates
+automaticC/explicitC conflict. This was a fixture correction before implementation.
+
+Pure helper7a9f8b2c preserves raw spans for scalar edit/add/remove/adjacent swap;
+unknown nested fields, numeric spellings, omitted/falsy IDs and unedited record
+bytes survive. No whole-array parse/stringify rewriting. Duplicate recognized
+fields/invalid top schema/over25 remain unchanged with repair guidance. Existing
+normalization/ID semantics stay in actual shared/alphafold.js; no provider action.
+Helper+builder11 PASS79.544ms.
+
+Mounted-contract TESTONLY39fbe3c7:0 PASS/7 FAIL186.0124ms, all absent-leaf ENOENT
+setup, NOT product behavior proof. New leaf455f6dbf then actual leaf/helper/builder
+18 PASS279.6056ms. TESTONLY8ce836c3 added unverified retained-props contract:
+7 PASS/1 FAIL281.9819ms. Actual App normally unmounts through null; this was a leaf
+contract failure, NOT a native App private-data leak. Source7e4acd9c withholds
+unverified field presentation/acquisition. Expanded cfbc1679 now13leaf tests.
+
+Actual source/helper protocol
+AF3PartnerFields receives actual workspaceId/panelScope/value/owner/sourceContext/
+editable/onChange. It reads/subscribes ONLY the same existing actor-scoped partners
+entry. Private epoch rotates on EVERY actual notification, including equal value
+and A→B→A, with source/actor/scope committed cleanup. No new schema/store, writer,
+network/provider/consent/export mutation. Caller-provided value is not write/ACK
+authority if it differs from the current actual field.
+
+Each admitted action binds exact raw input + epoch and one expected output.
+Only ONE exact current-entry notification can acknowledge it. Extra/reentrant/
+unmarked notifications retire handle transfer. Fake React/custom setter with no
+canonical write cannot acknowledge. Known single echo uses the operation's exact
+permutation to preserve private native row keys; no external guessed JSON mapping.
+Even when row DOM key survives, old handler still checks exact current raw/epoch.
+No authority/ref mutation from render; owned publication bookkeeping is event-only.
+
+UI uses explicit Add type (no inherited main type); type/optionalID/sequence fields,
+effective-ID order labels, Move/Remove. New row has explicit type and unfinished
+empty sequence. Raw sequence/case/FASTA/invalid draft remains literal JSON. IDs are
+not silently materialized, normalized or renamed; errors expose conflicts/mainA.
+Only deliberate blank-ID edit removes that property; other falsy IDs remain.
+Main chain untouched. All buttons are type=button; no Run/Apply/consent callbacks.
+Replay-scoped LOCAL preparation stays editable, with explicit "not recorded job
+input" copy; no recorded result mutation. Generic editable=false still guards
+literal callbacks. Unverified actor shows no retained partner fields.
+
+Final executed command:
+node --test tests/af3-partner-fields-mounted.test.js tests/af3-partner-fields.test.js
+ tests/alphafold-input.test.js tests/alphafold-submission-preparation.test.js
+ tests/alphafold-provider-capabilities.test.js tests/alphafold-provider-portability.test.js
+6files42 PASS/0 FAIL405.4154ms, skip/cancel0; bounded tail output.
+Mounted fixture executes actual leaf/hooks, actual strict actor field store and
+native-host identity. Unexpected fetch throws. It tests own node preservation,
+explicit Add/edit/order/remove, old moved/removed row handlers, custom setter,
+extra/reentrant/equal/ABA writes, actor/source/owner/replay ABA, stable observer
+counts4context changes and zero on unmount. Not native caret/focus/AT proof.
+
+Pending root-owned parent adapter
+Reuse exact existing field scope expression ('alphafold' or current replay scope),
+same partners value and setPartners. Mount leaf beside existing af-partners JSON,
+stable current opaque private owner + exact source context. Preserve same local
+editability as existing JSON in replay; do not invent new scientific permission.
+Keep every envelope/hash/provider/consent/export/run path literal and distinct.
+Do not edit parent until root coordinates separate lifecycle fix.
+
+IMPORTANT default-test/integration gate
+tests/af3-partner-panel-wiring.test.js is STILL intentionally red at this source:
+actual parent not wired due explicit hold. Do not merge it as a green full suite
+or omit its pending status. Root should integrate helper/leaf/tests with actual
+parent bridge then run current actual composition, not manufacture a dummy tag.
+Native both layouts, real panel/source labels/layout/caret, full task chooser,
+provider/device/human and all26/full V5 acceptance remain OPEN. No browser/server/
+source-pin or scientific policy edits authored in this leaf checkpoint.
