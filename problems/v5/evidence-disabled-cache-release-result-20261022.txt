@@ -1,0 +1,28 @@
+2026-10-22 -- exact disabled-source dormant cache release candidate
+
+Frozen actual-hook baseline989b678f: 9 PASS / 1 FAIL, 546.9344 ms, exit1.
+Loaded exact value2 and Stop-preserves-charge controls passed. Source disable
+removed the displayed source but left retainedBytes2106/rowSlots1 instead of0;
+later same-display-ID replacement control was not reached on that baseline.
+
+Additive optional source tag in owned-cache setOwned, plus validated exact-list
+retainSourceKeys. A bounded per-entry metadata map is reconciled with original
+eviction/replacement/refusal/delete/clear/dispose. No prefix matching, viewport
+pruning, second raw cache, legacy policy/default or three-argument API change.
+The actual opted-in hook tags its admitted terminal entry and prunes against ALL
+current exact remote source identities before retrieval. Source disable/replacement
+therefore releases dormant pins along with existing active/publication pins. Stop
+does not change that list and still retains loaded observations. Actual source
+and view guards remain unchanged; no caller DTO is trusted as current authority.
+
+Focused command:
+node --test tests/evidence-owned-cache-source-release.test.js tests/evidence-owned-cache.test.js tests/evidence-hook-admission-mounted.test.js
+16 PASS / 0 FAIL, 322.7033 ms, Node exit0 before the final test-only explicit
+release of its deliberately invalid-tag fork (no production change).
+
+Controls include exact prefix-neighbor isolation, untagged legacy survival,
+independent active forks, same-tile retag/replacement and index eviction, invalid
+whole-list/accessor/sparse-list atomic refusal, unchanged Stop retention, exact
+zero charge after last source disable, and same-display-ID different provider
+replacement without stale cache resurrection. UI/resource Retry changes remain a
+separate next slice. No App/default activation, P1/heap/latency/native/full claim.

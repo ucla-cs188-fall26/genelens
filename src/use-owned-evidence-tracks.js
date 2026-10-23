@@ -59,6 +59,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   const byId=new Map(remote.map(intent=>[intent.id,intent]));
   const current=id=>!dead&&viewCurrent()&&session.live&&(!id||byId.has(id)&&!stopped.current.has(sourceKey(byId.get(id))))&&!controllers.get(id)?.signal.aborted;
   const factory=createEvidenceSharedReader({...fundScope,isCurrent:()=>!dead&&viewCurrent(),resourceLedger:ledger,resourcePolicy:resources.readerPolicy});
+  session.cache.retainSourceKeys(remote.map(sourceKey));
   const allowedRaw=new Set(remote.flatMap(intent=>tiles.map(tile=>tileKey(intent,tile)))),allowedProjection=new Set(remote.map(projectionKey));
   for(const [name,entry] of session.raw)if(!allowedRaw.has(name)){session.raw.delete(name);entry.ownership.release();}
   for(const [name,entry] of session.projections)if(!allowedProjection.has(name)){session.projections.delete(name);entry.ownership.release();}
@@ -75,7 +76,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
     permit=await store.acquirePublication({signal});if(!current(id))throw abort();
     const inputs=tiles.map(tile=>session.raw.get(tileKey(intent,tile))??null),estimate=estimateEvidenceProjection({scope:fundScope,inputs,intentUnits:intentsKey.length,aliasCount:1,binCount:Math.min(128,Math.max(1,end-start))});
     projectionTicket=await reserve(id,estimate,signal);if(!current(id))throw abort();
-    if(cacheEntry)session.cache.setOwned(cacheEntry.name,cacheEntry.data,cacheEntry.ownership);
+    if(cacheEntry)session.cache.setOwned(cacheEntry.name,cacheEntry.data,cacheEntry.ownership,sourceKey(intent));
     const track=immutable(mergeEvidenceTiles(intent,tiles,inputs.map(input=>input?.data),{start,end,sourceEnd:location.size}));
     derived=createEvidencePayloadOwnership({...fundScope,pin:projectionTicket.retain({token:track,cost:estimate.retainedCost})});
     trackOwner=createEvidenceCompositeOwnership([...inputs.filter(Boolean).map(input=>input.ownership),derived],fundScope);
