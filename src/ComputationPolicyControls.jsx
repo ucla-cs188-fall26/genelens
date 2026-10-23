@@ -1,4 +1,4 @@
-import React, { useEffect, useInsertionEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useInsertionEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { api } from './api.js';
 import { inputHash, canonicalInput } from '../shared/analysis-run.js';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
@@ -19,6 +19,11 @@ function PolicyControls({ workspaceId, action, provider, input, readOnly, mutati
   const [inventory,setInventory]=useState(null),[digest,setDigest]=useState(null),[selection,setSelection]=useState(null),[name,setName]=useState(''),[maxRuns,setMaxRuns]=useState(1),[hours,setHours]=useState(1),[busyOwner,setBusyOwner]=useState(null),[arming,setArming]=useState(null);
   const key=canonicalInput(input),sourceKey=canonicalInput(sourceContext);
   const owner=useMemo(()=>({}),[actorEpoch,workspaceId,action,provider,key,sourceKey,readOnly,mutationsAllowed,consentGranted]);
+  // A prepared checkbox is not authorization. Granting consent preserves the
+  // choice, but never revives the old consent-dependent dispatch capability.
+  const choiceOwner=useMemo(()=>({}),[actorEpoch,workspaceId,action,provider,key,sourceKey,readOnly,mutationsAllowed]);
+  const priorConsent=useRef(consentGranted);
+  useLayoutEffect(()=>{const previous=priorConsent.current;priorConsent.current=consentGranted;if(previous&&!consentGranted)setArming(null);},[consentGranted]);
   const inventoryOwner=useMemo(()=>({}),[]);
   const committed=useRef(null),committedInventory=useRef(null),pending=useRef(null);
   useInsertionEffect(()=>{
@@ -37,10 +42,10 @@ function PolicyControls({ workspaceId, action, provider, input, readOnly, mutati
   const policies=inventory?.owner===inventoryOwner&&actorAvailable()?inventory.policies:[];
   const hash=digest?.owner===owner?digest.value:null;
   const selected=selection?.owner===owner?selection.value:'';
-  const automatic=arming?.owner===owner&&arming.value===true;
+  const automatic=arming?.owner===choiceOwner&&arming.value===true;
   const busy=busyOwner===owner;
   const setSelected=value=>setSelection({owner,value});
-  const setAutomatic=value=>setArming({owner,value});
+  const setAutomatic=value=>setArming({owner:choiceOwner,value});
   const automaticSupported=['alphafold3','protein-similarity','training','optimization','research','generation'].includes(action);
   async function refresh(){
     if(!ownsInventory())return;
