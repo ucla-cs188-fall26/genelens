@@ -1,0 +1,62 @@
+Guide intentional-close focus return followthrough, 2026-10-22
+Original IMM06/MENU03/M06 and V5.8; no extra specification version needed.
+This succeeds the opener-only controlled scope in38d06faa, not native acceptance.
+
+Source scope: src/use-owned-tutorial-window.js only. Optional rootRef reuses
+actual createOrdinarySurfaceFocus (src/ordinary-surface-focus.js), not a duplicate
+return controller or new global query. Existing helper has scoped visible
+fallbacks: anchored-feature button, Workspace menu, Studio summary, explicit
+data-modal-focus-fallback. If none is currently visible/current, do not invent one.
+
+Admitted explicit open captures its native invoker through that helper. Existing
+modalFocusOwner.returnTarget handles command-palette inputs that will disappear.
+Expected-token intentional close asks existing helper to restore before guide
+removal. It returns only to connected/visible current-root invoker or the helper's
+actual visible scoped fallback, preventScroll:true. Current unrelated focus is
+not stolen. Owner/rootRef replacement/unmount disposes and cancels old returns;
+new explicit open invalidates older queued return. Modal overlap prevents return.
+Opener itself still has no RAF/global selector. Only existing owned-return helper
+has its original guarded deferred return. No App or scientific/persistence edits.
+
+TESTONLY86b49c41 froze actual hook/guide close controls before source:
+node --test tests/owned-tutorial-return-mounted.test.js
+ tests/owned-tutorial-window-mounted.test.js
+13 PASS/2 FAIL453.2256ms. Two valid failures were missing exact invoker return and
+missing supported scoped fallback; unrelated-focus/owner/modal/reopen controls
+passed. Actual TutorialWindow/AdaptiveTutorial native refs attach first.
+
+Source476bcd90; original controls plus legacy guide/adaptive tests:
+32 PASS/0 FAIL511.9205ms.
+Expanded TESTONLY31e9f4aa:34 PASS/1 FAIL516.6275ms. No-visible-fallback fixture
+mutated node.props.hidden, then actual React rerender correctly replaced it;
+thus its intended hidden precondition was not retained (not a product defect).
+One bounded diagnostic repeated that unchanged fixture failure, not acceptance.
+TESTONLY18a27dbe uses actual conditional native invoker unmount and hidden prop
+through React commits. Original no-focus oracle remains; removed node is checked
+disconnected before close. Other new controls: focus change while queued and
+unmount cancellation. No production workaround or helper selector expansion.
+
+Final command:
+node --test tests/owned-tutorial-return-mounted.test.js
+ tests/owned-tutorial-window-mounted.test.js
+ tests/workspace-guide-modebar-boundaries.test.js tests/adaptive-tutorial.test.js
+35 PASS/0 FAIL453.0917ms, skip/cancel0. Bounded Select-Object -Last10.
+Controlled event/ref/RAF host, actual hook/return helper/guide/profile functions;
+not native keyboard/IME/AT/geometry/touch evidence. The test scaffold explicitly
+labels its supported fallback, rather than claiming actual App Menu rendering.
+
+Integration handoff
+Root should pass actual workspaceRoot to the hook. Preserve separately frozen
+ca03a241 actual App bridge test adapter and its appBridge helper option when
+merging this extension's withRoot scaffold additions. This branch's older
+actual-App baseline is NOT changed by the close extension; do not overwrite the
+reviewed successor with the inherited old file. Cherry-pick only extension chain
+86b49c41,476bcd90,31e9f4aa,18a27dbe and this receipt after the opener base.
+
+Native remaining proof
+Both layouts, actual first-visit Choose goals and Menu/command Help: explicit
+opening focuses same actual guide; original goals/settings untouched; intentional
+Close returns to current live invoker or visible actual scoped fallback if the
+invitation disappeared. New modal/user focus/owner replacement must cancel return.
+Same-owner reopen must not get an older close return. Guide Resume, scientific
+nonexecution, physical/AT/human and all26/full V5 gates remain independently OPEN.
