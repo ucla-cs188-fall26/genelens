@@ -33,9 +33,10 @@ for(const [label,expression]of [['huge negative minimum','5,ampliconMin:-1e20'],
  });
 }
 test('valid positive integer/default/nullish step preserve actual original candidate output',()=>{
- const sequence='TCGGAAGGTCCTCTATCCCTGACATGTAGCACGATCCGTTAGCGTACATCGGATCAGTACGTAGCATCGATGCTAGCTAGCATCGATCGTACGATCGAT';
- const base={sequence,tmMin:0,tmMax:200,gcMin:0,gcMax:1,ampliconMin:30,ampliconMax:90};
+ let seed=123456789;const sequence=Array.from({length:300},()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return 'ACGT'[seed>>>30];}).join('');
+ const base={sequence,length:12,targets:[{id:'SIMULATED-target',start:50,end:60}],tmMin:0,tmMax:200,gcMin:0,gcMax:1,ampliconMin:30,ampliconMax:90};
  assert.deepEqual(primerCandidates(base),primerCandidates({...base,step:5}));
  assert.deepEqual(primerCandidates({...base,step:null}),primerCandidates(base));
- for(const step of [1,2,7]){const result=primerCandidates({...base,step});assert.ok(result.length<=500);assert.ok(result.every(pair=>pair.start%step===0));}
+ assert.deepEqual(primerCandidates({...base,ampliconMin:null,ampliconMax:null}),primerCandidates({...base,ampliconMin:70,ampliconMax:180}));
+ for(const [step,count]of [[1,123],[2,65],[5,25],[7,20]]){const result=primerCandidates({...base,step});assert.equal(result.length,count);assert.ok(result.length<=500);assert.ok(result.every(pair=>pair.start%step===0));}
 });
