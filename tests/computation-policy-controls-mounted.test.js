@@ -169,3 +169,24 @@ test('workspace action and provider replacement retire old inventory and literal
   assert.equal(f.requests.filter(call=>call.body).length,0);assert.deepEqual(f.errors,[]);
  });
 });
+
+test('choosing automatic before consent survives grant but never dispatches until a new explicit Arm',async()=>fixture(async f=>{
+ await f.render({consentGranted:false});await f.change('Policy name','Deliberate automatic choice');
+ await f.change('Automatically execute',true);
+ const stale=f.button('Arm one immediate automatic run').onClick;
+ assert.equal(f.button('Arm one immediate automatic run').disabled,true);
+ await f.render({consentGranted:true});
+ assert.equal(f.field('Automatically execute').checked,true,'granting consent must not silently discard a prepared choice');
+ await act(async()=>stale());assert.equal(f.requests.filter(call=>call.body).length,0,'grant does not revive the pre-consent dispatch callback');
+ assert.equal(f.button('Arm one immediate automatic run').disabled,false);
+ await f.click('Arm one immediate automatic run');
+ const posts=f.requests.filter(call=>call.body);assert.equal(posts.length,1);assert.equal(posts[0].body.mode,'automatic-exact-once');assert.equal(posts[0].body.consent,true);
+}));
+
+test('revoking consent clears automatic preparation and old Arm cannot revive across consent ABA',async()=>fixture(async f=>{
+ await f.change('Policy name','Revoke automatic preparation');await f.change('Automatically execute',true);
+ const stale=f.button('Arm one immediate automatic run').onClick;
+ await f.render({consentGranted:false});assert.equal(f.field('Automatically execute').checked,false);
+ await f.render({consentGranted:true});assert.equal(f.field('Automatically execute').checked,false);
+ await act(async()=>stale());assert.equal(f.requests.filter(call=>call.body).length,0);
+}));
