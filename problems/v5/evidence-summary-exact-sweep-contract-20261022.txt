@@ -1,0 +1,29 @@
+2026-10-22: exact bounded-space evidence summary contract, TEST FIRST
+Base b426e8a8; original helper blob425ca97edc40658757cf05b054bba621c075ded0.
+Literal independent oracle preserved under tests/helpers/evidence-summary-original.js.
+
+Root-corrected exact algorithm: one wrapper PER OCCURRENCE, not per object:
+{feature,ordinal,lastIndex}. Preserve original first/last=end-1 membership.
+Count and weighted sum pass remains original feature/bin order. Enqueue wrapper
+only at first positive ORIGINAL admitted bin overlap. A reusable active list
+retires by original lastIndex as well as geometric end. Sort per bin ONLY by
+clipped start, then ORIGINAL input ordinal. Original sort has NO secondary-end
+tie-break; previous bin sort order is not original input order. Duplicate object
+references are distinct occurrences, never merged by identity. Coverage scalar
+arithmetic follows the original sorted tuple sequence exactly.
+
+Explicit references are at most M starts-bucket entries plus M active wrappers,
+not M*128 numeric tuples. Native sort workspace and final summary output still
+require accounting; no heap or performance improvement claim. Bin128, full rows,
+thresholds, units, signed values, point/gap semantics and scientific membership
+remain unchanged, including accepted fractional end-1 oddities.
+
+New tests preserve the literal original outputs over adversarial stable ties,
+same-object duplicates, fractions, actual normalized producer rows,100 seeded
+fixtures, true point boundaries and original count/error controls. A synchronous
+try/finally Array.prototype.push counter proves actual helper tuple allocations
+on257 all-bin rows: original32896 tuples; candidate required<=514. This is an
+allocation-mechanism regression, not native-sort/peak-memory measurement. No
+global patch survives the synchronous call or assertion failure.
+
+No hook/cache/ledger/default/runtime activation or source-row/count reduction.
