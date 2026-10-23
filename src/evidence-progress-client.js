@@ -7,16 +7,20 @@ import {retryAfterMilliseconds} from '../shared/evidence-transport-retry.js';
 export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,isCurrent,onRoot,onPage,onValidatedTerminal,onReaderCleanup,onCleanupObserverFailure}){
  const current=()=>!signal?.aborted&&(!isCurrent||isCurrent());
  const assertCurrent=()=>{if(!current())throw new DOMException('Evidence owner retired.','AbortError');};
- assertCurrent();
- const source=evidenceSourceIdentity({...intent,assembly});
- if(!source)throw Error('Evidence source authority is unavailable.');
- const requestedSourceVersion=intent.sourceVersion&&intent.sourceVersion!=='not supplied'?intent.sourceVersion:null;
- // Current server declares no provider-side snapshot pin; enforce the caller's
- // requested version independently on every admitted observation and terminal.
- const expected={source,chrom,start:tile.start,end:tile.end,requestedSourceVersion:null};
  let cleanupReported=false,readerAcquired=false;
  const observerFailure=()=>{try{Promise.resolve(onCleanupObserverFailure?.(Object.freeze({code:'CLEANUP_OBSERVER_FAILED'}))).catch(()=>{});}catch{}};
  const cleanup=receipt=>{if(cleanupReported)return;cleanupReported=true;try{Promise.resolve(onReaderCleanup?.(receipt)).catch(observerFailure);}catch{observerFailure();}};
+ let source,requestedSourceVersion,expected;
+ // Only this synchronous pre-fetch region proves that no native body exists.
+ // Preserve the original refusal; never classify it as a transport retry.
+ try{
+  assertCurrent();
+  source=evidenceSourceIdentity({...intent,assembly});
+  if(!source)throw Error('Evidence source authority is unavailable.');
+  requestedSourceVersion=intent.sourceVersion&&intent.sourceVersion!=='not supplied'?intent.sourceVersion:null;
+  // Current server declares no provider-side snapshot pin; enforce each value.
+  expected={source,chrom,start:tile.start,end:tile.end,requestedSourceVersion:null};
+ }catch(error){cleanup(Object.freeze({status:'confirmed',reason:'no-body'}));throw error;}
  let response;
  try{response=await fetch('/api/track?'+new URLSearchParams({genome:assembly,chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{}),delivery:'progressive'}),{signal});}
  catch(error){cleanup(Object.freeze({status:'confirmed',reason:'no-body'}));if(error&&typeof error==='object'&&error.name!=='AbortError')error.transportFailure=true;throw error;}
