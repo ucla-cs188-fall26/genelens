@@ -5,6 +5,8 @@ import {createRoot} from '@react-three/fiber';
 import {initialState,applyAction} from '../shared/model.js';
 import {useWorkspaceEvidenceScaleSettings} from '../src/use-workspace-evidence-scale-settings.js';
 import {currentEvidenceScaleTarget,evidenceScaleSourcePresentationKey} from '../shared/evidence-scale-settings.js';
+import {createScientificDestinationFocus} from '../shared/scientific-destination-focus.js';
+import {settingsDestinationPanel} from '../shared/workspace-settings-destinations.js';
 const source=id=>({id,label:'SIMULATED signal '+id,type:'bigWig',source:'UCSC',assembly:'hg38',catalogId:'SIMULATED-provider-'+id,sourceVersion:'SIMULATED-v1',hubUrl:'https://signal.example.invalid/'+id,features:[],units:'SIMULATED units',scaleLock:[-2,4]});
 async function mounted(run){
  const state=[source('one'),source('two')].reduce((state,track)=>applyAction(state,{type:'track',payload:track}),applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'SIMULATED',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}}));
@@ -41,4 +43,10 @@ test('outer actor/reference/history/permission retirement and unmount cannot rev
  let old=f.catalog,id=old.rows[0].id;f.outer(false);assert.equal(old.isCurrent(),false);await f.render({owner:{}});f.outer(true);await f.render();assert.equal(currentEvidenceScaleTarget(id,f.catalog),null);
  old=f.catalog;id=old.rows[0].id;f.reference(false);assert.equal(old.isCurrent(),false);await f.render({referenceIntent:{token:{},isCurrent:()=>true}});assert.equal(currentEvidenceScaleTarget(id,f.catalog),null);
  old=f.catalog;f.history(0);assert.equal(old.isCurrent(),false);await f.render({historyIndex:0,readOnly:true});assert.equal(old.isCurrent(),false);assert.equal(f.catalog.isCurrent(),true);assert.equal(currentEvidenceScaleTarget(f.catalog.rows[0].id,f.catalog),null);old=f.catalog;await f.unmount();assert.equal(old.isCurrent(),false);
+}));
+test('real pending focus controller survives scale-only ACK reorder but retires a source ABA request',()=>mounted(async f=>{
+ const controller=createScientificDestinationFocus({destinationPanel:settingsDestinationPanel}),old=f.catalog,id=old.rows.find(row=>row.track.id==='one'&&row.control==='maximum').id,scope={},focuses=[],field={isConnected:true,focus(){focuses.push(this);}};
+ controller.begin({scope,panel:'collection',request:{id,token:{},isCurrent:()=>!!currentEvidenceScaleTarget(id,old)}});assert.equal(controller.focus(scope,id,field,null,{ready:false}),false);assert.deepEqual(focuses,[]);
+ f.append('track',{...f.work.state.tracks[0],scaleLock:[-3.25,7.5]});const decoded=JSON.parse(JSON.stringify(f.work));f.replaceWork(decoded);assert.equal(controller.pending(scope,id),true);await f.render({work:decoded,tracks:decoded.state.tracks});assert.equal(controller.focus(scope,id,field,null,{ready:true}),true);assert.equal(focuses.length,1);
+ const next=f.catalog,nextId=next.rows[0].id,original=f.work.state.tracks.find(track=>track.id==='one');controller.begin({scope,panel:'collection',request:{id:nextId,token:{},isCurrent:()=>!!currentEvidenceScaleTarget(nextId,next)}});assert.equal(controller.focus(scope,nextId,field,null,{ready:false}),false);f.append('track',{...original,sourceVersion:'OTHER'});f.append('track',original);assert.equal(controller.pending(scope,nextId),false);assert.equal(controller.focus(scope,nextId,field,null,{ready:true}),false);assert.equal(focuses.length,1);
 }));
