@@ -32,3 +32,13 @@ test('production section remains focusable and Close/Place retain native button 
   const sectionSource=source.slice(start);
   assert.match(sectionSource,/tabIndex=\{0\}/);assert.match(sectionSource,/aria-label="Close exact tools" onClick=\{onClose\}/);assert.match(sectionSource,/onClick=\{place\}>Place pin/);
 });
+
+test('modified, composing and already-owned focused-section keys never move or place a pin',()=>{
+  for(const strand of ['+','-'])for(const key of ['Enter','ArrowLeft','ArrowRight','PageUp','PageDown']){
+    for(const patch of [{ctrlKey:true},{metaKey:true},{altKey:true},{shiftKey:true},{isComposing:true},{keyCode:229},{nativeEvent:{isComposing:true}},{nativeEvent:{keyCode:229}},{defaultPrevented:true}]){
+      const fixture=handlerFixture('pin',strand),keyEvent=Object.assign(event(key),patch);
+      let consumed=0;keyEvent.preventDefault=()=>{consumed++;keyEvent.defaultPrevented=true;};
+      fixture.handler(keyEvent);assert.deepEqual(fixture.calls,[],`${strand}/${key}/${JSON.stringify(patch)}`);assert.equal(consumed,0);
+    }
+  }
+});
