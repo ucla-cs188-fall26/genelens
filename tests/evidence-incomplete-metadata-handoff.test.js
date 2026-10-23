@@ -17,13 +17,13 @@ test('actual decoder hands large validated incomplete metadata allocation off be
  assert.deepEqual(events,['metadata','confirmed']);assert.equal(captured.error,result.error);assert.equal(captured.error.message,message);assert.equal(captured.allocation.frameBytes,encode(frame).byteLength);assert.equal(captured.allocation.rows,0);assert.equal(result.status,'incomplete');assert.equal(result.snapshot.completeness.complete,false);
 });
 test('held incomplete callback abort cancels native reader without waiting and never publishes a qualified result',async()=>{
- const original=globalThis.fetch,controller=new AbortController();let release,metadataCalls=0,cancelled=0,qualified=0;
+ const original=globalThis.fetch,controller=new AbortController();let release,pending,metadataCalls=0,cancelled=0,qualified=0;
  const body=new ReadableStream({start(stream){stream.enqueue(encode(page));stream.enqueue(encode(incomplete('held')));},cancel(){cancelled++;}});
  try{
   globalThis.fetch=async()=>response([],body);
-  const pending=fetchEvidenceProgress({...clientArgs,signal:controller.signal,onValidatedIncomplete:()=>{metadataCalls++;return new Promise(resolve=>release=resolve);},onQualifiedResult:()=>qualified++});
+  pending=fetchEvidenceProgress({...clientArgs,signal:controller.signal,onValidatedIncomplete:()=>{metadataCalls++;return new Promise(resolve=>release=resolve);},onQualifiedResult:()=>qualified++});pending.catch(()=>{});
   await flush();assert.equal(metadataCalls,1);controller.abort();await assert.rejects(pending,{name:'AbortError'});assert.equal(cancelled,1);assert.equal(body.locked,false);assert.equal(qualified,0);release();await flush();assert.equal(qualified,0);
- }finally{controller.abort();release?.();globalThis.fetch=original;}
+ }finally{controller.abort();release?.();await pending?.catch(()=>{});globalThis.fetch=original;}
 });
 test('actual client qualifies only matching validated incomplete origin, preserving exact root unknown-version metadata',async()=>{
  const original=globalThis.fetch,message='large '+ 'x'.repeat(65536);let captured,qualified;
