@@ -1,0 +1,36 @@
+import React,{useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import {readPrimerInputFields,patchPrimerInputField} from '../shared/primer-input-fields.js';
+import {workspaceFieldStore} from './workspace-field-owner.js';
+
+// This form edits explicit fields only. Its parent retains the original JSON
+// and applies the existing binding/manual-import ownership policy.
+export default function PrimerPreparationFields({input,kind,owner,sourceContext,readOnly=false,onChange}){
+ const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
+ const sourceKey=JSON.stringify(sourceContext??null);
+ const lifetime=useMemo(()=>({}),[epoch,input,kind,owner,sourceKey,readOnly,onChange]);
+ const committed=useRef(null),[drafts,setDrafts]=useState(null);
+ useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
+ const current=()=>committed.current===lifetime&&!readOnly&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===epoch&&JSON.stringify(sourceContext??null)===sourceKey;
+ const model=readPrimerInputFields(input,kind),local=drafts?.owner===lifetime?drafts.values:{};
+ function change(field,raw){
+  if(!current())return;
+  const result=patchPrimerInputField(input,kind,field.key,field.key==='requireAll'?(raw==='true'?true:raw==='false'?false:raw):raw);
+  setDrafts(previous=>({owner:lifetime,values:{...(previous?.owner===lifetime?previous.values:{}),[field.key]:{raw,error:result.ok?null:result.error}}}));
+  if(result.ok&&result.text!==input&&current())onChange(result.text);
+ }
+ return <fieldset className="primer-preparation-fields" disabled={readOnly||!workspaceFieldStore.actorAvailable()}>
+  <legend>Structured primer preparation</legend>
+  <p>Explicit fields edit the Advanced JSON input. Omitted values stay omitted; defaults below are hints, not applied settings. Search template, target scope, and supplied candidates remain controlled by the existing input binding.</p>
+  {!model.ok?<p role="alert">{model.error} Repair Advanced JSON to use structured fields; the original draft is unchanged.</p>:<>
+   <p>Candidate preparation parameters and solver constraints are distinct. No field runs optimization or applies DNA.</p>
+   {model.fields.map(field=>{
+    const entry=local[field.key],value=entry?entry.raw:field.provided&&field.value!==null&&['number','boolean'].includes(typeof field.value)?String(field.value):'';
+    const error=entry?.error??field.error;
+    return <label key={field.key}>{field.label} ({field.unit}) · {field.usage==='solver'?'solver constraints':field.usage==='preparation'?'candidate preparation':'candidate preparation and solver filter'}
+     {field.key==='requireAll'?<select data-primer-field={field.key} aria-label={field.label} value={value} disabled={readOnly||!workspaceFieldStore.actorAvailable()} onChange={event=>change(field,event.target.value)}><option value="">Omitted (Advanced JSON controls omission)</option><option value="true">Required</option><option value="false">Not required</option></select>:<input type="text" inputMode="decimal" data-primer-field={field.key} aria-label={field.label} value={value} disabled={readOnly||!workspaceFieldStore.actorAvailable()} onChange={event=>change(field,event.target.value)}/>}
+     <small>{field.defaultHint}</small>{error&&<span role="alert">{error}</span>}
+    </label>;
+   })}
+  </>}
+ </fieldset>;
+}

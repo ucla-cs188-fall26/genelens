@@ -1,0 +1,31 @@
+Stage B: owned structured primer leaf, 2026-10-22
+
+Test-only baseline 69921aad: 0 passed / 3 failed, 182.0473 ms, exit 1.
+All three reached missing PrimerPreparationFields.jsx, not old-product defects.
+The actual React component is compiled with esbuild; native DOM host nodes
+alone are adapted. Its real actor store, hooks and raw-field helper execute.
+The dependency junction points to the verified existing root node_modules;
+no installation/copy or server/browser execution occurred.
+
+Initial successor command:
+node --test tests/primer-preparation-fields-mounted.test.js tests/primer-input-fields.test.js
+8 passed / 0 failed, 274.5288 ms, exit 0.
+
+The leaf holds incomplete numeric drafts locally, never substitutes zero or
+defaults, sends only explicit valid edits, and preserves unknown advanced
+text. Insertion-effect committed lifetime plus strict actor epoch, exact
+input/source/owner/callback identity and current source revalidation reject
+retired callbacks. No Run/Apply buttons or network actions exist in this leaf.
+Source and template/target derivation remain the parent's existing binding;
+this stage does not assert that a detached supplied dataset matches DNA.
+
+Stage C source audit found an important remaining integration limit:
+shared/analysis-binding.js mergeLinkedDraft parses and reserializes the
+ENTIRE input when linked context changes. useAnalysisBinding invokes it
+before and after local primer preparation. Thus Stage A/B preservation does
+NOT yet establish end-to-end raw advanced preservation for linked inputs.
+Imported/pinned contexts skip regeneration, but ordinary linked generation
+can normalize unknown large-number spelling/duplicate unknown keys. A real
+binding regression and reviewed narrow raw-preserving derived-field merge
+are needed before claiming that stronger end-to-end contract. No binding
+or OptimizationPanel implementation is included in Stage B.

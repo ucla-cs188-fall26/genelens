@@ -46,6 +46,7 @@ test('literal callbacks retire across input/source/owner ABA, permission changes
  await f.render({input:'{"step":2}',owner:{}});await act(async()=>old({target:{value:'9'}}));assert.equal(f.changes.length,0);
  await f.render(original);await act(async()=>old({target:{value:'9'}}));assert.equal(f.changes.length,0,'ABA cannot revive callback');
  const sourceOld=f.field('step').props.onChange;await f.render({sourceContext:{...original.sourceContext,sequenceRevision:'r2'}});await act(async()=>sourceOld({target:{value:'8'}}));assert.equal(f.changes.length,0);
+ const precommit=f.field('step').props.onChange;f.props().sourceContext.sequenceRevision='mutated-before-commit';await act(async()=>precommit({target:{value:'8'}}));assert.equal(f.changes.length,0,'Mutable source replacement is rechecked synchronously');
  const allowed=f.field('step').props.onChange;await f.render({readOnly:true});await act(async()=>allowed({target:{value:'8'}}));assert.equal(f.changes.length,0);assert.equal(f.field('step').props.disabled,true);
  await f.render({readOnly:false});const retired=f.field('step').props.onChange;f.actor.retire();await act(async()=>retired({target:{value:'8'}}));assert.equal(f.changes.length,0);
  await f.unmount();await act(async()=>retired({target:{value:'8'}}));assert.equal(f.changes.length,0);
