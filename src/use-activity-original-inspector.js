@@ -16,7 +16,7 @@ export function useActivityOriginalInspector({workspaceId,actorId,scopeOwner,sel
     });slot.current=controller;
     return()=>{if(committed.current?.owner===owner)committed.current=null;if(slot.current===controller)slot.current=null;controller.dispose();};
   },[owner,slot,request,exportText]);
-  useLayoutEffect(()=>{if(available&&selection)void slot.current?.inspect(selection);else slot.current?.clear();},[slot,available,selection?.kind,selection?.id]);
+  useLayoutEffect(()=>{if(available&&selection)void slot.current?.inspect(selection);else slot.current?.clear();},[slot,available,selection,selection?.kind,selection?.id]);
   const state=available&&view?.owner===owner?view.state:{status:'idle'};
   return {state,exportOriginal:()=>state.status==='ready'&&slot.current?.exportOriginal(state)===true,
     close:callback=>{if(committed.current?.owner===owner&&workspaceFieldStore.actorAvailable(actorId)&&workspaceFieldStore.actorVersion()===actorEpoch)callback?.();}};
