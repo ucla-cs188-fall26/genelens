@@ -1,0 +1,69 @@
+Integration53 root verification — not full V5 acceptance
+
+Full original unit launcher at a2ba6379:4125PASS, zero failures/skipped/
+cancelled/todo;84308.273ms, exit0. Result passed=true/environmentRestored=true;
+acceptanceEligible=false (unit-only). Three unrelated user-modified v4 helpers
+are preserved, not staged or changed by this work.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-fifty-third-integration-units-20261022-b
+Build product snapshot3c38a9f1:2629modules23.34s, main2177.34kB/gzip646.66kB,
+automatic worker71.52kB. a2ba successor changes test setup only. Existing
+>1200kB bundle warning remains; no timing/performance comparison claimed.
+
+Full53A at3c38:4124PASS/1FAIL78932.4308ms. Original AlphaFold route test
+randomly chose5061; startup evidence showed actual server listening while100
+health probes failed TypeError with no network error code. Direct local Node
+fetch confirms both5060/5061 refuse with cause.message='bad port'. This was a
+test allocation defect, not evidence of a failed running application endpoint.
+Setup now asks OS for available loopback port, closes its temporary reservation,
+then uses the same original test server/restart. windowsHide:true added only to
+owned child spawn. All route/membership/restart assertions, startup probes,
+deadlines and test retry settings unchanged. Forced Math.random=()=>0.661 now
+passes original route test1547.9888ms; complete unchanged rerun B passes.
+
+Guide intentional-close return
+Reviewed actual createOrdinarySurfaceFocus reuse with current-root/ref, expected
+explicit token and actor/session incarnation; no new global selector. Exact live
+invoker or existing visible scoped fallback only. Unrelated focus, modal overlap,
+owner replacement, unmount and reopened token deny old pending return. Actual
+App passes workspaceRoot. Body/guide/JSON/profile semantics remain unchanged.
+Resolved helper overlap preserving BOTH actual App AST bridge and controlled
+root/return fixtures. An accidentally run three-file command during unresolved
+merge failed all3 at setup/syntax, not feature or performance counterexamples.
+Final combined root22PASS634.774ms. Source wiring baseline3PASS/1FAIL537.3056ms
+confirmed missing actual App root before its one-property integration.
+Actual-App Chromium at1f0b07fa:6PASS28930.824ms, no unexpected/flaky/skipped.
+Both layouts: first-visit invitation vanished invoker uses actual visible File/
+Workspace-menu fallback; Help command closes to literal original Search genome
+ElementHandle; original exact guide resume/profile/preferences/nonexecution
+assertions remain. Controlled guest handshake/fixture, not live auth/AT/human.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-guide-return-native-root-20261022-a
+
+ORF internal cooperative cancellation
+Root reviewed source and all new test deltas before integration. Original
+enumerateOrfs stays synchronous drain-compatible; work generator yields within
+orientation, scan, start emission and protein translation. Original codes,
+policies, cap/total/order/circular bounds and scientific output remain exact.
+Actual automatic pipeline uses existing staged reuseWork/cache; cancellation
+cannot commit partial cache/result. Original UTF8 oracle source pins to current
+pre-refactor Gitblob d01e4709 with only import relocation. Actual worker protocol
+and no-Worker/retired owner controls included; root6files34PASS461.4753ms.
+Algorithmic work receipts are NOT elapsed-ms latency or biological validation.
+Transcript/variant internals remain separate pending candidates, not completed.
+
+Exact disabled evidence cache release and status UI
+Owned cache accepts optional exact source identity and prevalidated dense whole
+identity list. Disabled/replaced sources release only tagged dormant cache pins,
+alongside existing active/current ownership. Stop still keeps exact loaded data
+and charge; prefix neighbors, independent forks, legacy untagged entries survive.
+Source summaries distinguish queued resource demand from finite refusal, retain
+version labels; exact-ID resource retry says unchanged retry cannot add capacity.
+No automatic source disabling, job, provider or scientific policy changes.
+Root6files26PASS397.2218ms with original lazy JSON/source/provenance controls.
+App loading-budget activation remains ABSENT; named policy/P1 reader/store
+admission/foreground reserve participation are independently unclosed work.
+
+Original full V5 scope is unchanged. Primer cross-field draft lineage, paired
+training preview, transcript/variant internals, actual reference/evidence shared
+runtime admission, all26 control families, data/rights/calibration/provider,
+physical input/IME/Mac/AT, strict workload/performance and human acceptance are
+not closed by these tests. Goal remains active; no completion claim is made.
