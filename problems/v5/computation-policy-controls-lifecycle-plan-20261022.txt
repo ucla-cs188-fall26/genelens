@@ -1,0 +1,34 @@
+TOOL04 component-only regression plan -- 2026-10-22, source base6b45fc95
+TEST-FIRST; no server/provider run or product changes in this checkpoint.
+
+Current source: ComputationPolicyControls uses workspace/action/provider string
+identity, render-written identityRef and unkeyed hash state. It displays
+sourceContext.revision although OptimizationPanel supplies sequenceRevision.
+Automatic request hardcodes maxRuns1 but the visible Maximum jobs draft remains
+editable. Existing shared useToolMutationPermission intentionally preserves an
+already-issued originating owner's work after workspace replacement; do not
+change that shared contract or cancel authorized POSTs.
+
+Approved product scope: ComputationPolicyControls only, plus focused tests.
+TrainingPanel, LocalComputationPolicyControls, App/server/provider untouched.
+Use actual strict workspaceFieldStore.subscribeActor/actorVersion and
+actorAvailable: an epoch is not permission, null is unavailable. No actor identity
+disclosure, auth phase invention, new storage key, auto Run, or consent authority.
+Opaque component lifetime depends on current actor epoch, workspace/action/
+provider and exact prepared canonical input/source. Commit authority in insertion
+or layout effect; never write authority during render. Retired handlers cannot
+dispatch; retired responses cannot adopt selection/private inventory/status or
+start a follow-up read. Already-issued original mutation stands. Current readonly
+and mutationsAllowed still use the existing permission boundary. A keyed hash
+must not pair an old digest with a replacement input during effect/hash delay.
+
+Actual mounted baseline compiles the real component/hooks, actual strict store;
+controlled HTTP and hash completion are scheduling fixtures, not fake component
+output. Native hosts are adapters, not CSS/focus/browser or server proof. Cases:
+current manual explicit POST/no mutation on open; actual prepared revision;
+fixed automatic1/manual7 preservation and original automatic payload; held POST
+replaced input/source without selection or extra read; old callback during
+pending replacement hash and current permission revocation; A-null-A old private
+inventory rejection; literal unmounted callback no dispatch. New source controls
+must not be advertised as scientific eligibility, live provider, durability,
+native parity, full suite or complete TOOL04/AC24 acceptance.

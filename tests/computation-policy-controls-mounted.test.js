@@ -1,0 +1,115 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act,useLayoutEffect,useRef} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
+import {workspaceFieldStore,activateWorkspaceFieldActor} from '../src/workspace-field-owner.js';
+
+// Real component/hooks/strict actor singleton; only HTTP/hash completion and
+// native host rendering are controlled. No server/provider/scientific Run.
+const key=Symbol.for('biolens.policy-controls.fixture'),nodes=new Set();
+function Host({tag,children,...props}){
+ const ref=useRef({});
+ useLayoutEffect(()=>{const node=ref.current;node.tag=tag;node.props={...props,children};nodes.add(node);return()=>nodes.delete(node);});
+ return React.createElement(React.Fragment,null,children);
+}
+const native=(tag,props,...children)=>React.createElement(typeof tag==='string'?Host:tag,typeof tag==='string'?{...props,tag}:props,...children);
+const require=createRequire(import.meta.url),reactURL=pathToFileURL(require.resolve('react')).href;
+const data=source=>'data:text/javascript;base64,'+Buffer.from(source).toString('base64');
+globalThis[key]={native};
+const proxy=data(`import React from ${JSON.stringify(reactURL)};export * from ${JSON.stringify(reactURL)};export default {...React,createElement:globalThis[Symbol.for('biolens.policy-controls.fixture')].native};`);
+const aliases=new Map([
+ [new URL('../src/api.js',import.meta.url).href,data(`export const api=(...args)=>globalThis[Symbol.for('biolens.policy-controls.fixture')].request(...args);`)],
+ [new URL('../shared/analysis-run.js',import.meta.url).href,data(`export {canonicalInput} from ${JSON.stringify(new URL('../shared/analysis-run.js',import.meta.url).href)};export const inputHash=input=>globalThis[Symbol.for('biolens.policy-controls.fixture')].hash(input);`)],
+]);
+const compiled=await actualJsxCompiler({aliases})(new URL('../src/ComputationPolicyControls.jsx',import.meta.url));
+const Component=(await import(data(Buffer.from(compiled.split(',')[1],'base64').toString().split(JSON.stringify(reactURL)).join(JSON.stringify(proxy))))).default;
+const text=value=>Array.isArray(value)?value.map(text).join(''):React.isValidElement(value)?text(value.props.children):value==null?'':String(value);
+const deferred=()=>{let resolve;const promise=new Promise(done=>{resolve=done;});return {promise,resolve};};
+
+async function fixture(run){
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ activateWorkspaceFieldActor('policy-actor-A');
+ const requests=[],authorizations=[],errors=[];
+ let props={workspaceId:'policy-work',action:'optimization',provider:'local-optimizer',input:{sequence:'ACGT'},readOnly:false,mutationsAllowed:true,consentGranted:true,sourceContext:{genome:'custom',chrom:'policy',start:0,sequenceRevision:'working-exact-17',revision:'WRONG-OLD-FIELD'},onAuthorization:value=>authorizations.push(value),onError:value=>errors.push(value)};
+ let respond=async call=>call.body?{id:'current-policy',mode:call.body.mode}:{policies:[]};
+ let hash=input=>Promise.resolve((input.sequence==='ACGT'?'a':'b').repeat(64));
+ globalThis[key].request=(url,body)=>{const call={url,body,actorEpoch:workspaceFieldStore.actorVersion()};requests.push(call);return respond(call);};
+ globalThis[key].hash=input=>hash(input);
+ const root=createRoot({width:20,height:20});let closed=false;
+ const render=patch=>act(async()=>{props={...props,...patch};root.render(React.createElement(Component,props));});
+ const field=name=>{
+  const label=[...nodes].find(node=>node.tag==='label'&&text(node.props.children).startsWith(name));assert.ok(label,`field ${name}`);
+  const child=React.Children.toArray(label.props.children).find(element=>React.isValidElement(element)&&['input','select'].includes(element.props.tag));assert.ok(child);return child.props;
+ };
+ const button=name=>{const node=[...nodes].find(node=>node.tag==='button'&&text(node.props.children)===name);assert.ok(node,`button ${name}`);return node.props;};
+ const change=(name,value)=>act(async()=>field(name).onChange({target:{value,checked:value}}));
+ const click=name=>act(async()=>button(name).onClick());
+ const close=async()=>{if(!closed){closed=true;await act(async()=>root.unmount());}};
+ try{
+  await root.configure({gl:{render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();
+  await run({requests,authorizations,errors,render,field,button,change,click,close,text:()=>text([...nodes].find(node=>node.tag==='details')?.props.children),respond:fn=>{respond=fn;},hash:fn=>{hash=fn;}});
+ }finally{await close();activateWorkspaceFieldActor(null);globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+}
+
+test('current verified explicit policy creation preserves original manual authorization and performs no POST on open',async()=>fixture(async f=>{
+ assert.equal(f.requests.filter(call=>call.body).length,0);
+ await f.change('Policy name','Manual exact input');await f.change('Maximum jobs',7);
+ await f.click('Authorize this bounded input');
+ const posts=f.requests.filter(call=>call.body);assert.equal(posts.length,1);
+ assert.equal(posts[0].body.maxRuns,7);assert.equal(posts[0].body.inputHash,'a'.repeat(64));assert.equal(posts[0].body.mode,undefined);
+ assert.ok(f.authorizations.some(value=>value.trigger==='policy'&&value.policyId==='current-policy'));assert.deepEqual(f.errors,[]);
+}));
+
+test('source summary uses the actual prepared sequenceRevision, never the unrelated revision field',async()=>fixture(async f=>{
+ assert.match(f.text(),/working-exact-17/);assert.doesNotMatch(f.text(),/WRONG-OLD-FIELD/);
+}));
+
+test('automatic mode exposes a fixed one-job budget while retaining the separate manual draft',async()=>fixture(async f=>{
+ await f.change('Policy name','One exact run');await f.change('Maximum jobs',7);
+ await f.change('Automatically execute',true);
+ assert.equal(f.field('Maximum jobs').value,1);assert.equal(f.field('Maximum jobs').disabled,true);
+ await f.click('Arm one immediate automatic run');
+ const post=f.requests.find(call=>call.body);assert.equal(post.body.maxRuns,1);assert.equal(post.body.mode,'automatic-exact-once');assert.equal(post.body.confirmAutomatic,true);assert.equal(post.body.consent,true);
+ assert.deepEqual(post.body.input,{sequence:'ACGT'});assert.equal(f.field('Maximum jobs').value,7);
+}));
+
+test('held creation cannot select policy or issue refresh after prepared input/source replacement',async()=>fixture(async f=>{
+ const held=deferred();f.respond(call=>call.body?held.promise:Promise.resolve({policies:[]}));
+ await f.change('Policy name','Original');let pending;
+ await act(async()=>{pending=f.button('Authorize this bounded input').onClick();});
+ assert.equal(f.requests.filter(call=>call.body).length,1);
+ await f.render({input:{sequence:'TGCA'},sourceContext:{genome:'custom',chrom:'replacement',start:5,sequenceRevision:'replacement-revision'}});
+ const before=f.requests.length;
+ held.resolve({id:'old-input-policy'});await act(async()=>pending);
+ assert.equal(f.requests.length,before,'retired successful mutation must not start another private read');
+ assert.equal(f.authorizations.some(value=>value.policyId==='old-input-policy'),false);
+}));
+
+test('literal old input callback cannot issue while replacement hash is pending; permission revocation still blocks current callback',async()=>fixture(async f=>{
+ await f.change('Policy name','Original');const stale=f.button('Authorize this bounded input').onClick,held=deferred();
+ f.hash(()=>held.promise);await f.render({input:{sequence:'TGCA'}});
+ await act(async()=>stale());assert.equal(f.requests.filter(call=>call.body).length,0);
+ held.resolve('b'.repeat(64));await act(async()=>Promise.resolve());
+ await f.render({mutationsAllowed:false});await act(async()=>f.button('Authorize this bounded input').onClick());
+ assert.equal(f.requests.filter(call=>call.body).length,0);
+}));
+
+test('verified actor retirement and equal-ID reactivation do not adopt held private policy inventory',async()=>fixture(async f=>{
+ await f.change('Policy name','Actor A');const held=deferred();
+ f.respond(()=>held.promise);let pending;
+ await act(async()=>{pending=f.button('Refresh policy status').onClick();});
+ await act(async()=>activateWorkspaceFieldActor(null));
+ assert.equal(f.button('Authorize this bounded input').disabled,true,'unverified actor availability is separate from an epoch');
+ await act(async()=>activateWorkspaceFieldActor('policy-actor-A'));
+ f.respond(()=>Promise.resolve({policies:[]}));
+ held.resolve({policies:[{id:'retired-secret',name:'RETIRED PRIVATE POLICY',action:'optimization',provider:'local-optimizer',enabled:true,inputHash:'a'.repeat(64),expiresAt:Date.now()+10000,maxRuns:1}]});
+ await act(async()=>pending);assert.doesNotMatch(f.text(),/RETIRED PRIVATE POLICY/);
+}));
+
+test('unmounted literal policy creation callback cannot dispatch a new mutation',async()=>fixture(async f=>{
+ await f.change('Policy name','Unmounted');const stale=f.button('Authorize this bounded input').onClick;
+ await f.close();await stale();assert.equal(f.requests.filter(call=>call.body).length,0);
+}));
