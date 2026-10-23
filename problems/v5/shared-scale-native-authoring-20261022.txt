@@ -1,0 +1,38 @@
+Prospective shared signal-scale native proof — 2026-10-22
+
+New file e2e/v5-shared-scale-settings-arrival.spec.js: exactly TWO cases, one
+Studio and one Immersive. No original cases/config/settings/deadlines changed;
+no author browser/server/discovery execution. Prospective until root review/run.
+
+Uses actual App custom sourceData -> projectEvidenceData -> trackData, original
+SharedScaleControl, real palette commands/disclosures/checkboxes/numeric fields.
+Controlled SIMULATED source headers; no measured-data or remote-progressive claim.
+Actual same-name/different-source member commands must focus original canonical
+member checkboxes. Arrival leaves both unchecked until each native explicit click.
+Selected state, raw numeric -3.25/7.50 and exact original DOM identity survive
+shared-disclosure/Collection closure and command arrival. No API writes on arrival.
+
+One native original Lock admits exactly TWO serial canonical track POSTs. Both
+actual HTTP ACKs withheld independently. Request revision must be 0 then 1; first
+chosen canonical source then second. Pending maximum arrival stays unconsumed and
+Search focused through first ACK/source-order change. Both selection/field nodes
+remain original; only after second ACK maximum enabled/focused. Physical raw7.50
+retained, while exact canonical payload/state uses numeric7.5. Canonical tracks AND
+trackIntents both updated; DNA/selection/source identity/initial unchanged.
+Actual other-workspace selection disconnects original fields and removes old
+command; no extra writes. All browser nonGET API writes bounded/observed, no
+allowlist that conceals accidental scientific/import/new-document writes. Invalid
+writes rejected, unknown reads/errors/provider access bounded and asserted zero.
+Finally releases owned gates even on failure; no forced clicks/events/focus.
+
+Native locator fidelity
+Initial original numeric fields resolved by native accessible label. Their exact
+opaque data-settings-control IDs then retained: pending SettingsControl guidance
+is a sibling INSIDE label and therefore changes disabled field accessible name.
+Do not mistake that native-name change or hidden details for field destruction.
+Stable exact registration selectors and ElementHandle identity remain asserted;
+no target hunting or DOM replacement introduced to make the test pass.
+
+Not established: multi-source transaction atomicity (original callback uses
+Promise.all serial queued events), provider transfer, policy changes, physical
+device/touch/AT or human gates. Full 26-family per-control parity remains open.

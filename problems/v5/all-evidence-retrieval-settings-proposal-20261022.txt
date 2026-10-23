@@ -1,0 +1,79 @@
+V5 UI intuition / next exact-control family proposal — 2026-10-22
+
+Existing requirements, not a new scope/version
+MENU13 actual per-control registry/focus/predicate/persistence; IMM09 same actual
+settings controls; IMM05 retained form/scroll state; DATA01/02 source meaning;
+TOOL/LOAD source ownership and recovery remain authoritative. Full 26-family
+parity stays OPEN. Individual and shared signal scales do not complete layers.
+
+Observed current source, root 6899e47f
+src/EvidenceStatus.jsx original controls without exact settings destinations:
+- Retry enabled evidence; Stop evidence retrieval (callback present).
+- Per-source Stop retrieval while status !=cancelled (callback present).
+- Resume retrieval for cancelled sources; Retry this source for failed/partial.
+- Source/coverage/metadata/record disclosures remain another separate inventory.
+Original parent src/WorkspaceCollectionSidebar.jsx passes real EvidenceStatus
+callbacks and fetched tracks. App passes actual trackData.tracks and evidence
+retry/cancel methods. None of this proposal authorizes another retrieval worker,
+scientific job, store, automatic retry or source-capability interpretation.
+
+Why scale-only claim is insufficient
+shared/evidence-scale-settings.js evidenceScaleSettingsSnapshot deliberately
+filters isSignalTrack. src/use-evidence-scale-settings-catalog.js incarnation
+uses that signal-only membership key. BED/gene/non-signal metadata replacement
+must not inherit an old recovery control merely because signal rows are unchanged.
+Saved overlay catalog is likewise NOT fetched-current-evidence membership.
+
+Proposed minimal review API (NOT implemented / decision required)
+Keep current scale catalog/IDs/guards unchanged. Add a companion opaque read-only
+all-evidence authority carrier returned by useWorkspaceEvidenceScaleSettings,
+e.g. {catalog,controlAuthority}, backed by the SAME committed outer current()
+reader/reference token/work receipt guard/presentation owner. Carrier identity is
+private-bound, copied objects cannot grant authority. No generic mutation permit.
+New useEvidenceControlSettingsCatalog({authority:controlAuthority,tracks,
+retryAvailable,cancelAvailable}) owns only metadata destination bindings. Snapshot
+ALL admitted track headers with full source identity/type/label, no features or
+payload serialization; exact duplicate IDs fail closed. Its incarnation includes
+all-source membership; source UI keys use stable full headers independently of
+authority handle churn, preserving unrelated disclosures/drafts.
+Only source/domain/reference/actor/permission epochs retire authority; status
+changes affect CURRENT availability, not scientific source identity. Latest
+committed read includes actual status/callback existence. Do not trust a copied
+public header or hash alone. Source-event ABA requires the existing validated
+receipt prefix; no timestamp inference or unseen provider-transition claim.
+Root owns eventual additive App handler/context/Sidebar bridge after review.
+
+Control IDs / availability / action contract
+Private opaque global Retry/Stop and per-source Stop/Resume/Retry handles bind
+exact current source plus current scope. Reuse existing actual native buttons,
+handlers, labels and callback arguments. Arrival only reveals/focuses; NEVER
+retrieves/cancels/changes enabled layers. Use original status predicates literally.
+For a missing current action (e.g. Retry this source when source now complete),
+expose a truthful unavailable reason; do not silently turn arrival into a fetch,
+reopen historical evidence, or wait for a later failure to revive retired intent.
+Read-only history continues existing source inspection/retrieval availability;
+do not invent a blanket all-GET prohibition. Original provider/retry/cancel guard
+and bounded scheduler remain execution authority, not this destination inventory.
+
+Regression-first plan before any production
+1 Actual mounted EvidenceStatus: signal + BED same-name/different-source headers,
+  original callbacks/arguments/status messages present, no arrival action; missing
+  exact route red. Explicit one native callback positive independent of lookup.
+2 Actual companion claim lifecycle: first admission, all-source header replacement,
+  same-ID/different-full-source and source A->B->A receipts; actor/reference/history
+  permission/ABA/unmount; complete/missing prefixes; copied/foreign handles denied.
+3 Actual source-status transitions cancelled->pending->complete/failure/partial,
+  unavailable request retirement and no auto retry/cancel; preserve current retry
+  policy/scheduler/transport tokens. Read-only current-policy positive.
+4 Original disclosures and local scroll/form state preserved across signal and
+  non-signal membership changes; unrelated source untouched, no duplicate IDs.
+5 Root-owned native both-layout proof from real App actual callback/network path,
+  zero API on arrival and exactly deliberate source-scoped retry/cancel behavior.
+
+Open review questions / limits
+Review companion carrier vs extracting a narrowly shared presentation-authority
+hook before touching production. Do not duplicate outer lifetime code or weaken
+existing signal semantics merely to reuse a misleading name. Metadata/records
+inspector exact destinations are next distinct controls, not implicitly complete.
+Global status, all-source schema variations, native AT/devices/route census and
+full original performance/human gates remain separate evidence requirements.
