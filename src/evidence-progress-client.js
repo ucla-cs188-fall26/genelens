@@ -4,7 +4,7 @@ import {retryAfterMilliseconds} from '../shared/evidence-transport-retry.js';
 
 // Only the remote viewport acquisition path opts in. JSON/document APIs retain
 // their existing contract. Caller owns retry, cancellation and dormant caching.
-export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,isCurrent,onRoot,onPage,onValidatedTerminal,onReaderCleanup,onCleanupObserverFailure}){
+export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,isCurrent,onRoot,onPage,onValidatedTerminal,onValidatedIncomplete,onQualifiedResult,onReaderCleanup,onCleanupObserverFailure}){
  const current=()=>!signal?.aborted&&(!isCurrent||isCurrent());
  const assertCurrent=()=>{if(!current())throw new DOMException('Evidence owner retired.','AbortError');};
  let cleanupReported=false,readerAcquired=false;
@@ -39,11 +39,12 @@ export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,i
  // malformed framing/JSON/authority refusals must never consume retry budget.
  let bodyFailure=null;
  const wrapped={ok:response.ok,headers:response.headers,body:{getReader(){const reader=response.body.getReader();readerAcquired=true;return {async read(){try{return await reader.read();}catch(error){if(error&&typeof error==='object'&&error.name!=='AbortError'){error.transportFailure=true;bodyFailure=error;}throw error;}},cancel:reason=>reader.cancel(reason),releaseLock:()=>reader.releaseLock()};}}};
- let pinFailure=null,rootPublished=false,rootProjection=null;
+ let pinFailure=null,rootPublished=false,rootProjection=null,validatedIncompleteError=null;
  const validatePin=value=>{if(requestedSourceVersion&&(value.sourceVersion!==requestedSourceVersion||value.versionStatus==='conflicting'||value.sourceVersions?.some(version=>version!==requestedSourceVersion))){pinFailure=Error('Evidence source version differs from the requested source.');throw pinFailure;}};
  let result;
  try{result=await readEvidenceProgress(wrapped,{expected,signal,isCurrent:current,onReaderCleanup:cleanup,onCleanupObserverFailure,
  onValidatedTerminal:async(value,allocation)=>{assertCurrent();validatePin(value);await onValidatedTerminal?.(value,allocation);assertCurrent();},
+ onValidatedIncomplete:onValidatedIncomplete||onQualifiedResult?async(error,allocation)=>{assertCurrent();validatedIncompleteError=error;await onValidatedIncomplete?.(error,allocation);assertCurrent();}:undefined,
  onPage:async(page,allocation)=>{
   assertCurrent();validatePin(page);
   await onPage?.(page,allocation);assertCurrent();
@@ -57,6 +58,7 @@ export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,i
  assertCurrent();if(pinFailure)throw pinFailure;
  if(bodyFailure)throw bodyFailure;
  validatePin(result.snapshot);
- if(result.status==='complete')return {...result.snapshot,id:intent.id};
- return {...rootProjection,...result.snapshot,id:intent.id,status:'partial',truncated:true,completionError:result.error?.message,completeness:{...result.snapshot.completeness,...rootProjection.completeness,complete:false}};
+ const value=result.status==='complete'?{...result.snapshot,id:intent.id}:{...rootProjection,...result.snapshot,id:intent.id,status:'partial',truncated:true,completionError:result.error?.message,completeness:{...result.snapshot.completeness,...rootProjection.completeness,complete:false}};
+ if(onQualifiedResult&&(result.status==='complete'||result.error===validatedIncompleteError)){assertCurrent();await onQualifiedResult(value,Object.freeze(result.status==='complete'?{kind:'complete'}:{kind:'validated-incomplete',error:validatedIncompleteError}));assertCurrent();}
+ return value;
 }

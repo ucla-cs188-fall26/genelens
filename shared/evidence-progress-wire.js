@@ -58,7 +58,7 @@ function mergeChildren(children){const groups=new Map();for(const child of child
 function completeRows(pages,start,end,depth=0){const page=pages.find(page=>page.start===start&&page.end===end&&page.depth===depth);if(!page)fail('Missing compatible gap-free page coverage.');if(page.mappingIncomplete)fail('Unmapped evidence rows remain incomplete.');if(!page.truncated)return page.features;if(depth>=2||end-start<=1)fail('Capped page remains incomplete.');const mid=Math.floor((start+end)/2);return mergeChildren([completeRows(pages,start,mid,depth+1),completeRows(pages,mid,end,depth+1)]);}
 function incompleteSnapshot(root){return frozen({features:root.features,status:'partial',truncated:true,sourceVersion:root.sourceVersion,rowProvenance:root.rowProvenance,completeness:{complete:false,returned:root.returnedRows}});}
 
-export async function readEvidenceProgress(response,{expected,signal,isCurrent=()=>true,onPage=()=>{},onValidatedTerminal,onReaderCleanup,onCleanupObserverFailure,limits:overrides}={}){
+export async function readEvidenceProgress(response,{expected,signal,isCurrent=()=>true,onPage=()=>{},onValidatedTerminal,onValidatedIncomplete,onReaderCleanup,onCleanupObserverFailure,limits:overrides}={}){
  const limits=limitsOf(overrides);if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native evidence AbortSignal required.');
  const current=()=>{let live=false;try{live=isCurrent()===true;}catch{}if(!live||signal?.aborted)throw abort();};current();
  if(!object(expected)||!object(expected.source)||typeof expected.chrom!=='string'||!expected.chrom||expected.chrom.length>256||!integer(expected.start)||!integer(expected.end)||expected.end<=expected.start||!Object.hasOwn(expected,'requestedSourceVersion'))fail('Invalid expected evidence authority.');
@@ -75,7 +75,7 @@ export async function readEvidenceProgress(response,{expected,signal,isCurrent=(
    const immutable=frozen(page);pages.push(immutable);root??=immutable;await owned(onPage(immutable,Object.freeze({frameBytes:raw.byteLength+1,rows:immutable.features.length})),signal);current();return;
   }
   if(!root)fail('Terminal without original partial page.');
-  if(value.type==='incomplete'){if(value.lastPageSeq!==seq-2||!object(value.error)||typeof value.error.message!=='string')fail('Invalid incomplete terminal.');terminal={status:'incomplete',snapshot:incompleteSnapshot(root),error:value.error};return;}
+  if(value.type==='incomplete'){if(value.lastPageSeq!==seq-2||!object(value.error)||typeof value.error.message!=='string')fail('Invalid incomplete terminal.');if(onValidatedIncomplete){await owned(onValidatedIncomplete(frozen(value.error),Object.freeze({frameBytes:raw.byteLength+1,rows:0})),signal);current();}terminal={status:'incomplete',snapshot:incompleteSnapshot(root),error:value.error};return;}
   if(value.type!=='complete')fail('Unknown evidence frame type.');const snapshot=value.snapshot;
   if(!object(snapshot)||!Array.isArray(snapshot.features)||snapshot.features.length>limits.maxFinalRows||snapshot.completeness?.complete!==true||snapshot.truncated!==false||!['ready','empty','complete'].includes(snapshot.status))fail('Invalid complete terminal row bound/status.');
   const features=completeRows(pages,expected.start,expected.end);if(!same(features,snapshot.features))fail('Terminal features/provenance do not match observed compatible pages.');
