@@ -1,0 +1,27 @@
+LOAD17 transcript-primer helper shared work core — TEST-FIRST 2026-10-22
+Basef99dd7c, no orchestration/App/AA/pin/L/server/browser changes authorized.
+Literal tests/helpers/transcript-primers-original.js copies complete current helper
+with only relocated coordinate-model import. Existing original helper tests stay.
+
+APIs: assembleTranscriptTemplateWork(state,transcript,workOptions),
+transcriptIntervalMappingWork(template,start,end,workOptions),
+transcriptPrimerCandidatesWork(state,transcript,target,scienceOptions,workOptions).
+workOptions={workQuantum:2048,isCurrent:()=>true}; positive safe integer quantum,
+scalar phase/units receipts only. Shared PRIVATE visit counter threads nested
+assembly/mapping/pair generators, no reset to evade quantum across calls. Original
+sync APIs drain SAME core ignoring extra work-only scientific options as before.
+
+Yield inside reference/working source map, flank/exon scans, orientation/junction/
+template assembly, target mapping, pair enumeration INCLUDING ambiguous/rejected
+pairs and actual forward/reverse/amplicon mapping. No await/microtask driver in
+helper; orchestration/real worker driving is later separately reviewed slice.
+Full exons/UTRs, original strand/source/identity/phase handling and refusals,
+candidate order/exact total/cap and geometry-only assumptions unchanged. No new
+biological eligibility or interpretation. Native sort/slice/array/string bounded
+primitives are not a hard execution-time guarantee. Cancellation drops private
+partials and cannot mutate inputs/publish candidates; no cache in helper.
+
+Freeze baseline evidence before product. Dated scope: root S1 integrated; remaining
+guide/ORF/transcript consequences/noWorker import fallback and runtime L budget
+integration/policy, prefetch, selected authority/native/human/numerical gates remain
+OPEN. No measured performance or complete LOAD17 claim from this helper.
