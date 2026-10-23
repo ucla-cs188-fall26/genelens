@@ -1,0 +1,11 @@
+2026-10-22 -- A named policy contract, no App activation
+Root approved3212 numeric proposal for regression-first immutable math module.
+Tests require exact original wire singleton/limits and actual calculator, explicit
+named selection/unknown refusal, deeply immutable E/P/aggregate vectors, finite
+purpose mapping and actual funded estimator headroom. No heap/default/runtime
+activation claim. The reference P settings remain unconsumed pending C/D transport
+and store subscriber/cache proof; no unused reserve is labelled implemented P1.
+The five-terminal fixture funds exact counts with conservative8Mi allocation each;
+it proves estimator accounting/arithmetic, not scientific source/provider validity
+or a measured browser allocation. I1Mi/A1024 are a test cohort, NOT source/input
+caps. Larger actual counts stay represented and receive checked resource refusal.
