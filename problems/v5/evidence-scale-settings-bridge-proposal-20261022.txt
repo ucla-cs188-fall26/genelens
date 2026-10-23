@@ -49,9 +49,9 @@ Root App additive adapter proposal (not authored in this branch)
    evidenceScaleSettingsCatalog. Generic handler invokes existing
    openSettingsDestination(id,'collection',()=>!!currentEvidenceScaleTarget(id,
    metadata.context.evidenceScaleSettingsCatalog)); no action/scale setter here.
-3. Pass scaleSettingsCatalog={...catalog} AS THE SAME OBJECT (do not spread it)
-   through WorkspaceCollectionSidebar to EvidenceStatus. The actual prop spelling
-   is scaleSettingsCatalog={evidenceScaleSettings.catalog}. Retain original
+3. Pass scaleSettingsCatalog={evidenceScaleSettings.catalog} AS THE SAME OBJECT
+   (do not spread/clone it) through WorkspaceCollectionSidebar to EvidenceStatus.
+   Retain original
    evidenceReadOnly/onScale/onSharedScale and actual callbacks byte-for-byte.
 4. Root actual App composition tests must prove the bridge's exact current
    evidence set/reference owner; controlled child tests cannot certify that.
