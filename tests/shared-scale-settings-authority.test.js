@@ -51,3 +51,10 @@ test('actual workspace wrapper rejects shared source A-B-A event tail before Rea
  live=append(work,{id:'source-B',revision:1,type:'track',payload:{...tracks[0],sourceVersion:'SIMULATED-B'}});live=append(live,{id:'source-A',revision:2,type:'track',payload:tracks[0]});assert.equal(currentEvidenceScaleTarget(id,old),null,'same final header cannot revive pre-ABA group capability');work=live;await render();assert.equal(currentEvidenceScaleTarget(id,catalog),null);const fresh=catalog,next=prepareEvidenceSharedScaleSettings(fresh)[0].id;assert.ok(currentEvidenceScaleTarget(next,fresh));live=append(work,{id:'view-only',revision:3,type:'view',payload:{center:12,span:24}});assert.ok(currentEvidenceScaleTarget(next,fresh),'harmless view receipt preserves shared authority');
  }finally{if(root)await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 });
+test('ambiguous duplicate-ID shared members retain their distinct full-source qualification while dispatch stays denied',()=>{
+ const one=source('SIMULATED-duplicate'),two={...source('SIMULATED-duplicate'),sourceVersion:'SIMULATED-other-version'},catalog={tracks:[one,two],readOnly:false,isCurrent:()=>true};
+ const handlers={'settings.layers.signal-scale':()=>assert.fail('Duplicate membership cannot dispatch')},context={evidenceScaleSettingsCatalog:catalog};
+ const rows=searchWorkspaceCommands('shared signal scale select SIMULATED-duplicate',context,handlers);assert.equal(rows.length,2);assert.ok(rows.every(row=>!row.enabled&&/ambiguous|Multiple/.test(row.disabledReason)));assert.ok(rows.every(row=>currentEvidenceScaleTarget(row.id,catalog)===null));
+ assert.equal(new Set(rows.map(row=>row.label)).size,2,'disabled rows must still qualify each original full source, not substitute first same-ID member');
+ assert.ok(rows.some(row=>row.label.includes('SIMULATED-other-version')));
+});
