@@ -1,0 +1,48 @@
+Actual App owned-guide bridge test adapter, 2026-10-22
+Base017b1a36. Tests/helper/receipt only; no App/hook/guide/pin edits.
+
+Historical red is retained, not carried as a fake current state model:
+b751712a:tests/tutorial-opener-app-baseline.test.js extracted the then-real App
+openTutorial function unchanged. Old function at baseb74b102d:
+function openTutorial(){setTutorialCollapsed(false);setTutorialOpen(true);
+ requestAnimationFrame(()=>document.querySelector('.tutorial-window > header button')?.focus());}
+The old controlled source-function cases produced1 PASS/2 FAIL: close/reopen and
+account replacement allowed the old queued callback to focus a later selector.
+Combined first run including7 absent-hook setup failures was1 PASS/9 FAIL
+287.5465ms. Those missing-module failures were NOT product counterexamples.
+Original qualified receipt tutorial-opener-lifetime-checkpoint-20261022.txt and
+Git checkpoint preserve exact original tests. No intentionally red old setter/
+queued-frame simulation remains in the default current test after this adapter.
+
+Current tests execute literal source from actual App017b1a36:
+ unique actual workspaceRoot + surfaceSession/Generation/Actor/Workspace
+ declarators; tutorialWindowOwner; actual useOwnedTutorialWindow call including
+ its real synchronous auth/status/work/load guard; actual visibility/collapse
+ aliases; literal openTutorial delegate; and actual conditional TutorialWindow
+ expression/props/refs. AST node ranges preserve source bodies, rather than
+ reconstructing a guessed permission predicate or synthetic old state setters.
+The real hook, TutorialWindow, AdaptiveTutorial/profile helpers, native host refs
+and React lifecycle execute. Controlled environment supplies canonical input
+identity/work refs and modal/layout values; unauthorized setup callback throws.
+Actual child configuration heading and current native focus target are explicit
+prerequisites before the main interaction assertions.
+
+Old filename tests/tutorial-opener-app-baseline.test.js now contains the real
+successor App bridge behavior tests, not a permanent intentional failure.
+Cases: current opener positive; same-owner close/reopen old-close/toggle inert;
+literal auth/session refusal BEFORE render; A→B→A session/account refusal;
+load-generation/workspace retirement; actual inert/aria-hidden modal overlap;
+no delayed focus after that modal closes; fresh explicit opening still focuses.
+Standalone hook tests retain guard-recovery and modal-late-focus cases unchanged.
+
+Executed:
+node --test tests/tutorial-opener-app-baseline.test.js
+ tests/owned-tutorial-window-mounted.test.js
+ tests/workspace-guide-modebar-boundaries.test.js
+16 PASS/0 FAIL540.0193ms, skip/cancel0. Bounded tail output, no browser launched.
+
+Scope: actual extracted App bridge, not full App boot/auth/network/header or
+native event geometry. Native first-visit, typing/IME/gesture, Menu/command
+opener and close-focus return remain separate proof. Guide-close return successor
+is separately authored/frozen; it is not folded into this checkpoint. Original
+full V5/all26/device/human acceptance remains OPEN.
