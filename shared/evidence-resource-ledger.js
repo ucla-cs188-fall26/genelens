@@ -123,6 +123,6 @@ export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,cap
  return {request,dispose,
   allocateResourceKey(){assertLive();const token=Object.freeze({});issuedKeys.add(token);return token;},
   // Foreign queries grant no authority and must not retire the captured owner.
-  owns:scope=>scope?.actorId===actorId&&scope?.sessionToken===sessionToken&&live(),
+  owns(scope){try{return scope?.actorId===actorId&&scope?.sessionToken===sessionToken&&live();}catch{return false;}},
   diagnostics:()=>({used:{...used},capacity:{...maximum},foregroundReserve:{...reserve},resources:resources.size,subscribers:[...allResources].reduce((n,resource)=>n+resource.subscribers.size,0),waiting:waiting.filter(resource=>resource.status==='waiting').length,retiring:[...allResources].filter(resource=>resource.status==='retiring').length,payloads:payloads.size,disposed})};
 }

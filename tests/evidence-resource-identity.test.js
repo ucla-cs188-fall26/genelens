@@ -36,6 +36,7 @@ test('owns checks exact captured authority without letting foreign queries dispo
  assert.equal(ledger.owns({actorId:'actor',sessionToken}),true);
  assert.equal(ledger.owns({actorId:'other',sessionToken}),false);
  assert.equal(ledger.owns({actorId:'actor',sessionToken:{}}),false);
+ assert.equal(ledger.owns({get actorId(){throw Error('foreign query');}}),false);
  assert.equal(ledger.diagnostics().disposed,false);
  const ticket=request(ledger,ledger.allocateResourceKey());await ticket.ready;
  f.retire();assert.equal(ledger.owns({actorId:'actor',sessionToken}),false);
