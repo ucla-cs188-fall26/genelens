@@ -1,0 +1,22 @@
+2026-10-22 -- A explicit policy math module, NOT selected at runtime
+
+Frozen3e8ddba3 absence baseline: 0 PASS / 3 FAIL, 124.3487 ms, Node exit1,
+all new-module ERR_MODULE_NOT_FOUND; not an old production-policy regression.
+Actual successor command:
+node --test tests/evidence-runtime-policy.test.js tests/evidence-projection-policy.test.js tests/evidence-resource-ledger.test.js
+24 PASS / 0 FAIL, 404.6806 ms, Node exit0.
+
+One additive immutable named policy module follows the reviewed3212 proposal.
+Explicit name only, exact original wire singleton/calculator and no override or
+source-count cap. Checked E+P vector sum, stable frozen reference, literal purpose
+mapping and logical units. Same original96entry/32Mi cache policy. Unknown name
+refuses. Actual funded approved estimator computes five full20000-row terminal
+inputs and checked envelope; two native reservations plus projection/envelope
+fit E capacity. This fixture tests private allocation math, not provider science.
+No engine-heap, GC, speed or arbitrary all-enabled-payload fit guarantee.
+
+No App import/invocation, capacity activation, generic api/server/store changes.
+P reference settings are UNCONSUMED pending separately reviewed C/D transport,
+cleanup, shared-subscriber and actual cache/snapshot envelope proofs. Merely
+reserving the P vector does not implement P1 admission. Root must review source
+and choose activation only after those required bridges and actual App tests.
