@@ -1,0 +1,79 @@
+2026-10-22 UI intuition follow-through: next exact-control cohort proposal
+Reviewed source snapshot:c1c3d03 (contains root long-metadata integrationfd85cad).
+This is an implementation/verification proposal under original IMM09/MENU13 and
+the26-family inventory, not new science, reduced acceptance or complete parity.
+
+Concrete current gap, distinct from passing overlay visibility
+src/EvidenceStatus.jsx ScaleControl has actual per-source Minimum/Maximum inputs,
+Lock scale and Automatic scale buttons. aria-label is actual track.id plus scale
+minimum/maximum. Neither these actual fields nor their dynamic source rows have
+SettingsControl/exact settings registration. Registry/settings destination files
+only expose the parent layers collection and saved overlay visibility cohort.
+Searching a layer key focuses its visibility BUTTON, not its numeric scale field.
+These are different actions. The parent group's inventory names scale controls,
+but that string list is not an implemented route to the existing numeric input.
+
+Actual action and source ownership to preserve
+App passes trackData.tracks to Collection EvidenceStatus, not just the saved
+inspectionDocument overlay headers. EvidenceStatus renders individual scale UI
+only for isSignalTrack(track) with onScale. Replay/viewer suppress onScale and
+onSharedScale; source inspection and retrieval stay available. Original App
+onScale delegates action('track', original saved header or actual track fallback
+with features:[], plus scaleLock). ScaleControl uses its committed callback ref,
+single in-flight guard and existing validation: finite increasing range containing
+zero. Arrival must never call that callback or alter minimum/maximum local drafts.
+Source retrieval retry/cancel belong to evidence.retry/cancel; they are not scale
+actions and must not be invoked to materialize a settings destination.
+
+Smallest coherent next implementation, NOT authorized production by this note
+Add exact per-source minimum/maximum/Lock/Automatic destinations using the SAME
+ScaleControl controls and current evidence presentation membership. Reuse current
+settings focus and disclosure readiness, opening idempotently Evidence sources
+and the exact source disclosure without replacing data or resetting local drafts.
+Do not infer source authority from an overlay key/label alone: bind the actual
+current source identity/version, document, actor, selected history and reference
+presentation owner. Fetched/current visible source membership and saved headers
+are different sets; ambiguous or retired aliases must fail closed, not select the
+first same-name track. Opaque full-metadata capabilities may be reused as a
+mechanism, but the saved-overlay claim cannot silently authorize fetched evidence.
+Readonly/replay unavailable controls require a truthful reason, not a duplicate
+editable field. Pending-save disabled fields must not consume arrival prematurely.
+
+Regression-first acceptance proposal
+1. Actual current signal track + mounted EvidenceStatus show the original numeric
+   inputs and callbacks, then prove exact command/registration missing today.
+2. Same-name sources with distinct source/version or reference owner reach their
+   own original field; absent/malformed/non-signal tracks do not gain fake fields.
+3. Both layouts: initially closed Collection/outer/source disclosures reveal the
+   exact original field once; minimum/maximum drafts, scale locks, source data,
+   DNA, selection and all API writes remain unchanged by arrival.
+4. Only explicit original Lock/Automatic actions invoke the existing callback,
+   with unchanged range validation, zero baseline, pending guard and error UI.
+5. Actual App callbacks + current evidence membership: actor/source/history/
+   reference ABA, unmount and late disclosure arrival cannot focus/dispatch an old
+   field. Harmless view changes are distinguished from replaced evidence source.
+6. Existing viewer/replay behavior and tests remain. Native keyboard/focus/scroll
+   in both layouts is required separately from controlled mounted evidence.
+
+Evidence status and remaining work
+tests/evidence-scale-permissions.test.js contains3 existing static-markup/source
+tests: viewer suppression, retained retrieval, and App permission wiring. It does
+not prove exact field arrival, dynamic membership or native focus. Shared-scale
+source checkboxes/group minima/maxima and Lock selected/Reset selected are a
+separate subsequent cohort; shared-signal-scale.js requires explicit identical
+declared units, not label similarity or inferred assay equivalence. Per-source
+Retry/Stop/Resume, observed coverage, metadata/record inspection and all remaining
+26-family current-control parity remain OPEN. No product changes, tests executed,
+native server/browser or provider reads for this proposal.
+
+Separate native long-URL source checkpoint
+e2e/v5-overlay-long-source-arrival.spec.js adds exactly2 cases (one/layout) with
+valid public-shape1500/9000character PATHS sharing the first1024characters and
+distinct original tails. It uses the actual controlled API helper, derives
+expected labels from full source metadata, reads bounded opaque handles from
+actual original DOM, requires hidden Collection arrival/focus withoutPOST, then
+one native original-button click yields the exact second canonical overlay POST.
+Full DNA/source/selection/initial state remain unchanged except that visibility
+bit. API writes/errors/unknown reads are bounded with overflow failure; accidental
+declared-provider reads are blocked/reported. No execution/discovery/build/server
+by author. Existing short-URL native file and its original two cases are unchanged.
