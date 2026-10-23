@@ -45,3 +45,7 @@ test('non-signal sources produce no fake fields; duplicate current IDs disable r
  const one=source(),two={...source(),sourceVersion:'other'},catalog={workspaceId:'SIMULATED',tracks:[one,two,{id:'gene',kind:'genes',type:'bed',features:[]}],readOnly:false,isCurrent:()=>true};
  assert.equal(prepareEvidenceScaleSettings(catalog).length,8);const commands=searchWorkspaceCommands('SIMULATED-source scale minimum',{evidenceScaleSettingsCatalog:catalog},{'settings.layers.signal-scale':()=>assert.fail('Ambiguous')});assert.equal(commands.length,2);assert.ok(commands.every(row=>!row.enabled&&/ambiguous|Multiple/.test(row.disabledReason)));assert.equal(currentEvidenceScaleTarget(commands[0].id,catalog),null);assert.deepEqual(evidenceScaleRowsForTrack(catalog,one),[]);assert.equal(parseEvidenceScaleSettingsId(commands[0].id+'extra'),null);
 });
+
+test('missing explicit evidence readonly authority cannot admit a dynamic scale destination',()=>mounted(async f=>{
+ const old=f.catalog,id=old.rows[0].id;f.replace({readOnly:undefined});assert.equal(old.isCurrent(),false,'missing read authority is not equivalent to known editable');await f.render();assert.equal(f.catalog.isCurrent(),false);assert.equal(currentEvidenceScaleTarget(id,f.catalog),null);
+}));
