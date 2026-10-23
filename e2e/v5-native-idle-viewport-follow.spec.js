@@ -98,6 +98,7 @@ for(const layout of ['studio','immersive'])for(const strand of ['+','-'])test(`$
   });
   bounded(phases,{phase:'native-wheel-owned',...settled},8);expect(settled.settled).toBe(true);expect(settled.scrollTop).not.toBe(after.scrollTop);
   await expect(scene).toBeFocused();expect(await editor.evaluate(node=>[node.selectionStart,node.selectionEnd])).toEqual([before.start,before.end]);await expect(targetText).toHaveText(beforeRange);
+  expect(await editor.inputValue()).toBe(strand==='-'?reverseComplement(baseline.sequence):baseline.sequence);
   expect(work.events).toHaveLength(2);expect(work.events.every(event=>event.type==='view')).toBe(true);expect({...work.state,view:baseline.view}).toEqual(baseline);
   expect(posts.every(post=>post.path===`/api/workspaces/${work.id}/events`&&post.body.type==='view')).toBe(true);expect(errors).toEqual([]);expect(overflow).toBe(false);
  }finally{
