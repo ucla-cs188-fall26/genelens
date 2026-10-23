@@ -8,7 +8,9 @@ that process is not a browser/acceptance trial or source-performance measurement
 
 Real workflow and exact proposed gates
 Use controlled SIMULATED saved custom signal tracks through actual App sourceData/
-useEvidenceTracks/projectEvidenceData/trackData, never a test-only scale handler.
+projectEvidenceData/trackData, never a test-only scale handler. For custom DNA,
+projectEvidenceData retains saved sourceData tracks directly; useEvidenceTracks
+is mounted but this is NOT remote progressive-evidence membership proof.
 Two same-name sources retain distinct full declared provenance and scale targets.
 Actual original minimum and maximum fields are located by existing accessible
 names; only exact registry commands reveal Collection/source disclosures and focus.

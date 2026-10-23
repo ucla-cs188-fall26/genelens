@@ -3,7 +3,8 @@ import {initialState,applyAction} from '../shared/model.js';
 import {evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
 import {fulfillEvidenceFixture} from './helpers/evidence-progress-fixture.js';
 
-// Actual App custom-source -> useEvidenceTracks -> trackData -> original fields.
+// Actual App custom sourceData -> projectEvidenceData -> trackData -> original
+// fields. This does not pretend to exercise remote progressive retrieval.
 // Controlled SIMULATED API; no provider reads, app-state/event/focus injection,
 // server starts, synthetic handlers, deadline changes or forced clicks.
 for(const layout of ['studio','immersive'])test(`${layout}: exact original scale fields preserve drafts and pending arrival until one explicit source save`,async({page})=>{
