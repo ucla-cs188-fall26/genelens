@@ -482,7 +482,7 @@ export default function App() {
   const workspaceRoot=useRef(null),surfaceSession=authIdentity.current,surfaceGeneration=loadGeneration.current,surfaceActor=user?.id,surfaceWorkspace=work?.id;
   const tutorialBarriers=useTutorialInteractionBarriers({rootRef:workspaceRoot});
   const tutorialWindowOwner=useMemo(()=>({}),[surfaceSession,surfaceActor,surfaceWorkspace,surfaceGeneration]);
-  const ownedTutorial=useOwnedTutorialWindow({owner:tutorialWindowOwner,modalOpen:!!modal,isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&loadGeneration.current===surfaceGeneration});
+  const ownedTutorial=useOwnedTutorialWindow({owner:tutorialWindowOwner,rootRef:workspaceRoot,modalOpen:!!modal,isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&loadGeneration.current===surfaceGeneration});
   const tutorialOpen=ownedTutorial.visible,tutorialCollapsed=ownedTutorial.collapsed;
   const surfaceFocusOwner=useMemo(()=>({}),[scientificTaskOwner,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),state.browsingReference]);
   const surfaceFocusGuard=useMemo(()=>createSettingsSourceGuard(work),[surfaceFocusOwner]);

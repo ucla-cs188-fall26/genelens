@@ -44,6 +44,10 @@ for(const layout of ['studio','immersive'])for(const response of ['opened','not-
   if(response==='opened'){
    await invitation.getByRole('button',{name:'Choose goals',exact:true}).click();await expect(guide).toBeVisible();
    await page.getByRole('button',{name:'Close tutorial window',exact:true}).click();await expect(guide).toHaveCount(0);
+   // The invitation invoker is deliberately gone. Return uses the existing
+   // current-root fallback, never a disconnected Choose goals node.
+   const fallback=layout==='immersive'?page.getByRole('button',{name:'Workspace menu',exact:true}):page.locator('.studio-menubar summary').first();
+   await expect(fallback).toBeFocused();
   }else await invitation.getByRole('button',{name:'Not now',exact:true}).click();
   await expect(invitation).toHaveCount(0);
   expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),invitationKey)).toEqual({version:1,response});

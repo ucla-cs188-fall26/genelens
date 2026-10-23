@@ -32,15 +32,16 @@ for(const layout of ['studio','immersive'])test(`${layout}: tutorial resumes exa
  });
  const guide=page.getByRole('region',{name:'Personalized BioLens tutorial',exact:true});
  async function openFromPalette(){
-  await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();await page.keyboard.press('Control+k');
+  const invoker=page.getByRole('combobox',{name:'Search genome',exact:true});await invoker.focus();const literalInvoker=await invoker.elementHandle();await page.keyboard.press('Control+k');
   const palette=page.getByRole('dialog',{name:'Command palette',exact:true});await expect(palette).toBeVisible();
   await palette.getByRole('searchbox',{name:'Search commands',exact:true}).fill('Personalized tutorial');
   await palette.getByRole('button',{name:'Personalized tutorial',exact:true}).click();await expect(palette).toHaveCount(0);await expect(guide).toBeVisible();
+  return literalInvoker;
  }
  const readPreferences=()=>page.evaluate(actor=>({layout:localStorage.getItem('biolens:layout:'+actor),automatic:localStorage.getItem('biolens:automatic-local:v1')}),user.id);
  try{
   await page.goto('/');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
-  const presentation=await readPreferences();await openFromPalette();
+  const presentation=await readPreferences();const invoker=await openFromPalette();
   await guide.getByRole('radio',{name:'Advanced',exact:true}).check();
   await guide.getByRole('checkbox',{name:'Edit DNA and inspect consequences',exact:true}).check();
   await guide.getByRole('button',{name:'Preview setup',exact:true}).click();
@@ -51,6 +52,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: tutorial resumes exa
   const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),profileKey);
   expect(saved).toEqual({version:1,level:'advanced',goals:['edit'],layout:'keep',status:'started',progress:{stepId:'edit-1',completedStepIds:['edit-0']}});
   await guide.getByRole('button',{name:'Close tutorial',exact:true}).click();await expect(guide).toHaveCount(0);
+  await expect.poll(()=>invoker.evaluate(node=>document.activeElement===node)).toBe(true);
   await page.reload();await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);await expect(guide).toHaveCount(0);
   await openFromPalette();await guide.getByRole('button',{name:'Resume guide',exact:true}).click();
   await expect(guide.getByRole('heading',{name:'Edit and inspect',exact:true})).toBeVisible();await expect(guide).toContainText('Step 2 of 5');

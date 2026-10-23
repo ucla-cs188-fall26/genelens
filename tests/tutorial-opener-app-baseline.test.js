@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ownedTutorialMounted} from './helpers/owned-tutorial-window-mounted.js';
+import {tutorialAppBridgeSource} from './helpers/tutorial-app-bridge-source.js';
 const fixture=run=>ownedTutorialMounted(run,{appBridge:true});
+test('actual App supplies its workspace root to the guide owned-return controller',async()=>{
+ const actual=await tutorialAppBridgeSource();assert.match(actual.body,/useOwnedTutorialWindow\(\{[^;]*rootRef:workspaceRoot/);
+});
 test('actual App hook declarations/opener/guide props focus current real guide and preserve close/reopen tokens',()=>fixture(async f=>{
  assert.equal(f.value.visible,false);assert.equal(f.focuses.length,0);await f.act(async()=>f.value.open());assert.ok(f.find('H2','Make BioLens fit your task'),'actual AdaptiveTutorial reached');assert.ok(f.doc.activeElement===f.find('BUTTON','Minimize tutorial'));const prior=f.value;await f.act(async()=>prior.close());assert.equal(f.value.visible,false);await f.act(async()=>f.value.open());const count=f.focuses.length;await f.act(async()=>{prior.close();prior.toggle();});assert.equal(f.value.visible,true);assert.equal(f.value.collapsed,false);assert.equal(f.focuses.length,count);
 }));
