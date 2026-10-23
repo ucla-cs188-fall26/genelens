@@ -1,0 +1,36 @@
+Owned real-browser Worker protocol proof — source freeze 2026-10-22
+
+One new case OUTSIDE default e2e census; no App proof. Root owns Vite at5173 and
+browser execution; config has NO webServer and never launches backend/process.
+Same-origin controlled empty HTML only. Actual module Worker entry, actual
+latest-only controller, literal pre-work scientific orchestration oracle imported
+under Vite. No intercepted calculator/result, artificial worker delay, timer
+override, injected ACK, or scientific workload threshold change.
+
+Old30000base motif request then newest10base request submitted synchronously.
+Idle/active unknown IDs and duplicate matching cancel are sent to actual Worker.
+After old ACK stale/unknown cancels precede newest dispatch, so actual newest
+result is a FIFO processing barrier for those controls. Exactly one old ACK,
+zero old results, exactly one newest publication and exact full original result
+are required. Equality happens in browser; result/DNA/key values are not returned
+or attached. Scalar task IDs/kinds only, max32 records; overflow refuses.
+20s refusal bound uses native timer, not latency acceptance. Existing120s case
+budget, retries0. Finally clears timer, disposes queue and terminates owned Worker
+and attaches metadata/cleanup. Real Worker .terminate has no native close ACK;
+receipt proves invocation, not OS process lifecycle. Page teardown additionally
+belongs to Playwright. No browser execution at initial freeze.
+
+Proposed root-owned command, only after source review and existing Vite ready:
+npx playwright test --config problems/v5/native-worker-cancellation/playwright.config.js
+
+Dependencies/status: root reported hook6279620 integrated; worker84ce7af retains
+bounded error-post fallback when completed result clone fails. This test imports
+actual ROOT served worker; it does not replace that fix with older own-tree copy.
+Root full32 is not green:18 old native-undo offset fixture failures; focused
+corrected19PASS is narrower. Scientific taskOwner is actual App opaque verified
+token. Native worker proof here deliberately does not close App integration,
+other synchronous loops (ORF/guide/primer/transcript/variant), nonWorker fallback,
+import/VCF cooperative work, aggregate active-payload budgets, or human/strict
+native performance gates. DP+scanner+orchestration motive cancellation are now
+implemented/reviewed; remaining lanes require separate authority/result-preserving
+regressions, not a blanket LOAD17 completion statement.
