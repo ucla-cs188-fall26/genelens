@@ -13,15 +13,16 @@ async function mounted(run,{af3=false,strictMode=false}={}){
  let canonical={work,actorId:'a',sessionToken:session,authPhase:'verified',historyIndex:null},current=true,requestImpl;
  const requests=[],refreshes=[],timers=new Set(),backend='a'.repeat(64);
  const job={id:'j',userId:'a',status:'running',backendKey:backend,remoteId:'remote',providerContract:{manifest:{cancellation:{supported:true}}}};
- const service=createWorkspaceJobService({schedule:fn=>{timers.add(fn);return fn;},unschedule:id=>timers.delete(id),request:async path=>path.endsWith('/models')?[{id:'m',workspaceId:'w',status:'training'}]:path.endsWith('/computation-policies')?{runs:[]}:path.endsWith('/jobs')&&af3?[job]:[]});
+ let includeAF3=af3;
+ const service=createWorkspaceJobService({schedule:fn=>{timers.add(fn);return fn;},unschedule:id=>timers.delete(id),request:async path=>path.endsWith('/models')?[{id:'m',workspaceId:'w',status:'training'}]:path.endsWith('/computation-policies')?{runs:[]}:path.endsWith('/jobs')&&includeAF3?[job]:[]});
  await service.refresh('w');
  let props={enabled:true,work,actorId:'a',sessionToken:session,scopeOwner:{},readOnly:false,mutationsAllowed:true,service,readCurrent:()=>canonical,isCurrent:()=>current,
-  request:async(path,body,options)=>{requests.push({path,body});return requestImpl?requestImpl(path,body,options):path==='/alphafold/config'?{configured:true,providerIdentity:backend,cancellationSupported:true}:{id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}};},refresh:async id=>refreshes.push(id)};
+  request:async(path,body,options)=>{requests.push({path,body});return requestImpl?requestImpl(path,body,options):path==='/alphafold/config'?{configured:true,providerIdentity:backend,cancellationSupported:true,legacyCancellationSupported:false,manifest:{cancellation:{supported:true}}}:{id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}};},refresh:async id=>refreshes.push(id)};
  let value;const rehearsal={setup:0,cleanup:0},canvas={width:20,height:20},root=createRoot(canvas);
  function Probe(){value=useWorkspaceActivityCancellation(props);useLayoutEffect(()=>{rehearsal.setup++;return()=>rehearsal.cleanup++;},[]);return null;}
  async function render(patch={}){props={...props,...patch};const child=React.createElement(Probe);await act(async()=>root.render(strictMode?React.createElement(React.StrictMode,null,child):child));}
  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
- try{await render();await run({get value(){return value;},render,requests,refreshes,verified,work,session,backend,rehearsal,setCanonical:value=>canonical=value,get canonical(){return canonical;},setCurrent:value=>current=value,setRequest:value=>requestImpl=value});}
+ try{await render();await run({get value(){return value;},render,requests,refreshes,verified,work,session,backend,rehearsal,revealAF3:async()=>{includeAF3=true;await act(async()=>service.refresh('w'));},setCanonical:value=>canonical=value,get canonical(){return canonical;},setCurrent:value=>current=value,setRequest:value=>requestImpl=value});}
  finally{await act(async()=>root.unmount());service.dispose();verified.retire();if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
 test('App-lifetime hook preserves held original dispatch slot across modal close/reopen',()=>mounted(async f=>{
@@ -54,7 +55,7 @@ test('held AF3 config retires on close/ABA and permission changes do not trigger
  assert.equal(signal.aborted,true);
  assert.equal(f.requests.filter(item=>item.path==='/alphafold/config').length,2);
  await act(async()=>{f.verified.activate(null);});await act(async()=>f.verified.activate('a'));
- await act(async()=>release({configured:true,providerIdentity:f.backend,cancellationSupported:true}));
+ await act(async()=>release({configured:true,providerIdentity:f.backend,cancellationSupported:true,legacyCancellationSupported:false,manifest:{cancellation:{supported:true}}}));
  assert.equal(f.value.canCancel({kind:'jobs',id:'j'}),false);assert.equal(f.value.canCancel({kind:'models',id:'m'}),true);
 },{af3:true}));
 test('readonly explicit open does not fetch metadata and permission gain is not another opening',()=>mounted(async f=>{
@@ -77,3 +78,20 @@ test('actual host rehearsal prerequisite is observed; explicit unmount retires c
  assert.deepEqual(await retired({kind:'models',id:'m'}),{issued:false,adopted:false});
  await mounted(async f=>{await act(async()=>f.value.requestCancellation({kind:'models',id:'m'}));assert.equal(f.requests.length,1);});
 });
+test('late monitor AF3 job requires explicit metadata action; repeated pending click shares one read',()=>mounted(async f=>{
+ assert.equal(f.requests.length,0);await f.revealAF3();assert.equal(f.requests.length,0);assert.equal(f.value.canCancel({kind:'jobs',id:'j'}),false);
+ let release;f.setRequest(path=>path==='/alphafold/config'?new Promise(resolve=>release=resolve):null);
+ let first,second;await act(async()=>{first=f.value.readCapabilities();second=f.value.readCapabilities();});
+ assert.equal(f.requests.length,1);assert.equal(f.value.configStatus.status,'loading');
+ await act(async()=>{release({configured:true,providerIdentity:f.backend,cancellationSupported:true,legacyCancellationSupported:false,manifest:{cancellation:{supported:true}}});await Promise.all([first,second]);});
+ assert.equal(f.value.canCancel({kind:'jobs',id:'j'}),true);assert.equal(f.requests.length,1);
+}));
+test('malformed metadata reread cannot reuse earlier valid capabilities; old explicit action stays retired',()=>mounted(async f=>{
+ assert.equal(f.value.canCancel({kind:'jobs',id:'j'}),true);
+ const old=f.value.readCapabilities;
+ for(const malformed of [{configured:true,providerIdentity:f.backend,cancellationSupported:true},{configured:true,providerIdentity:f.backend,cancellationSupported:true,legacyCancellationSupported:false,manifest:null}]){
+  f.setRequest(()=>malformed);await act(async()=>f.value.readCapabilities());
+  assert.equal(f.value.configStatus.status,'unavailable');assert.equal(f.value.canCancel({kind:'jobs',id:'j'}),false);assert.equal(f.value.canCancel({kind:'models',id:'m'}),true);
+ }
+ await f.render({enabled:false});await f.render({enabled:true});const count=f.requests.length;await act(async()=>old());assert.equal(f.requests.length,count);
+},{af3:true}));
