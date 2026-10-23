@@ -67,3 +67,11 @@ all-intent waiting/refusal UI, Stop metadata side channel, cache/committed actor
 cutover, separately funded derived summary/projection outputs, P1 participation,
 runtime/default/headroom policy, aggregate/native/heap/performance proof. This
 helper is unactivated and cannot be presented as original LOAD completion.
+
+REENTRANT OBSERVER SUCCESSOR
+Root source review identified notify iterating its live Set. TESTFIRSTc30cce3f
+actual5PASS2FAIL76.8174ms: bounded self-remove/readd observer ran3times rather
+than1; newly registered observer ran1time rather than0 in the current publication.
+Throw/async-reject isolation positive passed. Narrow successor snapshots the
+listener list once for notification; no scientific/publication API change.
+The exact final eight-file command above now reports43PASS0FAIL241.4456ms exit0.

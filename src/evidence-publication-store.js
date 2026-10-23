@@ -8,7 +8,7 @@ export function createEvidencePublicationStore({ledger,actorId,sessionToken,isCu
  let latest={snapshot:initialSnapshot,ownership:null,receipt:null},committed=null,active=null,connection=null,disposed=false,observerFailures=0;
  const current=()=>{try{return !disposed&&ledger.owns(scope)&&isCurrent()===true;}catch{return false;}};
  const assertCurrent=()=>{if(!current())throw abort();};
- function notify(){for(const listener of listeners)try{Promise.resolve(listener()).catch(()=>{observerFailures++;});}catch{observerFailures++;}}
+ function notify(){for(const listener of [...listeners])try{Promise.resolve(listener()).catch(()=>{observerFailures++;});}catch{observerFailures++;}}
  function disconnect(record){if(!record.active)return;record.active=false;if(connection===record)connection=null;}
  function commit(snapshot,capability){
   if(!current()||!connection||!connection.active||connection.capability!==capability||latest.snapshot!==snapshot)return false;
