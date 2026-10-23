@@ -1,0 +1,79 @@
+Primer cross-field draft continuity successor, 2026-10-22
+Original V5 field/draft/actor/source requirements; no new version or native claim.
+
+Tree D:/BioLens-Verification-Archive/worktrees/v5-primer-field-draft-continuity-20261022
+Based469c64e. Source ONLY OptimizationPanel.jsx, PrimerPreparationFields.jsx,
+use-analysis-binding.js. No App, tool-store schema, scientific solver/generator,
+threshold/default/budget, server, source-pin or browser changes.
+
+Retained baselines
+4178bbf6: actual form+binding using the old small React input fixture3 PASS /
+2 FAIL480.4426ms. Both incomplete A→valid B tests reached candidate-2, exact
+template/target and lossless unknown/duplicate tokens before draft loss.
+2cc7e3bc proposed causal receipt contract; no guessed field-value matching.
+91c675f2 changed input fixture to actual strict-actor useWorkspaceToolField writer:
+SAME5oracles3 PASS/2 FAIL427.8593ms. No React updater provenance assumption.
+
+1771074b first source made own accepted/derived input receipts display-only, but
+did NOT close unrendered external ABA. Actual marker/parent fixture API adapted
+separately (same source context, token forwarding and receipt props), preserving
+all science assertions;4files15 PASS431.3802ms. Not final acceptance.
+9024ebea TESTONLY actual input/ownership A→B→A before React commit then produced
+5 PASS/2 FAIL1390.1352ms. These valid failures justified the reviewed existing-entry
+observation amendment. Do not claim177 alone solved those cases.
+
+Final protocol (d3015a67,28cdd882)
+Opt-in requires actual primerPresentation writer===setInput, opaque parent owner
+and exact source context. Current App consumer is actual synchronous tool-field
+writer, not a generic React useState updater. Legacy/generic callers enter no
+receipt-updater side-effect path. Dispatch still uses the original exact input/
+full source/actor epoch/readOnly lifetime, plus current presentation epoch denial.
+
+The form creates an event token. Parent forwards it to SAME original binding.edit
+ownership/JSON path; this is NOT a scientific permission. Binding records exact
+input/ownership pairs from actual editedInputOwnership and actual mergeLinkedDraft
+outputs before actual tool-store subscriber notification. Derived clear/ready
+publications carry only that live context/token and preceding exact text/ownership
+lineage. Raw JSON bytes/omissions/unknown numeric tokens stay under existing helpers.
+Exact duplicate receipt rows are deduplicated; not a truncation or result cap.
+
+Committed lifetime subscriptions observe the existing acquired input and
+ownership entries. A private publication bracket accepts ONLY its exact entry
+and Object.is(actual stored output,SAME writer output). Every unmarked actual
+notification, including equal-value and A→B→A, retires private lineage/epoch.
+Reentrant foreign writes cannot borrow the bracket. The private ephemeral epoch
+subscription makes retirement observable even when final input equals old input;
+no persisted metadata or second science/input/source store. Actor/source/context
+replacement and cleanup retire old observation. Mutable source context is rechecked.
+
+Display carryover requires exact opaque token/context, parent owner and input
+receipt. It can retain unfinished RAW/error strings across its own acknowledgements,
+but cannot revive a stale field handler. Readonly epoch-current predicate rejects
+old callback BEFORE React commit after an unmarked write. Manual/import/relink/
+explicit Reset retire marker. Parent generic callbacks and setup remain distinct.
+
+Expanded proof
+e069c554 adds held clear/ready receipts, late prior-source result refusal,
+manual/relink/actor retirement, equal-value input write+prerender stale callback,
+input/ownership ABA, owner ABA, mutable source context and reentrant store writes.
+Actual OptimizationPanel AST confirms exact writer/owner/source object and
+onChange text,false,metadata forwarding; original control/editor/Run assertions
+remain. daf19938 verifies observer counts stable through4owner changes, zero on
+unmount, and retired readonly epoch predicate false. No assertion weakening.
+
+Final executed command:
+node --test tests/primer-form-binding-mounted.test.js
+ tests/primer-preparation-fields-mounted.test.js tests/primer-input-fields.test.js
+ tests/primer-panel-wiring.test.js tests/primer-tolerance-binding-mounted.test.js
+ tests/selected-guide-binding-mounted.test.js tests/population-binding-mounted.test.js
+ tests/optimization-source.test.js tests/live-tool-permissions.test.js
+9files54 PASS/0 FAIL710.6599ms, skip/cancel0. Previous expanded9file runs50 PASS
+834.1756ms and53 PASS723.1041ms retained as narrower checkpoints, not substituted
+for full-suite proof. Output bounded Select-Object -Last10.
+
+Remaining integration/acceptance
+Root must full-read the entire net, independently execute controls and review
+any exact source pins before update; this author did not refresh pins. Native
+actual Optimization field/caret/draft and current source-owner flows are root-
+owned and not executed here. The field grouping/source-label review did not
+establish panel/native/human acceptance. Original all26/full V5 remains OPEN.
