@@ -44,3 +44,28 @@ Unavailable. Durable original read is a distinct explicit inspection operation.
 Actual monitor field is monitoringPaused (user pause), not monitoringStopped.
 Root reported e696 full3867PASS; not rerun by this author and not full V5/native,
 26-family, physical device, provider, strict-performance or moderated-human proof.
+
+Held refresh / independent Stop successor
+TESTONLY03c5c5ee uses actual createWorkspaceJobService and actual subscription in
+the mounted leaf, four held GETs, controlled timer ledger and explicit pause
+receipt. 0 PASS / 1 FAIL 211.8528 ms at Stop disabledtrue vs false AFTER actual
+four-list Refresh and pending feedback. Later Stop/late-success assertions were
+not reached in baseline. Existing single pending gate blocked Stop as well.
+PRODa8738dce makes Stop independently owned/local: current actor/workspace guard
+BEFORE snapshot/stop, fresh service monitoringPaused check makes retained repeated
+Stop idempotent. No cancellation or new concurrent scientific mutation semantics.
+Pending read still settles; it may update retained records, but actual service
+keeps paused and no timer/GET resumes. Explicit paused notice remains truthful.
+Resume remains disabled while that original read is pending. Existing service
+resumeWorkspace clears user pause and refresh can adopt a still-pending response;
+this UI deliberately requires settlement before a new explicit Resume instead.
+Once settled, explicit Resume alone initiates next four-list discovery. Stop
+never aborts scientific/provider work and no timeout/retry limit was changed.
+TESTONLY0ec1f789 additionally proves repeat Stop calls method once and explicit
+post-settlement Resume requests exactly the next four reads, not automatic work.
+
+Final exact command:
+node --test tests/activity-held-refresh-stop-mounted.test.js tests/activity-feedback-review-mounted.test.js tests/activity-panel-mounted.test.js tests/workspace-activity-presentation.test.js tests/workspace-jobs.test.js tests/workspace-job-notifications.test.js tests/workspace-job-lifecycle-hook.test.js tests/workspace-job-continuity.test.js
+8 files, 34 PASS / 0 FAIL, 333.638 ms, Node EXIT0, skip/cancel0 at 0ec1f789.
+All earlier receipts/tests preserved. Controlled service+leaf, still not native
+Activity/provider/device/full-V5 acceptance. No App/source-pin/API/service edits.

@@ -104,6 +104,14 @@ distinct; a resolved callback must not be described as confirmed cancellation.
 Unconfirmed outcomes offer the existing ORIGINAL reconcile action only where a
 verified delegate exists. No automatic replacement request or duplicate run.
 
+Stop monitoring remains usable during a held status Refresh: it is an independent
+current-owner local operation, not a concurrent cancellation. Late recorded read
+success may populate retained records but must keep the explicit local pause and
+not announce monitoring current/resumed. Resume in the initial scoped leaf stays
+disabled until that old read settles; explain the pending state, then permit a
+new explicit Resume. Do not silently clear pause or adopt an in-flight response
+as a resumed monitor merely because another button was pressed while pending.
+
 5 Regression and acceptance sequencing (unchanged original targets)
 A Actual leaf/presenter: all four kinds with equal IDs, opaque/numeric/unknown
   revisions, exact record selection, duplicate/removal guards, hidden raw payload
