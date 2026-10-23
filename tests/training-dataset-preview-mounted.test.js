@@ -21,7 +21,7 @@ async function fixture(run){
   const prefix=`const env=globalThis[${JSON.stringify(key)}],native=env.native;function inspectTrainingInput(...args){env.builds++;return originalInspect(...args);}\n`;
   const {code}=await transform(prefix+source,{loader:'jsx',format:'esm',jsxFactory:'native'}),View=(await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))).default;
   const pair=index=>({function:'Original function '+index,dna:'ACGTN',extra:{index}});
-  let props={config:JSON.stringify({pairs:[pair(0),pair(1)],validationPairs:Array.from({length:1003},(_,index)=>pair(index)),unknown:{keep:'original'}}),owner:{},sourceContext:{workspaceId:'preview-A',history:null},readOnly:false};
+  let props={actorId:'training-preview',config:JSON.stringify({pairs:[pair(0),pair(1)],validationPairs:Array.from({length:1003},(_,index)=>pair(index)),unknown:{keep:'original'}}),owner:{},sourceContext:{workspaceId:'preview-A',history:null},readOnly:false};
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(View,props)));};
   const nodes=()=>host.snapshot().children,control=name=>nodes().find(node=>node.props['aria-label']===name);
@@ -49,4 +49,18 @@ test('literal paging/inspection callbacks retire across owner/config/source ABA 
  const fresh=f.control('Inspect validationPairs row 1').props.onClick;await f.render({config:'{"pairs":[]}'});await act(async()=>fresh());assert.equal(f.nodes().some(node=>node.type==='pre'),false);
  await f.render({...initial,readOnly:true,owner:{}});await f.click('Next validationPairs page');assert.equal(f.props().config,initial.config,'Read-only history permits inspection, not edits');
  const retired=f.control('Inspect validationPairs row 26').props.onClick;f.actor.retire();await act(async()=>retired());assert.equal(f.nodes().some(node=>node.type==='pre'),false);await f.unmount();await act(async()=>retired());
+}));
+
+test('verified actor replacement hides old private input and actor ABA cannot revive literal callbacks',()=>fixture(async f=>{
+ await f.toggle(true);const initial={...f.props()},oldInspect=f.control('Inspect validationPairs row 1').props.onClick;
+ f.actor.activate('other-training-actor');assert.equal(f.nodes().some(node=>node.props['data-training-row']),false,'Old actor input is not adopted merely because another actor is verified');
+ await f.render({actorId:'other-training-actor',owner:{},config:'{"pairs":[{"function":"OTHER","dna":"ACGT"},{"function":"OTHER2","dna":"TGCA"}]}'});
+ assert.equal(f.nodes().some(node=>node.children.join('').includes('Original function')),false);
+ f.actor.activate('training-preview');await f.render(initial);await act(async()=>oldInspect());assert.equal(f.nodes().some(node=>node.type==='pre'),false);
+ const fresh=f.control('Inspect validationPairs row 1').props.onClick;f.props().sourceContext.workspaceId='mutated-before-commit';await act(async()=>fresh());assert.equal(f.nodes().some(node=>node.type==='pre'),false);
+}));
+
+test('invalid parsed original rows are inspectable without turning unavailable parsing into zero-results',()=>fixture(async f=>{
+ await f.render({config:'{"pairs":[null,{"function":"valid","dna":"ACGT"}]}'});await f.toggle(true);await f.click('Inspect pairs row 1');assert.ok(f.nodes().some(node=>node.type==='pre'&&node.children.join('')==='null'));
+ await f.render({config:'{'});assert.ok(f.nodes().some(node=>node.children.join('').includes('No dataset rows evaluated.')));assert.equal(f.nodes().some(node=>node.props['data-training-row']),false);
 }));
