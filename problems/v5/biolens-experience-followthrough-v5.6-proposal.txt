@@ -172,3 +172,36 @@ See overlay-opaque-handles-checkpoint-20261022.txt for command and retained fixt
 failure qualification. This is not native/human/performance acceptance or proof
 of every possible source header length/remaining source setting. Original V5
 thresholds and all independent26-family acceptance gates remain unchanged.
+
+2026-10-22 follow-through: original per-source signal-scale fields
+The next concrete original IMM09/MENU13 gap is NOT another visibility alias:
+EvidenceStatus already has per-source Minimum/Maximum, Lock scale and Automatic
+scale, but they lacked searchable exact-control registration. The saved overlay
+catalog cannot authorize fetched/current evidence fields. Exact arrival must use
+the SAME actual current evidence membership and original fields/callbacks, with
+actor/document/history/reference/source lifetime and explicit readonly authority.
+Revealing outer/source disclosures must be private, idempotent and non-consuming
+while the original save is pending. Preserve local numeric strings/drafts and
+scaleLock; arrival may not fetch, retry, cancel, run or save. Existing zero-range
+validation and readonly/replay suppression remain authoritative.
+
+Two independent lifetimes are required: current authority/dispatch handles may
+retire when membership changes, but unrelated source drafts must survive that
+change. Presentation identity must retain full source metadata (not URL1024
+prefixes) within a stable opaque outer owner/workspace/permission scope. Only
+the replaced source or owner resets its numeric draft; feature-only refresh does
+not. Never infer an unobserved source ABA solely from equal final headers: the
+actual App bridge must supply source publication/event lifetime evidence.
+
+Evidence: explicit proposed component-boundary baseline3faf2742PASS8FAIL
+420.6479ms at missing commands after original field safety preconditions. Separate
+actual long-source draft baseline1cdee090PASS1FAIL666.6045ms exposed inherited
+unrelated draft; unknown-readonly baseline73662b16PASS1FAIL300.3558ms exposed
+coalescing missing authority to editable. Reviewed candidate source through
+9a718d5 and actual controlled tests:22files138PASS1299.3706ms. Exact command,
+limitations and preserved failures are in evidence-scale-settings-source-
+checkpoint-20261022.txt. No App changes/pins/native execution in this cohort.
+Root current-evidence bridge and native both-layout proof remain REQUIRED;
+shared-scale/group/selection/retry/source inspection and all remaining26-family
+gates stay OPEN. This dated refinement preserves original requirements and
+thresholds; it does not manufacture a new version or imply complete parity.

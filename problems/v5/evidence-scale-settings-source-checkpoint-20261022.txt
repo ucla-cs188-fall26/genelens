@@ -1,0 +1,79 @@
+2026-10-22 exact original per-source signal scale cohort
+Isolated D:/BioLens-Verification-Archive/worktrees/v5-evidence-scale-settings-20261022
+Base3e13c5b (newer than requested e52b901). Root owns actual App integration and
+pins. This candidate changes no App, server, scientific enumeration or deadlines.
+No author browser/server/build/full-suite/discovery execution or source-pin edit.
+
+Frozen regression and production lineage
+TESTONLY c8ac481 actual component baseline2PASS8FAIL507.5251ms used empty command
+context.3faf274 supplied the explicit proposed evidence-only catalog to the real
+component and registry:2PASS8FAIL420.6479ms. All8 reached original two min/max
+pairs, values/handlers, separate original actions, no calls and immutable tracks
+before missing exact command0expected1. Registration assertions were not reached.
+Two positive cases executed original Lock/Automatic and readonly inspection.
+This is controlled component proof, NOT actual App bridge/lifetime proof.
+Approved protocol receipt21cda42; production9961250 adds the helper/hook, same
+original controls/disclosures and registry routes. Original10 then passed as part
+of actual21PASS457.3698ms (with original predicate/overlay protocol controls).
+
+Same exact fields and distinct evidence authority
+NEW shared/evidence-scale-settings.js uses a private per-claim opaque namespace
+for minimum/maximum/lock/automatic descriptors. Full source headers, units and
+schema participate in identity; features, summaries and measurement bodies do
+not. At most40 matching field destinations, with truthful total/refinement copy.
+isSignalTrack is the EXACT original predicate relocated to shared-signal-scale
+and re-exported unchanged by track-projection. sourceSettingsIdentity exports
+only the existing pure full-header role projection, NOT saved-overlay authority.
+NEW useEvidenceScaleSettingsCatalog receives actual current evidence tracks,
+explicit readonly boolean, opaque outer owner and synchronous current readers.
+It denies uncommitted/missing/retired authority and checks live full metadata.
+Root must provide current reference/actor/history/source-publication lifetimes
+and canonical event ABA where applicable. Final value equality alone CANNOT prove
+an unobserved sourceA->B->A. This hook does not invent such evidence or reuse the
+saved overlay catalog as authority. Root App integration/tests remain REQUIRED.
+
+EvidenceStatus and Sidebar take ONE optional same-object scaleSettingsCatalog;
+legacy callers keep original actions. Existing ScaleControl inputs/buttons are
+wrapped, not duplicated. Outer/source disclosures open privately/idempotently;
+pending saves keep focus readiness false without consuming the request. Only
+the original explicit buttons call original scale callbacks/validation. Arrival
+never fetches, cancels, selects, runs science, changes scaleLock or numeric drafts.
+Readonly/replay controls remain absent and exact routes explain unavailability.
+
+Additional actual counterexamples and scope
+1cdee09 froze long-source draft retirement:0PASS1FAIL666.6045ms. Existing
+disclosureSourceIdentity truncated URL1024; actual new source with same prefix
+inherited previous '-3.25' draft instead of own original-2.7ae3063 supplies a
+SEPARATE presentation key: stable outer owner/workspace/permission scope plus
+FULL source header, not authority/dispatch handle. Dispatch handles may retire
+for whole membership, while unaffected source UI/drafts do NOT reset. Actual
+two-source b6fea52 controls verify only replaced source reset, feature-only and
+unrelated source drafts preserved, and new outer owner resets both. Existing
+legacy/no exact source entry keeps prior fallback; its truncation issue remains
+OPEN, not silently declared fixed for all standalone callers.
+73662b1 froze unknown-readonly authority:6PASS1FAIL300.3558ms, treating missing
+permission as editable.9a718d5 requires explicit booleans in hook/current reader;
+same7PASS287.2273ms. Original no-catalog legacy controls are not reclassified.
+
+Expanded tests/evidence limits
+3efc492 actual hook/current-reader/registry proof:6PASS297.3695ms.34de1a2 real
+controls/provider/disclosures with controlled native refs/focus:5PASS401.8335ms.
+They preserve nondefault '-3.25'/'7.50', wait through held original save without
+consumption, focus once after completion, respect trusted interruption and
+original invalid-range explanation. Feature-only refresh resolves current actual
+track without reading scientific bodies; full tails/units/schema/permissions,
+copied/foreign handles, supplied owner retirement/unmount and ambiguity deny.
+45eligible sources yield180 distinct fields,40 rendered commands and exact ID
+refinement; actual palette displays the truthful qualifier. These are NOT native
+CSS/scroll/focus, hardware, human first-use or latency measurements.
+
+Final focused command at9a718d5:138PASS0FAIL1299.3706ms, Node0 skip/cancel0:
+node --test tests/evidence-scale-settings-mounted.test.js tests/evidence-scale-settings-authority.test.js tests/evidence-scale-settings-arrival-mounted.test.js tests/evidence-scale-source-draft-ownership.test.js tests/track-projection.test.js tests/evidence-projection-cache.test.js tests/overlay-opaque-handles-mounted.test.js tests/overlay-settings-destinations-mounted.test.js tests/overlay-settings-app-owner-mounted.test.js tests/overlay-settings-protocol.test.js tests/overlay-settings-field-mounted.test.js tests/overlay-command-checked.test.js tests/overlay-search-admission.test.js tests/workspace-sidebar-header-boundaries.test.js tests/settings-destination-fields-mounted.test.js tests/evidence-scale-permissions.test.js tests/app-scientific-destination-mounted.test.js tests/ordinary-surface-app-mounted.test.js tests/workspace-command-registry.test.js tests/workspace-commands-mounted.test.js tests/command-palette-foundation-mounted.test.js tests/profile-settings-authority.test.js
+No legacy assertion rewrite/loader stub was needed: existing23permission/sidebar/
+settings/overlay focused cases passed547.2128ms with actual new imports.
+
+Remaining parity: root actual App bridge/current evidence owner tests, source
+publication/event ABA integration, both-layout native field/focus/draft tests,
+all shared-scale source/group controls, retrieval recovery, metadata/record
+controls and full26-family/human/device/performance gates. This cohort is not
+full V5 acceptance or a replacement for any original threshold.
