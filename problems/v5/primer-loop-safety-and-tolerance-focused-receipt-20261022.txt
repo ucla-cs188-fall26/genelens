@@ -1,0 +1,40 @@
+Primer loop safety / linked tolerance checkpoint — 2026-10-22
+
+Base34ed57fb. Original actual-export test-firstee3abb26:7 PASS/4 FAIL,
+4896.9343ms. Zero childPID48876 and negative-step childPID22652 hit exactly
+the fixed2s parent safety watchdog and closed after owned SIGKILL. Fractional
+and unsafe-integer steps wrongly resolved. Existing nonfinite/NaN/raw numeric
+string/empty string/boolean/object rejection and valid controls passed.
+Additional amp-bound test-first9d8e18c2 selected five-case cohort0 PASS/5 FAIL,
+2406.9141ms: huge-negative ampMin childPID40256 hit2s watchdog/owned SIGKILL;
+other negative/fractional/unsafe bounds wrongly resolved without rejection.
+No invalid candidate call ran in parent test runner or a server. Every child
+created with windowsHide:true, bounded logs, only its own handle terminated,
+and actual close recorded. These timeouts are safety regressions, NOT latency
+acceptance or extrapolation about app responsiveness.
+
+Production0ba99d42 validates positive SAFEINTEGER step and nonnegative
+SAFEINTEGER ampliconMin/Max before any loop, reusing validated step. No new
+iteration/row cap, solver, threshold or science default. Existing number helper
+does NOT coerce numeric strings; nullish step/amp bounds still use defaults
+5/70/180. Existing length-range validation and500-candidate bound unchanged.
+First successor16 PASS1517.0236ms; no child watchdog fired. Stronger nonempty
+valid controlsd0c6a293 use deterministic SIMULATED template/target and obtain
+123/65/25/20 pairs for steps1/2/5/7; default/nullish equality exact. These are
+software regression fixtures, not independent biological validation.
+
+Tolerance test-firste9f983bb: actual hook1 PASS/1 FAIL241.5824ms. Editing
+tmTolerance (consumed by actual primerCandidates) did not trigger second local
+preparation; imported/manual sequence/target/candidate pin controls passed.
+Production2a75971d adds ONLY tmTolerance to existing preparation parameterKey.
+Three original binding/guide/pure files20 PASS276.9854ms; actor/source and manual
+ownership protections retained, no optimization Run/Apply request introduced.
+
+Final combined command:
+node --test tests/primer-step-safety.test.js tests/primer-tolerance-binding-mounted.test.js tests/analysis-binding.test.js tests/selected-guide-binding-mounted.test.js
+Exact terminal summary is retained in the author tool output; root independently
+owns integration/full-suite/build verification. No full/native/science acceptance
+is inferred. Root reported prior Full50 at34ed3972 PASS86.490s/build36.09s and
+native original-cancellation four-case PASS20.505s, BEFORE these new guards.
+Structured primer forms remain the next separately approved test-first slice;
+original V5 scope and all inherited gates remain unchanged.
