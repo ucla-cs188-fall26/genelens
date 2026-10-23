@@ -53,3 +53,18 @@ test('actual Activity callback only opens its workspace destination and the surf
  authIdentity.current=session;sourceCurrent=false;assert.equal(current(),false);
  sourceCurrent=true;commandCurrent=false;assert.equal(current(),false);
 });
+
+test('actual App owns cancellation across modal openings and supplies live canonical auth/history readers',()=>{
+ const hook=declarations.get('activityCancellation');assert.ok(hook,'controller must live in App, not in a disposable modal');
+ assert.equal(hook.init.callee.name,'useWorkspaceActivityCancellation');assert.ok(hook.start<source.indexOf('  if (!work)'));
+ const properties=hook.init.arguments[0].properties,property=name=>properties.find(node=>node.key.name===name)?.value;
+ assert.equal(property('scopeOwner').name,'settingsSourceOwner');assert.equal(property('sessionToken').name,'commandSession');
+ assert.equal(property('isCurrent').name,'isActivityOwnerCurrent');
+ const read=property('readCurrent'),workRef={current:{id:'canonical'}},statusIdentity={current:{userId:'actor'}},authIdentity={current:{phase:'verified'}},committedDraftAcceptance={current:{historyIndex:null}};
+ const readCurrent=Function('workRef','statusIdentity','authIdentity','committedDraftAcceptance',`return (${source.slice(read.start,read.end)});`)(workRef,statusIdentity,authIdentity,committedDraftAcceptance);
+ assert.deepEqual(readCurrent(),{work:workRef.current,actorId:'actor',sessionToken:authIdentity.current,authPhase:'verified',historyIndex:null});
+ authIdentity.current={phase:'unknown'};workRef.current={id:'replacement'};statusIdentity.current={userId:null};committedDraftAcceptance.current={historyIndex:2};
+ assert.deepEqual(readCurrent(),{work:workRef.current,actorId:null,sessionToken:authIdentity.current,authPhase:'unknown',historyIndex:2});
+ const surface=elements.find(node=>node.name.name==='WorkspaceActivityDialog');
+ assert.equal(surface.attributes.find(node=>node.name?.name==='cancellation')?.value?.expression?.name,'activityCancellation');
+});
