@@ -1,0 +1,38 @@
+Activity original TOOL03/S19 — source design, 2026-10-22
+
+Assigned scope: pure presenter and actor/workspace-owned leaf. No App or command
+registry bridge, new polling, implicit ensure, Run, or scientific submission.
+The existing useWorkspaceJobLifecycle owns monitoring; useWorkspaceJobs merely
+subscribes. Current registry activity.open remains unhandled by the App/menu
+dispatcher and is an explicit integration gap, not fixed by a leaf alone.
+
+Pure presentWorkspaceActivity(snapshot) enumerates all four existing arrays:
+models, jobs (AF3), similarity and computations. Composite kind/id prevents
+cross-list collisions. Preserve original IDs, exact provider status, recorded
+owner/source/input revision/start timestamp when available. Missing status is
+Unknown; missing provenance/time is unavailable, not today's input or timestamp.
+No arbitrary provider percent is converted into progress. Cancellation unknown,
+requested and confirmed stay distinct. A completed record does not imply its
+result still applies to today's sequence. No payload/sequence serialization.
+
+ActivityPanel reads existing snapshot; explicit Refresh, Stop monitoring and
+Resume monitoring reuse existing service methods. Opening/closing does not
+create/stop a monitor. Open original passes original kind/id to a root-supplied
+callback. Cancellation capability must be an explicit bridge-supplied predicate
+using existing adapter/current permission rules; status or recorded manifest
+alone never grants mutation authority. Requests are delegates to existing
+actions, not a new cancellation HTTP API. Stop monitoring never invokes Cancel.
+
+Committed opaque mount/workspace/verified-actor-epoch lifetime guards literal
+callbacks and post-await status. Read-only disables mutations, not truthful
+inspection. Account unavailability hides private records/actions; actor/workspace
+ABA or unmount cannot revive old callbacks. No new job ledger or timer exists.
+Tests use actual component with controlled existing-monitor snapshot/actions;
+this is not native browser, live provider, collaborator discovery or durability
+acceptance. The existing monitor's discovery/retry tests remain authoritative.
+
+Pending regression cohorts: all four list identities and unknown metadata;
+actual leaf no automatic service actions; explicit owned action dispatch;
+stop/cancel separation, held reply retirement, null actor, A/B/ABA and unmount;
+original result identity and current-vs-original-source labels. Root owns the
+later activity.open dispatch regression and minimal App route integration.
