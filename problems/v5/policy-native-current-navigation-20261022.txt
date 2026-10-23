@@ -1,0 +1,23 @@
+Original automatic policy native navigation adapter — 2026-10-22
+
+Root original native A: 0 PASS / 2 FAIL. Studio reached desired consent-choice
+counterexample at original Arm click after parent consent. Immersive stopped
+earlier at hidden legacy AlphaFold modebar button. Neither is a completed policy
+native acceptance run; root owns subsequent source correction/execution.
+
+TESTONLY e2e/v4-structure-policy.spec.js changes ONLY the original pair of
+automatic arming cases. Existing registry labels inspected:
+layout.studio = Switch to Studio; layout.immersive = Switch to Immersive;
+protein.predict = New structure prediction.
+Use actual Search genome focus -> native Ctrl+K -> actual palette searchbox ->
+exact command button. This replaces hidden layout-group/modebar routes initially,
+on cross-layout transition, and reopening after reload. No force click, injected
+change/focus event, production changes, retries or deadline modifications.
+
+All original automatic-before-consent, disabled Arm, explicit Arm, immutable
+policy input SHA/body/provider contract, budget1, activation record, close/reload,
+one policy POST/no direct AF3 job POST and page-error assertions remain intact.
+Actual layout assertions additionally verify original two-layout transitions.
+Other structure/alignment/additional-policy cases are untouched, including their
+older navigation assumptions. Do not claim full file workflow modernization.
+No new test cases, no new native file, no author browser/server/discovery run.

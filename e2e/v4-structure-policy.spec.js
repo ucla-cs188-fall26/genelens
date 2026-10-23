@@ -68,8 +68,14 @@ async function fixture(page,{verifiedAccession=null,similarityJobs=[]}={}){
 }
 for(const mode of ['Studio','Immersive'])test(`${mode}: automatic policy arming sends one immutable consented input and never resubmits on panel/reload`,async({page})=>{
   const {requests,policies,errors}=await fixture(page);
-  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:mode,exact:true}).click();
-  await page.getByRole('button',{name:'AlphaFold',exact:true}).click();
+  async function command(name){
+    await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();await page.keyboard.press('Control+k');
+    const dialog=page.getByRole('dialog',{name:'Command palette',exact:true});await expect(dialog).toBeVisible();
+    await dialog.getByRole('searchbox',{name:'Search commands',exact:true}).fill(name);
+    await dialog.getByRole('button',{name,exact:true}).click();await expect(dialog).toHaveCount(0);
+  }
+  await command(`Switch to ${mode}`);await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',mode.toLowerCase());
+  await command('New structure prediction');
   await page.locator('#af-sequence').fill('GATTACA');
   const policy=page.locator('.computation-policy').filter({has:page.locator('[aria-label="alphafold3 authorization"]')});
   await policy.locator('summary').click();
@@ -85,8 +91,8 @@ for(const mode of ['Studio','Immersive'])test(`${mode}: automatic policy arming 
   expect(policies[0].inputHash).toMatch(/^[a-f0-9]{64}$/);
   await expect(policy).toContainText('automatic activation dispatched');
   await page.getByRole('button',{name:'Close tool panel'}).click();
-  await page.getByRole('group',{name:'Workspace layout'}).getByRole('button',{name:mode==='Studio'?'Immersive':'Studio',exact:true}).click();
-  await page.reload();await page.getByRole('button',{name:'AlphaFold',exact:true}).click();
+  const otherMode=mode==='Studio'?'Immersive':'Studio';await command(`Switch to ${otherMode}`);await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',otherMode.toLowerCase());
+  await page.reload();await command('New structure prediction');
   await policy.locator('summary').click();await expect(policy).toContainText('automatic activation dispatched');
   expect(requests.filter(request=>request.path.endsWith('/computation-policies'))).toHaveLength(1);
   expect(requests.filter(request=>request.path.endsWith('/alphafold/jobs'))).toHaveLength(0);
