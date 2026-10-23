@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React,{act,useState} from 'react';
+import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
@@ -9,6 +9,7 @@ import {transform} from 'esbuild';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import {useAnalysisBinding} from '../src/use-analysis-binding.js';
+import {useWorkspaceToolField} from '../src/use-workspace-field.js';
 
 const require=createRequire(import.meta.url);
 let serial=0;
@@ -23,7 +24,7 @@ async function fixture(run){
   const {code}=await transform(`const native=globalThis[${JSON.stringify(key)}];\n`+source,{loader:'jsx',format:'esm',jsxFactory:'native'}),Fields=(await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'))).default;
   const state={sequence:'ACGT'.repeat(100),start:1000,genome:'custom',chrom:'SIMULATED',source:'SIMULATED',sequenceRevision:{id:'r1'}},owner={};
   function Probe(){
-   const [input,setInput]=useState('{"step":5,"unknown":9007199254740993,"duplicate":1,"duplicate":2}');
+   const [input,setInput]=useWorkspaceToolField('primer-roundtrip-'+serial,'optimization','primer','input','{"step":5,"unknown":9007199254740993,"duplicate":1,"duplicate":2}');
    const binding=useAnalysisBinding({workspaceId:'primer-roundtrip-'+serial,kind:'primer',state,selection:{start:50,end:60},input,setInput});
    current={input,binding};return React.createElement(Fields,{kind:'primer',input,owner,sourceContext:{sequenceRevision:'r1',strand:'-'},onChange:binding.edit});
   }
