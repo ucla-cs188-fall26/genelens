@@ -1,0 +1,109 @@
+2026-10-22: exact proposed projectionPolicy/composite API, TEST FIRST, no defaults
+Root requested concrete preflight units before actual-hook production. This is a
+conservative LOGICAL accounting formula, not engine allocation/heap measurement.
+All arithmetic must use checked safe nonnegative integers; overflow refuses with
+ResourceLimitError before projection/build/pin acquisition, never slices rows.
+
+PRIVATE VALIDATED INPUT METADATA
+Extend the private payload sidecar family (not its scientific DTO) with optional
+{payload,allocation:{kind:'wire',frameBytes,rows}} supplied ONLY by existing actual
+validated onPage/onValidatedTerminal handoff in evidence-budgeted-reader.retain.
+frameBytes includes LF exactly as strict reader reports; rows matches frozen
+payload.features.length. Forks share the same family/metadata, not copies. This
+is an additive optional constructor field; legacy nonwire sidecars stay valid
+for cache/publication but cannot pretend to be verified projection input.
+Do not edit budgeted-reader while root owns its live-listener correction; root
+can apply this one-callsite metadata bridge after review, or author coordinates.
+
+Estimator input is {scope,inputs:[{data,ownership}],intentUnits,aliasCount,binCount}.
+inputs is the positional tile list including unloaded slots (null), not a merged
+or JSON-stringified output. Verify exact live branded SAME ledger/actor/session
+wire families and data.features===family.payload.features, plus exact rows. This
+accounts decoded data; it does NOT replace canonical source/version/locus guards.
+Read top-level sourceVersions lengths only (no copying/version interpretation).
+Values below are derived BEFORE merge/sort/summary, no postbuild JSON estimate.
+
+P = positional tile slots (safe array length, no new fixed tile/source cap).
+R = sum validated rows for positional loaded inputs (aliases/duplicates may
+    overcount here conservatively; all unique source rows remain).
+D = sum validated frameBytes for positional loaded inputs.
+V = sum(data.sourceVersions.length if array else0) + count of loaded inputs with
+    non-null sourceVersion other than 'not supplied'. No string normalization.
+I = already computed stable intentsKey.length (UTF16 code units), or per-source
+    exact known intent serialization length; never serialize derived payload.
+A = alias count represented by THIS projection; per-track call ordinarily1.
+B = original actual summary bin count, integer0..128, unchanged algorithm/default.
+    For hook's safe integer viewport B=min(128,max(1,end-start)); empty scaffold
+    construction is separate metadata, not a fabricated evaluated summary.
+
+EXACT PROPOSED FORMULA (NO CAPACITY/DEFAULT CHOICE)
+retainedBytes = 2D + 2I + 4096B + 1024P + 1024A + 1024
+retainedRows  = 4R + 8V + 32B + 16P + 16A
+scratchRows   = 16R + 8V + 32B + 16P + 16A
+reservation = {
+ readers:0,
+ transientBytes:4D + 4I + 4096B + 1024P + 1024A + 1024,
+ retainedBytes,
+ rowSlots:retainedRows + scratchRows,
+ keySlots:4D + 4I + 64B + 32P + 32A
+}
+retainedCost = {readers:0,transientBytes:0,retainedBytes,
+ rowSlots:retainedRows,keySlots:0}
+
+JUSTIFICATION / LIMITS OF THE UNITS
+Raw canonical objects/strings remain separately funded by wire owners. D is a
+conservative bound on scalar/key text copied/referenced by first-page spreading,
+retrieval/coverage metadata; I covers current intent metadata. UTF16 accounting
+uses2 per input byte/code unit, doubled again for transient overlapping work.
+4096 per bin conservatively exceeds16 fields*(32key+32scalar+4punctuation)*2;
+actual output bins have fewer fields, key lengths and numeric strings. This is
+an explicit virtual metadata allowance, not assumed JS object-size bytes.
+retained row slots cover output feature refs, source-version arrays, bin/object
+fields, coverage/retrieval wrappers and alias envelope refs. Scratch16R covers
+Map entries, collection/filter arrays, one ordinal wrapper per occurrence plus
+starts/active refs and virtual sort workspace. Original stable-start/end-1
+summary algorithm/source output unchanged. V/P/B/A coefficients conservatively
+cover intermediate version/coverage/bin/alias arrays/objects. keySlots covers
+temporary key/index workspace; retained metadata remains in retainedBytes/rows,
+consistent with existing ledger's transfer restriction. Native sort/React/GC
+implementation memory is NOT proved by any of these logical multipliers.
+
+FULL SNAPSHOT ENVELOPE (SEPARATE FROM EACH TRACK PROJECTION)
+estimateEvidenceEnvelope({intentUnits:I,aliasCount:A}) preflight:
+ retainedBytes=2I+1024A+1024, retainedRows=16A+16;
+ reservation={readers:0,transientBytes:4I+2048A+1024,retainedBytes,
+              rowSlots:32A+32,keySlots:4I+32A+32};
+ retainedCost={readers:0,transientBytes:0,retainedBytes,
+               rowSlots:retainedRows,keySlots:0}.
+This funds the full tracks/identities/status snapshot shell, not raw features or
+derived per-track outputs already separately held. No source ID disappears to
+fit. Old committed, pending and cache retain independent forks until retirement.
+
+PRIVATE COMPOSITE OWNERSHIP
+createEvidenceCompositeOwnership(handles,scope) accepts only current branded
+same-scope handles. Flatten PRIVATE leaf-family identity sets, deduplicate same
+family across repeated aliases/nested composites, retain each unique leaf once,
+then create a private branded virtual composite family whose final release drops
+those captured forks. Forking composite doesn't charge/duplicate payload data.
+Partial retain failure rolls back all acquired forks. Foreign/released/cloned/
+duck handles reject before any adoption. A composite adds no uncharged derived
+data: it only joins already-funded raw+derived+envelope owners. It does not claim
+scientific equality/homology/source compatibility from ownership brand.
+
+NEW API
+estimateEvidenceProjection(options) -> frozen {reservation,retainedCost,counts}
+estimateEvidenceEnvelope(options) -> frozen {reservation,retainedCost,counts}
+createEvidenceCompositeOwnership(handles,scope) -> ordinary branded forkable pin.
+No module process singleton, source telemetry, public priority or capacity default.
+
+TEST-FIRST COHORT
+Exact small-vector formula/original bin count; null tile gaps; duplicate aliases
+raw-composite dedup but positional projection count preserved; missing/forged/
+wrong payload array/retired/foreign wire allocation refuses; checked overflow
+without giant allocations; no JSON.stringify output/call in estimator. Composite
+nested alias release/refund/current-session tests with real ledger. Actual strict
+reader allocation integration must follow at the coordinated producer callsite.
+Only after formula/API review implement estimator+composite, then actual-hook
+preflight integration/root+terminal/Stop/retry/committed cache tests. No App or
+default capacity activation approved here; raw/derived logical bounds are not
+full original V5 memory/latency/native acceptance proof.
