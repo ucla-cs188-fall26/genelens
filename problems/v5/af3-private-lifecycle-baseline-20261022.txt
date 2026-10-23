@@ -1,0 +1,52 @@
+F13 / OWNER01 private AF3/BLAST lifecycle audit, 2026-10-22
+TEST ONLY; isolated base 9c6923aa1e4006cc087f5fe1fbbdc5e497fd4814.
+No AlphaFoldPanel, App, Primer, evidence or other production edits.
+
+Original finding qualification
+Actor-unowned field persistence is already corrected: strict v2 actor keys,
+actual auth null/verified rotation, retired setters/readers/subscriptions and
+private email A->null->B->A tests. Original F13 must not be repeated unchanged.
+Actual auth retirement clears workRef and setWork(null); App's !work shell
+unmounts ScientificToolDrawer before B reloads the same workspace. The audit
+faithfully unmounts/fresh-mounts, not a hypothetical same-instance account reuse.
+Both actors are declared members of the same editable workspace, with same DNA.
+
+Actual source/hook mounted fixture
+Executes real AlphaFoldPanel, useWorkspaceField, useSubmissionIdentity and
+permission hooks. Only native output, child policy presentation, provider API
+and monitoring are controlled. Actual createWorkspaceScience error callback
+guards captured actor/workspace. No live providers, HTTP server or browser.
+This is mounted/handler plus source-boundary evidence, not complete App/native
+account-switch acceptance or proof of an ordinary user gesture triggering it.
+
+Frozen TEST975e7027:
+node --test tests/af3-actor-lifecycle-mounted.test.js
+2 passed / 2 failed, 463.2874 ms, exit1.
+Expanded TEST659509ed:4 passed /2 failed,421.5959ms,exit1.
+
+PASS before failing mutation assertion: B email/protein are empty, consent
+false, old policy callbacks cannot authorize B, old AF3 submit stays disabled.
+Returning A restores its original actor-owned email but not transient consent.
+Held A declaration/database lookup cannot adopt private record into fresh B.
+Already-issued A AF3 request stands; late ACK cannot clear B consent or insert
+A private response. Fresh B explicit BLAST action posts exact B input once.
+Source test confirms actual null-work shell/drawer boundary used by fixture.
+
+FAIL: literally retained A Find similar proteins callback still posts after
+fresh B, or A->B->A, despite the current form being unconsented/disabled.
+Expanded test verifies the observed POST carries A email private-A@example.test
+and protein MKKK under the replacement actor before asserting required zeroPOST.
+These are synthetic fixture values only. No private real-user values acquired.
+
+Source explanation for review, not an implemented fix
+Unmount retires field setters and lookup generation, but run() uses the captured
+workspace permission hook and lookup-owner lease rather than a committed actor /
+mount capability. The BLAST action closure retains A payload and consent and
+calls api before any actor/mount recheck. Existing AF3 committed-contract cleanup
+already prevents its analogous unissued old submit in this fixture. A minimal
+current strict actor-epoch + committed mount dispatch guard appears warranted;
+it must not cancel or reissue an already-authorized original request, adopt its
+ACK into replacement fields, or weaken server consent/provider/policy checks.
+Product remains exclusively unmodified pending root review and coordination
+with the UI-owned S17 partner-form block. No original F13 storage leak, device
+or broader scientific/provider/privacy acceptance is claimed from this audit.
