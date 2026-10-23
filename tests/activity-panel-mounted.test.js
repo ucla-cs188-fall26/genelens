@@ -10,7 +10,7 @@ test('actual Activity leaf shows four live lists, opens exact original and separ
  const ledger=[];
  await mountedProviderUI('ActivityPanel.jsx',{workspaceId:'w',actorId:'a',onOpenOriginal:ref=>ledger.push(['open',ref]),onRequestCancellation:ref=>ledger.push(['cancel',ref]),canCancel:ref=>ref.kind==='models'},{...services(ledger)},async f=>{
   assert.match(text(f.state.tree),/Live workspace activity/);assert.match(text(f.state.tree),/unconfirmed/);assert.match(text(f.state.tree).replace(/\s+/g,' '),/Cancellation: unknown/);assert.equal(ledger.length,0);
-  await f.act(async()=>button(f,'Open original Model').props.onClick());assert.deepEqual(ledger.pop(),['open',{kind:'models',id:'m'}]);
+  const original=button(f,'Open original Model');await f.act(async()=>original.props.onClick({currentTarget:original}));assert.deepEqual(ledger.pop(),['open',{kind:'models',id:'m'}]);
   await f.act(async()=>button(f,'Stop monitoring').props.onClick());assert.deepEqual(ledger.pop(),['stop','w']);
   await f.act(async()=>button(f,'Request cancellation of Model').props.onClick());assert.deepEqual(ledger.pop(),['cancel',{kind:'models',id:'m'}]);
   await f.act(async()=>button(f,'Refresh activity').props.onClick());await f.act(async()=>button(f,'Resume monitoring').props.onClick());assert.deepEqual(ledger,[['refresh','w'],['resume','w']]);
@@ -47,6 +47,6 @@ test('changed cancellation capability retires literal callback; readonly still o
  await mountedProviderUI('ActivityPanel.jsx',{workspaceId:'w',actorId:'a',canCancel:()=>true,onRequestCancellation:ref=>ledger.push(ref),onOpenOriginal:ref=>ledger.push(ref)},services(ledger),async f=>{
   const cancel=button(f,'Request cancellation of Model').props.onClick;
   await f.render({canCancel:()=>false});await f.act(async()=>cancel());assert.deepEqual(ledger,[]);
-  await f.render({readOnly:true});await f.act(async()=>button(f,'Open original Model').props.onClick());assert.deepEqual(ledger,[{kind:'models',id:'m'}]);
+  await f.render({readOnly:true});const original=button(f,'Open original Model');await f.act(async()=>original.props.onClick({currentTarget:original}));assert.deepEqual(ledger,[{kind:'models',id:'m'}]);
  });
 });
