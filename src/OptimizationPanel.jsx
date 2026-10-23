@@ -317,7 +317,7 @@ export default function OptimizationPanel({
             </label>
           </div>
           {['primer','multiplex-pcr'].includes(kind)&&<PrimerPreparationFields kind={kind} input={input} owner={primerFieldOwner} readOnly={readOnly}
-            sourceContext={{...primerSourceContext,ownership:binding.ownership}} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)}
+            sourceContext={{...primerSourceContext,ownership:binding.ownership}} presentationContext={binding.primerPresentationContext} presentationReceipt={binding.readPrimerPresentationReceipt(input)} isPresentationCurrent={binding.isPrimerPresentationCurrent}
             onChange={(text,metadata)=>{onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.edit(text,false,metadata);}}/>}
           <label className="field-label" htmlFor="solver-input">
             Input model · editable JSON

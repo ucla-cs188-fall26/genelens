@@ -4,17 +4,17 @@ import {workspaceFieldStore} from './workspace-field-owner.js';
 
 // This form edits explicit fields only. Its parent retains the original JSON
 // and applies the existing binding/manual-import ownership policy.
-export default function PrimerPreparationFields({input,kind,owner,sourceContext,readOnly=false,onChange,presentationReceipt,presentationContext}){
+export default function PrimerPreparationFields({input,kind,owner,sourceContext,readOnly=false,onChange,presentationReceipt,presentationContext,isPresentationCurrent}){
  const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
  const sourceKey=JSON.stringify(sourceContext??null);
- const lifetime=useMemo(()=>({}),[epoch,input,kind,owner,sourceKey,readOnly]);
+ const lifetime=useMemo(()=>({}),[epoch,input,kind,owner,sourceKey,readOnly,presentationContext]);
  const {ownership:_sourceOwnership,...sourceIdentity}=sourceContext||{};
  const sourceIdentityKey=JSON.stringify(sourceIdentity);
  const draftScope=useMemo(()=>({}),[epoch,kind,owner,sourceIdentityKey,readOnly,presentationContext]);
  const committed=useRef(null),delegate=useRef(null),[drafts,setDrafts]=useState(null);
  useInsertionEffect(()=>{committed.current=lifetime;return()=>{if(committed.current===lifetime)committed.current=null;};},[lifetime]);
  useInsertionEffect(()=>{const entry={owner:lifetime,onChange};delegate.current=entry;return()=>{if(delegate.current===entry)delegate.current=null;};},[lifetime,onChange]);
- const current=()=>committed.current===lifetime&&!readOnly&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===epoch&&JSON.stringify(sourceContext??null)===sourceKey;
+ const current=()=>committed.current===lifetime&&!readOnly&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===epoch&&JSON.stringify(sourceContext??null)===sourceKey&&(presentationContext===undefined||isPresentationCurrent?.(presentationContext)===true);
  const carried=drafts?.scope===draftScope&&presentationReceipt?.context===presentationContext&&presentationReceipt?.owner===owner&&presentationReceipt?.input===input&&presentationReceipt?.token===drafts?.token;
  const visibleDraft=drafts?.owner===lifetime||carried?drafts:null;
  const model=readPrimerInputFields(input,kind),local=visibleDraft?.values||{};
