@@ -1,0 +1,44 @@
+Native viewport follow focused receipt; no browser/wholeApp acceptance.
+
+TESTFIRST ae92/211/7a8; baseline3files1PASS4FAIL129.4679ms NodeEXIT1:
+two actualInline missing-hook bindings and two modules missing, existing IME
+source guardPASS. Missing-module capability baseline, not geometrybug proof.
+
+Product843ee3f: shared/native-offset-reveal.js bounded observed geometry,
+AbortSignal/deadline immediate pendingRAF settlement, ownerDocument/defaultView,
+manual scroll detection, all listeners/timer/RAF cleaned. Original prototype
+20scroll/16row/24column/256hits/22writes/5000ms budgets unchanged. No focus,
+selection, input, range or DNA writes. No guessed glyph/row fallback.
+Hook use-native-editor-viewport.js layout-committed owner/cancel, consumed
+node/value/target key, listeners cancel nativefocus/pointer/key/beforeinput/
+composition/wheel without preventDefault. Inline adds one actual hook call
+and existing idle/pending/rawdraft/recovery/IME/hidden/source gates only.
+No App/sourcepins/anchor-ID/factory/ACK changes. Readonly exact current value
+can reveal without acquiring mutation permission.
+
+Initial successor10PASS1FAIL176.9939ms: event cancellation fixture incremented
+targets1..6 but value had only4characters. Correct fixture8characters, retain
+all cancellation assertions; not productfailure. 11PASS166.5588ms then original
+13files+new3:113PASS831.1112ms. Additional realm/deadline/scroll retirement
+controls:13PASS164.8324ms; complete115PASS833.0841ms on886abc8.
+
+Added literal retired cancel and StrictMode rehearsal test. Initial test
+assumed initial StrictMode mount always rehearses:13PASS1FAIL180.3709ms,
+narrow diagnostic0PASS1FAIL149.9834ms showed1request not2. Changed to explicit
+cleanup/remount;116case run115PASS1FAIL811.5363ms; narrow4case3PASS1FAIL158.7063ms
+showed remount actually produced2requests (3total), proving rehearsal there.
+Correct test now asserts every prior aborted/noncurrent +freshcurrent, then
+unmount cancels final. No product changes for these fixture expectations.
+
+FINAL16files116PASS0FAIL791.0256ms NodeEXIT0,skip/cancel0. Commands same prior
+13file native-full-context receipt plus:
+ tests/native-offset-reveal-owned.test.js
+ tests/native-editor-viewport-owned-mounted.test.js
+ tests/inline-native-viewport-binding.test.js
+
+Fake native rectangles/offsets test actual algorithm, not physical Chromium.
+Mounted hook injects reveal only for owner lifecycle; actualInline config is
+AST-extracted source, not fullApp. Existing actual App4PASS longword/review
+proof remains separately named in design; it does not prove idle reveal.
+Root must review full source and execute browser follow/device checks before
+claiming editor viewport behavior. Original performance/scientific gates open.

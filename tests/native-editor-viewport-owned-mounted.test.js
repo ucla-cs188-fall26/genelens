@@ -25,8 +25,26 @@ test('actual hook admits only enabled committed current owner, cancels supersede
   target=60000;await render();assert.equal(first.signal.aborted,true);assert.equal(first.isCurrent(),false);assert.equal(calls.length,2);
   first.finish({revealed:true,target:50000});await act(async()=>Promise.resolve());assert.deepEqual(results,[]);
   commands.cancel();assert.equal(calls[1].signal.aborted,true);enabled=false;await render();enabled=true;await render();assert.equal(calls.length,2,'user cancellation does not replay consumed camera target');
-  owner={};await render();assert.equal(calls.length,3);const old=calls[2];current=false;await render();assert.equal(old.isCurrent(),false);assert.equal(old.signal.aborted,true);
+  const retiredCommands=commands;owner={};await render();assert.equal(calls.length,3);const old=calls[2];retiredCommands.cancel();assert.equal(old.signal.aborted,false,'literal retired cancel cannot control new owner');current=false;await render();assert.equal(old.isCurrent(),false);assert.equal(old.signal.aborted,true);
   await act(async()=>root.unmount());assert.equal(old.signal.aborted,true);old.finish({revealed:true,target:60000});await Promise.resolve();assert.deepEqual(results,[]);
+ }finally{try{await act(async()=>root.unmount());}catch{}globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+});
+
+test('StrictMode remount rehearsal retires every prior request before fresh current admission',async()=>{
+ const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const node=Object.assign(new EventTarget(),{value:'AAAA',isConnected:true}),inputRef={current:node},owner={},calls=[];
+ const root=createRoot({width:20,height:20});
+ function View(){useNativeEditorViewport({owner,inputRef,target:2,enabled:true,value:node.value,readCurrent:()=>true,reveal:(node,target,options)=>{calls.push(options);return new Promise(()=>{});}});return null;}
+ try{
+  await root.configure({gl:{render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
+  await act(async()=>root.render(React.createElement(React.StrictMode,null,React.createElement(View))));
+  assert.equal(calls.length,1,'initial renderer setup produces one request');
+  await act(async()=>root.render(null));assert.equal(calls[0].signal.aborted,true);
+  await act(async()=>root.render(React.createElement(React.StrictMode,null,React.createElement(View))));
+  assert.equal(calls.length,3,'remounted StrictMode performs cleanup/rehearsal');
+  for(const old of calls.slice(0,-1)){assert.equal(old.signal.aborted,true);assert.equal(old.isCurrent(),false);}
+  assert.equal(calls.at(-1).isCurrent(),true);
+  await act(async()=>root.unmount());assert.equal(calls.at(-1).signal.aborted,true);
  }finally{try{await act(async()=>root.unmount());}catch{}globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 });
 
