@@ -4,7 +4,7 @@ import {signalScaleGroups,validateSharedSignalScale} from '../shared/shared-sign
 import {evidenceDisplayStatus} from '../shared/evidence-display-status.js';
 import {compactEmptyQueryMessage} from '../shared/compact-query-presentation.js';
 import {SettingsControl,useSettingsDisclosure} from './settings-destination-context.js';
-import {prepareEvidenceScaleSettings,evidenceScaleRowsForTrack,evidenceScaleSourcePresentationKey} from '../shared/evidence-scale-settings.js';
+import {prepareEvidenceScaleSettings,evidenceScaleRowsForTrack,evidenceScaleSourcePresentationKey,prepareEvidenceSharedScaleSettings,evidenceSharedScaleRowsForGroup,evidenceSharedScalePresentationKey} from '../shared/evidence-scale-settings.js';
 function ScaleSetting({row,ready,children}){return row?<SettingsControl id={row.id} ready={ready} unavailableReason="Enter a finite increasing scale containing zero before using Lock scale.">{children}</SettingsControl>:children;}
 export function ScaleControl({track,onScale,readOnly=false,settingsRows=[],settingsReady=true}){
   const [minimum,setMinimum]=useState(track.scaleLock?.[0]??-1),[maximum,setMaximum]=useState(track.scaleLock?.[1]??1);
@@ -31,7 +31,8 @@ export function ScaleControl({track,onScale,readOnly=false,settingsRows=[],setti
     <small>Zero remains the baseline. Values beyond the locked range are clipped visually, not changed.</small>
   </fieldset>;
 }
-export function SharedScaleControl({group,onSharedScale}){
+function SharedScaleSetting({row,ready,children}){return row?<SettingsControl id={row.id} ready={ready} unavailableReason="Select at least two distinct tracks with identical declared units, and enter a finite increasing range containing zero before locking them together.">{children}</SettingsControl>:children;}
+export function SharedScaleControl({group,onSharedScale,settingsRows=[],settingsReady=true}){
   const [selected,setSelected]=useState([]),[minimum,setMinimum]=useState('-1'),[maximum,setMaximum]=useState('1'),[error,setError]=useState('');
   const [pending,setPending]=useState(false);
   const inFlight=useRef(false),mounted=useRef(true),authority=useRef(null);
@@ -39,6 +40,7 @@ export function SharedScaleControl({group,onSharedScale}){
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
   const chosen=group.tracks.filter(track=>selected.includes(track.id));
   const locks=JSON.stringify(chosen.map(track=>track.scaleLock??null));
+  const setting=Object.fromEntries(settingsRows.filter(row=>row.control!=='select').map(row=>[row.control,row])),ready=settingsReady&&!pending;
   useEffect(()=>{if(chosen.length&&chosen.every(track=>JSON.stringify(track.scaleLock??null)===JSON.stringify(chosen[0].scaleLock??null))){setMinimum(chosen[0].scaleLock?.[0]??-1);setMaximum(chosen[0].scaleLock?.[1]??1);}},[locks]);
   async function apply(scale){
     if(inFlight.current||typeof authority.current!=='function')return;
@@ -51,11 +53,11 @@ export function SharedScaleControl({group,onSharedScale}){
   }
   return <fieldset><legend>Shared signal scale · {group.units}</legend>
     <p>Select comparable tracks explicitly. Matching units enable a shared axis, not a claim that assays or normalization are equivalent.</p>
-    {group.tracks.map(track=><label key={track.id}><input disabled={pending} type="checkbox" checked={selected.includes(track.id)} onChange={event=>setSelected(previous=>event.target.checked?[...previous,track.id]:previous.filter(id=>id!==track.id))}/>{track.label||track.id}</label>)}
-    <label>Shared minimum <input disabled={pending} type="number" value={minimum} onChange={event=>setMinimum(event.target.value)}/></label>
-    <label>Shared maximum <input disabled={pending} type="number" value={maximum} onChange={event=>setMaximum(event.target.value)}/></label>
-    <button disabled={pending||chosen.length<2||minimum===''||maximum===''} onClick={()=>apply([Number(minimum),Number(maximum)])}>Lock selected tracks together</button>
-    <button disabled={pending||chosen.length<2} onClick={()=>apply(null)}>Reset selected tracks to automatic</button>
+    {group.tracks.map(track=><label key={track.id}><SharedScaleSetting row={settingsRows.find(row=>row.control==='select'&&row.track.id===track.id)} ready={ready}><input disabled={pending} type="checkbox" checked={selected.includes(track.id)} onChange={event=>setSelected(previous=>event.target.checked?[...previous,track.id]:previous.filter(id=>id!==track.id))}/></SharedScaleSetting>{track.label||track.id}</label>)}
+    <label>Shared minimum <SharedScaleSetting row={setting.minimum} ready={ready}><input disabled={pending} type="number" value={minimum} onChange={event=>setMinimum(event.target.value)}/></SharedScaleSetting></label>
+    <label>Shared maximum <SharedScaleSetting row={setting.maximum} ready={ready}><input disabled={pending} type="number" value={maximum} onChange={event=>setMaximum(event.target.value)}/></SharedScaleSetting></label>
+    <SharedScaleSetting row={setting.lock} ready={ready}><button disabled={pending||chosen.length<2||minimum===''||maximum===''} onClick={()=>apply([Number(minimum),Number(maximum)])}>Lock selected tracks together</button></SharedScaleSetting>
+    <SharedScaleSetting row={setting.automatic} ready={ready}><button disabled={pending||chosen.length<2} onClick={()=>apply(null)}>Reset selected tracks to automatic</button></SharedScaleSetting>
     {pending&&<p role="status">Saving shared signal scales…</p>}
     {error&&<p role="alert">{error}</p>}
   </fieldset>;
@@ -96,14 +98,17 @@ function EvidenceSourceStatus({track,active,onRetry,onCancel,onScale,scaleSettin
 }
 export default function EvidenceStatus({tracks,onRetry,onCancel,onScale,onSharedScale,readOnly=false,scaleSettingsCatalog}){
   const [open,setOpen]=useState(false);
+  const [sharedOpen,setSharedOpen]=useState(false);
   const settingsRows=useMemo(()=>scaleSettingsCatalog?prepareEvidenceScaleSettings(scaleSettingsCatalog):[],[scaleSettingsCatalog]);
-  useSettingsDisclosure({ids:settingsRows.map(row=>row.id),open,onOpen:()=>setOpen(true)});
+  const sharedSettingsRows=useMemo(()=>scaleSettingsCatalog?prepareEvidenceSharedScaleSettings(scaleSettingsCatalog):[],[scaleSettingsCatalog]);
+  useSettingsDisclosure({ids:[...settingsRows,...sharedSettingsRows].map(row=>row.id),open,onOpen:()=>setOpen(true)});
+  useSettingsDisclosure({ids:sharedSettingsRows.map(row=>row.id),open:sharedOpen,onOpen:()=>setSharedOpen(true)});
   if(readOnly){onScale=undefined;onSharedScale=undefined;}
   return <details open={open} onToggle={event=>{if(event.target===event.currentTarget)setOpen(event.currentTarget.open);}}><summary>Evidence sources and coverage ({tracks.length})</summary>
     {readOnly&&tracks.some(isSignalTrack)&&<p role="status">Signal scales are read-only in this workspace. Create an editable copy to change individual or shared scale locks; evidence inspection and retrieval remain available.</p>}
     <button onClick={onRetry}>Retry enabled evidence</button>
     {onCancel&&<><button onClick={()=>onCancel()}>Stop evidence retrieval</button><small>Stops this view's pending retrieval and further publication, not shared server work already issued. Enabled sources and loaded evidence remain. Retry resumes retrieval.</small></>}
-    {onSharedScale&&<details><summary>Shared scales for comparable signal tracks</summary><p>Only identical declared units are grouped. Unknown or arbitrary units never establish comparability.</p>{signalScaleGroups(tracks.filter(isSignalTrack)).map(group=><SharedScaleControl key={group.units} group={group} onSharedScale={onSharedScale}/>)}</details>}
+    {onSharedScale&&<details open={sharedOpen} onToggle={event=>{if(event.target===event.currentTarget)setSharedOpen(event.currentTarget.open);}}><summary>Shared scales for comparable signal tracks</summary><p>Only identical declared units are grouped. Unknown or arbitrary units never establish comparability.</p>{signalScaleGroups(tracks.filter(isSignalTrack)).map(group=><SharedScaleControl key={evidenceSharedScalePresentationKey(scaleSettingsCatalog,group)||group.units} group={group} onSharedScale={onSharedScale} settingsRows={evidenceSharedScaleRowsForGroup(scaleSettingsCatalog,group)} settingsReady={open&&sharedOpen}/>)}</details>}
     {tracks.map(track=><EvidenceSourceStatus key={evidenceScaleSourcePresentationKey(scaleSettingsCatalog,track)||disclosureSourceIdentity(track)} track={track} active={open} onRetry={onRetry} onCancel={onCancel} onScale={onScale} scaleSettingsCatalog={scaleSettingsCatalog}/>)}
   </details>;
 }

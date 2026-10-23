@@ -1,12 +1,14 @@
-import {isSignalTrack} from './shared-signal-scale.js';
+import {isSignalTrack,signalScaleGroups} from './shared-signal-scale.js';
 import {sourceSettingsIdentity} from './overlay-settings.js';
 
 export const EVIDENCE_SCALE_SETTINGS_HANDLER='settings.layers.signal-scale';
-const prefix=EVIDENCE_SCALE_SETTINGS_HANDLER+':',bindings=new WeakMap(),presentationScopes=new WeakMap();let serial=0;
+const prefix=EVIDENCE_SCALE_SETTINGS_HANDLER+':',bindings=new WeakMap(),sharedBindings=new WeakMap(),presentationScopes=new WeakMap();let serial=0;
 const controls=Object.freeze(['minimum','maximum','lock','automatic']);
 export function parseEvidenceScaleSettingsId(id){
  const match=typeof id==='string'&&id.length<160&&id.match(/^settings\.layers\.signal-scale:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9]\d*:(?:0|[1-9]\d*):(minimum|maximum|lock|automatic)$/);
- return match?{control:match[1]}:null;
+ if(match)return {control:match[1]};
+ const shared=typeof id==='string'&&id.length<180&&id.match(/^settings\.layers\.signal-scale:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9]\d*:shared:(?:0|[1-9]\d*):(?:0|[1-9]\d*):(select|minimum|maximum|lock|automatic)$/);
+ return shared?{control:shared[1],shared:true}:null;
 }
 const display=value=>String(value).length>256?String(value).slice(0,256)+'… (full metadata retained)':String(value);
 function header(track){
@@ -42,6 +44,34 @@ function currentRows(claim){
   const byKey=new Map(snapshot.rows.map(source=>[source.key,source.track]));return rows.map(row=>({...row,track:byKey.get(row.key)}));
  }catch{return [];}
 }
+function sharedGroups(tracks){
+ const snapshot=evidenceScaleSettingsSnapshot(tracks),byTrack=new Map(snapshot.rows.map(row=>[row.track,row]));
+ return signalScaleGroups(snapshot.rows.map(row=>row.track)).map(group=>({...group,key:JSON.stringify([group.units,group.tracks.map(track=>byTrack.get(track).key).sort()]),unavailableReason:group.tracks.some(track=>byTrack.get(track).unavailableReason)?'Multiple current evidence sources share an ID; exact shared-scale membership is ambiguous.':''}));
+}
+/** Same catalog authority; selected-source and numeric drafts remain in the
+ * original SharedScaleControl, never in this read-only destination inventory. */
+export function prepareEvidenceSharedScaleSettings(claim){
+ if(sharedBindings.has(claim))return sharedBindings.get(claim);
+ prepareEvidenceScaleSettings(claim);const scope=bindings.get(claim).presentationScope;
+ if(serial===Number.MAX_SAFE_INTEGER)throw Error('Evidence scale scope exhausted.');
+ const nonce=globalThis.crypto.randomUUID()+':'+(++serial),rows=[];
+ sharedGroups(claim.tracks).forEach((group,index)=>{
+  const entries=[...group.tracks.map(track=>({control:'select',track})),...controls.map(control=>({control,track:null}))];
+  entries.forEach((entry,member)=>rows.push(Object.freeze({...entry,group,id:prefix+nonce+':shared:'+index+':'+member+':'+entry.control,presentationKey:scope+':shared:'+group.key})));
+ });
+ const result=Object.freeze(rows);sharedBindings.set(claim,result);return result;
+}
+export function evidenceSharedScaleRowsForGroup(claim,group){
+ try{if(!claim)return [];const key=sharedGroups(group.tracks).find(row=>row.units===group.units)?.key;return prepareEvidenceSharedScaleSettings(claim).filter(row=>row.group.key===key);}catch{return [];}
+}
+export function evidenceSharedScalePresentationKey(claim,group){return evidenceSharedScaleRowsForGroup(claim,group)[0]?.presentationKey??null;}
+function currentSharedRows(claim){
+ try{
+  if(!currentRows(claim).length)return [];
+  const groups=new Map(sharedGroups(claim.readTracks?.()??claim.tracks).map(group=>[group.key,group]));
+  return prepareEvidenceSharedScaleSettings(claim).filter(row=>groups.has(row.group.key)).map(row=>({...row,group:groups.get(row.group.key),track:row.track?groups.get(row.group.key).tracks.find(track=>track.id===row.track.id):null}));
+ }catch{return [];}
+}
 export function evidenceScaleRowsForTrack(claim,track){
  try{const key=header(track)?.key;if(!key||!claim)return [];prepareEvidenceScaleSettings(claim);const rows=bindings.get(claim).byKey.get(key)||[];return rows.some(row=>row.unavailableReason)?[]:rows;}catch{return [];}
 }
@@ -52,18 +82,28 @@ export function evidenceScaleSourcePresentationKey(claim,track){
 }
 export function currentEvidenceScaleTarget(id,claim){
  if(!parseEvidenceScaleSettingsId(id)||claim?.readOnly===true)return null;
+ if(parseEvidenceScaleSettingsId(id).shared)return currentSharedRows(claim).find(row=>row.id===id&&!row.group.unavailableReason)||null;
  return currentRows(claim).find(row=>row.id===id&&!row.unavailableReason)||null;
+}
+function sharedDescriptor(row,claim,base){
+ const source=row.track?` · ${display(row.track.label||row.track.id)} · ${display(row.track.id)} · ${display(JSON.stringify(sourceSettingsIdentity(row.track)))}`:'';
+ const label=`Shared signal scale ${row.control} · ${display(row.group.units)}${source}`;
+ return {...base,id:row.id,label,path:`Settings > ${label}`,keywords:[...(base?.keywords||[]),'shared','signal','scale',row.control,row.group.units],destination:row.id,focusTarget:row.id,sideEffect:'focus-existing-control',permission:'inspect-settings',checked:null,dynamicUnavailableReason:row.group.unavailableReason||(claim.readOnly===true?'Shared signal scale controls are read-only in this workspace or historical revision. Create an editable copy or return to live editing.':''),scope:'Current admitted evidence group with identical explicit units; not a claim of assay comparability',persistence:'Arrival preserves original selected sources and numeric drafts; only original explicit buttons save'};
 }
 function descriptor(row,claim,base){
  const qualification=display(JSON.stringify(row.identity)),label=`Signal scale ${row.control} · ${display(row.label)} · ${display(row.track.id)} · ${qualification}`;
  return {...base,id:row.id,label,path:`Settings > ${label}`,keywords:[...(base?.keywords||[]),'signal','scale',row.control,row.track.id,row.label],destination:row.id,focusTarget:row.id,sideEffect:'focus-existing-control',permission:'inspect-settings',checked:null,dynamicUnavailableReason:row.unavailableReason||(claim.readOnly===true?'Signal scale controls are read-only in this workspace or historical revision. Create an editable copy or return to live editing.':''),scope:'Current admitted evidence presentation source; not saved-overlay membership',persistence:'Arrival preserves numeric drafts and source values; only original explicit scale buttons save'};
 }
-export function resolveEvidenceScaleSetting(id,claim,base){const row=currentRows(claim).find(row=>row.id===id);return row?descriptor(row,claim,base):null;}
+export function resolveEvidenceScaleSetting(id,claim,base){if(parseEvidenceScaleSettingsId(id)?.shared){const row=currentSharedRows(claim).find(row=>row.id===id);return row?sharedDescriptor(row,claim,base):null;}const row=currentRows(claim).find(row=>row.id===id);return row?descriptor(row,claim,base):null;}
 export function searchEvidenceScaleSettings(query,claim,base,limit=40){
  const words=String(query).slice(0,256).toLocaleLowerCase().trim().split(/\s+/).filter(Boolean),rows=[];let matching=0;
  if(words.length)for(const row of currentRows(claim)){
   const haystack=[descriptor(row,claim,base).label,row.label,row.track.id,JSON.stringify(row.identity),base?.path||'',...(base?.keywords||[]),'settings signal scale',row.control].join(' ').toLocaleLowerCase();
   if(!words.every(word=>haystack.includes(word)))continue;matching++;if(rows.length<limit)rows.push(descriptor(row,claim,base));
+ }
+ if(words.length)for(const row of currentSharedRows(claim)){
+  const described=sharedDescriptor(row,claim,base),haystack=[described.label,base?.path||'',...(base?.keywords||[]),row.group.units,...(row.track?[row.track]:row.group.tracks).flatMap(track=>[track.id,track.label,JSON.stringify(sourceSettingsIdentity(track))])].join(' ').toLocaleLowerCase();
+  if(!words.every(word=>haystack.includes(word)))continue;matching++;if(rows.length<limit)rows.push(described);
  }
  return {rows,matching,shown:rows.length};
 }
