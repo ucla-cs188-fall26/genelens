@@ -1,0 +1,78 @@
+V5 root integration and original-scope checkpoint, 2026-10-22
+
+Full43 snapshot41a5928e:3814PASS0FAIL/skip/cancel/todo82341.0627ms,exit0.
+D:/BioLens-Verification-Archive/audits/v5-fortythird-integration-units-20261022-a
+Build same product2605modules33.92s,exit0,policychunk7.03kB/gzip2.88.
+Root reviewed TOOL04 complete component/test delta and integrated throughd5fc89e0;
+actual8files63PASS519.047ms. Added workspace/action/provider held private inventory
+and literal callback retirement checks:12PASS333.756ms. Source invocation remains
+explicit; no global permission/server/TrainingPanel changes.
+
+Root found automatic-before-consent choice reset, independently confirmed by UI
+review. Test-first43f388eb:13PASS1FAIL353.2741ms, grant silently unchecked choice;
+revocation/old-callback negative remained positive.8d4e44d5 separates prepared
+checkbox identity from consent-dependent dispatch authority; revocation clears
+choice in layout commit. Consent grant never dispatches or revives old callbacks.
+Original8file policy cohort plus added checks:66PASS497.1642ms,exit0.
+
+Native policy A (original two cases):0PASS2FAIL244387.529ms,exit1.
+D:/BioLens-Verification-Archive/audits/v5-policy-native-root-20261022-a
+Studio reaches actual reset defect at original Arm click80 after consent.
+Immersive stops EARLIER at legacy hidden AlphaFold modebar72; no policy proof
+from that failure. Root read report and failure contexts. Navigation-only adapter
+a94f0b29 uses actual palette current layout/protein.predict commands, retaining
+ALL original immutable SHA/provider/body/budget/activation/reload/noDuplicate/noJob
+assertions and deadlines; other native cases untouched.
+Native B snapshota94f0b29:2PASS0unexpected/flaky/skip16777.825ms,exit0.
+D:/BioLens-Verification-Archive/audits/v5-policy-native-root-20261022-b
+Both layouts preserve automatic-before-consent choice, require explicit Arm,
+submit one exact immutable consented policy and no direct AF3 job; close/reload
+does not resubmit. Root read report and both statuses. Controlled HTTP/native
+Chromium, not live external compute/durable-server/platform acceptance.
+
+Shared exact scale controls integrated through52a6df33 after full source review:
+same catalog/handler/native controls, original validators/callbacks, selected IDs
+and raw numeric drafts. Additive shared command inventories explicitly partitioned
+from unchanged individual inventory;180individual+49shared=229,40shown bound kept.
+Full-header lookup preserves duplicate disabled source qualification.18file root
+cohort86PASS1029.3217ms. Subsequently reviewed783d55fc refuses ambiguous shared
+presentation registration while retaining qualified disabled discovery:19files
+88PASS999.1725ms,exit0. Original malformed duplicate React key warning remains.
+Full44 snapshot52a6df33:3839PASS0FAIL/skip/cancel/todo77603.6875ms,exit0.
+D:/BioLens-Verification-Archive/audits/v5-fortyfourth-integration-units-20261022-a
+
+Tutorial resume reviewed/integrated through6899e47f: stable allowlisted progress
+and completed IDs; account-owned persistence, explicit Resume without setup,
+deliberate Replay; actor/storage/unmount callback retirement. Root caught two
+unguarded phase callbacks; independent regression/fix316b7261/6899 retains
+Preview/Change owner checks. Root7files36PASS362.9863ms,exit0. First-visit App
+invitation and native resume are NOT claimed complete.
+
+Resource phases1+2 reviewed/integrated through7218bef5: optional explicit ledger
+and reservation into ACTUAL shared reader, opaque per-native-task identity,
+admission before fetch, per-alias waiting/refused state, confirmed native cleanup
+only, private prefunded forkable payload pins. No scientific DTO capability fields
+or runtime capacities/defaults/App/hook/cache activation. Root8files59PASS224.9157ms.
+Independent reviewer reproduced preflight retirement leaking admitted reservation
+despite zero fetch.78fe8ea7/b426e8a8 catch ONLY synchronous known-no-body client
+preflight and report confirmed cleanup; generic request failure never blindly
+finishes native debit. Root11files69PASS333.7588ms,exit0. Original hung/rejected
+native cancel still retains retiring debit. Cross-session/global retired charge,
+cache/commit ownership, projection scratch and foreground policy remain OPEN.
+
+Full45 frozen snapshotb426e8a8:
+D:/BioLens-Verification-Archive/audits/v5-fortyfifth-integration-units-20261022-a
+Original explicit-Python launcher/node --test tests/*.test.js unchanged.
+3867PASS0FAIL/skip/cancel/todo78953.0773ms,exit0. Root read test.log/result.json:
+passed=true,environmentRestored=true; acceptanceEligible=false remains appropriate
+for unit-only evidence. Build sameproduct2607modules30.47s,exit0,
+main2107.73kB/gzip625.92,worker71.05. Existing >1200kB chunk warning remains.
+
+V5 remains ACTIVE/INCOMPLETE. Activity leaf candidated42 is UNMERGED; App route
+unconnected. Shared native and tutorial native cases are prospective/unrun.
+Remaining original scope includes all26-family/menu parity, all-evidence resource
+waiting/refusal UI, actual runtime/cache/projection/reference admission, settled
+directional prefetch, trusted selected dependency authority, remaining scientific
+slicing/fallbacks, original performance/scientific/provider/data/device/human
+gates. These full suites do not substitute for that requirement-by-requirement
+acceptance. Existing three user-owned v4 tracked edits are preserved untouched.
