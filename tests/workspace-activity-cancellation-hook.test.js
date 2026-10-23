@@ -31,7 +31,7 @@ test('App-lifetime hook preserves held original dispatch slot across modal close
  await act(async()=>{pending=f.value.requestCancellation({kind:'models',id:'m'});});
  await f.render({enabled:false});await f.render({enabled:true});await act(async()=>f.value.requestCancellation({kind:'models',id:'m'}));
  assert.equal(f.requests.length,1);await act(async()=>{release({id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}});await pending;});
- assert.deepEqual(f.refreshes,[]);assert.equal(f.value.status,null);
+ assert.deepEqual(f.refreshes,[]);assert.equal(f.value.status.phase,'unconfirmed');assert.equal('providerStatus'in f.value.status,false,'retired ACK is not adopted; only original issued-uncertainty explanation survives');
  assert.equal(f.value.canCancel({kind:'models',id:'m'}),false);assert.ok(f.value.status?.message);
  await act(async()=>f.value.requestCancellation({kind:'models',id:'m'}));assert.equal(f.requests.length,1);
 }));
