@@ -91,9 +91,17 @@ finish releases unused reader/transient/reserved balance but transferred payload
 remains charged while active page/published/cached owners hold it. Resource entry
 retires for retry; concurrent fresh compatible retries share ONE new reservation.
 Old ticket release cannot remove/abort replacement by matching string key alone.
-Last subscriber release before finish aborts admitted owned reader once; waiting
-last release never starts/aborts nonexistent transport. Releasing one alias never
-aborts another. Last payload release refunds actual transferred accounting.
+DATED CORRECTION (root approved after initial9tests/candidate): every transferred
+payload additionally keeps one automatic internal resource hold until finish;
+external payload release cannot refund the wire reader's own pages. Last
+subscriber release before finish requests abort once but retains retiring
+reader's entire remaining debit/internal holds until explicit captured finish
+acknowledges cleanup. Waiting last release never allocates/aborts transport.
+Retiring resources leave canonical lookup so a new request can queue, but do not
+free capacity early. Disposed actor ledgers also retain native-reader debit until
+their captured cleanup, never transferring authority into a new actor ledger.
+Releasing one alias never aborts another. Last payload release AFTER internal
+reader hold ends refunds actual transferred accounting.
 dispose closes all owned tickets/payloads and rejects waiting ready promises;
 stale releases no-op, current-authority retirement cannot debit a replacement
 actor's ledger. Native AbortSignal still belongs to actual shared reader; ledger

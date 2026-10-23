@@ -16,8 +16,8 @@ test('reservation formula includes actual native frame/chunk, canonical fingerpr
 test('many canonical sources remain waiting explicitly, aliases share one reservation and one release cannot abort another',async()=>{
  const ledger=setup(),aborted=[],first=claim(ledger,'canonical-A',{onLastRelease:()=>aborted.push('A')}),alias=claim(ledger,'canonical-A'),second=claim(ledger,'canonical-B'),waiting=claim(ledger,'canonical-C');
  try{await first.ready;await alias.ready;await second.ready;assert.equal(waiting.snapshot().status,'waiting');assert.equal(ledger.diagnostics().resources,3);assert.equal(ledger.diagnostics().subscribers,4);assert.deepEqual(ledger.diagnostics().used,vector(2,20,20,20,20));
-  first.release();assert.deepEqual(aborted,[]);assert.equal(waiting.snapshot().status,'waiting');alias.release();await waiting.ready;assert.deepEqual(aborted,['A']);assert.equal(waiting.snapshot().status,'admitted');
- }finally{first.release();alias.release();second.release();waiting.release();ledger.dispose();}assert.deepEqual(ledger.diagnostics().used,vector());
+  first.release();assert.deepEqual(aborted,[]);assert.equal(waiting.snapshot().status,'waiting');alias.release();assert.deepEqual(aborted,['A']);assert.equal(waiting.snapshot().status,'waiting','abort intent is not reader cleanup acknowledgement');first.finish();await waiting.ready;assert.equal(waiting.snapshot().status,'admitted');
+ }finally{first.release();alias.release();second.release();waiting.release();ledger.dispose();first.finish();second.finish();waiting.finish();}assert.deepEqual(ledger.diagnostics().used,vector());
 });
 test('whole-vector admission preserves foreground reserve and waiting last release never starts a transport',async()=>{
  const ledger=setup(),a=claim(ledger,'A'),b=claim(ledger,'B');await a.ready;await b.ready;
@@ -33,7 +33,7 @@ test('retained immutable payload transfers quota once across alias/cache referen
 test('live foreground alias promotes one waiting canonical resource and demotion never aborts a remaining evidence consumer or fabricates reserve refund',async()=>{
  const ledger=setup(),aborts=[],a=claim(ledger,'A'),b=claim(ledger,'B'),evidence=claim(ledger,'C',{onLastRelease:()=>aborts.push('C')});await a.ready;await b.ready;assert.equal(evidence.snapshot().status,'waiting');
  const foreground=claim(ledger,'C',{priority:'foreground'});await foreground.ready;await evidence.ready;const next=claim(ledger,'D');
- try{assert.equal(evidence.snapshot().priority,'foreground');assert.deepEqual(ledger.diagnostics().used,vector(3,30,30,30,30));foreground.release();assert.equal(evidence.snapshot().priority,'evidence');assert.deepEqual(aborts,[]);assert.equal(next.snapshot().status,'waiting');assert.deepEqual(ledger.diagnostics().used,vector(3,30,30,30,30));a.release();assert.equal(next.snapshot().status,'waiting');b.release();await next.ready;assert.deepEqual(ledger.diagnostics().used,vector(2,20,20,20,20));
+ try{assert.equal(evidence.snapshot().priority,'foreground');assert.deepEqual(ledger.diagnostics().used,vector(3,30,30,30,30));foreground.release();assert.equal(evidence.snapshot().priority,'evidence');assert.deepEqual(aborts,[]);assert.equal(next.snapshot().status,'waiting');assert.deepEqual(ledger.diagnostics().used,vector(3,30,30,30,30));a.release();a.finish();assert.equal(next.snapshot().status,'waiting');b.release();b.finish();await next.ready;assert.deepEqual(ledger.diagnostics().used,vector(2,20,20,20,20));
  }finally{a.release();b.release();foreground.release();evidence.release();next.release();ledger.dispose();}
 });
 test('retention overdraw/mismatched aliases or payload costs refuse without debit, partial reserve or lost original intent',async()=>{
@@ -54,6 +54,16 @@ test('invalid actor/session/vector and unadmittable resource are explicit refusa
 });
 test('actor/session retirement rejects held waiting work, aborts exact admitted resource once and cannot cross ledger ABA',async()=>{
  let live=true;const ledger=setup({isCurrent:()=>live}),aborts=[],a=claim(ledger,'A',{onLastRelease:()=>aborts.push('A')}),b=claim(ledger,'B'),waiting=claim(ledger,'C'),result=observe(waiting.ready);await a.ready;await b.ready;
- live=false;ledger.dispose();assert.equal((await result).error.name,'AbortError');assert.deepEqual(aborts,['A']);assert.deepEqual(ledger.diagnostics().used,vector());assert.throws(()=>claim(ledger,'D'),/retired|disposed/i);
+ live=false;ledger.dispose();assert.equal((await result).error.name,'AbortError');assert.deepEqual(aborts,['A']);assert.deepEqual(ledger.diagnostics().used,vector(2,20,20,20,20),'retiring readers retain debit after authority retirement until actual cleanup');a.finish();b.finish();assert.deepEqual(ledger.diagnostics().used,vector());assert.throws(()=>claim(ledger,'D'),/retired|disposed/i);
  const replacement=setup(),current=claim(replacement,'A');try{await current.ready;a.release();waiting.release();assert.deepEqual(replacement.diagnostics().used,vector(1,10,10,10,10));}finally{current.release();replacement.dispose();}
+});
+test('external payload release cannot refund data still held by the admitted reader, and finish releases the exact internal payload hold',async()=>{
+ const ledger=setup(),reader=claim(ledger,'A');await reader.ready;const payload=reader.retain({token:{},cost:vector(0,0,7,4,0)});
+ try{payload.release();assert.deepEqual(ledger.diagnostics().used,vector(1,10,10,10,10));reader.finish();assert.deepEqual(ledger.diagnostics().used,vector());}
+ finally{payload.release();reader.release();ledger.dispose();reader.finish();}
+});
+test('last subscriber cancellation retains transient quota until captured cleanup, and old finish cannot debit a replacement resource',async()=>{
+ const ledger=setup({capacity:vector(1,10,10,10,10),foregroundReserve:vector()}),aborts=[],old=claim(ledger,'same',{onLastRelease:()=>aborts.push('old')});await old.ready;old.release();const current=claim(ledger,'same');
+ try{assert.deepEqual(aborts,['old']);assert.equal(current.snapshot().status,'waiting');assert.deepEqual(ledger.diagnostics().used,vector(1,10,10,10,10));old.finish();await current.ready;old.finish();old.release();assert.deepEqual(ledger.diagnostics().used,vector(1,10,10,10,10));}
+ finally{current.release();ledger.dispose();old.finish();current.finish();}
 });
