@@ -1,0 +1,29 @@
+Tutorial Resume native source candidate — 2026-10-22
+
+e2e/v5-tutorial-resume.spec.js: exactly two cases, Studio and Immersive.
+UNRUN. No browser, server, discovery, build or full-suite author execution.
+Uses existing Playwright defaults unchanged, actual App palette command,
+TutorialWindow, native radio/checkbox/buttons and normal page reload.
+No forced clicks, handler invocation, DOM state replacement or deadline change.
+
+Controlled authenticated API + SIMULATED custom DNA; every non-GET rejected
+and bounded independently from errors/unknown reads. The test configures
+Advanced/Edit, reads without applying setup, advances to stable edit-1, checks
+exact persisted profile, closes/reloads/reopens and explicitly resumes exact
+heading and ordinal. Local presentation/automatic preferences and complete
+canonical workspace must remain equal; no science/Apply/Run is permitted.
+
+Foreign-account profile byte preservation is an explicit storage negative,
+NOT a live sign-out/account-transition test. The fixture offers no ordinary
+authentication transition, so no session/cross-account native acceptance is
+claimed. Current actor component retirement has separate actual mounted tests.
+First-visit nonblocking invitation remains a distinct root-owned S26 gap.
+
+Current sequencing checkpoint
+Tutorial core and phase callback guards integrated by root through6899e47f,
+root36focusedPASS363ms. Resource client preflight correction integratedb426;
+root11files69PASS333ms. Root Full45/build were live at assignment; no terminal
+result is invented here. Activity leaf d42dd0c5 remains source-review pending,
+not connected through activity.open/App and not overall TOOL03 acceptance.
+Shared group/resource runtime work and all broader original V5 scientific,
+provider, device/human, current full/native and strict-performance gates remain.
