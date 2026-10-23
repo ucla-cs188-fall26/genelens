@@ -1,0 +1,29 @@
+Original malformed revision equivalence correction, 2026-10-22
+Separate successor to the frozen transcript FIRST checkpoint 37bbbfad.
+
+Root review correctly identified different integer conversion semantics:
+the original splice-membership Set used Array.from({length:segment.length}),
+while the cooperative rewrite used for(i < segment.length). A raw length11.5
+(or string '11.5') reaches a ready context with twelve mapped coding bases,
+but the original splice Set has only eleven sources. With a pinned second
+CDS exon, original spliceOverlap is [112]; the candidate incorrectly gave [].
+The earlier original mapping loops have ceil behavior; they are not normalized.
+
+TESTONLY b99a4856:
+node --test tests/transcript-malformed-equivalence.test.js
+0 passed / 2 failed, 103.6293 ms, exit 1. The second test reaches the equivalent
+string-length difference after zero/negative cases. This is an actual exact-
+oracle mismatch, not a new scientific interpretation or permission to reject
+previously accepted raw inputs. Sparse segments retain the original failure.
+
+PRODUCTION df6c2f7f restores the exact original native Array.from conversion
+per source segment, then cooperatively adds those sources to the Set. No new
+validation, arbitrary cap or source normalization. Array.from's native allocation
+and conversion semantics remain; algorithmic receipts do not bound its elapsed
+time. The old aggregate flatMap array is not reintroduced.
+
+Final focused command:
+node --test tests/transcript-malformed-equivalence.test.js tests/transcript-consequences-work.test.js tests/transcript-worker-cancellation.test.js tests/transcript-hook-owner.test.js tests/v5-transcript-consequences.test.js tests/transcript-frame-disruptions.test.js tests/transcript-context.test.js tests/variant-consequences.test.js tests/automatic-analysis-work.test.js tests/automatic-transcript-primer-work.test.js tests/transcript-primers.test.js tests/transcript-primer-work.test.js
+Actual 64 passed / 0 failed, 855.7103 ms, exit 0; no skip/cancel/retry.
+No App, Primer, variant orchestration or authority changes; no native timing,
+full-product or biological acceptance claim. Original V5 scope remains.
