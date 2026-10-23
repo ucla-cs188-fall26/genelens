@@ -1,0 +1,80 @@
+App-lifetime Activity cancellation hook — proposal, 2026-10-22
+
+No product hook/App/wrapper changes yet. Root identified an integration defect
+in a per-modal controller lifetime: close/reopen could issue a second request
+while the first original cancellation POST is still held. Keep ONE controller
+for the actual App mount lifetime, not a controller for each Activity opening.
+Its pending workspace/kind/id map survives close, workspace/account/source changes;
+original issued requests stand. New openings get distinct adoption owner tokens,
+never old private DTOs or callbacks. Actual App remount/page reload is a distinct
+boundary relying on existing server cancellation state/idempotency, not a claimed
+process-global client guard. No new persistent request journal is introduced.
+
+Proposed src/use-workspace-activity-cancellation.js API
+useWorkspaceActivityCancellation({enabled,work,actorId,sessionToken,scopeOwner,
+  readOnly,mutationsAllowed,readCurrent,isCurrent,request=api,refresh})
+-> {canCancel(selection),requestCancellation(selection),status,configStatus}
+Root invokes unconditionally in App BEFORE conditional user/work render returns;
+enabled is true only for the actual Activity modal. Actual existing monitor
+subscription is useWorkspaceJobs(work?.id), no ensure/discovery/polling.
+refresh defaults to existing workspaceJobs.refresh(id), never a new job action.
+
+Required readCurrent() returns actual committed
+{work:workRef.current,actorId:statusIdentity.current.userId,
+ sessionToken:authIdentity.current,authPhase:authIdentity.current.phase,
+ historyIndex:committedDraftAcceptance.current.historyIndex}.
+No fallback to props when this reader is absent or throws. isCurrent is the
+root actual source/session/lifetime guard (existing isActivityOwnerCurrent
+pattern); it must be true at every command and completion check. Hook ALSO
+checks actual strict workspaceFieldStore.actorAvailable(actorId) and actorVersion
+on every read, not merely epoch equality or user-ID truthiness.
+Require actual current session===captured sessionToken, actor/current workspace
+IDs match captured props, authPhase verified, historyIndex null. Canonical role
+is derived again from readCurrent().work.owner/roles at invocation, independent
+of stale rendered mutationsAllowed/readOnly. Supplied readOnly or mutation denial
+can further refuse but never override canonical viewer permission. Work/source
+replacement before a render therefore cannot issue under old visible props.
+
+Committed context includes opaque per-opening/source/session/actor/permission
+owner created by render memo but INSTALLED only in layout commit; no render
+authority ref writes. Disabled close invalidates adoption immediately after its
+commit; literal close-era callbacks cannot issue later on reopen. Changes in
+actor epoch/session/workspace/scope and permission lifetime retire old callbacks
+and status. Config/current monitor data updates do not mint extra authority.
+Controller remains mounted while these per-open owners rotate. It reads latest
+committed context; request/refresh delegates are captured at actual dispatch,
+not a stale per-modal closure. Controller disposed only on App/hook unmount;
+StrictMode rehearsal constructs a fresh current controller after cleanup.
+
+AF3 config metadata policy
+Models do not require config and must work even if its GET fails/is held.
+On explicit enabled false→true (including initial explicitly-open mount), if
+editable/current/verified and monitor contains an otherwise relevant AF3 job,
+read existing GET /alphafold/config once. This is metadata, not provider polling.
+No GET on input/monitor polling/permission-only change; if no eligible AF3 row
+at open, capability remains unavailable until a deliberate reopen. No implicit
+refresh-on-read from canCancel. Close/owner change aborts readonly metadata GET
+and post-await current-owner guard rejects any late response regardless of abort.
+Config capture is bound to opening/actor/session/workspace; no new account may
+borrow previous config. Missing, malformed or failed config explicitly denies
+AF3, not model cancellation, and never causes a scientific/provider POST.
+Permission gain after readonly open requires deliberate reopen for AF3 metadata;
+the hook must not silently infer that gain is another explicit opening.
+
+Regression-first actual hook cohort (before product)
+Compile REAL hook with actual React/strict actor store and controlled existing
+monitor subscription; no mocked cancellation controller. Hold model POST,
+disable close then reopen same job -> one request, old ACK no new status/refresh;
+after settling, deliberate fresh request may proceed if capability remains.
+Config held/close/reopen and A→B→A with NEW tokens; null actor and isCurrent false;
+readCurrent canonical role changes synchronously before render; history/current
+session mismatch; permission-only change no new config GET; no config GET for
+model-only snapshot; config error/late result cannot disable or authorize model
+dispatch incorrectly. Literal old callbacks reject after lifetime retirement.
+StrictMode cleanup/rehearsal and unmount, no old controller revival or private
+response return. Existing controller/capability/server cohorts retained unchanged.
+
+Root still owns App/WorkspaceActivityDialog canCancel/request/status binding and
+native command/cancellation integration. Hook fake-context tests do not alone
+prove readCurrent root closure correctness; actual App AST/mounted/native bridge
+tests remain required. Stop monitoring remains entirely separate.
