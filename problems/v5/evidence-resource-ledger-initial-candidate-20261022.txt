@@ -1,0 +1,21 @@
+Pure ledger initial candidate — 2026-10-22; NOT integration approved
+Frozen9test baseline0PASS9FAIL126.1732ms (missing new helper, not product failure).
+Initial pureimplementation same9tests9PASS100.1758ms. No reader/hook/App/default
+capacity/route/browser/server integration. Formula remains proposal-only.
+
+Source review BEFORE freezing identified two allocation ownership gaps in the
+initial API/test contract, reported to root for correction approval:
+1 retain transfers payload accounting out of reader reservation, but external
+payload release can refund it while native wire.pages still retains that object.
+Need automatic resource/internal payload hold until actual reader finish.
+2 Last subscriber abort request is NOT native body-reader cleanup acknowledgement.
+Initial9tests expect immediate credit refund/admit next waiting task. For active
+allocation accounting this can overlap retired pending reader buffers with new
+allocations. Need retain retiring reservation until exact owner finish/cleanup
+handoff, allowing stale released ticket to finish ONLY its captured resource.
+Waiting lastrelease has no allocation and can disappear immediately.
+
+This candidate is frozen to make source and new counterexamples reviewable, not
+to claim original resource requirement complete. Original9tests remain unchanged
+until root approves narrow explicit cleanup contract correction. No false heap
+or total-memory bound, active-budget admission deployment or greenfull claim.
