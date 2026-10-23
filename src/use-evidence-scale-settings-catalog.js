@@ -11,7 +11,7 @@ export function useEvidenceScaleSettingsCatalog({owner,workspaceId,tracks,readOn
  const catalog=useMemo(()=>{
   const record={workspaceId,tracks,readOnly:readOnly===true};
   const current=()=>{const live=authority.current;if(!owner||typeof owner!=='object'||lifetime.current!==incarnation||live?.incarnation!==incarnation||live.isCurrent?.()!==true)return null;return live.readCurrent?.();};
-  record.isCurrent=()=>{try{const live=current();return !!live&&live.workspaceId===workspaceId&&(live.readOnly===true)===(readOnly===true)&&evidenceScaleSettingsSnapshot(live.tracks).membershipKey===snapshot.membershipKey;}catch{return false;}};
+  record.isCurrent=()=>{try{const live=current();return !!live&&typeof readOnly==='boolean'&&typeof live.readOnly==='boolean'&&live.workspaceId===workspaceId&&live.readOnly===readOnly&&evidenceScaleSettingsSnapshot(live.tracks).membershipKey===snapshot.membershipKey;}catch{return false;}};
   record.readTracks=()=>current()?.tracks;record.rows=prepareEvidenceScaleSettings(record,presentationOwner);return Object.freeze(record);
  },[incarnation]);
  return {catalog};
