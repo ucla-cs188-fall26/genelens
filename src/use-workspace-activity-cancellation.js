@@ -22,7 +22,7 @@ export function useWorkspaceActivityCancellation({enabled=false,work,actorId,ses
   const metadataOwner=useMemo(()=>({}),[enabled,workspaceId,actorId,actorEpoch,sessionToken,scopeOwner]);
   const committed=useRef(null),controllerSlot=useRef(null),config=useRef(null),configFlight=useRef(null);
   const [notice,setNotice]=useState(null),[configNotice,setConfigNotice]=useState(null);
-  const [readyOwner,publishCommittedOwner]=useState(null);
+  const [readyContext,publishCommittedContext]=useState(null);
 
   function read(expectedOwner){
     try{
@@ -42,8 +42,9 @@ export function useWorkspaceActivityCancellation({enabled=false,work,actorId,ses
     committed.current={owner,metadataOwner,enabled,workspaceId,actorId,actorEpoch,sessionToken,readOnly,mutationsAllowed,readCurrent,isCurrent,snapshot,request,refresh,service};
     if(configFlight.current&&configFlight.current.owner!==owner)configFlight.current.controller.abort();
     // Consumers call canCancel during render. Publish a second before-paint
-    // render AFTER authority commit; never grant authority by render-ref write.
-    if(readyOwner!==owner)publishCommittedOwner(owner);
+    // render AFTER authority and monitor commit; never grant authority by
+    // render-ref write. Late/terminal monitor rows need the same publication.
+    if(readyContext?.owner!==owner||readyContext.snapshot!==snapshot)publishCommittedContext({owner,snapshot});
   });
   useLayoutEffect(()=>{
     const controller=createActivityCancellationController({readCommittedContext:()=>read(),

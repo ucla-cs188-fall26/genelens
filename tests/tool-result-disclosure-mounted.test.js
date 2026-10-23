@@ -14,7 +14,9 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // export handler, and the independently pinned disclosure child, are unchanged.
 // Reviewed OWNER01 changes only the writer import and one bound-hook declaration;
 // exercised result JSON and export handlers are unchanged.
-const pins={ResearchPanel:'3337f9668d5c992d810bfb9be4ffa5f3b9b7b426',OptimizationPanel:'f0439458697900f9268c97699b79886cd86c5d8b'};
+// Reviewed primer form delta adds an import, memoized form owner and input leaf;
+// all exercised result disclosure builders and export handlers remain unchanged.
+const pins={ResearchPanel:'3337f9668d5c992d810bfb9be4ffa5f3b9b7b426',OptimizationPanel:'5dd06450816d7124605230dd8626ebc271019d51'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
