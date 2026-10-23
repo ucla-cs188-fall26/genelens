@@ -25,11 +25,17 @@ test('primer work exact pair order/total/cap/ambiguity and target/refusal semant
 });
 test('held mapping/target/pair/amplicon boundaries cancel with no further work or partial result and no input mutation',()=>{
  assert.equal(typeof current.transcriptPrimerCandidatesWork,'function');
- for(const phase of ['template-map','template-left','template-right','template-local','template-orient','template-junction','template-sequence','primer-target','primer-pair','primer-mapping']){
+ for(const phase of ['template-map','template-left','template-right','template-external','template-local','template-combine','template-orient','template-junction','template-sequence','primer-target','primer-pair','primer-mapping']){
   const f=fixture('-'),snapshot=structuredClone(f);let live=true,calls=0;const work=current.transcriptPrimerCandidatesWork(f.state,f.transcript,f.target,{length:15,cap:2},{workQuantum:1,isCurrent:()=>{calls++;return live;}});let held=false;
   for(let i=0;i<100000;i++){const step=work.next();assert.equal(step.done,false);if(step.value.phase===phase){held=true;break;}}assert.equal(held,true,phase);live=false;assert.throws(()=>work.next(),{name:'AbortError'});const stopped=calls;assert.equal(work.next().done,true);assert.equal(calls,stopped);assert.deepEqual(f,snapshot);
  }
  const f=fixture(),work=current.transcriptPrimerCandidatesWork(f.state,f.transcript,f.target,{length:15},{workQuantum:1});assert.equal(work.next().done,false);assert.deepEqual(work.return(),{value:undefined,done:true});
+});
+test('original template limits and bounded external lookup cancellation remain exact without changing error/refusal boundaries',()=>{
+ const f=fixture();for(const transcript of [{...f.transcript,exons:[{start:100,end:100101}]},{...f.transcript,exons:Array.from({length:1001},(_,i)=>({start:100+i*2,end:101+i*2}))},{...f.transcript,exons:[]}])check('assembleTranscriptTemplate',f.state,transcript);
+ const template=original.assembleTranscriptTemplate(f.state,f.transcript);let expected;try{original.transcriptIntervalMapping(template,0,1000);}catch(error){expected=error.message;}assert.throws(()=>drain(current.transcriptIntervalMappingWork(template,0,1000,{workQuantum:7})),error=>error.message===expected);
+ const large={...f.state,start:0,sequence:'N'.repeat(100000),reference:'N'.repeat(100000)},model={...f.transcript,exons:[{start:0,end:100000}]};const actual=drain(current.assembleTranscriptTemplateWork(large,model,{workQuantum:2048}));assert.deepEqual(actual.result,original.assembleTranscriptTemplate(large,model));assert.ok(actual.receipts.every(row=>row.units>0&&row.units<=2048));
+ let live=true;const cropped={...f.state,start:110,sequence:f.state.sequence.slice(10),reference:f.state.reference.slice(10),analysisReferenceSegments:[{genome:'other',chrom:'x',start:100,end:110,sequence:'N'.repeat(10)},{genome:'custom',chrom:'x',start:100,end:110,sequence:f.state.sequence.slice(0,10)}]},work=current.assembleTranscriptTemplateWork(cropped,f.transcript,{workQuantum:1,isCurrent:()=>live});let count=0;for(;;){const step=work.next();assert.equal(step.done,false);if(step.value.phase==='template-external'&&++count===2)break;}live=false;assert.throws(()=>work.next(),{name:'AbortError'});
 });
 test('seeded edits and source identities remain literal differential, sync ignores work-only options',()=>{
  assert.equal(typeof current.transcriptPrimerCandidatesWork,'function');let seed=20;const random=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;};

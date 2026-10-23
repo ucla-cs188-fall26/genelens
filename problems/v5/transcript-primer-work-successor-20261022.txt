@@ -1,0 +1,57 @@
+LOAD17 transcript-primer helper successor — 2026-10-22
+Basef99dd7c; helper ONLY. No automatic-analysis orchestration, App/AA/sourcepins,
+worker protocol, L files, server, browser, fullsuite or measured performance run.
+
+Frozen literal original helper222a3ea relocates ONLY coordinate-model import.
+Initial baseline0PASS5FAIL83.7008ms included invalid positive fixture: target used
+reference145..195 rather than working45..95 inside160base construct. No product
+counterexample claimed from that setup failure. TEST-ONLY b645730 corrects exact
+working offsets; correctedbaseline1PASS4FAIL81.3927ms. Both-strand junction and cap
+oracle positive PASS, new work APIs absent. Original oracle remains unchanged.
+
+Shared synchronous/work core
+assembleTranscriptTemplateWork, transcriptIntervalMappingWork and
+transcriptPrimerCandidatesWork thread one PRIVATE visit counter across nested
+assembly, pair and amplicon mapping. Default2048 counted visits per receipt;
+positive-safe-integer work-only quantum and current-predicate checks at start,
+yield, resume, final result. No public forged private seed/control API. Sync
+exports drain same private core and retain original scientific options/signatures.
+Yielding helper alone is NOT main-thread macrotask or actual worker integration.
+
+Loops covered: working revision identity expansion, retained left/right source,
+exonic/reference flank lookup including skipped candidates, local exon scans,
+combined exon ordering, reverse orientation, junction/base sequence construction,
+target positions, EVERY primer pair including ambiguity and after cap, reverse
+complement bases, forward/reverse/amplicon interval segmentation. Exact first
+matching reference flank, duplicate/order semantics and original both-strand
+source/exon/CDS-phase handling preserved. Geometry-only biological assumptions,
+fullUTR requirement, cap/exact total/order, intronic exclusions and refusals stay.
+No new coordinate/source-adoption policy or fake reference base. Private partials
+cannot escape .return/AbortError; helper has no shared cache and mutates no input.
+Native bounded sort/slice/spread/string primitives remain finite calls, not a hard
+wall-time guarantee or claim every engine operation is interruptible.
+
+Controls: literal differential bothstrands, actual exon junctions, edit identity,
+cropped external flanks/missing flanks, CDS-only/unknown draft/wrong locus/overlap,
+ambiguity, target and geometry refusals, exact limits1000exons/100kb and original
+invalid-offset errors;24seeded edits; held12phases and external candidate lookup;
+sync ignores extra work-only options as original did. Actual projection/consumer
+and transcript consequence tests remain unchanged.
+
+Final focused command:
+node --test tests/transcript-primer-work.test.js tests/transcript-primers.test.js tests/transcript-primer-projection.test.js tests/automatic-analysis.test.js tests/automatic-analysis-work.test.js tests/transcript-consequences.test.js
+42PASS0FAIL440.3912ms exit0. Root fullsource review before integration.
+
+Dated parallel critical-path update
+S helper now implemented/proven in this isolated candidate only. Existing
+automatic-analysis.js still invokes synchronous transcriptPrimerCandidates inside
+reuse, so production persistent-worker transcript primers are NOT yet cooperative.
+Root chooses later reviewed yield* orchestration bridge and transactional cache/
+current-owner/held-worker tests; do not overwrite root S1/worker fixes.
+Remaining independent science cores: ordinary genomic primerCandidates, guides,
+ORF and transcript/variant consequences plus noWorker import/hash fallback.
+L pureledger/PhaseA await root review/integration; actual runtime admission,
+payload/cache/refusal UI/default policy remains OPEN. LOAD06 directional prefetch,
+LOAD03 selected trusted context and original numerical/native/human gates remain.
+Parent's current full/native/modal/inset/scale evidence is not inferred from this
+scientific cohort. No narrowed original V5 definition of completion.
