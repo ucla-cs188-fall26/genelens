@@ -8,8 +8,10 @@ function editable(target){
 }
 function invitationControl(root,target){
  if(!owned(root,target))return false;
+ let button=false;
  for(let node=target;node;node=node.parentElement){
-  if(node.getAttribute?.('data-tutorial-invitation')!==null&&node.getAttribute?.('data-tutorial-invitation')!==undefined)return true;
+  if(node.tagName==='BUTTON')button=true;
+  if(node.getAttribute?.('data-tutorial-invitation')!==null&&node.getAttribute?.('data-tutorial-invitation')!==undefined)return button;
   if(node===root)break;
  }
  return false;
@@ -54,7 +56,7 @@ export function useTutorialInteractionBarriers({rootRef}){
   const compositionEnd=event=>{if(compositionTarget===event.target){compositionTarget=null;publish();}};
   const blur=event=>{if(event.target!==host)return;focused=false;pointers.clear();compositionTarget=null;publish();};
   const focus=event=>{if(event.target!==host)return;focused=true;focusTarget=document.activeElement;publish();};
-  const visibility=()=>{if(document.visibilityState==='hidden'){pointers.clear();compositionTarget=null;}else focusTarget=document.activeElement;publish();};
+  const visibility=()=>{if(document.visibilityState==='hidden'){pointers.clear();compositionTarget=null;}else{focusTarget=document.activeElement;if(typeof document.hasFocus==='function')focused=document.hasFocus();}publish();};
   const listeners=[['focusin',focusIn],['focusout',focusOut],['pointerdown',down],['pointermove',up],['pointerup',up],['pointercancel',cancel],['lostpointercapture',captureLost],['compositionstart',compositionStart],['compositionend',compositionEnd],['blur',blur],['focus',focus]];
   for(const [type,handler]of listeners)host.addEventListener(type,handler,true);
   document.addEventListener('visibilitychange',visibility,true);publish();
