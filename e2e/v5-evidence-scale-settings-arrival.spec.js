@@ -59,7 +59,8 @@ for(const layout of ['studio','immersive'])test(`${layout}: exact original scale
   // No timers/forced events: complete the one admitted actual HTTP response.
   releaseSave();await expect(maximum).toBeEnabled();await expect(maximum).toBeFocused();await expect(minimum).toHaveValue('-3.25');await expect(maximum).toHaveValue('7.50');
   expect(work.events).toHaveLength(1);expect(work.revision).toBe(1);const event=JSON.parse(writes[0].body);expect(event.type).toBe('track');expect(event.payload).toEqual({...original.tracks.find(track=>track.id===target.id),scaleLock:[-3.25,7.5]});
-  expect(work.state).toEqual({...original,tracks:original.tracks.map(track=>track.id===target.id?{...track,scaleLock:[-3.25,7.5]}:track)});expect(work.initial).toEqual(original);
+  const expectedScale=track=>track.id===target.id?{...track,scaleLock:[-3.25,7.5]}:track;
+  expect(work.state).toEqual({...original,tracks:original.tracks.map(expectedScale),trackIntents:original.trackIntents.map(expectedScale)});expect(work.initial).toEqual(original);
   // Actual document/source retirement, not invoking a disconnected callback.
   await collection.getByRole('combobox',{name:'Select workspace',exact:true}).selectOption(other.id);await expect(collection.getByRole('combobox',{name:'Select workspace',exact:true})).toHaveValue(other.id);await expect.poll(()=>originalMaximum.evaluate(node=>node.isConnected)).toBe(false);
   const dialog=await palette(label(target,'maximum'));await expect(dialog.getByRole('button',{name:label(target,'maximum'),exact:true})).toHaveCount(0);await page.keyboard.press('Escape');
