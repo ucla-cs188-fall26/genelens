@@ -6,7 +6,7 @@ import {JASPAR_PRESET} from './jaspar-core-preset.js';
 import {guideCandidatesWork} from './local-guides.js';
 import {transcriptPrimerCandidatesWork} from './transcript-primers.js';
 import {LOCAL_LAYERS,scientificSettings,layerPlan,declaredSourceVersion} from './local-layer-state.js';
-import {enumerateOrfs,translateCodon,resolveGeneticCode,GENETIC_CODES} from './local-orfs.js';
+import {enumerateOrfs,enumerateOrfsWork,translateCodon,resolveGeneticCode,GENETIC_CODES} from './local-orfs.js';
 import {transcriptSelectionKey} from './transcript-selection.js';
 import {transcriptContext,localConsequences} from './transcript-consequences.js';
 import {scopedVariantConsequences} from './variant-consequences.js';
@@ -270,7 +270,7 @@ function* computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true,opt
     }else comparison=yield* compareMotifScansWork(baseline,scan,state,options);
     result.motifs={...scan,collection,thresholdPolicy:parameters.thresholdPolicy,comparison};
   }
-  if(settings.orfs){const codeSelection=resolveGeneticCode(state.sourceManifest||{},settings.orfConfig?.geneticCode??1);result.orfs=reuse('orfs',[settings.orfMinLength,settings.orfConfig,codeSelection],()=>({...enumerateOrfs(sequence,{...settings.orfConfig,geneticCode:codeSelection.geneticCode,minLength:Number(settings.orfMinLength)||30}),codeSelection}));}
+  if(settings.orfs){const codeSelection=resolveGeneticCode(state.sourceManifest||{},settings.orfConfig?.geneticCode??1);const orfs=yield* reuseWork('orfs',[settings.orfMinLength,settings.orfConfig,codeSelection],function*(){return {...yield* enumerateOrfsWork(sequence,{...settings.orfConfig,geneticCode:codeSelection.geneticCode,minLength:Number(settings.orfMinLength)||30},options),codeSelection};});result.orfs=orfs;}
   if(settings.guides)result.guides=yield* reuseWork('guides',[settings.guideConfig,validRange?range:null],()=>guideCandidatesWork(sequence,{...settings.guideConfig,target:validRange?range:null},options));
   if(settings.primers)result.primers=settings.primerTemplate==='transcript'?yield* reuseWork('transcript-primers',[range,settings.primerLength,transcript,state.reference,state.sequenceRevision?.segments,state.analysisReferenceSegments,state.draftMappingUnknown],()=>transcriptPrimerCandidatesWork(state,transcript,validRange?range:null,{length:Number(settings.primerLength)||20},options)):reuse('primers',[range,settings.primerLength],()=>primerCandidates(sequence,validRange?range:null,{length:Number(settings.primerLength)||20}));
   if(result.primers?.templateContext&&result.primers.templateContext.source.revision!==result.source.revision)result.primers={...result.primers,templateContext:{...result.primers.templateContext,source:{...result.primers.templateContext.source,revision:result.source.revision}}};
