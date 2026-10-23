@@ -24,6 +24,9 @@ test('same-source scale-only first-source ACK reorders model rows but preserves 
  const work=f.append('track',{...f.work.state.tracks[0],scaleLock:[-3.25,7.5],features:[{id:'new',start:1,end:2,value:0}]});assert.deepEqual(work.state.tracks.map(track=>track.id),['two','one']);
  assert.equal(old.isCurrent(),true,'same full source header and enabled intent must preserve pending arrival');await f.render({work,tracks:work.state.tracks});assert.equal(f.catalog,old,'row order and scale values are not a source lifetime');assert.ok(currentEvidenceScaleTarget(row.id,f.catalog));assert.equal(evidenceScaleSourcePresentationKey(f.catalog,work.state.tracks[1]),key);
 }));
+test('a real JSON-shaped workspace ACK does not turn equal decoded initial data into a new source',()=>mounted(async f=>{
+ const old=f.catalog,id=old.rows.find(row=>row.track.id==='one').id;f.append('track',{...f.work.state.tracks[0],scaleLock:[-3,7]});const decoded=JSON.parse(JSON.stringify(f.work));assert.notEqual(decoded.initial,f.work.initial);f.replaceWork(decoded);assert.equal(old.isCurrent(),true,'API JSON decoding changes object identity, not canonical source');await f.render({work:decoded,tracks:decoded.state.tracks});assert.equal(f.catalog,old);assert.ok(currentEvidenceScaleTarget(id,old));
+}));
 test('source receipt A-to-B-to-A retires before rerender even when final canonical headers are equal',()=>mounted(async f=>{
  const old=f.catalog,id=old.rows[0].id,original=f.work.state.tracks[0];f.append('track',{...original,sourceVersion:'SIMULATED-v2'});f.append('track',original);assert.equal(old.isCurrent(),false);assert.equal(currentEvidenceScaleTarget(id,old),null);await f.render({work:f.work,tracks:f.work.state.tracks});assert.equal(currentEvidenceScaleTarget(id,f.catalog),null);assert.equal(f.catalog.isCurrent(),true);
 }));
