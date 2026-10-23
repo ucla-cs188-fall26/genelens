@@ -1,5 +1,5 @@
 import {canonicalInput} from './analysis-run.js';
-import {createEditDescriptor} from './edit-operation-descriptor.js';
+import {createEditDescriptor,editComparison} from './edit-operation-descriptor.js';
 import {sequenceRevision} from './coordinate-model.js';
 import {undoSource} from './retained-undo.js';
 import {projectEditSceneAnchors} from './edit-scene-anchor-projection.js';
@@ -54,4 +54,19 @@ export function projectIntendedEditOnAcknowledgedScene(input,state){
   if(descriptor.baseline.sequenceRevision===sequenceRevision(state).id&&before===state.sequence)return projection;
   return projectEditSceneAnchors(descriptor,state,projection)||nonspatial();
  }catch{return nonspatial();}
+}
+
+/** Bounded intended context, deliberately NOT geometry on acknowledged DNA.
+ * The caller still owns current accepted-pair admission and retirement. */
+export function projectIntendedWorkingContext(input){
+ if(!input||typeof input!=='object')return null;
+ const projection=projectIntendedEdit(input);
+ if(!['ready','nonspatial'].includes(projection.status))return null;
+ const descriptor=input.descriptor,comparison=editComparison(descriptor);
+ const excerpt=sequence=>({text:sequence.length<=32?sequence:sequence.slice(0,16)+'…'+sequence.slice(-16),omitted:Math.max(0,sequence.length-32),total:sequence.length});
+ const row=side=>({left:side.left,changed:excerpt(side.changed),right:side.right,interval:side.workingInterval});
+ return {coordinateDomain:'intended-working',operationId:descriptor.operationId,
+  strand:descriptor.display.strand,persistence:descriptor.persistence.state,
+  beforeRevision:descriptor.baseline.sequenceRevision,afterRevision:descriptor.mapping.afterRevision??null,
+  counts:projection.counts,before:row(comparison.before),after:row(comparison.after)};
 }

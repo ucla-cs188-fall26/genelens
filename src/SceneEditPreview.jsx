@@ -1,7 +1,8 @@
 import React,{useMemo} from 'react';
 import Line from './StableLine.jsx';
 import {Html} from './ScenePresentationContext.jsx';
-import {projectIntendedEditOnAcknowledgedScene} from '../shared/edit-presentation-projection.js';
+import {projectIntendedEditOnAcknowledgedScene,projectIntendedWorkingContext} from '../shared/edit-presentation-projection.js';
+import {IntendedWorkingContext} from './IntendedWorkingContext.js';
 import {broadSceneFeaturePosition} from '../shared/scene-chromosome-layout.js';
 import {localXAtCoordinate} from './scene-targets.js';
 import {reverseComplement} from '../shared/model.js';
@@ -46,11 +47,12 @@ export function planSceneEditPreview({projection,intendedEdit,view,state,chromos
 
 export default React.memo(function SceneEditPreview({intendedEdit,view,state,chromosomes,level,strand='+'}){
  const projection=useMemo(()=>projectIntendedEditOnAcknowledgedScene(intendedEdit||{},state),[intendedEdit,state]);
+ const intendedContext=useMemo(()=>projection.status==='nonspatial'?projectIntendedWorkingContext(intendedEdit):null,[projection,intendedEdit]);
  const plan=useMemo(()=>planSceneEditPreview({projection,view,state,chromosomes,level}),[projection,view,state,chromosomes,level]);
  const bases=useMemo(()=>intendedPreviewBases(intendedEdit,projection,strand),[projection,intendedEdit,strand]);
  if(!plan.label)return null;
  return <group position={plan.position} userData={{diagnosticRole:'intended-edit-preview',operationId:projection.operationId}}>
   {plan.lines.map((line,index)=><Line key={`${line.kind}:${index}`} points={line.points} color={line.kind==='deletion'?'#f39bc6':'#ffb347'} lineWidth={2} dashed dashSize={.12} gapSize={.08} raycast={noRaycast}/>) }
-  <Html position={plan.labelPosition} center style={{pointerEvents:'none',fontSize:12,maxWidth:260,background:'#18242f',color:'#ffe3ad',padding:'4px 6px',border:'1px dashed #ffb347',whiteSpace:'normal'}}><span aria-live="off">{plan.label}{bases} · preview only; source measurements unchanged.</span></Html>
+  <Html position={plan.labelPosition} center style={{pointerEvents:'none',fontSize:12,maxWidth:340,background:'#18242f',color:'#ffe3ad',padding:'4px 6px',border:'1px dashed #ffb347',whiteSpace:'normal'}}><span aria-live="off">{plan.label}{bases} · preview only; source measurements unchanged.</span><IntendedWorkingContext context={intendedContext}/></Html>
  </group>;
 });
