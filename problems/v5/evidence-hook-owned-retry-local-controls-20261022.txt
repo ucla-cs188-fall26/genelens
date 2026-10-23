@@ -1,0 +1,20 @@
+2026-10-22 -- actual opted-in targeted retry and local boundary controls
+
+The same actual-hook fixture now has nine cases, 9 PASS / 0 FAIL,
+328.4439 ms, Node exit 0:
+node --test tests/evidence-hook-admission-mounted.test.js
+
+Two additional test-only positives (no further production changes):
+1. Two distinct remote sources complete with their exact original value. A
+   targeted retry of A retains both snapshots before response, requests only A,
+   then replaces only A's funded scientific projection; B remains exact/current.
+2. In a mixed remote+saved local view, blocked remote admission performs zero
+   fetches while the actual legacy local branch retains the original feature
+   object/value. Cancelling the remote does not discard or copy that local row.
+
+The timer helper explicitly drives each actual original debounce; the mixed
+case has a separately owned local and remote timer. No delay/timeout changes.
+All owned requests, timers and native readers are retired on fixture cleanup.
+No App activation, default capacity, browser/full-suite or heap/latency claim.
+The earlier receipt's targeted-retry/mixed-path test gaps are addressed by these
+controls, not by changing their scientific or saved-source semantics.

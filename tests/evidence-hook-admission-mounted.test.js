@@ -14,10 +14,11 @@ async function fixture(intents,blocked,run,options={}){
  // The reviewed policy computes logical reservations before projection; no
  // fixture-supplied output estimate can stand in for that preflight.
  const resources={ledger,readerPolicy:{reservation,priority:'evidence'},cachePolicy:{maxEntries:8,maxBytes:65536},projectionPolicy:{kind:'logical-v1',priority:'evidence'}};
- const state={tracks:[],trackIntents:intents,overlays:{}},canvas={width:20,height:20},root=createRoot(canvas);let location={genome:'hg38',chrom:'chr1',size:1024,...options.location},view={center:512,span:1024};
+ const state={tracks:[],trackIntents:intents,overlays:{},...options.state},canvas={width:20,height:20},root=createRoot(canvas);let location={genome:'hg38',chrom:'chr1',size:1024,...options.location},view={center:512,span:1024};
  function Harness(){current=useEvidenceTracks(state,location,view,true,'workspace',null,{actorId:'actor',sessionToken,catalog:[],resources});return null;}
  const render=async patch=>{location={...location,...patch.location};view={...view,...patch.view};await act(async()=>root.render(React.createElement(Harness)));};
  const replaceSession=async()=>{sessionToken={};ledger=makeLedger();ledgers.push(ledger);resources.ledger=ledger;await render({});return ledger;};
+ const fire=async()=>{const timer=timers.entries().next().value;assert.ok(timer,'owned evidence debounce exists');timers.delete(timer[0]);await act(async()=>timer[1]());};
  try{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
   globalThis.fetch=(url,{signal})=>new Promise((resolve,reject)=>{const request={url,signal,resolve,reject};requests.push(request);const abort=()=>reject(new DOMException('Fixture request retired.','AbortError'));signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();else if(options.response)resolve(options.response(url));});
@@ -25,8 +26,8 @@ async function fixture(intents,blocked,run,options={}){
   globalThis.clearTimeout=id=>timers.delete(id)||original.clearTimeout(id);
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await act(async()=>root.render(React.createElement(Harness)));
-  const timer=timers.entries().next().value;assert.ok(timer,'original evidence debounce exists');timers.delete(timer[0]);await act(async()=>timer[1]());
-  await run({get current(){return current;},requests,ledger,intents,render,replaceSession});
+  await fire();
+  await run({get current(){return current;},requests,ledger,intents,render,replaceSession,fire});
  }finally{
   try{await act(async()=>root.unmount());}
   finally{try{blocker?.release();blocker?.finish();for(const owned of ledgers){owned.dispose();assert.deepEqual(owned.diagnostics().used,zero);}assert.equal(timers.size,0);}
@@ -68,6 +69,25 @@ test('actual projection refusal retains intent and raw ownership without reporti
  for(let i=0;i<12;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});
  assert.equal(f.requests.length,1);assert.equal(f.current.tracks[0].id,'visible');assert.equal(f.current.tracks[0].status,'waiting');assert.equal(f.current.tracks[0].resourceState?.status,'refused');assert.equal(f.current.tracks[0].error,undefined);assert.match(f.current.tracks[0].retrievalMessage,/explicit capacity/);assert.ok(f.ledger.diagnostics().used.retainedBytes>0);
 },{response:url=>evidenceWireResponse(url,{id:'visible',status:'complete',sourceVersion:'v1',features:[],completeness:{complete:true}})}));
+
+test('actual owned targeted retry preserves other source and replaces only current funded projection',async()=>{
+ const counts=new Map();
+ await fixture([intent('a'),intent('b')],false,async f=>{
+  const flush=async()=>{for(let i=0;i<16;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});};
+  await flush();assert.equal(f.requests.length,2);assert.deepEqual(f.current.tracks.map(track=>track.features[0].value),[1,1]);
+  await act(async()=>f.current.retry('a'));assert.deepEqual(f.current.tracks.map(track=>track.features[0].value),[1,1],'retry retains both current observed snapshots');
+  await f.fire();await flush();assert.equal(f.requests.length,3);assert.deepEqual(f.current.tracks.map(track=>track.features[0].value),[2,1]);assert.deepEqual([...counts],[['a',2],['b',1]]);assert.ok(f.current.tracks.every(track=>track.completeness.complete));
+ },{capacity:{readers:2,transientBytes:8_000_000,retainedBytes:8_000_000,rowSlots:40000,keySlots:4_000_000},response:url=>{const id=new URL(url,'http://fixture').searchParams.get('id'),count=(counts.get(id)??0)+1;counts.set(id,count);return evidenceWireResponse(url,{id,status:'complete',sourceVersion:'v1',features:[{id:'observed',start:100,end:101,value:count}],completeness:{complete:true}});}});
+});
+
+test('opt-in remote admission leaves saved local source semantics and records intact',()=>{
+ const local={id:'local',source:'MANUAL',assembly:'hg38',kind:'signal'},feature={id:'local-row',start:200,end:201,value:3};
+ return fixture([intent('remote'),local],true,async f=>{
+  await f.fire();assert.equal(f.requests.length,0);assert.deepEqual(f.current.tracks.map(track=>track.id),['remote','local']);
+  assert.equal(f.current.tracks[0].resourceState?.status,'waiting');assert.equal(f.current.tracks[1].features[0],feature);assert.equal(f.current.tracks[1].features[0].value,3);
+  await act(async()=>f.current.cancel('remote'));assert.equal(f.current.tracks[1].features[0],feature);assert.equal(f.current.tracks[0].status,'cancelled');
+ },{state:{tracks:[{...local,features:[feature],status:'ready'}]}});
+});
 
 test('owned terminal cache projects late source extent and contained zoom before another native request',()=>fixture([intent('visible','catalog')],false,async f=>{
  const flush=async()=>{for(let i=0;i<12;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});};
