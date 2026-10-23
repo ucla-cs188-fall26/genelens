@@ -32,7 +32,9 @@ export function ExactTools({ state, range, strand, mode, preview, previewBoundar
   return <section ref={formRef} className="exact-tools" aria-label="Exact genomic tools" onKeyDown={event => {
     // Only the focusable section owns these shortcuts. Descendant buttons and
     // fields retain their native activation/editing keys (including Close).
-    if (mode !== "pin" || event.target !== event.currentTarget) return;
+    if (mode !== "pin" || event.target !== event.currentTarget || event.defaultPrevented ||
+      event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
+      event.isComposing || event.keyCode === 229 || event.nativeEvent?.isComposing || event.nativeEvent?.keyCode === 229) return;
     const delta = ({ ArrowLeft: -1, ArrowRight: 1, PageUp: -10, PageDown: 10 })[event.key];
     if (delta) { event.preventDefault(); changeBoundary(Math.max(0, Math.min(state.sequence.length, boundary + delta * (strand === "-" ? -1 : 1)))); }
     if (event.key === "Enter") { event.preventDefault(); place(); }

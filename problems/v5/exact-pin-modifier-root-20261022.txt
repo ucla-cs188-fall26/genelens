@@ -1,0 +1,17 @@
+V5 ANN02 focused pin preview keyboard ownership, root 2026-10-22
+
+Source counterexample from parallel reviewer: ExactTools section-focus handler
+accepts modified Enter/arrows despite original unmodified-only ANN02 contract.
+Root regression commit 8676fb60: original three checks pass, new fourth fails
+on Control+Enter calling place (66.6062 ms, exit 1).
+
+Guard now leaves Ctrl/Meta/Alt/Shift, composition (React/native and legacy229),
+already-prevented events, descendants and other tools untouched. Existing
+unmodified Enter, both-strand arrows and clamped Page movement remain intact.
+Root five-file cohort: 21 pass, zero failed/skipped/cancelled/todo;
+182.5254 ms, exit 0.
+node --test tests/exact-tools-keyboard-ownership.test.js tests/exact-tools-inspector-layout.test.js tests/exact-tools-dock-layout.test.js tests/pin-placement-owner-handlers.test.js tests/annotation-command-invocation-owner.test.js
+
+Keyboard regression executes actual extracted production handler, not native
+IME or browser modifier behavior. Other cohort includes mounted actual command
+ownership. No broad native/platform or complete ANN02 certification claimed.
