@@ -37,7 +37,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: exact original scale
   await fulfillEvidenceFixture(route,value);
  });
  const search=page.getByRole('combobox',{name:'Search genome',exact:true}),collection=page.locator('[data-ordinary-surface="collection"]'),target=tracks[1];
- const field=(track,control)=>collection.getByRole('spinbutton',{name:`${track.id} scale ${control}`,exact:true});
+ const field=(track,control)=>collection.getByRole('spinbutton',{name:`${track.id} scale ${control}`,exact:true,includeHidden:true});
  const display=value=>value.length>256?value.slice(0,256)+'… (full metadata retained)':value;
  const label=(track,control)=>`Signal scale ${control} · ${track.label} · ${track.id} · ${display(JSON.stringify(['ucsc',evidenceSourceIdentity(track),track.sourceVersion]))}`;
  async function palette(query){await search.focus();await page.keyboard.press('Control+k');const dialog=page.getByRole('dialog',{name:'Command palette',exact:true});await expect(dialog).toBeVisible();await dialog.getByRole('searchbox',{name:'Search commands',exact:true}).fill(query);return dialog;}
