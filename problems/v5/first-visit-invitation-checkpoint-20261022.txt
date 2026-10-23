@@ -1,0 +1,70 @@
+Optional first-visit invitation: leaf checkpoint, 2026-10-22
+Original M06 / V5.8 proposal; not App/native/full V5 acceptance.
+
+Tree: D:/BioLens-Verification-Archive/worktrees/v5-first-visit-invitation-20261022
+Base735cc402; proposal/source baseline d6485489.
+Executed node --test tests/first-visit-tutorial-wiring.test.js:
+2 PASS / 1 FAIL, 266.729ms, skip/cancel0. Missing actual App invitation bridge is
+the only failure. Verified createdGuest provenance and existing offer predicate
+pass. This remains expected until root-owned App integration; it is not mounted
+or native proof and must not be omitted from the integration gate.
+
+TESTONLY mounted-contract checkpoint5269dc71: 0 PASS / 12 FAIL, 255.8094ms.
+All ENOENT for absent new leaf, with NO product assertions reached. This is an
+absent-capability/setup baseline, not twelve observed implementation defects.
+
+New production03330a59 (3 new files only):
+ shared/tutorial-invitation.js
+ src/use-tutorial-invitation.js
+ src/FirstVisitTutorialInvitation.jsx
+Actual strict actor store/epoch and opaque session owner; committed current
+actions recheck existing mayOfferTutorial and current profile. Separate actor-
+qualified invitation memory only. No tutorial profile/status/progress/setup,
+DNA, scientific settings, submissions, or presentation mutations. No automatic
+opener/focus. Intentional callback is single-flight and errors do not acknowledge
+opened. Storage failure leaves session-only notice visible after offer hides.
+
+First new-leaf run11 PASS / 1 FAIL247.5826ms: display read prior committed barrier
+props and could lag a props-only transition. Render now uses current props;
+only actions read committed authority. Repeated diagnostic run retained same
+failure; no changed threshold or new browser evidence. Original12 then PASS
+429.9823ms. No scientific consumer or source pin changed.
+
+Expanded contracts/storage e63fe9b8 found blocked-storage retained callback gap:
+17 PASS / 1 FAIL365.2117ms (18 mounted tests). Event-owned single-use acknowledgement
+d5642672 retires even a response that cannot persist. Combined3files34 PASS /
+0 FAIL288.4209ms. This is local invitation metadata, not guide completion.
+
+Manual Help profile arrival regression779a9782:18 PASS / 1 FAIL280.5881ms.
+Retained offer could remain visible after an independent guide saved its real
+profile. Fix6b97c0eb rereads actual profile on dialog ownership transition while
+preserving any session-only invitation response. No storage subscription,
+polling, extra profile writes, or new guide controller.
+
+Final executed command:
+node --test tests/first-visit-tutorial-invitation-mounted.test.js
+ tests/tutorial-invitation-storage.test.js tests/adaptive-tutorial.test.js
+35 PASS / 0 FAIL292.8699ms, skip/cancel0 (19 mounted +3 storage +13 existing).
+Output bounded with Select-Object -Last10. Tests execute the actual leaf/hook,
+actual strict actor store and actual tutorial profile/storage helpers through
+existing controlled provider renderer. Leaf itself has no native child component
+to stub. This is controlled React ownership evidence, not native focus/typing,
+layout geometry, announcement, whole-App barrier or physical-device acceptance.
+
+API for root integration (no App edited here)
+actorId; sessionOwner opaque verified session; firstVisit:user?.newSession===true;
+isCurrent committed actor/session admission; dialogOpen including TutorialWindow;
+inputActive; gestureActive; composing; onStart:openTutorial. Optional storage is
+test injection, not a second settings authority. Root must bind actual current
+barriers (not invented booleans) and mount only the current verified workspace
+surface. No source key or absent profile implies newly created user.
+
+Remaining gates
+Source-wiring test above still red by design until actual App integration.
+Actual App must prove verified flag, real input/pointer/composition/dialog
+observations, session/actor ABA, no automatic start/apply/focus and same Help.
+Both-layout native idle invitation, typing/gesture noninterruption, explicit
+Choose goals/Not now, storage failure notice visibility and later Help access
+remain OPEN. Invite placement cannot be relabeled a healthy resting primary-
+three-control/5% sample. No participant, AT, physical-input, latency or full26
+family claim. Activity focus production remains frozen and untouched.
