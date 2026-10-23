@@ -19,8 +19,9 @@ self.onmessage = ({data}) => {
   catch(error){active=null;send({id:data.id,key:data.key,error:error.message});return;}
   const advance=()=>{
     task.timer=null;if(active!==task)return;
-    try{const step=task.work.next();if(step.done){active=null;send({id:data.id,key:data.key,result:step.value});}else task.timer=setTimeout(advance,0);}
-    catch(error){if(active===task){active=null;send({id:data.id,key:data.key,error:error.message});}}
+    let completed=false;
+    try{const step=task.work.next();if(step.done){completed=true;active=null;send({id:data.id,key:data.key,result:step.value});}else task.timer=setTimeout(advance,0);}
+    catch(error){if(active===task||completed){if(active===task)active=null;send({id:data.id,key:data.key,error:error.message});}}
   };
   advance();
 };
