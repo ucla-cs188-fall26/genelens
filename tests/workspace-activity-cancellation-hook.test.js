@@ -18,11 +18,11 @@ async function mounted(run,{af3=false,strictMode=false}={}){
  await service.refresh('w');
  let props={enabled:true,work,actorId:'a',sessionToken:session,scopeOwner:{},readOnly:false,mutationsAllowed:true,service,readCurrent:()=>canonical,isCurrent:()=>current,
   request:async(path,body,options)=>{requests.push({path,body});return requestImpl?requestImpl(path,body,options):path==='/alphafold/config'?{configured:true,providerIdentity:backend,cancellationSupported:true,legacyCancellationSupported:false,manifest:{cancellation:{supported:true}}}:{id:'m',workspaceId:'w',status:'cancelling',cancellation:{status:'requested'}};},refresh:async id=>refreshes.push(id)};
- let value,renderedAllowed;const rehearsal={setup:0,cleanup:0},canvas={width:20,height:20},root=createRoot(canvas);
- function Probe(){value=useWorkspaceActivityCancellation(props);renderedAllowed=value.canCancel({kind:'models',id:'m'});useLayoutEffect(()=>{rehearsal.setup++;return()=>rehearsal.cleanup++;},[]);return null;}
+ let value,renderedAllowed,renderedMetadata;const rehearsal={setup:0,cleanup:0},canvas={width:20,height:20},root=createRoot(canvas);
+ function Probe(){value=useWorkspaceActivityCancellation(props);renderedAllowed=value.canCancel({kind:'models',id:'m'});renderedMetadata=value.canReadCapabilities();useLayoutEffect(()=>{rehearsal.setup++;return()=>rehearsal.cleanup++;},[]);return null;}
  async function render(patch={}){props={...props,...patch};const child=React.createElement(Probe);await act(async()=>root.render(strictMode?React.createElement(React.StrictMode,null,child):child));}
  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
- try{await render();await run({get value(){return value;},get renderedAllowed(){return renderedAllowed;},render,requests,refreshes,verified,work,session,backend,rehearsal,revealAF3:async()=>{includeAF3=true;await act(async()=>service.refresh('w'));},setAF3Status:async status=>{job.status=status;includeAF3=status!==null;await act(async()=>service.refresh('w'));},setCanonical:value=>canonical=value,get canonical(){return canonical;},setCurrent:value=>current=value,setRequest:value=>requestImpl=value});}
+ try{await render();await run({get value(){return value;},get renderedAllowed(){return renderedAllowed;},get renderedMetadata(){return renderedMetadata;},render,requests,refreshes,verified,work,session,backend,rehearsal,revealAF3:async()=>{includeAF3=true;await act(async()=>service.refresh('w'));},setAF3Status:async status=>{job.status=status;includeAF3=status!==null;await act(async()=>service.refresh('w'));},setCanonical:value=>canonical=value,get canonical(){return canonical;},setCurrent:value=>current=value,setRequest:value=>requestImpl=value});}
  finally{await act(async()=>root.unmount());service.dispose();verified.retire();if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
 test('App-lifetime hook preserves held original dispatch slot across modal close/reopen',()=>mounted(async f=>{
@@ -115,4 +115,11 @@ test('terminal/absent AF3 records and scope ABA revoke metadata reads without re
  await f.setAF3Status('complete');assert.equal(f.value.canReadCapabilities(),false);await act(async()=>f.value.readCapabilities());assert.equal(f.requests.length,0);
  await f.setAF3Status(null);assert.equal(f.value.canReadCapabilities(),false);assert.equal(f.requests.length,0);
  await f.setAF3Status('running');assert.equal(f.value.canReadCapabilities(),true);const scope={};await f.render({scopeOwner:scope});await f.render({scopeOwner:{}});await f.render({scopeOwner:scope});assert.equal(oldCan(),false);await act(async()=>oldRead());assert.equal(f.requests.length,0);assert.equal(f.value.canReadCapabilities(),true);
+}));
+
+test('rendered AF3 metadata affordance follows late and terminal monitor snapshots without unrelated renders',()=>mounted(async f=>{
+ assert.equal(f.renderedMetadata,false);
+ await f.revealAF3();assert.equal(f.value.canReadCapabilities(),true);assert.equal(f.renderedMetadata,true,'late eligible monitor arrival must enable the rendered metadata action');
+ await f.setAF3Status('complete');assert.equal(f.value.canReadCapabilities(),false);assert.equal(f.renderedMetadata,false,'terminal monitor state must revoke the rendered metadata action');
+ assert.deepEqual(f.requests,[],'monitor rendering must not read metadata');
 }));
