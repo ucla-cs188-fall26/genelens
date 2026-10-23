@@ -32,7 +32,7 @@ test('actual hook admits only enabled committed current owner, cancels supersede
 
 test('real node focus/pointer/key/nativeinput/composition/wheel events cancel pending owner work without replay',async()=>{
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- const node=Object.assign(new EventTarget(),{value:'AAAA',isConnected:true}),inputRef={current:node},owner={},calls=[];
+ const node=Object.assign(new EventTarget(),{value:'AAAAAAAA',isConnected:true}),inputRef={current:node},owner={},calls=[];
  const root=createRoot({width:20,height:20});let target=0;
  function View(){useNativeEditorViewport({owner,inputRef,target,enabled:true,value:node.value,readCurrent:()=>true,reveal:(node,target,options)=>{calls.push(options);return new Promise(()=>{});}});return null;}
  const render=()=>act(async()=>root.render(React.createElement(View)));
