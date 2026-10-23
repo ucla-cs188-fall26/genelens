@@ -23,7 +23,7 @@ export function enumerateOrfs(sequence,{minLength=30,cap=500,geneticCode=1,circu
   if(typeof sequence!=='string'||sequence.length>100000||/[^ACGTRYSWKMBDHVN]/i.test(sequence))throw new Error('ORF discovery requires at most 100,000 IUPAC DNA bases.');
   sequence=sequence.toUpperCase();
   if(!Number.isInteger(minLength)||minLength<3||minLength>100000||!Number.isInteger(cap)||cap<1||cap>1000)throw new Error('ORF limits require 3–100,000 bases and at most 1,000 returned candidates.');
-  if(!Array.isArray(strands)||!strands.length||strands.some(strand=>!['+','-'].includes(strand))||!Array.isArray(frames)||!frames.length||frames.some(frame=>![1,2,3].includes(frame)))throw new Error('Choose explicit strands and reading frames 1â€“3.');
+  if(!Array.isArray(strands)||!strands.length||strands.some(strand=>!['+','-'].includes(strand))||!Array.isArray(frames)||!frames.length||frames.some(frame=>![1,2,3].includes(frame)))throw new Error('Choose explicit strands and reading frames 1–3.');
   if(!['ATG','table'].includes(startPolicy)||!['include','complete-only'].includes(partialPolicy)||typeof circular!=='boolean')throw new Error('Invalid ORF start, partial, or circularity policy.');
   const table=tables.get(Number(geneticCode));
   if(!table)return {status:'unsupported',reason:'Genetic code is not in the pinned NCBI release.',candidates:[]};

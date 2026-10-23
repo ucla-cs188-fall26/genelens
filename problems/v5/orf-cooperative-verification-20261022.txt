@@ -1,0 +1,44 @@
+ORF internal cooperative work: focused evidence, 2026-10-22
+Isolated base e93dcc7921258f3a26cfcf33e5823d8bc49f70ea; no App changes.
+
+Test-only 4df4c42c: 0 passed / 3 failed, 212.265 ms, exit 1.
+First two require missing enumerateOrfsWork; third exercises actual automatic
+pipeline and finds no internal ORF scan yield. Not a measured latency failure.
+Production 4d4a92b8 adds enumerateOrfsWork with existing workQuantum/current
+control semantics, sync enumerateOrfs drain compatibility, and existing
+reuseWork integration. No worker protocol, scientific caps or policies change.
+
+Focused command:
+node --test tests/local-orfs-work.test.js tests/local-orfs.test.js tests/automatic-analysis-work.test.js tests/automatic-transcript-primer-work.test.js tests/automatic-analysis-worker-protocol.test.js tests/automatic-analysis-hook-worker-mounted.test.js
+After oracle repair and exact source-pin test: 34 passed / 0 failed,
+852.9956 ms, exit 0. No skips, cancellations or retries.
+
+Earlier expanded cohort 32 passed / 1 failed, 505.8715 ms. Focused diagnostic
+3 passed / 1 failed, 178.6969 ms exposed an oracle-only Windows default-text
+encoding error; correction ec93cd1f fixed the first range string, then another
+3 passed / 1 failed, 159.4407 ms exposed the second range string. Explicit
+UTF-8 recapture repaired that fixture, not product behavior. The complete
+relocated oracle is now pinned to original Git blob
+d01e4709cb9a8aa605367df791b0a5ffa95a00ae, permitting only its two import paths.
+
+Exact frozen-oracle results cover all 27 shipped codes plus unsupported code,
+both strands, duplicate/reordered frames, circular and linear, partial policy,
+table starts, ambiguous triplets, candidate caps and original refusal messages.
+Existing independent per-start tests remain unchanged. Scan/emission/protein
+translation/orientation receipt holds test return and current retirement;
+automatic integration additionally proves no committed cache/history mutation,
+future equivalence, cache-hit reuse and superseded generation rejection.
+
+Actual worker entry test observes real work receipts through a transparent
+generator wrapper solely for that test. It proves suspension during protein
+translation, then one cancel ACK, no old result and exact newest publication.
+Uninstrumented original worker tests remain unchanged. Actual exported-hook
+mounted test proves absent Worker remains explicit failure, no hidden sync
+fallback/automatic retry, current explicit retry, and retired owner delivery
+rejection. These are controlled worker/mounted software tests, not native
+browser/device latency evidence or scientific/biological qualification.
+
+Synchronous validation/uppercase and bounded string/native-array operations
+remain; work receipts are declared algorithmic units, not millisecond bounds.
+Variant consequences and isoform construction remain separate synchronous
+boundaries, not completed by this ORF slice. Full V5 gates remain unchanged.

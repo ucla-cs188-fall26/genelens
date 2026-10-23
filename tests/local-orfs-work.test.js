@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import * as orfs from '../shared/local-orfs.js';
 import {enumerateOrfs as original,GENETIC_CODES} from './helpers/local-orfs-original.js';
 import {runAutomaticAnalysis,runAutomaticAnalysisWork} from '../shared/automatic-analysis.js';
@@ -8,6 +10,11 @@ import {runAutomaticAnalysis as originalAnalysis} from './helpers/automatic-anal
 function drain(work){const receipts=[];for(let i=0;i<100000;i++){const step=work.next();if(step.done)return {result:step.value,receipts};receipts.push(step.value);}assert.fail('Explicit fixture continuation bound');}
 function hold(work,phase){for(let i=0;i<100000;i++){const step=work.next();if(step.done)break;if(step.value.phase===phase)return;}assert.fail('Actual internal ORF phase absent: '+phase);}
 const input=sequence=>({owner:'actor:workspace',domain:'project',state:{genome:'custom',chrom:'construct',start:0,sequence,reference:sequence},settings:{motifs:false,orfs:true,orfMinLength:3,orfConfig:{strands:['+','-'],frames:[1,2,3],cap:2},guides:false,primers:false,suppressTranscriptLayer:true}});
+
+test('frozen oracle is exact e93dcc79 source with only relative import relocation',async()=>{
+ const source=(await readFile(new URL('./helpers/local-orfs-original.js',import.meta.url),'utf8')).replace(/\r\n/g,'\n').replace("from '../../shared/genetic-code-data.js'","from './genetic-code-data.js'").replace("from '../../shared/coordinate-model.js'","from './coordinate-model.js'");
+ const bytes=Buffer.from(source);assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'d01e4709cb9a8aa605367df791b0a5ffa95a00ae');
+});
 
 test('cooperative full ORF result equals frozen original for every shipped genetic code and declared policies',()=>{
  assert.equal(typeof orfs.enumerateOrfsWork,'function');
