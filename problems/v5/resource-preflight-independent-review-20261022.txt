@@ -1,0 +1,35 @@
+Independent resource-reader review — 2026-10-22
+
+Reviewed candidate 83730ff2 + b23379e6: budgeted reader, strict client,
+payload ownership sidecar, resource ledger and admission tests.
+Concrete actual-client counterexample frozen 09819df2: owner retires between
+budgeted start and strict client's initial preflight. Actual AbortError and
+zero fetch calls; all reservation fields remained charged. Original one-test
+baseline 0 PASS / 1 FAIL, 117.4824 ms. No native reader/body ever existed.
+
+Approved narrow correction 05b61edc initializes cleanup reporting before
+synchronous pre-fetch authority/source/tile derivation and reports confirmed
+no-body ONLY for failures in that region. Original failure identity and retry
+classification remain. No generic injected-request failure is assumed clean;
+it could already own a body. Held/hung/rejected native cancellation still keeps
+retiring charge until actual confirmation, unchanged.
+
+Exact six-file focused command:
+node --test tests/evidence-resource-preflight-retirement.test.js tests/evidence-shared-admission.test.js tests/evidence-resource-identity.test.js tests/evidence-resource-ledger.test.js tests/evidence-progress-client.test.js tests/evidence-client-early-cleanup.test.js
+42 PASS, zero failures/skips/cancelled, 173.2531 ms, exit zero.
+
+Other source conclusions / activation boundaries
+Payload sidecars fork only under captured ledger actor/session ownership;
+retired actor cannot mint forks, while already held pins release idempotently.
+Status observer failures are isolated; reentrant release removes subscriber
+before owner cancellation. Late aliases retain prefunded root ownership, not
+an uncharged new native stream. No additional confirmed defect was established
+in those branches during this bounded review.
+Independent new actor/session ledgers do NOT prove aggregate physical bounds
+while an old ledger still holds unconfirmed retiring native buffers. A shared
+parent budget/lifetime policy remains an activation dependency. Waiting intent,
+subscriber/listener and service metadata are not an independently proven total
+heap bound merely because admitted native/payload vectors fit. No arbitrary
+intent cap, eviction policy or runtime default is introduced in this correction.
+Phase-one/two opt-in software accounting is not actual App activation, total
+browser heap measurement, scientific authority or original LOAD04 completion.
