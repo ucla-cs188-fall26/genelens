@@ -32,7 +32,7 @@ ownership protections retained, no optimization Run/Apply request introduced.
 
 Final combined command:
 node --test tests/primer-step-safety.test.js tests/primer-tolerance-binding-mounted.test.js tests/analysis-binding.test.js tests/selected-guide-binding-mounted.test.js
-Exact terminal summary is retained in the author tool output; root independently
+36 PASS/0 FAIL/0 skipped/cancelled1422.416ms, exit zero. Root independently
 owns integration/full-suite/build verification. No full/native/science acceptance
 is inferred. Root reported prior Full50 at34ed3972 PASS86.490s/build36.09s and
 native original-cancellation four-case PASS20.505s, BEFORE these new guards.
