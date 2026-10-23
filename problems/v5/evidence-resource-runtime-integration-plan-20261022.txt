@@ -1,0 +1,110 @@
+LOAD04/13 minimal runtime ledger handoff plan — 2026-10-22; TEST-FIRST / NO PRODUCT
+Source audit611fc0c and currentroot1f40a33: exact Git diff EMPTY for wire/client/
+sharedreader/useEvidenceTracks/EvidenceCache. Parent reports S19774882 integrated
+55PASS416ms; full36snapshot3510green3688PASS74722ms; longnative2PASS. New modal
+four-case baseline failed, root correcting it. Do not call modal fixed/fullgreen
+after later source without actual evidence. Root owns current App/verification.
+
+Pure ledger6fa remains isolated/pending root source review. No numerical defaults
+chosen and no memory/heap/performance acceptance. This plan does not narrow V5.
+
+PhaseA minimal wire cleanup/payload metadata ONLY, prior to budget deployment
+readEvidenceProgress optional onReaderCleanup receives one finite metadata-only
+receipt. confirmed requires EITHER clean reader EOF OR actual reader.cancel()
+fulfilment, AND actual releaseLock() success, after finally has attempted both.
+reason enum clean-eof/cancelled; cancel reject/throw or releaseLock failure emits
+unconfirmed reason enum, never raw errors/URLs/source/key/DNA. Existing return/
+throw/framing/scientific contract unchanged when callbacks absent. Cleanup receipt
+may arrive after result/AbortError; consumer result cannot await a hanging cancel
+(existing HTTP/client bounded cleanup test MUST remain). Capture native cancel
+promise immediately, observe both branches; no unhandled rejection when callback
+or abort occurs synchronously. Rejected/hanging native cleanup holds retiring
+debit, with explicit unconfirmed/retiring diagnostics, NOT a timer-refunded credit.
+releaseLock throw preserves old rejection; never interpreted confirmed. Exact
+wire-owned closure calls captured finish, not a key lookup into current ledger.
+
+Page onPage second argument {frameBytes,rows} is bounded actual frame UTF8 bytes
+INCLUDING LF and actual retained feature count, not returnedRows science scope.
+Unknown/mapping-loss returnedRows metadata still preserved in existing payload.
+Validated terminal optional onValidatedTerminal(snapshot,{frameBytes,rows}) runs
+only after all existing terminal exact-feature/provenance/version checks but
+BEFORE cleanup. It is a RETENTION handoff, never UI publication/ready: final EOF
+still required, later extra frame/error must release unadmitted terminal handle.
+Object token is actual immutable canonical payload, no cloned/hashed equivalence.
+No biological source DTO/wire schema field change, no weakened strict equality.
+Callback throw cannot produce fake complete; retained root fallback is permitted
+only with existing admitted root ownership, not an unbudgeted returned object.
+
+New actual-reader five-case TEST-FIRST file (UNRUN at freeze) covers clean EOF,
+held/rejected native cancel, lock failure, root/terminal transfer+finished decoder
+with retained data. Native read/cancel boundary controlled; actual strict parser,
+canonical empty producer pages, actual ledger and payload identity exercised.
+Callbacks are proposed API absence tests, not an allegation ordinary wire is
+biologically wrong. Test manually forced cleanup in finally is fixture-owned
+teardown only, not proposed production treatment of unknown cleanup.
+
+PhaseB client / sharedreader admission before network
+Factory accepts OPTIONAL explicit ledger/policy provided by verified actor/session
+owner. No permissive private singleton/default. Canonical resource request key
+is existing source/version/chrom/tile/protocol key sans UI alias. Acquire all
+reserved vector atomically BEFORE fetch/getReader; aliases hold independent ticket
+membership. Waiting/failure state has exact reason returned to every UI intent.
+Last alias releases request (abort), not finish; actual native finalizer owns finish.
+Early fetch rejection/no body allocated finishes only once request settles. HTTP
+nonOK/unconsumed late response needs body.cancel fulfilment or explicit absence;
+native cleanup failure remains retired/unconfirmed, no retry that doubles credit.
+If old native task later finishes, it cannot refund/debit a replacement task.
+Existing retry3attempts transport-only and caller pin mismatch refusal unchanged.
+
+onRoot: wire raw immutable page first obtains internal reader hold and external
+pending-delivery hold BEFORE existing client projection or sharedreader publication.
+Factory uses a private token-to-retain capability (WeakMap/nonserialized sidecar)
+through projection; shallow alias wrappers retain same canonical payload once,
+independent ref handles. Root projected retrieval/count/version metadata gets its
+own bounded envelope charge; no unaccounted clone assumption. onValidatedTerminal
+similarly holds pending result before finish releases decoder/scratch balance.
+On clean EOF, client transfers pending terminal handle to consumer before losing
+it; on invalid EOF/client pin/currentness reject release pending terminal and
+retain admitted original root only if returning original qualified partial.
+No onRoot callback can await a second reservation for bytes already reserved by
+its own stream: transfer is synchronous within existing reservation, or refuse.
+
+PhaseC hook activePages/cache/published ownership
+Actual useEvidenceTracks activePages.current.pages survives retries/Stop and can
+exceed dormant32MiB cache. Add explicit sidecar handle per actual canonical tile
+payload; activePages, published partial and cache have separate references.
+Stopping releases subscriber/read demand only; loaded partial handle stays
+charged. Replacement page: admit new handle first, publish exact source snapshot,
+then release superseded handles. Retired views release their own unpublished
+and no-longer-displayed ownership, not a new actor's scope. Cache eviction must
+release only its handle, never visible sibling. Aliases preserve every original
+ID/intent/row identity/overlay/Retry UI, and share canonical payload quota.
+Derived merge arrays/summary bins and immutable envelope wrappers require explicit
+row/key accounting in addition to canonical data bytes; no blind spread-copy free.
+Failed/admission-refused streams expose waiting/resource-refused rather than
+failed biological empty coverage. Resource snapshot must distinguish decoder,
+retiring, retained/published, dormant and queued demand.
+
+Avoid self-deadlock / deferred policy boundary
+finish drops whole reader transient/scratch reservation immediately after actual
+cleanup; only exact live payload holds remain. Test replacement with old published
+root plus a fitting new reservation: no phantom whole-stream debit. BUT actual
+old visible data plus worst new stream may genuinely exceed chosen capacity.
+Do not silently release old visible partial to make room or await a reservation
+held by one's own stream during root callback. Root must choose tested retained-
+full/refusal/action policy and refresh headroom before enablement: explicit wait
+with named retained ownership/user release, or explicit resource refusal; no fake
+automatic eviction or guarantees that every enabled dataset fits simultaneously.
+This is an internal policy decision, not a reason to invent fewer-source caps.
+
+Next review/implementation order
+1 Root reviews five tests and PhaseA callback ABI; run absence baseline, then
+wire-only cleanup/metadata product preserving all original wire/client suites.
+2 Root chooses ledger/formula/default/cross-consumer foreground policy; pure
+formula remains proposal. Prove actual sharedreader held cancel+alias+cleanup.
+3 Client pre-fetch and root/terminal sidecar handoff, hook/cache handles; actual
+composed many-source tests all intent IDs retained with waiting/refusal/Retry.
+4 Native controlled stream ownership and source-current/actor ABA, resource
+diagnostics, fullsuite/build; liveprovider/heap/currenthardware gates separate.
+Other LOAD17 scientific cores, LOAD06 prefetch and LOAD03 selected/pinned trusted
+authority remain independent original-scope lanes; no API-wrapper completion claim.
