@@ -1,0 +1,51 @@
+LOAD17 GUIDE helper successor — 2026-10-22
+Base28e17e69, helper-only source. No automatic-analysis orchestration/App/AA/pins/
+workerprotocol/L/server/browser/fullsuite edits or measured performance claims.
+
+TEST-FIRST b3bc85ab literal original complete helper copied with only relocated
+coordinate-model import. Baseline1PASS4FAIL233.2794ms: original shipped-PAM/
+bothstrand/cap positive PASS; new work-API absence/cancellation controls red.
+
+guideCandidatesWork(sequence,scienceOptions,workOptions) now shares same core with
+sync guideCandidates. Default2048 counted visits, positive safe work-only quantum,
+current checks at start, yield/resume/final result. No public seed/control state.
+Reverse complement counts each input base. EVERY potential window counts before
+target overlap skip, ambiguity skip, PAM mismatch or already-reached output cap;
+matched reporting also counts. Existing actual coverage.windows still counts
+only admitted target-overlap windows, evaluated/skipped retain exact scientific
+denominators, zero eligible differs from all-ambiguous skipped. No result before
+complete; cancellation or .return drops private partials. Helper has no shared
+cache and mutates no inputs. Native validation/string/join and bounded35+12base
+window primitives remain finite calls, not a hard execution-time guarantee.
+
+Exact literal differential: shipped SpCas9/Cas12a and custom1..12baseIUPAC PAMs,
+both5prime/3prime sides and15/35length, target edgePAMoutside selection, plus/minus
+coordinate/ID/order, GC, exhaustive total/cap/complete/schema/assumptions.30seeded
+sequences, empty/lowercase/100kbN, original refusal messages, no mutation;
+held reverse/window/report cancel and stopped predicate calls. Sync ignores
+unknown workQuantum scientific option as before. Configuration/source URLs and
+biological specificity/activity/efficiency limitations unchanged.
+
+Focused command:
+node --test tests/local-guide-work.test.js tests/local-guides.test.js tests/automatic-analysis.test.js tests/automatic-analysis-work.test.js tests/automatic-analysis-worker-protocol.test.js tests/local-orfs.test.js
+47PASS0FAIL288.7077ms exit0.
+Unchanged mounted consumers:
+node --test tests/guide-coverage-presentation-mounted.test.js tests/selected-guide-binding-mounted.test.js
+18PASS0FAIL337.4178ms exit0.
+Production helper blob90ee56137d198132c50389a52b6c1376270c041e, for root fullsource
+review only; no other source pins refreshed.
+
+Dated remaining scope
+Actual automatic-analysis.js guide branch still calls sync guideCandidates inside
+reuse; production guide worker is NOT yet cooperatively sliced by this helper
+candidate alone. Root separately reviews transcript helper15bab/integration667;
+only after source approval choose a minimal yield*reuseWork guide bridge and
+actual after-BOTH-summaries held-worker test, keeping exact current cache/history.
+ORF emission/translation, genomic primers, transcript/variant consequences and
+noWorker importer/hash fallback remain substantial independent LOAD17 work.
+L pureledger/strictreader are root-integrated reported64focusedPASS, but actual
+runtime admission/defaults/retained/cache/waiting UI/foreground policy still OPEN;
+LOAD06 prefetch and LOAD03 selected trusted promotion likewise. Root reports
+full39terminal3755PASS2FAIL in old extracted annotation binding fixtures; their
+correction is root-owned, no fullgreen inferred. Original numerical/native/human
+and source/scientific requirements remain; no narrowed definition of completion.
