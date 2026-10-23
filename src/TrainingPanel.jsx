@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
+import React, { useState, useEffect, useRef, useLayoutEffect,useMemo } from "react";
+import TrainingDatasetPreview from './TrainingDatasetPreview.jsx';
 import {
   BrainCircuit,
   Play,
@@ -55,6 +56,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const functionText = historical ? historical.functionText : draftFunctionText;
   const result = historical ? historical.result : draftResult;
   const temperature = historical ? historical.temperature : draftTemperature;
+  const trainingPreviewOwner=useMemo(()=>({}),[work.id,userId,readOnly,replaySnapshot?.key]);
   const importDataset=useScopedFileImport({scope:JSON.stringify([work.id,'training-dataset',readOnly?replaySnapshot?.key:null]),readOnly,onImport:text=>setConfig(text),onError});
   const monitored = useWorkspaceJobs(work.id);
   const [trainingConsent,setTrainingConsent]=useState(false),[authorization,setAuthorization]=useState({trigger:'user'});
@@ -195,7 +197,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
     }
   }
   const active = models.some((m) => ["training", "loading", "cancelling"].includes(m.status));
-  let parsedTrainingConfig=null;try{parsedTrainingConfig=JSON.parse(config);}catch{/* Retain draft JSON. */}
+  const parsedTrainingConfig=useMemo(()=>{try{return JSON.parse(config);}catch{return null;}},[config]);
   const resultCurrency=result?.manifest?analysisCurrency(result.manifest,work.state,{modelId,function:functionText,maxTokens:100,temperature}):'incompatible';
   return (
     <section className="optimization">
@@ -270,6 +272,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
               Reset example
             </button>
           </div>
+          <TrainingDatasetPreview config={config} actorId={userId} owner={trainingPreviewOwner} readOnly={readOnly} sourceContext={{workspaceId:work.id,history:readOnly?replaySnapshot?.key:null}}/>
           <label className="field-label" htmlFor="training-config">
             Training configuration & function/DNA pairs
           </label>
