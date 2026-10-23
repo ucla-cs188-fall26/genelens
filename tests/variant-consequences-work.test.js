@@ -43,3 +43,39 @@ test('actual automatic variant phase retirement cannot mutate committed cache/hi
   assert.deepEqual(drain(runAutomaticAnalysisWork(changed,cache,{workQuantum:2})).result,originalAnalysis(changed,oracle));assert.deepEqual([...cache.keys()],[...oracle.keys()]);
  }
 });
+
+test('existing record/transcript/interpretation and exact request byte boundaries remain unchanged',()=>{
+ const records=Array.from({length:100},(_,index)=>variant('record-'+index,103,'G',{genotype:{sample:'sample',phased:false,alleles:[1,0]}}));
+ for(const rows of [records,[...records,records[0]]])assert.deepEqual(drain(actual.scopedVariantConsequencesWork(state,[tx('+')],rows,'sample',null,{workQuantum:7})).result,original.scopedVariantConsequences(state,[tx('+')],rows,'sample'));
+ for(const size of [50,51]){const transcripts=Array.from({length:size},(_,index)=>({...tx('+'),id:'tx-'+index}));assert.deepEqual(drain(actual.scopedVariantConsequencesWork(state,transcripts,[variant('one',103,'G')],'sample',null,{workQuantum:7})).result,original.scopedVariantConsequences(state,transcripts,[variant('one',103,'G')],'sample'));}
+ const many=records.map(row=>({...row,alternates:['G','C','T'],genotype:{sample:'sample',phased:false,alleles:[0,1,2,3]}}));
+ const capped=drain(actual.importedVariantConsequencesWork(state,[],many,{}, {workQuantum:7})).result;assert.deepEqual(capped,original.importedVariantConsequences(state,[],many));assert.equal(capped.totalInterpretations,400);assert.equal(capped.interpretations.length,200);assert.equal(capped.capped,true);
+ const row=variant('bytes',103,'G',{sourceTrack:''}),baseRequest=original.prepareVariantRequest(state,[row],'sample'),baseBytes=new TextEncoder().encode(JSON.stringify(baseRequest.records)).length;
+ for(const extra of [0,1]){
+  const fill=131072-baseBytes+extra,sourceTrack='é'.repeat(Math.floor(fill/2))+(fill%2?'x':'');
+  const rows=[{...row,sourceTrack}],request=actual.prepareVariantRequest(state,rows,'sample');assert.deepEqual(request,original.prepareVariantRequest(state,rows,'sample'));assert.equal(!!request.reason,extra===1);
+  assert.deepEqual(drain(actual.scopedVariantConsequencesWork(state,[tx('+')],rows,'sample',null,{workQuantum:7})).result,original.scopedVariantConsequences(state,[tx('+')],rows,'sample'));
+ }
+});
+
+test('exact aggregate coding/reference workload and all-or-none encoded result byte gates match original',()=>{
+ const long={...state,start:0,sequence:'A'.repeat(30001),reference:'A'.repeat(30001)},row={...variant('ref',103,'G'),start:0,reference:'A',genotype:{sample:'sample',phased:false,alleles:[0]}};
+ for(const length of [30000,30001]){
+  const transcript={...tx('+'),cdsStart:0,cdsEnd:length,exons:[{start:0,end:length}]},result=drain(actual.importedVariantConsequencesWork(long,[transcript],[row],{}, {workQuantum:2048})).result;
+  assert.deepEqual(result,original.importedVariantConsequences(long,[transcript],[row]));assert.equal(result.interpretations.length,length===30000?1:0);
+ }
+ const reference={...state,start:0,sequence:'A'.repeat(100000),reference:'A'.repeat(100000)},rows=Array.from({length:10},(_,index)=>({...row,id:'reference-'+index,genotype:{sample:'sample',phased:false,alleles:[1,0]}}));
+ for(const count of [20,21]){const variants=count===20?rows:[{...rows[0],alternates:['G','C'],genotype:{sample:'sample',phased:false,alleles:[2,1,0]}},...rows.slice(1)],result=drain(actual.importedVariantConsequencesWork(reference,[],variants,{}, {workQuantum:7})).result;assert.deepEqual(result,original.importedVariantConsequences(reference,[],variants));assert.equal(result.interpretations.length,count===20?20:0);}
+ const records=[variant('result-bytes',103,'G',{genotype:{sample:'sample',phased:true,phaseSet:'set',alleles:[1]}})],empty=original.importedVariantConsequences(state,[{...tx('+'),id:''}],records),baseBytes=new TextEncoder().encode(JSON.stringify({interpretations:empty.interpretations,unresolved:empty.unresolved})).length;
+ for(const extra of [0,1,100]){
+  const fill=524288-baseBytes+extra,id='é'.repeat(Math.floor(fill/2))+(fill%2?'x':''),transcript={...tx('+'),id};
+  const result=drain(actual.importedVariantConsequencesWork(state,[transcript],records,{}, {workQuantum:7})).result;assert.deepEqual(result,original.importedVariantConsequences(state,[transcript],records));assert.equal(result.interpretations.length,extra===0?1:0);
+  if(!extra)assert.equal(new TextEncoder().encode(JSON.stringify({interpretations:result.interpretations,unresolved:result.unresolved})).length,524288);
+ }
+});
+
+test('finite malformed/sparse inputs and exact cache hits preserve original behavior',()=>{
+ const capture=fn=>{try{return {result:fn()};}catch(error){return {name:error.name,message:error.message};}};
+ for(const transcripts of [[{...tx('+'),exons:'invalid'}],[{...tx('+'),cdsSegments:[{start:100,end:111.5}]}],Array(1)])assert.deepEqual(capture(()=>drain(actual.importedVariantConsequencesWork(state,transcripts,[variant('a',103,'G')],{}, {workQuantum:7})).result),capture(()=>original.importedVariantConsequences(state,transcripts,[variant('a',103,'G')])));
+ const base=input([variant('a',103,'G')]),cache=new Map();runAutomaticAnalysis(base,cache);assert.equal(drain(runAutomaticAnalysisWork(base,cache,{workQuantum:1})).receipts.some(row=>row.phase.startsWith('variant-')),false);
+});
