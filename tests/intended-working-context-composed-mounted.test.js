@@ -16,7 +16,7 @@ const nodes=new Set();
 function Host({tag,children,...props}){
  const ref=useRef(null);
  if(!ref.current)ref.current=Object.assign(new EventTarget(),{isConnected:true});
- useLayoutEffect(()=>{const node=ref.current;node.tag=tag;node.props=props;nodes.add(node);return()=>nodes.delete(node);});
+ useLayoutEffect(()=>{const node=ref.current;node.tag=tag;node.props={...props,children};nodes.add(node);return()=>nodes.delete(node);});
  useLayoutEffect(()=>{const target=props.ref;if(typeof target==='function')target(ref.current);else if(target)target.current=ref.current;return()=>{if(typeof target==='function')target(null);else if(target)target.current=null;};},[props.ref]);
  return React.createElement(React.Fragment,null,children);
 }
