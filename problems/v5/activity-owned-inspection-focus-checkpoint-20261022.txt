@@ -1,0 +1,76 @@
+Activity original-record inspection: owned focus checkpoint
+2026-10-22; implementation followthrough under original V5 and V5.7 proposal.
+
+Base: 29a0c6ea. Isolated tree:
+D:/BioLens-Verification-Archive/worktrees/v5-activity-owned-focus-20261022
+
+TESTONLY original baseline: 691f0dde.
+Command: node --test tests/activity-inspection-focus-composed.test.js
+Actual terminal: EXIT1, 1 PASS / 7 FAIL, 84577.1787ms, skip/cancel0.
+Real ActivityPanel row identity and real inspector original PRE/heading attachment
+preceded the focus assertions. Missing literal invoker metadata, initial focus,
+return/fallback focus failed. A retained old close removed the newer inspector;
+its post-close attached-inspector assertion failed. Source/session retirement and
+unmount positive control passed. Large cyclic native-host diffs dominated this
+run; this duration is not an application latency measurement.
+
+Production: 1fafb9e9 (only ActivityPanel.jsx, ActivityOriginalInspector.jsx,
+WorkspaceActivityDialog.jsx). The real row captures event.currentTarget before
+async invocation. Parent commit owns the explicit selection token and actual
+child heading refs. One focus per explicit token, preventScroll:true. Snapshot
+updates and pending-to-ready original GET arrivals do not refocus. Current-token
+close removes the inspector, then returns to its literal connected/visible/
+enabled invoker contained in this Activity surface, else the local heading.
+Retired selection, actor/source/session/history/readOnly owner, synchronous
+outer authority and unmount reject stale close/focus. Whole-modal focus remains
+the existing modal owner. No global DOM search or new monitor/science owner.
+
+Diagnostic-only b37dd767 replaces cyclic reference-equality failure formatting
+with assert.ok(actual===expected); logical identity oracles unchanged.
+Same original 8 tests: 8 PASS / 0 FAIL, 400.1876ms, EXIT0, skip/cancel0.
+Expanded composed source at 6971d591: 16 PASS / 0 FAIL, 525.2648ms (run before
+the separately included legacy event adapter). Includes real pending GET,
+ready arrival, StrictMode controlled renderer, explicit same-ID reselect,
+retained close, foreign/removed/hidden/disabled invoker, owner ABA and actor
+epoch retirement. StrictMode here is controlled React/ref lifecycle evidence,
+not a browser/assistive-technology or native modal focus claim.
+
+First combined 10-file run: 54 PASS / 2 FAIL, 680.689ms, EXIT1. Both failures
+were old leaf fixtures invoking the now-eventful row onClick() without an
+event. The test-only adapter supplies {currentTarget:original}; no action or
+identity assertion removed. Actual native-node identity is independently
+tested in the composed fixture, not inferred from that leaf adapter.
+
+Final command (all paths under tests/):
+node --test activity-panel-mounted.test.js activity-feedback-review-mounted.test.js
+ activity-held-refresh-stop-mounted.test.js activity-monitor-context-mounted.test.js
+ activity-original-inspector-mounted.test.js activity-original-inspector.test.js
+ workspace-activity-dialog-mounted.test.js workspace-activity-presentation.test.js
+ activity-cancellation-capability.test.js activity-inspection-focus-composed.test.js
+Actual invocation used tests/ before EVERY filename. Final result: 56 PASS /
+0 FAIL, 636.2036ms, Node success, skip/cancel0. The PowerShell output tail was
+bounded with Select-Object -Last 12; retained TAP totals are not browser proof.
+
+Harness scope: actual wrapper, Panel, inspector and hooks execute in React;
+actual monitor service and strict actor store supply original observations.
+Only native host/ref/focus, outer Modal shell and original-record network are
+controlled. It checks that real child refs and real captured record attach
+before focus assertions. It does not establish browser visibility, screenreader
+announcement, trap/whole-modal return, physical input, latency or all26 parity.
+No App, cancellation hook, service, scientific policy or source-pin changes.
+
+Native next plan (not authored/executed by this receipt):
+Extend a separately reviewed Activity browser cohort in both layouts using
+current strict-wire fixture conventions and original deadlines. Preserve all
+existing full original JSON/export, exact computation GET and zero unexpected
+POST/provider polling assertions. Click a real model row: inspector heading
+must have focus, click Close original: exact same live row must regain focus.
+Repeat the same ID explicitly and a distinct ID. For an explicitly held durable
+computation GET, heading focuses while loading; manually focus another visible
+Activity control, release GET, and assert no focus steal on ready. Refresh the
+monitor and assert no inspection refocus. Remove the original row through a
+controlled current monitor receipt, then close and require local Activity
+heading fallback. Exercise whole-modal Close/Escape separately: existing modal
+owner alone restores the caller. Source/account replacement must not focus a
+retired row. Native layout/visibility/scroll/keyboard/AT remain OPEN until that
+actual evidence is reviewed; do not claim all V5 or all26 family completion.
