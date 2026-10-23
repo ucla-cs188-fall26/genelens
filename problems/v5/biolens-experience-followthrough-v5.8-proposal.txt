@@ -1,0 +1,90 @@
+BioLens V5.8 implementation-followthrough proposal
+2026-10-22: first-visit optional goal invitation, original M06
+
+Authority and scope
+Original specs/v5/biolens-menu-audit-v5.txt M06 (55–58) already requires an
+optional first-visit goal invitation. Original help-family acceptance (206–208)
+requires remembered Resume, explicit skipped/completed, and deliberate local
+setup only. This proposal makes the missing invitation's lifetime and dismissal
+contract testable; it does not replace V5, lower any threshold, invent onboarding
+completion, or certify the remaining26 families. Menu > Help remains available.
+
+Observed source, not a new browser observation
+- src/workspace-auth-transitions.js106 sets user.newSession from the verified
+  result.createdGuest only. A missing tutorial profile does NOT prove new user.
+- shared/adaptive-tutorial.js78–80 has mayOfferTutorial, denying existing users,
+  saved profiles, input, gestures, composition and dialogs. App has no caller.
+- src/App.jsx openTutorial is the existing deliberate TutorialWindow opener.
+- src/AdaptiveTutorial.jsx owns actor-specific saved profiles, configuration,
+  stable progress step IDs, Resume, Skip and Finish. Applying setup is a separate
+  explicit action. TutorialWindow renders that actual controller.
+- tests/adaptive-tutorial.test.js checks the offer predicate, but that pure test
+  does not establish an invitation in the actual application.
+Current contradiction: a verified newly created guest has no optional first-use
+invitation, despite the existing predicate and M06. No new runtime/native claim.
+
+Minimal proposed API (root owns App; no App edit in this checkpoint)
+FirstVisitTutorialInvitation receives:
+ actorId; sessionOwner (opaque verified auth incarnation); firstVisit (literal
+ user?.newSession===true); isCurrent (synchronous committed actor/session guard);
+ dialogOpen (including already-open guide); inputActive; gestureActive; composing;
+ onStart (the existing openTutorial); optional storage for controlled tests.
+It uses a focused owned hook and actual readTutorialProfile for this actor. The
+leaf and hook must invoke existing mayOfferTutorial, not duplicate its policy.
+Profile restore error is NOT proof of no prior guide; withhold the automatic
+offer while retaining manual Help access and the existing profile error path.
+Owner also includes actual actor epoch so A→B→A retires retained callbacks.
+App binds current barriers; action callbacks re-read committed guard/barriers
+before writing invitation preference or invoking the existing opener. Rendering
+an offer alone does not acquire an opaque command or scientific capability.
+
+Presentation
+A quiet, small optional region: "Want a guide for your task?" with concise
+explanation, "Choose goals" and "Not now". No automatic modal, autofocus,
+live-region announcement loop, workspace arrangement change, or tutorial setup.
+Choose goals intentionally opens the existing tutorial configuration; it does
+not select goals, apply defaults, start a tool, write scientific preferences or
+claim reading/progress. Existing saved guide means no invitation; Help resumes
+through the existing actual profile controller.
+Placement must be reviewed against actual minimal-shell union geometry: it is
+not a fourth permanent primary control and does not count as a healthy resting
+three-control/5% sample while the optional first-use invitation is exposed.
+Temporary hiding under an ownership barrier is not an implicit Not now.
+
+Separate invitation memory
+Use a versioned, actor-qualified device-local invitation key, separate from
+tutorialStorageKey. Only explicit Not now or successful deliberate handoff writes
+an acknowledgement ('not-now' or 'opened'). Neither writes tutorial status,
+progress, goals or local presentation. No tutorial skipped/completed fabrication.
+Blocked storage keeps this response for the current owned session and explains
+session-only remembrance locally; do not claim durable persistence. Invalid
+invitation storage must not crash or be interpreted as tutorial completion.
+No automatic tutorial/profile reset and no cross-account preference adoption.
+
+Regression-first checkpoints
+tests/first-visit-tutorial-wiring.test.js is a TESTONLY source-level baseline:
+verified provenance + existing gate positives, and actual App missing bridge.
+This is not a fabricated mounted absent-component test. It is frozen unrun at
+this checkpoint; root may execute it before App integration. A future component
+must first have mounted tests with actual owned hooks and real profile helpers:
+1. verified fresh actor/no profile/no barriers offers without focusing or writes;
+2. existing user and every started/skipped/completed profile never auto-offer;
+3. input/gesture/composition/dialog suppress, then current idle can offer;
+4. retained callbacks recheck barriers before callback/storage side effects;
+5. Not now writes invitation memory only, no tutorial profile/apply/science;
+6. Choose goals calls existing onStart once, preserves goals/drafts/layout/DNA;
+7. actor/session ABA, unmount, StrictMode and old handles fail closed;
+8. blocked/corrupt storage and profile restore error stay truthful;
+9. existing Help/Resume remains available after Not now and later sessions.
+Actual App composition must separately prove verified newSession bridge,
+identity/barrier binding and no automatic opener. Both-layout native keyboard,
+focus stability while typing, geometry, assistive-technology and physical/human
+usability remain unproven until actual reviewed evidence; pure source/mounted
+checks cannot substitute. No native server/browser is launched by this proposal.
+
+Next work boundary
+Root review API and baseline first. Then implement only new leaf/hook and narrow
+invitation storage helpers/tests; App integration remains root-owned. Preserve
+AdaptiveTutorial stable IDs/version/resume and existing setup barriers. Activity
+focus components are frozen and outside this task. No new cancellation service,
+polling, submission, scientific authority or full V5 acceptance is introduced.
