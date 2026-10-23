@@ -1,0 +1,49 @@
+LOAD17 S1 summary / motif comparison successor — 2026-10-22
+Base611fc0c, original tests/automatic-analysis-original helper unchanged.
+
+TEST-FIRST bbabb69:1PASS4FAIL208.6556ms exit1. Literal-original sync positive
+passed; new APIs absent; actual runAutomaticAnalysisWork had no summary receipt.
+Source then adds sequenceSummaryWork/compareMotifScansWork with default2048
+counted visits, positive safe integer control-only quantum, scalar receipts and
+current-predicate checks before work/yield/resumption/final return. Sync exports
+drain SAME core; no signature change to sync settings or scientific parameters.
+Actual summary/selection and project comparison orchestration yield these cores;
+reference retained-hit output loop also yields, retaining its different schema.
+
+Mapping sourceIndices remains last duplicate source wins; current duplicate site
+key overwrite and before/after ordering unchanged; inserted/deleted/unknown/cap
+classification and orientation behavior unchanged. No source homology inference,
+new biological completeness claim, score arithmetic or cache-key/ID change.
+Private counters/arrays only. Existing whole-run staged cache/history/scanner
+transaction commits solely on complete current execution; .return/AbortError
+cannot commit partial comparison/summary or mutate previous layer history.
+
+Validation/uppercase/slice/Array.from/join are still native bounded input/hit
+primitives, not separately preemptible. Counted loops yield; no wall-time upper
+bound or claim that all JavaScript operations are interruptible. Other analysis
+layers, fingerprint/serialization and import fallback are still open LOAD17 work.
+
+Tests: IUPAC/lowercase/empty/100000N summaries; original refusal strings; both
+strands/caps/unknown/insertion/deletion/duplicate source;40 seeded comparisons;
+wide and sliced bounds; actual reference pipeline; held each comparison phase;
+actual pipeline summary/comparison cancellation and old committed cache-order
+identity. Extended initial cohort54PASS1FAIL431.8581ms was a malformed test control
+(undefined sequence caused original sequenceRevision to fail before intended
+capped short circuit). Corrected TEST setup pins explicit two-base source revision
+in BOTH oracle and candidate, no product weakening; now tests original capped
+short-circuit semantics without touching missing sequence/reference.
+
+Final focused command:
+node --test tests/automatic-postprocess-work.test.js tests/automatic-analysis-work.test.js tests/automatic-analysis-worker-protocol.test.js tests/automatic-analysis.test.js tests/motif-scanner-work.test.js tests/profile-distribution-work.test.js tests/motif-baseline-cache.test.js tests/motif-prediction-evidence.test.js
+55PASS0FAIL1638.2594ms exit0. No App/AA/pins/workerprotocol edits; no server,
+browser, full suite or performance gate run. Root fullsource review before merge.
+
+Dated parallel status supplement to847047c: S1 core is implemented/proven in this
+isolated candidate but not yet root-integrated. Next scientific slices remain
+primer/transcript/guide/ORF cores and noWorker import fallback, each literal
+scientific differential first. Root nativeWorker1PASS and overlay2PASS are
+parent-reported separate evidence. Full34 failed4 original fixture contracts;
+918aabc successor50focusedPASS root-integrated611fc0c is NOT a full35 result.
+Aggregate active evidence budgets, directional prefetch, trusted selected/pinned
+authority and original native/human/numerical gates remain open without scope
+reduction. No new specification/version or evidence wrapper is proposed here.

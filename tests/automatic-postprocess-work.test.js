@@ -40,3 +40,21 @@ test('actual orchestration yields within summary/comparison and cancellation pre
   for(let i=0;i<100000;i++){const step=work.next();if(step.done)break;if(step.value.phase===phase){held=true;break;}}assert.equal(held,true,'actual pipeline must yield '+phase);work.return();assert.deepEqual([...cache],prior);const next=input('NGAATTCACG'.repeat(50));assert.deepEqual(drain(analysis.runAutomaticAnalysisWork(next,cache,{workQuantum:7})).result,originalRun(next,oracle));assert.deepEqual([...cache.keys()],[...oracle.keys()]);
  }
 });
+test('seeded comparison differential preserves literal order, duplicate site keys, wide/sliced bounds and reference comparison pipeline',()=>{
+ let seed=713;const random=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;};
+ for(let trial=0;trial<40;trial++){
+  const sequence=Array.from({length:60},()=> 'ACGTN'[random(5)]).join(''),segments=Array.from({length:6},(_,i)=>({length:10,referenceStart:random(5)?100+random(6)*10:null,orientation:i%2?'-':'+'}));
+  const current={...state(sequence,segments),reference:sequence.split('').reverse().join('')};
+  const hits=prefix=>Array.from({length:12},(_,i)=>{const start=random(70)-5;return hit(prefix+i,start,start+random(20),random(4),random(2)?'+':'-','m'+random(2));});
+  const before=scan(hits('b'),!!random(2)),after=scan(hits('a'),!!random(2)),expected=originalCompare(before,after,current);
+  assert.deepEqual(drain(analysis.compareMotifScansWork(before,after,current,{workQuantum:1+random(13)})).result,expected);assert.deepEqual(analysis.compareMotifScans(before,after,current),expected);
+ }
+ const current={...state('A'.repeat(5000)),reference:'A'.repeat(5000)},before=scan([hit('b',0,5000)]),after=scan([hit('a',0,5000)]);assert.deepEqual(drain(analysis.compareMotifScansWork(before,after,current,{workQuantum:17})).result,originalCompare(before,after,current));
+ const input={owner:'reference-owner',domain:'reference',state:{genome:'hg38',chrom:'chr1',start:100,sequence:'GAATTC'.repeat(20),reference:'GAATTC'.repeat(20)},settings:{motifs:true,collection:'restriction-v1',orfs:false,guides:false,primers:false,suppressTranscriptLayer:true}};
+ const work=drain(analysis.runAutomaticAnalysisWork(input,new Map(),{workQuantum:7}));assert.deepEqual(work.result,originalRun(input));assert.ok(work.receipts.some(row=>row.phase==='comparison-reference'));
+});
+test('capped short circuits and original malformed-input errors remain, invalid work quantum is new-API only',()=>{
+ for(const [before,after,current]of [[scan([hit('b',0,2)]),scan([],true),{...state('AA',[{length:2,referenceStart:100}]),sequence:undefined}], [scan([],true),scan([hit('a',0,2)]),{...state('AA',[{length:2,referenceStart:100}]),reference:undefined}]])assert.deepEqual(drain(analysis.compareMotifScansWork(before,after,current)).result,originalCompare(before,after,current));
+ for(const quantum of [0,-1,NaN,1.5]){assert.throws(()=>drain(analysis.sequenceSummaryWork('AC',{workQuantum:quantum})),/positive safe integer/);assert.throws(()=>drain(analysis.compareMotifScansWork(scan([]),scan([]),null,{workQuantum:quantum})),/positive safe integer/);}
+ assert.deepEqual(analysis.sequenceSummary('acgt',{workQuantum:0}),originalSummary('acgt'));
+});

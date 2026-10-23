@@ -96,27 +96,56 @@ function validateSequence(sequence) {
   return sequence.toUpperCase();
 }
 export function sequenceSummary(sequence) {
+  return drainLocalWork(sequenceSummaryWork(sequence));
+}
+function drainLocalWork(work){let step;do{step=work.next();}while(!step.done);return step.value;}
+function postprocessWorkControl({workQuantum=2048,isCurrent=()=>true}={}){
+  if(!Number.isSafeInteger(workQuantum)||workQuantum<1)throw Error('Work quantum must be a positive safe integer.');
+  const check=()=>{if(isCurrent()!==true)throw new DOMException('Analysis retired','AbortError');};
+  let units=0,phase;
+  return {check,tick(nextPhase){phase=nextPhase;if(++units<workQuantum)return null;check();const receipt={phase,units};units=0;return receipt;},finish(){check();return units?{phase,units}:null;}};
+}
+export function* sequenceSummaryWork(sequence,options={}) {
+  const work=postprocessWorkControl(options);work.check();
   sequence = validateSequence(sequence);
   const counts = Object.fromEntries(Object.keys(symbols).map(base => [base,0]));
-  for (const base of sequence) counts[base]++;
+  for (const base of sequence){counts[base]++;const receipt=work.tick('summary');if(receipt){yield receipt;work.check();}}
+  const receipt=work.finish();if(receipt){yield receipt;work.check();}
   const evaluated = bases.split('').reduce((sum,base) => sum + counts[base],0);
   return { length:sequence.length, counts, evaluated, unknown:sequence.length-evaluated, gc:evaluated ? (counts.G+counts.C)/evaluated : null, denominator:'unambiguous A/C/G/T positions' };
 }
 export function scanMotifs(sequence,options={}) { return createMotifScanner().scan(sequence,options); }
 export function compareMotifScans(before,after,state) {
+  return drainLocalWork(compareMotifScansWork(before,after,state));
+}
+export function* compareMotifScansWork(before,after,state,options={}) {
+  const work=postprocessWorkControl(options);work.check();
   const policy='Same engine, collection, background and thresholds; source identities align retained sites. Unknown windows and capped output cannot establish absence.';
   // There are no reported sites to align. Completeness still reflects output
   // caps, so this shortcut makes no stronger absence/significance claim.
   if(!before.hits.length&&!after.hits.length)return {changes:[],complete:!before.capped&&!after.capped,policy};
-  const mapping=[];for(const segment of sequenceRevision(state).segments)for(let i=0;i<segment.length;i++)mapping.push(segment.referenceStart==null?null:segment.referenceStart+i);
-  const sourceIndices=new Map(mapping.flatMap((source,index)=>source==null?[]:[[source,index]]));
-  const currentKeys=new Map();for(const hit of after.hits){const sources=mapping.slice(hit.start,hit.end);const key=sources.every(source=>source!=null)?`${hit.name}:${hit.strand}:${sources.join(',')}`:null;if(key)currentKeys.set(key,hit);}
-  const retained=new Set(),changes=[];
-  for(const hit of before.hits){const sources=Array.from({length:hit.end-hit.start},(_,i)=>state.start+hit.start+i),key=`${hit.name}:${hit.strand}:${sources.join(',')}`,match=currentKeys.get(key);
-    if(match){retained.add(match.id);changes.push({type:match.score===hit.score?'retained':'changed-score',before:hit,after:match});}
-    else {const indices=sources.map(source=>sourceIndices.get(source));const uncertain=after.capped||indices.some(index=>index!=null&&/[^ACGT]/.test(state.sequence[index]));changes.push({type:uncertain?'not-evaluable':'lost',before:hit});}
+  const mapping=[],sourceIndices=new Map();
+  for(const segment of sequenceRevision(state).segments)for(let i=0;i<segment.length;i++){
+    const source=segment.referenceStart==null?null:segment.referenceStart+i,index=mapping.length;mapping.push(source);if(source!=null)sourceIndices.set(source,index);
+    const receipt=work.tick('comparison-map');if(receipt){yield receipt;work.check();}
   }
-  for(const hit of after.hits)if(!retained.has(hit.id)){const sources=mapping.slice(hit.start,hit.end);const uncertain=before.capped||sources.some(source=>source!=null&&/[^ACGT]/.test(state.reference[source-state.start]||'N'));changes.push({type:uncertain?'not-evaluable':'gained',after:hit});}
+  const currentKeys=new Map();for(const hit of after.hits){
+    let receipt=work.tick('comparison-current');if(receipt){yield receipt;work.check();}
+    const sources=mapping.slice(hit.start,hit.end);let aligned=true;
+    for(const source of sources){if(source==null)aligned=false;receipt=work.tick('comparison-current');if(receipt){yield receipt;work.check();}}
+    const key=aligned?`${hit.name}:${hit.strand}:${sources.join(',')}`:null;if(key)currentKeys.set(key,hit);
+  }
+  const retained=new Set(),changes=[];
+  for(const hit of before.hits){
+    let receipt=work.tick('comparison-before');if(receipt){yield receipt;work.check();}
+    const sources=Array.from({length:hit.end-hit.start},(_,i)=>state.start+hit.start+i);
+    for(const source of sources){receipt=work.tick('comparison-before');if(receipt){yield receipt;work.check();}}
+    const key=`${hit.name}:${hit.strand}:${sources.join(',')}`,match=currentKeys.get(key);
+    if(match){retained.add(match.id);changes.push({type:match.score===hit.score?'retained':'changed-score',before:hit,after:match});}
+    else {let uncertain=!!after.capped;for(const source of sources){const index=sourceIndices.get(source);if(!uncertain&&index!=null&&/[^ACGT]/.test(state.sequence[index]))uncertain=true;receipt=work.tick('comparison-before');if(receipt){yield receipt;work.check();}}changes.push({type:uncertain?'not-evaluable':'lost',before:hit});}
+  }
+  for(const hit of after.hits){let receipt=work.tick('comparison-after');if(receipt){yield receipt;work.check();}if(!retained.has(hit.id)){const sources=mapping.slice(hit.start,hit.end);let uncertain=!!before.capped;for(const source of sources){if(!uncertain&&source!=null&&/[^ACGT]/.test(state.reference[source-state.start]||'N'))uncertain=true;receipt=work.tick('comparison-after');if(receipt){yield receipt;work.check();}}changes.push({type:uncertain?'not-evaluable':'gained',after:hit});}}
+  const receipt=work.finish();if(receipt){yield receipt;work.check();}
   return {changes,complete:!before.capped&&!after.capped,policy:'Same engine, collection, background and thresholds; source identities align retained sites. Unknown windows and capped output cannot establish absence.'};
 }
 export {enumerateOrfs,translateCodon} from './local-orfs.js';
@@ -204,7 +233,7 @@ export function bindLocalResult(completed,input,key=localDependencyKey(input)) {
 function* computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true,options={}) {
   const {state,range,transcript,settings={}}=input,sequence=state.sequence;
   const validRange=range&&range.start>=0&&range.end<=sequence.length&&range.end>range.start;
-  const result={engine:LOCAL_ENGINE_VERSION,owner:input.owner,source:{genome:state.genome,chrom:state.chrom,start:state.start,revision:state.sequenceRevision?.id||'initial',sourceVersion:declaredSourceVersion(state),sequence,domain:input.domain||'project',coverage:input.coverage},...(includeSummary?{summary:sequenceSummary(sequence),selection:validRange?{...sequenceSummary(sequence.slice(range.start,range.end)),range}:null}:{})};
+  const result={engine:LOCAL_ENGINE_VERSION,owner:input.owner,source:{genome:state.genome,chrom:state.chrom,start:state.start,revision:state.sequenceRevision?.id||'initial',sourceVersion:declaredSourceVersion(state),sequence,domain:input.domain||'project',coverage:input.coverage},...(includeSummary?{summary:yield* sequenceSummaryWork(sequence,options),selection:validRange?{...yield* sequenceSummaryWork(sequence.slice(range.start,range.end),options),range}:null}:{})};
   const reuse=(kind,parameters,compute)=>{const key=JSON.stringify([kind,sequence,parameters]);if(cache.has(key))return cache.get(key);const value=compute();cache.set(key,value);while(cache.size>12)cache.delete(cache.keys().next().value);return value;};
   if(settings.motifs&&settings.motifBankQuarantined)throw new Error('Saved motif collection is quarantined; choose a validated collection explicitly.');
   const collection=!settings.motifs?null:settings.resolvedCollection&&settings.resolvedCollection.id===settings.collection?settings.resolvedCollection:settings.importedCollection&&settings.importedCollection.id===settings.collection?validatedImportedProfileCollection(settings.importedCollection):MOTIF_COLLECTIONS.find(collection=>collection.id===settings.collection);
@@ -232,7 +261,13 @@ function* computeAutomaticAnalysis(input,cache=new Map(),includeSummary=true,opt
       cache.delete(baselineKey);cache.set(baselineKey,baseline);
       while(cache.size>12)cache.delete(cache.keys().next().value);
     }
-    result.motifs={...scan,collection,thresholdPolicy:parameters.thresholdPolicy,comparison:input.domain==='reference'?{changes:scan.hits.map(hit=>({type:'retained',after:hit})),complete:!scan.capped}:compareMotifScans(baseline,scan,state)};
+    let comparison;
+    if(input.domain==='reference'){
+      const changes=[],work=postprocessWorkControl(options);work.check();
+      for(const hit of scan.hits){changes.push({type:'retained',after:hit});const receipt=work.tick('comparison-reference');if(receipt){yield receipt;work.check();}}
+      const receipt=work.finish();if(receipt){yield receipt;work.check();}comparison={changes,complete:!scan.capped};
+    }else comparison=yield* compareMotifScansWork(baseline,scan,state,options);
+    result.motifs={...scan,collection,thresholdPolicy:parameters.thresholdPolicy,comparison};
   }
   if(settings.orfs){const codeSelection=resolveGeneticCode(state.sourceManifest||{},settings.orfConfig?.geneticCode??1);result.orfs=reuse('orfs',[settings.orfMinLength,settings.orfConfig,codeSelection],()=>({...enumerateOrfs(sequence,{...settings.orfConfig,geneticCode:codeSelection.geneticCode,minLength:Number(settings.orfMinLength)||30}),codeSelection}));}
   if(settings.guides)result.guides=reuse('guides',[settings.guideConfig,validRange?range:null],()=>guideCandidates(sequence,{...settings.guideConfig,target:validRange?range:null}));
