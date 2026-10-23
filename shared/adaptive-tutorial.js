@@ -13,10 +13,15 @@ export const TUTORIAL_GOALS = [
   {id:'pretrained',label:'Use pretrained chat without training'},
 ];
 export function normalizeTutorialProfile(value={}) {
-  return {version:TUTORIAL_VERSION,level:TUTORIAL_LEVELS.includes(value?.level)?value.level:'beginner',
+  const profile={version:TUTORIAL_VERSION,level:TUTORIAL_LEVELS.includes(value?.level)?value.level:'beginner',
     goals:[...new Set((Array.isArray(value?.goals)?value.goals:[]).filter(id=>TUTORIAL_GOALS.some(goal=>goal.id===id)))],
     layout:['studio','immersive'].includes(value?.layout)?value.layout:'keep',
     status:['started','completed','skipped'].includes(value?.status)?value.status:'started'};
+  // Remove progress before deriving steps: tutorialSteps normalizes its input.
+  if(value?.progress){const ids=new Set(tutorialSteps(profile).map(step=>step.id));
+    if(ids.has(value.progress.stepId))profile.progress={stepId:value.progress.stepId,
+      completedStepIds:[...new Set((Array.isArray(value.progress.completedStepIds)?value.progress.completedStepIds:[]).filter(id=>ids.has(id)))]};}
+  return profile;
 }
 export function tutorialStorageKey(userId) {
   if(typeof userId!=='string'||!userId.trim())return null;

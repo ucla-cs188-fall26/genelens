@@ -36,3 +36,16 @@ test('retired actor callbacks and held setup completion cannot write a replaceme
   assert.equal(storage.getItem(tutorialStorageKey('a')),null);assert.equal(storage.getItem(tutorialStorageKey('b')),null);
  });
 });
+test('skipped/completed states survive reopening and replay is deliberate reading only',async()=>{
+ const storage=memory();let applies=0;
+ await mountedProviderUI('AdaptiveTutorial.jsx',{userId:'a',storage,initialProfile:{level:'advanced',goals:['pretrained']},onApply:()=>applies++},{},async f=>{
+  await f.act(async()=>button(f,'Preview setup').props.onClick());await f.act(async()=>button(f,'Read guide without applying setup').props.onClick());
+  while(button(f,'Next step'))await f.act(async()=>button(f,'Next step').props.onClick());
+  await f.act(async()=>button(f,'Finish guide').props.onClick());assert.equal(readTutorialProfile(storage,'a').profile.status,'completed');
+ });
+ await mountedProviderUI('AdaptiveTutorial.jsx',{userId:'a',storage,onApply:()=>applies++},{},async f=>{
+  assert.match(text(f.state.tree).replace(/\s+/g,' '),/Saved reading state: completed/);
+  await f.act(async()=>button(f,'Resume guide').props.onClick());assert.equal(readTutorialProfile(storage,'a').profile.status,'completed');
+  await f.act(async()=>button(f,'Skip tutorial').props.onClick());assert.equal(readTutorialProfile(storage,'a').profile.status,'skipped');assert.equal(applies,0);
+ });
+});
