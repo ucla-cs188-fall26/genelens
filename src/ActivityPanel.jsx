@@ -18,6 +18,15 @@ export default function ActivityPanel({workspaceId,actorId,readOnly=false,onOpen
     catch(error){if(owns())setNotice({owner,message:error?.message||'Activity action could not be confirmed.'});}
     finally{if(pending.current===owner){pending.current=null;if(owns())setPendingAction(null);}}
   }
+  function stopMonitoring(){
+    if(!owns())return;
+    try{
+      const current=typeof workspaceJobs.snapshot==='function'?workspaceJobs.snapshot(workspaceId):snapshot;
+      if(current.monitoringPaused===true)return;
+      workspaceJobs.stop(workspaceId);
+      if(owns())setNotice({owner,message:'Local monitoring stopped; recorded job status remains authoritative.'});
+    }catch(error){if(owns())setNotice({owner,message:error?.message||'Local monitoring could not be stopped.'});}
+  }
   const view=presentWorkspaceActivity(snapshot);
   return <section aria-label="Live workspace activity">
     <h2>Live workspace activity</h2>
@@ -26,9 +35,10 @@ export default function ActivityPanel({workspaceId,actorId,readOnly=false,onOpen
       <p>Monitoring: {view.monitorStatus}. Stopping monitoring pauses local checks; it does not cancel computation.</p>
       {view.error&&<p role="status">Activity refresh failed: {view.error}. Previously recorded jobs may be stale.</p>}
       <button disabled={busy} onClick={()=>invoke(()=>workspaceJobs.refresh(workspaceId),'Refreshing activity…')}>Refresh activity</button>
-      <button disabled={busy} onClick={()=>invoke(()=>workspaceJobs.stop(workspaceId),'Stopping local monitoring…')}>Stop monitoring</button>
+      <button disabled={snapshot.monitoringPaused===true} onClick={stopMonitoring}>Stop monitoring</button>
       <button disabled={busy} onClick={()=>invoke(()=>workspaceJobs.resumeWorkspace(workspaceId),'Resuming monitoring…')}>Resume monitoring</button>
-      {busy?<p role="status">{pendingAction.message}</p>:notice?.owner===owner&&<p role="status">{notice.message}</p>}
+      {snapshot.monitoringPaused===true&&<p role="status">Monitoring stopped locally. Recorded responses may still settle; running jobs are not cancelled.</p>}
+      {busy?<p role="status">{snapshot.monitoringPaused===true?'An earlier refresh is still settling. Resume becomes available after it finishes; monitoring will not restart automatically.':pendingAction.message}</p>:notice?.owner===owner&&<p role="status">{notice.message}</p>}
       {!view.rows.length&&<p>{view.error?'No job records are currently available; failed discovery is not proof of no jobs.':'No jobs recorded in the current monitor snapshot.'}</p>}
       {view.rows.map(row=>{const original={kind:row.kind,id:row.id};let cancellationAllowed=false;
         try{cancellationAllowed=!readOnly&&typeof onRequestCancellation==='function'&&canCancel?.(original)===true;}catch{}
