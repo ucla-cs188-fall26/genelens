@@ -22,6 +22,7 @@ import {withEditStatus} from '../shared/edit-operation-descriptor.js';
 import {undoSource} from '../shared/retained-undo.js';
 import {acknowledgeEditFeedback,captureEditFeedback} from './edit-feedback-evidence.js';
 import EditFeedback from './EditFeedback.js';
+import {useNativeEditorViewport,nativeViewportOffset} from './use-native-editor-viewport.js';
 
 /** Full native editing context with bounded viewed context and explicit bulk review. */
 export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, registerUndoTargetProvider, undoStatus, onEditFeedback,editFeedback,onDismissEditFeedback,readEditEvidence,onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, focusEnabled=true, sceneTypingRequest=null, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
@@ -179,6 +180,13 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
     if(cut&&!readOnly&&!pending.current&&!bulk&&!failureBlocksEditing&&!draftStorage.status().blocked)commit({start:logical.start,end:logical.end,sequence:''},logical.start,false,true,logical.start<windowStart||logical.end>windowStart+visible.length);
   }
   const nativeSelectionContext=()=>({lifetime:lifetimeIdentity,windowStart:0,strand,sequence:shadow.current,revision:state.sequenceRevision?.id,sourceVersion:declaredSourceVersion(state),visible:nativeValue,annotationStart:range?.start,annotationEnd:range?.end});
+  useNativeEditorViewport({owner:clipboardOwner,inputRef:input,
+    target:nativeViewportOffset({center:viewport?.center,start:state.start,length:sequence.length,strand}),
+    value:nativeValue,
+    enabled:!!viewport&&focusEnabled&&!isFocused&&!focused.current&&!saving&&!pending.current&&!failed&&!bulk&&!compositionBlocked()&&!draftStorage.status().blocked&&!draftStorage.status().draft&&shadow.current===displayedAuthoritative,
+    readCurrent:()=>committedClipboardOwner.current===clipboardOwner&&currentLifetime.current===lifetimeIdentity&&lastIdentity.current===lifetimeIdentity
+      &&!focused.current&&!pending.current&&!compositionBlocked()&&shadow.current===displayedAuthoritative,
+  });
   const [annotationMessage,setAnnotationMessage]=useState('');
   const annotationCapability={isLive,readOnly:readOnly||!isLive};
   const annotationBaseline=()=>({genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevisionId:sequenceRevision(state).id,sourceVersion:declaredSourceVersion(state),range:{start:range?.start??0,end:range?.end??0},strand,color:annotationColor});
