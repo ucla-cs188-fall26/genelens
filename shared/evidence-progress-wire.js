@@ -58,7 +58,7 @@ function mergeChildren(children){const groups=new Map();for(const child of child
 function completeRows(pages,start,end,depth=0){const page=pages.find(page=>page.start===start&&page.end===end&&page.depth===depth);if(!page)fail('Missing compatible gap-free page coverage.');if(page.mappingIncomplete)fail('Unmapped evidence rows remain incomplete.');if(!page.truncated)return page.features;if(depth>=2||end-start<=1)fail('Capped page remains incomplete.');const mid=Math.floor((start+end)/2);return mergeChildren([completeRows(pages,start,mid,depth+1),completeRows(pages,mid,end,depth+1)]);}
 function incompleteSnapshot(root){return frozen({features:root.features,status:'partial',truncated:true,sourceVersion:root.sourceVersion,rowProvenance:root.rowProvenance,completeness:{complete:false,returned:root.returnedRows}});}
 
-export async function readEvidenceProgress(response,{expected,signal,isCurrent=()=>true,onPage=()=>{},limits:overrides}={}){
+export async function readEvidenceProgress(response,{expected,signal,isCurrent=()=>true,onPage=()=>{},onValidatedTerminal,onReaderCleanup,onCleanupObserverFailure,limits:overrides}={}){
  const limits=limitsOf(overrides);if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native evidence AbortSignal required.');
  const current=()=>{let live=false;try{live=isCurrent()===true;}catch{}if(!live||signal?.aborted)throw abort();};current();
  if(!object(expected)||!object(expected.source)||typeof expected.chrom!=='string'||!expected.chrom||expected.chrom.length>256||!integer(expected.start)||!integer(expected.end)||expected.end<=expected.start||!Object.hasOwn(expected,'requestedSourceVersion'))fail('Invalid expected evidence authority.');
@@ -72,7 +72,7 @@ export async function readEvidenceProgress(response,{expected,signal,isCurrent=(
    if(!pages.length&&(page.start!==expected.start||page.end!==expected.end||page.depth!==0))fail('Initial page does not cover requested source bounds.');if(pages.some(prior=>prior.start===page.start&&prior.end===page.end&&prior.depth===page.depth))fail('Duplicate evidence page bounds.');
    if(pages.length&&!pages.some(parent=>{const mid=Math.floor((parent.start+parent.end)/2);return parent.truncated&&page.depth===parent.depth+1&&((page.start===parent.start&&page.end===mid)||(page.start===mid&&page.end===parent.end));}))fail('Page is not an observed capped parent child.');
    if(page.sourceVersion!==null)versions.add(page.sourceVersion);if(versions.size>1)fail('Conflicting provider versions.');rows+=page.returnedRows;if(rows>limits.maxObservedRows)fail('Evidence observed row bound exceeded.');
-   const immutable=frozen(page);pages.push(immutable);root??=immutable;await owned(onPage(immutable),signal);current();return;
+   const immutable=frozen(page);pages.push(immutable);root??=immutable;await owned(onPage(immutable,Object.freeze({frameBytes:raw.byteLength+1,rows:immutable.features.length})),signal);current();return;
   }
   if(!root)fail('Terminal without original partial page.');
   if(value.type==='incomplete'){if(value.lastPageSeq!==seq-2||!object(value.error)||typeof value.error.message!=='string')fail('Invalid incomplete terminal.');terminal={status:'incomplete',snapshot:incompleteSnapshot(root),error:value.error};return;}
@@ -81,7 +81,9 @@ export async function readEvidenceProgress(response,{expected,signal,isCurrent=(
   const features=completeRows(pages,expected.start,expected.end);if(!same(features,snapshot.features))fail('Terminal features/provenance do not match observed compatible pages.');
   const unknown=pages.some(page=>page.sourceVersion===null),version=unknown?null:[...versions][0]??null;if(snapshot.sourceVersion!==version||!same(snapshot.sourceVersions||[],[...versions])||snapshot.versionStatus!==(unknown?'unverified':'consistent')||snapshot.completeness.returned!==features.length)fail('Terminal source version/count differs from observations.');
   const retrievals=pages.map(page=>({start:page.start,end:page.end,sourceVersion:page.sourceVersion,fetchedAt:page.fetchedAt}));if(!same(snapshot.retrievals,retrievals))fail('Terminal retrieval ledger differs from observed pages.');
-  terminal={status:'complete',snapshot:frozen(snapshot)};
+  const immutable=frozen(snapshot);
+  if(onValidatedTerminal){await owned(onValidatedTerminal(immutable,Object.freeze({frameBytes:raw.byteLength+1,rows:immutable.features.length})),signal);current();}
+  terminal={status:'complete',snapshot:immutable};
  }
  try{
   for(;;){current();const next=await owned(reader.read(),signal);current();if(next.done){cleanEOF=true;break;}if(!(next.value instanceof Uint8Array))fail('Evidence reader returned non-byte data.');total+=next.value.byteLength;if(total>limits.maxTotalBytes)fail('Evidence total byte bound exceeded.');
@@ -89,5 +91,23 @@ export async function readEvidenceProgress(response,{expected,signal,isCurrent=(
   }
   if(used||!terminal)fail('Incomplete evidence frame or premature EOF.');current();return frozen(terminal);
  }catch(error){if(error?.name==='AbortError'||signal?.aborted)throw abort();if(!root)throw error;return frozen({status:'incomplete',snapshot:incompleteSnapshot(root),error:{code:'INVALID_OR_INCOMPLETE_STREAM',message:String(error?.message??error)}});}
- finally{if(!cleanEOF){try{Promise.resolve(reader.cancel()).catch(()=>{});}catch{}}reader.releaseLock();}
+ finally{
+  // This is allocation cleanup only, never a scientific completeness verdict.
+  // Observer failures cannot prevent actual cleanup or replace its result.
+  const observerFailure=()=>{
+   if(!onCleanupObserverFailure)return;
+   try{Promise.resolve(onCleanupObserverFailure(Object.freeze({code:'CLEANUP_OBSERVER_FAILED'}))).catch(()=>{});}catch{}
+  };
+  const notify=(status,reason)=>{
+   if(!onReaderCleanup)return;
+   try{Promise.resolve(onReaderCleanup(Object.freeze({status,reason}))).catch(observerFailure);}catch{observerFailure();}
+  };
+  let cancellation,cancelThrew=false;
+  if(!cleanEOF){try{cancellation=Promise.resolve(reader.cancel());}catch{cancelThrew=true;}}
+  try{reader.releaseLock();}
+  catch(error){cancellation?.catch(()=>{});notify('unconfirmed','release-lock-failed');throw error;}
+  if(cleanEOF)notify('confirmed','clean-eof');
+  else if(cancelThrew)notify('unconfirmed','cancel-threw');
+  else cancellation.then(()=>notify('confirmed','cancelled'),()=>notify('unconfirmed','cancel-rejected'));
+ }
 }

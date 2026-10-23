@@ -1,0 +1,48 @@
+Strict reader PhaseA optional resource handoff — 2026-10-22
+Pureledger6fa and runtime-plan30b are separate review/integration checkpoints.
+This PhaseA changes ONLY shared/evidence-progress-wire.js plus tests/receipt.
+No runtime ledger admission, client/factory/hook/cache/App/server changes and no
+capacity defaults. Original wire schema, limits, equality and result DTO unchanged.
+
+Frozen five-test absence baseline:0PASS5FAIL96.6069ms (new optional callbacks
+absent, not wrong original biological output). New API bounded frame metadata is
+onPage(page,{frameBytes,rows}); frameBytes includes terminal LF, rows is actual
+retained feature count, not missing/invalid biological returnedRows. Immutable
+metadata and actual frozen payload tokens permit later quota transfer before
+publication. Optional onValidatedTerminal(snapshot,metadata) fires only after
+existing exact complete-feature/provenance/version checks; it is a retention
+handoff, NOT complete/ready publication. Actual clean EOF remains required.
+Callback rejection or extra frame preserves qualified original-root incomplete
+behavior, not a fake complete result.
+
+Optional onReaderCleanup emits finite metadata status/reason once. confirmed
+requires clean native EOF OR fulfilled actual reader.cancel promise AND successful
+releaseLock. Native cancellation is initiated in finally without awaiting it:
+AbortError still returns promptly on hung cancel and retiring quota stays held.
+Cancel throw/rejection and lock failure emit unconfirmed cancel-threw/
+cancel-rejected/release-lock-failed, never raw transport errors or private keys.
+Lock failure still throws the original error; actual lock cleanup attempt is not
+skipped because cancel threw. If lock failed, later cancellation completion cannot
+emit a second/falsely confirmed cleanup receipt.
+
+Cleanup observer is observational: sync throw or rejected Promise cannot prevent
+native cleanup or replace scientific output. Rejections are observed immediately,
+including late ones. Optional onCleanupObserverFailure receives only frozen
+{code:'CLEANUP_OBSERVER_FAILED'}; its own throws/rejections are observed without
+recursion or raw error logging. This finite diagnostic is not a delivered
+accounting ACK. Future runtime owner must keep debit until its own captured
+finish executes, and expose unresolved observer/accounting failure explicitly.
+Validated-terminal/onPage callbacks remain retention/publication gates, not these
+observational cleanup callbacks; their failure cannot produce fake completeness.
+
+Frozen five-case successor5PASS91.8994ms. Added observerthrow/late-rejection/
+diagnosticfailure, synchronous cancelthrow, validatedterminal+extra-frame/
+rejecting-handoff controls. Final command (original suites unchanged):
+node --test tests/evidence-reader-resource-handoff.test.js tests/v5-evidence-progress-wire.test.js tests/evidence-progress-client.test.js tests/evidence-shared-reader.test.js tests/evidence-resource-ledger.test.js tests/evidence-wire-equality.test.js
+64PASS0FAIL280.321ms exit0. Controlled native-body boundary plus actual strict
+reader/ledger/source validation; no browser/server/full-suite/performance run.
+
+Remaining actual runtime acquisition bridge, payload/cache ownership, explicit
+all-intent waiting/refusal UI, cross-consumer foreground policy, defaults and
+retained-full/actionable-refusal policy OPEN. Other V5 scope unchanged. Root's
+current full/native/modal verification remains distinct from this pure cohort.

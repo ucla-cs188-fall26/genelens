@@ -55,3 +55,24 @@ test('actual page/validated-terminal payload transfers precede publication and c
   const next=o.ledger.request({key:'next-source',subscriber:{},priority:'evidence',reservation:vector(1,8192,16384-retained,64,128)});await next.ready;assert.equal(next.snapshot().status,'admitted','finished reader scratch cannot block compatible replacement while exact published payload remains accounted');next.finish();next.release();
  }finally{for(const hold of holds)hold.release();o.ticket.release();o.ledger.dispose();o.ticket.finish();assert.deepEqual(o.ledger.diagnostics().used,vector());}
 });
+test('cleanup observer synchronous throws and late rejections cannot prevent native cleanup, replace science or leak private diagnostics',async()=>{
+ for(const mode of ['throw','late-reject']){
+  const f=fixture(),diagnostics=[],late=deferred();let callbacks=0;
+  const result=await readEvidenceProgress(f.response,{expected,onReaderCleanup(){callbacks++;if(mode==='throw')throw Error('private-key-and-DNA-must-not-be-reported');return late.promise;},onCleanupObserverFailure:event=>diagnostics.push(event)});
+  assert.equal(result.status,'complete');assert.deepEqual(result.snapshot,terminal.snapshot);assert.equal(f.observed.locks,1);assert.equal(f.observed.cancels,0);assert.equal(callbacks,1);
+  if(mode==='late-reject')late.reject(Error('private-key-and-DNA-must-not-be-reported'));await flush();assert.deepEqual(diagnostics,[{code:'CLEANUP_OBSERVER_FAILED'}]);
+ }
+ const f=fixture();const result=await readEvidenceProgress(f.response,{expected,onReaderCleanup(){throw Error('first observer');},onCleanupObserverFailure(){return Promise.reject(Error('diagnostic observer'));}});await flush();assert.equal(result.status,'complete');assert.equal(f.observed.locks,1);
+});
+test('synchronous native cancellation throw still attempts releaseLock and reports finite unconfirmed outcome without delaying abort',async()=>{
+ const f=fixture({held:true,cancel(){throw Error('private transport error');}}),controller=new AbortController(),events=[];
+ const run=readEvidenceProgress(f.response,{expected,signal:controller.signal,onReaderCleanup:event=>events.push(event)});const rejection=assert.rejects(run,{name:'AbortError'});
+ controller.abort();try{await rejection;assert.equal(f.observed.cancels,1);assert.equal(f.observed.locks,1);assert.deepEqual(events,[{status:'unconfirmed',reason:'cancel-threw'}]);}finally{f.pending.resolve({done:true});}
+});
+test('validated terminal retention is not ready publication: extra frame or rejecting retention still yields only qualified original partial',async()=>{
+ for(const rejectRetention of [false,true]){
+  const events=[],chunks=[bytes(page),bytes(terminal),bytes(terminal)],reader={read:async()=>chunks.length?{done:false,value:chunks.shift()}:{done:true},cancel:async()=>{},releaseLock(){events.push('lock');}},response={ok:true,headers:new Headers({'content-type':'application/x-ndjson','x-biolens-evidence-stream':'handoff'}),body:{getReader:()=>reader}};
+  let retained=0;const result=await readEvidenceProgress(response,{expected,onValidatedTerminal(value,allocation){retained++;assert.equal(value.completeness.complete,true);assert.equal(allocation.rows,0);if(rejectRetention)throw Error('bounded handoff refused');},onReaderCleanup:event=>events.push(event)});await flush();
+  assert.equal(retained,1);assert.equal(result.status,'incomplete');assert.equal(result.snapshot.completeness.complete,false);assert.deepEqual(result.snapshot.features,page.page.features);assert.deepEqual(events,['lock',{status:'confirmed',reason:'cancelled'}]);
+ }
+});
