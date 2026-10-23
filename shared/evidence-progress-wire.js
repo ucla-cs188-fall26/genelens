@@ -59,6 +59,9 @@ function mergeChildren(children){const groups=new Map();for(const child of child
 function completeRows(pages,start,end,depth=0){const page=pages.find(page=>page.start===start&&page.end===end&&page.depth===depth);if(!page)fail('Missing compatible gap-free page coverage.');if(page.mappingIncomplete)fail('Unmapped evidence rows remain incomplete.');if(!page.truncated)return page.features;if(depth>=2||end-start<=1)fail('Capped page remains incomplete.');const mid=Math.floor((start+end)/2);return mergeChildren([completeRows(pages,start,mid,depth+1),completeRows(pages,mid,end,depth+1)]);}
 function incompleteSnapshot(root){return frozen({features:root.features,status:'partial',truncated:true,sourceVersion:root.sourceVersion,rowProvenance:root.rowProvenance,completeness:{complete:false,returned:root.returnedRows}});}
 
+// Same finite/duplicate-key/depth64 core; callers MUST bound UTF8 bytes before
+// invoking it. Evidence call sites and their original semantics are unchanged.
+export {strictJSON as parseBoundedFiniteJSON};
 export async function readEvidenceProgress(response,{expected,signal,isCurrent=()=>true,onPage=()=>{},onValidatedTerminal,onValidatedIncomplete,onReaderCleanup,onCleanupObserverFailure,limits:overrides}={}){
  const limits=limitsOf(overrides);if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native evidence AbortSignal required.');
  const current=()=>{let live=false;try{live=isCurrent()===true;}catch{}if(!live||signal?.aborted)throw abort();};current();

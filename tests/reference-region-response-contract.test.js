@@ -52,3 +52,22 @@ test('mutable expected identity cannot redefine held response authority',async()
 test('cleanup observer throwing/rejecting never replaces exact result or becomes unhandled',async()=>{
  const {readReferenceRegionResponse}=await library();for(const fail of [()=>{throw Error('private observer');},()=>Promise.reject(Error('private async observer'))]){const diagnostics=[];const result=await readReferenceRegionResponse(response(JSON.stringify(body)),{expected,onReaderCleanup:fail,onCleanupObserverFailure:value=>diagnostics.push(value)});await flush();assert.deepEqual(result,body);assert.deepEqual(diagnostics,[{code:'CLEANUP_OBSERVER_FAILED'}]);}
 });
+
+test('failed releaseLock never confirms cleanup or replaces otherwise exact parsed result',async()=>{
+ const {readReferenceRegionResponse}=await library(),bytes=encode(body),receipts=[];let read=0;
+ const input={ok:true,headers:new Headers({'content-type':'application/json'}),body:{getReader(){return {async read(){return ++read===1?{done:false,value:bytes}:{done:true};},cancel:async()=>{},releaseLock(){throw Error('owned lock failure');}};}}};
+ const result=await readReferenceRegionResponse(input,{expected,onReaderCleanup:value=>receipts.push(value)});assert.deepEqual(result,body);assert.deepEqual(receipts,[{status:'unconfirmed',reason:'release-lock-failed'}]);
+});
+
+test('HTTP refusal does not await held body cancel or erase its status/retry classification',async()=>{
+ const {readReferenceRegionResponse}=await library();let finishCancel,cancelled=0;const receipts=[];
+ const native=new ReadableStream({cancel(){cancelled++;return new Promise(resolve=>finishCancel=resolve);}}),input=new Response(native,{status:503,headers:{'content-type':'application/json','retry-after':'2'}});
+ try{await assert.rejects(readReferenceRegionResponse(input,{expected,onReaderCleanup:value=>receipts.push(value.status)}),error=>error.status===503&&error.retryAfterMs===2000);assert.equal(cancelled,1);assert.deepEqual(receipts,[]);finishCancel();await flush();assert.deepEqual(receipts,['confirmed']);}
+ finally{finishCancel?.();}
+});
+
+test('preaborted response never acquires a reader and rejected cancel cannot confirm release',async()=>{
+ const {readReferenceRegionResponse}=await library(),controller=new AbortController(),receipts=[];let gets=0,cancels=0;controller.abort();
+ const input={ok:true,headers:new Headers({'content-type':'application/json'}),body:{getReader(){gets++;throw Error('must not acquire');},cancel(){cancels++;return Promise.reject(Error('owned cancellation rejected'));}}};
+ await assert.rejects(readReferenceRegionResponse(input,{expected,signal:controller.signal,onReaderCleanup:value=>receipts.push(value)}),{name:'AbortError'});await flush();assert.equal(gets,0);assert.equal(cancels,1);assert.deepEqual(receipts,[{status:'unconfirmed',reason:'cancel-rejected'}]);
+});

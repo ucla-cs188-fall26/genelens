@@ -1,0 +1,35 @@
+2026-10-22 -- C scoped reader candidate, NOT wired to store or App
+
+Producer checkpoint0aa7871c: actual2PASS186.3762ms (all six assemblies/100kb
+IUPAC/current bounded locus/huge ignored provider metadata/exact9 known fields;
+legacy tracks=true fields retained). Read full source/contract approved by root.
+Reader missing-module baseline4451e9e2:0PASS8FAIL76.455ms, all new capability
+absent, not an old product bug red. Three further cleanup boundary positives added.
+
+Product consists only of scoped src/reference-region-response.js and additive
+export of the EXISTING finite/duplicate/depth64 JSON parser. Every caller must
+byte-bound before parser; original evidence source/call sites are unchanged.
+Reader snapshots exact plain-data expected authority before bytes;1Mi finite
+buffer/fatal UTF8; actual source/locus/length/IUPAC/version checks; immutable exact
+DTO and raw byte handoff BEFORE cleanup. Real N/ambiguity and absent version
+preserved. No lowering evidence wire limits or pretending a global /region bound.
+
+Native cleanup confirms only EOF or fulfilled cancel AND successful releaseLock.
+Abort/hung cancellation is prompt with no premature confirmation. ReleaseLock
+failure is unconfirmed and does not replace otherwise valid parsed DNA; it is
+NOT permission to finish the captured native reservation. Observer throws/rejects
+cannot alter result/cleanup or spawn unhandled rejection; only finite diagnostic.
+HTTP status/retryAfter preserved without awaiting held error-body cancellation.
+Only native read rejection receives transportFailure; malformed JSON/UTF8/pins
+and resource refusals do not. Parse error copy never reproduces payload snippets.
+
+Final command before finite parse-copy refinement:
+node --test tests/reference-region-response-contract.test.js tests/reference-region-producer-bound.test.js tests/v5-evidence-progress-wire.test.js tests/evidence-incomplete-metadata-handoff.test.js
+41PASS249.8076ms exit0. Eleven reader controls plus actual producer and original
+strict evidence/handoff controls. The final same-command rerun is reported with
+the frozen source checkpoint to root. No fetch/server/browser/build/fullsuite.
+
+Generic api.js, actual reference store, routes and App UNCHANGED. No D subscriber,
+raw-body-to-chunk/cache-envelope ownership, capacity activation or P1 completion
+claim. Those remain explicit next reviewed source/tests; this helper alone cannot
+fund/debit real transport or establish end-to-end source readiness authority.
