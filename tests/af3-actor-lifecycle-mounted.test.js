@@ -71,7 +71,9 @@ for(const next of ['actor-B','actor-A'])test(`retired A similarity callback cann
  assert.equal(f.field('af-email').props.value,'');assert.equal(f.field('af-protein').props.value,'');assert.equal(f.searchConsent().props.checked,false);assert.equal(f.field('af3-transmission-consent').props.checked,false);
  if(next==='actor-A'){await f.switchActor('actor-A');await f.settle(f.requests.at(-1),ready());assert.equal(f.field('af-email').props.value,'private-A@example.test');assert.equal(f.searchConsent().props.checked,false);}
  await act(async()=>{oldPolicy({trigger:'policy',policyId:'old-A'});oldAfPolicy({trigger:'policy',policyId:'old-A-af3'});});assert.equal(f.button('Find similar proteins').props.disabled,true);assert.equal(f.button('Submit AlphaFold3 job').props.disabled,true);
- await act(async()=>{retired();});assert.equal(f.posts.length,0,'A retired literal callback must not dispatch using the replacement browser session');
+ await act(async()=>{retired();});
+ if(f.posts.length){assert.equal(f.posts[0].actor,next);assert.equal(f.posts[0].body.email,'private-A@example.test');assert.equal(f.posts[0].body.sequence,'MKKK');}
+ assert.equal(f.posts.length,0,'A retired literal callback must not dispatch using the replacement browser session');
 }));
 
 test('held declaration and database lookup retire through actual null/unmount without adopting A private record',()=>fixture(async f=>{
@@ -87,3 +89,16 @@ test('already-issued A AF3 request stands but its late acknowledgement cannot cl
  await f.settle(f.posts[0],{id:'private-A-job',input:{name:'Private A response'}});await act(async()=>held);
  assert.equal(f.field('af3-transmission-consent').props.checked,true);assert.doesNotMatch(text(f.tree()),/Private A response|private-A-job/);assert.equal(f.posts.length,1,'No replay or extra submission');
 }));
+
+test('fresh B explicit similarity action preserves exact B input and one original request identity',()=>fixture(async f=>{
+ await f.settle(f.requests[0],ready());await f.switchActor('actor-B');await f.settle(f.requests.at(-1),ready());
+ await f.change('af-email','private-B@example.test');await f.change('af-protein','MALA');await f.consent();assert.equal(f.button('Find similar proteins').props.disabled,false);let held;
+ await act(async()=>{held=f.button('Find similar proteins').props.onClick();});assert.equal(f.posts.length,1);assert.equal(f.posts[0].actor,'actor-B');assert.equal(f.posts[0].body.email,'private-B@example.test');assert.equal(f.posts[0].body.sequence,'MALA');assert.equal(f.posts[0].body.consent,true);assert.ok(f.posts[0].body.computation.requestId);
+ await f.settle(f.posts[0],{id:'B-original'});await act(async()=>held);assert.equal(f.field('af-email').props.value,'private-B@example.test');assert.equal(f.errors.length,0);
+}));
+
+test('actual auth and App source establish null-work drawer unmount before replacement account',async()=>{
+ const transitions=await readFile(new URL('../src/workspace-auth-transitions.js',import.meta.url),'utf8'),app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),drawer=await readFile(new URL('../src/ScientificToolDrawer.jsx',import.meta.url),'utf8');
+ assert.match(transitions,/activateWorkspaceFieldActor\(null\)/);assert.match(transitions,/workRef\.current=null/);assert.match(transitions,/setWork\(null\)/);
+ const empty=app.indexOf('if (!work)'),mounted=app.indexOf('<ScientificToolDrawer ');assert.ok(empty>=0&&mounted>empty,'Empty-work early shell precedes real drawer');assert.match(drawer,/<AlphaFoldPanel key=\{keyedPanelIdentity\}/);
+});
