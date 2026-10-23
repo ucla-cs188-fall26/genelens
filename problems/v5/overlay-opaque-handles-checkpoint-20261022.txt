@@ -1,0 +1,55 @@
+2026-10-22: valid long saved source metadata and exact overlay destinations
+Base:4fdb3366c9b99375c9170a99eae9d8ed81a7c0d5. Isolated D worktree
+v5-overlay-opaque-handles-20261022. No App edits, source pins, native execution,
+server/build/discovery or scientific/provider changes by author.
+
+Source mismatch and frozen baseline
+server/genome.js hubSource accepts a public HTTPS URL without credentials/custom
+port and has no1024byte URL field cap. shared/evidence-source-identity.js retains
+the full URL. Actual model track action retains that saved source and visibility.
+The exact-route helper instead applied1024byte fields and8192byte serialized IDs,
+so this valid original button had no searchable exact destination.
+TESTONLY f4c455c froze actual hubSource+model+mounted current catalog cases for
+1500/9000character URL paths. Actual0PASS2FAIL281.5321ms: producer-valid receipt,
+saved enabled bit and committed catalog preconditions reached; search0expected1.
+Later opaque/retirement assertions were NOT reached in that baseline.
+
+Successor source
+91bd9d0 +d2e894d change shared/overlay-settings.js and
+src/use-overlay-settings-catalog.js only. Original bounded tuple IDs remain for
+short metadata. Valid full metadata that cannot fit receives a bounded opaque ID
+in a PRIVATE WeakMap table belonging to the exact catalog object/incarnation.
+The table compares full original metadata, not a truncated URL or digest. A
+parsed string only identifies a possible route; it grants no source authority.
+Existing committed isCurrent owner/prefix/event/source guards remain mandatory.
+Each new table has a UUID plus nonreused module-lifetime safe-integer scope;
+exhaustion fails closed, and repeated UUID entropy cannot transfer an old route.
+Abandoned render construction admits nothing before existing insertion/current
+guards. No entries are created for short-only catalogs. Tables are weakly held.
+
+Full source metadata remains in role/membership and search. Only the displayed
+qualification is capped512characters with an explicit full-metadata-retained
+suffix; this is not an identity truncation.40 search rows and truthful matching
+total remain. Existing original Collection button uses the same opaque ID and
+original callback; no duplicate control, store, data request or mutation route.
+
+Expanded proof and fixture qualification
+Tests retain original two assertions and add full-tail changes before rerender,
+owner/source ABA, unmount, copied/forged/foreign handle refusal, harmless view ACK,
+45sources/40results, full differing tails, feature getter0 and original button
+callback. Intermediate ca02373 run3PASS1FAIL365.5257ms was a FIXTURE failure: its
+own {...sources[0]} spread invoked the deliberate scientific getter after bounded
+positive assertions.7977821 constructs that event from the original plain header
+instead, no product or assertion relaxation.0186794 adds repeated UUID proof.
+New five-case file PASS356.4426ms. Final16-file cohort96PASS984.1643ms, Node0,
+skip/cancel0 at0186794, command:
+node --test tests/overlay-opaque-handles-mounted.test.js tests/overlay-settings-destinations-mounted.test.js tests/overlay-settings-app-owner-mounted.test.js tests/overlay-settings-protocol.test.js tests/overlay-settings-field-mounted.test.js tests/overlay-command-checked.test.js tests/overlay-search-admission.test.js tests/workspace-sidebar-header-boundaries.test.js tests/settings-destination-fields-mounted.test.js tests/evidence-scale-permissions.test.js tests/app-scientific-destination-mounted.test.js tests/ordinary-surface-app-mounted.test.js tests/workspace-command-registry.test.js tests/workspace-commands-mounted.test.js tests/command-palette-foundation-mounted.test.js tests/profile-settings-authority.test.js
+
+Limits and risks
+Controlled R3F/React hosts do not establish native focus, pointer geometry, human
+comprehension, physical devices or latency.5900268 native overlay cases are a
+SEPARATE unrun checkpoint, not this branch's evidence. The long-source original
+button test checks the actual binding/callback, not native focus. Long workspace
+IDs/overlay keys or saved labels exceeding prior bounds are not certified by this
+URL cohort; broader full-source-control parity remains OPEN. No scientific
+availability/completeness is inferred from a valid saved metadata header.

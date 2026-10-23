@@ -150,3 +150,25 @@ latency, human-first-use or physical-device evidence. Native overlay arrival,
 source scale/retry/settings beyond these visibility buttons and all26-family
 runtime parity remain OPEN. This cohort clarifies existing V5 obligations; it
 does not create a new version, replace gates or imply full V5 completion.
+
+2026-10-22 refinement: presentation bounds must not become source invalidity
+The original saved metadata contract, not a palette serialization budget, decides
+whether a source is well-formed. Actual server hubSource accepts public HTTPS
+URLs beyond1024bytes; those sources retain valid original visibility controls.
+The first exact-overlay implementation incorrectly omitted their exact routes.
+An exact destination may therefore use a bounded owner-scoped opaque handle, but
+only with full original metadata and current membership behind it. Never truncate
+source identity, authorize by a digest alone, or transfer a retired handle after
+source/document/account/history ABA. Unchanged harmless view receipts may retain
+the current route. A compact label may explicitly abbreviate a long qualification
+without replacing full authority or pretending that the data was measured/loaded.
+
+Evidence: frozen actual hub validator/model/mounted catalog baseline f4c455c
+0PASS2FAIL281.5321ms at missing exact commands for1500/9000character paths.
+Successor source91bd9d0/d2e894d and actual tests through0186794:96focusedPASS
+984.1643ms, including full-tail rejection, copied/foreign/retired handle rejection,
+repeated UUID entropy, original unchanged button and45-to40 truthful bounds.
+See overlay-opaque-handles-checkpoint-20261022.txt for command and retained fixture
+failure qualification. This is not native/human/performance acceptance or proof
+of every possible source header length/remaining source setting. Original V5
+thresholds and all independent26-family acceptance gates remain unchanged.
