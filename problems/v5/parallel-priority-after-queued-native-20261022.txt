@@ -1,0 +1,105 @@
+V5 full-scope priority checkpoint -- 2026-10-22
+Read-only review of committed root through 28e17e69 and named isolated fixes.
+This file is a dated supplement, not a new specification or acceptance waiver.
+
+Authority / what is not complete
+specs/v5/biolens-experience-spec-v5.txt, complete menu audit, applicable V5.1--6
+follow-through and inherited source/science/privacy/recovery gates remain in
+force. All AC01--25 and IMM/NAV/EDIT/LOAD/DATA/AUTO/ANN/TOOL/SHARE/OWNER/MENU/LAY
+obligations survive. The early acceptance-status-proposal is historical, not a
+current claim that implemented navigation/settings/editor work is still absent.
+Neither source counts nor passing selected cases certify complete parity.
+
+Named current evidence and failures, not an aggregate full-green claim
+1. intended-context-modal-lifecycle-root-20261022.txt records original full38
+   at a33b9d9:3691PASS/0FAIL81706.9081ms, restored environment, original complete
+   unit command. It predates later scale/resource/join/terminal-proof changes.
+   Full39 is parent-owned and was pending at this review; no inferred result.
+2. Same receipt records controlled Chromium modal+idle native C8PASS42731.011ms:
+   exact native caret visibility after modal focus return, unchanged selection,
+   source and focus ownership. It does not prove Mac/Safari/IME or latency gates.
+3. full-native-context-root-20261022.txt records actual App native four-case
+   trusted deleteWordBackward at display50050/full100000, observed50050-base
+   deletion, zero POST before explicit Apply, one canonical POST afterward,
+   both strands/layouts. It is not all word/line/device/IME acceptance.
+4. Original queued-local native A at f99:0PASS4FAIL90803ms. All exact two-inset
+   body controls reached, but recovery duplicated the held second direct POST.
+   Actual transport+journal red6d45cb0d was3POSTvs2. Shared transient dispatch join
+   root61977649/c219c6a4/7dade552 preserves actor/workspace/id+original request,
+   existing journal/retry/order/ACK authority. Isolated13-file68PASS406.255ms;
+   do not call that a native/full-suite pass.
+5. Parent reports unchanged queued native B:2PASS2FAIL55.618s; all four retained
+   EXACTLY2 compact POSTs, canonical revision2, zero page errors. Reverse cases
+   still correctly refused Saved: first raw terminal insertion had no right
+   neighbor in inspectUndoPrerequisites' fixed-right operation anchor.
+   This is not a deleted restoration caret or permission failure.
+   Isolated b72709f5 actual ACK red3PASS2FAIL126.1652ms; approved261040a5/b7fae7e5
+   maps verified nonempty original terminal INSERTION to canonical document-end
+   operation boundary, retaining complete raw prefix/source/order/actor/payload
+   proof and unchanged chosen-neighbor restoration/empty-construct semantics.
+   Six-file40PASS629.4395ms; candidate UNMERGED at checkpoint, native rerun pending.
+6. Same-invocation projection refactor ba17344 is separate: original mounted
+   scene/tracks each repeated full proof2vs1; successor eight-file52PASS361.7675ms.
+   Private synchronous helpers share one full proof per leaf invocation, not a
+   cross-render cache/prepared authority token. No claimed wall-time benefit.
+
+Current critical path / exclusive owners
+A Root: finish terminal ACK candidate source review and unchanged native queued
+  case, integrate current nets, then original full-unit/build and broad browser
+  acceptance. Retain A/B failures; do not alter exact2POST/Saved/body assertions.
+  Root also owns ANN02 modifier/IME guard (parent reports21focusedPASS); do not
+  collide in ExactTools. This checkpoint does not declare that native accepted.
+B Resource owner: LOAD04/13 real global runtime resource integration remains
+  substantial OPEN product work. PhaseA optional actual-reader handoff is now
+  rootf192a9b1, not merely a design: evidence-reader-phaseA-successor documents
+  actual cleanup/terminal ownership and64focusedPASS280.321ms. It does NOT wire
+  capacity admission before network or activePages/shared-reader/cache handles.
+  Finish/cancel/releaseLock semantics, retained/retiring ownership, payload handoff,
+  explicit all-intent waiting/refusal, foreground headroom/default capacity and
+  retained-full policy require reviewed integration. No timer-refunded credits,
+  hidden source caps, automatic loss of visible partial data or heap-bound claim.
+C Settings owner/root: per-source exact scale/permissions source chain records
+ 138focusedPASS1299.3706ms and fail-closed unknown-readonly correction. The receipt
+  explicitly leaves actual App current-evidence owner bridge, event/source ABA,
+  native both-layout field/focus/draft and all26-family parity OPEN. Existing long
+  source native proof and verified-profile proof cannot substitute those controls.
+D Scientific work owner: remaining original synchronous scientific cores and
+  non-worker fallback cancellation must be reviewed against current worker net.
+  Do not repeat the already integrated motif/summary/comparison correction or
+  claim yielding wrappers alone establish cooperative execution/performance.
+
+Next independent production recommendation (no product authorization here)
+TOOL04 -- current ComputationPolicyControls actual user-facing contract:
+* line~32 reads sourceContext.revision while OptimizationPanel passes
+  sourceContext.sequenceRevision; exact prepared working revision is hidden.
+* Maximum jobs remains editable in automatic mode although createPolicy sends1.
+* TrainingPanel consent says authorization of training compute, but the checkbox
+  also gates creation of a reusable/automatic policy. Original TOOL04 explicitly
+  requires the wording to distinguish these actions and fixed one-job budget.
+* Async policy refresh/create adoption uses only workspace/action/provider string
+  identity; prepared hash/input and opaque actor lifetime are not completion
+  ownership. Review A/B/ABA and delayed hash/source changes before accepting UI.
+Proposed owner: ComputationPolicyControls + actual mounted focused tests; explicit
+TrainingPanel consent-copy-only delta if root grants. No App, server policy,
+provider Run, editor, resource-hook or settings-source ownership overlap.
+Regression first: exact sequenceRevision; automatic immutable1/manual max retained;
+native-control disabled reasons; actor/workspace/input/provider ABA held responses;
+no premature selection/status adoption; original explicit/manual/automatic POST
+payload, consent, readonly and no-submit-on-open semantics preserved. Do not change
+scientific authorization to make copy or tests pass. This is existing TOOL04,
+not grounds for another version number.
+
+Other full-scope work still open, not goal-wide blockers
+LOAD06 actual settled directional reference prefetch is absent from
+use-reference-viewport (only visible-sequence acquisitions); reusable store/broker
+prefetch support alone is not implementation. Planner can be independent; bridge
+needs explicit approved spare request/byte/resource-pressure ownership, reversal,
+source/session cancellation and no whole-chromosome speculation.
+LOAD03 trusted selected/pinned dependency promotion requires exact validated
+resource authority, not arbitrary client priority or selection JSON. Coordinate
+with resource/broker owner rather than inventing a competing capability route.
+Complete original threshold-based loading/input performance, native Mac/device,
+VoiceOver/reduced-motion, human first-use, whole command/control inventory,
+scientific biological/provider/cohort rights and durable-server acceptance gates
+remain. No acquisition, fitting, relabeling or relaxed deadline is authorized by
+this review; no new version or smaller definition of done is proposed.
