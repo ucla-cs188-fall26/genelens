@@ -29,7 +29,7 @@ async function fixture(run){
   }
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await act(async()=>root.render(React.createElement(Probe)));
-  await run({get current(){return current;},requests,change:async(key,value)=>{const field=host.snapshot().children.find(node=>node.props['data-primer-field']===key);await act(async()=>field.props.onChange({target:{value}}));}});
+  await run({get current(){return current;},requests,field:key=>host.snapshot().children.find(node=>node.props['data-primer-field']===key),change:async(key,value)=>{const field=host.snapshot().children.find(node=>node.props['data-primer-field']===key);await act(async()=>field.props.onChange({target:{value}}));}});
  }finally{if(root)await act(async()=>root.unmount());actor.retire();delete globalThis[key];if(prior.fetch===undefined)delete globalThis.fetch;else globalThis.fetch=prior.fetch;if(prior.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior.act;}
 }
 
@@ -52,3 +52,12 @@ test('real form parameter edits do not unpin imported omissions or manual sequen
   for(const key of ['sequence','targets','candidates'])assert.deepEqual(JSON.parse(f.current.input)[key],before[key],pin+' '+key);
  });
 });
+
+for(const [unfinished,key,valid,value]of [['-','tmMax','step','7'],['.','gcMax','length','21']])test(`unfinished ${key} draft survives unrelated explicit ${valid} acknowledgement and real candidate regeneration`,()=>fixture(async f=>{
+ assert.equal(f.requests.length,1);await f.change(key,unfinished);assert.equal(f.field(key).props.value,unfinished);assert.equal(f.requests.length,1,'invalid local draft does not generate');
+ await f.change(valid,value);assert.equal(f.requests.length,2);assert.equal(JSON.parse(f.current.input)[valid],Number(value));assert.equal(JSON.parse(f.current.input).candidates[0].id,'candidate-2');assert.ok(f.current.input.includes('"unknown":9007199254740993,"duplicate":1,"duplicate":2'));assert.equal(f.field(key).props.value,unfinished,'different valid field and linked candidate receipts do not erase unfinished draft');
+}));
+
+test('unrelated explicit Advanced JSON replacement still retires unfinished local presentation draft',()=>fixture(async f=>{
+ await f.change('tmMax','-');assert.equal(f.field('tmMax').props.value,'-');await act(async()=>f.current.binding.edit('{"step":9,"tmMax":67,"manualSource":"SIMULATED external JSON"}',true));assert.equal(f.field('tmMax').props.value,'67');assert.equal(JSON.parse(f.current.input).manualSource,'SIMULATED external JSON');
+}));
