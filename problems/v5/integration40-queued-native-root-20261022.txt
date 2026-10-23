@@ -1,0 +1,40 @@
+Root verification, V5, 2026-10-22
+
+Frozen production snapshot6b45fc95:
+Full40 original node --test tests/*.test.js through explicit-Python launcher.
+D:/BioLens-Verification-Archive/audits/v5-fortieth-integration-units-20261022-a
+3774 pass, 0 fail/cancel/skip/todo; 77744.2141 ms; exit0.
+Root read test.log terminal counts and result.json passed=true,
+environmentRestored=true. Launcher marks acceptanceEligible=false: this unit
+run alone is not a complete product acceptance audit or interpreter certificate.
+
+Unchanged e2e/v5-native-queued-working-context.spec.js, original integrated
+browser config and assertions, same snapshot:
+D:/BioLens-Verification-Archive/audits/v5-queued-context-native-root-20261022-c
+4 pass, 0 unexpected/flaky/skip; 26686.303 ms; exit0.
+Both layouts and both strands show two intended local-context previews, keep
+canonical DNA unchanged before ACK, submit exactly two compact edits with
+distinct IDs/revisions, reach Saved revision2, retire both previews and retain
+expanded before/after explanation. Root read report and all4 bounded receipts:
+errors=[], overflow=false, canonicalRevision=2 each, original exact payloads.
+This supersedes failed queued runs A (duplicate delivery) and B (reverse-strand
+terminal ACK proof), which remain retained separately. Controlled native input
+and HTTP are not live-server durability, GPU pixel or Mac/IME proof.
+
+Production build at6b45fc95: 2602 modules,21.83s,exit0;
+main2088.71kB/gzip620.78,worker70.51kB. Existing >1200kB warning remains.
+
+Subsequent root-reviewed scale wrapper integration through23f47f2d:
+25 original focused files152PASS1396.1946ms,0fail/skip/cancel/todo,exit0.
+App wiring140c5803 adds one actual-display trackData hook, one handler, catalog
+command context and identical Sidebar catalog prop; original mutation callbacks
+unchanged. Full App diff reviewed before updating only App source pin to
+84c0036fef07348bbe6ca55d9189f43cd32e6117.
+First five-file cohort28PASS12FAIL1720.8028ms: old scientific destination adapter
+did not bind newly extracted real hook. Faithful actual hook/helper+empty-evidence
+binding restored original assertions:40PASS1764.1913ms,exit0. No stub used.
+
+Full40/build/native queued proof PREDATE scale wrapper/App integration. New
+full41 and original native scale arrival cases run separately; no result claimed
+here before terminal evidence. Actual runtime resource limits, other settings
+families and remaining full V5 scope remain open.
