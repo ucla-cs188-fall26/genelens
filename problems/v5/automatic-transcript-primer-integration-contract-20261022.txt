@@ -1,0 +1,14 @@
+LOAD17 transcript-primer orchestration TEST-FIRST — 2026-10-22
+Helper15bab remains separate reviewed-source prerequisite. No App/AA/pins or
+worker protocol product changes. Existing actual worker fixture extended only.
+Actual runAutomaticAnalysisWork currently invokes sync transcript helper through
+reuse; new tests must expose missing helper-phase yields, not just API absence.
+Hold map/pair/amplicon work, .return/current-source cancellation no cache/history
+mutation; literal old orchestration/output/order/cap/refusal and 12-entry keys;
+completed cache hit no forced helper work; explicit refresh still recomputes.
+Actual production worker test steps the initial summary receipt then requires
+held primer continuation, matching cancel ACK and exact newest original science.
+Other transcript layer paused explicitly so unrelated consequence loops cannot
+masquerade as primer work. Actual original worker entry/controller/science used;
+only native macrotask/Worker delivery boundary controlled, no result calculator
+stub. Other scientific loops and native/browser/performance scope remain OPEN.
