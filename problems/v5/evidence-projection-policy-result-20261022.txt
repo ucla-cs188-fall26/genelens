@@ -1,0 +1,51 @@
+2026-10-22: pure projection accounting/composite implementation, not hook activation
+Contract54c44026 approved by root. TESTFIRST0e3ff3d5 actual0PASS7FAIL87.3703ms:
+missing new estimator module/composite export, not an old product wrong-answer.
+
+Implemented exact checked logical formula from contract, no default capacity.
+Every product/sum is checked before output construction; ResourceLimitError on
+safe-integer overflow. Counts come from positional tile slots and private wire
+allocation/registered producer metadata. No output JSON.stringify, merged row
+build, source cap, changed bin128 or approximate scientific summary.
+
+Private sidecar families capture optional {payload,allocation} wire metadata;
+legacy nonwire cache/publication handles remain valid but cannot be projection
+inputs. Initial exact original payload identity is registered. Alias recipe
+permits only ID substitution from an already registered producer object, with
+every other top-level field/value pointer exact. Root recipe validates the exact
+original client's qualified root fields; only its known bounded metadata arrays/
+objects use structural equality. Their mutable variants are refused. Arbitrary
+clone/changed sourceVersions/extra metadata sharing features is NOT admitted.
+These associations never replace canonical source/version/locus/scientific guards.
+
+Composite constructor validates same ledger/actor/session branded live handles,
+flattens private leaf-family sets and deduplicates alias/nested families before
+forking. Failed acquisition rolls back. Each composite owns captured leaf forks;
+last composite release drops them. This joins funded owners, not newly unaccounted
+output. Nested single-wire composite still maps to one exact registered producer.
+
+Exact small-vector tests, null gaps/alias positional overcount, overflow without
+giant allocations, no serialization, foreign/released/cloned/retired metadata,
+composite independent refund and actual client+strict-reader positive are covered.
+The actual positive reads a real controlled canonical wire stream through the
+actual client/decoder, retains actual onPage/onValidatedTerminal allocations,
+registers exact root and terminal-alias views, then verifies counts and cleanup.
+Other formula fixtures deliberately inject synthetic accounting vectors to test
+arithmetic, not claim they are independently decoded provider receipts.
+
+Final command:
+node --test tests/evidence-projection-policy.test.js tests/evidence-composite-ownership.test.js tests/evidence-payload-ownership.test.js tests/evidence-payload-owner-brand.test.js tests/evidence-owned-cache.test.js tests/evidence-publication-store.test.js tests/evidence-publication-react.test.js tests/evidence-resource-ledger.test.js tests/evidence-reader-resource-handoff.test.js
+Actual48PASS0FAIL269.3282ms exit0. No warnings/browser/server/build/fullsuite.
+
+STILL REQUIRED / NEXT OWNED SLICE
+Actual budgeted-reader metadata callsite and exact DTO binding are not changed
+here yet (root observer snapshot correction must be preserved). Root chose exact
+PRE-cleanup optional incomplete/error metadata handoff rather than root escrow:
+a potentiallyF-sized completionError from an independent incomplete frame is NOT
+covered by root-frame D. Must retain that actual validated metadata allocation
+separately before cleanup and join root+metadata owner. Invalid extra framing or
+unvalidated generated exception cannot masquerade as validated error/scientific
+authority. Preserve ordinary wire/client DTO/retry/partial behavior. This bridge
+and actual hook active/cache/publication/derived-preflight migration remain OPEN.
+Current c836 actual-hook tests remain expected red because resource option is
+not activated. No App/default/heap/native/latency/completion claim from helpers.

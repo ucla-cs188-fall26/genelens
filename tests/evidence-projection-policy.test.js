@@ -60,3 +60,25 @@ test('checked overflow and invalid bin/count descriptors refuse without huge all
   for(const binCount of [-1,129,1.5,NaN])assert.throws(()=>estimateEvidenceProjection({scope:f.scope,inputs:[a],intentUnits:0,aliasCount:1,binCount}));
  }finally{a.ownership.release();}
 });
+
+test('nested repeated wire composites deduplicate private leaf identity but retain exact registered producer association',async()=>{
+ const {estimateEvidenceProjection}=await library(),{createEvidenceCompositeOwnership}=await import('../src/evidence-payload-ownership.js'),f=wireFixture(),a=f.fund(400,5),alias=a.ownership.retain(),first=createEvidenceCompositeOwnership([a.ownership,alias],f.scope),second=createEvidenceCompositeOwnership([first,a.ownership,first],f.scope);
+ try{const result=estimateEvidenceProjection({scope:f.scope,inputs:[{data:a.data,ownership:second}],intentUnits:0,aliasCount:1,binCount:128});assert.equal(result.counts.frameBytes,400);assert.equal(result.counts.rows,5);}
+ finally{a.ownership.release();alias.release();first.release();second.release();}
+});
+
+test('actual client and strict-reader root/terminal handoffs register only their exact immutable producer views',async()=>{
+ const {fetchEvidenceProgress}=await import('../src/evidence-progress-client.js'),{evidenceWireResponse}=await import('./helpers/evidence-wire-response.js'),{registerEvidencePayloadView}=await import('../src/evidence-payload-ownership.js'),{estimateEvidenceProjection}=await library();
+ const f=wireFixture(),original=globalThis.fetch,ticket=f.scope.ledger.request({key:f.scope.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,readers:1,retainedBytes:100000,rowSlots:1000}});await ticket.ready;
+ const owners=[];let rootOwner,terminalOwner,terminalPayload,root;
+ const freeze=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))freeze(child);Object.freeze(value);}return value;};
+ const retain=(payload,allocation,role)=>{const pin=ticket.retain({token:payload,cost:{...zero,retainedBytes:2*allocation.frameBytes,rowSlots:allocation.rows}}),owner=createEvidencePayloadOwnership({...f.scope,pin,payload,allocation:{...allocation,kind:'wire',role}});owners.push(owner);return owner;};
+ try{
+  globalThis.fetch=async url=>evidenceWireResponse(url,{sourceVersion:'v1',features:[{id:'original',start:1,end:2}]},{sourceTrack:'provider'});
+  const result=freeze(await fetchEvidenceProgress({intent:{id:'visible',catalogId:'catalog',sourceTrack:'provider',source:'UCSC',assembly:'hg38'},assembly:'hg38',chrom:'chr1',tile:{start:0,end:16},onPage:(payload,allocation)=>rootOwner=retain(payload,allocation,'page'),onRoot:value=>{root=freeze(value);registerEvidencePayloadView(rootOwner,root,{kind:'root',id:'visible'},f.scope);},onValidatedTerminal:(payload,allocation)=>{terminalPayload=payload;terminalOwner=retain(payload,allocation,'terminal');},onReaderCleanup:receipt=>{assert.equal(receipt.status,'confirmed');ticket.finish();ticket.release();}}));
+  registerEvidencePayloadView(terminalOwner,result,{kind:'alias',id:'visible',base:terminalPayload},f.scope);
+  assert.equal(estimateEvidenceProjection({scope:f.scope,inputs:[{data:root,ownership:rootOwner}],intentUnits:0,aliasCount:1,binCount:16}).counts.rows,1);
+  assert.equal(estimateEvidenceProjection({scope:f.scope,inputs:[{data:result,ownership:terminalOwner}],intentUnits:0,aliasCount:1,binCount:16}).counts.rows,1);
+  assert.throws(()=>registerEvidencePayloadView(rootOwner,freeze({...root,sourceVersions:['forged']}),{kind:'root',id:'visible'},f.scope));
+ }finally{globalThis.fetch=original;for(const owner of owners)owner.release();ticket.release();ticket.finish();assert.deepEqual(f.scope.ledger.diagnostics().used,zero);}
+});
