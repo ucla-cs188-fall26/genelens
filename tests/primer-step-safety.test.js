@@ -26,6 +26,12 @@ for(const [label,expression]of [['zero','0'],['negative','-1'],['fractional','0.
   assert.equal(JSON.parse(result.out).status,'rejected');
  });
 }
+for(const [label,expression]of [['huge negative minimum','5,ampliconMin:-1e20'],['negative minimum','5,ampliconMin:-1'],['fractional minimum','5,ampliconMin:1.5'],['unsafe maximum','5,ampliconMax:Number.MAX_SAFE_INTEGER+1'],['negative maximum','5,ampliconMax:-1']]){
+ test(`actual primer export rejects ${label} amplicon bound in owned child`,async t=>{
+  const result=await isolatedStep(expression);t.diagnostic(JSON.stringify({case:label,pid:result.pid,timedOut:result.timedOut,exitCode:result.exitCode,signal:result.signal}));
+  assert.equal(result.timedOut,false,'Physical loop bounds must reject before iteration.');assert.equal(result.overflow,false);assert.equal(result.exitCode,0,result.err);assert.equal(JSON.parse(result.out).status,'rejected');
+ });
+}
 test('valid positive integer/default/nullish step preserve actual original candidate output',()=>{
  const sequence='TCGGAAGGTCCTCTATCCCTGACATGTAGCACGATCCGTTAGCGTACATCGGATCAGTACGTAGCATCGATGCTAGCTAGCATCGATCGTACGATCGAT';
  const base={sequence,tmMin:0,tmMax:200,gcMin:0,gcMax:1,ampliconMin:30,ampliconMax:90};
