@@ -4,12 +4,11 @@ export const OVERLAY_SETTINGS_HANDLER='settings.layers.overlay';
 const prefix=OVERLAY_SETTINGS_HANDLER+':',bytes=value=>new TextEncoder().encode(value).length;
 const categories={genes:'Genes & transcripts',acetylation:'Histone acetylation',methylation:'Methylation probe locations',conservation:'Conservation',crispr:'CRISPR guide designs'};
 const text=(value,max=1024)=>typeof value==='string'&&value.length>0&&bytes(value)<=max;
-const optional=value=>value===null||text(value);
-const scalar=value=>optional(value)||typeof value==='number'&&Number.isFinite(value);
 const hash=value=>typeof value==='string'&&/^[0-9a-f]{64}$/.test(value),optionalHash=value=>value===null||hash(value);
 const sourceKeys=['assembly','source','hubUrl','catalogId','sourceTrack','sample','snapshotId'];
 const opaquePrefix=prefix+'opaque:',handles=new WeakMap();
-const parseOpaque=id=>typeof id==='string'&&id.length<128&&/^settings\.layers\.overlay:opaque:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:(?:0|[1-9]\d*)$/.test(id)?{opaque:true}:null;
+let handleScope=0;
+const parseOpaque=id=>typeof id==='string'&&id.length<128&&/^settings\.layers\.overlay:opaque:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9]\d*:(?:0|[1-9]\d*)$/.test(id)?{opaque:true}:null;
 function freezeMetadata(value){if(value&&typeof value==='object'){Object.values(value).forEach(freezeMetadata);Object.freeze(value);}return value;}
 function validRole(role,key,bounded=true){
  const field=bounded?text:value=>typeof value==='string'&&value.length>0;
@@ -74,7 +73,8 @@ export function currentOverlayTarget(id,claim){
 export function bindOverlaySettingsHandles(claim,snapshot){
  if(!snapshot.rows.some(row=>!row.id&&!row.unavailableReason))return snapshot.rows;
  if(handles.has(claim))throw new Error('Overlay handles already belong to this catalog.');
- const nonce=globalThis.crypto.randomUUID(),ids=new Map();let index=0;
+ if(handleScope===Number.MAX_SAFE_INTEGER)throw new Error('Overlay handle scope exhausted.');
+ const nonce=globalThis.crypto.randomUUID()+':'+(++handleScope),ids=new Map();let index=0;
  const rows=Object.freeze(snapshot.rows.map(row=>{if(row.id||row.unavailableReason)return row;const id=opaquePrefix+nonce+':'+index++;ids.set(JSON.stringify([row.key,row.role]),id);return Object.freeze({...row,id});}));
  handles.set(claim,{membershipKey:snapshot.membershipKey,ids});return rows;
 }
