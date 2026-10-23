@@ -45,5 +45,11 @@ test('actual Activity callback only opens its workspace destination and the surf
  assert.equal(binding('workspaceId').object.name,'work');assert.equal(binding('workspaceId').property.name,'id');
  assert.equal(binding('actorId').object.name,'user');assert.equal(binding('actorId').property.name,'id');
  assert.equal(binding('scopeOwner').name,'settingsSourceOwner');assert.equal(binding('sessionToken').name,'commandSession');
- assert.equal(binding('isCurrent').name,'isCommandOwnerCurrent');
+ assert.equal(binding('isCurrent').name,'isActivityOwnerCurrent');
+ const guard=declarations.get('isActivityOwnerCurrent').init;
+ const session={},authIdentity={current:session},workRef={current:{}};let commandCurrent=true,sourceCurrent=true;
+ const current=Function('authIdentity','commandSession','isCommandOwnerCurrent','settingsSourceGuard','workRef',`return (${source.slice(guard.start,guard.end)});`)(authIdentity,session,()=>commandCurrent,()=>sourceCurrent,workRef);
+ assert.equal(current(),true);authIdentity.current={};assert.equal(current(),false);
+ authIdentity.current=session;sourceCurrent=false;assert.equal(current(),false);
+ sourceCurrent=true;commandCurrent=false;assert.equal(current(),false);
 });
