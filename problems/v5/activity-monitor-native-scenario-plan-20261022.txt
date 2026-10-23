@@ -1,0 +1,48 @@
+Prospective native Activity monitor/context scenario — 2026-10-22
+PLAN ONLY; no authored/executed browser case or acceptance implied.
+
+Preserve the existing root original-record/native two-layout cases unchanged.
+Propose additional two cases, one per layout, for the new monitor/history states.
+Use actual App Activity command via Search genome -> CtrlK -> exact Activity,
+same monitor/Modal/ActivityPanel/inspector. Controlled SIMULATED authorized API
+using existing strict-wire fixture helper, no provider/server/model starts.
+Keep original deadlines/retries/worker settings; root owns discovery and execution.
+
+1 Seed valid custom workspace with one harmless acknowledged selection event,
+  head revision1 and exact original initial/state/events. No scientific mutation.
+  Hold first actual four-list discovery GETs after App boot. Open Activity while
+  they remain held: idle/unconfirmed feedback, no claimed zero jobs/loading based
+  on empty arrays, zero browser nonGET/scientific writes. Release owned responses
+  as successful empty lists; observe last-successful-snapshot empty qualification.
+2 Explicit native Refresh -> hold next four list reads. Pending feedback and
+  disabled duplicate Refresh; local Stop remains enabled. Native Stop once records
+  local pause, not Cancel and no POST. Let old reads finish with terminal recorded
+  SIMULATED jobs (all four kinds/known original IDs). Activity stays paused, shows
+  retained records, no automatic resume. No provider single-job polling endpoint;
+  GET list vs provider-poll boundary is asserted explicitly.
+3 Close/reopen Activity through actual command. Pause persists. Native explicit
+  Resume alone starts new discovery. Introduce controlled read failure with prior
+  rows retained, assert stale/failure vs empty truth, then stop monitoring using
+  actual local command so existing bounded automatic retries are not confused
+  with test-created work. Do not raise retry delay or fake service status.
+4 Enter actual History & replay via registry; native History revision range Home
+  selects revision0 from head1. Open Activity without exiting replay. Explicit
+  historical cached-live label; Refresh/Resume/Stop disabled and no monitor GET
+  from opening/click navigation. Never present live records as jobs at cutoff.
+  Cached model/AF3 inspection may be checked only under reviewed actual read policy;
+  do not introduce computation-ledger GET in replay by assumption.
+5 Close Activity, use literal Return to live, reopen Activity. User pause remains
+  distinct from replay suspension. Explicit Resume permitted. Exact original
+  source/DNA/selection/events stay unchanged by Activity, history navigation and
+  inspection; expected local layout/history/monitor preferences are separate.
+
+Bound errors, all browser nonGET API requests (no scientific-write allowlist),
+GET phase receipts, unexpected provider reads and body bytes, with overflow failure.
+Finally release owned gates, no sleeps/forced events/hidden state injection. Status
+receipts correspond to actual HTTP service lifecycle; do not use app-state setters.
+Actual empty/failed/history/focus assertions only count after setup preconditions.
+
+Before authoring resolve exact root fixture/source labels and the new owned
+inspection focus contract; do not reuse hidden legacy modebars. Existing native
+green does not substitute for these prospective state transitions. Physical AT/
+device/human and all 26-family parity gates remain separate.

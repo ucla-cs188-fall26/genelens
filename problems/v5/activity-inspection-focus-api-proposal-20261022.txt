@@ -1,0 +1,59 @@
+Activity original inspection focus / return API — 2026-10-22
+Source proposal only; no wrapper/App production changes authorized here yet.
+
+Observed root source: WorkspaceActivityDialog has exact owned selection and new
+inspector, but controls.open records kind/id only, closeOriginal clears selection;
+ActivityOriginalInspector heading has no ref/focus contract. Original native
+inspection/export green does not establish MENU03 focus/return. Latest inspector
+hook selection-object dependency now correctly permits explicit same-ID reselect;
+keep that behavior and do NOT refocus on monitor publication.
+
+Proposed minimal additive cross-component contract
+ActivityPanel onOpenOriginal(original,{invoker}) passes actual event.currentTarget
+from the same original row button, captured synchronously BEFORE awaiting action.
+No synthetic element, global query, guessed selector or science draft write.
+Legacy callbacks ignoring optional second argument remain compatible.
+
+Root wrapper controls.open first checks committed actor/source/session ownership,
+then creates a private explicit inspection token and stores selection + actual
+invoker. Latest selection token is written only in that deliberate event, not
+during render. It retires previous selection/return intent; old close callbacks
+cannot clear or refocus a newly selected record, including same ID ABA.
+Pass an explicit inspector heading ref and token (or owned focus request) into
+ActivityOriginalInspector; optional ActivityPanel root/heading refs allow a local
+fallback with no fabricated wrapper or cross-root DOM search.
+
+Prefer PARENT commit-phase focus after actual child heading ref attaches, so root
+ownership is already committed before focus. Child layout effects can precede
+parent layout ownership; do not consume a request while guard/ref is unready.
+Focus titled inspection region preventScroll:true exactly once per explicit token
+(including explicit same-ID reselect), not per snapshot/loading/completion render.
+Do not wait for provider or durable GET to finish: titled owned region can announce
+pending/error without stealing focus again when data arrives. No focus on mount
+without explicit original-record invocation and no render-time authority writes.
+
+Close original takes EXPECTED private inspection token. Verify latest token plus
+current owner before clearing selection; schedule return AFTER removal commit.
+Return only to exact connected, visible, enabled invoker contained in current
+Activity list root. If replaced/removed/hidden, use current local Activity heading
+ref, same owned document only. New document/account/source owner: no return.
+Whole Activity modal close stays existing modal focus ownership; do not compete
+with its external Search/Menu return. Retired queued callbacks must stay inert.
+
+Regression-first required before wrapper production
+- Actual ActivityPanel native event passes literal currentTarget, exactly once,
+  same original kind/id; no callback on opening/monitor updates.
+- Actual composed wrapper+leaf+inspector under controlled DOM refs (not mocked
+  children pretending focus): heading attach/parent commit, loading->ready same
+  token, repeated same-ID NEW token, no snapshot-driven refocus.
+- Explicit close -> actual invoker; removed/hidden/disabled invoker -> local heading;
+  stale close after another selection cannot dismiss/refocus newer record.
+- Actor/workspace/source/session/readOnly/history ABA/unmount/StrictMode; no focus
+  into retired/inert/foreign roots. Whole-modal return remains separate.
+- Native both-layout keyboard/pointer inspect/close/scroll and modal behavior,
+  unchanged original-record/no provider poll/no science assertions. Existing
+  native tests do not yet prove these new physical focus paths.
+
+Coordinate exact wrapper/inspector file ownership with root before material edits;
+root App stays untouched. Original V5 MENU03/IMM06/TOOL02/TOOL03 sufficient, no new
+scientific workflow/version needed beyond dated V5.7 followthrough clarification.

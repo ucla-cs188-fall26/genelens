@@ -1,0 +1,35 @@
+Activity historical context / monitor-state leaf — 2026-10-22
+
+Root-approved narrow successor to 69289e3f; no App/wrapper/service/source-pin edits.
+TESTONLY7247a18b actual 1 PASS / 7 FAIL, 240.3114 ms, Node EXIT1, skip/cancel0.
+Failed-empty positive retained honest unknown feedback. Other cases reached idle/
+successful-empty/user-pause/unknown-pause missing copy, historical actions still
+enabled, captured live callbacks calling service in historical scope, and held
+live completion publishing success after history entry. Later disabled-action/
+viewer/ABA assertions not reached until successor.
+
+PROD19996963 src/ActivityPanel.jsx ONLY: optional historical=false separate from
+readOnly, part of committed owner lifetime. Refresh/Resume/Stop disabled AND
+literal callbacks guarded in historical scope; stale live callbacks cannot revive
+on return-to-live ABA. Historical cancellation not offered even if readOnly=false.
+Cached live observations labeled distinct from jobs at historical cutoff, not a
+successful current refresh. Viewer readOnly alone preserves prior inspection/
+monitor behavior; no blanket new GET policy. Root bridge must pass actual
+historical={historyIndex!==null}; component does not suspend or start monitoring.
+Idle empty is unconfirmed, successful current empty bounded to last snapshot,
+error remains unknown/stale, actual monitoringPaused user flag distinct from
+unknown-cause paused state. No new service field or inferred loading/timestamp.
+
+TESTONLYefaf2225 adds combined user/history pause + stale original row retention,
+no cancellation and no false successful empty claim. Final exact command:
+node --test tests/activity-monitor-context-mounted.test.js tests/activity-held-refresh-stop-mounted.test.js tests/activity-feedback-review-mounted.test.js tests/activity-panel-mounted.test.js tests/workspace-activity-presentation.test.js tests/workspace-jobs.test.js tests/workspace-job-notifications.test.js tests/workspace-job-lifecycle-hook.test.js tests/workspace-job-continuity.test.js
+9 files, 43 PASS / 0 FAIL, 313.7048 ms, Node EXIT0, skip/cancel0.
+Actual leaf/hooks with controlled monitor boundary plus original real service
+tests, not native historical Activity, live provider or full-V5 acceptance.
+
+Parent-reported existing App-native 2 PASS / 18.226s proves original inspection,
+full original export/no provider polling and local Stop persistence in both
+layouts at its stated root snapshot. It does not prove these NEW history/idle/
+held-read states. Parent full47 3897PASS / 76.877s predates subsequent guards/
+same-ID fixes; never relabel it latest full acceptance. All 26 families, device,
+AT, performance and moderated-human original gates remain independently open.
