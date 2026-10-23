@@ -1,0 +1,90 @@
+BioLens V5.9 implementation-followthrough proposal
+2026-10-22: issued-cancellation safe-action continuity
+
+Original authority remains V5 TOOL03 (Activity lists unconfirmed jobs with owner,
+input revision and next action), IMM06/MENU03 owned focus and original permission/
+source/recovery guards. V5.7 established original-record inspection and truthful
+monitor states; V5.9 specifies the newly integrated cancellation path's distinct
+issued-but-unconfirmed, reopened-latched and held-request interaction contract.
+No new cancellation endpoint, automatic retry, reconciliation proof or scientific
+permission is introduced. All26 families/full V5/native/human thresholds remain.
+
+Source evidence at34ed57fb, including54f4bd3b issued-outcome latch
+- WorkspaceActivityDialog cancellationMessage used raw transport error as all
+  unconfirmed guidance. That error need not say do not repeat or identify safe
+  available actions. Observed-state formatting discarded the retained latch's
+  explanatory message altogether.
+- use-workspace-activity-cancellation.readCapabilities already returns false
+  without an eligible current recorded AF3 job. The wrapper nevertheless offered
+  an enabled read button in model-only/terminal snapshots, with no feedback.
+- ActivityPanel used one busy gate for mutations, monitor refresh and original
+  inspection. A physically held cancellation disabled its read-only inspector,
+  though that inspector has separate exact-record ownership/loading state.
+
+Contract
+1. Raw transport/provider details supplement, never replace, original job
+   identity, uncertain-vs-confirmed status and safe next actions. For uncertain
+   issued cancellation explicitly say not to send another cancellation. Name
+   existing Refresh activity / Open original routes. A refreshed observation is
+   not itself proof of termination, and refreshing never unlocks blind reissue.
+   Preserve the App-lived issued-outcome explanation on reopen. Confirmed
+   cancellation says no repeat is needed; no fabricated provider outcome.
+2. Metadata-read affordance follows a pure current-owner/relevant-AF3 predicate
+   from the same hook authority. Model-only/terminal/no-relevant-current-record
+   state explains unavailable read with snapshot-qualified reason. Predicate
+   performs no GET; deliberate action rechecks it. Initial opening and explicit
+   reads retain the existing bounded policy, contracts and owner/abort guards.
+3. Read-only Open original is independent of pending mutation/refresh admission.
+   It still checks current actual Panel owner and uses the same literal invoker,
+   parent selection token, exact cached record/durable GET and owned return focus.
+   Mutation buttons remain blocked, original cancellation latch unchanged, Stop
+   monitoring remains independent. Opening inspection neither settles nor aborts
+   a held cancellation and does not claim cancellation completed.
+
+No copied science store, generic tool navigation in place of record inspection,
+global query, new cancellation authority, forced event, deadline or cap changes.
+
+Controlled regression evidence
+Tree D:/BioLens-Verification-Archive/worktrees/v5-activity-safe-actions-20261022.
+TESTONLY5aedff28: node --test tests/activity-safe-actions-mounted.test.js
+ tests/workspace-activity-cancellation-hook.test.js
+Actual10 PASS /5 FAIL336.9746ms, skip/cancel0. The five new oracles reach actual
+wrapper/Panel/hook state before missing guidance/latch text, enabled silent
+metadata button, disabled original inspection and missing pure predicate fail.
+Existing10 hook controls pass. These are controlled React, not native failures.
+
+Production bfd8cfc1 changes only ActivityPanel.jsx, WorkspaceActivityDialog.jsx,
+use-workspace-activity-cancellation.js. First successor14 PASS /1 FAIL279.3926ms:
+the enabled inspection test checked undefined props.disabled against false.
+The native host's disabled getter is the actual boolean contract; TESTONLY
+5840cca6 uses open.disabled===false. Before fix that getter was true, preserving
+the original logical disabled-state oracle. No fake product property added.
+One bounded diagnostic run retained that same failure; not acceptance.
+
+Then10files73 PASS738.4902ms. Expanded d8cbace9 adds actual terminal/absent AF3
+receipt and scope ABA, and literal wrapper click current predicate/owner guard.
+Final10files75 PASS /0 FAIL678.9398ms, skip/cancel0:
+node --test tests/activity-safe-actions-mounted.test.js
+ tests/workspace-activity-cancellation-hook.test.js
+ tests/activity-cancellation-controller.test.js
+ tests/activity-cancellation-capability.test.js
+ tests/activity-inspection-focus-composed.test.js
+ tests/activity-panel-mounted.test.js tests/activity-held-refresh-stop-mounted.test.js
+ tests/activity-monitor-context-mounted.test.js
+ tests/workspace-activity-dialog-mounted.test.js tests/activity-feedback-review-mounted.test.js
+Output bounded Select-Object -Last10. Existing exact controller/latch/permission,
+Stop/owner/inspection-focus tests remain. No App/controller/service/pin changes.
+
+Native followthrough plan, NOT executed here
+Root owns servers/actual fixture. Both layouts: retain original cancellation
+case assertions/POST identities/budgets, source/actor/history guards and unknown
+latch no-repeat checks. Under held exact model cancel POST, open actual cached
+original via native click, assert titled heading focus/full record, close and
+assert exact live invoker return while the cancel is still held. Release with a
+controlled transport failure: original identity/error plus no-repeat/safe route
+guidance remain; explicit Refresh can observe but cannot authorize another POST.
+Close/reopen retains issued-outcome explanation and no new cancellation.
+Model-only/terminal fixture: metadata read disabled with qualified reason, zero
+config GET from render/predicate; actual eligible AF3 fixture preserves current
+explicit metadata GET/contract and source retirement. Native current visibility,
+keyboard/AT, physical input, latency and complete all26 parity remain OPEN.
