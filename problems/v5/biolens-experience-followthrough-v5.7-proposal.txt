@@ -1,0 +1,123 @@
+BioLens V5.7 implementation-followthrough proposal — 2026-10-22
+Activity: inspect the original recorded job, not a generic tool destination
+
+PROSPECTIVE / SOURCE-REVIEWED PROPOSAL, not implemented or accepted as a whole.
+Original V5 TOOL02/TOOL03, IMM05/06, MENU03/13, S19 and all 26 audit families
+remain authoritative. No threshold, provider permission, scientific policy or
+historical-data rule is replaced. This version clarifies a material missing
+interaction exposed by the new Activity leaf, not a new scientific workflow.
+
+1 Evidence and current boundary
+Frozen d42dd0c5 Activity leaf enumerates four monitor lists, composite kind/id,
+original labels/status, missing provenance, explicit monitor actions and optional
+Open-original/cancellation delegates. It is not App-wired and does not itself
+inspect any original record. A handler that only opens Training/AlphaFold/Research
+without selecting and displaying the requested record would not fulfill Open
+result / Inspect original input, even if that tool happens to show recent jobs.
+
+Current roots: e696 reported3867 full unit passes, not full V5 acceptance. New
+leaf original controlled29 tests and independent33-test successor are not native
+Activity, all-provider, device, human or runtime-route evidence. Keep this label
+until exact App route and original-record interaction are exercised.
+
+2 Owned original-record interaction
+Use an inline read-only inspection region INSIDE the existing Activity surface;
+do not create a new scientific form, second job store or implicit generic tool
+navigation. Explicit row Inspect original record selects exact workspace + kind
+(models/jobs/similarity/computations) + original ID. Validate current actor/owner,
+exact membership and uniqueness; identical IDs across kinds remain distinct.
+Ambiguous duplicates or disappeared records expose unavailable feedback, not the
+first matching record or a new task using today's inputs.
+
+For models, AF3 jobs and similarity: show immutable captured monitor record as
+recorded, with observed status, input/result/manifest/error/provider metadata only
+where available. Do not poll the provider merely to inspect. In particular,
+server/structure-routes.js single-job GET handlers call pollAlphaFoldJob /
+pollProteinSearch and persist reconciliation; they are NOT side-effect-free
+recorded-inspection APIs. Opening Activity/inspection must not invoke those routes
+under the claim of only reading the saved record.
+
+For computation summaries, server/computation-policy.js list route strips
+input/output/context/recoveryArchive. Explicit original inspection may use the
+EXISTING authenticated GET /workspaces/:id/computation-runs/:runId in live scope,
+then validate response id/workspace/actor/action/provider against the requested
+summary before display. That route returns recorded data; never resubmit POST,
+reconcile, restore forms or apply outputs as a side effect of inspection. Abort
+only this owned auxiliary GET on retirement; late/ABA/unmount replies inert.
+If the authorized original read is unavailable, show the retained summary plus
+that precise limitation; do not infer missing inputs/source from today's DNA.
+
+Explicit inspection shows task/record ID and kind, original input/provenance,
+recorded result/error/status history, source coordinates/domain/release/revision
+only when actually recorded, and provider contract as recorded. Opaque revision
+IDs remain strings; numeric workspace revision and sequence revision are not
+interchangeable. Started time is not invented from created time. Summary status
+does not prove current DNA applicability. No look-up, relink, overlay or proposal
+application occurs. Existing explicit export can retain the exact recorded
+snapshot; render large raw JSON only on demand, without silently truncating the
+export or serializing hidden payloads merely to list Activity.
+
+Explicit inspection focuses a titled local region after its owned commit; monitor
+updates do not refocus. Close inspection returns to literal current/connected
+visible row invoker, else local Activity heading if same owner; never global DOM
+search or focus into a new document. Returning to list retains its scroll and
+selection. Generic Open tool may remain a SEPARATE clearly named navigation action
+but is not the implementation of original-record inspection.
+
+3 Truthful monitoring / empty / error / historical states
+Actual service snapshots expose status idle/current/retrying/paused, error and
+monitoringPaused. They do not expose a public pending/discovery-attempt field or
+monitoringStopped. Do not infer a successful empty discovery from initial idle.
+- idle: no confirmed job discovery is available yet; cached rows may be absent.
+- current + zero rows: no jobs in the last successful current-monitor snapshot;
+  not a guarantee no future/collaborator work exists.
+- retrying/error: keep recorded rows and stale/refresh-failed qualification; an
+  empty failed read is unknown, not zero jobs.
+- monitoringPaused true: stopped locally by user; jobs may continue externally.
+- paused without that flag: do not invent who/why. Historical pause should be
+  named only from actual historical owner context; repeated-failure reason only
+  when service explicitly records that cause.
+User-invoked pending actions must expose immediate pending/disabled state, not
+silent ignored repeated clicks. The scoped successor addresses this leaf gap;
+initial automatic discovery pending still needs an actual service observation if
+the UI promises a loading indicator. Do not fake one from array length.
+
+Live workspace Activity is not the job state at a historical sequence cutoff.
+Pass explicit historical context separately from viewer/readOnly. While existing
+service is suspended by replay, Refresh/Resume must not announce a successful
+refresh that cannot occur. Initial implementation can inspect clearly labeled
+cached live records only and explain return-to-live for a missing durable detail;
+do not silently exit history. Any future explicit live-ledger read in replay needs
+review against the existing historical contract, not a blanket new GET policy.
+Viewer inspection follows actual read permission; cancellation remains forbidden
+without current mutation authority. Local monitor preference policy must match
+existing JobMonitoringControls and explicit scope, not be inferred from status.
+
+4 Available actions and authority
+Inspect/Details and immutable export are read-only original-record operations.
+Stop monitoring, Resume monitoring and Refresh are explicit existing service
+commands, not task cancellation or new submissions. A durable job may finish
+while monitoring is paused. Cancellation remains a separately named request only
+when the original adapter/contract/current permissions support it; inspectable
+recorded metadata alone never grants capability. Request/unknown/confirmed are
+distinct; a resolved callback must not be described as confirmed cancellation.
+Unconfirmed outcomes offer the existing ORIGINAL reconcile action only where a
+verified delegate exists. No automatic replacement request or duplicate run.
+
+5 Regression and acceptance sequencing (unchanged original targets)
+A Actual leaf/presenter: all four kinds with equal IDs, opaque/numeric/unknown
+  revisions, exact record selection, duplicate/removal guards, hidden raw payload
+  not serialized; original snapshot immutable and no execution/provider reads.
+B Actual owned durable GET: valid exact receipt; wrong id/workspace/actor/kind,
+  changed intent, A/B/A owner, late reply, unmount, abort and local retry; input/
+  output remain as recorded and no science POST or provider polling route.
+C Actual monitoring states: idle vs successful empty vs failed empty, retained
+  stale rows, local pause vs historical pause, held pending feedback, unsupported
+  cancellation and throwing/revoked current capability, no false completion.
+D Actual App same Activity route from Menu/palette in both layouts, original
+  record region focus/close/return/scroll, no generic tool substitution, original
+  current-vs-history labels and same-source permissions. Native controlled API
+  tests prove zero run/provider submits on open and exact explicit actions only.
+E Remaining full family/source/viewer/history/dynamic parity, device/AT/IME,
+  performance and moderated human gates remain separate. No green leaf cohort
+  certifies full TOOL03, all 26 families or original full V5 acceptance.

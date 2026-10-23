@@ -1,0 +1,46 @@
+Independent Activity leaf review — 2026-10-22
+
+Base d42dd0c583c1fa904a8438740f26f3641a66c4f4, actual leaf/presenter/actor
+hook, existing monitor service and original tests read completely. No App/root,
+source pins, job service, API or scientific eligibility edits in this successor.
+
+Source-confirmed gaps and regression-first receipts
+1 OptimizationPanel.jsx supplies sequenceRevision(state).id (opaque string).
+  Presenter accepted only nonnegative safe integers, losing declared source ID.
+2 Activity invoke pending ref suppressed repeats but no visible pending feedback
+  or disabled buttons. Held refresh read was actually invoked before missing UI.
+3 Retained cancellation callback called old canCancel predicate before owner
+  guard; current throwing predicate escaped outside the guarded action catch.
+
+TESTONLY306eb9c6 initial 0 PASS / 4 FAIL 355.3675 ms: first three are valid reds;
+fourth was assert.doesNotReject rejecting React act's thenable API shape and
+generated asynchronous error after test. Do not call that fourth product proof.
+TESTONLYc7135d95 corrected async wrapper: 0 PASS / 4 FAIL 217.1721 ms, Node1,
+skip/cancel0, no asynchronous setup errors. Exact producer revision null vs ID;
+held refresh disabled undefined vs true; old predicate consulted1vs0 while no
+cancel issued; actual current capability throw escaped. Later pending/status or
+post-throw assertions not reached until successor.
+
+PROD2cc41a1b TWO files only:
+- shared/workspace-activity-presentation.js accepts exact nonempty opaque string
+  revision in addition to existing safe numeric revision; no current-state fallback.
+- src/ActivityPanel.jsx exposes owner-bound pending label/disabled controls while
+  preserving existing single in-flight action guard. Completion or failure remains
+  scoped to committed owner. Cancellation predicate evaluated only INSIDE invoke's
+  current-owner guard and try/catch; false capability reports unavailable locally.
+  No new cancellation authority or endpoint, no stop/cancel conflation.
+
+Actual successor command at 2cc41a1b:
+node --test tests/activity-feedback-review-mounted.test.js tests/activity-panel-mounted.test.js tests/workspace-activity-presentation.test.js tests/workspace-jobs.test.js tests/workspace-job-notifications.test.js tests/workspace-job-lifecycle-hook.test.js tests/workspace-job-continuity.test.js
+7 files, 33 PASS / 0 FAIL, 273.1867 ms, Node EXIT0, skip/cancel0.
+Controlled actual leaf/hooks and original producer/service tests, not native UI,
+provider capability, durable records, task-center route or full TOOL03 acceptance.
+
+Important source qualification
+server/computation-policy.js list route intentionally strips input/output/context;
+opaque revision test checks a legitimately declared producer sourceContext shape,
+NOT that current computation summaries necessarily carry it. Missing data remains
+Unavailable. Durable original read is a distinct explicit inspection operation.
+Actual monitor field is monitoringPaused (user pause), not monitoringStopped.
+Root reported e696 full3867PASS; not rerun by this author and not full V5/native,
+26-family, physical device, provider, strict-performance or moderated-human proof.
