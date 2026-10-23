@@ -1,0 +1,60 @@
+Activity cancellation capability adapter — proposal/test-first, 2026-10-22
+
+No production, App, ActivityPanel or network changes yet. Proposed pure module
+shared/activity-cancellation-capability.js exports activityCancellationCapability
+({selection,snapshot,workspace,actorId,actorAvailable,readOnly,mutationsAllowed,
+af3Config}) -> {allowed:false,reason} or {allowed:true,kind,id,endpoint}.
+The pure predicate is presentation/admission assistance, NOT authentication.
+Real root bridge must read actual verified actor epoch/session/workspace and
+current canonical permission at dispatch; arbitrary public boolean is not auth.
+No endpoint is returned on denial. No provider request/polling infers support.
+
+One exact kind/id record must exist in current owned monitor. Owner is actual
+canonical workspace.owner; no query/body user authority. Read-only/history,
+unavailable actor or current mutation denial always refuse. Cancellation targets
+the original LIVE job in this workspace, not current DNA input. A source change
+does not relocate a job; root scope-owner retirement prevents stale callbacks.
+
+Model contract: server/model-routes.js requires workspace owner OR submitter of
+matching computation action=training/jobId=model.id. It does NOT authorize via
+model.userId. Nonowner requires one exact canonical matching computation with
+workspaceId=current workspace, userId=current actor, provider=local-training.
+Model unique original record must be loading/training (existing panel states),
+not cancelling/terminal/interrupted. POST existing model/:id/cancel only.
+In-process server control remains authoritative; restarted legacy loading rows
+can be interrupted and cannot be promised cancellable from browser evidence.
+
+AF3 contract: server/structure-routes.js requires job.userId or workspace owner;
+server/alphafold.js independently checks original backend and remote ID. Config
+providerIdentity is SHA256(endpoint), same derivation as stored job.backendKey,
+so matching can be checked without exposing endpoint/secrets. Current config
+must be configured and match stored backendKey; remoteId must match existing
+server pattern /^[A-Za-z0-9_-]{1,200}$/. Recorded-contract jobs require original
+manifest.cancellation.supported AND current config cancellationSupported.
+No recorded contract uses explicit legacyCancellationSupported only, never a
+new manifest retroactively declaring legacy support. Deny terminal status and
+already requested/unknown cancellation; never turn unknown into a new request.
+POST existing alphafold/jobs/:id/cancel only. Server still revalidates support,
+original endpoint and persistence before external dispatch; capability success
+is not guaranteed cancellation or permission to submit anything else.
+
+Similarity/BLAST has no cancellation endpoint. Computation summaries have no
+generic cancel endpoint; deny all in this first adapter rather than inventing
+research/training/AF3 job mapping. Their original tool may expose a supported
+specific action later after exact mapping review. Stop monitoring is wholly
+separate and never calls this adapter. Unknown kind/status/identity denies.
+
+Test-first file covers owner/actual training submitter vs fake model.userId,
+AF3 recorded/current/legacy support, original backend/remote ID, unknown outcome,
+readonly/current actor/permission denials, duplicate identity, unsupported kinds.
+UNRUN at checkpoint; missing-module would be capability baseline, not old bug.
+After root approves, actual dispatcher must reevaluate predicate immediately
+before original request, own async completion/refresh, allow already-issued
+request to stand without adopting a replacement, and retain server errors.
+No UI cancellation capability is activated by a pure module alone.
+
+Inspector test audit followup5b13cccf: actual StrictMode component, same job ID
+source scope replacement and strict actor a→null→a reject old export callbacks;
+fresh original export succeeds. Exact two-file cohort10PASS209.3594ms. This
+proves supplied opaque scope retirement, not real App scope wiring, which root
+still owns. Original full V5 scope/gates remain unchanged.
