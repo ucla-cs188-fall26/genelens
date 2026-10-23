@@ -10,6 +10,7 @@ import {cancelledEvidence,initialRetrievalTracks,evidenceRetrievalIdentity} from
 import {useCompactVcfTracks} from './use-compact-vcf-tracks.js';
 import {retryEvidenceTransport} from '../shared/evidence-transport-retry.js';
 import {createEvidenceSharedReader} from './evidence-shared-reader.js';
+import {useOwnedEvidenceTracks,remoteEvidenceIntent} from './use-owned-evidence-tracks.js';
 
 // One intent list survives all viewport/layout changes. Cache data, never intent.
 export function useEvidenceTracks(state, location, view, enabled = true, owner = null, readAutomaticScene = null, acquisition = null) {
@@ -22,7 +23,6 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   const cacheOwner=useRef(owner);
   const cacheScope=useRef(scope);
   if (!cache.current) cache.current = new EvidenceCache();
-  useMountedResourceDiagnostics(owner,location,view,enabled,cache,readAutomaticScene);
   const [result, setResult] = useState({ key: '', tracks: [] });
   const [retry, setRetry] = useState(0);
   const lastRetry = useRef(0);
@@ -50,6 +50,9 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   const sourceKeys=new Map(intents.map(intent=>[intent.id,acquisition?JSON.stringify([evidenceRetrievalIdentity(intent,location.genome,owner),evidenceSourceIdentity(intent)]):evidenceRetrievalIdentity(intent,location.genome,owner)]));
   const sourceEnd=Number.isSafeInteger(location.size)&&location.size>=0?location.size:null;
   const key = JSON.stringify([owner,location.genome,location.chrom,start,end,sourceEnd]);
+  const budgeted=acquisition?.resources!==undefined;
+  const owned=useOwnedEvidenceTracks({active:budgeted,enabled:enabled&&acquisitionValid&&location.genome!=='custom',owner,scope,acquisition,intents:intents.filter(intent=>!compactSources.has(intent.id)),intentsKey,sourceKeys,key,location,tiles,start,end});
+  useMountedResourceDiagnostics(owner,location,view,enabled,owned.cache?{current:owned.cache}:cache,readAutomaticScene);
   const cachedViewportTrack=intent=>{
     const identity=sourceKeys.get(intent.id);
     if(stopped.current.has(identity))return cancelledEvidence({...intent,features:[]});
@@ -78,11 +81,11 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     const pageKeys=new Set(intents.flatMap(intent=>tiles.map(tile=>`${JSON.stringify([sourceKeys.get(intent.id),location.chrom])}:${tile.start}:${tile.end}`)));
     const pageSnapshot={key,pages:new Map(activePages.current?[...activePages.current.pages].filter(([pageKey])=>pageKeys.has(pageKey)):[])};activePages.current=pageSnapshot;
     const tracks = initialRetrievalTracks(intents,published.current,{key,retry:forceRetry,source:target,cancelled,identities:sourceKeys}).map((track,index)=>
-      track.features.length||cancelled.has(track.id)?track:cachedViewportTrack(intents[index]));
+      track.features.length||cancelled.has(track.id)||budgeted&&remoteEvidenceIntent(intents[index])?track:cachedViewportTrack(intents[index]));
     const publishAll=()=>{if(dead||!ownsScope())return;const next={key,intentsKey,scope,identities:sourceKeys,tracks:[...tracks]};published.current=next;setResult(next);};
     const session={key,cancel(id){for(let index=0;index<intents.length;index++)if(!id||intents[index].id===id){cancelled.add(intents[index].id);sourceControllers.get(intents[index].id)?.abort();tracks[index]=cancelledEvidence(tracks[index]);}publishAll();}};
     active.current=session;publishAll();
-    const timer = setTimeout(() => {
+    const timer = budgeted&&intents.every(intent=>remoteEvidenceIntent(intent)&&!compactSources.has(intent.id))?null:setTimeout(() => {
       Promise.all(intents.map(async (intent, index) => {
         if(dead||!ownsScope()||cancelled.has(intent.id))return;
         const retryThisSource=forceRetry&&(!target||target===intent.id);
@@ -103,6 +106,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
             publishAll();
             return;
           }
+          if(budgeted)return; // The owned lane admits and funds remote work.
           const pages = tiles.map(tile => {const tileKey=`${sourceIdentity}:${tile.start}:${tile.end}`,page=pageSnapshot.pages.get(tileKey)||requestCache.get(tileKey);if(page)pageSnapshot.pages.set(tileKey,page);return page;});
           const publish = () => { if(dead||cancelled.has(intent.id))return;tracks[index] = mergeEvidenceTiles(intent, tiles, pages, { start, end,sourceEnd:location.size });publishAll(); };
           // On retry the current displayed snapshot can exceed cache capacity.
@@ -139,12 +143,13 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
       }));
     }, 100);
     return () => { dead = true;sharedReaders.dispose();for(const controller of sourceControllers.values())controller.abort();clearTimeout(timer);if(active.current===session)active.current=null; };
-  }, [key,intentsKey, enabled, retry,compactOwnershipKey,scope,acquisitionValid,acquisition?.intent]);
+  }, [key,intentsKey, enabled, retry,compactOwnershipKey,scope,acquisitionValid,acquisition?.intent,budgeted]);
   // Zoom often stays within already fetched tiles. Project those exact pages
   // immediately instead of blanking the overlays until the retrieval effect runs.
   // Keys bind owner/source/chromosome; missing coverage retains loading semantics.
-  const waitingTracks=result.key===key&&result.intentsKey===intentsKey&&result.scope===scope?null:intents.map(cachedViewportTrack);
-  const rendered=!enabled||location.genome==='custom'?state.tracks:waitingTracks||result.tracks;
+  const waitingTracks=result.key===key&&result.intentsKey===intentsKey&&result.scope===scope?null:intents.map(intent=>budgeted&&remoteEvidenceIntent(intent)?{...intent,features:[],status:'waiting'}:cachedViewportTrack(intent));
+  const legacyRendered=waitingTracks||result.tracks;
+  const rendered=!enabled||location.genome==='custom'?state.tracks:budgeted?intents.map(intent=>owned.tracks.find(track=>track.id===intent.id)||legacyRendered.find(track=>track.id===intent.id)||{...intent,features:[],status:'waiting'}):legacyRendered;
   // Preserve unchanged immutable evidence through caret/status renders. Keep
   // fresh waiting/retrieval arrays and compact completions as real invalidations;
   // this memo owns only the final materialization, never retrieval or permission.
@@ -155,6 +160,6 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   }),[rendered,localCompact.tracks,key,enabled,compactSources,canonicalCompactSources]);
   return { tracks: resolution?materializedTracks.filter(track=>resolution.enabledIds.includes(track.id)):materializedTracks,
     contextTracks:resolution?materializedTracks.filter(track=>resolution.contextIds.includes(track.id)):[],contextResolution:resolution?.status??'legacy',contextReason:resolution?.reason??null,
-    cancel:enabled&&location.genome!=='custom'?id=>{if(!ownsScope()||active.current?.key!==key)return;const target=typeof id==='string'?id:null;localCompact.cancel(target);for(const intent of intents)if(!target||target===intent.id)stopped.current.add(sourceKeys.get(intent.id));active.current.cancel(target);}:undefined,
-    retry: id => {if(!ownsScope())return;const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.delete(sourceKeys.get(intent.id));if(!target||localRoutingSources.get(target))localCompact.retry(target);if(target&&localRoutingSources.get(target))return;retrySource.current=target;setRetry(value => value + 1);}, hasIntent: enabled && (resolution?resolution.enabledIds.length:intents.length) > 0 };
+    cancel:enabled&&location.genome!=='custom'?id=>{if(!ownsScope()||active.current?.key!==key)return;const target=typeof id==='string'?id:null;if(budgeted)owned.cancel(target);localCompact.cancel(target);for(const intent of intents)if(!target||target===intent.id)stopped.current.add(sourceKeys.get(intent.id));active.current.cancel(target);}:undefined,
+    retry: id => {if(!ownsScope())return;const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.delete(sourceKeys.get(intent.id));if(!target||localRoutingSources.get(target))localCompact.retry(target);if(target&&localRoutingSources.get(target))return;if(budgeted)owned.retry(target);retrySource.current=target;setRetry(value => value + 1);}, hasIntent: enabled && (resolution?resolution.enabledIds.length:intents.length) > 0 };
 }

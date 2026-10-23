@@ -4,24 +4,28 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {useEvidenceTracks} from '../src/useEvidenceTracks.js';
 import {createEvidenceResourceLedger} from '../shared/evidence-resource-ledger.js';
+import {evidenceWireResponse} from './helpers/evidence-wire-response.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const reservation={readers:1,transientBytes:8192,retainedBytes:65536,rowSlots:256,keySlots:1024};
-async function fixture(intents,blocked,run){
+async function fixture(intents,blocked,run,options={}){
  const original={fetch:globalThis.fetch,setTimeout:globalThis.setTimeout,clearTimeout:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT,hadAct:Object.hasOwn(globalThis,'IS_REACT_ACT_ENVIRONMENT')};
- const sessionToken={},ledger=createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>true,capacity:reservation,foregroundReserve:zero}),requests=[],timers=new Map();let next=0,current;
+ const sessionToken={},ledger=createEvidenceResourceLedger({actorId:'actor',sessionToken,isCurrent:()=>true,capacity:options.capacity??reservation,foregroundReserve:zero}),requests=[],timers=new Map();let next=0,current;
  const blocker=blocked?ledger.request({key:'fixture-blocker',subscriber:{},priority:'evidence',reservation}):null;if(blocker)await blocker.ready;
- const resources={ledger,readerPolicy:{reservation,priority:'evidence'},cachePolicy:{maxEntries:8,maxBytes:65536},projectionPolicy:{reservation:{readers:0,transientBytes:4096,retainedBytes:4096,rowSlots:256,keySlots:1024}}};
- const state={tracks:[],trackIntents:intents,overlays:{}},canvas={width:20,height:20},root=createRoot(canvas);
- function Harness(){current=useEvidenceTracks(state,{genome:'hg38',chrom:'chr1',size:1024},{center:512,span:1024},true,'workspace',null,{actorId:'actor',sessionToken,catalog:[],resources});return null;}
+ // The reviewed policy computes logical reservations before projection; no
+ // fixture-supplied output estimate can stand in for that preflight.
+ const resources={ledger,readerPolicy:{reservation,priority:'evidence'},cachePolicy:{maxEntries:8,maxBytes:65536},projectionPolicy:{kind:'logical-v1',priority:'evidence'}};
+ const state={tracks:[],trackIntents:intents,overlays:{}},canvas={width:20,height:20},root=createRoot(canvas);let location={genome:'hg38',chrom:'chr1',size:1024,...options.location},view={center:512,span:1024};
+ function Harness(){current=useEvidenceTracks(state,location,view,true,'workspace',null,{actorId:'actor',sessionToken,catalog:[],resources});return null;}
+ const render=async patch=>{location={...location,...patch.location};view={...view,...patch.view};await act(async()=>root.render(React.createElement(Harness)));};
  try{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
-  globalThis.fetch=(url,{signal})=>new Promise((resolve,reject)=>{const request={url,signal,resolve,reject};requests.push(request);const abort=()=>reject(new DOMException('Fixture request retired.','AbortError'));signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();});
+  globalThis.fetch=(url,{signal})=>new Promise((resolve,reject)=>{const request={url,signal,resolve,reject};requests.push(request);const abort=()=>reject(new DOMException('Fixture request retired.','AbortError'));signal.addEventListener('abort',abort,{once:true});if(signal.aborted)abort();else if(options.response)resolve(options.response(url));});
   globalThis.setTimeout=(callback,delay,...args)=>{if(delay!==100)return original.setTimeout(callback,delay,...args);const id={timer:++next};timers.set(id,()=>callback(...args));return id;};
   globalThis.clearTimeout=id=>timers.delete(id)||original.clearTimeout(id);
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   await act(async()=>root.render(React.createElement(Harness)));
   const timer=timers.entries().next().value;assert.ok(timer,'original evidence debounce exists');timers.delete(timer[0]);await act(async()=>timer[1]());
-  await run({get current(){return current;},requests,ledger,intents});
+  await run({get current(){return current;},requests,ledger,intents,render});
  }finally{
   try{await act(async()=>root.unmount());}
   finally{try{blocker?.release();blocker?.finish();ledger.dispose();assert.deepEqual(ledger.diagnostics().used,zero);assert.equal(timers.size,0);}
@@ -36,6 +40,28 @@ test('actual hook retains both aliases while native admission waits; stopping th
  await act(async()=>f.current.cancel('b'));assert.equal(f.requests.length,0);assert.equal(f.ledger.diagnostics().waiting,0);
  assert.deepEqual(f.current.tracks.map(track=>track.id),['a','b']);assert.ok(f.current.tracks.every(track=>track.status==='cancelled'));
 }));
+
+test('owned terminal cache projects late source extent and contained zoom before another native request',()=>fixture([intent('visible','catalog')],false,async f=>{
+ const flush=async()=>{for(let i=0;i<12;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});};
+ await flush();assert.equal(f.current.tracks[0].completeness?.complete,true);assert.equal(f.current.tracks[0].features.length,0);const initialRequests=f.requests.length;assert.equal(initialRequests,2,'original unknown-extent tile plan includes its unchanged pan-margin tile');
+ await f.render({location:{size:1024}});await flush();assert.equal(f.current.tracks[0].features.length,1);assert.equal(f.current.tracks[0].features[0].start,1024);assert.equal(f.current.tracks[0].features[0].end,1024);
+ assert.equal(f.requests.length,initialRequests,'exact cached page reprojects without firing new debounce');
+ await f.render({view:{center:768,span:512}});await flush();assert.equal(f.requests.length,initialRequests);assert.equal(f.current.tracks[0].features.length,1);assert.equal(f.current.tracks[0].completeness.complete,true);
+},{location:{size:undefined},capacity:{readers:1,transientBytes:8_000_000,retainedBytes:8_000_000,rowSlots:40000,keySlots:4_000_000},response:url=>evidenceWireResponse(url,{id:'visible',status:'complete',sourceVersion:'v1',features:[{id:'terminal',start:1024,end:1024,value:null,anchor:{kind:'boundary'}}],completeness:{complete:true}})}));
+
+test('actual hook publishes a funded validated root and incomplete metadata without implying complete coverage',()=>fixture([intent('visible','catalog')],false,async f=>{
+ for(let i=0;i<12;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});
+ assert.equal(f.requests.length,1);const track=f.current.tracks[0];
+ assert.equal(track.id,'visible');assert.equal(track.completeness?.complete,false);assert.equal(track.versionStatus,'unverified');
+ assert.match(track.completionError??'',/bounded completion/);assert.ok(f.ledger.diagnostics().used.retainedBytes>0,'published raw, metadata and projection remain charged');
+ await act(async()=>f.current.cancel());assert.equal(f.current.tracks[0].status,'cancelled');assert.ok(f.ledger.diagnostics().used.retainedBytes>0,'Stop retains published observations');
+},{capacity:{readers:1,transientBytes:4_000_000,retainedBytes:4_000_000,rowSlots:20000,keySlots:2_000_000},response:url=>{
+ const query=new URL(url,'http://fixture').searchParams,start=Number(query.get('start')),end=Number(query.get('end'));
+ const source={assembly:'hg38',source:'UCSC',hubUrl:null,catalogId:'catalog',sourceTrack:'catalog',sample:null,snapshotId:null};
+ const common={schema:'biolens-evidence-progress/1',streamId:'hook-owned',source,chrom:'chr1',start,end,requestedSourceVersion:null};
+ const frames=[{...common,seq:0,type:'page',page:{start,end,depth:0,features:[],returnedRows:0,truncated:false,sourceVersion:null,fetchedAt:'observed',rowProvenance:[]}},{...common,seq:1,type:'incomplete',lastPageSeq:0,error:{code:'COMPLETION_FAILED',message:'bounded completion unavailable'}}];
+ return new Response(frames.map(frame=>JSON.stringify(frame)+'\n').join(''),{headers:{'content-type':'application/x-ndjson','x-biolens-evidence-stream':'hook-owned'}});
+}}));
 test('actual hook preserves every enabled source while one native stream admits and remaining sources wait',()=>fixture(Array.from({length:10},(_,i)=>intent('source-'+i)),false,async f=>{
  assert.deepEqual(f.current.tracks.map(track=>track.id),f.intents.map(track=>track.id));assert.equal(f.requests.length,1,'one-reader quota must not become ten native streams');
  assert.equal(f.current.tracks.filter(track=>track.resourceState?.status==='waiting').length,9);

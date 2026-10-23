@@ -1,0 +1,125 @@
+import {useEffect,useInsertionEffect,useMemo,useRef,useState} from 'react';
+import {createEvidenceSharedReader} from './evidence-shared-reader.js';
+import {createOwnedEvidenceCache} from './evidence-owned-cache.js';
+import {createEvidencePublicationStore} from './evidence-publication-store.js';
+import {useEvidencePublicationSnapshot} from './use-evidence-publication-snapshot.js';
+import {createEvidencePayloadOwnership,createEvidenceCompositeOwnership} from './evidence-payload-ownership.js';
+import {estimateEvidenceProjection,estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
+import {mergeEvidenceTiles} from '../shared/evidence-viewport.js';
+import {retryEvidenceTransport} from '../shared/evidence-transport-retry.js';
+import {awaitEvidenceOwnership} from '../shared/evidence-progress-wire.js';
+const empty=Object.freeze([]),initial=Object.freeze({tracks:empty});
+// Public, stateless empty placeholder only. No actor data/cache/listeners live here.
+const idle=Object.freeze({getSnapshot:()=>initial,subscribe:()=>()=>{},connect:()=>({commit(){},disconnect(){}}),dispose(){}});
+const fields=['readers','transientBytes','retainedBytes','rowSlots','keySlots'];
+const abort=()=>new DOMException('Evidence view retired.','AbortError');
+const immutable=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))immutable(child);Object.freeze(value);}return value;};
+export const remoteEvidenceIntent=intent=>!intent.source||intent.source==='UCSC';
+const resourceError=error=>error?.name==='ResourceLimitError';
+const drop=map=>{for(const entry of map.values())entry.ownership.release();map.clear();};
+
+// Explicit opt-in acquisition lane. Legacy/local materializers remain separate.
+// No numeric capacity default, App activation, render merge or render retention.
+export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,intents,intentsKey,sourceKeys,key,location,tiles,start,end}){
+ const resources=acquisition?.resources,ledger=resources?.ledger;
+ const policyKey=JSON.stringify([resources?.readerPolicy?.priority,...fields.map(field=>resources?.readerPolicy?.reservation?.[field]),resources?.projectionPolicy?.kind,resources?.projectionPolicy?.priority]);
+ const actorToken=useMemo(()=>Object.freeze({}),[active,ledger,scope.actorId,scope.sessionToken,scope.isCurrent,owner,resources?.cachePolicy?.maxEntries,resources?.cachePolicy?.maxBytes,resources?.projectionPolicy?.kind,resources?.projectionPolicy?.priority]);
+ const viewToken=useMemo(()=>Object.freeze({}),[actorToken,key,intentsKey,acquisition?.intent,policyKey,enabled]);
+ const actorCommit=useRef(null),viewCommit=useRef(null),runtime=useRef(null),stopped=useRef(new Set());
+ useInsertionEffect(()=>{actorCommit.current=actorToken;return()=>{if(actorCommit.current===actorToken)actorCommit.current=null;};},[actorToken]);
+ useInsertionEffect(()=>{viewCommit.current=viewToken;return()=>{if(viewCommit.current===viewToken)viewCommit.current=null;};},[viewToken]);
+ const [session,setSession]=useState(null),[publication,setPublication]=useState(null),[metadata,setMetadata]=useState(null),[retry,setRetry]=useState(0),target=useRef(null);
+ const actorCurrent=()=>{try{return active&&actorCommit.current===actorToken&&ledger?.owns({actorId:scope.actorId,sessionToken:scope.sessionToken})&&(!scope.isCurrent||scope.isCurrent()===true);}catch{return false;}};
+ const viewCurrent=()=>actorCurrent()&&viewCommit.current===viewToken&&(!acquisition?.intent||acquisition.intent.isCurrent());
+ const remote=intents.filter(remoteEvidenceIntent);
+ const sourceKey=intent=>sourceKeys.get(intent.id);
+ const tileKey=(intent,tile)=>`${JSON.stringify([sourceKey(intent),location.chrom])}:${tile.start}:${tile.end}`;
+ const projectionKey=intent=>JSON.stringify([key,sourceKey(intent)]);
+ function update(id,patch){if(!viewCurrent())return;setMetadata(previous=>({token:viewToken,values:{...(previous?.token===viewToken?previous.values:{}),[id]:{...(previous?.token===viewToken?previous.values[id]:{}),...patch}}}));}
+ useEffect(()=>{
+  if(!active||!enabled||!actorCurrent())return;
+  let captured;
+  try{
+   if(resources?.projectionPolicy?.kind!=='logical-v1'||!['foreground','evidence'].includes(resources.projectionPolicy.priority))throw TypeError('Explicit logical projection resource policy required.');
+   const cache=createOwnedEvidenceCache({ledger,actorId:scope.actorId,sessionToken:scope.sessionToken,isCurrent:actorCurrent,...resources.cachePolicy});
+   captured={token:actorToken,cache,raw:new Map(),projections:new Map(),live:true};stopped.current=new Set();setSession(captured);
+  }catch{setSession({token:actorToken,error:'Current actor/session resource policy is unavailable.'});}
+  return()=>{if(captured){captured.live=false;captured.cache.dispose();drop(captured.raw);drop(captured.projections);}};
+ },[actorToken,enabled,active]);
+ useEffect(()=>{
+  if(!active||!enabled||session?.token!==actorToken||!session.live||!viewCurrent())return;
+  const store=createEvidencePublicationStore({ledger,actorId:scope.actorId,sessionToken:scope.sessionToken,isCurrent:()=>session.live&&viewCurrent(),initialSnapshot:initial});
+  setPublication({token:viewToken,store});return()=>store.dispose();
+ },[session,viewToken]);
+ const store=publication?.token===viewToken?publication.store:idle;
+ const snapshot=useEvidencePublicationSnapshot(store);
+ useEffect(()=>{
+  if(!active||!enabled||session?.token!==actorToken||!session.live||publication?.token!==viewToken||!viewCurrent())return;
+  let dead=false;const fundScope={ledger,actorId:scope.actorId,sessionToken:scope.sessionToken},controllers=new Map(remote.map(intent=>[intent.id,new AbortController()]));
+  const byId=new Map(remote.map(intent=>[intent.id,intent]));
+  const current=id=>!dead&&viewCurrent()&&session.live&&(!id||byId.has(id)&&!stopped.current.has(sourceKey(byId.get(id))))&&!controllers.get(id)?.signal.aborted;
+  const factory=createEvidenceSharedReader({...fundScope,isCurrent:()=>!dead&&viewCurrent(),resourceLedger:ledger,resourcePolicy:resources.readerPolicy});
+  const allowedRaw=new Set(remote.flatMap(intent=>tiles.map(tile=>tileKey(intent,tile)))),allowedProjection=new Set(remote.map(projectionKey));
+  for(const [name,entry] of session.raw)if(!allowedRaw.has(name)){session.raw.delete(name);entry.ownership.release();}
+  for(const [name,entry] of session.projections)if(!allowedProjection.has(name)){session.projections.delete(name);entry.ownership.release();}
+  const setResource=(id,state)=>update(id,{resourceState:state,retrievalMessage:state.status==='waiting'?'Waiting for evidence resource capacity; enabled source intent and loaded observations retained.':state.status==='refused'?'Evidence resource request cannot fit the explicit capacity; enabled source intent and loaded observations retained.':undefined});
+  const finish=ticket=>{if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring'].includes(status))ticket.finish();};
+  async function reserve(id,estimate,signal){
+   const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:resources.projectionPolicy.priority,reservation:estimate.reservation});setResource(id,{...ticket.snapshot(),kind:'projection'});
+   try{await awaitEvidenceOwnership(ticket.ready,signal);if(!current(id))throw abort();setResource(id,{...ticket.snapshot(),kind:'projection'});return ticket;}catch(error){finish(ticket);throw error;}
+  }
+  function putRaw(name,data,ownership){const next={data,ownership:ownership.retain()},old=session.raw.get(name);session.raw.set(name,next);old?.ownership.release();}
+  async function project(intent,cacheEntry=null){
+   const id=intent.id,signal=controllers.get(id).signal;let permit,projectionTicket,envelopeTicket,derived,envelope,published,trackOwner;
+   try{
+    permit=await store.acquirePublication({signal});if(!current(id))throw abort();
+    const inputs=tiles.map(tile=>session.raw.get(tileKey(intent,tile))??null),estimate=estimateEvidenceProjection({scope:fundScope,inputs,intentUnits:intentsKey.length,aliasCount:1,binCount:Math.min(128,Math.max(1,end-start))});
+    projectionTicket=await reserve(id,estimate,signal);if(!current(id))throw abort();
+    if(cacheEntry)session.cache.setOwned(cacheEntry.name,cacheEntry.data,cacheEntry.ownership);
+    const track=immutable(mergeEvidenceTiles(intent,tiles,inputs.map(input=>input?.data),{start,end,sourceEnd:location.size}));
+    derived=createEvidencePayloadOwnership({...fundScope,pin:projectionTicket.retain({token:track,cost:estimate.retainedCost})});
+    trackOwner=createEvidenceCompositeOwnership([...inputs.filter(Boolean).map(input=>input.ownership),derived],fundScope);
+    const envelopeEstimate=estimateEvidenceEnvelope({intentUnits:intentsKey.length,aliasCount:remote.length});envelopeTicket=await reserve(id,envelopeEstimate,signal);if(!current(id))throw abort();
+    const name=projectionKey(intent),old=session.projections.get(name);session.projections.set(name,{track,ownership:trackOwner});trackOwner=null;old?.ownership.release();
+    const entries=remote.map(item=>session.projections.get(projectionKey(item))),tracks=entries.map((entry,index)=>entry?.track??immutable({...remote[index],features:empty,status:'waiting'}));
+    const value=immutable({key,intentsKey,tracks});envelope=createEvidencePayloadOwnership({...fundScope,pin:envelopeTicket.retain({token:value,cost:envelopeEstimate.retainedCost})});
+    published=createEvidenceCompositeOwnership([...entries.filter(Boolean).map(entry=>entry.ownership),envelope],fundScope);
+    const receipt=permit.publish({snapshot:value,ownership:published});published=null;finish(projectionTicket);projectionTicket=null;finish(envelopeTicket);envelopeTicket=null;
+    await awaitEvidenceOwnership(receipt.committed,signal);if(current(id))update(id,{status:undefined,error:undefined,resourceState:undefined,retrievalMessage:undefined});
+   }finally{published?.release();trackOwner?.release();derived?.release();envelope?.release();finish(projectionTicket);finish(envelopeTicket);permit?.release();}
+  }
+  for(const intent of remote){
+   const stoppedHere=stopped.current.has(sourceKey(intent));update(intent.id,{status:stoppedHere?'cancelled':undefined,resourceState:undefined});
+   for(const tile of tiles){const name=tileKey(intent,tile);if(session.raw.has(name))continue;const data=session.cache.get(name);if(data){const ownership=session.cache.forkOwnership(name);if(ownership)session.raw.set(name,{data,ownership});}}
+   if(!stoppedHere&&!session.projections.has(projectionKey(intent))&&tiles.some(tile=>session.raw.has(tileKey(intent,tile))))void project(intent).catch(error=>{if(current(intent.id)&&error.name!=='AbortError')update(intent.id,{resourceState:resourceError(error)?{status:'refused',kind:'projection'}:undefined,error:error.message,status:resourceError(error)?'waiting':'failed'});});
+  }
+  const timer=setTimeout(()=>{
+   for(const intent of remote)void(async()=>{
+    const id=intent.id,signal=controllers.get(id).signal,force=retry>0&&(!target.current||target.current===id);
+    if(!current(id))return;
+    if(intent.assembly&&intent.assembly!==location.genome){update(id,{status:'unavailable',error:'Source assembly differs; no coordinate conversion was assumed.'});return;}
+    for(const tile of tiles){
+     if(!current(id))break;const name=tileKey(intent,tile),old=session.raw.get(name);
+     if(old&&!force&&!['partial','failed'].includes(old.data.status))continue;
+     try{
+      await retryEvidenceTransport(async()=>{
+       const lease=factory.acquire({intent,assembly:location.genome,chrom:location.chrom,tile,signal,isCurrent:()=>current(id),onRoot:async(data,ownership)=>{if(!current(id))return;putRaw(name,data,ownership);await project(intent);}});
+       const unsubscribe=lease.subscribeResource(state=>{if(current(id))setResource(id,{...state,kind:'reader'});});let pin;
+       try{const data=await lease.ready;pin=lease.takeResultOwnership();if(!current(id)||!pin)throw abort();putRaw(name,data,pin);await project(intent,{name,data,ownership:pin});return data;}
+       finally{pin?.release();unsubscribe();lease.release();}
+      },{signal,onRetry:({attempt,maxAttempts,delay})=>{if(current(id))update(id,{status:'retrying',retrievalMessage:`Retrying evidence transport (${attempt}/${maxAttempts}) in ${delay} ms; loaded observations retained.`});}});
+     }catch(error){if(!current(id))break;update(id,{status:resourceError(error)?'waiting':session.projections.has(projectionKey(intent))?'partial':'failed',resourceState:resourceError(error)?{status:'refused',kind:error.name==='ResourceLimitError'?'capacity':'stream'}:undefined,error:error.message});}
+    }
+   })();
+  },100);
+  const control={token:viewToken,cancel(id){for(const intent of remote)if(!id||intent.id===id){stopped.current.add(sourceKey(intent));controllers.get(intent.id).abort();update(intent.id,{status:'cancelled',resourceState:undefined,retrievalMessage:'Retrieval stopped; loaded observations and enabled intent retained.'});}}};runtime.current=control;
+  return()=>{dead=true;clearTimeout(timer);for(const controller of controllers.values())controller.abort();factory.dispose();if(runtime.current===control)runtime.current=null;};
+ },[session,publication,viewToken,retry]);
+ const tracks=remote.map(intent=>{
+  const data=publication?.token===viewToken?snapshot.tracks.find(track=>track.id===intent.id):null,patch=metadata?.token===viewToken?metadata.values[intent.id]:null;
+  const base=data??{...intent,features:empty,status:'waiting'};
+  if(session?.token===actorToken&&session.error)return {...base,status:'waiting',resourceState:{status:'refused',kind:'authority'},retrievalMessage:session.error};
+  return patch?{...base,...Object.fromEntries(Object.entries(patch).filter(([,value])=>value!==undefined))}:base;
+ });
+ return {tracks,cache:session?.token===actorToken&&session.live?session.cache:null,cancel:id=>{if(viewCurrent()&&runtime.current?.token===viewToken)runtime.current.cancel(id);},retry:id=>{if(!viewCurrent())return;for(const intent of remote)if(!id||intent.id===id)stopped.current.delete(sourceKey(intent));target.current=id||null;setRetry(value=>value+1);}};
+}

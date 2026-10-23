@@ -1,0 +1,50 @@
+2026-10-22 -- opt-in actual hook ownership candidate; NOT runtime activation
+
+The original c8365186 mounted absence baseline was 0 PASS / 2 FAIL:
+blocked admission fetched, and one-reader capacity started ten native streams.
+The candidate connects useEvidenceTracks to a separate unconditional React hook
+only when acquisition.resources is explicitly supplied. No App invocation,
+capacity default, wire limit, scientific threshold, source-count cap or retry
+budget changes. Legacy/local/compact acquisition remains on its original path.
+
+The explicit projectionPolicy is now {kind:'logical-v1',priority:'evidence' or
+'foreground'}, the reviewed checked formula, not the baseline fixture's proposed
+caller-supplied reservation. The original two safety assertions are unchanged.
+The redundant legacy debounce is not scheduled for all-remote opted-in sessions;
+it cannot race the owned admission lane or select the obsolete timer in a test.
+
+Actual native reader admission precedes fetch. Loaded raw/cache/projection pins
+are actor/session scoped; view publication has its own committed authority and
+captured cleanup. Actor cleanup does not dispose the externally supplied ledger.
+Stop aborts demands but retains loaded observations. Root and qualified terminal
+pins survive strict-reader cleanup through private sidecars. Incomplete results
+join root and exact validated error metadata before estimation/publication.
+Projection and envelope reservation precede their construction; raw aliases,
+derived output and envelope are composited before publication transfer/commit.
+The bounded summary dependency is the exact 6dff3514 algorithm, cherry-picked as
+d8310de0 after its original literal-oracle test 8d83fce7. It is not a new science
+membership policy; stable original input ties and fractional end-1 remain exact.
+
+Focused result: 138 PASS, 0 FAIL, 580.7341 ms, Node exit 0.
+Command (all files under tests/):
+node --test tests/evidence-hook-admission-mounted.test.js tests/evidence-incomplete-metadata-handoff.test.js tests/evidence-progress-client.test.js tests/evidence-client-early-cleanup.test.js tests/evidence-reader-resource-handoff.test.js tests/v5-evidence-progress-wire.test.js tests/evidence-shared-admission.test.js tests/evidence-shared-reader.test.js tests/evidence-projection-policy.test.js tests/evidence-composite-ownership.test.js tests/evidence-payload-ownership.test.js tests/evidence-payload-owner-brand.test.js tests/evidence-owned-cache.test.js tests/evidence-publication-store.test.js tests/evidence-publication-react.test.js tests/evidence-resource-ledger.test.js tests/evidence-retrieval-mounted.test.js tests/evidence-track-array-memo-mounted.test.js tests/evidence-summary-bounded-space.test.js
+
+New mounted coverage: compatible aliases wait together; last waiting Stop never
+fetches; ten enabled sources remain present with one native reader; funded exact
+root plus incomplete metadata publishes without implying complete coverage;
+Stop retains its charge; terminal cached pages reproject late known extent and
+contained zoom before new native demand. The original OFF-path immediate extent,
+retry/cancel/source/owner guards and memo tests are unchanged and pass.
+
+Test-author correction retained: the new unknown-extent cache test initially
+expected one request, but evidenceTiles intentionally includes a second original
+pan-margin tile. Its successor explicitly asserts two initial requests and no
+additional request on cached reprojection; no production tile plan was changed.
+
+Limits and remaining work: candidate needs full independent source review and
+additional actual opt-in actor/session retirement, held cleanup, targeted retry,
+multi-source publication and resource-refusal controls before activation. Pure
+ledger/reader and publication tests cover their component contracts, not every
+new hook composition. Logical accounting is not JavaScript heap or GC authority:
+React may retain abandoned borrowed references. No App/default capacity policy,
+browser, native-provider, full-suite, throughput or strict-latency claim follows.
