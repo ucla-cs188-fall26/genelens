@@ -16,7 +16,9 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // exercised result JSON and export handlers are unchanged.
 // Reviewed primer form delta adds an import, memoized form owner and input leaf;
 // all exercised result disclosure builders and export handlers remain unchanged.
-const pins={ResearchPanel:'3337f9668d5c992d810bfb9be4ffa5f3b9b7b426',OptimizationPanel:'5dd06450816d7124605230dd8626ebc271019d51'};
+// Reviewed causal draft-lineage bridge changes only input presentation/Reset;
+// result disclosure builders and original raw-result export remain unchanged.
+const pins={ResearchPanel:'3337f9668d5c992d810bfb9be4ffa5f3b9b7b426',OptimizationPanel:'6fca4025b59ed526c701cb6aa5b12588cfff66bc'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
