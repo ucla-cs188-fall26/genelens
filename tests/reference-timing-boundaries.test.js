@@ -92,3 +92,8 @@ test('cache timing observer can retire the owner without publishing a ready cach
 test('timing callback channel refuses arbitrary strings or objects without payload exposure',()=>{
  const observed=[];for(const value of ['https://private.invalid','NGCN',{stage:'network-start'},null])observeReferenceTiming(value=>observed.push(value),value);assert.deepEqual(observed,[]);
 });
+test('literal lookup after store retirement never invokes a retired timing observer',async()=>{
+ const f=governed(),events=[];
+ try{f.store.dispose();const value=f.store.coverage({...query,onTiming:event=>events.push(event)});assert.equal(value.status,'unloaded');assert.deepEqual(events,[]);}
+ finally{await f.close();}
+});
