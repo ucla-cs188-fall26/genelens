@@ -1,0 +1,58 @@
+V5.12 native followthrough plan — 2026-10-23
+Original V5/all26 scope and original acceptance gates unchanged.
+New e2e/v5-history-toolbar-truth.spec.js has exactly two cases, Studio/Immersive.
+Sourcebaseab42261a includes reviewed History and toolbar chains. Root owns runner.
+Only node --check executed; no browser/server/test discovery/build. UNRUN.
+
+Actual fixture/source contracts read before authoring
+Existing v5-evidence-scale-settings-arrival: custom working DNA plus controlled
+declared signal source, real sourceData→trackData→original ScaleControl. Exact
+dynamic scale label includes the current evidenceSourceIdentity and separators.
+Existing Models native: History & replay emits ONE explicit canonical view event
+{panel:'history'}; selecting replay slider itself is local, not another POST.
+Registry exact setting leaf label is Pan left; it opens actual Scene controls
+and focuses the disabled prerequisite explanation in replay. It is not a new
+Pan action, nor source/camera mutation. SceneControlsDialog includes the same
+WorkspaceViewportToolbar used in Studio. Thus dialog-scoped reason assertions
+avoid ambiguous persistent Studio copies. Original Modal button is Close dialog.
+
+Native planned assertions
+Initial actual canvas data-interaction-ready, no forced/synthetic events. Initial
+live viewport PNG retained BEFORE form/dialog operations. Exact minimum arrival
+preserves state/zero writes. Original fields fill -4/4, actual Lock action admits
+exact current track payload with [-4,4]; Automatic admits same source with null.
+Both canonical ACKs retained. History row labels are exactly two changed-source-
+scale records, no false UCSC addition. One explicit History view event admitted.
+Native slider chooses revision0 and produces historical playback. Initial replay
+viewport PNG captures Studio permanent toolbar placement and Immersive absence
+without pretending those are identical surfaces or asserting a numeric geometry
+pass from a screenshot. Root must independently inspect readability/wrapping.
+
+Palette exact Pan left opens actual Scene controls; one visible concise reason
+focused; four original disabled controls each have unique description IDs.
+Native ShiftTab reaches actual head-on button, Tab returns to reason. Neither
+key activates camera or science. Retain dialog reason screenshot. Close leaves
+replay revision unchanged. Exact entire HTTP write ledger is three event POSTs
+(two track scale saves, one explicit History view), no other mutation permitted.
+Scientific DNA/reference/selection/initial document and current source identity
+retained. GETs/errors/unknown paths/writes have explicit bounded arrays and
+overflow failure; body cap8192bytes, not silent truncation acceptance.
+testInfo.outputPath PNGs and bounded diagnostics attached even on failure.
+No timeout/retry/worker/config changes: current root integrated config120s/20s.
+
+Evidence still required after source review
+Root native execution and original terminal report, both actual frames, keyboard
+focus/reading order in real CSS, meaningful reason contrast and any small-screen
+wrap review. AT speech/physical devices/human comprehension remain independent.
+This file is prospective; no native pass, full V5 parity or performance claim.
+
+Remaining observed workflow questions, not invented acceptance
+V5.12 retained Models screenshots showed duplicate historical ledger-excluded
+notices in separate recovery children. That is not proof a current live ledger
+was exposed; readOnly exclusion tests passed. Compact completed-model native
+option visibly clips its rich label while full metadata is separately retained.
+Native popup/AT distinguishability needs direct inspection before compact-label
+changes; do not remove ID/provenance based on a closed-select screenshot alone.
+Recovery inventory truthful-state fix has controlled proof and root review;
+native initial heading/state and explicit verified-empty/nonempty remain a
+separate followthrough, not implicitly covered by these scale/History cases.
