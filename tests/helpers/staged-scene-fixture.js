@@ -35,11 +35,18 @@ export async function mountedSceneEvidence(run){
   const container=new NativeElement('portal'),portal={current:container},canvas={width:640,height:480,style:{},parentNode:container,getBoundingClientRect:()=>({left:0,top:0,width:640,height:480}),closest:()=>null};let store;
   let props={state,data:{...state,tracks:[a]},view:{...state.view,center:18,span:36,reducedMotion:true},workspaceId:'workspace',userId:'A',strand:'+',peers:[],onSelect:(...args)=>selected.push(args),onHover(){},onRange(){},projectionScheduler:scheduler};
   root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},camera:{position:[0,0,21],fov:36},size:{width:640,height:480,top:0,left:0},frameloop:'never',dpr:1,onCreated:value=>{store=value;}});
-  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(HtmlPortalContext.Provider,{value:portal},React.createElement(Molecule,props))));};
+  let sectionElement=null,overflowElement=null,sectionTree=null,overflowTree=null;
+  function CaptureSection(){sectionTree=sectionElement.type(sectionElement.props);return null;}
+  function CaptureOverflow(){overflowTree=overflowElement.type(overflowElement.props);return null;}
+  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(HtmlPortalContext.Provider,{value:portal},React.createElement(Molecule,props),sectionElement&&React.createElement(CaptureSection),overflowElement&&React.createElement(CaptureOverflow))));};
   const meshes=()=>{const result=[];store.scene.traverse(node=>{if(node.isInstancedMesh&&node.userData.genomicTarget==='evidence'&&node.userData.trackId)result.push(node);});return result;};
+  const transcriptMeshes=()=>{const result=[];store.scene.traverse(node=>{if(node.isInstancedMesh&&node.userData.genomicTarget==='evidence'&&!node.userData.trackId)result.push(node);});return result;};
   const rayFor=mesh=>{store.scene.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(mesh),center=bounds.getCenter(new THREE.Vector3());return new THREE.Raycaster(center.clone().add(new THREE.Vector3(0,0,10)),new THREE.Vector3(0,0,-1));};
+  const instanceRayFor=(mesh,index=0)=>{store.scene.updateMatrixWorld(true);const matrix=new THREE.Matrix4();mesh.getMatrixAt(index,matrix);const center=new THREE.Vector3().setFromMatrixPosition(matrix).applyMatrix4(mesh.matrixWorld);return new THREE.Raycaster(center.clone().add(new THREE.Vector3(0,0,10)),new THREE.Vector3(0,0,-1));};
+  const transcriptSpace=async()=>{store.camera.position.z=60;store.camera.updateMatrixWorld(true);store.camera.updateProjectionMatrix();await act(async()=>root.configure({size:{width:1440,height:1000,top:0,left:0},frameloop:'never'}));};
   const close=async()=>{await act(async()=>root.unmount());root=null;};
   const remount=async()=>{await act(async()=>root.render(null));await render({});};
-  await render({});await run({render,scheduler,meshes,selected,a,state,rayFor,roots,close,remount,text:()=>roots.filter(root=>!root.closed).map(root=>text(root.tree)).join('\n'),get props(){return props;}});
+  const openSection=async element=>{sectionElement=element;await render({});return sectionTree;},openOverflow=async element=>{overflowElement=element;await render({});return overflowTree;};
+  await render({});await run({render,scheduler,meshes,transcriptMeshes,openSection,openOverflow,selected,a,state,rayFor,instanceRayFor,transcriptSpace,roots,close,remount,text:()=>roots.filter(root=>!root.closed).map(root=>text(root.tree)).join('\n'),get props(){return props;}});
  }finally{if(root)await act(async()=>root.unmount());delete globalThis[key];if(saved.document===undefined)delete globalThis.document;else globalThis.document=saved.document;if(saved.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=saved.act;}
 }

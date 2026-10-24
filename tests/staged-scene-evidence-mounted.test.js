@@ -4,6 +4,7 @@ import React,{act} from 'react';
 import {createRequire} from 'node:module';
 import {mountedSceneEvidence} from './helpers/staged-scene-fixture.js';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
+import {transcriptContextModels} from '../shared/transcript-context.js';
 const THREE=createRequire(import.meta.url)('three');
 
 test('actual fixture current THREE raycast and inspection payload stay valid independently of staging capability',()=>mountedSceneEvidence(async f=>{
@@ -47,4 +48,24 @@ test('actual disconnect and reconnect creates a fresh projection lifetime withou
 
 test('pending gene source explicitly qualifies derived transcript context rather than implying absence',()=>mountedSceneEvidence(async f=>{
  await f.scheduler.drain();await f.render({data:{...f.props.data,tracks:[f.a,{id:'gene-source',kind:'genes',label:'Gene source',features:[]}]}});assert.match(f.text(),/Transcript context includes ready sources only; pending or failed sources are not absent annotations/);assert.ok(f.meshes().some(mesh=>mesh.userData.trackId==='A'));await f.close();assert.equal(f.scheduler.size,0);
+}));
+
+const elements=node=>React.isValidElement(node)?[node,...React.Children.toArray(node.props.children).flatMap(elements)]:[];
+const geneFixture=()=>{let active=true;const listeners=new Set(),scientific={isCurrent:()=>active,subscribe:listener=>{listeners.add(listener);return()=>listeners.delete(listener);}},gene={id:'gene',name:'Source gene',start:5,end:263,strand:'+',details:{exonStarts:Array.from({length:129},(_,i)=>5+i*2),exonEnds:Array.from({length:129},(_,i)=>6+i*2)}};return {scientific,revoke(){active=false;for(const listener of [...listeners])listener();},track:{id:'genes',kind:'genes',label:'Gene source',source:'declared',sourceVersion:'v1',features:[gene],[AUTOMATIC_PRESENTATION_GATE]:scientific}};};
+
+test('actual Molecule-derived transcript geometry retires literal raycast click and hover after viewport replacement',()=>mountedSceneEvidence(async f=>{
+ const {track}=geneFixture();let hovers=0;await f.render({data:{...f.props.data,tracks:[track]},view:{...f.props.view,center:150,span:300},onHover:()=>hovers++});await f.scheduler.drain();const mesh=f.transcriptMeshes()[0];assert.ok(mesh);const ray=f.instanceRayFor(mesh),hits=[];mesh.raycast(ray,hits);assert.ok(hits.length);const click=mesh.__r3f.handlers.onClick,hover=mesh.__r3f.handlers.onPointerOver,event=()=>({instanceId:0,point:new THREE.Vector3(1,2,3),ctrlKey:false,stopPropagation(){}});click(event());assert.equal(f.selected.length,1);assert.match(f.selected[0][0].kind,/Exon|CDS|UTR/);
+ await f.render({view:{...f.props.view,center:650}});const beforeHover=hovers,stale=[];mesh.raycast(ray,stale);assert.equal(stale.length,0);click(event());hover(event());assert.equal(f.selected.length,1);assert.equal(hovers,beforeHover);
+}));
+
+test('actual transcript model and parts overflow callbacks retire with Molecule viewport even under retained canonical model props',()=>mountedSceneEvidence(async f=>{
+ await f.transcriptSpace();const {track,scientific}=geneFixture(),models=transcriptContextModels([track],{min:0,max:300});await f.render({data:{...f.props.data,tracks:[track]},view:{...f.props.view,center:150,span:300},transcriptModels:models,transcriptScope:'retained-fixture-scope'});await f.scheduler.drain();
+ const section=f.roots.filter(root=>!root.closed).flatMap(root=>elements(root.tree)).find(node=>node.props.authority?.part);assert.ok(section);const modelAction=section.props.authority.model;const sectionTree=await f.openSection(section),overflow=elements(sectionTree).find(node=>node.props.records===section.props.parts);assert.ok(overflow);assert.equal(overflow.props.records.length,129);
+ const overflowTree=await f.openOverflow(overflow),select=elements(overflowTree).find(node=>node.type==='select');assert.ok(select);const choose=select.props.onChange;await act(async()=>{modelAction(models[0]);choose({target:{value:'128'}});});assert.equal(f.selected.length,2);assert.equal(f.selected[0][0][AUTOMATIC_PRESENTATION_GATE],scientific);assert.equal(f.selected[1][0][AUTOMATIC_PRESENTATION_GATE],scientific);
+ await f.render({view:{...f.props.view,center:650}});await act(async()=>{modelAction(models[0]);choose({target:{value:'128'}});});assert.equal(f.selected.length,2,'Retained real model/part chooser callbacks must not borrow replacement viewport');
+}));
+
+test('actual gene part raycast and callback refuse scientific source revocation before React commits removal',()=>mountedSceneEvidence(async f=>{
+ const {track,revoke}=geneFixture();await f.render({data:{...f.props.data,tracks:[track]},view:{...f.props.view,center:150,span:300}});await f.scheduler.drain();const mesh=f.transcriptMeshes()[0];assert.ok(mesh);const ray=f.instanceRayFor(mesh),positive=[];mesh.raycast(ray,positive);assert.ok(positive.length);const click=mesh.__r3f.handlers.onClick;
+ await act(async()=>{revoke();const stale=[];mesh.raycast(ray,stale);assert.equal(stale.length,0);click({instanceId:0,point:new THREE.Vector3(),stopPropagation(){}});assert.equal(f.selected.length,0);});
 }));
