@@ -7,7 +7,7 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
-import {activateWorkspaceFieldActor} from '../src/workspace-field-owner.js';
+import {activateWorkspaceFieldActor,workspaceFieldStore} from '../src/workspace-field-owner.js';
 const require=createRequire(import.meta.url),file=new URL('../src/TissuePreparationPreview.jsx',import.meta.url);
 let source=await readFile(file,'utf8');
 source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
@@ -17,22 +17,35 @@ source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full
 });
 source=source.replace('return <section','capture(<section').replace(/<\/section>;\r?\n}/,'</section>);return null;\n}');
 const {code}=await transform(`let capture;export function setup(fn){capture=fn;}\n${source}`,{loader:'jsx',format:'esm'}),module=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
-async function fixture(run,{editable=false}={}){
+let candidateSerial=0;
+async function fixture(run,{editable=false,candidateProvider=false}={}){
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT,oldProbe=globalThis.__tissuePreviewProbe;
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.__tissuePreviewProbe={builds:0};
  const actor=createVerifiedToolActor('tissue-user'),exports=[],changes=[];let tree,guard;
  module.setup(t=>{tree=t;});
  const rows=Array.from({length:1001},(_,i)=>({gene:`G${i}`,tissue:'blood',median_TPM:i,source:'user label'}));
  const raw=JSON.stringify({patient:{candidate_genes:[{gene:'G0',prior:0.25}],budget:1500},config:{budget:2000.5},expression:rows});
- let props={input:raw,owner:{},sourceContext:{actorId:'tissue-user',workspaceId:'w',kind:'tissue',source:'supplied-scenario'},readOnly:!editable,onExport:value=>exports.push(value),registerPreparationGuard:read=>{guard=read;return()=>{if(guard===read)guard=null;};}};
+ const workspaceId=candidateProvider?'candidate-fixture-'+(++candidateSerial):'w';
+ let props={input:raw,owner:{},sourceContext:{actorId:'tissue-user',workspaceId,kind:'tissue',source:'supplied-scenario'},readOnly:!editable,onExport:value=>exports.push(value),registerPreparationGuard:read=>{guard=read;return()=>{if(guard===read)guard=null;};}};
+ const entry=candidateProvider?workspaceFieldStore.acquire(workspaceId,'research:tool:tissue','input',raw):null;
  const canvas={width:20,height:20},root=createRoot(canvas);
  const nodes=()=>{const out=[];function visit(n){if(!n||typeof n!=='object')return;out.push(n);for(const c of [n.props?.children].flat(Infinity))visit(c);}visit(tree);return out;};
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(module.default,props)));};
- if(editable)props.onChange=text=>{changes.push(text);props={...props,input:text};root.render(React.createElement(module.default,props));return true;};
+ if(editable)props.onChange=text=>{if(entry)workspaceFieldStore.set(entry,text);changes.push(text);props={...props,input:text};root.render(React.createElement(module.default,props));return true;};
+ if(entry){props.readInputReceipt=expected=>workspaceFieldStore.value(entry)===expected?workspaceFieldStore.receipt(entry):null;props.isInputReceiptCurrent=receipt=>workspaceFieldStore.receiptCurrent(receipt);props.writeCandidateInput=(text,receipt)=>{if(props.readOnly||!workspaceFieldStore.receiptCurrent(receipt))return {accepted:false};const own=workspaceFieldStore.setWithReceipt(entry,text);changes.push(text);props={...props,input:text};root.render(React.createElement(module.default,props));return {accepted:true,receipt:own};};}
  const button=label=>nodes().find(n=>n.type==='button'&&(n.props?.['aria-label']===label||n.props?.children===label));
- try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({raw,rows,exports,changes,nodes,render,button,activate:actor.activate,revoke:()=>activateWorkspaceFieldActor(null),get guard(){return guard;},get builds(){return globalThis.__tissuePreviewProbe.builds;}});}
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({raw,rows,exports,changes,nodes,render,button,activate:actor.activate,revoke:()=>activateWorkspaceFieldActor(null),externalWrite:value=>workspaceFieldStore.set(entry,value),get guard(){return guard;},get builds(){return globalThis.__tissuePreviewProbe.builds;}});}
  finally{await act(async()=>root.unmount());actor.retire();if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;if(oldProbe===undefined)delete globalThis.__tissuePreviewProbe;else globalThis.__tissuePreviewProbe=oldProbe;}
 }
+test('actual candidate fields retain raw drafts across own writes and refuse store ABA',()=>fixture(async f=>{
+ const inspect=f.button('Inspect candidate row 1');assert.ok(inspect,'actual candidate inspection required');
+ await act(async()=>inspect.props.onClick());
+ const field=name=>f.nodes().find(node=>node.props?.['data-tissue-candidate-field']===name);
+ await act(async()=>field('min_reads').props.onChange({target:{value:'-'}}));assert.equal(f.guard().status,'blocked');
+ await act(async()=>field('clinical_weight').props.onChange({target:{value:'2.5'}}));await act(async()=>field('clinical_weight').props.onBlur());assert.equal(f.changes.length,1);assert.equal(field('min_reads').props.value,'-');
+ const node=field('min_reads');await act(async()=>node.props.onKeyDown({key:'Escape',target:node,currentTarget:node,preventDefault(){},stopPropagation(){}}));assert.equal(f.guard().status,'ready');
+ const old=field('prior').props.onChange,raw=f.changes.at(-1);await act(async()=>{f.externalWrite('{"external":true}');f.externalWrite(raw);old({target:{value:'0.7'}});});assert.equal(f.changes.length,1);
+},{editable:true,candidateProvider:true}));
 test('actual tissue preview pages all1001 original rows and never rebuilds whole input on page/neutral updates',()=>fixture(async f=>{
  const rows=()=>f.nodes().filter(n=>typeof n.props?.['data-tissue-row']==='string'&&n.props['data-tissue-row'].startsWith('expression:'));
  assert.equal(rows().length,50);assert.equal(rows()[0].props['data-tissue-row'],'expression:0');assert.equal(f.builds,1);
