@@ -89,7 +89,16 @@ test('actual missing channel and disabled prefetch preserve visible acquisition 
 }));
 
 test('actual adjacent prediction clips to known contig extent without a larger task or scene publication',()=>fixture(async f=>{
- await firstReady(f);await f.render({view:{center:940000,span:100000}});await f.fire();await f.flush();assert.equal(f.latest.start,890000);assert.equal(f.latest.end,990000);await f.fire();await f.flush();const request=f.requests().at(-1).url;assert.equal(request.searchParams.get('purpose'),'prefetch');assert.equal(request.searchParams.get('start'),'990000');assert.equal(request.searchParams.get('end'),'1000000');assert.equal(f.latest.start,890000);assert.equal(f.latest.end,990000);assert.equal(f.timers.size,0);assert.deepEqual(f.errors,[]);
+ await f.render({view:{center:840000,span:100000}});await firstReady(f);await f.render({view:{center:940000,span:100000}});await f.fire();await f.flush();assert.equal(f.latest.start,890000);assert.equal(f.latest.end,990000);await f.fire();await f.flush();const request=f.requests().at(-1).url;assert.equal(request.searchParams.get('purpose'),'prefetch');assert.equal(request.searchParams.get('start'),'990000');assert.equal(request.searchParams.get('end'),'1000000');assert.equal(f.latest.start,890000);assert.equal(f.latest.end,990000);assert.equal(f.timers.size,0);assert.deepEqual(f.errors,[]);
+}));
+
+test('actual distant same-contig goto does not inherit a pan prediction from the prior locus',()=>fixture(async f=>{
+ await firstReady(f);await f.render({view:{center:750000,span:100000}});await f.fire();await f.flush();assert.equal(f.latest.start,700000);assert.equal(f.latest.end,800000);assert.equal(f.latest.referenceCoverage.status,'ready');assert.equal(f.requests().length,2);assert.equal(f.timers.size,0,'disjoint nonadjacent locus change is not continuous pan');assert.deepEqual(f.errors,[]);
+}));
+
+test('actual C reader and governed store finish foreground native demand before the final ready callback arms speculation',()=>fixture(async f=>{
+ await firstReady(f);const observed=[];const setStream=value=>{f.streams.push(value);if(value?.referenceCoverage?.status==='ready')observed.push({start:value.start,blocked:f.governor.foregroundDemand.getSnapshot().blocked,readers:f.governor.diagnostics().used.readers});};
+ await f.render({setStream,view:{center:150000,span:100000}});await f.fire();await f.flush();assert.ok(observed.some(value=>value.start===100000),'actual hook published current final ready coverage');assert.ok(observed.filter(value=>value.start===100000).every(value=>!value.blocked&&value.readers===0),'native EOF/cancel+releaseLock cleanup preceded core ready publication');assert.equal(f.timers.size,1);await f.fire();await f.flush();assert.equal(f.requests().at(-1).url.searchParams.get('purpose'),'prefetch');assert.deepEqual(f.errors,[]);
 }));
 
 test('actual spare-capacity wait retires only speculative demand with no retry loop or provider failure',()=>fixture(async f=>{
