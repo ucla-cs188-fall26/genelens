@@ -1,0 +1,120 @@
+const fields=['readers','transientBytes','retainedBytes','rowSlots','keySlots'];
+const priorities={'visible-sequence':'foreground','motif-halo':'evidence','transcript-flank':'evidence',prefetch:'evidence'};
+const classes={'visible-sequence':'foreground','motif-halo':'background','transcript-flank':'background',prefetch:'prefetch'};
+const abort=()=>new DOMException('Reference delivery retired.','AbortError');
+const qualified=()=>Object.assign(Error('Reference transport lacks an exact prefunded body handoff.'),{name:'ReferenceQualificationError'});
+function vector(value){if(!value||typeof value!=='object'||Reflect.ownKeys(value).length!==5)throw TypeError('Exact reference resource vector required.');return Object.freeze(Object.fromEntries(fields.map(key=>{const d=Object.getOwnPropertyDescriptor(value,key);if(!d||!Object.hasOwn(d,'value')||!Number.isSafeInteger(d.value)||d.value<0)throw TypeError('Exact reference resource vector required.');return [key,d.value];})));}
+function mapping(input,expected){if(!input||Reflect.ownKeys(input).length!==4)throw TypeError('Finite reference demand mapping required.');for(const key of Object.keys(expected)){const d=Object.getOwnPropertyDescriptor(input,key);if(!d||!Object.hasOwn(d,'value')||d.value!==expected[key])throw TypeError('Reference demand mapping differs from trusted finite purposes.');}return Object.freeze({...expected});}
+
+// Private adapter for the actual original store core. No App/default activation.
+export function createGovernedReferenceStore(options,createCore){
+ const {actorId,sessionToken,isCurrent=()=>true,resources}=options,ledger=resources?.ledger,scope={actorId,sessionToken};
+ if(!ledger?.owns?.(scope))throw TypeError('Current explicit reference resource owner required.');
+ const native=vector(resources.nativeReservation),storeCost=vector(resources.storeReservation),priority=mapping(resources.priorityByPurpose,priorities),serverClass=mapping(resources.serverClassByPurpose,classes);
+ if(native.readers!==1||storeCost.readers||storeCost.transientBytes||storeCost.keySlots)throw TypeError('One native reader and retained-only store envelope required.');
+ // Opt-in policy must cover the entire approved C transport profile; a tiny
+ // caller estimate cannot silently underfund its fixed decode buffer/workspace.
+ if(native.transientBytes<64*1024*1024||native.retainedBytes<2*1024*1024||native.rowSlots<8192||native.keySlots<4*1024*1024)throw TypeError('Reference native policy does not cover the full scoped transport profile.');
+ const maxBytes=options.maxBytes??8*1024*1024,maxSnapshots=options.maxSnapshotBytes??8*1024*1024,maxConsumers=options.maxConsumers??64,maxPending=options.maxPending??16;
+ for(const bound of [maxBytes,maxSnapshots,maxConsumers,maxPending,options.maxRequestBases??100000])if(!Number.isSafeInteger(bound)||bound<=0)throw TypeError('Invalid original reference store bound.');
+ const retainedFloor=2*(maxBytes+maxSnapshots),referenceFloor=maxConsumers*(64+maxPending)+maxConsumers*maxPending+3*maxPending+64+maxPending;
+ if(!Number.isSafeInteger(retainedFloor)||!Number.isSafeInteger(referenceFloor)||storeCost.retainedBytes<retainedFloor||storeCost.rowSlots<referenceFloor)throw TypeError('Reference store envelope does not cover its original declared budgets.');
+ let disposed=false,api,core,envelopePin,envelopeGranted=false,envelopeError;
+ const records=new Map(),consumerErrors=new WeakMap();
+ const live=()=>{try{return !disposed&&ledger.owns(scope)&&isCurrent()===true;}catch{return false;}};
+ const envelope=ledger.request({key:ledger.allocateResourceKey(),subscriber:Object.freeze({}),priority:'foreground',reservation:storeCost});
+ const envelopeReady=envelope.ready.then(()=>{
+  envelopeGranted=true;if(!live()){envelope.release();envelope.finish();throw abort();}
+  envelopePin=envelope.retain({token:Object.freeze({}),cost:storeCost});envelope.finish();
+ },error=>{envelopeError=error;throw error;});envelopeReady.catch(()=>{});
+ const notify=record=>{for(const consumer of [...record.task.subscribers])api?.notify(consumer);};
+ const current=record=>live()&&record.active&&!record.task.cancelled&&record.task.subscribers.size>0;
+ function recordFor(task){let record=records.get(task);if(!record){let resolve,reject;const ready=new Promise((yes,no)=>{resolve=yes;reject=no;});ready.catch(()=>{});record={task,active:true,deliveries:new Map(),ready,resolve,reject,chosen:null,observed:null,error:null};records.set(task,record);}return record;}
+ function finishUnstarted(delivery){if(delivery.granted&&!delivery.started&&!delivery.finished){delivery.finished=true;delivery.head.finish();}}
+ function retireDelivery(delivery){
+  if(delivery.retired)return;delivery.retired=true;
+  for(const ticket of delivery.subscribers.values())ticket.release();delivery.subscribers.clear();delivery.controller.abort();finishUnstarted(delivery);
+  if(!delivery.winner){delivery.rawPin?.release();delivery.rawPin=null;}
+ }
+ function releaseBodies(record){for(const delivery of record.deliveries.values()){delivery.rawPin?.release();delivery.rawPin=null;}}
+ function failIfExhausted(record){
+  if(record.chosen||!current(record))return;
+  const available=[...record.deliveries.values()].filter(delivery=>!delivery.retired&&delivery.subscribers.size);
+  if(available.length&&available.every(delivery=>delivery.error)){
+   record.error=available.find(delivery=>delivery.error.name==='ResourceLimitError')?.error??available[0].error;
+   for(const consumer of record.task.subscribers)consumerErrors.set(consumer,record.error);
+   record.reject(record.error);notify(record);
+  }
+ }
+ function validateObserved(record,value){
+  const version=api.validatePayload(record.task.query,value),sequence=value.sequence.toUpperCase();
+  if(record.observed&&(record.observed.sequence!==sequence||record.observed.version!==version)){api.markConflict(record.task.query.key);record.error=Error('Conflicting observed reference deliveries.');record.reject(record.error);throw record.error;}
+  record.observed??={sequence,version};
+ }
+ function startDelivery(record,delivery,delegate){
+  if(delivery.startPromise)return;
+  delivery.startPromise=(async()=>{
+   try{
+    await envelopeReady;await delivery.head.ready;delivery.granted=true;
+    if(delivery.retired||!current(record)){finishUnstarted(delivery);throw abort();}
+    delivery.started=true;notify(record);
+    const purpose=[...delivery.subscribers.keys()].find(consumer=>!consumer.released)?.purpose;
+    if(!purpose)throw abort();
+    const value=await delegate({...record.task.query,purpose,signal:delivery.controller.signal,isCurrent:()=>current(record)&&!delivery.retired,
+     onValidatedResult:(body,allocation)=>{
+      if(!current(record)||delivery.retired)throw abort();
+      if(delivery.rawValue||!Object.isFrozen(body)||!Number.isSafeInteger(allocation?.frameBytes)||allocation.frameBytes<1||allocation.frameBytes>1024*1024||allocation.rows!==0||allocation.bases!==record.task.query.end-record.task.query.start)throw qualified();
+      validateObserved(record,body);
+      const ticket=[...delivery.subscribers.values()].find(ticket=>ticket.snapshot().status==='admitted');if(!ticket)throw abort();
+      delivery.rawPin=ticket.retain({token:body,cost:{readers:0,transientBytes:0,retainedBytes:2*allocation.frameBytes,rowSlots:0,keySlots:0}});delivery.rawValue=body;
+     },
+     onReaderCleanup:receipt=>{if(receipt?.status==='confirmed'&&!delivery.finished){delivery.finished=true;delivery.head.finish();notify(record);}}
+    });
+    if(!current(record)||delivery.retired)throw abort();
+    if(value!==delivery.rawValue||!delivery.rawPin)throw qualified();
+    if(record.error)throw record.error;
+    if(!record.chosen){record.chosen=delivery;delivery.winner=true;for(const other of record.deliveries.values())retireDelivery(other);record.resolve(value);}
+   }catch(error){
+    delivery.error=error;
+    if(!delivery.started)finishUnstarted(delivery);
+    if(!record.chosen&&current(record)&&error?.name!=='AbortError'){failIfExhausted(record);notify(record);}
+   }finally{
+    if(!record.chosen||record.chosen!==delivery){delivery.rawPin?.release();delivery.rawPin=null;}
+   }
+  })();delivery.startPromise.catch(()=>{});
+ }
+ const hooks={
+  connect(value){api=value;},
+  subscribed(task,consumer){
+   const record=recordFor(task);if(record.chosen)return;
+   const kind=serverClass[consumer.purpose];let delivery=record.deliveries.get(kind);
+   if(!delivery||delivery.retired){delivery={kind,key:ledger.allocateResourceKey(),subscribers:new Map(),controller:new AbortController(),started:false,granted:false,finished:false,retired:false,rawPin:null};record.deliveries.set(kind,delivery);}
+   const ticket=ledger.request({key:delivery.key,subscriber:consumer,priority:priority[consumer.purpose],reservation:native,onLastRelease:()=>delivery.controller.abort()});delivery.head??=ticket;delivery.subscribers.set(consumer,ticket);
+   // Combined ready can settle before a released subscriber's continuation.
+   // Only an unstarted reservation may finish without a native cleanup receipt.
+   ticket.ready.then(()=>{delivery.granted=true;if(delivery.retired||!current(record))finishUnstarted(delivery);notify(record);},error=>{delivery.error=error;failIfExhausted(record);notify(record);});
+   notify(record);
+   if(record.delegate)startDelivery(record,delivery,record.delegate);
+  },
+  released(task,consumer){
+   const record=records.get(task);if(!record)return;for(const delivery of record.deliveries.values()){const ticket=delivery.subscribers.get(consumer);if(ticket){delivery.subscribers.delete(consumer);ticket.release();if(!delivery.subscribers.size)retireDelivery(delivery);}}
+   if(!task.subscribers.size&&!record.chosen)record.reject(abort());
+  },
+  request(task,delegate){const record=recordFor(task);record.delegate=delegate;for(const delivery of record.deliveries.values())startDelivery(record,delivery,delegate);return record.ready;},
+  admitted(task){releaseBodies(recordFor(task));},
+  finished(task){const record=records.get(task);if(!record)return;record.active=false;for(const delivery of record.deliveries.values())retireDelivery(delivery);releaseBodies(record);records.delete(task);},
+  resourceFailure(task,error){return error?.name==='ResourceLimitError';},
+  resourceState(consumer){
+   const error=consumerErrors.get(consumer)??envelopeError;if(error?.name==='ResourceLimitError')return Object.freeze({status:'refused',kind:'capacity',reason:'Reference request cannot fit the explicit resource policy.'});
+   if(!envelopePin)return Object.freeze({status:'waiting',kind:'store',reason:'Waiting for reference store resource capacity.'});
+   for(const task of consumer.tasks){const record=records.get(task);if(record?.chosen)continue;const delivery=record?.deliveries.get(serverClass[consumer.purpose]),ticket=delivery?.subscribers.get(consumer),state=ticket?.snapshot();if(state?.status==='waiting'||state?.status==='refused')return Object.freeze({...state,kind:'reader'});}
+   return null;
+  },
+  dispose(){
+   if(disposed)return;disposed=true;for(const record of records.values()){record.active=false;record.reject(abort());for(const delivery of record.deliveries.values())retireDelivery(delivery);releaseBodies(record);}records.clear();
+   envelope.release();envelopePin?.release();envelopePin=null;if(envelopeGranted)envelope.finish();
+  }
+ };
+ try{core=createCore({...options,isCurrent:live},hooks);}catch(error){hooks.dispose();throw error;}
+ return core;
+}

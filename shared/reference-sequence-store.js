@@ -1,5 +1,6 @@
 import {sha256} from '@noble/hashes/sha2.js';
 import {bytesToHex} from '@noble/hashes/utils.js';
+import {createGovernedReferenceStore} from './reference-store-resources.js';
 
 const purposes=new Set(['visible-sequence','motif-halo','transcript-flank','prefetch']);
 const coverageOwners=new WeakMap();
@@ -38,7 +39,12 @@ function subtract(start,end,coverage){
 }
 
 /** One explicit actor/session factory; no process-global private cache. */
-export function createReferenceSequenceStore({actorId,sessionToken,request,maxBytes=8*1024*1024,maxPending=16,maxConsumers=64,maxSnapshotBytes=8*1024*1024,maxRequestBases=100000,now=()=>new Date().toISOString(),isCurrent=()=>true}={}){
+export function createReferenceSequenceStore(options={}){
+ // Absence deliberately preserves legacy callers. Explicit pending/invalid
+ // resources must never silently downgrade an intended governed invocation.
+ return Object.hasOwn(options,'resources')?createGovernedReferenceStore(options,createCoreReferenceStore):createCoreReferenceStore(options);
+}
+function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*1024,maxPending=16,maxConsumers=64,maxSnapshotBytes=8*1024*1024,maxRequestBases=100000,now=()=>new Date().toISOString(),isCurrent=()=>true}={},hooks=null){
  if(typeof actorId!=='string'||!actorId.length||!sessionToken||typeof sessionToken!=='object'||typeof request!=='function')throw Error('Reference store requires explicit actor/session ownership and transport.');
  for(const value of [maxBytes,maxPending,maxConsumers,maxSnapshotBytes,maxRequestBases])if(!Number.isSafeInteger(value)||value<=0)throw Error('Invalid reference store bound.');
  const cache=new Map(),tasks=new Set(),consumers=new Set(),conflicts=new Set(),sourcePredicates=new Map();let cacheBytes=0,reservedBytes=0,serial=0,disposed=false,publicationErrors=0;
@@ -57,20 +63,24 @@ export function createReferenceSequenceStore({actorId,sessionToken,request,maxBy
   return freeze({status,source:{...query.source},chrom:query.chrom,start:query.start,end:query.end,slices,missing,provenance:slices.map(slice=>slice.provenance),...(status==='ready'?{sequence:slices.map(slice=>slice.sequence).join('')}:{}),sourceVersion:!conflict&&versions.size===1&&slices.every(slice=>slice.provenance.versionStatus==='verified')?[...versions][0]:null,versionStatus:slices.length&&slices.every(slice=>slice.provenance.versionStatus==='verified')?'verified':'unverified',...(conflict?{error:'Conflicting reference sequence or provider versions; coverage is not coherent.'}:{}),limitation:'Payload identity is verified; unknown provider versions are not an upstream version guarantee.'});
  }
  function lookup(input){const query=queryIdentity(input,Math.max(maxRequestBases,Math.floor(maxSnapshotBytes/4)));if(!current())return freeze({status:'unloaded',slices:[],missing:[{start:query.start,end:query.end}],provenance:[]});for(const [key,entry]of [...cache])if(entry.chunk.key===query.key&&entry.chunk.end>query.start&&entry.chunk.start<query.end){cache.delete(key);cache.set(key,entry);}return snapshot(query);}
- function admit(task,body){
-  const query=task.query;
+ function validatePayload(query,body){
   if(body?.genome!==query.source.assembly||body.chrom!==query.chrom||body.start!==query.start||body.end!==query.end||typeof body.sequence!=='string'||body.sequence.length!==query.end-query.start||!/^[ACGTRYSWKMBDHVN]+$/i.test(body.sequence))throw Error('Reference response identity, bounds or exact DNA payload is invalid.');
   if((body.hubUrl??null)!==query.source.hubUrl||body.source!=='UCSC')throw Error('Reference response does not verify the requested provider/hub source.');
   if(body.sourceVersion!==undefined&&body.sourceVersion!==null&&(typeof body.sourceVersion!=='string'||!body.sourceVersion.length||body.sourceVersion.length>256))throw Error('Invalid reference provider version.');
   const sourceVersion=body.sourceVersion??null;
   if(query.source.version!==null&&sourceVersion!==query.source.version)throw Error('Reference response does not verify the requested provider version.');
+  return sourceVersion;
+ }
+ function markConflict(key){if(!conflicts.has(key)&&conflicts.size>=64)dispose();else conflicts.add(key);}
+ function admit(task,body){
+  const query=task.query,sourceVersion=validatePayload(query,body);
   const receivedAt=now();if(typeof receivedAt!=='string'||receivedAt.length>64||!Number.isFinite(Date.parse(receivedAt)))throw Error('Invalid bounded reference receipt time.');
   const sequence=body.sequence.toUpperCase(),provenance=freeze({source:{...query.source},sourceVersion,versionStatus:sourceVersion!==null?'verified':'unverified',fetchedAt:typeof body.fetchedAt==='string'&&body.fetchedAt.length<=64&&Number.isFinite(Date.parse(body.fetchedAt))?body.fetchedAt:null,receivedAt,sequenceHash:bytesToHex(sha256(new TextEncoder().encode(sequence)))});
   const chunk=freeze({key:query.key,start:query.start,end:query.end,sequence,provenance});
   for(const prior of knownChunks(query.key)){
    const start=Math.max(prior.start,chunk.start),end=Math.min(prior.end,chunk.end);
    if(prior.provenance.sourceVersion&&sourceVersion&&prior.provenance.sourceVersion!==sourceVersion||end>start&&prior.sequence.slice(start-prior.start,end-prior.start)!==sequence.slice(start-chunk.start,end-chunk.start)){
-    if(!conflicts.has(query.key)&&conflicts.size>=64)dispose();else conflicts.add(query.key);throw Error('Conflicting overlapping reference chunks.');
+    markConflict(query.key);throw Error('Conflicting overlapping reference chunks.');
    }
   }
   const cost=bytes(chunk);
@@ -79,10 +89,12 @@ export function createReferenceSequenceStore({actorId,sessionToken,request,maxBy
  }
  function consumerSnapshot(consumer){
   const value=snapshot(consumer.query,consumer.chunks),{sequence,...withoutSequence}=value;
-  if(consumer.released)return freeze({...withoutSequence,status:'cancelled'});
-  if(consumer.error&&value.status!=='ready')return freeze({...withoutSequence,status:value.status==='failed'?'failed':value.slices.length?'partial':'failed',error:consumer.error,loading:consumer.tasks.size>0});
-  return freeze({...value,loading:consumer.tasks.size>0,...(consumer.publicationError?{publicationError:true}:{})});
+  const resource=hooks?.resourceState(consumer),finish=value=>freeze(resource?{...value,resourceState:resource}:value);
+  if(consumer.released)return finish({...withoutSequence,status:'cancelled'});
+  if(consumer.error&&value.status!=='ready')return finish({...withoutSequence,status:value.status==='failed'?'failed':value.slices.length?'partial':'failed',error:consumer.error,loading:consumer.tasks.size>0});
+  return finish({...value,loading:consumer.tasks.size>0,...(consumer.publicationError?{publicationError:true}:{})});
  }
+ function notify(consumer){if(!consumer.released&&consumer.onUpdate){try{consumer.onUpdate(brand(consumerSnapshot(consumer)));}catch{consumer.publicationError=true;publicationErrors++;}}}
  function settle(consumer){
   if(consumer.done||consumer.tasks.size)return;
   consumer.done=true;consumer.resolve(consumerSnapshot(consumer));
@@ -90,18 +102,18 @@ export function createReferenceSequenceStore({actorId,sessionToken,request,maxBy
  function release(consumer){
   if(consumer.released)return;consumer.released=true;consumer.signal?.removeEventListener('abort',consumer.abort);
   consumers.delete(consumer);reservedBytes-=consumer.reserved;
-  for(const task of consumer.tasks){task.subscribers.delete(consumer);if(!task.subscribers.size){tasks.delete(task);task.cancelled=true;task.controller.abort();}}
+  for(const task of consumer.tasks){task.subscribers.delete(consumer);hooks?.released(task,consumer);if(!task.subscribers.size){tasks.delete(task);task.cancelled=true;task.controller.abort();}}
   consumer.tasks.clear();settle(consumer);consumer.chunks=[];
  }
  function start(task){
   Promise.resolve().then(async()=>{
    if(!current()){dispose();return;}if(task.cancelled||!task.subscribers.size)return;
    try{
-    const body=await request({...task.query,signal:task.controller.signal,purpose:task.purpose});
+    const body=await (hooks?hooks.request(task,request):request({...task.query,signal:task.controller.signal,purpose:task.purpose}));
     if(!current()){dispose();return;}if(task.cancelled||!task.subscribers.size)return;
-    const chunk=admit(task,body);for(const consumer of task.subscribers)consumer.chunks.push(chunk);
-   }catch(error){if(!task.cancelled)for(const consumer of task.subscribers)consumer.error=String(error?.message||'Reference request failed.').slice(0,1024);}
-   finally{tasks.delete(task);for(const consumer of task.subscribers){consumer.tasks.delete(task);if(!consumer.released&&consumer.onUpdate){try{consumer.onUpdate(brand(consumerSnapshot(consumer)));}catch{consumer.publicationError=true;publicationErrors++;}}settle(consumer);}task.subscribers.clear();}
+    const chunk=admit(task,body);hooks?.admitted(task,body,chunk);for(const consumer of task.subscribers)consumer.chunks.push(chunk);
+   }catch(error){if(!task.cancelled&&!hooks?.resourceFailure(task,error))for(const consumer of task.subscribers)consumer.error=String(error?.message||'Reference request failed.').slice(0,1024);}
+   finally{hooks?.finished(task);tasks.delete(task);for(const consumer of task.subscribers){consumer.tasks.delete(task);notify(consumer);settle(consumer);}task.subscribers.clear();}
   });
  }
  function acquire(input){
@@ -113,17 +125,20 @@ export function createReferenceSequenceStore({actorId,sessionToken,request,maxBy
   if(consumers.size>=maxConsumers||reservedBytes+reserved>maxSnapshotBytes)throw Error('Reference consumer snapshot budget exhausted.');
   const retained=knownChunks(query.key).filter(chunk=>chunk.end>query.start&&chunk.start<query.end);
   if(retained.length>64)throw Error('Reference coverage fragmentation exceeds its snapshot bound.');
-  let resolve;const ready=new Promise(yes=>{resolve=yes;}),consumer={query,resolve,tasks:new Set(),chunks:retained,released:false,done:false,reserved,signal:input.signal,onUpdate:typeof input.onUpdate==='function'?input.onUpdate:null};
+  let resolve;const ready=new Promise(yes=>{resolve=yes;}),consumer={query,resolve,tasks:new Set(),chunks:retained,released:false,done:false,reserved,signal:input.signal,consumerId:input.consumerId,generation:input.generation,purpose:input.purpose,onUpdate:typeof input.onUpdate==='function'?input.onUpdate:null};
   const initial=snapshot(query),missing=initial.missing,existing=[...tasks].filter(task=>!task.cancelled&&task.query.key===query.key&&missing.some(part=>task.query.end>part.start&&task.query.start<part.end)),gaps=missing.flatMap(part=>subtract(part.start,part.end,existing.map(task=>task.query))),needed=[];
   for(const gap of gaps)for(let start=gap.start;start<gap.end;start+=maxRequestBases){if(tasks.size+needed.length>=maxPending)throw Error('Reference pending request budget exhausted.');needed.push({start,end:Math.min(gap.end,start+maxRequestBases)});}
   if(tasks.size+needed.length>maxPending)throw Error('Reference pending request budget exhausted.');
   consumers.add(consumer);reservedBytes+=reserved;
-  for(const task of existing){task.subscribers.add(consumer);consumer.tasks.add(task);if(input.purpose==='visible-sequence')task.purpose=input.purpose;}
-  for(const part of needed){const task={query:{...query,...part},controller:new AbortController(),subscribers:new Set([consumer]),purpose:input.purpose,cancelled:false};tasks.add(task);consumer.tasks.add(task);start(task);}
+  try{
+   for(const task of existing){task.subscribers.add(consumer);consumer.tasks.add(task);if(input.purpose==='visible-sequence')task.purpose=input.purpose;hooks?.subscribed(task,consumer);}
+   for(const part of needed){const task={query:{...query,...part},controller:new AbortController(),subscribers:new Set([consumer]),purpose:input.purpose,cancelled:false};tasks.add(task);consumer.tasks.add(task);hooks?.subscribed(task,consumer);start(task);}
+  }catch(error){release(consumer);throw error;}
   consumer.abort=()=>release(consumer);input.signal?.addEventListener('abort',consumer.abort,{once:true});if(input.signal?.aborted)release(consumer);else settle(consumer);
   return {ready,snapshot:()=>consumerSnapshot(consumer),coverage:()=>brand(consumerSnapshot(consumer)),release:()=>release(consumer)};
  }
- function dispose(){if(disposed)return;disposed=true;for(const consumer of [...consumers])release(consumer);for(const key of [...cache.keys()])remove(key);conflicts.clear();sourcePredicates.clear();}
+ function dispose(){if(disposed)return;disposed=true;for(const consumer of [...consumers])release(consumer);for(const key of [...cache.keys()])remove(key);conflicts.clear();sourcePredicates.clear();hooks?.dispose();}
  function coverage(input){return brand(lookup(input));}
+ hooks?.connect({notify,validatePayload,markConflict});
  return {lookup,acquire,coverage,dispose,stats:()=>freeze({bytes:cacheBytes,maxBytes,entries:cache.size,pending:tasks.size,consumers:consumers.size,reservedSnapshotBytes:reservedBytes,maxSnapshotBytes,publicationErrors,disposed})};
 }

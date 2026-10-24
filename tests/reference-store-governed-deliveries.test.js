@@ -7,14 +7,16 @@ const policy={capacity:{readers:3,transientBytes:192*Mi,retainedBytes:128*Mi,row
  priorityByPurpose:{'visible-sequence':'foreground','motif-halo':'evidence','transcript-flank':'evidence',prefetch:'evidence'},serverClassByPurpose:{'visible-sequence':'foreground','motif-halo':'background','transcript-flank':'background',prefetch:'prefetch'}};
 const flush=async()=>{for(let i=0;i<80;i++)await Promise.resolve();};
 function fixture(overrides={}){
- const sessionToken={},governor=createEvidenceResourceGovernor({capacity:overrides.capacity??policy.capacity,foregroundReserve:overrides.foregroundReserve??policy.foregroundReserve}),ledger=createGovernedEvidenceResourceLedger({governor,actorId:'actor',sessionToken,isCurrent:()=>true,capacity:policy.capacity,foregroundReserve:policy.foregroundReserve}),runs=[],leases=[];
- const store=createReferenceSequenceStore({actorId:'actor',sessionToken,isCurrent:()=>true,resources:{ledger,nativeReservation:policy.nativeReservation,storeReservation:policy.storeReservation,priorityByPurpose:policy.priorityByPurpose,serverClassByPurpose:policy.serverClassByPurpose},request:options=>new Promise((resolve,reject)=>{
-  const run={options,complete:async(sequence='N'.repeat(options.end-options.start),patch={})=>{const value={genome:options.source.assembly,chrom:options.chrom,start:options.start,end:options.end,sequence,source:'UCSC',tracks:Object.freeze([]),warnings:Object.freeze([]),fetchedAt:'2026-10-23T00:00:00Z',...patch},bytes=new TextEncoder().encode(JSON.stringify(value)).byteLength;await options.onValidatedResult?.(Object.freeze(value),Object.freeze({frameBytes:bytes,rows:0,bases:sequence.length}));options.onReaderCleanup?.({status:'confirmed',reason:'controlled-eof'});resolve(value);},cleanup:()=>options.onReaderCleanup?.({status:'confirmed',reason:'controlled-cancel'})};runs.push(run);
+ let current=true;const sessionToken={},governor=overrides.governor??createEvidenceResourceGovernor({capacity:overrides.capacity??policy.capacity,foregroundReserve:overrides.foregroundReserve??policy.foregroundReserve}),ledger=createGovernedEvidenceResourceLedger({governor,actorId:'actor',sessionToken,isCurrent:()=>current,capacity:policy.capacity,foregroundReserve:policy.foregroundReserve}),runs=[],leases=[];
+ const blocker=overrides.blockEnvelope?ledger.request({key:'owned-store-envelope-blocker',subscriber:{},priority:'foreground',reservation:{...zero,retainedBytes:128*Mi}}):null;
+ const store=createReferenceSequenceStore({actorId:'actor',sessionToken,isCurrent:()=>current,resources:{ledger,nativeReservation:policy.nativeReservation,storeReservation:policy.storeReservation,priorityByPurpose:policy.priorityByPurpose,serverClassByPurpose:policy.serverClassByPurpose},request:options=>new Promise((resolve,reject)=>{
+  const make=(sequence='N'.repeat(options.end-options.start),patch={})=>Object.freeze({genome:options.source.assembly,chrom:options.chrom,start:options.start,end:options.end,sequence,source:'UCSC',tracks:Object.freeze([]),warnings:Object.freeze([]),fetchedAt:'2026-10-23T00:00:00Z',...patch});
+  const run={options,resolveLate:resolve,stage:async(sequence,patch)=>{const value=make(sequence,patch),bytes=new TextEncoder().encode(JSON.stringify(value)).byteLength;await options.onValidatedResult?.(value,Object.freeze({frameBytes:bytes,rows:0,bases:value.sequence.length}));return value;},complete:async(sequence,patch)=>{try{const value=await run.stage(sequence,patch);run.cleanup();resolve(value);}catch(error){run.cleanup();reject(error);throw error;}},finishStaged:value=>{run.cleanup();resolve(value);},cleanup:()=>options.onReaderCleanup?.({status:'confirmed',reason:'controlled-cancel'})};runs.push(run);
   options.signal.addEventListener('abort',()=>reject(new DOMException('Controlled native reference demand retired.','AbortError')),{once:true});
  })});
  const acquire=(id,purpose='visible-sequence',patch={})=>{const lease=store.acquire({source,chrom:'chr1',start:0,end:16,consumerId:id,generation:{},purpose,...patch});leases.push(lease);return lease;};
- const close=async()=>{for(const lease of leases)lease.release();store.dispose();for(const run of runs)run.cleanup();await flush();assert.equal(store.stats().pending,0);assert.equal(store.stats().consumers,0);assert.equal(store.stats().reservedSnapshotBytes,0);ledger.dispose();governor.dispose();assert.deepEqual(governor.diagnostics().used,zero);};
- return {governor,ledger,store,runs,acquire,close};
+ const close=async()=>{for(const lease of leases)lease.release();store.dispose();blocker?.release();blocker?.finish();for(const run of runs)run.cleanup();await flush();assert.equal(store.stats().pending,0);assert.equal(store.stats().consumers,0);assert.equal(store.stats().reservedSnapshotBytes,0);ledger.dispose();if(!overrides.governor){governor.dispose();assert.deepEqual(governor.diagnostics().used,zero);}};
+ return {governor,ledger,store,runs,acquire,close,blocker,retire(){current=false;store.dispose();}};
 }
 
 test('actual replacement task cannot reset its still-draining old native delivery quota',async()=>{
@@ -43,4 +45,35 @@ test('explicit resource refusal is not a provider failure or a fabricated comple
 
 test('last waiting consumer releases intent without ever starting native delivery',async()=>{
  const f=fixture();let blocker;try{blocker=f.ledger.request({key:'held-native-slots',subscriber:{},priority:'foreground',reservation:{...policy.nativeReservation,readers:3,transientBytes:192*Mi}});await blocker.ready;const lease=f.acquire('visible');await flush();assert.equal(f.runs.length,0);assert.equal(lease.snapshot().resourceState?.status,'waiting');lease.release();await lease.ready;blocker.release();blocker.finish();await flush();assert.equal(f.runs.length,0);}finally{blocker?.release();blocker?.finish();await f.close();}
+});
+
+test('held envelope prevents native/body publication and preserves original source-query snapshot reserve',async()=>{
+ const f=fixture({blockEnvelope:true});try{const lease=f.acquire('visible');await flush();assert.equal(f.runs.length,0);const snapshot=lease.snapshot();assert.equal(snapshot.status,'unloaded');assert.equal(snapshot.resourceState?.kind,'store');assert.equal(snapshot.resourceState?.status,'waiting');assert.equal(snapshot.sequence,undefined);assert.equal(f.store.stats().entries,0);assert.equal(f.store.stats().reservedSnapshotBytes,4*16+16384*(64+16));f.blocker.release();f.blocker.finish();await flush();assert.equal(f.runs.length,1);await f.runs[0].complete();assert.equal((await lease.ready).status,'ready');assert.ok(f.governor.diagnostics().used.retainedBytes>=32*Mi);}finally{await f.close();}
+});
+
+test('raw validated body stays charged after native EOF until actual core admit creates the canonical chunk',async()=>{
+ const f=fixture();try{const lease=f.acquire('visible');await flush();const value=await f.runs[0].stage('N'.repeat(16));f.runs[0].cleanup();await flush();assert.equal(f.governor.diagnostics().used.readers,0);assert.ok(f.governor.diagnostics().used.retainedBytes>32*Mi,'raw handoff pin is not the fixed store envelope');assert.equal(f.store.stats().entries,0);f.runs[0].finishStaged(value);assert.equal((await lease.ready).status,'ready');assert.equal(f.store.stats().entries,1);assert.equal(f.governor.diagnostics().used.retainedBytes,32*Mi);}finally{await f.close();}
+});
+
+test('already-observed conflicting class bodies fail coherence instead of choosing whichever Promise wins',async()=>{
+ const f=fixture();try{const a=f.acquire('prefetch','prefetch');await flush();const b=f.acquire('visible');await flush();assert.equal(f.runs.length,2);const first=await f.runs[0].stage('N'.repeat(16));await assert.rejects(f.runs[1].stage('A'.repeat(16)),/Conflicting observed reference/);f.runs[0].finishStaged(first);f.runs[1].cleanup();const values=await Promise.all([a.ready,b.ready]);assert.ok(values.every(value=>value.status==='failed'&&value.sequence===undefined));assert.equal(f.store.stats().entries,0);}finally{await f.close();}
+});
+
+test('wrong-source staged body cannot poison or populate canonical current reference coverage',async()=>{
+ const f=fixture();try{const lease=f.acquire('visible');await flush();await assert.rejects(f.runs[0].complete('N'.repeat(16),{chrom:'chr2'}),/identity|bounds/i);const value=await lease.ready;assert.equal(value.status,'failed');assert.equal(value.sequence,undefined);assert.equal(f.store.stats().entries,0);}finally{await f.close();}
+});
+
+test('actor retirement and same-actor new session cannot borrow a late old body or decoder credit',async()=>{
+ const old=fixture({capacity:{...policy.capacity,readers:1},foregroundReserve:{...policy.foregroundReserve,readers:0}});let next;
+ try{const stale=old.acquire('old');await flush();old.retire();await stale.ready;next=fixture({governor:old.governor});const current=next.acquire('current');await flush();assert.equal(next.runs.length,0);assert.equal(old.governor.diagnostics().used.readers,1);
+  old.runs[0].resolveLate(Object.freeze({genome:'hg38',chrom:'chr1',start:0,end:16,sequence:'A'.repeat(16),source:'UCSC'}));await flush();assert.equal(old.store.stats().entries,0);assert.equal(next.store.stats().entries,0);old.runs[0].cleanup();await flush();assert.equal(next.runs.length,1);await next.runs[0].complete();assert.equal((await current.ready).sequence,'N'.repeat(16));assert.equal(old.store.stats().entries,0);
+ }finally{await next?.close();await old.close();}
+});
+
+test('explicit pending resources fail closed rather than downgrading to ungoverned requests',()=>{
+ let native=0;for(const resources of [undefined,null,{}])assert.throws(()=>createReferenceSequenceStore({actorId:'actor',sessionToken:{},resources,request:async()=>{native++;}}),TypeError);assert.equal(native,0);
+});
+
+test('native completion without its exact prefunded handoff cannot launder a plain body into source readiness',async()=>{
+ const f=fixture();try{const lease=f.acquire('visible');await flush();f.runs[0].resolveLate(Object.freeze({genome:'hg38',chrom:'chr1',start:0,end:16,sequence:'N'.repeat(16),source:'UCSC'}));const value=await lease.ready;assert.equal(value.status,'failed');assert.equal(value.sequence,undefined);assert.equal(f.store.stats().entries,0);assert.equal(f.governor.diagnostics().used.readers,1);f.runs[0].cleanup();await flush();assert.equal(f.governor.diagnostics().used.readers,0);}finally{await f.close();}
 });

@@ -3,7 +3,7 @@ import {retryAfterMilliseconds} from '../shared/evidence-transport-retry.js';
 const MAX_BYTES=1024*1024,abort=()=>new DOMException('Reference response owner retired.','AbortError');
 const freeze=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))freeze(child);Object.freeze(value);}return value;};
 const field=(value,key)=>{const d=value&&Object.getOwnPropertyDescriptor(value,key);if(!d||!Object.hasOwn(d,'value'))throw TypeError('Explicit reference authority required.');return d.value;};
-function authority(input){
+export function captureReferenceRegionAuthority(input){
  const raw=field(input,'source'),source={provider:field(raw,'provider'),assembly:field(raw,'assembly'),hubUrl:field(raw,'hubUrl'),version:field(raw,'version')};
  const chrom=field(input,'chrom'),start=field(input,'start'),end=field(input,'end');
  if(source.provider!=='UCSC'||typeof source.assembly!=='string'||!source.assembly||source.assembly.length>80||source.hubUrl!==null||!(source.version===null||typeof source.version==='string'&&source.version.length>0&&source.version.length<=256)||typeof chrom!=='string'||!chrom||chrom.length>256||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<=start||end>5e9||end-start>100000)throw TypeError('Bounded standard reference query required.');
@@ -26,7 +26,7 @@ export async function readReferenceRegionResponse(response,{expected,signal,isCu
  try{
   body=response?.body;bodyInspected=true;
   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native reference AbortSignal required.');
-  expected=authority(expected);current();
+  expected=captureReferenceRegionAuthority(expected);current();
   if(!response?.ok){const error=Error('Reference request failed.');error.status=response?.status;error.retryAfterMs=retryAfterMilliseconds(response?.headers?.get?.('retry-after'));throw error;}
   if(!/^application\/json(?:\s*;.*)?$/i.test(response.headers?.get?.('content-type')||'')||!body)throw Error('Reference JSON response header/body unavailable.');
   reader=body.getReader();const bytes=new Uint8Array(MAX_BYTES);let used=0;

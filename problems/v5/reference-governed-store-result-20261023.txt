@@ -1,0 +1,81 @@
+2026-10-23 -- D opt-in actual store candidate, NOT App activation
+
+Authoritative original-source baseline: ROOT executed frozen14e699/1212/c7 tree,
+2files4PASS7FAIL251.1627ms, cancelled/skipped0. All four actual route/broker
+contracts passed. Seven actual-store source failures reached duplicate native
+start/sticky server class/no governor charge/refused fetch; not missing-module
+or fake calculator setup failures. Root then fully approved API/plan and product.
+New scoped client API missing-module baseline a3e42a0b:0PASS4FAIL85.954ms, a new
+capability absent, NOT four additional old-product bugs.
+
+Product scope
+Actual createReferenceSequenceStore dispatches to its original core for options
+WITHOUT resources. Explicit resources:null/undefined/invalid cannot silently
+fall back OFF. Optional private lifecycle hooks connect exact core task/consumer
+subscriptions, releases, actual admit/finally and resource metadata to a separate
+resource adapter. No interval-matching heuristics, alternate scientific store or
+duplicate cache. Original source validation, known-chunk conflict policy/hash/
+provenance/cache/snapshot algorithm stays in the core. Added consumerId/generation/
+purpose are private demand identity; not serialized DNA or keying biological cache.
+Generic api(), server/routes/provider broker, App and viewport hook untouched.
+
+Adapter requires exact current actor/session ledger and immutable snapshots of
+full native profile/fixed envelope/finite mapping. It rejects policies smaller
+than the approved full C buffer/workspace and declared original storage budgets
+before native IO; no smaller accepted body/source cap. Store retention floor is
+2*(maxBytes+maxSnapshotBytes); reference-slot floor counts original consumers and
+chunks plus consumer-task aliases and three-class delivery records. Default floor
+6272 is below proposed8192. Original8Mi cache,8Mi snapshots,64fragment,16pending,
+64consumer and4span+16384*(64+maxPending) remain unchanged.
+These are LOGICAL accounting units, not engine-heap/sort/GC measurements.
+
+One reader0 virtual envelope is admitted and retained before any native body/
+chunk/snapshot publication; its unspent virtual work finishes only after combined
+ready, independently of native cleanup. Real waiting/refusal remains resourceState
+with unloaded/partial/ready science semantics, never a provider error/fake empty/N.
+There is exactly one canonical task/adoption latch, but up to three separately
+accounted REAL class deliveries: foreground/background/prefetch. Same-class live
+consumer aliases share one delivery. Last visible release cancels only foreground,
+not remaining background/prefetch. Client+route tests establish real purpose fields,
+canonical server coalescing and live broker demotion; no provider preemption claim.
+
+Scoped fetchReferenceRegion sends ONLY exact standard tracks=false URL, finite
+purpose and real signal, snapshots source before awaiting fetch and reports no-body
+only for prefetch refusal/fetch rejection. It uses actual C reader/cleanup/handoff.
+Every validated body transfers its actual bytes to a captured raw pin BEFORE
+native finish. Plain completion without identical prefunded body is refused.
+Actual original admit constructs canonical chunk/hash/provenance while envelope
+is held, then raw handoff pin releases. Actor/source/task and current delivery
+guards reject late old data. A captured old confirmed cleanup closes ONLY its
+old ticket, even after session replacement. Duplicate bodies remain charged
+until actual EOF/cancel+lock confirmation, not their AbortSignal or Promise.
+
+First current valid body adopts once; duplicates are retired/cleaned independently.
+If two valid CURRENT bodies have actually been observed before resolution and
+disagree in sequence or provider version, existing source coherence fails, not a
+Promise race choosing readiness. Per-route fetchedAt is not compared as biology.
+An aborted unobserved body is not pretended observed. Retired nonwinner raw handles
+release immediately; native internal holds still prevent premature quota refund.
+
+Focused final command:
+node --test tests/reference-store-governed-deliveries.test.js tests/reference-store-native-body-composition.test.js tests/reference-region-client.test.js tests/reference-region-response-contract.test.js tests/reference-region-producer-bound.test.js tests/reference-route-broker-deliveries.test.js tests/v5-reference-sequence-store.test.js tests/v5-reference-store-viewport.test.js tests/reference-viewport-hook.test.js tests/reference-coverage-consumers-mounted.test.js
+66PASS538.5122ms exit0. Fourteen actual-store controls include envelope wait,
+raw-body charge between EOF and actual admit, wrong-source/observed conflicts,
+same-actor new session ABA, explicit pending failclosed and plain-body refusal.
+Actual native WebReadableStream+fetch/client/reader/store composition adopts once
+while TWO real cancellation promises remain held and charged; actual simultaneous
+contradictory native bodies cannot race into ready. Controlled fetch, NOT browser
+network/upstream live-provider proof. Original OFF/reference/viewport/source
+consumer tests unchanged. No build/fullsuite/browser, source pins or App edits.
+
+Activation prerequisites remain explicit
+Root's new use-runtime-resource-owner must be independently reviewed and bridge
+ONE mount parent to exact children. FIRST committed governed mode must retain
+explicit pending/null resources and suppress old OFF requests; NEVER omit the
+resource field or pass undefined into a caller that treats omission as legacy.
+Actual useReferenceViewport must choose scoped client+resource API and forward
+resource status WITHOUT provider-failure toast/DNA-ready laundering; it is NOT
+wired here per root ownership. Its current legacy optional tracks=true remains
+separate/off under source-intent. Scientific dependency object excludes resource
+admission metadata; compatible ready DNA must not restart all workers.
+App/native both-layout/whole-suite/build/original perf gates still required.
