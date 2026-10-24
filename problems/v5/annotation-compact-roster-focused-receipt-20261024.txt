@@ -69,3 +69,14 @@ the deliberately retained old tombstone rather than explicitly opening its new
 canonical target. Adapter now opens that exact real row; original assertions
 unchanged. Note extraction additionally imports actual new useMemo binding.
 No App/source-pin/native/fullsuite/build or scientific-data changes.
+
+Final source-audit correction before root integration
+TESTONLY2f024c3c actual0PASS1FAIL251.85ms: external legacy bytes changed after
+displayed review; leave-unattached originally acknowledged unseen replacement.
+Successor pins original displayed raw evidence and refuses changed unknown bytes.
+Explicit Refresh retained legacy review reads local storage only, updates actual
+readonly preview and invalidates acknowledgment; user must deliberately decide
+again. This avoids requiring an impossible Close/reopen while Close is blocked.
+Original-to-backup move can only reuse exact originally observed raw evidence.
+No original storage rewrite, automatic acknowledgment, submission or remote read.
+Actual same ten-file final cohort81PASS,0FAIL/cancel/skip/todo,2832.6141ms.
