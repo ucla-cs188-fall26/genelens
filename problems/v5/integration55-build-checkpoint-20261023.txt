@@ -1,0 +1,14 @@
+Build checkpoint, 2026-10-23
+Frozen product/source cace5e21 includes reviewed AF3 partner parent/leaf,
+completed-model metadata presenter/Panel and prior pressure/named-policy changes.
+Actual npm run build terminal exit0,30.97s. Main2178.56kB/gzip647.12kB,
+AlphaFoldPanel58.31/gzip19.19kB, TrainingPanel58.86/gzip18.02kB.
+Existing minified chunk >1200kB warning remains, not suppressed or fixed here.
+This supersedes earlier build's exclusion of B pressure and current form/chooser.
+
+Full55 original unit launcher started separately after build, explicit repository
+.venv/Scripts/python.exe, freshD:/BioLens-Verification-Archive/audits/v5-fifty-fifth-integration-units-20261023-a.
+Still pending at this checkpoint; no full55 result claimed. Source product stays
+frozen until terminal. AF3 native case authoring is separate; no provider execution.
+All original full V5 requirements remain, including unfinished chooser, loading
+activation, original performance/device/human and scientific qualification gates.
