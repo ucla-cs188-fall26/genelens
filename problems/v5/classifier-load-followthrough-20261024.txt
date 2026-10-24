@@ -1,0 +1,25 @@
+Classifier timing qualification, 2026-10-24. No runtime/model/scientific changes.
+
+Full80 failed at original30-second inference timeout with last verified stage
+array-load-begin. The separately passing full VCF test took29451.3787ms OVERALL,
+including parsing, archive verification/materialization and inference; this is
+not a measurement of inference duration and does not explain the full80 failure.
+
+Separate fresh import-only Python process, original single-thread numeric env:
+numpy84.3786ms, sklearn1056.0305ms, libsvm97.8208ms,total1238.2299ms.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-root-classifier-import-timing-20261024-a.json
+and sibling import-time log. Environment restored after terminal0.
+
+Separate call to actual unchanged predict-classifier.py infer with declared
+manifest and existing public HG00096 dosages: EUR, total1242.0708ms.
+Existing optional stage callback recorded array-load-begin51.8571ms,
+array-load-end1241.0493ms, predict-begin1241.0903ms,end1241.8539ms.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-root-classifier-direct-stages-20261024-b.log
+Original attempt-a shell quoting failed before inference and remains retained;
+attempt-b used literal script via stdin. No biological inputs/results were
+modified, no deadline/assertion/retry or resource limits changed.
+
+These isolated observations are warm/local diagnostics, not full-suite/device
+percentiles, cold-start bounds or proof that the load-related timeout is fixed.
+Full80 remains failed; additional diagnosis and unchanged full-suite verification
+are still required.
