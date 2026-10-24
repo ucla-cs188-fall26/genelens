@@ -22,6 +22,26 @@ async function fixture(run,{pending=false,v1=false,held=false,browsing=false}={}
 }
 const input=access=>({genome:'hg38',chrom:'chr1',source:access.source,start:0,end:16,consumerId:'flank',generation:{},purpose:'transcript-flank'});
 
+test('paired access holds the same physical store and read lease while full scientific owner retires',()=>fixture(async f=>{
+ let science=true,read=true;const readOwner={isCurrent:()=>read};
+ await f.render({accessMode:'paired',readOwner,scientificOwner:{isCurrent:()=>science}});
+ const pair=f.current;assert.deepEqual(Object.keys(pair).sort(),['read','scientific']);
+ assert.equal(pair.read.isCurrent(),true);assert.equal(pair.scientific.isCurrent(),true);
+ const lease=pair.read.acquire(input(pair.read));try{
+  await lease.ready;const count=f.requests.length;science=false;
+  assert.equal(pair.scientific.isCurrent(),false);assert.equal(pair.read.isCurrent(),true);
+  await f.render({scientificOwner:{isCurrent:()=>true}});
+  assert.equal(f.current.read,pair.read);assert.notEqual(f.current.scientific,pair.scientific);
+  const warm=f.current.scientific.acquire(input(f.current.scientific));await warm.ready;warm.release();assert.equal(f.requests.length,count);
+  read=false;assert.equal(pair.read.isCurrent(),false);assert.throws(()=>pair.read.acquire(input(pair.read)),/retired/);
+ }finally{lease.release();}
+}));
+
+test('paired read requires explicit owner and keeps pending capabilities explicit',()=>fixture(async f=>{
+ await f.render({accessMode:'paired'});assert.equal(f.current.read,null);assert.equal(f.current.scientific,null);
+ await f.render({resources:f.resources});assert.equal(f.current.read,null);assert.equal(typeof f.current.scientific?.acquire,'function');
+},{pending:true}));
+
 test('actual owned working-project access becomes available after commit and preserves exact offscreen flank coordinates',()=>fixture(async f=>{
  assert.equal(f.outputs[0],null,'uncommitted or pending store has explicit null access');assert.equal(typeof f.current?.acquire,'function');const access=f.current;assert.equal(access.isCurrent(),true);assert.equal(f.requests.length,0,'access publication does not issue DNA IO');
  const lease=access.acquire(input(access));try{assert.equal((await lease.ready).status,'ready');const coverage=lease.coverage();assert.ok(readReferenceSequenceCoverage(coverage,{actorId:'actor',genome:'hg38',chrom:'chr1'}));assert.equal(coverage.start,0);assert.equal(coverage.end,16);assert.equal(coverage.sequence,'N'.repeat(16));assert.equal(f.requests[0].url.searchParams.get('start'),'0');assert.equal(f.requests[0].url.searchParams.get('end'),'16');}finally{lease.release();}
