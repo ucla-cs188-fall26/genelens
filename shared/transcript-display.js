@@ -1,6 +1,6 @@
 import {geneExons} from './gene-annotation.js';
 import {recordReferenceAnchor} from './record-reference-anchor.js';
-import {bindSelectedEvidenceRecord} from './evidence-selected-source.js';
+import {bindSelectedEvidenceRecords} from './evidence-selected-source.js';
 
 const interval=value=>Number.isSafeInteger(value?.start)&&Number.isSafeInteger(value?.end)&&value.start>=0&&value.end>value.start;
 export function transcriptDisplayIdentity(feature){return String(feature.details?.transcriptModel?.id||feature.details?.name||feature.transcriptId||feature.sourceRecordId||feature.id||`${feature.name}:${feature.start}:${feature.end}`);}
@@ -41,13 +41,13 @@ export function transcriptDisplaySegments(feature){
       const projections=Array.isArray(feature.mappedSegments)?feature.mappedSegments.flatMap(map=>{const left=Math.max(sourceStart,map.referenceStart),right=Math.min(sourceEnd,map.referenceEnd);if(right<=left||map.orientation&&!['+','-'].includes(map.orientation))return [];return [{start:map.orientation==='-'?map.end-(right-map.referenceStart):map.start+left-map.referenceStart,end:map.orientation==='-'?map.end-(left-map.referenceStart):map.start+right-map.referenceStart,referenceStart:left,referenceEnd:right,projectionOrientation:map.orientation||'+'}];}):[{start:sourceStart,end:sourceEnd,referenceStart:sourceStart,referenceEnd:sourceEnd}];
       for(const projected of projections){
         const sourceAnchor=reference?{...reference,start:projected.referenceStart,end:projected.referenceEnd,start0:projected.referenceStart,end0:projected.referenceEnd}:undefined;
-        parts.push(bindSelectedEvidenceRecord({id:`${sourceRecordKey}:exon:${index}:${sourceStart}:${sourceEnd}:${projected.start}`,name:`${feature.name||transcriptId} · ${transcriptId} · ${segmentType}`,kind:segmentType,segmentType,transcriptId,sourceRecordKey,provenance:feature.provenance,transcriptSource:feature.transcriptSource,strand,...projected,
+        parts.push({id:`${sourceRecordKey}:exon:${index}:${sourceStart}:${sourceEnd}:${projected.start}`,name:`${feature.name||transcriptId} · ${transcriptId} · ${segmentType}`,kind:segmentType,segmentType,transcriptId,sourceRecordKey,provenance:feature.provenance,transcriptSource:feature.transcriptSource,strand,...projected,
           ...(sourceAnchor?{anchor:sourceAnchor,referenceAnchor:sourceAnchor}:{}),sourceFeatureAnchor:feature.anchor,
           description:`Transcript ${transcriptId}; strand ${strand}; source exon [${exon.start}, ${exon.end}); ${segmentType}. ${phase===null?'CDS phase not supplied for this part.':`Declared CDS phase ${phase} at source segment [${cds.start}, ${cds.end}); not recomputed for clipped fragments.`} Model status: ${model?.status??'not supplied'}.${model?.diagnostics?.length?` ${model.diagnostics.join(' ')}`:''} Reference annotation, not a prediction from edited DNA.`,
           details:{gene:feature.name,transcriptId,sourceRecordKey,source:sourceIdentity(feature),strand,segmentType,exon:{...exon},exonOrdinal:strand==='-'?exons.length-index:strand==='+'?index+1:null,sourceSegment:{start:sourceStart,end:sourceEnd},phase,phaseSource:cds?{start:cds.start,end:cds.end,sourceRecordId:cds.sourceRecordId??null}:null,transcriptStatus:model?.status??'not supplied',diagnostics:model?.diagnostics||[],sourceRecord:raw},
-        },feature));
+        });
       }
     }
   }
-  return parts;
+  return bindSelectedEvidenceRecords(parts,feature);
 }

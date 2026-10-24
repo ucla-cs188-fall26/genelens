@@ -26,7 +26,7 @@ import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 import {useStagedSceneEvidence} from './use-staged-scene-evidence.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {combinedPresentationGate} from '../shared/combined-presentation-gate.js';
-import {bindSelectedEvidenceRecord} from '../shared/evidence-selected-source.js';
+import {bindSelectedEvidenceRecords} from '../shared/evidence-selected-source.js';
 
 const INSTANCE_CAPACITY = 384;
 const BASE_GLYPHS="ACGTRYSWKMBDHVN";
@@ -38,7 +38,7 @@ function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNa
   const min=view.center-view.span/2,max=view.center+view.span/2;
   const matches=chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom&&state.overlays?.genes!==false&&state.overlays?.[chromosomeOverview.track?.id]!==false;
   const genes=useMemo(()=>{
-    const records=[...(matches?chromosomeOverview.genes||[]:[]).map(gene=>({...gene,transcriptSource:{track:chromosomeOverview.track?.id,source:chromosomeOverview.track?.source,sourceVersion:chromosomeOverview.sourceVersion}})),...(data?.tracks||[]).filter(track=>track.kind==="genes"&&state.overlays?.genes!==false&&state.overlays?.[track.id]!==false).flatMap(track=>(track.features||[]).map(gene=>bindSelectedEvidenceRecord({...gene,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion},[AUTOMATIC_PRESENTATION_GATE]:gene[AUTOMATIC_PRESENTATION_GATE]??track[AUTOMATIC_PRESENTATION_GATE]},track)))];
+    const records=[...(matches?chromosomeOverview.genes||[]:[]).map(gene=>({...gene,transcriptSource:{track:chromosomeOverview.track?.id,source:chromosomeOverview.track?.source,sourceVersion:chromosomeOverview.sourceVersion}})),...(data?.tracks||[]).filter(track=>track.kind==="genes"&&state.overlays?.genes!==false&&state.overlays?.[track.id]!==false).flatMap(track=>bindSelectedEvidenceRecords((track.features||[]).map(gene=>({...gene,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion},[AUTOMATIC_PRESENTATION_GATE]:gene[AUTOMATIC_PRESENTATION_GATE]??track[AUTOMATIC_PRESENTATION_GATE]})),track))];
     return mergeTranscriptDisplayRecords(records).filter(gene=>transcriptSpanSegments(gene).some(segment=>segment.end>min&&segment.start<max)).sort((a,b)=>Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
   },[matches,chromosomeOverview,data?.tracks,min,max,view.center,state.overlays]);
   const displayedGenes=useMemo(()=>prioritizeTranscripts(genes,selectedFeature,2),[genes,selectedFeature]);
@@ -296,9 +296,11 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
   const projectedTracks=stagedEvidence.tracks;
   const genePresentation=useMemo(()=>{
     const genes=[],sourceGates=new Map();
-    for(const track of projectedTracks.filter(track=>track.kind==="genes"))for(const feature of [...track.features,...(track.overflow||[])].filter(feature=>feature.geometry!=='summary')){
-      const gene=bindSelectedEvidenceRecord({...feature,start:feature.recordStart??feature.start,end:feature.recordEnd??feature.end,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion},[AUTOMATIC_PRESENTATION_GATE]:feature[AUTOMATIC_PRESENTATION_GATE]??track[AUTOMATIC_PRESENTATION_GATE]},track);
-      genes.push(gene);const key=transcriptSourceIdentity(gene),gates=sourceGates.get(key)||new Set();gates.add(stagedEvidence.gateFor(track));sourceGates.set(key,gates);
+    for(const track of projectedTracks.filter(track=>track.kind==="genes")){
+      const sourceRecords=[...track.features,...(track.overflow||[])].filter(feature=>feature.geometry!=='summary').map(feature=>({...feature,start:feature.recordStart??feature.start,end:feature.recordEnd??feature.end,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion},[AUTOMATIC_PRESENTATION_GATE]:feature[AUTOMATIC_PRESENTATION_GATE]??track[AUTOMATIC_PRESENTATION_GATE]}));
+      for(const gene of bindSelectedEvidenceRecords(sourceRecords,track)){
+        genes.push(gene);const key=transcriptSourceIdentity(gene),gates=sourceGates.get(key)||new Set();gates.add(stagedEvidence.gateFor(track));sourceGates.set(key,gates);
+      }
     }
     const gates=new Map();for(const [key,values]of sourceGates){let gate=stagedEvidence.viewportGate;for(const value of values)gate=combinedPresentationGate(value,gate);gates.set(key,gate);}
     return {models:mergeTranscriptDisplayRecords(genes).filter(gene=>transcriptSpanSegments(gene).some(segment=>segment.end>min&&segment.start<max)),gates};
