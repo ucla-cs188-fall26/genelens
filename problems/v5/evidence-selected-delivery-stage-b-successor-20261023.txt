@@ -1,0 +1,76 @@
+LOAD03 Stage B contextual delivery successor (2026-10-23)
+Frozen source f68b6b4af969585d8a13a944193f1876609a19f2, no App/default/AA/server.
+
+Initial exactTEST/API11952a4b10cases0PASS10FAIL165.5638ms Nodeexit1: six missing
+class-delivery/scope semantics (E2actual2vs3, classpriorityevidencevsstructure,
+foreignscope accepted); later lifecycle/P1/conflict assertions initiallyunreached.
+Four comparator cases reached TWOactualstrictprivatelyowned roots then missing
+newmodule; newcapabilityabsence, not four old semantic comparison bugs.
+
+Implementation uses existing createEvidenceBudgetedReader as EACH physical class
+engine, preserving original decoder/allocation/registration/retry/cleanup paths.
+New optional contextual adapter owns one canonical scientifictask with ordinary/
+selected deliveries, each fulloriginal reservation+issuedticket/nativecontroller/
+signal/rawroot/terminal/qualifiedsidecars. Sameclass aliases share, independent
+classrelease/retiringcleanup, one firstqualified WHOLEbody adoption. Source/cache
+key remains unchanged; no child/page/version union across streams. First root
+published once per alias; laterclasscompatibletime doesn't republish scientific
+rows. Selected failure rejects selected consumers only; ordinary survives.
+
+Actual observed biological root or terminalmetadata conflicts produce finite
+EvidenceObservationConflictError/no coherent ownership adoption, native charges
+held until realcleanup. Exact same-phase comparator requires BOTH privately
+registered same-scope associations BEFORE depthcursor comparison. Only enumerated
+transport fetchedAt paths omitted, ALLrawdetails/anchorrevision/sourceversions/
+units/keysets/order/multiplicity remain exact. Every omitted timestamp additionally
+correlates to validated retrievalorigins; arbitrary topterminal fetchedAt not
+matched to ledger refuses qualification (strictwire alone allowed that extra
+metadata, so field name is not proof). No canonicalserializedsubtrees, hash-only
+equality, lower JSON/row/frame caps, sourcepermission or brand-onlycanonicalproof.
+
+One narrow internal base-reader per-acquire onValidatedObservation handoff forks
+alreadyfunded rawterminal ownership BEFORE cleanup, awaits observer and releases
+temporaryfork in finally; originalabsent callback unchanged. This permits actual
+terminal conflict comparison before either held EOF, not posthoc ready-only race.
+Not a serialized scientific/worker field. Contextquery onlyfinite selected-evidence
+and capturedworkspaceId; actual source/header/version pin and allcallbacks remain.
+Intended dependency without scoped governedfactory refuses, never OFF/P1 fallback.
+
+Ownprototypecounterexample: frozenb1b7af17 actual retiredselected-root callback
+red0PASS1FAIL134.424ms Nodeexit1 (ordinarycompletionfalsevs expectedtrue after
+selectedrelease). Fix uses peralias callbackAbortController+existing ownership
+awaiter; release unblocks only retired alias backpressure and observes latereject.
+Ordinary callback/result still preserved, source/newselection/nativecredit guards
+unchanged. This prototype was never integrated; do not call it oldrootproductbug.
+
+Final14newcases: saturatedheldE2 selectedthirdbody +actualgovernedP1Creader trueN,
+retiredclassdecoderheldcancel, latealiases oneadoption, rootconflict, reentrant
+admission noIO, selectionABA, actualfetchfailureordinarysurvival/noautoretry,
+observedterminalmetadata conflict beforeEOF, retiredrootbackpressure/latereject,
+known/unknown origin-times, rawbiologicaltime, version/order/multiplicity, forged
+metadata/scope/phase, and uncorrelated terminaltimestamp qualificationrefusal.
+
+Exact21filecohort136PASS0FAIL/skip/cancel686.1331ms Nodeexit0; HEADbefore/afterf68stable.
+C:/Program Files/nodejs/node.exe v22.23.4
+SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F
+FreshD TEMP/TMP restored. Full retained log:
+D:/BioLens-Verification-Archive/audits/evidence-selected-delivery-1ee8119c13f14dbb83d9e20eb579952f/test.log
+node --test tests/evidence-selected-delivery-contract.test.js
+ tests/evidence-shared-reader.test.js tests/evidence-governor-reader-composition.test.js
+ tests/evidence-client-resource-handoff.test.js tests/evidence-reader-resource-handoff.test.js
+ tests/evidence-resource-preflight-retirement.test.js tests/evidence-resource-identity.test.js
+ tests/evidence-incomplete-metadata-handoff.test.js tests/evidence-payload-ownership.test.js
+ tests/evidence-payload-owner-brand.test.js tests/evidence-composite-ownership.test.js
+ tests/evidence-owned-cache.test.js tests/evidence-owned-cache-source-release.test.js
+ tests/evidence-progress-client.test.js tests/v5-evidence-progress-wire.test.js
+ tests/evidence-publication-store.test.js tests/evidence-publication-react.test.js
+ tests/evidence-projection-policy.test.js tests/evidence-projection-cache.test.js
+ tests/evidence-hook-admission-mounted.test.js tests/selected-resource-policy.test.js
+
+Controlled actualfetch/Webstreams/strictreader/ledger proof; not actualHTTP/live
+provider/browserP2coalescing proof. Stage D must retain actual branded source/
+version/IUPAC/retirement proof across partitions BEFORE fivefieldreconstruction;
+pure C alone cannot authorize it. Dreference-context deliveries, Ehook/cache
+selectedintent/structurepressure and rootApp/native selected/tool wiring remain
+required OPEN. Newv2 explicitpolicy isn't auto-selected, originalv1/wire/science/
+deadline/defaultworkload unchanged. No sourcepins refreshed/performanceclaim.
