@@ -14,7 +14,7 @@ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),zero={rea
 const sourceKey=intent=>JSON.stringify([evidenceRetrievalIdentity(intent,'hg38','workspace'),evidenceSourceIdentity(intent)]);
 async function fixture(run,options={}){
  const previous={fetch:globalThis.fetch,set:globalThis.setTimeout,clear:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT},scope={actorId:'actor',sessionToken:{}},governor=createEvidenceResourceGovernor(policy.aggregate),ledger=createGovernedEvidenceResourceLedger({...scope,...policy.evidence,governor,isCurrent:()=>true}),requests=[],timers=new Map();let root,current,selection=null,next=0,enabled=true,commitObserver=null;
- const acquisition={...scope,catalog:[],resources:{...policy.evidence,ledger},dependencyScope:{workspaceId:options.workspaceId??'workspace',isCurrent:()=>true},...(options.brand?{dependencySourceOwner:{isCurrent:()=>true}}:{})};
+ const acquisition={...scope,catalog:[],resources:{...policy.evidence,ledger},dependencyScope:{workspaceId:options.workspaceId??'workspace',isCurrent:()=>true},...(options.brand?{dependencySourceOwner:options.sourceOwner??{isCurrent:()=>true}}:{})};
  let state={tracks:[],trackIntents:intents,overlays:{}};const location={genome:'hg38',chrom:'chr1',size:1024},view={center:512,span:1024};
  function CommitObserver(){React.useLayoutEffect(()=>{commitObserver?.();});return null;}
  function Harness(){current=useEvidenceTracks(state,location,view,enabled,'workspace',null,{...acquisition,selectedDependency:selection});return React.createElement(CommitObserver);}
@@ -79,3 +79,11 @@ test('global disable retires selected source during the same commit before paren
  for(const request of [...f.requests])await f.respond(request);const track=f.current.tracks[0],selected=bindSelectedEvidenceRecord({...track.features[0],track:track.id},track),selection=createSelectionIntent(),dependency=readSelectedEvidenceDependency(selected,{...f.scope,workspaceId:'workspace',isCurrent:()=>true,selectionToken:selection.capture(),selectionCurrent:selection.isCurrent});assert.equal(dependency.isCurrent(),true);
  await f.setOverlays({b:false});assert.equal(dependency.isCurrent(),true,'removing unrelated source preserves selected source lifetime');const reads=[];f.observeCommit(()=>reads.push(dependency.isCurrent()));await f.setEnabled(false);assert.ok(reads.length>0);assert.ok(reads.every(value=>value===false),'child layout must observe disabled source before passive session cleanup');assert.equal(dependency.isCurrent(),false);await f.setEnabled(true);assert.equal(dependency.isCurrent(),false);
 },{brand:true}));
+
+test('actual producer binds the exact per-source owner rather than borrowing its globally current parent',async()=>{
+ const calls=[],sourceOwner={isCurrent:()=>true,forSource(intent,key){calls.push({intent,key});return {isCurrent:()=>intent.id==='b'};}};
+ await fixture(async f=>{
+  for(const request of [...f.requests])await f.respond(request);assert.ok(f.current.tracks.every(track=>track.completeness.complete));const selection=createSelectionIntent(),read=track=>readSelectedEvidenceDependency(bindSelectedEvidenceRecord({...track.features[0],track:track.id},track),{...f.scope,workspaceId:'workspace',isCurrent:()=>true,selectionToken:selection.capture(),selectionCurrent:selection.isCurrent});
+  assert.equal(read(f.current.tracks.find(track=>track.id==='a')),null,'retired per-source capability must not inherit global parent READ');assert.ok(read(f.current.tracks.find(track=>track.id==='b')));assert.equal(calls.length,2);for(const call of calls)assert.equal(call.key,sourceKey(call.intent));
+ },{brand:true,sourceOwner});
+});
