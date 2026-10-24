@@ -77,6 +77,14 @@ const byId=new Map(workspaceCommands.map(command=>[command.id,command]));
 export function resolveWorkspaceCommand(id,context={},handlers={}){
  const command=byId.get(id)||resolveProfileSetting(id,context.profileSettingsCatalog,byId.get('settings.jaspar.query'))||resolveOverlaySetting(id,context.overlaySettingsCatalog,byId.get('settings.layers'))||resolveEvidenceScaleSetting(id,context.evidenceScaleSettingsCatalog,byId.get('settings.layers'));return command?formatCurrentCommand(command,context,handlers):null;
 }
+// Context preparation is deliberately not the Highlight interval mutation or
+// an unconnected palette destination. Dispatch remains the original callback.
+const annotationPreparation=Object.freeze({...descriptor(['context.annotate.prepare','Prepare highlight annotation','Annotate','highlight annotation name preparation','edit']),sideEffect:'local-preparation'});
+const contextActions=Object.freeze({frame:'view.frame',select:'annotate.select',edit:'edit.advanced',properties:'view.properties',search:'view.search'});
+export function resolveWorkspaceContextAction(key,{context={},handlers={},onAnnotationPrepare}={}){
+ if(key==='annotate')return formatCurrentCommand(annotationPreparation,context,{[annotationPreparation.id]:onAnnotationPrepare});
+ return Object.hasOwn(contextActions,key)?resolveWorkspaceCommand(contextActions[key],context,handlers):null;
+}
 // Private synchronous presentation only. Callers supply either fixed registry
 // rows or rows just admitted by current guarded helpers in this same search.
 // Dispatch/readCommand still enter through full resolveWorkspaceCommand above.

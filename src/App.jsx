@@ -110,6 +110,8 @@ import {WorkspaceSequenceLens,WorkspaceSequenceDock} from './WorkspaceSequenceSu
 import {resolveWorkingTarget} from '../shared/working-target.js';
 import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
 import { StudioContextMenu } from "./StudioChrome.jsx";
+import {useWorkspaceContextMenu} from './use-workspace-context-menu.js';
+import {resolveWorkspaceContextAction} from '../shared/workspace-command-registry.js';
 import LayoutArrangementDialog from './LayoutArrangementDialog.jsx';
 import CommandPaletteDialog from './CommandPaletteDialog.jsx';
 import FeatureListDialog from './FeatureListDialog.jsx';
@@ -277,7 +279,7 @@ export default function App() {
     [loadingTiles, setLoadingTiles] = useState(false),
     [interactionMode, rawSetInteractionMode] = useState("orbit"),
     [advancedEditing, setAdvancedEditing] = useState(false),
-    [contextMenu, setContextMenu] = useState(null),
+    [contextMenu, rawSetContextMenu] = useState(null),
     [lensOpen, setLensOpen] = useState(false),
     [focusToken, setFocusToken] = useState(0),
     [pinPreview, setPinPreview] = useState(null),
@@ -288,6 +290,8 @@ export default function App() {
     [restorePreview, setRestorePreview] = useState(null),
     [sketchShape, setSketchShape] = useState("pen"),
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
+  const contextMenuController=useRef(null);
+  const [setContextMenu]=useState(()=>value=>{contextMenuController.current?.retire();rawSetContextMenu(value);});
   const annotationFormIntent=useRef(0);
   const changeAnnotation=event=>{annotationFormIntent.current++;setAnnotation(event.target.value);};
   const setColor=value=>{annotationFormIntent.current++;rawSetColor(value);};
@@ -999,6 +1003,13 @@ export default function App() {
   }
   const annotationManagerChromosomes=modal==='annotations'?matchingChromosomeMetadata(inspectionDocument,rawChromosomes,chromosomeAssembly):[];
   const annotationManagerCommands=modal==='annotations'?createAnnotationManagerCommands({workspaceId:work.id,userId:user.id,historyIndex,documentState:inspectionDocument,displayState:state,workingStrand:dockEditorStrand,selectionAvailable:annotationManagerSelectionAvailable,readOnly:historyIndex!==null||readOnlyProject,readContext:readMotifAnnotationContext,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,action,setSelected,setPropertiesOpen,setRange,setNoteEditor,setModal,frameWorkingDNA,frameOpenedDNA,setReplayView,updateView,navigate,fail}):null;
+  const contextMenuOwner=useMemo(()=>({}),[surfaceSession,surfaceActor,surfaceWorkspace,surfaceGeneration,historyIndex,layout,work?.owner,work?.roles?.[surfaceActor]]);
+  const contextMenuActions=useWorkspaceContextMenu({position:contextMenu,setPosition:rawSetContextMenu,owner:contextMenuOwner,rootRef:workspaceRoot,readContext:readSceneCardContext,
+    isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&surfaceSession.userId===surfaceActor&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&workRef.current?.owner===work?.owner&&workRef.current?.roles?.[surfaceActor]===work?.roles?.[surfaceActor]&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex&&!modal&&!tutorialOpen&&!noteEditor,
+    captureIntent:()=>({selection:selectionIntent.capture(),modal:captureModalSession()}),isIntentCurrent:ticket=>selectionIntent.isCurrent(ticket.selection)&&isCurrentModalSession(ticket.modal),
+    readAction:key=>resolveWorkspaceContextAction(key,{context:workspaceCommands.readContext(),handlers:workspaceCommands.readHandlers(),onAnnotationPrepare:()=>setDockOpen(true)}),
+    onFrame:frameOpenedDNA,onSelect:()=>setInteractionMode('select'),onEdit:()=>activatePanel('edit'),onAnnotate:()=>setDockOpen(true),onProperties:()=>setPropertiesOpen(true)});
+  useInsertionEffect(()=>{const controller=contextMenuActions;contextMenuController.current=controller;return()=>{if(contextMenuController.current===controller)contextMenuController.current=null;};},[contextMenuActions]);
   const sceneControlSession=modal==='scene-controls'?captureModalSession():null;
   function handoffSceneControl(callback){
     if(sceneControlSession&&!isCurrentModalSession(sceneControlSession))return;
@@ -1045,7 +1056,7 @@ export default function App() {
         {layout==='studio'&&workspaceMenubar}
         <WorkspaceLayoutSwitch layout={layout} pendingLayout={pendingLayout} layoutError={layoutError} onRequestLayout={requestLayout}/>
         </>}
-        <GenomeSearch key="workspace-search" location={workspaceLocationContext({state,view:shownView,strand:activeStrand,level:sceneLevel,replaying:historyIndex!==null,chromosomeAssembly,chromosomes})} value={search} matches={matches} suggestionIndex={suggestionIndex} searching={searching} outcome={!searchComposing&&searchOutcome?.query===search.trim()&&searchOutcome?.assembly===state.genome?searchOutcome:null} onSubmit={searchGenome} decode={decode}
+        <GenomeSearch inputRef={contextMenuActions.searchRef} key="workspace-search" location={workspaceLocationContext({state,view:shownView,strand:activeStrand,level:sceneLevel,replaying:historyIndex!==null,chromosomeAssembly,chromosomes})} value={search} matches={matches} suggestionIndex={suggestionIndex} searching={searching} outcome={!searchComposing&&searchOutcome?.query===search.trim()&&searchOutcome?.assembly===state.genome?searchOutcome:null} onSubmit={searchGenome} decode={decode}
           onKeyDown={event=>{
             if(searchComposition.current||event.nativeEvent.isComposing||event.nativeEvent.keyCode===229){event.stopPropagation();return;}
             if(event.key==='Escape'){event.stopPropagation();searchEpoch.current++;setMatches([]);setSearching(false);setSearchOutcome(null);setSuggestionIndex(-1);}
@@ -1124,20 +1135,19 @@ export default function App() {
                     onPointerMoveCapture={event => { scenePointer.current = { x: event.clientX, y: event.clientY };viewerPointer.current=genomeControlOwnsInput(event)?null:{x:event.clientX,y:event.clientY,owner:viewerNavigationOwner}; }}
                     onPointerLeave={()=>{viewerPointer.current=null;}}
                     onContextMenu={event => {if(!genomeControlOwnsInput(event))event.preventDefault();}}
-                    onPointerDown={event => { if(genomeControlOwnsInput(event))return;if (event.button === 2) contextGesture.current = { x: event.clientX, y: event.clientY }; }}
+                    onPointerDown={event => { if(genomeControlOwnsInput(event))return;if (event.button === 2) contextGesture.current = { x: event.clientX, y: event.clientY,ticket:contextMenuActions.capture() }; }}
                     onPointerUp={event => {
                       const start = contextGesture.current;
                       if (!genomeControlOwnsInput(event)&&event.button === 2 && start && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 5)
-                        setContextMenu({ x: event.clientX, y: event.clientY });
+                        contextMenuActions.open({x:event.clientX,y:event.clientY,invoker:event.currentTarget,event,ticket:start.ticket});
                       contextGesture.current = null;
                     }}
                     onKeyDown={event => {
                       if(genomeControlOwnsInput(event))return;
                       typeFromScene(event);
                       if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
-                        event.preventDefault();
                         const bounds = event.currentTarget.getBoundingClientRect();
-                        setContextMenu({ x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 });
+                        if(contextMenuActions.open({x:bounds.left+bounds.width/2,y:bounds.top+bounds.height/2,invoker:event.currentTarget,event}))event.preventDefault();
                       }
                     }}
                   >
@@ -1320,7 +1330,7 @@ export default function App() {
                   {layout==='studio'&&modal!=='scene-controls'&&sceneControlFooter}
                   <WorkspaceSequenceDock state={state} editorStrand={dockEditorStrand} editorState={dockEditorState} editorRange={dockEditorRange} editorViewport={dockEditorViewport} editorReadOnly={dockEditorReadOnly} editorReadOnlyDescription={dockEditorReadOnlyDescription} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} interactionMode={interactionMode} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
                       editFeedback={editFeedback.descriptor} onEditFeedback={editFeedback.publish} onDismissEditFeedback={editFeedback.dismiss} readEditEvidence={editFeedback.readEvidence}
-                      sceneTypingRequest={sceneTyping?.status==='pending'&&sceneTyping.userId===user.id&&sceneTyping.workspaceId===work.id&&sceneTyping.surface==='dock'?sceneTyping:null}
+                      annotationFocusRequest={contextMenuActions.annotationFocusRequest} annotationInputRef={contextMenuActions.annotationRef} sceneTypingRequest={sceneTyping?.status==='pending'&&sceneTyping.userId===user.id&&sceneTyping.workspaceId===work.id&&sceneTyping.surface==='dock'?sceneTyping:null}
                       syncPaused={syncPause.paused} canSyncDraft={canSyncDraft} color={color} bulkEditPreview={bulkEditPreview} activeStrand={activeStrand} focusToken={focusToken}
                       intendedEdit={intendedEdit}
                       onBulkPreviewChange={setBulkEditPreview} onEditorDraft={editFeedback.acceptDraft} onEditorRange={dockEditorReadOnly?undefined:onDockEditorRange} onEdit={editDNA} onAnnotate={(payload,{operationId,issueTicket}={})=>submitPreparedAnnotation("annotation",payload,operationId,issueTicket)} onUndo={()=>undo(false)} onRedo={()=>undo(true)} registerUndoTargetProvider={retainedUndo.registerUndoTargetProvider} undoStatus={retainedUndo.status} onError={fail}
@@ -1413,12 +1423,9 @@ export default function App() {
         </main>
       </div>
           {layout==='studio'?<WorkspaceStatusbar {...workspaceStatusProps}/>:<WorkspaceQuietStatus statusProps={workspaceStatusProps} commands={workspaceCommands} readOnly={readOnlyProject} replaying={historyIndex!==null} following={following} evidence={evidence.tracks}/>}
-      <StudioContextMenu position={contextMenu} onClose={() => setContextMenu(null)}
-        onFrame={frameOpenedDNA} onSelect={() => setInteractionMode("select")}
-        onEdit={() => activatePanel("edit")}
-        onAnnotate={() => { setDockOpen(true); setTimeout(() => document.querySelector('[aria-label="Name highlighted DNA annotation"]')?.focus(), 0); }}
-        onProperties={() => setPropertiesOpen(true)}
-        onSearch={() => document.querySelector('[aria-label="Search genome"]')?.focus()} />
+      <StudioContextMenu position={contextMenu} rootRef={workspaceRoot} scope={contextMenuActions.scope} readAction={contextMenuActions.readAction} onClose={contextMenuActions.close}
+        onFrame={contextMenuActions.frame} onSelect={contextMenuActions.select} onEdit={contextMenuActions.edit}
+        onAnnotate={contextMenuActions.annotate} onProperties={contextMenuActions.properties} onSearch={contextMenuActions.search}/>
       <FirstVisitTutorialInvitation actorId={user.id} sessionOwner={commandSession} firstVisit={user?.newSession===true}
         dialogOpen={!!modal||tutorialOpen||!!noteEditor||!!contextMenu} inputActive={tutorialBarriers.inputActive} gestureActive={tutorialBarriers.gestureActive} composing={tutorialBarriers.composing}
         isCurrent={()=>{const barriers=tutorialBarriers.readCurrent();return authIdentity.current===commandSession&&isCommandOwnerCurrent()&&settingsSourceGuard(workRef.current)&&!barriers.inputActive&&!barriers.gestureActive&&!barriers.composing;}} onStart={openTutorial}/>
