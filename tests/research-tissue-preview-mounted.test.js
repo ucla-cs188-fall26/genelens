@@ -41,3 +41,26 @@ test('actual Research candidate provider binds original private input write and 
  await f.act(async()=>{answer=preview().props.writeCandidateInput(next,current);});assert.equal(answer.accepted,true);assert.equal(workspaceFieldStore.receiptCurrent(answer.receipt),true);assert.equal(f.find(node=>node.type==='textarea'&&node.props.id==='research-input').props.value,next);
  assert.equal(f.requests.filter(row=>row.body!==undefined).length,0);
 }));
+test('actual composed candidate prepares exact input and preserves original newRun ownership',()=>fixture(async f=>{
+ const nodes=()=>{const out=[];function visit(node){if(!node||typeof node!=='object')return;out.push(node);for(const child of [node.props?.children].flat(Infinity))visit(child);}visit(f.state.tissueTree);return out;};
+ const button=label=>nodes().find(node=>node.type==='button'&&(node.props?.['aria-label']===label||node.props.children===label)),field=key=>nodes().find(node=>node.props?.['data-tissue-candidate-field']===key),run=()=>f.find(node=>node.type==='button'&&node.props.className==='primary run-solver');
+ const oldRun=run().props.onClick;await f.act(async()=>button('Inspect candidate row 1').props.onClick());
+ await f.act(async()=>{field('min_reads').props.onChange({target:{value:'1e-'}});await oldRun();});assert.equal(f.requests.filter(row=>row.body!==undefined).length,0);
+ const node=field('min_reads');await f.act(async()=>node.props.onKeyDown({key:'Escape',target:node,currentTarget:node,preventDefault(){},stopPropagation(){}}));
+ await f.act(async()=>field('prior').props.onChange({target:{value:'0.4'}}));await f.act(async()=>field('prior').props.onBlur());
+ const expected=f.raw.replace('"prior":0.5','"prior":0.4');assert.equal(f.find(node=>node.type==='textarea'&&node.props.id==='research-input').props.value,expected);
+ await f.act(async()=>oldRun());assert.equal(f.requests.filter(row=>row.body!==undefined).length,0,'old unissued handler cannot borrow new input owner');
+ await f.act(async()=>run().props.onClick());const posts=f.requests.filter(row=>row.body!==undefined);assert.equal(posts.length,1);assert.deepEqual(posts[0].body.input,JSON.parse(expected));assert.equal(posts[0].body.computation.trigger,'user');assert.equal(f.records.length,1);
+},{allowExplicitRun:true}));
+test('actual candidate provider role ABA cannot revive old write or notify callbacks',()=>fixture(async f=>{
+ const preview=()=>f.find(node=>node.type?.name==='TissuePreparationPreview'),old=preview().props,receipt=old.readInputReceipt(f.raw);
+ await f.render({mutationsAllowed:false});assert.equal(old.writeCandidateInput(f.raw+' ',receipt).accepted,false);assert.equal(old.onCandidateInputIntent(receipt),false);assert.equal(preview().props.readInputReceipt(f.raw),null);
+ await f.render({mutationsAllowed:true});assert.equal(old.writeCandidateInput(f.raw+' ',receipt).accepted,false,'role restoration does not restore literal old provider owner');assert.ok(preview().props.readInputReceipt(f.raw));assert.equal(f.requests.filter(row=>row.body!==undefined).length,0);
+}));
+test('actual candidate provider actor ABA retires old authority and restores only original actor input',()=>fixture(async f=>{
+ const preview=()=>f.find(node=>node.type?.name==='TissuePreparationPreview'),old=preview().props,receipt=old.readInputReceipt(f.raw);
+ await f.act(async()=>activateWorkspaceFieldActor(null));await f.act(async()=>activateWorkspaceFieldActor('tissue-parent-B'));await f.render({actorId:'tissue-parent-B'});
+ assert.equal(old.writeCandidateInput(f.raw+' ',receipt).accepted,false);const b=f.find(node=>node.type==='textarea'&&node.props.id==='research-input').props.value;assert.notEqual(b,f.raw);assert.ok(preview().props.readInputReceipt(b));
+ await f.act(async()=>activateWorkspaceFieldActor('tissue-parent-user'));await f.render({actorId:'tissue-parent-user'});assert.equal(old.writeCandidateInput(f.raw+' ',receipt).accepted,false);assert.equal(f.find(node=>node.type==='textarea'&&node.props.id==='research-input').props.value,f.raw);
+ const current=preview().props.readInputReceipt(f.raw),next=f.raw.replace('"prior":0.5','"prior":0.45');let answer;await f.act(async()=>{answer=preview().props.writeCandidateInput(next,current);});assert.equal(answer.accepted,true);assert.equal(workspaceFieldStore.receiptCurrent(answer.receipt),true);assert.equal(f.requests.filter(row=>row.body!==undefined).length,0);
+}));

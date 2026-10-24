@@ -32,9 +32,9 @@ async function fixture(run,{editable=false,candidateProvider=false}={}){
  const nodes=()=>{const out=[];function visit(n){if(!n||typeof n!=='object')return;out.push(n);for(const c of [n.props?.children].flat(Infinity))visit(c);}visit(tree);return out;};
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(module.default,props)));};
  if(editable)props.onChange=text=>{if(entry)workspaceFieldStore.set(entry,text);changes.push(text);props={...props,input:text};root.render(React.createElement(module.default,props));return true;};
- if(entry){props.readInputReceipt=expected=>workspaceFieldStore.value(entry)===expected?workspaceFieldStore.receipt(entry):null;props.isInputReceiptCurrent=receipt=>workspaceFieldStore.receiptCurrent(receipt);props.writeCandidateInput=(text,receipt)=>{if(props.readOnly||!workspaceFieldStore.receiptCurrent(receipt))return {accepted:false};const own=workspaceFieldStore.setWithReceipt(entry,text);changes.push(text);props={...props,input:text};root.render(React.createElement(module.default,props));return {accepted:true,receipt:own};};}
+ if(entry){props.readInputReceipt=expected=>workspaceFieldStore.value(entry)===expected?workspaceFieldStore.receipt(entry):null;props.isInputReceiptCurrent=receipt=>workspaceFieldStore.receiptCurrent(receipt);props.writeCandidateInput=(text,receipt)=>{if(props.readOnly||!workspaceFieldStore.receiptCurrent(receipt))return {accepted:false};const own=workspaceFieldStore.setWithReceipt(entry,text);changes.push(text);props={...props,input:workspaceFieldStore.value(entry)};root.render(React.createElement(module.default,props));return {accepted:true,receipt:own};};}
  const button=label=>nodes().find(n=>n.type==='button'&&(n.props?.['aria-label']===label||n.props?.children===label));
- try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({raw,rows,exports,changes,nodes,render,button,activate:actor.activate,revoke:()=>activateWorkspaceFieldActor(null),externalWrite:value=>workspaceFieldStore.set(entry,value),get guard(){return guard;},get builds(){return globalThis.__tissuePreviewProbe.builds;}});}
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({raw,rows,exports,changes,nodes,render,button,activate:actor.activate,revoke:()=>activateWorkspaceFieldActor(null),externalWrite:value=>workspaceFieldStore.set(entry,value),onWrite:listener=>workspaceFieldStore.subscribe(entry,listener),currentRaw:()=>workspaceFieldStore.value(entry),get guard(){return guard;},get props(){return props;},get builds(){return globalThis.__tissuePreviewProbe.builds;}});}
  finally{await act(async()=>root.unmount());actor.retire();if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;if(oldProbe===undefined)delete globalThis.__tissuePreviewProbe;else globalThis.__tissuePreviewProbe=oldProbe;}
 }
 test('actual candidate fields retain raw drafts across own writes and refuse store ABA',()=>fixture(async f=>{
@@ -45,6 +45,76 @@ test('actual candidate fields retain raw drafts across own writes and refuse sto
  await act(async()=>field('clinical_weight').props.onChange({target:{value:'2.5'}}));await act(async()=>field('clinical_weight').props.onBlur());assert.equal(f.changes.length,1);assert.equal(field('min_reads').props.value,'-');
  const node=field('min_reads');await act(async()=>node.props.onKeyDown({key:'Escape',target:node,currentTarget:node,preventDefault(){},stopPropagation(){}}));assert.equal(f.guard().status,'ready');
  const old=field('prior').props.onChange,raw=f.changes.at(-1);await act(async()=>{f.externalWrite('{"external":true}');f.externalWrite(raw);old({target:{value:'0.7'}});});assert.equal(f.changes.length,1);
+},{editable:true,candidateProvider:true}));
+test('actual candidate rename reviews supplied expression dependency without rewriting observations',()=>fixture(async f=>{
+ await act(async()=>f.button('Inspect candidate row 1').props.onClick());const field=()=>f.nodes().find(node=>node.props?.['data-tissue-candidate-field']==='gene');
+ await act(async()=>field().props.onChange({target:{value:'RENAMED'}}));await act(async()=>field().props.onBlur());assert.equal(f.changes.length,0);assert.equal(f.guard().status,'blocked');
+ assert.ok(f.nodes().some(node=>node.type==='p'&&String(node.props.children).includes('Supplied expression records remain unchanged')));
+ await act(async()=>f.button('Confirm candidate change').props.onClick());assert.equal(f.changes.length,1);const value=JSON.parse(f.changes[0]);assert.equal(value.patient.candidate_genes[0].gene,'RENAMED');assert.deepEqual(value.expression,f.rows);assert.equal(f.guard().status,'ready');
+},{editable:true,candidateProvider:true}));
+test('actual candidate deletion is deliberate last-row safe and old review cannot borrow reopened authority',()=>fixture(async f=>{
+ const raw='{"patient":{"candidate_genes":[{"gene":"A","prior":0.2,"unknown":900719925474099312345},{"gene":"B","prior":0.3}]},"expression":[]}';f.externalWrite(raw);await f.render({input:raw});
+ await act(async()=>f.button('Inspect candidate row 2').props.onClick());await act(async()=>f.button('Review candidate deletion').props.onClick());const old=f.button('Confirm candidate change').props.onClick;
+ await act(async()=>f.button('Cancel change and revert candidate draft').props.onClick());assert.equal(f.guard().status,'ready');
+ await act(async()=>f.button('Review candidate deletion').props.onClick());await act(async()=>old());assert.equal(f.changes.length,0);
+ await act(async()=>f.button('Confirm candidate change').props.onClick());assert.equal(f.changes.length,1);assert.ok(f.changes[0].includes('"unknown":900719925474099312345'));assert.deepEqual(JSON.parse(f.changes[0]).patient.candidate_genes.map(row=>row.gene),['A']);
+ await act(async()=>f.button('Inspect candidate row 1').props.onClick());await act(async()=>f.button('Review candidate deletion').props.onClick());assert.equal(f.button('Confirm candidate change'),undefined);assert.equal(f.changes.length,1);
+},{editable:true,candidateProvider:true}));
+test('actual explicit candidate Add leaves omitted defaults untouched and refuses composition confirmation',()=>fixture(async f=>{
+ const raw='{"patient":{"budget":1},"expression":[],"unknown":900719925474099312345}';f.externalWrite(raw);await f.render({input:raw});
+ await act(async()=>f.button('Add supplied candidate').props.onClick());assert.equal(f.guard().status,'blocked');
+ const field=key=>f.nodes().find(node=>node.props?.['data-tissue-new-field']===key);
+ await act(async()=>field('gene').props.onChange({target:{value:'SUPPLIED'}}));await act(async()=>field('min_reads').props.onChange({target:{value:'1.5'}}));
+ await act(async()=>field('prior').props.onCompositionStart());await act(async()=>field('prior').props.onChange({target:{value:'0.2'}}));await act(async()=>f.button('Review supplied candidate').props.onClick());assert.equal(f.button('Confirm candidate change'),undefined);assert.equal(f.changes.length,0);
+ await act(async()=>field('prior').props.onCompositionEnd());await act(async()=>f.button('Review supplied candidate').props.onClick());await act(async()=>f.button('Confirm candidate change').props.onClick());assert.equal(f.changes.length,1);assert.deepEqual(JSON.parse(f.changes[0]).patient.candidate_genes,[{gene:'SUPPLIED',prior:0.2,min_reads:1.5}]);assert.deepEqual(JSON.parse(f.changes[0]).expression,[]);assert.ok(f.changes[0].includes('"unknown":900719925474099312345'));
+},{editable:true,candidateProvider:true}));
+test('actual missing candidate provider leaves old clean Run guard ready and new fields readonly copyable',()=>fixture(async f=>{
+ await act(async()=>f.button('Inspect candidate row 1').props.onClick());const field=f.nodes().find(node=>node.props?.['data-tissue-candidate-field']==='gene');assert.equal(field.props.readOnly,true);assert.equal(field.props.disabled,undefined);assert.equal(field.props.value,'G0');
+ await act(async()=>field.props.onChange({target:{value:'forbidden'}}));assert.equal(f.changes.length,0);assert.equal(f.guard().status,'ready');
+},{editable:true}));
+test('actual candidate paging and close preserve unfinished original row and retire prior row callbacks',()=>fixture(async f=>{
+ const rows=Array.from({length:1001},(_,index)=>({gene:'C'+index,prior:0.0001})),raw=JSON.stringify({candidate_genes:rows});f.externalWrite(raw);await f.render({input:raw});
+ for(let page=0;page<20;page++)await act(async()=>f.button('Next candidateGenes page').props.onClick());
+ await act(async()=>f.button('Inspect candidate row 1001').props.onClick());const field=()=>f.nodes().find(node=>node.props?.['data-tissue-candidate-field']==='min_reads'),old=field().props.onChange;
+ await act(async()=>field().props.onChange({target:{value:'-'}}));await act(async()=>f.button('Previous candidateGenes page').props.onClick());await act(async()=>f.button('Inspect candidate row 951').props.onClick());await act(async()=>f.button('Close candidate').props.onClick());assert.equal(field().props.value,'-');assert.equal(f.guard().status,'blocked');
+ const node=field();await act(async()=>node.props.onKeyDown({key:'Escape',target:node,currentTarget:node,preventDefault(){},stopPropagation(){}}));await act(async()=>f.button('Inspect candidate row 951').props.onClick());await act(async()=>old({target:{value:'999'}}));assert.equal(field().props.value,'');assert.equal(f.changes.length,0);
+},{editable:true,candidateProvider:true}));
+test('actual candidate notification preserves newer field intent and original draft on failure',()=>fixture(async f=>{
+ let release,pending;await f.render({onCandidateInputIntent:()=>new Promise(resolve=>{release=resolve;})});await act(async()=>f.button('Inspect candidate row 1').props.onClick());
+ const field=()=>f.nodes().find(node=>node.props?.['data-tissue-candidate-field']==='min_reads');
+ await act(async()=>field().props.onChange({target:{value:'2.5'}}));await act(async()=>{pending=field().props.onBlur();});assert.equal(f.changes.length,0);assert.equal(f.guard().status,'blocked');
+ await act(async()=>field().props.onChange({target:{value:'3.5'}}));await act(async()=>{release();await pending;});assert.equal(f.changes.length,0);assert.equal(field().props.value,'3.5');
+ await f.render({onCandidateInputIntent:()=>Promise.reject(Error('private notification failure'))});await act(async()=>field().props.onBlur());assert.equal(f.changes.length,0);assert.equal(field().props.value,'3.5');
+ await f.render({onCandidateInputIntent:()=>{}});await act(async()=>field().props.onBlur());assert.equal(f.changes.length,1);assert.equal(JSON.parse(f.changes[0]).patient.candidate_genes[0].min_reads,3.5);
+},{editable:true,candidateProvider:true}));
+test('old held review cannot consume a new same-input review after explicit cancellation',()=>fixture(async f=>{
+ const raw='{"candidate_genes":[{"gene":"A","prior":0.2},{"gene":"B","prior":0.3}]}';f.externalWrite(raw);await f.render({input:raw});let release,pending;
+ await f.render({onCandidateInputIntent:()=>new Promise(resolve=>{release=resolve;})});await act(async()=>f.button('Inspect candidate row 2').props.onClick());await act(async()=>f.button('Review candidate deletion').props.onClick());await act(async()=>{pending=f.button('Confirm candidate change').props.onClick();});
+ await act(async()=>f.button('Cancel change and revert candidate draft').props.onClick());await act(async()=>f.button('Inspect candidate row 1').props.onClick());await act(async()=>f.button('Review candidate deletion').props.onClick());
+ await act(async()=>{release();await pending;});assert.equal(f.changes.length,0);assert.ok(f.button('Confirm candidate change'));
+ await f.render({onCandidateInputIntent:()=>{}});await act(async()=>f.button('Confirm candidate change').props.onClick());assert.equal(f.changes.length,1);assert.deepEqual(JSON.parse(f.changes[0]).candidate_genes.map(row=>row.gene),['B']);
+},{editable:true,candidateProvider:true}));
+test('candidate own-write receipt cannot be replaced by a reentrant newer write receipt',()=>fixture(async f=>{
+ await act(async()=>f.button('Inspect candidate row 1').props.onClick());const field=()=>f.nodes().find(node=>node.props?.['data-tissue-candidate-field']==='clinical_weight');
+ let once=false;const off=f.onWrite(()=>{if(once)return;once=true;const original=f.currentRaw();f.externalWrite('{"other":true}');f.externalWrite(original);});
+ try{await act(async()=>field().props.onChange({target:{value:'2.5'}}));await act(async()=>field().props.onBlur());assert.equal(f.changes.length,1);assert.ok(f.nodes().some(node=>node.props?.role==='status'&&String(node.props.children).includes('authority retired')));assert.equal(field(),undefined,'obsolete editor is not rebound to a fresh foreign receipt');}
+ finally{off();}
+},{editable:true,candidateProvider:true}));
+test('candidate actor revocation and readonly literal callbacks cannot edit or lose current copy access',()=>fixture(async f=>{
+ await act(async()=>f.button('Inspect candidate row 1').props.onClick());const field=()=>f.nodes().find(node=>node.props?.['data-tissue-candidate-field']==='prior'),old=field().props.onChange;
+ await act(async()=>{f.revoke();old({target:{value:'0.8'}});});assert.equal(f.changes.length,0);
+ f.activate('other');f.activate('tissue-user');await f.render({owner:{}});await act(async()=>old({target:{value:'0.9'}}));assert.equal(f.changes.length,0);
+ await f.render({readOnly:true});await act(async()=>f.button('Inspect candidate row 1').props.onClick());assert.equal(field().props.readOnly,true);assert.equal(field().props.disabled,undefined);assert.equal(field().props.value,'0.25');await act(async()=>field().props.onChange({target:{value:'1'}}));assert.equal(f.changes.length,0);
+},{editable:true,candidateProvider:true}));
+test('new candidate cancellation ends its own composition without enabling old Add callbacks',()=>fixture(async f=>{
+ await act(async()=>f.button('Add supplied candidate').props.onClick());const field=()=>f.nodes().find(node=>node.props?.['data-tissue-new-field']==='gene');const old=field().props.onChange;
+ await act(async()=>field().props.onCompositionStart());await act(async()=>field().props.onChange({target:{value:'unapplied'}}));await act(async()=>f.button('Cancel new candidate and revert draft').props.onClick());assert.equal(f.guard().status,'ready');
+ await act(async()=>f.button('Add supplied candidate').props.onClick());await act(async()=>old({target:{value:'retired'}}));assert.equal(field().props.value,'');
+ await act(async()=>f.button('Use empty supplied identifier').props.onClick());await act(async()=>f.button('Review supplied candidate').props.onClick());await act(async()=>f.button('Confirm candidate change').props.onClick());assert.equal(f.changes.length,1);assert.equal(JSON.parse(f.changes[0]).patient.candidate_genes.at(-1).gene,'');
+},{editable:true,candidateProvider:true}));
+test('candidate write exception retains raw draft without automatic retry',()=>fixture(async f=>{
+ await f.render({writeCandidateInput:()=>{throw Error('private callback failure');}});await act(async()=>f.button('Inspect candidate row 1').props.onClick());const field=()=>f.nodes().find(node=>node.props?.['data-tissue-candidate-field']==='min_reads');
+ await act(async()=>field().props.onChange({target:{value:'2.5'}}));await act(async()=>field().props.onBlur());assert.equal(f.changes.length,0);assert.equal(field().props.value,'2.5');assert.equal(f.guard().status,'blocked');assert.ok(f.nodes().some(node=>node.props?.role==='status'&&String(node.props.children).includes('outcome is unavailable')));
 },{editable:true,candidateProvider:true}));
 test('actual tissue preview pages all1001 original rows and never rebuilds whole input on page/neutral updates',()=>fixture(async f=>{
  const rows=()=>f.nodes().filter(n=>typeof n.props?.['data-tissue-row']==='string'&&n.props['data-tissue-row'].startsWith('expression:'));

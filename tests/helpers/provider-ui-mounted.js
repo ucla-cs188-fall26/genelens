@@ -31,7 +31,7 @@ export async function mountedProviderUI(file,props,services,run){
   if(path==='./NanoporePreparation.jsx')return `import ${binding} from ${JSON.stringify(nanoporePreparationURL)};`;
   if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
   if(path==='./api.js')return 'const {api,download}=globalThis.__providerUI;';
-  if(path==='./use-workspace-field.js')return `const useWorkspaceField=globalThis.__providerUI.field;import {useWorkspaceToolField,useWorkspaceToolWriter} from ${JSON.stringify(new URL(path,url).href)};`;
+  if(path==='./use-workspace-field.js')return `const useWorkspaceField=globalThis.__providerUI.field;import {useWorkspaceToolField,useWorkspaceToolWriter,workspaceToolFieldWriterMatches} from ${JSON.stringify(new URL(path,url).href)};`;
   if(path==='../shared/analysis-run.js'&&services.restoreComputationManifest)return `import * as analysisRunActual from ${JSON.stringify(new URL(path,url).href)};const ${binding}={...analysisRunActual,restoreComputationManifest:globalThis.__providerUI.restoreComputationManifest};`;
   if(path==='./use-original-tool-run-status.js'&&services.useOriginalToolRunStatus)return `const ${binding}=globalThis.__providerUI;`;
   if(path==='./use-workspace-jobs.js')return 'const {useWorkspaceJobs,workspaceJobs}=globalThis.__providerUI;';
