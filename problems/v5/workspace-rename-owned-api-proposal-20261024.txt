@@ -1,0 +1,57 @@
+S20 Rename workspace: owned save/readiness API proposal — 2026-10-24
+API-first, no product changes. Original V5 S20/MENU/full26scope remain binding.
+
+Exact source findings at root93d8584e (rename block unchanged by context work):
+src/WorkspaceCreationDialogs.jsx RenameWorkspaceDialog has an always-enabled
+Save name button, one input and no saving/saved/failure status or original-target
+summary. App onSave captures modalSession, awaits action('rename',{name:newName}),
+then closes that session and refreshes list; onNameChange only sets newName.
+There is no input-intent check or duplicate-flight latch at this UI boundary.
+S20 explicitly requires pending/outcome feedback, duplicate prevention, retained
+newer text and recognizable target. The separate New workspace pending controller
+does not guard this rename path; shared newName also serves creation preparation.
+
+Proposed narrow capabilities (root-owned App adapter, no server/schema changes)
+useWorkspaceRename receives an opaque verified actor/session/workspace/history/
+permission owner, workspaceId/currentName, actual existing private field writer,
+readCurrent/isCurrent, and original owned rename function. It returns controlled
+name/changeName, status/message/pending, save and opening/closing API as needed.
+Prefer existing useWorkspaceField actor-keyed private preparation for rename;
+do not create another persistence/store or overwrite New workspace draft/name.
+Metadata rename target is workspace identity, not selected locus; harmless view/
+hover/selection changes must not invent source-document ownership rotation.
+Exact allowed owner/junction requires root review before production.
+
+One synchronous current-owner flight latch before dispatch prevents double-click
+or held callback duplicate initial submission. Capture exact text plus opaque
+input-intent version; same-value A->B->A is still new input. While pending, keep
+input editable and Close available, but disable another Save with honest message.
+Original action('rename')/transport/recovery guards stay authoritative. No new
+HTTP endpoint, permissive handler, automatic retry, job cancellation or invented
+unknown-outcome resolution. Underlying issued operation may settle after Close;
+closing presentation must not imply cancellation or authorize a duplicate.
+
+On successful ACK, publish Saved only to current owner. Close original modal
+only if its session AND captured input intent remain current. Otherwise keep
+newer text as draft, explain which submitted name succeeded and that current
+text is unsaved; never clear/replace newer text. Failure retains original input
+and shows existing error/outcome; don't treat unknown transport status as proof
+no operation happened. Actor/workspace/permission/history changes retire held
+callbacks and old UI publication, without cancelling already-issued work.
+
+Dialog receives original target name/id, controlled field, pending/status/message,
+same Save/Close callbacks. Current workspace target remains distinguishable while
+typed draft differs. Rename must be available through shared command metadata
+without requiring hidden Studio title chrome or an unrelated Help route. That
+route is an explicit parity requirement, not a reason to invent a no-op command.
+
+Regression-first plan
+Actual App Rename JSX/callback + actual mounted dialog/Modal hooks; original
+action is a controlled held boundary, not fabricated server/science acceptance.
+Prove untouched success positive, pending feedback, double initial callback,
+newer text and same-text ABA before ACK, current failure, Close/reopen, exact
+actor/workspace/modal/history/permission retirement and no unrelated draft/DNA
+changes. For full transport/owner claims compose original action producer or
+existing document-owner fixture; a spy alone proves UI intention, not authorization.
+Freeze actual baseline before source. Root reviews lifetime/junction and shares
+App ownership; no new product implementation is authorized by this document.
