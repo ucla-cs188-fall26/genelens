@@ -1,0 +1,9 @@
+Full81 native abort timing fixture followthrough — 2026-10-24
+
+Parent reports full81 at6b6a7b30:4950PASS3FAIL. Original classifier passed with unchanged thresholds; remaining failures are physical native-input AbortSignal timing assertions in evidence-hook-admission-mounted.test.js session replacement and evidence-selected-delivery-contract.test.js held contextual retirement / replacement selection. Original full81 evidence remains audits/v5-eightyfirst-integration-units-stage-20261024-a/test.log; no source defect is inferred from these obsolete signal identity assumptions.
+
+TESTONLY9ee8915a changes two files, four insertions/four deletions; no product/API/App/pins. Following reviewed09e81bea controller separation, logical retirement must reach actual reader.cancel immediately, while native transport AbortSignal stays false until its real cancellation ACK settles. Assertions now require false before held ACK and true after ACK. Original cancel count1, pending/debit counts, no premature replacement under full reader pressure, source/session retirement, ordinary-source survival, original rows/ownership and unknown callback handling remain. Replacement-selection case additionally asserts old.ready AbortError and retained reader count3 before ACK to2 after ACK. Session case still requires old ledger fully clear and no stale rows after ACK.
+
+Focused actual command on frozen isolated source09e81bea/ACK fixtures:
+ node --test tests/evidence-hook-admission-mounted.test.js tests/evidence-selected-delivery-contract.test.js tests/evidence-controlled-transport.test.js tests/evidence-selected-hook-mounted.test.js
+47PASS0FAIL0SKIP0CANCEL435.9901ms; audits/v5-full81-native-abort-timing-fixtures-20261024-a.log. No browser, build, model or full suite launched by this author. Parent independently reviews/cherries tests and runs full82; this narrow pass does not supersede full81 or establish V5 completion.
