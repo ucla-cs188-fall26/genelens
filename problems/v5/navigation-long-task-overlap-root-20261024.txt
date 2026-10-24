@@ -22,7 +22,7 @@ Logs:D:/BioLens-Verification-Archive/audits/v5-long-task-overlap-baseline-202610
 D:/BioLens-Verification-Archive/audits/v5-root-long-task-overlap-20261024-b.log
 
 Actual native browser/actual helper+recorder two-case probe terminal0:
-2PASS,0unexpected/flaky/skip,4011ms approximately (exact report retained).
+2PASS,0unexpected/flaky/skip,3975.504ms (exact report retained).
 D:/BioLens-Verification-Archive/audits/v5-root-long-task-overlap-native-20261024-a
 Same integrated browser config/oneworker/deadlines; same-origin blank hosts
 isolate actual API/module behavior. Deliberate80ms task is a probe, not benchmark.
