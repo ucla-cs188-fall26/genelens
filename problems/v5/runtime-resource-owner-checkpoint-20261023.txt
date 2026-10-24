@@ -26,6 +26,11 @@ StrictMode/Suspense/actual App startup and hook delivery composition remain gate
 before activation. This new prerequisite postdates full55 and is not covered by
 that full-suite source/build receipt. Existing wire/scientific limits unchanged.
 
+Additional real StrictMode replay control preserves usable current children and
+same parent through authority replacement while a native charge stays held.
+Successor same four-file command36PASS0FAIL510.5267ms,0skip/cancel/todo,exit0.
+Suspense/actual App startup and delivery composition remain independently open.
+
 Separate Models review: root read complete348ae28e actual mounted fixture/receipt
 and Train/pretrained/Cancel source. Independent author-tree command15tests:
 6PASS9FAIL648.5489ms exit1,0skip/cancel. Real retired unissued callbacks each POST

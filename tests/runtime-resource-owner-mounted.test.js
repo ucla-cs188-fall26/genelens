@@ -4,14 +4,14 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const flush=async()=>{for(let i=0;i<40;i++)await Promise.resolve();};
-async function fixture(run){
+async function fixture(run,{strict=false}={}){
  const {useRuntimeResourceOwner}=await import('../src/use-runtime-resource-owner.js');
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const canvas={width:10,height:10},root=createRoot(canvas);let current,authority,live=true;const renders=[];
  const next=id=>({actorId:id,sessionToken:{},isCurrent:()=>live});
  authority=next('actor-A');
  function Probe(){current=useRuntimeResourceOwner({authority,policyName:'desktop-wire-logical-v1'});renders.push(current);return null;}
- const render=async value=>{authority=value;await act(async()=>root.render(React.createElement(Probe)));};
+ const render=async value=>{authority=value;const probe=React.createElement(Probe);await act(async()=>root.render(strict?React.createElement(React.StrictMode,null,probe):probe));};
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await render(authority);await run({get current(){return current;},get authority(){return authority;},renders,render,next,revoke:()=>{live=false;},act});}
  finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
@@ -40,3 +40,9 @@ test('mutating the supplied authority cannot redefine a captured actor capabilit
  assert.equal(current.reference.ledger.owns(scope),true);f.authority.actorId='actor-B';
  assert.equal(current.isCurrent(),false);assert.equal(current.reference.ledger.owns(scope),false);
 }));
+test('StrictMode replay leaves usable committed children and one shared current parent',()=>fixture(async f=>{
+ const first=f.current;assert.equal(first.status,'ready');
+ const ledger=first.reference.ledger,ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{...zero,readers:1}});
+ try{await ticket.ready;assert.equal(first.governor.diagnostics().used.readers,1);await f.render(f.next('actor-B'));assert.equal(f.current.status,'ready');assert.equal(f.current.governor,first.governor);assert.equal(first.isCurrent(),false);assert.equal(first.governor.diagnostics().used.readers,1);}
+ finally{ticket.release();ticket.finish();assert.deepEqual(first.governor.diagnostics().used,zero);}
+},{strict:true}));
