@@ -1,0 +1,64 @@
+S18 effective Tissue candidate preparation checkpoint — 2026-10-24
+
+Isolated feature/v5-tissue-candidate-preparation, base14c16d77.
+Prerequisite7916248e/069889a2 already integrated rootd06/b946: SKIP on merge.
+Candidate chain:5818e0d7,60679203,903a9fed,deb79634,0db965a1,4fc38995,fe44c171.
+Root review/integration pending. ResearchPanel candidate Git blob:
+a61bf0b47ab35b4338b21e94f5be1adcad0f20e4. Author did not refresh source pin.
+
+Actual original checkpoints retained:
+- Pure5818:0PASS1FAIL67.1127ms, missing proposed module; five bodies unreached.
+- Actual leaf903:3PASS1FAIL361.0058ms, missing Inspect candidate control.
+- Parentdeb:2PASS1FAIL906.3422ms, actual missing receipt provider methods.
+- Initial parent successor2PASS1FAIL368.7537ms: fixture-only missing actual
+  workspaceToolFieldWriterMatches import. Faithful helper import added, no
+  assertion removed; successor3PASS387.61ms.
+- Expanded16PASS1FAIL512.635ms caught implementation using mutation-ready guard
+  to refuse readonly inspection. Fixed only readonly inspection/close path;
+  actual writes remain private receipt/current actor/permission guarded.
+
+Implemented: all6 original candidate fields on effective whole config override,
+patient or flat path; source-span edits preserve shadow arrays, unknown keys,
+duplicate neighbors and large numeric lexemes. Fractional min_reads retained,
+zero clinical_weight/abundance supported, exact prior aggregate/default0.1 and
+1e-8 tolerance. No normalization, generated default rows or reorder UI.
+Rename/Add/Delete require explicit dependency review; supplied expression stays
+unchanged, missing gene/tissue expression is not replaced with invented TPM0.
+Last candidate deletion refuses, survivors keep original order/identity/bytes.
+Creating a supplied dataset when original array is omitted is deliberate;
+empty identifier requires explicit user choice and is not newly prohibited.
+
+One existing owned preparation hook/Run guard handles old4 scalars and new
+selected candidate fields, local pending marker and native composition. Complete
+50-row paging to1001tail; unfinished row stays inspectable across page/switch/
+close attempts; readonly ordinary fields keyboard-copyable. Missing new provider
+does not block original clean Run or alter old4 scalar behavior.
+
+Parent bridge uses actual strict actor/source/role and actual field writer
+construction provenance. BEGIN reads private original input receipt; commit
+checks original receipt again, including realstore rawABA. Atomic writer returns
+the exact setWithReceipt token, never a fresh receipt after callbacks. Reentrant
+superseding write refuses adoption. Separate notification awaits only an actual
+thenable before generic synchronous commit; original row/review/fieldgeneration
+and receipt rechecked afterward. Throw/refusal/unknown write yields fixed local
+status, retained unapplied draft or retired original editor, no automatic retry.
+Original accepted-cleanA/heldlookup/laterB durability remains unchanged.
+
+Final exact15-file command, installed Node22.23.4:
+node --test tests/tissue-candidate-preparation.test.js tests/tissue-preparation-fields.test.js tests/tissue-preparation-presentation.test.js tests/tissue-preparation-preview-mounted.test.js tests/research-tissue-preview-mounted.test.js tests/rare-research-input-fields.test.js tests/rare-complete-assumptions.test.js tests/rare-research-preparation-fields-mounted.test.js tests/research-rare-preparation-mounted.test.js tests/nanopore-preparation-fields.test.js tests/nanopore-preparation-mounted.test.js tests/research-nanopore-preparation-mounted.test.js tests/research-action-lifecycle-mounted.test.js tests/history-consumer-intent-mounted.test.js tests/computation-completion-intent-mounted.test.js
+
+Actual106PASS0FAIL/cancel/skip/todo1970.5091ms; retained
+tissue-candidate-fifteen-final-b.log. git diff --check passed. Parent tests cover
+same-turn dirty retainedRun0POST, fresh explicit exactinput/manifest1POST, actual
+actor and permissionABA old callbacks denied/new current actor recovery; leaf
+tests cover expression-preserving review, composition, close/page/switch,
+cancel/reopen, held old notification/new field/review, reentrant write and errors.
+Controlled transport proves payload/ownership, not biological validity or
+acceptance of all advanced schema. Original raw UI/export text preserved; Run
+continues its original parsed-JSON transport semantics without a new byte claim.
+
+No App/source-pin/native/provider/Python/model/build/full execution by author.
+Root full84 at201c7f36 reports5014PASS90774.8655ms/build30.57s/nativeK4PASS;
+this candidate is NOT in that source. All original AC/LOAD/S18, device/human,
+rights/cohort/provider/scientific gates remain. Tissue tissue-row/expression/
+depth/detection/penalty/method preparation remains explicit next scope.
