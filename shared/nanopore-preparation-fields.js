@@ -1,4 +1,5 @@
 import {jsonObjectSourceSpans,jsonArraySourceSpans} from './json-object-source-spans.js';
+import {parseIntervalSelection} from './selection-input.js';
 export const nanoporePolicies=Object.freeze(['sequence_all','random','target_intervals','breakpoint','coverage','sitewise','sv_information']);
 export const nanoporeHypothesisKinds=Object.freeze(['reference','deletion','insertion','inversion','duplication','translocation']);
 const definitions=[
@@ -12,6 +13,17 @@ const definitions=[
 ].map(([key,label,unit,rule,defaultHint])=>Object.freeze({key,label,unit,rule,defaultHint}));
 const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const has=(value,key)=>Object.hasOwn(value,key);
+export function nanoporeDeclaredLength(model){
+ if(!model?.ok)return null;
+ const field=model.fields?.find(field=>field.key==='genome_size');
+ const value=field?.provided?field.value:200000;
+ return Number.isSafeInteger(value)&&value>0?value:null;
+}
+function rawDeclaredLength(root){
+ if(has(root,'config')&&!object(root.config))return null;
+ const value=has(root.config||{},'genome_size')?root.config.genome_size:200000;
+ return Number.isSafeInteger(value)&&value>0?value:null;
+}
 function parse(text){
  if(typeof text!=='string')throw Error('Keep the original JSON text draft.');
  const value=JSON.parse(text);if(!object(value))throw Error('Original simulation input must be an object.');
@@ -95,6 +107,39 @@ export function patchNanoporeHypothesisField(text,index,key,draft){return attemp
  const unchanged=Object.is(row[key],value)||key==='evidence_types'&&JSON.stringify(row[key])===JSON.stringify(value);
  return {ok:true,text:unchanged?text:patchMember(text,jsonObjectSourceSpans(text,entry.start),key,value),value};
 });}
+export function nanoporeHumanTarget(row,length){
+ if(!object(row)||!Number.isSafeInteger(length)||length<1||!Number.isSafeInteger(row.start)||!Number.isSafeInteger(row.end)||row.start<0||row.end<row.start||row.end>length)return null;
+ return row.start===row.end?`boundary:${row.start}`:`${row.start+1}-${row.end}`;
+}
+function targetFromText(text,length){
+ if(typeof text!=='string'||!Number.isSafeInteger(length)||length<1)throw Error('Ordinary targets require a declared whole-number synthetic chromosome length. Advanced coordinates remain unchanged.');
+ const boundary=/^\s*boundary:\s*(\d+)\s*$/i.exec(text);
+ if(boundary){const value=Number(boundary[1]);if(!Number.isSafeInteger(value)||value<0||value>length)throw Error('Choose a boundary within the declared synthetic chromosome.');return {start:value,end:value};}
+ let targets;try{targets=parseIntervalSelection(text,length);}catch{throw Error(`Use one 1-based inclusive interval within synthetic bases 1–${length}, or boundary:0–${length}.`);}
+ if(targets.length!==1)throw Error('Choose one interval or one explicit boundary for this hypothesis.');
+ return targets[0];
+}
+export function patchNanoporeHypothesisTarget(text,index,targetText){return attempt(text,()=>{
+ const parsed=parse(text),array=hypothesisArray(text,parsed),length=rawDeclaredLength(parsed.value);
+ if(!Number.isSafeInteger(index)||index<0||!array.spans.entries[index]||nanoporeHumanTarget(array.rows[index],length)===null)throw Error('This original coordinate representation remains in Advanced JSON; other supported fields may still be edited.');
+ const target=targetFromText(targetText,length),entry=array.spans.entries[index];
+ if(array.rows[index].start===target.start&&array.rows[index].end===target.end)return {ok:true,text,value:target};
+ let next=patchMember(text,jsonObjectSourceSpans(text,entry.start),'start',target.start);
+ const updated=parse(next),updatedArray=hypothesisArray(next,updated);next=patchMember(next,jsonObjectSourceSpans(next,updatedArray.spans.entries[index].start),'end',target.end);
+ return {ok:true,text:next,value:target};
+});}
+export function buildNanoporeHypothesis(values,length){
+ if(!object(values)||!nanoporeHypothesisKinds.includes(values.kind))throw Error('Choose an explicit structural-variant kind.');
+ const row={kind:values.kind,...targetFromText(values.target,length)};
+ for(const key of ['prior','allele_fraction','confidence','uncertainty']){
+  if(values[key]===undefined||typeof values[key]==='string'&&!values[key].trim())continue;
+  const value=numeric(values[key]);if(key==='prior'&&value<=0)throw Error('Prior must be positive.');if(key==='allele_fraction'&&(value<0||value>1))throw Error('Allele fraction must be between zero and one.');row[key]=value;
+ }
+ if(values.evidence_types!==undefined&&String(values.evidence_types).trim()){
+  const value=JSON.parse(values.evidence_types);if(!Array.isArray(value)||value.some(item=>typeof item!=='string'))throw Error('Declared evidence metadata must be a string array in this form.');row.evidence_types=value;
+ }
+ return row;
+}
 export function appendNanoporeHypothesis(text,row,{explicitTruth}={}){return attempt(text,()=>{
  if(!object(row)||!nanoporeHypothesisKinds.includes(row.kind)||typeof row.start!=='number'||!Number.isFinite(row.start)||typeof row.end!=='number'||!Number.isFinite(row.end)||row.end<row.start)throw Error('Choose an explicit kind/start/end for the new hypothesis.');
  if(has(row,'prior')&&numeric(row.prior)<=0)throw Error('Prior must be positive.');
@@ -117,3 +162,13 @@ export function prepareNanoporeDeletion(text,index){return attempt(text,()=>{
  if(truthAfter!==truth){const patched=patchNanoporeTruth(next,truthAfter);if(!patched.ok)throw Error(patched.error);next=patched.text;}
  return {ok:true,text:next,review:{originalInput:text,deletedOriginalIndex:index,truthBefore:truth,truthAfter,message:`Delete original row ${index+1}; evaluator truth retains original row ${truth+1}, index ${truth} → ${truthAfter}.`}};
 });}
+export function patchNanoporePreparationField(text,key,draft){
+ if(key==='$policy')return patchNanoporePolicy(text,draft);
+ if(key==='$truth')return patchNanoporeTruth(text,draft);
+ const hypothesis=/^\$hyp:(\d+):(kind|start|end|prior|allele_fraction|confidence|uncertainty|evidence_types)$/.exec(key);
+ if(hypothesis)return patchNanoporeHypothesisField(text,Number(hypothesis[1]),hypothesis[2],draft);
+ const target=/^\$target:(\d+)$/.exec(key);if(target)return patchNanoporeHypothesisTarget(text,Number(target[1]),draft);
+ if(key==='$delete')return attempt(text,()=>prepareNanoporeDeletion(text,numeric(draft)));
+ if(key==='$append')return attempt(text,()=>{const parsed=parse(text),values=JSON.parse(draft),row=buildNanoporeHypothesis(values,rawDeclaredLength(parsed.value));return appendNanoporeHypothesis(text,row,{explicitTruth:values.explicitTruth===0||values.explicitTruth==='0'?0:undefined});});
+ return patchNanoporeConfigField(text,key,draft);
+}

@@ -48,7 +48,9 @@ export function useOwnedPreparationFields({input,owner,sourceContext,readOnly=fa
   const values=drafts?.owner===lifetime?drafts.values:pendingInput.current?.scope===scope&&pendingInput.current.text===input?pendingInput.current.values:null;
   return values?.has(field.key)?values.get(field.key):field.provided&&!field.advancedOnly?String(field.value):'';
  };
- return {model,valueFor,errorFor:field=>errors?.owner===lifetime&&errors.key===field.key?errors.message:field.error,change,commit,keyDown,
+ const revert=field=>{if(!current()||!raw.current.values.has(field.key))return false;raw.current.values.delete(field.key);setErrors(null);publish();return true;};
+ return {model,valueFor,errorFor:field=>errors?.owner===lifetime&&errors.key===field.key?errors.message:field.error,change,commit,keyDown,revert,
+  isReady:()=>!blocked(),canCommitAlone:field=>current()&&raw.current?.owner===lifetime&&[...raw.current.values.keys()].every(key=>key===field.key),
   compositionStart:field=>{if(current())composing.current.add(field.key);},compositionEnd:field=>{if(current())composing.current.delete(field.key);},
   dirty:drafts?.owner===lifetime&&drafts.values.size>0,available:workspaceFieldStore.actorAvailable(sourceContext?.actorId)};
 }
