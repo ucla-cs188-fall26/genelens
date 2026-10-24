@@ -1,0 +1,119 @@
+LOAD03 Stage B frozen API/test contract (2026-10-23)
+Built atop reviewed A/C529/e5, receipt3c28, server277 alreadyroot3042.
+TEST/API ONLY: no reader/client/comparator/App/server/default product changes.
+
+Exact optional factory API:
+createEvidenceSharedReader({...original,dependencyScope:{workspaceId,isCurrent},
+ resourcePolicy:{...original,dependencyPriority:'structure'}})
+Only explicit governed lane supports context. Scope fields snapshotted at creation,
+workspaceId same server1..128ASCIIid; predicate captures root actual verified
+actor/session/workspace authority. It can deny contextual subscribers only, not
+grant permission or change canonical source. Malformed intended scope refuses
+factory construction before charge/fetch; absent scope preserves old API exactly.
+
+acquire({...original,dependency:{context:'selected-evidence',token,isCurrent}})
+Token opaque object identifies current selection/pin lifetime; alias own existing
+signal/release provides synchronous retirement. Only finite selected-evidence is
+valid here; transcript-tool uses separate reference stageD. Dependency requested
+without current captured scope/structure policy refuses explicitly, no ordinary/
+foreground/ungoverned downgrade. Caller can't select another workspace per alias.
+Sameclass compatible aliases share one physical class delivery. A replacement
+token may reuse a still-live shared class with another surviving selected owner;
+after LAST old owner retires, a new native class generation/ticket is mandatory.
+
+Canonical task remains keyed EXACT source/requestedversion/chrom/tile/protocol/
+limits; workspace/context/presentationID NOT a new biological/cache key. Actor/
+session/factory scope still isolates. Task owns all logical aliases, first shared
+root observation and at most one adopted qualified result, NOT one native ticket.
+Delivery records ordinary|selected each own controller/nativeStarted/granted/
+ledgerIssuedKey/fullORIGINALreservation/cleanupReceipt/rawroot/terminal/errorpin,
+qualifiedValue+owner, perclasssubscriber set and native promise. Selected native
+uses structure class from explicitv2; ordinary originalpriority. No generic P1
+reserve borrowing, no smaller body/row limit, no hidden cap on enabled intents.
+Actual first held2ordinary bodies stay admitted; selected third body starts from
+newP2reserve; actual governed P1 Creader/store still acquires exactN independently.
+
+Before fetch: await captured combined local+parent ready, notify peralias resource
+state, RECHECK exact liveclass after synchronous observers, set nativeStarted only
+at actual request invocation. Reentrant last-release of an admitted but UNSTARTED
+delivery may finish only with captured proven-noIO; started delivery MUST retain
+decoder debit until actual confirmed EOF-or-fulfilledcancel AND releaseLock.
+Abort intent, settled ready Promise or dropped root pin is NOT cleanup ACK.
+One class retiring never refunds another, late oldcallback can't finish replacement.
+
+Wire: fetchEvidenceProgress optional dependencyContext captured from validated
+factory/subscriber: exactlycontext=selected-evidence&workspaceId=capturedID on
+existing progressive/track GET. Sourcequery/kind/pin/locus/header/wire validation
+unchanged, no rank/principal/account params. Native signal/currentness and ALL
+onPage/onRoot/onValidatedTerminal/onValidatedIncomplete/onQualifiedResult/
+onReaderCleanup callbacks forward unchanged. Nonok/malformed/permission/decode
+failures keep original retry classifications; no automatic retry loop added.
+
+Task/delivery adoption and raw sidecars:
+1 Every frame/allocation retained against ITS OWN admitted delivery ticket BEFORE
+ publication/cleanup. Register exact original producer views with current helpers.
+ Raw metadata/error/page/terminal families never borrowed from a sibling stream.
+2 First validated root becomes task shared progressive observation; existing alias
+ onRoot fires once; late alias receives that SAME observation. Compatible second
+ class root does not re-publish aliases or replace provenance merely for priority.
+3 First exact qualified whole result wins once after all ALREADYobserved samephase
+ comparisons pass. Winner can be another delivery than firstroot only as a fully
+ independently strictvalidated body; no union of roots/children/completionflags.
+ Complete DTO uses only winner's exact registered terminal family. Incomplete
+ winner uses only SAMEdelivery root+validatedincomplete family. No error string
+ from an exception becomes an authority/funded metadata substitute.
+4 Each successful alias receives same canonical features/result with its own ID
+ and forked SAMEledger qualified ownership; takeResultOwnership contract unchanged.
+ Peralias projection/cache/publication pin holders can outlive class disposal and
+ remain charged. No cache/projection/hook activation in StageB itself.
+5 Alreadyobserved biological/source/version conflict => named finite
+ EvidenceObservationConflictError, suppress coherent adoption; no selecting
+ selected-class data as privileged/newer. Unobserved canceled late data gives no
+ conflict/absence claim. Retire losers independently; native holds cleanup-bound.
+6 Selected-class authorization/transport failure rejects its selected subscribers
+ with original classification while ordinary stream/data survives. Don't erase
+ observed public data, fake provider-empty or report priority success on fallback.
+ Other surviving selected aliases keep their delivery when one owner retires.
+
+Exact comparator proposal BEFORE product:
+sameEvidenceDeliveryObservation({left:{data,ownership},right:{data,ownership},
+ scope:{ledger,actorId,sessionToken},phase:'root'|'terminal'})
+Call readEvidenceProjectionInput for BOTH exact registered same-scope associations
+BEFORE comparing; forged clone/topmetadata/samefeatures/foreignscope refuse.
+Factory must pair only SAMEcanonicaltask and strictlyvalidated expectedsource/
+headers first: ownership brand alone DOES NOT prove matching canonical source,
+permission or current selection. Root vs terminal are separate phases, never
+equated. Compare ALL finiteJSON keys/types/order/multiplicity/numbers/anchorrevision/
+details/phase/source/sample/units/version/rowcounts/cap/completeness except ONLY:
+ top-level fetchedAt; top-level retrievals[i].fetchedAt;
+ top-level rowProvenance[i].fetchedAt and its retrievals[j].fetchedAt;
+ features[i].provenance.fetchedAt and provenance.retrievals[j].fetchedAt.
+These exact paths are validated transport origins, not arbitrary name stripping.
+Raw details.fetchedAt remains biological data and MUST compare. Unknownversion
+must stay unverified; different knownversions never compatible. No ID/fingerprint/
+hash-only equality, no cross-row sort or reconstructed normalized subtree. New
+depthcursor structural comparison can omit ONLY those exact paths with bounded
+frame/key scratch under original native reservation; no new lower JSON/node cap.
+
+Actual test file evidence-selected-delivery-contract.test.js uses real default
+fetchclient+strictwire+privateownership+newv2governor/child ledger and native Web
+ReadableStreams. Controlled upstream bytes/cancelpromise only; no mocked decoder/
+allocator/result/authority. Six integration cases: E2saturation+actualP1store,
+classrelease+heldcleanup, latealias/oneadoption/timestampdiff, observedconflict,
+reentrantadmission/noIO, workspace/selectiongenerationABA. Four comparator tests
+first reach TWO actual privatelyowned roots via two native factories, then exercise
+known+unknown timestamps, rawbiologicaltime, version/order/multiplicity and forged
+metadata/scope. Successor must also retain original wire/sharedreader/handoff/
+projection/cache suites unchanged. Server/browser endtoend/nativeP2 class proof
+remains later; client URL assertion does not claim liveprovider coalescing.
+
+Stage D scientific reconstruction fence REQUIRED before dropping to5fieldDTO:
+Actual branded source acquisition must validate exact actor/session/source/locus,
+ready IUPAC and source-version evidence for EVERY partition, then recheck all
+captured predicates before reconstruction/worker publish. Different knownversions
+cannot mix across what was formerly one merged query. Pinned requestedversion
+requires everypiece exact; genuinely unknown pieces retain explicitunverified
+limitation, never fabricate verifiedsameversion. Existing store source-conflict
+authority can invalidate previouslyreadpieces. Pure C schedulingplan/reconstruction
+is NOT a coverage/source/IUPAC authority and must not be used as one. No AA/pins
+or orchestration changes authorized by StageB test freeze.
