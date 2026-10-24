@@ -1,0 +1,39 @@
+Models original-account return and local-flight verification — 2026-10-23
+
+This supersedes the incomplete recovery scope in 84ca5a52; original receipts
+remain unchanged. Root has not yet integrated this candidate.
+Test-only 01fad5db adds actual A -> null/unmount -> B -> A after old completion.
+Actual 24-case run: 21 PASS / 3 FAIL, 709.4565 ms, exit 1. Each original actor
+inherits cached busy/pretrainedBusy/cancellingModel and cannot use the surface.
+A separate bounded three-name diagnosis confirms exactly those stale values:
+zero PASS / three FAIL, 339.2723 ms. No extra POST was automatically made.
+This stranded state is not attributed exclusively to the dispatch guard:
+strict-store retirement also makes old field setters inoperative by design.
+
+Approved repair 42a3bb6c keeps three local-flight flags in component state tagged
+with exact committed dispatch owner. New owner renders unlocked, including
+same-instance workspace/replay replacement. Scheduled updates recheck ownership
+inside the updater. Retired old completion cannot clear a current B/new A lock.
+The current actor's obsolete cached flags are retired on committed migration;
+no other workspace/actor reset, original durable outcome or false ACK occurs.
+Submission identities, results, consent, policies and server contracts unchanged.
+
+Additional actual mounted controls in b60d102e:
+- After settled old A request and return A: zero automatic resubmission, unlocked
+  UI; explicit current retry for training/pretrained preserves original retained
+  computation.requestId. That explicit idempotent retry is a POST, not a claim
+  that server reconciliation happened without transport.
+- Current B held lock survives old completion; new A explicit held lock is active.
+- Same-instance workspace and replay changes discard old local lock; old ACK
+  cannot change replacement state/refresh. Original server request stands.
+- Seeded obsolete current workspace flags migrate without POST; unrelated
+  workspace flags remain byte-for-value unchanged. No broad store change.
+
+Final actual nine-file run at 42a3bb6c, exit 0: 47 PASS / zero FAIL, 1223.38 ms.
+Previous same cohort before final updater guard: 47 PASS, 1417.1482 ms.
+Command:
+node --test tests/model-action-lifecycle-mounted.test.js tests/completed-model-presentation.test.js tests/completed-model-choice-mounted.test.js tests/training-history.test.js tests/training-partial-metrics-mounted.test.js tests/generation-history-mounted.test.js tests/generation-history-refresh-mounted.test.js tests/historical-pretrained-destination-mounted.test.js tests/training-policy-consent-copy-mounted.test.js
+
+No App, permission-helper, generation-journal, server or scientific changes.
+Controlled mounted API evidence does not establish native gesture/server/provider
+outcomes or full Models/V5 acceptance. Original broader gates remain open.
