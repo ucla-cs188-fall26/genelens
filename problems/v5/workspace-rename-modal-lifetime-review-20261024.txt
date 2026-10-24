@@ -1,0 +1,36 @@
+Rename modal lifetime review, 2026-10-24
+
+Original S20 and V5.22 remain authoritative. This is a partial controlled
+successor, not native/server acceptance or completion of the Rename cohort.
+Runtime: explicit C:/Program Files/nodejs/node.exe, v22.23.4.
+
+c582d387: real useWorkspaceRename/private strict actor field receipts and real
+useModalSession plus complete Rename dialog, held action boundary. Success and
+failure after Close/reopen both reached incorrect phase publication:0P2F,
+322.0705ms. Later message assertions were not reached.
+4ddf97c3: actual AST-extracted canonical App changeWorkspace with real modal
+session, held saved-read boundary, added same-workspace choice.0P3F420.9966ms.
+Captured modal session remained current; subsequent stale Save assertion was
+not reached. No claim of real saved API authorization/persistence.
+
+deae19a7: success/error publication requires original opening+modal session;
+explicit canonical workspace choice rotates existing modal intent before GET.
+No generic load-generation/DNA binding or original action/journal alteration.
+Original3cases:3P428.186ms.
+
+37acebe1: old literal Close and changeName retained across Close/reopen reached
+new dialog:3P2F478.1945ms. Close dismissed it and edit wrote obsolete text.
+3d5d6e8a: both callbacks capture original opening and require exact current
+session/isOpen in addition to existing owner/permission checks.5P657.4443ms.
+Expanded current-pending edit/Close and unchanged-success positives:7P,
+543.8185ms, zero failures/cancel/skip/todo. Accepted action is not canceled.
+
+Remaining before root integration: adapt original five actual-App baseline
+oracles to the new actual hook/command bridge, compose original transport and
+recovery boundaries, prove harmless current name/DNA/view updates retain prep,
+and actual actor/permission/source/recovery/storage negatives. Current helper
+readPermission/isCurrent are explicit controlled admission boundaries, not
+proof of root App authorization. No native focus/geometry/rename persistence
+claim is made. Actual strict actor contract requires nonempty string IDs in
+auth-session-controller and workspace-field-store; nonstring admission must
+remain fail closed. No root source pins changed.

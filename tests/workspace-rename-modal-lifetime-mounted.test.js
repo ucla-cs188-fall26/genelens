@@ -52,3 +52,15 @@ for(const action of ['close','changeName'])test(`retained old ${action} cannot a
  assert.equal(f.current.modal,'rename','old Close must not dismiss the new opening');
  assert.equal(f.current.rename.name,'Retained draft','old change handler must not write the new opening');
 }));
+
+test('current pending rename remains editable and closable without canceling its accepted action',()=>fixture(async f=>{
+ await f.open();await f.change('Submitted');const {job}=await f.start();
+ await f.change('Newer draft');assert.equal(f.current.rename.name,'Newer draft');assert.equal(f.current.rename.pending,true);
+ await f.close();assert.equal(f.current.modal,null);assert.deepEqual(f.calls,['Submitted']);
+ await f.settle();await job;assert.equal(f.current.modal,null);assert.equal(f.current.rename.name,'Newer draft');
+}));
+
+test('current unchanged opening closes after accepted action while retaining exact submitted text',()=>fixture(async f=>{
+ await f.open();await f.change('Submitted');const {job}=await f.start();await f.settle();await job;
+ assert.deepEqual(f.calls,['Submitted']);assert.equal(f.current.modal,null);assert.equal(f.current.rename.name,'Submitted');
+}));
