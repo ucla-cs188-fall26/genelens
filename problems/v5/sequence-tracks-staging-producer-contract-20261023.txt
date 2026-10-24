@@ -1,0 +1,27 @@
+Actual SequenceTracks staging producer contract — regression checkpoint
+
+Base ab42261a plus reviewed FIRST generators (local cherry-picks through800753bd).
+Actual ordinary producers already use replacement snapshot ownership, not universal
+Object.freeze: useEvidenceTracks publishAll publishes replacement tracks arrays;
+mergeEvidenceTiles allocates its sorted features array; local compact VCF replaces
+worker result/entry snapshots; model applyAction clones or replaces changed branches;
+automaticProjectionReader explicitly memoizes immutable layers. Governed publication
+recursively freezes merged data. No published-features in-place writer was found on
+these paths. Staging must accept ordinary unfrozen input and preserve references,
+never mutate/freeze caller data, and never sync-fallback solely for lack of freezing.
+
+New runner startTrackProjection receives captured producer references, original
+viewport bounds, committed isCurrent predicate, scheduler and quantum2048. It yields
+inside original maxima/filter/projection work and publishes only one complete Map.
+Hook installs a new lifetime at insertion commit, hides mismatched output during
+render, owns exactly one scheduled continuation and cancels/returns on retirement.
+Mounted real SequenceTracks exercises pending shells, retired literal callbacks,
+unchanged hover reuse, A→B→A and unmount cleanup. No App or browser changes.
+
+Existing source owners must publish replacements for changed records. This is the
+same contract already required by original useMemo and immutable layer caches, not
+an opt-out rule. An adversarial mutable third-party provider is not admitted as an
+immutable app producer. If a real in-place writer is discovered, repair its snapshot
+publication boundary rather than silently use synchronous projection forever.
+Pending does not mean absent observations. No source arrays, ordering, thresholds,
+original caps, inspection identities or biological semantics may change.
