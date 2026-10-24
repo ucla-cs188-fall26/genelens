@@ -43,3 +43,12 @@ Controlled leaf/contract proofs, not native readability, provider or full V5
 acceptance. Root source review/serial verification required before integration.
 No browser/server/build was launched. Original recovery exports/receipts and
 scientific no-resubmission semantics remain unchanged.
+
+Root-review entry-guard correction
+b61f3d7b actual6PASS1FAIL238.9993ms: captured A Refresh invoked after B verified
+ready issued a second GET and could publish old pending state. Unmount assertion
+later in that same test was not reached.33a65064 adds committed.current===owner
+admission before intent/state/API and parenthesizes scoped spreads. Original
+completion guard remains. Same actual mounted test then covers both retained
+old-owner and actual unmounted callbacks without extra GET or state replacement.
+Final same three-file command19PASS0FAIL326.1614ms, exit0 skip/cancel0.
