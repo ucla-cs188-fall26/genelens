@@ -17,6 +17,8 @@ import {archiveSupplement} from '../shared/archive-format.js';
 import {validateAF3ProviderInput} from '../shared/alphafold-provider-capabilities.js';
 import {useScientificDestination} from './scientific-destination-context.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
+import AF3PartnerFields from './AF3PartnerFields.jsx';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 
 export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, onError, onCreate, proteinContext = null, structureEnabled = false, replaySnapshot = null }) {
   const destinations={existing:useScientificDestination('protein.existing'),similarity:useScientificDestination('protein.similarity'),predict:useScientificDestination('protein.predict')};
@@ -31,7 +33,8 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   // Field ownership also protects reads/setters, but an already captured event
   // callback needs its own dispatch capability. Never borrow a later account.
   const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
-  const field = (key, value) => useWorkspaceField(work.id, 'alphafold'+(readOnly?`:replay:${replayKey}`:''), key, value);
+  const fieldScope='alphafold'+(readOnly?`:replay:${replayKey}`:'');
+  const field = (key, value) => useWorkspaceField(work.id,fieldScope,key,value);
   const [accession, setAccession] = field('accession', ""), [records, setRecords] = field('records', null),
     [declarationRead, setDeclarationRead] = useState(null),
     [name, setName] = field('name', work.state.name), [type, setType] = field('type', "dna"),
@@ -238,8 +241,11 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
       <p role="status">Sequence: {sequenceLinked ? (type === 'dna' ? 'linked to current working DNA' : sequence ? 'linked to annotated translated protein; not an inferred reference structure identity' : 'annotated protein unavailable or incomplete; choose a valid interpretation') : 'user-supplied; retained when browsing or editing'}.</p>
       <div className="button-row"><button onClick={() => { importSequence.invalidate();setType("dna"); setSequenceLinked('dna'); setSequence(work.state.sequence); }}>Use current edited DNA</button>
         <label>Upload FASTA / text <input type="file" disabled={readOnly} accept=".fa,.fasta,.fna,.faa,.txt" onChange={importSequence} /></label></div>
+      <AF3PartnerFields workspaceId={work.id} panelScope={fieldScope} value={partners} owner={dispatchOwner} editable={true}
+        sourceContext={{genome:work.state.genome,chrom:work.state.chrom,start:work.state.start,workingSequence:work.state.sequence,source:work.state.source,sourceVersion:declaredSourceVersion(work.state),sequenceRevision:work.state.sequenceRevision?.id??null,replayKey,mainType:type}}
+        onChange={text=>{if(ownsDispatch())setPartners(text);}}/>
       <label className="field-label" htmlFor="af-partners">Partner chains (JSON array: type, sequence, optional id)</label>
-      <textarea id="af-partners" value={partners} onChange={e => setPartners(e.target.value)} placeholder={'[{"type":"protein","id":"B","sequence":"MPEPTIDE"}]'} />
+      <textarea id="af-partners" value={partners} onChange={e => {if(ownsDispatch())setPartners(e.target.value);}} placeholder={'[{"type":"protein","id":"B","sequence":"MPEPTIDE"}]'} />
       <label className="field-label" htmlFor="af-seed">Random seed</label><input id="af-seed" type="number" min="0" max="2147483647" value={seed} onChange={e => setSeed(e.target.value)} />
       <button disabled={busy} onClick={() => run(() => { const data = buildAlphaFold3(input()); download("alphafold3-input.json", JSON.stringify(data, null, 2)); },{allowReplay:true})}>Export AlphaFold3 JSON</button>
       <button disabled={busy || readOnly || type !== "dna"} onClick={() => run(() => { const data = buildAlphaFold3(input()); onCreate(data.sequences[0].dna.sequence, name); })}>Open DNA in sequence editor</button>
