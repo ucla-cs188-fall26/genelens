@@ -1,0 +1,59 @@
+LOAD06 test-first integration API refinement (2026-10-23)
+NO hook/App production changes. Built atop governed hook3dd and bridge375.
+
+Actual original seven-case baseline at HEAD85f2884166eb56ecb758d5bb30a5c12c09a3f916:
+1PASS6FAIL280.5916ms, Node exit1, no skip/cancel. Node22.23.4 executable
+SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F;
+HEAD stable before/after. All six failures were missing quiet prefetch timer
+(actual0 expected1) AFTER actual directional visible-ready assertions passed.
+Their later cancel/reverse/native-cleanup assertions were NOT reached. Held
+visible negative passed. Thus this is missing LOAD06 behavior, not six separately
+proven cancellation bugs. Existing71case governed+original cohort remains green.
+
+Concrete additive hook option proposed for root approval:
+prefetch:{enabled:true, blocked:null|'foreground'|'memory', foregroundDemand}
+foregroundDemand must be SAME App mount governor.foregroundDemand read-only channel.
+Absent/disabled/invalid/missingchannel => no speculative demand (legacy visible
+path unaffected). Explicitresourcesnull => no visible/speculative OFFfallback.
+Use scalar enabled/blocked/channel identities, not presentation wrapper identity.
+The actual current child/store remains the owner; the channel grants no source,
+account, numeric scheduling or extra admission authority.
+
+Foreground subscription must cancel captured timer/lease synchronously without
+requiring a React rerender; recheck getSnapshot before acquire and after grant.
+The original visible transport itself makes channel blocked while active. This
+must NOT destroy a never-armed directional candidate: first wait for exact visible
+ready, and only arm quiet timer when channel is clear. Once speculation actually
+arms/starts, any foreground transition latches that prediction canceled; clearing
+pressure cannot resurrect it. A later eligible navigation may create a new one.
+Do not add foreground observation to visible effect/store lifetime dependencies;
+pressure must not refetch DNA/reset camera or invalidate verified source coverage.
+Subscribe cleanup releases only speculative lease, no other consumer/ticket.
+
+Memory/quota semantics:
+- No existing OS memory-warning feed. blocked:'memory' is a controlled explicit
+  warning input until root connects a real authority. No navigator.deviceMemory,
+  heap estimate, retainedpercent threshold or polling default is introduced.
+- Actual store/ledger resource waiting/refusal is already bounded. Speculation
+  cannot override it, request a smaller scientific response, retry on a timer or
+  reclaim another owner's retained pin. A speculative onUpdate resource wait or
+  refusal retires ONLY its own demand and consumes the current prediction. User
+  navigation can try a new prediction later; no hidden retry/auto-eviction loop.
+- An explicit memory warning before/after timer arm consumes current prediction
+  and releases its exact timer/lease; clear alone is not new navigation. Source
+  versions/private coverage/native cleanup remain governed by existing store.
+- Root may independently report logical-capacity pressure as a qualified reason;
+  it must not label that OS memory detection. Current channel observes live P1
+  native intent, NOT all higher priority user/P0 work. Root App must explicitly
+  pass foreground block for trusted P0/edit/save/navigation operations it owns.
+
+Test successor replaces bare blocked-only fixture input with actual parent channel
+for EVERY enabled case, and adds actual second child foreground request while quiet
+timer is armed. Assertion requires cancellation synchronously before any render;
+ticket cleanup remains captured actual finish. Existing original assertions stay.
+Source remains frozen pending parent review/product authorization.
+
+Integration sequence after review: pure direction/interval planner+separate scoped
+speculative lifecycle inside hook, source-review; focused original+new cases;
+root App wires governor channel and actual trusted higher-work/warning inputs;
+native proof later. No native/server/fullsuite run in this task.

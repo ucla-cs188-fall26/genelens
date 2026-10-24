@@ -36,8 +36,8 @@ if(!options.held||options.holdPrefetchOnly&&url.searchParams.get('purpose')!=='p
 }
 
 
-const prefetch={enabled:true,blocked:null};
-async function firstReady(f){await f.render({prefetch});await f.fire();await f.flush();assert.equal(f.requests().length,1);assert.equal(f.latest.referenceCoverage.status,'ready');assert.equal(f.timers.size,0,'first mount has no directional authority');}
+const prefetch=(f,blocked=null)=>({enabled:true,blocked,foregroundDemand:f.governor.foregroundDemand});
+async function firstReady(f){await f.render({prefetch:prefetch(f)});await f.fire();await f.flush();assert.equal(f.requests().length,1);assert.equal(f.latest.referenceCoverage.status,'ready');assert.equal(f.timers.size,0,'first mount has no directional authority');}
 test('actual hook requires ready visible target then quiet adjacent governed speculation at same useful sequence scale',()=>fixture(async f=>{
  await firstReady(f);
  await f.render({view:{center:150000,span:100000}});assert.equal(f.requests().length,1);await f.fire();await f.flush();
@@ -48,15 +48,15 @@ test('actual hook requires ready visible target then quiet adjacent governed spe
  assert.equal(f.latest.start,100000);assert.equal(f.latest.end,200000);assert.equal(f.latest.sequence.length,100000);assert.equal(f.timers.size,0,'no chained whole-chromosome speculation');assert.deepEqual(f.errors,[]);
 }));
 test('actual hook never speculates while visible body is held',()=>fixture(async f=>{
- await f.render({prefetch});const first=await f.fire();await f.flush();assert.equal(f.requests().length,1);assert.equal(f.timers.size,0);assert.equal(f.latest.sequence,undefined);
+ await f.render({prefetch:prefetch(f)});const first=await f.fire();await f.flush();assert.equal(f.requests().length,1);assert.equal(f.timers.size,0);assert.equal(f.latest.sequence,undefined);
  await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.ok(f.requests().every(request=>request.url.searchParams.get('purpose')==='visible-sequence'));assert.equal(f.timers.size,0);
  // Cleanup releases captured bodies; held cleanup must remain charged until then.
  void first;
 },{held:true}));
 for(const blocked of ['foreground','memory'])test('actual hook '+blocked+' cancels queued speculative timer without changing exact visible DNA',()=>fixture(async f=>{
  await firstReady(f);await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.equal(f.timers.size,1,'speculation pending before cancellation control');
- const ready=f.latest.referenceCoverage;await f.render({prefetch:{enabled:true,blocked}});await f.flush();assert.equal(f.timers.size,0);assert.equal(f.requests().length,2);assert.equal(f.latest.referenceCoverage.status,'ready');assert.equal(f.latest.sequence,'N'.repeat(100000));assert.ok(readReferenceSequenceCoverage(ready,{genome:'hg38',chrom:'chr1',actorId:'actor-A'}));assert.deepEqual(f.errors,[]);
- await f.render({prefetch});await f.flush();assert.equal(f.timers.size,0,'pressure clear alone is not a new navigation prediction');
+ const ready=f.latest.referenceCoverage;await f.render({prefetch:prefetch(f,blocked)});await f.flush();assert.equal(f.timers.size,0);assert.equal(f.requests().length,2);assert.equal(f.latest.referenceCoverage.status,'ready');assert.equal(f.latest.sequence,'N'.repeat(100000));assert.ok(readReferenceSequenceCoverage(ready,{genome:'hg38',chrom:'chr1',actorId:'actor-A'}));assert.deepEqual(f.errors,[]);
+ await f.render({prefetch:prefetch(f)});await f.flush();assert.equal(f.timers.size,0,'pressure clear alone is not a new navigation prediction');
 }));
 test('actual hook reversal retires forward prediction and zoom-only intent never speculates',()=>fixture(async f=>{
  await firstReady(f);await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.equal(f.timers.size,1);
@@ -66,12 +66,20 @@ test('actual hook reversal retires forward prediction and zoom-only intent never
 
 test('actual higher-work cancellation retains started speculative decoder debit until real cleanup',()=>fixture(async f=>{
  await firstReady(f);await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.equal(f.timers.size,1);const speculative=await f.fire();await f.flush();assert.equal(f.requests().length,3);assert.equal(f.requests()[2].url.searchParams.get('purpose'),'prefetch');assert.equal(f.governor.diagnostics().used.readers,1);
- await f.render({prefetch:{enabled:true,blocked:'foreground'}});await f.flush();assert.equal(f.requests()[2].signal.aborted,true);assert.equal(f.requests()[2].cancels,1);assert.equal(f.governor.diagnostics().used.readers,1,'abort is not native cleanup credit');assert.equal(f.latest.start,100000);assert.equal(f.latest.sequence.length,100000);
+ await f.render({prefetch:prefetch(f,'foreground')});await f.flush();assert.equal(f.requests()[2].signal.aborted,true);assert.equal(f.requests()[2].cancels,1);assert.equal(f.governor.diagnostics().used.readers,1,'abort is not native cleanup credit');assert.equal(f.latest.start,100000);assert.equal(f.latest.sequence.length,100000);
  await act(async()=>f.requests()[2].finishCancel());await speculative.pending;await f.flush();assert.equal(f.governor.diagnostics().used.readers,0);assert.equal(f.latest.start,100000);assert.deepEqual(f.errors,[]);
 },{held:true,holdPrefetchOnly:true}));
 
 test('actual new contig retires speculation and does not carry old directional authority',()=>fixture(async f=>{
  await firstReady(f);await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.equal(f.timers.size,1);
  await f.render({state:{...f.props.state,chrom:'chr2'},chromosomes:[...f.props.chromosomes,{name:'chr2',size:1000000}]});await f.flush();await f.fire();await f.flush();assert.equal(f.requests().length,3);assert.equal(f.requests()[2].url.searchParams.get('chrom'),'chr2');assert.equal(f.requests()[2].url.searchParams.get('purpose'),'visible-sequence');assert.equal(f.latest.chrom,'chr2');assert.equal(f.timers.size,0);assert.deepEqual(f.errors,[]);
+}));
+
+test('actual parent foreground demand cancels quiet prediction without relying on a React rerender',()=>fixture(async f=>{
+ await firstReady(f);await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.equal(f.timers.size,1);
+ const higher=f.makeResources(f.props.actorId,f.props.sessionToken),ticket=higher.ledger.request({key:higher.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:policy.nativeReservation});
+ try{assert.equal(f.governor.foregroundDemand.getSnapshot().blocked,true);assert.equal(f.timers.size,0,'live parent notification cancels queued prefetch before another render');await ticket.ready;assert.equal(f.requests().length,2);assert.equal(f.latest.referenceCoverage.status,'ready');}
+ finally{const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring'].includes(status))ticket.finish();}
+ await f.flush();assert.equal(f.timers.size,0,'pressure release alone does not resurrect canceled prediction');assert.deepEqual(f.errors,[]);
 }));
 
