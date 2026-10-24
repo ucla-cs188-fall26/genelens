@@ -64,3 +64,25 @@ test('actual rare leaf includes all assumptions and policy without materializing
  const node=f.input('calibration_bias');await act(async()=>node.props.onKeyDown({key:'Escape',target:node,currentTarget:node,preventDefault(){},stopPropagation(){}}));assert.equal(f.guard().status,'ready');
  await act(async()=>f.input('$policy').props.onChange({target:{value:'fair_milp'}}));assert.equal(JSON.parse(f.calls.at(-1)).policy,'fair_milp');assert.ok(f.calls.at(-1).includes('"unknown":900719925474099312345'));
 }));
+test('new rare scalars preserve fractional values nullable explicit null and actual composition',()=>fixture(async f=>{
+ await f.render({input:'{"config":{"cooldown":1.5,"max_reviews":2.5,"planning_horizon":2.5,"fixed_interval":1.5,"max_allocation_disparity":0.2}}'});
+ for(const key of ['cooldown','max_reviews','planning_horizon','fixed_interval'])assert.equal(f.input(key).props.readOnly,false);
+ const scalar=()=>f.input('clinical_weight');
+ await act(async()=>{scalar().props.onCompositionStart();scalar().props.onChange({target:{value:'-1.5'}});scalar().props.onBlur();});assert.deepEqual(f.calls,[]);
+ await act(async()=>scalar().props.onCompositionEnd());await act(async()=>scalar().props.onBlur());assert.equal(JSON.parse(f.calls.at(-1)).config.clinical_weight,-1.5);
+ await f.render({input:f.calls.at(-1)});
+ await act(async()=>f.input('max_allocation_disparity').props.onChange({target:{value:'null'}}));await act(async()=>f.input('max_allocation_disparity').props.onBlur());assert.equal(JSON.parse(f.calls.at(-1)).config.max_allocation_disparity,null);
+}));
+test('new rare choices explicitly replace advanced values and old callbacks cannot borrow owner or readonly',()=>fixture(async f=>{
+ await f.render({input:'{"policy":"future","config":{"dynamics":{"custom":true},"solver_warmstart":1,"seed":null}}'});
+ assert.equal(f.input('$policy').props.value,'__advanced__');assert.equal(f.input('dynamics').props.value,'__advanced__');assert.equal(f.input('solver_warmstart').props.value,'__advanced__');
+ const old=f.input('dynamics').props.onChange;
+ await act(async()=>f.input('solver_warmstart').props.onChange({target:{value:'false'}}));assert.equal(JSON.parse(f.calls.at(-1)).config.solver_warmstart,false);assert.equal(JSON.parse(f.calls.at(-1)).config.seed,null);
+ const count=f.calls.length;await f.render({owner:{},readOnly:true});await act(async()=>old({target:{value:'linear'}}));await act(async()=>f.input('$policy').props.onChange({target:{value:'oldest'}}));assert.equal(f.calls.length,count);
+}));
+test('own accepted field change cannot erase another scalar composition barrier',()=>fixture(async f=>{
+ await act(async()=>{f.input('uncertainty').props.onCompositionStart();f.input('uncertainty').props.onChange({target:{value:'0.2'}});});
+ await act(async()=>f.input('clinical_weight').props.onChange({target:{value:'1.5'}}));await act(async()=>f.input('clinical_weight').props.onBlur());assert.equal(f.calls.length,1);
+ await f.render({input:f.calls[0]});await act(async()=>f.input('uncertainty').props.onBlur());assert.equal(f.calls.length,1,'another accepted field may not finalize active native composition');
+ await act(async()=>f.input('uncertainty').props.onCompositionEnd());await act(async()=>f.input('uncertainty').props.onBlur());assert.equal(f.calls.length,2);
+}));

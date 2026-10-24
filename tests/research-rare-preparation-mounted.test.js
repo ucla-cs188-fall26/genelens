@@ -83,3 +83,13 @@ test('actual ResearchPanel preparation callback preserves raw unknown bytes and 
  const exporter=f.nodes().find(n=>n.type==='button'&&n.children.includes('Export input'));assert.ok(exporter);
  await act(async()=>exporter.props.onClick());assert.deepEqual(f.downloads,[['rare-input.json',next]]);assert.deepEqual(f.posts,[]);assert.equal(f.intents.length,1);
 }));
+test('composed full rare assumptions retain dirty newRun barrier and exact explicit policy input',()=>fixture(async f=>{
+ const field=key=>f.leafNodes().find(node=>node.props?.['data-rare-field']===key),run=()=>f.nodes().find(node=>node.type==='button'&&node.props.className==='primary run-solver');
+ const oldRun=run().props.onClick;
+ await act(async()=>{field('uncertainty').props.onChange({target:{value:'-'}});await oldRun();});assert.deepEqual(f.posts,[]);
+ const node=field('uncertainty');await act(async()=>node.props.onKeyDown({key:'Escape',target:node,currentTarget:node,preventDefault(){},stopPropagation(){}}));
+ await act(async()=>field('clinical_weight').props.onChange({target:{value:'-1.5'}}));await act(async()=>field('clinical_weight').props.onBlur());
+ await act(async()=>field('$policy').props.onChange({target:{value:'robust_milp'}}));
+ const raw=f.nodes().find(node=>node.type==='textarea'&&node.props.id==='research-input').props.value;assert.ok(raw.includes('"vendor":900719925474099312345'));assert.ok(raw.includes('"unknown":{"x":1,"x":2}'));
+ await act(async()=>run().props.onClick());assert.equal(f.posts.length,1);assert.deepEqual(f.posts[0].body.input,JSON.parse(raw));assert.equal(f.posts[0].body.input.config.clinical_weight,-1.5);assert.equal(f.posts[0].body.input.policy,'robust_milp');assert.equal(f.records.length,1);
+},{compose:true,allowExplicitRun:true}));
