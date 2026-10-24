@@ -54,8 +54,9 @@ test('service rejection reaches the existing Express error boundary without fake
 
 test('bootstrap invokes reference registration once at original route position',async()=>{
   const source=await readFile(new URL('../server/index.js',import.meta.url),'utf8');
-  const call='installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData, session});';
+  const call='installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData, session,readDependencyWorkspace});';
   const position=source.indexOf(call);assert.ok(position>=0);assert.equal(source.indexOf(call,position+1),-1);
+  assert.match(source,/const readDependencyWorkspace=\(req,identity,id\)=>workspace\(\{\.\.\.req,method:'GET',params:\{\.\.\.req.params,id\},auth:identity\}\);/);
   const preceding=source.lastIndexOf('installModelRoutes(app,',position),following=source.indexOf('installDesignToolRoutes(app,',position);
   assert.ok(preceding>=0&&following>position);
   assert.match(source.slice(preceding,position),/checkpointDirectory/);

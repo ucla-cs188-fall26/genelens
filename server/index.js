@@ -172,7 +172,8 @@ installStructureRoutes(app,{authorize,limited,workspace,alphaFoldConfig,lookupAl
 installResearchArtifactRoutes(app,{authorize,limited,researchArtifacts,artifactPath,runResearch});
 const recordModelEvent=createWorkspaceModelEventRecorder({applyAction,reconcileComputationJob,save,broadcast,randomUUID:()=>crypto.randomUUID(),now:()=>Date.now()});
 installModelRoutes(app,{authorize,limited,workspace,progress,reconcileComputationJob,save,cancelTraining,recordModelEvent,dispatchComputation,startTraining,runPretrainedRecorded,broadcast,generate,checkpointDirectory});
-installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData, session});
+const readDependencyWorkspace=(req,identity,id)=>workspace({...req,method:'GET',params:{...req.params,id},auth:identity});
+installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData, session,readDependencyWorkspace});
 installDesignToolRoutes(app,{authorize,limited,discoverGuides,primerCandidates,executeSolver,workspace,optimizationExecutionContext,dispatchComputation,save});
 app.get('/api/ancestry/classifier', authorize, async (req,res) => {
   try { res.json(await ancestryClassifierMetadata()); }

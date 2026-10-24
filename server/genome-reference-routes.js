@@ -1,16 +1,17 @@
 import {respondProgressiveTrack} from './evidence-progress-response.js';
+import {resolveDependencyReadContext,bindDependencyReadContext} from './dependency-read-context.js';
 // Registration is explicit and side-effect free on import. Bootstrap invokes
 // this at the original position, after model artifacts and before guide routes.
-export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData, session=()=>null}) {
+export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, chromosomeOverview, catalog, trackSchema, search, region, trackData, session=()=>null,readDependencyWorkspace}) {
   const sequencePurposes=new Map([['visible-sequence','foreground'],['motif-halo','background'],['transcript-flank','background'],['prefetch','prefetch']]);
   function sequenceKind(req){const purpose=req.query.purpose??'visible-sequence';if(!sequencePurposes.has(purpose))throw Object.assign(Error('Unsupported sequence purpose.'),{status:400});return sequencePurposes.get(purpose);}
-  async function respond(req,res,kind,read){
-    const identity=session(req),controller=new AbortController();
-    const demand={principal:identity?'account:'+identity.userId:'anonymous',kind,signal:controller.signal};
+  async function respond(req,res,kind,read,context=null){
+    const identity=context?.identity??session(req),controller=new AbortController();
+    const demand=bindDependencyReadContext({principal:identity?'account:'+identity.userId:'anonymous',kind,signal:controller.signal},context);
     const abort=()=>controller.abort();
     const cleanup=()=>{req.removeListener?.('aborted',abort);res.removeListener?.('close',abort);res.removeListener?.('finish',cleanup);};
     req.once?.('aborted',abort);res.once?.('close',abort);res.once?.('finish',cleanup);
-    try{if(req.aborted||res.destroyed)abort();if(controller.signal.aborted)return;const value=await read(demand);if(!controller.signal.aborted)res.json(value);}
+    try{if(req.aborted||res.destroyed)abort();if(controller.signal.aborted)return;const value=await read(demand);if(demand.isCurrent&&!demand.isCurrent())throw new DOMException('Dependency read authority retired.','AbortError');if(!controller.signal.aborted)res.json(value);}
     catch(error){if(!controller.signal.aborted)throw error;}
     finally{cleanup();}
   }
@@ -31,9 +32,10 @@ export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, c
     respond(req,res,'background',demand=>search(req.params.genome, req.query.q,demand)),
   );
   app.get("/api/region", async (req, res) =>
-    respond(req,res,sequenceKind(req),demand=>region({ ...req.query, tracks: req.query.tracks !== "false" },demand)),
+    respond(req,res,sequenceKind(req),demand=>region({ ...req.query, tracks: req.query.tracks !== "false" },demand),resolveDependencyReadContext(req,{session,readDependencyWorkspace},'region')),
   );
   app.get("/api/track", async (req, res) => {
+    const context=resolveDependencyReadContext(req,{session,readDependencyWorkspace},'track');
     const delivery=req.query.delivery;
     if(delivery!==undefined&&delivery!=='progressive')throw Object.assign(Error('Unsupported track delivery mode.'),{status:400});
     const { genome, chrom, id, kind } = req.query,
@@ -47,7 +49,7 @@ export function installGenomeReferenceRoutes(app, {chromosomes, demonstration, c
       end > 5000000000
     )
       throw Object.assign(new Error("Track coordinates must be safe integers with 0 <= start < end <= 5,000,000,000."), {status:400});
-    if(delivery==='progressive')return respondProgressiveTrack(req,res,{session,read:(demand,onProgress)=>trackData(genome,chrom,start,end,id,kind,{hubUrl:req.query.hubUrl,onProgress},demand)});
-    return respond(req,res,'background',demand=>trackData(genome, chrom, start, end, id, kind, {hubUrl:req.query.hubUrl},demand));
+    if(delivery==='progressive')return respondProgressiveTrack(req,res,{session,context,read:(demand,onProgress)=>trackData(genome,chrom,start,end,id,kind,{hubUrl:req.query.hubUrl,onProgress},demand)});
+    return respond(req,res,'background',demand=>trackData(genome, chrom, start, end, id, kind, {hubUrl:req.query.hubUrl},demand),context);
   });
 }

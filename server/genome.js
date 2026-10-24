@@ -7,6 +7,7 @@ import { completeEvidence } from './evidence-completion.js';
 import {createDisposableCacheWrites} from './disposable-cache-writes.js';
 import {createProviderStartBroker} from './provider-start-broker.js';
 import {trackCompatibility,normalizeEvidence,recordFingerprint} from '../shared/evidence.js';
+import {hasDependencyReadContext} from './dependency-read-context.js';
 const demoPath=new URL('../problems/spec2/fixtures/hbb-hg38-ucsc.json',import.meta.url);
 const sha256=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export function validateDemonstrationFixture(fixture){
@@ -152,7 +153,7 @@ export async function ucsc(endpoint, params, ttl = 86400000, demand = {}) {
   }
   // Reserve the whole acquisition synchronously, including disk lookup. A
   // forced-refresh consumer must share a live job even if disk returns late.
-  const lease = providerBroker.acquire({key,principal:demand.principal??'anonymous',kind:demand.kind??'background',signal:demand.signal},async context => {
+  const lease = providerBroker.acquire({key,principal:demand.principal??'anonymous',kind:demand.kind??'background',signal:demand.signal,isCurrent:demand.isCurrent},async context => {
   const ensureCurrent=()=>{if(!context.isCurrent())throw new DOMException('Provider demand was released.','AbortError');};
   ensureCurrent();
   try {
@@ -359,11 +360,12 @@ export async function trackData(
   if (!/^[\w.-]+$/.test(track)) throw new Error("Invalid track.");
   const chromosome = (await chromosomes(genome,demand)).find(item => item.name === chrom);
   if (!chromosome) throw new Error('Chromosome not found.');
-  if(onProgress&&(start>=chromosome.size||end>chromosome.size))throw Object.assign(Error('Progressive track bounds exceed the declared chromosome; exact source coverage is unavailable.'),{status:416});
+  const selectedDependency=hasDependencyReadContext(demand,'selected-evidence');
+  if((onProgress||selectedDependency)&&(start>=chromosome.size||end>chromosome.size))throw Object.assign(Error('Progressive track bounds exceed the declared chromosome; exact source coverage is unavailable.'),{status:416});
   end = Math.min(end, chromosome.size);
   const definition=(await catalog(genome, options,demand)).find(item=>item.id===track);
   if(!definition)throw new Error('Track is not present in this assembly catalog.');
-  if(onProgress&&definition.compatibility.state==='unsupported')throw Object.assign(Error('This source adapter does not support progressive evidence.'),{status:422});
+  if((onProgress||selectedDependency)&&definition.compatibility.state==='unsupported')throw Object.assign(Error('This source adapter does not support progressive evidence.'),{status:422});
   if(definition.compatibility.state==='unsupported')return {...definition,kind,features:[],status:'unsupported',error:definition.compatibility.failureReason,source:'UCSC'};
   if(start >= end)return {...definition,id:track,kind,features:[],status:'empty',completeness:{complete:true,returned:0},source:'UCSC',bounds:{start,end:Math.max(start,end)}};
   const fetchRows = async (queryStart, queryEnd) => {
@@ -375,7 +377,7 @@ export async function trackData(
     start: queryStart,
     end: queryEnd,
     maxItemsOutput: 5000,
-  },undefined,{...demand,kind:queryStart===start&&queryEnd===end?(definition.compatibility.renderer==='gene'?'structure':'evidence'):'completion'});
+  },undefined,{...demand,kind:queryStart===start&&queryEnd===end?(selectedDependency||definition.compatibility.renderer==='gene'?'structure':'evidence'):'completion'});
   const records = rows(response, definition.sourceTrack||track, chrom);
   return { response, rows: records, fetchedAt:retrievalTimes.get(response)||null,sourceVersion:response.dataTime||definition.compatibility.sourceVersion, truncated: Boolean(response.maxItemsLimit) || records.length >= 5000 };
   };
@@ -421,7 +423,7 @@ export async function region({ genome, chrom, start, end, tracks = true },demand
     end - start > 100000
   )
     throw new Error("Request a range of 1–100,000 bases.");
-  const j = await ucsc("getData/sequence", { genome, chrom, start, end },undefined,demand);
+  const j = await ucsc("getData/sequence", { genome, chrom, start, end },undefined,hasDependencyReadContext(demand,'transcript-tool')?{...demand,kind:'structure'}:demand);
   const optionalDemand={...demand,kind:'background'};
   let defs = [],
     data = [],
