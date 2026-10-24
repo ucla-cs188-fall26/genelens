@@ -1,5 +1,6 @@
 import React,{useMemo,useState,useRef,useInsertionEffect,useLayoutEffect} from 'react';
 import {canonicalHistoryEdit} from '../shared/canonical-history-edit.js';
+import {historyEventSummaries} from '../shared/history-action-presentation.js';
 import {Pause,Play,Square,X,ChevronRight} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import NamedVersionControls from './NamedVersionControls.jsx';
@@ -14,6 +15,7 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
   const inspect=(id,event)=>{if(current())setInspection({owner:historyOwner,initial:historyInitial,id,strand:'+',token:{},invoker:event?.currentTarget??null});};
   const closeInspection=()=>{if(!current()||!inspection||committed.current.token!==inspection.token)return;setInspection(null);const target=visible(inspection.invoker)?inspection.invoker:visible(headingRef.current)?headingRef.current:null;target?.focus({preventScroll:true});};
   const comparison=useMemo(()=>open&&inspection&&inspection.owner===historyOwner&&inspection.initial===historyInitial?canonicalHistoryEdit({initial:historyInitial,events,eventId:inspection.id,strand:inspection.strand}):null,[open,inspection,historyOwner,historyInitial,events]);
+  const summaries=useMemo(()=>open?historyEventSummaries({initial:historyInitial,events}):null,[open,historyInitial,events]);
   const target=interval=>interval.start===interval.end?`Working boundary ${interval.start} (before position ${interval.start+1})`:`Working bases ${interval.start+1}–${interval.end}`;
   return (
                   <section className="history-panel" hidden={!open} ref={scrollRef} data-ordinary-surface="history">
@@ -126,7 +128,7 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                       {events
                         .slice()
                         .reverse()
-                        .map((e) => (<React.Fragment key={e.id}>
+                        .map((e,index) => (<React.Fragment key={e.id}>
                           <button
                             className={
                               historyIndex === e.revision ? "active" : ""
@@ -140,19 +142,7 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                             />
                             <span>
                               <strong>{e.userName}</strong>{" "}
-                              {{
-                                load: "opened a sequence",
-                                edit: "edited DNA",
-                                annotation: "added an annotation",
-                                removeAnnotation: "removed an annotation",
-                                overlay: "changed a layer",
-                                view: "changed the view",
-                                analysis: "ran an analysis",
-                                restore: "restored a version",
-                                rename: "renamed the workspace",
-                                track: "added a UCSC track",
-                                selection: "selected a range",
-                              }[e.type] || e.type}
+                              {summaries?.[events.length-1-index]?.label??'Recorded workspace change'}
                               <small>
                                 {new Date(e.time).toLocaleString()} · revision{" "}
                                 {e.revision}
