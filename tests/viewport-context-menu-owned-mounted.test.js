@@ -106,4 +106,7 @@ test('supplied absent or throwing shared metadata fails closed without replacing
   await f.render({readAction});const frame=f.find(node=>node.props.role==='menuitem'&&text(node.props.children).startsWith('Frame opened DNA'));frame.props.onClick();assert.deepEqual(f.calls,[]);assert.equal(f.closes.length,0);
  }
 }));
+test('availability reader cannot retire the popup and then authorize its captured action',()=>mounted(async f=>{
+ let retire=false;await f.render({readAction:()=>{if(retire)f.retire();return {enabled:true};}});const invoke=f.find(node=>node.props.role==='menuitem'&&text(node.props.children).startsWith('Frame opened DNA')).props.onClick;retire=true;invoke();assert.deepEqual(f.calls,[]);assert.equal(f.closes.length,0);
+}));
 

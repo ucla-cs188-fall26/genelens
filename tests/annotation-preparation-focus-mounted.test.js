@@ -29,3 +29,31 @@ test('actual sole GenomeSearch input exposes an optional literal ref without cha
   assert.ok(inputRef.current,'actual sole search input ref');assert.equal(inputRef.current.props.role,'combobox');inputRef.current.props.onChange({target:{value:'other'}});assert.deepEqual(changes,['other']);assert.equal(inputRef.current.focuses||0,0);
  },{hostFactory:()=>host=nativeHost()});assert.equal(inputRef.current,null);
 });
+test('hidden annotation preparation waits without consumption, then only the current visible request reveals the same field',()=>editor(async f=>{
+ const node=f.ref.current,request={token:{},isCurrent:()=>true};node.visible=false;await f.render({annotationFocusRequest:request,focusEnabled:false});assert.equal(node.focuses||0,0);assert.equal(node.scrolls||0,0);
+ node.visible=true;await f.render({focusEnabled:true});assert.ok(f.ref.current===node);assert.equal(node.focuses,1);assert.equal(node.scrolls,1);
+ await f.render({annotationFocusRequest:{...request}});assert.equal(node.focuses,1,'wrapping a consumed token does not authorize another arrival');
+}));
+test('retired request and source ABA cannot focus the old or returned annotation field',()=>editor(async f=>{
+ const original=f.ref.current,source=f.env.output;let allowed=true;const request={token:{},isCurrent:()=>allowed};
+ await f.render({focusEnabled:false,annotationFocusRequest:request});allowed=false;await f.render({focusEnabled:true});assert.equal(original.focuses||0,0);allowed=true;await f.render({annotationFocusRequest:request});assert.equal(original.focuses||0,0);
+ const pending={token:{},isCurrent:()=>true};await f.render({focusEnabled:false,annotationFocusRequest:pending});
+ const a={genome:'custom',chrom:'SIMULATED',start:0,sequence:'ACGT',annotations:[],sequenceRevision:{id:'one'}};
+ await f.render({state:{...a,chrom:'other'}});await f.render({state:a,focusEnabled:true});assert.equal(original.focuses||0,0);
+ assert.ok(source,'actual full editor return was mounted');
+}));
+test('explicit current request respects readonly and newer focus ownership without changing preparation',()=>editor(async f=>{
+ const node=f.ref.current,request={token:{},isCurrent:()=>true};await f.render({readOnly:true,annotationFocusRequest:request});assert.equal(node.focuses||0,0);
+ await f.render({readOnly:false});assert.equal(node.focuses||0,0,'permission replacement retires old arrival');
+ const fresh={token:{},isCurrent:()=>false};await f.render({annotationFocusRequest:fresh});assert.equal(node.focuses||0,0);assert.equal(node.value,'');
+}));
+test('literal annotation callback ref preserves React cleanup once without a spurious null callback',async()=>{
+ let attached=0,cleaned=0;await editor(async f=>{
+  const callback=node=>{assert.ok(node);attached++;return()=>cleaned++;};await f.render({annotationInputRef:callback});assert.equal(attached,1);await f.render({annotationInputRef:callback});assert.equal(attached,1);assert.equal(cleaned,0);
+ });assert.equal(cleaned,1);
+});
+test('nearest reveal rechecks current request before focus, and unmount clears the exact field ref',async()=>{
+ let ref,node;await editor(async f=>{
+  ref=f.ref;node=ref.current;let allowed=true;node.scrollIntoView=()=>{allowed=false;};await f.render({annotationFocusRequest:{token:{},isCurrent:()=>allowed}});assert.equal(node.focuses||0,0);
+ });assert.equal(ref.current,null);assert.equal(node.isConnected,false);
+});
