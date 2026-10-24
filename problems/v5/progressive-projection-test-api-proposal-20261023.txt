@@ -1,0 +1,75 @@
+LOAD07/17 cooperative projection TEST/API freeze — 2026-10-23
+
+No projection product/consumer/cache/worker edits. Root priority recorder
+finalization correction is separately frozen ec7693e5 before this checkpoint.
+Actual source: src/SequenceTracks.jsx projectedTracks memo performs synchronous
+whole feature filtering, projectSignal/projectIntervals then display slice300.
+SceneMolecularRenderers uses current createViewportEvidenceReader caching only
+immediately previous immutable track references; original selection prioritizer
+is a separate phase. Neither path is progressively scheduled on genomic change.
+
+TESTFIRST frozen full original sources in projection-before-cooperative.json:
+track-projection.js Gitblob afd3fc1c191defa60bbdf6a619878ae48a9ea642
+evidence-viewport.js Gitblob23eda36738f868bafe42a13ee26d6f328d2d8a84.
+Both original full-module byte pins PASS. Oracle rewrites only import addresses
+at load, including frozen summarizeEvidence dependency, never production body.
+Actual standalone baseline four tests1PASS3FAIL155.7906ms, exit1/0cancel:
+& 'C:/Program Files/nodejs/node.exe' --test tests/track-projection-work.test.js
+Other failures are missing cooperative API capability, not measured old latency.
+
+Proposed FIRST product APIs, pending root review
+projectSignalWork(features,min,max,bins=140,{workQuantum=2048,isCurrent}={})
+projectIntervalsWork(features,min,max,bins=140,{sourceEnd=null}={},work={})
+signalMaximumWork(features,track,work={})
+summarizeEvidenceWork(features,start,end,family,count=128,{sourceEnd=null}={},work={})
+Each generator returns original complete output only on done; existing sync
+exports drain the same implementation. No new input normalization/validation,
+source/render limits or scientific reinterpretation. Work quantum is private
+scheduling metadata, positive safe integer, not a record/output cap. Return/
+retirement has no publication or cache mutation; isCurrent checked inside work.
+Checkpoint phase labels proposed: projection-signal-group,
+projection-signal-members, projection-interval-aggregate,
+projection-interval-members. Checkpoints carry no source records or private data.
+
+Exactness/cancellation contract in authored tests
+Dense513 records, repeated IDs/occurrences, signed equal extrema stable ties,
+missing/nonfinite/negative-zero values, fractional endpoints, internal/final
+zero-width boundaries with sourceEnd, one/many/fastpath bins. Compare complete
+original structures AND each originalFeatures reference/occurrence/order, not
+just counts or unique IDs. Fast path must return original array. Signal maxima
+and locked scale unchanged. Frozen summarizer weighted means/coverage preserved.
+Odd bins0/-1/1.5, sparse/null inputs compare original error/value semantics;
+do not convert Array.from ToLength floor into ceil loops or invent safe defaults.
+Internal work-yield phase proof then isCurrent=false must throw AbortError;
+generator.return() cannot return a partial scientific result.
+
+Work boundaries requiring original source care
+Cooperate within original feature scans, per-bin overlap/coverage membership,
+active occurrence processing and originalFeatures collection, not merely between
+tracks/bins. Preserve FP addition order, stable sort/ordinal ties and original
+signed-extremum missing-run partition. Native sort remains an honest atomic
+operation unless a separately proven equivalent sort is reviewed; no hard
+millisecond/speed/heap claim. Entire output and all source inspection records
+remain, even when expensive; display caps do not become source truncation.
+
+SECOND consumer/staged-owner path, not product-authorized by this file
+A later projectViewportEvidenceWork adapter can compose visible fragment work,
+maxima and generators. Caller captures committed actor/session/workspace/source,
+exact track-array/track objects, enabled set, viewport min/max/limit and existing
+guide presentation dependencies. Scheduling yields to existing owned frame/idle
+queue; after every await and before adoption recheck literal committed token.
+Stage per-track results privately; atomically replace only that current layer,
+never mutate createViewportEvidenceReader cache while a generation is partial.
+Keep old layer explicitly pending/stale, not relabelled current. Selection/hover
+continues through existing selection reader; it does not restart science work.
+
+Source lineage is not proved by matching record ID: duplicate IDs and repeated
+same-object occurrences are legal. No Worker offload yet: structured cloning
+loses original inspection identity/symbol gates. Any worker path must return
+ordinal-indexed projection descriptors and rebuild from exact still-current
+original snapshot, preserving all unknown fields/provenance and multiplicity;
+clone equality alone is insufficient. Current source treats track references
+as immutable; caller must prove its generation changes when source contents do.
+Same-pointer mutation/immutable snapshot guarantee needs explicit consumer
+tests before asynchronous adoption, not assumed from this pure helper baseline.
+Actual frame/DOM/native latency, telemetry and full original LOAD scope stay open.
