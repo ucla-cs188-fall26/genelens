@@ -1,0 +1,36 @@
+Full62 and recorded History root review, 2026-10-23
+
+Original full suite at ff29950d passed: 4509 tests, 4509 pass, zero
+fail/cancel/skip/todo, 90394.4763 ms, exit 0. Original launcher, explicit
+Python selection, original assertions/deadlines/retries unchanged. Result
+passed=true, acceptanceEligible=false, environmentRestored=true. Node22.23.4.
+D:/BioLens-Verification-Archive/audits/v5-sixtysecond-integration-units-stage-20261023-a
+This includes selected policy/partition and server fixture repairs, and
+predates the History integration below. Full61 remains a retained failure.
+
+Root reviewed the complete final History metadata helper, actual panel delta,
+both new test files and corrected author receipt. Integrated the complete
+6d33e0c9..7e764afe candidate chain as 962d5d88..5b4c20d8, including the
+separate V5.12 proposal. The initial object-scale test claim was invalid;
+final controls use actual EvidenceStatus/ScaleControl array Lock/Automatic
+callbacks, canonical events, and mounted History output. Neutral labels
+remain for ambiguous prefixes/restoration. No DNA/features are replayed just
+to label rows. Actor/time unknown states and duplicate-key row survival have
+controlled coverage. Recorded revision callbacks remain unchanged.
+
+Root six-file cohort at 5b4c20d8: 20 pass, zero fail/cancel/skip/todo,
+628.3337 ms, exit 0. Node22.23.4.
+node --test tests/history-action-presentation.test.js
+ tests/history-action-labels-mounted.test.js tests/history-hidden-comparison-mounted.test.js
+ tests/history-exact-edit-mounted.test.js tests/history-recorded-source-mounted.test.js
+ tests/history-inspection-focus-mounted.test.js
+D:/BioLens-Verification-Archive/audits/v5-history-labels-root-20261023.log
+
+Build at 5b4c20d8 passed in 29.89 seconds, exit 0; existing large-chunk
+warning retained. D:/BioLens-Verification-Archive/audits/v5-root-build-20261023-h.log
+git diff --check passed. The three user-owned dirty v4 files remain untouched.
+
+No native History readability, AT, full-suite-at-History, physical loading
+performance or full V5 completion claim. Selected client integration,
+actual rendered timing milestones, cooperative projection consumption,
+UI followthrough and original device/human acceptance gates remain open.
