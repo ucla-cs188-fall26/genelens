@@ -1,0 +1,124 @@
+2026-10-23 -- source-backed LOAD followthrough, NOT new acceptance criteria
+
+Normative specs/v5/biolens-experience-spec-v5.txt LOAD01-17 unchanged.
+Inspected root6b312852 through a29d4ce0; git diff across relevant App/viewport/
+evidence/store/analysis/routes/summary paths is empty. Root made other parallel
+changes while reading, so this is NOT an assertion of one frozen full runtime.
+Root integration53 receipt records exact a2ba6379 units4125PASS84308.273ms and
+product3c38 build23.34s. Those counts do not retroactively certify later sources.
+Root separately executed D contract baseline4PASS7FAIL251.1627ms, cancelled0:
+real routebroker all4 pass; actual store still ignores optional resource contract.
+
+IMPLEMENTED/WIRED foundations, with explicit limits
+LOAD01: actual App verified actor/session referenceAuthority plus narrower
+referenceIntent and scientificTaskOwner exist. Cache storage survives compatible
+locus changes; source publication has committed/current guards. Actual source
+bytes/sourceVersion/readiness must remain bound; these are not generic permission
+to adopt obsolete actor results. Full all-stage/native retirement still requires
+new resource wiring tests, not just equal actor strings.
+LOAD02/05/12/15: actual shared reference store serves viewport and branded halo/
+flank paths, validates locus/span/IUPAC and conflicts, retains hash/provenance,
+gap-free partial slices/ready, byte LRU and separate working DNA. Visible query
+does not require4x speculative margin; fractional spans split bounded requests.
+Neutral scaffolds distinguish absent bases from real N. Known native controlled
+reference pipeline coverage is narrow, not live provider/heap/all-scene proof.
+LOAD07/14: actual App uses sequence-only viewport, source-intent context owner and
+separate enabled/gene acquisitions. Progressive evidence wire/root publication,
+lower-priority bounded completion, strict rows/multiplicity/version checks exist.
+Metadata/catalog and source current guards remain required. Legacy optional
+tracks=true path stays separate/off for actual source-intent App owner.
+LOAD11/13: actual provider broker has canonical task subscriber sets, per-principal
+RR/foreground reservation/aging/backoff and finite trusted purpose classification.
+Actual route+original ucsc D tests pass same canonical resource across real route
+demands and actual disconnect demotion. This does not yet make client emit those
+separate demands or charge every body.
+LOAD16: bounded disposable cache-write queue separate from durable document writes
+is implemented; valid provider reads need not await optional persistence.
+LOAD17: actual work pipeline yields motifs/DP/summary/comparison/guides/ORFs/
+transcript primers/context/consequences/variant work with transactional completed
+cache and matching incarnation cancellation. No claim that every synchronous
+library call or import/UI preprocessing is bounded below50ms.
+
+CRITICAL MISSING ACTUAL WIRING, not helper completion
+App.jsx:477 passes reference authority/intent/catalog to useEvidenceTracks but NO
+resources, named policy or parent governor. App.jsx:543 similarly invokes actual
+useReferenceViewport without resources. Thus opt-in owned evidence/cache/
+publication helpers and cross-session governor are not active merely because
+merged/green. Latest C bounded response helper is also not used by the actual
+viewport request: use-reference-viewport.js:42 still calls generic api(), whose
+response.json is not byte-bounded or attached to confirmed body cleanup.
+Actual reference store has no resource options, real demand-class delivery pool,
+raw-body handoff or logical fixed-envelope lifetime. The D store reds are
+meaningful original-source counterexamples to these requirements, not a flaky
+missing generic fixture. No capacity reset per actor/work is acceptable while
+old native cleanup remains held.
+
+Prioritized resource integration dependencies (one owner, no concurrent App edits)
+1 Review/merge A explicit named policy plus root-selected P-reader3 revision
+e16204e0 (E/wire unchanged), B57a pressure release and Ceaff reader. None is App
+activation. Evidence logical rows/bytes are NOT engine heap; unconsumed P reserve
+does not implement P1.
+2 D product now root-authorized AFTER exact API/red review: actual consumer
+id/generation/purpose sidecars, three real finite server-class GET deliveries,
+separate native/decoder/payload charges, one canonical adoption, conflict/ABA,
+preconstruction envelope and original snapshot reservation. Retain actual
+4span+16384*(64+maxPending),8Mi cache/snapshot,64fragment/16pending limits. Waiting/
+refused must never become provider failure or fabricated ready/empty DNA.
+3 Actual hook fetch callback and reference-source/current publication status
+bridge, then root-owned App ONE mount-lifetime governor and exact verified child
+authority. Shared parent capacity survives all retiring sessions. No render-created
+governor, private cache sharing, optional tracks duplication or working DNA reset.
+4 Controlled actual App/native/whole-suite/build and original workload/latency
+gates. Root/component greens cannot stand in for this original verification.
+
+LOAD03 / relevant P2 remains a distinct source-backed gap
+Server genome.js assigns verified catalog gene roots structure and children
+completion; enabled other roots evidence. Source-intent resolver selects configured
+gene+enabled identities, not deliberate selected/pinned dependency demand. A
+selected conservation/model/flank action does not yet carry a distinct live
+client admission demand + server-recognized promotion fence. Do not let it borrow
+reserved P1 capacity merely by renaming 'foreground'. Source-authority/receipt/
+context design and actual action regression remain a required separate slice.
+Can be planned independently, but reserve shared route/broker/App ownership.
+
+LOAD06 / directional speculation remains unimplemented in actual view owner
+Purpose enum and server prefetch class exist, but use-reference-viewport contains
+no direction/settle/visible-ready prefetch owner. Need bounded adjacent next-useful
+interval after actual ready, independent abort on reverse/new locus/retirement/
+memory pressure/P1 demand, shared current source/version store and quota. No
+whole-chromosome prefetch or visible-margin disguise. Implement AFTER D so it
+cannot introduce uncharged speculative bodies; source plan/tests first.
+
+LOAD04/07 main-thread aggregation still lacks measured time/slice closure
+Current bounded summary preserves original counts with O(M+B) references, but
+sort/merge/scale/projection still do synchronous main-thread work. Default OFF
+evidence path can reproject cached rows during render. Opt-in moves this behind
+committed admission, not off-thread or time-sliced automatically. Need original
+100kb/100000-row trace attribution before claiming no >50ms tasks; no cap reduction
+or workload/p95 threshold changes. This can be a later disjoint algorithm lane
+once shared evidence-viewport/hook owners coordinate, not another wrapper tool.
+
+LOAD10 complete lifecycle telemetry/performance proof remains partial
+Opt-in resource-snapshot is demand-only COUNTERS for mounted cache/jobs/fields/
+scene subscribers. It is not navigation→queue→network→decode→exact-base-pick→final
+layer timing, device/network/cache segmentation or all-subscription/heap authority.
+Existing retained trace findings do not make numerical acceptance pass.
+
+One smaller disjoint LOAD17 lead (low priority, no measured cause)
+automatic-analysis.js:166 genomic primerCandidates is still sync, and line281
+uses sync reuse for non-transcript primers. Public helper accepts flank1000
+(up to986x986 pairs at length15); ACTUAL automatic pipeline passes only length,
+so default flank100 means at most86x86=7396 pairs. Do not label default worker a
+million-pair hot path or claim >50ms without evidence. Literal original oracle
+and bounded shared generator could follow independently with orchestration file
+ownership reserved. It must not distract from D/P1/LOAD06/selected-source gaps.
+
+B57a independent pressure review
+No unexpected current-data release identified: cache.clear drops ONLY cache-owned
+handles; raw/projection/committed and Stop references keep independent authority.
+Captured one-shot flag is set before release, preserves queue/FIFO rules, and
+confirmation waitingFor is excluded. Actual governed two-old/four-new/return
+roundtrip has zero return fetches; old OFF cache/extent/memo tests unchanged.
+Residual proof scope: logical ownership, not abandoned React GC/browser heap.
+Broader multi-source pressure/real App/native behavior stays part of activation,
+not inferred from that helper/controlled host cohort.
