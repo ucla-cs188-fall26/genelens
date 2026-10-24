@@ -1,0 +1,60 @@
+S18 actual candidate arrival native baseline plan — 2026-10-24 UNRUN
+Root owns browser/server/build launch; author added no runtime/profile settings.
+
+New whole-file2 e2e/v5-tissue-candidate-arrival.spec.js, Studio+Immersive. Actual
+App/current command palette/strict actor-v2 field store/Tissue component/DOM.
+All API reads explicitly controlled SIMULATED workspace and scenario; no real
+clinical data, provider/Python/solver or HTTP durability claim. All nonGET reject
+and are retained, original canonical state/events/revision compared unchanged.
+
+Fixture: active config override51 candidate rows, shadowed patient array,
+one supplied tissue and51 synthetic-labeled supplied expression records. This
+forces the editor's actual current position after all three sections. No forced
+scroll to the FIELD, evaluate-handler invocation, focus injection after Inspect,
+guessed row/pixel metric or timeout/retry change. Normal Playwright click scrolls
+only the chosen original tail opener before its real pointer activation.
+
+Oracles: correct original row51/path/value; field bounding rectangle entirely
+inside viewport AND all overflow-clipping ancestor client boxes, hit-test at
+actual field center returns the field; then real native focus owner is gene.
+Plain toBeVisible is deliberately insufficient. Native4Tab sequence reaches
+min_reads, trusted insertText retains incomplete draft, new Run disabled,
+refused close preserves raw, native Escape reverts only local draft. Original
+raw field record/unknown literal/canonical workspace unchanged; zero nonGET.
+Bounded48ledger entries/errors/unknown+overflow, original config defaults.
+First arrival failure means later draft oracles unreached, not claimed passing.
+
+If baseline red, source reviewed candidate is below Tissue+Expression tables.
+Proposed narrow correction ONLY after root reads actual result:
+use existing src/use-owned-field-focus.js for a literal Inspect gesture request,
+current row identity/input/source/actor READ scope, actual gene DOM ref and owner.
+Helper checks actual connected/visible node, scrollIntoView nearest then
+rechecks ownership before focus({preventScroll:true}); no selection/value writes.
+Mint request ONLY on successful explicit inspection (not denied dirty switch,
+page update, model/data result, or input commit). Same row object identity must
+survive own accepted field writes; focus token consumed once, no recurring focus.
+Readonly ordinary inputs may be explicit inspection targets without granting
+write rights. Actor/source/row ABA or newer deliberate focus must retire arrival.
+
+Hook needs one-attempt lifetime: if first committed arrival is hidden/unmounted,
+consume/cancel it rather than retaining a request that focuses upon later task
+reopen. Existing helper waits when hidden, so parent-owned request.isCurrent
+must explicitly close that gap; no timer/poll retry. Recheck around native
+scroll/focus reentrancy; no render authority refs. Current row/input/field receipt
+needed for writable snapshot; readonly historical inspection retains its actual
+READ owner, never fabricates a write receipt. Mounted helper/controller controls
+should cover retirement/unmount/rehearsal/new focus and no field/data mutation.
+
+This is targeted arrival/browser intent evidence, not actual account-switch
+native workflow, fullS18/performance/device/IME/human acceptance. Actor/rawABA
+dispatch controls remain named actual mounted tests until a separately scoped
+normal-UI native account transition is authored. Preserve root uncommitted copy
+edits; future focus patch is additive, not older whole-leaf replacement.
+
+Separate source compatibility observation (not tested here): older native
+research.spec.js and v4-population-input-readiness.spec.js still select removed
+Load synthetic population example; optimization branch in v4-tool-draft-
+preservation.spec.js still selects Reset example. Original scientific/raw/export
+oracles must stay, but S14 native fixtures need explicit Replace with example
+then Confirm flow. Research Reset example remains separate original control.
+No fixture changes or original oracle relaxation made by this native plan.
