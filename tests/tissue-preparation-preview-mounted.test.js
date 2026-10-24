@@ -97,7 +97,7 @@ test('old held review cannot consume a new same-input review after explicit canc
 test('candidate own-write receipt cannot be replaced by a reentrant newer write receipt',()=>fixture(async f=>{
  await act(async()=>f.button('Inspect candidate row 1').props.onClick());const field=()=>f.nodes().find(node=>node.props?.['data-tissue-candidate-field']==='clinical_weight');
  let once=false;const off=f.onWrite(()=>{if(once)return;once=true;const original=f.currentRaw();f.externalWrite('{"other":true}');f.externalWrite(original);});
- try{await act(async()=>field().props.onChange({target:{value:'2.5'}}));await act(async()=>field().props.onBlur());assert.equal(f.changes.length,1);assert.ok(f.nodes().some(node=>node.props?.role==='status'&&String(node.props.children).includes('authority retired')));assert.equal(field(),undefined,'obsolete editor is not rebound to a fresh foreign receipt');}
+ try{await act(async()=>field().props.onChange({target:{value:'2.5'}}));await act(async()=>field().props.onBlur());assert.equal(f.changes.length,1);assert.ok(f.nodes().some(node=>node.props?.role==='status'&&String(node.props.children).includes('input changed again')));assert.equal(field(),undefined,'obsolete editor is not rebound to a fresh foreign receipt');}
  finally{off();}
 },{editable:true,candidateProvider:true}));
 test('candidate actor revocation and readonly literal callbacks cannot edit or lose current copy access',()=>fixture(async f=>{
@@ -114,7 +114,7 @@ test('new candidate cancellation ends its own composition without enabling old A
 },{editable:true,candidateProvider:true}));
 test('candidate write exception retains raw draft without automatic retry',()=>fixture(async f=>{
  await f.render({writeCandidateInput:()=>{throw Error('private callback failure');}});await act(async()=>f.button('Inspect candidate row 1').props.onClick());const field=()=>f.nodes().find(node=>node.props?.['data-tissue-candidate-field']==='min_reads');
- await act(async()=>field().props.onChange({target:{value:'2.5'}}));await act(async()=>field().props.onBlur());assert.equal(f.changes.length,0);assert.equal(field().props.value,'2.5');assert.equal(f.guard().status,'blocked');assert.ok(f.nodes().some(node=>node.props?.role==='status'&&String(node.props.children).includes('outcome is unavailable')));
+ await act(async()=>field().props.onChange({target:{value:'2.5'}}));await act(async()=>field().props.onBlur());assert.equal(f.changes.length,0);assert.equal(field().props.value,'2.5');assert.equal(f.guard().status,'blocked');assert.ok(f.nodes().some(node=>node.props?.role==='status'&&String(node.props.children).includes('could not be confirmed')));
 },{editable:true,candidateProvider:true}));
 for(const method of ['blur','Enter'])test('active retired candidate authority also refuses common numeric '+method,()=>fixture(async f=>{
  await act(async()=>f.button('Inspect candidate row 1').props.onClick());const candidate=()=>f.nodes().find(node=>node.props?.['data-tissue-candidate-field']==='min_reads'),budget=()=>f.nodes().find(node=>node.props?.['data-tissue-field']==='budget');
