@@ -1,0 +1,43 @@
+Optimization actual action lifecycle baseline — 2026-10-23
+
+Regression-only on product base 5876c3fc. No Optimization source changes.
+Actual OptimizationPanel, useAnalysisBinding, history-owner, field and permission
+hooks mounted. Explicit originally supplied example CRISPR dataset is pinned
+using actual ownership field; no local guide request/solver runs. Current
+workspaceRevision=0 and original history token {eventCount:0,headEventId:null}
+are supplied, as required by actual captureOptimizationInvocation. Controlled
+API and monitor only; no HTTP/provider/scientific execution.
+
+Initial author attempt omitted those history inputs: three PASS / three FAIL,
+1050.7685 ms. Current-action positive failed before dispatch; apparent retired
+negative passes were not accepted as lifecycle evidence. Bounded diagnosis
+confirmed zero requests; actual source requires the original history position.
+Fixture corrected with the real explicit contract, not product bypass.
+
+Corrected command:
+& 'C:/Program Files/nodejs/node.exe' --test tests/optimization-action-lifecycle-mounted.test.js
+Actual exit 1: six tests, five PASS / one FAIL, zero cancelled, 460.4306 ms.
+Trusted explicit runtime v22.23.4, SHA256
+DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F.
+
+Reached failure: literal old Run after strict actor retirement before replacement
+React props dispatches /optimize/crispr. Existing history owner still commits
+the original actor props; field-store authority is unavailable. No other module
+or endpoint is inferred from this representative controlled Run test.
+
+Passing controls: actual auth null/unmount -> B and ABA reject old Run; current
+Run has exact original pinned input and computation ID/workspace; original
+result is recorded once; held original ledger GET cannot cross history-owner
+unmount; already-issued original scientific output records once without another
+submission. Preserve originating durable recording/reconciliation in any fix.
+
+No Optimization cancellation action exists in actual Panel source: only local
+VCF worker cancellation. Do not invent a scientific cancellation button or
+pretend the Research cancellation failure applies here.
+
+Proposed narrow successor pending review: current strict actor availability and
+exact committed actor epoch before Run and at existing post-hash/pre-POST gate,
+with mount/work/replay/kind ownership. Preserve existing history-owner checks,
+shared permission semantics and already-issued onRecord. Future retirement
+controls must distinguish original durability from replacement presentation.
+No App/native/full-suite/scientific acceptance claim.
