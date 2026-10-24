@@ -39,14 +39,14 @@ export function useWorkspaceRename(options){
    await entry.rename(flight.name);
    const latest=current(owner);if(!latest)return true;
    const sameInput=inputIntent.current===flight.intent&&workspaceFieldReceiptCurrent(flight.receipt);
-   setPhase({owner,receipt:flight.receipt,status:sameInput?'saved':'saved-draft',message:sameInput?'Workspace name saved.':'Submitted name saved. Newer name text is retained and is not saved.'});
+   if(opening.current===ticket&&latest.isCurrentModalSession(ticket.session))setPhase({owner,receipt:flight.receipt,status:sameInput?'saved':'saved-draft',message:sameInput?'Workspace name saved.':'Submitted name saved. Newer name text is retained and is not saved.'});
    if(sameInput&&opening.current===ticket&&latest.isCurrentModalSession(ticket.session)){opening.current=null;setOpened(null);latest.onClose();}
    // Existing list controller reports its own actor-owned read failure. An
    // auxiliary list read never holds Save pending or reverses accepted rename.
    try{latest.refreshList()?.catch?.(()=>{});}catch{}
    return true;
   }catch(error){
-   const latest=current(owner);if(latest){const unresolved=recovery(latest);setPhase({owner,status:unresolved?'recovery':'error',message:unresolved||`Rename did not finish: ${error?.message||String(error)}. The prepared name is retained.`});}return false;
+   const latest=current(owner);if(latest&&opening.current===ticket&&latest.isCurrentModalSession(ticket.session)){const unresolved=recovery(latest);setPhase({owner,status:unresolved?'recovery':'error',message:unresolved||`Rename did not finish: ${error?.message||String(error)}. The prepared name is retained.`});}return false;
   }finally{
    if(flights.current.get(flight.key)===flight)flights.current.delete(flight.key);
    // Resource-latch settlement can unblock the current same-key preparation;

@@ -754,6 +754,7 @@ export default function App() {
     setPlaying(false);
     const generation=++loadGeneration.current;
     // Invalidate invitation/modal completions at intent, not after the GET.
+    setModal(value=>value);
     invalidateModalOwner(actor,target);
     const result=await readSavedWorkspace({workspaceId:target,ownerWorkspaceId:workRef.current?.id,userId:actor,generation,reason:'workspace-choice',apply:(next,{explicitReadRetry})=>{if(explicitReadRetry&&workRef.current?.id!==next.id)pauseReadRetryRecovery({workspaceId:next.id,userId:actor});setHistoryIndex(null);if(explicitReadRetry)accept(next,{readOnlyRefresh:true});else accept(next);setStream(null);}});
     if(result.status==='unavailable'&&generation===loadGeneration.current&&statusIdentity.current?.userId===actor)fail(result.error.message);
