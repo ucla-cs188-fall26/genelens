@@ -1,0 +1,49 @@
+Owned reference dependency access bridge candidate,2026-10-24
+
+Isolated feature/v5-reference-access-bridge at root base1ea3affb, product0b00f8fb
+plus final captured-source validation successor. No App, source pin, policy
+default or native browser edits. Existing root navigation timing code retained.
+Original viewport/prefetch behavior and80ms timer remain intact.
+
+Actual hook baseline19706647:0PASS5FAIL743.9644ms (no returned access). Additional
+7eefdf84 controls cover browsing and held native cleanup. State-backed store
+publication triggers actual availability after commit; initial/pending resources
+return explicit null. No user gesture/rerender is required to reveal ready store.
+Owned capability is immutable exact {actorId,source,chrom,acquire,isCurrent};
+private retirement releases only its own leases, not unrelated store consumers.
+
+Insertion-committed source/load/locus owner rotates for workspace/history,
+source descriptor, genome/chrom/start/sequence/reference/revision and declared
+source version metadata, explicit scientificOwner and reference intent. Neutral
+view/hover/equivalent work wrappers preserve identity. Root must pass actual
+scientificOwner for equal-content reload lifetimes in final App composition.
+Same actor store/resource owner is reused; no alternate cache/factory/fallback.
+Only explicit matched workspace + v2 structure reserve permits captured selected
+scope; original v1 ordinary acquisition remains unchanged.
+
+Finite acquire validates exact source/genome/chrom/pin identity, original bounded
+interval and finite approved purpose/fields, then forwards offscreen bounds
+unchanged. Test0..16 outside loaded20..40 verifies strict scoped client URL and
+real branded trueN coverage. Arbitrary transport context/fields, foreign source,
+assembly or locus cannot be forwarded. Malformed/mismatched captured source
+returns null before access publication. Old load/source/locus/history callbacks
+cannot revive through ABA. Scoped coverage inherits scientific currentness.
+
+Actual held native stream proves access retirement aborts/retires demand while
+reader debit remains charged until captured native cancel fulfills. It never
+borrows a replacement cleanup ACK. Full cleanup ends with exact zero aggregate
+usage. Other tests prove actual browsing/working capability, pending-to-ready,
+v1 ordinary vs v2 selected context URL/workspace, neutral view identity, strict
+foreign/malformed query refusal, load ABA and replay retirement.
+
+Final nine focused files84PASS0FAIL/skip/cancel532.2981ms, explicit Nodev22.23.4,
+exit0. D:/BioLens-Verification-Archive/audits/v5-reference-access-bridge-agent-20261024-e.log
+Files reference-access-bridge-mounted,reference-viewport-governed-hook,
+reference-viewport-hook,v5-reference-store-viewport,reference-directional-prefetch-hook,
+navigation-reference-timing-bridge,reference-required-timing,reference-timing-boundaries,
+v5-reference-app-cutover. Controlled bodies/React are not actual upstream, physical
+heap, browser latency or final App integration proof.
+
+Root final App owner/READ scope/referenceAccess prop, policy activation, pressure
+composition, exact current selection authority and both-layout native workflows
+remain open. All original V5 completion/device/human/scientific gates remain.
