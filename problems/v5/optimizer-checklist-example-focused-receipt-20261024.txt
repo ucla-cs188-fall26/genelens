@@ -1,0 +1,41 @@
+S14 advisory checklist and explicit example replacement, 2026-10-24
+
+Approved source API889315cb. Isolated candidate chain after root-integrated
+handoffc020: TESTONLYa06f068b, expanded083563f2, productf638869d.
+Root source review/integration and disclosure source-pin refresh pending.
+
+Original actual Panel baseline a06:0PASS2FAIL361.6364ms. First actual population
+example click immediately overwrote imported raw; subsequent18 tail assertions
+not reached. Second test could not find proposed confirmation control. Retain
+optimizer-example-baseline.log, do not label the latter a preexisting crash.
+
+Product: bounded per-mode presence/guidance only, no new validator/Run gate.
+Actual raw JSON parses through memoized original currentInput. No unknown field
+values/dataset copies exposed by presenter; optional/default/alternate-input
+omission is not a new error. Codon accepts original protein OR coding sequence;
+primer candidates may be generated or supplied. Solver behavior unchanged.
+
+Example request only opens review, preserving original raw/ownership. Explicit
+confirmation alone uses ORIGINAL population synthetic/imported semantics versus
+othermode setInput semantics. Exact input entry+committed actor/source/tool/
+readOnly/busy/inspection and history intent guards; one-shot private slot retires
+before notification. Reentrant actor retirement cannot write; already-captured
+Run/record/ACK behavior remains original. No relink, second journal or autosubmit.
+
+Final exact focused command (installed Node22.23.4):
+node --test tests/optimizer-example-review-mounted.test.js tests/optimizer-preparation-presentation.test.js tests/optimizer-open-sequence-mounted.test.js tests/optimization-action-lifecycle-mounted.test.js tests/selected-guide-binding-mounted.test.js tests/primer-field-binding-mounted.test.js tests/ancestry-classifier-ui.test.js tests/optimization-source.test.js tests/population-binding-mounted.test.js tests/population-readiness.test.js
+
+Actual51PASS0FAIL/cancel/skip/todo935.1078ms; log optimizer-checklist-final-focused.log.
+All18 actual mounted checklists, no-write request/cancel, exact original raw
+export and deliberate confirmation semantics reached. Same-turn repeatedconfirm,
+stale raw, readonly, source, actorABA, unmount and notification reentrancy covered.
+Intermediate50PASS1FAIL935.4144ms was an incorrect private-read fixture assertion:
+strict retired actor correctly sees undefined, so test now verifies unavailable
+then explicit verified A reactivation recovers unchanged original bytes. No
+production permission relaxation. git diff --check passed.
+
+No App/source-pin/native/provider/Python/build/full-suite changes. Native
+keyboard/focus and complete MENU13 control/device/human/scientific gates remain.
+Root recent full80:4921PASS5FAIL per087d7d47, NOT current all-green; classifier
+timeout retained with trusted array-load-begin stage, not a causal diagnosis.
+Original requirements/thresholds remain unchanged; V5.20 is separately root-owned.
