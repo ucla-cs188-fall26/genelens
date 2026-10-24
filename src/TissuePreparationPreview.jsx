@@ -35,7 +35,7 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
  return <section aria-label="Tissue preparation preview" style={{minWidth:0,maxWidth:'100%'}}>
   <h4>Tissue &amp; depth preparation</h4>
   {!available?<p role="status">Verified account unavailable. Original input inspection is paused.</p>:snapshot.status!=='ready'?<p role="status">Preview unavailable: {snapshot.error} Original Advanced JSON is unchanged.</p>:<>
-   <p>Supplied scenario assumptions, not an inference about the opened DNA. Config overrides patient fields. Preview only; existing model validation still runs on explicit Run.</p>
+   <p>Supplied scenario assumptions, not an inference about the opened DNA. Config overrides patient fields. Preparation changes do not run the model; existing model validation runs on explicit Run.</p>
    {editable&&<fieldset aria-label="Tissue numeric preparation"><legend>Prepare explicit tissue constraints</legend>{fields.model.fields.map(field=>{
     const path=field.path||field.insertionPath,error=fields.errorFor(field);
     return <label key={field.key}>{field.label} ({field.unit})
