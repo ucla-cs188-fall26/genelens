@@ -99,3 +99,7 @@ test('denied selected capability admits no lease or loading state while held ord
  assert.equal(f.requests.length,before,'denied capability must not start another selected acquisition');assert.ok(ordinary.every(row=>!row.signal.aborted),'ordinary completion remains independently owned');assert.ok(selected.every(row=>row.signal.aborted));assert.equal(f.current.referenceDependencyState,null,'no selected loading/ready/failure outcome may be fabricated without admission');
  await f.completeReads();assert.equal(f.current.referenceCompletion.status,'ready');const expected=transcriptReferenceIntervals(models,state,{fullExons:true}).intervals.map(row=>({genome:'hg38',chrom:'chr1',...row,sequence:'N'.repeat(row.end-row.start)}));assert.deepEqual(f.workers.flatMap(worker=>worker.sent).at(-1).input.state.analysisReferenceSegments,expected);
 },{held:true}));
+
+test('retired unchanged selected capability does not keep a previously published loading outcome',()=>fixture(async f=>{
+ let admitted=true;const capability={actorId:'actor',source,token:{},isCurrent:()=>admitted};await f.render({referenceDependency:capability});assert.equal(f.current.referenceDependencyState.status,'loading');admitted=false;await f.render({});assert.equal(f.current.referenceDependencyState,null,'retired capability must not present its old selected outcome as current');
+},{held:true}));
