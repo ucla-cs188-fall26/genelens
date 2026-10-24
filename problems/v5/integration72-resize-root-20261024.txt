@@ -1,0 +1,29 @@
+Root verification/integration,2026-10-24
+
+Original full72 at91f3ae7d terminal1:4687tests,4685PASS2moduleFAIL,0skip/cancel/
+todo,90590.598ms. Both modules stopped at old reviewed AutomaticAnalysis blob
+ad2d9fae..., actual5073a09890b8216e043b05b48ed82150ffd9a7fa. Root had read
+complete AA completion/authority/worker/local-null/coverage delta; extracted
+primer and working-transcript JSX/science/action oracles unchanged. Updated
+ONLY reviewed AA pin/comments in both modules. Original nine cases now PASS
+785.6307ms,terminal0. Evidence retains original failed full run and focused B:
+D:/BioLens-Verification-Archive/audits/v5-seventysecond-integration-units-stage-20261024-a
+and v5-aa-disclosure-pin-root-20261024-b.log.
+Earlier convenience Python command hit unavailable system alias, no edits;
+focused A still failed oldpins. Directpatch correction B is distinct evidence.
+
+Read full resize source/tests/receipts f3/a638/ecf and root-found mixed-input
+e97/d200 correction before minimalintegration47cd254e..efd7d0ca. Cancel/lostcapture
+restore actual captured inline geometry and anchor bookkeeping without saving;
+pointerup commits once. Modified/composing/already-owned arrows ignored, plain/
+Shift steps unchanged. Heldpointer exclusively owns resize until release/cancel.
+ResetABA/unmount/reparent guards refuse retained callbacks or replacement DOM.
+Root exactsix-file36PASS458.8961ms,terminal0,zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/audits/v5-resize-root-20261024-a.log.
+Controlled actualReact/WindowResize/PersistedWindowResize tests are not browser
+capture/cancel, device or AT proof. Nativeplan pending reviewer freeze/rootrun.
+No App/scientific action/layoutstore policy edits in this resize slice.
+
+Full72 remains failed evidence; no corrected full-suite pass claimed. Bridge
+scientific-owner precommit check, finalAppselectedactivation, annotation/native
+followthrough and originalV5 performance/device/human/science gates remain open.

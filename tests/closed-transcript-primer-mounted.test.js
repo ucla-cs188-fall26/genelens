@@ -22,7 +22,9 @@ const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));
 // primer presentation branch and scientific projection/action oracles unchanged.
 // Root reviewed complete publisher-only delta: same actual JASPAR controller
 // publishes read-only metadata above visibility return; primer branch unchanged.
-assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'ad2d9fae2c0027abeec7586858e198fd0d038456');
+// Reviewed qualified transcript completion and local/remote authority separation;
+// extracted original primer branch and its scientific/action oracles unchanged.
+assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'5073a09890b8216e043b05b48ed82150ffd9a7fa');
 function nodes(value,out=[]){if(!value||typeof value!=='object')return out;if(value.type)out.push(value);for(const child of Object.values(value))if(Array.isArray(child))child.forEach(item=>nodes(item,out));else if(child&&typeof child==='object')nodes(child,out);return out;}
 const ast=nodes(parse(source,{sourceType:'module',plugins:['jsx']}));
 const unique=predicate=>{const found=ast.filter(predicate);assert.equal(found.length,1);return source.slice(found[0].start,found[0].end);};
