@@ -1,0 +1,11 @@
+Root integration of the actual eighteen-mode open-sequence applicability fix.
+Reviewed existing useRegion branches against the pure capability before merging
+3fc89209, 1f6f255e and b5d1e287. Unsupported handoffs now explain the needed
+structured input without invoking input intent or an error action. Existing
+supported field links and scientific Run validation remain unchanged.
+
+Root seven-file command from optimizer-open-sequence-focused-receipt-20261024.txt:
+32 passed, zero failed/cancelled/skipped/todo, 832.7296 ms. Retained output:
+D:/BioLens-Verification-Archive/audits/v5-root-optimizer-handoff-20261024-a.log.
+Reviewed OptimizationPanel source pin updated to e97d2c6968e98e60c15fc82c3562ae8778b7952b.
+This is focused evidence, not full V5 acceptance or native usability proof.
