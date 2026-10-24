@@ -38,3 +38,11 @@ via BIOLENS_CLASSIFIER_STAGE_DIAGNOSTIC=1 with original30s deadline/assertions.
 This reports only verified stage names/timings on timeout, no biological payload.
 No classifier root cause or new full-suite result claimed at this checkpoint.
 Actual loading hook/App activation, original all26/full V5 gates remain open.
+
+Matching root build at14bd4f90: explicit current runtime npm run build terminal
+exit0,38.98s. Main2187.78kB/gzip650.27kB, AlphaFold59.81/gzip19.64kB;
+existing >1200kB warning remains. Then full57 launched original unit command
+with caller BIOLENS_CLASSIFIER_STAGE_DIAGNOSTIC=1, explicit same Python, fresh
+D:/BioLens-Verification-Archive/audits/v5-fifty-seventh-integration-units-stage-20261023-a.
+Caller diagnostic env restored by wrapper finally. Run pending at checkpoint;
+no result/root cause claimed and no source changes while unit run is active.
