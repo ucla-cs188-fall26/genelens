@@ -40,3 +40,7 @@ test('actual unchanged hover and irrelevant selection reuse completed geometry w
  await f.scheduler.drain();const original=f.meshes()[0],version=original.instanceMatrix.version;
  await f.render({onHover(){},peers:[],selectedFeature:{id:'absent',name:'not a source record',start:10000}});assert.equal(f.scheduler.size,0);assert.equal(f.meshes()[0],original);assert.equal(original.instanceMatrix.version,version);
 }));
+
+test('actual disconnect and reconnect creates a fresh projection lifetime without reviving old meshes',()=>mountedSceneEvidence(async f=>{
+ await f.scheduler.drain();const old=f.meshes()[0],ray=f.rayFor(old);await f.remount();assert.equal(f.meshes().length,0);assert.equal(f.scheduler.size,1);const stale=[];old.raycast(ray,stale);assert.equal(stale.length,0);await f.scheduler.drain();const fresh=f.meshes()[0];assert.ok(fresh);assert.notEqual(fresh,old);const current=[];fresh.raycast(f.rayFor(fresh),current);assert.ok(current.length);await f.close();assert.equal(f.scheduler.size,0);assert.ok(f.roots.every(root=>root.closed));
+}));

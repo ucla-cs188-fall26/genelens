@@ -39,6 +39,7 @@ export async function mountedSceneEvidence(run){
   const meshes=()=>{const result=[];store.scene.traverse(node=>{if(node.isInstancedMesh&&node.userData.genomicTarget==='evidence'&&node.userData.trackId)result.push(node);});return result;};
   const rayFor=mesh=>{store.scene.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(mesh),center=bounds.getCenter(new THREE.Vector3());return new THREE.Raycaster(center.clone().add(new THREE.Vector3(0,0,10)),new THREE.Vector3(0,0,-1));};
   const close=async()=>{await act(async()=>root.unmount());root=null;};
-  await render({});await run({render,scheduler,meshes,selected,a,state,rayFor,roots,close,text:()=>roots.filter(root=>!root.closed).map(root=>text(root.tree)).join('\n'),get props(){return props;}});
+  const remount=async()=>{await act(async()=>root.render(null));await render({});};
+  await render({});await run({render,scheduler,meshes,selected,a,state,rayFor,roots,close,remount,text:()=>roots.filter(root=>!root.closed).map(root=>text(root.tree)).join('\n'),get props(){return props;}});
  }finally{if(root)await act(async()=>root.unmount());delete globalThis[key];if(saved.document===undefined)delete globalThis.document;else globalThis.document=saved.document;if(saved.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=saved.act;}
 }
