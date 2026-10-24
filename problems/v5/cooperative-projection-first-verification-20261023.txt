@@ -1,0 +1,41 @@
+Cooperative projection FIRST checkpoint — 2026-10-23
+
+Root approved FIRST generators after frozen7fce18a0 API/oracle review, staged
+consumer/worker explicitly unimplemented. Observer slice froze separately first.
+Original oracle whole-module Git pins remain unchanged/passing:
+trackafd3fc1c191defa60bbdf6a619878ae48a9ea642,
+evidence23eda36738f868bafe42a13ee26d6f328d2d8a84.
+TESTFIRST actual1PASS3FAIL155.7906ms missing APIs is capability baseline, not
+measured old latency or numerical discrepancy.
+
+Product50216fec introduces projectSignalWork/projectIntervalsWork/
+signalMaximumWork/summarizeEvidenceWork, existing sync APIs drain same work.
+Private projection-work control defaults2048 units; positive-safe-integer
+quantum and callable current predicate checked before work/fast path. Current
+checked at every visit, resume and before return; false/throwing owner refuses
+with AbortError. Checkpoints have phase/count only, no records/inputs.
+
+Yields occur within bin initialization, feature/overlap/boundary search, active
+coverage/membership scans, signal groups and original-member extrema work.
+Fast paths have explicit suspension/check on both sides and return original
+array identity. Native stable sorts and Array.from bin allocation remain atomic
+and honestly unmeasured. Legacy custom array filter/reduce and array-like paths
+retain original methods atomically, including original getter call counts.
+No new feature cap, normalization, source truncation or scientific meaning.
+
+Full frozen structures AND JSON serialization match, preserving duplicate IDs,
+source occurrence order/reference, same-object symbols/gates, signed extrema
+ties/missing runs/negative zero, source boundary events, weighted sums/coverage,
+fractional endpoints/bin ToLength, sparse/null errors and fast return identity.
+Input JSON/symbol references unchanged. Added97c293f9 tests verify inside EACH
+actual phase cancellation, generator.return no partial result, pre/postfastpath
+retirement and invalidquantum values. No cache publication occurs in helpers.
+
+First three-file21PASS420.1512ms. Expanded original five-file34PASS235.8371ms;
+final stronger phase/identity five-file34PASS0FAIL/cancel237.909ms, exit0:
+& 'C:/Program Files/nodejs/node.exe' --test tests/track-projection-work.test.js tests/track-projection.test.js tests/evidence-projection-cache.test.js tests/evidence-viewport.test.js tests/evidence-boundary.test.js
+ExplicitNode22.23.4. No App/source-pin/renderer consumer, scheduling/cache/
+worker adoption, browser/full-suite/scientific execution or speed claim.
+Current synchronous consumers still drain immediately. Owner-staged scheduling
+and immutable source-generation proof require the separate reviewed API and
+actual consumer/native verification before claiming progressive UI acceptance.
