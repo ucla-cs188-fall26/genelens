@@ -1,0 +1,52 @@
+Server finite dependency-context wire contract (2026-10-23)
+Base bfd2e639. Approved server-only scope; no client/App/HMAC/verificationGET.
+
+Optional exact query fields on existing reads:
+ /api/track?...&context=selected-evidence&workspaceId=<bounded-current-workspace>
+ /api/region?...&purpose=transcript-flank&tracks=false
+   &context=transcript-tool&workspaceId=<bounded-current-workspace>
+No context: original public GET behavior/call shape/DTO/class remains unchanged.
+Context present: exact finite string; workspaceId1..128ASCIIletters/digits/_/-.
+Unknown/array/object/mismatched context, absent/bad workspace ID, or explicit
+priority/rank/actor/actorId/account/principal/userId fields refuse400. Context on
+region requires transcript-tool+transcript-flank+literaltracksfalse and no hub
+substitution; selected-evidence is track only. Noncontext legacy extra fields
+remain backwardcompatible and still grant no caller-controlled rank/principal.
+
+Canonical session required401; workspace READ membership via existing workspace
+access helper using methodGET+canonicalauth+exactworkspaceId; viewer allowed404
+for inaccessible workspace. No durable write/job/event. Workspace DNA coordinates
+do NOT constrain publicreference browsing/pan. No signedtoken/expiry/privateclick
+proof; this is bounded trusted endpoint intent within existing accountfairbudget.
+
+Context is privately branded in server memory on exact demand object. Producer
+must not honor a caller plain selected/context marker. Actual trackData validates
+genome/chromosome/catalog/hub/source adapter and exact un-clipped locus BEFORE
+rootP2 override. Existing gene rootP2 stays; chosen non-gene selected rootP2;
+ALL bounded completion children remain completion; optional regiontracks stay
+ordinarybackground. Unsupported context adapter/out-of-bounds explicit refuses;
+ordinary JSON existingunsupported/clipped behavior preserved. Region actual
+genomeId/chrom/safeorderedrange<=100kb validation precedes dependency DNA P2.
+No new smaller accepted trackspan/row/wire/timeout limit: selected track locus
+uses existing safeordered5e9max, actualchromextent,5000/page+sevenrequest completion.
+
+Contextual currentness closure may read canonical session/workspace helper again
+at existing broker providerstart and resultdelivery, without polling/expiry/new
+endpoint. Revoke only that subscriber; other samecanonical ordinary subscribers
+survive/demote. No providerpreemption claim. Actual ucsc forwards private predicate,
+never query-supplied callback. Ordinary absence leaves original broker semantics.
+Currentness may only deny. Pacing1050/backoff/retries/active6/background5/RR/aging/
+keys/task/subscriber caps unchanged. No class in canonical resource/cache key.
+
+Bootstrap additive readDependencyWorkspace(req,identity,id) invokes existing
+workspace helper with copied methodGET/params.id/auth; never mutates req/auth,
+never derives actor from workspace.owner or user-supplied account. Route identity
+captured canonical session principal; renewed/revoked session cannot borrow it.
+
+Testfirst actual routes+workspaceaccess+full producer/catalog/normalizer/
+completeEvidence+broker with controlled providerIO/clock; defaultJSON/science
+unchanged, viewer positive, missingauth/unknownworkspace/forgedrank, exactpurpose,
+catalogspoof/unsupported/outbounds, childrenlower, source/head/publicpan distinction,
+queuedACLrevocation and coalesced subscriber demotion. No browser/server launch.
+Client sharedreader extra-accounted class delivery and App selected/model subset
+remain required separate stages. Server alone does not close original LOAD03.
