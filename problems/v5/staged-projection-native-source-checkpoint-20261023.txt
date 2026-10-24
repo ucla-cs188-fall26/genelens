@@ -59,3 +59,25 @@ discovery; node syntax/generator only. Root source review before run required.
 Whole-bundle final-only staging does not satisfy unchanged-layer reuse LOAD07,
 strict first-input/paint or human/device/AT gates. Source label/Rotation proposals
 remain separate; no product styling change is included here.
+
+Native A fixture-hit correction — 2026-10-24
+Root original staged-native A terminal2FAIL19033.821ms (report stats independently
+read: expected0/unexpected2,flaky/skip0). Both actual trusted Search input events
+passed pending4/marks0. Failure was missing wheel trace; all later viewport/ready/
+Inspector/ledger assertions were unreached. Root viewed Immersive failed PNG:
+SVG begins near908 and is clipped by dock/window, so svg.top+90 can lie outside
+visible SVG. Scene80bp changed, consistent with wheel routed to the scene. This
+is a fixture hit-coordinate issue, not a demonstrated projection failure.
+
+TESTONLY7c7d17be computes visible SVG intersection with viewport and all actual
+overflow-x/y clipping ancestors, using border/client boxes and transform scale.
+Keeps ORIGINAL x=svg.left+svg.width*.562 exactly, never clamps its genomic anchor;
+chooses midpoint of the remaining vertical visible intersection. Requires a
+nonempty intersection containing that x and actual elementFromPoint within the
+same SVG before moving mouse/wheeling. No scrolling, forced dispatch, pause,
+synthetic event, scheduler change, workload increase or dropped pending guard.
+Passive bounded wheel diagnostics now retain target tag/inSequenceSvg/inScene
+and client point even for a misrouted wheel, plus existing pending/mark snapshot.
+Actual trusted wheel must explicitly target SVG while pending4/marks0. Native
+geometry read is attached for root review. Original workload/deadlines/viewport
+math/final assertions intact. node --check passes; successor browser UNRUN.
