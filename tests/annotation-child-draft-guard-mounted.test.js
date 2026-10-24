@@ -82,6 +82,9 @@ test('leave-unattached cannot acknowledge unknown bytes changed after the displa
  f.values.set('biolens:annotation-draft:a','Never displayed replacement');
  await act(async()=>action.props.onClick());assert.deepEqual(f.guard(),{status:'unknown'});
  assert.equal(f.values.get('biolens:annotation-draft:a'),'Never displayed replacement');assert.equal(f.pending.length,0);
+ await act(async()=>f.nodes().find(n=>n.type==='button'&&n.props.children==='Refresh retained legacy review').props.onClick());
+ assert.equal(f.nodes().find(n=>n.props?.['aria-label']==='Legacy annotation draft preview').props.value,'Never displayed replacement');assert.deepEqual(f.guard(),{status:'unknown'});
+ await act(async()=>f.nodes().find(n=>n.type==='button'&&n.props.children==='Leave legacy draft unattached (retain original)').props.onClick());assert.deepEqual(f.guard(),{status:'clean'});assert.equal(f.pending.length,0);
 }));
 
 test('composed actual manager and children retain immediate raw, held save, conflict and endpoint drafts',async()=>{
