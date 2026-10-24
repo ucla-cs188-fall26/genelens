@@ -1,0 +1,31 @@
+Full diagnostic unit run at98f56e6f (later93d8584e docs only),2026-10-24.
+Original explicit Node22.23.4/Python launcher, diagnostic classifier flag restored,
+runtime source frozen. No thresholds/assertions/deadlines/retries changed.
+Authoritative evidence:
+D:/BioLens-Verification-Archive/audits/v5-eightythird-integration-units-stage-20261024-a/result.json
+and sibling test.log. Exit1,4993pass21fail,zero cancel/skip/todo,90499.1701ms.
+Not a green checkpoint. Classifier passes; no retrospective timeout diagnosis.
+
+All21 failures reproduced in older extracted test-harness bindings:
+-17 genome-search-empty-feedback cases lacked contextMenuActions.searchRef.
+ Successor70ae530b supplies a real stable ref for the sole actual Search JSX;
+ original search/suggestion/composition/coordinate assertions remain unchanged.
+-1 ordinary surface fixture renamed raw state but shadowed actual setContextMenu
+ with an old no-op. Same successor extracts real controller ref and setter;
+ original first-Escape keeps ordinary tool mounted/visible assertion retained.
+-3 select-idle-navigation-controller cases omitted new camera origin state and
+ actual start callback; uncaught reference error also caused window teardown
+ fallout. Root now extracts BOTH actual Start/End callbacks and imports the
+ actual physical snapshot helpers. Initial binding-only successor still failed
+ three positive pose-count assertions: faithful installed OrbitControls needs
+ clientWidth/clientHeight, absent in old fake canvas. It had produced nonfinite
+ poses. Native rectangle-backed client dimensions fix the fixture; all original
+ drag/capture/retirement/pose-count checks retained plus finite-pose assertion.
+
+Root focused five-file successor52pass,zero fail/cancel/skip/todo674.4559ms:
+D:/BioLens-Verification-Archive/audits/v5-root-full83-fixture-successor-20261024-a.log.
+Earlier controls diagnostics A/B retained; no product finite check was weakened.
+Temporary diagnostic logging removed; no diagnostic environment change retained.
+These focused passes do not supersede the failed full83 run. Next unchanged full
+run and build remain required. Native context K4pass is recorded separately;
+whole original V5/device/human/scientific/performance acceptance remains open.

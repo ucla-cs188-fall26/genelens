@@ -8,6 +8,7 @@ import {act} from 'react';
 import {OrbitControls} from 'three-stdlib';
 import {Mesh,BoxGeometry,MeshBasicMaterial} from 'three';
 import {PINCH_CONTROL_CLEANUP} from '../shared/genomic-pinch.js';
+import {cameraGesturePose,sameCameraGesturePose} from '../shared/camera-gesture-pose.js';
 import {mountedHighlight} from './helpers/highlight-controller.js';
 const scene=await readFile(new URL('../src/GenomeScene.jsx',import.meta.url),'utf8');
 const interaction=await readFile(new URL('../src/SceneInteraction.jsx',import.meta.url),'utf8');
@@ -17,21 +18,22 @@ test('actual geometry gate restricts idle initial picks, not captured selection 
  for(const mode of ['orbit','inspect','select',undefined]){assert.equal(rejects(false,{interactionMode:mode},null),true);assert.equal(rejects(false,{interactionMode:mode},{object:{}}),false);assert.equal(rejects(true,{interactionMode:mode},null),false);}
  for(const mode of ['highlight','pin','text','draw'])assert.equal(rejects(false,{interactionMode:mode},null),false);
 });
-const endSource=scene.match(/onEnd=\{([\s\S]*?)\}\s*enabled=\{/)[1],enabledSource=scene.match(/enabled=\{(\[[^\n]+includes\(props.interactionMode\))\}/)[1];
+const startSource=scene.match(/onStart=\{([\s\S]*?)\}\s*onChange=\{/)[1],endSource=scene.match(/onEnd=\{([\s\S]*?)\}\s*enabled=\{/)[1],enabledSource=scene.match(/enabled=\{(\[[^\n]+includes\(props.interactionMode\))\}/)[1];
 function visibleDNA(f){const mesh=new Mesh(new BoxGeometry(1,.5,.5),new MeshBasicMaterial());mesh.userData.genomicTarget='sequence';f.scene.add(mesh);return mesh;}
 async function realControls(f,run,mode='select'){
  const doc=new EventTarget();f.canvas.ownerDocument=doc;
+ Object.defineProperties(f.canvas,{clientWidth:{configurable:true,get:()=>f.canvas.getBoundingClientRect().width},clientHeight:{configurable:true,get:()=>f.canvas.getBoundingClientRect().height}});
  const controls=new OrbitControls(f.camera,f.canvas);f.controls.current=controls;
  controls.enabled=Function('props',`return ${enabledSource};`)({interactionMode:mode});controls.enableDamping=false;controls.enableZoom=false;
- const cameraGesture={current:false},poses=[];
- const onEnd=Function('cameraGesture','controls','props','PINCH_CONTROL_CLEANUP',`return (${endSource});`)(cameraGesture,f.controls,{interactionMode:mode,onCameraChange:pose=>poses.push(pose)},PINCH_CONTROL_CLEANUP);
- controls.addEventListener('start',()=>{cameraGesture.current=true;});controls.addEventListener('end',onEnd);
+ const cameraGesture={current:false},cameraGestureOrigin={current:null},poses=[],props={interactionMode:mode,onCameraChange:pose=>poses.push(pose)};
+ const actualHandler=source=>Function('cameraGesture','cameraGestureOrigin','controls','props','PINCH_CONTROL_CLEANUP','cameraGesturePose','sameCameraGesturePose',`return (${source});`)(cameraGesture,cameraGestureOrigin,f.controls,props,PINCH_CONTROL_CLEANUP,cameraGesturePose,sameCameraGesturePose);
+ controls.addEventListener('start',actualHandler(startSource));controls.addEventListener('end',actualHandler(endSource));
  const event=async(type,x,y,fields={})=>act(async()=>{
   const e=new PointerEvent(type,{...f.clientPoint(x,y),...fields});
   if(type==='pointerup'||type==='pointermove')window.dispatchEvent(new PointerEvent(type,{...f.clientPoint(x,y),...fields}));
   f.canvas.dispatchEvent(e);if(!e.defaultPrevented&&(type==='pointermove'||type==='pointerup'))doc.dispatchEvent(new PointerEvent(type,{...f.clientPoint(x,y),...fields}));
  });
- try{await run({controls,event,poses,cameraGesture});}finally{controls.dispose();}
+ try{await run({controls,event,poses,cameraGesture});assert.ok(poses.every(pose=>[pose.position,pose.target].every(vector=>vector.length===3&&vector.every(Number.isFinite))),'real controls must publish finite physical poses');}finally{controls.dispose();}
 }
 test('select mode delegates blank drag to real controls but exact DNA owns its full drag and release',()=>mountedHighlight(async f=>realControls(f,async c=>{
  visibleDNA(f);
