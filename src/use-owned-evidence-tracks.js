@@ -56,7 +56,8 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   for(const intent of remote){
    const name=sourceKey(intent),incarnation=committedSources.current?.incarnations.get(name);
    try{
-    const token=createEvidenceDependencySource({intent,assembly:location.genome,workspaceId:owner,actorId:scope.actorId,sessionToken:scope.sessionToken,ledger,readScope:dependencyScope,sourceOwner,
+    const capturedSourceOwner=typeof sourceOwner.forSource==='function'?sourceOwner.forSource(intent,name):sourceOwner;
+    const token=createEvidenceDependencySource({intent,assembly:location.genome,workspaceId:owner,actorId:scope.actorId,sessionToken:scope.sessionToken,ledger,readScope:dependencyScope,sourceOwner:capturedSourceOwner,
      isCurrent:()=>session.live&&actorCurrent()&&committedSources.current?.actorToken===actorToken&&incarnation!==undefined&&committedSources.current.incarnations.get(name)===incarnation});
     if(token)tokens.set(name,token);
    }catch{}
