@@ -23,7 +23,10 @@ export function createGovernedReferenceStore(options,createCore){
  if(native.transientBytes<64*1024*1024||native.retainedBytes<2*1024*1024||native.rowSlots<8192||native.keySlots<4*1024*1024)throw TypeError('Reference native policy does not cover the full scoped transport profile.');
  const maxBytes=options.maxBytes??8*1024*1024,maxSnapshots=options.maxSnapshotBytes??8*1024*1024,maxConsumers=options.maxConsumers??64,maxPending=options.maxPending??16;
  for(const bound of [maxBytes,maxSnapshots,maxConsumers,maxPending,options.maxRequestBases??100000])if(!Number.isSafeInteger(bound)||bound<=0)throw TypeError('Invalid original reference store bound.');
- const retainedFloor=2*(maxBytes+maxSnapshots),referenceFloor=maxConsumers*(64+maxPending)+maxConsumers*maxPending+3*maxPending+64+maxPending;
+ // Each pending canonical task can retain one delivery per physical class.
+ // Captured selected scope adds a fourth; legacy callers retain three.
+ const deliveryClasses=dependencyScope===undefined?3:4;
+ const retainedFloor=2*(maxBytes+maxSnapshots),referenceFloor=maxConsumers*(64+maxPending)+maxConsumers*maxPending+deliveryClasses*maxPending+64+maxPending;
  if(!Number.isSafeInteger(retainedFloor)||!Number.isSafeInteger(referenceFloor)||storeCost.retainedBytes<retainedFloor||storeCost.rowSlots<referenceFloor)throw TypeError('Reference store envelope does not cover its original declared budgets.');
  let disposed=false,api,core,envelopePin,envelopeGranted=false,envelopeError;
  const records=new Map(),consumerErrors=new WeakMap(),dependencyErrors=new WeakMap();
