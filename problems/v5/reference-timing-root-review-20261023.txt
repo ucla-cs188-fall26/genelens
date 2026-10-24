@@ -1,0 +1,22 @@
+Scoped reference timing root integration — 2026-10-23
+
+Read entire C client/response/store/resource observer diff, finite emitter,
+actual13 tests and required-set contract through127846aa before integration.
+Root requested retired lookup regression/correction: no obsolete observer runs
+before current-owner check, while reentrant retirement still prevents LRU/data
+publication. Queued notifications drain only after captured abort listeners exist.
+Original native cleanup charges and source/IUPAC/byte/structural validation kept.
+
+Root10file94PASS,zero fail/cancel/skip,519.9449ms,exit0,Node22.23.4:
+D:/BioLens-Verification-Archive/audits/v5-reference-timing-root-focused-20261023.log
+Includes original C transport, real governed native bodies/store, actual App
+cutover, active directional prefetch and pure timing recorder. Headers/open body
+are not EOF; decode includes actual bounded decode/parse/validation/freezing.
+Late coalesced aliases receive future events only; releasing one timing consumer
+does not abort a surviving reader. Observer faults cannot fail acquisition.
+
+Finite labels only, no query/base/ID/URL payloads or global latest-navigation
+observer. Browser admission is not server queue timing; data readiness is not
+visible bases/picking/paint. Exact essential-request token/set aggregation and
+renderer milestones remain pending; these hooks alone do not complete LOAD10.
+No numeric limits/retries/deadlines changed. Last full60 predates this integration.
