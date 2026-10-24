@@ -8,12 +8,14 @@ import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} fro
 import {evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
 import {evidenceRetrievalIdentity} from '../shared/evidence-retrieval-state.js';
 import {evidenceWireResponse} from './helpers/evidence-wire-response.js';
+import {bindSelectedEvidenceRecord,readSelectedEvidenceDependency} from '../shared/evidence-selected-source.js';
+import {createSelectionIntent} from '../shared/selection-intent.js';
 const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0},intents=['a','b'].map(id=>({id,catalogId:'catalog-'+id,sourceTrack:'provider-'+id,source:'UCSC',assembly:'hg38',kind:'signal'}));
 const sourceKey=intent=>JSON.stringify([evidenceRetrievalIdentity(intent,'hg38','workspace'),evidenceSourceIdentity(intent)]);
 async function fixture(run,options={}){
  const previous={fetch:globalThis.fetch,set:globalThis.setTimeout,clear:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT},scope={actorId:'actor',sessionToken:{}},governor=createEvidenceResourceGovernor(policy.aggregate),ledger=createGovernedEvidenceResourceLedger({...scope,...policy.evidence,governor,isCurrent:()=>true}),requests=[],timers=new Map();let root,current,selection=null,next=0;
  const acquisition={...scope,catalog:[],resources:{...policy.evidence,ledger},dependencyScope:{workspaceId:options.workspaceId??'workspace',isCurrent:()=>true},...(options.brand?{dependencySourceOwner:{isCurrent:()=>true}}:{})};
- const state={tracks:[],trackIntents:intents,overlays:{}},location={genome:'hg38',chrom:'chr1',size:1024},view={center:512,span:1024};
+ let state={tracks:[],trackIntents:intents,overlays:{}};const location={genome:'hg38',chrom:'chr1',size:1024},view={center:512,span:1024};
  function Harness(){current=useEvidenceTracks(state,location,view,true,'workspace',null,{...acquisition,selectedDependency:selection});return null;}
  const render=async()=>act(async()=>{root.render(React.createElement(Harness));for(let i=0;i<120;i++)await Promise.resolve();});
  const fire=async()=>{const entries=[...timers];timers.clear();await act(async()=>{for(const [,callback]of entries)callback();for(let i=0;i<120;i++)await Promise.resolve();});};
@@ -22,7 +24,7 @@ async function fixture(run,options={}){
   globalThis.setTimeout=(callback,delay,...args)=>{if(delay!==100)return previous.set(callback,delay,...args);const id={timer:++next};timers.set(id,()=>callback(...args));return id;};globalThis.clearTimeout=id=>timers.delete(id)||previous.clear(id);
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();await fire();
   const flush=async()=>act(async()=>{for(let i=0;i<300;i++)await Promise.resolve();});
-  await run({requests,governor,ledger,render,flush,respond:async(request)=>{await act(async()=>request.resolve(evidenceWireResponse(request.url,{id:request.url.searchParams.get('id'),status:'complete',sourceVersion:'v1',features:[{id:'original',start:100,end:101,value:2}],completeness:{complete:true}},{sourceTrack:intents.find(intent=>intent.catalogId===request.url.searchParams.get('id')).sourceTrack})));await flush();},get current(){return current;},select:async(value='a')=>{selection=value===null?null:{token:{},isCurrent:()=>true,sourceKeys:[sourceKey(intents.find(row=>row.id===value))]};await render();await fire();}});
+  await run({requests,governor,ledger,scope,render,flush,setOverlays:async overlays=>{state={...state,overlays};await render();await fire();},respond:async(request)=>{await act(async()=>request.resolve(evidenceWireResponse(request.url,{id:request.url.searchParams.get('id'),status:'complete',sourceVersion:'v1',features:[{id:'original',start:100,end:101,value:2}],completeness:{complete:true}},{sourceTrack:intents.find(intent=>intent.catalogId===request.url.searchParams.get('id')).sourceTrack})));await flush();},get current(){return current;},select:async(value='a')=>{selection=value===null?null:{token:{},isCurrent:()=>true,sourceKeys:[sourceKey(intents.find(row=>row.id===value))]};await render();await fire();}});
  }finally{try{if(root)await act(async()=>root.unmount());await Promise.resolve();ledger.dispose();governor.dispose();assert.deepEqual(governor.diagnostics().used,zero);assert.equal(timers.size,0);}finally{globalThis.fetch=previous.fetch;globalThis.setTimeout=previous.set;globalThis.clearTimeout=previous.clear;if(previous.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous.act;}}
 }
 test('actual governed hook adds selected contextual body under saturated ordinary E2 without aborting ordinary sources or dropping UI intent',()=>fixture(async f=>{
@@ -65,4 +67,9 @@ test('actual funded complete remote track retains private canonical source capab
  for(const request of [...f.requests])await f.respond(request);
  assert.ok(f.current.tracks.every(track=>track.completeness.complete));assert.deepEqual(f.current.tracks.map(track=>track.features[0].value),[2,2]);assert.deepEqual(f.current.tracks.map(track=>evidenceSourceIdentity(track)),intents.map(evidenceSourceIdentity));
  for(const track of f.current.tracks)assert.ok(Object.getOwnPropertySymbols(track).some(symbol=>symbol.description==='biolens-evidence-dependency-source'),'complete actual owned source must carry registered routing capability rather than relying on presentation track ID');
+},{brand:true}));
+
+test('actual source disable and same-key re-enable cannot revive the old selected source incarnation',()=>fixture(async f=>{
+ for(const request of [...f.requests])await f.respond(request);const track=f.current.tracks[0],selected=bindSelectedEvidenceRecord({...track.features[0],track:track.id},track),selection=createSelectionIntent(),dependency=readSelectedEvidenceDependency(selected,{...f.scope,workspaceId:'workspace',isCurrent:()=>true,selectionToken:selection.capture(),selectionCurrent:selection.isCurrent});assert.ok(dependency);assert.equal(dependency.isCurrent(),true);
+ await f.setOverlays({a:false});assert.equal(dependency.isCurrent(),false);await f.setOverlays({});assert.equal(dependency.isCurrent(),false,'same canonical key after a missing-source incarnation cannot revive previous selection');
 },{brand:true}));
