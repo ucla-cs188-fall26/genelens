@@ -34,3 +34,39 @@ proof of root App authorization. No native focus/geometry/rename persistence
 claim is made. Actual strict actor contract requires nonempty string IDs in
 auth-session-controller and workspace-field-store; nonstring admission must
 remain fail closed. No root source pins changed.
+
+Subsequent qualified actual-App/transport closure
+18eb4f17 extracts actual App renameSession/renameOwner/renameDraft declarations,
+actual Rename JSX and original onRename callback. It composes actual shared
+command hook/registry/menu handler, strict field hooks and modal. Original5
+assertions unchanged:5P1295.6962ms. dfa638a4 adds real WorkspaceTransport queue,
+recovery journal and api against held controlled HTTP. Original5P700.9173ms;
+exact outgoing id/payload equals journal, accepted canonical event removes it.
+e958d053 canonical received name/edit/view events through transport.accept keep
+private preparation and current retained Save:8P716.8005ms.
+18b6e5d4: revoked permission, retired strict actor, unresolved original rename,
+unavailable recovery reads, failed journal writes and uncertain HTTP response
+negatives:14P840.1015ms. Permission context is controlled input to real shared
+resolver; this does not prove server authorization. Actual App hook guards and
+original transport still recheck current owner. Lost response retains exact
+original operation and prevents another initial request; no autoretry added.
+03a26e4b mounts hook-bearing legacy Rename/header boundary under actual React,
+preserving original host/callback assertions and replaces obsolete App callback
+syntax checks with exact owned-hook/command routing checks. Original9P240.8163ms.
+Initial legacy run5P4F315.3334ms; output was truncated by tool, so only the
+displayed actual hook-call/setup and stale-source assertions were inspected.
+
+Final focused command (explicit Node v22.23.4): node --test
+tests/workspace-rename-readiness-mounted.test.js
+tests/workspace-rename-modal-lifetime-mounted.test.js
+tests/workspace-menu-commands.test.js
+tests/workspace-menubar-availability-mounted.test.js
+tests/workspace-utility-dialog-boundaries.test.js
+tests/workspace-creation-account-boundaries.test.js
+tests/workspace-sidebar-header-boundaries.test.js
+47PASS0FAIL/cancel/skip/todo999.7047ms. Retained complete TAP:
+D:/BioLens-Verification-Archive/audits/v5-rename-controlled-author-20261024/final-unit.log
+Earlier remaining items above are superseded only by these exact controls.
+Native Save/focus/layout, true storage durability/server authorization and
+actual browser account/reload transitions remain unverified. Full V5 scope,
+26-family parity and human/device/AT/performance gates remain unchanged.
