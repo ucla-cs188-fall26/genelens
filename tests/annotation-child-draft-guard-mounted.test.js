@@ -67,6 +67,15 @@ test('note storage failure denies clean without disclosing original text',()=>fi
  assert.equal(typeof f.guard,'function');f.deny();await act(async()=>f.input().props.onChange({target:{value:'Private text'}}));assert.deepEqual(f.guard(),{status:'storage-failed'});
 }));
 
+for(const kind of ['note','endpoint'])test(`${kind} readonly retained raw field remains keyboard copyable without allowing writes`,()=>fixture(kind,async f=>{
+ await act(async()=>f.input().props.onChange({target:{value:kind==='note'?'Retained private raw':'22'}}));
+ await f.render({readOnly:true});const input=f.input();
+ assert.notEqual(input.props.disabled,true,'readonly retained draft must remain keyboard focusable');assert.equal(input.props.readOnly,true);
+ assert.equal(input.props.value,kind==='note'?'Retained private raw':'22');
+ await act(async()=>input.props.onChange({target:{value:'Forbidden replacement'}}));
+ assert.equal(f.input().props.value,kind==='note'?'Retained private raw':'22');assert.equal(f.pending.length,0);
+}));
+
 test('explicit leave-unattached acknowledgment permits clean close without rewriting unknown bytes',()=>fixture('note',async f=>{
  const raw='Opaque original legacy text';f.values.set('biolens:annotation-draft:a',raw);
  await f.render({workspaceId:'legacy-review'});assert.deepEqual(f.guard(),{status:'unknown'});
@@ -123,7 +132,7 @@ test('composed actual manager and children retain immediate raw, held save, conf
   const oldEndpointSave=walk(managerTree).find(n=>n.type===endpoint.default).props.onSave,retainedState=state;
   state={...state,annotations:[],deletedAnnotations:[]};await render();
   assert.equal(walk(managerTree).filter(n=>n.type===endpoint.default).length,1,'missing canonical row retains endpoint component');
-  assert.equal(first().props.value,'');assert.equal(first().props.disabled,true);
+  assert.equal(first().props.value,'');assert.equal(first().props.readOnly,true);assert.notEqual(first().props.disabled,true);
   await assert.rejects(oldEndpointSave({id:'a',anchor:{start:1,end:2}}),/no longer editable/);assert.equal(calls.length,1);
   state=retainedState;await render();
   await act(async()=>button(endTree,'Discard endpoint draft').props.onClick());await act(async()=>close());assert.equal(button(managerTree,'Close details'),undefined);
