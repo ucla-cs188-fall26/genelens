@@ -1,0 +1,13 @@
+V5.4 SELECTED ACTIVATION PARALLEL REVIEW — 2026-10-24
+
+Status: activation is held for measured ownership-read performance and remaining child transcript-tool lifetime guards. This is not a completion receipt.
+
+Source owner: 3d55e40e +9af0b962 implement exact canonical source receipts and forSource producer ownership. 48e89e62 records retirement regression; d94c813c makes next committed selected hook explicitly null when source retires. READ authority uses actual trusted refs (17d326c7); viewers are eligible without edit rights. App activation remains root-owned.
+
+Measured performance blocker: actual metadata advance, history1000/catalog20000, ~19.4ms per read. Small actual single binder loop16rows took628.447ms/32reads. Do not run16000 single bindings:628447ms is labelled extrapolation. Actual16000-row batch took79.391ms/4reads. Catalogue100 batch3.152ms. Diagnostic1271b927 is bounded and changes no budgets, thresholds or scientific assertions. Batch122412fa preserves original single binder and verifies full ownership before and after row spreads, including getter retirement. Root owns all consumer changes and further batch tests.
+
+Preferred field ABA: 07584e1a adds private field receipt identity, invalidated before updater/persistence/listener callbacks. Independent receipt subscription publishes a new snapshot even when batched A->B->A ends on the original value. Actor ABA, eviction/recreation, forged captures, unrelated-field positive and actual mounted hook checks are covered.17 focused tests passed189.5953ms. Existing value/set hook contract remains.
+
+Remaining selected-AA: root will pass actual private selectionIntent. Child must capture preferred field receipt and minted selection capture; exact preferred/parsed model key only; no first-available priority fallback. Current full-provider catalogue source must be unique; cross-source model-key collisions refuse selected priority. Imported/unbranded source policy awaits exact decision. Ordinary all-model parsing, duplicate precedence, completion leases, local motifs/ORFs and protein handoff fallback remain scientifically independent.
+
+Parallel remaining scope: root App junctions and v2 policy activation only after helper review; root ordinary-v1 literal retained; independent UI/native review remains separate. Source pin updates and comprehensive suite/build/native evidence are root-owned. No heavy run or final acceptance is claimed by this agent. Beyond selected activation, review optimizer/research/protein requirements against committed versioned specs rather than declaring success from this slice.
