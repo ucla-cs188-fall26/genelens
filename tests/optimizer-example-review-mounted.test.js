@@ -57,6 +57,18 @@ test('literal example confirmation after unmount is inert',async()=>{
  let confirm,read;await fixture('assembly',async f=>{await f.act(async()=>button(f,'Replace with example').props.onClick());confirm=button(f,'Confirm replacement').props.onClick;read=f.currentRaw;});
  const before=read();confirm();assert.equal(read(),before);
 });
+test('actual store same-turn raw A to B to A cannot revive the original review',()=>fixture('assembly',async f=>{
+ await f.act(async()=>button(f,'Replace with example').props.onClick());const old=button(f,'Confirm replacement').props.onClick;
+ await f.act(async()=>{f.writeRaw('{"external":true}');f.writeRaw(f.raw);old();});
+ assert.equal(f.currentRaw(),f.raw,'original raw equality cannot restore retired field authority');
+ assert.equal(f.intents.length,0);assert.equal(f.requests.filter(row=>row.body!==undefined).length,0);
+}));
+test('actual parent permission revocation at confirmation notification blocks replacement',()=>fixture('assembly',async f=>{
+ await f.render({onInputIntent:()=>f.render({mutationsAllowed:false})});
+ await f.act(async()=>button(f,'Replace with example').props.onClick());
+ await f.act(async()=>button(f,'Confirm replacement').props.onClick());
+ assert.equal(f.currentRaw(),f.raw);assert.equal(f.requests.filter(row=>row.body!==undefined).length,0);
+}));
 for(const retirement of ['readonly','source','raw precommit','actor ABA'])test('actual example confirmation retires on '+retirement,()=>fixture('assembly',async f=>{
  await f.act(async()=>button(f,'Replace with example').props.onClick());const old=button(f,'Confirm replacement').props.onClick;
  if(retirement==='readonly')await f.render({readOnly:true});
