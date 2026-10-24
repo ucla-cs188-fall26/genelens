@@ -23,8 +23,8 @@ async function fixture(run){
   const model={id:'original-model',workspaceId:work.id,status:'training'};
   const service={api:(path,body)=>{
     if(body===undefined)return Promise.resolve([]);
-    let resolve;const promise=new Promise(done=>{resolve=done;});
-    posts.push({actor,path,body,resolve});return promise;
+    let resolve,reject;const promise=new Promise((done,fail)=>{resolve=done;reject=fail;});
+    posts.push({actor,path,body,resolve,reject});return promise;
   },download(){},useWorkspaceJobs:()=>({models:[model],computations:[]}),workspaceJobs:{ensure(){},async refresh(id){refreshes.push({actor,id});}}};
   globalThis.__modelActions=service;
   try{
@@ -39,7 +39,7 @@ async function fixture(run){
     // Capture literal real component closures; field, permission and submission
     // hooks remain actual. Child leaves are not needed to issue these actions.
     assert.ok(source.includes('  const resultCurrency='));
-    source=source.replace('  const resultCurrency=','  globalThis.__modelActions.actions={train,pretrained:runPretrained,cancel:()=>cancelModel(monitored.models[0])};\n  const resultCurrency=');
+    source=source.replace('  const resultCurrency=','  globalThis.__modelActions.actions={train,pretrained:runPretrained,cancel:()=>cancelModel(monitored.models[0])};globalThis.__modelActions.snapshot={busy,pretrainedBusy,pretrainedResult,cancellingModel,cancelMessage};\n  const resultCurrency=');
     source+='\nfunction capture(type,props,...children){return {type,props,children};}export function Mounted(props){TrainingPanel(props);return null;}';
     const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'});
     const {Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#models-'+serial);
@@ -53,7 +53,7 @@ async function fixture(run){
       await act(async()=>{activateWorkspaceFieldActor(null);root.render(null);});
       actor=next;await act(async()=>activateWorkspaceFieldActor(next));await render();
     };
-    await run({posts,errors,refreshes,actions:()=>service.actions,switchActor,retire:()=>act(async()=>activateWorkspaceFieldActor(null)),invoke:async callback=>{let promise;await act(async()=>{promise=callback();});return {promise};},settle:async(request,value)=>act(async()=>request.resolve(value))});
+    await run({posts,errors,refreshes,actions:()=>service.actions,snapshot:()=>service.snapshot,switchActor,retire:()=>act(async()=>activateWorkspaceFieldActor(null)),invoke:async callback=>{let promise;await act(async()=>{promise=callback();});return {promise};},settle:async(request,value)=>act(async()=>request.resolve(value)),fail:async request=>act(async()=>request.reject(new Error('private original failure')))});
   }finally{
     if(root)await act(async()=>root.unmount());
     await act(async()=>activateWorkspaceFieldActor(null));
@@ -86,5 +86,19 @@ for(const action of ['train','pretrained','cancel']){
     const call=await f.invoke(f.actions()[action]);assert.equal(f.posts.length,1);const original=f.posts[0];
     await f.switchActor('actor-B');await f.settle(original,{status:'cancelling',cancellation:{status:'requested'},text:'private original result'});await call.promise;
     assert.equal(f.posts.length,1);assert.equal(original.actor,'actor-A');assert.deepEqual(f.errors,[]);
+  }));
+  for(const outcome of ['success','failure'])test(`actual Models ${action}: retired held ${outcome} cannot adopt or clear replacement busy state`,()=>fixture(async f=>{
+    const original=await f.invoke(f.actions()[action]),oldRequest=f.posts[0];
+    await f.switchActor('actor-B');
+    const replacement=await f.invoke(f.actions()[action]);assert.equal(f.posts.length,2);
+    const before={...f.snapshot()},refreshCount=f.refreshes.length;
+    if(outcome==='success')await f.settle(oldRequest,{status:'cancelled',cancellation:{status:'confirmed'},text:'private original response'});
+    else await f.fail(oldRequest);
+    await original.promise;
+    assert.deepEqual(f.snapshot(),before,'Retired completion cannot alter replacement result, notice or busy state');
+    assert.equal(f.refreshes.length,refreshCount,'Retired completion cannot refresh replacement monitor');
+    assert.deepEqual(f.errors,[],'Retired private errors remain isolated');
+    await f.settle(f.posts[1],{status:'cancelling',cancellation:{status:'requested'},text:'replacement response'});await replacement.promise;
+    if(action==='pretrained')assert.equal(f.snapshot().pretrainedResult.text,'replacement response');
   }));
 }
