@@ -1,0 +1,21 @@
+Root review, 2026-10-23
+
+Reviewed complete F13 production5fc1d4c0, initial lifecycle fixture, extended
+e74f9e4f/fd3a3110 controls, adaptersedeb4ee3 and receipt393df602 before integration.
+Root chain6653e3fa through1f7b4343; producte146f423.
+Actual eleven-file command from af3-private-dispatch-owner-verification-20261023
+passed64/64, exit0,1105.7472ms; no skip/cancel/todo. Six-file earlier root subset
+passed51/51,1134.3806ms. Mounted proof only, no native account/provider claim.
+
+Reviewed entire frozen D tests/API1212c433+c7e6ba1d and actual route/broker helper
+14e699f5. Actual author-tree command:
+node --test tests/reference-route-broker-deliveries.test.js
+ tests/reference-store-governed-deliveries.test.js
+4PASS7FAIL251.1627ms exit1; no skip/cancel/todo. Route/broker four existing
+contracts pass. Actual store ignores resource admission: starts replacement
+before old cleanup, keeps only sticky original delivery, no actual governor
+charge, starts refused/waiting work. These establish missing store behavior;
+later callback/adoption assertions in failing cases are not yet reached proof.
+Authorized D product with additional conflict/actor/envelope/raw handoff controls
+required before integration. No App activation or original-capacity change.
+Test sources remain in isolated worktree until qualified product is reviewed.
