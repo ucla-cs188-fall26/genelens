@@ -47,3 +47,25 @@ Paging keeps original object/order/counts with50roster rows; an expanded editor
 outside page/filter is additionally retained and explicitly labeled. No original
 annotation truncation, biological cap, batch semantics or data-schema change.
 Full V5 acceptance/device/human/performance/scientific gates remain unchanged.
+
+Followthrough after root full API/source review
+TEST/APIabb6b322 actual5PASS2FAIL221.0219ms reached missing leave-unattached
+acknowledgment and hidden deleted row unmounting the actual note. Successor
+retains expanded child across Include deleted/page/filter, resolves both saved
+collections, and keeps fully missing target as explicit readonly tombstone.
+Originally mounted endpoint child remains present with raw partial strings;
+old unissued child save rejects after canonical removal, zero extra operation.
+Current canonical membership is checked independently of literal old callback.
+Unknown opaque legacy strings can be deliberately left unattached; exact-byte
+acknowledgment metadata allows close only when other draft guards are clean.
+Original storage bytes stay identical; new unknown bytes refuse again.
+Successful Close returns focus to current connected opener/search only while
+old close/body owns focus. New destination wins; old ref cleanup cannot delete
+replacement opener. Mounted controlled nodes prove logic, not native focus.
+
+Latest same ten-file command above:80PASS,0FAIL/cancel/skip/todo,2915.3968ms.
+Intermediate followthrough79P1F2894.4894ms retained: old browsing fixture kept
+the deliberately retained old tombstone rather than explicitly opening its new
+canonical target. Adapter now opens that exact real row; original assertions
+unchanged. Note extraction additionally imports actual new useMemo binding.
+No App/source-pin/native/fullsuite/build or scientific-data changes.
