@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef, useLayoutEffect,useMemo } from "react";
+import React, { useState, useEffect, useRef, useLayoutEffect,useMemo,useInsertionEffect,useSyncExternalStore } from "react";
+import {workspaceFieldStore} from './workspace-field-owner.js';
 import TrainingDatasetPreview from './TrainingDatasetPreview.jsx';
 import {
   BrainCircuit,
@@ -40,6 +41,10 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const destinations={pretrained:useScientificDestination('models.pretrained'),train:useScientificDestination('models.train'),generate:useScientificDestination('models.generate')};
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(work.id,!mutationBlocked);
+  const actorEpoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
+  const dispatchOwner=useMemo(()=>({}),[actorEpoch,work.id,readOnly,replaySnapshot?.key]),committedDispatch=useRef(null);
+  useInsertionEffect(()=>{committedDispatch.current=dispatchOwner;return()=>{if(committedDispatch.current===dispatchOwner)committedDispatch.current=null;};},[dispatchOwner]);
+  const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
   const field = (key, value) => useWorkspaceField(work.id, 'training'+(readOnly?':replay:'+replaySnapshot?.key:''), key, value);
   const [draftConfig, setConfig] = field('config',
       JSON.stringify(trainingExample, null, 2),
@@ -119,7 +124,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const selectedModelChoices=completedModelOptions.filter(item=>item.record.id===modelId);
   const selectedModelMetadata=selectedModelChoices.length===1?selectedModelChoices[0].presentation:null;
   const [cancellingModel,setCancellingModel]=field('cancellingModel',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
-  async function cancelModel(model){if(mutationBlocked||!capturePermission()()||cancellingModel)return;setCancellingModel(model.id);try{const job=await api(`/workspaces/${work.id}/models/${model.id}/cancel`,{});setCancelMessage(`Training ${job.status}; cancellation ${job.cancellation?.status||'not requested'}. Only confirmed process termination counts as cancelled.`);await workspaceJobs.refresh(work.id);}catch(error){onError(error.message);}finally{setCancellingModel(null);}}
+  async function cancelModel(model){if(!ownsDispatch()||mutationBlocked||!capturePermission()()||cancellingModel)return;setCancellingModel(model.id);try{const job=await api(`/workspaces/${work.id}/models/${model.id}/cancel`,{});if(!ownsDispatch())return;setCancelMessage(`Training ${job.status}; cancellation ${job.cancellation?.status||'not requested'}. Only confirmed process termination counts as cancelled.`);await workspaceJobs.refresh(work.id);}catch(error){if(ownsDispatch())onError(error.message);}finally{if(ownsDispatch())setCancellingModel(null);}}
   const [pretrainedMode, setPretrainedMode] = field('pretrainedMode',"chat"), [pretrainedPrompt, setPretrainedPrompt] = field('pretrainedPrompt',"Explain what a gene is in two sentences."),
     [pretrainedResult, setPretrainedResult] = field('pretrainedResult',null), [pretrainedBusy, setPretrainedBusy] = field('pretrainedBusy',false), [pretrainedMessages, setPretrainedMessages] = field('pretrainedMessages',[]);
   const pretrainedSubmission=useSubmissionIdentity(work.id,'pretrained');
@@ -134,8 +139,8 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   }
   const storedPretrained=pretrainedHistory(work.state);
   async function runPretrained() {
-    if (mutationBlocked || !capturePermission()() || pretrainedBusy) return;
-    const owner=pretrainedOwner.current,generation=++owner.generation,isCurrent=()=>owner.mounted&&pretrainedOwner.current===owner&&owner.generation===generation;
+    if (!ownsDispatch() || mutationBlocked || !capturePermission()() || pretrainedBusy) return;
+    const owner=pretrainedOwner.current,generation=++owner.generation,isCurrent=()=>ownsDispatch()&&owner.mounted&&pretrainedOwner.current===owner&&owner.generation===generation;
     setPretrainedBusy(true); setPretrainedResult(null);
     try {
       const input=validatePretrained({mode:pretrainedMode,prompt:pretrainedPrompt,...(pretrainedMode==='chat'?{messages:pretrainedMessages}:{}),maxTokens:128,temperature:0});
@@ -146,7 +151,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         if(input.mode==='chat'&&response.text)setPretrainedMessages(previous=>canonicalInput(previous)===canonicalInput(input.messages)?[...input.messages,{role:'user',content:input.prompt},{role:'assistant',content:response.text}]:previous);
       }
     } catch (error) { if(isCurrent()){pretrainedSubmission.rejected(error);onError(error.message);} }
-    finally { if(owner.mounted&&pretrainedOwner.current===owner){setPretrainedBusy(false);try{await workspaceJobs.refresh(work.id);}catch(error){if(isCurrent())onError(error.message);}} }
+    finally { if(ownsDispatch()&&owner.mounted&&pretrainedOwner.current===owner){setPretrainedBusy(false);try{await workspaceJobs.refresh(work.id);}catch(error){if(isCurrent())onError(error.message);}} }
   }
   useEffect(() => {
     if (readOnly) {
@@ -156,7 +161,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   }, [work.id, readOnly, readOnly ? work.state : null]);
   useEffect(() => { const done = models.findLast(m => m.status === 'complete'); if (done) setModelId(id => id || done.id); }, [models]);
   async function train() {
-    if (mutationBlocked || !capturePermission()() || pretrainedBusy || busy) return;
+    if (!ownsDispatch() || mutationBlocked || !capturePermission()() || pretrainedBusy || busy) return;
     setBusy(true);
     try {
       const parsed=JSON.parse(config);
@@ -164,13 +169,17 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         "/workspaces/" + work.id + "/train",
         {...parsed,computation:trainingSubmission.begin(parsed,authorization)},
       );
-      trainingSubmission.acknowledged();
-      await workspaceJobs.refresh(work.id);
+      if(ownsDispatch()){
+        trainingSubmission.acknowledged();
+        await workspaceJobs.refresh(work.id);
+      }
     } catch (e) {
-      trainingSubmission.rejected(e);
-      onError(e.message);
+      if(ownsDispatch()){
+        trainingSubmission.rejected(e);
+        onError(e.message);
+      }
     } finally {
-      setBusy(false);
+      if(ownsDispatch())setBusy(false);
     }
   }
   async function generate() {
