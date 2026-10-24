@@ -22,24 +22,31 @@ export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,i
   // Current server declares no provider-side snapshot pin; enforce each value.
   expected={source,chrom,start:tile.start,end:tile.end,requestedSourceVersion:null};
  }catch(error){cleanup(Object.freeze({status:'confirmed',reason:'no-body'}));throw error;}
+ // Before headers the native request follows logical retirement. Once a body
+ // is owned, the decoder cancels its reader before the native signal can error
+ // that stream. Never turn a rejected/pending cancellation into confirmed ACK.
+ const transport=new AbortController(),forwardAbort=()=>transport.abort(signal?.reason);
+ const abortRetiredTransport=()=>{if(signal?.aborted)forwardAbort();};
+ const observeCancel=value=>{const cancellation=Promise.resolve(value);cancellation.then(abortRetiredTransport,abortRetiredTransport);return cancellation;};
  let response;
- try{response=await fetch('/api/track?'+new URLSearchParams({genome:assembly,chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{}),delivery:'progressive',...(dependencyContext?{context:dependencyContext.context,workspaceId:dependencyContext.workspaceId}:{})}),{signal});}
+ try{signal?.addEventListener('abort',forwardAbort,{once:true});if(signal?.aborted)forwardAbort();response=await fetch('/api/track?'+new URLSearchParams({genome:assembly,chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{}),delivery:'progressive',...(dependencyContext?{context:dependencyContext.context,workspaceId:dependencyContext.workspaceId}:{})}),{signal:transport.signal});}
  catch(error){cleanup(Object.freeze({status:'confirmed',reason:'no-body'}));if(error&&typeof error==='object'&&error.name!=='AbortError')error.transportFailure=true;throw error;}
+ finally{signal?.removeEventListener('abort',forwardAbort);}
  let cancellationStarted=false;
  const cancelBody=()=>{
   if(cancellationStarted||cleanupReported)return;cancellationStarted=true;
   const report=(status,reason)=>cleanup(Object.freeze({status,reason}));
   if(!response.body){report('confirmed','no-body');return;}
   if(typeof response.body.cancel!=='function'){report('unconfirmed','cancel-unavailable');return;}
-  try{Promise.resolve(response.body.cancel()).then(()=>report('confirmed','cancel-fulfilled'),()=>report('unconfirmed','cancel-rejected'));}
-  catch{report('unconfirmed','cancel-threw');}
+  try{observeCancel(response.body.cancel()).then(()=>report('confirmed','cancel-fulfilled'),()=>report('unconfirmed','cancel-rejected'));}
+  catch{abortRetiredTransport();report('unconfirmed','cancel-threw');}
  };
  if(!current()){cancelBody();assertCurrent();}
  if(!response.ok){const error=Error('Evidence request failed.');error.status=response.status;error.retryAfterMs=retryAfterMilliseconds(response.headers?.get?.('retry-after'));cancelBody();throw error;}
  // Mark only a rejection from the native body reader as transport failure;
  // malformed framing/JSON/authority refusals must never consume retry budget.
  let bodyFailure=null;
- const wrapped={ok:response.ok,headers:response.headers,body:{getReader(){const reader=response.body.getReader();readerAcquired=true;return {async read(){try{return await reader.read();}catch(error){if(error&&typeof error==='object'&&error.name!=='AbortError'){error.transportFailure=true;bodyFailure=error;}throw error;}},cancel:reason=>reader.cancel(reason),releaseLock:()=>reader.releaseLock()};}}};
+ const wrapped={ok:response.ok,headers:response.headers,body:{getReader(){const reader=response.body.getReader();readerAcquired=true;return {async read(){try{return await reader.read();}catch(error){if(error&&typeof error==='object'&&error.name!=='AbortError'){error.transportFailure=true;bodyFailure=error;}throw error;}},cancel:reason=>{try{return observeCancel(reader.cancel(reason));}catch(error){abortRetiredTransport();throw error;}},releaseLock:()=>reader.releaseLock()};}}};
  let pinFailure=null,rootPublished=false,rootProjection=null,validatedIncompleteError=null;
  const validatePin=value=>{if(requestedSourceVersion&&(value.sourceVersion!==requestedSourceVersion||value.versionStatus==='conflicting'||value.sourceVersions?.some(version=>version!==requestedSourceVersion))){pinFailure=Error('Evidence source version differs from the requested source.');throw pinFailure;}};
  let result;
