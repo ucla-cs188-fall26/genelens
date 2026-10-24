@@ -1,0 +1,39 @@
+S18 literal candidate editor arrival — 2026-10-24
+Isolated feature/v5-tissue-candidate-arrival, baseb703e486 includes ROOT copy edits.
+No App/ResearchPanel/source-pin/native/build/Python/model author changes.
+
+Authoritative root original native A:0PASS2FAIL bothlayouts at actual geometry
+oracle after correct original row51/config path/value reached; fullyInside=false
+and occlusionFree=false. Report:
+D:/BioLens-Verification-Archive/audits/v5-root-tissue-candidate-arrival-20261024-a/report.json
+Later focus/draft/zeroPOST end assertions unreached, not claimed passing.
+Root viewed actual Studio screenshot: editor below Tissue/Expression tables;
+opener's horizontal table scroll was legitimate native click preparation.
+
+TESTONLY8cc69114 actual full Tissue component with commit-phase native-host refs:
+0PASS5FAIL466.4714ms, missing arrival scroll/focus. Existing negative prefixes
+reached but final fresh-positive controls failed; no setup/namespace failure.
+Added raw receipt and readonly controls. Native-host mocks only DOM interfaces,
+not the actual component/hooks/ownership/handlers. No browser geometry claim.
+
+Product reuses existing useOwnedFieldFocus: one literal successful Inspect
+captures row identity/input/source/actor and optional actual field receipt,
+opener document's current focus. It targets the gene DOM ref; scrollIntoView
+block+inline nearest then ownership recheck and focus({preventScroll:true}).
+No selection/value/camera/source/dataset mutation; no new timers/RAF/poll.
+Parent consumes its private request after its FIRST committed layout attempt,
+including hidden/unattached failure, so reopening cannot awaken an old request.
+Newer focus before commit, actor/raw retirement during native scroll, owner ABA,
+unmount and unrelated rerenders cannot steal focus. Explicit readonly inspection
+can focus its copyable field without a write receipt or new write permission.
+Root copy edits retained byte-for-byte outside this narrow arrival delta.
+
+Exact six-file author command, explicit installed Node22.23.4:
+node --test tests/tissue-candidate-arrival-mounted.test.js tests/tissue-preparation-preview-mounted.test.js tests/research-tissue-preview-mounted.test.js tests/tissue-candidate-preparation.test.js tests/tissue-preparation-fields.test.js tests/tissue-preparation-presentation.test.js
+Actual46PASS0FAIL/cancel/skip1308.6653ms; tissue-arrival-six-focused.log.
+git diff --check passed. No actual StrictMode effect-rehearsal claim from the
+controlled renderer; literal replacement/unmount/retirement proofs are explicit.
+
+Root must review source and run UNCHANGED native arrival cases to establish
+actual clipped-viewport visibility/hit-test/focus. Node mocks prove invocation
+and lifecycle only. Original S18/device/human/scientific/performance gates stay.
