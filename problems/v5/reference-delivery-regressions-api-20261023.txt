@@ -1,0 +1,51 @@
+2026-10-23 -- D frozen TEST/API before product; UNRUN
+
+Root chose explicit P-reader3 policy revision before activation. Exactly three
+finite SERVER classes each require real owned delivery tickets/bodies:
+visible-sequence foreground, motif-halo/transcript-flank background, prefetch
+prefetch. Current same-class aliases share delivery. One logical canonical source
+task has at most one current delivery per class, no per-consumer HTTP explosion.
+All original source/version/contig/bounds/caps/working-DNA policies remain.
+
+Proposed opt-in actual store resources is an explicit snapshot:
+{ledger,nativeReservation,storeReservation,priorityByPurpose,serverClassByPurpose}.
+Maps MUST match internal finite purposes/classes, no numeric/account query trust.
+The named policy is not yet App selected. No resources retains old exact behavior.
+Store public lease ready/snapshot/coverage/release remains; resourceState adds
+waiting/refused separate from scientific status/error. Consumer stores actual
+consumerId/generation/purpose; release can demote, not sticky task.purpose.
+Request callback receives onValidatedResult/onReaderCleanup; external transport
+implements the already reviewed C reader. onValidatedResult pins exact raw byte
+allocation before cleanup; actual admit/chunk+envelope owns it before release.
+Confirmed EOF/cancel+lock alone finishes captured native ticket; stale callback
+can close old charge but never a new task. One result adopts/cache-enters once.
+
+New actual-store contract tests first reach current-source failures: replacement
+native starts twice before cleanup; sticky P5 never creates actual background/
+foreground demands; no governor charge; refused/waiting still starts callbacks.
+No missing-module baseline or missing-callback check is labelled product red.
+The native transport is controlled/held, not a calculator/result stub. Full
+original query validation, snapshot formula,8Mi budgets/64fragment/16pending,
+source predicates, hash and trueN work run in the actual imported store.
+One fixed32Mi envelope is proposed, NOT a replacement snapshot formula or heap
+bound. Its preconstruction/lifetime/accounting proof remains part of D product.
+
+Actual route/broker helper executes FULL original ucsc/region/genomeId/remember/
+providerEnvelope/cancel routines via Babel source ranges, real route/session and
+real provider broker. Only IO/clock/deadline producers are controlled; no actual
+fs/upstream/cache persistence/server/browser. Six frozen original function bodies,
+provider pacing1050ms/deadline20s retained. Metadata report and arrays bounded by
+test cases. Finally closes all own reqs, resolves ignored-abort bodies, disposes
+broker/deadlines and asserts actual task/active/subscriber/timer0. No global patch.
+Tests prove canonical key excludes actual bounded purposes, same signed-in
+principal cannot be spoofed, queued visible removal DEMOTES to real remaining
+prefetch, ordinary competitor wins after exact backoff, one upstream execution,
+background survives visible disconnect and completed memory avoids refetch.
+Already-started provider work is not claimed preempted. Browser dual-body budget
+and route/server authority proofs are separate but composed requirements.
+
+Root must review these APIs/fixtures and execute the original-source baselines
+before authorizing D product. Source/namespace ambiguity, already-observed conflicting
+two-body results, actor ABA/retired raw handoff and actual envelope/current hook
+publication controls must be added before integration; do not pass only simple
+counterexamples and declare D done. No App/default/capacity activation.
