@@ -1,0 +1,24 @@
+Training preview native root verification, 2026-10-23
+
+Actual App command Train model, studio and immersive, existing integrated browser
+config/deadlines/one worker. Synthetic verified owner and preloaded DNA workspace;
+controlled API reads, all mutations rejected and asserted absent.
+Native test e2e/v5-training-preview.spec.js verifies closed zero-row rendering,
+1005 checked rows, bounded27 initial mounted rows (2train+25validation), forty
+Next gestures to validation1001..1003, inspecting original1003, unchanged raw
+JSON and downloaded exact text including unknown unsafe-integer literal and
+duplicate unknown keys. Invalid JSON reports no evaluated rows; no training,
+policy, consent, provider job or scientific workspace mutation occurs.
+
+A run:0PASS2FAIL before preview, because the initial empty workspace correctly
+requested the standard demonstration bootstrap mutation that fixture rejected.
+No product bug established. Corrected fixture explicitly preloads synthetic DNA,
+matching existing primer native fixture. Original preview assertions unchanged.
+B run:2PASS, terminal exit0, displayed32.0s.
+Evidence D:/BioLens-Verification-Archive/audits/v5-training-preview-native-root-20261023-b
+Expected websocket proxy3001 connection refusal is outside controlled API; page
+errors were asserted empty. No live training/provider/biological validation claim.
+
+Separately root-reviewed C reference reader integrated232f9e68 plus producer
+f88685fc/tests2d14a5bb: actual4file41PASS314.5167ms, no failures/skips/cancels.
+Reader is not yet store/App resource activation. Full V5 acceptance remains open.

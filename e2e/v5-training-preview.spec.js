@@ -1,9 +1,10 @@
 import {test,expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
-import {initialState} from '../shared/model.js';
+import {initialState,applyAction} from '../shared/model.js';
 
 for(const layout of ['studio','immersive'])test(`${layout}: inspect and export all supplied training rows without training`,async({page},testInfo)=>{
- const user={id:`SIMULATED-preview-${layout}`,name:'SIMULATED preview owner',guest:false},state=initialState();
+ const user={id:`SIMULATED-preview-${layout}`,name:'SIMULATED preview owner',guest:false};
+ const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'SIMULATED',start:100,sequence:'ACGT'.repeat(80),source:'SIMULATED',tracks:[]}});
  const work={id:`SIMULATED-training-${layout}`,owner:user.id,members:[user.id],roles:{[user.id]:'owner'},state,initial:structuredClone(state),revision:0,events:[]};
  const unexpected=[],errors=[];
  await page.addInitScript(({actor,layout})=>{
