@@ -1,0 +1,49 @@
+Root current-model and actual staged-track integration, 2026-10-23
+
+Root read complete Models readiness source, tests, actual extracted-guard adapter,
+held-issued ACK control and receipt. Integrated f290225a..2f98e389 as764c8d22..
+6413dea9. New generation requires unique current completed ID and committed
+selection lifetime; retained IDs are not auto-replaced, optional metadata remains
+unknown without blocking a valid complete model. The new predicate guards initial
+dispatch only and does not cancel or rotate issued flight/ACK/recovery ownership.
+Root8file98pass,zero fail/cancel/skip/todo,1705.7643ms,exit0:
+node --test tests/completed-model-choice-mounted.test.js tests/models-task-chooser-mounted.test.js
+ tests/model-action-lifecycle-mounted.test.js tests/generation-submission.test.js
+ tests/generation-temperature-draft-mounted.test.js tests/generation-history-refresh-mounted.test.js
+ tests/training-history.test.js tests/training-preview.test.js
+D:/BioLens-Verification-Archive/audits/v5-model-selection-readiness-root-20261023.log
+Build at6413dea9 passed29.04s,exit0,existing large-chunk warning:
+D:/BioLens-Verification-Archive/audits/v5-root-build-20261023-k.log
+
+Root read staged runner/hook/SequenceTracks delta, all6new actualconsumer/runner
+tests, frozen-original differential tests, all8existing fixture adaptations,
+replacement-snapshot producer contract and receipts. FIRST production/expanded
+tests match reviewed50216fec/97c293f9 exactly (git diff empty against fd2/e3).
+Integrated d0e3d96b..233815cb as cce9bf1d..7f37c2b1.
+Actual maxima/filter/aggregation now yield through one owned scheduled macrotask
+at a time; no partial projection Map adoption. Current pending shells contain no
+old clickable marks. Insertion-committed source/viewport/actor lifetimes retire
+literal old callbacks and scheduled work. Ordinary unfrozen replacement-owned
+producer inputs are supported; no Object.isFrozen sync fallback. All original
+record/occurrence/order/boundary/extrema/scientific limits remain unchanged.
+Original fixtures now drain actual injected work, retaining their assertions;
+they do not fabricate projection results or install sync production fallback.
+
+Root17file90pass,zero fail/cancel/skip/todo,1040.291ms,exit0 at7f37c2b1:
+node --test tests/sequence-tracks-staged-mounted.test.js tests/track-projection-work.test.js
+ tests/track-projection.test.js tests/evidence-projection-cache.test.js
+ tests/evidence-viewport.test.js tests/evidence-boundary.test.js
+ tests/sequence-tracks-exon-overflow-mounted.test.js tests/sequence-tracks-exon-wheel-mounted.test.js
+ tests/sequence-tracks-annotation-visibility.test.js tests/sequence-tracks-gene-hit-target.test.js
+ tests/sequence-tracks-drag-ownership.test.js tests/v5-boundary-evidence-mounted.test.js
+ tests/v5-sequence-readiness-mounted.test.js tests/evidence-surface-ctrl-mounted.test.js
+ tests/compact-query-consumers-mounted.test.js tests/intended-working-context-composed-mounted.test.js
+ tests/intended-presentation-proof-count-mounted.test.js
+D:/BioLens-Verification-Archive/audits/v5-staged-sequence-tracks-root-20261023.log
+git diff --check passed. Three user-owned v4 dirty files remain untouched.
+
+No browser responsiveness, strict latency or whole-V5 claim. Whole-bundle final
+adoption is initial correctness work; unchanged per-track reuse/independent stable
+groups on new source completion remain LOAD07 followthrough, not closed scope.
+Native sort/custom callback costs, render/exon expansion, scene adoption,
+navigation/render telemetry, selected-client activation and original gates remain.
