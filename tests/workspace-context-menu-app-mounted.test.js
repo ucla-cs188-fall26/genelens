@@ -106,3 +106,7 @@ for(const kind of ['pointerdown','keydown','compositionstart','beforeinput','for
 test('actual App Tab prepares native focus at the literal invoker without preventing default or scheduling return',()=>fixture(async f=>{
  await f.open();let prevented=0;await act(async()=>f.menu.props.onKeyDown({key:'Tab',shiftKey:true,target:f.doc.activeElement,preventDefault(){prevented++;},stopPropagation(){}}));assert.equal(f.position,null);assert.equal(prevented,0);assert.ok(f.doc.activeElement===f.invoker,'native Tab must retain a connected sequential-focus anchor');await f.flush();assert.ok(f.doc.activeElement===f.invoker);
 },{deferredFocus:true}));
+test('retained Tab callback cannot focus through a newer popup or reentrant invoker handoff',()=>fixture(async f=>{
+ await f.open();const held=f.current.element.props.onTab;await f.open();const count=f.focus.length;await act(async()=>held());assert.equal(f.focus.length,count);
+ const old=f.position,original=f.invoker.focus;f.invoker.focus=()=>{original.call(f.invoker);f.current.actions.open({x:90,y:90,invoker:f.invoker});};await act(async()=>f.menu.props.onKeyDown({key:'Tab',target:f.doc.activeElement,preventDefault(){assert.fail('Tab stays native');},stopPropagation(){}}));assert.ok(f.position&&f.position!==old,'old Tab close cannot clear reentrant replacement');
+},{deferredFocus:true}));
