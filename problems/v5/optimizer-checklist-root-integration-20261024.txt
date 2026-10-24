@@ -1,0 +1,19 @@
+Root reviewed actual eighteen-mode checklist and deliberate example replacement
+through3a52ea1e. Pure presenter is advisory and does not authorize Run or add
+defaults. Original population synthetic/imported replacement path remains
+distinct from other modes' original setInput semantics. Unknown raw input stays
+unchanged until explicit confirmation and can be exported verbatim.
+
+Root review caught raw input A-to-B-to-A reviving old confirmation. Retained
+baseline580e674f and correctionb2faed01 use original private field receipts,
+one-shot request ownership and committed permission/source checks. Returned
+notification thenables are awaited; synchronous notifications stay synchronous.
+Throw/rejection or a newer review prevents replacement without stale mutation.
+
+Ten-file original focused cohort:57pass,zero fail/cancel/skip/todo1128.0935ms.
+D:/BioLens-Verification-Archive/audits/v5-root-optimizer-checklist-example-20261024-a.log
+Reviewed OptimizationPanel pin b0296c0e49bb53635242ddcb38ab6218cc196943.
+Disclosure cohort9pass,zero fail/cancel/skip/todo413.7841ms.
+D:/BioLens-Verification-Archive/audits/v5-root-optimizer-checklist-disclosure-20261024-a.log
+Shared fixture additive renderSync merged with existing Nano compiler intact.
+Native keyboard/focus/usability and full original V5 acceptance remain open.
