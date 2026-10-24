@@ -54,7 +54,8 @@ test('actual refused resource request stays unloaded with no provider-failure to
 
 test('equivalent resource wrapper and contained closer views preserve actual verified store lifetime',()=>fixture(async f=>{
  await f.fire();await f.flush();const count=f.requests().length,coverage=f.latest.referenceCoverage;
- await f.render({resources:{...f.props.resources},view:{center:50000,span:72}});await f.flush();assert.equal(f.timers.size,0);assert.equal(f.requests().length,count);assert.equal(f.latest.sequence,'N'.repeat(72));assert.ok(readReferenceSequenceCoverage(coverage,{genome:'hg38',chrom:'chr1',actorId:'actor-A'}));assert.deepEqual(f.errors,[]);
+ const reorder=value=>Object.fromEntries(Object.entries(value).reverse());
+ await f.render({resources:{...f.props.resources,nativeReservation:reorder(f.props.resources.nativeReservation),storeReservation:reorder(f.props.resources.storeReservation),priorityByPurpose:reorder(f.props.resources.priorityByPurpose),serverClassByPurpose:reorder(f.props.resources.serverClassByPurpose)},view:{center:50000,span:72}});await f.flush();assert.equal(f.timers.size,0);assert.equal(f.requests().length,count);assert.equal(f.latest.sequence,'N'.repeat(72));assert.ok(readReferenceSequenceCoverage(coverage,{genome:'hg38',chrom:'chr1',actorId:'actor-A'}));assert.deepEqual(f.errors,[]);
 }));
 
 test('actual governed actor/session retirement preserves old decoder debit and never publishes across null-pending gap',()=>fixture(async f=>{
@@ -63,3 +64,11 @@ test('actual governed actor/session retirement preserves old decoder debit and n
  const nextResources=f.makeResources('actor-B',nextToken);await f.render({resources:nextResources});const second=await f.fire();await f.flush();assert.equal(f.requests().length,1,'new session cannot reset parent native credit');assert.equal(f.latest?.resourceState?.status,'waiting');
  await act(async()=>f.requests()[0].finishCancel());await f.flush();assert.equal(f.requests().length,2);await act(async()=>{f.requests()[1].respond();await second.pending;await first.pending;});await f.flush();assert.equal(f.latest.sequence,'N'.repeat(100000));assert.ok(readReferenceSequenceCoverage(f.latest.referenceCoverage,{genome:'hg38',chrom:'chr1',actorId:'actor-B'}));assert.equal(f.governor.diagnostics().used.readers,0);assert.deepEqual(f.errors,[]);assert.equal(f.props.state.sequence,'ACGT');
 },{held:true,capacity:{...policy.capacity,readers:1},foregroundReserve:{...policy.foregroundReserve,readers:0}}));
+
+test('foreign owner and invalid governed policy refuse without an ungoverned request or provider error',()=>fixture(async f=>{
+ const foreign=f.makeResources('foreign-actor',{});
+ await f.render({resources:foreign});await f.flush();assert.equal(f.requests().length,0);assert.equal(f.timers.size,0);assert.equal(f.latest.resourceState.status,'refused');assert.equal(f.latest.sequence,undefined);assert.deepEqual(f.errors,[]);
+ const valid=f.makeResources(f.props.actorId,f.props.sessionToken);
+ await f.render({resources:{...valid,nativeReservation:{...valid.nativeReservation,transientBytes:1}}});await f.flush();assert.equal(f.requests().length,0);assert.equal(f.timers.size,0);assert.equal(f.latest.resourceState.status,'refused');assert.deepEqual(f.errors,[]);
+ await f.render({resources:valid});await f.fire();await f.flush();assert.equal(f.requests().length,1);assert.equal(f.latest.referenceCoverage.status,'ready');assert.deepEqual(f.errors,[]);
+}));

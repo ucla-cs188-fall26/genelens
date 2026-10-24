@@ -4,10 +4,18 @@ import {createReferenceSequenceStore,scopeReferenceSequenceCoverage} from '../sh
 import {EvidenceCache} from '../shared/evidence-cache.js';
 import {validChromosomeMetadata} from '../shared/chromosome-metadata.js';
 import {createChromosomeMetadataRequest} from './chromosome-metadata-request.js';
+import {fetchReferenceRegion} from './reference-region-client.js';
 
-export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,actorId,sessionToken,isCurrent,intent,referenceSource,evidenceContextOwner,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch=0,metadataOwnerToken,setMetadataStatus=()=>{},readMetadataScope,metadataSetTimer,metadataClearTimer}){
+export function useReferenceViewport(options){
+  const {work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,actorId,sessionToken,isCurrent,intent,referenceSource,evidenceContextOwner,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch=0,metadataOwnerToken,setMetadataStatus=()=>{},readMetadataScope,metadataSetTimer,metadataClearTimer,resources}=options;
+  const governed=Object.hasOwn(options,'resources');
+  // Equivalent presentation wrappers must not retire a compatible store.
+  const resourceKey=JSON.stringify([
+    ...['nativeReservation','storeReservation'].flatMap(name=>['readers','transientBytes','retainedBytes','rowSlots','keySlots'].map(field=>resources?.[name]?.[field])),
+    ...['priorityByPurpose','serverClassByPurpose'].flatMap(name=>['visible-sequence','motif-halo','transcript-flank','prefetch'].map(purpose=>resources?.[name]?.[purpose])),
+  ]);
   const storeOwner=useRef(null),committedScope=useRef(null);
-  const scope=useMemo(()=>({actorId,sessionToken}),[actorId,sessionToken,isCurrent]);
+  const scope=useMemo(()=>({actorId,sessionToken}),[actorId,sessionToken,isCurrent,governed,resources?.ledger,resourceKey]);
   useInsertionEffect(()=>{committedScope.current=scope;return()=>{if(committedScope.current===scope)committedScope.current=null;};},[scope]);
   useEffect(() => {
     if (!state.genome || state.genome === "custom") {
@@ -39,11 +47,14 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
   }, [state.genome,state.genome==='custom'?state.chrom:null,state.genome==='custom'?state.sequence.length:null,metadataRetryEpoch,metadataOwnerToken]);
   useEffect(()=>{
     if(typeof actorId!=='string'||!actorId.length||!sessionToken||typeof sessionToken!=='object')return;
-    const store=createReferenceSequenceStore({actorId,sessionToken,isCurrent:()=>committedScope.current===scope&&(!isCurrent||isCurrent()),request:({source,chrom,start,end,signal,purpose})=>{
+    if(governed&&!resources?.ledger?.owns?.({actorId,sessionToken}))return;
+    let store;
+    try{store=createReferenceSequenceStore({actorId,sessionToken,...(governed?{resources}:{}),isCurrent:()=>committedScope.current===scope&&(!isCurrent||isCurrent()),request:query=>{
+      const {source,chrom,start,end,signal,purpose}=query;
       // The existing standard UCSC endpoint has no verified hub sequence route.
       if(source.hubUrl!==null)throw Error('Hub reference sequence transport is unavailable; no standard-source substitution was made.');
-      return api('/region?'+new URLSearchParams({genome:source.assembly,chrom,start,end,tracks:'false',purpose}),undefined,{signal});
-    }});
+      return governed?fetchReferenceRegion(query):api('/region?'+new URLSearchParams({genome:source.assembly,chrom,start,end,tracks:'false',purpose}),undefined,{signal});
+    }});}catch(error){if(!governed)throw error;return;}
     const owner={scope,store,optional:new EvidenceCache({maxEntries:6,maxBytes:8*1024*1024})};storeOwner.current=owner;
     return()=>{if(storeOwner.current===owner)storeOwner.current=null;store.dispose();};
   },[scope]);
@@ -58,6 +69,11 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
   const viewportInsideLoaded = !state.browsingReference&&!!state.sequence&&!!tilePlan&&tilePlan.start>=state.start&&tilePlan.end<=state.start+state.sequence.length;
   useEffect(() => {
     const owner=storeOwner.current;
+    if(governed&&owner?.scope!==scope&&work&&historyIndex===null&&state.genome!=='custom'&&tilePlan&&!viewportInsideLoaded){
+      setLoadingTiles(false);
+      setStream({genome:state.genome,chrom:state.chrom,start:tilePlan.start,end:tilePlan.end,source:'UCSC',tracks:[],sequenceStatus:'loading',resourceState:{status:resources==null?'waiting':'refused'},resourceMessage:resources==null?'Reference resources are pending.':'Reference resource policy is unavailable.'});
+      return;
+    }
     if (!work || historyIndex !== null || state.genome === "custom"||owner?.scope!==scope) {
       setLoadingTiles(false);
       if(owner?.scope!==scope)setStream(null);
@@ -75,7 +91,7 @@ export function useReferenceViewport({work,state,view,sceneLevel,chromosomes,his
     const query={source:JSON.parse(sourceKey),chrom:state.chrom,start:tilePlan.start,end:tilePlan.end};
     const owns=()=>!dead&&storeOwner.current===owner&&committedScope.current===scope&&(!isCurrent||isCurrent())&&(!intent||intent.isCurrent());
     const optional=()=>evidenceContextOwner==='source-intent'?null:[...owner.optional.entries.values()].map(entry=>entry.value).reverse().find(value=>value.sourceKey===sourceKey&&value.chrom===query.chrom&&value.start<=query.start&&value.end>=query.end);
-    const region=coverage=>{const context=optional();return {genome:state.genome,chrom:state.chrom,start:coverage.start,end:coverage.end,...(coverage.status==='ready'?{sequence:coverage.sequence}:{}),source:'UCSC',tracks:context?.tracks??[],warnings:[...(context?.warnings??[]),...(coverage.status==='ready'?[]:['Reference sequence coverage is incomplete; gaps are not DNA ambiguity.']),...(optionalError?[optionalError]:[])],optionalContextStatus:context?'ready':optionalError?'failed':'loading',optionalContextScope:context?{start:context.start,end:context.end}:null,referenceCoverage:coverage,sourceVersion:coverage.sourceVersion??null,versionStatus:coverage.versionStatus,fetchedAt:coverage.provenance?.[0]?.fetchedAt??null,sequenceStatus:coverage.status==='failed'?'failed':coverage.status==='ready'?'ready':'loading',sequenceError:coverage.error};};
+    const region=coverage=>{const context=optional();return {genome:state.genome,chrom:state.chrom,start:coverage.start,end:coverage.end,...(coverage.status==='ready'?{sequence:coverage.sequence}:{}),source:'UCSC',tracks:context?.tracks??[],warnings:[...(context?.warnings??[]),...(coverage.status==='ready'?[]:['Reference sequence coverage is incomplete; gaps are not DNA ambiguity.']),...(optionalError?[optionalError]:[])],optionalContextStatus:context?'ready':optionalError?'failed':'loading',optionalContextScope:context?{start:context.start,end:context.end}:null,referenceCoverage:coverage,...(governed?{resourceState:coverage.resourceState??null,resourceMessage:coverage.resourceState?.reason??null}:{}),sourceVersion:coverage.sourceVersion??null,versionStatus:coverage.versionStatus,fetchedAt:coverage.provenance?.[0]?.fetchedAt??null,sequenceStatus:coverage.status==='failed'?'failed':coverage.status==='ready'?'ready':'loading',sequenceError:coverage.error};};
     const publish=coverage=>{if(owns())startTransition(()=>{if(owns())setStream(region(intent?scopeReferenceSequenceCoverage(coverage,intent.isCurrent):coverage));});};
     let cached;
     try{cached=owner.store.coverage(query);}catch(error){fail(error.message);setLoadingTiles(false);return;}
