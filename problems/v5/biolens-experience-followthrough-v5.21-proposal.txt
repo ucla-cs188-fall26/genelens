@@ -50,21 +50,29 @@ Resulting implementation contracts under original MENU/navigation requirements
    newer focus/modal/popup/source or teardown defeats that return. It cannot
    revive a held command or focus a replacement document. Frame intentionally
    rotating source needs its own current continuation, never the old ticket.
-3. Tab/ShiftTab must leave the ordinary menu through actual native sequential
-   focus. Approved narrow approach prepares the literal current visible invoker
-   synchronously before menu DOM removal, without preventDefault, timer, global
-   selector or reconstructed tab order; browser default chooses adjacent native
-   control. Controlled tests prove preparation, not that browser default works.
-   Unchanged native Tab assertion must establish actual behavior.
+3. Tab/ShiftTab must leave the ordinary menu through sequential focus. A first
+   experiment prepared the literal current visible invoker synchronously before
+   menu DOM removal, without preventDefault/timer/query/taborder reconstruction.
+   Controlled tests proved that preparation, but actual native H FAILED both
+   desktop cases at the SAME post-Tab connected nonbody focus assertion. Thus
+   restoring the invoker alone did not establish correct browser default action.
+   Do not substitute Escape-style restoration or weaken the Tab oracle. Bounded
+   passive browser focus flow must establish actual activeElement/hasFocus,
+   capture/bubble/defaultPrevented transitions before a revised owned handoff.
+   W3C APG requires menu Tab to leave and close, rather than traverse menu items:
+   https://www.w3.org/WAI/ARIA/apg/patterns/menubar/ (read2026-10-24).
 4. Stationary right-click is context intent, not a shared camera edit. Snapshot
    exact finite actual controls position/target at admitted Start, compare at
    End, and elide only unchanged physical pose; saved camera:null is not evidence
    of physical movement. Preserve deliberate right-drag/genomic-pan producers,
    changed camera-only/target-only movement, existing cleanup and authority.
    Actual handler baseline3pass1fail190.8064ms; changed/cleanup/pan positives
-   remain. Unknown/replaced controls must not adopt the old gesture. Full source/
-   session continuity still deserves explicit captured-callback review, not a
-   claim of proof from exact coordinate comparison alone.
+   remain. Unknown/replaced controls must not adopt the old gesture. Follow-on
+   actual handler baseline24658a99 reached6pass2fail202.7185ms: an old held
+   gesture adopted a replacement render/source callback.3b4f1cac captures the
+   ORIGINAL producer callback at Start; its existing App source/session guard
+   stays authoritative at End.12focusedpass190.5395ms, not native source-change
+   or right-click proof. Exact pose comparison alone is not an ownership guard.
 5. A supported short viewport must retain nonzero interaction space and reachable
    controls. Root's <=480w AND <=360h Studio-only compact header reuses the SAME
    Search/ref and shared WorkspaceMenu, with44px targets and no default Studio
@@ -76,15 +84,17 @@ Resulting implementation contracts under original MENU/navigation requirements
 Current boundary and next verification
 Frozen author Tab/camera/ownership source/test cohort18files142pass0fail/cancel/
 skip/todo1411.2021ms; Node22.23.4 controlled React/THREE is not native rendering.
-Root has reviewed/integrated Tab, compact header and physical-pose elision and
-is running unchanged original4native H cases; at this document's authoring that
-run is LIVE, not a pass claim. Original A/C/D/E remain retained. Header/menu
+Root reviewed/integrated Tab, compact header and physical-pose elision. Native H
+terminal2pass2fail~13.9s: both short cases passed; both desktop cases failed the
+same post-Tab assertion BEFORE right-click. Thus actual native proof of camera
+no-op elision is STILL UNREACHED. Original A/C/D/E remain retained. Header/menu
 readability, exact source/target disclosure, full26family route parity, source-
-transition gesture lifetime, 200%/AT/device/human and broader performance/input/
+   transition gesture lifetime, 200%/AT/device/human and broader performance/input/
 paint gates remain OPEN. Earlier full82 reported4953pass predates these new UI
 changes and cannot certify their full integration.
 
-Next useful work is actual unchanged H result/failure classification plus any
-genuine owner-continuation counterexample, then original menu/command parity
+Next useful work is passive bounded native Tab flow (frozen diagnosticc1da9184/
+afe91745, not an executed result), correct owned next/previous handoff, unchanged
+desktop assertions through pointer/zero-write ledger, then original menu parity
 remaining families. Do not replace actual interaction with more specifications
 or promote isolated source checks to whole-V5 acceptance.
