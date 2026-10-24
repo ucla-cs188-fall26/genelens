@@ -24,7 +24,7 @@ async function fixture(run,options={}){
   globalThis.fetch=async(input,fetchOptions={})=>{const url=new URL(input,'http://fixture');if(url.pathname.endsWith('/chromosomes'))return new Response(JSON.stringify([{name:'chr1',size:1000000}]),{headers:{'content-type':'application/json'}});
    assert.equal(url.pathname,'/api/region');assert.ok(fetchOptions.method===undefined||fetchOptions.method==='GET');const request={url,signal:fetchOptions.signal,cancels:0};requests.push(request);
    const value=()=>{const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));return {genome:url.searchParams.get('genome'),chrom:url.searchParams.get('chrom'),start,end,sequence:'N'.repeat(end-start),source:'UCSC',tracks:[],warnings:[],fetchedAt:'2026-10-23T00:00:00Z'};};
-   if(!options.held)return new Response(JSON.stringify(value()),{headers:{'content-type':'application/json'}});
+if(!options.held||options.holdPrefetchOnly&&url.searchParams.get('purpose')!=='prefetch')return new Response(JSON.stringify(value()),{headers:{'content-type':'application/json'}});
    const body=new ReadableStream({start(controller){request.controller=controller;},cancel(){request.cancelled=true;request.cancels++;return new Promise(resolve=>request.finishCancel=resolve);}});request.body=body;request.respond=()=>{request.controller.enqueue(new TextEncoder().encode(JSON.stringify(value())));request.controller.close();request.closed=true;};return new Response(body,{headers:{'content-type':'application/json'}});
   };
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});
@@ -62,5 +62,16 @@ test('actual hook reversal retires forward prediction and zoom-only intent never
  await firstReady(f);await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.equal(f.timers.size,1);
  await f.render({view:{center:50000,span:100000}});await f.flush();assert.equal(f.requests().length,2);assert.equal(f.latest.referenceCoverage.status,'ready');assert.equal(f.timers.size,0,'reverse target at left contig edge has no adjacent left interval');
  await f.render({view:{center:50000,span:72}});await f.flush();assert.equal(f.timers.size,0);assert.equal(f.latest.sequence.length,72);assert.equal(f.requests().length,2);assert.deepEqual(f.errors,[]);
+}));
+
+test('actual higher-work cancellation retains started speculative decoder debit until real cleanup',()=>fixture(async f=>{
+ await firstReady(f);await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.equal(f.timers.size,1);const speculative=await f.fire();await f.flush();assert.equal(f.requests().length,3);assert.equal(f.requests()[2].url.searchParams.get('purpose'),'prefetch');assert.equal(f.governor.diagnostics().used.readers,1);
+ await f.render({prefetch:{enabled:true,blocked:'foreground'}});await f.flush();assert.equal(f.requests()[2].signal.aborted,true);assert.equal(f.requests()[2].cancels,1);assert.equal(f.governor.diagnostics().used.readers,1,'abort is not native cleanup credit');assert.equal(f.latest.start,100000);assert.equal(f.latest.sequence.length,100000);
+ await act(async()=>f.requests()[2].finishCancel());await speculative.pending;await f.flush();assert.equal(f.governor.diagnostics().used.readers,0);assert.equal(f.latest.start,100000);assert.deepEqual(f.errors,[]);
+},{held:true,holdPrefetchOnly:true}));
+
+test('actual new contig retires speculation and does not carry old directional authority',()=>fixture(async f=>{
+ await firstReady(f);await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.equal(f.timers.size,1);
+ await f.render({state:{...f.props.state,chrom:'chr2'},chromosomes:[...f.props.chromosomes,{name:'chr2',size:1000000}]});await f.flush();await f.fire();await f.flush();assert.equal(f.requests().length,3);assert.equal(f.requests()[2].url.searchParams.get('chrom'),'chr2');assert.equal(f.requests()[2].url.searchParams.get('purpose'),'visible-sequence');assert.equal(f.latest.chrom,'chr2');assert.equal(f.timers.size,0);assert.deepEqual(f.errors,[]);
 }));
 
