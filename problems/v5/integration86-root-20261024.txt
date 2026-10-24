@@ -22,3 +22,10 @@ recognizes only Identifier names, omitting paired ObjectPattern and new sequence
 scope. It fails before executing original cases. Faithful extraction correction
 is under review; no original behavior oracle is waived. Complete revalidation
 after the next source batch and original native/device/human gates remain open.
+
+Fourth fixture correction reviewed and integrated27135e2b: recursive binding
+reader includes actual paired ObjectPattern and separate sequence scope, exact
+20 actual declarations. All original execution/assertions retained; additional
+paired capability/currentness checks added. Root used default live src/App.jsx,
+not an alternate review source: actual cutover plus junction7pass, zero failures,
+482.0625ms, audits/v5-root-paired-cutover-20261024-a.log.

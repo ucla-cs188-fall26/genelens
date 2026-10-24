@@ -43,7 +43,13 @@ for(const layout of ['Studio','Immersive'])for(const family of ['optimization','
   await page.reload();await open();await choose(first);await expect(editor).toHaveValue(firstRaw);
   if(optimization)await expect(panel.getByText(/^Field ownership:/)).toContainText('user-supplied');
   await choose(second);await expect(editor).toHaveValue(secondRaw);await choose(first);
-  await panel.getByRole('button',{name:'Reset example',exact:true}).click();
+  if(optimization){
+    const beforeExample=await editor.inputValue();
+    await panel.getByRole('button',{name:'Replace with example',exact:true}).click();
+    const review=panel.getByRole('region',{name:'Example replacement review',exact:true});
+    await expect(review).toBeVisible();await expect(editor).toHaveValue(beforeExample);
+    await review.getByRole('button',{name:'Confirm replacement',exact:true}).click();
+  }else await panel.getByRole('button',{name:'Reset example',exact:true}).click();
   await expect.poll(async()=>JSON.parse(await editor.inputValue())).toEqual(optimization?examples.motif:researchExamples.rare);
   await choose(second);await expect(editor).toHaveValue(secondRaw);
   const current=await(await page.request.get(`/api/workspaces/${work.id}`)).json();

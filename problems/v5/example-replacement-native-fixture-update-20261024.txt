@@ -1,0 +1,17 @@
+Original S14 native fixture compatibility, 2026-10-24
+Reviewed actual OptimizationPanel explicit Replace with example -> Example
+replacement review -> Confirm replacement controls, current source baseline.
+Original population fixture buttons Load synthetic population example and
+optimization Reset example were removed by the reviewed replacement flow.
+
+Updated original research population, v4-population-input-readiness and ONLY
+optimization branch of v4-tool-draft-preservation to use actual review+Confirm.
+Added original raw-input preservation assertion before confirmation. Research
+Reset example branch is unchanged. All prior synthetic/compatibility/model/
+saved-dataset/unknown-raw/persistence/no-unrequested-mutation assertions remain.
+No product, solver, source schema, Run approval or test deadline change.
+
+Explicit node --check passed all three paths. These actual-server browser
+cases have NOT been rerun at this checkpoint; syntax/source review is not a
+claim of native behavior, successful Python computation or original acceptance.
+Normal original server-backed verification remains required.

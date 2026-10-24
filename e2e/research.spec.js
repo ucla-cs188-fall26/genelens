@@ -32,7 +32,12 @@ test('population CRISPR design renders selected guide Cas9 complexes',async({pag
  await expect(page.locator('.save-state')).toContainText('all changes saved');
  await page.getByRole('button',{name:'Optimization studio',exact:true}).click();
  await page.getByRole('button',{name:'Population-aware CRISPR',exact:true}).click();
- await page.getByRole('button',{name:'Load synthetic population example',exact:true}).click();
+ const beforeExample=await page.locator('#solver-input').inputValue();
+ await page.getByRole('button',{name:'Replace with example',exact:true}).click();
+ const exampleReview=page.getByRole('region',{name:'Example replacement review',exact:true});
+ await expect(exampleReview).toBeVisible();
+ await expect(page.locator('#solver-input')).toHaveValue(beforeExample);
+ await exampleReview.getByRole('button',{name:'Confirm replacement',exact:true}).click();
  await expect(page.getByText(/Declared synthetic population example/)).toBeVisible();
  const syntheticResponse=page.waitForResponse(response=>new URL(response.url()).pathname.endsWith('/optimize/population-crispr')&&response.request().method()==='POST');
  await page.getByRole('button',{name:'Run optimization',exact:true}).click();
