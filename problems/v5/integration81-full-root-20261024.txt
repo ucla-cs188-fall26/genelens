@@ -1,0 +1,25 @@
+Full diagnostic unit run at root6b6a7b30, 2026-10-24.
+Original explicit Node22.23.4/Python launcher and diagnostic classifier flag;
+environment restored. Original assertions/deadlines/retries/resources unchanged.
+Authoritative result and log:
+D:/BioLens-Verification-Archive/audits/v5-eightyfirst-integration-units-stage-20261024-a/result.json
+and sibling test.log. Exit1,4950pass3fail. Not a green checkpoint.
+
+Original classifier/full VCF pipeline passes this run. This does not explain
+the prior full80 inference timeout or establish cold/device latency bounds.
+Earlier catalog/App declaration/cache regressions now pass after recorded fixes.
+
+Three remaining failures assert physical native fetch signal already aborted
+before held reader cancellation ACK: evidence-hook-admission-mounted line56,
+evidence-selected-delivery-contract lines40/52. Controlled transport now orders
+reader.cancel before native abort to retain real cancellation acknowledgement.
+Test successor must prove false-before-ACK and true-after-ACK while preserving
+all original cancel-count, resource debit, no-early-replacement, source-current
+and ordinary-stream survival checks. No cleanup/accounting downgrade is allowed.
+
+Boot correction638d8795/6b6a7b30 focused twofiles7pass468.2416ms:
+D:/BioLens-Verification-Archive/audits/v5-root-selected-boot-20261024-a.log.
+Actual App stream browser D passes both layouts after original C startup crash:
+D:/BioLens-Verification-Archive/audits/v5-root-selected-browser-stream-20261024-d/report.json.
+This custom-stream App proof complements the separately passing native HTTP
+probe; neither claims provider/broker fairness or original full V5 acceptance.
