@@ -19,6 +19,7 @@ import {useScientificDestination,useScientificDestinationContext} from './scient
 import {workspaceFieldStore} from './workspace-field-owner.js';
 import AF3PartnerFields from './AF3PartnerFields.jsx';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
+import {proteinTaskSourceSummary} from '../shared/protein-task-source.js';
 
 export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, onError, onCreate, proteinContext = null, structureEnabled = false, replaySnapshot = null }) {
   const destinationContext=useScientificDestinationContext();
@@ -200,15 +201,17 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     api('/alphafold/database/'+encodeURIComponent(proteinContext.accession)).then(result=>{if(!cancelled&&isCurrent())setRecords(result);}).catch(error=>{if(!cancelled&&isCurrent())onError(error.message);});
     return()=>{cancelled=true;};
   }, [dispatchOwner,work.id,proteinContext?.accession, proteinContext?.verifiedAccession, accessionLinked, structureEnabled, readOnly]);
+  const taskSource=task=>proteinTaskSourceSummary({task,historical:readOnly,accession,accessionLinked,verifiedAccession:proteinContext?.verifiedAccession===true&&proteinContext?.accession===accession,accessionProvenance:proteinContext?.accessionProvenance,mainType:type,sequenceLinked,translationStatus:preparedProtein.status,translationIdentity:proteinContext?.origin,workingIdentity:{genome:work.state.genome,chrom:work.state.chrom,source:work.state.source,sourceVersion:declaredSourceVersion(work.state)},hasSequence:typeof protein==='string'&&protein.length>0});
   return <section className="optimization alphafold-panel">
     {!readOnly&&!mutationsAllowed&&<p role="status" aria-label="Live project permissions">Read-only shared project: use an editable copy to run or save analyses. Inspection and exports remain available.</p>}
-    {!readOnly&&<JobMonitoringControls workspaceId={work.id} />}
-    <ToolDraftStatus workspaceId={work.id} />
     <div className="section-title"><div><span className="eyebrow">STRUCTURE LOOKUP & PREDICTION</span><h2>AlphaFold</h2>
       <p>Existing database proteins, similarity search, and new AlphaFold3 jobs are separate workflows. Structure predictions do not verify biological function.</p></div></div>
+    <div role="group" aria-label="Protein task">{[['existing','Existing structure'],['similarity','Similarity search'],['predict','New prediction']].map(([id,label])=><button key={id} type="button" aria-pressed={selectedTask===id} onClick={()=>chooseTask(id)}>{label}</button>)}</div>
+    <div aria-label="Protein input scope">{['existing','similarity','predict'].map(task=><p key={task} hidden={selectedTask!==task} data-protein-task-source={task} style={{overflowWrap:'anywhere'}}>{taskSource(task)}</p>)}</div>
+    <ToolDraftStatus workspaceId={work.id} compact />
+    {!readOnly&&<JobMonitoringControls workspaceId={work.id} compact />}
     {readOnly && <p role="status">Historical observations only. Live lookup, submission, policy activation and status polling are disabled. {validReplayCutoff(replaySnapshot)?`Cutoff: revision ${replaySnapshot.revision}, ${new Date(replaySnapshot.at).toISOString()}.`:'Historical cutoff unavailable.'} Equal-millisecond observations are excluded because event ordering is unavailable. {!jobs.length&&!searchJobs.length&&'No eligible stored provider snapshot; legacy or pruned history is unavailable, not reconstructed from current jobs.'} {!evidence.length&&'No structure evidence recorded before this cutoff.'}</p>}
     {!readOnly&&monitored.error && <p role="status">Job monitoring {monitored.status}: {monitored.error} <button onClick={() => workspaceJobs.refresh(work.id)}>Resume status refresh</button></p>}
-    <div role="group" aria-label="Protein task">{[['existing','Existing structure'],['similarity','Similarity search'],['predict','New prediction']].map(([id,label])=><button key={id} type="button" aria-pressed={selectedTask===id} onClick={()=>chooseTask(id)}>{label}</button>)}</div>
     <div className="studio-grid"><div className="studio-input" hidden={selectedTask==='predict'}><section hidden={selectedTask!=='existing'} aria-label="Existing structure task">
       <h3 ref={destinations.existing.headingRef} tabIndex={-1} data-scientific-destination="protein.existing">Existing protein structures</h3>
       <label className="field-label" htmlFor="af-accession">UniProt accession</label>
