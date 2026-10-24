@@ -1,0 +1,70 @@
+Models S16 remaining-work review — 2026-10-23
+
+Scope and authority
+This is a source-based followthrough checkpoint against original S16, TOOL01/02,
+AC13/24, OWNER01 and F13. It adds no scientific defaults, authorization or new
+acceptance gates. Reviewed root d9e70513ff87600f3b5184c827991936399adda6;
+this isolated document does not change TrainingPanel or App.
+
+Current evidence
+The dataset preview and completed-model chooser are implemented. The chooser
+preserves original model IDs, filtering and Generate behavior; recorded model,
+dataset, version and completion metadata remain distinct from unknown values.
+Root integrated chooser d4b5024d (product e6669216): eight files, 16 PASS,
+1075.1669 ms. Root reports the extended actual Train-model preview workflow in
+both layouts: two PASS, 34.2 s, model B/A switching, unchanged raw dataset,
+zero POSTs. That is scoped preview/inspection evidence, not training efficacy.
+The author receipt a160d13f retains test-first failures and the 16-test cohort.
+
+Latest reviewed full-suite receipt is integration54-qualified-root-verification-
+20261023.txt: original full54B at 929e19a3, 4200 PASS, zero FAIL, 77157.0685 ms.
+It predates chooser integration. Earlier full54A failures remain retained;
+the classifier timeout cause is not established by a separately passing run.
+No newer full-suite/build result is inferred here from source integration.
+
+Next independent substantial slice: unissued Models action lifetime
+TrainingPanel train(), runPretrained() and cancelModel() capture permission
+through useToolMutationPermission. That hook deliberately preserves originating
+already-captured work; it is not a strict current-actor dispatch predicate.
+runPretrained computes owner.mounted/isCurrent but first checks it only after
+the request. train/cancel likewise have no explicit committed mount/strict
+actor-epoch check immediately before dispatch. This is a source hypothesis,
+not a demonstrated cross-account request or private-result leak.
+
+Regression-first plan, pending parent coordination/native review:
+1. Mount the actual Panel with strict field actor, actual permission hook and
+   both actors as real workspace members. Capture literal unissued Train,
+   pretrained Run and Cancel callbacks. Exercise actual auth retirement
+   A -> null/unmount -> B -> A, plus actor revocation before React commits.
+2. Assert no POST from retired callbacks, no replacement busy/result/error
+   adoption, and current explicit positive requests retain exact input and
+   submission identity. Preserve already-issued original requests/ACKs.
+3. Test current permission/read-only/history/workspace replacement and literal
+   callbacks, including cancellation. Preserve all original consent/policy
+   and durable submission behavior. Do not broaden the permission helper.
+4. Only if actual red evidence confirms the hypothesis, add a narrow committed
+   Panel dispatch guard comparable to reviewed AF3 ownership, separately from
+   prepared-input lifetime. Root owns App; no parent key change is assumed.
+
+Generation must be assessed separately: generationContext layout cleanup,
+intent/flight checks, retained journal and isCurrent submission guards already
+exist. Their presence prevents treating all Models actions as one confirmed
+defect. Extend exact real-journal controls rather than replacing them.
+
+Secondary original AC24 gap to test after lifetime scope freezes
+Generation temperature uses type=number and Number(event.target.value).
+An empty native draft therefore becomes zero rather than remaining incomplete;
+there is no local onWheel prevention on this field. Actual browser behavior,
+owner replacement and validation need regression evidence before a fix. Reuse
+existing raw-draft patterns without changing accepted server ranges/defaults,
+materializing defaults, regenerating supplied datasets or silently submitting.
+
+Remaining acceptance, not hidden by narrow passes
+All three Models task routes require composed native workflow coverage of
+preparation, consent/policy distinctions, original inputs, result inspection,
+retained unknown outcomes and unapplied generation proposals. Current chooser
+and preview evidence does not establish successful training/generalization,
+provider availability, rights/cohort/calibration, strict performance, native
+Mac/Safari/IME/assistive technology or human acceptance. Global completion and
+cross-surface Activity behavior retain their independent original obligations.
+No new TrainingPanel product work is authorized by this document alone.
