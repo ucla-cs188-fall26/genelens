@@ -9,6 +9,7 @@ import {parse} from '@babel/parser';
 import {createReferenceSequenceStore} from '../shared/reference-sequence-store.js';
 import {transcriptSelectionKey} from '../shared/transcript-selection.js';
 import {transcriptReferenceIntervals} from '../shared/transcript-reference.js';
+import {runAutomaticAnalysis} from '../shared/automatic-analysis.js';
 const text=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.url),'utf8'),ast=parse(text,{sourceType:'module',plugins:['jsx']}),require=createRequire(import.meta.url);
 const shared=ast.program.body.filter(node=>node.type==='ImportDeclaration'&&node.source.value.startsWith('../shared/')).map(node=>text.slice(node.start,node.end).replace(node.source.extra.raw,JSON.stringify(new URL(node.source.value,new URL('../src/AutomaticAnalysis.jsx',import.meta.url)).href))).join('\n');
 const start=text.indexOf('export function useAutomaticAnalysis('),end=text.indexOf('export default function AutomaticAnalysis(');assert.ok(end>start&&start>=0);
@@ -24,7 +25,7 @@ async function fixture(run,{versions=false,plain=false}={}){
  // actual private coverage authority while observing the hook's demand API.
  const observedAcquire=input=>{const {dependency,...scientific}=input;const lease=acquireReference(scientific);requests[requests.length-1]=input;return lease;};
  let props={state,owner:'work',taskOwner:{},actorId:'actor',domain:'reference',isSourceCurrent:()=>live,acquireReference:observedAcquire,transcripts:models,preferredTranscript:transcriptSelectionKey(models[0]),referenceDependency:{actorId:'actor',source,token,isCurrent:()=>live},settings:{motifs:false,primers:true,primerTemplate:'transcript',layers:{}}};
- globalThis.Worker=class{sent=[];constructor(){workers.push(this);}postMessage(message){if(message.type!=='cancel')this.sent.push(message);}terminate(){this.terminated=true;}};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ globalThis.Worker=class{sent=[];constructor(){workers.push(this);}postMessage(message){if(message.type==='cancel'){queueMicrotask(()=>this.onmessage?.({data:{type:'cancelled',id:message.id,key:message.key}}));return;}this.sent.push(message);queueMicrotask(()=>{if(!this.terminated)this.onmessage?.({data:{id:message.id,key:message.key,result:runAutomaticAnalysis(message.input)}});});}terminate(){this.terminated=true;}};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  function Harness(){useAutomaticAnalysis(props);return null;}
  const render=async patch=>{props={...props,...patch};await act(async()=>{root.render(React.createElement(Harness));for(let i=0;i<120;i++)await Promise.resolve();});};
  try{const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({requests,workers,render,retire:()=>{live=false;},token});}
