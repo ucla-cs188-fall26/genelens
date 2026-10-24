@@ -7,7 +7,7 @@ That original report/raw capture remains unchanged; no second inference run.
 TESTFIRST d02b27ab uses a bounded base64 fixture of EXACT943 original stage-only
 stderr bytes, SHA256 f67d147a2c72fe837a1efeac6ef84877cedea3cb5aa1e09a1b4b4ed2e9df6880.
 No genotypes/sample/path/scientific payload is included. It verifies exact raw
-identity before parser tests; all943 split positions plus bytewise delivery are
+identity before parser tests; all944 split positions (0 through943) plus bytewise delivery are
 covered. Initial author syntax error was one module failure69.7852ms, not product
 evidence. Corrected actual baseline five tests: two PASS / three FAIL,
 128.8479ms, exit1. LF/ordinary and forged-order/overflow controls already pass.
