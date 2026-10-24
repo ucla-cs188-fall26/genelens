@@ -33,5 +33,10 @@ export function createScientificDestinationFocus({destinationPanel=scientificDes
   // must not revive or redirect the same request to another task.
   retire(record);try{target.focus();return true;}catch{return false;}
  }
- return {begin,focus,pending};
+ function cancel(scope,token){
+  const record=active;
+  if(!record||record.scope!==scope||record.request.token!==token)return false;
+  consumedTokens.add(record.request.token);retire(record);return true;
+ }
+ return {begin,focus,pending,cancel};
 }
