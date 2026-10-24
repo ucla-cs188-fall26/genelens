@@ -92,3 +92,11 @@ test('actual App missing-work gate preserves hook order when the first verified 
 test('actual App intentional Close retains current return authority until the real deferred focus frame',()=>fixture(async f=>{
  await f.open();await act(async()=>f.find('Close context menu').props.onClick());assert.equal(f.position,null);await f.flush();assert.ok(f.doc.activeElement===f.invoker,'literal invoker must receive deferred close return');
 },{deferredFocus:true}));
+test('deferred Escape returns invoker but cannot reauthorize held command dispatch',()=>fixture(async f=>{
+ await f.open();const held=f.current.element.props.onAnnotate;await act(async()=>f.menu.props.onKeyDown({key:'Escape',target:f.doc.activeElement,preventDefault(){},stopPropagation(){}}));assert.equal(f.position,null);await act(async()=>held());assert.deepEqual(f.calls,[]);await f.flush();assert.ok(f.doc.activeElement===f.invoker);
+},{deferredFocus:true}));
+for(const kind of ['user-focus','modal','source','new-popup'])test(`deferred context return respects newer ${kind}`,()=>fixture(async f=>{
+ await f.open();await act(async()=>f.find('Close context menu').props.onClick());
+ if(kind==='user-focus')await act(async()=>f.search.focus());if(kind==='modal')f.modal.intent();if(kind==='source')f.env.workRef.current={...f.work,state:{...f.state,chrom:'other'}};if(kind==='new-popup')await f.open();
+ await f.flush();assert.ok(f.doc.activeElement!==f.invoker,'old return cannot steal newer ownership/focus');if(kind==='user-focus')assert.ok(f.doc.activeElement===f.search);if(kind==='new-popup')assert.ok(f.position);
+},{deferredFocus:true}));
