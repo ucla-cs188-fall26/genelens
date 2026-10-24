@@ -1,0 +1,87 @@
+SequenceTracks staged projection — API PROPOSAL, 2026-10-23
+
+Source inspected at root 6ec4c37b3c90e43ff0a52f4751e0887e03349c3d.
+No consumer/renderer/App implementation authorized or authored here.
+Prerequisite: review/integrate generator FIRST checkpoint 50216fec + oracle tests;
+current root has no shared/projection-work.js. Sync drains prove fidelity only.
+
+Actual immediate consumer is src/SequenceTracks.jsx:121–130: signalMaximum for
+every full track, then features.filter(evidenceOverlaps), then projectSignal or
+projectIntervals inside render useMemo. Selection/hover dependencies are already
+excluded. A fresh immutable track or viewport still performs the entire work
+synchronously. rows rendering around :281 consumes this Map directly and installs
+inspection/hover handlers. It cannot safely reuse old-map coordinates at new min/max.
+src/evidence-projection-cache.js:7–39 is a separate scene reader; do not replace
+the SequenceTracks semantics with its visibleEvidenceFragments clipping semantics.
+
+Smallest proposed integration: new private SequenceTracks projection controller
+plus hook, scoped to ONE mounted consumer. No worker/message transfer in this slice.
+  useStagedTrackProjection({tracks,min,max,owner,enabled}, scheduler)
+returns {status:'pending'|'ready'|'failed'|'unavailable', owner, projections, reason}.
+The owner is a committed opaque lifetime. Captured inputs include exact immutable
+tracks-array and per-track/features identities, source/viewportCoverage identities,
+workspace/actor/history/source-generation context, min/max and existing 140/300
+display settings. No source-id-only or same-length equality. The source contract
+must verify immutable producer arrays; otherwise refuse staging or explicitly
+retain legacy synchronous behavior, not cache mutable inputs as trustworthy.
+
+Build an immutable input capture during render without publishing authority; a
+layout/insertion commit installs the owner and cancels the prior task. Rendering
+must use output ONLY when its captured identities equal the current render input
+AND committed owner remains current. A render before new layout commit therefore
+shows pending immediately, never stale interactable rows. Actor/store authority
+retirement also synchronously invalidates literal row callbacks via existing
+gates plus the new projection-owner guard; no render-written authority ref.
+
+Schedule one bounded generator continuation per owned macrotask, quantum 2048
+logical visits by default, no unbounded microtask drain. Injectable deterministic
+postTask/cancel pair for tests; browser default may use setTimeout(0) with one
+outstanding handle. Clock/time slicing is not an output/row cap. Check ownership
+before scheduling, after resume and before final publication. generator.return()
+and cancel(handle) on viewport/source/actor replacement, disable or unmount; no
+pending work after cleanup. Preserve existing native sort atomic-cost limitation.
+
+Actual wrapper work must include the full-track maxima scan AND visible filter,
+not merely yield before calling synchronous filter/map. Reuse reviewed Work APIs
+for signal/interval aggregation. The filter must preserve original .filter hole,
+occurrence, exact record identity and order semantics, including errors. Compute
+each track's visible/projected/displayed/overflow exactly as the frozen original.
+No cap reduction, new significance rule, normalized coordinates or omitted records.
+
+Adopt the complete current projection bundle atomically, only after ALL required
+generators finish successfully. No partially built arrays or partial cache entries.
+Pending shells retain track labels and explicit 'Preparing viewport evidence';
+hide old marks, tab stops and inspection controls for affected layers. Base sequence,
+selection and intended-edit overlays remain independent. Failure is visible with
+no old data masquerading as current. No fabricated loading percentage/readiness.
+Whether unchanged completed tracks can remain visible is a later optimization;
+initial final-only bundle avoids mixed-generation cache publication.
+
+Keep ONE previous complete bundle per mounted reader. Unchanged inputs return the
+same immutable output/record references on hover, selection and peer updates,
+without scheduling. Viewport/source changes retire it for interaction immediately;
+it may be retained privately only as the previous bounded cache. No global/LRU or
+all-view cache. Do not conflate selected-record injection with projection geometry.
+
+Required red tests before product:
+1. Actual mounted SequenceTracks no synchronous full projector during render;
+   fake scheduler exposes pending shell and zero old interactive marks/tab stops.
+2. Frozen-original differential output: signal extrema/missing runs/weights, boundary
+   records, duplicate occurrence order, sparse input/error behavior, all source
+   metadata and record reference identity. Same canonical rows once ready.
+3. Cancel inside visible scan, maxima, bin aggregation and membership construction;
+   owner/source/viewport A→B→A, literal old callback and late resumed task cannot
+   publish/adopt; exactly one scheduled handle, zero after unmount/disable.
+4. Failed partial run never populates cache; current completed run does. Hover,
+   selection and presence rerender reuse completed geometry and schedule zero work.
+5. Reentrant scheduler/callback retirement and observer failure do not leak tasks,
+   silently drop data or replace native/accounting authority.
+
+Root-owned browser proof after source review: actual App large evidence layer,
+real input while pending, explicit pending-to-ready DOM transition, exact rendered
+record/inspection comparison with original and stale-control absence on pan/source
+change. Diagnostic scheduling evidence is not strict latency or whole V5 acceptance.
+Rendering displayed rows, exon projection (:133–135), hover-index construction,
+SVG layout/native sort and scene consumer remain explicit remaining costs. A later
+slice may stage these from exact measured/source evidence; no responsiveness claim
+from pure generator completion alone. LOAD07/17 full scope is not narrowed.
