@@ -1,0 +1,513 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React, { act, useMemo } from 'react';
+import { createRoot } from '@react-three/fiber';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { parse } from '@babel/parser';
+import { useTranscriptReadScope } from '../src/use-transcript-read-scope.js';
+import { createEvidenceDependencySource, EVIDENCE_DEPENDENCY_SOURCE as sourceBrand } from '../shared/evidence-selected-source.js';
+import { useEvidenceTracks } from '../src/useEvidenceTracks.js';
+import { createTranscriptCatalogReader, selectTranscriptCatalog } from '../shared/transcript-catalog.js';
+import { createAutomaticProjectionReader } from '../shared/automatic-projection-reader.js';
+import { evidenceWireResponse } from './helpers/evidence-wire-response.js';
+import { initialState, applyAction } from '../shared/model.js';
+import { useReferenceScientificScope } from '../src/use-reference-scientific-scope.js';
+import { useEvidenceDependencySourceOwner } from '../src/use-evidence-dependency-source-owner.js';
+import { evidenceDependencyCanonicalKey } from '../shared/evidence-dependency-source-receipt.js';
+import { useReferenceViewport } from '../src/use-reference-viewport.js';
+import { evidenceRuntimePolicy } from '../shared/evidence-runtime-policy.js';
+import { createEvidenceResourceGovernor, createGovernedEvidenceResourceLedger } from '../shared/evidence-resource-governor.js';
+import { runAutomaticAnalysis, automaticSource, transcriptModel } from '../shared/automatic-analysis.js';
+import { transcriptSelectionKey } from '../shared/transcript-selection.js';
+const url = new URL('../src/AutomaticAnalysis.jsx', import.meta.url),
+  source = await readFile(url, 'utf8'),
+  ast = parse(source, {
+    sourceType: 'module',
+    plugins: ['jsx']
+  }),
+  require = createRequire(import.meta.url),
+  shared = ast.program.body.filter(node => node.type === 'ImportDeclaration' && node.source.value.startsWith('../shared/')).map(node => source.slice(node.start, node.end).replace(node.source.extra.raw, JSON.stringify(new URL(node.source.value, url).href))).join('\n'),
+  start = source.indexOf('export function useAutomaticAnalysis('),
+  end = source.indexOf('export default function AutomaticAnalysis('),
+  module = `import {useCallback,useMemo,useState,useRef,useEffect,useLayoutEffect} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};\n${shared}\nconst EMPTY_MODELS=[],EMPTY_SEGMENTS=[];\n${source.slice(start, end).replace("new URL('./automatic-analysis.worker.js',import.meta.url)", "'controlled-worker'")}`,
+  {
+    useAutomaticAnalysis
+  } = await import('data:text/javascript;base64,' + Buffer.from(module).toString('base64'));
+const flush = async () => {
+    for (let i = 0; i < 320; i++) await Promise.resolve();
+  },
+  zero = {
+    readers: 0,
+    transientBytes: 0,
+    retainedBytes: 0,
+    rowSlots: 0,
+    keySlots: 0
+  };
+async function fixture(run) {
+  const previous = {
+      fetch: globalThis.fetch,
+      Worker: globalThis.Worker,
+      act: globalThis.IS_REACT_ACT_ENVIRONMENT,
+      setTimeout: globalThis.setTimeout,
+      clearTimeout: globalThis.clearTimeout
+    },
+    policy = evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),
+    scope = {
+      actorId: 'actor',
+      sessionToken: {},
+      isCurrent: () => true
+    },
+    governor = createEvidenceResourceGovernor(policy.aggregate),
+    ledger = createGovernedEvidenceResourceLedger({
+      ...scope,
+      ...policy.reference,
+      governor
+    }),
+    evidenceLedger = createGovernedEvidenceResourceLedger({
+      ...scope,
+      ...policy.evidence,
+      governor
+    }),
+    evidenceResources = {
+      ...policy.evidence,
+      ledger: evidenceLedger
+    },
+    resources = {
+      ...policy.reference,
+      ledger
+    },
+    readScope = {
+      workspaceId: 'workspace',
+      isCurrent: scope.isCurrent
+    },
+    owner = {},
+    scientificOwner = {},
+    selectedToken = {},
+    taskOwner = {},
+    referenceSource = {
+      provider: 'UCSC',
+      assembly: 'hg38',
+      hubUrl: null,
+      version: null
+    },
+    catalog = [],
+    a = {
+      id: 'a',
+      source: 'UCSC',
+      assembly: 'hg38',
+      sourceTrack: 'provider-a',
+      kind: 'genes',
+      type: 'bigGenePred',
+      features: []
+    },
+    b = {
+      id: 'b',
+      source: 'UCSC',
+      assembly: 'hg38',
+      sourceTrack: 'provider-b',
+      kind: 'conservation',
+      type: 'bigWig',
+      features: []
+    },
+    state = applyAction(initialState(), {
+      id: 'load',
+      type: 'load',
+      payload: {
+        genome: 'hg38',
+        chrom: 'chr1',
+        start: 20,
+        sequence: 'N'.repeat(20),
+        source: 'UCSC',
+        tracks: [a, b]
+      }
+    }),
+    initial = {
+      id: 'workspace',
+      owner: 'actor',
+      members: ['actor'],
+      roles: {
+        actor: 'owner'
+      },
+      initial: state,
+      state,
+      revision: 0,
+      events: []
+    },
+    workRef = {
+      current: initial
+    },
+    models = [{
+      schema: 'biolens-transcript-model/1',
+      id: 'chosen',
+      genome: 'hg38',
+      chrom: 'chr1',
+      strand: '+',
+      exons: [{
+        start: 0,
+        end: 30
+      }, {
+        start: 40,
+        end: 60
+      }],
+      cdsStart: 0,
+      cdsEnd: 60,
+      geneticCode: 1
+    }],
+    settings = {
+      motifs: false,
+      primers: true,
+      primerTemplate: 'transcript',
+      layers: {}
+    },
+    requests = [],
+    workers = [],
+    evidenceBodies = [],
+    timers = new Map();
+  let timerSerial = 0;
+  let root,
+    current,
+    work = initial;
+  const noop = () => {},
+    view = {
+      center: 30,
+      span: 10
+    },
+    chromosomes = [{
+      name: 'chr1',
+      size: 1000000
+    }],
+    tileCache = {
+      current: new Map()
+    };
+  a.features.push({
+    id: 'chosen',
+    start: 0,
+    end: 60,
+    details: {
+      transcriptModel: models[0]
+    }
+  });
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  globalThis.setTimeout = (callback, delay, ...args) => {
+    if (delay !== 100) return previous.setTimeout(callback, delay, ...args);
+    const id = {
+      timer: ++timerSerial
+    };
+    timers.set(id, () => callback(...args));
+    return id;
+  };
+  globalThis.clearTimeout = id => timers.delete(id) || previous.clearTimeout(id);
+  globalThis.fetch = (raw, {
+    signal
+  }) => new Promise((resolve, reject) => {
+    const url = new URL(raw, 'http://fixture');
+    if (url.pathname === '/api/genome/hg38/chromosomes') {
+      resolve(new Response(JSON.stringify(chromosomes), {
+        headers: {
+          'content-type': 'application/json'
+        }
+      }));
+      return;
+    }
+    if (url.pathname === '/api/track') {
+      const intent = url.searchParams.get('id') === 'a' ? a : b;
+      const wire = evidenceWireResponse(url.href, {
+        sourceVersion: 'v1',
+        features: intent === a ? a.features : []
+      }, {
+        sourceTrack: intent.sourceTrack
+      });
+      wire.text().then(text => {
+        const row = {
+          url,
+          signal,
+          cancelled: false
+        };
+        evidenceBodies.push(row);
+        resolve(new Response(new ReadableStream({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode(text.split('\n')[0] + '\n'));
+          },
+          cancel() {
+            row.cancelled = true;
+          }
+        }), {
+          headers: wire.headers
+        }));
+      });
+      return;
+    }
+    assert.equal(url.pathname, '/api/region');
+    const request = {
+      url,
+      signal,
+      resolve
+    };
+    requests.push(request);
+    signal.addEventListener('abort', () => reject(new DOMException('Pending reference retired', 'AbortError')), {
+      once: true
+    });
+  });
+  globalThis.Worker = class {
+    constructor() {
+      workers.push(this);
+      this.sent = [];
+    }
+    postMessage(message) {
+      if (message.type === 'cancel') {
+        queueMicrotask(() => this.onmessage?.({
+          data: {
+            type: 'cancelled',
+            id: message.id,
+            key: message.key
+          }
+        }));
+        return;
+      }
+      this.sent.push(message);
+      queueMicrotask(() => {
+        if (!this.terminated) this.onmessage?.({
+          data: {
+            id: message.id,
+            key: message.key,
+            result: runAutomaticAnalysis(message.input)
+          }
+        });
+      });
+    }
+    terminate() {
+      this.terminated = true;
+    }
+  };
+  function Probe() {
+    const scientific = useReferenceScientificScope({
+        owner: scientificOwner,
+        work,
+        historyIndex: null,
+        readWork: () => workRef.current,
+        isCurrent: scope.isCurrent
+      }),
+      readScientific = useReferenceScientificScope({
+        owner: scientificOwner,
+        work,
+        historyIndex: null,
+        readWork: () => workRef.current,
+        isCurrent: scope.isCurrent,
+        mode: 'sequence'
+      }),
+      sourceOwner = useEvidenceDependencySourceOwner({
+        owner,
+        work,
+        assembly: 'hg38',
+        catalog,
+        historyIndex: null,
+        workRef,
+        isCurrent: scope.isCurrent
+      }),
+      pair = useReferenceViewport({
+        ...scope,
+        work,
+        state: work.state,
+        view,
+        sceneLevel: 'chromosome',
+        chromosomes,
+        historyIndex: null,
+        accessMode: 'paired',
+        readOwner: readScientific,
+        scientificOwner: scientific,
+        referenceSource,
+        evidenceContextOwner: 'source-intent',
+        resources,
+        dependencyScope: readScope,
+        prefetch: {
+          enabled: false
+        },
+        tileCache,
+        setChromosomeAssembly: noop,
+        setChromosomes: noop,
+        setStream: noop,
+        setLoadingTiles: noop,
+        fail(error) {
+          throw Error(error);
+        }
+      }),
+      evidence = useEvidenceTracks(work.state, {
+        genome: 'hg38',
+        chrom: 'chr1',
+        size: 1000000
+      }, view, true, 'workspace', null, {
+        ...scope,
+        catalog,
+        resources: evidenceResources,
+        dependencyScope: readScope,
+        dependencySourceOwner: sourceOwner
+      }),
+      projection = useMemo(() => createAutomaticProjectionReader(), []),
+      automatic = projection({
+        sourceData: work.state,
+        state: work.state,
+        historyIndex: null,
+        draftPending: false,
+        workspaceId: 'workspace',
+        analyses: [],
+        evidenceTracks: evidence.tracks,
+        hasEvidenceIntent: evidence.hasIntent
+      }, null),
+      readCatalog = useMemo(() => createTranscriptCatalogReader(transcriptModel), []),
+      catalogModels = readCatalog(automatic.tracks),
+      parsedModels = useMemo(() => selectTranscriptCatalog(catalogModels, null, {
+        genome: 'hg38',
+        chrom: 'chr1',
+        start: 20,
+        end: 40
+      }), [catalogModels]),
+      access = pair.read,
+      qualifiedTrack = automatic.tracks.find(track => track.id === 'a'),
+      requiredRead = useTranscriptReadScope({
+        models: parsedModels,
+        sources: readCatalog.sources(),
+        workspaceId: 'workspace',
+        fallback: pair.scientific
+      }),
+      local = automaticSource({
+        state: work.state,
+        owner: 'workspace',
+        actorId: 'actor'
+      }),
+      dependency = useMemo(() => access ? {
+        actorId: 'actor',
+        source: access.source,
+        token: selectedToken,
+        isCurrent: access.isCurrent
+      } : null, [access]),
+      analysis = useAutomaticAnalysis({
+        state: local.state,
+        owner: 'workspace',
+        taskOwner,
+        transcripts: parsedModels,
+        preferredTranscript: transcriptSelectionKey(models[0]),
+        settings,
+        domain: 'project',
+        referenceAccess: pair.scientific,
+        referenceReadAccess: access,
+        referenceReadScope: requiredRead,
+        referenceDependency: dependency
+      });
+    current = {
+      scientific,
+      scientificAccess: pair.scientific,
+      sourceOwner,
+      access,
+      requiredRead,
+      analysis,
+      evidence,
+      catalogModels,
+      parsedModels
+    };
+    return null;
+  }
+  const render = async () => act(async () => {
+      root.render(React.createElement(Probe));
+      await flush();
+    }),
+    append = (type, payload) => {
+      const event = {
+        id: 'event-' + (work.revision + 1),
+        type,
+        payload
+      };
+      work = {
+        ...work,
+        state: applyAction(work.state, event),
+        events: [...work.events, event],
+        revision: work.revision + 1
+      };
+      workRef.current = work;
+    };
+  try {
+    root = createRoot({
+      width: 20,
+      height: 20
+    });
+    await root.configure({
+      gl: {
+        render() {},
+        setSize() {},
+        setPixelRatio() {}
+      },
+      size: {
+        width: 20,
+        height: 20,
+        top: 0,
+        left: 0
+      },
+      frameloop: 'never',
+      dpr: 1
+    });
+    await render();
+    for (let round = 0; round < 4; round++) await act(async () => {
+      for (const [id, callback] of [...timers]) {
+        timers.delete(id);
+        callback();
+      }
+      await flush();
+    });
+    assert.equal(current.access?.isCurrent(), true);
+    assert.ok(requests.some(row => !row.url.searchParams.has('context')));
+    assert.ok(requests.some(row => row.url.searchParams.get('context') === 'transcript-tool'));
+    await run({
+      get current() {
+        return current;
+      },
+      get work() {
+        return work;
+      },
+      workRef,
+      append,
+      render,
+      requests,
+      workers,
+      a,
+      key: evidenceDependencyCanonicalKey(a, 'hg38', 'workspace')
+    });
+  } finally {
+    if (root) await act(async () => root.unmount());
+    ledger.dispose();
+    evidenceLedger.dispose();
+    governor.dispose();
+    globalThis.setTimeout = previous.setTimeout;
+    globalThis.clearTimeout = previous.clearTimeout;
+    assert.deepEqual(governor.diagnostics().used, zero);
+    globalThis.fetch = previous.fetch;
+    globalThis.Worker = previous.Worker;
+    if (previous.act === undefined) delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT = previous.act;
+  }
+}
+test('actual governed E catalogue initial publication retains ordinary and selected P demands once each appears', () => fixture(async f => {
+  assert.ok(f.requests.length >= 2);
+  assert.ok(f.current.parsedModels.length);
+  assert.ok(f.requests.every(row => !row.signal.aborted), 'initial private registration/publication handover cancelled real P demand: ' + JSON.stringify(f.requests.map(row => ({
+    context: row.url.searchParams.get('context'),
+    start: row.url.searchParams.get('start'),
+    aborted: row.signal.aborted
+  }))));
+}));
+test('actual governed E catalogue B overlay retains original A P demand through automatic projection and read scope', () => fixture(async f => {
+  const requests = [...f.requests];
+  f.append('overlay', {
+    key: 'b',
+    enabled: false
+  });
+  await f.render();
+  assert.ok(requests.every(row => !row.signal.aborted), 'unrelated B catalogue handover retired A P demands: ' + JSON.stringify({
+    models: f.current.parsedModels.length,
+    qualified: f.current.requiredRead.qualified,
+    requests: f.requests.map(row => ({
+      context: row.url.searchParams.get('context'),
+      aborted: row.signal.aborted
+    }))
+  }));
+  assert.equal(f.requests.length, requests.length);
+}));
