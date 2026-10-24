@@ -7,6 +7,7 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
+import {EVIDENCE_SCALE_SETTINGS_HANDLER} from '../shared/evidence-scale-settings.js';
 const require=createRequire(import.meta.url);let serial=0;
 async function fixture(run){
  const host=createMountedNativeHost(),prior=globalThis.__commandPaletteFixture,priorAct=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.__commandPaletteFixture={create:host.create};globalThis.IS_REACT_ACT_ENVIRONMENT=true;let root;
@@ -34,4 +35,10 @@ test('initial and query-reset arrows select first/last while Home End and empty 
  const buttons=()=>f.all().filter(node=>node.type==='button'),active=()=>buttons().filter(node=>node.props['aria-current']==='true'),label=node=>node.props['aria-label'];assert.equal(active().length,0);await f.key('ArrowDown');assert.equal(active().length,1);assert.equal(label(active()[0]),label(buttons()[0]),'Down from no selection chooses presented first row');assert.match(active()[0].props.style.outline,/2px solid/);
  await f.change('layout');assert.equal(active().length,0);await f.key('ArrowUp');assert.equal(label(active()[0]),label(buttons().at(-1)),'Up from no selection chooses presented last row');await f.key('Home');assert.equal(label(active()[0]),label(buttons()[0]));await f.key('End');assert.equal(label(active()[0]),label(buttons().at(-1)));
  await f.change('nothing-matches-this-string');for(const key of ['ArrowDown','ArrowUp','Home','End','Enter'])await f.key(key);assert.equal(active().length,0);assert.equal(buttons().length,0);
+}));
+test('focusing a long exact source command keeps full current feedback in a bounded stable status region',()=>fixture(async f=>{
+ const source={id:'SIMULATED-long-source',label:'SIMULATED signal',type:'bigWig',kind:'signal',source:'UCSC',assembly:'hg38',sourceVersion:'SIMULATED-v1',hubUrl:'https://example.invalid/'+ 'long/'.repeat(70),catalogId:'SIMULATED',units:'fixture units',features:[]},catalog={workspaceId:'SIMULATED',tracks:[source],readOnly:false,isCurrent:()=>true};
+ await f.render({context:{ownerToken:{},evidenceScaleSettingsCatalog:catalog},handlers:{[EVIDENCE_SCALE_SETTINGS_HANDLER]:()=>{}}});await f.change('SIMULATED-long-source minimum');
+ const row=f.all().find(node=>node.type==='button'&&node.props['aria-label'].startsWith('Signal scale minimum')),status=()=>f.all().find(node=>node.props.role==='status');assert.ok(row);const before=status().props.children;await act(async()=>row.props.onFocus());const after=status().props.children;assert.ok(JSON.stringify(after).includes(row.props['aria-label']));assert.ok(JSON.stringify(after).length>JSON.stringify(before).length,'actual focus adds the long current-label feedback');
+ assert.equal(status().props.className,'command-palette-status','status must opt into stable reserved geometry');const css=await readFile(new URL('../src/styles.css',import.meta.url),'utf8'),rule=css.match(/\.command-palette-status\s*\{([^}]+)\}/)?.[1];assert.ok(rule);assert.match(rule,/height:\s*[\d.]+(?:em|rem|px)/);assert.match(rule,/overflow:\s*auto/);assert.match(rule,/overflow-wrap:\s*anywhere/);
 }));
