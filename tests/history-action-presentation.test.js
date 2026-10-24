@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {historyEventSummaries,recordedActionLabels} from '../shared/history-action-presentation.js';
 import {PROJECT_EVENT_TYPES} from '../shared/import-format.js';
+import {initialState,applyAction,inverseAction} from '../shared/model.js';
 const track=(version='A',scaleLock)=>({id:'same-id',source:'SIMULATED',sourceVersion:version,type:'bigWig',label:'SIMULATED signal',units:'fixture units',...(scaleLock?{scaleLock}:{})});
 const record=(revision,type,payload)=>({id:'event-'+revision,revision,type,payload});
 const labels=(initial,events)=>historyEventSummaries({initial,events}).map(row=>row.label);
@@ -33,9 +34,10 @@ test('unknown/pruned prefix, missing initial catalog and duplicate identities do
 });
 
 test('import restoration is labelled as restoration only when source absence is established',()=>{
- const restored={...record(1,'track',track()),importRestore:{schema:1}};
- assert.deepEqual(labels({tracks:[]},[restored]),['restored an evidence source']);
- assert.deepEqual(labels(null,[restored]),['changed an evidence source']);
+ const imported={...track(),source:'User import'},initial=initialState(),before=applyAction(initial,record(1,'track',imported)),removed=record(2,'removeTrack',{id:imported.id}),inverse=inverseAction(before,removed),after=applyAction(before,removed),restored={...inverse,id:'restored',revision:1};
+ assert.equal(restored.importRestore.schema,1);assert.equal(applyAction(after,restored).tracks[0].source,'User import');
+ assert.deepEqual(labels(after,[restored]),['restored an evidence source']);assert.deepEqual(labels(null,[restored]),['changed an evidence source']);
+ for(const importRestore of [null,false,{}, {schema:1},{...restored.importRestore,schema:2},{...restored.importRestore,index:-1}])assert.deepEqual(labels(after,[{...restored,importRestore}]),['changed an evidence source']);
 });
 
 test('metadata fold does not read DNA, feature payloads or accessor source fields and does not mutate records',()=>{
