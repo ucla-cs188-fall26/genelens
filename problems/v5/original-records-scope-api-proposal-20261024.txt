@@ -1,0 +1,100 @@
+# Original-record inspection scope: proposed root bridge
+
+24 October 2026. SOURCE/API PROPOSAL ONLY; no hook or App integration claimed.
+Original V5 MENU13/MENU14/MENU17 and V5.15 remain authoritative.
+
+Current checkpoint
+Root integrated the bounded Inspector as a1914926; root reports the original
+eight-file cohort 26 PASS / 585.3485 ms. App has not supplied a scope, so the new
+controls correctly remain explanation-only. This document does not turn that
+partial integration into operational acceptance. Native staged C remains the
+unchanged prior inspection evidence, not evidence for the new controls.
+
+Proposed hook and root-owned binding
+useOriginalRecordsScope({owner,work,historyIndex,selected,selectionIntent,
+  readWork,readHistory,readSelected,isCurrent})
+returns the existing Inspector API {owner: inspectionIncarnation,
+  isCurrent(selection,records)}. No scientific source eligibility predicate.
+
+The root supplies a stable opaque owner for the actual verified session, actor,
+workspace, load generation and history context. The synchronous isCurrent reader
+must check the actual authentication/session and those same current identities.
+No work.state object, sceneCardContext, view ACK, hover state or inline callback
+identity is a dependency of that owner. Root owns the final App wiring.
+
+readSelected returns the literal current selected snapshot; selected originals
+are selected.details.aggregation.originalFeatures, without copying, deduping,
+mapping or serializing them. readHistory reads the actual committed history.
+selectionIntent is the existing createSelectionIntent capability: its setters
+increment intent synchronously before queuing React state. A selection ABA can
+therefore retire a callback before the new selected value commits.
+
+Commit and action protocol
+1. Render computes a pure candidate incarnation. It publishes no authority.
+2. An insertion effect commits that incarnation, literal selected/records,
+   selectionIntent.capture(), history, semantic-source receipt and latest
+   external readers. Cleanup retires only that exact committed incarnation.
+3. Incarnation changes on owner, literal selected or literal records change, or
+   semantic-source epoch change. A harmless new predicate function, view receipt,
+   hover, feature-materialization refresh or scale-only source ACK preserves it.
+4. An action captures the committed entry. Validate current lifetime, owner,
+   literal selection/records, selection-intent token and history. Call external
+   currentness/readers, then recheck the exact committed entry and intent token.
+   Reentrant callbacks cannot change selection or owner and still pass.
+5. Retained old entries never become current again after owner/source/selection
+   ABA. A new commit may admit a NEW token for the same literal selected value.
+   No old closure is revived. Unmount retires captured actions immediately.
+
+Semantic-source receipt (inspection-only, not evidence eligibility)
+Validate a complete unique nonempty event-ID prefix through the declared work
+revision and the captured prefix extension. Missing/truncated/replaced prefixes,
+decreasing revisions, foreign workspace or invalid history fail closed.
+Compare working source identity fields (genome/chrom/start/end, sequence,
+reference, source, declared source version, sequence-revision identity).
+No DNA replay, per-feature read, record-array traversal or JSON stringify.
+
+For source tracks, compare only canonical source HEADER identity and visibility
+membership, normalized by stable ID so row reordering does not matter. Use full
+original header strings, never truncated labels/URLs or hash-only authority.
+Do not require isSignalTrack or a known provider/schema/measurement unit: unknown
+and foreign recorded selections remain inspectable under a current owner.
+
+Fold NEW receipts from the last committed metadata anchor. edit/batch/load/
+restore/browse conservatively retire; semantic track replacement/removal or
+visibility change retires, including A-to-B-to-A in the uncommitted tail.
+Track ACKs changing only scaleLock, features/materialization or order preserve
+the epoch when full source headers and visibility intent are unchanged.
+view/selection receipts alone preserve the source epoch. Selection-intent
+invalidation is separately authoritative; a genuinely new selection must retire.
+Malformed/unknown source-changing event metadata is not certified harmless.
+
+Existing createSettingsSourceGuard is insufficient alone: it does not cover the
+full source field/track/browse contract. advanceEvidenceScaleReceipt demonstrates
+the prefix/semantic-tail mechanism but must not be used to impose signal-track
+eligibility on read-only inspection. Prefer extracting only a demonstrably
+policy-neutral metadata mechanism or a focused inspection helper after review.
+
+Actual controlled hook matrix to freeze before App integration
+A. Current canonical owner + unknown/foreign retained record provenance: true;
+   exact selected/records required, originals getter/serialization counter zero.
+B. Real selectionIntent.wrap setter A-to-B-to-A without a React commit: old
+   scope false, even when readSelected returns literal A again. New commit admits
+   a new scope. range/pin selection intents retire consistently.
+C. Actual applyAction view and scale-only track ACK/reorder: same scope owner;
+   compose actual ObservedOriginalRecords, remain on Last/open occurrence.
+D. Actual source A-to-B-to-A event tail before render: old scope false; missing,
+   duplicate, truncated/replaced prefix or foreign workspace also false.
+E. Actor/session/load/history owner ABA and unmount: captured scope false;
+   harmless hover/predicate identity refresh does not reset pagination.
+F. External isCurrent/readSelected reentrantly changes selection/owner: false;
+   a current literal unknown-provenance record remains inspectable.
+G. Real App extraction later: one actual hook call, actual selectionIntent and
+   committed readers, identical scope object passed to Inspector. This is root-
+   owned proof; a manufactured permissive scope is not the App bridge.
+
+Evidence boundaries
+No new hook tests have run: this is the proposed matrix, not red/green evidence.
+After review, author actual mounted hook/leaf composition and retain every failed
+setup separately. Native migration requires explicit originals disclosure and
+Last/tail inspection while retaining exact original counts/source/zero-write
+assertions. No native C edits, browser launch or performance claim in this scope.
