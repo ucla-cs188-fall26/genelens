@@ -1,0 +1,32 @@
+S14 actual open-sequence applicability, 2026-10-24
+
+Isolated feature/v5-optimizer-handoff at baseaeed42a6. Testfirstfb0deeb0:
+0PASS1FAIL1685.9323ms, actual assembly control enabled when unsupported;
+earlier supported kinds reached, later all18 assertions unreached.
+
+One pure capability mirrors existing useRegion supported-kind, exact primer
+selection and codon transcript conditions. Actual button disables unavailable
+handoff, visible status gives manual/import/target/interpretation next step;
+literal unavailable handler no-ops before any input intent/parse/error/request.
+Existing supported handler field linking, full template/guide/primer behavior,
+Run/solver/policy/scientific validation/actor ownership remain unchanged.
+All18 actual mounted controls and readonly variants reached. Primer invalid
+selection/valid restoration and unavailable codon interpretation covered.
+The metadata GET fixture explicitly fails classifier metadata without supplying
+an invalid fake classifier model. Two intermediate successor setup failures
+were retained; no classifier scientific inference attempted.
+
+Original seven-file successor command:
+node --test tests/optimizer-open-sequence-mounted.test.js tests/optimization-action-lifecycle-mounted.test.js tests/selected-guide-binding-mounted.test.js tests/primer-field-binding-mounted.test.js tests/ancestry-classifier-ui.test.js tests/optimization-source.test.js tests/population-binding-mounted.test.js
+
+Actual32PASS0FAIL/cancel/skip/todo810.4327ms, Node22.23.4; retained log
+optimizer-handoff-seven-successor.log. Initial seven-file29PASS3FAIL774ms
+was an extraction-boundary integration gap: placing new const between legacy
+callback delimiters pulled it into standalone callback fixtures. Declaration
+moved before run, leaving actual existing extracted bodies unchanged; no test
+assertions/adapters removed. git diff --check passed.
+
+No App/pins/native/provider/model runs. Source review/source-pin refresh root
+owned. This closes only upfront handoff applicability, not all-mode required
+data checklists/example replacement review or full MENU13/S14/device/science
+acceptance. Original field/solver/export scope and thresholds remain unchanged.
