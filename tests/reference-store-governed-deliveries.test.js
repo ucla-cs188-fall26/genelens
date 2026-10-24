@@ -77,3 +77,12 @@ test('explicit pending resources fail closed rather than downgrading to ungovern
 test('native completion without its exact prefunded handoff cannot launder a plain body into source readiness',async()=>{
  const f=fixture();try{const lease=f.acquire('visible');await flush();f.runs[0].resolveLate(Object.freeze({genome:'hg38',chrom:'chr1',start:0,end:16,sequence:'N'.repeat(16),source:'UCSC'}));const value=await lease.ready;assert.equal(value.status,'failed');assert.equal(value.sequence,undefined);assert.equal(f.store.stats().entries,0);assert.equal(f.governor.diagnostics().used.readers,1);f.runs[0].cleanup();await flush();assert.equal(f.governor.diagnostics().used.readers,0);}finally{await f.close();}
 });
+
+test('reentrant admitted notification release before actual transport cannot strand native debit',async()=>{
+ const f=fixture();let lease,admitted=0,released=0,failure;
+ try{
+  lease=f.acquire('visible','visible-sequence',{onUpdate:value=>{if(lease&&!value.resourceState&&value.loading&&f.runs.length===0){admitted++;if(admitted===2){released++;lease.release();}}}});
+  await flush();assert.equal(admitted,2,'one ticket-ready observation and one actual pre-dispatch observation');assert.equal(released,1);assert.equal(f.runs.length,0);assert.equal((await lease.ready).status,'cancelled');assert.equal(f.governor.diagnostics().used.readers,0,'no delegate ran, so no native cleanup callback can ever refund this debit');
+ }catch(error){failure=error;throw error;}
+ finally{try{await f.close();}catch(error){if(!failure)throw error;failure.cleanupFailure={name:error.name,message:error.message};}}
+});
