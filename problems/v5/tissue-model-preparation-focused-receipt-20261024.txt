@@ -1,0 +1,38 @@
+Tissue complete model preparation Stage A — 2026-10-24
+
+Base b4c6ecbe; isolated D worktree feature/v5-tissue-model-preparation.
+Test-first 1f8a9698: 20 PASS / 5 FAIL, 717.3534 ms. All failures
+reached missing complete field reader/patch/control capabilities. A later
+unreached advanced-seed structural assertion was corrected in c9ef0ba6.
+Additional ownership/IME/source controls: bf6782af. Product: d574bbeb.
+
+Explicit installed Node v22.23.4; existing root node_modules junction.
+No install, browser, Python, model, server, root source, App or pin changes.
+
+Final author command (13 files):
+node --test tests/tissue-model-preparation.test.js tests/tissue-preparation-fields.test.js tests/tissue-preparation-presentation.test.js tests/tissue-preparation-preview-mounted.test.js tests/research-tissue-preview-mounted.test.js tests/tissue-candidate-preparation.test.js tests/tissue-candidate-arrival-mounted.test.js tests/rare-research-preparation-fields-mounted.test.js tests/research-rare-preparation-mounted.test.js tests/research-nanopore-preparation-mounted.test.js tests/research-action-lifecycle-mounted.test.js tests/history-consumer-intent-mounted.test.js tests/computation-completion-intent-mounted.test.js
+97 PASS, 0 FAIL/cancelled/skipped/todo; 2657.6809 ms.
+Retained local logs: tissue-model-baseline.log, tissue-model-helper.log,
+tissue-model-successor.log, tissue-model-cohort.log. Diff check passed.
+
+Source contract: tissue.py TissueConfig20 plus root method10. Existing
+four-field public default remains unchanged; complete:true is opt-in.
+Single existing parsed presentation supplies additional field metadata.
+All numeric drafts use existing committed owner/actor, IME and candidate
+receipt transaction boundaries; enum changes use the same commit path.
+Original input omissions, shadowed containers, unknown bytes and lexical
+no-op depths are preserved. No defaults are materialized on mount.
+Fractional positive depth choices and usable-read fraction above1 remain
+valid. Grid2..200 integer applies only to explicit MILP; no new Run gate
+for unused exact-model values. Advanced RNG seed representations remain
+Advanced JSON; ordinary seed editing uses safe nonnegative integers.
+
+Stage A does not close S18. Tissue row editing and Expression row/dependency
+preparation remain next separate stages. Native readability, source-defined
+scientific validation, strict performance and broader acceptance are not
+established by these controlled mounted tests.
+
+Separate root-owned arrival evidence: unchanged native Tissue D passed
+both layouts in14.4s after root local preparation routing correction
+893049d3. Geometry/center hit/focus/raw draft/zero POST oracles passed.
+This is scoped arrival proof, not full S18 or all-device acceptance.
