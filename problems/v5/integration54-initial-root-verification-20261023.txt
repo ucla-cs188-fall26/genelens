@@ -1,0 +1,26 @@
+Full54 initial verification, source58275ab9, 2026-10-23
+
+Actual original unit launcher with explicit .venv/Scripts/python.exe and fresh
+D:/BioLens-Verification-Archive/audits/v5-fifty-fourth-integration-units-20261023-a
+Terminal exit1,4192PASS3FAIL,0skip/cancel/todo,88893.7725ms.
+result.json passed=false/environmentRestored=true/acceptanceEligible=false.
+No retry/deadline/threshold or assertion changes applied during this run.
+
+Failures:
+- ancestry-full-vcf-pipeline: classifier inference timeout,44711.3781ms case.
+- profile-sequence-file-import-mounted: missing useSyncExternalStore in legacy
+  source-compiler binding, before delayed-upload assertions. UI author adapting
+  actual hooks/verified actor with existing original assertions unchanged.
+- working-transcript-disclosure-mounted: original transcript source pin differs
+  from reviewed cooperative internals7c4b01ad. Root reviewed exact science oracle
+  and malformed ToLength correction before refreshing only this pin/comment.
+These are not yet a green full verification; classifier isolated check pending.
+
+Build at0b4224c5 (later a29d4ce0 docs only): exit0,45.80s, main2178.42kB/
+gzip647.06kB. Existing >1200kB warning remains. B pressure product58275ab9 was
+integrated AFTER this build and covered by full54, not claimed built here.
+Root fully reviewed B product/test changes before integration; actual five-file
+focused51PASS506.8593ms. Dormant cache ownership only, no App activation.
+Tutorial copy correctiond9298fa0 actual five-file32PASS318.481ms.
+New V5.10 proposal a29d4ce0 retains original26 families and missing task chooser;
+proposal is not implementation or acceptance. Full V5 remains incomplete.
