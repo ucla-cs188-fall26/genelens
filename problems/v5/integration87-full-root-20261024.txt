@@ -1,0 +1,19 @@
+Full87 root checkpoint, 2026-10-24
+Source/test440b0e1d, runtimeb703e486;4e1e6ef3 later export API docs only.
+Original explicit unit launcher, Node22.23.4 and explicit .venv Python, original
+thresholds/retries/deadlines; classifier diagnostic flag restored after run.
+Terminal5065pass, zero fail/cancel/skip/todo,91053.0382ms.
+D:/BioLens-Verification-Archive/audits/v5-eightyseventh-integration-units-stage-20261024-a
+
+This supersedes full85/86 as complete unit evidence, retaining their failures:
+85 stale source pins;86 paired declaration locator/extractor mismatches. Original
+scientific/action/order assertions retained in corrected fixtures, no production
+rollback or assertion removal. Full87 includes new candidate editor and paired
+App activation, unlike full84. Production same-runtime buildPASS31.16s with
+existing chunk-size warning, v5-root-build-20261024-k.log under audits.
+
+Unit success does NOT close native Tissue editor-arrival0pass2fail, paired
+browser successor0pass4fail, unintegrated Rename work, remaining Tissue model/
+expression forms or original S22 export center. Full original26surface/device/
+AT/IME/human/scientific/provider and strict performance gates remain open.
+Reviewer agents remain active; this checkpoint is not whole V5 completion.
