@@ -96,14 +96,43 @@ Frozen author Tab/camera/ownership source/test cohort18files142pass0fail/cancel/
 skip/todo1411.2021ms; Node22.23.4 controlled React/THREE is not native rendering.
 Root reviewed/integrated Tab, compact header and physical-pose elision. Native H
 terminal2pass2fail~13.9s: both short cases passed; both desktop cases failed the
-same post-Tab assertion BEFORE right-click. Thus actual native proof of camera
-no-op elision is STILL UNREACHED. Original A/C/D/E remain retained. Header/menu
+same post-Tab assertion BEFORE right-click. At that stage actual native proof of
+camera no-op elision was UNREACHED; subsequent K result is qualified below.
+Original A/C/D/E remain retained. Header/menu
 readability, exact source/target disclosure, full26family route parity, source-
-   transition gesture lifetime, 200%/AT/device/human and broader performance/input/
+transition gesture lifetime, 200%/AT/device/human and broader performance/input/
 paint gates remain OPEN. Earlier full82 reported4953pass predates these new UI
 changes and cannot certify their full integration.
 
-Next useful work is unchanged desktop assertions through the corrected native
-hint transition and pointer/zero-write ledger, then original menu parity
-remaining families. Do not replace actual interaction with more specifications
-or promote isolated source checks to whole-V5 acceptance.
+Subsequent native K, independently inspected2026-10-24
+Actual report D:/BioLens-Verification-Archive/audits/
+v5-root-context-menu-app-20261024-k/report.json:4expected0unexpected/skipped/flaky,
+22207.589ms. Root reports source98f56e6f. Original unchanged desktop cases BOTH
+reached native Tab continuation, real verified-canvas stationary right-click,
+Search/annotation preparation field focus, viewer disabled reason and strict
+zero-POST/canonical source/DNA/selection/events/revision ledger. Both separate
+200x200 cases passed actual readiness/menu containment/tail focus/owned close.
+This substantiates native behavior after the common-ancestor CSS correction,
+physical-pose no-op elision and original producer capture. It does NOT prove
+Frame action focus across source rotation, all compact Menu category routes,
+all26families, arbitrary viewport sizes, physical touch/IME, browser200%zoom,
+AT/human acceptance or general latency/paint/memory/resource benchmarks.
+
+Independently viewed all4 retained PNGs: both existing name fields are visible
+with focus ring after explicit preparation, and narrow menu tail wraps within
+the viewport. At End the menu has scrolled: images do not show all actions or
+Close simultaneously, nor prove hover/click operability by themselves. Exact
+PNG SHA256 under the K/artifacts folders:
+Immersive short 7F316E17522C91BD2814B2125D078A0B5F4D68B4E513A7DEA1C6A6FEFCAA4082
+Immersive preparation759C9F1F794DE185018FF79A261411EBCB9AF3B5D48C47CF5B2B005AD939CA9D
+Studio preparation F96FD8907FC844CAA2D1ABC4E279D0EA627BA46AE2D62A131127DB33802524F1
+Studio short72408D61FF7A7A5E4D67328858E16B237F7453B0E6C211041C8C97329F729805
+
+Next concrete independent original gap: S20 rename source still has enabled
+Save with no pending state, and App closes same modal after old ACK even if
+newer name text was typed. Original S20 requires Saving/Saved/failure, duplicate
+prevention and newer-text retention. API-first proposal is separate; no product
+or runtime counterexample is claimed yet. Root full83 subsequently4993pass21fail
+includes stale extracted fixtures under review, so K is not whole-V5/fullsuite
+acceptance. Continue real parity and owned action work; specifications do not
+replace interaction evidence or waive original requirements.
