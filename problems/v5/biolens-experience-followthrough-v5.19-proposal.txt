@@ -1,0 +1,204 @@
+BioLens V5.19 whole-goal priority and evidence map — 2026-10-24 PROPOSAL
+Separate from UI-owned V5.18. Original experience spec/menu audit remain binding;
+no scope replacement, threshold change, new approval rule or acceptance waiver.
+Read current root45546d5d and named receipts below. Numeric tissue candidate
+adf61d56 is ISOLATED pending root review, not current-root completed behavior.
+
+Current evidence, keeping source boundaries exact
+integration78-full-root-20261024.txt:full78 original launcher at44dadffc passed
+4786/0FAIL/cancel/skip/todo91910.5333ms; explicitNode22.23.4/Python, diagnostic
+classifier flag restored. Previous77 missing-import failures retained. Green
+diagnostic unit evidence is not original whole-V5 acceptance or timeout RCA.
+After full78, annotation focus/blur correctioncde7e794:22focusedPASS432.013ms;
+build30.72s. Full78 does not contain subsequent annotation/longtask changes.
+Root45546d5d adds bounded local browser-longtask session totals,39timingPASS;
+this is not task attribution/paint proof, nor all LOAD10 stage completion.
+annotation-roster-native-root-20261024.txt:original C runtimecfb84d6e,Studio+
+Immersive2PASS28779.2ms,controlled API/actualApp/softwareChromium. All51 roster,
+same-field conflicting draft/filter, refused dirty switch/close, viewer exact
+readonly clipboard, canonical Frame,0nonGET/unchangedDNA/events/revision reached.
+This PRECEDES later caret/blur correction; current literal-pointer D is pending,
+not silently green. Physical Mac/AT/IME/latency/human evidence still required.
+staged-scene-root-integration-20261024.txt:integrated Molecule evidence pipeline,
+96focusedPASS2080.4336ms/build29.58s; exact old oracle/gates retained. No native
+3D/GPU/performance completion. GeneStructure/glyph/geometry/custom sort remain.
+Rare Research5841bf7e:reviewed13cohort+disclosure80PASS2290.2672ms; tissue
+readonly1ae7321d:16cohort+disclosure88PASS2436.0095ms. Source/parent/leaf proof,
+not solver validation. Isolated tissue numeric25PASS430.4045ms awaits review;
+four explicit parameters do not complete S18's dataset/assumption workflows.
+
+Status convention for EVERY row below: foundations/qualified evidence described,
+COMPLETE ORIGINAL ACCEPTANCE OPEN unless independently established for full scope.
+Do not infer all controls from a parent menu, all science from fixtures, or all
+devices from software Chromium. Historic failures/receipts remain unchanged.
+
+Original numbered experience requirements
+IMM01 canvas/minimal shell implemented; actual resting arrangements audit open.
+IMM02 three primary controls implemented; real discovery/keyboard parity open.
+IMM03 desktop<=5percent chrome requires measured area across target viewports.
+IMM04 contextual draft/error/readiness implemented; all nested surfaces audit open.
+IMM05 one transient surface/retained state; field-specific close/reopen parity open.
+IMM06 hover alternatives/Escape/focus owners; native/AT combinations open.
+IMM07 shared menu destinations; individual action/settings parity open.
+IMM08 searchable registry; all actions/settings and actual search/IME proof open.
+IMM09 one command/settings registry; stale/permission metadata per-control audit.
+IMM10 full Studio/Immersive capability parity remains a release gate.
+IMM11 quiet source defaults; final selected-source App activation still open.
+IMM12 evidence collision/summary mechanisms; readable actual density/device proof.
+LAY01 layout presentation-only retention; full draft/job/role/history combinations.
+LAY02 local-only reset exists; individual arrangement/cancel/native parity open.
+NAV01 scene/widget focus ownership implemented; AT/device route inventory open.
+NAV02 projected screen direction/RC semantics; actual camera/device matrix open.
+NAV03 discrete pan/zoom constants; repeat/RAF/native combinations remain tested.
+NAV04 pointer/selection/center anchors; complete combined-view gesture proof open.
+NAV05 device profiles; actual Mac mouse/trackpad/natural-scroll matrix open.
+NAV06 delta/axis/once ownership; physical diagonal/momentum boundary proof open.
+NAV07 system/browser/native text exclusions; Safari/Fn/IME/browserzoom proof open.
+EDIT01 lens/current working target; every open/switch/readonly route still audit.
+EDIT02 immutable reference/one strand conversion; narrow both-layout native proof.
+EDIT03 immediate ordinary edit/explicit bulk; accepted ACK/recovery remains guarded.
+EDIT04 shared descriptors/direct+advanced/history/scene; all consumers inventory open.
+EDIT05 exact receipt-bound feedback and retry;0falseSaved remains mandatory.
+EDIT06 intended context/canonical stable identity preview; actual3D broad proof open.
+EDIT07 preview separate from recalculated evidence; all-layer currency combinations.
+EDIT08 accessible transaction announcements; VoiceOver/focus verbosity proof open.
+EDIT09 retained ordered undo/redo/recovery implemented; full native pending matrix.
+EDIT10 first target/newer local intent/restoration implemented; full task proof open.
+EDIT11 default fullvalue native editor/explicit large Apply proved narrowly;
+ Mac Option/Command/Fn/line/copy/IME and current viewport/focus combinations open.
+EDIT12 named canonical comparison; every live/head/history combination inventory.
+LOAD01 generation/current owners implemented; all direct navigation producers open.
+LOAD02 readiness separation; actual P2structure/P3evidence/P4analysis order open.
+LOAD03 dependency promotion foundation; final selected currentApp activation open.
+LOAD04 governed network/decode/main-thread budgets; final App policy/resource proof.
+LOAD05 coverage/version cache; actual cold/warm/adjacent/reverse performance matrix.
+LOAD06 bounded speculative demand; provider/reserve/held-cleanup device evidence.
+LOAD07 2D bundle+per-source Molecule scheduling; unchanged 2D source reuse and other
+ geometry/transcript consumers remain, not a blanket central3D hitching fix.
+LOAD08 cooperative automatic ORF/transcript/variant internals; real workload timing.
+LOAD09 progressive states; actual visibility/nonblocking errors/density task audit.
+LOAD10 owned local stages/physical windows/frame observer/longtask totals partially
+ wired; direct routes/exact glyph/picking/final layers/causal attribution still open.
+LOAD11 trusted-principal paced broker; no retry/provider pacing relaxation.
+LOAD12 shared reference leases; final selected/AA/structure access activation open.
+LOAD13 coalescing/promotion/release; physical cleanup/accounting proof retained.
+LOAD14 source intents; first pages/lower-priority completion/purpose order open.
+LOAD15 visible essential versus speculation coverage; full pipeline budget proof.
+LOAD16 memory-first reads/optional bounded disk queue implemented; failure truthful.
+LOAD17 worker and main-thread queues separate; glyph/geometry/GeneStructure and
+ atomic sorts/custom callbacks still need source-specific staging/measurements.
+DATA01 capability catalog not universal data/science qualification; per-format audit.
+DATA02 linked quantitative/interval summaries; actual selected LOD/density parity.
+DATA03 provenance/coverage/missing-versus-zero; current source-label lane still audit.
+DATA04 bigGenePred schema/frame/completeness normalization; biological gates remain.
+AUTO01 versioned local motifs;1019score-contract proof not p-tail/FIMO/biology.
+AUTO02 quiet results on demand; individual automatic layers/settings parity open.
+AUTO03 selection-independent reuse/cooperative phases; actual worker/noWorker latency.
+AUTO04 exact transcript edge/codon fixes; unchanged science qualification remains.
+ANN01 drag boundary/range/source preview exists; physical/native complete journey.
+ANN02 explicit coordinate/click alternatives and Frame; annotation C narrow proof.
+TOOL01 per-tool source/input summaries uneven; inspect every18optimizer/3research.
+TOOL02 rare/primer/guide preparation exists; tissue numeric unmerged/nanopore open.
+TOOL03 Activity/original inspector/owned cancellation; every job-kind route parity.
+TOOL04 inventory/prepared input/authorization lifetime fixed; explicit Run preserved.
+SHARE01 durable explicit invitation writes/read-only open; full role/native journey.
+OWNER01 actor field isolation/opaque legacy review/transient dispatch guards; each
+ consumer/private held response and actual account transition still audit.
+MENU01 accessible nested menu foundation; all control/AT/platform matrix open.
+MENU02 anchored context focus; shortest/longest viewport/zoom collision proof.
+MENU03 ownership stack/focus return; native composition/dialog/widget combinations.
+MENU04 concise action/scope labels; source details and expert original data retained.
+MENU05 native/graphic selection; all draggable targets/text copying task matrix.
+MENU06 one default gesture owner; panel handles/text/canvas edges/device proof.
+MENU07 temporary versus durable target identity; all-view visual consistency audit.
+MENU08 genuine batch lists only; no invented batch operations for ordinary rows.
+MENU09 retained query/loading/IME; individual search-family native route proof.
+MENU10 partial raw numeric patterns; audit each remaining scientific/view field.
+MENU11 shared human coordinates/explicit boundaries; no multiple conversions.
+MENU12 structured primer/Models/rare +tissue readonly; remaining project inputs open.
+MENU13 complete individual-control inventory not closed by registry/module launch.
+MENU14 concurrent loading/save/menu/role/history combinations remain release work.
+MENU15 resize/move owner/cancel/keyboard foundations; physical alternatives proof.
+MENU16 collision/internal scrolling;200percent/short/narrow/longest-popup evidence.
+MENU17 concise state/next action with full original details; current UI followthrough.
+
+Acceptance AC01–25, complete original scopes remain open
+AC01 IMM01–03 shell/chrome geometry;AC02 all command/settings routes;
+AC03 layout draft/job/state retention;AC04 focus/projected viewer/widget arrows;
+AC05 Mac trackpad/mouse/browser matrix;AC06 canvas/panel/lens edge ownership;
+AC07 both-strand exact edits/feedback;AC08 all pending undo/redo states;
+AC09 beyond200 native word/line/selectall scope;AC10 named true history comparison;
+AC11 transcript edges/codon alignment;AC12 bigGenePred source/CDS/frame schema;
+AC13 all tools selected/whole/manual/imported;AC14 durable Share role/failure;
+AC15 actor/null/ABA/private draft lifetime;AC16 rapid-locus priority/currentness;
+AC17 cold/warm/adjacent/reverse cache+budgets;AC18 optional failure never gates DNA;
+AC19 idle discovery/original-job reconciliation;AC20 AT/motion/nondrag access;
+AC21 nested keyboard menu/focus/collision;AC22 drag/Shift/nativecopy/annotations;
+AC23 search/IME persistence;AC24 partial numeric/structured advanced preservation;
+AC25 actual individual-control inventory across all26surfaces below.
+
+Menu audit S01–26: explicit family-specific remaining assignments
+S01 header/menu: foundations; individual category/actions/settings parity.
+S02 location/search: actual search cases; platform/IME/error/context combinations.
+S03 workspace/sources: final selected priority activation +layer ownership controls.
+S04 reference picker: source capability/readiness matrix, not catalog-only proof.
+S05 Inspector: original-record source-scope/native followthrough active UI lane.
+S06 scales/rotation/context: concise labels/numeric ownership/native combinations.
+S07 arrangement: local reset/handles/cancel/zoom; actual size/device proof.
+S08 scene/status/graphics/recovery: local diagnostics partial; all real next actions.
+S09 exact annotations: current alternatives; all boundary/range/strand routes.
+S10 annotation roster: C51row/clipboard/frame narrow pass; current pointer D pending.
+S11 saved notes/sketches: ViewportInkList still Remove+metadata, inspect/locate
+ saved-view preview is concrete future work; never invent a genomic anchor.
+S12 editors: current exact tests/native long deletion; supported device/IME breadth.
+S13 automatic: every layer/model/settings/currentness, science/cancellation/perf.
+S14 optimization: every18mode's real fields/objective/constraints/policy/result;
+ primer or guide success does not accept other mode inputs/solver assumptions.
+S15 proposals/original snapshots: individually inspect/apply/export/readonly scope.
+S16 Models: preview/chooser/temp/ownership narrow proof; complete task/control audit.
+S17 protein: existing lookup/similarity/AF3 are distinct; policy/partner/provider gates.
+S18 Research: rare four fields; tissue snapshot +four numeric candidate; full
+ gene/tissue/expression settings and nanopore config/hypothesis/truth still required.
+S19 Activity/policy: exact original run/cancel/unknown/reconcile/no-blind-repeat.
+S20 workspace create/rename: roles/errors/identity/source/task combinations.
+S21 import:51FASTA narrow proof; every format/source/staging/cancel path.
+S22 exports: each current/history/draft/run/source scope and exact original data.
+S23 account/sharing: verified switch/null/private-response/role/native journey.
+S24 history/bookmarks/restore: every compare/target/source/camera/readonly action.
+S25 pending/conflicts/recovery: original identity/copy/reconcile/retained undo matrix.
+S26 tutorial: Resume narrow proof, first-visit invitation/context hints/toolhandoff,
+ replay without implicit apply/reset or scientific submission still distinct.
+Original audit G1–G7/M01–M06 findings and ten checks per surface remain in force.
+F01–F20 and source registers R01–37/U01–11 retain original history/meaning.
+
+Concrete parallel cohorts, avoiding current owner collisions
+1 Root/source-priority owner: complete captured selected dependency/AA/currentApp
+ policy activation; actual A-B-none-A/viewer/disable/incarnation/cleanup/preemption
+ and native2D/3D selection proof, ordinary DNA readiness/accounting unchanged.
+ No threshold waiver or priority hint accepted from arbitrary public caller.
+2 This scientific-preparation lane: root-review tissue numeric candidate, then
+ nanopore original-ordinal hypothesis/truth/synthetic-scope FIRST, followed by
+ actual config/array editing. Intermediate readonly preview is not final S18.
+ Keep known accepted cleanA versus laterB run boundary; no new clinical defaults.
+3 Independent scene owner after staged evidence: identify/measure actual expensive
+ GeneStructure/transcript/geometry/glyph consumers, preserve frozen output oracle,
+ stage with committed viewport/cancel/no stale picking. Trace before/after required;
+ do not infer dominant cost from source line counts or synchronous helper export.
+4 UI owner continues current V5.18/native caret+Inspector/source-label work. After
+ clearance, per-control S01–S26 cohorts using real workflows, not duplicate menus.
+5 Disjoint next feature candidate: owned readonly saved-view sketch inspection
+ leaf consuming original ink+saved camera/source; explicit preview separate from
+ current DNA, no invented locus mapping. Source/API regression first; root route
+ wiring separate. Not higher priority than incomplete existing scientific forms.
+
+Unchanged non-substitutable release gates
+Input feedback p95<=50ms,warm base readiness p95<=150ms,bytes-to-usable p95<=100ms,
+no core-navigation app task>50ms,0obsolete takeovers/optional dependency gates,
+visible DNA next eligible provider slot under existing pacing/backoff. Longtask
+totals/React commit/unit passes do not establish physical paint or these percentiles.
+Actual current Mac Safari+Chrome, trackpad/externalmouse/natural scroll/momentum/
+Fn/modifiers/browserzoom/VoiceOver/IME/reducedmotion and constrained viewports.
+Human>=90percent unassisted core-task success,0falseSaved/wrongscope, documented
+sample/device/failure causes. Rights/cohort/independent TEST/ancestry basis and
+calibration/motif significance/FIMO/biological/provider qualification remain
+inherited. No acquisition/fit/relabel/default/training authority is invented here.
