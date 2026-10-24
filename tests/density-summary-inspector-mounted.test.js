@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {projectIntervals} from '../src/track-projection.js';
-import {mountedChrome} from './helpers/mounted-workspace-chrome.js';
+import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
 import React,{act,useRef,useLayoutEffect} from 'react';
+import {useOriginalRecordsScope} from '../src/use-original-records-scope.js';
+import {createSelectionIntent} from '../shared/selection-intent.js';
+import {initialState,applyAction} from '../shared/model.js';
 
 // Distinct native tags must have distinct React host types. Otherwise switching
 // the actual leaf's explanatory p into details reuses the p host test identity.
@@ -29,4 +32,15 @@ test('actual Inspector composes owned bounded originals and reaches exact16384th
  await mountedChrome('WorkspaceInspector',props,async({all,render})=>{
   assert.equal(serializations,0);assert.equal(all.filter(node=>node.props['data-original-record-ordinal']).length,0);const details=all.find(node=>node.type==='details'&&node.props.open===false);assert.ok(details,JSON.stringify(all.filter(node=>node.type==='details').map(node=>({open:node.props.open,onToggle:typeof node.props.onToggle}))));await act(async()=>details.props.onToggle({currentTarget:{open:true}}));let nodes=await render({});assert.equal(nodes.filter(node=>node.props['data-original-record-ordinal']).length,100);const last=nodes.find(node=>node.type==='button'&&node.props.children==='Last original records');await act(async()=>last.props.onClick());nodes=await render({});const rows=nodes.filter(node=>node.props['data-original-record-ordinal']);assert.equal(rows.length,84);assert.ok(rows.some(node=>node.props['data-original-record-ordinal']===16384));assert.equal(serializations,0);
  },{hostFactory:taggedHost});
+});
+
+test('actual hook plus Inspector retain Last and open original metadata across neutral view and scale ACK',async()=>{
+ const records=Array.from({length:201},(_,id)=>({id:String(id),start:1,end:2,source:null})),selected={id:'summary',kind:'custom',details:{aggregation:{count:201,originalFeatures:records}}},intent=createSelectionIntent(),owner={};
+ const track={id:'source',type:'bigWig',source:'SIMULATED',sourceVersion:'v1',features:[]};let state=applyAction(initialState(),{type:'track',payload:track}),work={id:'work',state,initial:state,revision:0,events:[]};
+ const append=(type,payload)=>{const event={id:'event-'+(work.revision+1),type,payload};work={...work,state:applyAction(work.state,event),revision:work.revision+1,events:[...work.events,event]};};
+ const props={open:true,selected,tracks:[],isLive:false,decode:value=>value,annotationLibrary:[],sequenceLength:40,gcContent:'50',annotationCount:0,user:{id:'actor',name:'SIMULATED actor'},peers:[]};
+ await mountedChrome('WorkspaceInspector',props,async({all,render})=>{
+  const details=all.find(node=>node.type==='details'&&node.props.open===false);assert.ok(details);await act(async()=>details.props.onToggle({currentTarget:{open:true}}));let nodes=await render({});await act(async()=>nodes.find(node=>node.type==='button'&&node.props.children==='Last original records').props.onClick());nodes=await render({});assert.deepEqual(nodes.filter(node=>node.props['data-original-record-ordinal']).map(node=>node.props['data-original-record-ordinal']),[201]);
+  await act(async()=>nodes.find(node=>node.type==='button'&&chromeText(node)==='Inspect original occurrence 201').props.onClick());append('view',{center:20});append('track',{...track,scaleLock:[-3,7],features:[{id:'materialized'}]});nodes=await render({});assert.deepEqual(nodes.filter(node=>node.props['data-original-record-ordinal']).map(node=>node.props['data-original-record-ordinal']),[201]);assert.ok(nodes.some(node=>node.type==='section'&&node.props['aria-label']==='Original occurrence 201'));
+ },{hostFactory:taggedHost,useProps:props=>({...props,originalRecordsScope:useOriginalRecordsScope({owner,work,historyIndex:null,selected,selectionIntent:intent,readWork:()=>work,readHistory:()=>null,readSelected:()=>selected,isCurrent:()=>true})})});
 });
