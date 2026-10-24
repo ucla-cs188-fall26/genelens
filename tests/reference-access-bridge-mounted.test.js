@@ -10,7 +10,7 @@ const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const flush=async()=>{for(let i=0;i<160;i++)await Promise.resolve();};
 async function fixture(run,{pending=false,v1=false,held=false,browsing=false}={}){
  const previous={fetch:globalThis.fetch,act:globalThis.IS_REACT_ACT_ENVIRONMENT},policy=evidenceRuntimePolicy(v1?'desktop-wire-logical-v1':'desktop-wire-logical-v2-selected'),scope={actorId:'actor',sessionToken:{}},governor=createEvidenceResourceGovernor(policy.aggregate),ledger=createGovernedEvidenceResourceLedger({...scope,...policy.reference,governor,isCurrent:()=>true}),requests=[],outputs=[];let current,root;
- let props={...scope,isCurrent:()=>true,work:{id:'workspace'},scientificOwner:{},state:{genome:'hg38',chrom:'chr1',start:20,sequence:'N'.repeat(20),reference:'N'.repeat(20),sequenceRevision:{id:'load-A'}},view:{center:30,span:10},sceneLevel:'chromosome',chromosomes:[{name:'chr1',size:1000000}],historyIndex:null,evidenceContextOwner:'source-intent',resources:pending?null:{...policy.reference,ledger},dependencyScope:{workspaceId:'workspace',isCurrent:()=>true},tileCache:{current:new Map()},setChromosomeAssembly(){},setChromosomes(){},setStream(){},setLoadingTiles(){},setMetadataStatus(){},fail(){}};
+ let props={...scope,isCurrent:()=>true,work:{id:'workspace'},scientificOwner:{isCurrent:()=>true},state:{genome:'hg38',chrom:'chr1',start:20,sequence:'N'.repeat(20),reference:'N'.repeat(20),sequenceRevision:{id:'load-A'}},view:{center:30,span:10},sceneLevel:'chromosome',chromosomes:[{name:'chr1',size:1000000}],historyIndex:null,evidenceContextOwner:'source-intent',resources:pending?null:{...policy.reference,ledger},dependencyScope:{workspaceId:'workspace',isCurrent:()=>true},tileCache:{current:new Map()},setChromosomeAssembly(){},setChromosomes(){},setStream(){},setLoadingTiles(){},setMetadataStatus(){},fail(){}};
  if(browsing)props.state={...props.state,browsingReference:true};
  const render=async patch=>{props={...props,...patch};await act(async()=>{root.render(React.createElement(Harness));await flush();});};
  function Harness(){current=useReferenceViewport(props);outputs.push(current);return null;}
@@ -38,7 +38,7 @@ test('reference browsing exposes the same owned offscreen dependency capability 
 
 test('captured access retirement releases held demand but retains native debit until actual cancel cleanup',()=>fixture(async f=>{
  const access=f.current,lease=access.acquire(input(access));const outcome=lease.ready.then(()=>null,error=>error);await act(async()=>flush());assert.equal(f.requests.length,1);assert.equal(f.governor.diagnostics().used.readers,1);
- await f.render({scientificOwner:{}});assert.equal(access.isCurrent(),false);assert.equal(f.requests[0].signal.aborted,true);assert.equal(f.requests[0].cancelled,true);assert.equal(f.governor.diagnostics().used.readers,1,'release intent is not native cleanup');assert.equal(readReferenceSequenceCoverage(lease.coverage(),{actorId:'actor',genome:'hg38',chrom:'chr1'}),null);
+ await f.render({scientificOwner:{isCurrent:()=>true}});assert.equal(access.isCurrent(),false);assert.equal(f.requests[0].signal.aborted,true);assert.equal(f.requests[0].cancelled,true);assert.equal(f.governor.diagnostics().used.readers,1,'release intent is not native cleanup');assert.equal(readReferenceSequenceCoverage(lease.coverage(),{actorId:'actor',genome:'hg38',chrom:'chr1'}),null);
  await act(async()=>f.requests[0].finishCancel());await act(async()=>flush());assert.equal(f.governor.diagnostics().used.readers,0);assert.match((await outcome).message,/retired/);assert.equal(f.current.isCurrent(),true);
 },{held:true}));
 
@@ -46,6 +46,18 @@ test('retired exact load and source/locus ABA never revive old access or accept 
  const a=f.current;assert.equal(typeof a?.acquire,'function');for(const patch of [{chrom:'chr2'},{genome:'hg19'},{source:{...a.source,version:'other'}},{start:0,end:100001},{unexpected:true}])assert.throws(()=>a.acquire({...input(a),...patch}),/source|locus|query|bound|field/i);assert.equal(f.requests.length,0);
  await f.render({state:{...f.props.state,sequenceRevision:{id:'load-B'}}});assert.equal(a.isCurrent(),false);assert.throws(()=>a.acquire(input(a)),/retired|current/i);const b=f.current;await f.render({state:{...f.props.state,sequenceRevision:{id:'load-A'}}});assert.notEqual(f.current,a);assert.notEqual(f.current,b);assert.equal(a.isCurrent(),false);assert.equal(b.isCurrent(),false);
  await f.render({historyIndex:0});assert.equal(f.current,null);
+}));
+
+test('canonical working source receipt retires acquisition and branded coverage before React and cannot revive through source ABA',()=>fixture(async f=>{
+ const original={...f.props.work,state:f.props.state},workRef={current:original};let receipt=0;
+ await f.render({scientificOwner:{isCurrent:()=>workRef.current===original&&receipt===0}});
+ const access=f.current,lease=access.acquire(input(access));try{
+  await lease.ready;const covered=lease.coverage();assert.ok(readReferenceSequenceCoverage(covered,{actorId:'actor',genome:'hg38',chrom:'chr1'}));const count=f.requests.length;
+  workRef.current={...original,state:{...original.state,sequence:'A'.repeat(20)}};receipt++;
+  assert.equal(access.isCurrent(),false,'canonical receipt check acts before any React replacement');assert.throws(()=>access.acquire(input(access)),/retired/);assert.equal(readReferenceSequenceCoverage(covered,{actorId:'actor',genome:'hg38',chrom:'chr1'}),null);
+  workRef.current=original;receipt++;assert.equal(access.isCurrent(),false,'restoring original source cannot resurrect retired receipt');assert.throws(()=>access.acquire(input(access)),/retired/);
+  await f.render({scientificOwner:{isCurrent:()=>workRef.current===original&&receipt===2}});assert.equal(f.current.isCurrent(),true);const reused=f.current.acquire(input(f.current));try{await reused.ready;assert.equal(f.requests.length,count,'scientific owner retirement does not dispose the compatible actor store');}finally{reused.release();}
+ }finally{lease.release();}
 }));
 
 test('captured source must match actual assembly and exact declared source fields before access publication',()=>fixture(async f=>{
