@@ -33,8 +33,8 @@ test('two separately charged lower-class deliveries leave the actual third P1 re
  const {evidenceRuntimePolicy}=await library(),p=evidenceRuntimePolicy('desktop-wire-logical-v1'),sessionToken={},governor=createEvidenceResourceGovernor(p.aggregate),ledger=createGovernedEvidenceResourceLedger({governor,actorId:'actor',sessionToken,isCurrent:()=>true,capacity:p.reference.capacity,foregroundReserve:p.reference.foregroundReserve}),tickets=[];let storePin;
  try{
   const store=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:p.reference.storeReservation});tickets.push(store);await store.ready;storePin=store.retain({token:Object.freeze({}),cost:p.reference.storeReservation});store.finish();
-  for(const purpose of ['prefetch','motif-halo']){const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:p.reference.priorityByPurpose[purpose],reservation:p.reference.nativeReservation});tickets.push(ticket);await ticket.ready;}
-  assert.equal(governor.diagnostics().used.readers,2);
+  const lower=[];for(const purpose of ['prefetch','motif-halo']){const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:p.reference.priorityByPurpose[purpose],reservation:p.reference.nativeReservation});tickets.push(ticket);lower.push(ticket);}
+  for(let i=0;i<40;i++)await Promise.resolve();assert.equal(governor.diagnostics().used.readers,2);await Promise.all(lower.map(ticket=>ticket.ready));
   const visible=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:p.reference.nativeReservation});tickets.push(visible);await visible.ready;assert.equal(governor.diagnostics().used.readers,3);assert.equal(governor.diagnostics().used.transientBytes,192*Mi);
   assert.equal(p.aggregate.capacity.readers,5);assert.equal(p.aggregate.capacity.transientBytes,1728*Mi);
  }finally{for(const ticket of tickets){ticket.release();ticket.finish();}storePin?.release();ledger.dispose();governor.dispose();assert.deepEqual(governor.diagnostics().used,zero);}
