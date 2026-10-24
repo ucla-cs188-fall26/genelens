@@ -10,12 +10,16 @@ import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import {activateWorkspaceFieldActor} from '../src/workspace-field-owner.js';
 const require=createRequire(import.meta.url),file=new URL('../src/NanoporePreparation.jsx',import.meta.url);
 let source=await readFile(file,'utf8');
-source=source.replace(/from (['"])react\1/g,`from '${pathToFileURL(require.resolve('react')).href}'`).replace(/from (['"])(\.\.?\/[^'"]+\.js)\1/g,(_,quote,path)=>`from '${new URL(path,file).href}'`)
+source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
+ const href=path.startsWith('.')?new URL(path,file).href:pathToFileURL(require.resolve(path)).href;
+ if(path.endsWith('/nanopore-preparation-fields.js'))return `import * as nanoActual from ${JSON.stringify(href)};const ${binding}={...nanoActual,readNanoporePreparation:(...args)=>{globalThis.__nanoPreparationBuilds++;return nanoActual.readNanoporePreparation(...args);}};`;
+ return `import ${binding} from ${JSON.stringify(href)};`;
+})
  .replace('return <section','capture(<section').replace(/<\/section>;\r?\n}/,'</section>);return null;\n}');
 const {code}=await transform(`let capture;export function setup(fn){capture=fn;}\n${source}`,{loader:'jsx',format:'esm'}),module=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 const original='{ "config":{"genome_size":100,"prefix":800,"seed":null},"hypotheses":[{"kind":"reference","start":0,"end":0},{"kind":"deletion","start":10,"end":20,"prior":0.3},{"kind":"inversion","start":40,"end":50,"prior":0.2,"unknown":900719925474099312345}],"truth":2,"policy":"sv_information","vendor":{"x":1,"x":2} }';
 async function fixture(run,{input=original}={}){
- const actor=createVerifiedToolActor('nano-user'),oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT,changes=[],exports=[];globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const actor=createVerifiedToolActor('nano-user'),oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT,oldBuilds=globalThis.__nanoPreparationBuilds,changes=[],exports=[];globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.__nanoPreparationBuilds=0;
  let tree,guard;module.setup(value=>{tree=value;});
  let props={input,owner:{},sourceContext:{actorId:'nano-user',workspaceId:'w',kind:'nanopore',strand:'+'},onExport:value=>exports.push(value),registerPreparationGuard:read=>{guard=read;return()=>{if(guard===read)guard=null;};}};
  const canvas={width:20,height:20},root=createRoot(canvas);
@@ -24,8 +28,8 @@ async function fixture(run,{input=original}={}){
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(module.default,props)));};
  const action=value=>nodes().find(n=>n.props?.['data-nanopore-action']===value),field=key=>nodes().find(n=>n.props?.['data-nanopore-field']===key);
  const key=(name,id)=>{const node=field(id);return {key:name,target:node,currentTarget:node,preventDefault(){},stopPropagation(){}};};
- try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({original:input,changes,exports,nodes,render,action,field,key,activate:actor.activate,revoke:()=>activateWorkspaceFieldActor(null),get props(){return props;},get guard(){return guard;}});}
- finally{await act(async()=>root.unmount());actor.retire();if(oldAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;}
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({original:input,changes,exports,nodes,render,action,field,key,activate:actor.activate,revoke:()=>activateWorkspaceFieldActor(null),get props(){return props;},get guard(){return guard;},get builds(){return globalThis.__nanoPreparationBuilds;}});}
+ finally{await act(async()=>root.unmount());actor.retire();if(oldAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;if(oldBuilds===undefined)delete globalThis.__nanoPreparationBuilds;else globalThis.__nanoPreparationBuilds=oldBuilds;}
 }
 test('actual nanopore config retains partial draft, fractional prefix and raw unknowns without default seed',()=>fixture(async f=>{
  assert.equal(f.guard().status,'ready');assert.equal(f.field('seed').props.readOnly,true);
@@ -34,6 +38,23 @@ test('actual nanopore config retains partial draft, fractional prefix and raw un
  await act(async()=>f.field('prefix').props.onChange({target:{value:'800.5'}}));await act(async()=>f.field('prefix').props.onKeyDown(f.key('Enter','prefix')));
  assert.equal(f.changes.at(-1),f.original.replace('"prefix":800','"prefix":800.5'));assert.equal(JSON.parse(f.changes.at(-1)).config.seed,null);
 }));
+test('actual nanopore row target edits convert once and detail callbacks retire without borrowing another row',()=>fixture(async f=>{
+ await act(async()=>f.action('edit:0').props.onClick());assert.equal(f.field('$target:0').props.value,'boundary:0');
+ const oldPrior=f.field('$hyp:0:prior').props.onChange;await act(async()=>f.action('edit:1').props.onClick());await act(async()=>oldPrior({target:{value:'999'}}));assert.deepEqual(f.changes,[]);
+ await act(async()=>f.field('$target:1').props.onChange({target:{value:'3-5'}}));await act(async()=>f.field('$target:1').props.onKeyDown(f.key('Enter','$target:1')));
+ const row=JSON.parse(f.changes.at(-1)).hypotheses[1];assert.equal(row.start,2);assert.equal(row.end,5);assert.equal(row.kind,'deletion');assert.equal(JSON.parse(f.changes.at(-1)).truth,2);
+ await f.render({sourceContext:{...f.props.sourceContext,strand:'-'}});assert.equal(f.changes.length,1);assert.ok(f.changes[0].includes('"unknown":900719925474099312345'));
+}));
+test('actual nanopore reviewed delete/add callbacks cannot revive after cancel/reopen or draft replacement',()=>fixture(async f=>{
+ await act(async()=>f.action('delete:0').props.onClick());const oldConfirm=f.action('confirm-delete').props.onClick;await act(async()=>f.action('cancel-delete').props.onClick());await act(async()=>f.action('delete:1').props.onClick());await act(async()=>oldConfirm());assert.deepEqual(f.changes,[]);await act(async()=>f.action('cancel-delete').props.onClick());
+ await act(async()=>f.action('add').props.onClick());const oldAdd=f.action('confirm-add').props.onClick;await act(async()=>f.field('$new:kind').props.onChange({target:{value:'deletion'}}));await act(async()=>oldAdd());assert.deepEqual(f.changes,[]);
+ await act(async()=>f.action('cancel-add').props.onClick());assert.equal(f.guard().status,'ready');
+}));
+test('actual nanopore1001row roster reaches original tail without whole-input rebuild or metadata fanout',()=>fixture(async f=>{
+ const rows=()=>f.nodes().filter(n=>typeof n.props?.['data-nanopore-row']==='number');assert.equal(rows().length,50);assert.equal(f.builds,1);
+ for(let i=0;i<20;i++)await act(async()=>f.action('next').props.onClick());assert.equal(rows().length,1);assert.equal(rows()[0].props['data-nanopore-row'],1000);assert.equal(f.builds,1);
+ await f.render({onExport:value=>f.exports.push(value)});assert.equal(f.builds,1);await act(async()=>f.action('export').props.onClick());assert.deepEqual(f.exports,[f.original]);
+},{input:JSON.stringify({config:{genome_size:2000},hypotheses:Array.from({length:1001},(_,i)=>({kind:'deletion',start:i,end:i+1,evidence_types:['custom metadata']})),truth:1000})}));
 test('actual nanopore deletion requires explicit review and preserves chosen original truth occurrence',()=>fixture(async f=>{
  await act(async()=>f.action('delete:0').props.onClick());assert.deepEqual(f.changes,[]);assert.equal(f.guard().status,'blocked');assert.ok(f.action('confirm-delete'));
  await act(async()=>f.action('confirm-delete').props.onClick());assert.equal(f.changes.length,1);const next=JSON.parse(f.changes[0]);assert.equal(next.truth,1);assert.equal(next.hypotheses[1].kind,'inversion');assert.ok(f.changes[0].includes('"unknown":900719925474099312345'));assert.ok(f.changes[0].includes('"vendor":{"x":1,"x":2}'));

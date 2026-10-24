@@ -1,9 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readNanoporePreparation,patchNanoporeConfigField,patchNanoporePolicy,patchNanoporeTruth,patchNanoporeHypothesisField,appendNanoporeHypothesis,prepareNanoporeDeletion} from '../shared/nanopore-preparation-fields.js';
+import {readNanoporePreparation,patchNanoporeConfigField,patchNanoporePolicy,patchNanoporeTruth,patchNanoporeHypothesisField,patchNanoporeHypothesisTarget,buildNanoporeHypothesis,patchNanoporePreparationField,nanoporeHumanTarget,appendNanoporeHypothesis,prepareNanoporeDeletion} from '../shared/nanopore-preparation-fields.js';
 
 test('nanopore omissions remain omissions and default truth does not manufacture a dataset',()=>{
  const result=readNanoporePreparation('{"vendor":900719925474099312345}');assert.equal(result.ok,true);assert.ok(result.fields.every(f=>!f.provided));assert.equal(result.hypotheses.provided,false);assert.equal(result.hypotheses.count,null);assert.equal(result.hypotheses.rows,null);assert.equal(result.truth.provided,false);assert.equal(result.truth.effectiveIndex,1);
+});
+test('nanopore human interval/boundary conversion occurs once and advanced original targets remain unchanged',()=>{
+ const raw='{"config":{"genome_size":100},"hypotheses":[{"kind":"reference","start":0,"end":0,"unknown":900719925474099312345}],"truth":0}';
+ assert.equal(nanoporeHumanTarget({start:0,end:0},100),'boundary:0');
+ const interval=patchNanoporeHypothesisTarget(raw,0,'3-5');assert.equal(interval.ok,true);assert.equal(JSON.parse(interval.text).hypotheses[0].start,2);assert.equal(JSON.parse(interval.text).hypotheses[0].end,5);assert.ok(interval.text.includes('"unknown":900719925474099312345'));
+ const boundary=patchNanoporeHypothesisTarget(interval.text,0,'boundary:100');assert.equal(boundary.ok,true);assert.equal(JSON.parse(boundary.text).hypotheses[0].start,100);assert.equal(JSON.parse(boundary.text).hypotheses[0].end,100);
+ const advanced=raw.replace('"start":0','"start":-0.5');assert.equal(nanoporeHumanTarget(JSON.parse(advanced).hypotheses[0],100),null);assert.equal(patchNanoporeHypothesisTarget(advanced,0,'1-2').text,advanced);
+ assert.deepEqual(buildNanoporeHypothesis({kind:'deletion',target:'3-5',prior:'',allele_fraction:''},100),{kind:'deletion',start:2,end:5});assert.equal(patchNanoporePreparationField(raw,'$delete','').ok,false);
 });
 test('nanopore no-op explicit values keep original lexical spelling and duplicate unknowns',()=>{
  const raw='{"config":{"prefix":8e2},"hypotheses":[{"kind":"reference","start":0,"end":0},{"kind":"deletion","start":1,"end":2,"prior":1e0}],"truth":1e0,"policy":"sv_information","unknown":1,"unknown":2}';
