@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {readFile} from 'node:fs/promises';
 import {stagedProjectionWorkspaces,STAGED_RECORDS_PER_SOURCE} from './helpers/staged-projection-fixture.js';
 
 // Real default staged scheduling and original viewer-local camera/inspection.
@@ -52,6 +53,9 @@ for(const layout of ['studio','immersive'])test(`${layout}: replacement-owned 2D
   await originals.locator('summary').click();await expect(originals.locator('[data-original-record-ordinal]')).toHaveCount(100);await originals.getByRole('button',{name:'Last original records',exact:true}).click();await expect(originals.locator('[data-original-record-ordinal]')).toHaveCount(84);
   await originals.getByRole('button',{name:'Inspect original occurrence 16384',exact:true}).click();await expect(originals.getByRole('region',{name:'Original occurrence 16384',exact:true})).toContainText('SIMULATED-B-0-record-16383');
   await expect(inspector).toContainText('SIMULATED-B-0-record-16383');await expect(inspector).toContainText('SIMULATED-B-v1');await expect(inspector).toContainText('"count": 16384');await expect(inspector).not.toContainText('SIMULATED-A-original');
+  const downloaded=page.waitForEvent('download');await originals.getByRole('button',{name:'Export retained original records (JSON)',exact:true}).click();const download=await downloaded;
+  expect(download.suggestedFilename()).toBe('biolens-retained-original-records.json');expect(await download.failure()).toBeNull();const exported=JSON.parse(await readFile(await download.path(),'utf8'));
+  expect(exported.originalRecords).toEqual(b.state.tracks[0].features);expect(exported.originalRecords).toHaveLength(STAGED_RECORDS_PER_SOURCE);expect(exported.summary.details.aggregation.count).toBe(STAGED_RECORDS_PER_SOURCE);expect(exported.summary.details.aggregation).not.toHaveProperty('originalFeatures');
   await testInfo.attach('staged-final-B-inspection',{body:await page.screenshot({path:testInfo.outputPath('staged-final-B-inspection.png')}),contentType:'image/png'});
   const trace=await page.evaluate(()=>window.__stagedProjectionTrace);expect(trace.overflow).toBe(false);expect(trace.transitions.filter(value=>value.pending===4).every(value=>value.marks===0)).toBe(true);expect(writes).toEqual([]);expect(JSON.stringify(works)).toBe(before);expect(unknown).toEqual([]);expect(errors).toEqual([]);expect(overflow).toBe(false);
  }finally{await testInfo.attach('bounded-staged-projection-diagnostics',{body:JSON.stringify({reads,writes,errors,unknown,overflow,projection:await page.evaluate(()=>window.__stagedProjectionTrace).catch(()=>null)}),contentType:'application/json'});}
