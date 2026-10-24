@@ -1,0 +1,54 @@
+V5 selected activation followthrough v5.3: trusted READ refs and exact child receipts
+2026-10-24. Supplements v5.2; original V5 scope/gates remain unchanged.
+
+READ API correction
+The earlier arbitrary readWork/readHistory/readGeneration callbacks cannot support
+callback-free final checks if the last authority callback retires a workspace and
+returns its pre-retirement result. Frozen cae823c8 proves four such gaps:
+4PASS4FAIL81.2444ms. Do not use ee5203f1 alone.
+Final createWorkspaceDependencyReadScope takes authority,workspaceId,historyIndex,
+generation plus ACTUAL App data refs workRef,historyRef=committedDraftAcceptance,
+generationRef=loadGeneration,authRef=authIdentity,statusRef=statusIdentity.
+It captures the verified auth object, validates data ref shape, finite identity and
+canonical member READ. After external authority check, final membership/work-ref/
+history/generation/auth/status and authority identity reads have no user callbacks.
+Viewer membership remains sufficient; editing rights never enter the predicate.
+No callback-only fallback is supported. Malformed/accessor refs refuse.
+Ten controlled helper cases pass90.2798ms, including final-callback membership,
+workspace,history,generation,auth and in-place mutation retirement. No App wiring.
+
+Actual App pipeline baseline
+f0a0027e executes actual App AST declarations with original hooks. Two actual
+strict-wire ROOT pages reach owned publication with native EOF still held/E2charged.
+The v2 selected reserve assertion fails against current literal v1; named original
+v1 profile positive passes.1PASS1FAIL1755.6837ms. Later selected/viewer-context/
+selection-retirement assertions are unreached, not evidence. Root owns activation.
+No workload/assertion/ceiling changed and no fake sourceKeys are supplied.
+
+Per-source receipt lane remains approved
+Implement metadata-only prefix/receipt advancement for exact canonical source key,
+per-source visibility/provider/requested version/schema/sample/snapshot/remove/readd
+ABA and independent hard DNA epoch. Optional forSource(intent,key) producer child
+capability preserves selected A across unrelated B, same-source scale/label and
+neutral views. Implicit catalogue changes must be exact/unique or fail closed.
+Do not substitute broad originalRecords epoch, latest ID or latest public source.
+Source-owner helper/hook/producer regression production is still pending here.
+
+Child preferred transcript receipt correction
+Current value equality cannot detect preferred A-B-A before React. Add an exact
+workspace field entry generation/receipt, owned by existing actor-scoped field
+store, invalidated on every setter BEFORE updater/persistence/listener callbacks.
+A callback-free current receipt check binds actual current entry + actor epoch.
+Only child AutomaticAnalysis subscribes/captures the preferred field receipt;
+App never reads/changes its child-local preferred ownership. Preserve ordinary
+all-model/first-available protein handoff. Selected guard additionally binds App's
+private minted selection receipt and unique current source/model catalogue key.
+No biological authority or priority from field values, names or JSON alone.
+This is an implementation proposal; no field store/AA product change yet.
+
+Parallel review unchanged beyond these precise corrections
+Keep UI intuition versioned proposals, source/keyboard/cancellation followthrough
+and whole-goal requirement audit active. Root owns actual App/pins/native/renderer
+timing. Independent bounded optimizer18x2,research3x2 and protein nested controls
+remain after active loading work. Original scientific/data/device/human/latency
+acceptance is not replaced by controlled unit counts or source inventory.
