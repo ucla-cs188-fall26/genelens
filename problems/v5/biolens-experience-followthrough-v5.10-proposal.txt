@@ -25,12 +25,14 @@ already separately integrated. Neither change creates the task chooser, source
 chips or full native behavior and cannot be relabeled complete S17.
 C. Newly offered first-visit guide must describe actual current controls. Shared
 adaptive-tutorial.js73 orientation still tells beginners to use "the labeled
-Studio / Immersive switch" and "Workspace controls". Current App997–1030 renders
+Studio / Immersive switch". Current App997–1030 renders
 Immersive Menu/Search/Frame, not that permanent switch. Actual menu View entries
 are Studio layout / Immersive layout; shared registry IDs layout.studio and
-layout.immersive are titled Switch to Studio / Switch to Immersive. The current
-menu View route is Scene collection, while guide source calls Workspace controls.
-This is a source-backed discoverability mismatch, not human first-use evidence.
+layout.immersive are titled Switch to Studio / Switch to Immersive. Describe
+those actual reveal paths rather than an absent permanent switch. This is a
+source-backed discoverability mismatch, not human first-use evidence. Do NOT
+call "Workspace controls" a separate defect: actual File > Open workspace
+controls remains a legitimate route, alongside View > Scene collection.
 
 2. Priority and ownership
 P0: preserve separate F13 lifecycle correction before parent reshaping. Reviewer
