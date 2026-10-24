@@ -48,7 +48,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: explicit tail candid
   const palette=page.getByRole('dialog',{name:'Command palette',exact:true});await palette.getByRole('searchbox',{name:'Search commands',exact:true}).fill('Tissue & depth design');await palette.getByRole('button',{name:'Tissue & depth design',exact:true}).click();await expect(palette).toHaveCount(0);
   const editor=page.locator('#research-input'),panel=page.locator('section.optimization').filter({has:editor});await expect(editor).toHaveValue(raw);
   await panel.getByRole('button',{name:'Next candidateGenes page',exact:true}).click();await panel.getByRole('button',{name:'Inspect candidate row 51',exact:true}).click();
-  const detail=panel.getByRole('group',{name:/Original candidate row 51/}),gene=detail.locator('[data-tissue-candidate-field="gene"]');await expect(gene).toHaveValue('SIMULATED-G51');await expect(detail).toContainText('config.candidate_genes');
+  const detail=panel.getByRole('group',{name:'Original candidate editor',exact:true}),gene=detail.locator('[data-tissue-candidate-field="gene"]');await expect(gene).toHaveValue('SIMULATED-G51');await expect(detail).toContainText('Original candidate row 51');await expect(detail).toContainText('config.candidate_genes');
   await expect.poll(async()=>{geometry=await gene.evaluate(arrivalGeometry);return {fullyInside:geometry.fullyInside,occlusionFree:geometry.occlusionFree};}).toEqual({fullyInside:true,occlusionFree:true});
   await expect(gene).toBeFocused();
   for(let step=0;step<4;step++)await page.keyboard.press('Tab');
