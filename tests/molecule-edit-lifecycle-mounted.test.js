@@ -15,7 +15,9 @@ const pins={
  // scientific source, geometry effects and lifetime assertions remain actual.
  // Reviewed private current-reference lookup/pick/frame guards and actor input;
  // no geometry algorithm/effect ordering or original lifecycle oracle changed.
- '../src/SceneMolecularRenderers.jsx':'d2ea4017ae2fb83053a5c4da79b9758817cd4bf9',
+ // Reviewed staged evidence consumer and independent gene/transcript lifetime
+ // guards; original BasePairs geometry/effect bodies remain unchanged.
+ '../src/SceneMolecularRenderers.jsx':'087478d99467a8b7805762f41331bc2addcb1fef',
  '../shared/model.js':'947b871e94d76350571da90411bb244347dbb6ca',
  './static-scene-caption-mounted.test.js':'3fcb6ac66227e21f0d2cd093cc14540776d71006',
 };

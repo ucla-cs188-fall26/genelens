@@ -1,0 +1,27 @@
+Root staged3D integration,2026-10-24
+
+Read full new controller/work/hook/combined gate, renderer deltas, both pure and
+actual mounted test files, fixture adapter, baseline/successor/revocation/gene
+receipts before integrating96b8076f..f3764dc6 as78a9ff04..914e75a4.
+Frozen old scene reader plus old scientific projection remains independent
+oracle; original fragments/occurrences/guide exclusions/extrema/selected injection
+and overflow outputs preserved. Per-source work yields; ready unrelated sources
+retain output. Source retirement cancels pending output and literal raycasts/
+gene/transcript chooser callbacks refuse retired authority. Original scientific
+symbols/payloads remain intact, separate projection gates are presentation-only.
+
+Reviewed complete Molecule source delta against original d2ea4017... before
+updating lifecycle pin to087478d99467a8b7805762f41331bc2addcb1fef. BasePairs
+geometry/effect bodies unchanged. Actual original lifecycle tests included in
+root15-file cohort,96PASS0FAIL/cancel/skip/todo2080.4336ms,exit0,Node22.23.4.
+Evidence:D:/BioLens-Verification-Archive/audits/v5-staged-scene-root-20261024-a.log.
+Production Vite build also terminal0,29.58s; existing largechunk warning retained:
+D:/BioLens-Verification-Archive/audits/v5-root-build-20261024-c.log.
+
+Actual mounted Fiber/THREE/Drei controls with controlled native output are not
+browser WebGL/paint/device latency proof. No 3D before/after performance threshold
+or full hitching fix claimed. Native3D/wholeApp/fullsuite remain required. Other
+geometry/glyph upload, guide complex derivation, GeneStructure/direct transcript
+aggregation/custom callbacks and sorting retain their own work/performance gaps.
+Inspector Appscope/native migration, AA/E finalAppactivation and fullV5 gates
+remain outstanding; no completion claim follows these focused results.
