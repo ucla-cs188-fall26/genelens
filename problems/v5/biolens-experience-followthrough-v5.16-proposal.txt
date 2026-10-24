@@ -9,6 +9,19 @@ F01–F20 findings and R01–R37/U01–U11 source registers remain in the origin
 Every numbered requirement below remains subject to its complete original text.
 
 Evidence boundary
+Current root addendum (48f9436c,2026-10-24): full70 at75335478 passed4658
+tests,zero failures/skips,90377.794ms. That run predates latest Inspector scope
+and transcript qualifier. Molecule staging including gene/transcript retirement
+is now integrated through e00a9220 (96focused checks/build passed), not merely
+isolated. Inspector actual scope/paging/tail browser2PASS42.9s; explicit full
+16384-record download comparison bothlayouts2PASS34.6s. SelectedD1/E helpers
+are integrated but finalApppolicy/selectionactivation remains open. D2 qualifier
+29focusedPASS; actualAA/projectaccessbridge remains pending. Source commands
+and Rotation layout integrated with native checks. Consult their root receipts
+for exact commits, assertion scope and limitations. The following older evidence
+and ledger describe the original f516c8b7 review snapshot; changed lane statuses
+above supersede its unmerged/active wording without closing full release gates.
+V5.17 is the separate deliberate-resize proposal; it does not replace this map.
 integration65-navigation-and-staged-native-root-20261024.txt records full65 at
 bacde476:4570PASS/0FAIL,92917.6735ms; not current-source full acceptance.
 integration66-qualified-app-fixture-review-20261024.txt records full66 at
