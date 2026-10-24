@@ -109,6 +109,12 @@ test('composed actual manager and children retain immediate raw, held save, conf
   await act(async()=>close());assert.ok(button(managerTree,'Close details'));
   await act(async()=>button(noteTree,'Discard local annotation draft').props.onClick());assert.equal(noteInput().props.value,'Remote');
   await act(async()=>{first().props.onChange({target:{value:''}});close();});assert.ok(button(managerTree,'Close details'));assert.equal(first().props.value,'');
+  const oldEndpointSave=walk(managerTree).find(n=>n.type===endpoint.default).props.onSave,retainedState=state;
+  state={...state,annotations:[],deletedAnnotations:[]};await render();
+  assert.equal(walk(managerTree).filter(n=>n.type===endpoint.default).length,1,'missing canonical row retains endpoint component');
+  assert.equal(first().props.value,'');assert.equal(first().props.disabled,true);
+  await assert.rejects(oldEndpointSave({id:'a',anchor:{start:1,end:2}}),/no longer editable/);assert.equal(calls.length,1);
+  state=retainedState;await render();
   await act(async()=>button(endTree,'Discard endpoint draft').props.onClick());await act(async()=>close());assert.equal(button(managerTree,'Close details'),undefined);
   assert.equal(calls.length,1,'Close/switch/filter/discard never dispatches a new operation');
  }finally{await act(async()=>root.unmount());actor.retire();if(oldStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=oldStorage;if(oldAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;}

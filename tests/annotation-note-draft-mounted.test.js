@@ -9,7 +9,7 @@ import {transform} from 'esbuild';
 
 const require=createRequire(import.meta.url),source=await readFile(new URL('../src/AnchoredNoteEditor.jsx',import.meta.url),'utf8');
 const body=source.slice(source.indexOf('export function AnchoredNoteEditor(')).replace('return <section','capture(<section').replace('</section>;\n}', '</section>);return null;\n}').replace('</section>;\r\n}', '</section>);return null;\r\n}');
-const moduleSource=`import React,{useEffect,useLayoutEffect,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};import {noteDraftRecord,readNoteDraft} from ${JSON.stringify(new URL('../shared/annotation-note-draft.js',import.meta.url).href)};const annotationCoordinates=()=>'';let capture;export function setup(fn){capture=fn;}\n${body}`;
+const moduleSource=`import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};import {noteDraftRecord,readNoteDraft} from ${JSON.stringify(new URL('../shared/annotation-note-draft.js',import.meta.url).href)};const annotationCoordinates=()=>'';let capture;export function setup(fn){capture=fn;}\n${body}`;
 const {code}=await transform(moduleSource,{loader:'jsx',format:'esm'}),editor=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 
 async function mounted(run){

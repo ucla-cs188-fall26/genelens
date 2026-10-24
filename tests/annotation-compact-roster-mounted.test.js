@@ -86,3 +86,20 @@ test('permission changes retire old actions without silently removing current ow
  assert.equal(f.nodes().find(n=>n.type==='note-editor').key,note.key);assert.equal(f.nodes().find(n=>n.type==='note-editor').props.readOnly,true);
  await act(async()=>oldClose());assert.ok(button('Close details'),'retired close cannot act through replacement authority');
 }));
+
+test('successful Close returns focus to connected opener or search without stealing a new destination',()=>fixture(async f=>{
+ const button=label=>f.nodes().find(n=>n.type==='button'&&n.props.children===label),focus=[];
+ const body={},doc={body,activeElement:body};
+ const search=f.nodes().find(n=>n.props?.['aria-label']==='Search annotations');
+ search.props.ref.current={isConnected:true,focus(){focus.push('search');}};
+ for(const mode of ['opener','search','new-destination']){
+  const oldRef=button('Edit details').props.ref;oldRef({isConnected:true,focus(){throw Error('Old opener must not receive focus');}});
+  await act(async()=>button('Edit details').props.onClick());
+  for(const child of f.nodes().filter(n=>['note-editor','interval-fields'].includes(n.type)))child.props.registerDraftGuard(()=>({status:'clean'}));
+  button('Edit details').props.ref({isConnected:mode!=='search',focus(){focus.push('opener');}});
+  oldRef(null);
+  const close=button('Close details').props.onClick,node={ownerDocument:doc,isConnected:true};doc.activeElement=node;
+  await act(async()=>{close({currentTarget:node});if(mode==='new-destination')doc.activeElement={isConnected:true,focus(){throw Error('Must not steal new focus');}};});
+ }
+ assert.deepEqual(focus,['opener','search']);
+}));

@@ -20,7 +20,7 @@ async function fixture(run){
  // Child types are symbolic here; clean reader stubs only permit deliberate
  // fixture row navigation. Actual dirty/pending guards have composed coverage.
  const open=async id=>{for(const child of nodes(tree).filter(n=>['note-editor','interval-editor'].includes(n.type)))child.props.registerDraftGuard(()=>({status:'clean'}));const row=nodes(tree).find(n=>n.type==='article'&&n.key===id);const button=nodes(row).find(n=>n.type==='button'&&n.props.children==='Edit details');await act(async()=>button?.props.onClick());};
- const update=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(production.AnnotationManager,props)));if(!nodes(tree).some(n=>n.type==='note-editor'))await open(nodes(tree).find(n=>n.type==='article')?.key);};
+ const update=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(production.AnnotationManager,props)));await open((props.state.annotations[0]||props.state.deletedAnnotations?.[0])?.id);};
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await update({});await run({calls,returns,find,update,open,get props(){return props;},get nodes(){return nodes(tree);}});}finally{try{await act(async()=>root.unmount());}finally{if(present)globalThis.IS_REACT_ACT_ENVIRONMENT=prior;else delete globalThis.IS_REACT_ACT_ENVIRONMENT;}}
 }
 
