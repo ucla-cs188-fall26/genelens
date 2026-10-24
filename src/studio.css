@@ -237,6 +237,10 @@
 .studio-app .viewport-context-menu small { display: block; padding: 5px 10px; color: #aeb5c2; }
 .studio-app .context-menu-heading { display: flex; align-items: center; justify-content: space-between; padding: 3px 10px 6px; color: #aaaeba; font-size: 9px; letter-spacing: .8px; border-bottom: 1px solid #535863; margin-bottom: 4px; }
 .studio-app .context-menu-heading button { width: auto; padding: 2px; min-height: 18px; }
+.studio-app .viewport-context-menu > button { white-space:normal; gap:6px; }
+.studio-app .viewport-context-menu > button > span { min-width:0; flex:1; text-align:left; overflow-wrap:anywhere; }
+.studio-app .viewport-context-menu > button > :is(svg,kbd) { flex-shrink:0; }
+.studio-app .context-menu-heading { gap:6px; overflow-wrap:anywhere; }
 .studio-app .toast { position: absolute; top: 80px; right: 18px; z-index: 38; width: min(460px, calc(100% - 80px)); margin: 0; padding: 10px 12px; border-radius: 4px; box-shadow: 0 8px 25px #0006; }
 .studio-app .toast.notice { background: #3e453b; color: #d3e0c8; border-color: #707d67; }
 .studio-app .app-footer, .studio-app .studio-statusbar {
