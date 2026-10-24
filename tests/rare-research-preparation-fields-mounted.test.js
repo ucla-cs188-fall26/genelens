@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {transform} from 'esbuild';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
+const require=createRequire(import.meta.url),file=new URL('../src/RareResearchPreparationFields.jsx',import.meta.url);
+let source=await readFile(file,'utf8');
+source=source.replace(/from (['"])react\1/g,`from '${pathToFileURL(require.resolve('react')).href}'`).replace(/from (['"])(\.\.?\/[^'"]+\.js)\1/g,(_,quote,path)=>`from '${new URL(path,file).href}'`)
+ .replace('return <fieldset','capture(<fieldset').replace('</fieldset>;','</fieldset>);return null;');
+const {code}=await transform(`let capture;export function setup(fn){capture=fn;}\n${source}`,{loader:'jsx',format:'esm'}),module=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+async function fixture(run){
+ const oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT,oldStorage=globalThis.localStorage,actor=createVerifiedToolActor('rare-user'),values=new Map(),calls=[];
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+ let tree,guard;module.setup(t=>{tree=t;});
+ const raw='{ "config":{"capacity":120,"months":12,"seed":42},"unknown":900719925474099312345 }';
+ let props={input:raw,owner:{},sourceContext:{actorId:'rare-user',workspaceId:'w',source:'scenario'},onChange:text=>calls.push(text),registerPreparationGuard:read=>{guard=read;return()=>{if(guard===read)guard=null;};}};
+ const canvas={width:20,height:20},root=createRoot(canvas);
+ const nodes=()=>{const out=[];function visit(n){if(!n||typeof n!=='object')return;out.push(n);for(const c of [n.props?.children].flat(Infinity))visit(c);}visit(tree);return out;};
+ const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(module.default,props)));};
+ const input=key=>nodes().find(n=>n.props?.['data-rare-field']===key);
+ const key=(name,extra={})=>{const node=input('capacity');return {key:name,target:node,currentTarget:node,preventDefault(){},stopPropagation(){},...extra};};
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({raw,calls,input,key,nodes,render,get guard(){return guard;}});}
+ finally{await act(async()=>root.unmount());actor.retire();if(oldAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;if(oldStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=oldStorage;}
+}
+test('actual rare leaf keeps incomplete text locally and blocks synchronously before commit',()=>fixture(async f=>{
+ assert.equal(f.guard().status,'ready');
+ await act(async()=>{f.input('capacity').props.onChange({target:{value:'1e-'}});assert.equal(f.guard().status,'blocked');});
+ assert.equal(f.input('capacity').props.value,'1e-');assert.deepEqual(f.calls,[]);
+ await act(async()=>f.input('capacity').props.onKeyDown(f.key('Enter')));assert.deepEqual(f.calls,[]);
+ await act(async()=>f.input('capacity').props.onKeyDown(f.key('Escape')));assert.equal(f.input('capacity').props.value,'120');assert.equal(f.guard().status,'ready');
+}));
+test('actual rare leaf commits exact decimal and preserves draft across fresh callback identity',()=>fixture(async f=>{
+ await act(async()=>f.input('capacity').props.onChange({target:{value:'120.125'}}));let latest=[];
+ await f.render({onChange:text=>latest.push(text)});assert.equal(f.input('capacity').props.value,'120.125');
+ await act(async()=>f.input('capacity').props.onKeyDown(f.key('Enter')));assert.deepEqual(f.calls,[]);assert.deepEqual(latest,[f.raw.replace('120','120.125')]);
+}));
+test('actual rare leaf retires literal callbacks on owner/actor replacement and preserves advanced seed',()=>fixture(async f=>{
+ const old=f.input('capacity').props.onChange;await f.render({owner:{},input:'{"config":{"seed":null,"capacity":1}}'});
+ await act(async()=>old({target:{value:'999'}}));assert.equal(f.input('capacity').props.value,'1');assert.equal(f.input('seed').props.readOnly,true);assert.deepEqual(f.calls,[]);
+}));
