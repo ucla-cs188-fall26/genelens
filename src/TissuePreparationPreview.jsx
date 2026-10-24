@@ -11,6 +11,8 @@ const sections=[
  {key:'expression',label:'Expression observations',columns:['gene','tissue','median_TPM','expression_variability','source']}
 ];
 const labels={budget:'Budget (model cost units)',max_tissues:'Maximum tissue count',max_invasiveness:'Maximum invasiveness (model units)',max_turnaround:'Maximum turnaround (model units)'};
+const readCompleteFields=input=>readTissuePreparationInputFields(input,{complete:true});
+const patchCompleteField=(input,key,draft)=>patchTissuePreparationField(input,key,draft,{complete:true});
 function cell(value){
  if(value===undefined)return 'Omitted';
  if(value===null)return 'Explicit null';
@@ -44,9 +46,9 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
   if(candidateRef.current){
    if(!writable(candidateRef.current))return {ok:false,text:raw,error:'The input or editing permissions changed. Revert this candidate’s unapplied drafts before changing other fields.'};
    if(!permit||permit.field!==key||permit.record!==candidateRef.current)return {ok:false,text:raw,error:'Finish the current preparation intent before committing.'};
-   const result=patchTissuePreparationField(raw,key,draft);if(result.ok)preparedWrite.current={record:permit.record,text:result.text,key};return result;
+   const result=patchCompleteField(raw,key,draft);if(result.ok)preparedWrite.current={record:permit.record,text:result.text,key};return result;
   }
-  return patchTissuePreparationField(raw,key,draft);
+  return patchCompleteField(raw,key,draft);
  };
  const deliverPrepared=text=>{
   const prepared=preparedWrite.current;preparedWrite.current=null;
@@ -65,7 +67,7 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
  };
  const [pages,setPages]=useState(null),[failure,setFailure]=useState(null);
  const editable=typeof onChange==='function';
- const fields=useOwnedPreparationFields({input,owner,sourceContext,readOnly:readOnly||!editable,onChange:deliverPrepared,registerPreparationGuard,onDraftStateChange,readFields:readTissuePreparationInputFields,patchField:patchPrepared});
+ const fields=useOwnedPreparationFields({input,owner,sourceContext,readOnly:readOnly||!editable,onChange:deliverPrepared,registerPreparationGuard,onDraftStateChange,readFields:readCompleteFields,patchField:patchPrepared});
  const snapshot=fields.model.presentation;
  useInsertionEffect(()=>{committed.current=token;return()=>{if(committed.current===token)committed.current=null;};},[token]);
  useInsertionEffect(()=>{committedScope.current=scope;return()=>{if(committedScope.current===scope){committedScope.current=null;candidateRef.current=null;candidateArrivalRef.current=null;reviewRef.current=null;newRef.current=null;if(expectedOwn.current?.scope===scope)expectedOwn.current=null;fieldChanges.current=new Map();composing.current=new Set();}};},[scope]);
@@ -165,19 +167,24 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
   const failed=()=>{if(current())setFailure({owner:token,message:'Original input could not be exported. Retry export or copy Advanced JSON.'});};
   try{Promise.resolve(delegate.current.onExport?.(input)).catch(failed);}catch{failed();}
  };
+ const renderModelField=field=>{
+  const path=field.path||field.insertionPath,error=fields.errorFor(field),blocked=readOnly||candidateReview?.scope===scope||newCandidate?.record.scope===scope;
+  const editableField=field.type==='enum'?{...field,advancedOnly:false}:field;
+  return <label key={field.key}>{field.label} ({field.unit})
+   {field.type==='enum'?<select data-tissue-field={field.key} data-tissue-path={path.join('.')} aria-label={field.label} value={field.advancedOnly?'__advanced__':fields.valueFor(field)} disabled={!fields.available||blocked}
+    onChange={event=>{commonChange(editableField,event.target.value);commonCommit(editableField);}}>
+    <option value="" disabled={field.provided}>Omitted — producer default only on Run</option>{field.advancedOnly&&<option value="__advanced__">Advanced original value retained</option>}{field.choices.map(value=><option key={value} value={value}>{value}</option>)}
+   </select>:<input type="text" inputMode={field.type==='array'?undefined:'decimal'} data-tissue-field={field.key} data-tissue-path={path.join('.')} aria-label={field.label} value={fields.valueFor(field)} readOnly={blocked||field.advancedOnly} disabled={!fields.available}
+    onChange={event=>commonChange(field,event.target.value)} onBlur={()=>commonCommit(field)} onKeyDown={event=>commonKey(event,field)} onCompositionStart={()=>{if(current()&&!readOnly){composing.current.add(field.key);fields.compositionStart(field);}}} onCompositionEnd={()=>{if(current()&&!readOnly){composing.current.delete(field.key);fields.compositionEnd(field);}}}/>}
+   <small>Changes {path.join('.')}{field.shadowedPaths.length>0?`; overriding ${field.shadowedPaths.map(path=>path.join('.')).join(', ')} stays unchanged`:''}. {field.hint}{field.advancedOnly?' Original representation remains in Advanced JSON.':''}</small>
+   {error&&<span role="alert">{error}</span>}
+  </label>;
+ };
  return <section aria-label="Tissue preparation preview" style={{minWidth:0,maxWidth:'100%'}}>
   <h4>Tissue &amp; depth preparation</h4>
   {!available?<p role="status">Verified account unavailable. Original input inspection is paused.</p>:snapshot.status!=='ready'?<p role="status">Preview unavailable: {snapshot.error} Original Advanced JSON is unchanged.</p>:<>
    <p>Supplied scenario assumptions, not an inference about the opened DNA. Config overrides patient fields. Preparation changes do not run the model; existing model validation runs on explicit Run.</p>
-   {editable&&<fieldset aria-label="Tissue numeric preparation"><legend>Prepare explicit tissue constraints</legend>{fields.model.fields.map(field=>{
-    const path=field.path||field.insertionPath,error=fields.errorFor(field);
-    return <label key={field.key}>{field.label} ({field.unit})
-     <input type="text" inputMode="decimal" data-tissue-field={field.key} data-tissue-path={path.join('.')} aria-label={field.label} value={fields.valueFor(field)} readOnly={readOnly||candidateReview?.scope===scope||newCandidate?.record.scope===scope} disabled={!fields.available}
-      onChange={event=>commonChange(field,event.target.value)} onBlur={()=>commonCommit(field)} onKeyDown={event=>commonKey(event,field)} onCompositionStart={()=>{if(current()&&!readOnly){composing.current.add(field.key);fields.compositionStart(field);}}} onCompositionEnd={()=>{if(current()&&!readOnly){composing.current.delete(field.key);fields.compositionEnd(field);}}}/>
-     <small>Changes {path.join('.')}{field.shadowedPaths.length>0?`; overriding ${field.shadowedPaths.map(path=>path.join('.')).join(', ')} stays unchanged`:''}. {field.hint}</small>
-     {error&&<span role="alert">{error}</span>}
-    </label>;
-   })}{fields.dirty&&<p role="status">Finish and commit numeric drafts with Enter or by leaving the field, or press Escape to revert. A new Run waits for committed input.</p>}</fieldset>}
+   {editable&&<fieldset aria-label="Tissue numeric preparation"><legend>Prepare explicit tissue constraints</legend>{fields.model.fields.slice(0,4).map(renderModelField)}{renderModelField(fields.model.method)}<details><summary>More model assumptions</summary>{fields.model.fields.slice(4).map(renderModelField)}<p>MILP uses a conservative approximation and its coverage grid. Other methods retain their original model semantics. Seed representations outside ordinary nonnegative integers remain in Advanced JSON.</p></details>{fields.dirty&&<p role="status">Finish and commit numeric drafts with Enter or by leaving the field, or press Escape to revert. A new Run waits for committed input.</p>}</fieldset>}
    <dl>{snapshot.effectiveFields.map(field=><React.Fragment key={field.key}><dt>{labels[field.key]}</dt><dd>{field.provided?cell(field.value):'Omitted; producer default not materialized'}{field.path&&<> · {field.path.join('.')}</>}{field.shadowedPaths.length>0&&<> · overrides {field.shadowedPaths.map(path=>path.join('.')).join(', ')}</>}</dd></React.Fragment>)}</dl>
    {sections.map(section=>{
     const data=snapshot.datasets[section.key],lastPage=Math.max(0,Math.ceil((data.count??0)/50)-1),page=pages?.owner===token?Math.min(lastPage,pages.values[section.key]??0):0;

@@ -6,7 +6,7 @@ function dataset(value,path,provided,sourceLabel){
  if(!Array.isArray(value))return {status:'unavailable',path,rows:null,count:null,sourceLabel};
  return {status:'supplied',path,rows:value,count:value.length,sourceLabel};
 }
-export function projectTissuePreparation(raw){
+export function projectTissuePreparation(raw,options={}){
  try{
   const root=JSON.parse(raw);
   if(!object(root))throw Error('The original input must be a JSON object.');
@@ -22,6 +22,7 @@ export function projectTissuePreparation(raw){
   const genes=rowSource('candidate_genes'),tissues=rowSource('tissues');
   return {
    status:'ready',shape:patientShape?'patient':'flat',effectiveFields:keys.map(field),
+   ...(options.additionalKeys?{additionalFields:options.additionalKeys.map(field),method:{key:'$method',provided:has(root,'method'),value:root.method,path:has(root,'method')?['method']:null,shadowedPaths:[]}}:{}),
    datasets:{
     candidateGenes:dataset(genes.value,genes.path,genes.provided,genes.provided?'USER-SUPPLIED candidate records':'Producer example genes when omitted; not materialized here'),
     tissues:dataset(tissues.value,tissues.path,tissues.provided,tissues.provided?'USER-SUPPLIED tissue records':'Producer default tissues when omitted; not materialized here'),
