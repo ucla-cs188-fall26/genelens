@@ -1,0 +1,40 @@
+Timestamp-aware navigation recorder bridge — PROPOSAL ONLY, 2026-10-23
+
+No recorder, App or renderer modifications in this checkpoint.
+Existing recorder mark(handle, stage) reads its clock at invocation. It MUST NOT
+be called after required-set completion to pretend that a physical event happened
+then. Physical timestamps must retain their original values and clock domain.
+
+Proposed admission API for separate review:
+  recorder.admitRequiredReferenceWindows(handle, capturedProof)
+The proof must be privately branded by an owned required-set/recorder bridge
+created with the SAME explicitly captured monotonic clock function/domain and
+the original navigation origin. A JSON object, copied snapshot, caller-supplied
+origin, arbitrary timestamp, or another recorder/navigation cannot qualify.
+No public reusable prepared authority token is proposed. Admission rereads current
+plan/owner authority and preserves unknown windows; earlier negative-relative
+events are unavailable, never clamped to zero. Existing finalized/retired handles
+reject new adoption. Reentrant callbacks cannot adopt into a replacement handle.
+
+Store timestamps and recorder origin must share a proved same-realm clock.
+An explicitly supplied timingNow from a different domain cannot be translated
+by guessing Date/performance offsets. The bridge needs a narrow construction
+contract proving identity, not numerical plausibility. Its pure tests must cover
+different clock identity, negative origin-relative events, mutation/copy attempts,
+same-ID opaque owner ABA, repeated admission, retirement during observation and
+cache-only null endpoints before any product implementation.
+
+Store physical aggregation is a SEPARATE namespace:
+  admission: earliest actual queue -> latest actual grant
+  network: earliest actual fetch start -> last clean EOF
+  decode: earliest actual decode start -> latest validated decode end
+Each aggregate can overlap another stage across chunks. Do not overwrite the
+existing recorder queue interval (queue -> first network start), infer exclusive
+cost, force decode after all networking, or fill individual event slots with
+incompatible aggregate endpoints. The exact output/schema extension requires
+root review. Unknown early coalesced joins remain explicitly incomplete.
+
+Explicit finalization remains separate from enabled-layer completion and from
+physical-window completion. Later real exact-base, picking and critical-frame
+producers retain their actual timestamps. No present source proves them. This
+proposal adds no paint observation, upload, provider authority or acceptance claim.

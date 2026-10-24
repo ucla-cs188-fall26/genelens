@@ -1,0 +1,51 @@
+Required physical reference timing — scoped producer checkpoint, 2026-10-23
+
+Source: feature/v5-reference-timing-boundaries. Test additions 660121a4;
+producer/aggregator f9eefb92; pure missing-capability test checkpoint d90d915a.
+The pure capability baseline was 0 pass / 1 missing-module failure, 64.2102 ms.
+It does not establish a previous application timing defect. Actual producer
+tests were added alongside implementation, not claimed as an observed red run.
+
+Explicit Node v22.23.4, C:/Program Files/nodejs/node.exe. Final focused command:
+node --test tests/reference-timing-boundaries.test.js tests/reference-required-timing.test.js tests/reference-store-governed-deliveries.test.js tests/reference-store-native-body-composition.test.js tests/v5-reference-sequence-store.test.js tests/v5-reference-store-viewport.test.js tests/reference-region-client.test.js tests/reference-region-response-contract.test.js
+Actual terminal: exit 0, 73 pass / 0 fail / 0 cancelled, 342.9994 ms.
+No browser/server/inference/full-suite execution or App/renderer wiring.
+
+The governed store issues an empty opaque plan, privately branded to its current
+consumer lease and source authority. Only visible-sequence consumers explicitly
+providing both callbacks opt in. The groups are the actual existing/new tasks
+covering the computed missing set; cached spans create no physical dependency.
+All classes already present at sealing are recorded as alternatives. The plan
+is sealed after abort-listener ownership and before buffered queue notifications.
+onTimingPlan(plan) precedes onPhysicalTiming(plan, token, stage, absoluteMs).
+Every delivery has a distinct opaque token. Its timestamp is read once before
+current-consumer fanout, never independently per subscriber. Observer exceptions
+are contained and never authorize data admission. Invalid clocks remain unknown.
+
+Late subscriptions carry prior queue/network/decode-start flags; old timestamps
+are not replayed. Later unplanned alternatives invalidate the measurement if
+observed. Selected delivery is explicit. An aborted alternative is not erased
+from the essential physical envelope or treated as a fabricated EOF. Windows
+remain null when any required endpoints are unknown. Readiness, coverage,
+decode, resource accounting, clean-body receipts and biological output retain
+their existing independent paths. No global latest-navigation callback exists.
+
+Metadata stays within original pending-task/consumer admission lifetimes: at
+most three current class deliveries per task, one small relation map per opted
+consumer/task, buffered synchronous queue triples bounded by maxPending; no DNA
+or journal copies. Aggregator separately bounds handles and physical requests
+(defaults 64 and 48), refuses new active overflow, evicts only retired owners,
+and reports refusal/drop counts. A retained plan holds no consumer/ready promise;
+release nulls its small lifetime predicate. Existing ledger limits are unchanged.
+
+Actual tests cover two missing chunks, cached-plus-missing, cache-only, same
+physical timestamp for two consumers, branded refusal, lease retirement,
+reentrant plan disposal with no late abort listener/native request, and a started
+shared reader with one fetch and unknown early windows. Pure tests additionally
+cover alternatives, invalid timestamps/events, duplicate stages and owner ABA.
+Original native-body accounting, coalescing and store tests remain in the cohort.
+
+These are inclusive local physical-request windows, not exclusive CPU, server
+queue, base picking, paint, critical-frame completion, responsiveness or V5
+acceptance. Required navigation and timestamp-aware recorder bridging remain
+unwired; original scientific, native, latency and human gates remain open.
