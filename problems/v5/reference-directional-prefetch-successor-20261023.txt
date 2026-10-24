@@ -1,0 +1,55 @@
+LOAD06 opt-in directional prefetch successor (2026-10-23)
+Production freeze 5f5bef244874d63de512e789276d079ec1c5725e.
+Root approved actual hook API7cdae after1PASS7FAIL275.0822ms absence baseline.
+All seven original reds reached missingquiettimer after actual visible-ready;
+later cancellation controls were initially unreachable, not independent old bugs.
+
+Separate helper useReferencePrefetch owns only optional speculative lifecycle.
+It requires explicit governed resources + enabled option + real injected parent
+foregroundDemand channel; absent config/channel preserves original visible path.
+Two same-source/contig/scope samewidth committed sequence-LOD intervals produce
+direction. First mount, changed source/locus/scope, zoom-only or equalcenter do
+not. A private insertion-committed token denies stale callbacks before passive
+cleanup. After EXACT current visible coverage ready and channel clear, original
+80ms quiet timer acquires ONE adjacent same-LOD window capped100000, clipped to
+known contig bounds, through the SAME governed store with purpose prefetch.
+No direct native request, scene publication, camera update or chained speculation.
+
+Captured speculative timer/lease retires on new committed intent, pressure,
+disable or unmount. Real foreground channel cancels without React rerender.
+Own visible native demand before readiness does not consume a neverarmed plan;
+once armed, pressure consumes it and clearing alone never re-arms. Quota wait or
+refusal consumes speculative demand without retry loop/providerfailure/evicting
+another pin. Normal admission confirmation is NOT resource pressure. Started
+native charges still require actual fulfilled cancel/releaseLock confirmation.
+Explicit blocked memory is controlled input, NOT detected physical-memory proof.
+
+Isolated prerequisite e8214286 copies existing root58275ab9 waitingFor classification
+EXACTLY; root already has it. DO NOT cherry-pick this prerequisite into root again.
+Without it old isolated governor mislabeled normal confirmation as capacitywait;
+that was source-base mismatch, not a reason to weaken quota cancellation.
+
+Exact production checkpoint focused verification:
+C:/Program Files/nodejs/node.exe v22.23.4
+SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F
+HEAD before/after5f5bef244874d63de512e789276d079ec1c5725e, Node exit0.
+11files102PASS0FAIL/skip/cancel427.2833ms:
+node --test tests/reference-directional-prefetch-hook.test.js
+ tests/reference-viewport-governed-hook.test.js tests/reference-viewport-hook.test.js
+ tests/v5-reference-store-viewport.test.js tests/evidence-foreground-demand.test.js
+ tests/evidence-resource-governor.test.js tests/evidence-resource-ledger.test.js
+ tests/reference-store-governed-deliveries.test.js
+ tests/reference-store-native-body-composition.test.js
+ tests/reference-region-client.test.js tests/reference-region-response-contract.test.js
+
+11 actual prefetch-hook cases now reach ready-first/native-adjacency, heldvisible,
+queued warning cancels, reverse/zoom, heldstarteddecodercleanup, contig reset,
+parentP1notification without render, requiredchannel/disable, extentclipping and
+quota-wait no-retry controls. Controlled native APIs/React fixture, no browser,
+liveprovider/pacing/preemption, actualP0Appbridge or OS-memory detection proof.
+
+No App, root resource owner, policy numeric limit, priority authorization, wire
+bound, retry policy, source pin or source scientific DTO change. Root must review
+then wire actual App opted-in resource/channel and trusted higher-work warning
+inputs. Native fullApp resource/prefetch followthrough and original LOAD timing/
+fairness/provenance gates remain required; this helper alone does not close them.
