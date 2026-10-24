@@ -1,0 +1,48 @@
+Passive P0 speculation-pressure composition (2026-10-23)
+
+Prerequisite bfb23771 copies EXACT existing root tutorial observer+12original
+tests into older isolated source. Do NOT integrate that prerequisite again.
+TESTONLY1a1d62d4 combinedbaseline12PASS6FAIL190.4134ms: six newmoduleabsence
+capability failures, NOT six historical physical-event/product bugs. Original
+tutorial12positive controls passed. No sourcepin/assertion update in originaltests.
+
+Production d9804b5257ed9377b1b493c14813e957d27401c3:
+- Existing useTutorialInteractionBarriers adds stable subscribe beside unchanged
+flags/readCurrent; notifies from SAME existing passive root-owned physical-event
+publish path, no second DOM system. Snapshot iteration, explicitinitialcallback,
+throw/reject isolation, failclosed lifetime cleanup notification. No input
+dispatch/prevention/focus writes, polling or original pointer/composition change.
+- New useSpeculationPressure returns stable frozen denial-only channel. Combines
+actual foregroundDemand, actual actionStatus.pending>0 (NOT passive recovery
+inventory), actual barrier flags/readCurrent and insertion-committed scalar
+busy/navigationPending/draftPending. Committed denial is synchronously readable
+before parent layout notification; insertion effect only changes private refs.
+- Source identities use committed token. Old channel failsclosed after replacement
+or unmount, no newsource borrowing. Actual child layout subscribing before parent
+connection receives initialfailclosed then connectionnotification and lateractions.
+Snapshot listeners+observerexception/rejection isolation. Native/resource/scope/
+payload/permission stores remain in their original owners; channel only denies.
+
+Nine new actual mounted composition cases include owned physicalevent synchronous
+notification before render, independent pendingaction+actualforegroundticket,
+passive recovery exclusion, committedflags identity, actualcomposition/unmount,
+reentry/throw/reject, oldsourcefailclosed, child-before-parent commitread and
+subscription, direct actualbarrierresubscription without DOMattachmentchurn.
+Controlled realReact/native-shaped event target fixture, not browsertrustedinput.
+
+Exactproductioncheckpoint verification:
+C:/Program Files/nodejs/node.exe v22.23.4
+SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F
+HEADbefore/afterd9804b52 stable, Nodeexit0.9files98PASS0FAIL/skip/cancel421.9638ms:
+node --test tests/speculation-pressure-mounted.test.js
+ tests/tutorial-interaction-barriers-mounted.test.js tests/action-status.test.js
+ tests/reference-directional-prefetch-hook.test.js
+ tests/evidence-foreground-demand.test.js tests/evidence-resource-governor.test.js
+ tests/evidence-resource-ledger.test.js tests/reference-viewport-governed-hook.test.js
+ tests/reference-viewport-hook.test.js
+
+Actual App wiring remains root-owned and unimplemented here. Root should pass
+this observable channel as prefetch.foregroundDemand for transient P0 holding
+through visible-ready (neverarmed clear can settle); config.blocked memory still
+consumes a prediction and is not OS-memory detection. No App/server/pin/policy/
+quota/scientific changes, no native or performance acceptance claim.
