@@ -67,6 +67,15 @@ test('note storage failure denies clean without disclosing original text',()=>fi
  assert.equal(typeof f.guard,'function');f.deny();await act(async()=>f.input().props.onChange({target:{value:'Private text'}}));assert.deepEqual(f.guard(),{status:'storage-failed'});
 }));
 
+test('explicit leave-unattached acknowledgment permits clean close without rewriting unknown bytes',()=>fixture('note',async f=>{
+ const raw='Opaque original legacy text';f.values.set('biolens:annotation-draft:a',raw);
+ await f.render({workspaceId:'legacy-review'});assert.deepEqual(f.guard(),{status:'unknown'});
+ const action=f.nodes().find(n=>n.type==='button'&&n.props.children==='Leave legacy draft unattached (retain original)');assert.ok(action);
+ await act(async()=>action.props.onClick());assert.deepEqual(f.guard(),{status:'clean'});
+ assert.equal(f.values.get('biolens:annotation-draft:a'),raw);assert.equal(f.pending.length,0);
+ f.values.set('biolens:annotation-draft:a','Different unknown bytes');assert.deepEqual(f.guard(),{status:'unknown'});
+}));
+
 test('composed actual manager and children retain immediate raw, held save, conflict and endpoint drafts',async()=>{
  const oldStorage=globalThis.localStorage,oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT,actor=createVerifiedToolActor('u');
  const values=new Map(),pending=[],calls=[];let managerTree,noteTree,endTree;
@@ -86,6 +95,12 @@ test('composed actual manager and children retain immediate raw, held save, conf
   const close=()=>button(managerTree,'Close details').props.onClick();
   await act(async()=>{noteInput().props.onChange({target:{value:'Private raw'}});close();});
   assert.ok(button(managerTree,'Close details'));assert.equal(noteInput().props.value,'Private raw');assert.equal(calls.length,0);
+  const original=state.annotations[0];state={...state,annotations:[state.annotations[1]],deletedAnnotations:[original]};await render();
+  assert.equal(walk(managerTree).filter(n=>n.type===note.AnchoredNoteEditor).length,1,'deleted hidden row retains actual mounted note');assert.equal(noteInput().props.value,'Private raw');
+  const toggle=()=>walk(managerTree).find(n=>n.props?.type==='checkbox');
+  await act(async()=>toggle().props.onChange({target:{checked:true}}));await act(async()=>toggle().props.onChange({target:{checked:false}}));
+  assert.equal(walk(managerTree).filter(n=>n.type===note.AnchoredNoteEditor).length,1);assert.equal(noteInput().props.value,'Private raw');
+  state={...state,annotations:[original,state.annotations[0]],deletedAnnotations:[]};await render();
   await act(async()=>walk(managerTree).find(n=>n.props?.['aria-label']==='Search annotations').props.onChange({target:{value:'Absent'}}));assert.equal(noteInput().props.value,'Private raw');
   await act(async()=>noteInput().props.onBlur());assert.equal(calls.length,1);
   await act(async()=>close());assert.ok(button(managerTree,'Close details'));

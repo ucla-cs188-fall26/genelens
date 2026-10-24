@@ -1,0 +1,38 @@
+Annotation roster followthrough API — 2026-10-24
+Root review of33c91..6d46 identified necessary close/deletion controls.
+
+1. Successful deliberate Close captures its real opener node and close-button
+node. After commit, focus opener if connected/visible/enabled, otherwise search,
+only if current owner/action remains valid and focus is still the removed close
+button/body/unconnected old node. A newly focused real destination wins. No
+focus move for refused close, page/filter, automatic retirement or actor change.
+No textarea selection/value changes. Callback refs clean only their own entry.
+
+2. Unknown legacy bytes stay opaque and untouched. Add deliberate note action
+Leave legacy draft unattached (retain original). It acknowledges the EXACT
+observed legacy/scoped-unknown raw strings in local private metadata only.
+This is an explicit decision not to attach/recover that draft; it neither deletes
+nor rewrites original storage. Guard may ignore only those exact acknowledged
+unknown strings; actual dirty text/pending/conflict/storage failure still refuse.
+Changed bytes/owner retirement invalidate acknowledgment. Existing Recover and
+save semantics stay unchanged; no automatic acknowledgment on merely opening.
+Expose concise explanation that original bytes remain available for later review.
+
+3. Expanded editor does not depend on includeDeleted/filter/page membership.
+Resolve current saved annotation from both live+deleted canonical collections.
+If absent, retain last committed exact annotation object as an explicit read-only
+tombstone under same actor/session owner, preserving actual mounted child keys.
+If an endpoint editor was present, keep it mounted through deletion/shape change
+as read-only with its prior target when needed; never silently drop its raw field.
+Tombstone cannot submit/mutate/reanchor/delete/restore or hand off an editable
+text surface. Both currentness and current canonical membership gate dispatch.
+Actual deletion/source replacement never means its raw draft was Saved. Message
+names unavailable/deleted target and copy/review/discard next action. Account/
+session change retires old editor, never adopts it into another owner's roster.
+No second journal, new remote mutation, data truncation or permission expansion.
+
+Tests first: actual raw-note/endpoint then deletion/includeDeleted-off; exact child
+keys/rawvalues survive, unissued old mutations denied, originals retained. Legacy
+ack leaves bytes identical and changed unknown bytes deny again. Close focus
+opener/search/no-steal and retired-owner cancellation. Native focus still requires
+browser followup; mounted controlled nodes establish callback/lifecycle logic only.
