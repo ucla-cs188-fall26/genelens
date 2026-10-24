@@ -1,0 +1,48 @@
+F13 private dispatch lifetime successor, 2026-10-23
+Isolated base9c6923aa; no App, shared permission helper, provider protocol,
+scientific validation, policy schema, Primer or evidence-source edits.
+
+Baseline chain975e7027 /659509ed /b4555fbe remains retained. Extended
+TESTONLY e74f9e4f reached4PASS/5FAIL2401.2547ms,exit1: old similarity A->B/ABA,
+unrendered actual null-actor revocation, old private-accession GET and direct
+cancel callbacks each dispatched unexpectedly. Earlier successful controls for
+strict field isolation/current B/held declaration/lookup/AF3 ACK remain intact.
+
+Production5fc1d4c0, additional controlsfd3a3110, adaptersedeb4ee3.
+AlphaFoldPanel alone gains insertion-committed mount/work/replay owner plus
+actual strict store actorVersion/actorAvailable dispatch predicate. No render-
+written authority and no generic compatibility fallback. run, direct lookup /
+cancel/retry, automatic metadata/lookup reads, consent/policy setters and
+completion adoption recheck the captured lifetime. Null actor revocation is
+observed synchronously even before replacement render. Actual mount/key and
+actor epoch changes never revive old callbacks, including ABA.
+
+Already-issued requests are not aborted, repeated or redirected. Current ACK
+retains original submission identity handling; retired ACK/error cannot clear
+replacement submission state/consent or initiate replacement-owner refresh.
+Original busy leases still release their own captured field entries. Server
+consent/provider/input/policy checks and shared originating-work permission
+semantics stay unchanged. Scope is not a new prepared-input/source protocol.
+
+Source-compiler adapter evidence retained separately:
+first broader command19PASS/13FAIL883.5761ms failed at missing actual new React
+hook bindings, before permission assertions. After first adapters, extended
+cohort57PASS/7FAIL1128.8668ms, and bounded diagnostic57PASS/7FAIL1042.4892ms,
+isolated all seven to linked-context extraction missing useSyncExternalStore.
+Adapters now supply real useInsertionEffect/useSyncExternalStore/store and
+explicit verified actors. Original assertions, payloads, permission checks,
+exports, source behavior and timeouts are unchanged. No production fallback.
+
+Final focused command:
+node --test tests/af3-actor-lifecycle-mounted.test.js tests/af3-declaration-recovery-mounted.test.js tests/af3-provider-declaration-mounted.test.js tests/live-tool-permissions.test.js tests/alphafold-manual-intent-mounted.test.js tests/alphafold-linked-context.test.js tests/structure-residue-inventory-mounted.test.js tests/historical-structure-mounted.test.js tests/submission-identity.test.js tests/workspace-field-actor.test.js tests/workspace-field-actor-mounted.test.js
+Actual64PASS/0FAIL1012.0389ms,exit0; no skip/cancel/retry. The displayed summary
+was filtered to bounded test counts/names; native Node exit code was preserved.
+
+Proof boundary: controlled actual mounted component/hook dispatch and authentic
+App/auth-source unmount evidence, not a native account-switch gesture, HTTP
+provider run or full F13/AC15 acceptance. Existing actor-v2 email isolation and
+legacy-byte quarantine were already implemented; this fixes a distinct retired
+callback capability, not a newly claimed storage leak. No real-user secrets or
+provider jobs were used. S17 partner form remains separately owned/unmodified;
+root must merge this frozen source before that parent wiring. All original V5
+scientific/privacy/native/device/human/performance and provider gates remain.
