@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useId } from "react";
 import {WindowArrangementContext} from './window-arrangement-context.js';
+import {useOwnedFieldFocus} from './use-owned-field-focus.js';
 import {waitForModalReturn} from './modal-focus-owner.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {beginPhaseRender,endPhaseRender} from '../shared/phase-diagnostic.js';
@@ -27,7 +28,7 @@ import EditFeedback from './EditFeedback.js';
 import {useNativeEditorViewport,nativeViewportOffset} from './use-native-editor-viewport.js';
 
 /** Full native editing context with bounded viewed context and explicit bulk review. */
-export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, registerUndoTargetProvider, undoStatus, onEditFeedback,editFeedback,onDismissEditFeedback,readEditEvidence,onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, focusEnabled=true, sceneTypingRequest=null, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery }) {
+export default function InlineSequenceEditor({ state, range, onRange, onEdit, onAnnotate, onUndo, onRedo, registerUndoTargetProvider, undoStatus, onEditFeedback,editFeedback,onDismissEditFeedback,readEditEvidence,onDraft, bulkPreview, onBulkPreviewChange, showBulkPreview=true, acknowledgedEvents=[],acknowledgedRevision=0,readOnly = false, readOnlyDescription, onError, strand = "+", focusToken = 0, focusEnabled=true, sceneTypingRequest=null, recoveryKey = "", compact = false, viewport = null, annotationColor = "#66dfb1", syncPaused = false, canSync = () => true,userId,isLive=true,readSubmissionEvidence,submissionVersion,onOpenRecovery,annotationFocusRequest,annotationInputRef }) {
   const viewportObstructed=!!useContext(WindowArrangementContext)?.modal;
   const phaseRender=beginPhaseRender(globalThis.window,'InlineSequenceEditor',compact?'lens':'dock');
   useCommitDiagnostic('InlineSequenceEditor',compact?'lens':'dock');
@@ -203,6 +204,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
   useLayoutEffect(()=>{annotationMounted.current=true;return()=>{annotationMounted.current=false;};},[]);
   useLayoutEffect(()=>{setAnnotationMessage('');},[annotationToken]);
   const annotationPreparation=useSketchPreparation({workspaceId:recoveryKey,userId,kind:'inline-highlight',ownershipToken:annotationToken,isCurrent:annotationCurrent,readSubmissionEvidence,submissionVersion});
+  const annotationFocusRef=useOwnedFieldFocus({request:annotationFocusRequest,owner:annotationToken,isCurrent:annotationCurrent,enabled:focusEnabled&&!readOnly&&isLive&&annotationPreparation.parsed.status!=='unknown',inputRef:annotationInputRef});
   const unknownAnnotationRaw=useMemo(()=>{if(annotationPreparation.parsed.status!=='unknown')return '';try{return (JSON.stringify(annotationPreparation.parsed.raw)??String(annotationPreparation.parsed.raw)).slice(0,262144)}catch{return 'Unrecognized preparation cannot be serialized; its original stored value is retained.'}},[annotationPreparation.parsed.status,annotationPreparation.parsed.raw]);
   const annotationSeen=useRef(null),annotationAcknowledged=useRef(null);
   useEffect(()=>{
@@ -619,7 +621,7 @@ export default function InlineSequenceEditor({ state, range, onRange, onEdit, on
       <button disabled={!validBulk||readOnly||failureBlocksEditing||compositionText!==null||compositionConflict||saving>0} onClick={() => {if(!validBulk||readOnly||failed&&!canEditRetained()||compositionBlocked()||pending.current)return;if(!editorTargetMatches(bulk.context,targetContext())||shadow.current!==displayedAuthoritative&&!canEditRetained()){report('DNA or source changed after preview. Preview retained; cancel and select the target again.');return;}const captured=bulk;commit(bulk.payload, bulk.position, true,true,false,()=>setBulk(current=>current===captured?null:current)); }}>Apply bulk edit</button><button disabled={readOnly||saving>0} onClick={() => {if(!readOnly&&!pending.current)setBulk(null);}}>Cancel</button>
     </div>}
     <div className="inline-annotation-controls">
-      <input aria-label="Name highlighted DNA annotation" placeholder="Name highlighted sequence" value={label}
+      <input ref={annotationFocusRef} aria-label="Name highlighted DNA annotation" placeholder="Name highlighted sequence" value={label}
         maxLength={200} disabled={readOnly||annotationPreparation.parsed.status==='unknown'} onChange={changeAnnotationLabel}
         onKeyDown={event => { if (event.key === "Enter"&&!event.nativeEvent.isComposing&&event.keyCode!==229) { event.preventDefault(); annotate(); } }} />
       <button type="button" disabled={readOnly || compositionText!==null || saving > 0 || !range || range.end <= range.start || !annotationDNAReady()} title={!annotationDNAReady()?'Sync or resolve retained DNA draft before highlighting':undefined} onClick={annotate}>Annotate highlight</button>

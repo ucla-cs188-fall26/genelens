@@ -3,13 +3,13 @@ import {Search,Loader2} from 'lucide-react';
 import {searchSuggestionSource} from '../shared/search-suggestion-source.js';
 import {workspaceLocationLabel} from '../shared/workspace-location-context.js';
 
-export default function GenomeSearch({value,matches,suggestionIndex,searching,outcome,onSubmit,onKeyDown,onCompositionStart,onCompositionEnd,onBlur,onChange,onNavigate,decode,location}) {
+export default function GenomeSearch({value,matches,suggestionIndex,searching,outcome,onSubmit,onKeyDown,onCompositionStart,onCompositionEnd,onBlur,onChange,onNavigate,decode,location,inputRef}) {
   const locationId=useId(),locationLabel=location?workspaceLocationLabel(location):null;
   return <form className="search-form" onSubmit={onSubmit}>
     <Search size={17} />
     <div className="search-query">
     {locationLabel&&<span className="search-location-summary" id={locationId} data-current-location title={locationLabel}>{locationLabel}</span>}
-    <input
+    <input ref={inputRef}
       aria-label="Search genome"
       aria-describedby={locationLabel?locationId:undefined}
       role="combobox" aria-expanded={matches.length>0} aria-controls="genome-suggestions" aria-autocomplete="list"
