@@ -1,0 +1,27 @@
+Temperature and foreground demand root integration — 2026-10-23
+
+Integrated temperature chain through47b3d5f including independent synchronous
+input-intent counterexample and repair, and foreground-demand bridge85f28841.
+Read product and actual fixtures before integration. Original scientific values,
+journal/request identities, timer/capacity limits and native cleanup unchanged.
+
+Root combined16-file cohort:160 PASS, zero fail/cancel/skip,1158.5033ms,exit0,
+explicit Node22.23.4. Retained log:
+D:/BioLens-Verification-Archive/audits/temperature-pressure-root-focused-20261023.log
+
+Production build source991834f2 exit0:47.83s,main2212.28kB/gzip658.44kB;
+existing>1200kB chunk warning remains. Build log:
+D:/BioLens-Verification-Archive/audits/v5-root-build-20261023-e.log
+
+Added native draft checks to original two-layout generation lost-ACK test without
+removing original assertions: empty/incomplete raw text, invalid Enter, Escape0,
+dirty valid text blocks Run, wheel does not change0.735, deliberate Enter commits.
+No generation/job before explicit Run. Exact0.735 enters actual server route,
+original reservation and journal; lost response/reload/manual recovery exports
+same original manifest/request/provider identity with exactly one execution.
+Both layouts PASS terminal0 (17.3s reported), original config/deadlines:
+D:/BioLens-Verification-Archive/audits/v5-temperature-native-root-20261023-a
+Controlled scientific provider, not real ML inference/device/AT acceptance.
+
+Foreground demand bridge is integrated but adjacent prefetch is still pending.
+Full V5 scope, original full-suite and real classifier timeout remain open.

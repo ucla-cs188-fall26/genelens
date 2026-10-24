@@ -20,6 +20,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: lost generation resp
  await page.route('**/api/**',async route=>{
   const request=route.request(),path=new URL(request.url()).pathname;let data;
   if(request.method()==='POST'&&path===`/api/workspaces/${id}/generate`){
+   expect(request.postDataJSON().temperature).toBe(0.735);
    posts++;let output;await handlers.get('/api/workspaces/:id/generate')({body:request.postDataJSON(),auth:{user,userId:user.id}},{json:value=>{output=value;}});
    expect(work.computationRuns[0].status).toBe('completed');expect(durable.at(-1).computationRuns[0].output.sequence).toBe('TTAACCGG');
    if(!dropped){dropped=true;return route.abort('connectionreset');}return route.fulfill({json:output});
@@ -38,6 +39,11 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: lost generation resp
  });
  await page.goto('/');await expect(page.getByRole('combobox',{name:'Trained model',exact:true})).toHaveValue('controlled-adapter');
  await page.getByRole('textbox',{name:'Desired function',exact:true}).fill('Original immutable objective');
+ const temperature=page.getByRole('textbox',{name:'Generation temperature',exact:true}),generate=page.getByRole('button',{name:'Generate DNA',exact:true});
+ await expect(temperature).toHaveValue('0');await temperature.fill('');await expect(generate).toBeDisabled();await temperature.press('Enter');await expect(temperature).toHaveValue('');
+ await temperature.press('Escape');await expect(temperature).toHaveValue('0');await temperature.fill('-');await expect(temperature).toHaveValue('-');await expect(generate).toBeDisabled();
+ await temperature.fill('0.735');await expect(generate).toBeDisabled();await temperature.hover();await page.mouse.wheel(0,-120);await expect(temperature).toHaveValue('0.735');expect(posts).toBe(0);expect(work.computationRuns).toHaveLength(0);
+ await temperature.press('Enter');await expect(generate).toBeEnabled();await expect(temperature).toHaveValue('0.735');expect(posts).toBe(0);
  await page.getByRole('button',{name:'Generate DNA',exact:true}).click();
  const journalKey=`biolens:generation-submission:v1:${JSON.stringify([user.id,id])}`;
  await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)||'null')?.records?.at(-1)?.status,journalKey)).toBe('dispatched');
@@ -46,6 +52,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: lost generation resp
  await page.getByRole('button',{name:'Inspect original generation status',exact:true}).click();await expect(page.locator('.sequence-result')).toHaveText('TTAACCGG');
  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export proposal and run inputs',exact:true}).click();const stream=await(await download).createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);const result=JSON.parse(Buffer.concat(chunks).toString());
  expect(result.manifest.id).toBe(original);expect(result.manifest.workspaceId).toBe(id);expect(result.manifest.inputs.function).toBe('Original immutable objective');expect(result.manifest.source.sequence).toBe(initial.sequence);
+ expect(result.manifest.inputs.temperature).toBe(0.735);
  expect(result.manifest.application.revision).toBe('original-generation-provider');expect(providers).toBe(1);expect(posts).toBe(1);expect(work.computationRuns).toHaveLength(1);expect(work.state.sequence).toBe(initial.sequence);
  expect(pageErrors).toEqual([]);
 });
