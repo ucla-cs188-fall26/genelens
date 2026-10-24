@@ -1,0 +1,30 @@
+Root integration checkpoint,2026-10-24
+
+Selected reference D1 original/refinement/fourth-class envelope source and tests
+fully reviewed before minimal cherry-pick bdb0b75c..a0ce3518. Existing root timing
+prerequisites retained, no isolated prerequisite overwrite. Dependency requests
+stay opt-in governed; App v1 unchanged. Separate contextual native delivery uses
+selected structure reservation, finite current workspace; public arbitrary
+transport-context injection rejected. Ordinary coverage survives selected failure
+with distinct selected-only dependencyState. Fourth physical class raises exact
+reference floor only for captured selected scope, legacy three-class unchanged.
+Original budgets/reserve scheduling preserved; no infinite fairness/speed claim.
+Root13-file focused97PASS378.2362ms,exit0,zero skip/cancel:
+D:/BioLens-Verification-Archive/audits/v5-d1-root-20261024-a.log.
+
+Original full68 at a0ce3518 terminal1:4628tests,4626PASS2FAIL,zero skip/cancel/todo,
+90923.0502ms, environmentRestoredtrue. Evidence retained:
+D:/BioLens-Verification-Archive/audits/v5-sixtyeighth-integration-units-stage-20261024-a.
+Failure1 actual imported overlay label lost assembly-unresolved cue after concise
+UI integration. Product now preserves visible assembly unresolved on import roles
+(including category+source), original identity/metadata/dispatch unchanged.
+Failure2 utility mounted adapter expected stable registry key on execute button;
+actual result wrapper now owns list identity. Adapter reads wrapper key associated
+with exact original execute label. All six original exact IDs/callbacks asserted.
+Root four-file19PASS445.4995ms,exit0,zero skip/cancel after corrections. Original
+failures remain failed evidence; no full rerun pass claimed for corrected source.
+
+Staged3D controller/work/gene successor and actual mounted tests have now been
+read by root; integration/source-pin review/native proof remain separate work.
+Inspector actual App scope/native migration, selectedE/AA/Appactivation, original
+V5 performance/device/human/scientific/acceptance gates remain outstanding.
