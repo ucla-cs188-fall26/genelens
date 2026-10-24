@@ -1,0 +1,31 @@
+Integration78 full root evidence,2026-10-24
+
+Full78 original launcher terminal0:4786PASS,0FAIL/cancel/skip/todo91910.5333ms.
+Source44dadffc (laterdfbdd444 documentation only), explicitNode22.23.4 and
+explicit .venv Python path. Original assertions/retries/deadlines/profiles kept;
+diagnostic classifier environment restored. No source changes/browser/build
+during full run. Evidence retained:
+D:/BioLens-Verification-Archive/audits/v5-seventyeighth-integration-units-stage-20261024-a
+Previous77 two missing-import fixture failures and original log remain retained;
+actual binder import correction is separately reviewed, original oracles intact.
+Full diagnostic pass does not establish original all-V5 acceptance.
+
+After full78 root reviewed complete annotation three-line production delta and
+all new controls16a923ab..cde7e794: remove obsolete focus-only statement above
+note input; expanded editor blur/outside focus retains unresolved guidance;
+temporary nonexpanded row exit still gives original guidance/restores destination.
+Old identity/payload/filter/permission assertions retained; obsolete copy assertion
+now checks exact truthful outside-filter explanation and absence of false promise.
+Three-file original focused22PASS0FAIL/cancel/skip432.013ms.
+Log:D:/BioLens-Verification-Archive/audits/v5-root-annotation-caret-stability-20261024-a.log
+No claim full78 includes these subsequent changes or proves native pointer caret.
+
+Current productioncde7e794 build terminal0,30.72s, existing large chunk warning.
+Log:D:/BioLens-Verification-Archive/audits/v5-root-build-20261024-f.log
+UI agent preparing native literal-pointer caret proof and versioned V5.18 review.
+Original C both-layout clipboard/frame proof was before this subsequent correction.
+
+Tissue editable effective-path controls, nanopore preparation, final selected
+source-priority App activation, complete renderer/picking/longtask instrumentation,
+all optimizer/protein nested runtime workflows and original scientific/device/
+human/performance acceptance remain active. No whole-goal completion claim.
