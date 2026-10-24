@@ -107,6 +107,12 @@ test('actual result-to-similarity handoff reveals and focuses the same retained 
  assert.ok(f.nodes().find(node=>node.props.id==='af-protein')===protein);
  assert.equal(protein.props.value,'MPEPTIDE');assert.deepEqual(f.focuses,['af-protein']);
  assert.deepEqual(f.requests,reads);assert.deepEqual(f.work,f.before);
+ const oldHandoff=f.button('Use protein for similarity search').props.onClick;
+ await f.act(async()=>f.button('Existing structure').props.onClick());
+ await f.act(async()=>input.props.onChange({target:{value:'SIMULATED-replacement'}}));
+ await f.act(async()=>oldHandoff());
+ assert.equal(f.button('Existing structure').props['aria-pressed'],true,'retired record callback cannot reveal its old result');
+ assert.deepEqual(f.focuses,['af-protein']);assert.deepEqual(f.requests,reads);
 },{database:{promise:Promise.resolve([{entryId:'SIMULATED-result',uniprotSequence:'MPEPTIDE'}])}}));
 
 test('click-only task choice after real provider admission cancels pending reveal before field readiness',()=>fixture(async f=>{
