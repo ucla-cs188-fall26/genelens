@@ -1,0 +1,96 @@
+S17 actual protein-task chooser: source-first implementation plan, 2026-10-23
+Original S17/IMM05/06/TOOL02, sequenced by V5.10 proposal; not new acceptance.
+No chooser production/App edits or browser run in this document.
+
+Current state and source
+AlphaFoldPanel currently renders Existing protein structures, Protein similarity
+search and New AlphaFold3 input together. Partner form now integrates SAME
+canonical draft, but does not satisfy the original S17 task chooser requirement.
+F13 dispatchOwner/ownsDispatch insertion guard and actor epoch are reviewed root
+source; do not undo them or use hidden UI as the stale-request fix.
+
+Actual shared command IDs remain protein.existing, protein.similarity,
+protein.predict. useScientificDestination currently defaults ready=true for all3.
+ScientificDestinationProvider admits the current scope/request in parent layout;
+child passive focus must be gated ready=false until its selected task is actually
+revealed. controller.pending(scope,id) is existing non-consuming authority.
+These facts make reveal-before-focus possible without duplicate tool instances.
+
+Minimal proposed state and grouping
+Introduce one actor/workspace/replay-scoped LOCAL presentation field (e.g.
+selectedProteinTask), not a scientific request or serialized result. Native
+button group/fieldset with names Existing structure / Similarity search / New
+prediction; aria-pressed selected, ordinary Tab/button semantics, no fake ARIA
+tabs with missing keyboard contract. Existing generic panel opening may restore
+current local choice, default Existing structure if absent/unrecognized.
+
+Keep ALL existing controller hooks/state/field bindings outside conditionals.
+Wrap actual existing task controls/results in distinct native sections with
+hidden/inert when unselected; do not remount controllers/forms merely by choosing.
+No duplicate partners/state store, new request identity or re-read policy.
+Preserve accession/lookup, protein/email/consent, main input/partners/seed,
+transient contract state, current results and issued leases. Existing provider
+declaration opening remains original policy, not automatic per-tab/config reads.
+Completion/monitoring continues under App/service ownership; no auto-open of task.
+
+Exact reveal/focus bridge
+1. Read actual current ScientificDestinationContext id/token/scope; map only the
+   three exact IDs to the three actual task choices (no prefix acceptance).
+2. For a pending current request, select its task as presentation only, with
+   source/actor/owner guard and one reveal per exact token. Do not consume token.
+3. useScientificDestination(id,{ready:selectedTask===thatTask}) on existing refs.
+   First passive pass sees inactive target unready; reveal commits selection;
+   next actual ready commit lets same controller focus original field/heading.
+4. Manual user task choice supersedes pending arrival instead of having an old
+   lazy request immediately reselect the previous task. Existing trusted input
+   listeners cover pointer/key/focus. Explicit native click-only/AT activation
+   must also retire that owned pending intent; freeze that counterexample before
+   any narrow cancel(scope) API or trusted-click observer refinement. No blanket
+   unscoped begin(null), fake isCurrent:true or global DOM query.
+5. Manual chooser activation leaves focus on its visible native button. An
+   explicit "Use protein for similarity search" handoff also prepares exact
+   current record protein as today, then reveals/focuses that actual query field
+   without submitting/consent. Route through reviewed existing owned destination
+   mechanism; local hidden-field focus or a parallel unguarded timer is not proof.
+   If a small provider handoff API is needed, root must review source/lifetime
+   authority before implementation (do not invent root ownership inside child).
+
+Task-specific dispatch vs issued continuity
+Choosing task must NOT rotate global dispatchOwner and discard valid issued
+ACKs: hidden issued work remains observable. Instead each literal task action
+checks its current committed selected-task admission at INITIAL dispatch as well
+as existing F13/permission/source/request guards. A retained old hidden-task
+button cannot start new work after chooser cutover. Existing in-flight lease and
+original captured request continue; no automatic cancel/retry on selection.
+Read-only record inspection and exports retain original recorded identity.
+
+Truthful scope and primary action
+Existing: explicit accession/database context and verified mapping limitations;
+not a new prediction of current edited DNA. Similarity: exact current local
+protein query/email destination; do not invent dataset/accession provenance from
+sequence equality (this field does not record such lineage). Predict: main
+linked/manual context plus explicitly user-prepared partners, provider readiness
+and exact consent. Replay preparation remains local, not historical job input.
+Use existing controls/labels: Lookup, Find similar proteins, Submit AlphaFold3
+job. One primary visual action for selected task may be disabled with current
+reason; offline export/inspection remain secondary, reachable and unchanged.
+Do not silently convert the primary action from offline to remote on declaration
+arrival, or delete export to manufacture a single-action count.
+
+Regression-first source/test files expected
+AlphaFoldPanel.jsx bounded grouping/local task field/guards; optional small
+private chooser helper/hook if actual lifecycle complexity warrants. Shared
+scientific-destination focus/context only for a proven missing scoped cancellation/
+handoff contract, not speculative generic focus rewrite. No App/provider/consent
+or scientific schema changes absent explicit root coordination.
+
+Actual mounted parent+real task children/current store required: all3 drafts
+filled distinctly, switch/reopen through chooser and exact shared command
+tokens, preserve raw bytes/native identity and current consent while no new
+GET/POST. F13 faithful null/unmount and held original ACK controls unchanged.
+Inactive hidden target never consumes focus; current reveal then focuses once;
+manual click-only/AT interruption cannot be undone by old request. Old inactive
+action no new POST; issued response still belongs to its original request.
+Actual both-layout native UI/visibility/focus/caret/accessibility/human gates
+remain OPEN until root-owned execution. Inventory/source/passing unit counts
+cannot certify all S17, full26 families or original full V5 acceptance.

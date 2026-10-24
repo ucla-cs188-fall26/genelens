@@ -1,0 +1,36 @@
+S16 completed-model option readability review, 2026-10-23
+Source-only concern, NOT a confirmed native visual defect; no product change.
+
+shared/completed-model-presentation.js currently builds one native option label
+with recorded name when known, full runID, base model,12charrevision prefix,
+train/validation pair counts, steps, full ISO completion. TrainingPanel shows
+full recorded identity/revision/method/counts/inputSHA/time separately in actual
+Selected completed model metadata region. Unknown/conflicting fields stay honest.
+Those are meaningful provenance improvements, not automatic proof of intuitive
+native selection among long labels. Full runID is identity, not user-friendly name.
+
+Actual retained artifact inspected read-only:
+D:/BioLens-Verification-Archive/audits/v5-training-chooser-native-root-20261023-a
+contains report.json and artifacts/.last-run.json, no retained screenshot/trace
+frame to evaluate opened native select or collapsed clipping. Current
+e2e/v5-training-preview.spec.js selects known IDs via selectOption and checks
+metadata. That proves selected-record behavior, not readable popup/keyboard
+discovery or all-label legibility. No visual failure is inferred from string
+length alone and no browser was launched by this review.
+
+If actual native readability evidence warrants a compact label, original S16
+supports it provided name/model-version/dataset/completion information remains
+discoverable and exact selection identity stays unchanged. Candidate label:
+recorded name or honest "Training run", concise base/version/completion and a
+short disambiguator that expands as needed across the actual current roster.
+Never use truncated IDs as authority or collapse distinct records by display
+name. Exact option value/full recorded metadata/export stay complete; handle
+duplicate names and same timestamps. Do not fabricate dataset names from pair
+counts or current config; inputSHA is input identity, not silently dataset hash.
+
+Next valid evidence: open actual selector in both layouts/native supported
+platforms, capture current selected/expanded presentation and keyboard navigation
+using same-name/base/count records with genuinely distinct recorded IDs/revisions.
+Confirm users can distinguish intended run before selection, not merely assert
+programmatic known-value selection. Physical/AT/human remaining gates unchanged.
+No new specification version just for this unproven concern; V5.10/S16 suffice.
