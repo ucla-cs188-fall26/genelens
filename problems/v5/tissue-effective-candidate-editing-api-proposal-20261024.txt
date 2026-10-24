@@ -1,0 +1,108 @@
+S18 Tissue effective candidate dataset preparation API — 2026-10-24 PROPOSAL
+No product authorized by this document; root source review first.
+
+Actual sources: tissue.py Gene/patient_from_json/validate/detection_probability/
+options/evaluate/web_run, existing tissue-preparation-presentation and fields,
+TissuePreparationPreview/ResearchPanel. No Python/model execution.
+
+Effective source is EXACT web_run: data=dict(patient if supplied else root),
+then data.update(config). Therefore config.candidate_genes overrides the ENTIRE
+patient/root array, not per-row merging. If absent after merge, producer creates
+its example3 genes on explicit Run; preview/edit must not materialize them.
+Rows keep original ordinal occurrences. Gene(**filtered-known-keys) ignores
+unknown row properties scientifically; lossless UI must preserve those bytes.
+Top-level expression remains separate even when config contains similarly named
+fields. No auto-cascade rename/delete into expression or shadowed arrays.
+
+Source-defined six fields:
+gene: explicit original identifier, no invented symbol regex/casefold/trim or
+nonempty prohibition. Existing empty unique identifiers remain representable.
+Ordinary string editor does not coerce advanced numeric/other IDs; those remain
+Advanced JSON. Exact duplicate ordinary identifiers are rejected, not merged.
+prior: finite[0,1], omitted Gene default0.1. Effective defaults count when checking
+sum<=1+1e-8; do not reuse Nano relative-weight semantics or renormalize any row.
+clinical_weight: finite>=0, default1; enters utility as prior*clinical_weight.
+abnormality: exactly splicing/expression/allele-specific expression, default
+splicing. It selects threshold multiplier, not a diagnosis.
+min_reads: finite>=1, default20. Fractions accepted by validate and threshold
+ceil downstream; NO new integer restriction from annotation.
+transcript_abundance: finite>=0, default1; multiplies conservative expected reads.
+Omission hints are not values. Existing unsupported representations remain raw;
+any representation limitation must not create a new guard on original clean Run.
+
+Actual dependency semantics, essential before rename/add/delete:
+options requires a supplied expression row for EACH active feasible tissue/gene
+pair, failing Missing expression when absent. Expression duplicates are checked
+globally, and supplied rows are not independent measured-source verification.
+Omitted expression is generated synthetically using effective genes/tissues on
+explicit Run. Renaming/adding a candidate while supplied expression is present
+may require deliberate advanced expression update; do not invent TPM=0 or copy
+another gene's observations. Deleting a gene leaves its original expression
+records unchanged and potentially unused; warn/review, never discard them.
+Tissue detection assumes independent observations; not clinical validation.
+
+Pure proposed shared/tissue-candidate-preparation.js:
+readTissueCandidatePreparation(raw) -> active path, original rows/count,
+shadowed path metadata, per-row representation/errors/default hints, supplied
+versus omitted expression dependency notice. No copied/normalized whole dataset.
+Use existing source-span object/array scanner, validate selected container and
+selected record uniqueness, refuse duplicate active path/selected-key ambiguity.
+patchTissueCandidateField(raw,originalIndex,key,explicitDraft) -> exact selected
+span replacement/insertion, path+index, untouched raw otherwise. Ordinary values
+validated only against exact producer rules; optional/default fields not required
+merely because examples show them. Aggregate prior/identifier proof requires
+usable effective values; unavailable proof refuses that specific proposed change
+with precise Advanced JSON guidance, not a fabricated readiness/zero sum.
+prepareTissueCandidateRename(...) -> review token text/dependency consequences;
+explicit confirmation writes only original selected gene span, no expression edit.
+prepareTissueCandidateDeletion(raw,index) -> reviewed array removal, exact original
+survivor identities/order/bytes, unchanged shadow arrays/expression. Last effective
+candidate deletion refuses because validate requires nonempty genes. This has
+NO truth index/remapping: Nano truth policy is inapplicable.
+appendTissueCandidate(raw,explicitRecord) -> explicit chosen original data only,
+optional properties remain omitted, no generated example/default row. Advanced
+empty identifier remains valid when explicitly supplied; no accidental implicit
+blank row. Newly declared candidates are supplied scenario assumptions, not
+empirical source proof. Validate exact finite prior aggregate using defaults.
+Absent array needs explicit 'Create supplied candidate dataset' review rather
+than silently replacing producer default examples. No reorder UI in first slice.
+
+Owned leaf extension, not a new journal:
+Existing bounded50-row roster remains, all rows pageable, one expanded editor.
+New unfinished row drafts remain mounted when paging/filtering; switch/close is
+guarded and exposes Finish/revert, never silently discarded. Exact field local
+raw strings/IME/Enter/Escape and accepted same-owner composition carry preserved.
+Readonly actual values keyboard-copyable, mutation/export guards distinct.
+Root ResearchPanel supplies private ACTUAL input field receipt/currentness
+callbacks for these new row transactions; read original receipt at BEGIN only,
+verify before scalar commit/review confirm/export alongside actual actor epoch,
+workspace/source owner/live permission/current raw/row identity. Raw A->B->A
+before React commit MUST retire original row/review; do not rely only on text
+equality. Missing provider means readonly row inspection, no guessed receipt.
+Other existing scalar fields/old API behavior unchanged; root reviews parent
+bridge/source pin. No App or public token/scheduling/provider authority.
+
+Guard lifecycle: literal old callbacks cannot borrow another row/review after
+actor null/B/A, raw source/input ABA, active path switch, index-shifting deletion,
+readonly/history or unmount. Confirmation consumes exact request before notifying;
+only actually returned notification thenable awaited, original receipt/owner
+rechecked after, no unconditional delay. New raw draft blocks only new unissued
+Run; acceptedcleanA and existing permission/prePOST/durableACK remain original.
+
+Regression-first before any product:
+Pure3shapes patient/flat/configoverride and omitted/default array; exact shadow
+bytes/unknown neighbors/escaped strings/duplicate selected keys/advanced IDs;
+fractions,zero boundaries,omitted prior defaults aggregate,tolerance1e-8,exact
+unique emptyidentifier,nonempty deletion,last/first/middle separator preservation.
+Supplied-expression rename/add dependency review and no silent mutation of its
+records; omitted expression truthfully remains synthetic/unmaterialized.
+Actual leaf1001tail/readOnlycopy/multiple raw drafts/composition/guarded switch,
+deliberate rename/add/delete and stale literal transaction after realstoreABA.
+Actual parent newRun dirty refusal and explicit exactinput/manifest/export;
+acceptedA-laterB, four existing numeric constraints and original all3project
+owner/scope/Run invariants remain. Controlled transport is not scientific proof.
+
+Following scope STILL OPEN: Tissue supplied tissue-row/expression forms and
+depth/detection/penalty/robustness/model/method settings; result/benchmark source
+inspection, per-control native both-layout/device/human and scientific/provider
+gates. Candidate form is one source-defined slice, not full S18 completion.
