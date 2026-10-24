@@ -1,0 +1,36 @@
+Annotation compact roster — API and regression-first proposal, 2026-10-24
+No production change; root API review precedes implementation.
+
+Keep AnnotationManager public props and original command payloads unchanged.
+Internal fixed50-row page over complete existing filtered items; total count and
+Previous/Next with exact ordinal range. No data/model/scientific cap. Retain
+original order and exact annotation objects. Do not introduce batch semantics.
+Each compact row has Inspect, Frame and Edit details buttons. Inspect calls
+onFocus(original,{zoom:false}); Frame calls onFocus(original,{zoom:true}).
+Read-only may inspect/frame; edit commands retain actual existing permission.
+Edit details expands ONE row's actual AnchoredNoteEditor/AnnotationIntervalFields
+and original mutation controls. No eager hidden editor mounts for other rows.
+
+Draft retention policy: expanded row stays mounted independently of roster page
+or query while its owner remains current. Label an out-of-filter/page editor
+explicitly. Do not collapse it implicitly on focus leaving/search/page changes.
+Switching expanded row or Close details is deliberate; first inspect existing
+editor draft/status APIs to determine safe pending/conflict refusal or retained
+draft behavior. Never unmount unsaved raw note/endpoint text silently. If no
+truthful safe switch proof exists, retain current editor and explain next action.
+Actor/workspace/source/history retirement must retire old callbacks; no retained
+draft adoption across owners. Deleted/missing row reports explicit unavailability.
+Root must review any required child draft-state API before that production change.
+
+Initial TESTONLY actual manager-hook baseline:51real input annotations, checks
+<=1editor element at rest and explicit Frame action exact zoomtrue. Child types
+are symbolic in this extraction, so it proves eager element construction and
+manager callback routing only; NOT actual child draft, DOM focus or native proof.
+Run only after root reads tests. Existing full child/editor suites stay intact.
+
+Before production freeze add composed actual-child mounted controls for raw note
+and endpoint partial text, pending save/conflict, filter/page retention, deliberate
+switch/close, actor A/null/B/A, source/history/readOnly replacement, stale literal
+Inspect/Frame/Edit callbacks, final-page51/tailidentity, deleted original restore,
+range-token reanchor and search-focus destination retention. New role denial must
+not disable read-only inspection. No App/source pins/browser or network change.
