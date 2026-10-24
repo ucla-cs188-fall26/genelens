@@ -122,3 +122,12 @@ test('click-only task choice after real provider admission cancels pending revea
  await f.rerender();assert.equal(f.button('Existing structure').props['aria-pressed'],true);
  assert.deepEqual(f.focuses,[]);
 }));
+
+test('actual task shows local preparation source without inventing linked provenance for a typed accession',()=>fixture(async f=>{
+ const accession=f.nodes().find(node=>node.props.id==='af-accession'),reads=structuredClone(f.requests);
+ await f.act(async()=>accession.props.onChange({target:{value:'SIMULATED-user-accession'}}));
+ assert.equal(accession.props.value,'SIMULATED-user-accession');assert.deepEqual(f.requests,reads);assert.deepEqual(f.work,f.before);
+ const chip=f.nodes().find(node=>node.props['data-protein-task-source']==='existing');
+ assert.ok(chip,'actual selected task lacks its required scope/source summary');
+ assert.match(chip.props.children.join(''),/user.entered accession/i);
+}));

@@ -1,0 +1,54 @@
+S17 task-first hierarchy / source summary API — 2026-10-23
+
+TESTONLY/source plan, fresh root0f0439cb; no AlphaFold product or App changes.
+Native frame basis and original authority are in V5.11 proposal03f54dbd.
+Actual baseline2files8pass2fail1620.833ms, EXIT1:
+- Original8 actual Panel/owned-provider/partner/held lookup controls PASS.
+- New actual typed accession field/no-extra-read/work immutability positives
+  reached, then missing scope/source summary. Its later text assertion unreached.
+- Source-AST finds exactly one real JobMonitoringControls, actual heading and
+  chooser; fails their placement behind routine monitoring. This is source order
+  proof backed by retained native frames, not a new browser/AT result.
+
+Proposed first cohort, root review before product:
+1. Keep the single JobMonitoringControls mounted; add optional compact prop.
+   Native details disclosure wraps the SAME fieldset/callbacks, not a conditional
+   child or duplicate hook/service. Its summary shows actual status/paused/error
+   state; healthy routine explanation/buttons are reachable on explicit open.
+   Error and user-pause summaries stay visible while closed. No Stop/Resume call
+   on mount/disclosure/task switch. Existing default noncompact callers unchanged.
+2. In AlphaFoldPanel put title, task chooser and selected-task source summary
+   before routine monitoring and the healthy saved-draft notice. Do not move or
+   hide critical draft storage failure/conflict/quarantine recovery behind closed
+   detail. Actual ToolDraftStatus remains mounted once; preserve exact notices.
+   Do not focus the chooser/summary just because a command reveals a field.
+3. Add pure presentation helper proteinTaskSourceSummary(input), returning plain
+   text from DECLARED input flags/metadata only; no reads, comparisons of sequence
+   bytes, callback authority, state store or inferred provenance.
+   Input: task, historical, accession, accessionLinked, verifiedAccession,
+   accessionProvenance, mainType, sequenceLinked, translationStatus,
+   workingIdentity {genome,chrom,source,sourceVersion}, hasSequence.
+   No full sequence/features/provider payload is needed or serialized.
+4. Existing task: empty input => no accession specified. Explicitly unlinked
+   accession => User-entered accession. Verified linked accession can name only
+   its declared accession provenance; unavailable details stay unavailable.
+   Similarity => Local protein query; origin not recorded. A record handoff has
+   no persisted provenance receipt today, so do not infer one from current result
+   or query equality. Later receipt/provenance work requires separate review.
+   Prediction => linked current working DNA with declared identity when current
+   linkage/type establish it; valid linked annotated translation as declared;
+   otherwise local supplied preparation / unavailable linked translation.
+   Historical => explicitly replay-local preparation, not recorded job input.
+   Unknown source/version must remain unknown; do not borrow present job metadata.
+5. Each original task section gets a plain non-live paragraph with stable
+   data-protein-task-source=existing/similarity/predict. Its parent native hidden
+   state determines visibility. No camera-per-frame live region or duplicate form.
+
+Required before handoff: pure unknown/malformed metadata/linked/manual/replay
+labels; actual Panel current typed/unlinked and linked-context transitions;
+real monitor service mount/disclosure no-stop/no-resume/pause/error/unknown;
+critical draft notice/recovery remains visible and same mounted original child.
+Original96 focused chooser/actor/provider/export controls stay mandatory.
+Native both layouts must later preserve actual field focus/node/caret and capture
+healthy/critical compact-monitor frames plus keyboard disclosure reachability.
+No new pixel limit or user-success threshold invented; original V5 remains full.
