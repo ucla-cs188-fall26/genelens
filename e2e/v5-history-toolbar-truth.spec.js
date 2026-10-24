@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
-import {evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
+import {expectedEvidenceScaleCommandLabel} from './helpers/source-command-label.js';
 import {fulfillEvidenceFixture} from './helpers/evidence-progress-fixture.js';
 import {expectReadableRotation} from './helpers/rotation-layout-assertions.js';
 
@@ -33,8 +33,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: recorded scale Histo
  });
  const search=page.getByRole('combobox',{name:'Search genome',exact:true});
  async function command(label){await search.focus();await page.keyboard.press('Control+k');const palette=page.getByRole('dialog',{name:'Command palette',exact:true});await palette.getByRole('searchbox',{name:'Search commands',exact:true}).fill(label);await palette.getByRole('button',{name:label,exact:true}).click();await expect(palette).toHaveCount(0);}
- const display=value=>value.length>256?value.slice(0,256)+'… (full metadata retained)':value;
- const scaleLabel=`Signal scale minimum · ${track.label} · ${track.id} · ${display(JSON.stringify(['ucsc',evidenceSourceIdentity(track),track.sourceVersion]))}`;
+ const scaleLabel=expectedEvidenceScaleCommandLabel({workspaceId:work.id,tracks:[track],track,control:'minimum'});
  try{
   await page.goto('/');try{await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);}catch(error){error.message+='\nBounded diagnostics: '+JSON.stringify({errors,unknown,overflow});throw error;}
   await expect(page.locator('.scene canvas')).toHaveAttribute('data-interaction-ready','true');

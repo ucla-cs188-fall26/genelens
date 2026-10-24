@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
-import {evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
+import {expectedEvidenceScaleCommandLabel} from './helpers/source-command-label.js';
 import {fulfillEvidenceFixture} from './helpers/evidence-progress-fixture.js';
 
 // Actual App custom sourceData -> projectEvidenceData -> trackData -> original
@@ -38,8 +38,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: exact original scale
  });
  const search=page.getByRole('combobox',{name:'Search genome',exact:true}),collection=page.locator('[data-ordinary-surface="collection"]'),target=tracks[1];
  const field=(track,control)=>collection.getByRole('spinbutton',{name:`${track.id} scale ${control}`,exact:true,includeHidden:true});
- const display=value=>value.length>256?value.slice(0,256)+'… (full metadata retained)':value;
- const label=(track,control)=>`Signal scale ${control} · ${track.label} · ${track.id} · ${display(JSON.stringify(['ucsc',evidenceSourceIdentity(track),track.sourceVersion]))}`;
+ const label=(track,control)=>expectedEvidenceScaleCommandLabel({workspaceId:work.id,tracks,track,control});
  async function palette(query){await search.focus();await page.keyboard.press('Control+k');const dialog=page.getByRole('dialog',{name:'Command palette',exact:true});await expect(dialog).toBeVisible();await dialog.getByRole('searchbox',{name:'Search commands',exact:true}).fill(query);return dialog;}
  async function command(name){const dialog=await palette(name);await dialog.getByRole('button',{name,exact:true}).click();await expect(dialog).toHaveCount(0);}
  try{
