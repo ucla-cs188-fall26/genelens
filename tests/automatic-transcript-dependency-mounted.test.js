@@ -92,3 +92,10 @@ test('already published dependent project result hides when remote authority ret
 test('already published local-only project result survives remote-only retirement without replacement science',()=>fixture(async f=>{
  const before=f.current.result,count=f.workers.flatMap(worker=>worker.sent).length;assert.ok(before?.orfs);f.retire();await f.render({});assert.equal(f.current.result,before);assert.equal(f.current.status,'ready');assert.equal(f.workers.flatMap(worker=>worker.sent).length,count);
 },{project:true,local:true}));
+
+test('denied selected capability admits no lease or loading state while held ordinary all-model completion survives',()=>fixture(async f=>{
+ const ordinary=f.requests.filter(row=>!row.dependency),selected=f.requests.filter(row=>row.dependency);assert.ok(ordinary.length);assert.ok(selected.length);const before=f.requests.length;
+ await f.render({referenceDependency:{actorId:'actor',source,token:{},isCurrent:()=>false}});
+ assert.equal(f.requests.length,before,'denied capability must not start another selected acquisition');assert.ok(ordinary.every(row=>!row.signal.aborted),'ordinary completion remains independently owned');assert.ok(selected.every(row=>row.signal.aborted));assert.equal(f.current.referenceDependencyState,null,'no selected loading/ready/failure outcome may be fabricated without admission');
+ await f.completeReads();assert.equal(f.current.referenceCompletion.status,'ready');const expected=transcriptReferenceIntervals(models,state,{fullExons:true}).intervals.map(row=>({genome:'hg38',chrom:'chr1',...row,sequence:'N'.repeat(row.end-row.start)}));assert.deepEqual(f.workers.flatMap(worker=>worker.sent).at(-1).input.state.analysisReferenceSegments,expected);
+},{held:true}));
