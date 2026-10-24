@@ -1,0 +1,49 @@
+2026-10-23 -- actual viewport opt-in contract, tests before product
+
+Own src/use-reference-viewport.js + focused tests only; root owns App activation.
+Original Dstore9d is frozen/integrated separately. No default policy invocation.
+
+API: distinguish field ABSENCE from explicit presence with Object.hasOwn(options,
+'resources'). Absent field preserves exact legacy callers. PRESENT resources:null
+or undefined means admission PENDING, never an ungoverned fallback. A present
+foreign/retired/mismatched owner also cannot start native requests. It must retain
+neutral unloaded source coordinates with resourceState waiting/refused, no sequence
+letters, no provider-failure toast. Custom/missing-work/replay still keep original
+guards; pending budget must not replace acknowledged working DNA or reset camera.
+Root must pass the resource field from the FIRST governed commit, even while its
+useRuntimeResourceOwner child is null. App must never conditionally omit it.
+
+Ready resources are actual verified reference child + immutable policy data. Read
+ledger actor/session owns synchronously before store creation. Capture a committed
+resource owner token independent of freshly equivalent wrapper objects; depend on
+actual ledger identity and exact native/store vector/purpose-map scalar values.
+New account/session/policy/mode retires old publication BEFORE passive cleanup.
+No mutation of supplied resource object or render-created governor/store.
+Mere caret/status rerenders or contained range/cache lookup cannot reset store
+lifetime. Scalar-keyed equivalent wrapper values must retain verified cache.
+
+The ready store request callback uses scoped fetchReferenceRegion with EVERY
+onValidatedResult/onReaderCleanup callback and native signal forwarded. Legacy
+branch retains generic api() exactly. No hub fallback. Original80ms visible
+debounce, exact current interval/gap splits, metadata/source intents unchanged.
+The source-intent App's optional tracks=true remains OFF. P1 data never waits for
+gene catalog/evidence, and no duplicate enrichment/analysis request is added.
+
+Publish finite resourceState/resourceMessage at the region boundary WITHOUT
+discarding private branded referenceCoverage. True N/IUPAC is data; absent remains
+neutral scaffold. A refused request is not a provider error or an empty assay.
+Ready cached DNA plus waiting optional demand retains exact source authority;
+resource metadata must not enter scientific dependency keys. Actual provider
+failure still produces source failed/error and existing fail callback, not a
+resource-label disguise. Waiting/ready/refused loading flags must reflect actual
+settled or queued states, not a spinner that survives retired owner.
+
+Tests mount the ACTUAL imported hook/store/scoped client/native reader using a
+controlled fetch and original80ms timers; no extracted body or setter stubs.
+Metadata endpoint remains allowed independently. No server/browser/latency proof.
+Cases: null/undefined pending0DNA; exactready forwards purpose/cleanup and trueN;
+blocked/refused statuses0providererrors; equivalent ready wrapper/contained views
+reuse cache; actor/session retirement olddecodercharged until real cancellation
+fulfills, freshownerready only after captured cleanup; original OFF tests unchanged.
+Freeze original-source reds for root review BEFORE product; do not refresh pins or
+touch App/resources owner/server files. Root later owns actual App/native gates.
