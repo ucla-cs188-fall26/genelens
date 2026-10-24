@@ -8,7 +8,7 @@ function fixture(options={}){let time=0;const recorder=createNavigationTimingRec
 test('separate stages and exact fake-clock durations retain unavailable missing stages',()=>{
  const f=fixture(),handle=f.begin();f.at(2);f.recorder.mark(handle,'cache-lookup-start');f.at(3);f.recorder.mark(handle,'cache-lookup-end');f.recorder.cacheOutcome(handle,'miss');
  f.at(5);f.recorder.mark(handle,'request-queued');f.at(10);f.recorder.mark(handle,'network-start');f.at(20);f.recorder.mark(handle,'network-end');f.at(22);f.recorder.mark(handle,'decode-start');f.at(25);f.recorder.mark(handle,'decode-end');
- f.at(30);f.recorder.mark(handle,'exact-bases');f.at(32);f.recorder.mark(handle,'base-picking-ready');f.at(35);f.recorder.mark(handle,'critical-frame-start');f.at(39);f.recorder.mark(handle,'critical-frame-end');f.at(45);f.recorder.mark(handle,'enabled-layers-complete');
+ f.at(30);f.recorder.mark(handle,'exact-bases');f.at(32);f.recorder.mark(handle,'base-picking-ready');f.at(35);f.recorder.mark(handle,'critical-frame-start');f.at(39);f.recorder.mark(handle,'critical-frame-end');f.at(45);f.recorder.mark(handle,'enabled-layers-complete');f.recorder.finalize(handle);
  const sample=f.read().samples[0];assert.equal(sample.status,'completed');assert.equal(sample.segments.cache,'cold');assert.deepEqual(sample.durations,{cacheLookup:1,queue:5,network:10,decode:3,firstExactBases:30,basePicking:32,criticalFrame:4,enabledLayers:45});
  const warm=f.begin();f.recorder.cacheOutcome(warm,'hit');assert.equal(f.read().samples[1].durations.network,null);assert.equal(f.read().samples[1].stages['network-start'],null);assert.equal(f.read().samples[1].segments.cache,'warm');
 });
@@ -33,7 +33,7 @@ test('exact finite metadata refuses private payload, arbitrary keys and accessor
 });
 test('completed-only eviction and active-cap refusal expose exact counts, never hide first slow sample',()=>{
  const f=fixture({maxSamples:2}),slow=f.begin(),second=f.begin();assert.equal(f.begin(),null);assert.equal(f.read().counters.refusedIntents,1);
- f.recorder.mark(second,'enabled-layers-complete');const third=f.begin();assert.ok(third);assert.equal(f.recorder.mark(second,'exact-bases'),false);assert.equal(f.recorder.mark(slow,'exact-bases'),true);
+ f.recorder.mark(second,'enabled-layers-complete');f.recorder.finalize(second);const third=f.begin();assert.ok(third);assert.equal(f.recorder.mark(second,'exact-bases'),false);assert.equal(f.recorder.mark(slow,'exact-bases'),true);
  assert.equal(f.read().counters.droppedSamples,1);assert.equal(f.read().recordingComplete,false);assert.equal(f.read().samples.length,2);
 });
 test('duplicate/order/invalid-clock stages do not manufacture durations or zero values',()=>{

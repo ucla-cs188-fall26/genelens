@@ -87,8 +87,16 @@ export function createNavigationTimingRecorder({now=()=>performance.now(),maxSam
     if(!stages.includes(stage)||entry.stages[stage]!==null||pairs[stage]&&entry.stages[pairs[stage]]===null){counts.rejectedEvents++;return false;}
     const observed=time();if(observed===null||!Number.isFinite(observed-entry.started))return false;
     const elapsed=observed-entry.started;entry.stages[stage]=elapsed;
-    if(stage==='enabled-layers-complete'){entry.status='completed';entry.endedAtMs=elapsed;counts.completed++;}
     notify(entry,stage,elapsed);return true;
+  }
+  // Closing measurement is explicit, independent of biological/data/paint marks.
+  // A completed record can still contain unavailable milestones, never false0.
+  function finalize(handle){
+    const entry=active(handle);
+    if(!entry||entry.status!=='active')return false;
+    const observed=time();entry.status='completed';
+    entry.endedAtMs=observed===null?null:observed-entry.started;counts.completed++;
+    notify(entry,'finalized',entry.endedAtMs);return true;
   }
   function cacheOutcome(handle,outcome){
     const entry=active(handle);
@@ -119,5 +127,5 @@ export function createNavigationTimingRecorder({now=()=>performance.now(),maxSam
       longTasks:frozen({status:'unavailable',count:null}),scope:'Local diagnostic stage records; no paint, device, network or acceptance guarantee'});
   }
   function dispose(){disposed=true;records.clear();owner=null;}
-  return {activate,begin,mark,cacheOutcome,retire,obsoleteCompletion,snapshot,dispose};
+  return {activate,begin,mark,finalize,cacheOutcome,retire,obsoleteCompletion,snapshot,dispose};
 }
