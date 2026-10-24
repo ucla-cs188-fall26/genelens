@@ -1,9 +1,10 @@
 import {createNavigationTimingRecorder} from './navigation-timing.js';
+import {observeNavigationLongTasks} from './navigation-long-tasks.js';
 const level=view=>view?.sceneLevel==='genome'?'genome':view?.sceneLevel==='chromosome'||view?.span>=5e6?'chromosome':'sequence';
 /** Exact accepted view objects, never a coordinate-equality or global latest callback. */
 export function createNavigationViewTiming({isCurrent,now,onRecord,source='unavailable'}={}){
  if(typeof isCurrent!=='function')throw TypeError('Current navigation lifetime required.');
- const recorder=createNavigationTimingRecorder({...(now?{now}:{}),...(onRecord?{onRecord}:{})}),owner=recorder.activate(),views=new WeakMap();let disposed=false,latest=null;
+ const recorder=createNavigationTimingRecorder({...(now?{now}:{}),...(onRecord?{onRecord}:{})}),owner=recorder.activate(),views=new WeakMap();let disposed=false,latest=null,longTasks=null;
  const current=()=>{try{return !disposed&&isCurrent()===true;}catch{return false;}};
  function recordView(view,previous){
   if(!current()||!view||typeof view!=='object'||!Number.isFinite(view.span)||view.span<=0)return null;
@@ -19,6 +20,7 @@ export function createNavigationViewTiming({isCurrent,now,onRecord,source='unava
   views.set(view,capability);return capability;
  }
  return Object.freeze({recordView,capture:view=>current()&&view&&typeof view==='object'&&views.get(view)?.isCurrent()?views.get(view):null,
-  snapshot:()=>current()?recorder.snapshot(owner):Object.freeze({status:'unavailable'}),
-  dispose(){if(disposed)return;disposed=true;if(latest)latest.retired=true;recorder.dispose();}});
+  observeLongTasks(){longTasks?.dispose();const captured=observeNavigationLongTasks({isCurrent:current});longTasks=captured;return()=>captured.dispose();},
+  snapshot:()=>current()?Object.freeze({...recorder.snapshot(owner),...(longTasks?{longTasks:longTasks.snapshot()}:{})}):Object.freeze({status:'unavailable'}),
+  dispose(){if(disposed)return;disposed=true;if(latest)latest.retired=true;longTasks?.dispose();recorder.dispose();}});
 }
