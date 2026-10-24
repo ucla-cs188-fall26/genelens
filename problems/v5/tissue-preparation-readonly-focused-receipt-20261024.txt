@@ -1,0 +1,54 @@
+Tissue preparation FIRST readonly checkpoint — 2026-10-24
+Base5841bf7e; frozen production8376aec0. No App/source-pin changes, no numeric
+controls, Run/solver/schema changes, Python/provider/browser/build/fullsuite.
+Original complete S18 structured preparation for all3projects remains required.
+
+Chain:a5475040 API/pure tests;3b6850b2 actual leaf tests;e8d3d951 helper+leaf;
+e850f384 final-return extraction adapter;5a8d43fc actual Research route test and
+real child-hook adapter;8376aec0 two-line actual Research readonly bridge.
+Authorized cheap baseline:two files0P2F206.4644ms, missing proposed helper and
+component; all assertion bodies unreached (capability baseline only).
+First successor5P1modulefailure176.1203ms: fixture replaced inner section close
+instead of final function return. Exact anchored final-return fix is test-only,
+not product failure. Actual two-file7PASS313.2114ms after correction.
+Actual Research route baseline0P1F808.9079ms reaches missing route, not setup.
+Source bridge then six-file23PASS2311.9019ms.
+
+Final16-file actual79PASS,0FAIL/cancel/skip/todo,10708.1811ms,exit0:
+node --test tests/tissue-preparation-presentation.test.js
+ tests/tissue-preparation-preview-mounted.test.js
+ tests/research-tissue-preview-mounted.test.js
+ tests/rare-research-input-fields.test.js
+ tests/rare-research-preparation-fields-mounted.test.js
+ tests/research-rare-preparation-mounted.test.js
+ tests/research-action-lifecycle-mounted.test.js
+ tests/research-artifact-read-recovery-mounted.test.js
+ tests/computation-completion-intent-mounted.test.js
+ tests/document-producer-input-intents.test.js
+ tests/history-consumer-intent-mounted.test.js
+ tests/live-tool-permissions.test.js
+ tests/scientific-error-owner-handlers.test.js
+ tests/tool-run-empty-state-mounted.test.js
+ tests/workspace-scientific-playback-boundaries.test.js
+ tests/workspace-surface-inventory.test.js
+Local output:tissue-sixteen-cohort.log. Actual Node22.23.4. Diffcheck clean.
+
+Proof scope: config-over-patient/legacy flat paths, shadowed values; candidate/
+tissue array overrides and root-only expression; absent/empty/malformed distinct,
+no synthesized defaults; fractional original data untouched. Actual leaf retains
+all1001row occurrences/order/tail over50row pages and memoized projection count1
+through page/neutral updates. Readonly current export passes exact original raw
+text; strict actor null/B/ABA/source old callbacks refuse and mismatched actor
+private rows hide. Actual parent imports and mounts real leaf hooks (native DOM
+output discarded in existing Fiber fixture) and preserves original input/export,
+all3project routes and no automatic scientific POST. Original rare/accepted-A
+workflow/owner/permission assertions remain unchanged and passing.
+This is NOT all-row schema/coverage validation, clinical/rights/biology evidence,
+native table/AT/readability/clipboard/paint/latency proof or fullS18completion.
+Whole ResearchPanel source pin remains root-owned pending complete diff review.
+
+Next authorized scope after root readonly review: source-span effective-path
+numeric controls; config wins, original payload shape/unknown raw preserved;
+no default materialization or new integer constraints. New dirty Run admission
+must remain initial-only, retaining original accepted clean A input/policy/owner.
+Nanopore hypothesis/truth/synthetic scope remains independent followthrough.
