@@ -1,7 +1,8 @@
-import React,{useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import React,{useInsertionEffect,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {workspaceFieldStore} from './workspace-field-owner.js';
 import {readTissuePreparationInputFields,patchTissuePreparationField} from '../shared/tissue-preparation-fields.js';
 import {useOwnedPreparationFields} from './use-owned-preparation-fields.js';
+import {useOwnedFieldFocus} from './use-owned-field-focus.js';
 import {readTissueCandidatePreparation,tissueCandidateFields,patchTissueCandidateField,prepareTissueCandidateRename,prepareTissueCandidateDeletion,appendTissueCandidate} from '../shared/tissue-candidate-preparation.js';
 
 const sections=[
@@ -21,6 +22,7 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
  const sourceKey=JSON.stringify(sourceContext??null),scope=useMemo(()=>({}),[epoch,owner,sourceKey,readOnly]),token=useMemo(()=>({}),[scope,input]),committed=useRef(null),delegate=useRef(null),committedScope=useRef(null);
  const [candidate,setCandidate]=useState(null),[candidateReview,setCandidateReview]=useState(null),[newCandidate,setNewCandidate]=useState(null),[candidateMessage,setCandidateMessage]=useState(null);
  const candidateRef=useRef(null),reviewRef=useRef(null),newRef=useRef(null),expectedOwn=useRef(null),writePermit=useRef(null),preparedWrite=useRef(null),serial=useRef(0),fieldChanges=useRef(new Map()),composing=useRef(new Set());
+ const [candidateArrival,setCandidateArrival]=useState(null),candidateArrivalRef=useRef(null);
  const pendingField={key:'$candidate:apply'};
  const selection=candidate?.scope===scope&&(candidate.input===input||expectedOwn.current?.scope===scope&&expectedOwn.current.text===input)?candidate.index:null;
  const candidateModel=useMemo(()=>readTissueCandidatePreparation(input,selection),[input,selection]);
@@ -66,11 +68,15 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
  const fields=useOwnedPreparationFields({input,owner,sourceContext,readOnly:readOnly||!editable,onChange:deliverPrepared,registerPreparationGuard,onDraftStateChange,readFields:readTissuePreparationInputFields,patchField:patchPrepared});
  const snapshot=fields.model.presentation;
  useInsertionEffect(()=>{committed.current=token;return()=>{if(committed.current===token)committed.current=null;};},[token]);
- useInsertionEffect(()=>{committedScope.current=scope;return()=>{if(committedScope.current===scope){committedScope.current=null;candidateRef.current=null;reviewRef.current=null;newRef.current=null;if(expectedOwn.current?.scope===scope)expectedOwn.current=null;fieldChanges.current=new Map();composing.current=new Set();}};},[scope]);
+ useInsertionEffect(()=>{committedScope.current=scope;return()=>{if(committedScope.current===scope){committedScope.current=null;candidateRef.current=null;candidateArrivalRef.current=null;reviewRef.current=null;newRef.current=null;if(expectedOwn.current?.scope===scope)expectedOwn.current=null;fieldChanges.current=new Map();composing.current=new Set();}};},[scope]);
  useInsertionEffect(()=>{if(expectedOwn.current?.scope===scope&&expectedOwn.current.text===input)return;if(candidateRef.current?.input!==input){candidateRef.current=null;reviewRef.current=null;newRef.current=null;fieldChanges.current=new Map();composing.current=new Set();}},[token]);
  useInsertionEffect(()=>{const captured={token,onExport};delegate.current=captured;return()=>{if(delegate.current===captured)delegate.current=null;};},[token,onExport]);
  const available=workspaceFieldStore.actorAvailable(sourceContext?.actorId);
  const current=()=>committed.current===token&&workspaceFieldStore.actorVersion()===epoch&&workspaceFieldStore.actorAvailable(sourceContext?.actorId)&&JSON.stringify(sourceContext??null)===sourceKey;
+ const candidateFocusRef=useOwnedFieldFocus({request:candidateArrival,owner:candidateArrival?.record.identity??scope,enabled:available,isCurrent:()=>current()&&candidateArrivalRef.current===candidateArrival&&candidateRef.current===candidateArrival?.record});
+ // One literal arrival gets one committed attempt, including hidden/no-node
+ // attempts. It cannot wake up later when another task reveals the panel.
+ useLayoutEffect(()=>{if(candidateArrivalRef.current===candidateArrival)candidateArrivalRef.current=null;});
  const rowCurrent=record=>current()&&candidateRef.current===record&&writable(record);
  const editCandidate=(record,field,value)=>{if(!rowCurrent(record)||reviewRef.current||field.advancedOnly&&field.type!=='enum')return;fieldChanges.current.set(field.key,{generation:++serial.current,value});fields.change(field.type==='enum'?{...field,advancedOnly:false}:field,value);};
  async function commitCandidate(record,field,review=null){
@@ -95,9 +101,12 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
   if(field.name==='gene'){event.preventDefault();return renameCandidate(record,field);}
   event.preventDefault();return commitCandidate(record,field);
  };
- const chooseCandidate=index=>{
+ const chooseCandidate=(index,opener)=>{
   if(!current())return;if(!readOnly&&editable&&!fields.isReady()){tell('Finish or revert the current raw preparation drafts before switching candidates.');return;}
   const receipt=readInputReceipt?.(input)??null,record={scope,input,index,identity:{},serial:++serial.current,receipt};candidateRef.current=record;fieldChanges.current=new Map();composing.current=new Set();setCandidate(record);setCandidateMessage(null);
+  const document=opener?.ownerDocument,originalFocus=document?.activeElement;
+  const request={token:{},record,isCurrent:()=>candidateArrivalRef.current===request&&current()&&candidateRef.current===record&&(!receipt||workspaceFieldStore.receiptCurrent(receipt))&&(!document||document.activeElement===originalFocus)};
+  candidateArrivalRef.current=request;setCandidateArrival(request);
  };
  const closeCandidate=record=>{if(!current()||candidateRef.current!==record)return;if(!readOnly&&editable&&!fields.isReady()){tell('Finish or revert candidate drafts before closing.');return;}candidateRef.current=null;setCandidate(null);};
  const beginReview=(record,field,result)=>{
@@ -177,7 +186,7 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
      <h5>{section.label}</h5><p>{data.sourceLabel}{data.path&&<> · {data.path.join('.')}</>}</p>
      {data.status==='omitted'?<p>Not supplied. No default records have been created by this preview.</p>:data.status==='unavailable'?<p role="status">Supplied value is not an array. Original JSON remains available for review.</p>:<>
       <p>{data.count} supplied rows · {data.count?page*50+1:0}–{Math.min(data.count,(page+1)*50)} shown. Original order; no all-row validation claimed.</p>
-      <div data-tissue-table-scroll={section.key} role="region" aria-label={`${section.label} table scroll area`} tabIndex={0} style={{minWidth:0,maxWidth:'100%',overflowX:'auto'}}><table><thead><tr><th>Original row</th>{section.columns.map(key=><th key={key}>{key}</th>)}{section.key==='candidateGenes'&&<th>Preparation</th>}</tr></thead><tbody>{rows.map((row,index)=><tr key={page*50+index} data-tissue-row={`${section.key}:${page*50+index}`}><td>{page*50+index+1}</td>{section.columns.map(key=><td key={key}>{row&&typeof row==='object'&&!Array.isArray(row)?cell(row[key]):'Unavailable row shape'}</td>)}{section.key==='candidateGenes'&&<td><button type="button" aria-label={`Inspect candidate row ${page*50+index+1}`} onClick={()=>chooseCandidate(page*50+index)}>Inspect / prepare</button></td>}</tr>)}</tbody></table></div>
+      <div data-tissue-table-scroll={section.key} role="region" aria-label={`${section.label} table scroll area`} tabIndex={0} style={{minWidth:0,maxWidth:'100%',overflowX:'auto'}}><table><thead><tr><th>Original row</th>{section.columns.map(key=><th key={key}>{key}</th>)}{section.key==='candidateGenes'&&<th>Preparation</th>}</tr></thead><tbody>{rows.map((row,index)=><tr key={page*50+index} data-tissue-row={`${section.key}:${page*50+index}`}><td>{page*50+index+1}</td>{section.columns.map(key=><td key={key}>{row&&typeof row==='object'&&!Array.isArray(row)?cell(row[key]):'Unavailable row shape'}</td>)}{section.key==='candidateGenes'&&<td><button type="button" aria-label={`Inspect candidate row ${page*50+index+1}`} onClick={event=>chooseCandidate(page*50+index,event?.currentTarget)}>Inspect / prepare</button></td>}</tr>)}</tbody></table></div>
       <button type="button" aria-label={`Previous ${section.key} page`} disabled={page===0} onClick={()=>move(section.key,Math.max(0,page-1))}>Previous rows</button>
       <button type="button" aria-label={`Next ${section.key} page`} disabled={page>=lastPage} onClick={()=>move(section.key,Math.min(lastPage,page+1))}>Next rows</button>
      </>}
@@ -192,7 +201,7 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
      {(candidateModel.fields||[]).map(field=><label key={field.key}>{field.label}
       {field.type==='enum'&&writable(candidate)?<select data-tissue-candidate-field={field.name} value={field.advancedOnly?'__advanced__':fields.valueFor(field)} disabled={!!candidateReview} onChange={event=>{editCandidate(candidate,field,event.target.value);commitCandidate(candidate,field);}}>
        <option value="" disabled={field.provided}>Omitted — producer default {field.defaultHint}</option>{field.advancedOnly&&<option value="__advanced__">Advanced original value retained</option>}{field.choices.map(value=><option key={value} value={value}>{value}</option>)}
-      </select>:<input type="text" inputMode={field.type==='number'?'decimal':undefined} data-tissue-candidate-field={field.name} value={fields.valueFor(field)} readOnly={!writable(candidate)||field.advancedOnly||!!candidateReview} onChange={event=>editCandidate(candidate,field,event.target.value)} onBlur={()=>field.name==='gene'?renameCandidate(candidate,field):commitCandidate(candidate,field)} onKeyDown={event=>keyCandidate(event,candidate,field)} onCompositionStart={()=>{if(rowCurrent(candidate)&&!reviewRef.current){composing.current.add(field.key);fields.compositionStart(field);}}} onCompositionEnd={()=>{if(rowCurrent(candidate)&&!reviewRef.current){composing.current.delete(field.key);fields.compositionEnd(field);}}}/>}
+      </select>:<input ref={field.name==='gene'?candidateFocusRef:undefined} type="text" inputMode={field.type==='number'?'decimal':undefined} data-tissue-candidate-field={field.name} value={fields.valueFor(field)} readOnly={!writable(candidate)||field.advancedOnly||!!candidateReview} onChange={event=>editCandidate(candidate,field,event.target.value)} onBlur={()=>field.name==='gene'?renameCandidate(candidate,field):commitCandidate(candidate,field)} onKeyDown={event=>keyCandidate(event,candidate,field)} onCompositionStart={()=>{if(rowCurrent(candidate)&&!reviewRef.current){composing.current.add(field.key);fields.compositionStart(field);}}} onCompositionEnd={()=>{if(rowCurrent(candidate)&&!reviewRef.current){composing.current.delete(field.key);fields.compositionEnd(field);}}}/>}
       <small>{field.advancedOnly?'Advanced representation preserved in original JSON.':field.defaultHint?`Omitted producer default: ${field.defaultHint}. No value is materialized.`:'Supplied identifier; no inferred gene mapping.'}</small>{fields.errorFor(field)&&<span role="alert">{fields.errorFor(field)}</span>}
      </label>)}
      <button type="button" disabled={!writable(candidate)} onClick={()=>deleteCandidate(candidate)}>Review candidate deletion</button>
