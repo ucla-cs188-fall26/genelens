@@ -1,5 +1,5 @@
 import {overlappingTranscripts,transcriptSelectionKey} from './transcript-selection.js';
-import {evidenceDependencyCanonicalKey} from './evidence-dependency-source-receipt.js';
+import {readSelectedEvidenceSourceRegistration} from './evidence-selected-source.js';
 
 /** One bounded catalog snapshot; callers replace immutable tracks on updates. */
 export function createTranscriptCatalogReader(parseModel) {
@@ -30,7 +30,7 @@ export function createTranscriptCatalogReader(parseModel) {
 export function selectTranscriptPrioritySource(sources,{preferredTranscript,selectedModel,workspaceId,genome,chrom,start,end}){
  const modelKey=preferredTranscript||(selectedModel?transcriptSelectionKey(selectedModel):'');if(!modelKey)return null;
  const candidates=new Map();
- for(const {track,models}of sources){const key=evidenceDependencyCanonicalKey(track,genome,workspaceId);if(!key)continue;
+ for(const {track,models}of sources){const key=readSelectedEvidenceSourceRegistration(track,{workspaceId})?.sourceKey;if(!key||(track.assembly||track.genome)!==genome)continue;
   for(const model of overlappingTranscripts(models,{genome,chrom,start,end}))if(transcriptSelectionKey(model)===modelKey)candidates.set(key,{track,model,modelKey,sourceKey:key});
  }
  return candidates.size===1?[...candidates.values()][0]:null;

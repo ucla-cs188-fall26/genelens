@@ -13,7 +13,7 @@ export function createEvidenceDependencySource({intent,assembly,workspaceId,acto
  if(!provider||provider.assembly!==assembly||!workspace(workspaceId)||typeof actorId!=='string'||!actorId||!sessionToken||typeof sessionToken!=='object'||typeof ledger?.owns!=='function'||readScope?.workspaceId!==workspaceId||typeof readScope.isCurrent!=='function'||typeof sourceOwner?.isCurrent!=='function'||typeof isCurrent!=='function')throw TypeError('Exact current governed evidence source and workspace READ scope required.');
  const owner={actorId,sessionToken},owns=()=>{try{const verify=()=>current(isCurrent)&&current(readScope.isCurrent)&&current(sourceOwner.isCurrent);return ledger.owns(owner)===true&&verify()&&verify()&&ledger.owns(owner)===true;}catch{return false;}};
  if(!owns())return null;
- const token=Object.freeze({});sources.set(token,{actorId,sessionToken,workspaceId,key:JSON.stringify([evidenceRetrievalIdentity(intent,assembly,workspaceId),provider]),owns});return token;
+ const token=Object.freeze({});sources.set(token,{actorId,sessionToken,workspaceId,assembly,requestedSourceVersion:intent.sourceVersion,key:JSON.stringify([evidenceRetrievalIdentity(intent,assembly,workspaceId),provider]),owns});return token;
 }
 
 export function bindSelectedEvidenceRecord(record,source){
@@ -27,6 +27,30 @@ export function selectedEvidenceSourceCurrent(selected){const token=selected?.[E
 export function selectedEvidenceSourceMatches(record,{actorId,workspaceId,sourceKey}={}){
  const token=record?.[EVIDENCE_DEPENDENCY_SOURCE],source=token&&sources.get(token);
  return !!source&&source.actorId===actorId&&source.workspaceId===workspaceId&&source.key===sourceKey&&source.owns()===true;
+}
+
+// Merged headers report an OBSERVED sourceVersion. Routing must retain the
+// original requested pin, while every other actual provider/retrieval field
+// still matches the private registration. Never substitute a latest ID lookup.
+export function readSelectedEvidenceSourceRegistration(track,{workspaceId}={}){
+ try{
+  const token=track?.[EVIDENCE_DEPENDENCY_SOURCE],source=token&&sources.get(token);
+  if(!source||source.workspaceId!==workspaceId)return null;
+  const key=()=>{
+   // Actual immutable JSON header data only: do not execute metadata accessors
+   // after the final external source/READ predicates have run.
+   const requested={sourceVersion:source.requestedSourceVersion};
+   for(const field of ['id','assembly','genome','source','sourceTrack','hubUrl','catalogId','sourceSample','sample','snapshotId','schemaVersion','type','kind','aggregation']){
+    const descriptor=Object.getOwnPropertyDescriptor(track,field);if(!descriptor)continue;
+    if(!Object.hasOwn(descriptor,'value')||descriptor.value!==null&&['object','function'].includes(typeof descriptor.value))return null;requested[field]=descriptor.value;
+   }
+   const compatibility=Object.getOwnPropertyDescriptor(track,'compatibility');
+   if(compatibility){if(!Object.hasOwn(compatibility,'value'))return null;const value=compatibility.value;if(value!=null&&typeof value==='object'){const adapter=Object.getOwnPropertyDescriptor(value,'adapter');if(adapter){if(!Object.hasOwn(adapter,'value')||adapter.value!==null&&['object','function'].includes(typeof adapter.value))return null;requested.compatibility={adapter:adapter.value};}}}
+   const provider=evidenceSourceIdentity(requested);return provider?JSON.stringify([evidenceRetrievalIdentity(requested,source.assembly,workspaceId),provider]):null;
+  };
+  if(key()!==source.key||!source.owns()||key()!==source.key)return null;
+  return Object.freeze({sourceKey:source.key});
+ }catch{return null;}
 }
 
 // Publish only after the complete batch passes a second ownership check.
