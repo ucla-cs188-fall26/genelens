@@ -1,0 +1,31 @@
+Tissue readonly preparation root integration,2026-10-24
+
+Root read complete helper, leaf, actual Research bridge, tests and faithful
+adapters before integrating8c844fe1..1ae7321d. Reviewed Research two-line delta
+and refreshed only original disclosure source pin22b2e173. Original solver,
+Run/policy/accepted-A semantics, raw JSON and result/export builders unchanged.
+Explicit Node22.23.4: original16file cohort +original disclosure88PASS,
+0FAIL/cancel/skip/todo2436.0095ms.
+Log:D:/BioLens-Verification-Archive/audits/v5-root-tissue-preview-20261024-a.log
+
+Correct effective config-over-patient/legacy paths and actual supplied dataset
+counts/order/occurrences are visible; omitted/empty/malformed distinguished.
+All1001rows reachable in50row pages; neutral/page updates reuse projection;
+current readonly export preserves original raw text and stale actor/source
+callbacks refuse. Preview is not all-row schema/scientific/rights validation.
+Numeric tissue controls, nanopore preparation and native readability remain open.
+
+Full77 terminal1 at22b2e173:4784PASS2FAIL,0cancel/skip/todo91649.5919ms.
+Retained:D:/BioLens-Verification-Archive/audits/v5-seventyseventh-integration-units-stage-20261024-a
+Both failures in evidence-render-isolation extracted component fixture:
+bindSelectedEvidenceRecord absent from its manually assembled imports. Production
+module has actual import; root added same actual import only44dadffc, retaining
+all original visibility/raycast/callback/source/scale/geometry assertions.
+Affected three-file cohort23PASS353.1321ms.
+Log:D:/BioLens-Verification-Archive/audits/v5-root-render-isolation-adapter-20261024-a.log
+Full78 rerun launched separately; no result is claimed here before terminal.
+Previous full4757/build29.90s are historical, not current full acceptance.
+
+All original V5 requirements remain active, including actual source-priority App
+activation, complete three-project structured preparation and original physical
+device/human/performance/scientific acceptance. Parallel reviewer/UI work continues.
