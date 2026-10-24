@@ -1,0 +1,30 @@
+Integration76: current full unit and production build evidence, 2026-10-24
+
+Production/source checkpoint5841bf7e includes actual scene frame observer and
+rare Research structured preparation. Original unit launcher, explicit
+Node22.23.4/Python .venv, unchanged assertions/retries/deadlines/profiles.
+BIOLENS_CLASSIFIER_STAGE_DIAGNOSTIC=1 restored after run.
+
+Full launcher terminal0:4757PASS,0FAIL/cancel/skip/todo,89169.7906ms.
+Audit:D:/BioLens-Verification-Archive/audits/v5-seventysixth-integration-units-stage-20261024-a
+Original test.log/result.json retained. No parallel browser/build or source edits
+during the full run. This is diagnostic evidence, not whole V5 acceptance.
+
+Same production checkpoint Vite build terminal0,29.90s. Existing large-chunk
+warning remains. Log:D:/BioLens-Verification-Archive/audits/v5-root-build-20261024-e.log
+
+Actual mounted timing proves callback ordering/retirement with controlled GL
+render invocation, not GPU execution, physical paint or final layer readiness.
+Rare preparation root cohort80PASS preserves original accepted-A/input-B run
+boundary and exact unrelated JSON. Tissue/nanopore structured forms remain open.
+
+Annotation current native A run atad1ed631:both layouts reached original50+1
+roster, clean close/focus, retained conflict draft and same-field filter behavior;
+both failed missing dirty-switch warning. Subsequent close-refusal/read-only/
+clipboard/frame assertions were unreached, not passing. Failure retained at
+D:/BioLens-Verification-Archive/audits/v5-annotation-roster-native-author-20261024-a
+UI reviewer is diagnosing actual focus-induced row displacement before correction.
+
+Selected source routing candidate remains isolated pending final actual selector
+and disable/incarnation corrections and root review; App activation not complete.
+Original full V5 device/human/scientific/performance acceptance remains open.
