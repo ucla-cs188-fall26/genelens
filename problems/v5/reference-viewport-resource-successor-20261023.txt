@@ -1,0 +1,42 @@
+Reference viewport opt-in resource successor (2026-10-23)
+
+Production checkpoint: 3dd7f377654eed42277ae3d3e12d4d1ed5558018.
+Parent reviewed b11aa6da seven-case baseline and API before authorizing product.
+That exact baseline was 1 pass / 6 failures, 234.5618 ms, Node exit 1.
+The failures proved ignored resource pending, native/store charges and admission;
+later held-session assertions were initially unreachable, not separately red.
+
+The hook distinguishes absent resources (original generic API transport) from
+an explicitly present null/undefined field (no DNA timer/fetch, neutral pending).
+The current actor/session ledger and named scalar policy values define the store
+lifetime. Equivalent wrapper/key-order changes retain compatible verified data.
+Foreign owner/invalid policy refuses without a provider-failure toast or legacy
+fallback. Governed native reads use the scoped client with all captured query,
+signal, authority, validated-body and actual-cleanup callbacks unchanged.
+Coverage resource waiting/refusal is published separately from DNA failure.
+The original metadata effect, 80ms timer, source validation, source-intent optional
+context exclusion and legacy OFF DTO shape remain unchanged.
+
+Focused exact-checkpoint verification (explicit Node executable):
+C:/Program Files/nodejs/node.exe v22.23.4
+SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F
+HEAD before/after 3dd7f377654eed42277ae3d3e12d4d1ed5558018, Node exit 0.
+9 files, 71 pass / 0 fail / 0 skipped / 0 cancelled, 447.5193 ms:
+node --test tests/reference-viewport-governed-hook.test.js
+ tests/reference-viewport-hook.test.js tests/v5-reference-store-viewport.test.js
+ tests/v5-reference-sequence-store.test.js
+ tests/reference-region-response-contract.test.js
+ tests/reference-region-producer-bound.test.js tests/reference-region-client.test.js
+ tests/reference-store-native-body-composition.test.js
+ tests/reference-store-governed-deliveries.test.js
+
+Eight actual governed-hook cases include true N/private coverage, parent debit
+through held native cancellation, new-session waiting and eventual admission,
+compatible contained-view reuse, reordered equivalent policy, foreign-owner and
+invalid-vector refusal followed by valid-owner recovery. Native fetch/Response
+and Web streams are controlled; no browser, live provider or heap bound claimed.
+
+No App, resource-owner hook, server, source-pin, capacity, retry or wire-limit
+changes. Actual App opt-in/current-owner wiring and native end-to-end resource
+states still require parent integration and verification. This dormant hook
+support alone does not complete original LOAD scheduling/resource requirements.
