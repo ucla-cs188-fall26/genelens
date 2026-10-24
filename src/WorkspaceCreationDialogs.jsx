@@ -21,9 +21,14 @@ export function NewWorkspaceDialog({name,sequence,preview,pending=false,pendingL
   </Modal>;
 }
 
-export function RenameWorkspaceDialog({name,onNameChange,onSave,onClose}) {
+export function RenameWorkspaceDialog({name,targetName,workspaceId,pending=false,disabled=false,readOnly=false,reason,message,status,storageMessage,onNameChange,onSave,onClose}) {
+  const reasonId=React.useId();
   return <Modal title="Rename workspace" onClose={onClose}>
-    <input aria-label="Workspace name" value={name} onChange={onNameChange}/>
-    <button className="primary" onClick={onSave}>Save name</button>
+    {workspaceId&&<p>Workspace: <strong>{targetName}</strong> · <code>{workspaceId}</code>. This changes its name, not its DNA.</p>}
+    <input aria-label="Workspace name" aria-describedby={reason?reasonId:undefined} value={name} readOnly={readOnly} onChange={onNameChange}/>
+    {message&&<p role={status==='error'||status==='recovery'?'alert':'status'}>{message}</p>}
+    {reason&&<p id={reasonId} role="status">{reason}</p>}
+    {storageMessage&&<p role="status">Device drafts: {storageMessage}</p>}
+    <button className="primary" aria-describedby={reason?reasonId:undefined} disabled={pending||disabled} onClick={onSave}>Save name</button>
   </Modal>;
 }

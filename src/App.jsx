@@ -142,6 +142,7 @@ import HistoricalPlaybackControls from './HistoricalPlaybackControls.jsx';
 import WorkspaceHistoryPanel from './WorkspaceHistoryPanel.jsx';
 import AdvancedRangeEditor from './AdvancedRangeEditor.jsx';
 import {NewWorkspaceDialog,RenameWorkspaceDialog} from './WorkspaceCreationDialogs.jsx';
+import {useWorkspaceRename} from './use-workspace-rename.js';
 import AccountDialog from './AccountDialog.jsx';
 import WorkspaceImportDialog from './WorkspaceImportDialog.jsx';
 import AnnotationManagerDialog from './AnnotationManagerDialog.jsx';
@@ -864,7 +865,7 @@ export default function App() {
   const [commandResearchKind,setCommandResearchKind]=useWorkspaceField(work?.id,historicalPanelScope('research',historyIndex!==null,historyIndex,commandAnalysisState?.researchRuns||[]),'kind',(historyIndex!==null?commandAnalysisState?.researchRuns?.findLast(record=>researchProjects.some(([id])=>record.kind===id))?.kind:null)||'rare');
   const menuCallbacks={
     onWorkspaceMenu:()=>setModal('workspace-menu'),onSettings:()=>{setShellMenuQuery('settings');setModal('commands');},onEvidenceControls:()=>setEvidenceControlsOpen(true),
-    onNew:()=>{setNewSequence('');setModal('new');},onOpenControls:()=>setMenuOpen(true),onImport:()=>setModal('import'),onCopy:copyDocument,
+    onNew:()=>{setNewSequence('');setModal('new');},onRenameWorkspace:()=>renameDraft.open(),onOpenControls:()=>setMenuOpen(true),onImport:()=>setModal('import'),onCopy:copyDocument,
     onExportWorkspace:exportWorkspaceArchive,onExportFasta:()=>download('sequence.fasta',projectFastaExport(work,historyIndex)),
     onExportAnnotations:()=>{try{download('annotations.bed',exportAnnotationBed(projectExportState(work,historyIndex),work.id));}catch(error){fail(error.message);}},
     onExportVcf:()=>{try{download('working-copy-difference.vcf',exportVariantVcf(projectExportState(work,historyIndex)),'text/plain');}catch(error){fail(error.message);}},
@@ -942,6 +943,12 @@ export default function App() {
     onUnavailable:setNotice});
   const boundMenuCommands=bindWorkspaceMenuCommands(workspaceCommands.invoke);
   useEffect(()=>{if(modal!=='commands')setShellMenuQuery('');},[modal]);
+  const renameSession=authIdentity.current,renameActor=user?.id,renameWorkspace=work?.id,renameRole=work?.roles?.[user?.id],renameOwnerId=work?.owner;
+  const renameOwner=useMemo(()=>({}),[renameSession,renameActor,renameWorkspace,historyIndex,renameRole,renameOwnerId]);
+  const renameDraft=useWorkspaceRename({owner:renameOwner,actorId:renameActor,workspaceId:renameWorkspace,currentName:work?.state.name||'',permission:workspaceCommands.resolve('workspace.rename'),isOpen:modal==='rename',
+    isCurrent:()=>authIdentity.current===renameSession&&renameSession.phase==='verified'&&renameSession.userId===renameActor&&statusIdentity.current?.userId===renameActor&&workRef.current?.id===renameWorkspace&&workRef.current?.owner===renameOwnerId&&workRef.current?.roles?.[renameActor]===renameRole&&committedDraftAcceptance.current?.historyIndex===historyIndex,
+    readPermission:()=>workspaceCommands.readCommand('workspace.rename'),readRecovery:()=>recoveryJournal.list({workspaceId:renameWorkspace,userId:renameActor}),
+    rename:name=>action('rename',{name}),refreshList,captureModalSession,isCurrentModalSession,onOpen:()=>setModal('rename'),onClose:()=>setModal(null),onUnavailable:setNotice});
   const contextMenuOwner=useMemo(()=>({}),[surfaceSession,surfaceActor,surfaceWorkspace,surfaceGeneration,historyIndex,layout,work?.owner,work?.roles?.[surfaceActor]]);
   const contextMenuActions=useWorkspaceContextMenu({position:contextMenu,setPosition:rawSetContextMenu,owner:contextMenuOwner,rootRef:workspaceRoot,readContext:readSceneCardContext,
     isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&surfaceSession.userId===surfaceActor&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&workRef.current?.owner===work?.owner&&workRef.current?.roles?.[surfaceActor]===work?.roles?.[surfaceActor]&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex&&!modal&&!tutorialOpen&&!noteEditor,
@@ -1099,7 +1106,7 @@ export default function App() {
           onScale={historyIndex===null&&!viewerProject?(track,scaleLock)=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}):undefined} onSharedScale={historyIndex===null&&!viewerProject?(tracks,scaleLock)=>Promise.all(tracks.map(track=>action('track',{...(work.state.tracks.find(item=>item.id===track.id)||{...track,features:[]}),scaleLock}))):undefined}
           onNew={()=>setModal("new")} onExport={exportWorkspaceArchive}/></SettingsDestinationProvider>
         <main className="main">
-          <WorkspaceHeaderNotices compact={layout==='immersive'} organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>{setNewName(state.name);setModal("rename");}}
+          <WorkspaceHeaderNotices compact={layout==='immersive'} organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>workspaceCommands.invoke('workspace.rename')} renameCommand={workspaceCommands.resolve('workspace.rename')}
             replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}
             error={error} notice={notice} unresolvedResume={unresolvedResume?.workspaceId===work?.id?unresolvedResume:null}
             onDismissError={()=>setError("")} onDismissNotice={()=>setNotice("")} onDismissResume={()=>setUnresolvedResume(null)}/>
@@ -1438,12 +1445,9 @@ export default function App() {
         readContext={workspaceCommands.readContext} readHandlers={workspaceCommands.readHandlers}/>}
       {modal === "new" && <NewWorkspaceDialog name={newName} sequence={newSequence} preview={newSequencePreview} pending={documentCreationPending} pendingLabel={documentSubmission?.label} onNameChange={e=>{documentInputIntent();setNewName(e.target.value);}}
         onSequenceChange={e=>{documentInputIntent();setNewSequence(e.target.value);}} onCreate={newDocument} onClose={()=>setModal(null)}/>}
-      {modal === "rename" && <RenameWorkspaceDialog name={newName} onNameChange={e=>setNewName(e.target.value)} onClose={()=>setModal(null)} onSave={async () => {
-              const session=captureModalSession();
-              await action("rename", { name: newName });
-              if(isCurrentModalSession(session))setModal(null);
-              refreshList();
-            }}/>}
+      {modal === "rename" && <RenameWorkspaceDialog name={renameDraft.name} targetName={work.state.name} workspaceId={work.id}
+        pending={renameDraft.pending} disabled={renameDraft.disabled} readOnly={renameDraft.readOnly} reason={renameDraft.reason} message={renameDraft.message} status={renameDraft.status} storageMessage={renameDraft.storageMessage}
+        onNameChange={renameDraft.changeName} onClose={renameDraft.close} onSave={renameDraft.save}/>}
       {modal === "share" && <WorkspaceShareDialog invite={invite} role={inviteRole} effectiveRole={inviteEffectiveRole} status={inviteStatus} onRefresh={()=>share()} replaceAllowed={work.owner===user?.id} onClose={()=>setModal(null)}
         onRoleChange={e=>setInviteRole(e.target.value)} onReplace={()=>share(true)} onCopy={async () => {
               if(!invite||inviteStatus!=='ready')return;
@@ -1460,7 +1464,7 @@ export default function App() {
             return action('track',payload);
           }}/>}
       {modal === 'scene-controls' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="scene-controls" open={true}><SceneControlsDialog legend={sceneLegend} onClose={()=>{retireSettingsDestination();setModal(null);}} toolbar={sceneControlToolbar} footer={sceneControlFooter} context={sceneControlContext} caption={sceneLevel==='genome'?atlasCaption(state,sceneChromosomeLayout(state,chromosomes)):null}
-        location={<WorkspaceHeaderNotices organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>{setNewName(state.name);setModal('rename');}} replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}/>}/></SettingsDestinationProvider>}
+        location={<WorkspaceHeaderNotices organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>workspaceCommands.invoke('workspace.rename')} renameCommand={workspaceCommands.resolve('workspace.rename')} replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}/>}/></SettingsDestinationProvider>}
       {modal === 'workspace-status' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="workspace-status" open={true}><WorkspaceStatusDialog statusProps={workspaceStatusProps} timing={navigationTiming} onClose={()=>{retireSettingsDestination();setModal(null);}}/></SettingsDestinationProvider>}
       {modal === 'activity' && <WorkspaceActivityDialog workspaceId={work.id} actorId={user.id} scopeOwner={settingsSourceOwner} sessionToken={commandSession} readOnly={viewerProject||historyIndex!==null} historical={historyIndex!==null} isCurrent={isActivityOwnerCurrent} cancellation={activityCancellation} onClose={()=>setModal(null)}/>}
       {modal === 'workspace-hints' && <NavigationHintsDialog onClose={()=>setModal(null)} onDismiss={()=>{setHintOpen(false);localStorage.setItem("biolens:hints-dismissed","1");setModal(null);}}/>}

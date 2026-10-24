@@ -1,7 +1,8 @@
 import React from 'react';
 import {ChevronRight,Settings2,X,Check} from 'lucide-react';
 
-export default function WorkspaceHeaderNotices({organisms,assembly,chrom,workspaceName,onRename,replaying,center,span,source,openSpan,revision,error,notice,unresolvedResume,onDismissError,onDismissNotice,onDismissResume,compact=false}) {
+export default function WorkspaceHeaderNotices({organisms,assembly,chrom,workspaceName,onRename,renameCommand,replaying,center,span,source,openSpan,revision,error,notice,unresolvedResume,onDismissError,onDismissNotice,onDismissResume,compact=false}) {
+  const renameReasonId=React.useId();
   return <>
           {!compact&&<div className="workspace-top viewport-title">
             <div>
@@ -15,10 +16,13 @@ export default function WorkspaceHeaderNotices({organisms,assembly,chrom,workspa
                 <h1>{workspaceName}</h1>
                 <button
                   title="Rename workspace"
+                  aria-disabled={renameCommand?.enabled===false||undefined}
+                  aria-describedby={renameCommand?.enabled===false?renameReasonId:undefined}
                   onClick={onRename}
                 >
                   <Settings2 size={15} />
                 </button>
+                {renameCommand?.enabled===false&&<small id={renameReasonId}>{renameCommand.disabledReason}</small>}
                 <span className="chip mint">
                   {replaying ? "REPLAY" : "LIVE WORKSPACE"}
                 </span>

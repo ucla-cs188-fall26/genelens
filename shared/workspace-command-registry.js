@@ -10,6 +10,7 @@ const rows=[
  ['settings.open','Find a setting','View','settings preferences exact controls'],
  ['view.evidence-controls','3D evidence layer controls','View','legend evidence layers page pin'],
  ['workspace.new','New DNA workspace','File','new create molecule'],
+ ['workspace.rename','Rename workspace','File','name title workspace metadata','edit'],
  ['workspace.open','Open workspace controls','File','open switch sources collection'],
  ['workspace.import','Import sequence, tracks or project','File','import fasta bed gff vcf archive'],
  ['workspace.copy','Create my copy','File','duplicate editable copy'],
