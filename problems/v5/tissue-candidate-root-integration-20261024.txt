@@ -26,3 +26,13 @@ Original full84 predates this source. Native clicked-editor viewport/focus,
 all remaining Tissue/model settings, device/human/scientific acceptance and
 whole original S18/V5 requirements remain open. Node controls do not establish
 that an editor appended after three tables is reachable without extra scrolling.
+
+Plain-language followthrough 20e92007 replaces internal authority/receipt
+terminology in candidate status messages without changing write admission,
+retirement, retained drafts, retry behavior, or review guards. Two literal
+message assertions follow the new text; behavioral assertions are unchanged.
+Root exact candidate-preparation, leaf-mounted, and Research-parent-mounted
+cohort: 31pass, zero fail/cancel/skip/todo, 625.3925ms. Log:
+D:/BioLens-Verification-Archive/audits/v5-root-tissue-candidate-copy-20261024-b.log.
+Earlier copy-run A retained: 30pass/1fail from the old message assertion.
+This focused pass does not replace the remaining native arrival or full V5 gates.
