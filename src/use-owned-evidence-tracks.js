@@ -196,7 +196,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   // retain, new allocation, source-ID lookup or scientific promotion occurs.
   let previous=null;
   try{if(!data&&session?.token===actorToken&&session.live&&active&&enabled&&resources?.structureReserve&&exactCurrent&&actorCurrent()&&(!acquisition?.intent||acquisition.intent.isCurrent()))previous=session.projections.get(projectionKey(intent));}catch{}
-  const retained=previous&&isEvidencePayloadOwnership(previous.ownership,{ledger,actorId:scope.actorId,sessionToken:scope.sessionToken})?previous.track:null;
+  const retained=previous&&isEvidencePayloadOwnership(previous.ownership,{ledger,actorId:scope.actorId,sessionToken:scope.sessionToken})&&selectedEvidenceSourceMatches({[EVIDENCE_DEPENDENCY_SOURCE]:candidate},{actorId:scope.actorId,workspaceId:owner,sourceKey:name})?previous.track:null;
   const base=data??retained??{...intent,features:empty,status:'waiting'};
   if(session?.token===actorToken&&session.error)return {...base,status:'waiting',resourceState:{status:'refused',kind:'authority'},retrievalMessage:session.error};
   return patch||token?{...base,...(patch?Object.fromEntries(Object.entries(patch).filter(([,value])=>value!==undefined)):{}),...(token?{[EVIDENCE_DEPENDENCY_SOURCE]:token}:{})}:base;
