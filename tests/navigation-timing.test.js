@@ -72,3 +72,7 @@ test('enabled-layer completion does not suppress later actual bases picking or f
  const live=f.read().samples[0];assert.equal(live.status,'active');assert.equal(live.durations.enabledLayers,5);assert.equal(live.durations.firstExactBases,10);assert.equal(live.durations.basePicking,12);assert.equal(live.durations.criticalFrame,2);
  f.at(16);assert.equal(f.recorder.finalize(handle),true);const ended=f.read().samples[0];assert.equal(ended.status,'completed');assert.equal(ended.endedAtMs,16);assert.deepEqual(ended.stages,live.stages);assert.equal(f.recorder.mark(handle,'network-start'),false);
 });
+test('explicit finalization never fills missing stage values or invents readiness',()=>{
+ const f=fixture(),handle=f.begin();f.at(3);f.recorder.finalize(handle);const sample=f.read().samples[0];
+ assert.equal(sample.status,'completed');assert.equal(sample.durations.firstExactBases,null);assert.equal(sample.durations.enabledLayers,null);assert.equal(sample.stages['base-picking-ready'],null);assert.equal(f.recorder.finalize(handle),false);
+});

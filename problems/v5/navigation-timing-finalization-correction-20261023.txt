@@ -1,0 +1,22 @@
+Navigation timing independent milestones correction — 2026-10-23
+
+Root source review found adaef6de erroneously ended timing on enabled-layer
+completion. Data can finish before actual letters/picking/frame work. Original
+foundation receipts remain history; do not integrate ada alone without this.
+
+TESTFIRST605abc8a: layers at5ms then actual bases10/picking12/frame13..15.
+Actual standalone red0PASS1FAIL78.1138ms, exit1: later exact-bases refused.
+Product7c10a81e makes every stage an independent milestone. mark never closes
+sample; new finalize(handle) explicitly closes recording. Existing final sample
+statuscompleted means recording finalized, NOT biological/data/paint readiness.
+Caller must finish applicable producers before finalize; no invented total stage
+order. Missing milestones remain null even if caller closes an incomplete record.
+Only explicitly finalized/retired entries can be evicted; early data milestone
+cannot hide still-active later rendering timing under capacity pressure.
+
+Corrected15PASS76.3149ms; with explicit missing-values finalization control,
+final16PASS0FAIL/cancel89.3306ms, exit0:
+& 'C:/Program Files/nodejs/node.exe' --test tests/navigation-timing.test.js
+No hooks/native/transport/App/renderer changes, no inference. Exact independent
+timestamps stay layers5/bases10/picking12/frame2, recording end16. Original
+LOAD10/quiet performance/device acceptance remains open.
