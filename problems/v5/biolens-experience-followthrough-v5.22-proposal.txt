@@ -1,0 +1,78 @@
+BioLens V5.22 workspace naming is an owned metadata task
+2026-10-24 PROPOSAL. Original V5/S20, MENU and all26families remain authoritative.
+Distinct from V5.21's context-menu native exit work. No scope/threshold waiver,
+automatic permission grant, invented human result or whole-V5 completion.
+
+Observed source and actual controlled counterexamples
+Original menu audit S20 explicitly requires Rename Saving/Saved/failure feedback,
+duplicate prevention, newer-text retention and recognizable workspace target.
+Current RenameWorkspaceDialog in src/WorkspaceCreationDialogs.jsx exposes a name
+field and always-enabled Save name. Actual App callback captures modal session,
+awaits original action('rename',{name:newName}), closes same session and refreshes
+list. Input change does not advance a separate submission/input intent. Creation
+has an independent pending controller; it cannot be credited for Rename.
+
+Actual baseline9e78686a runs actual App onRename opener/renaming JSX+callback,
+actual useModalSession, and full RenameWorkspaceDialog/Modal hooks. Only native
+DOM hosts and the original async action boundary are controlled. No fake server,
+auth permission, scientific transaction or persistent ACK is claimed. All fixture
+work/DNA stays unchanged. Explicit Node22.23.4 --test
+tests/workspace-rename-readiness-mounted.test.js:
+1pass4fail494.1757ms. Untouched-current text success positive preserves exact
+rename payload, modal close and one refresh. Reached failures:
+- While original save is held, Save has no pending-disabled state.
+- The same retained Save callback initially dispatches twice (2vs1).
+- Newer typed name remains in state but old ACK closes the dialog.
+- Same-value A->B->A typing also closes on old ACK; equality alone is insufficient.
+In the latter two cases exact submitted payload/newer text assertions passed
+before missing retained modal failure; later field assertion was UNREACHED.
+This is not a native focus/readability or backend duplicate-write result.
+
+Required ordinary-user contract, preserving existing science and transport
+An explicit naming task must tell the user WHICH current workspace it concerns,
+which name was submitted and whether current text is still only a draft. Draft
+editing remains possible during save; initial duplicate Save is unavailable with
+an honest reason. Close remains available and must not claim to cancel an issued
+rename. No automatic retry or blind repeat on unknown outcome. Existing original
+action/transport/recovery rules stay authoritative; unknown is not proof of no
+operation, and a private field is not server truth.
+
+Capture exact submitted text and a monotonic/opaque input intent, not value-only
+comparison. An old ACK cannot close a newer modal/input task, clear newer draft,
+or publish to a replacement actor/workspace/history/permission owner. Current
+unchanged-input success may close the exact original session. If newer input
+exists, show that the captured submitted name succeeded and current text remains
+unsaved. Failure retains text and uses actual known failure/unknown status.
+
+Rename's target is workspace metadata. Harmless camera/hover/locus changes must
+not become a new biological-source requirement for naming. Conversely verified
+actor/session/workspace ownership, write permission, history/replay and actual
+modal/input intent are real barriers. Source/session changes must not let old
+callbacks adopt another workspace's action producer or steal its focus.
+
+Implementation sequence, API not yet approved for production
+6e28854b separate API proposal freezes existing private useWorkspaceField-backed
+preparation and an always-mounted owned rename controller BEFORE App boot gate.
+Preserve New workspace name/sequence drafts separately; do not reuse the global
+creation field as the only rename preparation. Use original rename producer and
+existing action/recovery status for initial/current admission. Actual pending
+work must remain distinguished from presentation close/reopen; exact retention
+and outstanding-operation behavior require root transport review, not a new
+schema/store/job-cancellation authority. Root owns final App junction and pins.
+
+Regression continuation before acceptance: actual private actor field/store and
+original action composition, pending callback/ref reentrancy, current failure,
+Close/reopen, newer/same-text ABA, actor/workspace/modal/history/permission
+retirement, isolated creation drafts, source-neutral metadata editing, visible
+target/outcome and exact unchanged DNA/event semantics. Then native both-layout
+shared route, input/focus retention and exact explicit request ledger. Current
+Rename is not a searchable shared command; its Studio title icon and indirect
+Help location route are not full Menu parity. Add an actual connected route,
+not a no-op descriptor, after ownership API is reviewed.
+
+Other S20 source question remains separate: creation name's visible sibling
+label lacks direct input association. Do not silently fold unrelated creation
+form changes into rename without its own actual-label baseline and review.
+All compact Menu categories, real200%/AT/physical devices/human and remaining
+26family/scientific/performance gates remain OPEN. Native context K4pass and
+earlier full-suite results cannot certify this currently failing naming task.
