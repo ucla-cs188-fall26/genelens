@@ -36,7 +36,8 @@ function counters(){return {intents:0,completed:0,cancelled:0,retired:0,obsolete
 
 export function createNavigationTimingRecorder({now=referenceTimingNow,maxSamples=128,onRecord=null}={}){
   if(typeof now!=='function'||!Number.isSafeInteger(maxSamples)||maxSamples<=0||onRecord!==null&&typeof onRecord!=='function')throw TypeError('Explicit bounded navigation diagnostics configuration required');
-  let owner=null,disposed=false,records=new Map(),counts=counters(),lastTime=null,notifying=false;
+  let owner=null,disposed=false,records=new Map(),counts=counters(),lastTime=null,notifying=false,longTaskWindow=null;
+  const emptyLongTasks=()=>({count:0,totalOverlapMs:0,maxOverlapMs:0});
   function time(){
     try{const value=now();if(!Number.isFinite(value)||value<0||lastTime!==null&&value<lastTime)throw Error();lastTime=value;return value;}
     catch{counts.clockFailures++;return null;}
@@ -46,6 +47,7 @@ export function createNavigationTimingRecorder({now=referenceTimingNow,maxSample
   function sample(entry){
     return frozen({segments:entry.segments,status:entry.status,endedAtMs:entry.endedAtMs,
       stages:frozen({...entry.stages}),obsoleteCompletions:entry.obsoleteCompletions,requiredReference:entry.requiredReference??null,
+      longTasks:entry.longTasks?frozen({...entry.longTasks,countsAreLowerBounds:true,scope:'Time overlap with observed navigation windows; no causal or app-origin attribution'}):null,
       durations:frozen({cacheLookup:difference(entry,'cache-lookup-end','cache-lookup-start'),
         queue:difference(entry,'network-start','request-queued'),network:difference(entry,'network-end','network-start'),
         decode:difference(entry,'decode-end','decode-start'),firstExactBases:difference(entry,'exact-bases'),
@@ -66,6 +68,7 @@ export function createNavigationTimingRecorder({now=referenceTimingNow,maxSample
   }
   function activate(){
     if(disposed)return null;
+    if(longTaskWindow)longTaskWindow.live=false;longTaskWindow=null;
     for(const entry of records.values())entry.requiredCollector?.dispose();
     records.clear();records=new Map();counts=counters();owner=frozen({});return owner;
   }
@@ -81,7 +84,7 @@ export function createNavigationTimingRecorder({now=referenceTimingNow,maxSample
     }
     const started=time();if(started===null){counts.refusedIntents++;return null;}
     const handle=frozen({}),entry={owner,segments,started,status:'active',endedAtMs:null,
-      cacheObserved:false,obsoleteCompletions:0,stages:Object.fromEntries(stages.map(stage=>[stage,null]))};
+      cacheObserved:false,obsoleteCompletions:0,longTasks:longTaskWindow?.live?emptyLongTasks():null,stages:Object.fromEntries(stages.map(stage=>[stage,null]))};
     entry.stages.intent=0;records.set(handle,entry);counts.intents++;notify(entry,'intent',0);return handle;
   }
   function mark(handle,stage){
@@ -150,6 +153,27 @@ export function createNavigationTimingRecorder({now=referenceTimingNow,maxSample
     if(!entry||!['cancelled','retired'].includes(entry.status))return false;
     entry.obsoleteCompletions++;counts.obsoleteCompletions++;notify(entry,'obsolete-completion',null);return true;
   }
+  // Native observations may arrive after finalize/retire. Match their physical
+  // time only to the original bounded records, never to the latest view alone.
+  function longTaskObserver(expectedOwner,{clock,startedAt}={}){
+    if(disposed||!owner||expectedOwner!==owner||clock!==now||!Number.isFinite(startedAt)||startedAt<0)return null;
+    if(longTaskWindow)longTaskWindow.live=false;
+    const window={owner,startedAt,live:true};longTaskWindow=window;
+    for(const entry of records.values())if(entry.owner===owner&&(entry.status==='active'||entry.endedAtMs!==null&&entry.started+entry.endedAtMs>startedAt))entry.longTasks??=emptyLongTasks();
+    return frozen({onTask(start,duration){
+      if(disposed||!window.live||longTaskWindow!==window||owner!==window.owner||!Number.isFinite(start)||start<startedAt||!Number.isFinite(duration)||duration<50||!Number.isFinite(start+duration))return false;
+      for(const entry of records.values()){
+        if(entry.owner!==owner||entry.status!=='active'&&entry.endedAtMs===null)continue;
+        const end=entry.status==='active'?Infinity:entry.started+entry.endedAtMs;
+        const overlap=Math.min(start+duration,end)-Math.max(start,entry.started);
+        if(overlap<=0)continue;
+        const value=entry.longTasks??=emptyLongTasks();
+        if(!Number.isSafeInteger(value.count+1)||!Number.isFinite(value.totalOverlapMs+overlap))throw Error('Long-task aggregate unavailable.');
+        value.count++;value.totalOverlapMs+=overlap;value.maxOverlapMs=Math.max(value.maxOverlapMs,overlap);
+      }
+      return true;
+    },dispose(){window.live=false;if(longTaskWindow===window)longTaskWindow=null;}});
+  }
   function snapshot(expectedOwner){
     if(disposed||!owner||owner!==expectedOwner)return frozen({status:'unavailable'});
     const denominator=counts.cacheHits+counts.cacheMisses;
@@ -159,6 +183,6 @@ export function createNavigationTimingRecorder({now=referenceTimingNow,maxSample
       countsAreLowerBounds:!!counts.droppedSamples||!!counts.refusedIntents,
       longTasks:frozen({status:'unavailable',count:null}),scope:'Local diagnostic stage records; no paint, device, network or acceptance guarantee'});
   }
-  function dispose(){disposed=true;for(const entry of records.values())entry.requiredCollector?.dispose();records.clear();owner=null;}
-  return {activate,begin,mark,referenceObservers,finalize,cacheOutcome,retire,obsoleteCompletion,snapshot,dispose};
+  function dispose(){disposed=true;if(longTaskWindow)longTaskWindow.live=false;longTaskWindow=null;for(const entry of records.values())entry.requiredCollector?.dispose();records.clear();owner=null;}
+  return {activate,begin,mark,referenceObservers,finalize,cacheOutcome,retire,obsoleteCompletion,longTaskObserver,snapshot,dispose};
 }

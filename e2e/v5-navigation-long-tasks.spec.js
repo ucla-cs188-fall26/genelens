@@ -23,3 +23,25 @@ test('actual browser long-task API supplies bounded local numerical observations
  expect(result.retired).toEqual({status:'unavailable',count:null});expect(Object.keys(result.after).sort()).toEqual(['count','countsAreLowerBounds','discardedEntries','maxDurationMs','scope','status','totalDurationMs'].sort());
  await testInfo.attach('native-numerical-observation',{body:JSON.stringify(result),contentType:'application/json'});
 });
+
+test('actual navigation recorder receives delayed native observations without inventing readiness',async({page},testInfo)=>{
+ await page.route('**/long-task-overlap-probe',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Local navigation observation probe</title>'}));
+ await page.goto('/long-task-overlap-probe');
+ const result=await page.evaluate(async()=>{
+  const {createNavigationViewTiming}=await import('/shared/navigation-view-timing.js');
+  const timing=createNavigationViewTiming({isCurrent:()=>true}),stop=timing.observeLongTasks();
+  try{
+   const navigation=timing.recordView({span:96},{span:1000});
+   await new Promise(resolve=>setTimeout(resolve,0));
+   const end=performance.now()+80;while(performance.now()<end){}
+   navigation.finalize(); // The native task report can be delivered after this.
+   const deadline=performance.now()+5000;
+   while(!timing.snapshot().samples[0].longTasks?.count&&performance.now()<deadline)await new Promise(resolve=>setTimeout(resolve,25));
+   return timing.snapshot();
+  }finally{stop();timing.dispose();}
+ });
+ expect(result.samples).toHaveLength(1);const sample=result.samples[0];expect(sample.status).toBe('completed');expect(sample.longTasks.count).toBeGreaterThan(0);expect(sample.longTasks.totalOverlapMs).toBeGreaterThan(0);expect(sample.longTasks.countsAreLowerBounds).toBe(true);expect(sample.longTasks.scope).toContain('no causal');
+ expect(sample.stages['exact-bases']).toBeNull();expect(sample.stages['base-picking-ready']).toBeNull();expect(sample.stages['enabled-layers-complete']).toBeNull();
+ expect(sample.longTasks.count).toBeLessThanOrEqual(result.longTasks.count);expect(sample.longTasks.totalOverlapMs).toBeLessThanOrEqual(result.longTasks.totalDurationMs);
+ await testInfo.attach('native-navigation-time-overlap',{body:JSON.stringify(result),contentType:'application/json'});
+});

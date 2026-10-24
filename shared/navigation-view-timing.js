@@ -1,5 +1,6 @@
 import {createNavigationTimingRecorder} from './navigation-timing.js';
 import {observeNavigationLongTasks} from './navigation-long-tasks.js';
+import {referenceTimingNow} from './reference-timing-observer.js';
 const level=view=>view?.sceneLevel==='genome'?'genome':view?.sceneLevel==='chromosome'||view?.span>=5e6?'chromosome':'sequence';
 /** Exact accepted view objects, never a coordinate-equality or global latest callback. */
 export function createNavigationViewTiming({isCurrent,now,onRecord,source='unavailable'}={}){
@@ -20,7 +21,9 @@ export function createNavigationViewTiming({isCurrent,now,onRecord,source='unava
   views.set(view,capability);return capability;
  }
  return Object.freeze({recordView,capture:view=>current()&&view&&typeof view==='object'&&views.get(view)?.isCurrent()?views.get(view):null,
-  observeLongTasks(){longTasks?.dispose();const captured=observeNavigationLongTasks({isCurrent:current});longTasks=captured;return()=>captured.dispose();},
+  observeLongTasks(){longTasks?.dispose();let overlap=null;const captured=observeNavigationLongTasks({isCurrent:current,onTask:(...args)=>{if(current())overlap?.onTask(...args);}});
+   if(captured.snapshot().status==='observing')overlap=recorder.longTaskObserver(owner,{clock:referenceTimingNow,startedAt:captured.windowStart});
+   const scoped={snapshot:captured.snapshot,dispose(){overlap?.dispose();captured.dispose();}};longTasks=scoped;return()=>scoped.dispose();},
   snapshot:()=>current()?Object.freeze({...recorder.snapshot(owner),...(longTasks?{longTasks:longTasks.snapshot()}:{})}):Object.freeze({status:'unavailable'}),
   dispose(){if(disposed)return;disposed=true;if(latest)latest.retired=true;longTasks?.dispose();recorder.dispose();}});
 }
