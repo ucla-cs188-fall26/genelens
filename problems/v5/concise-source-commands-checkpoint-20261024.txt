@@ -1,0 +1,68 @@
+V5.14 concise source-command implementation checkpoint — 2026-10-24
+Tree D:/BioLens-Verification-Archive/worktrees/v5-concise-source-commands-20261024
+Baseb19cfc36; approved API proposal2df8fbb2. No App/pins/scientific/store changes.
+
+Regression-first receipts
+0cbfd268 pure descriptor baseline0PASS1FAIL296.4485ms: two same-name sources and
+original opaque membership reached, then missing sourcePresentation failed.
+7e522ea6 actual palette baseline5PASS1FAIL492.1569ms: original execute row reached,
+missing sibling native details failed. Later lazy/toggle/execution asserts unreached.
+acda7061 production first real7cases6PASS1FAIL524.4076ms: React-internal circular
+serialization in new test, not product;923b5ee7 uses actual dd native text, then
+7PASS508.5637ms. Those commands named two nonexistent optional file patterns:
+only the TWO real new/palette files executed, not a claimed four-file cohort.
+Final commands below name only confirmed existing files.
+
+Production net (acda7061..169cd30a)
+New shared/source-command-presentation.js, shared/evidence-scale-settings.js,
+shared/overlay-settings.js, src/CommandPaletteDialog.jsx, src/styles.css.
+Individual/shared scale and saved overlays carry immutable sourcePresentation
+{qualifier,fields}; full original metadata/URLs retained in explicit field data.
+Source #n/Group #n comes from sorted FULL current header/group keys. Labels use
+control, bounded source display name and qualifier; ID/sourceVersion/URLs remain
+full in searchable identity/disclosure. Ordinal/name never authorizes dispatch.
+Opaque IDs/currentness/target membership/disabled reasons/checked stay unchanged.
+Shared group field search includes its members' qualifiers, preserving original
+exact-label one-individual+one-shared and full-source9matching counts.
+Bare Source1 token originally collided with v1 inside full identity: broad run
+43PASS4FAIL695.6233ms; qualified #token fixes normal collision without priority
+filter or narrowing global matching. As with all token search, arbitrary identity
+text can coincidentally contain a qualifier; exact execute names remain distinct
+for distinct full headers, and no fuzzy first-result execution is introduced.
+Three prior tests expected full IDs/version/source-unavailable in labels: unknown
+source cue remains visibly concise, exact IDs/version assertions now inspect
+same full disclosure field values. All original dispatch-deny tests retained.
+
+Palette uses original execute button in a result wrapper, same ref array/index,
+Arrow/Home/End/Enter behavior. Source details is a SIBLING native details/summary,
+not nested inside execute. Full dl fields mount only on explicit disclosure;
+tabIndex0 bounded240px scroll and full text. Disclosure opening alone executes
+nothing. Disabled reason stays visibly beside original execute path. Current
+feedback remains full concise name + complete reason in existing fixed status.
+No global callbacks/polling/authority/store, no feature/scientific payload reads.
+
+Actual tests4e8ce391 include full long-tail fields, two same-name sources, checked
+values, unchanged order/scale-only qualifier/IDs, source replacement retirement,
+no feature getter reads, lazy mounted disclosure/no execution, disabled reason,
+keyboard current feedback and retired claim/callback. Existing current receipt/
+source/actor/layout/history/permissions/async/pending controls remain in cohort.
+
+Final exact15-file command at e6766460:
+& 'C:/Program Files/nodejs/node.exe' --test tests/dynamic-source-command-presentation.test.js tests/command-palette-foundation-mounted.test.js tests/evidence-scale-settings-authority.test.js tests/evidence-scale-exact-label-search.test.js tests/evidence-scale-permissions.test.js tests/evidence-scale-settings-mounted.test.js tests/overlay-settings-protocol.test.js tests/overlay-search-admission.test.js tests/overlay-command-checked.test.js tests/shared-scale-settings-authority.test.js tests/shared-scale-ambiguous-registration-mounted.test.js tests/evidence-scale-source-draft-ownership.test.js tests/evidence-scale-app-owner-mounted.test.js tests/overlay-opaque-handles-mounted.test.js tests/shared-scale-settings-arrival-mounted.test.js
+66PASS0FAIL963.4344ms, exit0 skip/cancel0, Node22.23.4.
+Prior11-file47PASS616.83ms retained. Not full-suite/native/AT/human acceptance.
+
+Native caller migration (separate05a88b7a/472218c7)
+e2e/helpers/source-command-label.js derives expected label from actual prepared
+descriptor API and exact target object/control/group units. Fixture nonce is not
+browser authority. No fuzzy matching/first fallback. Original scale/sharedscale/
+History native calls replace hand-built raw JSON label strings; all original
+HTTP bodies/source/identity/immutability/pendingACK/deadline assertions unchanged.
+Overlay natives already derive labels through actual overlaySettingsSnapshot.
+Long-source nativecacba8b4/e6766460 adds explicit summary Enter→Tab full fields→
+End/Home scroll→ShiftTab summary→close before ORIGINAL exact command arrival.
+Full1500/9000 URL+source ID and noPOST/no mutation asserted; original exact original
+button/focus/opaque handle/one visibility POST remain. Native counts unchanged.
+All changed native files node --check only; no browser/server/build launched.
+Root full-source review and native reruns required before integration/closure.
+Concise labels/disclosures do not close remaining26family/LOAD/device/AT gates.
