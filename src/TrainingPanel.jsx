@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, useLayoutEffect,useMemo,useInsertionEffect,useSyncExternalStore } from "react";
 import {workspaceFieldStore} from './workspace-field-owner.js';
+import {useOwnedNumericDraft} from './use-owned-numeric-draft.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import TrainingDatasetPreview from './TrainingDatasetPreview.jsx';
 import {
   BrainCircuit,
@@ -73,6 +75,8 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const [generationMonitorMessage,setGenerationMonitorMessage]=useState(null);
   const generationContext=useRef(null),generationFlight=useRef(null),generationIntent=useRef(0);
   const generationInput={modelId,function:functionText,maxTokens:100,temperature};
+  const temperatureContext=useMemo(()=>({}),[dispatchOwner,modelId,functionText,work.state.genome,work.state.chrom,work.state.start,work.state.sequence,work.state.reference,work.state.sequenceRevision?.id,work.state.source,declaredSourceVersion(work.state)]);
+  const temperatureDraft=useOwnedNumericDraft({value:temperature,owner:dispatchOwner,context:temperatureContext,readOnly:mutationBlocked,onCommit:setTemperature,min:0,max:2,label:'Temperature'});
   const generationKey=JSON.stringify([userId,work.id,readOnly?replaySnapshot?.key:'live']);
   function refreshGenerationJobs(scope=generationKey){return refreshGenerationHistory({workspaceId:work.id,scope,readContext:()=>generationContext.current,service:workspaceJobs,onStatus:message=>setGenerationMonitorMessage(message?{key:scope,message}:null)});}
   useLayoutEffect(()=>{generationIntent.current++;const context={key:generationKey,input:canonicalInput(generationInput),allowed:!mutationBlocked};generationContext.current=context;return()=>{if(generationContext.current===context)generationContext.current=null;};},[generationKey,mutationBlocked,modelId,functionText,temperature,work.state.genome,work.state.chrom,work.state.start,work.state.sequence,work.state.sequenceRevision?.id]);
@@ -199,7 +203,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
     }
   }
   async function generate() {
-    if (mutationBlocked || pretrainedBusy || busy) return;
+    if (!temperatureDraft.canRun() || mutationBlocked || pretrainedBusy || busy) return;
     const canSubmit=capturePermission();
     if(!canSubmit())return;
     if(generationFlight.current)return;
@@ -532,24 +536,26 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         />
         <div className="inline-actions">
           <label>
-            Temperature{" "}
+            Temperature (dimensionless sampling parameter, 0–2){" "}
             <input
               aria-label="Generation temperature"
-              type="number"
-              min="0"
-              max="2"
-              step=".1"
-              value={temperature}
-              readOnly={readOnly}
-              onChange={(e) => setTemperature(Number(e.target.value))}
+              type="text"
+              inputMode="decimal"
+              value={temperatureDraft.raw}
+              readOnly={mutationBlocked}
+              aria-invalid={!temperatureDraft.valid}
+              aria-describedby="generation-temperature-guidance"
+              onChange={temperatureDraft.onChange}
+              onKeyDown={temperatureDraft.onKeyDown}
             />
+            <small id="generation-temperature-guidance" role={temperatureDraft.error?'alert':'status'}>{temperatureDraft.error||temperatureDraft.guidance||'Committed temperature. Press Enter to commit changes; Escape restores the last committed value.'}</small>
           </label>
           <LocalComputationPolicyControls workspaceId={work.id} action="generation" provider="local-generation"
             input={modelId?{modelId,function:functionText,maxTokens:100,temperature}:null} readOnly={readOnly || active || pretrainedBusy} mutationsAllowed={mutationsAllowed}
             onAuthorization={setGenerationAuthorization} onError={onError}/>
           <button
             className="primary"
-            disabled={mutationBlocked || !modelId || busy || active || pretrainedBusy}
+            disabled={mutationBlocked || temperatureDraft.dirty || !temperatureDraft.valid || !modelId || busy || active || pretrainedBusy}
             onClick={generate}
           >
             {busy ? <Loader2 size={14} className="spin" /> : <Play size={14} />}
