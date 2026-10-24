@@ -13,7 +13,7 @@ import {activateWorkspaceFieldActor,workspaceFieldStore} from '../src/workspace-
 
 const require=createRequire(import.meta.url);
 let serial=0;
-async function fixture(action,run){
+async function fixture(action,run,{obsolete=false}={}){
   const keys=['window','localStorage','IS_REACT_ACT_ENVIRONMENT','__researchActions'];
   const prior=Object.fromEntries(keys.map(key=>[key,globalThis[key]])),storage=new Map();
   globalThis.window=new EventTarget();globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -47,7 +47,7 @@ async function fixture(action,run){
     const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'}),{Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#research-'+serial);
     const canvas={width:20,height:20};root=createRoot(canvas);
     await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
-    function seed(){if(seeded.has(actor))return;seeded.add(actor);if(action==='cancel')workspaceFieldStore.set(workspaceFieldStore.acquire(workspaceId,'research:tool:rare','runManifest',null),manifest);}
+    function seed(){if(seeded.has(actor))return;seeded.add(actor);if(action==='cancel')workspaceFieldStore.set(workspaceFieldStore.acquire(workspaceId,'research:tool:rare','runManifest',null),manifest);if(obsolete)for(const key of ['busy','cancelPending'])workspaceFieldStore.set(workspaceFieldStore.acquire(workspaceId,'research:tool:rare',key,false),true);}
     const render=()=>act(async()=>root.render(React.createElement(Mounted,{workspaceId,actorId:actor,state,onError:error=>errors.push(error),onRecord:async(...args)=>records.push(args)})));
     await act(async()=>activateWorkspaceFieldActor(actor));seed();await render();
     const switchActor=async next=>{await act(async()=>{activateWorkspaceFieldActor(null);root.render(null);});actor=next;await act(async()=>activateWorkspaceFieldActor(actor));seed();await render();};
@@ -74,6 +74,11 @@ for(const action of ['cancel','run']){
     if(action==='run')assert.equal(f.records.length,1,'Original scientific result recording remains intact');
   }));
 }
+
+test('actual Research mount retires seeded obsolete flight flags without submitting',()=>fixture('run',async f=>{
+  assert.equal(f.snapshot().busy,false);assert.equal(f.snapshot().cancelPending,false);assert.equal(f.posts.length,0);
+  for(const key of ['busy','cancelPending'])assert.equal(workspaceFieldStore.value(workspaceFieldStore.acquire(f.manifest.workspaceId,'research:tool:rare',key,false)),false);
+},{obsolete:true}));
 
 for(const outcome of ['success','failure'])test(`actual Research cancellation: held ${outcome} isolated after actor replacement`,()=>fixture('cancel',async f=>{
   const call=await f.invoke(f.actions().cancel),request=f.posts[0];await f.switchActor('actor-B');const before={...f.snapshot()},refreshes=f.refreshes.length;
