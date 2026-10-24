@@ -1,0 +1,25 @@
+Root partial integration, 2026-10-24
+
+Read complete ObservedOriginalRecords, WorkspaceInspector delta, both new actual
+mounted test files, legacy loader adaptation, proposal and candidate receipt.
+Integrated exact authored chain256e7da6..c9ea983a as75c23e7a..a1914926.
+Root reran original eight-file receipt command:26PASS,0FAIL/cancel/skip/todo,
+585.3485ms, terminal0, explicit Node22.23.4.
+
+Actual projection retains16384 original occurrences including repeated refs;
+actual Inspector mount no longer serializes whole array. With an explicit valid
+scope, actual Inspector/leaf opens100 rows and Last reaches exact16384th row.
+Actual leaf tests cover full JSON export/order, unknown/mismatched counts, stale
+callbacks, unmount, malformed JSON and retirement during serialization.
+
+This is PARTIAL integration: App does not yet supply originalRecordsScope.
+Without that capability the new leaf deliberately shows counts/explanation,
+withholds page/export actions. Root-owned actual committed inspection bridge,
+source/selection/actor ABA proof and original large native fixture migration
+remain required. No native rerun or full-suite completion claim for this tree.
+Other nested metadata still uses existing eager serialization; focused change
+does not claim all metadata rendering is bounded. No originals deleted/capped.
+
+Root UI/parallel reviewers remain active. Selected-reference fourth delivery
+class envelope correction and staged gene/transcript gate correction are pending
+review in separate candidates, not included in this integration.
