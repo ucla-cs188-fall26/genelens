@@ -1,0 +1,21 @@
+Paired reference/evidence browser successor A, 2026-10-24
+Runtime b703e486; reviewed fixture f9051459. Original E-only case unchanged.
+Original integrated browser config/deadlines/renderer/one worker.
+Report:
+D:/BioLens-Verification-Archive/audits/v5-root-paired-selected-reference-20261024-a/report.json
+
+Terminal0pass4fail. Both viewer layouts reach actual E source-A selection and
+ordinary-body ownership assertions, then fail context=transcript-tool P count:
+expected1, observed0. This does not establish paired P behavior; actual model/
+source/preparation pipeline and fixture must be diagnosed before a product fix.
+Both editor cases fail earlier: actual explicit source selection emits its
+original selection event, while fixture accepts only overlay. Correct fixture
+must preserve that real selection action with exact canonical event response,
+then validate the deliberate B overlay separately, without injecting App state
+or suppressing the original command. Later editor P and canonical assertions
+were not reached. Editor teardown also reports unroute after page closure.
+
+Bounded body ledgers, screenshots/error contexts retained. Transport is custom
+window.fetch with real browser Response/ReadableStream/decoder, not native HTTP,
+provider availability, fairness, latency or complete V5 acceptance. No claim of
+native paired cancellation/retention follows from this failed successor run.
