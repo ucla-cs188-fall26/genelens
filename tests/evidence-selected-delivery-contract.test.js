@@ -20,7 +20,7 @@ async function fixture(run,options={}){
    const url=new URL(raw,'http://fixture'),request={url,signal:fetchOptions.signal,cancels:0};requests.push(request);
    if(url.pathname==='/api/region'){const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));return new Response(JSON.stringify({genome:'hg38',chrom:'chr1',start,end,sequence:'N'.repeat(end-start),source:'UCSC',tracks:[],warnings:[],fetchedAt:'2026-10-23T00:00:00Z'}),{headers:{'content-type':'application/json'}});}
    assert.equal(url.pathname,'/api/track');const contextual=url.searchParams.get('context')==='selected-evidence';if(contextual&&options.contextFailure)throw new TypeError('Controlled native fetch transport failure');const provider=url.searchParams.get('id').replace('catalog-','provider-'),data=options.data?.(request,requests.length)??{sourceVersion:'v1',fetchedAt:contextual?'2026-10-23T01:00:00Z':'2026-10-23T00:00:00Z',...(options.terminalConflict?{measurementFamily:contextual?'accessibility':'conservation'}:{}),features:[{id:'row',start:1,end:4,value:options.conflict&&contextual?1:0}]};
-   const wire=evidenceWireResponse(url,data,{sourceTrack:provider}),lines=(await wire.text()).trim().split('\n');if(options.unqualifiedTerminal&&requests.length===2){const terminal=JSON.parse(lines[1]);terminal.snapshot.fetchedAt='not-an-observed-retrieval-time';lines[1]=JSON.stringify(terminal);}request.frames=lines;
+   const wire=evidenceWireResponse(url,data,{sourceTrack:provider}),lines=(await wire.text()).trim().split('\n');if(options.signedZero&&requests.length===1)for(let index=0;index<lines.length;index++)lines[index]=lines[index].replace('"value":0','"value":-0');if(options.unqualifiedTerminal&&requests.length===2){const terminal=JSON.parse(lines[1]);terminal.snapshot.fetchedAt='not-an-observed-retrieval-time';lines[1]=JSON.stringify(terminal);}request.frames=lines;
    const body=new ReadableStream({start(controller){request.controller=controller;},cancel(){request.cancelled=true;request.cancels++;return new Promise(resolve=>request.finishCancel=resolve);}});
    request.sendRoot=()=>{request.controller.enqueue(new TextEncoder().encode(lines[0]+'\n'));request.rootSent=true;};request.sendTerminal=({close=true}={})=>{if(!request.rootSent)request.sendRoot();request.controller.enqueue(new TextEncoder().encode(lines[1]+'\n'));if(close){request.controller.close();request.closed=true;}};
    return new Response(body,{headers:wire.headers});
@@ -66,9 +66,9 @@ test('retired selected root backpressure cannot strand surviving ordinary comple
  finally{reject?.(Error('Retired test callback'));await f.flush();process.removeListener('unhandledRejection',observe);}
 }));
 
-async function observations(run,data){return fixture(async f=>{
+async function observations(run,data,options={}){return fixture(async f=>{
  const seen=[];const onRoot=(value,owner)=>seen.push({data:value,ownership:f.keep(owner.retain())});f.acquire(input('A',{onRoot}));f.acquire(input('A',{onRoot}),f.make());await f.flush();assert.equal(f.requests().length,2);for(const request of f.requests())request.sendRoot();await f.flush();assert.equal(seen.length,2,'actual strict roots and registered ownership reached');const {sameEvidenceDeliveryObservation}=await import('../src/evidence-delivery-observation.js');await run({compare:sameEvidenceDeliveryObservation,left:seen[0],right:seen[1],scope:{...f.scope,ledger:f.E}});
- },{data});}
+ },{...options,data});}
 const observationData=(version,index,details={fixtureId:'row'})=>({sourceVersion:version,fetchedAt:index===1?'2026-10-23T00:00:00Z':'2026-10-23T01:00:00Z',features:[{id:'row',start:1,end:4,value:0,details}]});
 test('exact delivery comparator accepts only validated transport timestamp differences, retaining known and unknown version evidence',async()=>{
  for(const version of ['v1',null])await observations(({compare,left,right,scope})=>{assert.notEqual(left.data.fetchedAt,right.data.fetchedAt);assert.equal(compare({left,right,scope,phase:'root'}),true);assert.equal(left.data.versionStatus,version?'consistent':'unverified');},(_request,index)=>observationData(version,index));
@@ -85,3 +85,12 @@ test('delivery comparator refuses cloned metadata or foreign ownership scope bef
 test('terminal timestamp not correlated to a validated retrieval cannot be omitted as proven transport metadata',()=>fixture(async f=>{
  const observed=[],onValidatedObservation=(data,owner)=>observed.push({data,ownership:f.keep(owner.retain())}),physical=()=>f.make({dependencyScope:undefined,resourcePolicy:policy.evidence.readerPolicy});f.acquire(input('A',{onValidatedObservation}),physical());f.acquire(input('A',{onValidatedObservation}),physical());await f.flush();for(const request of f.requests())request.sendTerminal({close:false});await f.flush();assert.equal(observed.length,2,'both terminal frames reached actual strict allocation and ownership before held EOF');const {sameEvidenceDeliveryObservation}=await import('../src/evidence-delivery-observation.js');assert.throws(()=>sameEvidenceDeliveryObservation({left:observed[0],right:observed[1],scope:{...f.scope,ledger:f.E},phase:'terminal'}));
 },{unqualifiedTerminal:true}));
+
+test('caller transport dependencyContext cannot bypass ordinary governed or legacy acquire accounting scope',()=>fixture(async f=>{
+ const transport={context:'selected-evidence',workspaceId:'work'},ordinary=f.make({dependencyScope:undefined,resourcePolicy:policy.evidence.readerPolicy}),legacy=f.make({dependencyScope:undefined,resourceLedger:undefined,resourcePolicy:undefined});
+ for(const factory of [ordinary,legacy,f.factory])assert.throws(()=>f.acquire(input('A',{dependencyContext:transport}),factory),/context|transport/i);await f.flush();assert.equal(f.requests().length,0);assert.deepEqual(f.governor.diagnostics().used,zero);
+}));
+
+test('raw strict-wire signed negative zero remains distinguishable from positive zero in cross-delivery observations',()=>observations(({compare,left,right,scope})=>{
+ assert.equal(Object.is(left.data.features[0].value,-0),true,'strict reader retained literal raw -0 token');assert.equal(Object.is(right.data.features[0].value,0),true);assert.equal(compare({left,right,scope,phase:'root'}),false);
+},(_request,index)=>observationData('v1',index),{signedZero:true}));
