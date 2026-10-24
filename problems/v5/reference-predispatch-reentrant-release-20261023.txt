@@ -1,0 +1,23 @@
+2026-10-23 -- actual admitted observer reentrancy, separate NEW runtime evidence
+Root source review found delivery.started was set before notify(record). Actual
+consumer.onUpdate can synchronously release last consumer; no delegate runs, but
+the premature flag prevented unspent finish and no native cleanup could occur.
+
+TESTFIRST13b78dd0 on frozen c2 production: actual14PASS1FAIL1341.2474ms exit1,
+new explicit runtime C:/Program Files/nodejs/node.exe v22.23.4 (external update,
+not installed by agent/root). Intendedred is actualdelegate0 and cancelled lease,
+then parentreaders1vs0. A duplicate teardown leak assertion is attached without
+replacing this primary oracle. No actual native resource was started in that case.
+This evidence is NOT pooled or retrospectively relabelled as old v22.11 results.
+
+Fix moves started assignment to immediately before actual delegate invocation,
+AFTER pre-dispatch notify plus captured current/retired/purpose recheck. Reentrant
+last release therefore finishes only its admitted UNSTARTED reservation. Actual
+started charges still require captured confirmed native cleanup. No timeout,
+policy, scientific source, actor or accepted protocol changes.
+
+First ten-file candidate run after the narrow fix:67PASS603.215ms exit0.
+HEAD before/after13b78dd0, with only this exact4+/1 source fix uncommitted; runtime
+SHA before/after DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F.
+The frozen successor exact-HEAD rerun is separately reported to root. No browser,
+server/fullsuite/App activation. Original c2 root review continues beyond this fix.

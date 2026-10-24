@@ -57,9 +57,13 @@ export function createGovernedReferenceStore(options,createCore){
    try{
     await envelopeReady;await delivery.head.ready;delivery.granted=true;
     if(delivery.retired||!current(record)){finishUnstarted(delivery);throw abort();}
-    delivery.started=true;notify(record);
+    notify(record);
+    // User observers can synchronously retire the last consumer. No native
+    // callback exists until delegate invocation, so retain the unspent proof.
+    if(delivery.retired||!current(record)){finishUnstarted(delivery);throw abort();}
     const purpose=[...delivery.subscribers.keys()].find(consumer=>!consumer.released)?.purpose;
     if(!purpose)throw abort();
+    delivery.started=true;
     const value=await delegate({...record.task.query,purpose,signal:delivery.controller.signal,isCurrent:()=>current(record)&&!delivery.retired,
      onValidatedResult:(body,allocation)=>{
       if(!current(record)||delivery.retired)throw abort();
