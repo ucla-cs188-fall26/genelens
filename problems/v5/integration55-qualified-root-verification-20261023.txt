@@ -1,0 +1,28 @@
+Full55 root verification, 2026-10-23
+
+Product/source cace5e21, laterf4de2074 documentation and d9e70513 native-only
+test. Original unit launcher, explicit repository .venv/Scripts/python.exe,
+freshD:/BioLens-Verification-Archive/audits/v5-fifty-fifth-integration-units-20261023-a.
+Actual terminal exit0:4234PASS0FAIL,0cancelled/skip/todo,137569.5095ms.
+result passed=true/environmentRestored=true/acceptanceEligible=false (unit only).
+No assertion/deadline/retry/cap changes. Successful matching build recorded in
+integration55-build-checkpoint-20261023.txt. Large-bundle warning remains.
+
+Then actual native AF3 partner preparation case executed in studio/immersive:
+e2e/v5-af3-partner-preparation.spec.js, original integrated browser config,
+one worker/deadlines unchanged, synthetic local workspace/controlled API.
+Terminal exit0:2PASS, displayed46.2s, no retries/skips.
+D:/BioLens-Verification-Archive/audits/v5-af3-partner-native-root-20261023-a
+Actual command New structure prediction; config/evidence read once each, no
+extra reads during preparation; allPOST0. Exact raw mirror retains unknown large
+integer/nested values/duplicate unknown keys and omitted/falsy IDs. Explicit
+DNA/RNA/protein add/edit/move/remove, actual node identity through edit/reorder,
+seed/name and exact downloaded normalized native JSON all pass. Consent stays
+unchecked, submit disabled, main DNA/currentlocation/work fixture unchanged.
+No live provider/model job, biological validation, keyboard/IME/AT/human or
+general performance acceptance follows from this controlled native workflow.
+Expected wsproxy3001 refusal; page errors asserted empty.
+
+Original full V5 remains open: S17 task chooser, real resource store/hook/App
+activation, demand priority/directional prefetch, original strict workload and
+device/human/scientific/provenance requirements remain independent obligations.
