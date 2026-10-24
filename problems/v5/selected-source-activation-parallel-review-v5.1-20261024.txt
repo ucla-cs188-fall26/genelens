@@ -1,0 +1,121 @@
+V5 selected-source activation registry API and parallel review v5.1,2026-10-24
+
+PROPOSED exact source/selector contract before production. This supplements
+original LOAD03/04/17 and MENU13/14; all AC01-25,LOAD01-17,MENU01-17,S01-26 and
+original device/latency/human/scientific gates remain in scope. No App/default
+activation or source-pin updates in this lane. Root owns final junctions.
+
+Actual source finding
+Owned evidence canonical keys are JSON[evidenceRetrievalIdentity(intent,assembly,
+workspace),evidenceSourceIdentity(intent)]. Retrieval identity includes local
+intent ID,requested version/schema/type/kind/adapter/sample/aggregation; provider
+identity includes assembly,UCSC,hub,catalogID,sourceTrack,sample,snapshotID.
+Actual2D/3D selection payloads carry track presentation ID and original row fields,
+but not complete canonical source header. Looking up selected.track in a later
+catalogue could promote a replacement source incorrectly. Scanning large raw rows
+to infer identity would add cost and still cannot reconstruct missing source keys.
+
+Exact helper API proposal shared/evidence-selected-source.js
+EVIDENCE_DEPENDENCY_SOURCE is a module Symbol. Private WeakMap owns opaque tokens;
+a public symbol or JSON clone cannot manufacture a registered source token.
+createEvidenceDependencySource({intent,assembly,workspaceId,actorId,sessionToken,
+ledger,isCurrent,readScope,sourceOwner}) returns opaque source token after canonical
+source/key validation and current ledger actor/session READ ownership. sourceOwner
+is explicit capability with isCurrent() checking canonical source intent/receipt
+before React. Ordinary scientific authority is NOT inferred/granted by this token.
+Finite source key is computed internally using exact original E identity helpers;
+never accepts caller-supplied transport context or arbitrary sourceKeys.
+bindSelectedEvidenceRecord(record,source) returns original payload plus private
+registered source token from current track/model. Preserve every enumerable
+payload field and the original scientific presentation gate exactly. No scan,
+row reordering, clipping, scientific mutation or public serialized authority.
+readSelectedEvidenceDependency(selected,{actorId,sessionToken,workspaceId,
+isCurrent,selectionToken,selectionCurrent}) returns null or immutable
+{token,sourceKeys:[exactCanonicalKey],isCurrent}. Require literal private brand,
+exact actor/session/workspace, current READ+source owner and captured selection
+incarnation. IDs/booleans/public provenance/JSON alone cannot promote anything.
+
+Hook proposal src/use-selected-evidence-dependency.js
+useSelectedEvidenceDependency({selected,selectionIntent,actorId,sessionToken,
+workspaceId,isCurrent}) captures selectionIntent.capture for each selected object
+incarnation. Insertion-committed local owner gates use; no render authority writes.
+Prior selected dependencies retire immediately through selectionIntent.isCurrent
+before React on a new selection. Do not rebind an unchanged old selected record to
+a replacement source from latest catalogue. Empty/unbranded/resumed public JSON
+selection gives null and remains inspectable without claiming selected priority.
+
+Actual producer and propagation
+Only actual governed owned remote tracks opt in, with explicit dependencyScope
+and new acquisition.dependencySourceOwner capability. Legacy/local/OFF tracks
+remain unbranded; no automatic default or ungoverned downgrade. Source token is
+created once per actual canonical source owner and reused through compatible view
+projections. Source-owner receipt changes replace token; source/load/actor/READ
+retirement invalidates old token before React. Tokens never contain biological
+payloads; do not clone every source row or build a new unbounded index.
+Source symbol survives existing immutable track projection spreads. Bind original
+selected payloads in SequenceTracks and TrackInstances; propagate token when
+existing gene/model and transcript-part presenters already construct their DTOs.
+Preserve scientific and ephemeral projection gates separately. No authority on
+unrelated annotations, base selections, derived automatic predictions or local
+imports. Pointer/keyboard/overflow choices keep original handlers/options.
+
+Regression-first acceptance
+1. Actual complete owned hook proves original strict-wire DNA/evidence/header and
+   source presence before exposing missing private selected source token baseline.
+2. Pure helper: exact provider/retrieval key, actor/workspace/READ mismatch, public
+   symbol/JSON forgery, requested-version/hub/sample/snapshot distinctions, source
+   receipt A-B-A before React, observer reentry and no payload/authority mutation.
+3. Actual selectors before binder source changes: registered branded track survives
+   actual staging/projector; outgoing2D click/keyboard/overflow and real3D instance
+   click must retain same token AND every original scientific field/gate/options.
+   Actual gene/transcript model/part paths must propagate exact parent source only.
+4. Mounted selected hook: preReact selection A-B-A and source replacement cannot
+   revive old selected priority; neutral view/header alias does not restart it.
+5. Existing owned acquisition, exact projection oracle, scientific gate/raycast and
+   source-pin lifecycle cohorts remain. Root fully reads leaf deltas before pins.
+
+Final App activation plan (root only)
+Use explicit desktop-wire-logical-v2-selected; named v1 stays literal unchanged.
+Construct finite dependencyScope from verified actor/session/workspace READ and
+canonical current workspace receipt; viewer READ is allowed, not mutation grant.
+Supply dependencySourceOwner with monotonic source-intent receipt/currentness.
+Call selected hook BEFORE useEvidenceTracks using private token already carried
+by selected payload, then pass its result as selectedDependency. No circular read
+of materialized output, extra scan, hidden source selection or broad priority flag.
+Pass same READ scope into owned reference store; actual project referenceAccess
+remains nullable and local science stays available independently. Actual transcript
+child uses exact immutable preferred/selected model key; missing/ambiguous key
+never assigns priority to first available. Capture current chosen incarnation
+separately from all-model scientific completion and expose missing dependency.
+Pass governor.structureDemand into existing denial-only speculation pressure;
+keep original P1 reserve and P5 never-armed/armed consumed behavior.
+
+Actual App evidence plan
+Extract/run actual hooks from App with real governed resource owner/current private
+source producer; inspect actual invocation of v2, nullable resources and shared READ
+scope. Select genuine remote record via actual2D/3D selector under E2 saturation;
+assert third scoped body, unchanged ordinary aliases and exact canonical provider.
+Repeat source A-B-A, selected A-B-A before React, role/session/workspace/history
+retirement, warm no-fetch, Stop, missing/unknown source, reentrant observers and
+held native cleanup. Actual reference transcript tool must carry context only for
+chosen pieces while preserving original all-model interval bytes. Original scoped
+server READ routes/broker/pacing stay unchanged. Native current browser both layouts
+must then verify real selection/tool behavior; no source-inventory parity shortcut.
+
+Parallel review beyond active selected/3D/Inspector lanes
+Root: final source/selection/READ activation, integration/full regressions, actual
+navigation render/picking/frame/longtask timing completion and native evidence.
+UI intuition agent: current V5.17 resize cancel/modifier proposal, current long
+source/Inspector followthrough, keep versioned source-backed proposals/evidence.
+Whole-goal reviewer: requirement-by-requirement original scope map, missing runtime
+or physical/device/human gates explicit; source inventory is diagnostic only.
+Next independent runtime lane: eighteen optimizer common import/raw/run/result/
+export workflows x2 layouts, three bounded six-tool cohorts; preserve exact input,
+unknown JSON, result immutability and complete exports. Legacy v4-tool-parity route
+must adapt to actual command registry, not be counted as current runtime proof.
+Separate three research projects x2 conditional-output/catalog/timeline/source-focus
+cohort. Independent protein partner/provider/export/residue paging cohort; task
+chooser alone does not prove these nested controls. Native heavy jobs remain root
+serialized against full classifier/build to avoid changing performance evidence.
+No new external dataset is needed for these UI/ownership controls. Scientific data
+completeness/ancestry/motif acceptance still needs original authoritative checks.
