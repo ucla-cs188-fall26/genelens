@@ -17,7 +17,7 @@ async function fixture(run,options={}){
  const flush=async()=>{await act(async()=>{for(let i=0;i<100;i++)await Promise.resolve();});};
  function Harness(){useReferenceViewport(props);return null;}
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Harness)));};
- const fire=async()=>{const entry=timers.entries().next().value;assert.ok(entry,'original80ms viewport timer exists');timers.delete(entry[0]);let job;await act(async()=>{job=Promise.resolve(entry[1]());job.catch(()=>{});pending.push(job);for(let i=0;i<60;i++)await Promise.resolve();});return job;};
+ const fire=async()=>{const entry=timers.entries().next().value;assert.ok(entry,'original80ms viewport timer exists');timers.delete(entry[0]);let job;await act(async()=>{job=Promise.resolve(entry[1]());job.catch(()=>{});pending.push(job);for(let i=0;i<60;i++)await Promise.resolve();});return {pending:job};};
  const regionRequests=()=>requests.filter(request=>request.url.pathname==='/api/region');
  try{
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.setTimeout=(fn,delay,...args)=>{if(delay!==80)return original.setTimeout(fn,delay,...args);const id=++serial;timers.set(id,()=>fn(...args));return id;};globalThis.clearTimeout=id=>timers.delete(id)||original.clearTimeout(id);
@@ -44,7 +44,7 @@ test('ready actual governed hook forwards scoped callbacks, preserves trueN and 
 }));
 
 test('actual queued resource source is not failed provider DNA and resumes after exact capacity release',()=>fixture(async f=>{
- const work=f.fire();await f.flush();assert.equal(f.requests().length,0);assert.equal(f.latest?.resourceState?.status,'waiting');assert.equal(f.latest?.sequence,undefined);assert.deepEqual(f.errors,[]);
+ const {pending:work}=await f.fire();await f.flush();assert.equal(f.requests().length,0);assert.equal(f.latest?.resourceState?.status,'waiting');assert.equal(f.latest?.sequence,undefined);assert.deepEqual(f.errors,[]);
  await act(async()=>{f.blocker.release();f.blocker.finish();});await work;await f.flush();assert.equal(f.requests().length,1);assert.equal(f.latest.referenceCoverage.status,'ready');assert.equal(f.latest.sequence.length,100000);assert.deepEqual(f.errors,[]);
 },{block:true}));
 
