@@ -1,5 +1,6 @@
 import {evidenceSourceIdentity} from './evidence-source-identity.js';
 import {evidenceRetrievalIdentity} from './evidence-retrieval-state.js';
+import {readSelectionIntent} from './selection-intent.js';
 
 export const EVIDENCE_DEPENDENCY_SOURCE=Symbol('biolens-evidence-dependency-source');
 const sources=new WeakMap();
@@ -10,7 +11,7 @@ const workspace=value=>typeof value==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(va
 export function createEvidenceDependencySource({intent,assembly,workspaceId,actorId,sessionToken,ledger,isCurrent,readScope,sourceOwner}={}){
  const provider=evidenceSourceIdentity(intent);
  if(!provider||provider.assembly!==assembly||!workspace(workspaceId)||typeof actorId!=='string'||!actorId||!sessionToken||typeof sessionToken!=='object'||typeof ledger?.owns!=='function'||readScope?.workspaceId!==workspaceId||typeof readScope.isCurrent!=='function'||typeof sourceOwner?.isCurrent!=='function'||typeof isCurrent!=='function')throw TypeError('Exact current governed evidence source and workspace READ scope required.');
- const owner={actorId,sessionToken},owns=()=>{try{return ledger.owns(owner)===true&&current(isCurrent)&&current(readScope.isCurrent)&&current(sourceOwner.isCurrent);}catch{return false;}};
+ const owner={actorId,sessionToken},owns=()=>{try{const verify=()=>current(isCurrent)&&current(readScope.isCurrent)&&current(sourceOwner.isCurrent);return ledger.owns(owner)===true&&verify()&&verify()&&ledger.owns(owner)===true;}catch{return false;}};
  if(!owns())return null;
  const token=Object.freeze({});sources.set(token,{actorId,sessionToken,workspaceId,key:JSON.stringify([evidenceRetrievalIdentity(intent,assembly,workspaceId),provider]),owns});return token;
 }
@@ -23,7 +24,7 @@ export function bindSelectedEvidenceRecord(record,source){
 export function readSelectedEvidenceDependency(selected,{actorId,sessionToken,workspaceId,isCurrent,selectionToken,selectionCurrent}={}){
  const token=selected?.[EVIDENCE_DEPENDENCY_SOURCE],source=token&&sources.get(token);
  if(!source||source.actorId!==actorId||source.sessionToken!==sessionToken||source.workspaceId!==workspaceId||!workspace(workspaceId)||!selectionToken||typeof selectionToken!=='object'||typeof selectionCurrent!=='function'||typeof isCurrent!=='function')return null;
- const owns=()=>source.owns()&&current(isCurrent)&&current(()=>selectionCurrent(selectionToken));
+ const owns=()=>readSelectionIntent(selectionToken)&&source.owns()&&current(isCurrent)&&current(()=>selectionCurrent(selectionToken))&&source.owns()&&readSelectionIntent(selectionToken);
  if(!owns())return null;
  return Object.freeze({token:Object.freeze({}),sourceKeys:Object.freeze([source.key]),isCurrent:owns});
 }

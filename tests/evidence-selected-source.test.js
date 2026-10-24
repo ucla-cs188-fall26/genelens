@@ -4,7 +4,7 @@ import {createEvidenceDependencySource,bindSelectedEvidenceRecord,readSelectedEv
 import {createEvidenceResourceLedger} from '../shared/evidence-resource-ledger.js';
 import {evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
 import {evidenceRetrievalIdentity} from '../shared/evidence-retrieval-state.js';
-import {createSelectionIntent} from '../shared/selection-intent.js';
+import {createSelectionIntent,readSelectionIntent} from '../shared/selection-intent.js';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const intent={id:'presentation-alias',source:'UCSC',assembly:'hg38',hubUrl:'https://fixture.test/hub',catalogId:'catalog',sourceTrack:'provider',sourceSample:'sample-A',snapshotId:'snapshot-A',sourceVersion:'requested-v1',schemaVersion:'schema1',kind:'signal',sample:'display-sample',aggregation:'mean'};
@@ -43,3 +43,8 @@ test('reentrant stale selection callback cannot override the actual private sele
  const selected=bindSelectedEvidenceRecord({id:'row'},{[EVIDENCE_DEPENDENCY_SOURCE]:createEvidenceDependencySource(f.options)});
  assert.equal(readSelectedEvidenceDependency(selected,{...f.scope,selectionCurrent:()=>{f.selection.invalidate();return true;}}),null,'final callback-free generation check must observe reentrant selection retirement');
 }));
+
+test('direct selection receipt accepts only actual minted captures and reads no external token accessors',()=>{
+ const selection=createSelectionIntent(),token=selection.capture();assert.deepEqual(Object.keys(token),['owner','generation']);assert.equal(readSelectionIntent(token),true);assert.equal(readSelectionIntent({...token}),false);assert.equal(readSelectionIntent(JSON.parse(JSON.stringify(token))),false);assert.equal(readSelectionIntent(new Proxy({}, {get(){throw Error('Direct check must not read external properties');}})),false);
+ let seen;const set=selection.wrap(value=>{seen=value;assert.equal(readSelectionIntent(token),false);});set('next');assert.equal(seen,'next');const next=selection.capture();assert.equal(readSelectionIntent(next),true);selection.invalidate();assert.equal(readSelectionIntent(next),false);
+});
