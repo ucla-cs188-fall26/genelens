@@ -17,7 +17,7 @@ import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} fro
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 async function fixture(run){
  const saved={window:globalThis.window,document:globalThis.document,act:globalThis.IS_REACT_ACT_ENVIRONMENT},window=new Target(),document=new Target();document.visibilityState='visible';document.hasFocus=()=>true;document.activeElement=null;
- const owner=node(),rootRef={current:owner},capacity={...zero,readers:2},governor=createEvidenceResourceGovernor({capacity,foregroundReserve:zero}),ledger=createGovernedEvidenceResourceLedger({governor,actorId:'A',sessionToken:{},isCurrent:()=>true,capacity,foregroundReserve:zero}),actionStatus=createActionStatus();
+ const owner=node(),rootRef={current:owner},capacity={...zero,readers:2},governor=createEvidenceResourceGovernor({capacity,foregroundReserve:zero,structureReserve:zero}),ledger=createGovernedEvidenceResourceLedger({governor,actorId:'A',sessionToken:{},isCurrent:()=>true,capacity,foregroundReserve:zero,structureReserve:zero}),actionStatus=createActionStatus();
  let props={busy:false,navigationPending:false,draftPending:false,foregroundDemand:governor.foregroundDemand,structureDemand:governor.structureDemand,actionStatus},root,value;
  globalThis.window=window;globalThis.document=document;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  try{
@@ -80,7 +80,7 @@ test('actual queued selected structure demand synchronously denies speculation b
 }));
 
 test('selected channel replacement retires old composition and late old demand cannot block its successor',()=>fixture(async f=>{
- const prior=f.value.pressure,next=createEvidenceResourceGovernor({capacity:{...zero,readers:2},foregroundReserve:zero}),nextLedger=createGovernedEvidenceResourceLedger({governor:next,actorId:'next',sessionToken:{},isCurrent:()=>true,capacity:{...zero,readers:2},foregroundReserve:zero});let oldTicket,nextTicket;
+ const prior=f.value.pressure,next=createEvidenceResourceGovernor({capacity:{...zero,readers:2},foregroundReserve:zero,structureReserve:zero}),nextLedger=createGovernedEvidenceResourceLedger({governor:next,actorId:'next',sessionToken:{},isCurrent:()=>true,capacity:{...zero,readers:2},foregroundReserve:zero,structureReserve:zero});let oldTicket,nextTicket;
  try{
   await f.render({structureDemand:next.structureDemand});assert.notEqual(f.value.pressure,prior);assert.equal(prior.getSnapshot().blocked,true);assert.equal(f.value.pressure.getSnapshot().blocked,false);
   oldTicket=f.ledger.request({key:f.ledger.allocateResourceKey(),subscriber:{},priority:'structure',reservation:{...zero,readers:1}});await oldTicket.ready;assert.equal(f.value.pressure.getSnapshot().blocked,false);
