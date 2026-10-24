@@ -1,0 +1,32 @@
+Root full74 and measuredclearance integration,2026-10-24
+
+Original full74 at9c251506 terminal0:4733PASS,0FAIL/cancel/skip/todo,
+90349.3233ms. Evidence:D:/BioLens-Verification-Archive/audits/
+v5-seventyfourth-integration-units-stage-20261024-a. Predatesclearancebelow.
+
+Read full hook/sidebar source6ccc+f742 and complete finaltests73b beforeminimal
+42794117..f67251ce integration. SameAppRoot actualprimary/status measuredbottom
+clears collectiontop; observes elementsize/windowresize and ONLYrootdirectchild
+composition for independently appearing QuietStatus. No global/subtree/text/
+attribute observer, fixedchromeheight or z-index coveringprimarycontrols.
+Originalordinarysurface ref+React19cleanup retained; lateobserver/refreplacement
+cannot touchreplacement, Studio unchanged. Originalinlineplacement restored only
+when stillowned, externalnewstyle preserved. Match existing8pxWindowResize cap
+toavoidcompetingmax-height observerlimits. Rootseven-file44PASS442.854ms,
+terminal0,zero skip/cancel:v5-clearance-root-20261024-a.log in sameauditsdirectory.
+
+UNCHANGED native resize workload afterpassivediagnostics: bothlayouts2PASS12.1s,
+terminal0,zero unexpected/flaky/skip. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-resize-native-root-20261024-c.
+Actualhitcenter, heldpointerkeyboardinert, exactoriginalstyles/noarrangementsave
+afterbrowsergeneratedtrustedcaptureloss, freshreleasepersistsactualsize, native
+plain/Shift10/40steps, zero scientificwrites, immutablefixturedata preserved.
+Root independently viewed finalImmPNG: handlevisiblybelowstatusbar, focusoutline
+andcollectioncontainedat1440x1000. EarlierA/BImmocclusion failuresremainretained.
+CapturelossusedcontrolledDOMreleasePointerCapturefollowedbyrealmousemotion;
+notphysicalOS/touchpointercancel/device/ATacceptance. No forcedclick/workload/
+viewport/deadline/retry relaxation. Pageerror/unknownread/overflowassertionspass.
+
+OriginalV5remainingselectedactivation/annotationnative/Research/renderertelemetry,
+performance/device/human/scientific gates remainopen. Full74green doesnotprove
+fullV5completion or qualify laterclearancesource asfullsuitegreen.
