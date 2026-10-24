@@ -100,3 +100,6 @@ for(const kind of ['user-focus','modal','source','new-popup'])test(`deferred con
  if(kind==='user-focus')await act(async()=>f.search.focus());if(kind==='modal')f.modal.intent();if(kind==='source')f.env.workRef.current={...f.work,state:{...f.state,chrom:'other'}};if(kind==='new-popup')await f.open();
  await f.flush();assert.ok(f.doc.activeElement!==f.invoker,'old return cannot steal newer ownership/focus');if(kind==='user-focus')assert.ok(f.doc.activeElement===f.search);if(kind==='new-popup')assert.ok(f.position);
 },{deferredFocus:true}));
+for(const kind of ['pointerdown','keydown','compositionstart','beforeinput','foreign-pointer'])test(`trusted ${kind} cancels deferred return even without a focus change`,()=>fixture(async f=>{
+ await f.open();await act(async()=>f.find('Close context menu').props.onClick());await act(async()=>f.emit(kind==='foreign-pointer'?'pointerdown':kind,kind==='foreign-pointer'?{}:f.rootNode));await f.flush();assert.ok(f.doc.activeElement!==f.invoker,'physical intent without focusin must still cancel old return');
+},{deferredFocus:true}));
