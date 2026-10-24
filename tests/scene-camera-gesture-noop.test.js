@@ -22,3 +22,9 @@ test('actual genomic pan recenter still publishes the original pan independently
 test('actual cleanup and inactive gesture guards remain unchanged',()=>{
  for(const kind of ['cleanup','mode','inactive']){const f=fixture();if(kind!=='inactive')f.start();f.camera.position.y+=1;if(kind==='cleanup')f.env.controls.current[PINCH_CONTROL_CLEANUP]=true;if(kind==='mode')f.env.props.interactionMode='pin';f.end();assert.deepEqual(f.changes,[],kind);assert.equal(f.env.cameraGesture.current,false);}
 });
+test('a replaced controls instance or nonfinite physical pose cannot publish the old gesture',()=>{
+ for(const kind of ['replacement','position','target']){const f=fixture();f.start();if(kind==='replacement'){const camera=new PerspectiveCamera();camera.position.set(5,4,3);f.env.controls.current={object:camera,target:new Vector3(),update(){}};}if(kind==='position')f.camera.position.x=NaN;if(kind==='target')f.target.y=Infinity;f.end();assert.deepEqual(f.changes,[],kind);assert.equal(f.env.cameraGestureOrigin.current,null);}
+});
+test('physical camera-only and target-only movement both remain deliberate view changes',()=>{
+ for(const kind of ['position','target']){const f=fixture();f.start();if(kind==='position')f.camera.position.z+=1;else f.target.y+=1;f.end();assert.equal(f.changes.length,1,kind);}
+});
