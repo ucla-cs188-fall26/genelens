@@ -1,0 +1,24 @@
+Root full75 verification,2026-10-24
+
+Original full suite at ac4b7eef terminal0:4741PASS,0FAIL/cancel/skip/todo,
+90225.9824ms. Explicit Node22.23.4+Python launcher, original tests/*.test.js,
+no selection/deadline/retry/assertion/resource threshold changes. Environment
+restored; launcher acceptanceEligible remainsfalse (not a release signoff).
+Evidence:D:/BioLens-Verification-Archive/audits/v5-seventyfifth-integration-units-stage-20261024-a.
+Current production build8b7e9ad5 passed30.45s with originallargechunkwarning;
+no production changes between that build and this full-run source.
+
+Reviewers continue actual selected-source producer/2D/3D/token propagation,
+annotationnative roster/focus/copy, Research lossless common fields/cross-field
+raw drafts and versioned source-backed specifications. Proposed selected source
+receipt finalreentry checks remain isolated; no finalv2Appactivation claimed.
+Renderer localdiagnostics still lacks exact glyph/picking/frame/layer/longtask
+completion and direct-navigation route coverage; existing local Three renderer
+source confirms scene.onAfterRender occurs on its actualrender, which is distinct
+from Reactcommit or global aftereffect. Further exactroot wiring needed before
+claiming render readiness/criticalframe measurements.
+
+Goal remains active and fullscope unchanged: every original numbered requirement,
+all26families/individualcontrols, scientific data/ancestry/motif qualification,
+latency/physicalmemory, supporteddevice/AT/platform and humanacceptance gates.
+Greenunit/build results alone do not satisfy those requirements.
