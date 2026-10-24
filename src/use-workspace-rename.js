@@ -20,10 +20,10 @@ export function useWorkspaceRename(options){
   const entry=current(owner);if(!entry)return false;if(!eligible(entry)){announce(entry,entry.readPermission()?.disabledReason||'Renaming is unavailable in the current workspace.');return false;}
   const ticket={owner,session:null};opening.current=ticket;setOpened(ticket);setPhase(null);entry.onOpen();ticket.session=entry.captureModalSession();return true;
  },[owner,current]);
- const close=useCallback(()=>{const entry=current(owner);if(!entry)return false;opening.current=null;setOpened(null);entry.onClose();return true;},[owner,current]);
+ const close=useCallback(()=>{const entry=current(owner);if(!entry||!opened||opening.current!==opened||!entry.isOpen||!entry.isCurrentModalSession(opened.session))return false;opening.current=null;setOpened(null);entry.onClose();return true;},[owner,opened,current]);
  const changeName=useCallback(event=>{
-  const entry=current(owner);if(!entry||!eligible(entry))return false;inputIntent.current++;entry.writeName(event.target.value);setPhase(null);return true;
- },[owner,current]);
+  const entry=current(owner);if(!entry||!opened||opening.current!==opened||!entry.isOpen||!entry.isCurrentModalSession(opened.session)||!eligible(entry))return false;inputIntent.current++;entry.writeName(event.target.value);setPhase(null);return true;
+ },[owner,opened,current]);
  const save=useCallback(async()=>{
   if(admitting.current)return false;admitting.current=true;let entry,ticket,flight;
   try{
