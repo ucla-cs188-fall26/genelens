@@ -1,0 +1,72 @@
+Protein task chooser / owned handoff checkpoint — 2026-10-23
+
+Original V5 S17 remains authoritative. No App/pins/server/browser changes.
+Three normative choices: Existing structure / Similarity search / New prediction.
+Same forms/controllers remain mounted behind native hidden attributes; outer
+input card also hides for prediction. Actor/replay-scoped taskChoice is local
+preparation, not a scientific action. Global F13 dispatch owner is unchanged.
+Only initial run admission checks the exact selected task. Held lookup results
+retain original lease/source checks and do not switch the user's chosen task.
+
+Actual baselines retained:
+- b651d697: 3 pass / 1 fail, 2359.518 ms, missing initial task choice after actual
+  canonical partner field mounted. Later assertions unreached. Unreached labels
+  changed to normative labels with the implementation; original absence retained.
+- 934b4ec0: 0 pass / 1 fail, 83.6407 ms, missing scoped cancel after ready:false
+  nonconsumption positive. Scoped cancel successor 6 pass / 81.4368 ms.
+- e142 provider adapter initially 1 pass / 5 setup failures, 525.3004 ms, accidental
+  undeclared canvas. Declaration-only correction; no product assertion reached.
+- ee36a6a7: actual parent 6 pass / 1 fail, 734.4098 ms: actual result handoff did
+  setProtein but did not reveal similarity. Later focus/identity checks unreached.
+- 504f27ed: expanded admission fixture 7 pass / 1 fail, 795.7852 ms, same handoff
+  failure; actual admitted pending request then click-only cancellation passes.
+- 1a37bc81 provider baseline: 0 pass / 2 fail, 662.6015 ms, provider mounted then
+  requestOwned missing. Later guard/ABA/replacement assertions unreached.
+
+Source: e2321a3c task groups/ready fence, 497ccb37 hidden outer card;
+26d785da provider requestOwned + actual record handoff. Exact current scope,
+owner/external/effective request and mandatory caller predicate are required.
+Reentrant handoff is reserved before invoking that predicate; external request
+replacement supersedes an unready internal handoff. Same existing controller
+and one-shot ready-gated focus; no timers or global query/new root authority.
+Initial handoff also requires existing task + committed exact record membership;
+ongoing predicate omits task check so intentional similarity reveal stays valid.
+Committed record replacement and F13 owner retirement revoke old callbacks.
+
+Verification runtime: Node disappeared transiently during external environment
+update; no files changed by the failed invocations. Reappeared at the same path
+as v22.23.4, root-reported SHA DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F.
+Final exact command uses explicit C:/Program Files/nodejs/node.exe --test:
+ tests/af3-partner-parent-mounted.test.js
+ tests/scientific-owned-handoff-mounted.test.js
+ tests/scientific-destination-focus.test.js
+ tests/scientific-destination-task-choice.test.js
+ tests/af3-actor-lifecycle-mounted.test.js
+ tests/af3-partner-fields-mounted.test.js
+ tests/af3-declaration-recovery-mounted.test.js
+ tests/af3-provider-declaration-mounted.test.js
+ tests/alphafold-linked-context.test.js
+ tests/alphafold-manual-intent-mounted.test.js
+ tests/historical-structure-mounted.test.js
+ tests/scientific-destination-fields-mounted.test.js
+ tests/structure-inspection-callback.test.js
+ tests/structure-residue-inventory-mounted.test.js
+ tests/profile-sequence-file-import-mounted.test.js
+ tests/af3-partner-panel-wiring.test.js
+Actual 96 pass / 0 fail / 0 skip / 0 cancel, 1531.7661 ms, EXIT0.
+
+Compatibility evidence retained: first 6-file pass 39/fail2, 1034.2189 ms, old
+actor fixture invoked hidden prediction/similarity actions; task selection added
+before original legitimate actions, all original assertions kept. Broader legacy
+10-file pass35/fail20, 901.0567 ms, missing context injection / old unready hook
+shape / hidden direct actions. Real hook binding and explicit task selection
+adapters in 4194c29b; original source/lookup/provider/export assertions retained.
+
+Controlled native host publishes real child refs to controlled native objects;
+proof covers actual provider/Panel effects, exact one focus, field identity,
+retired-record callback, ready wait, external replacement and listener cleanup.
+It does NOT prove browser layout, CSS hidden behavior, AT or physical input.
+Root's prior partner native2 PASS predates chooser. Native chooser followthrough
+must preserve exact original export/consent/no-extra-read oracles, inspect both
+layouts with actual hidden sections, current command arrival and result handoff.
+Full original V5 / all26-family / device / human requirements remain open.
