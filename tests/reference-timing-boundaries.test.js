@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {fetchReferenceRegion} from '../src/reference-region-client.js';
 import {createReferenceSequenceStore} from '../shared/reference-sequence-store.js';
 import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
+import {observeReferenceTiming} from '../shared/reference-timing-observer.js';
 
 const source={provider:'UCSC',assembly:'hg38',hubUrl:null,version:null},query={source,chrom:'chr1',start:0,end:4,purpose:'visible-sequence'};
 const body={genome:'hg38',chrom:'chr1',start:0,end:4,sequence:'NGCN',source:'UCSC',tracks:[],warnings:[],fetchedAt:'2026-10-23T00:00:00Z'};
@@ -58,4 +59,36 @@ test('reentrant retirement at actual local grant prevents native fetch and leave
  const original=globalThis.fetch,f=governed();let calls=0,lease;
  try{globalThis.fetch=async()=>{calls++;return response();};lease=f.store.acquire({...query,consumerId:'viewport',generation:{},onTiming:event=>{if(event==='request-admitted')f.store.dispose();}});const result=await lease.ready;assert.notEqual(result.status,'ready');await flush();assert.equal(calls,0);}
  finally{lease?.release();await f.close();globalThis.fetch=original;}
+});
+test('synchronous queued observer retirement cannot attach a late abandoned abort listener',async()=>{
+ const original=globalThis.fetch,f=governed(),controller=new AbortController(),listeners=new Set(),signal=controller.signal;
+ const add=signal.addEventListener.bind(signal),remove=signal.removeEventListener.bind(signal);
+ signal.addEventListener=(type,listener,...args)=>{if(type==='abort')listeners.add(listener);return add(type,listener,...args);};
+ signal.removeEventListener=(type,listener,...args)=>{if(type==='abort')listeners.delete(listener);return remove(type,listener,...args);};
+ let calls=0,lease;
+ try{globalThis.fetch=async()=>{calls++;return response();};lease=f.store.acquire({...query,signal,consumerId:'viewport',generation:{},onTiming:event=>{if(event==='request-queued')f.store.dispose();}});await lease.ready;await flush();assert.equal(calls,0);assert.equal(listeners.size,0);}
+ finally{lease?.release();await f.close();controller.abort();globalThis.fetch=original;}
+});
+test('already-started coalesced join receives only future reader events, never invented queue or start',async()=>{
+ const original=globalThis.fetch,f=governed(),first=[],joined=[];let stream,one,two,calls=0;
+ try{globalThis.fetch=async()=>{calls++;return new Response(new ReadableStream({start(value){stream=value;}}),{headers:{'content-type':'application/json'}});};
+  one=f.store.acquire({...query,consumerId:'first',generation:{},onTiming:event=>first.push(event)});await flush();assert.ok(first.includes('network-start'));
+  two=f.store.acquire({...query,consumerId:'joined',generation:{},onTiming:event=>joined.push(event)});await flush();assert.deepEqual(joined,[]);
+  stream.enqueue(encoded);stream.close();await Promise.all([one.ready,two.ready]);assert.equal(calls,1);assert.deepEqual(joined,['network-end','decode-start','decode-end']);
+ }finally{one?.release();two?.release();await f.close();globalThis.fetch=original;}
+});
+test('one timing subscriber retirement preserves another actual shared reader and its original result',async()=>{
+ const original=globalThis.fetch,f=governed(),first=[],second=[];let one,two,calls=0;
+ try{globalThis.fetch=async()=>{calls++;return response();};one=f.store.acquire({...query,consumerId:'one',generation:{},onTiming:event=>{first.push(event);if(event==='network-start')one.release();}});two=f.store.acquire({...query,consumerId:'two',generation:{},onTiming:event=>second.push(event)});
+  const [retired,ready]=await Promise.all([one.ready,two.ready]);assert.notEqual(retired.status,'ready');assert.equal(ready.status,'ready');assert.equal(calls,1);assert.equal(first.includes('network-end'),false);assert.deepEqual(second,['request-queued','request-admitted','network-start','network-end','decode-start','decode-end']);
+ }finally{one?.release();two?.release();await f.close();globalThis.fetch=original;}
+});
+test('cache timing observer can retire the owner without publishing a ready cache snapshot',async()=>{
+ const original=globalThis.fetch,f=governed();let lease;
+ try{globalThis.fetch=async()=>response();lease=f.store.acquire({...query,consumerId:'prime',generation:{}});await lease.ready;const events=[];
+  const result=f.store.coverage({...query,onTiming:event=>{events.push(event);if(event==='cache-lookup-start')f.store.dispose();}});assert.equal(result.status,'unloaded');assert.deepEqual(events,['cache-lookup-start']);
+ }finally{lease?.release();await f.close();globalThis.fetch=original;}
+});
+test('timing callback channel refuses arbitrary strings or objects without payload exposure',()=>{
+ const observed=[];for(const value of ['https://private.invalid','NGCN',{stage:'network-start'},null])observeReferenceTiming(value=>observed.push(value),value);assert.deepEqual(observed,[]);
 });
