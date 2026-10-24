@@ -1,0 +1,29 @@
+Root annotation integration,2026-10-24
+
+Read complete manager/child source diffs, final actual-child/composed tests,
+manager controls, original fixture migrations and receipt chain before minimal
+integration2d012054..3cafa880. Two documentary conflicts in V5.16 retained newer
+root scoped-status addendum; older superseded full68 status not reintroduced.
+All annotation APIs/baselines/tests/receipts preserved; no App/pin changes.
+
+50-position complete roster, one expanded editor retained outside page/filter,
+explicit Inspect/Frame, dirty/pending/conflict/missing guard denies silent switch.
+Original target commands/permissions/restoration/range currentness retained.
+Deleted/missing canonical target keeps actual note/endpoint child readonly;
+mutations deny, rawfields remain focusable/copyable, not falsely Saved. Actor/
+session lifetime distinct from readonly action authority. Guarded successful
+Close returns focus without stealing a new destination. Legacy bytes unchanged;
+explicit leave-unattached applies only exact displayed evidence; changed bytes
+require explicit local refresh/review. No new journal, automatic submission,
+source truncation or batch operation. Original paired note/endpoints keys remain.
+
+Rootexactten-file83PASS2902.5443ms,terminal0,zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/audits/v5-annotation-roster-root-20261024-a.log.
+Actualmanager+realchild hook composition plus controlled native props; not native
+clipboard/caret/AT or wholeApp workflow acceptance. Original fixture adapters
+deliberately expand actual row before same mutation/source/permission assertions.
+Symbolicchild clean guards used only for fixture navigation; actual dirty/pending
+proof uses realchild tests. No broad native/fullsuite pass claimed for this tree.
+
+OriginalV5device/human/performance/scientific gates, annotationbrowser migration,
+Immersiveclearance and finalselectedAppactivation remain open. Reviewers active.
