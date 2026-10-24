@@ -99,13 +99,13 @@ function descriptor(row,claim,base){
 }
 export function resolveEvidenceScaleSetting(id,claim,base){if(parseEvidenceScaleSettingsId(id)?.shared){const row=currentSharedRows(claim).find(row=>row.id===id);return row?sharedDescriptor(row,claim,base):null;}const row=currentRows(claim).find(row=>row.id===id);return row?descriptor(row,claim,base):null;}
 export function searchEvidenceScaleSettings(query,claim,base,limit=40){
- const words=String(query).slice(0,256).toLocaleLowerCase().trim().split(/\s+/).filter(Boolean),rows=[];let matching=0;
- if(words.length)for(const row of currentRows(claim)){
+ const words=String(query).slice(0,256).toLocaleLowerCase().trim().split(/\s+/).filter(Boolean),rows=[],individual=words.length?currentRows(claim):[],qualifiers=new Map(individual.map(row=>[row.key,row.sourcePresentation.qualifier]));let matching=0;
+ if(words.length)for(const row of individual){
   const haystack=[descriptor(row,claim,base).label,row.label,row.track.id,JSON.stringify(row.identity),base?.path||'',...(base?.keywords||[]),'settings signal scale',row.control].join(' ').toLocaleLowerCase();
   if(!words.every(word=>haystack.includes(word)))continue;matching++;if(rows.length<limit)rows.push(descriptor(row,claim,base));
  }
  if(words.length)for(const row of currentSharedRows(claim)){
-  const described=sharedDescriptor(row,claim,base),haystack=[described.label,base?.path||'',...(base?.keywords||[]),row.group.units,...(row.track?[row.track]:row.group.tracks).flatMap(track=>[track.id,track.label,JSON.stringify(sourceSettingsIdentity(track))])].join(' ').toLocaleLowerCase();
+  const described=sharedDescriptor(row,claim,base),haystack=[described.label,base?.path||'',...(base?.keywords||[]),row.group.units,...(row.track?[row.track]:row.group.tracks).flatMap(track=>[track.id,track.label,qualifiers.get(header(track)?.key),JSON.stringify(sourceSettingsIdentity(track))])].join(' ').toLocaleLowerCase();
   if(!words.every(word=>haystack.includes(word)))continue;matching++;if(rows.length<limit)rows.push(described);
  }
  return {rows,matching,shown:rows.length};
