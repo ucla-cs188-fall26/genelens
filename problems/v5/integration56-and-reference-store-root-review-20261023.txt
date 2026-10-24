@@ -1,0 +1,38 @@
+Full56 and governed reference-store root review, 2026-10-23
+
+Actual pre-D build at5876c3fc (later3db5d2ba receipt only): exit0,45.34s;
+main2178.67kB/gzip647.14kB, TrainingPanel59.70/gzip18.29kB. Existing large chunk
+warning remains. Explicit updated Node22.23.4 runtime, no agent installation.
+Full56 original launcher, explicit .venv Python, fresh audit:
+D:/BioLens-Verification-Archive/audits/v5-fifty-sixth-integration-units-20261023-a
+Terminal exit1:4271PASS1FAIL,0skip/cancel/todo,95524.3852ms. Sole failure actual
+23770-marker VCF classifier inference timeout (case46241.1009ms). Original30s
+inference deadline remains. Full55 pass and isolated passes do not establish its
+cause. Existing classifier caps numeric-library threads to1 already; no BLAS
+oversubscription conclusion is warranted. Existing bounded opt-in stage capture
+is available for a separate attribution run without changing scientific output.
+
+AFTER full56 terminal, root integrated reviewed D chain throughb68dc88a:
+core/adapter/client product23e64575, reentrant correction8e707b5c. Root read full
+core diff, adapter120lines, client/reader alias, all new client4/store15/native2
+tests and exact historical route/broker fixture/API/source-plan receipts.
+Actual ten-file command from reference-governed-store-result-20261023:
+67PASS0FAIL384.028ms,0skip/cancel/todo,exit0 on new runtime.
+Original OFF/store/viewport behavior controls included. Raw body retains charge
+through original admission; only actual native cleanup finishes started readers.
+Three finite real demand classes, canonical adoption and conflict/ABA/envelope
+controls remain distinct from biological validity or live HTTP/provider proof.
+
+Root source review caught reentrant onUpdate release after premature started=true:
+author actual14PASS1FAIL1341.2474ms confirmed delegate0 yet parentreaders1.
+Fix rechecks current owner after notification and marks started only immediately
+before delegate. Captured cleanup remains required for actual native starts.
+No resource/wire/science cap or deadline changed. App/useReferenceViewport still
+unwired; hook plan/regressions are next owner-authorized slice, no activation claim.
+
+Independent resource-owner auditb68dc88a found no concrete blocker; stable actual
+memoized authority must be passed by App. Existing StrictMode-wrapper test proves
+wrapped usability/retained parent, not measured effect setup/cleanup replay. Its
+label is not independent proof of replay. Strengthen/qualify before activation;
+actual Suspense candidate/committed authority control remains valid scoped proof.
+Original all26/full V5/provider/performance/device/human/scientific gates remain.
