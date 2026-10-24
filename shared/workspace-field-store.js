@@ -8,6 +8,8 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
   let actor=null,epoch=0;
   const actorListeners=new Set();
   const legacyCaptures=new WeakMap();
+  const receiptStates=new WeakMap(),receipts=new WeakMap();
+  function rotateReceipt(entry){const state=receiptStates.get(entry)||{};state.token=Object.freeze({});receiptStates.set(entry,state);receipts.set(state.token,{entry,state,actor,epoch});}
   const keyFor=(workspaceId,panel,field)=>JSON.stringify(requireActor?[actor,workspaceId||'unscoped',panel,field]:[workspaceId||'unscoped',panel,field]);
   const current=entry=>!requireActor||(entry.actor===actor&&entry.epoch===epoch);
   function status(id){return statuses.get(id)||emptyStatus;}
@@ -37,7 +39,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
   function acquire(workspaceId,panel,field,initial){
     const key=keyFor(workspaceId,panel,field);let entry=fields.get(key);
     if(entry){
-      if(!current(entry)){entry={...entry,epoch,listeners:new Set()};fields.set(key,entry);refreshStatus(workspaceId);}
+      if(!current(entry)){entry={...entry,epoch,listeners:new Set()};rotateReceipt(entry);fields.set(key,entry);refreshStatus(workspaceId);}
       entry.touched=++serial;return entry;
     }
     entry={key,workspaceId,panel,field,actor,epoch,group:JSON.stringify([actor,workspaceId,panel]),value:typeof initial==='function'?initial():initial,listeners:new Set(),storageKey:`biolens:tool-draft:v${requireActor?2:1}:`+key,persist:(!requireActor||actor!==null)&&!panel.includes(':replay')&&(panel==='submissions'||persisted.has(field)||field.startsWith('ownership:')),touched:++serial,saved:false,storageError:null,legacyQuarantined:false};
@@ -45,7 +47,7 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
       if(requireActor)entry.legacyQuarantined=storage().getItem('biolens:tool-draft:v1:'+JSON.stringify([workspaceId||'unscoped',panel,field]))!==null;
       const text=storage().getItem(entry.storageKey);if(text){const saved=JSON.parse(text);if(saved.version===(requireActor?2:1)&&typeof saved.value===typeof entry.value){entry.value=saved.value;entry.saved=true;}}
     }catch(error){entry.storageError=error.message;}
-    entry.bytes=weight(entry.value);fields.set(key,entry);sweep(entry);
+    rotateReceipt(entry);entry.bytes=weight(entry.value);fields.set(key,entry);sweep(entry);
     if(entry.legacyQuarantined)refreshStatus(workspaceId);
     else if(entry.storageError||pressure)queueMicrotask(()=>refreshStatus(workspaceId));
     return entry;
@@ -117,7 +119,9 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     actorAvailable:(expectedActor)=>!requireActor||(actor!==null&&(expectedActor===undefined||actor===expectedActor)),
     subscribeActor(listener){actorListeners.add(listener);return()=>actorListeners.delete(listener);},
     acquire,value:entry=>current(entry)?canonical(entry).value:undefined,
-    set(entry,next){if(!current(entry)||requireActor&&actor===null)return;entry=canonical(entry);entry.value=typeof next==='function'?next(entry.value):next;entry.bytes=weight(entry.value);entry.touched=++serial;persist(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);},
+    receipt:entry=>current(entry)?receiptStates.get(canonical(entry))?.token:null,
+    receiptCurrent(token){const capture=token&&receipts.get(token);return !!capture&&capture.actor===actor&&capture.epoch===epoch&&(!requireActor||actor!==null)&&fields.get(capture.entry.key)===capture.entry&&capture.state.token===token;},
+    set(entry,next){if(!current(entry)||requireActor&&actor===null)return;entry=canonical(entry);rotateReceipt(entry);entry.value=typeof next==='function'?next(entry.value):next;entry.bytes=weight(entry.value);entry.touched=++serial;persist(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);},
     subscribe(entry,listener){if(!current(entry))return()=>{};entry=canonical(entry);entry.listeners.add(listener);return()=>{entry.listeners.delete(listener);sweep();};},
     status,
     subscribeStatus(id,listener){if(!statusListeners.has(id))statusListeners.set(id,new Set());const listeners=statusListeners.get(id);listeners.add(listener);return()=>{listeners.delete(listener);if(!listeners.size)statusListeners.delete(id);sweep();};},

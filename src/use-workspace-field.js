@@ -11,6 +11,12 @@ function useFieldActor(){return useSyncExternalStore(store.subscribeActor,store.
 export const workspaceFieldDiagnostics=()=>store.diagnostics();
 export const readWorkspaceToolDraftStatus=owner=>store.status(owner);
 export const readWorkspaceToolField=(owner,panel,field,initial)=>store.value(store.acquire(owner,panel,field,initial));
+export const workspaceFieldReceiptCurrent=receipt=>store.receiptCurrent(receipt);
+export function useWorkspaceFieldReceipt(workspaceId,panel,field,initial){
+  useFieldActor();
+  const entry=store.acquire(workspaceId,panel,field,initial);
+  return useSyncExternalStore(useCallback(listener=>store.subscribe(entry,listener),[entry]),useCallback(()=>store.receipt(entry),[entry]));
+}
 export function useWorkspaceField(workspaceId,panel,field,initial){
   useFieldActor();
   const entry=store.acquire(workspaceId,panel,field,initial);
