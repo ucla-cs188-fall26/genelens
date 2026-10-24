@@ -1,0 +1,32 @@
+Original S20 Rename root integration, 2026-10-24
+Reviewed complete hook, actual App junction, shared registry/menu routes and
+followthrough corrections. Integrated author chain through b2ec4907 as root
+8d7d2d36..43856228, preserving paired reference App activation on merge.
+Original Rename producer remains action('rename',{name}), original queue,
+journal, accepted event and auxiliary list refresh semantics retained.
+
+Private actor/workspace rename field is separate from New workspace name.
+Initial synchronous flight latch, editable pending text/Close, original receipt
+and exact modal-opening guards preserve newer text and refuse obsolete Save,
+Close/edit callbacks and completion status after reopening. Explicit same-ID
+workspace choice retires modal intent; ordinary name/DNA/view receipts do not.
+Unknown original operation prevents blind duplicate initial submission.
+
+Root exact7file author cohort paths validated:47pass, zero fail/cancel/skip/todo,
+1047.2022ms, audits/v5-root-rename-controlled-20261024-a.log. Actual controlled
+App/sharedcommands/strictstore/originaltransport+queue+journal+API+canonicalACK
+proof is not real server authorization, storage durability or native geometry.
+Reviewed merged App hash c52bf9fbb46aa6aa5e741729561f96f8e6ab9d1a updates ONLY
+App canvas test pin; original scene/layout pins/assertions unchanged. Canvas,
+paired actual App junction and export descriptor tests13pass1681.2379ms:
+audits/v5-root-rename-app-export-descriptors-20261024-a.log.
+Native plan is prospective; original full87 predates Rename and Tissue arrival.
+
+S22 preparatory catalog reads original replay export scope and names full five
+required groups, but exposes only original four document producer descriptors
+at this checkpoint. Includes archive full/current viewed history/draft and
+non-atomic evidence limits; FASTA saved scope; BED project-contig/zero-length/
+rich-metadata limitations; original VCF restriction. Metadata creation performs
+no download/acquisition/mutation. Catalog is not connected UI or S22 completion;
+selected evidence/run/recovery bridges, owned dispatch, actual download and all
+original native/device/human/scientific/performance gates remain open.
