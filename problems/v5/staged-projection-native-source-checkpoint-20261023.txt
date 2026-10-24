@@ -1,0 +1,61 @@
+V5.14 staged 2D native source closure — 2026-10-23
+Tree D:/BioLens-Verification-Archive/worktrees/v5-staged-projection-native-20261023
+Basebacde476; prospective nativeb5b3d433 exactly two layouts, UNRUN.
+Files e2e/v5-staged-sequence-projection.spec.js and
+e2e/helpers/staged-projection-fixture.js. Root owns browser/server/config.
+
+Exact workload/source API
+Fixed four sources ×16384 distinct original records =65536 in B, A one record.
+All B originals overlap32..40; each ID/name declares source ordinal and original
+ordinal, sourceVersion SIMULATED-B-v1. Each source header192 JSON UTF8 bytes,
+features excluded. Actual fixture-generation Node calculation:
+Studio B workspace20930511bytes, list[A,B]20933993bytes. Immersive byte counts
+are separately printed by the same deterministic generator command in source
+review; actor role-key length is the only expected difference. No requests,
+timers or scheduling executed by that calculation; node --check syntax passed.
+These are saved custom sourceData/workspace GET fixtures, NOT fabricated remote
+wire frames. App custom sourceData returns saved state. Each source record count
+also stays below existing strict wire final20000 if compared, but those limits
+are not claimed as admission proof for this different saved-source path.
+Root should review actual serialized workspace size before native execution.
+96bp SIMULATED DNA stays below existing100000 working-base bound. Workload may
+not increase if real pending/input timing is not observed.
+
+Both workspaces have actual viewer role. createWorkspaceViewCommands updates
+local camera for readOnlyProject; selectFeature permits original inspection and
+returns before selection action for viewer. Thus strict ALL-write zero is the
+real current policy, not suppression of owner view/selection receipts. Owner
+editable serialized gestures are explicitly outside these cases. Workspace
+selection uses actual combobox; no fixture assignment into App. Collection may
+remain deliberately open; original dock remains available in both layouts.
+
+Real pending and native input evidence
+Default useStagedTrackProjection scheduler only; no injection/prop override.
+Passive MutationObserver records only bounded projection status/count/row label
+transitions; trusted input/wheel capture records actual pending marker count and
+absence of clickable source marks at that event. No observer writes DOM or calls
+handlers/scheduler. Input must occur while four pending shells exist. Native
+wheel once at center genomic fraction0.5 with deltaY-100 uses original left144/
+right980 anchor math:96*exp(-.18) span, centered48, first rounded axis base9.
+This is functional viewport response, not input-latency/performance proof.
+If pending is missed, assertions fail; no warming, pausing, retries or synthetic
+events. Final Map publication must remove pending and retain no A marks.
+
+Actual final record semantics
+Original projectIntervals produces bounded observed-density summary with
+details.aggregation.originalFeatures retaining all occurrences for that bin.
+All originals32..40 make each occupied bin count16384. Original WorkspaceInspector
+Source feature details serializes selected.details, including original tail
+SIMULATED-B-0-record-16383 and sourceVersion. Test inspects first source0 summary,
+checks count, full tail/version, observed-density description and no A record.
+This is not an assay measurement or inferred absence. Original viewer inspection
+changes no scientific state and emits no selection POST. No direct handler call.
+
+Evidence boundary/next step
+Initial A, pending current and final B Inspector PNGs via testInfo.outputPath;
+bounded reads/writes/unknown/errors/transitions, overflow failure. Existing
+120s test/20s expect/worker defaults untouched. No author browser/server/build or
+discovery; node syntax/generator only. Root source review before run required.
+Whole-bundle final-only staging does not satisfy unchanged-layer reuse LOAD07,
+strict first-input/paint or human/device/AT gates. Source label/Rotation proposals
+remain separate; no product styling change is included here.
