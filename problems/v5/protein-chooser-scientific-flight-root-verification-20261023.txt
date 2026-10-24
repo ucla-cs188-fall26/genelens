@@ -1,0 +1,40 @@
+Protein chooser and scientific flight root review, 2026-10-23
+
+Root fully read chooser productione232/497/26d, actual provider/controller API,
+full composed parent/provider/adapter tests, receipts and native sources before
+integration554d065a..6f94cf28. Actual16file receipt command96PASS0FAIL1797.6161ms,
+0skip/cancel/todo,exit0. Global F13 owner remains; task guard applies to initial
+dispatch only. Same mounted drafts/children; exact requestOwned scope/token/
+predicate and reentrancy fences; original issued lookup ACK survives task switch.
+No App/provider/scientific protocol changes.
+
+Actual native run current integrated source6f94cf28:
+e2e/v5-protein-task-chooser.spec.js + e2e/v5-af3-partner-preparation.spec.js
+4PASS0unexpected/skip/flaky,48040.143ms,terminalexit0, originalconfig/deadlines.
+D:/BioLens-Verification-Archive/audits/v5-protein-chooser-native-root-20261023-a
+Exact commands select/focus3tasks, rawtextarea node/caret/bytes preserved, explicit
+controlled database result hands protein to exact similarity field with focus,
+no extra reads/POSTs/consent change, prediction empty input card hidden. Original
+partner fields/export/read/ownership assertions remain. No real provider/job.
+
+Root extracted original screenshot attachment bytes to studio-chooser.png and
+immersive-chooser.png in that same audit, viewed BOTH1440x1000 frames. Selected
+prediction card is visible without blank lookup card. Actual monitor fieldset+
+draft notice precede task choices, pushing choices down aboutY510studio/Y430
+immersive. This justifies further task-first hierarchy review, not a human-user
+acceptance claim or proof that every control/source-chip is intuitive.
+
+Then root read complete Research/Optimization baselines/tests, full2177 product,
+return/overlap/migrationcontrols andreceipt before integrating917d4219..07bca177,
+product6c43ab4d. Actualtenfile63PASS0FAIL836.0648ms,0skip/cancel/todo. Original
+issued onRecord/durable reconciliation stays; strict current dispatch/presentation
+and owner-local flight flags added, current scoped obsolete flags alone migrate.
+No App/input/science/schema/shared permission change. Result disclosure source
+pins updated only after full source review; unchanged disclosure/export oracles
+plus primer fields13PASS418.8924ms. New source postdates full56 and old build.
+
+Next full unit attribution will enable EXISTING bounded classifier stage capture
+via BIOLENS_CLASSIFIER_STAGE_DIAGNOSTIC=1 with original30s deadline/assertions.
+This reports only verified stage names/timings on timeout, no biological payload.
+No classifier root cause or new full-suite result claimed at this checkpoint.
+Actual loading hook/App activation, original all26/full V5 gates remain open.
