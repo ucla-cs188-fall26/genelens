@@ -1,0 +1,39 @@
+Research/Optimization dispatch ownership verification — 2026-10-23
+
+Regression base 5876c3fc; original Research receipt ecdbaf07 and Optimization
+receipt 0c0dc32f remain unchanged. Root reviewed original source/tests and
+authorized this narrow successor, preserving originating issued durability.
+
+Expanded return/held-lock TESTONLY b29df19a actual run: 24 tests, 15 PASS,
+nine FAIL, zero cancelled, 666.7837 ms, exit 1. Original six dispatch/error
+failures remained. Research Run/Cancel and Optimization Run additionally
+stranded returning A behind cached busy/cancelPending flags. B current held
+lock controls already passed. No automatic new POST occurred on return.
+
+Product 2177cbf8 changes only ResearchPanel and OptimizationPanel:
+- insertion-committed actor-epoch/workspace/panel-scope/kind/readOnly owner;
+  actual strict-store availability/epoch before Run and existing pre-POST gate;
+- cancellation dispatch/error cleanup uses the same actual owner;
+- replacement presentation/refresh guarded, original onRecord and original
+  failure reconciliation intentionally remain for already-issued requests;
+- observed cached busy flags are replaced by owner-tagged local flight state;
+  old state updaters recheck ownership and cannot clear B/new A locks;
+- committed migration retires only current scoped obsolete flags. No shared
+  store policy, input, science, permission helper, durable schema or App change.
+No Optimization cancellation action was invented.
+
+Successor actual 24-test run: 24 PASS, 649.9559 ms. Ten-file original cohort:
+61 PASS, 790.5404 ms. Added seeded migration controls 8f74cc24 prove actual
+current cached flags retire without submission. Final at product 2177cbf8:
+63 PASS, zero FAIL/cancelled, 1046.804 ms, exit 0.
+
+Exact final command:
+& 'C:/Program Files/nodejs/node.exe' --test tests/research-action-lifecycle-mounted.test.js tests/optimization-action-lifecycle-mounted.test.js tests/history-inspection-intent-mounted.test.js tests/history-inspection-focus-mounted.test.js tests/live-tool-permissions.test.js tests/research-artifact-read-recovery-mounted.test.js tests/optimization-invocation.test.js tests/optimization-invocation-recovery.test.js tests/optimization-source-review.test.js tests/research-cancel.test.js
+
+Runtime v22.23.4, explicit root path, SHA256
+DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F.
+No runtime installation. Actual mounted original result identity equals exact
+issued runId/requestId; it records once after retirement. Return causes no
+automatic resubmit and exposes an unlocked local UI, not invented remote
+completion. Controlled API/monitor evidence is not server/provider/native or
+full-suite/scientific acceptance. Root owns source-pin review and integration.
