@@ -1,0 +1,20 @@
+Directional prefetch root source integration — 2026-10-23
+
+Root read full API/contracts, hook/product/tests and correction receipts through
+2e6ecb2e. Integrated exact scoped helper and visible-ready callback, preserving
+existing visible effect dependency/store lifetime, identity and coverage checks.
+Root requested two extra real regressions before merge: distant samecontig goto
+is not a continuous pan; external foreground held through visible ready must
+allow only a neverarmed prediction to settle on clear. Both fixes included.
+Armed/started cancellation remains consumed; native cleanup never refunded early.
+
+Root12file cohort actual109PASS,zero fail/cancel/skip,632.6378ms,exit0:
+original11file105case prefetch/store/client/reader/governor cohort plus actual
+App-cutover composition. Explicit Node22.23.4, no provider/script execution.
+D:/BioLens-Verification-Archive/audits/v5-prefetch-root-focused-20261023.log
+
+No App opt-in yet: pressure composition/actualApp wiring/native proof pending.
+Missing channel/resources cannot bypass governed admission. No wholechrom fetch,
+limit/threshold/retry/source change. Scoped response comment updated to describe
+already integrated governed use, without claiming generic api() was changed.
+Last full59 green precedes UI/prefetch integration; fullV5 remains incomplete.

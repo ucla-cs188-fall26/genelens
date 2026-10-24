@@ -16,7 +16,7 @@ function validate(value,expected){
  return value;
 }
 
-// Scoped exact reference transport only. Not wired to api(), store or App.
+// Scoped exact reference transport used by governed acquisition; api() is separate.
 // Allocation cleanup is independent of readiness and never inferred from abort.
 export async function readReferenceRegionResponse(response,{expected,signal,isCurrent=()=>true,onValidatedResult,onReaderCleanup,onCleanupObserverFailure}={}){
  let body,bodyInspected=false,reader,cleanEOF=false;
