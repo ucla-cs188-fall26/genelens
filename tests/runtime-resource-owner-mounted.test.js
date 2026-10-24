@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act} from 'react';
+import {createRoot} from '@react-three/fiber';
+const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
+const flush=async()=>{for(let i=0;i<40;i++)await Promise.resolve();};
+async function fixture(run){
+ const {useRuntimeResourceOwner}=await import('../src/use-runtime-resource-owner.js');
+ const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const canvas={width:10,height:10},root=createRoot(canvas);let current,authority,live=true;const renders=[];
+ const next=id=>({actorId:id,sessionToken:{},isCurrent:()=>live});
+ authority=next('actor-A');
+ function Probe(){current=useRuntimeResourceOwner({authority,policyName:'desktop-wire-logical-v1'});renders.push(current);return null;}
+ const render=async value=>{authority=value;await act(async()=>root.render(React.createElement(Probe)));};
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await render(authority);await run({get current(){return current;},renders,render,next,revoke:()=>{live=false;},act});}
+ finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+}
+test('resource owner begins explicitly pending and commits exact E/P ledgers without render allocation',()=>fixture(async f=>{
+ assert.equal(f.renders[0].status,'waiting');assert.equal(f.renders[0].evidence,null);assert.equal(f.renders[0].reference,null);
+ assert.equal(f.current.status,'ready');assert.ok(f.current.evidence.ledger);assert.ok(f.current.reference.ledger);assert.equal(f.current.isCurrent(),true);
+ const active=f.current;await f.render(f.next(null));assert.equal(f.current.status,'waiting');assert.equal(f.current.evidence,null);assert.equal(active.isCurrent(),false);
+}));
+test('replacement authority shares parent charge until captured old native cleanup, including ABA',()=>fixture(async f=>{
+ const old=f.current,held=[];let pending;
+ try{
+  for(const [ledger,readers]of [[old.evidence.ledger,2],[old.reference.ledger,3]]){const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{...zero,readers}});held.push(ticket);await ticket.ready;}
+  assert.equal(old.governor.diagnostics().used.readers,5);await f.render(f.next('actor-B'));assert.equal(f.current.status,'ready');assert.equal(f.current.governor,old.governor);assert.equal(old.isCurrent(),false);
+  const ledger=f.current.reference.ledger;pending=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{...zero,readers:1}});let started=false;pending.ready.then(()=>started=true,()=>{});await flush();assert.equal(started,false);assert.equal(pending.snapshot().status,'waiting');
+  held[1].finish();await pending.ready;assert.equal(started,true);assert.equal(old.governor.diagnostics().used.readers,3);
+  const replacement=f.current;await f.render(f.next('actor-A'));assert.equal(replacement.isCurrent(),false);assert.equal(old.isCurrent(),false);assert.notEqual(f.current.reference.ledger,old.reference.ledger);
+ }finally{pending?.release();pending?.finish();for(const ticket of held){ticket.release();ticket.finish();}assert.deepEqual(old.governor.diagnostics().used,zero);}
+}));
+test('synchronous authority revocation retires current capability without waiting for a render',()=>fixture(async f=>{
+ const current=f.current;f.revoke();assert.equal(current.isCurrent(),false);assert.equal(current.reference.ledger.owns({actorId:'actor-A',sessionToken:{}}),false);
+}));
