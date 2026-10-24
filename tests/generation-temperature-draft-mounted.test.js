@@ -124,3 +124,11 @@ for(const label of ['Desired function','Trained model'])test(`actual temperature
   await act(async()=>input.props.onChange({target:{value:label==='Desired function'?'new explicit desired function':'another-model'}}));
   assert.equal(Number(field(f).props.value),1.2);assert.equal(f.snapshot().temperature,1.2);assert.equal(f.posts.length,0);
 }));
+for(const raw of ['', '0.735'])test(`actual parent synchronous input intent blocks retained Generate before React commit ${JSON.stringify(raw)}`,()=>fixture(async f=>{
+  const retained=f.actions().generate;
+  const call=await f.invoke(()=>{field(f).props.onChange({target:{value:raw}});return retained();});
+  // On the red implementation, release only this controlled request so the
+  // zero-POST assertion fails rather than cancelling an unresolved test.
+  for(const request of f.posts)await f.settle(request,{status:'completed',sequence:'ACGT'});
+  await call.promise;assert.equal(f.posts.length,0);assert.deepEqual(f.journal(),[]);
+}));
