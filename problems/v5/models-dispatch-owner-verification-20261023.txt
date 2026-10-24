@@ -1,0 +1,29 @@
+Models dispatch owner verification — 2026-10-23
+
+Base d9e70513, test baseline 348ae28e: 6 PASS / 9 FAIL, 1013.6524 ms.
+Root independently reproduced six PASS / nine FAIL, 648.5489 ms.
+Expanded test-only 1c30cf8e: 8 PASS / 13 FAIL, 687.3471 ms, exit 1.
+Nine retired unissued dispatch failures remained; Train and Cancel additionally
+failed held success/error isolation. Pretrained held completion controls already
+passed. No fixture setup/module failure was counted as a product defect.
+
+Minimal TrainingPanel-only successor adds insertion-committed mount/work/replay
+ownership plus actual strict field-store actor availability and exact epoch.
+Train, pretrained Run and Cancel reject retired unissued callbacks before busy,
+submission identity allocation or POST. Their retired completions cannot adopt
+private results/errors/status or clear replacement busy state or refresh its
+monitor. Already-issued requests are not aborted, retried or resubmitted;
+server durability stands. A retired local callback does not clear an original
+retained submission identity: current original-account reconciliation retains
+its existing responsibility. No synthetic ACK or false Saved is introduced.
+Shared permission semantics and generation journal/context remain unchanged.
+
+Focused successor: original lifecycle file 21 PASS / zero FAIL, 685.9799 ms.
+Final nine-file command, exit zero, 37 PASS / zero FAIL, 2009.4435 ms:
+node --test tests/model-action-lifecycle-mounted.test.js tests/completed-model-presentation.test.js tests/completed-model-choice-mounted.test.js tests/training-history.test.js tests/training-partial-metrics-mounted.test.js tests/generation-history-mounted.test.js tests/generation-history-refresh-mounted.test.js tests/historical-pretrained-destination-mounted.test.js tests/training-policy-consent-copy-mounted.test.js
+
+Actual hooks/component closures, controlled API/monitor; existing generation
+React act warnings remain unsuppressed. No server/browser/build/full suite or
+scientific execution. Native gesture, privacy coverage beyond these held
+controls, cancellation provider outcomes and full S16 acceptance remain open.
+No App, schema, scientific defaults, permission helper or policy changes.
