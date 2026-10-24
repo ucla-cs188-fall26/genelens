@@ -1,0 +1,16 @@
+Root integration verification, 2026-10-23
+
+Reviewed complete test97a285ba, source76fb64fa, receiptc1aeff9b and current
+shared/alphafold.js before integrating as6147e446/92e29949/24480b35.
+Missing partner type previously defaulted normalization to DNA while emitting
+an undefined native entity key. The explicit partner-only rejection preserves
+the existing main-chain default and valid native outputs.
+
+Actual root command:
+node --test tests/alphafold-input.test.js
+ tests/alphafold-submission-preparation.test.js
+ tests/alphafold-provider-capabilities.test.js
+ tests/alphafold-provider-portability.test.js
+Terminal exit0:23PASS,0FAIL,0cancelled,0skipped,0todo;236.709ms.
+No live provider or native browser coverage established by this check.
+Structured partner form and full V5 acceptance remain incomplete.
