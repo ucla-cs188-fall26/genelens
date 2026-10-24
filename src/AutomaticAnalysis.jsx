@@ -131,6 +131,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     if(!enabled||settings.paused||!referenceReader||!referenceAuthority?.source||!remoteIsCurrent()||!chosenKey)return;
     const controller=new AbortController(),leases=[];
     const current=()=>!controller.signal.aborted&&committedDemand.current===demandToken&&remoteIsCurrent()&&sourceIsCurrent(referenceDependency?.isCurrent);
+    if(!current())return;
     const plan=transcriptDependencyPlan(models,state,{fullExons,selectedModelKey:chosenKey});
     if(plan.error||plan.selectionStatus!=='selected')return;
     setDependencyState({token:demandToken,status:'loading'});
