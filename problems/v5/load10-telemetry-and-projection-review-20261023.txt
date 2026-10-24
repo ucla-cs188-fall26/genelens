@@ -1,0 +1,76 @@
+Original LOAD10 / progressive projection review — 2026-10-23
+
+Source review root a7ec53a4257a27a4eb7f45f83c8d913ee0049355 and current
+original V5 LOAD04/07/10/17. No code changes/execution/native run. Root reports
+full58 4393 PASS / two FAIL; classifier public23770 case passed22322ms. That
+single pass is not timeout cause/fix or full acceptance; full59 remains separate.
+
+Actual instrumentation boundaries
+shared/commit-diagnostic.js and use-commit-diagnostic record optional bounded
+editor/click trigger and App/GenomeScene/Inline commit marks. They do not form a
+navigation-generation stage series. shared/resource-snapshot.js exposes opt-in
+current-owner demand counters, explicitly not all subscriptions/browser heap.
+reference-sequence-store.stats exposes bytes/entries/pending/consumers/errors,
+not lookup hit/miss counts or stage timings. Resource ledgers expose admission
+state/accounting; that is not decode/network/paint latency.
+provider-start-broker emits optional start kind/waitMs/demandAgeMs/active, but
+server/genome.js constructs createProviderStartBroker() without report sink.
+No navigation-joined first-exact/pick-ready/final-layer timing collector or
+long-task PerformanceObserver was found in current src/shared/server source.
+
+Required LOAD10 stage versus actual coverage
+navigation intent: real owned useReferenceIntent token exists, no timing record.
+cache lookup: actual coverage()/lookup path exists, no warm/cold hit-rate series.
+queue time: broker optional wait event exists, no connected navigation series.
+network start/end: reference-region-client fetch/response boundaries, unmeasured.
+decode: reference-region-response bounded decode/parse, no distinct timing mark.
+first exact bases: store/hook ready is data readiness, NOT actual letters commit.
+interactive base picking: no separate actual picking-readiness stage observed.
+critical frame work: optional commit marks are not critical-frame work samples.
+final enabled-layer completion: no owner-joined enabled-set completion stage.
+warm/cold,LOD transition,interval size,device/network/source: no complete joined
+segmentation. Cancellation/obsolete completion/cache hit-rate/long tasks likewise
+not a joined bounded navigation ledger. Existing counters are useful partial
+mechanisms, not full LOAD10 acceptance. No new spec version is necessary.
+
+Recommended parallel slice: local bounded navigation timing foundation
+New pure recorder plus tests, then narrowly injected hooks at reference store,
+reader and viewport boundaries. Root/renderer owners coordinate actual intent,
+letters/picking/frame/final-layer producers; no App edits in the independent lane.
+Use opaque committed intent/owner tokens, fixed stage/status enums, monotonic
+clock and declared bounded metadata capacity with truthful dropped count.
+No sequences, genotypes, sample names, raw URLs/JSON, user/workspace IDs or
+arbitrary attributes accepted. Source/device/network segment values must be
+declared bounded categories or unavailable; never infer warmness from elapsed
+time, browser cache or synthetic device evidence. Keep local collection only,
+no telemetry upload/endpoint or provider authority.
+
+Test first fakeclock ledger: exact stage order/durations, missing stage unknown
+not0, duplicate/reentrant observer, cancellation versus obsolete completion,
+owner/source/ABA retirement, compatible hit versus real gap, sample/drop counts,
+unsupported longtask observer, no private payload, throwing observer cannot
+alter transport/admission. Preserve all preregistered performance samples;
+production buffer caps cannot silently drop slow/first cases from acceptance.
+Actual reader/store tests must prove attached boundaries with unchanged result,
+cleanup/byte accounting, no extra requests and retired-only cache publication.
+Do not label coverage ready as visible bases or handlers mounted as ready picking.
+Those later stages require actual leaf/native proof, not synthetic collector tests.
+
+Independent real main-thread work gap, original LOAD07/17
+SequenceTracks projectedTracks memo filters every feature and projects all tracks
+synchronously on data/min/max changes BEFORE displayed.slice(0,300). Memoization
+avoids hover/presence rebuilds but does not make genomic recomputation progressive.
+track-projection.projectSignal copies/sorts and groups all source records;
+projectIntervals delegates summarizeEvidence then features.filter for each bin
+(up to140 scans) to preserve originalFeatures inspection. Output cap300 is not
+a work bound. No latency defect magnitude is inferred without measurement.
+
+After telemetry source freeze, safe separate test-first candidate is cooperative
+projection generators with exact original oracle/sync drains, preserving signed
+extrema, missing runs/gaps, boundary counts, original order/references/provenance
+and all original inspectable records. Cancellation must occur inside scans/
+aggregation, with staging never replacing current owner on partial retirement.
+Worker offload may need original-index reconstruction rather than cloned feature
+authority. No source/render cap reduction or science reinterpretation; native
+sort/JSON atomics remain honest until individually addressed. Consumer adoption
+and actual frame measurements require separate review before acceptance claims.
