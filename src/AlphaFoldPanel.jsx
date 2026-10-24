@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState, useMemo } from "react";
+import React, { useEffect, useInsertionEffect, useLayoutEffect, useRef, useState, useMemo,useSyncExternalStore } from "react";
 import { api, download } from "./api.js";
 import { buildAlphaFold3, safeStructureUrl } from "../shared/alphafold.js";
 import { useWorkspaceJobs, workspaceJobs } from './use-workspace-jobs.js';
@@ -16,6 +16,7 @@ import {captureStructureQuery,historicalStructureCorrespondences,selectHistorica
 import {archiveSupplement} from '../shared/archive-format.js';
 import {validateAF3ProviderInput} from '../shared/alphafold-provider-capabilities.js';
 import {useScientificDestination} from './scientific-destination-context.js';
+import {workspaceFieldStore} from './workspace-field-owner.js';
 
 export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, onError, onCreate, proteinContext = null, structureEnabled = false, replaySnapshot = null }) {
   const destinations={existing:useScientificDestination('protein.existing'),similarity:useScientificDestination('protein.similarity'),predict:useScientificDestination('protein.predict')};
@@ -24,6 +25,12 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   if(readOnly)proteinContext=null; // Never reinterpret old evidence with a live transcript result.
   const preparedProtein=prepareAnnotatedProtein(proteinContext);
   const replayKey=readOnly?replaySnapshot?.key||'unavailable':'live';
+  const actorEpoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
+  const dispatchOwner=useMemo(()=>({}),[actorEpoch,work.id,readOnly,replayKey]),committedDispatch=useRef(null);
+  useInsertionEffect(()=>{committedDispatch.current=dispatchOwner;return()=>{if(committedDispatch.current===dispatchOwner)committedDispatch.current=null;};},[dispatchOwner]);
+  // Field ownership also protects reads/setters, but an already captured event
+  // callback needs its own dispatch capability. Never borrow a later account.
+  const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
   const field = (key, value) => useWorkspaceField(work.id, 'alphafold'+(readOnly?`:replay:${replayKey}`:''), key, value);
   const [accession, setAccession] = field('accession', ""), [records, setRecords] = field('records', null),
     [declarationRead, setDeclarationRead] = useState(null),
@@ -32,13 +39,13 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     [seed, setSeed] = field('seed', 1), [consent, setConsent] = useState(false), [busy, setBusy] = field('busy', false),
     [protein, setProtein] = field('protein', ""), [email, setEmail] = field('email', ""), [searchConsent, setSearchConsent] = useState(false);
   const [sequenceLinked, setSequenceLinked] = field('sequenceLinked', true);
-  const declarationOwner=useMemo(()=>({}),[work.id,readOnly,replayKey]);
+  const declarationOwner=useMemo(()=>({}),[dispatchOwner]);
   const declarationRequest=useRef(null),[declarationRetry,setDeclarationRetry]=useState(0);
   const currentDeclaration=declarationRead?.owner===declarationOwner?declarationRead:null;
   const config=!readOnly&&currentDeclaration?.status==='ready'?currentDeclaration.value:null;
   function retryDeclaration(){
     const request=declarationRequest.current;
-    if(readOnly||request?.owner!==declarationOwner||request.status!=='failed')return;
+    if(!ownsDispatch()||readOnly||request?.owner!==declarationOwner||request.status!=='failed')return;
     request.status='retired';
     setDeclarationRead({owner:declarationOwner,status:'pending'});
     setDeclarationRetry(value=>value+1);
@@ -48,7 +55,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   const [selectedAlignment,setSelectedAlignment]=field('selectedAlignment',null);
   const [structureEvidence,setStructureEvidence]=field('structureEvidence',[]);
   const [structureCorrespondences,setStructureCorrespondences]=field('structureCorrespondences',work.structureCorrespondences||[]);
-  useEffect(()=>{if(!readOnly)setStructureCorrespondences(work.structureCorrespondences||[]);},[work.id,readOnly]);
+  useEffect(()=>{if(!readOnly&&ownsDispatch())setStructureCorrespondences(work.structureCorrespondences||[]);},[dispatchOwner,work.id,readOnly]);
   const lookupOwner=`${work.id}:${replayKey}`,lookupRequests=useRef({owner:lookupOwner,generation:0});
   // Busy is a workspace-field lease, not permission for an old task to clear
   // a newer task. Retired owners still release their own captured field.
@@ -60,7 +67,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
       runLeases.current.delete(owner);lease.release();
     }
   },[]);
-  function beginLookup(){const owner=lookupRequests.current,generation=++owner.generation;return()=>lookupRequests.current===owner&&owner.generation===generation;}
+  function beginLookup(){const owner=lookupRequests.current,generation=++owner.generation;return()=>ownsDispatch()&&lookupRequests.current===owner&&owner.generation===generation;}
   const committedLinkedAccession=useRef(null);
   useLayoutEffect(()=>{
     if(readOnly||!accessionLinked)return;
@@ -73,8 +80,8 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     if(missing)setAccession('');
     if(missing||changed){setRecords(null);setSelectedAlignment(null);}
   },[lookupOwner,readOnly,accessionLinked,proteinContext?.verifiedAccession,proteinContext?.accession]);
-  useEffect(()=>{if(!lookupRequests.current.generation&&!records?.length&&structureEvidence.length)setRecords([...new Map(structureEvidence.filter(item=>item.record?.entryId&&(!accession||[item.record.uniprotAccession,item.record.accession].includes(accession))).map(item=>[item.record.entryId,item.record])).values()]);},[structureEvidence]);
-  useEffect(()=>{if(readOnly)return;let active=true;setStructureEvidence(work.structureEvidence||[]);api(`/workspaces/${work.id}/structure-evidence`).then(result=>{if(active&&Array.isArray(result))setStructureEvidence(result);}).catch(error=>{if(active)onError(error.message);});return()=>{active=false;};},[work.id,readOnly]);
+  useEffect(()=>{if(ownsDispatch()&&!lookupRequests.current.generation&&!records?.length&&structureEvidence.length)setRecords([...new Map(structureEvidence.filter(item=>item.record?.entryId&&(!accession||[item.record.uniprotAccession,item.record.accession].includes(accession))).map(item=>[item.record.entryId,item.record])).values()]);},[dispatchOwner,structureEvidence]);
+  useEffect(()=>{if(!ownsDispatch()||readOnly)return;let active=true;setStructureEvidence(work.structureEvidence||[]);api(`/workspaces/${work.id}/structure-evidence`).then(result=>{if(active&&ownsDispatch()&&Array.isArray(result))setStructureEvidence(result);}).catch(error=>{if(active&&ownsDispatch())onError(error.message);});return()=>{active=false;};},[dispatchOwner,work.id,readOnly]);
   const [authorization,setAuthorization]=useState({trigger:'user'});
   const [consentContract,setConsentContract]=useState(null),[authorizationContract,setAuthorizationContract]=useState(null);
   // This is the exact caller envelope used by policy hashing, request identity
@@ -88,11 +95,12 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     catch(error){const reasons={'unsupported-entity':'This input contains an entity not supported by the declared backend.','chain-limit':'This input exceeds the declared chain limit.','per-chain-limit':'A chain exceeds its declared residue limit.','total-residue-limit':'This input exceeds the declared total residue limit.'};return {ready:false,reason:reasons[error?.code]||'This draft is not a valid input for the declared backend. Review the sequence, partner chains and native input requirements. Offline export remains independently available for valid native input.'};}
   },[providerReady,config?.manifest,name,type,sequence,seed,partners]);
   const contractKey=JSON.stringify([work.id,replayKey,af3Envelope.providerIdentity,af3Envelope.providerContractHash]);
-  const contractOwner=React.useMemo(()=>({key:contractKey}),[contractKey]),committedContract=useRef(null);
+  const contractOwner=React.useMemo(()=>({key:contractKey}),[contractKey,dispatchOwner]),committedContract=useRef(null);
   useLayoutEffect(()=>{committedContract.current=contractOwner;setConsent(false);setConsentContract(null);setAuthorization({trigger:'user'});setAuthorizationContract(null);return()=>{if(committedContract.current===contractOwner)committedContract.current=null;};},[contractOwner]);
   const contractConsent=providerReady&&consent&&consentContract===contractKey;
   const contractAuthorization=providerReady&&authorizationContract===contractKey?authorization:{trigger:'user'};
   const [searchAuthorization,setSearchAuthorization]=useState({trigger:'user'});
+  useLayoutEffect(()=>{setSearchConsent(false);setSearchAuthorization({trigger:'user'});},[dispatchOwner]);
   const afSubmission=useSubmissionIdentity(work.id,'alphafold3'), searchSubmission=useSubmissionIdentity(work.id,'protein-similarity');
   const monitored = useWorkspaceJobs(work.id);
   const archived=work.archivedSnapshots?.sections?.results;
@@ -102,19 +110,29 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   const jobs = readOnly?historicalProviderJobs([...(work.alphafoldJobs||[]),...(archiveSupplement(work.archivedSnapshots,'alphafoldJobs')||[]),...monitored.jobs],replaySnapshot):monitored.jobs;
   const searchJobs = readOnly?historicalProviderJobs([...(work.proteinSearchJobs||[]),...(archiveSupplement(work.archivedSnapshots,'proteinSearchJobs')||[]),...monitored.similarity],replaySnapshot):monitored.similarity;
   const [cancellingJob,setCancellingJob]=field('cancellingJob',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
-  async function cancelJob(job){if(mutationBlocked||!capturePermission()()||cancellingJob)return;setCancellingJob(job.id);try{const result=await api(`/workspaces/${work.id}/alphafold/jobs/${job.id}/cancel`,{});setCancelMessage(`Cancellation ${result.cancellation?.status||result.status}. Provider state: ${result.status}. Stopping refresh is a separate action.`);await workspaceJobs.refresh(work.id);}catch(error){onError(error.message);}finally{setCancellingJob(null);}}
+  async function cancelJob(job){
+    if(!ownsDispatch()||mutationBlocked||!capturePermission()()||cancellingJob)return;
+    setCancellingJob(job.id);
+    try{
+      const result=await api(`/workspaces/${work.id}/alphafold/jobs/${job.id}/cancel`,{});
+      if(!ownsDispatch())return;
+      setCancelMessage(`Cancellation ${result.cancellation?.status||result.status}. Provider state: ${result.status}. Stopping refresh is a separate action.`);
+      await workspaceJobs.refresh(work.id);
+    }catch(error){if(ownsDispatch())onError(error.message);}
+    finally{setCancellingJob(null);}
+  }
   useEffect(() => {
-    if (!sequenceLinked) return;
+    if (!ownsDispatch()||!sequenceLinked) return;
     if (sequenceLinked === 'dna' || !proteinContext) { setType('dna'); setSequence(work.state.sequence); }
     else if (preparedProtein.status === 'ready') { setType('protein'); setSequence(preparedProtein.sequence); }
     else { setType('protein'); setSequence(''); }
-  }, [sequenceLinked, type, work.state.sequence, proteinContext?.protein, proteinContext?.status,preparedProtein.sequence,preparedProtein.status]);
+  }, [dispatchOwner,sequenceLinked, type, work.state.sequence, proteinContext?.protein, proteinContext?.status,preparedProtein.sequence,preparedProtein.status]);
   const base = `/workspaces/${work.id}/alphafold`;
   useLayoutEffect(() => {
-    if(readOnly)return;
+    if(!ownsDispatch()||readOnly)return;
     const request={owner:declarationOwner,status:'pending'};declarationRequest.current=request;
     setDeclarationRead({owner:declarationOwner,status:'pending'});
-    const current=()=>declarationRequest.current===request&&request.status==='pending';
+    const current=()=>ownsDispatch()&&declarationRequest.current===request&&request.status==='pending';
     Promise.resolve().then(()=>{if(current())return api('/alphafold/config');}).then(value=>{
       if(!current())return;request.status='ready';setDeclarationRead({owner:declarationOwner,status:'ready',value});
     }).catch(error=>{
@@ -122,17 +140,18 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     });
     return()=>{request.status='retired';if(declarationRequest.current===request)declarationRequest.current=null;};
   },[declarationOwner,declarationRetry]);
-  useEffect(()=>{if(!readOnly)workspaceJobs.ensure(work.id);},[work.id,readOnly]);
+  useEffect(()=>{if(!readOnly&&ownsDispatch())workspaceJobs.ensure(work.id);},[dispatchOwner,work.id,readOnly]);
   async function run(task,{allowReplay=false,mutation=false,kind='task'}={}) {
-    if (busy || runLeases.current.has(lookupOwner) || readOnly&&!allowReplay || mutation&&(mutationBlocked||!capturePermission()())) return;
+    if (!ownsDispatch()||busy || runLeases.current.has(lookupOwner) || readOnly&&!allowReplay || mutation&&(mutationBlocked||!capturePermission()())) return;
     const owner=lookupRequests.current;
     const lease={kind,release:()=>setBusy(false)},leases=runLeases.current;
     leases.set(lookupOwner,lease);
     setBusy(true);
-    try { await task(); } catch (e) { if(lookupRequests.current===owner&&(kind!=='lookup'||leases.get(lookupOwner)===lease))onError(e.message); }
+    try { await task(); } catch (e) { if(ownsDispatch()&&lookupRequests.current===owner&&(kind!=='lookup'||leases.get(lookupOwner)===lease))onError(e.message); }
     finally { if(leases.get(lookupOwner)===lease){leases.delete(lookupOwner);lease.release();} }
   }
   function changeAccession(value){
+    if(!ownsDispatch())return;
     lookupRequests.current.generation++;
     setAccessionLinked(false);setAccession(value);setRecords(null);setSelectedAlignment(null);
     const lease=runLeases.current.get(lookupOwner);
@@ -141,19 +160,19 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   }
   function input() { return { name, type, sequence, seed: Number(seed), partners: JSON.parse(partners) }; }
   async function lookup(id = accession,alignment=null) {
-    if(readOnly)return;
+    if(!ownsDispatch()||readOnly)return;
     const isCurrent=beginLookup();setSelectedAlignment(alignment);setAccessionLinked(false);setRecords(null);setAccession(id);
     try{const result=await api("/alphafold/database/"+encodeURIComponent(id.trim()));if(isCurrent())setRecords(result);}
     catch(error){if(isCurrent())throw error;}
   }
   useEffect(() => {
-    if (readOnly || !accessionLinked || proteinContext?.verifiedAccession !== true || !proteinContext.accession) return;
+    if (!ownsDispatch()||readOnly || !accessionLinked || proteinContext?.verifiedAccession !== true || !proteinContext.accession) return;
     setAccession(proteinContext.accession);
     if (!structureEnabled || readOnly) return;
     let cancelled=false;const isCurrent=beginLookup();setRecords(null);setSelectedAlignment(null);
     api('/alphafold/database/'+encodeURIComponent(proteinContext.accession)).then(result=>{if(!cancelled&&isCurrent())setRecords(result);}).catch(error=>{if(!cancelled&&isCurrent())onError(error.message);});
     return()=>{cancelled=true;};
-  }, [work.id,proteinContext?.accession, proteinContext?.verifiedAccession, accessionLinked, structureEnabled, readOnly]);
+  }, [dispatchOwner,work.id,proteinContext?.accession, proteinContext?.verifiedAccession, accessionLinked, structureEnabled, readOnly]);
   return <section className="optimization alphafold-panel">
     {!readOnly&&!mutationsAllowed&&<p role="status" aria-label="Live project permissions">Read-only shared project: use an editable copy to run or save analyses. Inspection and exports remain available.</p>}
     {!readOnly&&<JobMonitoringControls workspaceId={work.id} />}
@@ -186,13 +205,13 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
       <textarea ref={destinations.similarity.fieldRef} id="af-protein" className="json-editor" value={protein} onChange={e => setProtein(e.target.value)} />
       <label className="field-label" htmlFor="af-email">Email required by EMBL-EBI</label>
       <input id="af-email" type="email" value={email} onChange={e => setEmail(e.target.value)} />
-      <label><input type="checkbox" checked={searchConsent} onChange={e => setSearchConsent(e.target.checked)} /> Send this protein sequence and email to EMBL-EBI for BLAST.</label>
-      {!readOnly&&<ComputationPolicyControls workspaceId={work.id} action="protein-similarity" provider="embl-ebi-blastp" input={{sequence:protein,email}} mutationsAllowed={mutationsAllowed} consentGranted={searchConsent} onAuthorization={setSearchAuthorization} onError={onError}/>}
+      <label><input type="checkbox" checked={searchConsent} onChange={e => {if(ownsDispatch())setSearchConsent(e.target.checked);}} /> Send this protein sequence and email to EMBL-EBI for BLAST.</label>
+      {!readOnly&&<ComputationPolicyControls workspaceId={work.id} action="protein-similarity" provider="embl-ebi-blastp" input={{sequence:protein,email}} mutationsAllowed={mutationsAllowed} consentGranted={searchConsent} onAuthorization={value=>{if(ownsDispatch())setSearchAuthorization(value);}} onError={onError}/>}
       <button disabled={busy || mutationBlocked || (!searchConsent && !searchAuthorization.policyId)} onClick={() => run(async () => {
         const payload={sequence:protein,email};
-        try { await api(base + "/similarity", {...payload,consent:searchConsent||Boolean(searchAuthorization.policyId),computation:searchSubmission.begin(payload,searchAuthorization)}); searchSubmission.acknowledged(); }
-        catch(error){searchSubmission.rejected(error);throw error;}
-        finally { await workspaceJobs.refresh(work.id); }
+        try { await api(base + "/similarity", {...payload,consent:searchConsent||Boolean(searchAuthorization.policyId),computation:searchSubmission.begin(payload,searchAuthorization)}); if(ownsDispatch())searchSubmission.acknowledged(); }
+        catch(error){if(ownsDispatch())searchSubmission.rejected(error);throw error;}
+        finally { if(ownsDispatch())await workspaceJobs.refresh(work.id); }
       },{mutation:true})}>Find similar proteins</button>
       {searchJobs.map(job => <article key={job.id}><strong>BLAST: {job.status}</strong>
         {typeof job.sequence==='string'&&<button onClick={()=>download('blast-'+job.id+'-query.json',JSON.stringify({jobId:job.id,sequence:job.sequence,database:job.database,provider:job.provider,inputHash:job.inputHash,historicalObservation:job.historicalObservation,limitations:'Stored query only. Contact email and unspecified request fields are not reconstructed.'},null,2))}>Export stored search query</button>}
@@ -232,14 +251,14 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
         {!readOnly&&<><p>Offline AlphaFold3 JSON export and original-job inspection remain available independently of new-submission readiness.</p>{config&&<p>Declaration status: {['missing','invalid','unverified','ready'].includes(config.capabilityStatus)?config.capabilityStatus:'unavailable'}.</p>}{declarationReason&&<p>{declarationReason}</p>}{config?.manifest?<AF3ManifestDetails manifest={config.manifest}/>:<p>Provider, model version, entity limits and access declaration are unavailable; no capabilities are inferred from the endpoint.</p>}</>}
       </section>
       {providerReady&&<p role="status" aria-label="AF3 input qualification">{af3Qualification.reason}</p>}
-      <label><input id="af3-transmission-consent" type="checkbox" disabled={!providerReady||mutationBlocked} checked={contractConsent} onChange={e => {if(committedContract.current!==contractOwner)return;setConsent(e.target.checked);setConsentContract(contractKey);}} /> I agree to send these sequences to this declared AF3 backend and accept its compute costs.</label>
-      {!readOnly&&<ComputationPolicyControls key={contractKey} workspaceId={work.id} action="alphafold3" provider="configured-af3" input={af3Envelope} mutationsAllowed={mutationsAllowed} consentGranted={contractConsent&&af3Qualification.ready} onAuthorization={value=>{if(committedContract.current!==contractOwner)return;setAuthorization(value);setAuthorizationContract(contractKey);}} onError={onError} />}
+      <label><input id="af3-transmission-consent" type="checkbox" disabled={!providerReady||mutationBlocked} checked={contractConsent} onChange={e => {if(!ownsDispatch()||committedContract.current!==contractOwner)return;setConsent(e.target.checked);setConsentContract(contractKey);}} /> I agree to send these sequences to this declared AF3 backend and accept its compute costs.</label>
+      {!readOnly&&<ComputationPolicyControls key={contractKey} workspaceId={work.id} action="alphafold3" provider="configured-af3" input={af3Envelope} mutationsAllowed={mutationsAllowed} consentGranted={contractConsent&&af3Qualification.ready} onAuthorization={value=>{if(!ownsDispatch()||committedContract.current!==contractOwner)return;setAuthorization(value);setAuthorizationContract(contractKey);}} onError={onError} />}
       <button disabled={busy || mutationBlocked || !providerReady || !af3Qualification.ready || (!contractConsent && !contractAuthorization.policyId)} onClick={() => run(async () => {
-        if(committedContract.current!==contractOwner||!providerReady||!af3Qualification.ready||(!contractConsent&&!contractAuthorization.policyId))return;
+        if(!ownsDispatch()||committedContract.current!==contractOwner||!providerReady||!af3Qualification.ready||(!contractConsent&&!contractAuthorization.policyId))return;
         validateAF3ProviderInput(buildAlphaFold3(af3Envelope.input),config.manifest);
-        try { await api(base + "/jobs", { ...af3Envelope, consent:contractConsent||Boolean(contractAuthorization.policyId), computation:afSubmission.begin(af3Envelope,contractAuthorization) }); afSubmission.acknowledged(); setConsent(false); }
-        catch(error){afSubmission.rejected(error);throw error;}
-        finally { await workspaceJobs.refresh(work.id); }
+        try { await api(base + "/jobs", { ...af3Envelope, consent:contractConsent||Boolean(contractAuthorization.policyId), computation:afSubmission.begin(af3Envelope,contractAuthorization) }); if(ownsDispatch()){afSubmission.acknowledged();setConsent(false);} }
+        catch(error){if(ownsDispatch())afSubmission.rejected(error);throw error;}
+        finally { if(ownsDispatch())await workspaceJobs.refresh(work.id); }
       },{mutation:true})}>Submit AlphaFold3 job</button>
       <p>Protein-search cancellation is not supported by this BLAST adapter. Stop refreshing only pauses local status checks; it does not stop EMBL-EBI computation.</p>
       {!readOnly&&!config?.cancellationSupported&&<p>The current AlphaFold3 declaration does not enable cancellation for new-contract jobs. Original jobs use their recorded contract or legacy adapter capability; manage unsupported jobs at the original provider.</p>}
