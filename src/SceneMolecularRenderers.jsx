@@ -18,12 +18,13 @@ import {settleMotionTransition} from '../shared/reduced-motion-store.js';
 import { BASE_COLORS, complement } from "../shared/model.js";
 import { guideReferenceMatch } from '../shared/guide-geometry.js';
 import { displayedGuideComplexes } from '../shared/guide-presentation.js';
-import {signalMaximum} from "./track-projection.js";
 import {geneExons} from "../shared/gene-annotation.js";
 import {mergeTranscriptDisplayRecords,transcriptSpanSegments} from '../shared/transcript-presentation.js';
 import {transcriptDisplayIdentity,transcriptSourceIdentity,transcriptDisplayLabel,prioritizeTranscripts} from '../shared/transcript-display.js';
 import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
+import {useStagedSceneEvidence} from './use-staged-scene-evidence.js';
+import {declaredSourceVersion} from '../shared/local-layer-state.js';
 
 const INSTANCE_CAPACITY = 384;
 const BASE_GLYPHS="ACGTRYSWKMBDHVN";
@@ -239,7 +240,7 @@ function BasePairs({ points, geometryPoints=points, detailed, skeleton, labels, 
     <instancedMesh ref={letters} args={[labelGeometry,labelMaterial,INSTANCE_CAPACITY]} visible={labels} raycast={visibleInstanceRaycast} userData={{genomicTarget:"sequence",readyBases}} {...interaction}/>
   </group>);
 }
-function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,userId,transcriptScope,canInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels }) {
+function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode, onRange, selectedRange, strand="+",selectedFeature,onNavigate,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,transcriptScope,canInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels }) {
   const captionPortal=useContext(HtmlPortalContext);
   const phaseRender=beginPhaseRender(globalThis.window,'Molecule');
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
@@ -287,12 +288,10 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
     () => [geometryPoints.map((p) => p.a), geometryPoints.map((p) => p.b)],
     [geometryPoints],
   );
-  const trackMaxima=useMemo(()=>new Map((data?.tracks||[]).map(track=>[track.id,signalMaximum(track.features,track)])),[data?.tracks]);
   const guideComplexes=useMemo(()=>displayedGuideComplexes(state,min,max),[state.analyses,state.overlays,state.chrom,min,max]);
-  const readProjection=useMemo(()=>createViewportEvidenceReader(),[]);
-  const readSelection=useMemo(()=>createEvidenceSelectionReader(),[]);
-  const projection=readProjection({tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,displayedGuides:guideComplexes.displayed,maxima:trackMaxima});
-  const projectedTracks=useMemo(()=>readSelection(projection,selectedFeature,binLimit),[projection,selectedFeature,binLimit,readSelection]);
+  const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
+  const stagedEvidence=useStagedSceneEvidence({owner:evidenceOwner,tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,displayedGuides:guideComplexes.displayed,selected:selectedFeature,maximaById:true,scheduler:projectionScheduler});
+  const projectedTracks=stagedEvidence.tracks;
   const geneMarkers=useMemo(()=>{
     const genes=[];
     for(const track of projectedTracks.filter(track=>track.kind==="genes"))for(const feature of [...track.features,...(track.overflow||[])].filter(feature=>feature.geometry!=='summary')){
@@ -411,7 +410,8 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
       {displayedGenes.map((gene,index)=><GeneSpanMarker key={transcriptSourceIdentity(gene)} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand} showControls={false}/>)}
       <TranscriptContextPresentation models={canonicalTranscriptModels||geneMarkers} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onSelect} channel={transcriptReportChannel}/>
       {guideComplexes.total>guideComplexes.displayed.length&&<Html position={[0,4.1,0]} center style={{pointerEvents:'none',fontSize:11,whiteSpace:'nowrap'}}>Guide complexes {guideComplexes.displayed.length}/{guideComplexes.total}; remaining verified sites available in tracks, all results in the analysis panel.</Html>}
-      <EvidenceLanes tracks={projectedTracks} selectedFeature={selectedFeature} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
+      {stagedEvidence.layers.some(layer=>layer.status!=='ready')&&<Html position={[0,-2.4,0]} center style={{pointerEvents:'none',fontSize:12}}><div data-scene-projection-status={stagedEvidence.status}>{stagedEvidence.layers.filter(layer=>layer.status!=='ready').map((layer,index)=><p key={index}>{layer.status==='failed'?`Evidence unavailable: ${layer.track.label||layer.track.id} · ${layer.reason}`:`Preparing viewport evidence: ${layer.track.label||layer.track.id}`}</p>)}</div></Html>}
+      <EvidenceLanes tracks={projectedTracks} projectionGateFor={stagedEvidence.gateFor} isProjectionCurrent={stagedEvidence.isCurrent} selectedFeature={selectedFeature} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>
       {state.annotations
         .flatMap(annotation=>annotationFragments(annotation,state).map((fragment,index)=>({...annotation,...fragment,renderKey:`${annotation.id}:fragment:${index}`})))
         .filter((a) => !a.hidden&&a.status!=="resolved"&&(!a.kind||a.kind==="highlight")&&a.end + state.start > min && a.start + state.start < max)
