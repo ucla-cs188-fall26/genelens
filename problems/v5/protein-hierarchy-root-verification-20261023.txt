@@ -1,0 +1,28 @@
+Task-first protein UI root integration — 2026-10-23
+
+Reviewed full proposal03f54dbd, baseline/API85d7b5e1, product82100872/e9ec93e4,
+actual real-child/pure tests290e1d02, receiptb1d64eb9 and native30ce816c.
+Root conflict resolution retained one screenshot outputPath and all added native
+assertions. No App/Canvas/source-pin change. Root18file109PASS1857.4224ms,
+zero fail/cancel/skip, Node22.23.4; log:
+D:/BioLens-Verification-Archive/audits/v5-protein-hierarchy-root-focused-20261023.log
+
+Actual four existing browser cases passed27370.25ms, zero unexpected/skipped/
+flaky; terminal0, original deadlines/retries/config, merged source1c703010:
+D:/BioLens-Verification-Archive/audits/v5-protein-hierarchy-native-root-20261023-a
+Task/source/monitor actual rectangle order, healthy native Space disclosure,
+explicit Stop/paused recovery expanded and noncollapsible, visible Resume;
+original command focus, node/caret/JSON preservation, handoff, offline export,
+no extra GET/POST/consent and immutable DNA assertions remain passing.
+
+Root directly viewed all four retained1440x1000 healthy/critical frames in
+artifacts/chooser studio and immersive paths. Healthy choices at roughlyY336/
+Y254, sequence inputY632/Y550; prior retained frames choicesY511/Y431,input
+Y746/Y666. These are frame observations, not new thresholds or user-success
+claims. Paused frames visibly expose explanation and actual Resume control;
+source metadata unavailable stays unavailable, similarity origin not invented.
+Controllers remain mounted; native recovery disclosure does not execute work.
+
+This is focused S17 progress, not fullV5/AT/device/science acceptance. Last green
+full59 predates this UI change; later full integration still required. Loading,
+Models task structure, telemetry/performance and original gates remain active.
