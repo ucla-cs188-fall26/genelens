@@ -20,8 +20,10 @@ function invitationControl(root,target){
 // Passive observation only. No prevention, focus writes, polling or authority
 // grant. Physical pointer ownership outlives ref replacement/capture loss.
 export function useTutorialInteractionBarriers({rootRef}){
- const lifetime=useRef(null),[flags,setFlags]=useState(unavailable);
+ const lifetime=useRef(null),observers=useRef(new Set()),[flags,setFlags]=useState(unavailable);
+ const notify=()=>{for(const listener of [...observers.current]){try{Promise.resolve(listener()).catch(()=>{});}catch{}}};
  const readCurrent=useCallback(()=>lifetime.current?.read()??unavailable,[]);
+ const subscribe=useCallback(listener=>{if(typeof listener!=='function')throw TypeError('Interaction listener required.');observers.current.add(listener);try{Promise.resolve(listener()).catch(()=>{});}catch{}return()=>observers.current.delete(listener);},[]);
  useLayoutEffect(()=>{
   const host=globalThis.window,document=globalThis.document;
   if(!host?.addEventListener||!document?.addEventListener)return;
@@ -32,7 +34,7 @@ export function useTutorialInteractionBarriers({rootRef}){
    const root=rootRef?.current,available=!!root?.isConnected;
    return {inputActive:!available||!focused||document.visibilityState==='hidden'||owned(root,focusTarget)&&editable(focusTarget),gestureActive:pointers.size>0,composing:owned(root,compositionTarget)};
   }
-  function publish(){const next=read();if(!equal(last,next)){last=next;setFlags(next);}}
+  function publish(){const next=read();if(!equal(last,next)){last=next;setFlags(next);notify();}}
   const slot={read,publish};lifetime.current=slot;
   const focusIn=event=>{focusTarget=event.target;publish();};
   const focusOut=event=>{if(focusTarget===event.target)focusTarget=event.relatedTarget??null;publish();};
@@ -64,9 +66,10 @@ export function useTutorialInteractionBarriers({rootRef}){
    active=false;if(lifetime.current===slot)lifetime.current=null;
    for(const [type,handler]of listeners)host.removeEventListener(type,handler,true);
    document.removeEventListener('visibilitychange',visibility,true);pointers.clear();
+   notify();observers.current.clear();
   };
  },[rootRef]);
  // Reconcile late/replaced actual roots without listener/ref attachment churn.
  useLayoutEffect(()=>{lifetime.current?.publish();});
- return {...flags,readCurrent};
+ return {...flags,readCurrent,subscribe};
 }

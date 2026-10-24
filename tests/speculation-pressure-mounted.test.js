@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React,{act} from 'react';
+import React,{act,useLayoutEffect} from 'react';
 import {createRoot} from '@react-three/fiber';
 
 class Target{
@@ -22,7 +22,9 @@ async function fixture(run){
  globalThis.window=window;globalThis.document=document;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  try{
   const {useTutorialInteractionBarriers}=await import('../src/use-tutorial-interaction-barriers.js'),{useSpeculationPressure}=await import('../src/use-speculation-pressure.js');
-  function Probe(){const barriers=useTutorialInteractionBarriers({rootRef});value={barriers,pressure:useSpeculationPressure({...props,interactionBarriers:barriers})};return null;}
+  function CommitRead({channel,onRead}){useLayoutEffect(()=>{onRead(channel);});return null;}
+  function CommitSubscribe({channel,observer}){useLayoutEffect(()=>channel.subscribe(()=>observer(channel.getSnapshot())),[channel,observer]);return null;}
+  function Probe(){const barriers=useTutorialInteractionBarriers({rootRef});value={barriers,pressure:useSpeculationPressure({...props,interactionBarriers:barriers})};return React.createElement(React.Fragment,null,props.beforeNotify?React.createElement(CommitRead,{channel:value.pressure,onRead:props.beforeNotify}):null,props.childObserver?React.createElement(CommitSubscribe,{channel:value.pressure,observer:props.childObserver}):null);}
   const canvas={width:10,height:10};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});
   const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Probe)));};await render({});
   await run({window,document,owner,rootRef,node,ledger,governor,actionStatus,act,render,get value(){return value;},unmount:async()=>{await act(async()=>root.unmount());root=null;}});
@@ -50,5 +52,18 @@ test('snapshot observers can unsubscribe resubscribe throw or reject without cha
 }));
 test('source replacement retires old channel without borrowing new action status or notifications',()=>fixture(async f=>{
  const old=f.value.pressure,oldStatus=f.actionStatus,next=createActionStatus();await f.render({actionStatus:next});assert.notEqual(f.value.pressure,old);assert.equal(old.getSnapshot().blocked,true);assert.equal(f.value.pressure.getSnapshot().blocked,false);oldStatus.setPending(1);assert.equal(f.value.pressure.getSnapshot().blocked,false);next.setPending(1);assert.equal(f.value.pressure.getSnapshot().blocked,true);next.setPending(0);assert.equal(f.value.pressure.getSnapshot().blocked,false);
+}));
+
+test('actual child layout can synchronously read committed scalar denial before parent layout notification',()=>fixture(async f=>{
+ const channel=f.value.pressure,notified=[],reads=[];channel.subscribe(()=>notified.push(channel.getSnapshot().blocked));await f.render({busy:true,beforeNotify:value=>reads.push({blocked:value.getSnapshot().blocked,lastNotification:notified.at(-1)})});assert.ok(reads.some(value=>value.blocked&&value.lastNotification===false),'committed ref denial is readable before parent layout publish');assert.deepEqual(notified,[false,true]);assert.equal(f.value.pressure,channel);
+}));
+
+test('actual barrier subscription snapshot isolates direct resubscribe throw and rejection without duplicating physical observation',()=>fixture(async f=>{
+ const subscribe=f.value.barriers.subscribe;let calls=0,added=0,off;const observer=()=>{calls++;if(calls===2){off();off=subscribe(observer);subscribe(()=>added++);}};off=subscribe(observer);subscribe(()=>{throw Error('barrier observer');});subscribe(()=>Promise.reject(Error('barrier rejection')));const adds=f.window.adds;
+ await f.act(async()=>{f.window.emit('pointerdown',{target:f.owner,pointerId:9,buttons:1});assert.equal(calls,3);assert.equal(added,1);assert.equal(f.value.barriers.readCurrent().gestureActive,true);});assert.equal(f.window.adds,adds);await f.render({});assert.equal(f.value.barriers.subscribe,subscribe);await f.act(async()=>f.window.emit('pointerup',{target:f.owner,pointerId:9,buttons:0}));assert.equal(f.value.pressure.getSnapshot().blocked,false);await Promise.resolve();off();
+}));
+
+test('real child layout subscription before parent channel connection receives readiness and subsequent pending action',()=>fixture(async f=>{
+ const next=createActionStatus(),observed=[];await f.render({actionStatus:next,childObserver:value=>observed.push(value.blocked)});assert.deepEqual(observed,[true,false],'child initially failclosed, then parent connection notification');next.setPending(1);assert.equal(observed.at(-1),true);next.setPending(0);assert.equal(observed.at(-1),false);
 }));
 
