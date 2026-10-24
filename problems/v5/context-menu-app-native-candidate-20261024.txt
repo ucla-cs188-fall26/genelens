@@ -1,0 +1,70 @@
+Prospective actual-App context menu native candidate
+2026-10-24. ORIGINAL V5 MENU requirements unchanged; UNRUN.
+
+Candidate e2e/v5-context-menu-owned.spec.js is four prospective cases: both
+layouts at the original declared desktop 1440x1000, plus separately declared
+200x200 CSS viewport cases. It is not a 200% browser zoom or physical IME,
+touch, AT, human or performance acceptance claim. No browser/config/discovery,
+server, App or source-pin changes accompany this authoring checkpoint.
+
+Actual source closure:
+- Existing App .scene is the sole focusable role=region '3D genome viewport'.
+- Existing current labels Frame opened DNA / Select bases / Edit sequence /
+  Annotate selection / Properties / Find gene or location remain literal.
+- GenomeSearch is the actual sole controlled combobox, 'Search genome'.
+- The existing child-owned field is 'Name highlighted DNA annotation', not a
+  new annotation editor or the sequence textarea targeted by focusToken.
+- The fixture uses actual initialState/applyAction load with explicit start:0,
+  custom/SIMULATED source, 240bp, reference/working model semantics unchanged;
+  selection and view are actual seeded producer events folded into initial.
+  Runtime events/revision remain empty/zero. No front-end state is injected.
+- API fixtures use current strict auth/me {user}, explicit guest:false, actual
+  workspace GETs, local arrangement defaults, paused scientific automatic work.
+  All non-GET requests are recorded and rejected, without an allowlist. Arrays
+  cap64, request bodies cap8192 bytes, page errors cap2000 chars, overflow fails.
+  Canonical initial/state/DNA/events/revision must remain exactly unchanged.
+
+Desktop cases:
+1. After actual canvas interaction readiness, a real ShiftF10 opens from literal
+   region focus; original Frame item receives focus. Arrows, Home/End and Escape
+   are real browser keyboard input; Escape returns the same literal region.
+2. A separately labelled synthetic DOM KeyboardEvent(isComposing:true) probe
+   checks the composing guard. isTrusted:false is asserted. It does NOT establish
+   native OS/browser IME behavior, which remains open with actual IME testing.
+3. Real ContextMenu key then Tab closes without trapping focus; current connected
+   nonhidden target must remain outside the menu. Controlled source tests alone
+   cannot establish this actual native focus transition.
+4. A real right-click uses measured canvas point and elementFromPoint===canvas
+   before input. No force/dispatch/repeated-click/scroll bypass. Close returns
+   the captured region. If the point is occluded, retain failure/diagnostics;
+   do not silently move it onto an unrelated target or weaken the hit predicate.
+5. Actual Search action transfers to the SAME Search input with unchanged text.
+6. Actual Annotate selection reveals/focuses the SAME child field, no typing,
+   annotation action, selection write or scientific request on arrival.
+7. Explicit controlled GET permission replacement followed by reload makes
+   workspace viewer-owned. Annotate must remain focusable aria-disabled with
+   visible uniquely linked exact shared registry reason; Enter cannot dispatch
+   or dismiss, Escape restores region. This is API-controlled permission proof,
+   not real multi-client authentication or server authorization acceptance.
+
+Short cases keep the separate desktop workload unchanged. Actual measured menu
+must fit 200x200; End reveals its exact original tail item wholly inside its own
+scroll rectangle, Escape restores current invoker. Screenshots are attached via
+testInfo.outputPath, along with bounded ledger. No CSS zoom, deviceScaleFactor or
+CDP pageScale substitution for real browser zoom is made.
+
+Root F prerequisites BEFORE execution/reviewed migration:
+Integrate reviewed foundation+availability+field APIs and supply strict popup
+scope, literal invoker/root, replacement-safe expectedPosition close, actual
+shared reader, exact Search ref and one annotation request to intended surface.
+Retired actor/source/history/load/selection and newer modal focus must be checked
+in actual App controlled tests. This candidate doesn't claim those lifecycles
+merely from passing leaf tests. Frame/Properties/Edit command handoffs and real
+200% browser zoom remain additional gates; Frame is intentionally not invoked
+here, since owner's Frame may serialize a view and the candidate forbids writes.
+Do not alias preparation to the annotate.highlight scientific mutation.
+
+Only author verification so far: explicit Node v22.23.4 --check of the new file
+passed. No Playwright discovery or run. Root owns final App/source review and
+serial native runner handshake. Initial test failures must be retained and
+classified before any correction; no second click/force/warming/deadline change.
