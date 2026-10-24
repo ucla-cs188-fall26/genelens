@@ -4,6 +4,7 @@ import {EVIDENCE_PROGRESS_LIMITS} from '../shared/evidence-progress-wire.js';
 import {evidenceReservationFromLimits,createEvidenceResourceLedger} from '../shared/evidence-resource-ledger.js';
 import {createEvidencePayloadOwnership,createEvidenceCompositeOwnership,registerEvidencePayloadView} from '../src/evidence-payload-ownership.js';
 import {estimateEvidenceProjection,estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
+import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
 const library=()=>import('../shared/evidence-runtime-policy.js'),Mi=1024*1024;
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0},fields=Object.keys(zero);
 
@@ -20,11 +21,23 @@ test('explicit named policy is immutable and preserves literal original accepted
 
 test('aggregate is checked E plus P, with visible-reference reserve that ordinary evidence cannot use',async()=>{
  const {evidenceRuntimePolicy}=await library(),p=evidenceRuntimePolicy('desktop-wire-logical-v1');
- assert.deepEqual(p.reference.capacity,{readers:2,transientBytes:128*Mi,retainedBytes:128*Mi,rowSlots:65536,keySlots:16*Mi});
+ assert.equal(p.revision,'p-reader3-20261023');assert.deepEqual(p.reference.capacity,{readers:3,transientBytes:192*Mi,retainedBytes:128*Mi,rowSlots:65536,keySlots:16*Mi});
  assert.deepEqual(p.reference.foregroundReserve,{readers:1,transientBytes:64*Mi,retainedBytes:36*Mi,rowSlots:16384,keySlots:4*Mi});
  for(const key of fields){assert.equal(p.aggregate.capacity[key],p.evidence.capacity[key]+p.reference.capacity[key]);assert.equal(p.aggregate.foregroundReserve[key],p.reference.foregroundReserve[key]);assert.ok(p.aggregate.capacity[key]-p.aggregate.foregroundReserve[key]>=p.evidence.capacity[key]);}
  assert.deepEqual(p.reference.transportLimits,{maxBodyBytes:Mi,maxDepth:64,maxRequestBases:100000});
  assert.deepEqual(p.reference.priorityByPurpose,{'visible-sequence':'foreground','motif-halo':'evidence','transcript-flank':'evidence',prefetch:'evidence'});assert.equal(p.reference.priorityByPurpose['priority:999'],undefined);
+ assert.deepEqual(p.reference.serverClassByPurpose,{'visible-sequence':'foreground','motif-halo':'background','transcript-flank':'background',prefetch:'prefetch'});
+});
+
+test('two separately charged lower-class deliveries leave the actual third P1 reservation available',async()=>{
+ const {evidenceRuntimePolicy}=await library(),p=evidenceRuntimePolicy('desktop-wire-logical-v1'),sessionToken={},governor=createEvidenceResourceGovernor(p.aggregate),ledger=createGovernedEvidenceResourceLedger({governor,actorId:'actor',sessionToken,isCurrent:()=>true,capacity:p.reference.capacity,foregroundReserve:p.reference.foregroundReserve}),tickets=[];let storePin;
+ try{
+  const store=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:p.reference.storeReservation});tickets.push(store);await store.ready;storePin=store.retain({token:Object.freeze({}),cost:p.reference.storeReservation});store.finish();
+  for(const purpose of ['prefetch','motif-halo']){const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:p.reference.priorityByPurpose[purpose],reservation:p.reference.nativeReservation});tickets.push(ticket);await ticket.ready;}
+  assert.equal(governor.diagnostics().used.readers,2);
+  const visible=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:p.reference.nativeReservation});tickets.push(visible);await visible.ready;assert.equal(governor.diagnostics().used.readers,3);assert.equal(governor.diagnostics().used.transientBytes,192*Mi);
+  assert.equal(p.aggregate.capacity.readers,5);assert.equal(p.aggregate.capacity.transientBytes,1728*Mi);
+ }finally{for(const ticket of tickets){ticket.release();ticket.finish();}storePin?.release();ledger.dispose();governor.dispose();assert.deepEqual(governor.diagnostics().used,zero);}
 });
 
 test('actual approved estimator admits a legal full-width five-terminal projection plus two decoders and envelope',async()=>{
