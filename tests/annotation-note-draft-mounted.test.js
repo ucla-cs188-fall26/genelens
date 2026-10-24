@@ -99,7 +99,7 @@ test('actual annotation editor retains B when A acknowledges, deduplicates A blu
 test('annotation draft storage failure stays visible and editable, while replay blocks save dispatch',()=>mounted(async f=>{
  f.deny(true);await f.type('Still editable');assert.equal(f.input().props.value,'Still editable');assert.match(f.status(),/Local persistence unavailable.*copy its text before reload/);
  await f.blur();assert.equal(f.calls.length,1);await act(async()=>f.pending[0].resolve());assert.match(f.status(),/Local persistence unavailable/);
- await f.render({readOnly:true});assert.equal(f.input().props.disabled,true);await f.blur();assert.equal(f.calls.length,1);
+ await f.render({readOnly:true});assert.equal(f.input().props.readOnly,true);assert.equal(f.input().props.disabled,false);await f.blur();assert.equal(f.calls.length,1);
  await f.remount();assert.match(f.status(),/Local persistence unavailable/);
 }));
 
