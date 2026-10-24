@@ -11,9 +11,10 @@ export function createOrdinarySurfaceFocus({document:doc,isCurrent,mayRestore=()
  const invalidate=()=>{version++;if(pending){cancel(pending.frame);pending=null;}};
  const focusChanged=()=>invalidate();doc?.addEventListener?.('focusin',focusChanged);
  return {
-  capture(id){
-   if(!doc||!readRoot()||!current())return;invalidate();let node=doc.activeElement;
-   if(node?.closest?.('[role="dialog"][aria-modal="true"]'))node=modalFocusOwner(doc).returnTarget();
+  capture(id,explicitInvoker){
+   if(!doc||!readRoot()||!current())return;invalidate();const literal=arguments.length>1;let node=literal?explicitInvoker:doc.activeElement;
+   if(literal)invokers.delete(id);
+   if(!literal&&node?.closest?.('[role="dialog"][aria-modal="true"]'))node=modalFocusOwner(doc).returnTarget();
    if(!readSurface(id)?.contains?.(node)&&visible(node))invokers.set(id,node);
   },
   restore(id){

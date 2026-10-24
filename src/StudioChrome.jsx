@@ -1,5 +1,6 @@
 import React from "react";
 import {arrangementShelf} from '../shared/arrangement-shelf.js';
+import {useContextMenuPresentation} from './use-context-menu-presentation.js';
 import { MousePointer2, Move3d, Scissors, Layers, Settings2, History, Maximize2, X, Search, Tag, Pencil, MapPin, Highlighter, Type } from "lucide-react";
 
 export function StudioMenu({ label, children, elementRef, onToggle }) {
@@ -38,20 +39,22 @@ export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, 
   </div>;
 }
 
-export function StudioContextMenu({ position, onClose, onFrame, onSelect, onEdit, onAnnotate, onProperties, onSearch }) {
+export function StudioContextMenu({ position, onClose, onFrame, onSelect, onEdit, onAnnotate, onProperties, onSearch,scope,rootRef }) {
+  const actions=[
+    ["Frame opened DNA", Maximize2, onFrame, "Home"],
+    ["Select bases", MousePointer2, onSelect, ""],
+    ["Edit sequence", Scissors, onEdit, ""],
+    ["Annotate selection", Tag, onAnnotate, ""],
+    ["Properties", Settings2, onProperties, "N"],
+    ["Find gene or location", Search, onSearch, "F3"],
+  ];
+  const menu=useContextMenuPresentation({position,scope,rootRef,onClose,labels:['Close context menu',...actions.map(([label])=>label)],callbacks:[null,...actions.map(([, ,callback])=>callback)]});
   if (!position) return null;
   return <div className="viewport-context-menu" role="menu" aria-label="Viewport context menu"
-    style={{ left: Math.min(position.x, window.innerWidth - 232), top: Math.min(position.y, window.innerHeight - 280) }}>
-    <div className="context-menu-heading">GENOME VIEWPORT<button aria-label="Close context menu" onClick={onClose}><X size={13} /></button></div>
-    {[
-      ["Frame opened DNA", Maximize2, onFrame, "Home"],
-      ["Select bases", MousePointer2, onSelect, ""],
-      ["Edit sequence", Scissors, onEdit, ""],
-      ["Annotate selection", Tag, onAnnotate, ""],
-      ["Properties", Settings2, onProperties, "N"],
-      ["Find gene or location", Search, onSearch, "F3"],
-    ].map(([label, Icon, callback, shortcut]) => <button role="menuitem" key={label}
-      onClick={() => { callback(); onClose(); }}><Icon size={15} /><span>{label}</span><kbd>{shortcut}</kbd></button>)}
+    ref={menu.menuRef} onKeyDown={menu.onKeyDown} style={menu.style}>
+    <div className="context-menu-heading" role="presentation">GENOME VIEWPORT<button role="menuitem" ref={menu.items[0]} tabIndex={menu.activeIndex===0?0:-1} aria-label="Close context menu" onClick={()=>menu.invoke(0)}><X size={13} /></button></div>
+    {actions.map(([label, Icon,, shortcut],index) => <button role="menuitem" key={label} ref={menu.items[index+1]} tabIndex={menu.activeIndex===index+1?0:-1}
+      onClick={() => menu.invoke(index+1)}><Icon size={15} /><span>{label}</span><kbd>{shortcut}</kbd></button>)}
     <small>Right-click for actions · right-drag to pan</small>
   </div>;
 }
