@@ -1,0 +1,56 @@
+Rare Research preparation — isolated focused evidence, 2026-10-24
+Base59bd7909; explicit Node22.23.4. No App/pins/Python/provider/browser/build/fullsuite.
+
+TEST/API fd214dbb; original baseline0P3F993.2085ms preserved in db0acbc4:
+pure helper import missing, four bodies unreached; actual parent two cases reached
+missing rare form. Pure source-span helper5048427e subsequently4PASS74.4966ms.
+Actual leaf TESTff5cb6b7 baseline0P1F151.3204ms missing component file; three
+bodies unreached (missing capability, not a scientific failure). Parent-only
+wiring is explicitly separate from actual composed leaf tests.
+
+Actual final13-file cohort71PASS0FAIL/cancel/skip/todo2307.656ms,exit0:
+node --test tests/rare-research-input-fields.test.js
+ tests/rare-research-preparation-fields-mounted.test.js
+ tests/research-rare-preparation-mounted.test.js
+ tests/research-action-lifecycle-mounted.test.js
+ tests/research-artifact-read-recovery-mounted.test.js
+ tests/computation-completion-intent-mounted.test.js
+ tests/document-producer-input-intents.test.js
+ tests/history-consumer-intent-mounted.test.js
+ tests/live-tool-permissions.test.js
+ tests/scientific-error-owner-handlers.test.js
+ tests/tool-run-empty-state-mounted.test.js
+ tests/workspace-scientific-playback-boundaries.test.js
+ tests/workspace-surface-inventory.test.js
+Local retained log:rare-thirteen-cohort.log.
+
+Controls: exact raw unknown nested/top-level bytes and duplicate/large literals;
+only requested field patch/no default materialization; advanced seed retained;
+fractional capacity, existing cases/months shape/bounds; partial exponent locally
+blocked before React commit; Enter/Escape, composition/modifiers, latest callback,
+owner/source mutation/strict actor null+ABA/readOnly; actual parent+leaf same-turn
+partial input invokes retained Run with zero POST/record. Committing capacity
+preserves a separate incomplete cases field; Run remains blocked until that field
+reverts. Then explicit Run sends exact committed input/policy and original result
+record; fake local transport only, not Python/clinical/scientific validation.
+
+Preserved intermediate findings
+Initial existing two-file cohort17PASS5FAIL3cancel602.7859ms: new real child was
+stubbed/unmounted by old fixtures, so mandatory guard remained unavailable.
+Adapters now mount ACTUAL leaf hooks and guard, discarding native output only;
+not a permissive preparationReady substitute. Original25cases thenPASS612.0685ms.
+Source-extracted ordinary no-form intent/error tests explicitly declare current
+ready input; actual composed tests cover new guard security/dirty behavior.
+Intermediate uncommitted source candidate lost separate '-' draft when another
+field committed: actual0P1F295.1934ms. Private expected-input carry now requires
+exact accepted text plus unchanged actor/source owner; no journal/DNA copy/cache.
+Expanded original cohort33PASS1cancel13014.059ms caught a PRODUCT regression:
+prePOST input-specific guard suppressed already accepted clean A after inspecting
+saved B. Root approved initial-admission-only numeric guard; existing prePOST
+ownsDispatch/canSubmit/ownerCurrent restored. Original slow-lookup assertion is
+unchanged and passes, retaining authorized A exactly once and B presentation.
+
+Unchanged tool-result-disclosure source-review pin is not refreshed here; root
+owns whole ResearchPanel source review and any exact pin update. No blanket full
+suite/native/IME/AT/latency or all-three-project S18 acceptance. Tissue/nanopore
+forms and original V5 scientific/device/human/performance gates remain open.

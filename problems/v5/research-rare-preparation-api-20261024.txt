@@ -75,3 +75,11 @@ Further composed actual leaf->Panel controls: partial raw -> retained Run refuse
  from new input; permission/readOnly; current positive. No scientific run needed
 for first red, no Python/provider/browser, no App/source pins/schema modification.
 All three S18 projects and original V5 scientific/device/human gates remain open.
+
+Root-reviewed admission clarification after actual original workflow regression:
+numeric readiness is checked at initial explicit Run admission only. Once clean
+A was accepted, original immutable input/policy/operation owner continues through
+its existing lookup and prePOST permission/current-owner checks even if the user
+inspects B. A new literal Run with dirty/missing guard still refuses synchronously.
+Do not reinterpret input-specific field retirement as cancellation of already
+accepted original work, and do not weaken original slow-lookup tests.
