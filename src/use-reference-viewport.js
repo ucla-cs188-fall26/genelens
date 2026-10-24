@@ -80,7 +80,7 @@ export function useReferenceViewport(options){
     if(!publishedOwner||publishedOwner.scope!==scope||!work||historyIndex!==null||state.genome==='custom')return null;
     const owner=publishedOwner,source=Object.freeze(JSON.parse(sourceKey)),chrom=state.chrom,leases=new Set();
     if(Reflect.ownKeys(source).length!==4||source.provider!=='UCSC'||source.assembly!==state.genome||!(source.hubUrl===null||typeof source.hubUrl==='string')||!(source.version===null||typeof source.version==='string'&&source.version))return null;
-    const current=()=>{try{return committedAccess.current===accessToken&&committedScope.current===scope&&storeOwner.current===owner&&(!isCurrent||isCurrent()===true)&&(!intent||intent.isCurrent()===true);}catch{return false;}};
+    const current=()=>{try{return committedAccess.current===accessToken&&committedScope.current===scope&&storeOwner.current===owner&&(!isCurrent||isCurrent()===true)&&(!intent||intent.isCurrent()===true)&&(options.scientificOwner===undefined||typeof options.scientificOwner?.isCurrent==='function'&&options.scientificOwner.isCurrent()===true);}catch{return false;}};
     const sameSource=value=>value&&Reflect.ownKeys(value).length===4&&['provider','assembly','hubUrl','version'].every(key=>value[key]===source[key]);
     const allowed=new Set(['source','genome','chrom','start','end','consumerId','generation','purpose','signal','dependency']);
     const access=Object.freeze({actorId,source,chrom,isCurrent:current,acquire(input){
