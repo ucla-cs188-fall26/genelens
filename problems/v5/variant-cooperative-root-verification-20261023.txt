@@ -1,0 +1,11 @@
+Root variant integration verification, 2026-10-23
+
+Reviewed complete candidate production diff, work/worker tests and qualified
+receipt before integrating2375a07c/c0038ccc/ffeb0701/1557afe5/b91425d8 as
+730f5c82/513b6994/c1d76e13/04bd4c4c/ca7b435c.
+Actual root ten-file command listed in variant-cooperative-verification-20261022
+completed exit0:50PASS,0FAIL,0cancelled,0skipped,0todo;878.1632ms.
+Original source pin, complete outputs, default-quantum actual-worker cancellation,
+staged cache retirement and byte/workload refusal controls passed together.
+Atomic native revision/string/sort/serialization operations remain; these tests
+do not establish millisecond latency, browser performance or full V5 acceptance.
