@@ -27,7 +27,7 @@ const colors = {
 function EvidenceLane({track,projectionGate,row,min,max,center,span,baseY,rowSpacing,onSelect,onHover,onNavigate}){
   const group=useRef(),gate=useMemo(()=>combinedPresentationGate(track[AUTOMATIC_PRESENTATION_GATE],projectionGate),[track[AUTOMATIC_PRESENTATION_GATE],projectionGate]),label=useAutomaticDOMGate(gate),overflow=useAutomaticDOMGate(gate);
   useAutomaticSceneGate(gate,group);
-  const select=(...args)=>{if(automaticGateCurrent(gate))onSelect?.(...args);},navigate=(...args)=>{if(automaticGateCurrent(gate))onNavigate?.(...args);};
+  const select=(record,...args)=>{if(automaticGateCurrent(gate))onSelect?.(bindSelectedEvidenceRecord(record,track),...args);},navigate=(...args)=>{if(automaticGateCurrent(gate))onNavigate?.(...args);};
   return <group ref={group}>
     <TrackInstances track={track} projectionGate={projectionGate} row={row} baseY={baseY} rowSpacing={rowSpacing} min={min} max={max} center={center} span={span} onSelect={onSelect} onHover={onHover}/>
     <Html position={[-11,baseY-row*rowSpacing+.38,.7]} style={{pointerEvents:"none",color:primerPresentationColor(track,colors[track.kind]||colors.custom)}}><span ref={label} className="scene-evidence-spatial-title">{evidenceSpatialTitle(track)}</span></Html>
