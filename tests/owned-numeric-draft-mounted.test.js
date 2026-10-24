@@ -35,3 +35,8 @@ test('owned scalar readonly and unmount retire literal key/write/run capabilitie
 for(const [raw,valid] of [['0',true],['2',true],['0.735',true],['1e-7',true],['Infinity',false],['-0.1',false],['2.01',false]])test(`owned scalar preserves original finite [0,2] contract for ${raw}`,()=>fixture(async f=>{
   const commits=[];await f.render({onCommit:value=>commits.push(value)});await f.change(raw);await f.enter();assert.deepEqual(commits,valid?[Number(raw)]:[]);
 }));
+test('owned scalar immediately refuses retained Run capability after input intent before React commit',()=>fixture(async f=>{
+  let allowed;
+  await act(async()=>{const retained=f.get();retained.onChange({target:{value:''}});allowed=retained.canRun();});
+  assert.equal(allowed,false,'A queued dirty draft must invalidate Run before commit, not only after layout effects');
+}));
