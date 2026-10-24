@@ -1,0 +1,91 @@
+Nanopore FULL structured preparation path — source/API proposal,2026-10-24
+Original S18/TOOL01/02/MENU10/11/12/AC13/24/25, no replacement acceptance.
+Readonly first is a regression checkpoint, not the final requested feature.
+No product changes until root reads this source/protocol boundary.
+
+Actual producer:research/src/biolens_research/nanopore.py Config/Hypothesis/
+Genome.haplotype/simulate/web_run. Actual policy/shape/value bounds, sampling,
+prefix observations versus evaluator truth and synthetic Ns remain unchanged.
+No real DNA/hypothesis inference, provider request, dataset acquisition or fit.
+
+Complete intended UI/API scope, staged commits under one original feature
+A. Pure combined readNanoporePreparation(raw) once per input, private owned leaf
+displays actual config fields, policy, complete original-order hypothesis roster,
+truth ORIGINAL zero-based index, supplied/default hints and unavailable shapes.
+All original rows reachable via bounded50-row paging. Exact unknown fields/raw
+original export preserved; no eager stringify of entire array on status/caret.
+Missing hypotheses remains omitted (producer defaults are named hints only), not
+a manufactured user dataset. Source is declared SIMULATED separate chromosome;
+opened DNA/current assembly is not its target. Row keys are occurrence indexes,
+not names/accessions/synthetic persistent IDs. Current source/raw owner retires
+literal old row/page/export handlers on replacement, even same names/coordinates.
+
+B. Config+policy+truth controls, same owned raw numeric hook/initial Run guard.
+Config fields:genome_size,pores,duration,speed,prefix,read_median,read_sigma,error,
+mapping_delay,decision_delay,recovery,threshold,utility_threshold,
+accept_probability,mapping_sd,seed. Exact source bounds:positive dimensions;
+error[0,1),threshold(0,1),nonnegative delays/mapping_sd/utility_threshold;
+accept_probability[0,1]. Integer array/range dimensions must be derived from
+actual consumers; no copied primer/rare bounds or arbitrary workload cap.
+Existing advanced seed representations preserved outside scalar UI, not a new
+server restriction. Policy options exact seven POLICIES with human labels.
+truth explicitly names evaluator simulation truth, NOT inferred best hypothesis.
+Do not select a biological model silently. Omitted truth default1 is only a hint;
+out-of-range/default versus explicit original row relationship must be visible.
+Source-span edits target only selected config member/top-level policy/truth.
+Do not flatten Advanced JSON or materialize omitted params. Relevant duplicate
+source ambiguity refuses form mutation, leaves original text/export available.
+Dirty partial field blocks only NEW Run; accepted clean A retains original
+immutable input/policy/operation owner through later B inspection/lookup/ACK.
+
+C. Actual structured hypothesis editing, not permanently readonly inventory.
+Each original row edits kind/start/end/prior/allele_fraction/confidence/
+uncertainty/evidence_types according to actual declared model, with Advanced
+JSON retaining unknowns. Six actual SV kinds. Constructor accepts end>=start,
+prior>0,allele_fraction[0,1]; current genome bounds checked by haplotype. Do not
+invent a nonzero span rule or claim unvalidated extra parameters are qualified.
+Coordinate UI must use existing shared human interval/boundary conversion once,
+clearly distinguish empty boundary from interval and keep native source0-based
+half-open payload. Do not invent a reference coordinate for a synthetic model.
+
+Extend reviewed source-span scanner with validated ARRAY entry spans and reuse
+same value scanner, original rare/tissue differential controls. Editing one row
+changes its selected member only; unrelated rows/unknown bytes/order remain
+exact. Source path includes original captured index and exact raw-owner lifetime,
+not index/name equality after external replacement. No second journal/schema ID.
+Add row is explicit user preparation with required fields; no generated biological
+default row. Partial new row remains local and blocks new Run until resolved.
+
+Deletion/reordering/truth is the material contract requiring root review:
+Do NOT silently renumber truth or substitute a neighbor. Proposal: explicit
+reviewed transaction preserves exact original selected hypothesis identity while
+updating array order AND supplied scalar truth together. Before commit show old
+row/index -> new row/index and both source changes. Deleting chosen truth refuses
+until user explicitly chooses a different evaluator truth. Omitted/advanced/
+ambiguous truth requires an explicit choice or cancel, never assumes index0/1.
+If root prefers no reorder UI, remove reorder action only; full row add/edit/delete
+still requires this truthful original-index/truth handling. No automatic hidden
+renumber or unsignaled biological hypothesis change is acceptable.
+
+First regression freeze before product
+Pure config/policy/truth read and exact patch, all original arrays/unknown large
+numbers/duplicates; omitted versus supplied empty/null; original truth index1
+on one-row input flagged, not auto-fixed. Preserve uncommon server-accepted
+advanced representations unchanged; do not equate form representability with
+new server acceptance. Model defaults never appear in persisted user input.
+Real leaf1001row final page/memoization/export and actor/source/session ABA,
+readonly inspection, exact callback retirement; no POST merely changing fields.
+Actual parent+leaf partial text -> retained newRun0POST; exact committed config
+then original explicitRun1POST/manifest/policy; accepted-A later-B unchanged.
+Row edit both display orientations? Hypotheses use declared synthetic coordinate
+domain, not current viewer strand; test viewer+/- changes do not alter payload.
+Add/delete/reorder reviews bind original row/raw/truth; stale callbacks/refused
+truth deletion leave both array and original truth untouched. No implicitApply.
+
+Output presentation kept distinct:returned trace/reads/coverage are <=500 sampled
+source rows with declared method, not full simulation. Export means complete
+RETURNED JSON, not unreturned rows. Prefix-time decision evidence cannot contain
+later evaluator truth. Existing explicit publishSimulation opens separately named
+custom SIMULATED workspace, sequence_available=false/Ns; never current reference.
+Actual native both-layout preparation/unknown-field/export/cancel/focus proof and
+supported device/AT/latency/scientific gates remain after mounted proof.

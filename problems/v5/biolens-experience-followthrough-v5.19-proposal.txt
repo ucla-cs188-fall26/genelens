@@ -160,7 +160,7 @@ S14 optimization: every18mode's real fields/objective/constraints/policy/result;
 S15 proposals/original snapshots: individually inspect/apply/export/readonly scope.
 S16 Models: preview/chooser/temp/ownership narrow proof; complete task/control audit.
 S17 protein: existing lookup/similarity/AF3 are distinct; policy/partner/provider gates.
-S18 Research: rare four fields; tissue snapshot +four numeric candidate; full
+S18 Research: rare four fields; tissue snapshot +four numeric controls integrated; full
  gene/tissue/expression settings and nanopore config/hypothesis/truth still required.
 S19 Activity/policy: exact original run/cancel/unknown/reconcile/no-blind-repeat.
 S20 workspace create/rename: roles/errors/identity/source/task combinations.
