@@ -51,3 +51,19 @@ test('reentrant selected admission observer release spends no native body and pr
 test('factory workspace scope and old selection token retirement cannot borrow current ordinary or replacement context authority',()=>fixture(async f=>{
  const ordinary=f.acquire(input());await f.flush();assert.throws(()=>f.make({dependencyScope:{workspaceId:'bad/work',isCurrent:()=>true}}),/workspace|context/i);let current=true;const old=f.selected('A',{dependency:{context:'selected-evidence',token:{},isCurrent:()=>current}});await f.flush();assert.equal(f.requests().length,2);current=false;old.release();const fresh=f.selected('A');await f.flush();assert.equal(f.requests().length,3);assert.equal(f.requests()[1].signal.aborted,true);assert.equal(f.requests()[2].signal.aborted,false);f.requests()[1].finishCancel?.();await f.flush();assert.equal(f.requests()[2].signal.aborted,false);assert.equal(f.requests()[0].signal.aborted,false);void ordinary;void fresh;
 }));
+
+async function observations(run,data){return fixture(async f=>{
+ const seen=[];const onRoot=(value,owner)=>seen.push({data:value,ownership:f.keep(owner.retain())});f.acquire(input('A',{onRoot}));f.acquire(input('A',{onRoot}),f.make());await f.flush();assert.equal(f.requests().length,2);for(const request of f.requests())request.sendRoot();await f.flush();assert.equal(seen.length,2,'actual strict roots and registered ownership reached');const {sameEvidenceDeliveryObservation}=await import('../src/evidence-delivery-observation.js');await run({compare:sameEvidenceDeliveryObservation,left:seen[0],right:seen[1],scope:{...f.scope,ledger:f.E}});
+ },{data});}
+const observationData=(version,index,details={fixtureId:'row'})=>({sourceVersion:version,fetchedAt:index===1?'2026-10-23T00:00:00Z':'2026-10-23T01:00:00Z',features:[{id:'row',start:1,end:4,value:0,details}]});
+test('exact delivery comparator accepts only validated transport timestamp differences, retaining known and unknown version evidence',async()=>{
+ for(const version of ['v1',null])await observations(({compare,left,right,scope})=>{assert.notEqual(left.data.fetchedAt,right.data.fetchedAt);assert.equal(compare({left,right,scope,phase:'root'}),true);assert.equal(left.data.versionStatus,version?'consistent':'unverified');},(_request,index)=>observationData(version,index));
+});
+test('exact delivery comparator never strips a raw biological details field merely named fetchedAt',()=>observations(({compare,left,right,scope})=>assert.equal(compare({left,right,scope,phase:'root'}),false),(_request,index)=>observationData('v1',index,{fetchedAt:index===1?'raw biological A':'raw biological B'})));
+test('exact delivery comparator rejects different known source versions and all row order or multiplicity changes',async()=>{
+ await observations(({compare,left,right,scope})=>assert.equal(compare({left,right,scope,phase:'root'}),false),(_request,index)=>observationData(index===1?'v1':'v2',index));
+ for(const duplicate of [false,true])await observations(({compare,left,right,scope})=>assert.equal(compare({left,right,scope,phase:'root'}),false),(_request,index)=>{const value=observationData('v1',index),other={id:'other',start:5,end:6,value:2};value.features=index===1?[value.features[0],other]:duplicate?[value.features[0],other,other]:[other,value.features[0]];return value;});
+});
+test('delivery comparator refuses cloned metadata or foreign ownership scope before equality can certify a shared feature array',()=>observations(({compare,left,right,scope})=>{
+ assert.throws(()=>compare({left:{...left,data:{...left.data}},right,scope,phase:'root'}));assert.throws(()=>compare({left,right,scope:{...scope,sessionToken:{}},phase:'root'}));assert.throws(()=>compare({left,right,scope,phase:'invented'}));
+},(_request,index)=>observationData('v1',index)));
