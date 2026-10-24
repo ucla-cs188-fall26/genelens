@@ -87,6 +87,11 @@ test('native focus before click must not remove search or refusal feedback above
  const warning='Keep this annotation open. Save, retry, review or discard its local draft before closing or editing another annotation.';assert.ok(message(warning));row=f.nodes().find(node=>node.type==='article'&&node.key==='a9');await act(async()=>row.props.onFocusCapture({}));assert.ok(message(warning),'focus does not clear a refusal that has not been resolved');
 }));
 
+test('refocusing retained off-filter editor keeps its truthful above-close disclosure stable',()=>fixture(async f=>{
+ const button=copy=>f.nodes().find(node=>node.type==='button'&&node.props.children===copy);await act(async()=>button('Next annotations').props.onClick());await act(async()=>button('Edit details').props.onClick());const search=f.nodes().find(node=>node.props?.['aria-label']==='Search annotations');await act(async()=>search.props.onChange({target:{value:'Annotation 1'}}));
+ const outside=()=>f.nodes().find(node=>node.type==='p'&&node.props.role==='status'&&node.props.children==='This open annotation is outside the current roster page or filter. Its editor remains open.');assert.ok(outside());const tail=f.nodes().find(node=>node.type==='article'&&node.key==='a50');await act(async()=>tail.props.onFocusCapture({}));assert.ok(outside(),'focus-only retention cannot remove the paragraph above Close details before click');
+}));
+
 test('permission changes retire old actions without silently removing current owner editor',()=>fixture(async f=>{
  const button=label=>f.nodes().find(n=>n.type==='button'&&n.props.children===label);
  await act(async()=>button('Edit details').props.onClick());const note=f.nodes().find(n=>n.type==='note-editor'),oldClose=button('Close details').props.onClick;
