@@ -1,0 +1,67 @@
+Task-first protein hierarchy / source summaries checkpoint — 2026-10-23
+
+Original V5 S17/G7/TOOL02/03; V5.11 proposal03f54dbd retains native frame hashes
+and original gates. No new scientific policy/App/source-pin/server/browser work.
+Fresh source reviewed against root41b861c9: AlphaFoldPanel/monitor/draft-status
+had no net production changes relative to isolated baseline0f0439cb/85d7b5e1.
+
+Chain:85d7b5e1 TESTONLY+API ->82100872 PROD4files ->e9ec93e4 critical/source
+correction PROD2files ->290e1d02 expanded real-child tests/pure-helper cases.
+Source files: src/AlphaFoldPanel.jsx, src/JobMonitoringControls.jsx,
+src/ToolDraftStatus.jsx, shared/protein-task-source.js.
+
+Same controllers/forms/drafts/consent/provider/dispatch owners. Title/chooser/
+selected plain source paragraph precede routine notices. One monitor and one
+draft-status component stay mounted. Healthy monitoring uses native details;
+explicit expansion survives healthy React rerenders. Critical paused/error
+monitoring forces the SAME details open and disallows collapsing recovery.
+Original Stop/Resume callbacks and semantic distinction from cancellation kept.
+Only routine ready/saved draft notices collapse; memory-only/pressure/quarantined
+original warning/recovery remains uncollapsed. No monitor call on reveal/toggle.
+
+Source helper reads only declared flags/metadata, no sequence comparison or
+scientific eligibility. Similarity origin is not recorded, even after a handoff;
+no provenance receipt exists today. Replay summary says local preparation, not
+recorded job input, and never borrows current source/provider metadata.
+Translation origin producer shared/transcript-consequences.js25 provides locus,
+working revision and transcriptID, NOT source/version. Source/version therefore
+come from actual context.transcript.transcriptSource / sourceVersion (or remain
+unavailable). No working revision is relabeled provider/source version. Verified
+accession requires explicit verification+linkage, with accession-ID consistency;
+matching a typed sequence or accession alone never creates provenance.
+
+Retained failures:
+-85d baseline8pass2fail1620.833ms: actual typed field/no-extra-GET/work immutability
+ passed before absent summary; source AST found actual single monitor and chooser
+ before ordering failure. Native frame evidence is separately pinned in03f.
+-Initial product successor8pass2fail1566.4046ms: CRLF exact replacement failed to
+ remove the old monitor (source test detected2), and unreached summary text test
+ assumed child array rather than proposed plain string. Removed duplicate ONLY;
+ added explicit plain-string assertion rather than weakening label truth.
+-Expanded real-child20pass1fail1319.9569ms: recovery/control positives reached,
+ then test lookup assumed literal string for JSX label+index export button.
+ Corrected selector to exact original child text+index, no product change.
+
+Root review found initial compact monitor summary exposed critical text but hid
+recovery controls. e9ec93e4 fixes that; tests assert actual details open, retained
+Stop/Resume controls, critical close prevention and healthy native expansion.
+Initial fake origin.source/version test data was replaced with real producer
+context. Producer-backed case proves origin fields absent, actual transcript
+source/version rendered, equal-text manual edits revoke labels without reads.
+
+Final focused command uses explicit C:/Program Files/nodejs/node.exe --test:
+ tests/protein-task-source.test.js tests/protein-task-hierarchy-source.test.js
+ tests/af3-partner-parent-mounted.test.js tests/scientific-owned-handoff-mounted.test.js
+ tests/scientific-destination-focus.test.js tests/scientific-destination-task-choice.test.js
+ tests/af3-actor-lifecycle-mounted.test.js tests/af3-partner-fields-mounted.test.js
+ tests/af3-declaration-recovery-mounted.test.js tests/af3-provider-declaration-mounted.test.js
+ tests/alphafold-linked-context.test.js tests/alphafold-manual-intent-mounted.test.js
+ tests/historical-structure-mounted.test.js tests/scientific-destination-fields-mounted.test.js
+ tests/structure-inspection-callback.test.js tests/structure-residue-inventory-mounted.test.js
+ tests/profile-sequence-file-import-mounted.test.js tests/af3-partner-panel-wiring.test.js
+Actual109pass0fail1668.2135ms EXIT0 Node22.23.4 (no retry/skip/cancel).
+Original chooser/scientific assertions retained; actual monitor/draft/recovery
+children now execute instead of inert unrelated-child placeholders in composed
+fixture. Native host is controlled: open-property/ref evidence is not browser
+visibility/keyboard/AT/geometry proof. Native additive followthrough is unrun.
+Full original V5/all26/native-device/human/performance gates remain open.
