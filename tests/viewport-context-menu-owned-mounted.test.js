@@ -88,3 +88,22 @@ test('a secondary close callback error does not replace the original trusted act
  const actionError=new Error('SIMULATED original action'),closeError=new Error('SIMULATED close');await f.render({onFrame:()=>{throw actionError;},onClose:request=>{f.closes.push(request);throw closeError;}});const invoke=f.find(node=>node.props.role==='menuitem'&&text(node.props.children)==='Frame opened DNAHome').props.onClick;assert.throws(invoke,error=>error===actionError);assert.equal(f.closes.length,1);
 }));
 
+test('shared action metadata leaves unavailable original action focusable with its exact visible reason',()=>mounted(async f=>{
+ await f.render({readAction:id=>id==='frame'?{enabled:false,disabledReason:'Recorded reference has no frame extent.'}:{enabled:true}});
+ const frame=f.find(node=>node.props.role==='menuitem'&&text(node.props.children).startsWith('Frame opened DNA'));
+ assert.equal(frame.props['aria-disabled'],true);assert.equal(frame.disabled,false);
+ const reason=f.find(node=>node.props.id===frame.props['aria-describedby']);assert.ok(reason);assert.equal(text(reason.props.children),'Recorded reference has no frame extent.');
+ frame.props.onClick();assert.deepEqual(f.calls,[]);assert.equal(f.closes.length,0);
+}));
+test('literal old action rechecks shared availability and popup authority before executing',()=>mounted(async f=>{
+ let allowed=true;const reads=[];await f.render({readAction:id=>{reads.push(id);return {enabled:allowed,disabledReason:'Wait for current source.'};}});
+ const frame=f.find(node=>node.props.role==='menuitem'&&text(node.props.children).startsWith('Frame opened DNA')),invoke=frame.props.onClick;
+ allowed=false;invoke();assert.deepEqual(f.calls,[]);assert.equal(f.closes.length,0);assert.ok(reads.includes('frame'));
+ allowed=true;invoke();assert.deepEqual(f.calls,['Frame']);assert.equal(f.closes.length,1);
+}));
+test('supplied absent or throwing shared metadata fails closed without replacing callback semantics',()=>mounted(async f=>{
+ for(const readAction of [()=>null,()=>{throw Error('SIMULATED reader');}]){
+  await f.render({readAction});const frame=f.find(node=>node.props.role==='menuitem'&&text(node.props.children).startsWith('Frame opened DNA'));frame.props.onClick();assert.deepEqual(f.calls,[]);assert.equal(f.closes.length,0);
+ }
+}));
+
