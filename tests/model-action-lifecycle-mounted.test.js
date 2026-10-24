@@ -7,20 +7,21 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {initialState} from '../shared/model.js';
-import {activateWorkspaceFieldActor} from '../src/workspace-field-owner.js';
+import {activateWorkspaceFieldActor,workspaceFieldStore} from '../src/workspace-field-owner.js';
 
 const require=createRequire(import.meta.url);
 let serial=0;
-async function fixture(run){
+async function fixture(run,{obsolete=false}={}){
   const keys=['window','localStorage','IS_REACT_ACT_ENVIRONMENT','__modelActions'];
   const prior=Object.fromEntries(keys.map(key=>[key,globalThis[key]]));
   const storage=new Map(),posts=[],errors=[],refreshes=[];
   globalThis.window=new EventTarget();
   globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};
   globalThis.IS_REACT_ACT_ENVIRONMENT=true;
-  let actor='actor-A',root;
+  let actor='actor-A',root,currentWork,context={};
   const work={id:'model-lifetime-'+(++serial),owner:'actor-A',members:['actor-A','actor-B'],roles:{'actor-A':'owner','actor-B':'editor'},state:{...initialState(),genome:'custom',chrom:'SIMULATED',sequence:'ACGT',reference:'ACGT'}};
   const model={id:'original-model',workspaceId:work.id,status:'training'};
+  currentWork=work;
   const service={api:(path,body)=>{
     if(body===undefined)return Promise.resolve([]);
     let resolve,reject;const promise=new Promise((done,fail)=>{resolve=done;reject=fail;});
@@ -45,21 +46,32 @@ async function fixture(run){
     const {Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#models-'+serial);
     const canvas={width:20,height:20};root=createRoot(canvas);
     await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
-    const render=()=>act(async()=>root.render(React.createElement(Mounted,{work,userId:actor,onError:error=>errors.push(error),onCreate:()=>assert.fail('No candidate application')})));
-    await act(async()=>activateWorkspaceFieldActor(actor));await render();
+    const render=()=>act(async()=>root.render(React.createElement(Mounted,{work:currentWork,userId:actor,...context,onError:error=>errors.push(error),onCreate:()=>assert.fail('No candidate application')})));
+    await act(async()=>activateWorkspaceFieldActor(actor));
+    if(obsolete)for(const [key,value] of [['busy',true],['pretrainedBusy',true],['cancellingModel','old-model']]){
+      workspaceFieldStore.set(workspaceFieldStore.acquire(work.id,'training',key,null),value);
+      workspaceFieldStore.set(workspaceFieldStore.acquire(work.id+'-unrelated','training',key,null),value);
+    }
+    await render();
     const switchActor=async next=>{
       // Actual auth retirement nulls work; App's empty-work branch unmounts
       // the scientific drawer before another verified actor can open it.
       await act(async()=>{activateWorkspaceFieldActor(null);root.render(null);});
       actor=next;await act(async()=>activateWorkspaceFieldActor(next));await render();
     };
-    await run({posts,errors,refreshes,actions:()=>service.actions,snapshot:()=>service.snapshot,switchActor,retire:()=>act(async()=>activateWorkspaceFieldActor(null)),invoke:async callback=>{let promise;await act(async()=>{promise=callback();});return {promise};},settle:async(request,value)=>act(async()=>request.resolve(value)),fail:async request=>act(async()=>request.reject(new Error('private original failure')))});
+    await run({posts,errors,refreshes,readFlag:(key,unrelated=false)=>workspaceFieldStore.value(workspaceFieldStore.acquire(work.id+(unrelated?'-unrelated':''),'training',key,null)),actions:()=>service.actions,snapshot:()=>service.snapshot,switchActor,replaceWorkspace:async()=>{currentWork={...work,id:work.id+'-replacement'};await render();},replaceReplay:async()=>{context={readOnly:true,replaySnapshot:{key:'history',revision:0,at:1}};await render();},retire:()=>act(async()=>activateWorkspaceFieldActor(null)),invoke:async callback=>{let promise;await act(async()=>{promise=callback();});return {promise};},settle:async(request,value)=>act(async()=>request.resolve(value)),fail:async request=>act(async()=>request.reject(new Error('private original failure')))});
   }finally{
     if(root)await act(async()=>root.unmount());
     await act(async()=>activateWorkspaceFieldActor(null));
     for(const key of keys){if(prior[key]===undefined)delete globalThis[key];else globalThis[key]=prior[key];}
   }
 }
+
+test('committed migration retires only current workspace obsolete flight flags without submitting',()=>fixture(async f=>{
+  assert.equal(f.readFlag('busy'),false);assert.equal(f.readFlag('pretrainedBusy'),false);assert.equal(f.readFlag('cancellingModel'),null);
+  assert.equal(f.readFlag('busy',true),true);assert.equal(f.readFlag('pretrainedBusy',true),true);assert.equal(f.readFlag('cancellingModel',true),'old-model');
+  assert.equal(f.posts.length,0);
+},{obsolete:true}));
 
 for(const action of ['train','pretrained','cancel']){
   for(const retirement of ['replacement','ABA','precommit revocation']){
@@ -110,5 +122,17 @@ for(const action of ['train','pretrained','cancel']){
     if(action==='train')assert.equal(f.snapshot().busy,false,'Persisted training busy cannot permanently block original-account recovery');
     if(action==='pretrained')assert.equal(f.snapshot().pretrainedBusy,false);
     if(action==='cancel')assert.equal(f.snapshot().cancellingModel,null,'Retired cancellation flight cannot block original-account recovery');
+    const retry=await f.invoke(f.actions()[action]);assert.equal(f.posts.length,2,'Only explicit current action issues the next request');
+    if(action!=='cancel')assert.equal(f.posts[1].body.computation.requestId,request.body.computation.requestId,'Original unresolved submission identity survives actor retirement');
+    const held={...f.snapshot()};assert.equal(action==='train'?held.busy:action==='pretrained'?held.pretrainedBusy:!!held.cancellingModel,true);
+    await f.settle(f.posts[1],{status:'cancelling',cancellation:{status:'requested'},text:'original reconciled response'});await retry.promise;
+  }));
+  for(const change of ['workspace','replay'])test(`actual Models ${action}: same-instance ${change} replacement retires the local flight lock`,()=>fixture(async f=>{
+    const original=await f.invoke(f.actions()[action]),request=f.posts[0];
+    if(change==='workspace')await f.replaceWorkspace();else await f.replaceReplay();
+    assert.equal(f.snapshot().busy,false);assert.equal(f.snapshot().pretrainedBusy,false);assert.equal(f.snapshot().cancellingModel,null);
+    const before={...f.snapshot()},refreshCount=f.refreshes.length;
+    await f.settle(request,{status:'cancelled',cancellation:{status:'confirmed'},text:'retired original response'});await original.promise;
+    assert.deepEqual(f.snapshot(),before);assert.equal(f.refreshes.length,refreshCount);assert.equal(f.posts.length,1);
   }));
 }
