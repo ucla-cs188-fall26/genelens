@@ -1,0 +1,87 @@
+BioLens V5.11 implementation-followthrough proposal
+2026-10-23 — task-first protein hierarchy and visible input provenance
+
+Authority: original V5 menu audit S17 (lines152–156), G7 and TOOL02/03.
+This refines implementation sequencing after actual native evidence. It does not
+replace V5/V5.10, lower any gate, add scientific workflows, or certify full V5.
+All26 families, original performance/geometry, native/device/AT/human gates stay.
+
+1. New evidence, distinct from the earlier source-only chooser finding
+Root integrated the three normative task choices and owned destination handoff.
+Retained report read directly, not inferred from green source tests:
+ D:/BioLens-Verification-Archive/audits/v5-protein-chooser-native-root-20261023-a/report.json
+expected4/skipped0/unexpected0/flaky0; duration48040.143ms. The combined four
+cases cover chooser2 and original partner2, not all protein/26-family acceptance.
+Actual retained 1440×1000 screenshots independently viewed:
+ studio-chooser.png SHA256
+ 5761EFE3E387DBD2A83B9DD5259681093977838BC07E0FD58E7D26C846DA3DEE
+ immersive-chooser.png SHA256
+ 7EFAF6C58FEEFF08129EB27D8D573C382C8169BC5E546837E66E6D130D703817
+Both under that same audit directory. Screens capture prediction with original
+sequence focused. Existing lookup card is absent, not an empty padded card.
+
+Observed hierarchy: the monitoring fieldset, multi-line monitoring explanation,
+Stop/Resume buttons and saved-draft notice precede the family heading, separation
+explanation and task chooser. Chooser top is aboutY511 Studio /Y431 Immersive;
+prediction textarea begins aboutY746 /Y666. These are screenshot observations,
+not exact device/performance thresholds or proof of novice task success.
+The task chooser and first input are visible, but a user first encounters global
+service controls rather than the task. Native functional PASS does not resolve
+the original S17 one-primary-next-action / G7 progressive-detail requirement.
+
+2. Task-first arrangement, same actual controllers
+Place family heading + normative chooser and task scope/source summary before
+routine monitoring explanation and saved-draft detail. Keep current task input
+and its primary action together; existing lookup must remain clearly distinct
+from remote similarity and new AF3 computation. Do not duplicate forms, state,
+job services, settings controllers, providers or consent.
+Routine monitoring may use a compact explicit disclosure with concise current
+state. Its same Stop/Resume callbacks and full explanation remain reachable.
+Do not restart polling, change budgets, retry jobs, or toggle monitoring simply
+by opening/reordering/collapsing it. Paused/error/outcome-unknown/recovery states
+must retain an immediately visible truthful summary and safe next action.
+Draft conflicts, unavailable persistence and legacy recovery must stay visible;
+only routine healthy saved-detail is eligible for progressive disclosure.
+No hardcoded pixel target invented: validate actual arrival/task hierarchy at
+the original supported viewports, including native screenshot and keyboard order.
+
+3. Scope/source chips: declared provenance, not value-equality guesses
+Each task needs its own compact visible scope/source summary beside its inputs.
+Existing structure: label a user-entered accession as such; show verified linked
+accession provenance only when actual proteinContext verification and linkage
+establish it. Structure retrieval is an existing predicted record, not edited-DNA
+prediction or a confirmed biological function.
+Similarity: describe the actual local prepared query; a deliberate result handoff
+may retain exact record identity/provenance only through an owned causal receipt.
+No source may be inferred by comparing current sequence strings or reading an
+unrelated current gene. If query origin is not recorded, say unavailable/manual
+preparation honestly. Type/email/provider transmission and consent remain exact.
+New prediction: distinguish linked working DNA, valid annotated translation,
+uploaded/manual local preparation, and replay-local preparation. Use only current
+declared linkage/type/source metadata. Do not relabel a recorded job as edited or
+copy present-day provider identity into historical input. Existing detailed
+source/version/hash/provider contract originals remain inspectable/exportable.
+Changing tasks or merely arriving must not change source linkage or preparation.
+
+4. Regression-first implementation sequence
+A. Actual healthy vs paused/error/draft-recovery presentations: task-first order
+and disclosure do not call Stop/Resume, metadata reads, consent or mutations.
+B. Exact source labels for typed accession, verified linked accession, manual
+protein, actual-record handoff, linked DNA, upload and replay-local preparation.
+Unknown/missing provenance remains unknown; actor/source/replay ABA must retire
+old labels/actions. New provenance receipts need separate root protocol review.
+C. Keep original chooser/partner native oracles: exact command arrival/focus,
+pending/cancel ownership, native node/caret/draft bytes, held issued job continuity,
+original offline JSON and zero unintended reads/writes/consent changes.
+D. Retain both-layout screenshots of healthy and critical states, keyboard route
+to full monitoring/recovery controls and actual visible labels. No screenshot
+alone proves hover/click/AT behavior, no controlled host proves native geometry.
+
+5. Current implementation status and priorities
+Chooser + structured partners + owned handoff are focused/native progress, not
+S17/full-V5 completion. Hierarchy/source chips remain next meaningful S17 work.
+Catalog G3 permission availability is separate frozen candidate41109583 with
+leaf15PASS; root App permission/modal bridge and native proof remain pending.
+Completed-model picker label length remains an unproven visual concern: original
+programmatic known-ID selection did not capture popup legibility. Do not replace
+that evidence gap with speculative label changes or a new claim of acceptance.
