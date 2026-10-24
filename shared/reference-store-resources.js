@@ -26,7 +26,7 @@ export function createGovernedReferenceStore(options,createCore){
  const retainedFloor=2*(maxBytes+maxSnapshots),referenceFloor=maxConsumers*(64+maxPending)+maxConsumers*maxPending+3*maxPending+64+maxPending;
  if(!Number.isSafeInteger(retainedFloor)||!Number.isSafeInteger(referenceFloor)||storeCost.retainedBytes<retainedFloor||storeCost.rowSlots<referenceFloor)throw TypeError('Reference store envelope does not cover its original declared budgets.');
  let disposed=false,api,core,envelopePin,envelopeGranted=false,envelopeError;
- const records=new Map(),consumerErrors=new WeakMap();
+ const records=new Map(),consumerErrors=new WeakMap(),dependencyErrors=new WeakMap();
  const clock=options.timingNow??referenceTimingNow;
  function physical(record,delivery,event){
   const bits={'request-queued':1,'network-start':2,'decode-start':4};
@@ -109,6 +109,7 @@ export function createGovernedReferenceStore(options,createCore){
     if(!record.chosen){record.chosen=delivery;delivery.winner=true;physical(record,delivery,'selected');for(const other of record.deliveries.values())retireDelivery(other);record.resolve(value);}
    }catch(error){
     delivery.error=error;
+    if(delivery.kind==='selected'&&!delivery.retired&&current(record)&&error?.name!=='AbortError'&&error?.name!=='ResourceLimitError')for(const consumer of delivery.subscribers.keys())if(consumerCurrent(consumer))dependencyErrors.set(consumer,Object.freeze({status:'failed',reason:'Selected transcript dependency delivery failed.'}));
     if(!delivery.started)finishUnstarted(delivery);
     if(!record.chosen&&current(record)&&error?.name!=='AbortError'){failIfExhausted(record);notify(record);}
    }finally{
@@ -142,6 +143,7 @@ export function createGovernedReferenceStore(options,createCore){
   admitted(task){releaseBodies(recordFor(task));},
   finished(task){const record=records.get(task);if(!record)return;record.active=false;for(const delivery of record.deliveries.values())retireDelivery(delivery);releaseBodies(record);records.delete(task);},
   resourceFailure(task,error){return error?.name==='ResourceLimitError';},
+  dependencyState(consumer){return dependencyErrors.get(consumer);},
   resourceState(consumer){
    const error=consumerErrors.get(consumer)??envelopeError;if(error?.name==='ResourceLimitError')return Object.freeze({status:'refused',kind:'capacity',reason:'Reference request cannot fit the explicit resource policy.'});
    if(!envelopePin)return Object.freeze({status:'waiting',kind:'store',reason:'Waiting for reference store resource capacity.'});

@@ -104,7 +104,7 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
  }
  function consumerSnapshot(consumer){
   const value=snapshot(consumer.query,consumer.chunks),{sequence,...withoutSequence}=value;
-  const resource=hooks?.resourceState(consumer),finish=value=>freeze(resource?{...value,resourceState:resource}:value);
+  const resource=hooks?.resourceState(consumer),dependency=hooks?.dependencyState?.(consumer),finish=value=>freeze(resource||dependency?{...value,...(resource?{resourceState:resource}:{}),...(dependency?{dependencyState:dependency}:{})}:value);
   if(consumer.released)return finish({...withoutSequence,status:'cancelled'});
   if(consumer.error&&value.status!=='ready')return finish({...withoutSequence,status:value.status==='failed'?'failed':value.slices.length?'partial':'failed',error:consumer.error,loading:consumer.tasks.size>0});
   return finish({...value,loading:consumer.tasks.size>0,...(consumer.publicationError?{publicationError:true}:{})});
