@@ -1,0 +1,32 @@
+Protein hierarchy/source native followthrough — 2026-10-23
+
+UNRUN author candidate. Existing chooser2 + partner2 cases only, counts/deadlines/
+retries/config unchanged. No server/browser/discovery started by author.
+Root source1db98fa3's literal screenshot outputPath change is preserved.
+
+Additive chooser checks: visible actual source paragraphs, declared linked working
+DNA, user-entered accession, similarity origin-not-recorded even after record
+handoff. Existing actual command focus, native node/caret, unknown JSON bytes,
+offline preparation, no-extra-read/no-write/consent/geometry oracles unchanged.
+Read actual task/scope/monitor rectangles and require task→scope→monitor order,
+without inventing absolute pixel/novice-success requirements. Original healthy
+full-page screenshot attachment/path preserved for root visual inspection.
+
+Keyboard: focus native summary and Space to open/close healthy monitoring;
+original Stop and Resume buttons must be visible. Explicit Stop then requires
+actual paused explanation and SAME details open, Stop visible/disabled and Resume
+visible. Keyboard attempt to collapse critical recovery must leave controls
+expanded. Separate critical screenshot saved/attached. No Resume action is sent,
+so there is no new metadata discovery/provider request. Stop is local monitoring
+presentation, not job cancellation; server work/source/DNA remains unchanged.
+
+Partner cases only gain declared linked-DNA summary presence; original exact
+download/input/unknown-field/no-post assertions are retained in full.
+Both files node --check EXIT0 on explicit Node22.23.4. Not browser acceptance.
+
+Related nonnative compatibility command, after main109PASS:
+ node --test tests/paused-history-refresh-mounted.test.js
+ tests/workspace-legacy-export-mounted.test.js tests/track-catalog-reload-mounted.test.js
+Actual6PASS0FAIL395.8827ms EXIT0, skip/cancel0. Original pause/replay/recovery and
+default noncompact callers preserved. Controlled host checks never substitute
+for these prospective native visibility/keyboard/frame assertions or human/AT.
