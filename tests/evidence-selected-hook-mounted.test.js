@@ -46,6 +46,17 @@ test('Stop releases contextual and ordinary demand while other source survives',
  await f.select('a');const a=f.requests[0],b=f.requests[1],selected=f.requests[2];await act(async()=>f.current.cancel('a'));await f.flush();
  assert.equal(a.signal.aborted,true);assert.equal(selected.signal.aborted,true);assert.equal(b.signal.aborted,false);assert.equal(f.current.tracks[0].status,'cancelled');await f.select('b');assert.equal(f.requests.at(-1).url.searchParams.get('id'),'catalog-b');
 }));
+
+test('retired selected stream retains native debit until captured cleanup before replacement selected body dispatches',()=>fixture(async f=>{
+ let finishCancel,cancelled=0;
+ try{
+  await f.select('a');const ordinary=f.requests.slice(0,2),selected=f.requests[2];
+  await act(async()=>selected.resolve(new Response(new ReadableStream({cancel(){cancelled++;return new Promise(resolve=>finishCancel=resolve);}}),{headers:{'content-type':'application/x-ndjson','x-biolens-evidence-stream':'held-selected'}})));await f.flush();
+  assert.equal(f.governor.diagnostics().used.readers,3);await f.select('b');
+  assert.equal(selected.signal.aborted,true);assert.equal(cancelled,1);assert.equal(f.requests.length,3,'replacement waits while native cleanup is unconfirmed');assert.equal(f.governor.diagnostics().used.readers,3);assert.ok(ordinary.every(row=>!row.signal.aborted));
+  await act(async()=>finishCancel());await f.flush();assert.equal(f.requests.length,4);assert.equal(f.requests[3].url.searchParams.get('id'),'catalog-b');assert.equal(f.governor.diagnostics().used.readers,3);assert.ok(ordinary.every(row=>!row.signal.aborted));
+ }finally{await act(async()=>finishCancel?.());await f.flush();}
+}));
 test('actual hook selection retirement and A B A replacement release only contextual demand preserving ordinary acquisition',()=>fixture(async f=>{
  const ordinary=[...f.requests];await f.select('a');assert.equal(f.requests.length,3);const a=f.requests[2];await f.select('b');assert.equal(a.signal.aborted,true);assert.ok(ordinary.every(row=>!row.signal.aborted));assert.equal(f.requests.at(-1).url.searchParams.get('id'),'catalog-b');const b=f.requests.at(-1);await f.select(null);assert.equal(b.signal.aborted,true);assert.ok(ordinary.every(row=>!row.signal.aborted));await f.select('a');assert.equal(f.requests.at(-1).url.searchParams.get('context'),'selected-evidence');assert.notEqual(f.requests.at(-1),a);
 }));
