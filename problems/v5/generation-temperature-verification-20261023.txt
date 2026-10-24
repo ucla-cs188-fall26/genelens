@@ -1,0 +1,43 @@
+Owned Generation temperature draft verification — 2026-10-23
+
+Baseline 2f104eab remains retained: two PASS / seven FAIL, 489.7712 ms.
+Root read original MENU10/AC24 and authorized the narrow scalar draft successor.
+Only TrainingPanel numeric presentation/dispatch prerequisite and a new hook
+change; no App/scientific defaults/server/provider/worker/persistence schema.
+
+useOwnedNumericDraft keeps raw text separate from committed temperature. Its
+insertion-committed owner includes strict actor epoch, current dispatch owner,
+model/function/source/revision and committed value; literal retired callbacks
+and context/value ABA cannot borrow replacement ownership. Callback identity
+does not reset raw draft; a separate committed delegate supplies latest callback.
+Committed presentation proof also guards retained Generate callbacks after local
+raw text changes. There is no render-written authority ref or new journal.
+
+Text/inputMode decimal preserves incomplete literal text without native number
+spinner. Bounds are exactly original finite[0,2], arbitrary precision, default0;
+no new .1 quantization. Enter commits valid draft; Escape restores last committed
+value. Owned target/defaultPrevented/modifier/IME guards preserve native input.
+Dirty valid or invalid drafts block UI and actual Generate handler until commit;
+nearby guidance names Enter/Escape and explains why generation waits. Blur does
+not silently commit or submit. No automatic Run, policy write or proposal Apply.
+
+Actual mounted controls include exact0.735 passing through original prepared/
+dispatched/acknowledged generation journal and one explicit POST with identical
+requestId; invalid/dirty retained handler makes zero POST and zero journal entry.
+Actual generation history/reconciliation/permission cohorts retain all assertions.
+Tests also cover source/model/function retirement, latest callback rerender,
+readonly/unmount and literal owner ABA, incomplete/exponent/boundary values,
+precise finite range and original zero. No native wheel/browser claim is made.
+
+First nine baseline successors: nine PASS, 439.539 ms. Expanded actual parent:
+20 PASS, 819.8869 ms. First broad cohort: 81 PASS / one FAIL, 2313.1467 ms,
+sole failure an extracted original generation callback environment missing the
+new temperatureDraft prerequisite. Explicit already-committed fixture binding
+added without changing original assertions; real draft controls mounted apart.
+Corrected82 PASS, 3130.8262 ms. Final nine-file89 PASS, zero FAIL/cancelled,
+1341.1532 ms, exit0, explicit trusted Node22.23.4:
+& 'C:/Program Files/nodejs/node.exe' --test tests/generation-temperature-draft-mounted.test.js tests/owned-numeric-draft-mounted.test.js tests/model-action-lifecycle-mounted.test.js tests/completed-model-choice-mounted.test.js tests/training-history.test.js tests/generation-history-mounted.test.js tests/generation-history-refresh-mounted.test.js tests/training-policy-consent-copy-mounted.test.js tests/generation-submission.test.js
+
+Runtime SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F.
+No install/full-suite/server/browser/scientific execution. Native keyboard/wheel,
+assistive technology and full AC24/S16/V5 acceptance remain root-owned/open.
