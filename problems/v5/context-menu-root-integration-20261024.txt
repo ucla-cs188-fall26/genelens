@@ -1,0 +1,19 @@
+Root source integration checkpoint, 2026-10-24.
+
+Reviewed final measured placement, ordinary focus literal capture extension,
+context presentation lifecycle, event-time availability, search input ref and
+owned annotation field focus hook before integrating through 58f81d3f.
+All original callbacks remain; new App-level scoped handoffs are still pending.
+
+Exact fourteen-file command is retained in
+context-menu-availability-field-checkpoint-20261024.txt.
+Root result: 104 pass, zero fail/cancel/skip/todo, 1153.7371 ms.
+Output: D:/BioLens-Verification-Archive/audits/v5-root-context-menu-foundation-20261024-a.log.
+No native menu containment, App ownership or complete V5 acceptance claim.
+
+Additional actual evidence hook controls integrated as 6be7f6be and 01d9bd0c:
+node --test tests/evidence-selected-hook-mounted.test.js
+14 pass, zero fail/cancel/skip/todo, 471.0396 ms; output retained at
+D:/BioLens-Verification-Archive/audits/v5-root-visible-first-owned-hook-20261024-a.log.
+The existing wrapper already orders visible intervals first; these positive
+controls add evidence and do not change acquisition or scientific behavior.
