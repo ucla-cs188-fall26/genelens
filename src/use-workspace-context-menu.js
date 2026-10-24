@@ -22,6 +22,11 @@ export function useWorkspaceContextMenu({position,setPosition,owner,rootRef,read
   cancelPreparation();returnTicket.current=null;const next={...ticket,position:{x,y},invoker};active.current=next;committed.current.setPosition(next.position);return true;
  }
  function close(metadata){const expected=metadata?.expectedPosition;if(!expected)return false;const ticket=active.current;if(ticket?.position===expected){returnTicket.current=['escape','close'].includes(metadata.reason)?ticket:null;active.current=null;}committed.current?.setPosition(current=>current===expected?null:current);return true;}
+ function prepareTab(){
+  const ticket=active.current,target=ticket?.invoker;if(ticket?.position!==position||!popupCurrent(ticket)||!target||target.isConnected===false||!ticket.root.contains(target)||target.disabled||target.closest?.('[hidden],[inert]')||!target.getClientRects?.().length||typeof target.focus!=='function')return false;
+  const style=target.ownerDocument?.defaultView?.getComputedStyle?.(target);if(style?.visibility==='hidden'||style?.visibility==='collapse'||style?.display==='none')return false;
+  if(!popupCurrent(ticket))return false;target.focus({preventScroll:true});return popupCurrent(ticket);
+ }
  function invoke(key){const ticket=active.current,entry=committed.current;if(ticket?.position!==position||ticket?.owner!==owner||!popupCurrent(ticket))return false;let allowed=false;try{allowed=entry.readAction(key)?.enabled===true;}catch{}if(!allowed||!popupCurrent(ticket)||committed.current!==entry)return false;
   if(key==='search'){const target=searchRef.current;if(!target||target.isConnected===false||target.disabled||!ticket.root.contains(target)||target.closest?.('[hidden],[inert]')||!target.getClientRects?.().length)return false;target.focus({preventScroll:true});return true;}
   if(key==='annotate'){
@@ -30,7 +35,7 @@ export function useWorkspaceContextMenu({position,setPosition,owner,rootRef,read
   const callback={frame:entry.onFrame,select:entry.onSelect,edit:entry.onEdit,properties:entry.onProperties}[key];if(typeof callback!=='function')return false;callback();return true;
  }
  const currentTicket=active.current??returnTicket.current;
- return {capture,open,close,retire:()=>{active.current=null;returnTicket.current=null;cancelPreparation();},searchRef,annotationRef,annotationFocusRequest:annotationRequest,
+ return {capture,open,close,prepareTab,retire:()=>{active.current=null;returnTicket.current=null;cancelPreparation();},searchRef,annotationRef,annotationFocusRequest:annotationRequest,
   // Closing retires dispatch immediately. A separate current return ticket may
   // outlive DOM removal until the existing focus controller's one owned frame.
   scope:{owner,invoker:currentTicket?.invoker,isCurrent:()=>!!currentTicket&&baseCurrent(currentTicket)&&(active.current===currentTicket||!active.current&&returnTicket.current===currentTicket)},

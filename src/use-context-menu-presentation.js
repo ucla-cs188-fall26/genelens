@@ -4,10 +4,10 @@ import {createOrdinarySurfaceFocus} from './ordinary-surface-focus.js';
 const opaque=value=>value!==null&&['object','function'].includes(typeof value);
 
 /** Current popup presentation only. Parent retains real callbacks/close updater. */
-export function useContextMenuPresentation({position,scope,rootRef,onClose,labels,callbacks,actionKeys,readAction}){
+export function useContextMenuPresentation({position,scope,rootRef,onClose,labels,callbacks,actionKeys,readAction,onTab}){
  const legacyOwner=useMemo(()=>({}),[]),[rootEpoch,setRootEpoch]=useState(null),owner=scope===undefined?legacyOwner:scope?.owner,token=useMemo(()=>({}),[owner,position,rootEpoch]),intent=useMemo(()=>({used:false,closed:false}),[token]);
  const menuRef=useRef(null),items=useMemo(()=>labels.map(()=>({current:null})),[labels.length]),committed=useRef(null),controller=useRef(null),opened=useRef(null),[active,setActive]=useState(null),[placement,setPlacement]=useState(null),typed=useMemo(()=>({text:'',time:0}),[token]);
- useInsertionEffect(()=>{const entry={owner,token,intent,scope,position,rootRef,onClose,callbacks,actionKeys,readAction};committed.current=entry;return()=>{if(committed.current===entry)committed.current=null;};});
+ useInsertionEffect(()=>{const entry={owner,token,intent,scope,position,rootRef,onClose,callbacks,actionKeys,readAction,onTab};committed.current=entry;return()=>{if(committed.current===entry)committed.current=null;};});
  function readRoot(){const entry=committed.current;return entry?.rootRef!==undefined?entry.rootRef.current:menuRef.current?.closest?.('.studio-app')??controller.current?.root;}
  function current(expected=token){try{const entry=committed.current,root=readRoot(),binding=controller.current;const own=()=>entry&&committed.current===entry&&entry.token===expected&&entry.position&&!entry.intent.closed&&opaque(entry.owner)&&binding===controller.current&&binding?.epoch===rootEpoch&&binding.root===root&&root?.isConnected!==false&&root?.contains?.(menuRef.current);if(!own())return false;const allowed=entry.scope===undefined||entry.scope?.isCurrent?.()===true;return allowed&&own()&&readRoot()===root;}catch{return false;}}
  function lifetime(expectedOwner,expectedRoot){try{const entry=committed.current;return !!entry&&entry.owner===expectedOwner&&opaque(expectedOwner)&&readRoot()===expectedRoot&&expectedRoot?.isConnected!==false&&(entry.scope===undefined||entry.scope?.isCurrent?.()===true)&&committed.current===entry&&readRoot()===expectedRoot&&expectedRoot.isConnected!==false;}catch{return false;}}
@@ -35,7 +35,7 @@ export function useContextMenuPresentation({position,scope,rootRef,onClose,label
  function onKeyDown(event){
   if(!current()||event.defaultPrevented||event.isComposing||event.nativeEvent?.isComposing||event.keyCode===229||event.metaKey||event.ctrlKey||event.altKey)return;
   if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close('escape');return;}
-  if(event.key==='Tab'){close('tab');return;}
+  if(event.key==='Tab'){committed.current?.onTab?.();close('tab');return;}
   const target=items.findIndex(ref=>ref.current===event.target),from=target>=0?target:index;
   const eligible=items.map((ref,i)=>ref.current&&!ref.current.disabled?i:null).filter(value=>value!==null);
   if(!eligible.length)return;

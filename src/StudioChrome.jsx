@@ -39,7 +39,7 @@ export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, 
   </div>;
 }
 
-export function StudioContextMenu({ position, onClose, onFrame, onSelect, onEdit, onAnnotate, onProperties, onSearch,scope,rootRef,readAction }) {
+export function StudioContextMenu({ position, onClose, onFrame, onSelect, onEdit, onAnnotate, onProperties, onSearch,scope,rootRef,readAction,onTab }) {
   const reasonPrefix=useId(),keys=['frame','select','edit','annotate','properties','search'];
   const actions=[
     ["Frame opened DNA", Maximize2, onFrame, "Home"],
@@ -50,7 +50,7 @@ export function StudioContextMenu({ position, onClose, onFrame, onSelect, onEdit
     ["Find gene or location", Search, onSearch, "F3"],
   ];
   const availability=keys.map(key=>{if(readAction===undefined)return {enabled:true};try{const value=readAction(key);return value?.enabled===true?value:{enabled:false,disabledReason:value?.disabledReason||'This action is unavailable in the current workspace.'};}catch{return {enabled:false,disabledReason:'This action is unavailable in the current workspace.'};}});
-  const menu=useContextMenuPresentation({position,scope,rootRef,onClose,labels:['Close context menu',...actions.map(([label])=>label)],callbacks:[null,...actions.map(([, ,callback])=>callback)],actionKeys:[null,...keys],readAction});
+  const menu=useContextMenuPresentation({position,scope,rootRef,onClose,onTab,labels:['Close context menu',...actions.map(([label])=>label)],callbacks:[null,...actions.map(([, ,callback])=>callback)],actionKeys:[null,...keys],readAction});
   if (!position) return null;
   return <div className="viewport-context-menu" role="menu" aria-label="Viewport context menu"
     ref={menu.menuRef} onKeyDown={menu.onKeyDown} style={menu.style}>

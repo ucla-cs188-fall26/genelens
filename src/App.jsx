@@ -1423,7 +1423,7 @@ export default function App() {
         </main>
       </div>
           {layout==='studio'?<WorkspaceStatusbar {...workspaceStatusProps}/>:<WorkspaceQuietStatus statusProps={workspaceStatusProps} commands={workspaceCommands} readOnly={readOnlyProject} replaying={historyIndex!==null} following={following} evidence={evidence.tracks}/>}
-      <StudioContextMenu position={contextMenu} rootRef={workspaceRoot} scope={contextMenuActions.scope} readAction={contextMenuActions.readAction} onClose={contextMenuActions.close}
+      <StudioContextMenu position={contextMenu} rootRef={workspaceRoot} scope={contextMenuActions.scope} readAction={contextMenuActions.readAction} onClose={contextMenuActions.close} onTab={contextMenuActions.prepareTab}
         onFrame={contextMenuActions.frame} onSelect={contextMenuActions.select} onEdit={contextMenuActions.edit}
         onAnnotate={contextMenuActions.annotate} onProperties={contextMenuActions.properties} onSearch={contextMenuActions.search}/>
       <FirstVisitTutorialInvitation actorId={user.id} sessionOwner={commandSession} firstVisit={user?.newSession===true}
