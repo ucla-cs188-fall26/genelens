@@ -137,7 +137,7 @@ export default function OptimizationPanel({
     resultInput=readOnly?historical.input:storedResultInput,resultSource=readOnly?historical.source:storedResultSource,
     runManifest=readOnly?historical.manifest:storedManifest;
   const historyIntent=useHistoryInspectionIntent([annotationUserId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[annotationUserId,workspaceId,panelScope,kind,readOnly,mutationsAllowed]);
-  const exampleSlot=useRef(null),[exampleReview,setExampleReview]=useState(null);
+  const exampleSlot=useRef(null),exampleLatest=useRef(null),[exampleReview,setExampleReview]=useState(null),[exampleFailure,setExampleFailure]=useState(null);
   const onInputIntent=(...args)=>{if(exampleSlot.current){exampleSlot.current=null;setExampleReview(null);}return historyIntent.invalidate(...args);};
   const emptyGuidance=toolRunEmptyState({run:runManifest,busy,result,readOnly,hasHistory:!!workspaceId});
   const originalStatusMessage=useOriginalToolRunStatus({actorId:annotationUserId,workspaceId,action:'optimization',provider:'local-optimizer',manifest:runManifest,readOnly,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
@@ -163,17 +163,24 @@ export default function OptimizationPanel({
   const exampleOwner=useMemo(()=>({}),[dispatchOwner,input,mutationBlocked,busy,inspecting,state.genome,state.chrom,state.start,state.sequence,state.reference,state.source,declaredSourceVersion(state),state.sequenceRevision?.id]);
   const committedExample=useRef(null);
   const exampleInputEntry=useMemo(()=>acquireToolField(workspaceFieldStore,workspaceId,panelScope,kind,'input',input).entry,[dispatchOwner]);
-  useInsertionEffect(()=>{committedExample.current=exampleOwner;return()=>{if(committedExample.current===exampleOwner){committedExample.current=null;exampleSlot.current=null;}};},[exampleOwner]);
+  useInsertionEffect(()=>{committedExample.current=exampleOwner;return()=>{if(committedExample.current===exampleOwner){committedExample.current=null;exampleSlot.current=null;exampleLatest.current=null;}};},[exampleOwner]);
   useLayoutEffect(()=>{if(exampleReview?.owner!==exampleOwner)setExampleReview(null);},[exampleOwner]);
   const exampleCurrent=()=>ownsDispatch()&&!mutationBlocked&&!busy&&committedExample.current===exampleOwner&&workspaceFieldStore.value(exampleInputEntry)===input;
-  function requestExample(){if(!exampleCurrent())return;const request={owner:exampleOwner,current:historyIntent.capture()};exampleSlot.current=request;setExampleReview(request);}
-  function cancelExample(request){if(!exampleCurrent()||exampleSlot.current!==request||!request.current())return;exampleSlot.current=null;setExampleReview(null);}
-  function confirmExample(request){
-    if(!exampleCurrent()||exampleSlot.current!==request||!request.current())return;
-    exampleSlot.current=null;setExampleReview(null);onInputIntent?.();
-    if(!exampleCurrent())return;
+  function requestExample(){if(!exampleCurrent())return;const request={owner:exampleOwner,current:historyIntent.capture(),receipt:workspaceFieldStore.receipt(exampleInputEntry)};exampleSlot.current=request;exampleLatest.current=request;setExampleFailure(null);setExampleReview(request);}
+  function cancelExample(request){if(!exampleCurrent()||exampleSlot.current!==request)return;exampleSlot.current=null;exampleLatest.current=null;setExampleReview(null);}
+  async function confirmExample(request){
+    if(!exampleCurrent()||exampleSlot.current!==request||!request.current()||!workspaceFieldStore.receiptCurrent(request.receipt))return;
+    exampleSlot.current=null;setExampleReview(null);
+    try{
+      const notification=onInputIntent?.();
+      if(notification&&typeof notification.then==='function')await notification;
+    }catch{
+      if(exampleCurrent()&&exampleLatest.current===request&&workspaceFieldStore.receiptCurrent(request.receipt))setExampleFailure({owner:exampleOwner,message:'Example replacement was not confirmed because input notification failed. Original input was retained.'});
+      return;
+    }
+    if(!exampleCurrent()||exampleLatest.current!==request||!workspaceFieldStore.receiptCurrent(request.receipt))return;
     classifierChoice.current++;importJson.invalidate();binding.invalidatePrimerPresentation();
-    if(!exampleCurrent())return;
+    if(!exampleCurrent()||exampleLatest.current!==request||!workspaceFieldStore.receiptCurrent(request.receipt))return;
     if(kind==='population-crispr'){setInspecting(false);binding.edit(JSON.stringify(syntheticPopulationExample(examples[kind]),null,2),true);}
     else setInput(JSON.stringify(examples[kind],null,2));
   }
@@ -308,9 +315,10 @@ export default function OptimizationPanel({
             <ul>{preparationPresentation.rows.map(row=><li key={row.key}>{row.key}: {row.status}</li>)}</ul>
             <p>{preparationPresentation.guidance}</p><small>{preparationPresentation.scope}</small>
           </section>
-          {exampleReview?.owner===exampleOwner&&exampleReview.current()&&<section aria-label="Example replacement review"><h4>Replace current input?</h4>
+          {exampleFailure?.owner===exampleOwner&&<p role="status">{exampleFailure.message}</p>}
+          {exampleReview?.owner===exampleOwner&&exampleReview.current()&&workspaceFieldStore.receiptCurrent(exampleReview.receipt)&&<section aria-label="Example replacement review"><h4>Replace current input?</h4>
             <p>{kind==='ancestry-classifier'?'This is an empty declared-model preparation configuration, not a synthetic person.':'This is a synthetic/demo example, not measured biological data.'} Confirmation replaces the entire current input, including manual/imported fields and unknown JSON. No solver runs.</p>
-            <button type="button" onClick={()=>{if(exampleCurrent()&&exampleSlot.current===exampleReview&&exampleReview.current())download('biolens-'+kind+'-input.json',input);}}>Export input before replacement</button>
+            <button type="button" onClick={()=>{if(exampleCurrent()&&exampleSlot.current===exampleReview&&exampleReview.current()&&workspaceFieldStore.receiptCurrent(exampleReview.receipt))download('biolens-'+kind+'-input.json',input);}}>Export input before replacement</button>
             <button type="button" onClick={()=>cancelExample(exampleReview)}>Cancel replacement</button>
             <button type="button" onClick={()=>confirmExample(exampleReview)}>Confirm replacement</button>
           </section>}
