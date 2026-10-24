@@ -1,8 +1,9 @@
 import {useInsertionEffect,useMemo,useRef} from 'react';
-import {readSelectedEvidenceDependency} from '../shared/evidence-selected-source.js';
+import {readSelectedEvidenceDependency,selectedEvidenceSourceCurrent} from '../shared/evidence-selected-source.js';
 
 export function useSelectedEvidenceDependency({selected,selectionIntent,actorId,sessionToken,workspaceId,isCurrent}){
- const owner=useMemo(()=>Object.freeze({}),[selected,selectionIntent,actorId,sessionToken,workspaceId,isCurrent]);
+ const sourceCurrent=selectedEvidenceSourceCurrent(selected);
+ const owner=useMemo(()=>Object.freeze({}),[selected,selectionIntent,actorId,sessionToken,workspaceId,isCurrent,sourceCurrent]);
  const committed=useRef(null);
  useInsertionEffect(()=>{committed.current=owner;return()=>{if(committed.current===owner)committed.current=null;};},[owner]);
  // Capture once per literal selection incarnation. A later catalogue cannot
