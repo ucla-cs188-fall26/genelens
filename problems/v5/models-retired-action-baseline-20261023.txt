@@ -1,0 +1,42 @@
+Models retired unissued action baseline — 2026-10-23
+
+Source base d9e70513ff87600f3b5184c827991936399adda6, descendant of reviewed
+cace5e21 chooser/native integration. Product source is unchanged.
+
+Command: node --test tests/model-action-lifecycle-mounted.test.js
+Executed once in isolated D worktree with verified node_modules junction to
+the existing root dependency directory; no installation/server/browser/build.
+Actual exit 1; 15 tests, 6 PASS, 9 FAIL, 1013.6524 ms.
+Output was bounded to TAP names/counts/error kinds; all nine errors were
+intended assertion failures, not module/fixture errors.
+
+Actual TrainingPanel hooks are mounted. Field store, submission identity and
+useToolMutationPermission remain real. JSX children are captured rather than
+mounted; test-only instrumentation exposes literal component action closures.
+API and monitor are controlled ledgers, not actual HTTP/provider execution.
+Both actors are actual members of the same original workspace. Replacement
+faithfully retires actor to null, unmounts drawer, then mounts verified B; ABA
+also remounts A. Revocation control changes actual strict-store authority before
+React replaces props. No global permissive actor fixture is used.
+
+Reached failures: Train, pretrained Run and Cancel each issue one POST from a
+literal previously captured, unissued callback after replacement, ABA, and
+precommit actor revocation. Current explicit actions all issue exactly one
+original request with unchanged payload. Already-issued actions remain one
+original actor-A request through retirement and resolution; no resubmission.
+That passing control does not independently establish every private adoption
+or downstream refresh property. No cross-account stored-data leak is claimed.
+
+Proposed narrow successor, pending root source approval
+Use committed per-mount/work/replay plus actual strict actor epoch/availability
+at dispatch, matching the reviewed AF3 pattern. Capture committed ownership in
+each literal closure; reject retired unissued Train/pretrained/Cancel before
+busy state, submission identity allocation or api. Preserve already-issued
+requests and original durable acknowledgment semantics. Retired completions
+must not adopt private result, error, busy or refresh into replacement owner;
+add explicit held-result/refresh controls before claiming that protection.
+Do not alter shared useToolMutationPermission, server consent, policies,
+submission schema/idempotency, generation journal or current positive payloads.
+Generation has its own stronger context/intent guards and is not included in
+the nine confirmed failures. Native Models workflow and full acceptance remain
+separate. No TrainingPanel product changes are in this checkpoint.
