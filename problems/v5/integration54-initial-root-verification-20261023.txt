@@ -24,3 +24,11 @@ focused51PASS506.8593ms. Dormant cache ownership only, no App activation.
 Tutorial copy correctiond9298fa0 actual five-file32PASS318.481ms.
 New V5.10 proposal a29d4ce0 retains original26 families and missing task chooser;
 proposal is not implementation or acceptance. Full V5 remains incomplete.
+
+Subsequent root isolated command with same explicit Python and original deadline:
+node --test tests/working-transcript-disclosure-mounted.test.js
+ tests/transcript-consequences-work.test.js tests/ancestry-full-vcf-pipeline.test.js
+Terminal exit0,14PASS0FAIL,0skip/cancel/todo,23307.9479ms. This verifies refreshed
+disclosure pin against original scientific/pagination assertions and shows the
+classifier case can pass in isolation. It does not erase full54's timeout or
+establish a root cause; no inference deadline or biological assertion was changed.
