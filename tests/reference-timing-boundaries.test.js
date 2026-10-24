@@ -52,6 +52,7 @@ test('known losing prefetch without EOF keeps the all-alternative physical envel
   visible=f.store.acquire({...query,consumerId:'visible-after-prefetch',generation:{},onTimingPlan:plan=>{descriptor=readReferenceTimingPlan(plan);handle=timing.begin(owner,plan);},onPhysicalTiming:(plan,token,stage,at)=>{events.push({token,stage});timing.observe(handle,token,stage,at);}});
   assert.equal(descriptor.groups[0].alternatives.length,2);assert.equal((await visible.ready).status,'ready');await prefetch.ready;await flush();
   const measured=timing.snapshot(handle);assert.equal(calls,2);assert.equal(cancelled,1);assert.equal(measured.selectedGroups,1);assert.equal(measured.requiredRequests,2);assert.equal(measured.recordingComplete,false);assert.equal(measured.windows.network,null);assert.equal(measured.windows.decode,null);assert.equal(measured.reason,null);assert.equal(events.filter(event=>event.stage==='selected').length,1);assert.equal(events.filter(event=>event.stage==='retired').length,1);
+  assert.equal(measured.windowScope,'all-sealed-alternatives');assert.equal(measured.winningRecordingComplete,true);assert.ok(measured.winningWindows.network);assert.ok(measured.winningWindows.decode);assert.equal(measured.unplannedPhysicalObserved,false);
  }finally{prefetch?.release();visible?.release();timing.dispose();await f.close();globalThis.fetch=original;}
 });
 
@@ -62,6 +63,7 @@ test('physical alternative created after sealing invalidates timing rather than 
   visible=f.store.acquire({...query,consumerId:'sealed-first',generation:{},onTimingPlan:plan=>{assert.equal(readReferenceTimingPlan(plan).groups[0].alternatives.length,1);handle=timing.begin({},plan);},onPhysicalTiming:(plan,token,stage,at)=>timing.observe(handle,token,stage,at)});await flush();
   prefetch=f.store.acquire({...query,purpose:'prefetch',consumerId:'later-alternative',generation:{}});
   assert.equal((await visible.ready).status,'ready');await prefetch.ready;await flush();const measured=timing.snapshot(handle);assert.equal(calls,2);assert.equal(cancelled,1);assert.equal(measured.status,'invalid');assert.equal(measured.reason,'unplanned-physical-request');assert.equal(measured.recordingComplete,false);assert.equal(measured.windows.network,null);
+  assert.equal(measured.unplannedPhysicalObserved,true);assert.equal(measured.winningRecordingComplete,false);assert.equal(measured.winningWindows.network,null);
  }finally{visible?.release();prefetch?.release();timing.dispose();await f.close();globalThis.fetch=original;}
 });
 test('two current consumers receive the same once-captured physical timestamp and isolated retirement',async()=>{
@@ -110,6 +112,7 @@ test('actual started shared reader retains unknown early windows and future deco
   joined=f.store.acquire({...query,consumerId:'late',generation:{},onTimingPlan:plan=>{handle=timing.begin(owner,plan);},onPhysicalTiming:(plan,token,stage,at)=>timing.observe(handle,token,stage,at)});
   first.release();stream.enqueue(encoded);stream.close();assert.equal((await joined.ready).status,'ready');
   const observed=timing.snapshot(handle);assert.equal(calls,1);assert.equal(observed.earlyUnknownRequests,1);assert.equal(observed.windows.admission,null);assert.equal(observed.windows.network,null);assert.ok(observed.windows.decode);assert.equal(observed.recordingComplete,false);
+  assert.equal(observed.winningRecordingComplete,false);assert.equal(observed.winningWindows.network,null);assert.ok(observed.winningWindows.decode);
  }finally{first?.release();joined?.release();timing.dispose();await f.close();globalThis.fetch=original;}
 });
 function governed(){
