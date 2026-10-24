@@ -1166,6 +1166,7 @@ export default function App() {
                         }
                       >
                         <GenomeScene
+                          navigationMeasurement={navigationMeasurement}
                           intendedEdit={intendedEdit}
                           evidenceOrdinarySurface={{ref:ordinarySurfaces.refs.evidence,visible:evidenceVisible}}
                           registerViewerProjection={viewerNavigation.registerProjection}

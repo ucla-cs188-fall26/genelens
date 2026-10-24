@@ -23,6 +23,7 @@ import { localXAtCoordinate } from "./scene-targets.js";
 import { initialRenderLoad, observeRenderLoad, presentationBudgets } from '../shared/adaptive-presentation.js';
 import {createDemandFrameSampler} from '../shared/demand-frame-sampler.js';
 import ViewerProjection from './ViewerProjection.jsx';
+import NavigationFrameTiming from './NavigationFrameTiming.jsx';
 import SceneEditPreview from './SceneEditPreview.jsx';
 import {SceneOrdinarySurfaceContext} from './scene-ordinary-surface-context.js';
 function RenderLoadGovernor({onTier}) {
@@ -231,6 +232,7 @@ export default function GenomeScene(props) {
       onCreated={onCanvasCreated}
     >
       <RenderLoadGovernor onTier={setRenderTier}/>
+      <NavigationFrameTiming measurement={props.navigationMeasurement}/>
       <ViewerProjection register={props.registerViewerProjection} owner={props.viewerNavigationOwner} view={props.view} strand={props.strand} level={level} state={props.state} chromosomes={props.chromosomes}/>
       <color attach="background" args={[props.view.theme==="light"?"#e8edf3":"#252a30"]}/>
       <StudioGrid light={props.view.theme==="light"}/>
