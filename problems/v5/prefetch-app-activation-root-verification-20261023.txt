@@ -1,0 +1,39 @@
+Actual App directional prefetch / P0 activation — 2026-10-23
+
+Root reviewed and integrated P0 composition d9804b52 plus real root-ref
+subscription correction c92b6de1; no duplicate DOM listener system. Actual App
+passes same governor.foregroundDemand, tutorial physical observer, pending-action
+store, busy/navigation/draft state to denial-only composed channel, then opts
+governed viewport into prefetch. No OS-memory detection claim or forced cleanup.
+Actual pending save and committed busy denial checked through extracted REAL App
+invocation plus actual composition hook; DOM observation verified separately.
+
+Root11file104PASS638.2791ms (pressure, original observer/ledger/store/viewport,
+actualApp cutover/wiring). Final7file47PASS2021.6068ms includes reviewed exact
+App source-pin, original Canvas registration callbacks and tutorial presentation.
+Both zero fail/cancel/skip, Node22.23.4. Logs:
+D:/BioLens-Verification-Archive/audits/v5-prefetch-app-root-focused-20261023.log
+D:/BioLens-Verification-Archive/audits/v5-prefetch-app-final-focused-20261023.log
+
+Native original two reference-pipeline cases PASSED unchanged with App opt-in:
+D:/BioLens-Verification-Archive/audits/v5-prefetch-app-native-root-20261023-a
+Same account/source retirement, exact base hover/picking, held gene independence,
+stable Canvas/hit/camera and preserved working DNA/no unwanted mutation oracles.
+That combined run was NOT green: new two pan cases failed a fixture expectation
+that treated final native missing22-base gap as full73-base viewport width.
+
+Corrected new native fixture explicitly asserts ALL three actual visible requests
+[1000,1072),[1072,1094),[1094,1116), retaining verified overlapping coverage.
+After two settled fractional pans it requires ONE adjacent73-base prefetch
+[1116,1189). Next native pan picks actual C/G bases over[1064,1137) WITHOUT
+another visible DNA request. Both Studio/Immersive PASS terminal0,14.3s reported:
+D:/BioLens-Verification-Archive/audits/v5-prefetch-adjacent-native-root-20261023-b
+Immutable viewer work, zero POST/page errors/unknown reads; same original config,
+deadlines/retries. Immersive uses actual Scene controls and closes before picking.
+No synthetic geometry or direct test-to-store cache manipulation. Controlled
+UCSC-shaped responses, not live provider performance/fairness or validated biology.
+
+Root read entire App0817c1b2→8a98540f delta before updating only reviewed App pin;
+Canvas callbacks/dock/source/scientific handlers unchanged. Last full59 precedes
+UI/prefetch activation. New build/full integration still required; LOAD03,
+telemetry/projection/performance and original all-family/device/human gates open.
