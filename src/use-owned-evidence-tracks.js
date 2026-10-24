@@ -42,13 +42,25 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
  const remote=useMemo(()=>intents.filter(remoteEvidenceIntent),[intentsKey,remoteKey]);
  const sourceKey=intent=>sourceKeys.get(intent.id);
  const sourceKeysKey=JSON.stringify(remote.map(sourceKey)),sourceOwner=acquisition?.dependencySourceOwner;
- const sourceMembership=useMemo(()=>({actorToken,keys:new Set(JSON.parse(sourceKeysKey))}),[actorToken,sourceKeysKey]),committedSources=useRef(null);
- useInsertionEffect(()=>{committedSources.current=sourceMembership;return()=>{if(committedSources.current===sourceMembership)committedSources.current=null;};},[sourceMembership]);
+ const sourceMembership=useMemo(()=>({actorToken,keys:new Set(JSON.parse(sourceKeysKey))}),[actorToken,sourceKeysKey]),committedSources=useRef(null),priorSources=useRef(null);
+ useInsertionEffect(()=>{
+  const previous=priorSources.current;
+  const incarnations=new Map([...sourceMembership.keys].map(name=>[name,previous?.actorToken===actorToken&&previous.incarnations.get(name)||Object.freeze({})]));
+  const value={actorToken,incarnations};priorSources.current=value;committedSources.current=value;
+  return()=>{if(committedSources.current===value)committedSources.current=null;};
+ },[sourceMembership]);
  const [routing,setRouting]=useState(null);
  useEffect(()=>{
   if(!active||!enabled||!session?.live||session.token!==actorToken||!actorCurrent()||!resources?.structureReserve||!dependencyScopeValid||typeof sourceOwner?.isCurrent!=='function')return;
   const tokens=new Map();
-  for(const intent of remote){const name=sourceKey(intent);try{const token=createEvidenceDependencySource({intent,assembly:location.genome,workspaceId:owner,actorId:scope.actorId,sessionToken:scope.sessionToken,ledger,readScope:dependencyScope,sourceOwner,isCurrent:()=>session.live&&actorCurrent()&&committedSources.current?.actorToken===actorToken&&committedSources.current.keys.has(name)});if(token)tokens.set(name,token);}catch{}}
+  for(const intent of remote){
+   const name=sourceKey(intent),incarnation=committedSources.current?.incarnations.get(name);
+   try{
+    const token=createEvidenceDependencySource({intent,assembly:location.genome,workspaceId:owner,actorId:scope.actorId,sessionToken:scope.sessionToken,ledger,readScope:dependencyScope,sourceOwner,
+     isCurrent:()=>session.live&&actorCurrent()&&committedSources.current?.actorToken===actorToken&&incarnation!==undefined&&committedSources.current.incarnations.get(name)===incarnation});
+    if(token)tokens.set(name,token);
+   }catch{}
+  }
   setRouting({actorToken,sourceOwner,readCurrent:dependencyScope.isCurrent,workspaceId:dependencyScope.workspaceId,sourceKeysKey,tokens});
  },[session,actorToken,active,enabled,sourceOwner,sourceKeysKey,dependencyScope?.workspaceId,dependencyScope?.isCurrent,!!resources?.structureReserve]);
  const tileKey=(intent,tile)=>`${JSON.stringify([sourceKey(intent),location.chrom])}:${tile.start}:${tile.end}`;
