@@ -1,0 +1,23 @@
+Followthrough from failed full80, root checkpoint cde63554.
+
+Actual catalog import instrumentation correction: two original cases passed
+404.8013 ms (087d7d47). Navigation order adapter99ce47f2 preserves viewport,
+playback, wheel and source order, and explicitly verifies draft acceptance
+before eager READ construction: seven original tests passed236.9892 ms.
+D:/BioLens-Verification-Archive/audits/v5-root-navigation-order-20261024-a.log
+
+Reference cutover adaptercde63554 now extracts all actual scopes and hooks;
+the old cached A-to-B-to-A oracle remains unchanged. It exposes a real cache
+regression: current dependency READ generation rotates the entire reference
+store, causing a third DNA request instead of the original two. Fix pending;
+this red case must not be relaxed to accept extra retrievals.
+
+Unchanged full VCF classifier test run independently with explicit repository
+Python and classifier stage diagnostics: one passed,29451.3787 ms overall.
+Original assertions and30-second inference deadline unchanged; environment
+restored. D:/BioLens-Verification-Archive/audits/v5-root-classifier-full-vcf-isolated-20261024-a.log
+This isolated pass does not diagnose or resolve the full80 timeout. Its elapsed
+time warrants finer investigation before claiming predictable loading.
+
+Root runtime source remains unchanged by these test adapter/receipt updates.
+Full80 remains failed; full V5 acceptance remains unproven.
