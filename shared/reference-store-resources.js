@@ -12,6 +12,11 @@ export function createGovernedReferenceStore(options,createCore){
  const {actorId,sessionToken,isCurrent=()=>true,resources}=options,ledger=resources?.ledger,scope={actorId,sessionToken};
  if(!ledger?.owns?.(scope))throw TypeError('Current explicit reference resource owner required.');
  const native=vector(resources.nativeReservation),storeCost=vector(resources.storeReservation),priority=mapping(resources.priorityByPurpose,priorities),serverClass=mapping(resources.serverClassByPurpose,classes);
+ const dependencyScope=options.dependencyScope,workspaceId=dependencyScope?.workspaceId,scopeCurrent=dependencyScope?.isCurrent;
+ const predicate=read=>{try{return typeof read==='function'&&read()===true;}catch{return false;}};
+ if(dependencyScope!==undefined&&(!resources.structureReserve||typeof workspaceId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(workspaceId)||!predicate(scopeCurrent)))throw TypeError('Current captured workspace dependency scope and selected resource policy required.');
+ const kindOf=consumer=>consumer.dependency?'selected':serverClass[consumer.purpose];
+ const consumerCurrent=consumer=>!consumer.released&&(!consumer.dependency||predicate(scopeCurrent)&&predicate(consumer.dependency.isCurrent));
  if(native.readers!==1||storeCost.readers||storeCost.transientBytes||storeCost.keySlots)throw TypeError('One native reader and retained-only store envelope required.');
  // Opt-in policy must cover the entire approved C transport profile; a tiny
  // caller estimate cannot silently underfund its fixed decode buffer/workspace.
@@ -42,6 +47,7 @@ export function createGovernedReferenceStore(options,createCore){
  },error=>{envelopeError=error;throw error;});envelopeReady.catch(()=>{});
  const notify=record=>{for(const consumer of [...record.task.subscribers])api?.notify(consumer);};
  const current=record=>live()&&record.active&&!record.task.cancelled&&record.task.subscribers.size>0;
+ const deliveryCurrent=delivery=>current(delivery.record)&&!delivery.retired&&[...delivery.subscribers.keys()].some(consumerCurrent);
  function timing(record,delivery,event){
   physical(record,delivery,event);
   for(const consumer of [...delivery.subscribers.keys()]){
@@ -83,13 +89,13 @@ export function createGovernedReferenceStore(options,createCore){
     if(delivery.retired||!current(record)){finishUnstarted(delivery);throw abort();}
     timing(record,delivery,'request-admitted');
     if(delivery.retired||!current(record)){finishUnstarted(delivery);throw abort();}
-    const purpose=[...delivery.subscribers.keys()].find(consumer=>!consumer.released)?.purpose;
+    const purpose=[...delivery.subscribers.keys()].find(consumerCurrent)?.purpose;
     if(!purpose)throw abort();
     delivery.started=true;
-    const value=await delegate({...record.task.query,purpose,signal:delivery.controller.signal,isCurrent:()=>current(record)&&!delivery.retired,
+    const value=await delegate({...record.task.query,purpose,...(delivery.kind==='selected'?{dependencyContext:Object.freeze({context:'transcript-tool',workspaceId})}:{}),signal:delivery.controller.signal,isCurrent:()=>deliveryCurrent(delivery),
      onTiming:event=>timing(record,delivery,event),
      onValidatedResult:(body,allocation)=>{
-      if(!current(record)||delivery.retired)throw abort();
+      if(!deliveryCurrent(delivery))throw abort();
       if(delivery.rawValue||!Object.isFrozen(body)||!Number.isSafeInteger(allocation?.frameBytes)||allocation.frameBytes<1||allocation.frameBytes>1024*1024||allocation.rows!==0||allocation.bases!==record.task.query.end-record.task.query.start)throw qualified();
       validateObserved(record,body);
       const ticket=[...delivery.subscribers.values()].find(ticket=>ticket.snapshot().status==='admitted');if(!ticket)throw abort();
@@ -97,7 +103,7 @@ export function createGovernedReferenceStore(options,createCore){
      },
      onReaderCleanup:receipt=>{if(receipt?.status==='confirmed'&&!delivery.finished){delivery.finished=true;delivery.head.finish();notify(record);}}
     });
-    if(!current(record)||delivery.retired)throw abort();
+    if(!deliveryCurrent(delivery))throw abort();
     if(value!==delivery.rawValue||!delivery.rawPin)throw qualified();
     if(record.error)throw record.error;
     if(!record.chosen){record.chosen=delivery;delivery.winner=true;physical(record,delivery,'selected');for(const other of record.deliveries.values())retireDelivery(other);record.resolve(value);}
@@ -111,13 +117,14 @@ export function createGovernedReferenceStore(options,createCore){
   })();delivery.startPromise.catch(()=>{});
  }
  const hooks={
+  dependency(input){const value=input.dependency;if(!dependencyScope||input.purpose!=='transcript-flank'||value?.context!=='transcript-tool'||!value.token||typeof value.token!=='object'||!predicate(value.isCurrent)||!predicate(scopeCurrent))throw TypeError('Current chosen transcript dependency context required.');return Object.freeze({token:value.token,isCurrent:value.isCurrent});},
   timingClock:clock,
   connect(value){api=value;},
   subscribed(task,consumer){
    const record=recordFor(task);record.joins??=new WeakMap();if(consumer.onPhysicalTiming)record.joins.set(consumer,new Map([...record.deliveries.values()].map(value=>[value,value.timingFlags])));if(record.chosen)return;
-   const kind=serverClass[consumer.purpose];let delivery=record.deliveries.get(kind);
+   const kind=kindOf(consumer);let delivery=record.deliveries.get(kind);
    if(!delivery||delivery.retired){delivery={record,token:Object.freeze({}),timingFlags:0,kind,key:ledger.allocateResourceKey(),subscribers:new Map(),controller:new AbortController(),started:false,granted:false,finished:false,retired:false,rawPin:null};record.deliveries.set(kind,delivery);for(const subscriber of task.subscribers)record.joins.get(subscriber)?.set(delivery,0);physical(record,delivery,'request-queued');}
-   const ticket=ledger.request({key:delivery.key,subscriber:consumer,priority:priority[consumer.purpose],reservation:native,onLastRelease:()=>delivery.controller.abort()});delivery.head??=ticket;delivery.subscribers.set(consumer,ticket);
+   const ticket=ledger.request({key:delivery.key,subscriber:consumer,priority:consumer.dependency?'structure':priority[consumer.purpose],reservation:native,onLastRelease:()=>delivery.controller.abort()});delivery.head??=ticket;delivery.subscribers.set(consumer,ticket);
    // A late coalesced join did not observe the original queue/start window.
    if(!delivery.started)observeReferenceTiming(consumer.onTiming,'request-queued');
    // Combined ready can settle before a released subscriber's continuation.
@@ -138,7 +145,7 @@ export function createGovernedReferenceStore(options,createCore){
   resourceState(consumer){
    const error=consumerErrors.get(consumer)??envelopeError;if(error?.name==='ResourceLimitError')return Object.freeze({status:'refused',kind:'capacity',reason:'Reference request cannot fit the explicit resource policy.'});
    if(!envelopePin)return Object.freeze({status:'waiting',kind:'store',reason:'Waiting for reference store resource capacity.'});
-   for(const task of consumer.tasks){const record=records.get(task);if(record?.chosen)continue;const delivery=record?.deliveries.get(serverClass[consumer.purpose]),ticket=delivery?.subscribers.get(consumer),state=ticket?.snapshot();if(state?.status==='waiting'||state?.status==='refused')return Object.freeze({...state,kind:'reader'});}
+   for(const task of consumer.tasks){const record=records.get(task);if(record?.chosen)continue;const delivery=record?.deliveries.get(kindOf(consumer)),ticket=delivery?.subscribers.get(consumer),state=ticket?.snapshot();if(state?.status==='waiting'||state?.status==='refused')return Object.freeze({...state,kind:'reader'});}
    return null;
   },
   dispose(){

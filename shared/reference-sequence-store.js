@@ -45,6 +45,7 @@ function subtract(start,end,coverage){
 
 /** One explicit actor/session factory; no process-global private cache. */
 export function createReferenceSequenceStore(options={}){
+ if(Object.hasOwn(options,'dependencyScope')&&!Object.hasOwn(options,'resources'))throw TypeError('Captured dependency scope requires governed resources.');
  // Absence deliberately preserves legacy callers. Explicit pending/invalid
  // resources must never silently downgrade an intended governed invocation.
  return Object.hasOwn(options,'resources')?createGovernedReferenceStore(options,createCoreReferenceStore):createCoreReferenceStore(options);
@@ -131,6 +132,9 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
   });
  }
  function acquire(input){
+  if(Object.hasOwn(input,'dependencyContext'))throw TypeError('Transport dependency context is factory-owned.');
+  const dependency=Object.hasOwn(input,'dependency')?hooks?.dependency?.(input):null;
+  if(Object.hasOwn(input,'dependency')&&!dependency)throw TypeError('Captured governed dependency context required.');
   if(!current())throw Error('Reference store is retired.');const query=queryIdentity(input,Math.max(maxRequestBases,Math.floor(maxSnapshotBytes/4)));
   if(typeof input.consumerId!=='string'||!input.consumerId.length||input.consumerId.length>128||!input.generation||typeof input.generation!=='object'||!purposes.has(input.purpose))throw Error('Explicit reference consumer, generation and purpose required.');
   if(input.signal!==undefined&&!(input.signal instanceof AbortSignal))throw Error('A native cancellation signal is required.');
@@ -145,7 +149,7 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
   const lifetime=hooks&&input.purpose==='visible-sequence'&&typeof planObserver==='function'&&typeof physicalObserver==='function'?timingLifetime(current,conflicts,query.key):null;
   const publishPhysical=(token,stage,atMs)=>{if(!lifetime?.current?.()||consumer.released)return;if(!physicalReady){physicalPending.push([token,stage,atMs]);return;}try{const result=physicalObserver(plan,token,stage,atMs);Promise.resolve(result).catch(()=>{});}catch{}};
   const timingPending=typeof timingObserver==='function'?[]:null;let timingReady=false;
-  let resolve;const ready=new Promise(yes=>{resolve=yes;}),consumer={query,resolve,tasks:new Set(),chunks:retained,released:false,done:false,reserved,signal:input.signal,consumerId:input.consumerId,generation:input.generation,purpose:input.purpose,onUpdate:typeof input.onUpdate==='function'?input.onUpdate:null,
+  let resolve;const ready=new Promise(yes=>{resolve=yes;}),consumer={query,resolve,tasks:new Set(),chunks:retained,released:false,done:false,reserved,signal:input.signal,consumerId:input.consumerId,generation:input.generation,purpose:input.purpose,dependency,onUpdate:typeof input.onUpdate==='function'?input.onUpdate:null,
    timingLifetime:lifetime,onPhysicalTiming:lifetime?publishPhysical:null,
    onTiming:timingPending?stage=>{if(consumer.released||!current())return;if(!timingReady)timingPending.push(stage);else observeReferenceTiming(timingObserver,stage);}:null};
   const initial=snapshot(query),missing=initial.missing,existing=[...tasks].filter(task=>!task.cancelled&&task.query.key===query.key&&missing.some(part=>task.query.end>part.start&&task.query.start<part.end)),gaps=missing.flatMap(part=>subtract(part.start,part.end,existing.map(task=>task.query))),needed=[];
