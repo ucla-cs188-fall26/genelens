@@ -1,0 +1,17 @@
+Root reviewed cache ownership correction56abd244, 2026-10-24.
+Insertion-committed stable workspace/actor/session reader keeps immutable DNA
+store ownership separate from changing chosen READ generations. Store admission
+still reads actual current scope, and each chosen consumer keeps its own original
+dependency.isCurrent check. Retired chosen requests cannot borrow newer access.
+
+Original root red: tests/v5-reference-app-cutover.test.js,2pass1fail475.3298ms,
+exact retainedA oracle3requests versus2. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-reference-cache-baseline-20261024-a.log.
+Reviewed source/test chain ec1cdcaa,56abd244,161f883d,3fccae1c.
+Original eleven-file command in reference-selected-cache-lifetime-checkpoint-20261024.txt:
+65pass0fail/cancel/skip/todo579.0799ms. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-reference-cache-successor-20261024-a.log.
+
+No original request-count assertion, resource limits or retired-capability
+checks relaxed. Controlled React/resource evidence does not establish native
+navigation latency, full-suite success or all V5 acceptance requirements.
