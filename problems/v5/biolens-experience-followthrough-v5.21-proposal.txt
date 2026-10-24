@@ -132,7 +132,17 @@ Next concrete independent original gap: S20 rename source still has enabled
 Save with no pending state, and App closes same modal after old ACK even if
 newer name text was typed. Original S20 requires Saving/Saved/failure, duplicate
 prevention and newer-text retention. API-first proposal is separate; no product
-or runtime counterexample is claimed yet. Root full83 subsequently4993pass21fail
-includes stale extracted fixtures under review, so K is not whole-V5/fullsuite
-acceptance. Continue real parity and owned action work; specifications do not
+was claimed at that source-review checkpoint. Subsequent original actual-App
+Rename baseline reached1PASS4FAIL494.1757ms: held Save remained enabled, a
+retained callback admitted two actions, and newer text/same-value ABA were
+closed by the old ACK. This is controlled React/App extraction with a held
+action boundary, not server persistence or native usability proof. V5.22
+retains the independent original S20 implementation contract and limitations.
+Root full83 subsequently4993pass21fail included stale extracted fixtures;
+root reports corrected full84 at3361e48f:5014PASS90774.8655ms, build30.57s.
+These are suite/build evidence, not whole-V5 acceptance; K remains exactly
+four native context-menu cases. H's historical2PASS2FAIL is retained above,
+and K reaches the previously unreached Tab/right-click assertions. Compact
+Menu all-category parity, all26families and AT/device/human gates remain open.
+Continue real parity and owned action work; specifications do not
 replace interaction evidence or waive original requirements.
