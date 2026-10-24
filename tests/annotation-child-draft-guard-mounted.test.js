@@ -76,6 +76,14 @@ test('explicit leave-unattached acknowledgment permits clean close without rewri
  f.values.set('biolens:annotation-draft:a','Different unknown bytes');assert.deepEqual(f.guard(),{status:'unknown'});
 }));
 
+test('leave-unattached cannot acknowledge unknown bytes changed after the displayed review',()=>fixture('note',async f=>{
+ f.values.set('biolens:annotation-draft:a','Displayed original');await f.render({workspaceId:'legacy-changed-review'});
+ const action=f.nodes().find(n=>n.type==='button'&&n.props.children==='Leave legacy draft unattached (retain original)');assert.ok(action);
+ f.values.set('biolens:annotation-draft:a','Never displayed replacement');
+ await act(async()=>action.props.onClick());assert.deepEqual(f.guard(),{status:'unknown'});
+ assert.equal(f.values.get('biolens:annotation-draft:a'),'Never displayed replacement');assert.equal(f.pending.length,0);
+}));
+
 test('composed actual manager and children retain immediate raw, held save, conflict and endpoint drafts',async()=>{
  const oldStorage=globalThis.localStorage,oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT,actor=createVerifiedToolActor('u');
  const values=new Map(),pending=[],calls=[];let managerTree,noteTree,endTree;
