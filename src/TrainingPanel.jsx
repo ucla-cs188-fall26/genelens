@@ -30,7 +30,7 @@ import GenerationRecoveryQuarantines from './GenerationRecoveryQuarantines.jsx';
 import {refreshGenerationHistory} from '../shared/generation-history-monitor.js';
 import {useToolMutationPermission} from './use-tool-mutation-permission.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
-import {useScientificDestination} from './scientific-destination-context.js';
+import {useScientificDestination,useScientificDestinationContext} from './scientific-destination-context.js';
 import {readGenerationSubmission,readGenerationSubmissions,saveGenerationSubmission,prepareGenerationSubmission,executeGenerationSubmission,generationSubmissionRaw,reauthorizePreparedGeneration,archiveGenerationSubmission,quarantineGenerationRecovery,inspectGenerationRun} from '../shared/generation-submission.js';
 const metricText=(value,digits)=>Number.isFinite(value)?value.toFixed(digits):'Unavailable';
 const countText=value=>Number.isSafeInteger(value)&&value>=0?value.toLocaleString():'Unavailable';
@@ -40,7 +40,7 @@ function trainingLossPoints(losses){
   return losses.map((loss,index)=>`${10+(index/Math.max(1,losses.length-1))*340},${80-(loss/maximum)*70}`).join(' ');
 }
 export default function TrainingPanel({ work, userId, onError, onCreate, readOnly = false, mutationsAllowed = true, replaySnapshot = null }) {
-  const destinations={pretrained:useScientificDestination('models.pretrained'),train:useScientificDestination('models.train'),generate:useScientificDestination('models.generate')};
+  const destinationContext=useScientificDestinationContext();
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(work.id,!mutationBlocked);
   const actorEpoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
@@ -48,6 +48,13 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   useInsertionEffect(()=>{committedDispatch.current=dispatchOwner;return()=>{if(committedDispatch.current===dispatchOwner)committedDispatch.current=null;};},[dispatchOwner]);
   const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
   const field = (key, value) => useWorkspaceField(work.id, 'training'+(readOnly?':replay:'+replaySnapshot?.key:''), key, value);
+  const [taskChoice,setTaskChoice]=field('taskChoice','pretrained');
+  const selectedTask=['pretrained','train','generate'].includes(taskChoice)?taskChoice:'pretrained',committedTask=useRef(null);
+  useLayoutEffect(()=>{committedTask.current=selectedTask;return()=>{committedTask.current=null;};},[selectedTask,dispatchOwner]);
+  useEffect(()=>{const task={'models.pretrained':'pretrained','models.train':'train','models.generate':'generate'}[destinationContext?.id];if(task&&ownsDispatch()&&destinationContext.controller.pending(destinationContext.scope,destinationContext.id))setTaskChoice(task);},[destinationContext,dispatchOwner]);
+  function chooseTask(task){if(!ownsDispatch())return;destinationContext?.controller.cancel(destinationContext.scope,destinationContext.token);setTaskChoice(task);}
+  const ownsTask=task=>ownsDispatch()&&committedTask.current===task;
+  const destinations={pretrained:useScientificDestination('models.pretrained',{ready:selectedTask==='pretrained'}),train:useScientificDestination('models.train',{ready:selectedTask==='train'}),generate:useScientificDestination('models.generate',{ready:selectedTask==='generate'})};
   const [draftConfig, setConfig] = field('config',
       JSON.stringify(trainingExample, null, 2),
     ),
@@ -146,7 +153,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
     if(!ownsDispatch())return;
     setLocalFlight(previous=>ownsDispatch()?{...(previous?.owner===dispatchOwner?previous:{owner:dispatchOwner}),[key]:value}:previous);
   }
-  const setBusy=value=>setFlight('busy',value),setPretrainedBusy=value=>setFlight('pretrainedBusy',value),setCancellingModel=value=>setFlight('cancellingModel',value);
+  const setBusy=(value,operation='Generation recovery')=>{if(!ownsDispatch())return;setLocalFlight(previous=>ownsDispatch()?{...(previous?.owner===dispatchOwner?previous:{owner:dispatchOwner}),busy:value,operation:value?operation:null}:previous);},setPretrainedBusy=value=>setFlight('pretrainedBusy',value),setCancellingModel=value=>setFlight('cancellingModel',value);
   const pretrainedSubmission=useSubmissionIdentity(work.id,'pretrained');
   const pretrainedOwnerKey=JSON.stringify([userId,work.id,readOnly?replaySnapshot?.key:'live']),pretrainedOwner=useRef({key:pretrainedOwnerKey,mounted:true,generation:0});
   if(pretrainedOwner.current.key!==pretrainedOwnerKey){pretrainedOwner.current.mounted=false;pretrainedOwner.current={key:pretrainedOwnerKey,mounted:true,generation:0};}
@@ -159,7 +166,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   }
   const storedPretrained=pretrainedHistory(work.state);
   async function runPretrained() {
-    if (!ownsDispatch() || mutationBlocked || !capturePermission()() || pretrainedBusy) return;
+    if (!ownsTask('pretrained') || mutationBlocked || !capturePermission()() || pretrainedBusy || busy || active) return;
     const owner=pretrainedOwner.current,generation=++owner.generation,isCurrent=()=>ownsDispatch()&&owner.mounted&&pretrainedOwner.current===owner&&owner.generation===generation;
     setPretrainedBusy(true); setPretrainedResult(null);
     try {
@@ -181,8 +188,8 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   }, [work.id, readOnly, readOnly ? work.state : null]);
   useEffect(() => { const done = models.findLast(m => m.status === 'complete'); if (done) setModelId(id => id || done.id); }, [models]);
   async function train() {
-    if (!ownsDispatch() || mutationBlocked || !capturePermission()() || pretrainedBusy || busy) return;
-    setBusy(true);
+    if (!ownsTask('train') || mutationBlocked || !capturePermission()() || pretrainedBusy || busy || active) return;
+    setBusy(true,'Supervised training request');
     try {
       const parsed=JSON.parse(config);
       await api(
@@ -203,14 +210,14 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
     }
   }
   async function generate() {
-    if (!temperatureDraft.canRun() || mutationBlocked || pretrainedBusy || busy) return;
+    if (!ownsTask('generate') || !temperatureDraft.canRun() || mutationBlocked || pretrainedBusy || busy || active) return;
     const canSubmit=capturePermission();
     if(!canSubmit())return;
     if(generationFlight.current)return;
     const capturedKey=generationKey,capturedInput=canonicalInput(generationInput),flight={},intent=++generationIntent.current;generationFlight.current=flight;
     const owns=()=>intent===generationIntent.current&&generationContext.current?.key===capturedKey&&generationContext.current.allowed&&generationContext.current.input===capturedInput;
     let refreshNeeded=false;
-    setBusy(true);setGenerationMessage('');
+    setBusy(true,'DNA generation request');setGenerationMessage('');
     try {
       let record=readGenerationSubmission({userId,workspaceId:work.id},undefined,capturedInput);
       if(!record||record.status==='acknowledged'){
@@ -229,21 +236,26 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
       if(refreshNeeded)await refreshGenerationJobs(capturedKey);
     }
   }
-  const active = models.some((m) => ["training", "loading", "cancelling"].includes(m.status));
+  const activeModels=models.filter(model=>['training','loading','cancelling'].includes(model.status)),active=activeModels.length>0;
+  const activeReason=active?`Model run ${activeModels[0].id} is ${activeModels[0].status}.${activeModels.length>1?` ${activeModels.length-1} additional active model runs are listed in Training runs.`:''} Wait for completion or inspect its current status.`:null;
+  const flightReason=pretrainedBusy?'Pretrained response request is pending. Wait for this original request.':busy?`${currentFlight.operation||'Model operation'} is pending. Wait for this original operation.`:activeReason;
+  const sharedReason=mutationBlocked?(readOnly?'Historical snapshot: return to live to run a new model computation.':'Edit permission is required to run a model computation. Use an editable copy.'):flightReason;
+  const pretrainedReason=sharedReason||(!pretrainedPrompt.trim()?'Enter a pretrained prompt.':pretrainedMode==='chat'&&pretrainedMessages.length>16?'Clear or shorten the conversation before another chat turn.':null);
+  const trainReason=sharedReason;
+  const generateReason=sharedReason||(temperatureDraft.dirty?'Commit or discard the temperature draft before generation.':!temperatureDraft.valid?temperatureDraft.error||'Enter a valid generation temperature.':!modelId?'Choose a completed model run before generation.':null);
+  const availabilityId=React.useId();
   const parsedTrainingConfig=useMemo(()=>{try{return JSON.parse(config);}catch{return null;}},[config]);
   const resultCurrency=result?.manifest?analysisCurrency(result.manifest,work.state,{modelId,function:functionText,maxTokens:100,temperature}):'incompatible';
   return (
     <section className="optimization">
       {!readOnly&&!mutationsAllowed&&<p role="status" aria-label="Live project permissions">Read-only shared project: use an editable copy to run or save analyses. Inspection and exports remain available.</p>}
-      <JobMonitoringControls workspaceId={work.id} readOnly={readOnly}/>
-      <ToolDraftStatus workspaceId={work.id} />
       <div className="section-title">
         <div>
           <span className="eyebrow">FUNCTION → DNA</span>
-          <h2>Inverse design lab</h2>
+          <h2>Models</h2>
           <p>
-            Fine-tune a language model on paired function descriptions and DNA
-            sequences.
+            Use pretrained weights without training, fine-tune paired examples,
+            or generate an unapplied DNA candidate.
           </p>
         </div>
         <span className="chip">
@@ -251,13 +263,20 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           SmolLM2 · 135M parameters · LoRA
         </span>
       </div>
-      <p className="assumption">
+      <div role="group" aria-label="Model task">{[['pretrained','Use pretrained'],['train','Train'],['generate','Generate']].map(([task,label])=><button key={task} type="button" aria-pressed={selectedTask===task} onClick={()=>chooseTask(task)}>{label}</button>)}</div>
+      {[['pretrained',pretrainedReason],['train',trainReason],['generate',generateReason]].filter(([,reason])=>reason).map(([task,reason])=><p key={task} id={`${availabilityId}-${task}`} role="status" hidden={selectedTask!==task}>{reason}</p>)}
+      {!readOnly&&flightReason&&<p role="status" aria-label="Model computation status">{flightReason}</p>}
+      {active&&<button type="button" onClick={()=>chooseTask('train')}>View training runs</button>}
+      <JobMonitoringControls workspaceId={work.id} readOnly={readOnly} compact/>
+      <ToolDraftStatus workspaceId={work.id} compact/>
+      <p className="assumption" hidden={selectedTask!=='train'}>
         {readOnly && "Historical snapshot: training and generation are disabled. "}
         The included examples teach restriction-site and peptide encoding tasks.
         They verify the training workflow; they do not establish general
         biological design capability. Upload curated function/DNA pairs and an
         independent validation set for your intended task.
       </p>
+      <div data-model-task="pretrained" hidden={selectedTask!=='pretrained'}>
       {readOnly ? <section aria-label="Historical pretrained model context"><h3 ref={destinations.pretrained.headingRef} tabIndex={-1} data-scientific-destination="models.pretrained" data-scientific-unavailable="true">Pretrained model · historical results only</h3><p role="status">{storedPretrained.length?'Only pretrained results recorded in this historical snapshot are shown below.':'No recorded pretrained result in this snapshot; legacy panel-only conversations are unavailable.'} No current conversation is shown or executed in replay. Pretrained execution is unavailable in historical replay.</p></section> : <section className="studio-input pretrained-playground" aria-label="Pretrained model playground">
         <h3 ref={destinations.pretrained.headingRef} tabIndex={-1} data-scientific-destination="models.pretrained">Pretrained model playground · no training required</h3>
         <p>Run the original pretrained weights locally on the server. Chat uses SmolLM2-135M-Instruct; base completion uses SmolLM2-135M. These are small language models, not DNA design validators.</p>
@@ -267,16 +286,19 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
         </select>
         <label className="field-label" htmlFor="pretrained-prompt">Pretrained model prompt</label>
         <textarea ref={destinations.pretrained.fieldRef} id="pretrained-prompt" aria-label="Pretrained model prompt" rows={4} maxLength={12000} value={pretrainedPrompt} disabled={pretrainedBusy || readOnly} onChange={event => {pretrainedInputIntent();setPretrainedPrompt(event.target.value);}} />
-        <button type="button" disabled={mutationBlocked || busy || active || pretrainedBusy || !pretrainedPrompt.trim() || (pretrainedMode === "chat" && pretrainedMessages.length > 16)} onClick={runPretrained}>{pretrainedBusy ? "Loading / generating pretrained response…" : "Run pretrained model"}</button>
+        <button type="button" disabled={Boolean(pretrainedReason)} aria-describedby={pretrainedReason?`${availabilityId}-pretrained`:undefined} onClick={runPretrained}>{pretrainedBusy ? "Loading / generating pretrained response…" : "Run pretrained model"}</button>
         {pretrainedMode === "chat" && pretrainedMessages.length > 0 && <><button type="button" disabled={pretrainedBusy} onClick={() => { pretrainedInputIntent();setPretrainedMessages([]); setPretrainedResult(null); }}>Clear pretrained conversation</button>
           <small>{pretrainedMessages.length / 2} turns in the local conversation draft. Successful runs are recorded separately with their exact input history; clearing this draft does not delete recorded runs.</small></>}
         <p>First use downloads and caches public Hugging Face weights; later runs reuse them. CUDA is used if available, otherwise CPU. One model job runs at a time, with a five-minute limit. Prompts exceeding model context are rejected, never silently truncated.</p>
         {pretrainedResult && <PretrainedResponse result={pretrainedResult} manifest={pretrainedResult.manifest}/>}
-        <RecoveredComputationRuns workspaceId={work.id} actorId={userId} action="pretrained" onError={onError} onInspectStart={beginPretrainedInspection} onRestore={(record,{inspectionCurrent}={})=>{const current=inspectionCurrent||beginPretrainedInspection();if(current()&&pretrainedOwner.current.mounted&&pretrainedOwner.current.key===pretrainedOwnerKey)setPretrainedResult(record.output||{text:'No recorded output for this status.',limitations:record.error});}}/>
+
       </section>}
       {storedPretrained.length>0&&<section aria-label="Recorded pretrained runs"><h3>Recorded pretrained runs</h3>{storedPretrained.map(record=><details key={record.id}><summary>{record.manifest.inputs.mode} · {record.manifest.modelVersion} · {record.manifest.finishedAt}</summary><PretrainedResponse result={record.result} manifest={record.manifest}/></details>)}</section>}
+      </div>
+        <RecoveredComputationRuns workspaceId={work.id} actorId={userId} action="pretrained" onError={onError} onInspectStart={beginPretrainedInspection} onRestore={(record,{inspectionCurrent}={})=>{const current=inspectionCurrent||beginPretrainedInspection();if(current()&&pretrainedOwner.current.mounted&&pretrainedOwner.current.key===pretrainedOwnerKey)setPretrainedResult(record.output||{text:'No recorded output for this status.',limitations:record.error});}}/>
+      {(pretrainedResult||pretrainedBusy)&&<button type="button" onClick={()=>chooseTask('pretrained')}>View pretrained response</button>}
       {readOnly && <p role="status">Historical inputs: {historical.config===null?'training dataset unavailable in this snapshot.':'recorded training dataset.'} {historical.input===null?'Generation request unavailable; example defaults are not substituted.':'Recorded generation request.'}</p>}
-      <div className="studio-grid">
+      <section data-model-task="train" hidden={selectedTask!=='train'}><div className="studio-grid">
         <div className="studio-input">
           <div className="panel-header">
             <h3 ref={destinations.train.headingRef} tabIndex={-1} data-scientific-destination="models.train">Train a model</h3>
@@ -323,11 +345,12 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           />
           <button
             className="primary run-solver"
-            disabled={mutationBlocked || busy || active || pretrainedBusy}
+            disabled={Boolean(trainReason)}
+            aria-describedby={trainReason?`${availabilityId}-train`:undefined}
             onClick={train}
           >
             <Play size={15} />
-            {active ? "Training in progress…" : "Start supervised fine-tuning"}
+            Start supervised fine-tuning
           </button>
           <small>
             Runs in a separate Python process. Downloads the pretrained model
@@ -439,6 +462,8 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
             ))}
         </div>
       </div>
+      </section>
+      {(result||generationRecovery)&&<button type="button" onClick={()=>chooseTask('generate')}>View generation preparation and candidate</button>}
       <div className="generation-panel">
         {!readOnly&&<button onClick={()=>{try{const raw=generationSubmissionRaw({userId,workspaceId:work.id});if(raw!==null)download('generation-original-recovery.json',raw);else setGenerationMessage('No local generation recovery record exists.');}catch(error){setGenerationMessage(error.message);}}}>Export original generation recovery</button>}
         {!readOnly&&unreadableGeneration?.key===generationKey&&<section aria-label="Unreadable generation recovery review">
@@ -493,6 +518,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           <button onClick={()=>download(`generation-ledger-${generationLedgerInspection.snapshot.id}.json`,JSON.stringify(generationLedgerInspection.snapshot,null,2))}>Export original generation ledger without client source</button>
         </section>}
         <GenerationRecoveryQuarantines workspaceId={work.id} userId={userId} readOnly={readOnly}/>
+        <section data-model-task="generate" hidden={selectedTask!=='generate'}>
         <div className="panel-header">
           <h2 ref={destinations.generate.headingRef} tabIndex={-1} data-scientific-destination="models.generate">Generate a DNA candidate</h2>
           <Dna size={20} />
@@ -555,7 +581,8 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
             onAuthorization={setGenerationAuthorization} onError={onError}/>
           <button
             className="primary"
-            disabled={mutationBlocked || temperatureDraft.dirty || !temperatureDraft.valid || !modelId || busy || active || pretrainedBusy}
+            disabled={Boolean(generateReason)}
+            aria-describedby={generateReason?`${availabilityId}-generate`:undefined}
             onClick={generate}
           >
             {busy ? <Loader2 size={14} className="spin" /> : <Play size={14} />}
@@ -582,6 +609,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
             </button>
           </>
         )}
+        </section>
       </div>
     </section>
   );
