@@ -4,9 +4,12 @@ import WindowResize from './PersistedWindowResize.jsx';
 import AnnotationInspection from './AnnotationInspection.jsx';
 import {resolveFeatureContext} from '../shared/feature-context.js';
 import TranscriptPartInspection from './TranscriptPartInspection.jsx';
+import ObservedOriginalRecords from './ObservedOriginalRecords.jsx';
 
-export default function WorkspaceInspector({open,scrollRef,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,tracks,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers,transcriptModels=[],transcriptScope,canInspectTranscript,onInspectTranscript}) {
+export default function WorkspaceInspector({open,scrollRef,width,selected,annotationInspection,isLive,onClose,onShowProject,onBrowseReference,onOpenFeature,onHistory,decode,assembly,chrom,tracks,annotationLibrary,sequenceLength,gcContent,annotationCount,source,user,peers,transcriptModels=[],transcriptScope,canInspectTranscript,onInspectTranscript,originalRecordsScope}) {
   const featureContext=resolveFeatureContext(selected,{genome:assembly,chrom,tracks});
+  const originals=selected?.details?.aggregation?.originalFeatures,hasOriginals=Array.isArray(originals);
+  const metadata=hasOriginals?{...selected.details,aggregation:Object.fromEntries(Object.entries(selected.details.aggregation).filter(([key])=>key!=='originalFeatures'))}:selected?.details;
   return (
               <aside className={"inspector" + (open ? " open" : "") + (selected ? " has-selection" : "")} hidden={!open} ref={scrollRef} data-ordinary-surface="inspector">
                 <WindowResize label="properties" maxWidth={600} anchoredRight persistedWidth={width}/>
@@ -50,7 +53,7 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
                       <details open>
                         <summary>Source feature details</summary>
                         <div className="feature-details">
-                          {Object.entries(selected.details).map(([k, v]) => (
+                          {Object.entries(metadata).map(([k, v]) => (
                             <div key={k}>
                               <span>{k}</span>
                               <code style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:300,overflow:'auto'}}>{v!==null&&typeof v==='object'?JSON.stringify(v,null,2):String(v)}</code>
@@ -59,6 +62,7 @@ export default function WorkspaceInspector({open,scrollRef,width,selected,annota
                         </div>
                       </details>
                     )}
+                    {hasOriginals&&<ObservedOriginalRecords selection={selected} records={originals} declaredCount={selected.details.aggregation.count} scope={originalRecordsScope}/>}
                     <TranscriptPartInspection selected={selected} models={transcriptModels} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onInspectTranscript}/>
                     {featureContext.ucscURL&&<a
                       className="button ucsc-link"
