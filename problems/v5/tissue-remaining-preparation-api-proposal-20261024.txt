@@ -1,0 +1,81 @@
+S18 remaining Tissue preparation API — 2026-10-24 PROPOSAL ONLY
+Actual source tissue.py dataclasses/web_run/patient_from_json/validate/options/
+detection_probability/evaluate/optimize_milp/BASELINES; no model execution.
+Candidate forms are integratedc06a985d, root111focused+9disclosure, but NOT in
+earlier full84. Native arrival now requires its own literal reveal/focus slice;
+do not call candidate task accepted from Node-only/control-source evidence.
+
+Next source-defined stages, each regression-first, no App/scientific changes:
+A complete the remaining16 TissueConfig fields and root method selector.
+B supplied tissue options7fields with effective-path occurrence editing/review.
+C top-level supplied expression record editor/dependency and source inspection.
+Keep all3 within full original S18; intermediate scalar stage is not completion.
+
+A: actual TissueConfig has20fields, original4constraints already implemented.
+Remaining: depth_options, cost_per_million, detection_model, dispersion,
+sigmoid_scale, splice_read_multiplier, ase_read_multiplier, usable_read_fraction,
+coverage_grid, cost_penalty, invasiveness_penalty, turnaround_penalty, risk_penalty,
+robustness_sigma, seed, time_limit. Config overrides patient or flat fields;
+write active override ONLY, never materialize absent defaults or shadowed fields.
+depth_options: distinct finite POSITIVE million-read values; fractions allowed,
+original order retained, no arbitrary list cap or unit conversion. Unknown/
+advanced representations stay Advanced JSON, not new default rows/blocked Run.
+cost_per_million and4penalties/robustness_sigma: finite>=0, zero supported.
+dispersion/sigmoid_scale/splice_read_multiplier/ase_read_multiplier/
+usable_read_fraction/time_limit: finite>0; source has NO upper1 restriction for
+usable_read_fraction despite its name. Seed advanced representations retained.
+detection_model: poisson/negative_binomial/sigmoid; this selects an assumed model,
+not measured accuracy or independent-observation validation.
+coverage_grid: actual MILP-only check integer2..200; exact/baseline methods do
+not validate/use it. Never reject original otherwise-valid exact Run because an
+unused advanced grid is unrepresentable; mark method-specific applicability.
+Root method path ONLY, not config.method: exact, milp, blood_only,
+fibroblast_only,muscle_only,highest_expression,cheapest,deepest_single,equal_split,
+greedy. Exact2million enumeration limit and MILP conservative-grid approximation
+remain original; no new solver threshold, probability or optimality claim.
+
+B: Tissue7fields name/invasiveness/collection_cost/preparation_cost/feasible/
+clinical_risk/turnaround. Effective config.tissues overrides entire patient/flat
+array. Omitted tissues use producer DEFAULT_TISSUES only on Run, never inserted
+by preview. Scalar costs/risk/time/invasiveness finite>=0, fractional allowed.
+Name uniqueness exact; no invented nonempty/name regex/casefold. Ordinary bool
+feasible editor is explicit; advanced original truthy values are not auto-coerced.
+IMPORTANT Tissue(**t) does NOT filter unknown keys (Gene does); retain unknown
+JSON but never claim it is scientifically accepted. Empty tissues array is not
+rejected by validate; do not copy last-candidate deletion prohibition. Downstream
+method/expression-frame constraints still apply; distinguish empty vs omitted.
+Rename/add warns of exact expression gene/tissue joins. Deletion leaves original
+expression rows untouched; no implicit cascade/default restoration/reorder.
+
+C: web_run uses pd.DataFrame(payload.expression) DIRECTLY, not CSV/GCT import
+helpers. Therefore do not invent import_expression source/variability defaults.
+Expression path root.expression ONLY; similarly named config fields do not
+override it. Supplied arrays support original ordinal rows and all unknown bytes;
+advanced DataFrame-compatible dict-of-columns stays untouched/available via JSON.
+gene/tissue/median_TPM columns required by options; unique gene/tissue pairs.
+median_TPM and expression_variability finite>=0, fractions allowed. If the WHOLE
+variability column is absent, producer supplies0 internally. If some rows have
+it and others omit it, DataFrame creates NaN for omissions, which options rejects:
+do NOT fabricate per-row0 or silently rewrite the entire column.
+source optional string is declared metadata, not independent measured provenance.
+Omitted expression generates SIMULATED records on Run; supplied empty/invalid
+expression must not silently fall back to simulation. Active feasible tissue/
+gene pairs require actual matching records; never invent TPM0 or copy neighbors.
+
+Shared API invariants from accepted candidate slice: actual private original
+input receipt+atomic original-write receipt, no fresh postwrite rebranding;
+scope/actor/permission/row/review/field-generation guards, one raw pending guard,
+only initial unissued Run blocked by dirty preparation, acceptedA survives B.
+Lossless source spans for scalar/record/array transactions, defaults as hints,
+all rows bounded paging/no truncation, explicit add/delete/rename review.
+No second journal, automatic model/provider Run, biological data generation or
+top-level DNA/source/camera edit. Exact raw UI/export preserved; original parsed
+Run transport semantics retained without a new arbitrary-precision byte claim.
+
+Required proofs: frozen actual-source field/method lists, all effective shapes/
+override and shadow preservation, valid0/fractions/conditional MILP-grid cases,
+depth duplicate/negative/empty and no unknown reserialization; Tissue vs Gene
+constructor distinction; expression whole-column vs partial omission, duplicate
+pair/missing join/advanced representation. Actual parent/leaf raw+IME/retirement/
+copy/paging/review/Run exactness plus normal native arrival/control cohorts.
+Original scientific/device/human/provider/performance gates remain separate.
