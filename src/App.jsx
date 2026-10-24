@@ -30,6 +30,7 @@ import {createWorkspaceViewCommands as buildWorkspaceViewCommands} from './works
 import {useReferenceViewport} from './use-reference-viewport.js';
 import {useReferenceSourceCatalog} from './use-reference-source-catalog.js';
 import {useReferenceIntent} from './use-reference-intent.js';
+import {useRuntimeResourceOwner} from './use-runtime-resource-owner.js';
 import {useDocumentOpenReadLifetime} from './use-document-open-read-lifetime.js';
 import {matchingChromosomeMetadata,ownsChromosomeDescriptor} from '../shared/chromosome-metadata.js';
 import {useWorkspacePlayback} from './use-workspace-playback.js';
@@ -471,10 +472,11 @@ export default function App() {
     const verified=authPhase==='verified'&&session.phase==='verified'&&session.userId===actorId&&!!actorId;
     return {actorId:verified?actorId:null,sessionToken:{},isCurrent:()=>verified&&authIdentity.current===session&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===actorId&&workRef.current?.id===workspaceId};
   },[user?.id,work?.id,authPhase,authIdentity.current]);
+  const runtimeResources=useRuntimeResourceOwner({authority:referenceAuthority,policyName:'desktop-wire-logical-v1'});
   const referenceIntent=useReferenceIntent({authority:referenceAuthority,generation:loadGeneration.current,historyIndex,genome:state.genome,chrom:state.chrom,readCurrent:()=>({generation:loadGeneration.current,historyIndex:committedDraftAcceptance.current?.historyIndex})});
   const referenceSource=useMemo(()=>({provider:'UCSC',assembly:state.genome,hubUrl:null,version:null}),[state.genome]);
   const referenceCatalog=useReferenceSourceCatalog({...referenceAuthority,source:referenceSource,enabled:!!work&&historyIndex===null&&state.genome!=='custom'});
-  const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null,work?.id,automaticPublisher.sceneDiagnostics,{...referenceAuthority,intent:referenceIntent,catalog:referenceCatalog.catalog});
+  const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null,work?.id,automaticPublisher.sceneDiagnostics,{...referenceAuthority,intent:referenceIntent,catalog:referenceCatalog.catalog,resources:runtimeResources.evidence});
   const wideTrackView = shownView.span > 100000 || sceneLevel === "chromosome";
   const chromosomeOverviewRead=useChromosomeOverview({genome:state.genome,chrom:state.chrom,size:chromosomes.find(item=>item.name===state.chrom)?.size,enabled:historyIndex===null&&state.genome!=="custom"&&wideTrackView&&sceneLevel!=="genome",ownerKey:JSON.stringify([user?.id,work?.id,historyIndex]),request:api});
   const chromosomeOverview=chromosomeOverviewRead.overview,loadingOverview=chromosomeOverviewRead.loading;
@@ -540,7 +542,7 @@ export default function App() {
   const {retireAuthWorkspace,loadAuthenticatedWorkspace,finishAuthSession,runAccountMutation,retrySessionCheck,retryWorkspaceLoading}=createWorkspaceAuthTransitions({documentOpenRead,authController,authFlight,authIdentity,workRef,statusIdentity,loadGeneration,workspaceListRequest,viewTimer,gestureSamples,navigationPreviewRef,socket,recoveryRetry,captureModalSession,isCurrentModalSession,invalidateModalOwner,fetchWorkspaceList,accept,setNavigationPreview,setWork,setWorkspaces,setPeers,setOnline,setPlaying,setModal,setAuthPhase,setAuthSessionError,setAuthDocumentError,setBusy,setHistoryIndex,setUser,setAuth,setNotice,pauseReadRetryRecovery});
   useWorkspaceBootstrap({authController,retireAuthWorkspace,finishAuthSession,setOrganisms,fail});
   useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail,readSavedWorkspace,loadGeneration});
-  useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,...referenceAuthority,intent:referenceIntent,referenceSource,evidenceContextOwner:'source-intent',setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch:chromosomeMetadataRetry,metadataOwnerToken:chromosomeMetadataToken,setMetadataStatus:setChromosomeMetadataStatus,readMetadataScope:()=>chromosomeMetadataScope.current});
+  useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,...referenceAuthority,intent:referenceIntent,referenceSource,evidenceContextOwner:'source-intent',resources:runtimeResources.reference,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch:chromosomeMetadataRetry,metadataOwnerToken:chromosomeMetadataToken,setMetadataStatus:setChromosomeMetadataStatus,readMetadataScope:()=>chromosomeMetadataScope.current});
   useWorkspacePlayback({playing,work,userId:user?.id,readPlaybackOwner:()=>({workspaceId:workRef.current?.id,userId:statusIdentity.current?.userId,historyIndex:committedDraftAcceptance.current?.historyIndex}),historyIndex,speed,state,playTimer,replayClock,setPlaying,setReplayView,setHistoryIndex});
   useViewportWheel({workspaceId:work?.id,sceneElement,zoomHandler,zoom,viewTimer,viewFrame});
   const sourceData=useMemo(()=>{

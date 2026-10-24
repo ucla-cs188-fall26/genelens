@@ -1,0 +1,37 @@
+App runtime resource activation checkpoint, 2026-10-23
+
+Root reviewed actual viewport hook3dd, eight actual-hook tests and successor
+receipt before integration66b0e19d..0f0439cb; product1b99a258. Actual nine-file
+original+governed cohort71PASS366.3766ms,0FAIL/skip/cancel/todo,exit0.
+Original missing opt-in baseline and source/trueN/heldcleanup controls retained.
+
+Actual App now calls useRuntimeResourceOwner ONCE using memoized verified
+referenceAuthority and explicit named policy. Both evidence acquisition and
+reference viewport ALWAYS receive their child resource property, including
+explicitnullpending. Parent capacity survives narrower account/work authority;
+there is no startup fallback into legacy ungoverned requests.
+
+Test-first4b331248 static actual-App contract0PASS1FAIL189.7296ms. Then actual
+App declaration/viewport extraction expanded to include the REAL runtime hook,
+not a stub, preserving original actor-vs-workowner, independent catalog/gene
+context, A-B-A cached DNA, trueN, source lookup retirement and replay assertions.
+Transport fixture now uses native Response/body for scoped reader and observes
+real AbortSignal on held metadata/evidence fetch. Initial extra cleanup assertion
+29PASS1FAIL470.8863ms found fixture's unabortable fake fetch retained2native
+charges correctly; no product balance was forcibly refunded. Faithful controlled
+native-fetch rejection on abort resolves that fixture cleanup boundary.
+
+Final root five-file command:
+node --test tests/app-runtime-resource-wiring.test.js
+ tests/v5-reference-app-cutover.test.js tests/runtime-resource-owner-mounted.test.js
+ tests/reference-viewport-governed-hook.test.js tests/evidence-hook-admission-mounted.test.js
+30PASS0FAIL492.1626ms,0skip/cancel/todo,exit0. Actual App verifies distinct E/P
+children,32Mi retained reference envelope after EOF, same aggregate parent on
+authority retirement, children null while unavailable and clean observed native
+fetch release. Underlying held-cancel/noearlyrefund proof remains in hook/store
+cohorts, not replaced by this normally aborting fixture.
+
+This activates reviewed logical accounting, not engine heap or measured latency.
+App-native loading scenarios, original workload performance, selected-source
+priority/directional prefetch and all26/full V5 gates remain open. No new full
+suite/build pass claimed; full57 compatibility failures/timeout remain recorded.
