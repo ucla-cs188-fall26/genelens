@@ -56,5 +56,5 @@ test('ambiguous duplicate-ID shared members retain their distinct full-source qu
  const handlers={'settings.layers.signal-scale':()=>assert.fail('Duplicate membership cannot dispatch')},context={evidenceScaleSettingsCatalog:catalog};
  const rows=searchWorkspaceCommands('shared signal scale select SIMULATED-duplicate',context,handlers);assert.equal(rows.length,2);assert.ok(rows.every(row=>!row.enabled&&/ambiguous|Multiple/.test(row.disabledReason)));assert.ok(rows.every(row=>currentEvidenceScaleTarget(row.id,catalog)===null));
  assert.equal(new Set(rows.map(row=>row.label)).size,2,'disabled rows must still qualify each original full source, not substitute first same-ID member');
- assert.ok(rows.some(row=>row.label.includes('SIMULATED-other-version')));
+ assert.ok(rows.some(row=>row.sourcePresentation.fields.some(field=>field.label==='Source version'&&field.value==='SIMULATED-other-version')));
 });
