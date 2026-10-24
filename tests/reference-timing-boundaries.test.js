@@ -44,6 +44,26 @@ test('aborted open body never invents network-end or decode and original native 
 });
 
 const Mi=1024*1024,zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
+test('known losing prefetch without EOF keeps the all-alternative physical envelope explicitly incomplete',async()=>{
+ const original=globalThis.fetch,f=governed(),timing=createRequiredReferenceTiming({readPlan:readReferenceTimingPlan,isCurrent:()=>true}),owner={},events=[];let prefetch,visible,handle,calls=0,cancelled=0,descriptor;
+ try{
+  globalThis.fetch=async url=>{calls++;const purpose=new URL(url,'http://fixture.invalid').searchParams.get('purpose');return purpose==='prefetch'?new Response(new ReadableStream({cancel(){cancelled++;}}),{headers:{'content-type':'application/json'}}):response();};
+  prefetch=f.store.acquire({...query,purpose:'prefetch',consumerId:'prefetch',generation:{}});await flush();
+  visible=f.store.acquire({...query,consumerId:'visible-after-prefetch',generation:{},onTimingPlan:plan=>{descriptor=readReferenceTimingPlan(plan);handle=timing.begin(owner,plan);},onPhysicalTiming:(plan,token,stage,at)=>{events.push({token,stage});timing.observe(handle,token,stage,at);}});
+  assert.equal(descriptor.groups[0].alternatives.length,2);assert.equal((await visible.ready).status,'ready');await prefetch.ready;await flush();
+  const measured=timing.snapshot(handle);assert.equal(calls,2);assert.equal(cancelled,1);assert.equal(measured.selectedGroups,1);assert.equal(measured.requiredRequests,2);assert.equal(measured.recordingComplete,false);assert.equal(measured.windows.network,null);assert.equal(measured.windows.decode,null);assert.equal(measured.reason,null);assert.equal(events.filter(event=>event.stage==='selected').length,1);assert.equal(events.filter(event=>event.stage==='retired').length,1);
+ }finally{prefetch?.release();visible?.release();timing.dispose();await f.close();globalThis.fetch=original;}
+});
+
+test('physical alternative created after sealing invalidates timing rather than inventing a new dependency',async()=>{
+ const original=globalThis.fetch,f=governed(),timing=createRequiredReferenceTiming({readPlan:readReferenceTimingPlan,isCurrent:()=>true});let visible,prefetch,handle,calls=0,cancelled=0;
+ try{
+  globalThis.fetch=async url=>{calls++;return new URL(url,'http://fixture.invalid').searchParams.get('purpose')==='visible-sequence'?new Response(new ReadableStream({cancel(){cancelled++;}}),{headers:{'content-type':'application/json'}}):response();};
+  visible=f.store.acquire({...query,consumerId:'sealed-first',generation:{},onTimingPlan:plan=>{assert.equal(readReferenceTimingPlan(plan).groups[0].alternatives.length,1);handle=timing.begin({},plan);},onPhysicalTiming:(plan,token,stage,at)=>timing.observe(handle,token,stage,at)});await flush();
+  prefetch=f.store.acquire({...query,purpose:'prefetch',consumerId:'later-alternative',generation:{}});
+  assert.equal((await visible.ready).status,'ready');await prefetch.ready;await flush();const measured=timing.snapshot(handle);assert.equal(calls,2);assert.equal(cancelled,1);assert.equal(measured.status,'invalid');assert.equal(measured.reason,'unplanned-physical-request');assert.equal(measured.recordingComplete,false);assert.equal(measured.windows.network,null);
+ }finally{visible?.release();prefetch?.release();timing.dispose();await f.close();globalThis.fetch=original;}
+});
 test('two current consumers receive the same once-captured physical timestamp and isolated retirement',async()=>{
  const original=globalThis.fetch,f=governed(),one=[],two=[];let first,second,calls=0;
  const observers=events=>({onTimingPlan:plan=>assert.ok(readReferenceTimingPlan(plan)),onPhysicalTiming:(plan,token,stage,at)=>events.push({token,stage,at})});

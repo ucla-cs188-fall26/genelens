@@ -1,0 +1,29 @@
+Actual alternative-delivery controls, 2026-10-23
+
+Root requested explicit demonstration rather than inferred useful completeness.
+Actual C/governor/store tests: 20 PASS / 0 fail/cancel, 217.0848 ms, exit 0.
+No browser or external provider. Original controlled body cleanup remains actual.
+
+Known losing alternative: start a held prefetch body, then visible foreground.
+The sealed visible plan contains both physical tokens. Foreground completes and
+supplies ready coverage to both consumers. The losing prefetch is cancelled once
+without EOF; exactly two native fetches. One selected + one retired event. The
+current aggregator reports 2 required requests / 1 selected group, incomplete,
+null network and decode windows, no malformed-record reason. This intentionally
+describes the inclusive ALL-SEALED-ALTERNATIVES physical envelope, not solely the
+winning delivery latency. It does not pretend all work completed at winner EOF.
+
+Later alternative: begin visible held body with a one-token sealed plan, then add
+prefetch. New physical queue is explicitly unplanned; timing becomes invalid with
+unplanned-physical-request. Prefetch actually wins and returns ready coverage,
+visible body cancels once; exactly two fetches. Measurement remains invalid/null,
+while existing data semantics and native accounting succeed. The dependency set
+is not silently expanded or replaced after sealing.
+
+These controls establish conservative uncertainty, not generally complete or
+optimal user latency measurement. A future DISTINCT winning-delivery view could
+fold exact selected token per required group, provided its OWN captured endpoints
+are known. Early selected joins stay unknown; post-seal selected tokens cannot
+qualify. Alternative cost/unknowns would remain separately reported. Do not
+silently relabel present all-alternative windows as selected-only. Root policy/API
+review is needed before changing this interpretation or bridging navigation.
