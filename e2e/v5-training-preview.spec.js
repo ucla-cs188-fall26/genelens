@@ -25,6 +25,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: inspect and export a
   else{unexpected.push({path,method:request.method()});return route.fulfill({status:404,json:{error:'Undeclared preview fixture read.'}});}
   return route.fulfill({json:value});
  });
+ const command=async label=>{await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();await page.keyboard.press('Control+k');const palette=page.getByRole('dialog',{name:'Command palette',exact:true});await palette.getByRole('searchbox',{name:'Search commands',exact:true}).fill(label);await palette.getByRole('button',{name:label,exact:true}).click();};
  try{
   await page.goto('/');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
   await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();await page.keyboard.press('Control+k');
@@ -47,6 +48,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: inspect and export a
   await expect(editor).toHaveValue(raw);
   const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'Export dataset',exact:true}).click();
   const download=await downloaded;expect(await readFile(await download.path(),'utf8')).toBe(raw);
+  await command('Generate DNA');
   const chooser=page.getByRole('combobox',{name:'Trained model',exact:true});
   await expect(chooser.locator('option[value="SIMULATED-model-A"]')).toContainText('SIMULATED-model-A');
   await expect(chooser.locator('option[value="SIMULATED-model-B"]')).toContainText('SIMULATED-model-B');
@@ -56,7 +58,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: inspect and export a
   await expect(metadata).toContainText('Validation pairs: 0');await expect(editor).toHaveValue(raw);
   await chooser.selectOption('SIMULATED-model-A');await expect(metadata).toContainText('SIMULATED-revision-A');
   await expect(metadata).not.toContainText('SIMULATED-revision-B');await expect(editor).toHaveValue(raw);
-  await editor.fill('{');await expect(preview).toContainText('No dataset rows evaluated.');await expect(preview.locator('[data-training-row]')).toHaveCount(0);
+  await command('Train model');await editor.fill('{');await expect(preview).toContainText('No dataset rows evaluated.');await expect(preview.locator('[data-training-row]')).toHaveCount(0);
   expect(unexpected).toEqual([]);expect(errors).toEqual([]);expect(work.revision).toBe(0);expect(work.events).toEqual([]);
  }finally{await testInfo.attach('bounded-training-preview-diagnostics',{body:JSON.stringify({unexpected,errors}),contentType:'application/json'});}
 });
