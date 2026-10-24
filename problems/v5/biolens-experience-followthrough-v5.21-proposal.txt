@@ -56,9 +56,19 @@ Resulting implementation contracts under original MENU/navigation requirements
    Controlled tests proved that preparation, but actual native H FAILED both
    desktop cases at the SAME post-Tab connected nonbody focus assertion. Thus
    restoring the invoker alone did not establish correct browser default action.
-   Do not substitute Escape-style restoration or weaken the Tab oracle. Bounded
-   passive browser focus flow must establish actual activeElement/hasFocus,
-   capture/bubble/defaultPrevented transitions before a revised owned handoff.
+   Do not substitute Escape-style restoration or weaken the Tab oracle. Passive
+   trace I then showed actual region focus followed by a connected BUTTON as
+   next target, no target focusin, and BODY with document.hasFocus=true. Extended
+   bounded trace J identified that BUTTON under P#viewer-keyboard-hint, still
+   connected but zero rectangle during region focusout AND final snapshot.
+   Actual CSS showed hint only on region:focus or hint:focus-within; the hidden
+   intermediate state prevented its own child from acquiring focus. The failure
+   was not established as browser ignoring focus or moving into browser chrome.
+   77b9a18c CSScontract baseline1pass2fail101.4274ms ->18a4f9ea changes only common
+   ancestor .scene:focus-within and preserves explicit native-text-editor cue
+   exclusion. Fivefiles41pass973.0609ms; actual browser rerun is STILL required.
+   Keep current reset control reachable during focus transition rather than
+   inventing a tab-order scanner or a restore-only substitute for native Tab.
    W3C APG requires menu Tab to leave and close, rather than traverse menu items:
    https://www.w3.org/WAI/ARIA/apg/patterns/menubar/ (read2026-10-24).
 4. Stationary right-click is context intent, not a shared camera edit. Snapshot
@@ -93,8 +103,7 @@ readability, exact source/target disclosure, full26family route parity, source-
 paint gates remain OPEN. Earlier full82 reported4953pass predates these new UI
 changes and cannot certify their full integration.
 
-Next useful work is passive bounded native Tab flow (frozen diagnosticc1da9184/
-afe91745, not an executed result), correct owned next/previous handoff, unchanged
-desktop assertions through pointer/zero-write ledger, then original menu parity
+Next useful work is unchanged desktop assertions through the corrected native
+hint transition and pointer/zero-write ledger, then original menu parity
 remaining families. Do not replace actual interaction with more specifications
 or promote isolated source checks to whole-V5 acceptance.
