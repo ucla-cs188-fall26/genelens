@@ -1,5 +1,6 @@
 import {declaredSourceVersion} from './local-layer-state.js';
 import {transcriptSelectionKey} from './transcript-selection.js';
+import {readReferenceSequenceCoverage} from './reference-sequence-store.js';
 
 /** Async reference fetches must not reuse an earlier release or scope. */
 export function localReferenceRequestIdentities({state,owner,domain,models,fullExons=false}) {
@@ -69,4 +70,39 @@ export function reconstructTranscriptDependencySegments(plan,segments){
  }
  if(remaining.size)throw Error('Reference dependency partition is incomplete.');
  return plan.intervals.map(interval=>({genome:source.genome,chrom:source.chrom,start:interval.start,end:interval.end,sequence:plan.parts.filter(part=>part.start>=interval.start&&part.end<=interval.end).map(part=>received.get(`${part.start}:${part.end}`)).join('')}));
+}
+
+/** Internal authority handoff; only segments enter the scientific worker DTO. */
+export function qualifyTranscriptDependencySegments({plan,segments,actorId,source,isCurrent}={}){
+ const identity=dependencyPlans.get(plan),fail=message=>{throw Error(message);};
+ const current=predicate=>{try{return predicate()===true;}catch{return false;}};
+ if(!identity||plan.error||!Array.isArray(segments)||segments.length!==plan.parts.length)fail('Exact complete dependency partition required.');
+ if(typeof actorId!=='string'||!actorId||typeof isCurrent!=='function'||!current(isCurrent))fail('Current reference authority required.');
+ const expected=Object.freeze({provider:source?.provider,assembly:source?.assembly,hubUrl:source?.hubUrl,version:source?.version});
+ if(expected.provider!=='UCSC'||expected.assembly!==identity.genome||!(expected.hubUrl===null||typeof expected.hubUrl==='string')||!(expected.version===null||typeof expected.version==='string'&&expected.version))fail('Explicit canonical reference source authority required.');
+ const sameSource=value=>value&&['provider','assembly','hubUrl','version'].every(key=>value[key]===expected[key]);
+ const authorities=[],versions=new Set(),plain=[];let verified=true;
+ for(const segment of segments){
+  if(!current(isCurrent))fail('Reference authority retired during qualification.');
+  const authority=readReferenceSequenceCoverage(segment,{actorId,genome:identity.genome,chrom:identity.chrom});
+  if(!authority||segment.status!=='ready'||!sameSource(segment.source)||segment.missing.length||typeof segment.sequence!=='string'||!/^[ACGTRYSWKMBDHVN]+$/i.test(segment.sequence))fail('Exact ready branded reference coverage authority required.');
+  let cursor=segment.start,sequence='';
+  for(const slice of segment.slices){
+   const provenance=slice.provenance,version=provenance?.sourceVersion;
+   if(slice.start!==cursor||slice.end<=slice.start||slice.end>segment.end||slice.sequence.length!==slice.end-slice.start||!sameSource(provenance?.source))fail('Gap-free canonical source coverage required.');
+   if(version!==null&&typeof version!=='string')fail('Invalid reference source version.');
+   if(version!==null)versions.add(version);
+   if(version===null||provenance.versionStatus!=='verified')verified=false;
+   if(expected.version!==null&&(version!==expected.version||provenance.versionStatus!=='verified'))fail('Reference source version does not verify the requested pin.');
+   cursor=slice.end;sequence+=slice.sequence;
+  }
+  if(cursor!==segment.end||sequence!==segment.sequence||versions.size>1)fail('Reference partition coverage or known version conflict.');
+  authorities.push(authority.isCurrent);
+  plain.push({genome:identity.genome,chrom:identity.chrom,start:segment.start,end:segment.end,sequence:segment.sequence});
+ }
+ const owns=()=>current(isCurrent)&&authorities.every(current);
+ if(!owns())fail('Reference authority retired before reconstruction.');
+ const result=reconstructTranscriptDependencySegments(plan,plain);
+ if(!owns())fail('Reference authority retired before scientific publication.');
+ return Object.freeze({segments:Object.freeze(result.map(Object.freeze)),isCurrent:owns,sourceVersion:verified&&versions.size===1?[...versions][0]:null,versionStatus:verified&&versions.size===1?'verified':'unverified'});
 }
