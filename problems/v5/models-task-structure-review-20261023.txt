@@ -1,0 +1,89 @@
+Original V5 S16 Models review / next test-first proposal — 2026-10-23
+
+Read-only source review at root41b861c90849ee49ed5e1f589ae4e2027ed8e47b.
+No TrainingPanel/App product edits, native runner or new specification version.
+Original menu audit S16 lines146–150 remains the authority, not a new requirement.
+
+1. Implemented progress, precisely bounded
+Registry exposes models.pretrained / models.train / models.generate. Actual refs
+in TrainingPanel target original prompt/config/function fields. Policy-only
+training authorization copy now explicitly differs from manual Start training.
+TrainingDatasetPreview inspects full supplied rows with bounded visible pages.
+Completed-model selector uses exact run IDs; recorded metadata distinguishes
+base/revision/counts/input hash/completion and admits unavailable/conflicting data.
+Those improvements must not be replaced by a new parallel Models store or form.
+
+Retained actual report read directly:
+ D:/BioLens-Verification-Archive/audits/v5-training-chooser-native-root-20261023-a/report.json
+expected2/unexpected0/flaky0/skipped0; duration34162.641ms. Directory contains
+report and artifacts/.last-run.json only. The actual e2e/v5-training-preview case
+opens Train model, inspects1003 validation rows, exports untouched raw bytes,
+selects model-A/B by exact value and verifies metadata. This proves those actions;
+it does not prove a three-task chooser, collapsed popup readability or human use.
+No screenshot/popup trace was retained in that audit. Root's later four-case run
+is separately reported evidence, not retroactive visual proof in this directory.
+
+2. Concrete remaining source contradictions
+A. TrainingPanel.jsx42 declares all three destination hooks with ready defaulttrue.
+The return at234+ has no selected task or Use pretrained / Train / Generate group.
+It renders pretrained playground, full training/data/runs and generation/recovery
+in one long family. Header says Inverse design lab / Fine-tune ... even when the
+command was specifically Use pretrained model (no training required).
+Original S16 calls for clear Use pretrained / Train / Generate task routes under
+Models. Registry arrival is progress; on-panel task identity/grouping is missing.
+Source proves absence and static heading, NOT native crowding or failed clicking.
+B. Cross-operation disabled actions do not identify their blocker. Run pretrained
+checks busy/active/pretrainedBusy but only its own pretrainedBusy changes label.
+Generate similarly gates active and pretrainedBusy without corresponding reason.
+Start label says Training in progress whenever active is true, including actual
+model status loading/cancelling (active computation at232). Original S16 demands
+which operation blocks another. Generic one-job-at-a-time paragraph is not an
+exact current-operation reason or shared action availability description.
+C. Long native model option labels remain an unproven visual concern, not a
+confirmed new defect. Do not shorten names/IDs or invent dataset identity without
+retained native picker/keyboard/AT evidence. Counts are not a dataset identity;
+manifest input hash is not a separately defined dataset-only digest.
+
+3. Smallest substantive implementation, pending root approval
+Reuse existing ScientificDestinationProvider request/ready/cancel protocol, all
+actual actors/drafts/job controllers and original command descriptors. Add local
+actor/workspace/replay-scoped task choice Use pretrained / Train / Generate.
+Keep all relevant forms/controllers mounted; native hidden groups, no empty card.
+Command arrival reveals exact group before ready focus consumes its request;
+manual click-only choice cancels exact pending token. History uses existing
+unavailable pretrained explanation, never a current conversation or fake defaults.
+Use a neutral Models heading plus task-specific purpose/source; no claim that
+pretrained chat trains, validates DNA, requires provider credentials or needs a
+dataset. Keep actual first-use download/local server and resource limitations.
+Do not rotate shared dispatch/flight owners on task choice or discard issued
+training/pretrained/generation acknowledgements. Restrict INITIAL scientific
+dispatch to current selected task; cancellation/monitoring/original inspection
+remain governed by their own actual owners and safe availability.
+Keep critical recovery accessible rather than burying it with an inactive task;
+explicit restore/inspect handoffs may reveal their target through current owned
+context, never through a second timer/controller or automatic background switch.
+
+4. Regression-first cases before product
+- Actual mounted TrainingPanel + real private field store + actual destination
+provider: prompt/config/generated preparation mounted first, then missing choices.
+- Actual task-specific command focus, unavailable historical explanation, pending
+readiness and click-only retirement; owner/source/account/replay ABA.
+- Native node/raw draft/caret identity, temperature raw draft, modelID and dataset
+preview query/page persist across task transitions. Arrival creates no GET/POST,
+consent/policy/model selection or scientific mutation.
+- Held original pretrained/training/generation request survives switching tasks;
+old hidden INITIAL submit callback cannot issue new work. Original reconciliation,
+archive/quarantine/recovery/idempotency and source applicability guards retained.
+- Actual producer models loading/training/cancelling and owned local flights:
+each disabled action has a truthful associated current reason, no fabricated
+progress; clear reason when blocker ends without auto-running anything.
+
+5. Native followthrough after reviewed implementation
+Existing v5-training-preview assumptions cross task surfaces today: it opens Train
+then selects Trained model without another task route. A future faithful adapter
+must explicitly command Generate DNA before model selection, then Train model
+before final invalid-config edit, preserving ALL original1003-row/raw-byte/export/
+metadata/no-request assertions. Do not label hidden-control failure product red.
+Add separate native task2 cases with controlled producer records and no inference;
+capture both-layout task entry and completed-model popup/keyboard evidence if
+supported. Native/device/human/computation/performance remain original full scope.
