@@ -23,3 +23,22 @@ test('session owner, malformed prefix, reentrant reader and unmount never revive
  const first=f.scope;f.retire();assert.equal(first.isCurrent(),false);await f.render({owner:{}});f.revive();assert.equal(first.isCurrent(),false);assert.equal(f.scope.isCurrent(),true);
  f.append('view',{center:30});const valid=f.work;f.replace({...valid,events:[]});assert.equal(f.scope.isCurrent(),false);f.replace(valid);await f.render({work:valid});const next=f.scope;await f.render({readWork:()=>{f.retire();return valid;}});assert.equal(f.scope.isCurrent(),false);assert.equal(next.isCurrent(),false);await f.unmount();assert.equal(next.isCurrent(),false);
 }));
+
+test('sequence scope retains byte ownership across metadata ABA while default scientific scope retires',()=>fixture(async f=>{
+ const full=f.scope;await f.render({mode:'sequence'});const read=f.scope;
+ const track={id:'b',source:'UCSC',assembly:'hg38',catalogId:'signal',type:'bigWig',features:[]};
+ f.append('track',track);f.append('overlay',{key:'b',enabled:false});f.append('overlay',{key:'b',enabled:true});
+ assert.equal(full.isCurrent(),false);assert.equal(read.isCurrent(),true);
+ await f.render({work:f.work});assert.equal(f.scope,read);
+ f.append('edit',{start:0,end:1,sequence:'A'});f.append('edit',{start:0,end:1,sequence:'N'});
+ assert.equal(read.isCurrent(),false);await f.render({work:f.work});assert.notEqual(f.scope,read);assert.equal(f.scope.isCurrent(),true);
+}));
+
+test('sequence scope retains all canonical prefix, initial, source pin, history and actor guards',()=>fixture(async f=>{
+ await f.render({mode:'sequence'});let read=f.scope,valid=f.work;
+ f.replace({...valid,initial:{...valid.initial,sequence:'A'+valid.initial.sequence.slice(1)}});assert.equal(read.isCurrent(),false);
+ f.replace({...valid,state:{...valid.state,sourceVersion:'new-pin'}});assert.equal(read.isCurrent(),false);
+ f.replace({...valid,revision:1,events:[]});assert.equal(read.isCurrent(),false);
+ f.replace(valid);await f.render({historyIndex:0});assert.equal(read.isCurrent(),false);
+ await f.render({historyIndex:null});read=f.scope;f.retire();assert.equal(read.isCurrent(),false);
+}));
