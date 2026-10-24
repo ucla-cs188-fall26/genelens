@@ -16,6 +16,7 @@ import {createSequenceBaseLookup,referenceCoordinateAvailable} from '../shared/s
 import {projectIntendedPresentation} from '../shared/edit-presentation-projection.js';
 import {IntendedWorkingContext} from './IntendedWorkingContext.js';
 import {TrackEditPreview,editPreviewLabel} from './TrackEditPreview.js';
+import {useStagedTrackProjection} from './use-staged-track-projection.js';
 function GatedTrackRow({track,children}){
   const gate=track[AUTOMATIC_PRESENTATION_GATE],ref=useAutomaticDOMGate(gate);
   const guard=event=>{if(!automaticGateCurrent(gate)){event.stopPropagation();event.preventDefault();}};
@@ -60,6 +61,7 @@ function SequenceTracks({
   onZoom,
   sequenceLabel,
   intendedEdit,
+  projectionScheduler,
 }) {
   const {scene:editProjection,context:intendedContext}=useMemo(()=>projectIntendedPresentation(intendedEdit||{},state),[intendedEdit,state]);
   const editLabel=editPreviewLabel(editProjection);
@@ -118,21 +120,15 @@ function SequenceTracks({
     window.addEventListener('blur',blur);
     return()=>{window.removeEventListener('blur',blur);retire();};
   },[]);
-  const maxima = useMemo(() => new Map((data?.tracks || []).map((track) =>
-    [track.id, signalMaximum(track.features, track)])),[data?.tracks]);
-  // Hover/selection/presence changes do not change genomic projections. Keep
-  // those calculations out of the pointer-driven rendering path.
-  const projectedTracks = useMemo(() => new Map((data?.tracks || []).map(t => {
-    const signal = isSignalTrack(t);
-    const visible = t.features.filter(feature => evidenceOverlaps(feature,min,max,t.viewportCoverage?.sourceEnd));
-    const projected = signal ? projectSignal(visible, min, max, 140) : projectIntervals(visible,min,max,140,{sourceEnd:t.viewportCoverage?.sourceEnd});
-    const overflow = projected.length > 300 ? projected.length - 300 : 0;
-    return [t.id, { signal, visible, displayed: overflow ? projected.slice(0, 300) : projected, overflow }];
-  })), [data?.tracks, min, max]);
+  const projectionOwner=useMemo(()=>Object.freeze({}),context);
+  const projection=useStagedTrackProjection({tracks:data?.tracks,min,max,owner:projectionOwner,scheduler:projectionScheduler});
+  const projectedTracks=projection.projections;
+  const maxima=useMemo(()=>new Map([...projectedTracks].map(([id,value])=>[id,value.maximum])),[projectedTracks]);
+  const projectionFor=track=>projectedTracks.get(track.id)||{signal:isSignalTrack(track),visible:[],displayed:[],overflow:0};
   const exonLists=new Map();
   const displayedGeneExons=track=>{
-    const projection=projectedTracks.get(track.id);
-    if(!exonLists.has(track))exonLists.set(track,new Map(projection.displayed.filter(feature=>feature.geometry!=='summary').map(feature=>[feature,geneExons(feature).filter(exon=>exon.end>min&&exon.start<max)])));
+    const trackProjection=projectionFor(track);
+    if(!exonLists.has(track))exonLists.set(track,new Map(trackProjection.displayed.filter(feature=>feature.geometry!=='summary').map(feature=>[feature,geneExons(feature).filter(exon=>exon.end>min&&exon.start<max)])));
     return exonLists.get(track);
   };
   const rows = (data?.tracks || []).filter(
@@ -279,20 +275,21 @@ function SequenceTracks({
         )}
         <TrackEditPreview projection={editProjection} view={view}/>
         {rows.map((t, row) => {
-          const { signal, visible, displayed, overflow } = projectedTracks.get(t.id);
+          const { signal, visible, displayed, overflow } = projectionFor(t);
           const featureViews=displayed.map(f=>{
             const fx=x(Math.max(min,f.start)),fw=Math.max(2,x(Math.min(max,f.end))-fx);
             const description=t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Array probe location, not measured methylation. Any BED score is track metadata, not a methylation beta value." : f.description;
             return {feature:f,fx,fw,geneHitWidth:Math.min(right-fx,Math.max(fw,fw>65?240:fw)),
               title:`${f.name||f.id||'Evidence record'} · ${t.label||t.id} · ${state.chrom}:${evidenceCoordinateLabel(f,t.viewportCoverage?.sourceEnd)}${signal?` · value ${f.value??'unavailable'}${t.units?` ${t.units}`:''}`:''}${t.source?` · ${t.source}`:''}${f.description?` · ${f.description}`:''}${t.kind==='genes'?` · ${f.name} · ${geneWindowContext(f,min,max)}`:''}`,
-              select:event=>onSelect({...f,kind:t.kind,track:t.id,url:t.url,description},{zoom:event?.ctrlKey===true}),
-              keyboardSelect:event=>onSelect({...f,kind:t.kind,track:t.id,url:t.url},{zoom:event?.ctrlKey===true}),
-              hover:()=>onHover({...f,kind:t.kind,track:t.id,description}),
-              unhover:()=>onHover(null)};
+              select:event=>projection.isCurrent()&&onSelect({...f,kind:t.kind,track:t.id,url:t.url,description},{zoom:event?.ctrlKey===true}),
+              keyboardSelect:event=>projection.isCurrent()&&onSelect({...f,kind:t.kind,track:t.id,url:t.url},{zoom:event?.ctrlKey===true}),
+              hover:()=>projection.isCurrent()&&onHover({...f,kind:t.kind,track:t.id,description}),
+              unhover:()=>projection.isCurrent()&&onHover(null)};
           });
           return (
           <GatedTrackRow key={t.id} track={t}>
-            {signal&&<text x={left} y={top+row*rowHeight+26} fill="#8dabb9" fontSize="10">{signalScaleLabel(t,maxima.get(t.id))} · {t.units||'units not supplied'} · baseline 0</text>}
+            {projection.status!=='ready'&&<text data-projection-status={projection.status} role="status" x={left+10} y={top+row*rowHeight+12} fill="#8dabb9" fontSize="10">{projection.status==='failed'?`Viewport evidence unavailable: ${projection.reason}`:'Preparing viewport evidence — source observations retained'}</text>}
+            {signal&&projection.status==='ready'&&<text x={left} y={top+row*rowHeight+26} fill="#8dabb9" fontSize="10">{signalScaleLabel(t,maxima.get(t.id))} · {t.units||'units not supplied'} · baseline 0</text>}
             <text x="14" y={top + row * rowHeight + 12} className="svg-label">
               {t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Methylation array probes" : t.label || t.kind}
             </text>
@@ -329,7 +326,7 @@ function SequenceTracks({
                         const start=Math.max(min,exon.start),end=Math.min(max,exon.end);
                         const feature={...f,kind:"Exon",name:`${f.name} · exon ${exon.start+1}–${exon.end}`,start:exon.start,end:exon.end,track:t.id,description:"Reference exon interval; representative annotated transcript. DNA edits do not recompute this model."};
                         return <rect key={exon.start} data-exon="true" x={x(start)} y={y+4} width={Math.max(.8,x(end)-x(start))} height="10" fill={TRACK_COLORS.genes}
-                          onPointerOver={event=>{event.stopPropagation();onHover(feature);}} onClick={event=>{event.stopPropagation();onSelect({...feature,url:t.url},{zoom:event.ctrlKey});}}/>;
+                          onPointerOver={event=>{event.stopPropagation();if(projection.isCurrent())onHover(feature);}} onClick={event=>{event.stopPropagation();if(projection.isCurrent())onSelect({...feature,url:t.url},{zoom:event.ctrlKey});}}/>;
                       })}
                       {!["+","-"].includes(f.strand)?null:<text x={Math.min(right-10,fx+fw*.8)} y={y+13} fill={TRACK_COLORS.genes} fontSize="12" pointerEvents="none">{f.strand==="+"?"→":"←"}</text>}
                       {fw>65&&<foreignObject data-gene-label-viewport="true" x={fx+3} y={y+14} width={Math.max(0,geneHitWidth-3)} height={12} pointerEvents="none"><div xmlns="http://www.w3.org/1999/xhtml" style={{color:'#a4dbbe',fontSize:10,lineHeight:'12px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',pointerEvents:'none'}}>{geneLabel}</div></foreignObject>}
@@ -350,11 +347,11 @@ function SequenceTracks({
               stroke="#0d171d" strokeWidth="3" paintOrder="stroke"
               role="button" tabIndex="0" aria-label={`Inspect ${overflow} additional ${t.kind} features`}
               onKeyDown={(event)=>{if(["Enter"," "].includes(event.key)){event.preventDefault();event.currentTarget.dispatchEvent(new MouseEvent("click",{bubbles:true}));}}}
-              onClick={()=>onSelect({kind:"Track overflow",name:`${overflow} additional ${t.label||t.kind} features`,start:min,end:max,
+              onClick={()=>projection.isCurrent()&&onSelect({kind:"Track overflow",name:`${overflow} additional ${t.label||t.kind} features`,start:min,end:max,
                 details:{visibleFeatureCount:visible.length,displayedFeatureCount:300,additionalFeatures:(signal?projectSignal(visible,min,max,140):visible).slice(300)}})}>
               Showing 300 / {visible.length} · click for additional features
             </text>}
-            {!t.features.length && (
+            {projection.status==='ready'&&!t.features.length && (
               <text
                 x={left + 10}
                 y={top + row * rowHeight + 12}
@@ -445,7 +442,7 @@ function SequenceTracks({
       </svg>
       {rows.filter(track=>track.kind==='genes').map(track=>{
         const items=[...displayedGeneExons(track)].map(([feature,exons])=>({feature,count:exons.length})).filter(item=>item.count>128);
-        return items.length?<ExonOmissionDetails key={track.id} track={track} items={items} onSelect={onSelect}/>:null;
+        return items.length?<ExonOmissionDetails key={track.id} track={track} items={items} onSelect={(...args)=>projection.isCurrent()&&onSelect(...args)}/>:null;
       })}
       <span className="track-hint">
         Wheel to zoom around the pointer · Shift-wheel scrolls track lanes · drag base labels to select · UCSC coordinates are 1-based
