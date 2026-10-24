@@ -1,0 +1,93 @@
+S18 remaining structured Research preparation, 2026-10-24
+API-first next slice, no product implementation in this checkpoint.
+
+Current evidence: root integrated complete Nano+truth IME throughbbf5365a,
+original20cohort107PASS2750.5754ms plus reviewed disclosure9PASS423.7716ms;
+Research pin007f69a5aa640223c9b6cc1a2ef4265d3efbbdff atfcef6cbe. Full80
+4921PASS5FAIL retained087d7d47 (classifier timeout not diagnosed; App/catalog
+fixtures separately owned). No current blanket full/native/S18 acceptance.
+
+Original S18: project-specific model assumptions/dataset readiness forms,
+all original JSON preserved, scenario/synthetic/measured distinctions. Current
+ResearchPanel mounts actual rare/tissue/Nano forms under one initial Run guard.
+Nano is no longer missing its full structured hypothesis/config/policy path.
+Rare leaf currently exposes exactly cases/months/capacity/seed. RareConfig in
+research/src/biolens_research/rare.py defines21 fields; policy outside config has
+13 actual choices. Remaining17 assumptions and policy are JSON-only, despite
+the supplied example explicitly declaring dynamics/cooldown/max_reviews/
+planning_horizon/time_limit/uncertainty/discovery_rate/fairness/disparity/robust
+radius. This is a concrete still-incomplete project-specific assumptions form.
+Tissue currently exposes4 effective scalar constraints and bounded readonly
+candidate/tissue/expression tables; dataset editing/model-choice forms remain
+open separately. Do not equate this audit with an observed scientific defect.
+
+Recommended next disjoint production: complete Rare scenario assumptions and
+policy using existing lossless source scanner and owned raw draft hook. No App,
+solver, scientific protocol or provider changes. Changes prepare only; no Run.
+
+Proposed pure API extension in shared/rare-research-input-fields.js:
+- retain original read/patch4fields interfaces/backward behavior.
+- complete definitions from EXACT RareConfig fields, defaults as hints only.
+- patchRareResearchPreparationField(raw,key,draft) handles existing config
+  numeric spans plus explicit config enums/booleans/nullable disparity and root
+  policy; duplicate selected-path ambiguity refuses, unrelated unknowns/duplicate
+  bytes/large numeric lexemes/omissions retained. No JSON.stringify wholeinput.
+- read output groups: scenario/evidence assumptions, scheduling/horizon, solver/
+  fairness/robustness. Runtime branches tell which parameters apply; a control
+  being unused by selected policy does not mean original value should be erased.
+
+Exact source definitions to review before coding numeric validators:
+cases/months/capacity/seed existing behavior unchanged.
+dynamics enum linear/jump/diminishing/disease_specific/shocks/mixed (generate).
+discovery_rate finite[0,1]; uncertainty and review_log_sigma nonnegative;
+calibration_bias and clinical_weight finite with NO invented positivity/range.
+cooldown/max_reviews/planning_horizon/fixed_interval positive by actual source;
+do not impose integer restrictions merely from Python annotation if runtime
+actually accepts fractional values. Trace consumers first, leave unsupported
+advanced representation unchanged rather than changing original Run semantics.
+time_limit finite positive; robust_radius nonnegative; fairness_min_share[0,1/3];
+max_allocation_disparity nullable or nonnegative (null means no disparity bound).
+forecast_mode trend/oracle; oracle explicitly uses simulated future knowledge,
+not an empirically validated forecaster. enforce_urgency and solver_warmstart
+explicit booleans; nonboolean advanced original values not silently coerced.
+Seed advanced representations remain Advanced JSON, as in current common form.
+
+Exact source policy list: random, oldest, probability, severity, benefit,
+benefit_per_hour, greedy, fixed_interval, static_milp, multiperiod_milp, dynamic,
+fair_milp, robust_milp. Show human explanation as simulation decision rule;
+never imply clinical utility/independent validation. Policy omission remains
+omitted with current producer greedy hint. Unknown original enum stays visible
+as advanced; selecting a supported alternative is explicit user replacement.
+Policy-specific fairness/robust/time horizon guidance follows actual simulate
+branches (fair_milp versus robust_milp), not guessed solver applicability.
+
+Leaf/API: extend RareResearchPreparationFields, use existing single registered
+Run guard. Scalar local raw drafts, Enter/validblur/Escape/IME retained; enums
+and booleans explicit edits, no initial default materialization. More assumptions
+disclosure keeps common4fields concise. Latest committed callback does not
+retire unfinished same-owner drafts; actual actor/source/input/owner ABA does.
+No source inferred from opened DNA and no clinical case-data upload claim.
+
+Regression-first cohort:
+frozen21field/13policy enumeration against actual source; exact raw patch of each
+kind, omitted config/rootpolicy insertion, lexical no-op, nullable explicitnull,
+unknown duplicate/large numeric neighbors, advanced original scalar preservation.
+Actual leaf+ResearchPanel numeric and enum edits, incomplete multi-field/IME,
+nullable change/escape, readonly export/copy, actor null/B/ABA/source/owner/callback
+retirement, same-turn dirty newRun denial, no automaticPOST, acceptedcleanA through
+held lookup despite inspectingB and original policies/Run records unchanged.
+Controlled transports prove wiring only. No Python/model/native execution by
+author; root reviews actual producer constraints before validator additions.
+
+Following separate lane: Tissue effective-path candidate-gene form (prior,
+clinical_weight, abnormality, min_reads, transcript_abundance) preserving config
+override/patient-or-flat precedence and original row occurrence. Other tissues/
+expression/default omission and correlation/negative-binomial assumptions stay
+explicit open scope; no automatically generated dataset promoted to measured.
+Plan exact patient_from_json/evaluate contract and reviewed deletion before any
+form edit; don't import Nanopore hypothesis/truth rules into Tissue.
+
+Original MENU13 per-control matrix, result/benchmark version/source semantics,
+synthetic experiment separate workspace, all-layout/device/human/science and
+strict LOAD performance gates remain. This is scope completion, not new version
+thresholds or a replacement for original S18 requirements.
