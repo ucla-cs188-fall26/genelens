@@ -45,3 +45,11 @@ test('actual unmounted original-export callback is inert',async()=>{
  const input=data(2),exports=[],scope={owner:{},isCurrent:()=>true};let retained;
  await mountedProviderUI('ObservedOriginalRecords.jsx',{...input,declaredCount:2,scope},{download:(...args)=>exports.push(args)},async f=>{await f.act(async()=>f.find(node=>node.type==='details').props.onToggle({currentTarget:{open:true}}));retained=f.find(node=>node.type==='button'&&text(node)==='Export retained original records (JSON)').props.onClick;});await act(async()=>retained());assert.deepEqual(exports,[]);
 });
+
+test('malformed explicit record metadata/export fail locally without discarding originals or crashing the list',()=>fixture(async f=>{
+ f.records[1].circular=f.records[1];await f.open();await f.act(async()=>f.button('Inspect original occurrence 2').props.onClick());assert.match(text(f.state.tree),/Original metadata could not be displayed/);assert.equal(f.rows().length,3);await f.act(async()=>f.button('Export retained original records (JSON)').props.onClick());assert.equal(f.exports.length,0);assert.equal(f.records[1].circular,f.records[1]);
+},{length:3}));
+
+test('retirement during explicit JSON serialization prevents download after the last current-owner check',()=>fixture(async f=>{
+ await f.open();Object.defineProperty(f.records,'toJSON',{value(){f.retire();return this.slice();}});await f.act(async()=>f.button('Export retained original records (JSON)').props.onClick());assert.equal(f.exports.length,0);
+},{length:3}));
