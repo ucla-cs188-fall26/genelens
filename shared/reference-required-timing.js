@@ -35,14 +35,17 @@ export function createRequiredReferenceTiming({readPlan,isCurrent,maxNavigations
       const old=[...entries].find(([,entry])=>!current(entry));
       if(!old){refused++;return null;}entries.delete(old[0]);dropped++;
     }
-    const handle=freeze({}),entry={owner,plan,descriptor,requests,groups,active:true,invalid:null};
+    const handle=freeze({}),entry={owner,plan,descriptor,requests,groups,active:true,invalid:null,unplanned:false};
     if(!current(entry))return null;entries.set(handle,entry);return handle;
   }
   const selected=entry=>entry.groups.filter(group=>group.selected!==null).length;
-  function window(entry,start,end,earlyBit){
+  function window(entry,start,end,earlyBit,winningOnly=false){
     if(entry.invalid||!entry.requests.size)return null;
+    if(winningOnly&&selected(entry)!==entry.groups.length)return null;
+    const tokens=winningOnly?new Set(entry.groups.map(group=>group.selected)):entry.requests.keys();
     let first=Infinity,last=-Infinity;
-    for(const request of entry.requests.values()){
+    for(const token of tokens){
+      const request=entry.requests.get(token);
       const a=request.events.get(start),b=request.events.get(end);
       if(request.early&earlyBit||a===undefined||b===undefined||b<a)return null;
       first=Math.min(first,a);last=Math.max(last,b);
@@ -56,7 +59,7 @@ export function createRequiredReferenceTiming({readPlan,isCurrent,maxNavigations
     const entry=entries.get(handle);if(!entry||!current(entry))return false;
     const request=entry.requests.get(physical);
     const refuse=reason=>{entry.invalid??=reason;return false;};
-    if(!request)return refuse('unplanned-physical-request');
+    if(!request){entry.unplanned=true;return refuse('unplanned-physical-request');}
     if(!stages.has(stage)||!Number.isFinite(atMs)||atMs<0)return refuse('invalid-event');
     if(request.events.has(stage))return refuse('duplicate-stage');
     if(request.retired||order[stage]<request.lastOrder||request.last!==null&&atMs<request.last)return refuse('retired-or-reversed-event');
@@ -75,11 +78,14 @@ export function createRequiredReferenceTiming({readPlan,isCurrent,maxNavigations
   function snapshot(handle){
     const entry=entries.get(handle);if(!entry||!current(entry))return freeze({status:'unavailable'});
     const recordingComplete=complete(entry);
+    const winningWindows=freeze({admission:window(entry,'request-queued','request-admitted',1,true),network:window(entry,'network-start','network-end',2,true),decode:window(entry,'decode-start','decode-end',4,true)});
     return freeze({status:entry.invalid?'invalid':recordingComplete?'complete':'partial',recordingComplete,
       requiredGroups:entry.groups.length,selectedGroups:selected(entry),requiredRequests:entry.requests.size,
       earlyUnknownRequests:[...entry.requests.values()].filter(request=>request.early!==0).length,
       retiredRequests:[...entry.requests.values()].filter(request=>request.retired).length,
       reason:entry.invalid,windows:freeze({admission:window(entry,'request-queued','request-admitted',1),network:window(entry,'network-start','network-end',2),decode:window(entry,'decode-start','decode-end',4)}),
+      windowScope:'all-sealed-alternatives',winningWindows,winningWindowScope:'exact-selected-delivery-per-required-group',
+      winningRecordingComplete:!entry.invalid&&selected(entry)===entry.groups.length&&(entry.descriptor.cacheOnly||!!winningWindows.admission&&!!winningWindows.network&&!!winningWindows.decode),unplannedPhysicalObserved:entry.unplanned,
       scope:'Inclusive essential physical-request windows, not biological readiness, paint or exclusive CPU',acceptanceEligible:false});
   }
   function retire(handle){const entry=entries.get(handle);if(!entry||!entry.active)return false;entry.active=false;return true;}

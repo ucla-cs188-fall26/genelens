@@ -27,3 +27,16 @@ are known. Early selected joins stay unknown; post-seal selected tokens cannot
 qualify. Alternative cost/unknowns would remain separately reported. Do not
 silently relabel present all-alternative windows as selected-only. Root policy/API
 review is needed before changing this interpretation or bridging navigation.
+
+ROOT-APPROVED ADDITIVE FOLLOWTHROUGH (later on the same date):
+Original windows/recordingComplete/status retain the conservative all-alternative
+meaning. New winningWindows folds each group's exact selected token (deduplicated
+when shared); winningRecordingComplete is independent. windowScope and
+winningWindowScope explicitly label both. No selected token means unknown. A late
+selected join retains null start windows, even if its future decode is known.
+unplannedPhysicalObserved remains explicit even if another malformed-event reason
+was recorded first; unplanned winning deliveries never qualify either window view.
+Actual losing-prefetch control now proves all-physical incomplete while selected
+network/decode known and winningRecordingComplete true. Actual later-alternative
+control proves winning unknown/false; actual late-started join proves winning
+network unknown, decode known, false. No recorder/navigation adoption is added.
