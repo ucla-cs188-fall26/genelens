@@ -1,0 +1,107 @@
+Actual App context-menu ownership checkpoint — 2026-10-24
+Original V5 scope/MENU requirements remain binding. No native/AT/zoom acceptance.
+
+Minimal final integration chain, independent of cache correction:
+569cc096 production3files (App, new controller, shared command resolver)
+d4cbca89 final actual-App mounted test + optional named-export fixture adapter
+68023998 original Search identity/IME fixture adds stable actual React ref binding
+d1579fea further gesture/once/semantic/retirement controls
+3617b7e5 exact original field routing source contract
+this receipt
+DO NOT import49ac22c2 baseline orf0891331 author cleanup into root: root never
+had the obsolete direct-callback test. Final tests are newly added as
+tests/workspace-context-menu-app-mounted.test.js. The historical baseline remains
+retained in Git49ac22c2 and this qualified receipt, not intentionally red in the
+default final test tree. No root/App/source pins are refreshed here.
+
+Baseline provenance
+Actual original App JSX onAnnotate extraction49ac22c2 reached0pass1fail256.9033ms:
+held callback after retirement still revealed dock and queued global focus timer.
+This was a DIRECT actual callback boundary, not a mounted auth/provider bypass
+claim. First extractor incorrectly used IIFE format and failed setup0/1,
+305.509ms before actual callback; corrected to ESM before reached counterexample.
+Final proof replaces that direct adapter with real mounted controller + actual
+App AST ownership declarations/commit effects and original JSX, and actual full
+StudioContextMenu/useContextMenuPresentation. Only DOM/geometry/native focus and
+original external command effect boundaries are controlled. Local callbacks
+record original intention; they do not invent scientific dispatch eligibility.
+
+During actual composed candidate controls5pass2fail1242.25ms exposed two further
+real boundaries: external raw close did not retire old callback until React;
+permission wrapper replacement with same state head retained old preparation
+eligibility. Fixes are in final source: stable existing external-close setter
+calls insertion-committed controller retire BEFORE forwarding raw setter/updater;
+internal successful popup close uses raw setter to preserve admitted pending
+field arrival. Exact captured workspace owner/actor-role equality retires stale
+ownership; it is not a second scientific permission predicate. Owner memo also
+changes for committed role/owner transitions. Tests preserve both controls.
+
+Production
+App literal source blob654bbd3d97dd3c03b5e7514cdd02901a9038f0cb. The isolated base
+58f81d3f retains all selected-loading/working-editor branches. Only context-owned
+opening, action metadata, field refs/request, external setter retirement and
+rendered menu props change. The actual right gesture captures ticket at DOWN,
+then requires current owner/context/selection at UP and original<5px threshold.
+Keyboard uses original region/keys and honors native ownership/modifier/IME.
+
+Dedicated shared resolveWorkspaceContextAction resolves original descriptors for
+Frame/Select/Edit/Properties/Search, plus context.annotate.prepare through the
+existing shared eligibility formatter and actual connected preparation callback.
+It is local-preparation, not annotate.highlight mutation or a fake palette route.
+Six original callbacks retain exact semantics: Frame opened DNA, local select,
+activatePanel('edit'), reveal dock for annotation preparation, idempotent
+Properties open, literal same Search focus. No global timer/query for these
+context handoffs. Other legacy global F3/command Search paths are not claimed
+fixed by this narrow context slice.
+
+New controller insertion-commits latest App context/callbacks; opening captures
+literal root/invoker/context, selection+modal sessions and opaque owner. Root
+session/actor/workspace/load/history/layout/role, exact scene context, popup and
+reentrant guards precede original callback. OldClose uses literal expectedPosition
+functional comparison and cannot clear replacement. External close retirement
+also invalidates pending preparation synchronously. Scope/ref/listener cleanup
+does not publish from render. Document capture-phase physical input/focus
+observation can retire an owned pending arrival before later child commit;
+initiating keyboard/pointer capture occurs before the React invocation, so it
+does not cancel itself. Only the exact destination annotation-input focus is
+exempt. New user focus in another root retires our pending request without DOM
+writes to the other root. Modal/selection/source guards remain current at use.
+
+Only Dock receives the request/ref; Lens is unchanged. Existing actual child
+focus controller verifies connected/visible/enabled current field, nearest
+reveal, one token, original preparation and callback-ref cleanup. App tests use
+controlled literal field refs to exercise the bridge; separate full child tests
+exercise actual InlineSequenceEditor/store and Search component. This is not a
+native clipping/focus assertion or an entire-App render/auth-shell proof.
+
+Final explicit Node v22.23.4 --test16files:
+tests/workspace-context-menu-app-mounted.test.js
+tests/context-preparation-command.test.js
+tests/viewport-context-menu-owned-mounted.test.js
+tests/context-menu-position.test.js tests/ordinary-surface-focus.test.js
+tests/ordinary-surface-hook-focus-mounted.test.js
+tests/owned-tutorial-window-mounted.test.js
+tests/workspace-viewport-chrome-boundaries.test.js
+tests/workspace-menu-commands.test.js
+tests/workspace-menubar-availability-mounted.test.js
+tests/workspace-guide-modebar-boundaries.test.js
+tests/workspace-keyboard-hook.test.js
+tests/annotation-preparation-focus-mounted.test.js
+tests/inline-annotation-ownership-mounted.test.js
+tests/combined-location-search-mounted.test.js
+tests/immersive-search-identity-mounted.test.js
+118pass0fail/cancel/skip/todo1318.902ms. An earlier broad110/1,1176.5839ms was a
+header extractor missing the new ref-only presentation binding;68023998 preserves
+all original DOM identity/caret/IME/query assertions with stable React useRef.
+No original scientific test assertion/cap/deadline is relaxed.
+
+Remaining evidence
+Root must independently inspect final source and any App source-pin update.
+Prospective native4cases a43af03a (separate context worktree) are UNRUN by author;
+Root owns runner/actual failure preservation. Their initial owner/readonlyAPI,
+exact keyboard/pointer/zero-write/preparation handoffs must run against integrated
+source. Frame intentionally rotating old context has no post-Frame focus claim:
+old scope does not authorize a new continuation. Properties/Edit handoffs, real
+200% browser zoom, OS IME, AT/physical devices/human and all other original26
+families remain independently required. No browser/build/fullsuite/server run
+or source-pin change was performed for AppF by author.
