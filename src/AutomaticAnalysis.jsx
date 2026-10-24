@@ -51,19 +51,18 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   // Actual App supplies verified actor/auth/load/history identity. Owner fallback
   // keeps legacy isolated callers compatible; workspace strings are not actors.
   const workerOwner=taskOwner??owner;
-  const declaredSourceCurrent=isSourceCurrent;
-  isSourceCurrent=useMemo(()=>referenceAccess===undefined?declaredSourceCurrent:()=>{try{return !!referenceAccess&&referenceAccess.source?.assembly===state.genome&&referenceAccess.chrom===state.chrom&&referenceAccess.isCurrent()===true&&(!declaredSourceCurrent||declaredSourceCurrent()===true);}catch{return false;}},[referenceAccess,declaredSourceCurrent,state.genome,state.chrom]);
   const referenceReader=referenceAccess===undefined?acquireReference:referenceAccess?.acquire;
   const referenceAuthority=referenceDependency??referenceAccess;
   const sourceIsCurrent=predicate=>{try{return predicate==null||predicate()===true;}catch{return false;}};
+  const remoteIsCurrent=()=>{try{return sourceIsCurrent(isSourceCurrent)&&(referenceAccess===undefined||!!referenceAccess&&referenceAccess.source?.assembly===state.genome&&referenceAccess.chrom===state.chrom&&referenceAccess.isCurrent()===true);}catch{return false;}};
   const sourceScope=useRef(null);
   useLayoutEffect(()=>{const scope={predicate:isSourceCurrent};sourceScope.current=scope;return()=>{if(sourceScope.current===scope)sourceScope.current=null;};},[isSourceCurrent]);
-  const ownsSource=()=>!!sourceScope.current&&sourceIsCurrent(sourceScope.current.predicate)&&(!completionScope.current?.isCurrent||completionScope.current.isCurrent());
+  const ownsSource=()=>!!sourceScope.current&&sourceIsCurrent(sourceScope.current.predicate);
   const readReference=async(interval,purpose,signal,generation)=>{
-    if(!sourceIsCurrent(isSourceCurrent))throw Error('Reference source retired.');
+    if(!remoteIsCurrent())throw Error('Current reference store acquisition is unavailable.');
     if(referenceReader){
       const lease=referenceReader({...interval,genome:state.genome,chrom:state.chrom,...(referenceAuthority?.source?{source:referenceAuthority.source}:{}),consumerId:'automatic-'+purpose,generation,purpose,signal});
-      try{const covered=await lease.ready;if(!sourceIsCurrent(isSourceCurrent)||covered.status!=='ready')throw Error(covered.error||'Reference coverage unavailable.');return {genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,sequence:covered.sequence};}finally{lease.release();}
+      try{const covered=await lease.ready;if(!remoteIsCurrent()||covered.status!=='ready')throw Error(covered.error||'Reference coverage unavailable.');return {genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,sequence:covered.sequence};}finally{lease.release();}
     }
     if(isSourceCurrent||referenceAccess!==undefined)throw Error('Current reference store acquisition is unavailable.');
     const response=await fetch('/api/region?'+new URLSearchParams({genome:state.genome,chrom:state.chrom,...interval,tracks:'false',purpose}),{signal});const data=await response.json();if(!response.ok)throw Error(data.error||'Reference request failed.');return data;
@@ -90,7 +89,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       try {const data=await readReference({start:bound.start,end:bound.end},'motif-halo',controller.signal,controller);if(data.genome!==state.genome||data.chrom!==state.chrom||data.start!==bound.start||data.end!==bound.end||data.sequence?.length!==bound.end-bound.start)throw new Error('Missing halo');return {side:bound.side,sequence:data.sequence};}catch{return {side:bound.side,sequence:'',unavailable:true};}
     })).then(parts=>{if(!cancelled&&sourceIsCurrent(isSourceCurrent))setHalo({identity:haloIdentity,...Object.fromEntries(parts.map(part=>[part.side,part.sequence])),partial:parts.some(part=>part.unavailable)});});
     return()=>{cancelled=true;controller.abort();};
-  },[haloIdentity,enabled,settings.paused,settings.motifs,isSourceCurrent]);
+  },[haloIdentity,enabled,settings.paused,settings.motifs,isSourceCurrent,referenceAccess,referenceReader]);
   const referenceIdentity=requestIdentities.transcript;
   const [completion,setCompletion]=useState(null);
   const selectedModel=parsedSelected===undefined?transcriptModel(selected):parsedSelected;
@@ -107,13 +106,13 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     if(needed.error){setCompletion({identity:referenceIdentity,segments:[],error:needed.error});return;}
     if(!missing.length){setCompletion({identity:referenceIdentity,segments:[]});return;}
     const controller=new AbortController(),leases=[];let stopped=false;
-    const owns=()=>!stopped&&sourceIsCurrent(isSourceCurrent);
+    const owns=()=>!stopped&&remoteIsCurrent();
     (async()=>{
       const segments=[];
       for(const interval of qualified?needed.acquisitionOrder:missing){
         if(!sourceIsCurrent(isSourceCurrent))return;
         if(qualified){
-          if(typeof referenceReader!=='function')throw Error('Current reference store acquisition is unavailable.');
+          if(!remoteIsCurrent()||typeof referenceReader!=='function')throw Error('Current reference store acquisition is unavailable.');
           const lease=referenceReader({source:referenceAuthority.source,genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,consumerId:'automatic-transcript-flank',generation:controller,purpose:'transcript-flank',signal:controller.signal});leases.push(lease);
           const ready=await lease.ready;if(!owns()||ready.status!=='ready')throw Error(ready.error||'Reference coverage unavailable.');segments.push(lease.coverage());continue;
         }
@@ -123,14 +122,14 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       }
       const value=qualified?qualifyTranscriptDependencySegments({plan:needed,segments,actorId:referenceAuthority.actorId,source:referenceAuthority.source,isCurrent:owns}):{segments};
       if(owns())setCompletion({identity:referenceIdentity,...value});
-    })().catch(error=>{for(const lease of leases)lease.release();if(owns())setCompletion({identity:referenceIdentity,segments:[],error:error.message});});
+    })().catch(error=>{for(const lease of leases)lease.release();if(!stopped&&sourceIsCurrent(isSourceCurrent))setCompletion({identity:referenceIdentity,segments:[],error:error.message});});
     return()=>{stopped=true;controller.abort();for(const lease of leases)lease.release();};
-  },[referenceIdentity,enabled,settings.paused,settings.primers,settings.primerTemplate,isSourceCurrent,referenceReader,referenceAuthority?.actorId,referenceAuthority?.source]);
+  },[referenceIdentity,enabled,settings.paused,settings.primers,settings.primerTemplate,isSourceCurrent,referenceAccess,referenceReader,referenceAuthority?.actorId,referenceAuthority?.source]);
   // Selection adds demand independently; it never cancels ordinary completion.
   useEffect(()=>{
-    if(!enabled||settings.paused||!referenceReader||!referenceAuthority?.source||!sourceIsCurrent(isSourceCurrent)||!chosenKey)return;
+    if(!enabled||settings.paused||!referenceReader||!referenceAuthority?.source||!remoteIsCurrent()||!chosenKey)return;
     const controller=new AbortController(),leases=[];
-    const current=()=>!controller.signal.aborted&&committedDemand.current===demandToken&&sourceIsCurrent(isSourceCurrent)&&sourceIsCurrent(referenceDependency?.isCurrent);
+    const current=()=>!controller.signal.aborted&&committedDemand.current===demandToken&&remoteIsCurrent()&&sourceIsCurrent(referenceDependency?.isCurrent);
     const plan=transcriptDependencyPlan(models,state,{fullExons,selectedModelKey:chosenKey});
     if(plan.error||plan.selectionStatus!=='selected')return;
     setDependencyState({token:demandToken,status:'loading'});
@@ -143,7 +142,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       if(current())setDependencyState({token:demandToken,status:'ready'});
     })().catch(()=>{if(current())setDependencyState({token:demandToken,status:'failed',reason:'Selected transcript dependency delivery failed; ordinary reference completion remains available.'});}).finally(()=>{for(const lease of leases)lease.release();});
     return()=>{controller.abort();for(const lease of leases)lease.release();};
-  },[referenceIdentity,enabled,settings.paused,referenceReader,isSourceCurrent,referenceAuthority?.source,demandToken]);
+  },[referenceIdentity,enabled,settings.paused,referenceReader,isSourceCurrent,referenceAccess,referenceAuthority?.source,demandToken]);
   const completedReference=completion?.identity===referenceIdentity?completion:null;
   const completionCurrent=!completedReference?.isCurrent||completedReference.isCurrent();
   const completionScope=useRef(null);
@@ -151,7 +150,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   // Never structured-clone histories, tracks, or saved jobs into scientific workers.
   const currentHalo=halo?.identity===haloIdentity?halo:null;
   const sourceManifest=useMemo(()=>({validated:state.sourceManifest?.validated===true,geneticCode:state.sourceManifest?.geneticCode,transl_table:state.sourceManifest?.transl_table,sourceVersion:state.sourceManifest?.sourceVersion,version:state.sourceManifest?.version,release:state.sourceManifest?.release}),[state.sourceManifest?.validated,state.sourceManifest?.geneticCode,state.sourceManifest?.transl_table,state.sourceManifest?.sourceVersion,state.sourceManifest?.version,state.sourceManifest?.release]);
-  const referenceSegments=completedReference?.segments||EMPTY_SEGMENTS;
+  const referenceSegments=completionCurrent?completedReference?.segments||EMPTY_SEGMENTS:EMPTY_SEGMENTS;
   const completionCoverage=useMemo(()=>completedReference?{status:completedReference.error?'failed':'ready',versionStatus:completedReference.versionStatus??'unverified',sourceVersion:completedReference.sourceVersion??null,limitation:completedReference.versionStatus==='verified'?null:'Transcript flank source version is unverified; no provider snapshot guarantee.'}:null,[completedReference]);
   const input=useMemo(()=>({state:{sequence:state.sequence,reference:state.reference,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:state.sourceVersion,sourceManifest,sequenceRevision:state.sequenceRevision,draftMappingUnknown:state.draftMappingUnknown,analysisReferenceSegments:referenceSegments,analysisHalo:currentHalo},range,owner,transcript,transcripts:models,variantRequest,settings,domain,coverage:coverage||completionCoverage?{...coverage,...(completionCoverage?{referenceCompletion:completionCoverage}:{}),halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined}),[state.sequence,state.reference,state.genome,state.chrom,state.start,state.sourceVersion,sourceManifest,state.sequenceRevision,state.draftMappingUnknown,referenceSegments,currentHalo,range,owner,transcript,models,variantRequest,settings,domain,coverage,completionCoverage]);
   // Compare the exact serialized mapping only when its immutable array changes.
@@ -176,7 +175,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     const queue=createLatestOnlyController({
       send:task=>{
         if(!ownsSource())throw Error('Reference source authority retired.');
-        const qualifiedCurrent=completionScope.current?.isCurrent;
+        const qualifiedCurrent=task.input.state.analysisReferenceSegments.length?completionScope.current?.isCurrent:undefined;
         if(qualifiedCurrent&&!qualifiedCurrent())throw Error('Transcript reference completion authority retired.');
         dispatched={id:task.id,input:task.input,refreshNonce:refreshNonce.current,sourceCurrent:sourceScope.current.predicate,qualifiedCurrent};
         if(failedNonce===refreshNonce.current)throw Error('Local analysis worker failed; run again to retry.');
@@ -189,7 +188,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
         catch(error){worker=null;failedNonce=refreshNonce.current;currentWorker.terminate();throw error;}
       },
       publish:message=>{
-        if(!ownsSource()||dispatched?.sourceCurrent!==sourceScope.current.predicate||dispatched?.qualifiedCurrent&&!dispatched.qualifiedCurrent()||dispatched?.qualifiedCurrent!==completionScope.current?.isCurrent)return;
+        if(!ownsSource()||dispatched?.sourceCurrent!==sourceScope.current.predicate||dispatched?.qualifiedCurrent&&(!dispatched.qualifiedCurrent()||dispatched.qualifiedCurrent!==completionScope.current?.isCurrent))return;
         if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'worker',publisher:queue,requestId:message.id,result:message.result});
         setCompleted({...message,taskOwner:workerOwner,dispatchedInput:dispatched?.id===message.id?dispatched.input:null,refreshNonce:dispatched?.id===message.id?dispatched.refreshNonce:null,sourceCurrent:dispatched.sourceCurrent});
       },
@@ -221,7 +220,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       fullBaseline.current=null;
   },[fullResult,boundResult,input,nonce,enabled,settings.paused,settings.catalogPending,completed,isSourceCurrent]);
   useLayoutEffect(()=>()=>{fullBaseline.current=null;},[]);
-  return {status:!enabled?'disabled during replay':!sourceIsCurrent(isSourceCurrent)||!completionCurrent||!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:sourceIsCurrent(isSourceCurrent)&&completionCurrent?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,referenceCompletion:referenceAccess!==undefined&&!referenceAccess||!completionCurrent?{status:'unavailable',versionStatus:'unverified',sourceVersion:null}:completedReference?{status:completedReference.error?'failed':'ready',versionStatus:completedReference.versionStatus??'unverified',sourceVersion:completedReference.sourceVersion??null}:null,referenceDependencyState:dependencyState?.token===demandToken?dependencyState:null,runNow:()=>setNonce(value=>value+1)};
+  return {status:!enabled?'disabled during replay':!sourceIsCurrent(isSourceCurrent)||!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:sourceIsCurrent(isSourceCurrent)?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,referenceCompletion:referenceAccess!==undefined&&!referenceAccess||!completionCurrent?{status:'unavailable',versionStatus:'unverified',sourceVersion:null}:completedReference?{status:completedReference.error?'failed':'ready',versionStatus:completedReference.versionStatus??'unverified',sourceVersion:completedReference.sourceVersion??null}:null,referenceDependencyState:dependencyState?.token===demandToken?dependencyState:null,runNow:()=>setNonce(value=>value+1)};
 }
 
 export default function AutomaticAnalysis({state:workingState,selected,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,reference,referenceLocation,referenceAccess=undefined,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio'}) {
