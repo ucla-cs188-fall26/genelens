@@ -1,0 +1,44 @@
+Tissue SECOND numeric checkpoint — 2026-10-24
+Readonly FIRST separately reviewed/integrated by root1ae7321d; root88PASS.
+Isolated numeric API/test5ddb5864, actual-leaf test8b7e4a53, shared extraction
+e88e8aa3, numeric/scroll/initial-admission112a130e, composed controls72099c27.
+No App/source-pin/solver/schema/provider/Python/browser/build/fullsuite edits.
+
+Pure baseline0P1F60.7569ms: new module missing, three bodies unreached.
+Actual existing leaf numeric baseline0P1F203.3706ms reaches missing field.
+Shared-scanner new/old pure12PASS94.7951ms. Extracted hook preserves original
+rare controls:three files12PASS389.0393ms. Combined actual seven-file25PASS,
+0FAIL/cancel/skip/todo,430.4045ms,Node22.23.4,exit0:
+node --test tests/tissue-preparation-fields.test.js
+ tests/tissue-preparation-presentation.test.js
+ tests/tissue-preparation-preview-mounted.test.js
+ tests/research-tissue-preview-mounted.test.js
+ tests/rare-research-input-fields.test.js
+ tests/rare-research-preparation-fields-mounted.test.js
+ tests/research-rare-preparation-mounted.test.js
+Local log:tissue-numeric-composed.log. Diffcheck clean. Broader original17-file
+root verification remains pending; no heavy author jobs alongside rootfull78.
+
+Tests prove active config edit while patient shadow untouched; omitted values
+insert only named patient/legacy path; unknown original raw string code units,
+unrelated duplicates and large literals retained (not external file byte proof).
+Finite fractional/zero non-counts preserved; count uses explicit scalar UI whole
+number representation. Advanced JSON/server acceptance remains original policy.
+Actual tissue fields preserve another incomplete raw draft across valid commit;
+same-turn dirty->literal old Run issues0POST/record; exact active override commit
+then explicit original Run1POST with original input/policy/manifest record. No
+scientific result validity follows fake controlled transport. Original accepted-A
+prePOST owner/permission checks are unchanged; numeric guard only initial Run.
+Combined reader computes existing readonly presentation from SAME parse; actual
+memoized builder remains1 across original1001row/page/neutral controls. Scanner
+mechanically moved, private owned raw/IME/epoch/delivery/carry logic shared with
+rare. No public prepared authority/cross-render scientific cache or new journal.
+Actual parent fixture captures real tissue child output under its own mounted
+owner, not global latest callback. All3project destinations remain reachable.
+
+Seven-column tables now use bounded keyboard-focusable horizontal-scroll regions
+and outer minWidth0/maxWidth100percent. Mounted wrapper presence is NOT native
+readability/scroll/accessibility evidence. Root must review updated ResearchPanel
+source and any source pin; author did not refresh it. Full S18 tissue gene/tissue/
+expression editing, model-specific assumptions and nanopore structured workflow
+remain explicit followthrough, not closed by these four numeric fields.
