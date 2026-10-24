@@ -1,0 +1,77 @@
+# Prospective complete annotation roster browser proof
+
+24 October 2026. Candidate64482a80 adds ONLY e2e/v5-annotation-roster.spec.js,
+two cases (Studio/Immersive), UNRUN. Root owns browser/server/config. Node --check
+passed; no browser/discovery/build executed by author. Original defaults120s/20s,
+oneworker/retry0 and1440x1000 remain. No product, App, pin or scientific change.
+
+Actual producer fixture
+240bp SIMULATED custom source. Real initialState/applyAction constructs51 unique
+highlight annotations, IDs SIMULATED-seed-1..51, last interval[100,102). One
+recorded update advances last label from SIMULATED prior baseline to SIMULATED
+tail51. One initial view record usescenter120/span200. Workrevision53/events53;
+all records are canonical model outputs, not fabricated rendered rows.
+Pure source extraction of the ACTUAL native fixture prefix was executed with the
+real model for bothlayouts; confirmed51distinctIDs/revision53, exact tailID51,
+interval100..102,240bases and prior-baseline draft. This is fixture closure only,
+not browser evidence. No extra API endpoints were invented.
+
+Same controlled API routes as accepted Rotation/resize viewer fixtures. Start as
+owner; seed one exact actor/workspace/annotation-owned note draft with older
+baseline and different retained text, deliberately requiring review. It must not
+autosave. A test-only one-time seed marker prevents re-seeding after reload from
+masking loss. All browser nonGET requests are bounded32/8192bytes and rejected;
+unknownGET/pageerror/overflow fails. No remote provider/inference.
+
+Exact native journey
+1. Same Search genome/CtrlK/actual Search and manage annotations command.
+2. First50 actual roster rows match ALL original first50 labels/order. Closed
+   first row has no rename field. Deliberate Editdetails opens SAME actual note/
+   endpoint children. Clean Close details returns focus to its literal opener.
+3. Next page has exactly original51st annotation, then explicit Editdetails
+   verifies exact Rename annotation ID51 and seeded local text/conflict state.
+4. Filter to unique first label. First row plus retained tail editor remain;
+   original tail input DOM identity/text preserved. Trying another Editdetails
+   and Close details refuses silently discarding the reviewable draft, with
+   actual Keep this annotation open guidance. No save/discard workaround.
+5. Change canonical fixture role to viewer, reload actual App through SAME
+   auth/workspace API. No new init overwrite. Tail text remains readonly but
+   enabled/focusable. Resolve/Hide/Delete/Reanchor disabled.
+6. Actual CtrlA/C copies full retained text using granted browser clipboard
+   permissions and exact readback. This is browser clipboard, not physical OS/AT.
+7. Explicit ORIGINAL Frame tail button closes manager and inspects canonical
+   saved tail (not local draft). Exact working/source identity and original
+   viewport label84–119 follow currentcenter101/span36 path. DNA/events/revision
+   and private draft bytes unchanged, all browser writes zero.
+
+Source closure for readonly Frame
+createAnnotationManagerCommands.onFocus computes canonical current annotation
+and frameWorkingDNA({center101,span36,...},{restoreTarget:false}). Navigation
+delegates action(view); actual workspace-transport viewer branch applies LOCAL
+view/presentation and returns without POST. This does not certify editable shared
+view serialization. Explicit role transition is fixture-owned, not a scientific
+event, and is qualified separately from unchanged canonical source/events.
+
+Artifacts and bounds
+testInfo.outputPath retained-tail-draft.png / readonly-original-frame.png;
+bounded original IDs/zero-write/pageerror/unknownGET ledger attached finally.
+No forceclick/synthetic scheduler/App-state injection/changed scientific cap.
+Current native acceptance remains pending root source review and execution.
+
+Old v4 fixture migration (separate next step, not silently rewritten here)
+At least note-drafts, rename-conflict, interval-edit, filter-focus, permissions,
+tombstone-restore, resolved-undo, manager-browse, inspection, caption-density,
+dense-scene and annotation-lifecycle currently locate rows through UNMOUNTED
+Rename inputs or obsolete Inspect/Ctrlclick titles. Do not delete their original
+caret/conflict/restore/permission/payload/DNA assertions.
+Use deliberate current command route, choose an unambiguous original roster row,
+click Editdetails, THEN use existing exact ID field locator. Separate Inspect
+from Frame. Closed fields are absent by design; readonly originals are now
+readOnly/focusable rather than disabled (mutation guards still deny). For old
+51-row counts, prove50+1 full original ordered union rather than waiving lastrow.
+Filter-focus's clean editor must explicitly Close details before original row-
+disappears assertion; dirty/conflict cases must retain/refuse, not be auto-saved.
+Do not use arbitrary first()/nth() to resolve duplicate annotation labels. A
+stable per-row identity/disclosure contract may need review for those fixtures;
+the new controlled51 fixture deliberately uses unique original labels and checks
+exact childID before any action, without new product/test-only data attributes.
