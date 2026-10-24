@@ -1,0 +1,32 @@
+Owned scientific task handoff API proposal — 2026-10-23
+
+Status: SOURCE PLAN, no provider product change or native result.
+Actual result handoff baseline ee36a6a7: 6 pass / 1 fail, 734.4098 ms.
+Real result and literal handoff button reached; task reveal false. Later field
+identity/focus/no-new-read assertions were not reached. Expanded admission
+case subsequently passes actual click-only cancellation, with handoff still red.
+
+Context API: requestOwned(id,{isCurrent}) -> boolean.
+Reject missing/throwing/false caller predicate and IDs outside current panel.
+Snapshot exact committed provider scope, owner, external request identity, and
+effective request identity. A retained context cannot replace a newer external
+command, internal handoff, replaced owner, closed surface, or A→B→A scope.
+Caller supplies its captured strict dispatch + exact current record/task guard;
+provider never substitutes a constant true predicate or App/root authority.
+At event admission reserve the current invocation before callbacks/state writes
+to reject reentrant double handoff. No render-time authority/ref writes.
+
+The new request has its own opaque token and uses the SAME controller.begin,
+pending and ready-gated field focus. External request/owner/open changes retire
+internal handoff. A newer external command always wins. No timeout/global query,
+second focus controller, scientific request, extra metadata read or App change.
+Use actual parent current-record identity and selected existing task to admit
+the result handoff; after admission preserve existing F13 issued-job lifetimes.
+
+Required provider-mounted tests before product: valid same-panel handoff,
+missing/false/throwing predicate, unsupported/foreign-panel ID, old context
+after owner/scope/external-request ABA, external replacement while handoff is
+unready, reentrant duplicate, cleanup/unmount, manual cancellation. Published
+actual native refs must prove one focus only after selected task becomes ready.
+Actual Panel test keeps original field DOM identity and protein value, proves
+zero extra GET/POST, and checks retired literal result callbacks cannot handoff.
