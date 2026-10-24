@@ -8,7 +8,7 @@ const source={provider:'UCSC',assembly:'hg38',hubUrl:null,version:'v1'};
 const flush=async()=>{for(let i=0;i<100;i++)await Promise.resolve();};
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 async function fixture(run){
- const scope={actorId:'actor',sessionToken:{}},governor=createEvidenceResourceGovernor(policy.aggregate),ledger=createGovernedEvidenceResourceLedger({...scope,governor,...policy.reference}),requests=[],leases=[];let current=true;
+ let current=true;const scope={actorId:'actor',sessionToken:{}},governor=createEvidenceResourceGovernor(policy.aggregate),ledger=createGovernedEvidenceResourceLedger({...scope,governor,...policy.reference,isCurrent:()=>current}),requests=[],leases=[];
  const store=createReferenceSequenceStore({...scope,isCurrent:()=>current,resources:{...policy.reference,ledger},dependencyScope:{workspaceId:'work',isCurrent:()=>current},request:options=>new Promise((resolve,reject)=>{
   const request={options,cleanup:()=>options.onReaderCleanup?.({status:'confirmed',reason:'controlled-cancel'}),complete:async()=>{const value=Object.freeze({genome:'hg38',chrom:'chr1',start:options.start,end:options.end,sequence:'N'.repeat(options.end-options.start),source:'UCSC',sourceVersion:'v1',tracks:Object.freeze([]),warnings:Object.freeze([]),fetchedAt:'2026-10-24T00:00:00Z'});await options.onValidatedResult(value,{frameBytes:512,rows:0,bases:value.sequence.length});request.cleanup();resolve(value);}};requests.push(request);options.signal.addEventListener('abort',()=>reject(new DOMException('Controlled retirement','AbortError')),{once:true});
  })});
