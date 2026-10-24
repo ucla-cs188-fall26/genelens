@@ -35,3 +35,10 @@ test('current replacement/missing/duplicate records never retain obsolete select
 test('historical chooser describes only immutable snapshot metadata and remains disabled',()=>fixture(async f=>{
  assert.equal(f.selector().props.disabled,true);assert.equal(f.selector().props.value,'historic-model');assert.match(text(f.metadata()),/historic-model/);assert.ok(text(f.metadata()).includes('c'.repeat(64)));assert.doesNotMatch(text(f.metadata()),/model-A|model-B/);assert.deepEqual(f.posts,[]);
 },{historical:record('historic-model','c')}));
+
+for(const missing of [[],[{...record('model-A'),status:'failed'}],[record('model-A'),record('model-A','b')]])test(`Generate availability agrees with current selected completed-model metadata (${missing.length===2?'ambiguous':missing.length?'failed':'missing'})`,()=>fixture(async f=>{
+ const generate=()=>f.find(node=>node.type==='button'&&text(node).trim()==='Generate DNA');assert.equal(generate().props.disabled,false,'current unique completed model is initially available under original guards');
+ await f.replaceModels(missing);assert.match(text(f.metadata()),missing.length===2?/ambiguous/i:/unavailable/i);assert.equal(f.selector().props.value,'model-A','the draft ID is preserved, not silently replaced');assert.deepEqual(f.posts,[]);assert.deepEqual(f.errors,[]);
+ assert.equal(generate().props.disabled,true,'unavailable/ambiguous completed-model metadata must not coexist with an enabled new Generate action');
+ await f.replaceModels([record('model-A')]);assert.equal(generate().props.disabled,false,'a fresh uniquely completed record restores readiness without changing the selected draft');assert.deepEqual(f.posts,[]);
+}));
