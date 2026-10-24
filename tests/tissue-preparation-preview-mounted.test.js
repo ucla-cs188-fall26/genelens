@@ -170,3 +170,13 @@ test('actual tissue preview readonly inspection exports current original but sta
  await act(async()=>oldExport());assert.deepEqual(f.exports,[]);
  await act(async()=>f.button('Export original tissue input').props.onClick());assert.deepEqual(f.exports,[f.raw]);
 }));
+
+test('actual complete Tissue controls retain IME drafts and deny literal enum callbacks after actor retirement',()=>fixture(async f=>{
+ const field=key=>f.nodes().find(node=>node.props?.['data-tissue-field']===key);
+ await act(async()=>{field('depth_options').props.onCompositionStart();field('depth_options').props.onChange({target:{value:'[30.25,50]'}});});
+ await act(async()=>field('depth_options').props.onBlur());assert.deepEqual(f.changes,[]);assert.equal(f.guard().status,'blocked');
+ await act(async()=>field('depth_options').props.onCompositionEnd());await act(async()=>field('depth_options').props.onBlur());assert.deepEqual(JSON.parse(f.changes.at(-1)).patient.depth_options,[30.25,50]);
+ await act(async()=>field('detection_model').props.onChange({target:{value:'sigmoid'}}));assert.equal(JSON.parse(f.changes.at(-1)).patient.detection_model,'sigmoid');
+ const stale=field('$method').props.onChange,count=f.changes.length;await act(async()=>{f.revoke();stale({target:{value:'milp'}});});assert.equal(f.changes.length,count);
+ f.activate('other');f.activate('tissue-user');await act(async()=>stale({target:{value:'greedy'}}));assert.equal(f.changes.length,count);
+},{editable:true}));

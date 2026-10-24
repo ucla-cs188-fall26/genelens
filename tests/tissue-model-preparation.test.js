@@ -26,3 +26,14 @@ test('MILP grid is conditional and original advanced seeds retain failed or unus
  for(const seed of [null,[1,2],-1,9007199254740992]){const raw=JSON.stringify({patient:{seed}}),result=read(raw,complete);assert.equal(result.fields.find(field=>field.key==='seed').advancedOnly,true);assert.deepEqual(JSON.parse(raw).patient.seed,seed);}
  assert.equal(patch('{"config":{"detection_model":"poisson","detection_model":"sigmoid"}}','detection_model','negative_binomial',complete).ok,false);
 });
+
+test('complete model rejects unsupported choices and nonfinite drafts without tightening fractional source bounds',()=>{
+ for(const key of ['dispersion','sigmoid_scale','splice_read_multiplier','ase_read_multiplier','usable_read_fraction','time_limit']){
+  assert.equal(patch('{}',key,'0.125',complete).ok,true,key);
+  for(const raw of ['0','-1','1e999','NaN'])assert.equal(patch('{}',key,raw,complete).ok,false,key+raw);
+ }
+ for(const key of ['cost_per_million','cost_penalty','invasiveness_penalty','turnaround_penalty','risk_penalty','robustness_sigma'])assert.equal(patch('{}',key,'0.125',complete).ok,true,key);
+ assert.equal(patch('{}','$method','invented',complete).ok,false);assert.equal(patch('{}','detection_model','invented',complete).ok,false);
+ const raw='{"method":"exact","patient":{"seed":[1,2]},"config":{"vendor":900719925474099312345}}';
+ const result=patch(raw,'detection_model','poisson',complete);assert.equal(result.ok,true);assert.equal(result.text,raw.replace('"seed":[1,2]','"seed":[1,2],"detection_model":"poisson"'));assert.equal(read(result.text,complete).fields.find(field=>field.key==='seed').advancedOnly,true);
+});
