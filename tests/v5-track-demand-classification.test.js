@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {normalizeEvidence,recordFingerprint} from '../shared/evidence.js';
 import {completeEvidence} from '../server/evidence-completion.js';
+import {hasDependencyReadContext} from '../server/dependency-read-context.js';
 const source=await readFile(new URL('../server/genome.js',import.meta.url),'utf8');
 const start=source.indexOf('function normalizedTrackRecords('),end=source.indexOf('export async function region(');
 assert.ok(start>=0&&end>start);const body=source.slice(start,end).replace('export async function trackData','async function trackData');
 function fixture(renderer){const demands=[],definition={id:'catalog',sourceTrack:'provider',type:'bed',compatibility:{state:'available',renderer}},retrievalTimes=new WeakMap();
- const trackData=new Function('chromosomes','catalog','ucsc','genomeId','hubSource','rows','normalizeEvidence','recordFingerprint','retrievalTimes','completeEvidence',body+'\nreturn trackData;')(async()=>[{name:'chr1',size:100}],async()=>[definition],async(_endpoint,params,_ttl,demand)=>{demands.push({start:params.start,end:params.end,kind:demand.kind,principal:demand.principal,signal:demand.signal});return {provider:[{chromStart:1,chromEnd:10,name:'Observed',strand:'+'}],dataTime:'v1',...(params.end-params.start===16?{maxItemsLimit:true}:{})};},value=>value,()=>({}),value=>value.provider,normalizeEvidence,recordFingerprint,retrievalTimes,completeEvidence);
+ const trackData=new Function('hasDependencyReadContext','chromosomes','catalog','ucsc','genomeId','hubSource','rows','normalizeEvidence','recordFingerprint','retrievalTimes','completeEvidence',body+'\nreturn trackData;')(hasDependencyReadContext,async()=>[{name:'chr1',size:100}],async()=>[definition],async(_endpoint,params,_ttl,demand)=>{demands.push({start:params.start,end:params.end,kind:demand.kind,principal:demand.principal,signal:demand.signal});return {provider:[{chromStart:1,chromEnd:10,name:'Observed',strand:'+'}],dataTime:'v1',...(params.end-params.start===16?{maxItemsLimit:true}:{})};},value=>value,()=>({}),value=>value.provider,normalizeEvidence,recordFingerprint,retrievalTimes,completeEvidence);
  return {demands,trackData};}
 for(const renderer of ['gene','signal'])test(`actual trackData canonical ${renderer} adapter derives root class and demotes completion despite spoofed presentation kind`,async()=>{
  const f=fixture(renderer),controller=new AbortController(),observed=[];

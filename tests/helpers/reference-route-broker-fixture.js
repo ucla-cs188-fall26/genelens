@@ -7,6 +7,7 @@ import {EventEmitter} from 'node:events';
 import {createProviderStartBroker} from '../../server/provider-start-broker.js';
 import {installGenomeReferenceRoutes} from '../../server/genome-reference-routes.js';
 import {createWorkspaceRequestAccess} from '../../server/workspace-request-access.js';
+import {hasDependencyReadContext} from '../../server/dependency-read-context.js';
 const text=await readFile(new URL('../../server/genome.js',import.meta.url),'utf8'),ast=parse(text,{sourceType:'module'});
 const declaration=name=>{const matches=ast.program.body.map(node=>node.type==='ExportNamedDeclaration'?node.declaration:node).filter(node=>node&&(node.id?.name===name||node.declarations?.some(item=>item.id.name===name)));assert.equal(matches.length,1);return text.slice(matches[0].start,matches[0].end);};
 const organisms=Function(declaration('organisms')+';return organisms;')();
@@ -23,7 +24,7 @@ export function referenceRouteBrokerFixture(){
  // Exact original ucsc/region/genomeId/remember/providerEnvelope/cancel routines;
  // only filesystem/upstream IO and the clock/deadline producer are controlled.
  const code=['providerEnvelope','remember','genomeId','cancelProviderBody','ucsc','region'].map(declaration).join('\n')+'\nreturn {region,ucsc};';
- const actual=Function('fs','path','crypto','organisms','memory','retrievalTimes','stats','cacheWrites','providerBroker','dir','fetch','Date','AbortSignal','defaultTracks','trackData',code)(
+ const actual=Function('hasDependencyReadContext','fs','path','crypto','organisms','memory','retrievalTimes','stats','cacheWrites','providerBroker','dir','fetch','Date','AbortSignal','defaultTracks','trackData',code)(hasDependencyReadContext,
   {readFile:async()=>{throw Object.assign(Error('controlled cache miss'),{code:'ENOENT'});}},path,crypto,organisms,memory,retrievalTimes,stats,cacheWrites,providerBroker,'controlled-no-io',fetch,ReceiptDate,deadlineAPI,async()=>{throw Error('tracks=false must not acquire optional catalog');},async()=>{throw Error('tracks=false must not acquire optional tracks');});
  const token='a'.repeat(64),db={users:{canonical:{id:'canonical'}},sessions:{[token]:{userId:'canonical',expires:Date.now()+60000}}},{session}=createWorkspaceRequestAccess({getDatabase:()=>db});
  installGenomeReferenceRoutes({get:(name,handler)=>routes.set(name,handler)},{...actual,session});
