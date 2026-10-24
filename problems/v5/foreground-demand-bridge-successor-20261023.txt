@@ -1,0 +1,35 @@
+Read-only foreground native-demand bridge (2026-10-23)
+
+Baseline TESTONLY 682b01e9: six cases, 0pass/6fail85.926ms, missing channel.
+This is a new API capability baseline, not a historical scheduling bug proof.
+Product+seventh reentrancy case: 37545f9a2dc90abe2b46d816d8bfcaa4d7425d4c.
+
+Governor.foregroundDemand is frozen {getSnapshot,subscribe}. Stable snapshots
+contain ONLY blocked:boolean and bounded safe epoch; no key/source/actor/payload.
+Only private child request registration can add demand. Validated foreground
+reader>0 requests register BEFORE local wait/parent attachment; retained-only
+envelopes and local refusal do not. Aggregate refusal drops provisional demand.
+Per-subscriber release and captured group native finish clear only owned handles.
+Aborted native resource debit still requires actual original finish cleanup.
+Retained payload balances and original FIFO/reserve/capacity policy unchanged.
+Captured release is assigned BEFORE synchronous notification; owner disposal
+inside a listener therefore cannot leak demand or start an unowned parent read.
+Notifications use a listener snapshot, explicit initial subscription callback,
+isolated throw/reject and no subscriptions retained after governor disposal.
+
+Focused exact-checkpoint verification:
+Node C:/Program Files/nodejs/node.exe v22.23.4
+SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F
+HEAD before/after37545f9a2dc90abe2b46d816d8bfcaa4d7425d4c, Node exit0.
+7files59PASS0FAIL/skip/cancel353.6515ms:
+node --test tests/evidence-foreground-demand.test.js
+ tests/evidence-resource-governor.test.js tests/evidence-resource-ledger.test.js
+ tests/runtime-resource-owner-mounted.test.js
+ tests/reference-store-governed-deliveries.test.js
+ tests/reference-store-native-body-composition.test.js
+ tests/reference-viewport-governed-hook.test.js
+
+No edits to base ledger, App, viewport hook, native client, server, policy limits,
+priority authorization or source pins. This does NOT activate prefetch, connect
+App pressure or detect OS memory warnings. Existing unrun LOAD06 hook-contract
+tests remain separate pending root review; no native/performance claim.
