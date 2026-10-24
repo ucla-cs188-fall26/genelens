@@ -1,0 +1,34 @@
+Models local-flight root integration and runtime discontinuity, 2026-10-23
+
+Root read complete baseline348ae28e, expanded1c30, guard4fa0, returnred01fad,
+recoverytestsb60d, local-flight product42a3 and both receipts before integration
+76f0ba3a..5876c3fc (product05f77ff0+d2c405e5). Root exact nine-file receipt command
+47PASS0FAIL2330.5954ms,0skip/cancel/todo,exit0. New actual state is tagged with
+committed owner; obsolete current workspace flags alone migrate. Durable server
+status/submission identity not inferred or cleared; explicit original retry uses
+same original request ID. No shared permission/store or generation schema change.
+
+First native attempt A was externally interrupted (^C) during initial page.goto:
+1interrupted,3notrun, no workflow assertions. No product-failure inference.
+Restart B could not invoke node; previous C:/Program Files/nodejs/node.exe was
+temporarily absent. Independent agents confirmed same absence. Root performed
+read-only path checks, no installation/deletion/environment repair. Executable
+then reappeared at original path with Nodev22.23.4 instead of priorv22.11.0;
+SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F.
+Existing full55 proof retains its original runtime; not relabeled new-runtime.
+
+Fresh C explicitly invoked current executable with original browser config and
+same four cases: e2e/v5-training-preview.spec.js and v5-af3-partner-preparation.
+Terminal exit0,4PASS, displayed48.0s, no retry/skip. Actual both-layout preview,
+model selection/raw export and AF3 partner fields/native export all pass. All
+POSTs absent/blocked by controlled fixture; no training/provider execution.
+D:/BioLens-Verification-Archive/audits/v5-model-owner-and-partner-native-root-20261023-c
+Expected wsproxy3001 refusal; page errors asserted empty. Account-switch callback
+proof remains controlled mounted evidence, not this native preview workflow.
+
+Loading candidate c2bf8987 remains UNMERGED: root read complete original-core
+diff,120line resource adapter, scoped client and reader alias. Potential reentrant
+onUpdate release after started=true but before delegate invocation could strand
+an unstarted native charge. Author adding actual regression/correction before
+integration. Actual App loading still unactivated; S17 chooser remains separate.
+Original all26/full V5 performance/device/human/science gates remain open.
