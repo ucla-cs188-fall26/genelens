@@ -8,7 +8,7 @@ const ready=()=>({configured:true,submissionReady:true,capabilityStatus:'ready',
 async function panel(run,{config=ready(),jobs=[],readOnly=false}={}){
  let current=config;const calls=[],exports=[],begins=[],errors=[];
  const services={begins,api:async(path,body)=>{calls.push({path,body});if(path==='/alphafold/config')return current;if(path.endsWith('/jobs'))return {id:'submitted'};return [];},download:(name,data)=>exports.push({name,data}),workspaceJobs:{ensure(){},async refresh(){}},useWorkspaceJobs:()=>({jobs,similarity:[]})};
- await mountedProviderUI('AlphaFoldPanel.jsx',{work:{id:'w',state:{name:'Input',sequence:'ACGT'},structureEvidence:[]},readOnly,onError:message=>errors.push(message)},services,async f=>run({...f,calls,exports,begins,errors,button:name=>f.find(node=>node.type==='button'&&text(node)===name),changeConfig:async value=>{current=value;await f.render({readOnly:true});await f.render({readOnly:false});}}));
+ await mountedProviderUI('AlphaFoldPanel.jsx',{work:{id:'w',state:{name:'Input',sequence:'ACGT'},structureEvidence:[]},readOnly,onError:message=>errors.push(message)},services,async f=>{await f.act(async()=>f.find(node=>node.type==='button'&&text(node)==='New prediction').props.onClick());return run({...f,calls,exports,begins,errors,button:name=>f.find(node=>node.type==='button'&&text(node)===name),changeConfig:async value=>{current=value;await f.render({readOnly:true});await f.render({readOnly:false});}});} );
 }
 test('configured is not ready; offline native export stays available and does not submit',()=>panel(async f=>{
  assert.ok(text(f.find(node=>node.props['aria-label']==='AF3 new submission readiness')).includes('configured; new submissions are not ready'));

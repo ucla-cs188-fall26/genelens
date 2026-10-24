@@ -49,7 +49,7 @@ async function fixture(run){
   const find=predicate=>nodes(service.tree).find(predicate),button=label=>find(node=>node.type==='button'&&text(node).replace(/\s+/g,' ').trim()===label),field=id=>find(node=>node.props.id===id),policy=action=>find(node=>typeof node.type==='function'&&node.props.action===action);
   const change=async(id,value)=>act(async()=>field(id).props.onChange({target:{value}}));
   const searchConsent=()=>find(node=>node.type==='label'&&text(node).includes('Send this protein sequence and email')).children.find(node=>node?.type==='input');
-  const consent=async()=>act(async()=>searchConsent().props.onChange({target:{checked:true}}));
+  const consent=async()=>{await act(async()=>button('Similarity search').props.onClick());await act(async()=>searchConsent().props.onChange({target:{checked:true}}));};
   const settle=async(request,value)=>act(async()=>request.resolve(value));
   async function switchActor(next){
    // Actual retireAuthWorkspace clears work and App's !work branch unmounts the
@@ -86,7 +86,7 @@ test('held declaration and database lookup retire through actual null/unmount wi
 }));
 
 test('already-issued A AF3 request stands but its late acknowledgement cannot clear B current consent or adopt data',()=>fixture(async f=>{
- await f.settle(f.requests[0],ready());await act(async()=>f.field('af3-transmission-consent').props.onChange({target:{checked:true}}));let held;
+ await f.settle(f.requests[0],ready());await act(async()=>f.button('New prediction').props.onClick());await act(async()=>f.field('af3-transmission-consent').props.onChange({target:{checked:true}}));let held;
  await act(async()=>{held=f.button('Submit AlphaFold3 job').props.onClick();});assert.equal(f.posts.length,1);assert.equal(f.posts[0].actor,'actor-A');
  await f.switchActor('actor-B');await f.settle(f.requests.at(-1),ready());await act(async()=>f.field('af3-transmission-consent').props.onChange({target:{checked:true}}));
  await f.settle(f.posts[0],{id:'private-A-job',input:{name:'Private A response'}});await act(async()=>held);

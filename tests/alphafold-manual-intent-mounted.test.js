@@ -70,10 +70,10 @@ test('retiring only manual lookup permits new lookup while stale original finall
  await f.settle(1,[{entryId:'current-B'}]);assert.equal(f.button('Look up AlphaFold database').props.disabled,false);assert.equal(f.all(node=>node.type==='h4'&&text(node)==='current-B').length,1);
 }));
 for(const name of ['Look up P12345 in AlphaFold DB','Map explicit alignment 1 to P12345'])test(`manual editing retires hit-origin intent from ${name}`,()=>mounted(async f=>{
- await f.click(name);assert.equal(f.lookups.length,1);await f.change('Q99999');
+ await f.click('Similarity search');await f.click(name);assert.equal(f.lookups.length,1);await f.change('Q99999');
  assert.equal(f.all(node=>typeof node.type==='function'&&node.type.name==='StructureMapping').length,0);
  await f.settle(0,[{entryId:'late-hit-A'}]);assert.equal(f.all(node=>node.type==='h4'&&text(node)==='late-hit-A').length,0);savedIntact(f);
- await f.click('Look up AlphaFold database');await f.settle(1,[{entryId:'manual-B'}]);
+ await f.click('Existing structure');await f.click('Look up AlphaFold database');await f.settle(1,[{entryId:'manual-B'}]);
  const mapping=f.find(node=>typeof node.type==='function'&&node.type.name==='StructureMapping');assert.ok(mapping);assert.equal(mapping.props.alignment,null,'Manual B must not inherit stale explicit hit alignment');
 }));
 test('manual accession editing never releases unrelated similarity submission busy ownership',()=>mounted(async f=>{
@@ -81,7 +81,7 @@ test('manual accession editing never releases unrelated similarity submission bu
  await act(async()=>f.find(node=>node.props.id==='af-email').props.onChange({target:{value:'controlled@example.org'}}));
  const label=f.find(node=>node.type==='label'&&text(node).includes('Send this protein sequence and email'));
  const consent=nodes(label,node=>node.type==='input'&&node.props.type==='checkbox')[0];await act(async()=>consent.props.onChange({target:{checked:true}}));
- await f.click('Find similar proteins');assert.equal(f.submissions.length,1);await f.change('Q99999');
+ await f.click('Similarity search');await f.click('Similarity search');await f.click('Find similar proteins');assert.equal(f.submissions.length,1);await f.change('Q99999');
  assert.equal(f.button('Look up AlphaFold database').props.disabled,true);assert.equal(f.button('Find similar proteins').props.disabled,true);assert.equal(f.lookups.length,0);
  await act(async()=>f.submissions[0].resolve({id:'recorded-search'}));assert.equal(f.button('Look up AlphaFold database').props.disabled,false);assert.deepEqual(f.errors,[]);savedIntact(f);
 }));
@@ -107,7 +107,7 @@ test('same-owner remount retains unrelated similarity busy until its original ta
  await act(async()=>f.find(node=>node.props.id==='af-email').props.onChange({target:{value:'controlled@example.org'}}));
  const label=f.find(node=>node.type==='label'&&text(node).includes('Send this protein sequence and email'));
  await act(async()=>nodes(label,node=>node.type==='input'&&node.props.type==='checkbox')[0].props.onChange({target:{checked:true}}));
- await f.click('Find similar proteins');assert.equal(f.submissions.length,1);
+ await f.click('Similarity search');await f.click('Find similar proteins');assert.equal(f.submissions.length,1);
  await f.remount();await f.change('Q99999');assert.equal(f.button('Look up AlphaFold database').props.disabled,true);assert.equal(f.lookups.length,0);
  await act(async()=>f.submissions[0].resolve({id:'recorded-original-search'}));assert.equal(f.button('Look up AlphaFold database').props.disabled,false);assert.deepEqual(f.errors,[]);savedIntact(f);
 }));

@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {prepareAnnotatedProtein} from '../shared/protein-context.js';
 import {selectHistoricalStructure} from '../shared/structure-observation.js';
 import {transform} from 'esbuild';
-import {useScientificDestination} from '../src/scientific-destination-context.js';
+import {useScientificDestination,useScientificDestinationContext} from '../src/scientific-destination-context.js';
 import {workspaceFieldStore} from '../src/workspace-field-owner.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 
@@ -33,7 +33,7 @@ async function mounted(run,{manual=false,historical=false,savedEvidence=[],saved
  env.useInsertionEffect=useInsertionEffect;env.useSyncExternalStore=useSyncExternalStore;env.workspaceFieldStore=workspaceFieldStore;
  // Execute the real default-no-provider focus hook in the extracted hook body;
  // no destination is admitted and lookup/state assertions remain unchanged.
- env.useScientificDestination=useScientificDestination;
+ env.useScientificDestination=useScientificDestination;env.useScientificDestinationContext=useScientificDestinationContext;
  env.capture=value=>{current=value;savedView=SavedView({evidence:value.structureEvidence,correspondences:value.structureCorrespondences});};
  const Component=Function(...Object.keys(env),body)(...Object.values(env)),canvas={width:20,height:20},root=createRoot(canvas);
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Component,props)));};
