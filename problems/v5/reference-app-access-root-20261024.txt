@@ -1,0 +1,35 @@
+Root actualApp access junction,2026-10-24
+
+414440ea adds useReferenceScientificScope using already-reviewed canonical source
+receipt helper, insertion-committed outer owner/readers, exact source-prefix epoch
+and reentrant currentness checks. Actorstore lifetime remains independent.
+App supplies verified actor/work/load/history scope to useReferenceViewport and
+passes returned referenceAccess explicitly to AutomaticAnalysis, including null
+when unavailable. Local-only science null-capability positives remain unchanged.
+No defaultv2/selectedregistry activation or directfallbackfetch introduced.
+
+Actual new scope tests use real model editABA beforeReact, view/scale neutrality,
+owner replacement, malformedprefix, reentrant currentness and unmount. First
+1PASS1FAIL245.5396ms was a fixture reader override shadowed by default function;
+corrected localprops forwarding,2PASS181.5559ms. No product predicate relaxed.
+ActualApp AST extraction fixture initially stopped after new hook declarations
+were omitted; then its new positive hit malformedworkspace(noeventprefix). Added
+real declarations/hook +canonical initial/revision0/events[]; original viewport,
+source/auth/pressure/retirement assertions retained. New actualApp acquisition
+proves returnedcapability supplies ready genuineN flank from same governedstore.
+Rootfour-file27PASS462.0708ms,terminal0,zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/audits/v5-reference-app-junction-root-20261024-c.log.
+Reviewed completeAppdelta before pin eefd59ba...; Canvas6PASS1655.3445ms,
+terminal0:v5-reference-app-canvas-root-20261024-a.log in sameauditsdirectory.
+
+Resize B uses unchanged genuineinput workload plus passivehitmetadata. Studio
+PASS,ImmersiveFAIL atsamefirsthit. Actualhandle center300,47 is occluded by Search
+input at98.53,8,315x44;handle278,25,44x44;collectiontop10,z35 underprimaryz45
+andquietstatusz42 bottom99.59. No drag/save/cancel claim forImmersive. Rootreport
+parsed boundedhitattachment, not guessedfromscreenshot. UIreviewer implementing
+scoped measuredclearance; noforceclick/scroll/workloadchange. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-resize-native-root-20261024-b.
+
+FullApp/native referenceworkflow+v2/selectedREAD/currentselection/pressure wiring,
+annotationintegration and originalV5 acceptance/performance/device/science gates
+remainopen. CurrentfocusedAppproof doesnotdeclarefullV5complete.
