@@ -1,4 +1,5 @@
 import {evidenceSourceIdentity} from './evidence-source-identity.js';
+import {sourceCommandOrdinals,sourceCommandName,sourceCommandPresentation} from './source-command-presentation.js';
 
 export const OVERLAY_SETTINGS_HANDLER='settings.layers.overlay';
 const prefix=OVERLAY_SETTINGS_HANDLER+':',bytes=value=>new TextEncoder().encode(value).length;
@@ -64,9 +65,10 @@ export function overlaySettingsSnapshot(workspaceId,documentState){
   if(typeof track?.label==='string'&&track.label&&!text(track.label))unavailableReason=unavailableReason||'The saved source label exceeds the bounded exact-destination format.';
   const qualification=matches.length>1?'source ambiguous':!safeRole?'source identity unavailable':category?(track?`layer category and same-ID source · ${sourceLabel(safeRole[2])}`:'layer category'):track?sourceLabel(safeRole):'source unavailable';
   const displayQualification=qualification.length>512?qualification.slice(0,512)+'… (full source metadata retained)':qualification;
-  rows.push(Object.freeze({key,enabled:typeof enabled==='boolean'?enabled:null,track,role:safeRole,id,label:`Overlay ${name} · ${key} · ${displayQualification}`,searchText:qualification,unavailableReason}));
+  rows.push(Object.freeze({key,name,enabled:typeof enabled==='boolean'?enabled:null,track,role:safeRole,id,label:`Overlay ${name} · ${key} · ${displayQualification}`,searchText:qualification,unavailableReason}));
  }
- return Object.freeze({rows:Object.freeze(rows),membershipKey:JSON.stringify(rows.map(({key,enabled,role,id,label,unavailableReason})=>[key,enabled,role,id,label,unavailableReason]))});
+ const ordinals=sourceCommandOrdinals(rows.map(row=>JSON.stringify([row.key,row.role]))),presented=rows.map(row=>{const qualifier=row.role?.[0]==='category'?'Layer category':ordinals.get(JSON.stringify([row.key,row.role])),sourcePresentation=sourceCommandPresentation({qualifier,sourceId:row.key,name:row.name,identity:row.role});return Object.freeze({...row,label:`Overlay ${sourceCommandName(row.name)} · ${qualifier}`,sourcePresentation});});
+ return Object.freeze({rows:Object.freeze(presented),membershipKey:JSON.stringify(rows.map(({key,enabled,role,id,label,unavailableReason})=>[key,enabled,role,id,label,unavailableReason]))});
 }
 export function currentOverlayTarget(id,claim){
  try{const parsed=parseOverlaySettingsId(id);if(!parsed||claim?.isCurrent?.()!==true||!parsed.opaque&&claim.workspaceId!==parsed.workspaceId)return null;const row=rowsForClaim(claim).find(row=>row.id===id);return row&&!row.unavailableReason?row:null;}catch{return null;}
@@ -89,11 +91,11 @@ function rowsForClaim(claim){
  return snapshot.rows.map(row=>{const id=row.id||table.ids.get(JSON.stringify([row.key,row.role]));return id?{...row,id}:row;});
 }
 function currentRows(claim){try{return claim?.isCurrent?.()===true?rowsForClaim(claim):[];}catch{return [];}}
-function descriptor(row,base){return Object.freeze({...base,id:row.id,label:row.label,checked:row.enabled,path:`Settings > ${row.label}`,keywords:Object.freeze([...(base?.keywords||[]),'settings','overlay','visibility',row.key,row.label]),focusTarget:row.id,destination:row.id,dynamicUnavailableReason:row.unavailableReason,scope:'Current saved overlay identity; source availability is not data completeness',persistence:'Arrival is presentation only; explicit original overlay action changes saved visibility'});}
+function descriptor(row,base){return Object.freeze({...base,id:row.id,label:row.label,sourcePresentation:row.sourcePresentation,checked:row.enabled,path:'Settings > Overlay visibility',keywords:Object.freeze([...(base?.keywords||[]),'settings','overlay','visibility',row.key,row.name]),focusTarget:row.id,destination:row.id,dynamicUnavailableReason:row.unavailableReason,scope:'Current saved overlay identity; source availability is not data completeness',persistence:'Arrival is presentation only; explicit original overlay action changes saved visibility'});}
 export function resolveOverlaySetting(id,claim,base){const row=currentRows(claim).find(row=>row.id===id);return row?descriptor(row,base):null;}
 export function searchOverlaySettings(query,claim,base,limit=40){
  const words=String(query).slice(0,256).toLocaleLowerCase().trim().split(/\s+/).filter(Boolean),rows=[];let matching=0;
- if(words.length)for(const row of currentRows(claim)){const haystack=[row.label,row.key,row.searchText||'',base?.path||'',...(base?.keywords||[]),'settings','overlay','visibility'].join(' ').toLocaleLowerCase();if(!row.id||!words.every(word=>haystack.includes(word)))continue;matching++;if(rows.length<limit)rows.push(descriptor(row,base));}
+ if(words.length)for(const row of currentRows(claim)){const haystack=[row.label,row.name,row.key,row.searchText||'',JSON.stringify(row.role),base?.path||'',...(base?.keywords||[]),'settings','overlay','visibility'].join(' ').toLocaleLowerCase();if(!row.id||!words.every(word=>haystack.includes(word)))continue;matching++;if(rows.length<limit)rows.push(descriptor(row,base));}
  return {rows,matching,shown:rows.length};
 }
 export function overlayReceiptEpoch(work,historyIndex){

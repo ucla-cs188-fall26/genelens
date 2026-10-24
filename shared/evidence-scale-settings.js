@@ -1,5 +1,6 @@
 import {isSignalTrack,signalScaleGroups} from './shared-signal-scale.js';
 import {sourceSettingsIdentity} from './overlay-settings.js';
+import {sourceCommandOrdinals,sourceCommandName,sourceCommandPresentation,sourceGroupPresentation} from './source-command-presentation.js';
 
 export const EVIDENCE_SCALE_SETTINGS_HANDLER='settings.layers.signal-scale';
 const prefix=EVIDENCE_SCALE_SETTINGS_HANDLER+':',bindings=new WeakMap(),sharedBindings=new WeakMap(),presentationScopes=new WeakMap();let serial=0;
@@ -31,7 +32,8 @@ export function prepareEvidenceScaleSettings(claim,presentationOwner=claim){
  if(bindings.has(claim))return bindings.get(claim).rows;
  const snapshot=evidenceScaleSettingsSnapshot(claim.tracks);if(serial===Number.MAX_SAFE_INTEGER)throw Error('Evidence scale scope exhausted.');
  const nonce=globalThis.crypto.randomUUID()+':'+(++serial),rows=[];
- snapshot.rows.forEach((row,index)=>controls.forEach(control=>rows.push(Object.freeze({...row,id:prefix+nonce+':'+index+':'+control,control}))));
+ const ordinals=sourceCommandOrdinals(snapshot.rows.map(row=>row.key));
+ snapshot.rows.forEach((row,index)=>{const sourcePresentation=sourceCommandPresentation({qualifier:ordinals.get(row.key),sourceId:row.track.id,name:row.label,identity:row.identity});controls.forEach(control=>rows.push(Object.freeze({...row,sourcePresentation,id:prefix+nonce+':'+index+':'+control,control})));});
  if(!presentationScopes.has(presentationOwner))presentationScopes.set(presentationOwner,nonce);
  const bound=Object.freeze(rows),byKey=new Map();for(const row of bound){const group=byKey.get(row.key)||[];group.push(row);byKey.set(row.key,group);}for(const [key,group]of byKey)byKey.set(key,Object.freeze(group));
  bindings.set(claim,{rows:bound,byKey,membershipKey:snapshot.membershipKey,presentationScope:presentationScopes.get(presentationOwner)});return bound;
@@ -55,9 +57,11 @@ export function prepareEvidenceSharedScaleSettings(claim){
  prepareEvidenceScaleSettings(claim);const scope=bindings.get(claim).presentationScope;
  if(serial===Number.MAX_SAFE_INTEGER)throw Error('Evidence scale scope exhausted.');
  const nonce=globalThis.crypto.randomUUID()+':'+(++serial),rows=[];
- sharedGroups(claim.tracks).forEach((group,index)=>{
+ const groups=sharedGroups(claim.tracks),ordinals=sourceCommandOrdinals(groups.map(group=>group.key),'Group'),sourceRows=prepareEvidenceScaleSettings(claim);
+ groups.forEach((group,index)=>{
   const entries=[...group.tracks.map(track=>({control:'select',track})),...controls.map(control=>({control,track:null}))];
-  entries.forEach((entry,member)=>rows.push(Object.freeze({...entry,group,id:prefix+nonce+':shared:'+index+':'+member+':'+entry.control,presentationKey:scope+':shared:'+group.key})));
+  const sourcePresentation=sourceGroupPresentation({units:group.units,tracks:group.tracks.map(track=>({id:track.id,identity:sourceSettingsIdentity(track)}))},ordinals.get(group.key));
+  entries.forEach((entry,member)=>rows.push(Object.freeze({...entry,group,sourcePresentation:entry.track?sourceRows.find(row=>row.key===header(entry.track).key).sourcePresentation:sourcePresentation,groupQualifier:ordinals.get(group.key),id:prefix+nonce+':shared:'+index+':'+member+':'+entry.control,presentationKey:scope+':shared:'+group.key})));
  });
  const result=Object.freeze(rows);sharedBindings.set(claim,result);return result;
 }
@@ -86,13 +90,13 @@ export function currentEvidenceScaleTarget(id,claim){
  return currentRows(claim).find(row=>row.id===id&&!row.unavailableReason)||null;
 }
 function sharedDescriptor(row,claim,base){
- const source=row.track?` · ${display(row.track.label||row.track.id)} · ${display(row.track.id)} · ${display(JSON.stringify(sourceSettingsIdentity(row.track)))}`:'';
- const label=`Shared signal scale ${row.control} · ${display(row.group.units)}${source}`;
- return {...base,id:row.id,label,path:`Settings > ${label}`,keywords:[...(base?.keywords||[]),'shared','signal','scale',row.control,row.group.units],destination:row.id,focusTarget:row.id,sideEffect:'focus-existing-control',permission:'inspect-settings',checked:null,dynamicUnavailableReason:row.group.unavailableReason||(claim.readOnly===true?'Shared signal scale controls are read-only in this workspace or historical revision. Create an editable copy or return to live editing.':''),scope:'Current admitted evidence group with identical explicit units; not a claim of assay comparability',persistence:'Arrival preserves original selected sources and numeric drafts; only original explicit buttons save'};
+ const source=row.track?` · ${sourceCommandName(row.track.label||row.track.id)} · ${row.sourcePresentation.qualifier}`:'';
+ const label=`Shared signal scale ${row.control} · ${sourceCommandName(row.group.units)} · ${row.groupQualifier}${source}`;
+ return {...base,id:row.id,label,sourcePresentation:row.sourcePresentation,path:'Settings > Shared signal scale',keywords:[...(base?.keywords||[]),'shared','signal','scale',row.control,row.group.units],destination:row.id,focusTarget:row.id,sideEffect:'focus-existing-control',permission:'inspect-settings',checked:null,dynamicUnavailableReason:row.group.unavailableReason||(claim.readOnly===true?'Shared signal scale controls are read-only in this workspace or historical revision. Create an editable copy or return to live editing.':''),scope:'Current admitted evidence group with identical explicit units; not a claim of assay comparability',persistence:'Arrival preserves original selected sources and numeric drafts; only original explicit buttons save'};
 }
 function descriptor(row,claim,base){
- const qualification=display(JSON.stringify(row.identity)),label=`Signal scale ${row.control} · ${display(row.label)} · ${display(row.track.id)} · ${qualification}`;
- return {...base,id:row.id,label,path:`Settings > ${label}`,keywords:[...(base?.keywords||[]),'signal','scale',row.control,row.track.id,row.label],destination:row.id,focusTarget:row.id,sideEffect:'focus-existing-control',permission:'inspect-settings',checked:null,dynamicUnavailableReason:row.unavailableReason||(claim.readOnly===true?'Signal scale controls are read-only in this workspace or historical revision. Create an editable copy or return to live editing.':''),scope:'Current admitted evidence presentation source; not saved-overlay membership',persistence:'Arrival preserves numeric drafts and source values; only original explicit scale buttons save'};
+ const label=`Signal scale ${row.control} · ${sourceCommandName(row.label)} · ${row.sourcePresentation.qualifier}`;
+ return {...base,id:row.id,label,sourcePresentation:row.sourcePresentation,path:'Settings > Signal scale',keywords:[...(base?.keywords||[]),'signal','scale',row.control,row.track.id,row.label],destination:row.id,focusTarget:row.id,sideEffect:'focus-existing-control',permission:'inspect-settings',checked:null,dynamicUnavailableReason:row.unavailableReason||(claim.readOnly===true?'Signal scale controls are read-only in this workspace or historical revision. Create an editable copy or return to live editing.':''),scope:'Current admitted evidence presentation source; not saved-overlay membership',persistence:'Arrival preserves numeric drafts and source values; only original explicit scale buttons save'};
 }
 export function resolveEvidenceScaleSetting(id,claim,base){if(parseEvidenceScaleSettingsId(id)?.shared){const row=currentSharedRows(claim).find(row=>row.id===id);return row?sharedDescriptor(row,claim,base):null;}const row=currentRows(claim).find(row=>row.id===id);return row?descriptor(row,claim,base):null;}
 export function searchEvidenceScaleSettings(query,claim,base,limit=40){

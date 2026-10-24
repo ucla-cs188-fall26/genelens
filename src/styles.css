@@ -717,13 +717,22 @@ a:hover {
   overflow: auto;
   overflow-wrap: anywhere;
 }
-.command-list > button {
+.command-list > button,
+.command-result > button {
   width: 100%;
   min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: left;
 }
+.command-source-fields {
+  max-height: 240px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.command-source-fields dd { margin: 0 0 8px; }
+.command-result > details { margin: 4px 0 10px; }
 .viewer-toolbar {
   display: flex;
   justify-content: space-between;
