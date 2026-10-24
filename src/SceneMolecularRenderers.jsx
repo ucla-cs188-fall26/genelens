@@ -25,6 +25,7 @@ import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 import {useStagedSceneEvidence} from './use-staged-scene-evidence.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
+import {combinedPresentationGate} from '../shared/combined-presentation-gate.js';
 
 const INSTANCE_CAPACITY = 384;
 const BASE_GLYPHS="ACGTRYSWKMBDHVN";
@@ -292,13 +293,17 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
   const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
   const stagedEvidence=useStagedSceneEvidence({owner:evidenceOwner,tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,displayedGuides:guideComplexes.displayed,selected:selectedFeature,maximaById:true,scheduler:projectionScheduler});
   const projectedTracks=stagedEvidence.tracks;
-  const geneMarkers=useMemo(()=>{
-    const genes=[];
+  const genePresentation=useMemo(()=>{
+    const genes=[],sourceGates=new Map();
     for(const track of projectedTracks.filter(track=>track.kind==="genes"))for(const feature of [...track.features,...(track.overflow||[])].filter(feature=>feature.geometry!=='summary')){
-      genes.push({...feature,start:feature.recordStart??feature.start,end:feature.recordEnd??feature.end,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion},[AUTOMATIC_PRESENTATION_GATE]:feature[AUTOMATIC_PRESENTATION_GATE]??track[AUTOMATIC_PRESENTATION_GATE]});
+      const gene={...feature,start:feature.recordStart??feature.start,end:feature.recordEnd??feature.end,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion},[AUTOMATIC_PRESENTATION_GATE]:feature[AUTOMATIC_PRESENTATION_GATE]??track[AUTOMATIC_PRESENTATION_GATE]};
+      genes.push(gene);const key=transcriptSourceIdentity(gene),gates=sourceGates.get(key)||new Set();gates.add(stagedEvidence.gateFor(track));sourceGates.set(key,gates);
     }
-    return mergeTranscriptDisplayRecords(genes).filter(gene=>transcriptSpanSegments(gene).some(segment=>segment.end>min&&segment.start<max));
-  },[projectedTracks,min,max]);
+    const gates=new Map();for(const [key,values]of sourceGates){let gate=stagedEvidence.viewportGate;for(const value of values)gate=combinedPresentationGate(value,gate);gates.set(key,gate);}
+    return {models:mergeTranscriptDisplayRecords(genes).filter(gene=>transcriptSpanSegments(gene).some(segment=>segment.end>min&&segment.start<max)),gates};
+  },[projectedTracks,min,max,stagedEvidence.viewportGate]);
+  const geneMarkers=genePresentation.models;
+  const transcriptProjectionGate=useMemo(()=>model=>genePresentation.gates.get(transcriptSourceIdentity(model))||stagedEvidence.viewportGate,[genePresentation,stagedEvidence.viewportGate]);
   const displayedGenes=useMemo(()=>prioritizeTranscripts(geneMarkers,selectedFeature,6),[geneMarkers,selectedFeature]);
   useFrame((_, delta) => {
     if(transition.t<1){setTransition(current=>({...current,t:Math.min(1,current.t+delta/.3)}));invalidate();}
@@ -407,8 +412,8 @@ function Molecule({ state, view, data, onSelect, onHover, peers, interactionMode
         onSelect={onSelect} onHover={onHover} interactionMode="inspect" onRange={onRange}
         selectedRange={selectedRange} editableStart={state.start} editableLength={state.sequence.length}/>
       <SceneWindowCaption span={span} skeleton={skeleton} labels={detail.labels} strand={strand} theme={view.theme} sequenceUnavailable={!skeleton&&points.some(point=>!point.base)} portalTarget={captionPortal?.current}/>
-      {displayedGenes.map((gene,index)=><GeneSpanMarker key={transcriptSourceIdentity(gene)} gene={gene} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand} showControls={false}/>)}
-      <TranscriptContextPresentation models={canonicalTranscriptModels||geneMarkers} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onSelect} channel={transcriptReportChannel}/>
+      {displayedGenes.map((gene,index)=><GeneSpanMarker key={transcriptSourceIdentity(gene)} gene={gene} projectionGate={transcriptProjectionGate(gene)} index={index} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} strand={strand} showControls={false}/>)}
+      <TranscriptContextPresentation models={canonicalTranscriptModels||geneMarkers} displayed={displayedGenes} projectionGateFor={transcriptProjectionGate} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onSelect} channel={transcriptReportChannel}/>
       {guideComplexes.total>guideComplexes.displayed.length&&<Html position={[0,4.1,0]} center style={{pointerEvents:'none',fontSize:11,whiteSpace:'nowrap'}}>Guide complexes {guideComplexes.displayed.length}/{guideComplexes.total}; remaining verified sites available in tracks, all results in the analysis panel.</Html>}
       {stagedEvidence.layers.some(layer=>layer.status!=='ready')&&<Html position={[0,-2.4,0]} center style={{pointerEvents:'none',fontSize:12}}><div data-scene-projection-status={stagedEvidence.status}>{stagedEvidence.layers.filter(layer=>layer.status!=='ready').map((layer,index)=><p key={index}>{layer.status!=='pending'?`Evidence unavailable: ${layer.track.label||layer.track.id} · ${layer.reason}`:`Preparing viewport evidence: ${layer.track.label||layer.track.id}`}</p>)}{!canonicalTranscriptModels&&stagedEvidence.layers.some(layer=>layer.track.kind==='genes'&&layer.status!=='ready')&&<p>Transcript context includes ready sources only; pending or failed sources are not absent annotations.</p>}</div></Html>}
       <EvidenceLanes tracks={projectedTracks} projectionGateFor={stagedEvidence.gateFor} isProjectionCurrent={stagedEvidence.isCurrent} selectedFeature={selectedFeature} min={min} max={max} center={view.center} span={span} onSelect={onSelect} onHover={onHover} onNavigate={onNavigate}/>

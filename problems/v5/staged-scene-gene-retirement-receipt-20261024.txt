@@ -1,0 +1,22 @@
+Staged Molecule gene/transcript retirement correction — 2026-10-24
+
+Scope: separate ephemeral projection/viewport currentness for Molecule-derived
+gene markers, transcript instances, model/part choices and overflow callbacks.
+Original scientific gates and selected payload objects remain unchanged.
+The optional nonstaged GeneStructure path retains its existing behavior.
+
+Tests-only checkpoint bab50946: 1 PASS / 2 FAIL, 992.7277 ms. Ordinary
+viewport-removal geometry already retired correctly. Retained canonical models
+with unchanged declared scope admitted old model/overflow callbacks; scientific
+source revocation before React removal admitted old transcript raycasts.
+Fixture ray geometry and controlled-root resize setup failures were separate
+setup findings, not product failures.
+
+Corrected focused command (Node v22.23.4):
+node --test tests/staged-scene-evidence-mounted.test.js tests/staged-scene-evidence.test.js tests/scene-molecular-boundary.test.js tests/static-scene-caption-mounted.test.js tests/evidence-surface-ctrl-mounted.test.js tests/transcript-context.test.js tests/transcript-display.test.js
+
+Actual result: 58 PASS, 0 FAIL/cancelled/skipped/todo, 1887.2717 ms.
+Mounted controls execute actual Molecule/THREE and actual chooser hook bodies;
+they do not establish native DOM popup, paint, latency or whole-App acceptance.
+No browser, full suite, App wiring, scientific thresholds or source-pin update.
+Full GeneStructure/transcript/geometry performance remains outside this lane.

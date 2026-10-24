@@ -2,6 +2,12 @@ import { useInsertionEffect, useLayoutEffect, useMemo, useRef, useState } from '
 import { createStagedSceneEvidenceReader, readSceneProjectionGate } from './staged-scene-evidence.js';
 import { trackProjectionScheduler } from './staged-track-projection.js';
 const empty = Object.freeze([]);
+const unavailable=()=>false;
+const unavailableGate=Object.freeze({isCurrent:unavailable,subscribe:()=>()=>{}});
+function scopeGate(read){
+ const state={active:true,read,listeners:new Set()};
+ return {gate:Object.freeze({isCurrent:()=>state.active&&state.read?.()===true,subscribe(listener){if(state.active)state.listeners.add(listener);return()=>state.listeners.delete(listener);}}),retire(){state.active=false;state.read=null;for(const listener of [...state.listeners])try{Promise.resolve(listener()).catch(()=>{});}catch{}state.listeners.clear();}};
+}
 export function useStagedSceneEvidence({
   owner,
   tracks = empty,
@@ -43,8 +49,10 @@ export function useStagedSceneEvidence({
   useLayoutEffect(() => {
     const captured = {
       token,
-      reader: null
+      reader: null,
+      viewport: null
     };
+    captured.viewport=scopeGate(()=>runtime.current===captured&&committed.current===token);
     captured.reader = createStagedSceneEvidenceReader({
       scheduler,
       onChange: () => {
@@ -55,6 +63,7 @@ export function useStagedSceneEvidence({
     captured.reader.commit(input);
     changed(value => value + 1);
     return () => {
+      captured.viewport.retire();
       if (runtime.current === captured) runtime.current = null;
       captured.reader.dispose();
     };
@@ -75,6 +84,7 @@ export function useStagedSceneEvidence({
   return {
     ...value,
     gateFor: readSceneProjectionGate,
-    isCurrent: () => committed.current === token && runtime.current === captured
+    viewportGate:captured?.viewport.gate||unavailableGate,
+    isCurrent:captured?.viewport.gate.isCurrent||unavailable
   };
 }
