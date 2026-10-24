@@ -4,7 +4,7 @@ import {retryAfterMilliseconds} from '../shared/evidence-transport-retry.js';
 
 // Only the remote viewport acquisition path opts in. JSON/document APIs retain
 // their existing contract. Caller owns retry, cancellation and dormant caching.
-export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,isCurrent,onRoot,onPage,onValidatedTerminal,onValidatedIncomplete,onQualifiedResult,onReaderCleanup,onCleanupObserverFailure}){
+export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,isCurrent,onRoot,onPage,onValidatedTerminal,onValidatedIncomplete,onQualifiedResult,onReaderCleanup,onCleanupObserverFailure,dependencyContext}){
  const current=()=>!signal?.aborted&&(!isCurrent||isCurrent());
  const assertCurrent=()=>{if(!current())throw new DOMException('Evidence owner retired.','AbortError');};
  let cleanupReported=false,readerAcquired=false;
@@ -15,6 +15,7 @@ export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,i
  // Preserve the original refusal; never classify it as a transport retry.
  try{
   assertCurrent();
+  if(dependencyContext!==undefined&&(!dependencyContext||Reflect.ownKeys(dependencyContext).length!==2||dependencyContext.context!=='selected-evidence'||typeof dependencyContext.workspaceId!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(dependencyContext.workspaceId)))throw TypeError('Exact finite workspace dependency context required.');
   source=evidenceSourceIdentity({...intent,assembly});
   if(!source)throw Error('Evidence source authority is unavailable.');
   requestedSourceVersion=intent.sourceVersion&&intent.sourceVersion!=='not supplied'?intent.sourceVersion:null;
@@ -22,7 +23,7 @@ export async function fetchEvidenceProgress({intent,assembly,chrom,tile,signal,i
   expected={source,chrom,start:tile.start,end:tile.end,requestedSourceVersion:null};
  }catch(error){cleanup(Object.freeze({status:'confirmed',reason:'no-body'}));throw error;}
  let response;
- try{response=await fetch('/api/track?'+new URLSearchParams({genome:assembly,chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{}),delivery:'progressive'}),{signal});}
+ try{response=await fetch('/api/track?'+new URLSearchParams({genome:assembly,chrom,...tile,id:evidenceProviderId(intent),kind:intent.kind||'custom',...(intent.hubUrl?{hubUrl:intent.hubUrl}:{}),delivery:'progressive',...(dependencyContext?{context:dependencyContext.context,workspaceId:dependencyContext.workspaceId}:{})}),{signal});}
  catch(error){cleanup(Object.freeze({status:'confirmed',reason:'no-body'}));if(error&&typeof error==='object'&&error.name!=='AbortError')error.transportFailure=true;throw error;}
  let cancellationStarted=false;
  const cancelBody=()=>{

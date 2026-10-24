@@ -2,14 +2,16 @@ import {fetchEvidenceProgress} from './evidence-progress-client.js';
 import {evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
 import {EVIDENCE_PROGRESS_LIMITS} from '../shared/evidence-progress-wire.js';
 import {createEvidenceBudgetedReader} from './evidence-budgeted-reader.js';
+import {createEvidenceContextualReader} from './evidence-contextual-reader.js';
 const abort=()=>new DOMException('Evidence subscriber retired.','AbortError');
 const immutable=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))immutable(child);Object.freeze(value);}return value;};
 const protocol=JSON.stringify(['biolens-evidence-progress/1',EVIDENCE_PROGRESS_LIMITS]);
 
 // Explicit actor/session lifetime; no account-private process/module singleton.
 // This shares acquisition only, NOT an aggregate payload/reader budget.
-export function createEvidenceSharedReader({actorId,sessionToken,isCurrent=()=>true,request=fetchEvidenceProgress,resourceLedger,resourcePolicy}={}){
+export function createEvidenceSharedReader({actorId,sessionToken,isCurrent=()=>true,request=fetchEvidenceProgress,resourceLedger,resourcePolicy,dependencyScope}={}){
  if(typeof actorId!=='string'||!actorId||!sessionToken||typeof sessionToken!=='object'||typeof request!=='function'||typeof isCurrent!=='function')throw Error('Explicit evidence actor/session authority required.');
+ if(dependencyScope!==undefined||resourcePolicy?.dependencyPriority!==undefined)return createEvidenceContextualReader({actorId,sessionToken,isCurrent,request,resourceLedger,resourcePolicy,dependencyScope});
  if(resourceLedger!==undefined||resourcePolicy!==undefined)return createEvidenceBudgetedReader({actorId,sessionToken,isCurrent,request,resourceLedger,resourcePolicy});
  const resources=new Map();let disposed=false;
  const current=()=>{try{return !disposed&&isCurrent()===true;}catch{return false;}};
@@ -25,7 +27,9 @@ export function createEvidenceSharedReader({actorId,sessionToken,isCurrent=()=>t
   try{await sub.onRoot?.({...page,id:sub.id});if(!subCurrent(sub))release(sub);}
   catch(error){remove(sub,error);}
  }
- function acquire({intent,assembly,chrom,tile,signal,isCurrent:subscriberCurrent,onRoot}={}){
+ function acquire(input={}){
+  if(Object.hasOwn(input,'dependency'))throw TypeError('Captured governed workspace context required.');
+  const {intent,assembly,chrom,tile,signal,isCurrent:subscriberCurrent,onRoot}=input;
   if(!current())throw Error('Evidence factory is retired or disposed.');
   const source=evidenceSourceIdentity({...intent,assembly});
   if(!source||typeof chrom!=='string'||!chrom||!Number.isSafeInteger(tile?.start)||!Number.isSafeInteger(tile?.end)||tile.start<0||tile.end<=tile.start||typeof intent.id!=='string'||!intent.id||signal!==undefined&&!(signal instanceof AbortSignal))throw Error('Exact evidence subscriber source/tile authority required.');

@@ -9,7 +9,7 @@ const immutable=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(valu
 // scientific DTO ownership fields. Each native task gets a ledger-issued key.
 export function createEvidenceBudgetedReader({actorId,sessionToken,isCurrent,request,resourceLedger:ledger,resourcePolicy:policy}){
  const scope=Object.freeze({ledger,actorId,sessionToken});
- if(typeof ledger?.owns!=='function'||!ledger.owns(scope)||typeof ledger.allocateResourceKey!=='function'||!policy||!['foreground','evidence'].includes(policy.priority))throw TypeError('Current captured ledger and explicit resource policy required.');
+ if(typeof ledger?.owns!=='function'||!ledger.owns(scope)||typeof ledger.allocateResourceKey!=='function'||!policy||!['foreground','structure','evidence'].includes(policy.priority))throw TypeError('Current captured ledger and explicit resource policy required.');
  const reservation={};
  if(!policy.reservation||Reflect.ownKeys(policy.reservation).length!==fields.length)throw TypeError('Exact resource reservation required.');
  for(const key of fields){const d=Object.getOwnPropertyDescriptor(policy.reservation,key);if(!d||!Object.hasOwn(d,'value')||!Number.isSafeInteger(d.value)||d.value<0)throw TypeError('Exact resource reservation required.');reservation[key]=d.value;}
@@ -53,7 +53,7 @@ export function createEvidenceBudgetedReader({actorId,sessionToken,isCurrent,req
   try{pending=request({...input,intent:{...input.intent,id:source.catalogId},tile:{...input.tile},signal:task.controller.signal,isCurrent:()=>live(task),
    onPage:async(page,allocation)=>{if(!live(task))throw abort();const owner=retain(task,immutable(page),allocation,'page');if(!task.rootOwner)task.rootOwner=owner;else owner.release();},
    onRoot:async page=>{if(!live(task))throw abort();task.root=immutable(page);registerEvidencePayloadView(task.rootOwner,task.root,{kind:'root',id:source.catalogId},scope);await Promise.all([...task.subscribers].map(sub=>deliver(sub,task)));if(!live(task))throw abort();},
-   onValidatedTerminal:async(value,allocation)=>{if(!live(task))throw abort();task.terminalOwner?.release();task.terminalOwner=retain(task,immutable(value),allocation,'terminal');},
+   onValidatedTerminal:async(value,allocation)=>{if(!live(task))throw abort();task.terminalOwner?.release();task.terminalOwner=retain(task,immutable(value),allocation,'terminal');if(input.onValidatedObservation){const observation=task.terminalOwner.retain();try{await input.onValidatedObservation(value,observation);}finally{observation.release();}}},
    onValidatedIncomplete:async(error,allocation)=>{if(!live(task))throw abort();task.incompleteError=error;task.incompleteOwner?.release();task.incompleteOwner=retain(task,error,allocation,'incomplete');},
    onQualifiedResult:async(value,origin)=>{
     if(!live(task))throw abort();immutable(value);
@@ -73,6 +73,7 @@ export function createEvidenceBudgetedReader({actorId,sessionToken,isCurrent,req
   },error=>{for(const sub of [...task.subscribers])settle(sub,error);}).finally(()=>{removeTask(task);dropBases(task);task.ticket.release();}).catch(()=>{});
  }
  function acquire(input={}){
+  if(Object.hasOwn(input,'dependency'))throw TypeError('Captured workspace context factory required.');
   if(!current())throw Error('Evidence factory is retired or disposed.');
   const {intent,assembly,chrom,tile,signal,isCurrent:subscriberCurrent,onRoot}=input,source=evidenceSourceIdentity({...intent,assembly});
   if(!source||typeof chrom!=='string'||!chrom||!Number.isSafeInteger(tile?.start)||!Number.isSafeInteger(tile?.end)||tile.start<0||tile.end<=tile.start||typeof intent.id!=='string'||!intent.id||signal!==undefined&&!(signal instanceof AbortSignal))throw Error('Exact evidence subscriber source/tile authority required.');
