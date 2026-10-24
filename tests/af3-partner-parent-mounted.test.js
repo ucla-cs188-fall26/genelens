@@ -12,11 +12,16 @@ import {createWorkspaceJobService} from '../src/workspace-jobs.js';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
 import {ScientificDestinationProvider} from '../src/scientific-destination-context.js';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
+import {initialState,applyAction} from '../shared/model.js';
+import {transcriptContext} from '../shared/transcript-consequences.js';
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
-async function fixture(run,{replay=false,database=null}={}){
- const actor=createVerifiedToolActor('partner-parent'),host=createMountedNativeHost(),key='__partnerParent'+(++serial),prior={fetch:globalThis.fetch,act:globalThis.IS_REACT_ACT_ENVIRONMENT},requests=[],exports=[],errors=[],focuses=[];
- const work={id:'SIMULATED-partner-parent-'+serial,state:{name:'SIMULATED local input',sequence:'ACGT',genome:'custom',chrom:'SIMULATED',start:0,source:'SIMULATED',sequenceRevision:{id:'SIMULATED-r1'}},structureEvidence:[],structureCorrespondences:[]},before=structuredClone(work),scope=replay?'alphafold:replay:SIMULATED-past':'alphafold';let root,Panel,request=null,onAdmitted=null;const destinationOwner={};function Admission({children,request}){useLayoutEffect(()=>{const callback=onAdmitted;onAdmitted=null;callback?.();},[request]);return children;}
- const service=createWorkspaceJobService({schedule:()=>({}),unschedule(){},request:async path=>{requests.push({method:'GET',path,monitor:true});return path.endsWith('/computation-policies')?{runs:[],policies:[]}:[];}});
+async function fixture(run,{replay=false,database=null,proteinContext=null,storageFault=false,legacy=false,monitorFailure=false,workingState=null}={}){
+ const actor=createVerifiedToolActor('partner-parent'),host=createMountedNativeHost(),key='__partnerParent'+(++serial),prior={fetch:globalThis.fetch,act:globalThis.IS_REACT_ACT_ENVIRONMENT,storage:globalThis.localStorage},requests=[],exports=[],errors=[],focuses=[],monitorActions=[],storage=new Map();
+ const work={id:'SIMULATED-partner-parent-'+serial,state:workingState||{name:'SIMULATED local input',sequence:'ACGT',genome:'custom',chrom:'SIMULATED',start:0,source:'SIMULATED',sequenceRevision:{id:'SIMULATED-r1'}},structureEvidence:[],structureCorrespondences:[]},before=structuredClone(work),scope=replay?'alphafold:replay:SIMULATED-past':'alphafold';let root,Panel,request=null,onAdmitted=null;const destinationOwner={};function Admission({children,request}){useLayoutEffect(()=>{const callback=onAdmitted;onAdmitted=null;callback?.();},[request]);return children;}
+ if(legacy)storage.set('biolens:tool-draft:v1:'+JSON.stringify([work.id,'alphafold','partners']),JSON.stringify({version:1,value:'SIMULATED unassigned original'}));
+ globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>{if(storageFault)throw Error('SIMULATED storage unavailable');storage.set(key,value);},removeItem:key=>storage.delete(key)};
+ const service=createWorkspaceJobService({schedule:()=>({}),unschedule(){},request:async path=>{requests.push({method:'GET',path,monitor:true});if(monitorFailure)throw Error('SIMULATED monitoring unavailable');return path.endsWith('/computation-policies')?{runs:[],policies:[]}:[];}});
+ const originalStop=service.stop.bind(service),originalResume=service.resumeWorkspace.bind(service);service.stop=id=>{monitorActions.push('stop');return originalStop(id);};service.resumeWorkspace=id=>{monitorActions.push('resume');return originalResume(id);};
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.fetch=async(url,options)=>{
   requests.push({method:options.method,path:String(url)});assert.equal(options.method,'GET','No scientific mutation during local partner preparation');
   if(String(url).startsWith('/api/alphafold/database/')&&database)return {ok:true,json:async()=>database.promise};
@@ -32,14 +37,14 @@ async function fixture(run,{replay=false,database=null}={}){
   if(path==='lucide-react')replacement=node.specifiers.map(specifier=>`const ${specifier.local.name}=()=>null;`).join('');
   else if(path==='./api.js')replacement=`const {api,download}=globalThis[${JSON.stringify(key)}];`;
   else if(path==='./use-workspace-jobs.js')replacement=`const {workspaceJobs,useWorkspaceJobs}=globalThis[${JSON.stringify(key)}];`;
-  else if(path.endsWith('.jsx')&&path!=='./AF3PartnerFields.jsx')replacement=node.specifiers.map(specifier=>`const ${specifier.local.name}=()=>null;`).join('');
+  else if(path.endsWith('.jsx')&&!['./AF3PartnerFields.jsx','./JobMonitoringControls.jsx','./ToolDraftStatus.jsx','./LegacyToolDraftRecovery.jsx'].includes(path))replacement=node.specifiers.map(specifier=>`const ${specifier.local.name}=()=>null;`).join('');
   if(replacement!==undefined){changes.push({start:node.start,end:node.end,value:replacement});continue;}
   const target=path.startsWith('.')?new URL(path,url):null,href=target?(path.endsWith('.jsx')?await compile(target):target.href):pathToFileURL(require.resolve(path)).href;changes.push({start:node.source.start,end:node.source.end,value:JSON.stringify(href)});
  }for(const change of changes.sort((a,b)=>b.start-a.start))source=source.slice(0,change.start)+change.value+source.slice(change.end);source+=`\nconst native=globalThis[${JSON.stringify(key)}].native;`;const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'native'});return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');}
- try{Panel=(await import(await compile(new URL('../src/AlphaFoldPanel.jsx',import.meta.url)))).default;const canvas={width:10,height:10};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});const render=async()=>act(async()=>root.render(React.createElement(Admission,{request},React.createElement(ScientificDestinationProvider,{request,open:true,panel:'alphafold',owner:destinationOwner},React.createElement(Panel,{work,readOnly:replay,replaySnapshot:replay?{key:'SIMULATED-past',revision:0,at:1}:null,onError:error=>errors.push(error),onCreate(){throw Error('No DNA create authorized');}})))));await render();
+ try{Panel=(await import(await compile(new URL('../src/AlphaFoldPanel.jsx',import.meta.url)))).default;const canvas={width:10,height:10};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});const render=async()=>act(async()=>root.render(React.createElement(Admission,{request},React.createElement(ScientificDestinationProvider,{request,open:true,panel:'alphafold',owner:destinationOwner},React.createElement(Panel,{work,proteinContext,readOnly:replay,replaySnapshot:replay?{key:'SIMULATED-past',revision:0,at:1}:null,onError:error=>errors.push(error),onCreate(){throw Error('No DNA create authorized');}})))));await render();
   const field=(index,name)=>host.nodes.find(node=>node.props['data-partner-index']===index&&node.props['data-partner-field']===name),raw=()=>host.nodes.find(node=>node.props.id==='af-partners'),button=name=>host.nodes.find(node=>node.tag==='button'&&node.props.children===name);
-  await run({focuses,nodes:()=>host.nodes,arrive:async(id,isCurrent=()=>true,afterAdmission=null)=>{onAdmitted=afterAdmission;request={id,token:{},isCurrent};await render();},rerender:render,field,raw,button,requests,exports,errors,work,before,checkboxes:()=>host.nodes.filter(node=>node.tag==='input'&&node.props.type==='checkbox').map(node=>node.props.checked),canonical:()=>readWorkspaceToolField(work.id,scope,'partners','[]'),act,changeRaw:async value=>act(async()=>raw().props.onChange({target:{value}})),change:async(index,name,value)=>act(async()=>field(index,name).props.onChange({target:{value}})),unmount:async()=>{await act(async()=>root.unmount());root=null;}});
- }finally{if(root)await act(async()=>root.unmount());service.dispose();actor.retire();delete globalThis[key];if(prior.fetch===undefined)delete globalThis.fetch;else globalThis.fetch=prior.fetch;if(prior.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior.act;}
+  await run({monitorActions,storage,text:()=>host.snapshot().children.flatMap(node=>node.children).join("\n"),focuses,nodes:()=>host.nodes,arrive:async(id,isCurrent=()=>true,afterAdmission=null)=>{onAdmitted=afterAdmission;request={id,token:{},isCurrent};await render();},rerender:render,field,raw,button,requests,exports,errors,work,before,checkboxes:()=>host.nodes.filter(node=>node.tag==='input'&&node.props.type==='checkbox').map(node=>node.props.checked),canonical:()=>readWorkspaceToolField(work.id,scope,'partners','[]'),act,changeRaw:async value=>act(async()=>raw().props.onChange({target:{value}})),change:async(index,name,value)=>act(async()=>field(index,name).props.onChange({target:{value}})),unmount:async()=>{await act(async()=>root.unmount());root=null;}});
+ }finally{if(root)await act(async()=>root.unmount());service.dispose();actor.retire();delete globalThis[key];if(prior.storage===undefined)delete globalThis.localStorage;else globalThis.localStorage=prior.storage;if(prior.fetch===undefined)delete globalThis.fetch;else globalThis.fetch=prior.fetch;if(prior.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior.act;}
 }
 test('actual Panel+real partner leaf share canonical advanced draft with no extra reads, consent or submit',()=>fixture(async f=>{
  assert.ok(f.raw(),'actual existing advanced JSON textarea');const baseline=structuredClone(f.requests),consent=f.checkboxes(),raw='[{"type":"rna","sequence":"ACGU","unknown":9007199254740993}]';assert.ok(consent.length>0,'actual parent consent controls rendered');await f.changeRaw(raw);assert.ok(f.field(0,'sequence'),'actual new partner controls mounted');const node=f.field(0,'sequence');await f.change(0,'sequence','>partner\nac gu');assert.ok(f.field(0,'sequence')===node);assert.equal(f.raw().props.value,f.canonical());assert.ok(f.canonical().includes('9007199254740993'));assert.deepEqual(f.requests,baseline);assert.deepEqual(f.checkboxes(),consent);await f.act(async()=>f.button('New prediction').props.onClick());await f.act(async()=>f.button('Export AlphaFold3 JSON').props.onClick());assert.equal(f.exports.length,1);assert.deepEqual(JSON.parse(f.exports[0][1]).sequences,[{dna:{id:'A',sequence:'ACGT'}},{rna:{id:'B',sequence:'ACGU'}}]);assert.deepEqual(f.requests,baseline);assert.deepEqual(f.checkboxes(),consent);assert.deepEqual(f.errors,[]);assert.deepEqual(f.work,f.before);
@@ -129,5 +134,61 @@ test('actual task shows local preparation source without inventing linked proven
  assert.equal(accession.props.value,'SIMULATED-user-accession');assert.deepEqual(f.requests,reads);assert.deepEqual(f.work,f.before);
  const chip=f.nodes().find(node=>node.props['data-protein-task-source']==='existing');
  assert.ok(chip,'actual selected task lacks its required scope/source summary');
- assert.match(chip.props.children.join(''),/user.entered accession/i);
+ assert.equal(typeof chip.props.children,'string');assert.match(chip.props.children,/user.entered accession/i);
 }));
+
+const monitorSummary=f=>f.nodes().find(node=>node.tag==='summary'&&Array.isArray(node.props.children)&&String(node.props.children[0]).startsWith('Workspace job monitoring'));
+const summaryText=node=>node.props.children.flat(Infinity).filter(value=>typeof value==='string').join('');
+
+test('real monitor remains mounted behind routine disclosure, with no implicit Stop or Resume on task changes',()=>fixture(async f=>{
+ const details=f.nodes().find(node=>node.props.className==='job-monitoring-compact'),summary=monitorSummary(f),stop=f.button('Stop monitoring'),reads=structuredClone(f.requests);
+ assert.ok(details);assert.ok(summary);assert.ok(stop);assert.deepEqual(f.monitorActions,[]);
+ const nodes=f.nodes();assert.ok(nodes.indexOf(nodes.find(node=>node.tag==='h2'))<nodes.indexOf(summary));
+ details.open=true;await f.act(async()=>details.props.onToggle({currentTarget:details}));await f.rerender();assert.equal(details.open,true,'healthy rerender preserves explicit native expansion');
+ details.open=false;await f.act(async()=>details.props.onToggle({currentTarget:details}));await f.rerender();await f.act(async()=>f.button('New prediction').props.onClick());
+ assert.ok(f.nodes().find(node=>node.props.className==='job-monitoring-compact')===details,'same real monitor subtree retained');
+ assert.ok(f.button('Stop monitoring')===stop);assert.deepEqual(f.requests,reads);assert.deepEqual(f.monitorActions,[]);
+ await f.act(async()=>stop.props.onClick());assert.deepEqual(f.monitorActions,['stop']);assert.match(summaryText(monitorSummary(f)),/Paused by you; jobs continue/);
+ assert.equal(details.open,true,'critical pause leaves actual Stop/Resume controls uncollapsed');details.open=false;await f.act(async()=>details.props.onToggle({currentTarget:details}));assert.equal(details.open,true,'critical recovery controls cannot be collapsed');
+ assert.equal(f.button('Stop monitoring').props.disabled,true);
+ await f.act(async()=>f.button('Resume monitoring').props.onClick());assert.deepEqual(f.monitorActions,['stop','resume']);assert.match(summaryText(monitorSummary(f)),/current/);
+}));
+
+test('real monitoring error stays in the closed-disclosure summary without invented success or implicit Resume',()=>fixture(async f=>{
+ const summary=monitorSummary(f);assert.ok(summary);assert.match(summaryText(summary),/retrying.*SIMULATED monitoring unavailable/);
+ assert.equal(f.nodes().find(node=>node.props.className==='job-monitoring-compact').open,true,'error expands actual monitoring controls');assert.ok(f.button('Resume monitoring'));
+ assert.deepEqual(f.monitorActions,[]);assert.ok(f.button('Resume status refresh'),'original explicit recovery action retained');
+},{monitorFailure:true}));
+
+test('actual memory-only draft warning remains uncollapsed with original failure and no healthy saved disclosure',()=>fixture(async f=>{
+ const warning=f.nodes().find(node=>node.props['data-tool-draft-state']==='memory-only');assert.ok(warning);assert.match(warning.props.children,/memory only.*SIMULATED storage unavailable/);
+ assert.equal(f.nodes().filter(node=>node.props.className==='tool-draft-compact').length,0);assert.deepEqual(f.monitorActions,[]);
+},{storageFault:true}));
+
+test('actual quarantined draft recovery remains mounted, visible and locally inspectable across task changes',()=>fixture(async f=>{
+ const review=f.button('Review unassigned local drafts');assert.ok(review);assert.ok(f.nodes().some(node=>node.props['data-tool-draft-state']==='legacy-quarantined'));
+ assert.equal(f.nodes().filter(node=>node.props.className==='tool-draft-compact').length,0);
+ const reads=structuredClone(f.requests);await f.act(async()=>f.button('New prediction').props.onClick());assert.ok(f.button('Review unassigned local drafts')===review);
+ await f.act(async()=>review.props.onClick());assert.match(f.text(),/1 detected unassigned fields/);assert.ok(f.nodes().some(node=>node.tag==='button'&&Array.isArray(node.props.children)&&node.props.children[0]==='Export original unassigned draft '&&node.props.children[1]===1));assert.deepEqual(f.requests,reads);assert.equal(f.exports.length,0);
+},{legacy:true}));
+
+test('actual producer-linked metadata labels retire when equal-text native edits explicitly take manual ownership',()=>{
+ const sequence='ATGCCTGAACCTACTATTGATGAATAA',state=applyAction(initialState(),{id:'source-label-seed',type:'load',payload:{genome:'custom',chrom:'SIMULATED',start:0,sequence,source:'SIMULATED',tracks:[]}});
+ const proteinContext=transcriptContext(state,{id:'SIMULATED-transcript',genome:'custom',chrom:'SIMULATED',strand:'+',exons:[{start:0,end:sequence.length}],cdsStart:0,cdsEnd:sequence.length,geneticCode:1,verifiedAccession:true,accession:'P12345',accessionProvenance:{source:'SIMULATED accession metadata',version:'v1'},transcriptSource:{track:'SIMULATED-transcript-track',source:'SIMULATED actual transcript source',sourceVersion:'SIMULATED-tv1'}});
+ assert.equal(proteinContext.status,'ready');assert.equal(proteinContext.protein,'MPEPTIDE*');assert.equal(Object.hasOwn(proteinContext.origin,'source'),false);assert.equal(Object.hasOwn(proteinContext.origin,'sourceVersion'),false);
+ return fixture(async f=>{
+ const existing=()=>f.nodes().find(node=>node.props['data-protein-task-source']==='existing'),prediction=()=>f.nodes().find(node=>node.props['data-protein-task-source']==='predict');
+ assert.match(existing().props.children,/Source-declared linked accession P12345.*SIMULATED accession metadata/);
+ assert.match(prediction().props.children,/Linked annotated translation.*custom \/ SIMULATED/);
+ assert.match(prediction().props.children,/source: SIMULATED actual transcript source; version: SIMULATED-tv1/);
+ const accession=f.nodes().find(node=>node.props.id==='af-accession'),sequence=f.nodes().find(node=>node.props.id==='af-sequence'),reads=structuredClone(f.requests);
+ await f.act(async()=>accession.props.onChange({target:{value:'P12345'}}));assert.match(existing().props.children,/User-entered/);
+ await f.act(async()=>sequence.props.onChange({target:{value:sequence.props.value}}));assert.match(prediction().props.children,/User-supplied protein/);assert.deepEqual(f.requests,reads);
+ },{proteinContext,workingState:state});
+});
+
+test('actual replay summaries remain local preparation without borrowing working source as recorded job provenance',()=>fixture(async f=>{
+ const chips=f.nodes().filter(node=>node.props['data-protein-task-source']);assert.equal(chips.length,3);
+ for(const chip of chips){assert.match(chip.props.children,/Replay-local.*not recorded job input/);assert.doesNotMatch(chip.props.children,/Linked working DNA/);}
+ assert.equal(f.nodes().filter(node=>node.props.className==='job-monitoring-compact').length,0);assert.deepEqual(f.requests,[]);
+},{replay:true}));
