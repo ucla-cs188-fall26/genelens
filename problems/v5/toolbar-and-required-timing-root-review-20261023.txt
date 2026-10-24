@@ -1,0 +1,40 @@
+Root toolbar and required physical timing integration, 2026-10-23
+
+Recovery build at b4e7b884 passed, exit0, 28.76seconds, existing chunk warning.
+D:/BioLens-Verification-Archive/audits/v5-root-build-20261023-i.log
+
+Root read full V5.12 toolbar proposal, product context/toolbar/CSS changes,
+actual four added tests and receipt. Integrated e8d786af..3e76ef02 as
+49e33167..ab42261a. Only explicitly grouped matching disabled reasons share a
+visible keyboard explanation; per-control unique described-by text remains.
+Distinct reasons and original native handlers/disabled state remain intact.
+Root original three-file cohort:16pass,0fail/cancel/skip/todo,787.6869ms,exit0:
+node --test tests/toolbar-availability-group-mounted.test.js
+ tests/settings-leaf-fields-mounted.test.js tests/workspace-viewport-chrome-boundaries.test.js
+D:/BioLens-Verification-Archive/audits/v5-toolbar-availability-root-20261023.log
+CSS/native replay/readability and actual keyboard arrival still need browser proof.
+
+Root read complete required-set producer/core/resource changes and pure aggregator,
+original pure tests, added actual producer tests, receipts and recorder proposal.
+Review requested actual losing-body and post-seal-alternative controls. Actual
+producer evidence now distinguishes a known winner from incomplete alternative
+work; original conservative windows/status remain unchanged, additive winning
+windows require exact per-group chosen delivery endpoints. Late starts stay
+unknown. New post-seal observed alternatives invalidate both views explicitly.
+No missing endpoint is clamped or replaced with later observation time.
+Included self-review reentrant retirement correction: delivery retires before
+observer invocation. Integrated d90d915a..04be96b7 as bf0d5f11..0cfbb642,
+including staged SequenceTracks API proposal, not its consumer implementation.
+
+Root actual eight-file cohort at0cfbb642:75pass,0fail/cancel/skip/todo,
+330.7928ms,exit0,Node22.23.4:
+node --test tests/reference-timing-boundaries.test.js tests/reference-required-timing.test.js
+ tests/reference-store-governed-deliveries.test.js tests/reference-store-native-body-composition.test.js
+ tests/v5-reference-sequence-store.test.js tests/v5-reference-store-viewport.test.js
+ tests/reference-region-client.test.js tests/reference-region-response-contract.test.js
+D:/BioLens-Verification-Archive/audits/v5-required-reference-timing-root-20261023.log
+git diff --check passed. No original quota/wire/scientific limit changed.
+
+Store producer is real but navigation/recorder/renderer wiring remains open.
+These are inclusive request windows, not exclusive CPU, rendering readiness or
+speed acceptance. Full V5, all original numerical/device/human gates remain open.
