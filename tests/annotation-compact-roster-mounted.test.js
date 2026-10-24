@@ -78,3 +78,11 @@ test('explicit Frame action uses original annotation with zoom true without modi
  await act(async()=>frame.props.onClick({ctrlKey:false,metaKey:false}));
  assert.deepEqual(f.calls,[[f.annotations[0],{zoom:true}]]);
 }));
+
+test('permission changes retire old actions without silently removing current owner editor',()=>fixture(async f=>{
+ const button=label=>f.nodes().find(n=>n.type==='button'&&n.props.children===label);
+ await act(async()=>button('Edit details').props.onClick());const note=f.nodes().find(n=>n.type==='note-editor'),oldClose=button('Close details').props.onClick;
+ await f.render({readOnly:true});assert.ok(button('Close details'),'readonly inspection retains current local editor');
+ assert.equal(f.nodes().find(n=>n.type==='note-editor').key,note.key);assert.equal(f.nodes().find(n=>n.type==='note-editor').props.readOnly,true);
+ await act(async()=>oldClose());assert.ok(button('Close details'),'retired close cannot act through replacement authority');
+}));
