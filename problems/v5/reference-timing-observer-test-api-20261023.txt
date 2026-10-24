@@ -1,0 +1,43 @@
+Reference client/store timing observer TEST/API checkpoint — 2026-10-23
+
+Base b9d393ff, includes corrected pure recorder but no telemetry wiring.
+TESTONLY actual client/reader/governed-store composition. No product changes.
+Root requested this lane before approved projection product. No App/renderer
+hook or arbitrary per-chunk navigation first/last aggregation is authorized.
+
+Proposed options, pending exact test/source review
+fetchReferenceRegion/readReferenceRegionResponse: optional onTiming(stage).
+store.acquire and store.coverage: optional onTiming(stage), captured on the
+current consumer. Finite string labels only, no data/queries/IDs/URLs/attributes.
+One internal safe emitter contains throwing/rejected observer and accepts only
+fixed labels; no dependency on navigation recorder, no global collection.
+
+Client boundaries: network-start directly before fetch after valid preflight;
+recheck current after observer before native invocation, known no-body cleanup
+on retirement. Headers are not network-end. Actual body clean EOF triggers
+network-end; decode-start/end bracket actual TextDecoder/finite-JSON validation
+and freezing. Recheck current after each potentially reentrant notification.
+No decode-end/validated publish after retirement. Original clean-eof/native
+cancel receipts, caps, timeout/retry classification and data identity untouched.
+
+Governed store: capture onTiming on consumer, local request-queued at ticket
+request, request-admitted after actual ticket.ready and existing current fences;
+recheck after notification before native delegate, finish only provably unspent
+grant. Fan out physical reader marks only to actual active subscribers of THAT
+delivery, not another account/class/task. Joining already started delivery must
+not invent prior queued/start marks. Compatible coverage lookup marks start/end
+and actual gap-free hit; misses/unavailable remain distinct, no extra LRU lookup.
+No source readiness record is labelled visible bases, paint, picking or server
+queue. Required-set/navigation aggregation remains separately reviewed proposal.
+
+Actual seven-case baseline: zero PASS/seven FAIL, 505.5232 ms, exit1/0cancel.
+Source audit corrected an unreached receipt reason from eof to actualclean-eof;
+final baseline rerun remains seven intended missing-observer failures (actual
+duration supplied in handoff), not cleanup product defects. Current fixture
+releases held streams/responses and disposes actual governor/store in finally.
+Command: & 'C:/Program Files/nodejs/node.exe' --test tests/reference-timing-boundaries.test.js
+Checks held headers/EOF/decode, network-start/decode-start reentrant retirement,
+sync/async observer faults, actual abort cleanup, governed queue/forwarding/warm
+zero-extra-fetch and reentrant grant retirement with zero resource charges.
+Original source/cleanup/byte budgets are real; no resource factory mocks or
+provider/browser/scientific execution. Product remains unimplemented here.
