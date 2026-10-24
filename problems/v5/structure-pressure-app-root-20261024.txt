@@ -1,0 +1,22 @@
+Root structure-pressure integration,2026-10-24
+
+Read complete leaf sourcefourlinedelta, actual queued-demand/replacement/reentry
+tests and fixture correction/receipt before882f5960..651087d9 integration.
+App now passes actual runtimeResources.governor.structureDemand to existing
+useSpeculationPressure. This only denies optional P5 work; no tickets/scientific
+permissions/newprefetch/selecteddefault activation. Existing armed/neverarmed
+resume semantics and foreground reserve unchanged. Optional absencelegacy kept.
+
+Actual queuedstructure ticket blocks synchronously while ordinarycapacityfull
+andforegroundDemandfalse; exactrelease clears, oldchannel notifications cannot
+affect successor. Realobserver throw/rejection/reentry handled. Rootsix-file
+59PASS527.2227ms,exit0,zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/audits/v5-structure-pressure-root-20261024-a.log.
+Reviewed sole furtherApp propdelta then pin7d9d831b...; Canvas6PASS1712.5895ms,
+terminal0:v5-pressure-canvas-root-20261024-a.log in sameauditsdirectory.
+
+These controlled tests do not establish actual selectedApp/nativeworkflow,
+infinite-demand fairness, physicalmemory or latency. App remains explicitv1;
+brandedexactsource selection registry and finalv2/READactivation are separate
+active work. Immersive resize actualocclusion and annotationdraftfollowthrough
+remain review/integration lanes; originalfullV5 gates unchanged.
