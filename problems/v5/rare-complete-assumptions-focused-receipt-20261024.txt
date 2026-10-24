@@ -1,0 +1,48 @@
+Original S18 complete Rare scenario assumptions checkpoint, 2026-10-24
+
+Isolated feature/v5-rare-complete-assumptions, base3a52ea1e. Approved source
+proposalafb6e559. Chain fdd39381/e79e3f8c/68566420 tests, b78592b1 full form,
+ad628f8b approved same-owner composition carry. Root review/integration pending.
+
+Actual corrected baseline5PASS4FAIL227.9567ms: original5 mounted lifetime/raw
+tests passed; proposed full APIs absent and actual dynamics control missing.
+Initial332.7844ms baseline also included source fixture CRLF boundary counting
+RareData fields (26 instead of21); e79 corrected this before product. Both logs
+retained: rare-complete-{baseline,corrected-baseline}.log.
+
+All21 RareConfig fields and13 root policies now have source-derived controls;
+original common4 API and field semantics preserved. More assumptions disclosure,
+defaults as hints only, exact selected source-span patching, enums/booleans and
+explicit nullable disparity; unknown/duplicates/large literals elsewhere retain
+original bytes. Advanced seed/other representations untouched unless user
+explicitly selects a supported enum/boolean alternative. No whole-input rewrite.
+Common reader refactor shares its original implementation with full reader;
+full form parses each input once under the existing owned hook memoization.
+
+Producer source remains unchanged. Fractional cooldown/max_reviews/fixed_interval
+comparison inputs and horizon accepted as original advanced/form values, with
+truthful multiperiod range/oracle-slice guidance, no new Run restriction. Signed
+calibration_bias/clinical_weight remain finite signed values. Fairness, robust
+radius, horizon, urgency/warmstart scope follows actual producer branches.
+Oracle forecast is labeled simulated future knowledge, not predictive validity.
+
+Actual composed parent tests preserve initial-only dirty Run admission, exact
+explicit payload/record, raw vendor/duplicate neighbor JSON, zero automatic POST.
+Controlled transport does not validate unknown config fields or scientific
+correctness. Original accepted-cleanA/laterB rules unchanged; no Panel/App edits.
+
+Additional actual regression68566420:12PASS1FAIL466.9456ms exposed existing
+shared hook resetting uncertainty's active composition after own accepted
+clinical_weight edit carried its unfinished text. Approved ad628 carries ONLY
+still-retained raw field composition keys under matching expected input/scope;
+external/actor/source retirement still resets. No new journal or authority.
+
+Final exact command, installed Node22.23.4:
+node --test tests/rare-complete-assumptions.test.js tests/rare-research-preparation-fields-mounted.test.js tests/research-rare-preparation-mounted.test.js tests/rare-research-input-fields.test.js tests/tissue-preparation-fields.test.js tests/tissue-preparation-preview-mounted.test.js tests/research-tissue-preview-mounted.test.js tests/nanopore-preparation-fields.test.js tests/nanopore-preparation-mounted.test.js tests/research-nanopore-preparation-mounted.test.js
+
+Actual51PASS0FAIL/cancel/skip/todo537.188ms; rare-complete-ten-final.log.
+git diff --check passed. No author App/pin/native/Python/model/build/full run.
+Root full81 currently separate/live; previous full80 remains non-green. This
+does not close S18 native/device/human/scientific validation or full Tissue
+dataset preparation. Tissue candidate/tissue/expression forms remain scoped
+next work, source precedence and unknown metadata unchanged.
