@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {createWorkspaceFieldStore} from '../shared/workspace-field-store.js';
 import {initialState,applyAction} from '../shared/model.js';
 import {dispatchComputation} from '../server/computation-policy.js';
 import {canonicalInput} from '../shared/analysis-run.js';
@@ -82,8 +84,10 @@ test('TrainingPanel uses actor-scoped durable generation handoff and preserves n
 
 test('actual TrainingPanel late manual inspection cannot replace a newer acknowledged generation with unchanged inputs',async()=>{
  const source=await readFile(new URL('../src/TrainingPanel.jsx',import.meta.url),'utf8');
+ const nodes=[];function walk(node){if(!node||typeof node!=='object')return;if(node.type)nodes.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(walk);else if(value&&typeof value==='object')walk(value);}
+ walk(createRequire(import.meta.url)('@babel/parser').parse(source,{sourceType:'module',plugins:['jsx']}));
  const inspection=source.match(/\{generationRecovery&&<button disabled=\{mutationBlocked\|\|busy\} onClick=\{async\(\)=>\{\r?\n([\s\S]*?)\r?\n        \}\}>Inspect original generation status/);
- const generation=source.match(/  async function generate\(\) \{\r?\n([\s\S]*?)\r?\n  \}\r?\n  const active =/);
+ const generationNode=nodes.find(node=>node.type==='FunctionDeclaration'&&node.id?.name==='generate'),generation=generationNode?[null,source.slice(generationNode.body.start+1,generationNode.body.end-1)]:null;
  assert.ok(inspection&&generation,'extract actual production callback bodies, not duplicate their guards');
  const f=await fixture(),old={...f.record,status:'acknowledged'},next={...f.record,manifest:{...f.record.manifest,id:'next-generation-id'},authorization:{trigger:'user',requestId:'next-generation-id'},status:'prepared'};
  let resolveOld;const pending=new Promise(resolve=>resolveOld=resolve),results=[];
@@ -95,6 +99,10 @@ test('actual TrainingPanel late manual inspection cannot replace a newer acknowl
   api(){assert.fail('callbacks must use execution adapter');},setGenerationRecovery:record=>{environment.generationRecovery=record;},setResult:result=>results.push(result),setGenerationMessage(){},setGenerationLedgerInspection(){},
   mutationBlocked:false,pretrainedBusy:false,busy:false,capturePermission:()=>()=>true,generationKey:context.key,generationInput:f.input,canonicalInput,setBusy(){},async refreshGenerationJobs(){},
   readGenerationSubmission:()=>old,readGenerationSubmissions:()=>[old],setGenerationInventory(){},userId:f.identity.userId,work:{id:f.identity.workspaceId,state:f.state},prepareGenerationSubmission:async()=>next,generationAuthorization:{trigger:'user'},saveGenerationSubmission(){},onError:message=>assert.fail(message)};
+ const dispatchOwner={},store=createWorkspaceFieldStore({requireActor:true});store.activateActor('SIMULATED-extracted-generation-owner');
+ Object.assign(environment,{workspaceFieldStore:store,dispatchOwner,committedDispatch:{current:dispatchOwner},actorEpoch:store.actorVersion(),committedTask:{current:'generate'},models:[]});
+ for(const name of ['ownsDispatch','ownsTask']){const declaration=nodes.find(node=>node.type==='VariableDeclarator'&&node.id?.name===name);assert.ok(declaration,'actual '+name+' guard');environment[name]=Function('environment',`with(environment){return (${source.slice(declaration.init.start,declaration.init.end)});}`)(environment);}
+ const activeDeclaration=nodes.find(node=>node.type==='VariableDeclaration'&&node.declarations.some(item=>item.id.name==='activeModels'));assert.ok(activeDeclaration);Object.assign(environment,Function('environment',`with(environment){${source.slice(activeDeclaration.start,activeDeclaration.end)}return {active};}`)(environment));
  const compile=body=>Function('environment',`with(environment){return async function(){${body}\n};}`)(environment);
  const inspect=compile(inspection[1]),generate=compile(generation[1]);
  const inspecting=inspect();await generate();assert.equal(results.length,1);assert.equal(results[0].sequence,'NEW');
