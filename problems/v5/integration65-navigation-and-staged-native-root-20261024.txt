@@ -1,0 +1,73 @@
+Root integration65, accepted-navigation instrumentation and staged native review
+2026-10-24
+
+Full original suite at bacde476:4570PASS,zeroFAIL/cancel/skip/todo,
+92917.6735ms,exit0,environmentRestored=true,acceptanceEligible=false.
+D:/BioLens-Verification-Archive/audits/v5-sixtyfifth-integration-units-stage-20261023-a
+Build at same source passed29.36s,existing large-chunk warning:
+D:/BioLens-Verification-Archive/audits/v5-root-build-20261023-l.log
+This full run predates the changes below; it is not latest-tree full acceptance.
+
+Root authored timing bridge baseline f808b4fb:0PASS4FAIL109.2601ms, three missing
+referenceObservers capability assertions and actual independent-picking order.
+660d4e0d binds physical windows to actual privately branded store plan, same clock
+function and exact opaque navigation consumer generation. Raw/copy/foreign plan,
+lookalike clock, negative origin-relative endpoints and retired handles cannot
+fabricate timings. Aggregate windows remain separate from singular stage slots;
+picking may precede actual drawn letters. No scientific/readiness authority added.
+Root5file65PASS252.3285ms:
+D:/BioLens-Verification-Archive/audits/v5-navigation-reference-bridge-root-20261024-b.log
+
+58356403 observes accepted exact view objects before RAF, privately retires
+coalesced/superseded targets and wires captured observers through the existing
+reference coverage/acquire branches. Measurement-only changes do NOT become
+scientific effect dependencies, cancel requests or manufacture cache reads.
+Workspace status adds explicit local sample update/JSON export; current owner is
+rechecked on export. No sequence, coordinates, IDs, URLs or input text export;
+interval lengths and finite categories/relative timings are retained. Missing
+draw/picking/frame/layers/long-task stages remain unrecorded, not data-ready.
+Root6file62PASS554.552ms; actual hook StrictMode/source ABA/unmount2PASS158.4532ms:
+D:/BioLens-Verification-Archive/audits/v5-navigation-view-app-root-20261024-b.log
+D:/BioLens-Verification-Archive/audits/v5-navigation-hook-root-20261024.log
+Renderer/long-task/finalization and direct navigation/loadRegion wiring remain OPEN.
+
+Root read ALL StageB source/test/API/receipt and review corrections, integrated
+7ed669bd..721d4dff as11c3686d..4d4bdec5. Actual per-class native ownership reuses
+original strict reader; one canonical task, one whole result, independent cleanup.
+Root review found public transport-context bypass and -0 comparison; real strict
+wire tests proved both, successor refuses public context and uses Object.is for
+numbers. Qualified transport timestamps alone may differ; raw biological fields
+remain exact. Original quotas/wire limits/deadlines/retries unchanged.
+Root21file138PASS528.7419ms:
+D:/BioLens-Verification-Archive/audits/v5-selected-delivery-root-20261024.log
+No App selected-policy activation; actual D/E integration remains OPEN.
+
+Staged native A at79f1d2af:0PASS2FAIL19033.821ms. Trusted Search input during
+pending4/marks0 passed; wheel point fell outside actual clipped SVG. Reviewed
+source-only hit correction459fb319 preserves exact x anchor, verifies visible
+intersection/hit target, and changes no workload/deadline/pending assertion.
+Staged native B atb19cfc36:0PASS2FAIL244084.644ms. Both pending input/wheel and ready
+assertions passed; actual mark click timed out120s each with repeated detach.
+Root found actual useEvidenceTracks fresh filtered arrays on neutral renders;
+fe617a39 actual custom-hook identity baseline0/1,193.7404ms. 0c6860cf memoizes
+resolved arrays by exact immutable materialization and current ID membership.
+Real source replacement still invalidates. Root5file25PASS579.2019ms.
+D:/BioLens-Verification-Archive/audits/v5-local-evidence-identity-root-20261024.log
+
+EXACT unchanged B browser source at0c6860cf now C:2PASS,0unexpected/flaky/skip,
+45503.043000000005ms,exit0. Original120s/20s deadlines,1worker/software1440x1000,
+fixed4x16384source records/default scheduler/viewer scope/strict0writes retained.
+Both trusted input and real SVGwheel occur pending4/marks0; ready inspection
+preserves exact count16384, original tail ID/version and unchanged DNA/document.
+Caller env restored. Roots retain all A/B failures separately:
+D:/BioLens-Verification-Archive/audits/v5-staged-projection-native-root-20261024-c
+Root viewed Studio pending and Immersive final inspection PNGs. Pending rows are
+DOM/task evidence, partly clipped below dock: no all-row visibility/AT claim.
+Large raw JSON and simultaneous scene card/Inspector are UX followthrough questions.
+Native success is not strict latency, noncustom identity or 3D hitching acceptance.
+
+Build at79f1d2af passed31.40s,existing chunk warning:
+D:/BioLens-Verification-Archive/audits/v5-root-build-20261024-a.log
+V5 remains active. Real3D staging, per-track reuse, D/E/AA actual authority,
+navigation draw/picking/frame/layer/long-task metrics, both-layout per-control
+parity and original scientific/performance/device/human requirements stay in scope.
