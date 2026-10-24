@@ -19,3 +19,16 @@ Bounded body ledgers, screenshots/error contexts retained. Transport is custom
 window.fetch with real browser Response/ReadableStream/decoder, not native HTTP,
 provider availability, fairness, latency or complete V5 acceptance. No claim of
 native paired cancellation/retention follows from this failed successor run.
+
+Successor B: Studio viewer/editor only, fixture cdeb6ac9, terminal0pass2fail.
+D:/BioLens-Verification-Archive/audits/v5-root-paired-selected-reference-20261024-b/report.json
+Exact original selection event is now admitted canonically before overlay;
+actual Automatic UI verifies unpaused, primer enabled, transcript template and
+loaded isoform count. Both still reach missing transcript-tool P network-count
+oracle. B terminal UI reports reference completion READY v1 and mapped flank
+residues, with no errors/unknown requests and no P bodies. Thus absence of a
+new P body is NOT evidence of missing reference bytes: shared viewport coverage
+may already satisfy model0..65 inside viewport0..1024. This cache hypothesis
+requires explicit source/request inspection; do not force redundant fetching
+or weaken actual lifetime assertions to make the fixture green. Next native
+fixture must place required transcript flanks beyond actual fetched coverage.
