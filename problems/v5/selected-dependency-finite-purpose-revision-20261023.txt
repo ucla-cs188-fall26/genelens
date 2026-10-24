@@ -1,0 +1,76 @@
+LOAD03 smaller finite-purpose protocol revision (2026-10-23)
+Supersedes mandatory grant/HMAC/record-refetch proposals in bb283650. Source-plan
+only; no endpoint/crypto/App/protocol product. Original source pins/path inventory
+and scientific/resource/broker regression requirements in that receipt still apply.
+
+Root review is correct: no concrete present threat REQUIRES signed selection
+grants. Current visible-sequence is already a trusted finite HTTP purpose, not
+proof of a private physical click. A client can call either a grant-issuance GET
+or a direct contextual GET deliberately; signing the former does not prove that
+the UI actually selected a record. Selection rank is bounded scheduling intent,
+not permission to read new private data. Existing canonical account fair shares,
+active/task/subscriber bounds, provider pacing/backoff and reserved P1 remain
+authoritative. A grant tier would add read/expiry/crypto machinery without closing
+that UI-proof distinction; that machinery is not mandated by originalLOAD03.
+
+Smallest proposed complete bridge for root protocol review:
+1 Add a finite optional contextual purpose on existing /track and /region reads,
+or narrowly named read endpoint using their existing producer. Ordinary missing
+context keeps current behavior. Finite selected-evidence / transcript-tool names
+are capability-free INTENT, not signed or private-click receipts. Reject arbitrary
+numericpriority/class/account and malformed/unknown contextual values explicitly.
+2 Contextual promotion requires canonical authenticated session and current
+workspace READ membership, checked with actual workspace access helper in GET
+mode (viewers can inspect; no POST/durable mutation). Principal comes ONLY from
+canonical session; workspace.owner/clientactor cannot select account fairness.
+Missing auth/workspace access refuses contextual request before provider start.
+Ordinary existing public/anonymous read semantics remain unchanged.
+3 Derive canonical source from current actual catalog/assembly/hub/source-track/
+sample identity and exact bounded source locus, NOT client kind/substring. Same
+existing read permissions apply; context can never make unavailable/unsupported/
+wrongassembly/private source readable. Client requested/pinned version remains
+strict scientific verification, never a fabricated upstream guarantee. Context
+describes this exact selected source and requested interval only, not its whole
+dataset, associated variants, every enabled source or unrelated optional tracks.
+4 Server privately marks selected root P2 after validation. Actual trackData
+must preserve this validated marker rather than overwriting it with ordinary
+renderer-derived rank. All completion children stay completion, other roots keep
+structure/evidence. Canonical UCSC resource key STILL excludes context/rank so
+ordinary + selected subscribers coalesce once and release/demote independently.
+5 For deliberate transcript-tool, client maps the ACTUAL chosen canonical model
+to its exact required flank intervals; existing AutomaticAnalysis models-wide
+completion remains ordinary background. Only that requested subset carries the
+finite context. Server validates bounded source/locus/context+READ, not a claim
+that it has independently proven a browser's model selection or exon membership.
+Scientific exactmodel/source/exon identity still comes from existing producer/
+coverage validation; priority metadata cannot convert wrong DNA to ready. An
+explicit unavailable dependency reason remains required, never guessed model.
+6 Queue-time permission revocation needs an explicit requirement decision. Current
+ordinary visible reads authorize ingress, not continuous session polls. Do not
+invent a stronger signedgrant expiry scheme only for selected reads. At minimum
+use original signal cancellation/current-session client guards; if server must
+revalidate current membership at queued dispatch, add a private bounded predicate
+to ALL relevant contextual subscribers at existing broker providerstart (no new
+poller/preemption). This is separable from cryptography and does not alter pace.
+7 Actual sharedreader/store class-demand attachment and quota accounting are
+still required: changing route purpose on a future request does not promote an
+already queued ordinary subscriber. Use actual additional accounted contextual
+delivery only where needed; both native bodies/tickets/cleanup charged, one result
+adopts, source keys unchanged. Root must review this client resource extension.
+
+Regression-first actual pipeline cohort, no token-only substitute:
+- Valid authenticated viewer GET selected non-gene root becomes P2, same record
+ ordinary root P3; rootchildren remain completion, seven-request cap preserved.
+- Wrongworkspace/user/assembly/hub/catalog ID/unsupported/malformedcontext fail;
+ kind='gene' or numericpriority cannot spoof rank. No durable events/writes.
+- Chosen transcript among two isoforms promotes ONLY required subset; unrelated
+ flanks+motifhalo stay P4; source/version/overlap policies unchanged.
+- Actual samecanonical queued ordinary+context demand sharesone upstream; release
+ demotes; anotherprincipal RR/aging/debt and P1 reserve still hold.
+- Actual client resource ownership charges both required delivery bodies and old
+ decoder cleanup, currentactor ABA and sourceconflict refuse false adoption.
+- Actual App selected/tool action proof later, not clientpurpose/helper tests alone.
+
+No implementation here. Root protocol choice precedes source changes. LOAD03 and
+native/fullscope requirements remain open; this revision avoids unnecessary
+approval/crypto/recordverification-fetch flows without relaxing read authority.
