@@ -1,0 +1,90 @@
+BioLens V5.21 owned menu lifetimes, native exits and stationary intent
+2026-10-24 PROPOSAL. Original V5, MENU audit and all26families remain binding.
+This refines implementation/verification contracts from actual failures; it is
+not reduced acceptance, extra approval policy, fabricated human/AT evidence or
+a replacement for the separate V5.19 whole-goal map/V5.20 context proposal.
+
+Concrete evidence motivating this next revision
+Root integrated context source with focused correctness evidence, but actual
+native A failed4cases before layout. Root's terminal-ledger-only fixture change
+then captured actual React hook-order failure in native C: Rendered more hooks
+than during the previous render. Actual App !work return preceded the new owned
+context hooks. A loaded-only extractor missed startup. Corrected source moves
+the SAME hook block before the actual gate; controlled actual gate baseline0/1
+330.8069ms then boot successor15focusedpass655.3359ms. These initial failures
+remain evidence, rather than being erased by later source proof.
+
+Native D with boot fix reached menu first-item focus, arrows/Home/End/composing
+guard and close, then failed actual Escape focus return. The old scope required
+active popup after DOM removal, so it denied the existing deferred return frame.
+An immediate-RAF controlled host masked this timing. Real queued-frame actualApp
+baseline4a7d4594 failed0/1,334.7996ms; separate return-ticket correction preserves
+strict source/owner/currentness while permanently retiring action dispatch.
+Five further queued controls failed0/5,472.6903ms when a next trusted physical
+intent did not change focus. The return controller now observes those intents,
+including nonfocusable/outside-root pointer intent, without foreign DOM writes.
+
+Actual native E original4cases:1expected/3unexpected/0skip/flaky39397.495ms.
+Independently read report and exact failures under
+D:/BioLens-Verification-Archive/audits/v5-root-context-menu-app-20261024-e/.
+- Studio desktop reached final ledger after original context actions, but one
+  attempted camera view POST violated strict0writes. Canonical center/span did
+  not change. Installed OrbitControls dispatches start/end for stationary mouse
+  contact; Scene onEnd serialized initial auto-framed pose even without motion.
+- Immersive desktop closed on Tab, then left focus on document body. Its later
+  right-click/Search/preparation/readonly assertions were UNREACHED.
+- Studio200x200 failed canvas readiness before menu. Actual root measurement
+  found header152px+modebar38px and app body/canvas0height; this was not proof of
+  a slow asynchronous renderer. Immersive200x200 passed its original short case.
+No write allowlist, second click, forced event, warmup or longer timeout was used
+to reclassify those failures as success.
+
+Resulting implementation contracts under original MENU/navigation requirements
+1. New unconditional workspace controllers must be exercised across actual
+   first auth/workspace boot gates, not just a loaded excerpt. Callback bodies
+   may defer later declarations; hook declarations cannot depend on that gate.
+2. Action admission/once-only dispatch and later focus return are DIFFERENT
+   lifetimes. Closing must retire dispatch immediately. Escape/explicit Close
+   may retain only an exact current owner/source/selection/modal return ticket
+   until the existing owned frame; next trusted pointer/key/composition/input,
+   newer focus/modal/popup/source or teardown defeats that return. It cannot
+   revive a held command or focus a replacement document. Frame intentionally
+   rotating source needs its own current continuation, never the old ticket.
+3. Tab/ShiftTab must leave the ordinary menu through actual native sequential
+   focus. Approved narrow approach prepares the literal current visible invoker
+   synchronously before menu DOM removal, without preventDefault, timer, global
+   selector or reconstructed tab order; browser default chooses adjacent native
+   control. Controlled tests prove preparation, not that browser default works.
+   Unchanged native Tab assertion must establish actual behavior.
+4. Stationary right-click is context intent, not a shared camera edit. Snapshot
+   exact finite actual controls position/target at admitted Start, compare at
+   End, and elide only unchanged physical pose; saved camera:null is not evidence
+   of physical movement. Preserve deliberate right-drag/genomic-pan producers,
+   changed camera-only/target-only movement, existing cleanup and authority.
+   Actual handler baseline3pass1fail190.8064ms; changed/cleanup/pan positives
+   remain. Unknown/replaced controls must not adopt the old gesture. Full source/
+   session continuity still deserves explicit captured-callback review, not a
+   claim of proof from exact coordinate comparison alone.
+5. A supported short viewport must retain nonzero interaction space and reachable
+   controls. Root's <=480w AND <=360h Studio-only compact header reuses the SAME
+   Search/ref and shared WorkspaceMenu, with44px targets and no default Studio
+   change. Root reports original Studio200caseG1pass~7.2s; this does not establish
+   every shared Menu category/permission route, physical touch, real200% browser
+   zoom or AT. All hidden duplicate controls require equivalent real routes;
+   no blanket chrome-hiding completion follows from one geometry case.
+
+Current boundary and next verification
+Frozen author Tab/camera/ownership source/test cohort18files142pass0fail/cancel/
+skip/todo1411.2021ms; Node22.23.4 controlled React/THREE is not native rendering.
+Root has reviewed/integrated Tab, compact header and physical-pose elision and
+is running unchanged original4native H cases; at this document's authoring that
+run is LIVE, not a pass claim. Original A/C/D/E remain retained. Header/menu
+readability, exact source/target disclosure, full26family route parity, source-
+transition gesture lifetime, 200%/AT/device/human and broader performance/input/
+paint gates remain OPEN. Earlier full82 reported4953pass predates these new UI
+changes and cannot certify their full integration.
+
+Next useful work is actual unchanged H result/failure classification plus any
+genuine owner-continuation counterexample, then original menu/command parity
+remaining families. Do not replace actual interaction with more specifications
+or promote isolated source checks to whole-V5 acceptance.
