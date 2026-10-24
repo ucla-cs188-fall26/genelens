@@ -38,10 +38,10 @@ async function fixture(run,{replay=false}={}){
  }finally{if(root)await act(async()=>root.unmount());service.dispose();actor.retire();delete globalThis[key];if(prior.fetch===undefined)delete globalThis.fetch;else globalThis.fetch=prior.fetch;if(prior.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior.act;}
 }
 test('actual Panel+real partner leaf share canonical advanced draft with no extra reads, consent or submit',()=>fixture(async f=>{
- assert.ok(f.raw(),'actual existing advanced JSON textarea');const baseline=structuredClone(f.requests),consent=f.checkboxes(),raw='[{"type":"rna","sequence":"ACGU","unknown":9007199254740993}]';assert.ok(consent.length>0,'actual parent consent controls rendered');await f.changeRaw(raw);assert.ok(f.field(0,'sequence'),'actual new partner controls mounted');const node=f.field(0,'sequence');await f.change(0,'sequence','>partner\nac gu');assert.ok(f.field(0,'sequence')===node);assert.equal(f.raw().props.value,f.canonical());assert.ok(f.canonical().includes('9007199254740993'));assert.deepEqual(f.requests,baseline);assert.deepEqual(f.checkboxes(),consent);await f.act(async()=>f.button('Export AlphaFold3 JSON').props.onClick());assert.equal(f.exports.length,1);assert.deepEqual(JSON.parse(f.exports[0][1]).sequences,[{dna:{id:'A',sequence:'ACGT'}},{rna:{id:'B',sequence:'ACGU'}}]);assert.deepEqual(f.requests,baseline);assert.deepEqual(f.checkboxes(),consent);assert.deepEqual(f.errors,[]);assert.deepEqual(f.work,f.before);
+ assert.ok(f.raw(),'actual existing advanced JSON textarea');const baseline=structuredClone(f.requests),consent=f.checkboxes(),raw='[{"type":"rna","sequence":"ACGU","unknown":9007199254740993}]';assert.ok(consent.length>0,'actual parent consent controls rendered');await f.changeRaw(raw);assert.ok(f.field(0,'sequence'),'actual new partner controls mounted');const node=f.field(0,'sequence');await f.change(0,'sequence','>partner\nac gu');assert.ok(f.field(0,'sequence')===node);assert.equal(f.raw().props.value,f.canonical());assert.ok(f.canonical().includes('9007199254740993'));assert.deepEqual(f.requests,baseline);assert.deepEqual(f.checkboxes(),consent);await f.act(async()=>f.button('New prediction').props.onClick());await f.act(async()=>f.button('Export AlphaFold3 JSON').props.onClick());assert.equal(f.exports.length,1);assert.deepEqual(JSON.parse(f.exports[0][1]).sequences,[{dna:{id:'A',sequence:'ACGT'}},{rna:{id:'B',sequence:'ACGU'}}]);assert.deepEqual(f.requests,baseline);assert.deepEqual(f.checkboxes(),consent);assert.deepEqual(f.errors,[]);assert.deepEqual(f.work,f.before);
 }));
 test('actual replay panel preserves same editable local partner preparation and offline export only',()=>fixture(async f=>{
- assert.deepEqual(f.requests,[]);await f.changeRaw('[{"type":"protein","sequence":"MPEPTIDE"}]');assert.equal(f.field(0,'sequence').props.disabled,false);await f.change(0,'id','ZZ');await f.act(async()=>f.button('Export AlphaFold3 JSON').props.onClick());assert.deepEqual(JSON.parse(f.exports[0][1]).sequences[1],{protein:{id:'ZZ',sequence:'MPEPTIDE'}});assert.deepEqual(f.requests,[]);assert.deepEqual(f.work,f.before);
+ assert.deepEqual(f.requests,[]);await f.changeRaw('[{"type":"protein","sequence":"MPEPTIDE"}]');assert.equal(f.field(0,'sequence').props.disabled,false);await f.change(0,'id','ZZ');await f.act(async()=>f.button('New prediction').props.onClick());await f.act(async()=>f.button('Export AlphaFold3 JSON').props.onClick());assert.deepEqual(JSON.parse(f.exports[0][1]).sequences[1],{protein:{id:'ZZ',sequence:'MPEPTIDE'}});assert.deepEqual(f.requests,[]);assert.deepEqual(f.work,f.before);
 },{replay:true}));
 test('real parent F13 guard and leaf cleanup reject old Advanced JSON and row callbacks after unmount',()=>fixture(async f=>{
  await f.changeRaw('[{"type":"dna","sequence":"ACGT"}]');const oldRaw=f.raw().props.onChange,oldField=f.field(0,'sequence').props.onChange,before=f.canonical(),reads=structuredClone(f.requests);await f.unmount();oldRaw({target:{value:'[]'}});oldField({target:{value:'TGCA'}});assert.equal(f.canonical(),before);assert.deepEqual(f.requests,reads);assert.deepEqual(f.exports,[]);
@@ -50,11 +50,11 @@ test('real parent F13 guard and leaf cleanup reject old Advanced JSON and row ca
 test('actual protein panel offers explicit task choices without replacing mounted preparation or reading data',()=>fixture(async f=>{
  const reads=structuredClone(f.requests),raw=f.raw();
  assert.ok(raw,'actual preparation controller and existing canonical partners field mounted');
- assert.ok(f.button('Existing protein'),'explicit task choice missing');
+ assert.ok(f.button('Existing structure'),'explicit task choice missing');
  assert.ok(f.button('Find similar proteins'),'existing scientific action remains independently available');
- assert.ok(f.button('Find similar protein'),'explicit similarity task choice missing');
- assert.ok(f.button('Predict a structure'),'explicit preparation task choice missing');
- await f.act(async()=>f.button('Predict a structure').props.onClick());
+ assert.ok(f.button('Similarity search'),'explicit similarity task choice missing');
+ assert.ok(f.button('New prediction'),'explicit preparation task choice missing');
+ await f.act(async()=>f.button('New prediction').props.onClick());
  assert.ok(f.raw()===raw,'task arrival preserves actual mounted field identity');
  assert.deepEqual(f.requests,reads,'task choice performs no lookup, metadata refresh or submission');
  assert.deepEqual(f.work,f.before);
