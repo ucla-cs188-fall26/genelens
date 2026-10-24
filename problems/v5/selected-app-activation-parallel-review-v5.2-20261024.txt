@@ -1,0 +1,128 @@
+V5 selected activation App API and parallel review v5.2,2026-10-24
+
+PROPOSED exact final junctions before App source changes. Source reviewed at
+4fac708d; original scope and v5.1 parallel review remain. No App/pins/default
+activation implemented by this checkpoint. Actual App still calls literal v1 and
+supplies no dependencyScope/dependencySourceOwner/selectedDependency to evidence
+or dependencyScope to reference. Structure pressure channel is already connected.
+Root owns final actual App changes, native browser and integration verification.
+
+A. Finite READ context, including viewers
+Proposed shared createWorkspaceDependencyReadScope({authority,workspaceId,
+historyIndex,generation,readWork,readHistory,readGeneration}) returns immutable
+{workspaceId,isCurrent} or null for invalid initial authority. It captures actual
+referenceAuthority actorId/sessionToken/isCurrent, finite workspace ID matching
+server /^[A-Za-z0-9_-]{1,128}$/, current live history and load generation.
+Each check reads actual current workRef, requires exact ID and members.includes
+actor, then rechecks authority and captured history/generation/identity. It does
+NOT require owner/editor/canEdit/readOnlyProject=false. Viewer READ is allowed;
+member removal, auth/session/workspace/history/load replacement refuses. The
+canonical server session/membership check remains authoritative on every request.
+No extra GET, token grant, cookie export or client-supplied rank/actor field.
+Root memoizes this READ object with actual authority/workspace/live owner, not
+whole work wrapper or per-render anonymous isCurrent. Pass same object as
+acquisition.dependencyScope and useReferenceViewport dependencyScope.
+
+B. Per-source owner, not broad inspection receipt
+referenceScientificScope uses advanceOriginalRecordsSourceReceipt: its epoch
+changes for ANY track/overlay source event. It is suitable for its current broad
+scientific/Inspector scope but blindly reusing it would retire selected A when
+unrelated source B toggles. New selected-source guard must be per exact source.
+Proposed optional producer API dependencySourceOwner.forSource(intent,key) returns
+an immutable child {isCurrent}. Existing parent isCurrent remains broad verified
+actor/workspace/DNA owner only. Actual owned producer binds the returned child to
+that source token; legacy parent-only API stays supported for explicit callers.
+No change to canonical key, raw/cache/native ownership or request class.
+
+Proposed useEvidenceDependencySourceOwner({owner,work,assembly,catalog,historyIndex,
+readWork,isCurrent}) returns stable {isCurrent,forSource}. Owner changes for actual
+account/session/workspace/load/history and hard DNA epoch, NOT source B's events.
+Child is bound to exact computed E key and canonical source-intent receipt. Advance
+metadata-only event prefix/receipt for THAT key: A visibility/provider/version/
+schema/sample/snapshot/remove/readd changes retire A even through A-B-A before
+React; B changes, view receipts and same-source scale/label presentation preserve A.
+Hard edit/batch/load/restore/browse or source/DNA/mapping change retires all child
+sources independently from actor store. Validate actual event prefix, uniqueness,
+revision and state head; malformed/unknown source state refuses, never assumes.
+No feature/DNA content scan, row cloning or new unbounded data index.
+Implicit gene source is resolved from exact captured catalog + current role via
+resolveEvidenceSourceIntents; a latest ID or latest catalogue cannot relabel an old
+registered source token. Catalogue incarnation change must invalidate or explicitly
+prove same full canonical header. Root may use a stricter explicit current-catalogue
+capability where preReact catalogue replacement cannot be certified yet; do not
+invent one from a boolean. Current explicit source READ must remain independent
+from unrelated source changes. Optional implicit source unavailability is honest.
+
+C. Actual App calls
+Use explicit desktop-wire-logical-v2-selected in actual useRuntimeResourceOwner.
+Named v1 literal, limits, reserves and tests remain unchanged. Keep null pending
+resources; never substitute OFF/legacy acquisition. Call actual
+useSelectedEvidenceDependency({selected,selectionIntent,actorId,sessionToken,
+workspaceId,isCurrent:dependencyReadScope?.isCurrent}) BEFORE useEvidenceTracks.
+Supply dependencyScope,dependencySourceOwner,selectedDependency in existing actual
+evidence acquisition. Private selected token already comes from real selector,
+so no circular result dependency or track-ID lookup. Stable READ predicate avoids
+neutral-render selected token churn. Supply same dependencyScope into actual
+reference hook alongside existing referenceScientificScope for remote flanks.
+StructureDemand stays denial-only in existing speculation pressure. Do not change
+server routes, pacing, retries, ceilings, scientific inputs or original v1 budgets.
+
+D. Transcript chosen request ownership is child-local
+AutomaticAnalysis owns preferred-transcript through useWorkspaceField. App cannot
+infer that state without changing ownership. Keep ordinary first-available protein
+handoff/scientific all-model semantics separate from selected priority. Current
+chosenKey uses preferred key or parsed selected key; missing/ambiguous key must
+produce no selected context, not first fallback. Original all-model completion
+continues when chosen priority retires.
+Child selected guard must capture its actual workspace field receipt/value and
+private App selectionIntent token. On preferred setter/store change or selected
+setter before React, old selected demand becomes uncurrent immediately. Check
+readWorkspaceToolField against captured preferred value and minted private selection
+receipt (or expose exact entry receipt reader); do not capture latest value later.
+Also bind immutable chosen model key + actual current catalogue incarnation. Public
+model name/ID/geometry alone is insufficient when two provider sources are aliases.
+Canonical catalogue selection reader currently deduplicates by transcriptSelectionKey;
+that key includes geometry/version but not full provider source. Do not rewrite
+all-model scientific precedence casually. Require unique exact current source/model
+for priority, carry registered source token through catalogue parsing if necessary,
+and report ambiguity rather than promoting every same-name provider. Keep full
+source version limitations/ordinary coverage visible, not priority as provenance.
+
+E. Regression plan before root activation
+1. Execute actual App AST declaration expressions for referenceAuthority,
+runtimeResources,referenceIntent,READ/source owners,selected hook/referenceSource/
+referenceCatalog/evidence using real imported hooks and controlled native body.
+No fake factory, hand-written sourceKeys or synthetic priority boolean.
+At current v1 source the actual resource profile/selected path must fail the
+expected v2 assertion; source-only discovery is not runtime activation proof.
+2. Complete real strict-wire ROOT pages for two sources while holding EOF, retaining
+E2 native charge. Select actual original record via registered source binder and
+private selectionIntent; actual App call must produce third scoped body with exact
+provider/workspace, while ordinary signals/intent remain. Compatible warm complete
+page does not refetch solely for priority. Actual v1 named profile still behaves
+unchanged when tested independently.
+3. Exact auth/actor/session/workspace/READ cases include viewer success and member
+removal/replay/load/null resource refusal. Current source A-B-A, selected A-B-A,
+source A vs unrelated B overlay/scale, same-commit global disable and old callback
+retirement are exercised before and after React. Hold native cancel ACK to prove
+no refund or replacement cleanup borrowing. Reentrant check retirement must refuse.
+4. Actual AutomaticAnalysis component preferred setter/store receipt changes BEFORE
+React, selected record changes, duplicate source-model catalogue and missing model
+must retire only selected leases. Controlled real worker still receives original
+all-model ordered segments and local ORF/motifs run with null remote access.
+5. Root native both layouts then verifies actual record selection and transcript
+tool workflows, source readiness/error explanations, stable camera/document and
+read-only operation. Controlled React/transport is not latency or physical proof.
+
+Parallel work remaining beyond current activation
+Keep UI intuition agent's versioned proposals/reviews active; current resize
+cancellation/modifier and exact accessible focus controls remain separate from
+loading authority. Whole-goal reviewer keeps original AC/MENU/LOAD/S requirement
+matrix and explicit native/device/human/scientific gaps; no percentage from test
+counts or source inventory. Root retains rendering/picking/frame/longtask timing
+and current native evidence as active work. Independent next runtime cohorts:
+eighteen optimizer modes x2 layouts in three six-tool groups; three research
+projects x2 conditional output/catalog/timeline/source focus; protein partner-chain/
+provider/export/residue paging beyond task chooser. Every original control/unknown
+JSON/full export and immutable scientific output must be inspected. Existing
+source inventory and legacy v4 routes do not establish current MENU13/AC25 parity.
