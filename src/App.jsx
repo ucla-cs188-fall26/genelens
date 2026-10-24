@@ -2,6 +2,7 @@ import React, {
   useState,
   useEffect,
   useLayoutEffect,
+  useInsertionEffect,
   useRef,
   lazy,
   Suspense,
@@ -157,6 +158,7 @@ import {savedAnnotationCard} from './saved-annotation-card.js';
 import {resolveFeatureContext} from '../shared/feature-context.js';
 import {customGeneOverview} from '../shared/custom-gene-overview.js';
 import WorkspaceInspector from './WorkspaceInspector.jsx';
+import {useOriginalRecordsScope} from './use-original-records-scope.js';
 import WindowResize, {WindowArrangementContext} from './PersistedWindowResize.jsx';
 import NumericSketchTools from './NumericSketchTools.jsx';
 import {locusSketchAnnotationPayload} from '../shared/sketch-annotation-payload.js';
@@ -638,6 +640,12 @@ export default function App() {
   const sceneCardLifetime=useMemo(()=>({}),[work?.id,user?.id,historyIndex]);
   const committedSceneCardLifetime=useRef(null);
   useLayoutEffect(()=>{committedSceneCardLifetime.current=sceneCardLifetime;return()=>{if(committedSceneCardLifetime.current===sceneCardLifetime)committedSceneCardLifetime.current=null;};},[sceneCardLifetime]);
+  const originalsOwner=useMemo(()=>({}),[surfaceSession,surfaceActor,surfaceWorkspace,surfaceGeneration,historyIndex]);
+  const committedOriginalSelection=useRef(null);
+  useInsertionEffect(()=>{const entry={selected};committedOriginalSelection.current=entry;return()=>{if(committedOriginalSelection.current===entry)committedOriginalSelection.current=null;};},[selected]);
+  const originalRecordsScope=useOriginalRecordsScope({owner:originalsOwner,work,historyIndex,selected,selectionIntent,
+    readWork:()=>workRef.current,readHistory:()=>committedDraftAcceptance.current?.historyIndex,readSelected:()=>committedOriginalSelection.current?.selected,
+    isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&surfaceSession.userId===surfaceActor&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex});
   const sceneCardContext=useMemo(()=>({workspaceId:work?.id,userId:user?.id,historyIndex,generation:loadGeneration.current,documentState:inspectionDocument,headState:work?.state}),[work?.id,user?.id,historyIndex,inspectionDocument,work?.state,loadGeneration.current,state.genome,state.chrom,state.start]);
   const committedSceneCardContext=useRef(null);
   useLayoutEffect(()=>{committedSceneCardContext.current=sceneCardContext;return()=>{if(committedSceneCardContext.current===sceneCardContext)committedSceneCardContext.current=null;};},[sceneCardContext]);
@@ -1380,7 +1388,7 @@ export default function App() {
                             setEditSequence(e.target.value.toUpperCase())} onAnnotationChange={changeAnnotation} onColorChange={(e) => setColor(e.target.value)}/>
                 ) : null}
               </div>
-              <WorkspaceInspector open={inspectorVisible} scrollRef={ordinarySurfaces.refs.inspector} width={presentation.panelWidths?.inspector} selected={selected} tracks={state.tracks} annotationInspection={annotationInspection} isLive={historyIndex===null}
+              <WorkspaceInspector open={inspectorVisible} scrollRef={ordinarySurfaces.refs.inspector} width={presentation.panelWidths?.inspector} selected={selected} originalRecordsScope={originalRecordsScope} tracks={state.tracks} annotationInspection={annotationInspection} isLive={historyIndex===null}
                 transcriptModels={transcriptModels} transcriptScope={transcriptScope} canInspectTranscript={canInspectTranscript} onInspectTranscript={inspectTranscript}
                 onClose={() => {if(ordinarySurfaces.dismiss('inspector'))setPropertiesOpen(false);}} onShowProject={showInspectedProject} onBrowseReference={browseInspectedReference}
                 onOpenFeature={openInspectedFeature} onHistory={() => setPanel("history")} decode={decode}
