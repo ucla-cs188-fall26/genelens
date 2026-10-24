@@ -1,6 +1,7 @@
 import { sceneProjectionWork, sceneSelectionWork, selectionSignature, sameKey } from './scene-evidence-work.js';
 import { projectionWorkControl } from '../shared/projection-work.js';
 import { trackProjectionScheduler } from './staged-track-projection.js';
+import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automatic-scene-gate.js';
 const outputGates = new WeakMap();
 function outputOwner() {
   const owner = {
@@ -45,7 +46,7 @@ export function createStagedSceneEvidenceReader({
       return false;
     }
   };
-  const live = entry => current() && entry.active && entries.get(entry.track) === entry;
+  const live = entry => current() && entry.active && !entry.sourceRetired && automaticGateCurrent(entry.track[AUTOMATIC_PRESENTATION_GATE]) && entries.get(entry.track) === entry;
   const notify = () => {
     refresh();
     if (current()) try {
@@ -70,6 +71,37 @@ export function createStagedSceneEvidenceReader({
     retireOutput(entry);
     entry.work?.return();
     entry.work = null;
+    try{entry.releaseSource?.();}catch{}entry.releaseSource=null;
+  }
+  function retireSource(entry) {
+    if (!entry.active || entry.sourceRetired || entries.get(entry.track) !== entry) return;
+    entry.sourceRetired = true;
+    entry.status = 'unavailable';
+    entry.reason = 'Source presentation owner retired.';
+    const release = entry.releaseSource;
+    entry.releaseSource = null;
+    try { release?.(); } catch {}
+    retireOutput(entry);
+    const work = entry.work;
+    entry.work = null;
+    if (!entry.running) work?.return();
+    entry.projection = null;
+    queue.delete(entry);
+    if (!queue.size) stopTimer();
+    notify();
+  }
+  function watchSource(entry) {
+    if (entry.sourceSubscribed) return;
+    entry.sourceSubscribed = true;
+    const gate = entry.track[AUTOMATIC_PRESENTATION_GATE];
+    if (gate?.subscribe) {
+      const release = gate.subscribe(() => {
+        if (!automaticGateCurrent(gate)) retireSource(entry);
+      });
+      if (entry.active && !entry.sourceRetired && entries.get(entry.track) === entry) entry.releaseSource = release;
+      else release?.();
+    }
+    if (!automaticGateCurrent(gate)) retireSource(entry);
   }
   function stopTimer() {
     if (timer !== null) {
@@ -203,11 +235,14 @@ export function createStagedSceneEvidenceReader({
     }
     queue.delete(entry);
     if (!live(entry) || !entry.work) {
+      if(!automaticGateCurrent(entry.track[AUTOMATIC_PRESENTATION_GATE]))retireSource(entry);
       schedule();
       return;
     }
     try {
+      entry.running=true;
       const next = entry.work.next();
+      entry.running=false;
       if (!live(entry)) {
         schedule();
         return;
@@ -223,13 +258,14 @@ export function createStagedSceneEvidenceReader({
         }
       } else enqueueEntry(entry);
     } catch (error) {
+      entry.running=false;
       entry.work = null;
       if (live(entry)) {
         entry.status = 'failed';
         entry.reason = error?.message || 'Scene projection failed.';
         retireOutput(entry);
         notify();
-      }
+      }else if(!automaticGateCurrent(entry.track[AUTOMATIC_PRESENTATION_GATE]))retireSource(entry);
     }
     schedule();
   }
@@ -251,7 +287,7 @@ export function createStagedSceneEvidenceReader({
       next = new Map();
     for (const item of items) {
       let entry = next.get(item.track) || entries.get(item.track);
-      if (!compatible(entry, item)) {
+      if (!compatible(entry, item)||entry.sourceRetired&&automaticGateCurrent(item.track[AUTOMATIC_PRESENTATION_GATE])) {
         if (entry) retire(entry);
         if (disposed || serial !== commitSerial) return;
         entry = {
@@ -280,6 +316,7 @@ export function createStagedSceneEvidenceReader({
     for (const [track, entry] of entries) if (!next.has(track)) retire(entry);
     if (disposed || serial !== commitSerial) return;
     entries = next;
+    for(const entry of entries.values()){watchSource(entry);if(disposed||serial!==commitSerial)return;}
     for (const entry of queue) if (entries.get(entry.track) !== entry || !entry.work) queue.delete(entry);
     refresh();
     schedule();
@@ -294,18 +331,18 @@ export function createStagedSceneEvidenceReader({
       let status = 'pending';
       if (compatible(entry, item)) {
         const signature = entry.projection ? selectionSignature(entry.projection, input.selected) : null;
-        if (entry.status === 'ready' && sameKey(signature, entry.signature) && entry.fullOverflow === !!input.fullOverflow) status = 'ready';else if (entry.status === 'failed') status = 'failed';
+        if(!automaticGateCurrent(item.track[AUTOMATIC_PRESENTATION_GATE])||entry.sourceRetired)status='unavailable';else if (entry.status === 'ready' && sameKey(signature, entry.signature) && entry.fullOverflow === !!input.fullOverflow) status = 'ready';else if (entry.status === 'failed') status = 'failed';
       }
       layers.push({
         track: item.track,
         status,
-        ...(status === 'failed' ? {
-          reason: entry.reason
+        ...(['failed','unavailable'].includes(status) ? {
+          reason: entry.reason||'Source presentation owner retired.'
         } : {})
       });
       if (status === 'ready') tracks.push(entry.output);
     }
-    const status = layers.some(layer => layer.status === 'pending') ? 'pending' : layers.some(layer => layer.status === 'failed') ? 'failed' : 'ready';
+    const status = layers.some(layer => layer.status === 'pending') ? 'pending' : layers.some(layer => layer.status === 'failed') ? 'failed' : layers.some(layer=>layer.status==='unavailable')?'unavailable':'ready';
     return {
       status,
       layers,

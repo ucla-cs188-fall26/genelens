@@ -100,6 +100,6 @@ test('original malformed fragment and source errors retain exact name/message wi
 
 test('scientific source revocation inside pending work retires its partial task rather than caching ready stale output',async()=>{
  const clock=sceneScheduler(),listeners=new Set();let active=true;const gate={isCurrent:()=>active,subscribe:listener=>{listeners.add(listener);return()=>listeners.delete(listener);}},track={id:'owned',kind:'conservation',features:Array.from({length:1000},(_,i)=>({start:i/20,end:i/20+1,value:i})),[AUTOMATIC_PRESENTATION_GATE]:gate},input=base([track]),reader=await create({scheduler:clock,workQuantum:1});
- try{reader.commit(input);clock.step();active=false;for(const listener of [...listeners])listener();await clock.drain();const value=reader.read(input);assert.equal(value.tracks.length,0);assert.equal(value.layers[0].status,'unavailable');assert.match(value.layers[0].reason,/source.*retired/i);assert.equal(clock.size,0);}
+ try{reader.commit(input);clock.step();active=false;for(const listener of [...listeners])listener();await clock.drain();const value=reader.read(input);assert.equal(value.tracks.length,0);assert.equal(value.layers[0].status,'unavailable');assert.match(value.layers[0].reason,/source.*retired/i);assert.equal(clock.size,0);assert.equal(listeners.size,0);}
  finally{reader.dispose();assert.equal(listeners.size,0);}
 });
