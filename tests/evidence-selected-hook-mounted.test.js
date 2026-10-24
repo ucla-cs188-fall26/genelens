@@ -67,8 +67,8 @@ test('retired selected stream retains native debit until captured cleanup before
   await f.select('a');const ordinary=f.requests.slice(0,2),selected=f.requests[2];
   await act(async()=>selected.resolve(new Response(new ReadableStream({cancel(){cancelled++;return new Promise(resolve=>finishCancel=resolve);}}),{headers:{'content-type':'application/x-ndjson','x-biolens-evidence-stream':'held-selected'}})));await f.flush();
   assert.equal(f.governor.diagnostics().used.readers,3);await f.select('b');
-  assert.equal(selected.signal.aborted,true);assert.equal(cancelled,1);assert.equal(f.requests.length,3,'replacement waits while native cleanup is unconfirmed');assert.equal(f.governor.diagnostics().used.readers,3);assert.ok(ordinary.every(row=>!row.signal.aborted));
-  await act(async()=>finishCancel());await f.flush();assert.equal(f.requests.length,4);assert.equal(f.requests[3].url.searchParams.get('id'),'catalog-b');assert.equal(f.governor.diagnostics().used.readers,3);assert.ok(ordinary.every(row=>!row.signal.aborted));
+  assert.equal(selected.signal.aborted,false,'native abort must not reject the actual pending cancellation ACK');assert.equal(cancelled,1,'logical retirement already reached the actual reader cancel');assert.equal(f.requests.length,3,'replacement waits while native cleanup is unconfirmed');assert.equal(f.governor.diagnostics().used.readers,3);assert.ok(ordinary.every(row=>!row.signal.aborted));
+  await act(async()=>finishCancel());await f.flush();assert.equal(selected.signal.aborted,true,'native abort follows the actual cancellation ACK');assert.equal(cancelled,1);assert.equal(f.requests.length,4);assert.equal(f.requests[3].url.searchParams.get('id'),'catalog-b');assert.equal(f.governor.diagnostics().used.readers,3);assert.ok(ordinary.every(row=>!row.signal.aborted));
  }finally{await act(async()=>finishCancel?.());await f.flush();}
 }));
 test('actual hook selection retirement and A B A replacement release only contextual demand preserving ordinary acquisition',()=>fixture(async f=>{
