@@ -49,7 +49,7 @@ async function fixture(run,{initial=1.2}={}){
     const {Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#models-'+serial);
     const canvas={width:20,height:20};root=createRoot(canvas);
     await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
-    const render=()=>act(async()=>root.render(React.createElement(Mounted,{work:currentWork,userId:actor,...context,onError:error=>errors.push(error),onCreate:()=>assert.fail('No candidate application')})));
+    const render=async()=>{await act(async()=>root.render(React.createElement(Mounted,{work:currentWork,userId:actor,...context,onError:error=>errors.push(error),onCreate:()=>assert.fail('No candidate application')})));await act(async()=>descendants(service.tree).find(node=>node.type==='button'&&text(node).trim()==='Generate').props.onClick());};
     await act(async()=>activateWorkspaceFieldActor(actor));
     workspaceFieldStore.set(workspaceFieldStore.acquire(work.id,'training','temperature',0),initial);
     await render();

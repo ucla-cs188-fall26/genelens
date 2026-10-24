@@ -15,7 +15,7 @@ let serial=0;
 async function fixture(id,file,key,{disabled=false,interrupt=false,strict=false}={}){
  const source=await readFile(new URL('../src/'+file,import.meta.url),'utf8'),ast=all(parse(source,{sourceType:'module',plugins:['jsx']}));
  const declaration=ast.filter(node=>node.type==='VariableDeclaration'&&node.declarations.some(item=>item.id.name==='destinations'));assert.equal(declaration.length,1);
- if(file==='AlphaFoldPanel.jsx')assert.ok(source.slice(declaration[0].start,declaration[0].end).includes(`useScientificDestination('${id}',{ready:selectedTask==='${key}'})`));
+ if(file==='AlphaFoldPanel.jsx'||file==='TrainingPanel.jsx')assert.ok(source.slice(declaration[0].start,declaration[0].end).includes(`useScientificDestination('${id}',{ready:selectedTask==='${key}'})`));
  else assert.match(source.slice(declaration[0].start,declaration[0].end),new RegExp(`useScientificDestination\\('${id.replace('.','\\.')}\\'\\)`));
  const elements=ast.filter(node=>node.type==='JSXElement'),fields=elements.filter(node=>['input','textarea'].includes(node.openingElement.name.name)&&source.slice(attribute(node,'ref')?.start??0,attribute(node,'ref')?.end??0)===`ref={destinations.${key}.fieldRef}`),headings=elements.filter(node=>attribute(node,'data-scientific-destination')?.value?.value===id&&!attribute(node,'data-scientific-unavailable'));
  assert.equal(fields.length,1,'one actual existing task field');assert.equal(headings.length,1,'one actual task landmark');assert.equal(source.slice(attribute(headings[0],'ref').start,attribute(headings[0],'ref').end),`ref={destinations.${key}.headingRef}`);assert.equal(source.slice(attribute(headings[0],'tabIndex').start,attribute(headings[0],'tabIndex').end),'tabIndex={-1}');

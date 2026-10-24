@@ -29,6 +29,7 @@ async function mountedRegistry(run,{outcome='completed',monitorFails=false,hold=
  globalThis.localStorage=storage;globalThis.window=new EventTarget();Object.defineProperty(globalThis,'navigator',{configurable:true,value:{locks}});
  const subscribe=listener=>service.subscribe(id,listener),snapshot=()=>service.snapshot(id);
  try{await mountedProviderUI('TrainingPanel.jsx',{userId,work,onError:message=>errors.push(message),onCreate(){assert.fail('Refresh must not apply/create DNA');}},{api:request,download(){},workspaceJobs:service,useWorkspaceJobs:()=>React.useSyncExternalStore(subscribe,snapshot)},async mounted=>{
+  await mounted.act(async()=>mounted.find(node=>node.type==='button'&&text(node).trim()==='Generate').props.onClick());
   await mounted.act(async()=>mounted.find(node=>node.type==='textarea'&&node.props['aria-label']==='Desired function').props.onChange({target:{value:'New immutable generation objective'}}));
   await run({...mounted,service,work,storage,calls,errors,timers,postReached,releasePost,providers:()=>providers,id,userId});
  });}

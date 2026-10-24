@@ -21,6 +21,7 @@ async function coupledHistory(run){
  };
  const jobs={ensure(){},async refresh(){return {computations:ledger};}},services={api,download:(name,data)=>exports.push({name,data}),useWorkspaceJobs:()=>({models,computations:ledger}),workspaceJobs:jobs};
  try{await mountedProviderUI('TrainingPanel.jsx',{work,userId:f.identity.userId,onError:message=>errors.push(message),onCreate(){assert.fail('History inspection must not apply/create DNA');}},services,async parent=>{
+  await parent.act(async()=>parent.find(node=>node.type==='button'&&text(node).trim()==='Generate').props.onClick());
   await parent.act(async()=>{await Promise.resolve();await Promise.allSettled([...tails.values()]);});
   const childProps=()=>parent.find(node=>node.props.action==='generation'&&typeof node.props.onRestore==='function').props;
   await mountedProviderUI('RecoveredComputationRuns.jsx',childProps(),services,async child=>run({f,parent,child,childProps,ledger,errors,exports,requests,historyGates,gate:()=>{gated=true;},ungate:()=>{gated=false;},providers:()=>providers}));
