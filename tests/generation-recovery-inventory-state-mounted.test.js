@@ -54,3 +54,10 @@ test('actual unmount retires a held inventory response without any extra request
  await mountedProviderUI('GenerationRecoveryQuarantines.jsx',{userId:'actor',workspaceId:'workspace'},{api:(...args)=>{calls.push(args);return new Promise(resolve=>release=resolve);},download:(...args)=>downloads.push(args)},async f=>{await f.act(async()=>{pending=refresh(f).props.onClick();});});
  await act(async()=>{release(response('actor','workspace',[receipt]));await pending;});assert.equal(calls.length,1);assert.deepEqual(downloads,[]);
 });
+
+test('retained old-owner and unmounted Refresh callbacks cannot replace current ready state or issue reads',async()=>{
+ let actor='actor',old,retired;const calls=[];
+ await mountedProviderUI('GenerationRecoveryQuarantines.jsx',{userId:actor,workspaceId:'workspace'},{api:async(path,body)=>{calls.push({path,body});return response(actor,'workspace',actor==='other'?[{...receipt,id:'quarantine-other-original'}]:[]);}},async f=>{
+  old=refresh(f).props.onClick;actor='other';await f.render({userId:actor});await f.act(async()=>refresh(f).props.onClick());assert.match(text(f.state.tree),/quarantine-other-original/);const before=text(f.state.tree);await f.act(async()=>old());assert.equal(calls.length,1);assert.equal(text(f.state.tree),before);retired=refresh(f).props.onClick;
+ });await act(async()=>retired());assert.equal(calls.length,1);
+});
