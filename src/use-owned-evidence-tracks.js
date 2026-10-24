@@ -42,7 +42,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
  const remote=useMemo(()=>intents.filter(remoteEvidenceIntent),[intentsKey,remoteKey]);
  const sourceKey=intent=>sourceKeys.get(intent.id);
  const sourceKeysKey=JSON.stringify(remote.map(sourceKey)),sourceOwner=acquisition?.dependencySourceOwner;
- const sourceMembership=useMemo(()=>({actorToken,keys:new Set(JSON.parse(sourceKeysKey))}),[actorToken,sourceKeysKey]),committedSources=useRef(null),priorSources=useRef(null);
+ const sourceMembership=useMemo(()=>({actorToken,keys:new Set(active&&enabled?JSON.parse(sourceKeysKey):[])}),[actorToken,sourceKeysKey,active,enabled]),committedSources=useRef(null),priorSources=useRef(null);
  useInsertionEffect(()=>{
   const previous=priorSources.current;
   const incarnations=new Map([...sourceMembership.keys].map(name=>[name,previous?.actorToken===actorToken&&previous.incarnations.get(name)||Object.freeze({})]));
