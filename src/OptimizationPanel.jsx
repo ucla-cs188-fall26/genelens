@@ -1,5 +1,6 @@
 import React, { useState,useRef,useEffect,useMemo,useLayoutEffect,useInsertionEffect,useSyncExternalStore } from "react";
 import {workspaceFieldStore} from './workspace-field-owner.js';
+import {optimizerOpenSequenceCapability} from '../shared/optimizer-open-sequence.js';
 import ToolResultDisclosure from './ToolResultDisclosure.jsx';
 import PrimerPreparationFields from './PrimerPreparationFields.jsx';
 import {collectImportedVariants} from '../shared/variant-consequences.js';
@@ -157,6 +158,7 @@ export default function OptimizationPanel({
     classifierChoice.current++;
     setKind(k);
   };
+  const openSequenceCapability=optimizerOpenSequenceCapability({kind,readOnly,selection,sequenceLength:state.sequence.length,transcript});
   async function run() {
     if (!ownsDispatch() || mutationBlocked || busy || binding.preparing) return;
     if(kind==='population-crispr'&&!binding.populationReadiness?.ready){onError(binding.populationReadiness?.reason||'Review cohort compatibility before running population CRISPR.');return;}
@@ -219,7 +221,7 @@ export default function OptimizationPanel({
     }catch(error){if(classifierScope.current===scope&&choice===classifierChoice.current&&classifierPreparationKeyRef.current===requestKey)onError(error.message);}
   }
   async function useRegion() {
-    if(readOnly)return;
+    if(!openSequenceCapability.available)return;
     onInputIntent?.();
     importJson.invalidate();
     try {
@@ -311,9 +313,10 @@ export default function OptimizationPanel({
             <button disabled={readOnly&&!historicalInputAvailable} onClick={()=>{if(readOnly&&!historicalInputAvailable)return;download('biolens-'+kind+'-input.json',input);}}>Export input</button>
             {readOnly&&!historicalInputAvailable&&<small>No recorded input is available at this historical revision.</small>}
             <button disabled={readOnly} onClick={() => {if(readOnly)return;onInputIntent?.();classifierChoice.current++;importJson.invalidate();setInspecting(false);binding.link();}}>Relink context fields</button>
-            <button onClick={useRegion} disabled={readOnly}>
+            <button onClick={useRegion} disabled={!openSequenceCapability.available}>
               <Dna size={14} /> Use open sequence
             </button>
+            <small role="status" aria-label="Open sequence applicability">{openSequenceCapability.reason}</small>
             <label className="button">
               Import JSON
               <input

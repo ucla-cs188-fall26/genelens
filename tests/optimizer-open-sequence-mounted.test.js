@@ -13,7 +13,7 @@ test('all18 actual optimizer controls explain unsupported open-sequence handoff 
     for(const [kind] of tools){
       const requests=[],errors=[];
       await mountedProviderUI('OptimizationPanel.jsx',{workspaceId:'handoff-'+kind,annotationUserId:'handoff-actor',state:{...initialState(),sequence:'ACGT',reference:'ACGT',genome:'custom',chrom:'SIMULATED'},selection:{start:1,end:3},transcript:{status:'ready',cds:'ATG'},onError:error=>errors.push(error)},
-        {initialFields:{kind},api:(path,body)=>{requests.push({path,body});return Promise.resolve(path.includes('metadata')?{}:[]);},download(){},useWorkspaceJobs:()=>({computations:[]}),workspaceJobs:{refresh(){}}},async f=>{
+        {initialFields:{kind},api:(path,body)=>{requests.push({path,body});return path==='/ancestry/classifier'?Promise.reject(new Error('Declared classifier metadata unavailable in this handoff-only fixture')):Promise.resolve([]);},download(){},useWorkspaceJobs:()=>({computations:[]}),workspaceJobs:{refresh(){}}},async f=>{
           const button=f.find(node=>node.type==='button'&&text(node).includes('Use open sequence'));
           assert.ok(button,kind+' retains an inspectable handoff control');
           assert.equal(!!button.props.disabled,!supported.has(kind),kind+' capability follows actual handoff semantics');
@@ -23,6 +23,23 @@ test('all18 actual optimizer controls explain unsupported open-sequence handoff 
             const count=requests.length;await f.act(async()=>button.props.onClick());
             assert.equal(requests.length,count,'literal disabled callback cannot issue requests');
             assert.deepEqual(errors,[],'unsupported capability is explained without an error action');
+          }
+          await f.render({readOnly:true});
+          const readonly=f.find(node=>node.type==='button'&&text(node).includes('Use open sequence'));
+          assert.equal(readonly.props.disabled,true,kind+' historical input remains unmodified');
+          const count=requests.length;await f.act(async()=>readonly.props.onClick());
+          assert.equal(requests.length,count);
+          if(['primer','multiplex-pcr'].includes(kind)){
+            await f.render({readOnly:false,selection:{start:3,end:1}});
+            assert.equal(f.find(node=>node.type==='button'&&text(node).includes('Use open sequence')).props.disabled,true);
+            assert.match(text(f.find(node=>node.props?.['aria-label']==='Open sequence applicability')),/exact non-empty target/i);
+            await f.render({selection:{start:0,end:4}});
+            assert.equal(f.find(node=>node.type==='button'&&text(node).includes('Use open sequence')).props.disabled,false);
+          }
+          if(kind==='codon'){
+            await f.render({readOnly:false,transcript:null});
+            assert.equal(f.find(node=>node.type==='button'&&text(node).includes('Use open sequence')).props.disabled,true);
+            assert.match(text(f.find(node=>node.props?.['aria-label']==='Open sequence applicability')),/CDS\/protein/i);
           }
         });
     }
