@@ -61,6 +61,16 @@ test('pending gene source explicitly qualifies derived transcript context rather
 }));
 
 const elements=node=>React.isValidElement(node)?[node,...React.Children.toArray(node.props.children).flatMap(elements)]:[];
+
+test('actual staged 3D overflow chooser retains source routing while preserving original record details and Ctrl intent',()=>mountedSceneEvidence(async f=>{
+ const sessionToken={},zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0},ledger=createEvidenceResourceLedger({actorId:'A',sessionToken,isCurrent:()=>true,capacity:zero,foregroundReserve:zero}),intent={id:'A',source:'UCSC',assembly:'hg38',catalogId:'catalog',sourceTrack:'provider',kind:'custom'};
+ try{
+  const token=createEvidenceDependencySource({intent,assembly:'hg38',workspaceId:'workspace',actorId:'A',sessionToken,ledger,isCurrent:()=>true,readScope:{workspaceId:'workspace',isCurrent:()=>true},sourceOwner:{isCurrent:()=>true}}),features=Array.from({length:3600},(_,index)=>({id:'row-'+index,name:'Original '+index,start:index/100,end:index/100+.03})),track={...f.a,...intent,[EVIDENCE_DEPENDENCY_SOURCE]:token,features};
+  await f.render({data:{...f.props.data,tracks:[track]},selectedFeature:{...features[0],track:'A'}});await f.scheduler.drain();
+  const overflow=f.roots.filter(root=>!root.closed).flatMap(root=>elements(root.tree)).find(node=>Array.isArray(node.props.records)&&String(node.props.label).includes('records'));assert.ok(overflow,'actual source projection must expose overflow records');assert.ok(overflow.props.records.length>0);const original=overflow.props.records[0],tree=await f.openOverflow(overflow),choice=elements(tree).find(node=>node.type==='select');assert.ok(choice);
+  await act(async()=>{choice.props.onKeyDown({key:'Enter',ctrlKey:true});choice.props.onChange({target:{value:'0'}});});assert.equal(f.selected.length,1);assert.equal(f.selected[0][0].id,original.id);assert.equal(f.selected[0][0].details,original.details);assert.equal(f.selected[0][1].zoom,true);assert.equal(f.selected[0][0][EVIDENCE_DEPENDENCY_SOURCE],token,'overflow must retain the same canonical parent source as geometry');
+ }finally{ledger.dispose();}
+}));
 const geneFixture=()=>{let active=true;const listeners=new Set(),scientific={isCurrent:()=>active,subscribe:listener=>{listeners.add(listener);return()=>listeners.delete(listener);}},gene={id:'gene',name:'Source gene',start:5,end:263,strand:'+',details:{exonStarts:Array.from({length:129},(_,i)=>5+i*2),exonEnds:Array.from({length:129},(_,i)=>6+i*2)}};return {scientific,revoke(){active=false;for(const listener of [...listeners])listener();},track:{id:'genes',kind:'genes',label:'Gene source',source:'declared',sourceVersion:'v1',features:[gene],[AUTOMATIC_PRESENTATION_GATE]:scientific}};};
 
 test('actual Molecule-derived transcript geometry retires literal raycast click and hover after viewport replacement',()=>mountedSceneEvidence(async f=>{
