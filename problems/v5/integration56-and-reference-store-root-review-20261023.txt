@@ -36,3 +36,8 @@ wrapped usability/retained parent, not measured effect setup/cleanup replay. Its
 label is not independent proof of replay. Strengthen/qualify before activation;
 actual Suspense candidate/committed authority control remains valid scoped proof.
 Original all26/full V5/provider/performance/device/human/scientific gates remain.
+
+Post-D root build at27bb5b76 (b7b2e6fb changes only test title): actual explicit
+updated-runtime npm run build exit0,30.07s. Main2187.09kB/gzip650.03kB;
+existing >1200kB warning remains. This includes D imports but not App activation.
+No new full-suite pass is claimed; full56's single classifier timeout retained.
