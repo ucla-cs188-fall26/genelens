@@ -6,6 +6,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: inspect and export a
  const user={id:`SIMULATED-preview-${layout}`,name:'SIMULATED preview owner',guest:false};
  const state=applyAction(initialState(),{id:'seed',type:'load',payload:{genome:'custom',chrom:'SIMULATED',start:100,sequence:'ACGT'.repeat(80),source:'SIMULATED',tracks:[]}});
  const work={id:`SIMULATED-training-${layout}`,owner:user.id,members:[user.id],roles:{[user.id]:'owner'},state,initial:structuredClone(state),revision:0,events:[]};
+ const models=['A','B'].map((suffix,index)=>({id:'SIMULATED-model-'+suffix,status:'complete',createdAt:1,completedAt:2,baseModel:'SIMULATED recorded base',metrics:{steps:20,pairs:2,validationPairs:0,baseModelRevision:'SIMULATED-revision-'+suffix},manifest:{modelVersion:'SIMULATED declared method',inputHash:String(index+1).repeat(64),inputs:{pairs:[{function:'SIMULATED one',dna:'ACGT'},{function:'SIMULATED two',dna:'TGCA'}],validationPairs:[]}}}));
  const unexpected=[],errors=[];
  await page.addInitScript(({actor,layout})=>{
   localStorage.setItem('biolens:hints-dismissed','1');
@@ -18,7 +19,8 @@ for(const layout of ['studio','immersive'])test(`${layout}: inspect and export a
   if(request.method()!=='GET'){unexpected.push({path,method:request.method()});return route.fulfill({status:400,json:{error:'Preview must not execute a mutation.'}});}
   let value;
   if(path==='/api/auth/me')value={user};else if(path==='/api/workspaces')value=[work];else if(path==='/api/workspaces/'+work.id)value=work;
-  else if(path==='/api/organisms'||path.endsWith('/chromosomes')||path.endsWith('/models')||path.includes('/alphafold/'))value=[];
+  else if(path.endsWith('/models'))value=models;
+  else if(path==='/api/organisms'||path.endsWith('/chromosomes')||path.includes('/alphafold/'))value=[];
   else if(path.endsWith('/computation-policies'))value={policies:[],runs:[]};
   else{unexpected.push({path,method:request.method()});return route.fulfill({status:404,json:{error:'Undeclared preview fixture read.'}});}
   return route.fulfill({json:value});
@@ -45,6 +47,15 @@ for(const layout of ['studio','immersive'])test(`${layout}: inspect and export a
   await expect(editor).toHaveValue(raw);
   const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'Export dataset',exact:true}).click();
   const download=await downloaded;expect(await readFile(await download.path(),'utf8')).toBe(raw);
+  const chooser=page.getByRole('combobox',{name:'Trained model',exact:true});
+  await expect(chooser.locator('option[value="SIMULATED-model-A"]')).toContainText('SIMULATED-model-A');
+  await expect(chooser.locator('option[value="SIMULATED-model-B"]')).toContainText('SIMULATED-model-B');
+  await chooser.selectOption('SIMULATED-model-B');
+  const metadata=page.getByRole('region',{name:'Selected completed model metadata',exact:true});
+  await expect(metadata).toContainText('SIMULATED-revision-B');await expect(metadata).toContainText('2'.repeat(64));
+  await expect(metadata).toContainText('Validation pairs: 0');await expect(editor).toHaveValue(raw);
+  await chooser.selectOption('SIMULATED-model-A');await expect(metadata).toContainText('SIMULATED-revision-A');
+  await expect(metadata).not.toContainText('SIMULATED-revision-B');await expect(editor).toHaveValue(raw);
   await editor.fill('{');await expect(preview).toContainText('No dataset rows evaluated.');await expect(preview.locator('[data-training-row]')).toHaveCount(0);
   expect(unexpected).toEqual([]);expect(errors).toEqual([]);expect(work.revision).toBe(0);expect(work.events).toEqual([]);
  }finally{await testInfo.attach('bounded-training-preview-diagnostics',{body:JSON.stringify({unexpected,errors}),contentType:'application/json'});}

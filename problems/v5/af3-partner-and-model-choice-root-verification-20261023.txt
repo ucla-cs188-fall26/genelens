@@ -1,0 +1,28 @@
+Root integration and native chooser verification, 2026-10-23
+
+AF3 helper/leaf/parent full source and all pure/mounted/AST/composed tests reviewed
+before integration throughb7f78139 (actual parent31140258). Same canonical field,
+strict current actor/mount callbacks, raw span preservation, original envelope/
+consent/provider/export rules retained. Root exact14file command from parent
+receipt:88PASS0FAIL1235.2876ms,0skip/cancel/todo,exit0. Parent is now wired; leaf's
+historical held-parent status is superseded. Native AF3 proof remains pending.
+
+Completed-model source/pure/mounted tests and actual server completedAt reviewed;
+integrated throughd4b5024d, producte6669216/presenter4ebd0f5b. Root exact8file
+command from chooser receipt:16PASS0FAIL1075.1669ms,0skip/cancel/todo,exit0.
+Separate four-file chooser+preview+F13 cohort20PASS527.0598ms.
+Original complete filter/IDs/setter/Generate remain. Missing/conflicting metadata
+stays unavailable; counts/version/ID are records, not biological qualification.
+
+Native e2e/v5-training-preview.spec.js now also controls two synthetic completed
+models with identical timestamps/steps and different IDs/revisions/hashes. Actual
+App Train model command in both layouts, native select B then A, exact metadata
+updates, known zero preserved, original rawdataset remains unchanged. Prior1003
+validation-row paging/inspection/exact export and invalidJSON controls unchanged.
+All mutations rejected and asserted absent; no live training/provider execution.
+Actual run exit0:2PASS, displayed34.2s, no retries/skips.
+D:/BioLens-Verification-Archive/audits/v5-training-chooser-native-root-20261023-a
+Expected wsproxy3001 refusal outside controlled API; page errors asserted empty.
+
+These additions postdate full54's tested source. Full V5, task chooser, AF3native,
+loading activation, original performance/device/human/biological gates remain open.
