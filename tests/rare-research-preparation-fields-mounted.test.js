@@ -56,3 +56,11 @@ test('actual rare leaf refuses source mutated in place and readonly literal call
  const old=f.input('capacity').props.onChange;f.props.sourceContext.source='replacement';await act(async()=>old({target:{value:'999'}}));assert.deepEqual(f.calls,[]);assert.equal(f.guard().status,'blocked');
  await f.render({sourceContext:{actorId:'rare-user',workspaceId:'w',source:'new'},readOnly:true});await act(async()=>f.input('capacity').props.onChange({target:{value:'100'}}));assert.deepEqual(f.calls,[]);assert.equal(f.input('capacity').props.readOnly,true);
 }));
+test('actual rare leaf includes all assumptions and policy without materializing defaults',()=>fixture(async f=>{
+ for(const key of ['dynamics','discovery_rate','uncertainty','calibration_bias','review_log_sigma','clinical_weight','cooldown','max_reviews','planning_horizon','time_limit','robust_radius','fairness_min_share','max_allocation_disparity','fixed_interval','enforce_urgency','forecast_mode','solver_warmstart','$policy'])assert.ok(f.input(key),key+' actual control');
+ assert.deepEqual(f.calls,[]);assert.equal(f.input('clinical_weight').props.value,'');
+ await act(async()=>f.input('calibration_bias').props.onChange({target:{value:'-'}}));assert.equal(f.guard().status,'blocked');
+ await act(async()=>f.input('calibration_bias').props.onBlur());assert.deepEqual(f.calls,[]);
+ const node=f.input('calibration_bias');await act(async()=>node.props.onKeyDown({key:'Escape',target:node,currentTarget:node,preventDefault(){},stopPropagation(){}}));assert.equal(f.guard().status,'ready');
+ await act(async()=>f.input('$policy').props.onChange({target:{value:'fair_milp'}}));assert.equal(JSON.parse(f.calls.at(-1)).policy,'fair_milp');assert.ok(f.calls.at(-1).includes('"unknown":900719925474099312345'));
+}));
