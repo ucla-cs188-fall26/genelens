@@ -51,3 +51,17 @@ test('retained sample snapshots are frozen data-only and observer cannot mutate 
 test('long-task support is declared unavailable unless separately observed, never fabricated',()=>{
  const f=fixture();assert.equal(f.read().longTasks.status,'unavailable');assert.equal(f.read().longTasks.count,null);f.recorder.dispose();assert.equal(f.recorder.snapshot(f.owner).status,'unavailable');assert.equal(f.begin(),null);
 });
+test('async observer rejection is contained and cannot charge a replacement owner',async()=>{
+ let reject;const promise=new Promise((_,no)=>{reject=no;});const f=fixture({onRecord:()=>promise});f.begin();const next=f.recorder.activate();reject(Error('observer only'));await Promise.resolve();await Promise.resolve();
+ assert.equal(f.recorder.snapshot(next).counters.observerFailures,0);assert.equal(f.recorder.snapshot(next).samples.length,0);
+});
+test('throwing metadata proxy is refused without exposing or interrupting caller data',()=>{
+ const f=fixture();const proxy=new Proxy({}, {ownKeys(){throw Error('private');}});assert.equal(f.recorder.begin(f.owner,proxy),null);assert.equal(f.read().counters.refusedIntents,1);
+});
+test('reentrant owner rotation cannot revive the record returned by begin',()=>{
+ let recorder,next,first=true;recorder=createNavigationTimingRecorder({now:()=>0,maxSamples:2,onRecord:()=>{if(first){first=false;next=recorder.activate();}}});
+ const owner=recorder.activate(),handle=recorder.begin(owner,metadata);assert.equal(recorder.mark(handle,'exact-bases'),false);assert.equal(recorder.snapshot(next).samples.length,0);assert.equal(recorder.snapshot(owner).status,'unavailable');
+});
+test('same-owner async observer rejection is retained as delivery uncertainty',async()=>{
+ const f=fixture({onRecord:()=>Promise.reject(Error('observer only'))});f.begin();await Promise.resolve();await Promise.resolve();assert.equal(f.read().counters.observerFailures,1);assert.equal(f.read().recordingComplete,false);
+});
