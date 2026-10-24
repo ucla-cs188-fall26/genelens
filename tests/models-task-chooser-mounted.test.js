@@ -14,14 +14,14 @@ import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 
 const require=createRequire(import.meta.url),{parse}=require('@babel/parser');let serial=0;
 const text=value=>typeof value==='string'||typeof value==='number'?String(value):Array.isArray(value)?value.map(text).join(''):value?.props?text(value.props.children):'';
-async function fixture(run,{models=[],historical=false,post=null}={}){
+async function fixture(run,{models=[],historical=false,post=null,computations=[]}={}){
  const id=++serial,key='__modelsChooser'+id,actorId='SIMULATED-model-actor-'+id,actor=createVerifiedToolActor(actorId),host=createMountedNativeHost(),requests=[],writes=[],errors=[],downloads=[],focuses=[],storage=new Map();
  const prior={act:globalThis.IS_REACT_ACT_ENVIRONMENT,window:globalThis.window,storage:globalThis.localStorage};
  const state=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'SIMULATED',start:0,sequence:'ACGT',source:'SIMULATED',tracks:[]}}),work={id:'SIMULATED-models-'+id,state,structureEvidence:[]},before=structuredClone(work);
  let root,Panel,request=null,onAdmitted=null;const owner={};
  function Admission({children,request}){useLayoutEffect(()=>{const callback=onAdmitted;onAdmitted=null;callback?.();},[request]);return children;}
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.window=new EventTarget();globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};
- const api=async(path,body)=>{requests.push({path,body});if(body!==undefined){writes.push({path,body});if(post)return post(path,body);throw Error('No computation authorized in task-choice fixture');}if(path.endsWith('/models'))return models;if(path.endsWith('/computation-policies'))return {policies:[],runs:[]};return [];};
+ const api=async(path,body)=>{requests.push({path,body});if(body!==undefined){writes.push({path,body});if(post)return post(path,body);throw Error('No computation authorized in task-choice fixture');}if(path.endsWith('/models'))return models;if(path.endsWith('/computation-policies'))return {policies:[],runs:computations};return [];};
  const service=createWorkspaceJobService({request:api,schedule:()=>({}),unschedule(){}});
  function Native({tag,...props}){useLayoutEffect(()=>{const ref=props.ref;if(!ref)return;const node=host.nodes.find(node=>node.props.ref===ref);assert.ok(node,'actual native field ref mounted');node.isConnected=true;node.disabled=props.disabled;node.focus=()=>focuses.push(node.props.id||node.props['data-scientific-destination']);const release=typeof ref==='function'?ref(node):(ref.current=node,undefined);return()=>{node.isConnected=false;if(typeof release==='function')release();else if(typeof ref==='function')ref(null);else ref.current=null;};});return host.create(tag,props);}
  const native=(type,props,...children)=>React.createElement(typeof type==='string'?Native:type,typeof type==='string'?{...props,tag:type}:props,...children);
@@ -39,7 +39,8 @@ async function fixture(run,{models=[],historical=false,post=null}={}){
   Panel=(await import(await compile(new URL('../src/TrainingPanel.jsx',import.meta.url)))).default;const canvas={width:10,height:10};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});
   const render=async()=>act(async()=>root.render(React.createElement(Admission,{request},React.createElement(ScientificDestinationProvider,{request,owner,open:true,panel:'training'},React.createElement(Panel,{work,userId:actorId,readOnly:historical,replaySnapshot:historical?{key:'SIMULATED-past',revision:0,at:1}:null,onError:error=>errors.push(error),onCreate(){throw Error('No DNA creation authorized');}})))));
   const button=label=>host.nodes.find(node=>node.tag==='button'&&text(node.props.children).replace(/\s+/g,' ').trim()===label),field=id=>host.nodes.find(node=>node.props.id===id);
-  await render();await run({button,field,nodes:()=>host.nodes,requests,writes,errors,downloads,focuses,work,before,act,render,text:()=>host.nodes.map(node=>text(node.props.children)).join('\n'),arrive:async(id,current=()=>true,afterAdmission=null)=>{request={id,token:{},isCurrent:current};onAdmitted=afterAdmission;await render();},unmount:async()=>{await act(async()=>root.unmount());root=null;}});
+  if(computations.length)await service.refresh(work.id);
+  await render();await run({snapshot:()=>service.snapshot(work.id),button,field,nodes:()=>host.nodes,requests,writes,errors,downloads,focuses,work,before,act,render,text:()=>host.nodes.map(node=>text(node.props.children)).join('\n'),arrive:async(id,current=()=>true,afterAdmission=null)=>{request={id,token:{},isCurrent:current};onAdmitted=afterAdmission;await render();},unmount:async()=>{await act(async()=>root.unmount());root=null;}});
  }finally{if(root)await act(async()=>root.unmount());service.dispose();actor.retire();delete globalThis[key];for(const [key,value]of Object.entries({IS_REACT_ACT_ENVIRONMENT:prior.act,window:prior.window,localStorage:prior.storage}))if(value===undefined)delete globalThis[key];else globalThis[key]=value;}
 }
 
@@ -59,3 +60,13 @@ test('actual active model blocks pretrained execution with the exact current can
  assert.ok(run.props['aria-describedby'],'disabled computation lacks its current blocking-operation reason');
  assert.match(f.text(),/SIMULATED-cancelling-run.*cancelling|cancelling.*SIMULATED-cancelling-run/);
 },{models:[{id:'SIMULATED-cancelling-run',status:'cancelling',createdAt:1}]}));
+
+test('historical Models excludes an actual cached live pretrained ledger and its live inspection/monitor actions',()=>fixture(async f=>{
+ assert.equal(f.snapshot().computations.length,1,'real job service contains a live cached computation');
+ assert.equal(f.snapshot().computations[0].id,'SIMULATED-live-pretrained');
+ const reads=structuredClone(f.requests);assert.deepEqual(f.writes,[]);
+ assert.doesNotMatch(f.text(),/SIMULATED-live-pretrained/,'historical view must not expose current pretrained ledger rows');
+ assert.equal(f.button('Inspect recorded output'),undefined);
+ assert.ok(f.nodes().filter(node=>node.tag==='button'&&['Stop monitoring','Resume monitoring'].includes(text(node.props.children))).every(node=>node.props.disabled===true),'only original disabled historical monitoring controls may remain');
+ assert.deepEqual(f.requests,reads);assert.deepEqual(f.work,f.before);
+},{historical:true,computations:[{id:'SIMULATED-live-pretrained',action:'pretrained',status:'completed',createdAt:1}]}));
