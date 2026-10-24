@@ -88,7 +88,9 @@ test('actual TrainingPanel late manual inspection cannot replace a newer acknowl
  const f=await fixture(),old={...f.record,status:'acknowledged'},next={...f.record,manifest:{...f.record.manifest,id:'next-generation-id'},authorization:{trigger:'user',requestId:'next-generation-id'},status:'prepared'};
  let resolveOld;const pending=new Promise(resolve=>resolveOld=resolve),results=[];
  const context={key:'same-context',input:canonicalInput(f.input),allowed:true};
- const environment={generationContext:{current:context},generationIntent:{current:1},generationFlight:{current:null},generationRecovery:old,
+ // This extracted reconciliation case starts with an already committed numeric
+ // input. Actual owned draft blocking/commit is mounted in its own cohort.
+ const environment={temperatureDraft:{canRun:()=>true},generationContext:{current:context},generationIntent:{current:1},generationFlight:{current:null},generationRecovery:old,
   executeGenerationSubmission:async record=>record.manifest.id===old.manifest.id?pending:{record:{...next,status:'acknowledged'},result:{sequence:'NEW',manifest:next.manifest}},
   api(){assert.fail('callbacks must use execution adapter');},setGenerationRecovery:record=>{environment.generationRecovery=record;},setResult:result=>results.push(result),setGenerationMessage(){},setGenerationLedgerInspection(){},
   mutationBlocked:false,pretrainedBusy:false,busy:false,capturePermission:()=>()=>true,generationKey:context.key,generationInput:f.input,canonicalInput,setBusy(){},async refreshGenerationJobs(){},
