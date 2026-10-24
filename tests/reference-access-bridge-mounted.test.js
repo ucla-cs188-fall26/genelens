@@ -8,16 +8,17 @@ import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} fro
 import {readReferenceSequenceCoverage} from '../shared/reference-sequence-store.js';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const flush=async()=>{for(let i=0;i<160;i++)await Promise.resolve();};
-async function fixture(run,{pending=false,v1=false}={}){
+async function fixture(run,{pending=false,v1=false,held=false,browsing=false}={}){
  const previous={fetch:globalThis.fetch,act:globalThis.IS_REACT_ACT_ENVIRONMENT},policy=evidenceRuntimePolicy(v1?'desktop-wire-logical-v1':'desktop-wire-logical-v2-selected'),scope={actorId:'actor',sessionToken:{}},governor=createEvidenceResourceGovernor(policy.aggregate),ledger=createGovernedEvidenceResourceLedger({...scope,...policy.reference,governor,isCurrent:()=>true}),requests=[],outputs=[];let current,root;
  let props={...scope,isCurrent:()=>true,work:{id:'workspace'},scientificOwner:{},state:{genome:'hg38',chrom:'chr1',start:20,sequence:'N'.repeat(20),reference:'N'.repeat(20),sequenceRevision:{id:'load-A'}},view:{center:30,span:10},sceneLevel:'chromosome',chromosomes:[{name:'chr1',size:1000000}],historyIndex:null,evidenceContextOwner:'source-intent',resources:pending?null:{...policy.reference,ledger},dependencyScope:{workspaceId:'workspace',isCurrent:()=>true},tileCache:{current:new Map()},setChromosomeAssembly(){},setChromosomes(){},setStream(){},setLoadingTiles(){},setMetadataStatus(){},fail(){}};
+ if(browsing)props.state={...props.state,browsingReference:true};
  const render=async patch=>{props={...props,...patch};await act(async()=>{root.render(React.createElement(Harness));await flush();});};
  function Harness(){current=useReferenceViewport(props);outputs.push(current);return null;}
  try{
-  globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.fetch=async(raw,{signal}={})=>{const url=new URL(raw,'http://fixture');if(url.pathname.endsWith('/chromosomes'))return new Response(JSON.stringify([{name:'chr1',size:1000000}]),{headers:{'content-type':'application/json'}});requests.push({url,signal});const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));return new Response(JSON.stringify({genome:url.searchParams.get('genome'),chrom:url.searchParams.get('chrom'),start,end,sequence:'N'.repeat(end-start),source:'UCSC',sourceVersion:'v1',tracks:[],warnings:[]}),{headers:{'content-type':'application/json'}});};
+  globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.fetch=async(raw,{signal}={})=>{const url=new URL(raw,'http://fixture');if(url.pathname.endsWith('/chromosomes'))return new Response(JSON.stringify([{name:'chr1',size:1000000}]),{headers:{'content-type':'application/json'}});const request={url,signal};requests.push(request);const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));if(held)return new Response(new ReadableStream({cancel(){request.cancelled=true;return new Promise(resolve=>request.finishCancel=resolve);}}),{headers:{'content-type':'application/json'}});return new Response(JSON.stringify({genome:url.searchParams.get('genome'),chrom:url.searchParams.get('chrom'),start,end,sequence:'N'.repeat(end-start),source:'UCSC',sourceVersion:'v1',tracks:[],warnings:[]}),{headers:{'content-type':'application/json'}});};
   const canvas={width:10,height:10};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await render({});
-  await run({requests,outputs,render,get current(){return current;},get props(){return props;},resources:{...policy.reference,ledger}});
- }finally{if(root)await act(async()=>root.unmount());await flush();ledger.dispose();governor.dispose();assert.deepEqual(governor.diagnostics().used,zero);globalThis.fetch=previous.fetch;if(previous.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous.act;}
+  await run({requests,outputs,render,governor,get current(){return current;},get props(){return props;},resources:{...policy.reference,ledger}});
+ }finally{if(root)await act(async()=>root.unmount());for(const request of requests)request.finishCancel?.();await flush();ledger.dispose();governor.dispose();assert.deepEqual(governor.diagnostics().used,zero);globalThis.fetch=previous.fetch;if(previous.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous.act;}
 }
 const input=access=>({genome:'hg38',chrom:'chr1',source:access.source,start:0,end:16,consumerId:'flank',generation:{},purpose:'transcript-flank'});
 
@@ -30,6 +31,16 @@ test('actual owned working-project access becomes available after commit and pre
 test('actual pending resources return null then publish access without an unrelated user rerender',()=>fixture(async f=>{
  assert.equal(f.current,null);assert.equal(f.requests.length,0);await f.render({resources:f.resources});assert.equal(typeof f.current?.acquire,'function');assert.equal(f.outputs.at(-1),f.current);
 },{pending:true}));
+
+test('reference browsing exposes the same owned offscreen dependency capability without viewport DNA',()=>fixture(async f=>{
+ const access=f.current;assert.equal(typeof access?.acquire,'function');const lease=access.acquire(input(access));try{assert.equal((await lease.ready).status,'ready');assert.ok(readReferenceSequenceCoverage(lease.coverage(),{actorId:'actor',genome:'hg38',chrom:'chr1'}));assert.equal(f.requests.length,1);}finally{lease.release();}
+},{browsing:true}));
+
+test('captured access retirement releases held demand but retains native debit until actual cancel cleanup',()=>fixture(async f=>{
+ const access=f.current,lease=access.acquire(input(access));const outcome=lease.ready.then(()=>null,error=>error);await act(async()=>flush());assert.equal(f.requests.length,1);assert.equal(f.governor.diagnostics().used.readers,1);
+ await f.render({scientificOwner:{}});assert.equal(access.isCurrent(),false);assert.equal(f.requests[0].signal.aborted,true);assert.equal(f.requests[0].cancelled,true);assert.equal(f.governor.diagnostics().used.readers,1,'release intent is not native cleanup');assert.equal(readReferenceSequenceCoverage(lease.coverage(),{actorId:'actor',genome:'hg38',chrom:'chr1'}),null);
+ await act(async()=>f.requests[0].finishCancel());await act(async()=>flush());assert.equal(f.governor.diagnostics().used.readers,0);assert.match((await outcome).message,/retired/);assert.equal(f.current.isCurrent(),true);
+},{held:true}));
 
 test('retired exact load and source/locus ABA never revive old access or accept foreign query fields',()=>fixture(async f=>{
  const a=f.current;assert.equal(typeof a?.acquire,'function');for(const patch of [{chrom:'chr2'},{genome:'hg19'},{source:{...a.source,version:'other'}},{start:0,end:100001},{unexpected:true}])assert.throws(()=>a.acquire({...input(a),...patch}),/source|locus|query|bound|field/i);assert.equal(f.requests.length,0);
