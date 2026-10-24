@@ -1,0 +1,39 @@
+Per-navigation long-task time overlap root proof,2026-10-24
+
+bc770cff extends existing bounded local browser observer with numeric task
+start/duration delivery into the original bounded navigation recorder. Same-clock
+function identity is required. Each physical task is clipped to original intent
+start and explicit finalize/retire end, including late native delivery. A task
+spanning two windows may overlap both; it is never relabeled as solely the latest
+view. Separate session totals remain. Per-record aggregates are explicit lower
+bounds/time overlap, NOT causal or app-origin attribution. No extra readiness,
+frame/paint completion, finalization, network IO or scientific work is inferred.
+Task names/URLs/entry objects/sequence/IDs remain excluded. Records<=128 and native
+entries<=256 per callback remain bounded; retired owner/window callbacks refuse.
+
+Three-test capability baseline0PASS3FAIL80.3182ms, method absent. Successor plus
+explicit obsolete-window test/original timing cohort43PASS,0FAIL/cancel/skip/todo
+286.1137ms. Includes delayed report after explicit finalize, clipped20/15ms;
+obsolete original5ms versus replacement35ms; no-clock/no-observer unavailable;
+replacement windows retain observed totals with lower-bound qualification;
+snapshots immutable; picking/bases/layers stay missing. Existing original39
+tests retain their assertions.
+Logs:D:/BioLens-Verification-Archive/audits/v5-long-task-overlap-baseline-20261024-a.log
+D:/BioLens-Verification-Archive/audits/v5-root-long-task-overlap-20261024-b.log
+
+Actual native browser/actual helper+recorder two-case probe terminal0:
+2PASS,0unexpected/flaky/skip,4011ms approximately (exact report retained).
+D:/BioLens-Verification-Archive/audits/v5-root-long-task-overlap-native-20261024-a
+Same integrated browser config/oneworker/deadlines; same-origin blank hosts
+isolate actual API/module behavior. Deliberate80ms task is a probe, not benchmark.
+Native report delivered after navigation.finalize updates that original record;
+count/overlap<=session totals and all exact-bases/picking/layers remain null.
+No whole App responsiveness/device/GPU/paint/performance acceptance follows.
+
+V5.19 full original requirement map and complete nanopore preparation path were
+read and integrated86cfbb88..82204dac, including current full79/D/browser source
+boundaries. Original specs/AC01–25/S01–26/scientific/device/human gates unchanged.
+Full79 at96ce7733 production4799PASS precedes this additional timing slice.
+Final App selected priority/source READ/child preference/source catalogue guards
+remain under review. Measuring repeated per-row currentness work before v2
+activation is required to avoid adding a new catalog/history scan hitch.
