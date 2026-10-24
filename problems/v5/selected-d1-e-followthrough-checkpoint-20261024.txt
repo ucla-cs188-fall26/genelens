@@ -1,0 +1,55 @@
+Selected D1/E followthrough checkpoint, 2026-10-24
+
+Isolated worktree v5-selected-policy-partition. No App/default policy activation,
+source pin, browser run or full-suite run. Root tracked v4 edits untouched.
+
+E actual hook baseline 9858cd27 had a captured workspace mismatch. Corrected
+23cebb93 binds both actual hook owner and workspace context to workspace; same
+original two assertions still fail (0 PASS/2 FAIL,213.6024ms). Product22da074c
+uses a separate insertion-committed selected-demand lifetime and pending-task
+registry. It attaches a selected alias to the same contextual factory/task;
+ordinary aliases remain alive and own all raw/root/terminal/derived publication.
+Selection-only changes do not rebuild that factory or restart ordinary work.
+Selected-only failure remains dependencyState and never poisons ordinary data.
+Matched captured workspace only; malformed/mismatched selection never selects all.
+Warm complete raw/cache entries never refetch solely for priority. Public cache
+keys remain scientific source/locus, without selection/workspace transport bits.
+
+Root custom-array memo source hunk is composed without unrelated timing tests;
+owned remote rows and outer rendered materialization are memoized for neutral
+renders. This is not a claim that all cancel/retry callback identities are stable.
+
+Tests e483eaef plus31e95539 cover actual governed E2 saturation to selected third,
+A-B-none-A, mismatch refusal with ordinary survival, selected HTTP403 separate
+outcome followed by real strict-wire complete ordinary data, warm no-fetch,
+neutral track/context array identity, Stop and actual held native cancel ACK.
+The held-cleanup test retains three reader debits while replacement waits; only
+captured native cleanup allows replacement selected dispatch. No early refunds.
+One new successful-body fixture initially omitted original provider sourceTrack;
+corrected to original intent sourceTrack, not relaxed decoder qualification.
+
+D1 root review found fourth delivery refs omitted from referenceFloor. Frozen
+71a6b9b8 actual 332-vs333 boundary baseline0/1FAIL84.0536ms;26794b5b uses four
+classes only with dependencyScope; legacy remains three. Default selected floor
+6288 vs original6272 fits unchanged8192; no original capacities are reduced.
+Boundary c8ee57f3 proves legacy332 accepted, selected332 refused, selected333
+admits four physical classes sharing one scientific pending task. First post-fix
+fixture placed foreground before selected and selected waited under existing
+conservative totalUsed semantics. Reviewed order prefetch/background/selected/
+foreground matches original admission contract. No fairness/order-independence
+claim and no reserve-policy modification.
+
+Final nine-file controlled Node run60PASS0FAIL/skip/cancel,462.6783ms,exit0:
+D:/BioLens-Verification-Archive/audits/v5-selected-d1-e-agent-20261024-b.log
+Files: reference-selected-envelope-bound,reference-selected-native-composition,
+reference-selected-dependency-contract,evidence-selected-hook-mounted,
+evidence-hook-admission-mounted,evidence-track-array-memo-mounted,
+evidence-publication-react,evidence-retrieval-mounted,evidence-shared-reader.
+Logical accounting is not physical heap, browser latency or full LOAD03 proof.
+
+Remaining: actual AA qualified partition integration; root-owned actual project
+reference access; final App selected owner/policy/selection activation; structure
+pressure composition; current both-layout native workflows; wider V5 requirements.
+Parallel priority remains these LOAD03 consumers, then bounded actual optimizer
+and research family controls, disjoint protein partner/provider/export/residue
+controls. Existing source inventories do not constitute runtime parity evidence.

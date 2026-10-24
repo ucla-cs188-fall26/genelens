@@ -1,0 +1,49 @@
+Actual working-project owned reference access API and red contract,2026-10-24
+
+Root accepted direction before production. No AA/App/useReferenceViewport source
+change in this checkpoint. New actual project tests use real automaticSource
+working/project output (no fabricated reference-domain authority). Existing actual
+hook extraction and private real store coverage remain; controlled worker drains
+original runAutomaticAnalysis. No real network is contacted by the fallback trap.
+All4 tests red296.5091ms: original2 selected/qualification regressions plus2 new
+actual project cases. Both new cases observe one direct-fetch bypass, despite
+explicit current referenceAccess or explicit null pending access. Later completed
+interval assertions are unreached, not evidence. Log:
+D:/BioLens-Verification-Archive/audits/v5-project-reference-access-baseline-20261024-a.log
+
+Proposed exact additive API:
+useReferenceViewport returns referenceAccess or null while pending/unavailable.
+referenceAccess={actorId,source,chrom,acquire,isCurrent}, with immutable exact source
+{provider,assembly,hubUrl,version}; captured scientific owner is independent from
+chosen selection. It uses SAME storeOwner/current committed actor/session scope,
+not a second cache/factory. acquire accepts exact genome/chrom/source identity
+and finite start/end,consumerId,generation,purpose,signal,optional dependency.
+It validates supplied locus/source/pin against captured identity, preserves exact
+offscreen flank interval bounds, forwards only approved consumer fields, injects
+no arbitrary current visible coordinates. Pending/retired/mismatch refuses; no
+request or direct-fetch fallback. Raw resource policy remains explicit.
+
+Root passes optional referenceAccess prop into AutomaticAnalysis. Undefined means
+legacy standalone contract only; explicit null means owned access pending and
+MUST refuse visibly without legacy fetch. Actual App always supplies this prop.
+Reference domain may retain existing branded coverage acquire; working/project
+completion uses explicitly supplied access. Actor/source descriptors flow only
+internally into qualifyTranscriptDependencySegments. Current science predicate
+combines actual project source owner and access.isCurrent, never selected lifetime.
+No sequence identity is invented from display ID, coordinates or a boolean.
+
+AA derives exact chosen key with no first-model fallback as selected authority.
+Original all-model intervals remain original64/100000 scientific bounds; pure
+plan partitions chosen pieces selected-first within192transport pieces. Separate
+committed selected demand adds/removes selected lease without canceling surviving
+ordinary scientific completion. Leases' actual branded coverage is held through
+qualification; known versions must agree, unknown remains explicitly unverified.
+Only original five-field ordered reconstructed segments cross worker boundary.
+Recheck scientific currentness before reconstruction, worker dispatch/publication;
+free leases finally on retirement/conflict/error. Unknown flank source qualifier
+must remain visible in existing coverage/source limitations, not relabelled known.
+
+Root owns returned-hook/App bridge and source-pin review. Agent may implement AA
+only after exact API/source junction review and frozen actual project regression.
+Final activation/native/currentness evidence remains required; helper green is
+not actual App integration proof.
