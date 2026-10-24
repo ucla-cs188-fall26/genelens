@@ -20,15 +20,18 @@ export function evidenceReservationFromLimits(limits){
  return vector({readers:1,transientBytes:calculate([1,T],[51,F]),retainedBytes:calculate([2,T],[2,F]),rowSlots:calculate([4,R],[2,N]),keySlots:calculate([8,T],[8,F])});
 }
 
-export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,capacity,foregroundReserve}={}){
+export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,capacity,foregroundReserve,structureReserve}={}){
  if(typeof actorId!=='string'||!actorId||!sessionToken||typeof sessionToken!=='object'||typeof isCurrent!=='function')throw TypeError('Explicit actor/session resource authority required.');
  const maximum=vector(capacity),reserve=vector(foregroundReserve);
  if(!fits(zero(),reserve,maximum))throw RangeError('Foreground reserve exceeds capacity.');
  const general=vector(Object.fromEntries(fields.map(key=>[key,maximum[key]-reserve[key]])));
+ const structureEnabled=structureReserve!==undefined,structure=structureEnabled?vector(structureReserve):zero();
+ if(!fits(zero(),structure,general))throw RangeError('Structure reserve exceeds nonforeground capacity.');
+ const ordinary=vector(Object.fromEntries(fields.map(key=>[key,general[key]-structure[key]])));
  const used=zero(),resources=new Map(),allResources=new Set(),payloads=new Map(),waiting=[],issuedKeys=new WeakSet();
  let disposed=false,pumping=false;
  const live=()=>{if(disposed)return false;try{return isCurrent()===true&&!disposed;}catch{return false;}};
- const priority=resource=>[...resource.subscribers].some(sub=>sub.live&&sub.priority==='foreground')?'foreground':'evidence';
+ const priority=resource=>[...resource.subscribers].some(sub=>sub.live&&sub.priority==='foreground')?'foreground':structureEnabled&&[...resource.subscribers].some(sub=>sub.live&&sub.priority==='structure')?'structure':'evidence';
  const debit=cost=>{for(const key of fields)used[key]+=cost[key];};
  const refund=cost=>{for(const key of fields){if(cost[key]>used[key])throw Error('Resource ledger underflow.');used[key]-=cost[key];}};
  function removeCurrent(resource){if(resources.get(resource.key)===resource)resources.delete(resource.key);}
@@ -38,10 +41,10 @@ export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,cap
   if(!live()){dispose();return;}
   pumping=true;
   try{
-   for(const category of ['foreground','evidence']){
+   for(const category of structureEnabled?['foreground','structure','evidence']:['foreground','evidence']){
     for(const resource of waiting){
      if(resource.status!=='waiting'||priority(resource)!==category)continue;
-     if(!fits(used,resource.reservation,category==='foreground'?maximum:general))break;
+     if(!fits(used,resource.reservation,category==='foreground'?maximum:category==='structure'?general:ordinary))break;
      resource.status='admitted';resource.balance={...resource.reservation};debit(resource.balance);
      for(const sub of resource.subscribers)settle(sub);
     }
@@ -97,7 +100,7 @@ export function createEvidenceResourceLedger({actorId,sessionToken,isCurrent,cap
  }
  function request({key,subscriber,priority:category,reservation,onLastRelease}={}){
   assertLive();
-  if(!(typeof key==='string'&&key||key&&typeof key==='object'&&issuedKeys.has(key))||!subscriber||typeof subscriber!=='object'||!['foreground','evidence'].includes(category)||onLastRelease!==undefined&&typeof onLastRelease!=='function')throw TypeError('Explicit canonical resource/subscriber/demand required.');
+  if(!(typeof key==='string'&&key||key&&typeof key==='object'&&issuedKeys.has(key))||!subscriber||typeof subscriber!=='object'||!(category==='foreground'||category==='evidence'||structureEnabled&&category==='structure')||onLastRelease!==undefined&&typeof onLastRelease!=='function')throw TypeError('Explicit canonical resource/subscriber/demand required.');
   const amount=vector(reservation);let resource=resources.get(key);
   if(resource){if(!same(resource.reservation,amount))throw Error('Conflicting canonical resource reservation.');if([...resource.subscribers].some(sub=>sub.live&&sub.identity===subscriber))throw Error('Duplicate resource subscriber identity.');}
   else{

@@ -16,4 +16,8 @@ const reference={capacity:vector(3,192*Mi,128*Mi,65536,16*Mi),foregroundReserve:
 // Unconsumed P settings are not proof of actual reference admission/ownership.
 const policy=freeze({name:'desktop-wire-logical-v1',revision:'p-reader3-20261023',units:'logical-accounting-v1',wireLimits:EVIDENCE_PROGRESS_LIMITS,evidence,reference,
  aggregate:{capacity:add(evidence.capacity,reference.capacity),foregroundReserve:{...reference.foregroundReserve}}});
-export function evidenceRuntimePolicy(name){if(name!==policy.name)throw TypeError('Explicit supported evidence runtime policy name required.');return policy;}
+const selectedEvidence={...evidence,capacity:add(evidence.capacity,evidence.readerPolicy.reservation),structureReserve:{...evidence.readerPolicy.reservation}};
+const selectedReference={...reference,capacity:add(reference.capacity,reference.nativeReservation),structureReserve:{...reference.nativeReservation}};
+const selected=freeze({name:'desktop-wire-logical-v2-selected',revision:'selected-delivery-reserve-20261023',units:policy.units,wireLimits:policy.wireLimits,evidence:selectedEvidence,reference:selectedReference,
+ aggregate:{capacity:add(selectedEvidence.capacity,selectedReference.capacity),foregroundReserve:{...reference.foregroundReserve},structureReserve:add(selectedEvidence.structureReserve,selectedReference.structureReserve)}});
+export function evidenceRuntimePolicy(name){if(name===policy.name)return policy;if(name===selected.name)return selected;throw TypeError('Explicit supported evidence runtime policy name required.');}

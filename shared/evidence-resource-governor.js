@@ -10,22 +10,26 @@ function vector(value){
 
 // App-lifetime capacity only. Parent keys/payload tokens are opaque objects:
 // biological DTOs, source strings and actor/session authority stay in children.
-export function createEvidenceResourceGovernor({capacity,foregroundReserve}={}){
+export function createEvidenceResourceGovernor({capacity,foregroundReserve,structureReserve}={}){
  const sessionToken={};let disposed=false;
  const demands=new Set(),listeners=new Set();let snapshot=Object.freeze({blocked:false,epoch:0});
  const observe=listener=>{try{Promise.resolve(listener()).catch(()=>{});}catch{}};
  function publishDemand(){const blocked=!disposed&&demands.size>0;if(blocked===snapshot.blocked)return;snapshot=Object.freeze({blocked,epoch:Math.min(Number.MAX_SAFE_INTEGER,snapshot.epoch+1)});for(const listener of [...listeners])observe(listener);}
  const foregroundDemand=Object.freeze({getSnapshot:()=>snapshot,subscribe(listener){if(typeof listener!=='function')throw TypeError('Demand listener required.');if(!disposed)listeners.add(listener);observe(listener);return()=>listeners.delete(listener);}});
- const ledger=createEvidenceResourceLedger({actorId:'internal-capacity',sessionToken,isCurrent:()=>!disposed,capacity,foregroundReserve});
+ const structureDemands=new Set(),structureListeners=new Set();let structureSnapshot=Object.freeze({blocked:false,epoch:0});
+ function publishStructureDemand(){const blocked=!disposed&&structureDemands.size>0;if(blocked===structureSnapshot.blocked)return;structureSnapshot=Object.freeze({blocked,epoch:Math.min(Number.MAX_SAFE_INTEGER,structureSnapshot.epoch+1)});for(const listener of [...structureListeners])observe(listener);}
+ const structureDemand=Object.freeze({getSnapshot:()=>structureSnapshot,subscribe(listener){if(typeof listener!=='function')throw TypeError('Demand listener required.');if(!disposed)structureListeners.add(listener);observe(listener);return()=>structureListeners.delete(listener);}});
+ const ledger=createEvidenceResourceLedger({actorId:'internal-capacity',sessionToken,isCurrent:()=>!disposed,capacity,foregroundReserve,...(structureReserve===undefined?{}:{structureReserve})});
  const record={ledger,current:()=>!disposed,publishDemand,addDemand(){if(disposed)throw abort();const token={};demands.add(token);let released=false;return()=>{if(released)return;released=true;demands.delete(token);publishDemand();};}};
- const governor=Object.freeze({foregroundDemand,diagnostics:()=>ledger.diagnostics(),dispose(){if(disposed)return;disposed=true;demands.clear();publishDemand();listeners.clear();ledger.dispose();}});
+ record.publishStructureDemand=publishStructureDemand;record.addStructureDemand=()=>{if(disposed)throw abort();const token={};structureDemands.add(token);let released=false;return()=>{if(released)return;released=true;structureDemands.delete(token);publishStructureDemand();};};
+ const governor=Object.freeze({foregroundDemand,structureDemand,diagnostics:()=>ledger.diagnostics(),dispose(){if(disposed)return;disposed=true;demands.clear();structureDemands.clear();publishDemand();publishStructureDemand();listeners.clear();structureListeners.clear();ledger.dispose();}});
  governors.set(governor,record);return governor;
 }
 
-export function createGovernedEvidenceResourceLedger({governor,actorId,sessionToken,isCurrent,capacity,foregroundReserve}={}){
+export function createGovernedEvidenceResourceLedger({governor,actorId,sessionToken,isCurrent,capacity,foregroundReserve,structureReserve}={}){
  const parent=governors.get(governor);if(!parent)throw TypeError('Private evidence resource governor required.');
  if(!parent.current())throw abort();
- const local=createEvidenceResourceLedger({actorId,sessionToken,isCurrent,capacity,foregroundReserve});
+ const local=createEvidenceResourceLedger({actorId,sessionToken,isCurrent,capacity,foregroundReserve,...(structureReserve===undefined?{}:{structureReserve})});
  const groups=new Map(),all=new Set(),pins=new Set(),payloadTokens=new WeakMap();let disposed=false;
  const current=()=>{try{return !disposed&&parent.current()&&isCurrent()===true;}catch{return false;}};
  function remove(group){if(groups.get(group.key)===group)groups.delete(group.key);}
@@ -90,6 +94,7 @@ export function createGovernedEvidenceResourceLedger({governor,actorId,sessionTo
   // refused requests are not live native foreground demand. Assign the captured
   // release before notification so synchronous owner disposal cannot leak it.
   if(priority==='foreground'&&amount.readers>0&&localTicket.snapshot().status!=='refused'){sub.releaseDemand=parent.addDemand();parent.publishDemand();}
+  if(priority==='structure'&&amount.readers>0&&localTicket.snapshot().status!=='refused'){sub.releaseDemand=parent.addStructureDemand();parent.publishStructureDemand();}
   try{attachParent(sub);}catch(error){sub.error=error;reject(error);release(sub);}
   localTicket.ready.then(async()=>{
    if(!sub.live)throw abort();attachParent(sub);await sub.parent.ready;

@@ -4,13 +4,13 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 const flush=async()=>{for(let i=0;i<40;i++)await Promise.resolve();};
-async function fixture(run,{strict=false}={}){
+async function fixture(run,{strict=false,policyName='desktop-wire-logical-v1'}={}){
  const {useRuntimeResourceOwner}=await import('../src/use-runtime-resource-owner.js');
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const canvas={width:10,height:10},root=createRoot(canvas);let current,authority,live=true;const renders=[];
  const next=id=>({actorId:id,sessionToken:{},isCurrent:()=>live});
  authority=next('actor-A');
- function Probe(){current=useRuntimeResourceOwner({authority,policyName:'desktop-wire-logical-v1'});renders.push(current);return null;}
+ function Probe(){current=useRuntimeResourceOwner({authority,policyName});renders.push(current);return null;}
  const render=async value=>{authority=value;const probe=React.createElement(Probe);await act(async()=>root.render(strict?React.createElement(React.StrictMode,null,probe):probe));};
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await render(authority);await run({get current(){return current;},get authority(){return authority;},renders,render,next,revoke:()=>{live=false;},act});}
  finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
@@ -35,6 +35,12 @@ test('synchronous authority revocation retires current capability without waitin
  const key=ledger.allocateResourceKey();f.revoke();assert.equal(current.isCurrent(),false);assert.equal(ledger.owns(scope),false);
  assert.throws(()=>ledger.request({key,subscriber:{},priority:'foreground',reservation:{...zero,readers:1}}),{name:'AbortError'});
 }));
+
+test('explicit selected policy mounted owner forwards both child structure reserves without changing App default',()=>fixture(async f=>{
+ assert.equal(f.renders[0].evidence,null);assert.equal(f.renders[0].reference,null);assert.equal(f.current.status,'ready');const owner=f.current,tickets=[];
+ try{for(const part of [owner.evidence,owner.reference]){assert.ok(part.structureReserve);const reservation=part.readerPolicy?.reservation??part.nativeReservation;for(let n=0;n<2;n++){const ticket=part.ledger.request({key:part.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation});tickets.push(ticket);await ticket.ready;}}for(const part of [owner.evidence,owner.reference]){const reservation=part.readerPolicy?.reservation??part.nativeReservation,selected=part.ledger.request({key:part.ledger.allocateResourceKey(),subscriber:{},priority:'structure',reservation});tickets.push(selected);await selected.ready;}assert.equal(owner.governor.diagnostics().used.readers,6);assert.equal(owner.governor.structureDemand.getSnapshot().blocked,true);assert.equal(owner.governor.foregroundDemand.getSnapshot().blocked,false);}
+ finally{for(const ticket of tickets){const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring'].includes(status))ticket.finish();}assert.deepEqual(owner.governor.diagnostics().used,zero);}
+},{policyName:'desktop-wire-logical-v2-selected'}));
 test('mutating the supplied authority cannot redefine a captured actor capability',()=>fixture(async f=>{
  const current=f.current,scope={actorId:f.authority.actorId,sessionToken:f.authority.sessionToken};
  assert.equal(current.reference.ledger.owns(scope),true);f.authority.actorId='actor-B';

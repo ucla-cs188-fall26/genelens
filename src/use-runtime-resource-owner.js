@@ -20,7 +20,7 @@ export function useRuntimeResourceOwner({authority,policyName}){
   if(parent?.policy!==policy||!current())return;
   const ledgers=[];let live=true;
   try{
-   const make=capacity=>{const ledger=createGovernedEvidenceResourceLedger({governor:parent.governor,actorId,sessionToken,isCurrent:()=>live&&current(),capacity:capacity.capacity,foregroundReserve:capacity.foregroundReserve});ledgers.push(ledger);return ledger;};
+   const make=capacity=>{const ledger=createGovernedEvidenceResourceLedger({governor:parent.governor,actorId,sessionToken,isCurrent:()=>live&&current(),capacity:capacity.capacity,foregroundReserve:capacity.foregroundReserve,...(capacity.structureReserve===undefined?{}:{structureReserve:capacity.structureReserve})});ledgers.push(ledger);return ledger;};
    const evidence={...policy.evidence,ledger:make(policy.evidence)},reference={...policy.reference,ledger:make(policy.reference)};
    setChildren({lifetime,parent,evidence,reference});
   }catch{setChildren({lifetime,parent,error:true});}
