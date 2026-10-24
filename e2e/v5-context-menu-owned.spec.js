@@ -7,7 +7,20 @@ test.afterEach(async({page},testInfo)=>{
  if(read)await testInfo.attach('context-terminal-ledger',{body:JSON.stringify(read()),contentType:'application/json'});
  const geometry=await page.evaluate(()=>({viewport:{width:innerWidth,height:innerHeight},elements:['.studio-app','.topbar','.studio-modebar','.app-body','.browser-card','.scene','.scene canvas'].map(selector=>{const node=document.querySelector(selector);if(!node)return {selector,missing:true};const rect=node.getBoundingClientRect(),style=getComputedStyle(node);return {selector,x:rect.x,y:rect.y,width:rect.width,height:rect.height,display:style.display,position:style.position,minHeight:style.minHeight,flex:style.flex,boxSizing:style.boxSizing,padding:style.padding};})})).catch(()=>({unavailable:true}));
  await testInfo.attach('context-terminal-geometry',{body:JSON.stringify(geometry),contentType:'application/json'});
+ const focus=await page.evaluate(()=>{const trace=window.__biolensContextFocusTrace;if(!trace)return null;trace.stop();return {records:trace.records,overflow:trace.overflow};}).catch(()=>({unavailable:true}));
+ if(focus){await testInfo.attach('context-native-focus-flow',{body:JSON.stringify(focus),contentType:'application/json'});if(!focus.unavailable)expect(focus.overflow,'bounded passive focus-flow capture must not truncate silently').toBe(false);}
 });
+
+async function observeNativeTab(page){
+ await page.evaluate(()=>{
+  const records=[],bindings=[];let overflow=false;
+  const describe=node=>node?{tag:node.tagName||null,role:node.getAttribute?.('role')||null,label:(node.getAttribute?.('aria-label')||'').slice(0,100),id:(node.id||'').slice(0,80),connected:!!node.isConnected,tabIndex:node.tabIndex??null}:null;
+  const add=value=>{if(records.length>=64)overflow=true;else records.push(value);};
+  const mark=marker=>add({marker,active:describe(document.activeElement),hasFocus:document.hasFocus(),time:performance.now()});
+  for(const type of ['keydown','keyup','focusin','focusout'])for(const capture of [true,false]){const listener=event=>add({type,capture,key:['Tab','ContextMenu','F10','Escape'].includes(event.key)?event.key:event.key?'other':null,shift:!!event.shiftKey,trusted:event.isTrusted,defaultPrevented:event.defaultPrevented,target:describe(event.target),related:describe(event.relatedTarget),active:describe(document.activeElement),hasFocus:document.hasFocus(),time:performance.now()});document.addEventListener(type,listener,capture);bindings.push([type,listener,capture]);}
+  window.__biolensContextFocusTrace={records,get overflow(){return overflow;},mark,stop(){for(const [type,listener,capture]of bindings)document.removeEventListener(type,listener,capture);}};
+ });
+}
 
 // Prospective actual-App F proof. No runner or App adapter is included here.
 async function fixture(page,layout){
@@ -46,7 +59,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: owned viewport menu 
  // Explicitly a synthetic DOM composition-guard probe, NOT native IME proof.
  const composing=await menu.evaluate(node=>{const target=node.ownerDocument.activeElement,event=new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true,isComposing:true});target.dispatchEvent(event);return {trusted:event.isTrusted,prevented:event.defaultPrevented};});expect(composing).toEqual({trusted:false,prevented:false});await expect(menu).toBeVisible();
  await page.keyboard.press('Escape');await expect(menu).toHaveCount(0);await expect(region).toBeFocused();
- ({menu,region}=await openKeyboard(page,'ContextMenu'));await page.keyboard.press('Tab');await expect(menu).toHaveCount(0);expect(await page.evaluate(()=>{const node=document.activeElement;return !!node&&node!==document.body&&node.isConnected&&!node.closest('[hidden],[inert],[role="menu"]');})).toBe(true);
+ await observeNativeTab(page);({menu,region}=await openKeyboard(page,'ContextMenu'));await page.evaluate(()=>window.__biolensContextFocusTrace.mark('before-native-Tab'));await page.keyboard.press('Tab');await expect(menu).toHaveCount(0);expect(await page.evaluate(()=>{window.__biolensContextFocusTrace.mark('after-native-Tab');const node=document.activeElement;return !!node&&node!==document.body&&node.isConnected&&!node.closest('[hidden],[inert],[role="menu"]');})).toBe(true);
  // A genuine right-click at a verified visible canvas point. No force/dispatch.
  const point=await page.locator('.scene canvas').evaluate(node=>{const box=node.getBoundingClientRect(),x=Math.max(1,Math.min(innerWidth-2,box.right-12)),y=Math.max(1,Math.min(innerHeight-2,box.top+Math.min(100,box.height/2)));return {x,y,hit:document.elementFromPoint(x,y)===node};});expect(point.hit).toBe(true);await page.mouse.click(point.x,point.y,{button:'right'});menu=menuFor(page);await expect(menu).toBeVisible();await contained(menu,page);await menu.getByRole('menuitem',{name:'Close context menu',exact:true}).click();await expect(menu).toHaveCount(0);await expect(region).toBeFocused();
  ({menu}=await openKeyboard(page));await menu.getByRole('menuitem',{name:'Find gene or location',exact:false}).click();await expect(menu).toHaveCount(0);const search=page.getByRole('combobox',{name:'Search genome',exact:true});await expect(search).toBeFocused();await expect(search).toHaveValue('');
