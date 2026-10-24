@@ -33,7 +33,8 @@ test('focused manager row retains stable child identity when accepted label no l
  await f.saved('Renamed outside filter');assert.equal(f.row().key,key);
  const current=f.nodes().find(n=>n.type==='note-editor');assert.equal(current.type,editor.type);assert.equal(current.key,editor.key);
  assert.equal(current.props.workspaceId,'w');assert.equal(current.props.userId,'u');assert.equal(current.props.annotation.label,'Renamed outside filter');
- assert.ok(f.nodes().some(n=>n.type==='p'&&String(n.props.children).includes('no longer matches')));
+ assert.ok(f.nodes().some(n=>n.type==='p'&&n.props.children==='This open annotation is outside the current roster page or filter. Its editor remains open.'));
+ assert.equal(f.nodes().some(n=>n.type==='p'&&String(n.props.children).includes('until you leave this row or change the search')),false);
 }));
 test('row descendant focus including conflict/retry controls retains row until deliberate exit',()=>mounted(async f=>{
  await f.query('Old unique');await f.focus();await f.saved('Remote different label');
