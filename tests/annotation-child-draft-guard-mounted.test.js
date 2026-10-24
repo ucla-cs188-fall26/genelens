@@ -18,6 +18,19 @@ async function load(name,tag){
  return import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 }
 const note=await load('AnchoredNoteEditor','section'),endpoint=await load('AnnotationIntervalFields','form');
+const managerFile=new URL('../src/AnnotationManager.jsx',import.meta.url);
+const managerSource=await readFile(managerFile,'utf8');
+const managerBody=managerSource.slice(managerSource.indexOf('export function AnnotationManager('))
+ .replace('return <section className="annotation-manager"','return renderChildren(<section className="annotation-manager"')
+ .replace(/<\/section>;\r?\n}/,'</section>);\n}');
+const managerCode=await transform(`import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
+import {restoredAnnotationTarget} from ${JSON.stringify(new URL('../shared/annotation-restoration.js',import.meta.url).href)};
+let AnchoredNoteEditor,AnnotationIntervalFields,capture;
+const annotationCoordinates=()=>'';
+export function setup(fn,note,end){capture=fn;AnchoredNoteEditor=note;AnnotationIntervalFields=end;}
+function renderChildren(tree){capture(tree);const children=[];function visit(n){if(!n||typeof n!=='object')return;if(n.type===AnchoredNoteEditor||n.type===AnnotationIntervalFields){children.push(n);return;}for(const c of [n.props?.children].flat(Infinity))visit(c);}visit(tree);return React.createElement(React.Fragment,null,...children);}
+${managerBody}`,{loader:'jsx',format:'esm'});
+const manager=await import(`data:text/javascript;base64,${Buffer.from(managerCode.code).toString('base64')}`);
 let serial=0;
 async function fixture(kind,run){
  const oldStorage=globalThis.localStorage,oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT;
@@ -53,3 +66,35 @@ for(const kind of ['note','endpoint']){
 test('note storage failure denies clean without disclosing original text',()=>fixture('note',async f=>{
  assert.equal(typeof f.guard,'function');f.deny();await act(async()=>f.input().props.onChange({target:{value:'Private text'}}));assert.deepEqual(f.guard(),{status:'storage-failed'});
 }));
+
+test('composed actual manager and children retain immediate raw, held save, conflict and endpoint drafts',async()=>{
+ const oldStorage=globalThis.localStorage,oldAct=globalThis.IS_REACT_ACT_ENVIRONMENT,actor=createVerifiedToolActor('u');
+ const values=new Map(),pending=[],calls=[];let managerTree,noteTree,endTree;
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ globalThis.localStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+ manager.setup(t=>{managerTree=t;},note.AnchoredNoteEditor,endpoint.default);note.setup(t=>{noteTree=t;});endpoint.setup(t=>{endTree=t;});
+ const walk=tree=>{const out=[];function visit(n){if(!n||typeof n!=='object')return;out.push(n);for(const c of [n.props?.children].flat(Infinity))visit(c);}visit(tree);return out;};
+ const button=(tree,label)=>walk(tree).find(n=>n.type==='button'&&n.props.children===label);
+ const noteInput=()=>walk(noteTree).find(n=>n.props?.['aria-label']==='Rename annotation a');
+ const first=()=>walk(endTree).find(n=>n.props?.['aria-label']==='First base of annotation a');
+ let state={genome:'custom',chrom:'a',start:0,sequence:'A'.repeat(100),sequenceRevision:{id:'r1'},view:{strand:'+'},annotations:[{id:'a',kind:'highlight',label:'Original',start:20,end:30},{id:'b',kind:'pin',label:'Second',start:5,end:5}],deletedAnnotations:[]};
+ const canvas={width:20,height:20},root=createRoot(canvas);
+ const render=()=>act(async()=>root.render(React.createElement(manager.AnnotationManager,{state,workspaceId:'composed-guards',userId:'u',range:{start:1,end:2},onFocus(){},onAction:(...args)=>{calls.push(args);return new Promise((resolve,reject)=>pending.push({resolve,reject}));}})));
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render();
+  await act(async()=>button(managerTree,'Edit details').props.onClick());
+  const close=()=>button(managerTree,'Close details').props.onClick();
+  await act(async()=>{noteInput().props.onChange({target:{value:'Private raw'}});close();});
+  assert.ok(button(managerTree,'Close details'));assert.equal(noteInput().props.value,'Private raw');assert.equal(calls.length,0);
+  await act(async()=>walk(managerTree).find(n=>n.props?.['aria-label']==='Search annotations').props.onChange({target:{value:'Absent'}}));assert.equal(noteInput().props.value,'Private raw');
+  await act(async()=>noteInput().props.onBlur());assert.equal(calls.length,1);
+  await act(async()=>close());assert.ok(button(managerTree,'Close details'));
+  await act(async()=>pending[0].reject(Error('Offline')));
+  state={...state,annotations:[{...state.annotations[0],label:'Remote'},state.annotations[1]]};await render();
+  await act(async()=>close());assert.ok(button(managerTree,'Close details'));
+  await act(async()=>button(noteTree,'Discard local annotation draft').props.onClick());assert.equal(noteInput().props.value,'Remote');
+  await act(async()=>{first().props.onChange({target:{value:''}});close();});assert.ok(button(managerTree,'Close details'));assert.equal(first().props.value,'');
+  await act(async()=>button(endTree,'Discard endpoint draft').props.onClick());await act(async()=>close());assert.equal(button(managerTree,'Close details'),undefined);
+  assert.equal(calls.length,1,'Close/switch/filter/discard never dispatches a new operation');
+ }finally{await act(async()=>root.unmount());actor.retire();if(oldStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=oldStorage;if(oldAct===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=oldAct;}
+});

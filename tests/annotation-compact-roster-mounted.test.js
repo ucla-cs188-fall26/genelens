@@ -31,10 +31,12 @@ async function fixture(run){
  const state={genome:'custom',chrom:'construct',sequence:'A'.repeat(100),view:{strand:'+'},annotations,deletedAnnotations:[]};
  const canvas={width:20,height:20},root=createRoot(canvas);
  const nodes=()=>{const result=[];function visit(node){if(!node||typeof node!=='object')return;result.push(node);for(const child of [node.props?.children].flat(Infinity))visit(child);}visit(tree);return result;};
+ let props={state,workspaceId:'w',userId:'u',range:{start:1,end:2},onFocus:(...args)=>calls.push(args),onAction(){throw Error('Presentation must not mutate');}};
+ const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(actual.AnnotationManager,props)));};
  try{
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
-  await act(async()=>root.render(React.createElement(actual.AnnotationManager,{state,workspaceId:'w',userId:'u',range:{start:1,end:2},onFocus:(...args)=>calls.push(args),onAction(){throw Error('Presentation must not mutate');}})));
-  await run({nodes,calls,annotations});
+  await render({});
+  await run({nodes,calls,annotations,render});
  }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
 
@@ -43,6 +45,31 @@ test('complete 51-row input does not eagerly construct every row editor',()=>fix
  assert.ok(f.nodes().filter(n=>n.type==='note-editor').length<=1,'compact roster must not eagerly mount all note editors');
  assert.ok(f.nodes().filter(n=>n.type==='article').length<=50,'roster page remains bounded without truncating original input');
  assert.equal(f.annotations.at(-1).id,'a50');
+}));
+
+test('missing, dirty, throwing or reentrant child guard never closes current editor',()=>fixture(async f=>{
+ const button=label=>f.nodes().find(n=>n.type==='button'&&n.props.children===label);
+ await act(async()=>button('Edit details').props.onClick());
+ const note=f.nodes().find(n=>n.type==='note-editor'),endpoint=f.nodes().find(n=>n.type==='interval-fields');
+ const close=button('Close details').props.onClick;
+ await act(async()=>close());assert.ok(button('Close details'),'missing registrations refuse');
+ const clean=()=>({status:'clean'});endpoint.props.registerDraftGuard(clean);
+ for(const read of [()=>({status:'dirty'}),()=>{throw Error('Private failure');},()=>{endpoint.props.registerDraftGuard(clean);return {status:'clean'};}]){
+  note.props.registerDraftGuard(read);await act(async()=>close());assert.ok(button('Close details'));
+ }
+ note.props.registerDraftGuard(clean);await act(async()=>close());assert.equal(button('Close details'),undefined);
+}));
+
+test('expanded row remains mounted outside filter/page and stale roster callbacks retire on actor ABA',()=>fixture(async f=>{
+ const buttons=label=>f.nodes().filter(n=>n.type==='button'&&n.props.children===label);
+ await act(async()=>buttons('Edit details')[0].props.onClick());const note=f.nodes().find(n=>n.type==='note-editor');
+ await act(async()=>buttons('Next annotations')[0].props.onClick());assert.equal(f.nodes().find(n=>n.type==='note-editor').key,note.key);
+ assert.ok(f.nodes().some(n=>n.type==='article'&&n.key==='a50'));
+ const search=f.nodes().find(n=>n.props?.['aria-label']==='Search annotations');
+ await act(async()=>search.props.onChange({target:{value:'Absent'}}));assert.equal(f.nodes().find(n=>n.type==='note-editor').key,note.key);
+ const oldFrame=buttons('Frame')[0].props.onClick,oldEdit=buttons('Edit details')[0].props.onClick;
+ await f.render({userId:'b'});await f.render({userId:'u'});await act(async()=>{oldFrame();oldEdit();});
+ assert.deepEqual(f.calls,[]);assert.equal(f.nodes().find(n=>n.type==='note-editor'),undefined);
 }));
 
 test('explicit Frame action uses original annotation with zoom true without modifier chord',()=>fixture(async f=>{
