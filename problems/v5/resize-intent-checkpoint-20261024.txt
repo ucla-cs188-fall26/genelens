@@ -63,3 +63,15 @@ Root followthrough
 Review full production diff first, then rerun focused source. Native genuine
 capture/cancel/keyboard in both layouts remains open; no force events or replace
 native cancellation with a JavaScript handler invocation to call it native.
+
+Root-review mixed-input counterexample and correction
+Root identified that a plain arrow during an active pointer preview could persist
+a keyboard size, then pointercancel restore pre-drag styles or pointerup commit
+stale pointer size. Test-only e97e0e47 retained actual8PASS1FAIL381.5424ms:
+held-pointer thenArrow was prevented1vs0; subsequent cancel/up consistency
+assertions were not reached. The additional test retains BOTH ending controls.
+Correction returns before keyboard event ownership or mutation when drag.current
+exists. Pointer remains sole resize owner until successful release/cancellation;
+standalone keyboard steps remain available. No guessed cross-device arbitration.
+Same six-file cohort now36PASS0FAIL0SKIP0CANCEL452.3001ms. Command above unchanged
+except bounded last13 lines instead of16. No native proof added by this run.
