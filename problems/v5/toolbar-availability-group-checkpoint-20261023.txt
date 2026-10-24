@@ -1,0 +1,49 @@
+V5.12 replay-toolbar explanation checkpoint — 2026-10-23
+Tree D:/BioLens-Verification-Archive/worktrees/v5-toolbar-availability-group-20261023
+Base9b64e545. Actual frame/report/hashes in V5.12 proposal95ba3582 remain evidence.
+Original V5/all26 scope unchanged. No App/pins/navigation authority changes.
+
+Baselinee8d786af, actual real WorkspaceViewportToolbar mounted under actual
+settings provider/controller, native output only controlled:
+& 'C:/Program Files/nodejs/node.exe' --test tests/toolbar-availability-group-mounted.test.js
+0PASS2FAIL427.2913ms, exit1 skip/cancel0, Node22.23.4.
+First reached four original disabled controls then failed missing shared reason;
+second reached eight original controls then failed distinct description IDs.
+Later linkage/live assertions were not reached on the baseline.
+
+Production5caa92ee
+SettingsAvailabilityGroup is opt-in local presentation context. Only matching
+unavailableReason strings participate. Group owns one literal visible explanation
+ref/Tab stop; individual original disabled controls keep unique React useId
+descriptions and preserve any existing aria-describedby. Individual duplicate
+descriptions use visually clipped text, not title/hover-only or display:none.
+Exact disabled settings arrival uses the visible shared explanation as heading
+fallback; actual original button/handler/value/disabled state stay unchanged.
+Different graphics/metadata reasons retain their ordinary visible explanation.
+No controller/permission/one-shot/owner logic changed. Group refs are registered
+in layout effects, parent commit reconciles first-mount child refs, and cleanup
+clears only matching literal refs. No render authority writes/polling/DOM query.
+CSS scopes the description clip/group text/focus outline; no global hiding of
+unavailability spans. No status/live-region added to camera updates.
+
+Expandedc9810354
+Actual two toolbar instances have eight unique description IDs/two explanations.
+Controlled native-ref host proves disabled arrival focuses shared explanation
+once, consumed token cannot cross owner, false-current request cannot focus, new
+current enabled arrival focuses original Pan left. Different metadata/graphics
+reasons stay visible; healthy original callback reference executes once. Existing
+settings field and callback-ref cleanup tests remain unchanged.
+
+Final exact command at c9810354:
+& 'C:/Program Files/nodejs/node.exe' --test tests/toolbar-availability-group-mounted.test.js tests/settings-leaf-fields-mounted.test.js tests/workspace-viewport-chrome-boundaries.test.js
+16PASS0FAIL748.6769ms, exit0 skip/cancel0, Node22.23.4.
+First narrower product run14PASS1089.1244ms retained. No browser/server/build.
+Controlled host focus/description structure does NOT prove actual CSS visibility,
+browser focus scrolling, AT speech or small-layout wrapping. Root source review
+then native Studio replay same-frame comparison/keyboard/exact-arrival requested.
+Keep Immersive original paths/parity and all geometry requirements unchanged.
+Suggested root native: actual History command in Studio, inspect one explanation
+and preserved four disabled controls, Tab to explanation, palette exact Pan-left
+settings arrival→visible explanation, zero camera/scientific mutation; returnlive
+original controls execute only explicit action. Capture Studio/Immersive replay
+frames without treating absence of permanent toolbar in Immersive as same test.
