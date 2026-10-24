@@ -1,4 +1,4 @@
-import React,{act,useState,useEffect,useLayoutEffect,useRef,useMemo} from 'react';
+import React,{act,useState,useEffect,useInsertionEffect,useLayoutEffect,useRef,useMemo,useSyncExternalStore} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {transform} from 'esbuild';
@@ -13,14 +13,14 @@ const require=createRequire(import.meta.url);
 export async function mountedProviderUI(file,props,services,run){
  activateWorkspaceFieldActor(props.actorId||props.annotationUserId||'provider-fixture-actor');
  const url=new URL('../../src/'+file,import.meta.url);let source=await readFile(url,'utf8');
- const state={React,useState,useEffect,useLayoutEffect,useRef,useMemo,...services};
+ const state={React,useState,useEffect,useInsertionEffect,useLayoutEffect,useRef,useMemo,useSyncExternalStore,...services};
  state.field=(_id,_panel,key,initial)=>useState(services.initialFields&&Object.hasOwn(services.initialFields,key)?services.initialFields[key]:initial);
  state.useSubmissionIdentity=(...args)=>{
   const real=useSubmissionIdentity(...args);
   return {...real,begin:(input,auth)=>{services.begins?.push({input,auth});return real.begin(input,auth);}};
  };
  source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
-  if(path==='react')return 'const {React,useState,useEffect,useLayoutEffect,useRef,useMemo}=globalThis.__providerUI;';
+  if(path==='react')return 'const {React,useState,useEffect,useInsertionEffect,useLayoutEffect,useRef,useMemo,useSyncExternalStore}=globalThis.__providerUI;';
   if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
   if(path==='./api.js')return 'const {api,download}=globalThis.__providerUI;';
   if(path==='./use-workspace-field.js')return `const useWorkspaceField=globalThis.__providerUI.field;import {useWorkspaceToolField,useWorkspaceToolWriter} from ${JSON.stringify(new URL(path,url).href)};`;

@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React,{act,useEffect,useLayoutEffect,useRef,useState,useMemo} from 'react';
+import React,{act,useEffect,useInsertionEffect,useLayoutEffect,useRef,useState,useMemo,useSyncExternalStore} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {prepareAnnotatedProtein} from '../shared/protein-context.js';
 import {selectHistoricalStructure} from '../shared/structure-observation.js';
 import {transform} from 'esbuild';
 import {useScientificDestination} from '../src/scientific-destination-context.js';
+import {workspaceFieldStore} from '../src/workspace-field-owner.js';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 
 // Mount the production component's complete hook/effect body. Its visual tree
 // and external services are isolated; lookup ownership and async callbacks are
@@ -22,11 +24,13 @@ const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{reso
 
 async function mounted(run,{manual=false,historical=false,savedEvidence=[],savedCorrespondences=[{id:'saved-correspondence'}],structureEnabled=true}={}){
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const actor=createVerifiedToolActor('linked-context-actor');
  const requests=[],lookups=[],errors=[],seed=new Map([['accession',manual?'MANUAL':''],['accessionLinked',!manual],['records',manual?[{entryId:'manual-record'}]:null],['selectedAlignment',manual?{jobId:'manual-alignment'}:null]]);
  const downloads=[],SavedView=Function('React','useState','selectHistoricalStructure','download',savedCode+';return SavedStructureEvidence;')(React,useState,selectHistoricalStructure,(...args)=>downloads.push(args));
  let current,savedView,props={work:{id:'w',state:{name:'Document',sequence:'ACGT'},structureEvidence:savedEvidence,structureCorrespondences:savedCorrespondences},readOnly:historical,replaySnapshot:historical?{key:'past',revision:1,at:1}:null,structureEnabled,proteinContext:{verifiedAccession:true,accession:'P12345',status:'unresolved'},onError:error=>errors.push(error)};
  const env={React,useEffect,useLayoutEffect,useRef,useState,prepareAnnotatedProtein,capture:value=>{current=value;},useToolMutationPermission:()=>()=>()=>true,useScopedFileImport:()=>()=>{},useWorkspaceField:(_owner,_panel,key,initial)=>useState(()=>seed.has(key)?seed.get(key):initial),useSubmissionIdentity:()=>({}),useWorkspaceJobs:()=>({jobs:[],similarity:[]}),workspaceJobs:{ensure(){},refresh:async()=>{}},api:(url,payload)=>{requests.push({url,payload});if(url.startsWith('/alphafold/database/')){const gate=deferred();lookups.push({url,...gate});return gate.promise;}return Promise.resolve(url.endsWith('/structure-evidence')?savedEvidence:{});},historicalStructureEvidence:items=>items,historicalStructureCorrespondences:items=>items,archiveSupplement:()=>[],historicalProviderJobs:items=>items,validReplayCutoff:()=>true};
  env.useMemo=useMemo;
+ env.useInsertionEffect=useInsertionEffect;env.useSyncExternalStore=useSyncExternalStore;env.workspaceFieldStore=workspaceFieldStore;
  // Execute the real default-no-provider focus hook in the extracted hook body;
  // no destination is admitted and lookup/state assertions remain unchanged.
  env.useScientificDestination=useScientificDestination;
@@ -34,7 +38,7 @@ async function mounted(run,{manual=false,historical=false,savedEvidence=[],saved
  const Component=Function(...Object.keys(env),body)(...Object.values(env)),canvas={width:20,height:20},root=createRoot(canvas);
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Component,props)));};
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({get current(){return current;},get savedView(){return savedView;},downloads,requests,lookups,errors,props,render,async settle(index,value,reject=false){await act(async()=>{lookups[index][reject?'reject':'resolve'](value);await Promise.resolve();});}});}
- finally{for(const lookup of lookups)lookup.resolve([]);await act(async()=>root.unmount());if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
+ finally{for(const lookup of lookups)lookup.resolve([]);await act(async()=>root.unmount());actor.retire();if(previous===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 }
 
 test('production linked lookup clears derived accession and records when verified context disappears without deleting saved evidence',()=>mounted(async f=>{

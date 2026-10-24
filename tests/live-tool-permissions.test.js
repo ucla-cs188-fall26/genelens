@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
-import React,{act,useState,useRef,useMemo,useCallback,useLayoutEffect} from 'react';
+import React,{act,useState,useRef,useMemo,useCallback,useInsertionEffect,useLayoutEffect,useSyncExternalStore} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {transform} from 'esbuild';
 import {initialState} from '../shared/model.js';
 import {captureToolMutationPermission} from '../shared/tool-mutation-permission.js';
 import {useToolMutationPermission} from '../src/use-tool-mutation-permission.js';
 import {assertPolicyViewerCallbacks} from './helpers/computation-policy-viewer.js';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 
 test('captured permission rejects same-owner revocation without cancelling another owner or granting a blocked capture',()=>{
  const current={current:{owner:'a',allowed:true}},allowed=captureToolMutationPermission(current,'a');assert.equal(allowed(),true);
@@ -43,7 +44,7 @@ const require=createRequire(import.meta.url);
 async function loadPanel(name){
  const url=new URL('../src/'+name+'.jsx',import.meta.url);let source=await readFile(url,'utf8');
  source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,bindings,quote,specifier)=>{
-  if(specifier==='react')return 'const {React,useState,useRef,useMemo,useCallback,useEffect,useLayoutEffect}=globalThis.__liveToolHarness;';
+  if(specifier==='react')return 'const {React,useState,useRef,useMemo,useCallback,useEffect,useInsertionEffect,useLayoutEffect,useSyncExternalStore}=globalThis.__liveToolHarness;';
   // This fixture isolates mutation callbacks, not auxiliary catalog lifecycle.
   // The real catalog hook is exercised by research-artifact-read-recovery-mounted.
   if(specifier==='./use-research-artifact-catalog.js')return 'const useResearchArtifactCatalog=()=>({status:"ready",files:[],refresh:async()=>[],retry(){}});';
@@ -61,9 +62,10 @@ const label=node=>(node.children||[]).filter(value=>typeof value==='string').joi
 
 for(const [name,actions] of [['OptimizationPanel',['Run optimization']],['ResearchPanel',['Run research model']],['TrainingPanel',['Run pretrained model','Start supervised fine-tuning','Generate DNA']],['AlphaFoldPanel',['Find similar proteins','Submit AlphaFold3 job']],['ComputationPolicyControls',['Authorize this bounded input','Revoke viewer policy']]])test(name+' viewer callbacks cannot submit or clear drafts even when directly invoked',async()=>{
  if(name==='ComputationPolicyControls')return assertPolicyViewerCallbacks(actions);
+ const actor=createVerifiedToolActor('live-tool-permission-actor');
  const writes=[],requests=[],downloads=[],errors=[],canvas={width:20,height:20},root=createRoot(canvas),raw=' \n{invalid JSON draft, do not normalize}\n ';
  const field=(...args)=>{const key=args.at(-2),[value,set]=useState(name==='OptimizationPanel'&&key==='input'?raw:args.at(-1));return [value,next=>{writes.push(key);set(next);}];};
- globalThis.__liveToolHarness={React,useState:value=>{const [current,set]=useState(name==='ComputationPolicyControls'&&Array.isArray(value)?[{id:'policy',name:'viewer policy',action:'optimization',enabled:true,expiresAt:Date.now()+60000}]:value);return [current,next=>{writes.push('react state');set(next);}];},useRef,useMemo,useCallback,useEffect:()=>{},useLayoutEffect:()=>{},components:new Proxy({},{get:(_,key)=>function Component(){return null;}}),fields:{useWorkspaceField:field,useWorkspaceToolField:field,setWorkspaceToolFields:()=>writes.push('bulk')},api:{api:async(...args)=>{requests.push(args);return {};},download:()=>{}},jobs:{useWorkspaceJobs:()=>({models:[],jobs:[],similarity:[],computations:[]}),workspaceJobs:{ensure(){},refresh:async()=>{}}},binding:{useAnalysisBinding:()=>({ownership:{},preparing:false})},submission:{useSubmissionIdentity:()=>({begin(){writes.push('submission');return {};},acknowledged(){},rejected(){}})}};
+ globalThis.__liveToolHarness={React,useState:value=>{const [current,set]=useState(name==='ComputationPolicyControls'&&Array.isArray(value)?[{id:'policy',name:'viewer policy',action:'optimization',enabled:true,expiresAt:Date.now()+60000}]:value);return [current,next=>{writes.push('react state');set(next);}];},useRef,useMemo,useCallback,useInsertionEffect,useSyncExternalStore,useEffect:()=>{},useLayoutEffect:()=>{},components:new Proxy({},{get:(_,key)=>function Component(){return null;}}),fields:{useWorkspaceField:field,useWorkspaceToolField:field,setWorkspaceToolFields:()=>writes.push('bulk')},api:{api:async(...args)=>{requests.push(args);return {};},download:()=>{}},jobs:{useWorkspaceJobs:()=>({models:[],jobs:[],similarity:[],computations:[]}),workspaceJobs:{ensure(){},refresh:async()=>{}}},binding:{useAnalysisBinding:()=>({ownership:{},preparing:false})},submission:{useSubmissionIdentity:()=>({begin(){writes.push('submission');return {};},acknowledged(){},rejected(){}})}};
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  try{
   globalThis.__liveToolHarness.fields.useWorkspaceToolWriter=()=>()=>writes.push('bulk');
@@ -88,5 +90,5 @@ for(const [name,actions] of [['OptimizationPanel',['Run optimization']],['Resear
    assert.equal(buttons.find(node=>label(node).trim()==='Look up AlphaFold database').props.disabled,false);
    assert.equal(buttons.find(node=>label(node).trim()==='Open DNA in sequence editor').props.disabled,false);
   }
- }finally{await act(async()=>root.unmount());delete globalThis.__liveToolHarness;}
+ }finally{await act(async()=>root.unmount());actor.retire();delete globalThis.__liveToolHarness;}
 });
