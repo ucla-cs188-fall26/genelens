@@ -53,9 +53,9 @@ test('actual opt-in session replacement aborts old native work but retains debit
   for(let i=0;i<8;i++)await act(async()=>{for(let j=0;j<20;j++)await Promise.resolve();});
   assert.equal(f.requests.length,1);assert.equal(f.ledger.diagnostics().used.readers,1);
   const replacement=await f.replaceSession();for(let i=0;i<8;i++)await act(async()=>Promise.resolve());
-  assert.equal(cancelled,1);assert.equal(f.requests[0].signal.aborted,true);assert.equal(f.ledger.diagnostics().used.readers,1,'abort intent is not native cleanup ACK');assert.equal(replacement.diagnostics().used.readers,0);
+  assert.equal(cancelled,1);assert.equal(f.requests[0].signal.aborted,false,'native signal must not pre-error a pending cancellation ACK');assert.equal(f.ledger.diagnostics().used.readers,1,'abort intent is not native cleanup ACK');assert.equal(replacement.diagnostics().used.readers,0);
   await act(async()=>finishCancel());for(let i=0;i<8;i++)await act(async()=>Promise.resolve());
-  assert.deepEqual(f.ledger.diagnostics().used,zero);assert.deepEqual(f.current.tracks.map(track=>track.id),['visible']);assert.equal(f.current.tracks[0].features.length,0);
+  assert.equal(f.requests[0].signal.aborted,true,'native abort follows the actual cancellation ACK');assert.equal(cancelled,1);assert.deepEqual(f.ledger.diagnostics().used,zero);assert.deepEqual(f.current.tracks.map(track=>track.id),['visible']);assert.equal(f.current.tracks[0].features.length,0);
   }finally{await act(async()=>finishCancel?.());}
  },{response:()=>new Response(new ReadableStream({cancel(){cancelled++;return new Promise(resolve=>finishCancel=resolve);}}),{headers:{'content-type':'application/x-ndjson','x-biolens-evidence-stream':'held-session'}})});
  }finally{finishCancel?.();}
