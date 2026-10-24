@@ -19,3 +19,10 @@ test('diagnostic and original callback failures retain original renderer behavio
  const scene=new THREE.Scene();scene.onAfterRender=()=>{throw Error('original renderer callback');};const observer=observeNavigationFrame({scene,measurement:{isCurrent:()=>true,mark:()=>{throw Error('diagnostic');}}});observer.begin();assert.throws(()=>scene.onAfterRender(),/original renderer callback/);observer.dispose();
  const another=observeNavigationFrame({scene,measurement:{isCurrent:()=>{throw Error('retired');}}});assert.doesNotThrow(()=>another.begin());another.dispose();
 });
+
+test('a refused frame marker is attempted once rather than retried on every render',()=>{
+ const scene=new THREE.Scene(),marks=[];
+ const observer=observeNavigationFrame({scene,measurement:{isCurrent:()=>true,mark:stage=>{marks.push(stage);return false;}}});
+ for(let frame=0;frame<100;frame++){observer.begin();scene.onAfterRender();}
+ assert.deepEqual(marks,['critical-frame-start']);observer.dispose();
+});
