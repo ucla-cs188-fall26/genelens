@@ -1,0 +1,71 @@
+Reference READ capability versus immutable cache owner — 2026-10-24
+Isolated corrective followthrough, not native/performance/full-V5 acceptance.
+
+Root full80 identified two stale App-extraction adapters. TESTONLY85bec696
+preserves original viewport->playback->wheel->source order, uses actual named
+referenceAccess invocation (the old direct-call substring returned -1), and
+explicitly requires committed draft acceptance before eager dependency READ.
+TESTONLY97c06bc2 extracts all19actual pipeline declarations (old14 omitted the
+five new dependency declarations), imports actual hooks/scope helper, creates
+real selectionIntent, and explicitly models actual viewer membership. Original
+assertions remain. Root independently integrated those as99ce47f2/cde63554.
+
+Once genuine READ scope was supplied, original cutover reached a product red:
+same-session A->B->A caused3DNA region reads instead of original2. Actual
+useReferenceViewport memoized its store scope with literal dependencyScope,
+which rotates by navigation generation, so immutable retained compatible DNA
+was discarded. This was not corrected by weakening the2read oracle. Original
+3test cohort2PASS1FAIL435.9756ms; test extensionad62cd99 retained2/1,430.4544ms.
+Later post-return chosen controls were unreached at that earlier count failure.
+An initial local adapter typo imported a nonexistent helper; corrected to actual
+shared/workspace-dependency-read-scope.js before these product counterexamples.
+
+Sourcecec6da39 changes ONLY src/use-reference-viewport.js. A stable adapter is
+memoized by existing selected-policy eligibility and exact workspace/actor/
+session. Latest actual dependencyScope is published in insertion commit, not
+render. Its reader requires exact committed entry/adapter/actor/session/workspace,
+actual scope workspace and actualscope.isCurrent(), then final same-entry checks
+after that external predicate. Generation-only scope rotation no longer replaces
+the immutable store. No resource cap/profile/key, scientific eligibility,
+transport, selected reserve, parser, server or cache contents change.
+
+This is deliberately not a universal cache-lifetime refactor: original selected
+eligibility changes, workspace/actor/session/resource changes still participate
+in ownership. Every chosen consumer retains its ORIGINAL private
+dependency.isCurrent callback; the stable reader cannot refresh that callback.
+Current store-level admission AND that per-consumer capability remain required.
+There is no broad true scope, copied foreign identity or mutable cache authority.
+
+Actual App proofad62cd99/a1261e6a:
+- Old READ A and old reference access retire synchronously on generation change
+  before React; held acquire fails.
+- Current B reference access refuses old chosenA, admits chosenB through its
+  actual new READ on already validated cached B DNA.
+- Return A reuses immutable A DNA: original exact region-read count remains2.
+  New A access refuses chosenA, admits fresh currentREAD chosen continuation.
+- Auth ref retirement immediately invalidates coverage and both current/old
+  chosen predicates, and prevents acquire before next commit.
+Other original module cohorts preserve membership/history/generation/source ABA,
+selected admission, physical resource cleanup and legacy ungoverned behavior.
+
+Node v22.23.4 explicit --test11files:
+tests/v5-reference-app-cutover.test.js
+tests/workspace-navigation-lifecycles.test.js
+tests/v5-selected-app-scope-junction.test.js
+tests/v5-selected-app-activation.test.js
+tests/reference-selected-native-composition.test.js
+tests/reference-viewport-hook.test.js
+tests/reference-viewport-governed-hook.test.js
+tests/v5-reference-store-viewport.test.js
+tests/reference-store-governed-deliveries.test.js
+tests/reference-selected-dependency-contract.test.js
+tests/reference-selected-envelope-bound.test.js
+65PASS0FAIL/cancel/skip/todo590.3294ms. Despite test filenames these are controlled
+Node/React/resource tests, NOT a newly executed browser/native network cohort.
+No App/pins/server/browser/build/fullsuite changes or runs in this correction.
+
+Minimal source/test continuation after root's integrated adapters:
+ad62cd99 -> cec6da39 -> a1261e6a -> this receipt.
+The unrelated earlier49ac22c2 context callback baseline is NOT a dependency and
+must not be imported as an intentionally red default test. Actual AppF ownership
+remains separate work; context source/native/spec checkpoints stay qualified.
