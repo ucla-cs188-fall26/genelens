@@ -1,0 +1,64 @@
+V5.15 bounded original-record Inspector checkpoint — 2026-10-24
+Tree D:/BioLens-Verification-Archive/worktrees/v5-bounded-record-inspection-20261024
+Basee53f38d8. Original V5/all26 scope, original records and nativeC unchanged.
+
+Exact root-owned App bridge contract (NO App edits here)
+WorkspaceInspector adds optional originalRecordsScope={owner,isCurrent}; same
+object reaches ObservedOriginalRecords. owner is opaque current inspection
+lifetime; isCurrent(selection,records) must synchronously certify actual committed
+verified actor/session/document/load/history/semantic-source owner AND literal
+selected snapshot/retained array. No scientific eligibility requirement: current
+read-only inspection of unknown/recorded source data remains allowed. Missing
+capability provides count/explanation only for new actions, no permissive default.
+Leaf token depends owner/selection/array, not inline callback identity; committed
+latest scope reader is used. It rechecks own token after external predicate, after
+JSON serialization before download, on every page/occurrence/export action.
+Root should bind actual current selection/source readers, not use isCurrent:true
+or raw string account/workspace IDs. App bridge/source ABA proof remains root work.
+
+Production2a780910/8f696d12/e5279259 (two files)
+New ObservedOriginalRecords.jsx: exact retained occurrence array; no copy/store/
+dedup,100 positions per page, First/Previous/Next/Last/direct page. Preserves
+duplicate references/order; original ordinal is row key. Closed no row materialize;
+per-occurrence JSON only explicit Inspect. Unknown source fields honest, no
+biological absence/completeness inference. No row selection/navigation/science
+callback. Current owner can explicitly export all retained JSON values/occurrences
+plus summary with unknown fields, no original-file-byte reconstruction claim.
+Serialization errors local, original data unchanged; post-serialization owner
+retirement prevents download. Page callbacks retire after page/length change;
+shrink persists clamp, growth doesn't resurrect old page. View/reader callback
+refresh with same owner/selection/records preserves page. Missing/retired owner
+withholds new controls. No IO/polling/automatic export/request/mutation.
+WorkspaceInspector replaces only known aggregation.originalFeatures eager JSON
+with scalar metadata + the actual leaf. Other original Inspector handlers/refs/
+ordinary source context preserved. Full original array removed from INITIAL
+rendered JSON, not deleted from selected source or source state. No App/pins.
+
+Retained regression and harness receipts
+Original256e7da6 real projectIntervals + actual Inspector:0PASS1FAIL714.7171ms,
+whole-array toJSON1 vs0 on arrival after exact16384 count/order/reference/tail
+preconditions (duplicate refs31/32). Original baseline is valid eager-work proof,
+not device timing. Product original1PASS407.9034ms.
+Expanded first5PASS2FAIL577.0879ms: test text normalization prerequisites, not
+product; eb1351ea matches native collapsed JSX whitespace. Then6PASS1FAIL376.4225ms
+because test expected unknownSummary at wrong path;4969e554 asserts original
+summary.details.unknownSummary.7PASS355.6115ms.
+Expanded composed9PASS1FAIL467.2569ms: generic controlled native Host reused p
+type when actual admission branch became details. f772dcb0 uses per-native-tag
+React host types only in this new test; no child/hook/visibility stubs or shared
+helper change. Actual Inspector→leaf→100 rows→Last84/tail16384 now composed,
+without whole-array stringify. Existing leaf tests cover all-record export,
+retained source/actor/selection/owner ABA and unmount, unknown/mismatch/empty,
+malformed metadata and retirement during JSON. No actual App bridge claim.
+First broader8files21PASS1moduleFAIL573.6664ms: legacy Inspector dataURL loader
+didn't resolve new relative child import.79c36945 compiles actual child through
+existing actualJsxCompiler; original assertions untouched. No product workaround.
+
+Final exact command at79c36945:
+& 'C:/Program Files/nodejs/node.exe' --test tests/density-summary-inspector-mounted.test.js tests/observed-original-records-mounted.test.js tests/workspace-inspector-boundary.test.js tests/annotation-inspection-view-mounted.test.js tests/annotation-inspection-integration.test.js tests/exact-tools-inspector-layout.test.js tests/selection-inspection-context.test.js tests/transport-inspection-selection.test.js
+26PASS0FAIL688.7503ms, exit0 skip/cancel0, Node22.23.4.
+No native/browser/server/build/fullsuite run, no originalC fixture edits. Root
+must review source, wire actual authority, and review explicit native disclosure/
+Last/exact occurrence migration before current nativeC stops expecting full raw
+JSON immediately. Unknown nested non-original metadata remains under existing
+Inspector rendering, not claimed generically bounded by this focused cohort.
