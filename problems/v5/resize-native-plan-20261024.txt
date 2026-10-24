@@ -1,0 +1,44 @@
+# Prospective actual App resize browser plan
+
+24 October 2026. NEW e2e/v5-window-resize-intent.spec.js, two cases, one per layout.
+UNRUN by author. Node --check passed; no browser/discovery/server/build launched.
+Root owns integration/source review and execution under existing integrated-
+browser config. Keep existing default120s test/20s expectation deadlines,
+oneworker/no retries and controlled synthetic API conventions unchanged.
+
+Fixed workload and authority
+1440x1000 viewport; one96bp SIMULATED custom saved workspace, actual viewer role.
+No enabled automatic layers. Original96bp state/events/revision must be identical;
+all nonGET browser requests are recorded bounded32 with8192-byte body guard and
+rejected. UnknownGET, pageerror or ledger overflow fails the case. No live provider.
+Read paths are copied from the current root Rotation viewer fixture, not invented
+endpoint names. Viewer role isolates local arrangement input; it does not prove
+editable shared view serialization or backend mutation policy.
+
+Actual route and input
+Same Search genome ->ControlK ->exact Open workspace controls command, same
+actual scene-collection resize handle. Handle boundingbox center must pass actual
+elementFromPoint before real mouse input. No forceclick or dispatchEvent.
+Focus the actual handle, real mouse down/move24x16 in two native steps. While held,
+real ArrowRight must not change pointer preview or persist a keyboard size.
+
+Cancellation trigger qualification
+After confirming actual browser pointer capture, call the native DOM
+releasePointerCapture for that exact observed pointer ID, then move the real
+mouse one pixel. The resulting trusted lostpointercapture must be observed;
+original inline geometry and original local saved size must return before mouseup.
+This tests genuine browser-generated capture loss with a CONTROLLED DOM API
+trigger. It is not physical device/OS pointercancel or touch acceptance. No JS
+synthetic event or production handler invocation is mislabeled native.
+
+Successful release and keyboard
+Fresh real down/move/up persists exactly the actual current rendered preview
+dimensions to the actual layout's scene-collection windowSize. Then native plain
+ArrowRight and ShiftArrowRight add10 and40 respectively. Existing min/max/clamping
+math and local layout storage remain the actual product. Capture one final
+viewport screenshot via testInfo.outputPath and bounded ledger evidence.
+
+Observed lifetime/capture events are bounded32, passive test-owned listeners,
+removed aftercase. They never mutate App state/DOM/style. A missing/overflowed
+event is failure, not inferred success. Frame readability/AT/allviewports/device
+claims remain out of scope. No browser run or result currently claimed.
