@@ -39,8 +39,9 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
    return result;
   }
   if(reviewRef.current||newRef.current)return {ok:false,text:raw,error:'Finish or cancel the candidate draft/review before committing another field.'};
-  if(candidateRef.current&&writable(candidateRef.current)){
-   if(!permit||permit.field!==key)return {ok:false,text:raw,error:'Finish the current preparation intent before committing.'};
+  if(candidateRef.current){
+   if(!writable(candidateRef.current))return {ok:false,text:raw,error:'Original candidate authority retired. Revert its unapplied drafts before committing independent scalar changes.'};
+   if(!permit||permit.field!==key||permit.record!==candidateRef.current)return {ok:false,text:raw,error:'Finish the current preparation intent before committing.'};
    const result=patchTissuePreparationField(raw,key,draft);if(result.ok)preparedWrite.current={record:permit.record,text:result.text,key};return result;
   }
   return patchTissuePreparationField(raw,key,draft);
@@ -73,7 +74,11 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
  const rowCurrent=record=>current()&&candidateRef.current===record&&writable(record);
  const editCandidate=(record,field,value)=>{if(!rowCurrent(record)||reviewRef.current||field.advancedOnly&&field.type!=='enum')return;fieldChanges.current.set(field.key,{generation:++serial.current,value});fields.change(field.type==='enum'?{...field,advancedOnly:false}:field,value);};
  async function commitCandidate(record,field,review=null){
-  if(!writable(record)||composing.current.has(field.key))return;
+  if(!writable(record)){
+   if(current()&&candidateRef.current===record&&!workspaceFieldStore.receiptCurrent(record.receipt))tell('Original candidate authority retired. Revert its unapplied drafts before committing independent scalar changes.');
+   return;
+  }
+  if(composing.current.has(field.key))return;
   if(review?reviewRef.current!==review:candidateRef.current!==record)return;
   if(field.key!==pendingField.key&&!fieldChanges.current.has(field.key))return;
   const generation=fieldChanges.current.get(field.key)?.generation;
@@ -108,7 +113,12 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
   beginReview(record,field,result);
  };
  const deleteCandidate=record=>{if(!rowCurrent(record))return;if(!fields.isReady()){tell('Finish or revert raw preparation drafts before reviewing deletion.');return;}beginReview(record,pendingField,prepareTissueCandidateDeletion(input,record.index));};
- const confirmReview=async review=>{if(reviewRef.current!==review||review.confirming||!writable(review.record)||review.input!==input)return;const next={...review,confirming:true};reviewRef.current=next;setCandidateReview(next);await commitCandidate(next.record,next.field,next);};
+ const confirmReview=async review=>{
+  if(reviewRef.current!==review||review.confirming||!writable(review.record)||review.input!==input)return;
+  const next={...review,confirming:true};reviewRef.current=next;setCandidateReview(next);
+  try{await commitCandidate(next.record,next.field,next);}
+  finally{if(current()&&reviewRef.current===next){const retained={...next,confirming:false};reviewRef.current=retained;setCandidateReview(retained);}}
+ };
  const cancelReview=review=>{if(!current()||reviewRef.current!==review)return;fields.revert(review.field);reviewRef.current=null;setCandidateReview(null);newRef.current=null;setNewCandidate(null);};
  const beginAdd=()=>{
   if(!current()||!fields.isReady()){tell('Finish or revert current preparation drafts before adding a candidate.');return;}
@@ -131,8 +141,8 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
  };
  const cancelAdd=adding=>{if(!current()||newRef.current?.identity!==adding.identity)return;fields.revert(pendingField);newRef.current=null;reviewRef.current=null;for(const key of composing.current)if(key.startsWith('$new:'))composing.current.delete(key);setNewCandidate(null);setCandidateReview(null);};
  const commonChange=(field,value)=>{if(!current()||readOnly)return;fieldChanges.current.set(field.key,{generation:++serial.current,value});fields.change(field,value);};
- const commonCommit=field=>candidateRef.current&&writable(candidateRef.current)?commitCandidate(candidateRef.current,field):fields.commit(field);
- const commonKey=(event,field)=>candidateRef.current&&writable(candidateRef.current)?keyCandidate(event,candidateRef.current,field):fields.keyDown(event,field);
+ const commonCommit=field=>candidateRef.current?commitCandidate(candidateRef.current,field):fields.commit(field);
+ const commonKey=(event,field)=>candidateRef.current?keyCandidate(event,candidateRef.current,field):fields.keyDown(event,field);
  const restoreDraftInspection=record=>{
   if(!current()||candidateRef.current!==record)return;for(const field of [...(candidateModel.fields||[]),pendingField]){fields.revert(field);fields.compositionEnd(field);fieldChanges.current.delete(field.key);}candidateRef.current=null;reviewRef.current=null;setCandidate(null);setCandidateReview(null);composing.current=new Set();
  };
@@ -198,8 +208,9 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
      <button type="button" disabled={!!candidateReview} onClick={()=>prepareAdd(newCandidate)}>Review supplied candidate</button>
      <button type="button" onClick={()=>cancelAdd(newCandidate)}>Cancel new candidate and revert draft</button>
     </fieldset>}
-    {candidateReview?.scope===scope&&reviewRef.current===candidateReview&&<fieldset aria-label="Candidate change review"><legend>Review candidate change</legend><p>{candidateReview.result.review.message}</p>
-     <button type="button" disabled={candidateReview.confirming} onClick={()=>confirmReview(candidateReview)}>Confirm candidate change</button>
+    {candidateReview?.scope===scope&&reviewRef.current===candidateReview&&<fieldset aria-label="Candidate change review" aria-busy={candidateReview.confirming===true}><legend>Review candidate change</legend><p>{candidateReview.result.review.message}</p>
+     {!writable(candidateReview.record)&&<p role="status">Original candidate review authority retired. The proposal is retained for inspection; cancel and inspect the current dataset before preparing another change. No replacement receipt is inferred.</p>}
+     <button type="button" disabled={candidateReview.confirming||!writable(candidateReview.record)} onClick={()=>confirmReview(candidateReview)}>Confirm candidate change</button>
      <button type="button" onClick={()=>cancelReview(candidateReview)}>Cancel change and revert candidate draft</button>
     </fieldset>}
     {candidateMessage?.scope===scope&&<p role="status">{candidateMessage.message}</p>}
