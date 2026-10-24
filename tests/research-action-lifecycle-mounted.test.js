@@ -91,3 +91,19 @@ test('actual Research Run: already-issued original result remains recordable wit
   await f.resolve(request,{originalOutput:'retained scientific output'});await call.promise;
   assert.equal(f.posts.length,1);assert.equal(f.records.length,1);assert.equal(f.records[0][2],request.path.split('/')[2]);assert.deepEqual(f.errors,[]);
 }));
+
+for(const action of ['run','cancel']){
+  test(`actual Research ${action}: settled old flight does not strand returning actor`,()=>fixture(action,async f=>{
+    const call=await f.invoke(f.actions()[action]),request=f.posts[0];await f.switchActor('actor-B');
+    await f.resolve(request,{originalOutput:'original result'});await call.promise;await f.switchActor('actor-A');
+    assert.equal(f.posts.length,1,'Returning owner cannot automatically resubmit');
+    assert.equal(f.snapshot().busy,false);assert.equal(f.snapshot().cancelPending,false);
+    if(action==='run')assert.equal(f.records[0][1].manifest.id,request.body.runId,'Original issued result retains exact original identity');
+  }));
+  test(`actual Research ${action}: old completion cannot clear current B held lock`,()=>fixture(action,async f=>{
+    const old=await f.invoke(f.actions()[action]),first=f.posts[0];await f.switchActor('actor-B');
+    const current=await f.invoke(f.actions()[action]);assert.equal(f.posts.length,2);const before={...f.snapshot()};
+    await f.resolve(first,{originalOutput:'original result'});await old.promise;assert.deepEqual(f.snapshot(),before);
+    await f.resolve(f.posts[1],{originalOutput:'current result'});await current.promise;
+  }));
+}

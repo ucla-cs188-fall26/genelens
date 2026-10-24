@@ -79,4 +79,16 @@ test('actual Optimization Run: already-issued original result remains recordable
   const call=await f.invoke(f.actions().run);assert.equal(f.posts.length,1);const request=f.posts[0];await f.switchActor('actor-B');
   await f.resolve(request,{originalOutput:'retained original output'});await call.promise;assert.equal(f.posts.length,1);assert.equal(f.records.length,1);assert.deepEqual(f.errors,[]);
 }));
+test('actual Optimization Run: returning actor is not stranded by settled original flight',()=>fixture('run',async f=>{
+  const call=await f.invoke(f.actions().run),request=f.posts[0];await f.switchActor('actor-B');
+  await f.resolve(request,{originalOutput:'original result'});await call.promise;await f.switchActor('actor-A');
+  assert.equal(f.posts.length,1);assert.equal(f.snapshot().busy,false);
+  assert.equal(f.records[0][1].manifest.id,request.body.computation.requestId);
+}));
+test('actual Optimization Run: old completion cannot clear B held lock',()=>fixture('run',async f=>{
+  const old=await f.invoke(f.actions().run),first=f.posts[0];await f.switchActor('actor-B');
+  const current=await f.invoke(f.actions().run);assert.equal(f.posts.length,2);const before={...f.snapshot()};
+  await f.resolve(first,{originalOutput:'original result'});await old.promise;assert.deepEqual(f.snapshot(),before);
+  await f.resolve(f.posts[1],{originalOutput:'current result'});await current.promise;
+}));
 
