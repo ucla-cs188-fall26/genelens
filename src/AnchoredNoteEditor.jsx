@@ -6,7 +6,7 @@ export function AnchoredNoteEditor({ annotation, onSave, onClose, onError,worksp
   const [text,setText]=useState(annotation.label||''),[status,setStatus]=useState('Saved'),[storageError,setStorageError]=useState(''),[legacyDraft,setLegacyDraft]=useState(null),[scopedUnknown,setScopedUnknown]=useState(null),[conflict,setConflict]=useState(false),[saving,setSaving]=useState(false),[saveEpoch,setSaveEpoch]=useState(0);
   const draftKey=`biolens:annotation-draft:${encodeURIComponent(userId)}:${encodeURIComponent(workspaceId)}:${annotation.id}`;
   const legacyKey=`biolens:annotation-draft:${annotation.id}`,latest=useRef(null),inflight=useRef(null),mounted=useRef(false),acknowledged=useRef(annotation.label||''),loaded=useRef(null),failed=useRef(false),draft=useRef(null),needsReview=useRef(false),accepted=useRef(null),liveObserved=useRef(null);
-  const legacyOwner=useMemo(()=>({}),[draftKey,readOnly,annotation.start,annotation.end,annotation.anchor]),committedLegacy=useRef(null),unattached=useRef(null);
+  const legacyOwner=useMemo(()=>({}),[draftKey,readOnly,annotation.start,annotation.end,annotation.anchor]),committedLegacy=useRef(null),unattached=useRef(null),observedUnknown=useRef(null);
   useLayoutEffect(()=>{committedLegacy.current=legacyOwner;return()=>{if(committedLegacy.current===legacyOwner)committedLegacy.current=null;};},[legacyOwner]);
   const presentation=useRef(null),inputGeneration=useRef(0),presentationKey=JSON.stringify([draftKey,readOnly,annotation.label,annotation.start,annotation.end,annotation.anchor]);
   if(presentation.current?.key!==presentationKey)presentation.current={key:presentationKey};
@@ -52,15 +52,17 @@ export function AnchoredNoteEditor({ annotation, onSave, onClose, onError,worksp
         const saved=localStorage.getItem(draftKey);
         // Old ID-only records cannot prove which workspace or user authored
         // them. Keep them recoverable for explicit review; never attach them.
-        setLegacyDraft(localStorage.getItem(legacyKey));
+        const legacyRaw=localStorage.getItem(legacyKey),backupRaw=localStorage.getItem(`${draftKey}:unreviewed-source`);
+        setLegacyDraft(legacyRaw);
         const parsed=readNoteDraft(saved,latest.current.identity);
-        setScopedUnknown(parsed.status==='unknown'?parsed.text:localStorage.getItem(`${draftKey}:unreviewed-source`));
+        observedUnknown.current={key:draftKey,raw:parsed.status==='unknown'?saved:null,legacy:legacyRaw,backup:backupRaw};
+        setScopedUnknown(parsed.status==='unknown'?parsed.text:backupRaw);
         if(parsed.status==='known'){
           draft.current=parsed.record;setText(parsed.record.text);markReview(!readOnly&&parsed.record.text!==annotation.label&&parsed.record.baselineLabel!==annotation.label);setStatus(readOnly?'Local draft retained during read-only inspection':parsed.record.text!==annotation.label?'Local only':'Saved');
           if(!readOnly&&parsed.record.text===(annotation.label||'')){draft.current=null;if(localStorage.getItem(draftKey)===saved)localStorage.removeItem(draftKey);}
         }
         else{setText(annotation.label||'');setStatus('Saved');}
-      }catch(error){storageFailure(error);setText(annotation.label||'');setLegacyDraft(null);}
+      }catch(error){observedUnknown.current=null;storageFailure(error);setText(annotation.label||'');setLegacyDraft(null);}
     }else if(!readOnly){
       const previous=acknowledged.current;acknowledged.current=annotation.label||'';
       setSaveEpoch(epoch=>epoch+1);
@@ -106,14 +108,27 @@ export function AnchoredNoteEditor({ annotation, onSave, onClose, onError,worksp
     if(!mounted.current||committedLegacy.current!==legacyOwner||latest.current?.key!==draftKey)return;
     try{
       const raw=localStorage.getItem(draftKey),stored=readNoteDraft(raw,latest.current.identity);
-      unattached.current={owner:legacyOwner,raw:stored.status==='unknown'?raw:null,legacy:localStorage.getItem(legacyKey),backup:localStorage.getItem(`${draftKey}:unreviewed-source`)};
+      const current={raw:stored.status==='unknown'?raw:null,legacy:localStorage.getItem(legacyKey),backup:localStorage.getItem(`${draftKey}:unreviewed-source`)},observed=observedUnknown.current;
+      if(observed?.key!==draftKey||current.legacy!==observed.legacy||current.raw!==null&&current.raw!==observed.raw||current.backup!==observed.backup&&!(observed.raw!==null&&current.backup===observed.raw)){
+        setStatus('Retained legacy data changed after this review. Refresh retained legacy review before deciding whether to leave it unattached.');return;
+      }
+      unattached.current={owner:legacyOwner,...current};
       setStatus('Original legacy draft retained without attaching it. Current local edits still need saving or review.');
+    }catch(error){storageFailure(error);}
+  };
+  const refreshLegacy=()=>{
+    if(!mounted.current||committedLegacy.current!==legacyOwner||latest.current?.key!==draftKey)return;
+    try{
+      const raw=localStorage.getItem(draftKey),parsed=readNoteDraft(raw,latest.current.identity),legacy=localStorage.getItem(legacyKey),backup=localStorage.getItem(`${draftKey}:unreviewed-source`);
+      observedUnknown.current={key:draftKey,raw:parsed.status==='unknown'?raw:null,legacy,backup};unattached.current=null;
+      setLegacyDraft(legacy);setScopedUnknown(parsed.status==='unknown'?parsed.text:backup);
+      setStatus('Current retained legacy draft is shown for review; it has not been attached or acknowledged.');
     }catch(error){storageFailure(error);}
   };
   useEffect(()=>{if(readOnly||text===acknowledged.current||status==='Sync failed'||conflict)return;const timer=setTimeout(()=>{void save();},750);return()=>clearTimeout(timer);},[text,draftKey,readOnly,saveEpoch,status,conflict]);
   return <section className={compact?'anchored-note-editor anchored-note-editor-compact':'anchored-note-editor'}>{!compact&&<header><strong>{annotationCoordinates(annotation)}</strong><button aria-label="Close annotation editor" onClick={()=>{void save();onClose();}}>×</button></header>}
     {compact?<input aria-label={`Rename annotation ${annotation.id}`} maxLength={200} value={text} disabled={readOnly} onChange={event=>change(event.target.value)} onBlur={()=>{void save();}}/>:<textarea aria-label="Edit anchored annotation text" autoFocus rows={3} maxLength={2000} value={text} disabled={readOnly} onChange={event=>change(event.target.value)} onBlur={()=>{void save();}}/>}<small role="status">{readOnly&&draft.current?'Local draft retained during read-only inspection':conflict?'Annotation changed remotely; review your draft and the current saved text before applying.':storageError||status}</small>{storageError&&conflict&&<small role="status">{storageError}</small>}{status==='Sync failed'&&!readOnly&&<button onClick={()=>{void save('retry');}}>Retry annotation save</button>}
     {conflict&&<div><label>{readOnly?'Read-only annotation text':'Current saved annotation text'} <textarea aria-label={readOnly?'Read-only annotation text':'Current saved annotation text'} readOnly value={annotation.label||''}/></label><button disabled={readOnly||saving} onClick={()=>{void save('review');}}>Apply reviewed annotation draft</button><button disabled={readOnly||saving} onClick={discard}>Discard local annotation draft</button></div>}
-    {(legacyDraft!==null||scopedUnknown!==null)&&<details><summary>Review legacy annotation draft (owner or baseline unknown)</summary><p>This older draft has no verified authoring baseline and has not been attached. Review it before copying and saving it to this note.</p><textarea aria-label="Legacy annotation draft preview" readOnly value={scopedUnknown??legacyDraft}/><button disabled={readOnly||saving||(scopedUnknown??legacyDraft).length>2000} onClick={()=>{const value=scopedUnknown??legacyDraft;change(value);void save('review');}}>Recover and save legacy draft to this note</button><button type="button" onClick={leaveUnattached}>Leave legacy draft unattached (retain original)</button>{(scopedUnknown??legacyDraft).length>2000&&<small>Legacy text exceeds this note's 2,000-character limit. Its original stored copy is retained.</small>}</details>}
+    {(legacyDraft!==null||scopedUnknown!==null)&&<details><summary>Review legacy annotation draft (owner or baseline unknown)</summary><p>This older draft has no verified authoring baseline and has not been attached. Review it before copying and saving it to this note.</p><textarea aria-label="Legacy annotation draft preview" readOnly value={scopedUnknown??legacyDraft}/><button disabled={readOnly||saving||(scopedUnknown??legacyDraft).length>2000} onClick={()=>{const value=scopedUnknown??legacyDraft;change(value);void save('review');}}>Recover and save legacy draft to this note</button><button type="button" onClick={leaveUnattached}>Leave legacy draft unattached (retain original)</button><button type="button" onClick={refreshLegacy}>Refresh retained legacy review</button>{(scopedUnknown??legacyDraft).length>2000&&<small>Legacy text exceeds this note's 2,000-character limit. Its original stored copy is retained.</small>}</details>}
   </section>;
 }
