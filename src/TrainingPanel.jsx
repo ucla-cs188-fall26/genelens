@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { api, download } from "./api.js";
 import { trainingExample } from "../shared/training-example.js";
+import {completedModelPresentation} from '../shared/completed-model-presentation.js';
 import {createAnalysisRun,finishRemoteAnalysisRun,analysisCurrency,canonicalInput} from '../shared/analysis-run.js';
 import { useWorkspaceJobs, workspaceJobs } from './use-workspace-jobs.js';
 import { useWorkspaceField } from './use-workspace-field.js';
@@ -114,6 +115,9 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   }
   const trainingSubmission=useSubmissionIdentity(work.id,'training');
   const models = readOnly ? work.state.models || [] : monitored.models;
+  const completedModelOptions=models.filter((m)=>m.status==='complete').map(record=>({record,presentation:completedModelPresentation(record)}));
+  const selectedModelChoices=completedModelOptions.filter(item=>item.record.id===modelId);
+  const selectedModelMetadata=selectedModelChoices.length===1?selectedModelChoices[0].presentation:null;
   const [cancellingModel,setCancellingModel]=field('cancellingModel',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
   async function cancelModel(model){if(mutationBlocked||!capturePermission()()||cancellingModel)return;setCancellingModel(model.id);try{const job=await api(`/workspaces/${work.id}/models/${model.id}/cancel`,{});setCancelMessage(`Training ${job.status}; cancellation ${job.cancellation?.status||'not requested'}. Only confirmed process termination counts as cancelled.`);await workspaceJobs.refresh(work.id);}catch(error){onError(error.message);}finally{setCancellingModel(null);}}
   const [pretrainedMode, setPretrainedMode] = field('pretrainedMode',"chat"), [pretrainedPrompt, setPretrainedPrompt] = field('pretrainedPrompt',"Explain what a gene is in two sentences."),
@@ -472,15 +476,25 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
           onChange={(e) => setModelId(e.target.value)}
         >
           <option value="">Select a completed run</option>
-          {models
-            .filter((m) => m.status === "complete")
-            .map((m) => (
-              <option key={m.id} value={m.id}>
-                {new Date(m.createdAt).toLocaleString()} · {countText(m.metrics?.steps)}{" "}
-                steps
+          {completedModelOptions
+            .map(({record,presentation}) => (
+              <option key={record.id} value={record.id}>
+                {presentation.label}
               </option>
             ))}
         </select>
+        <section aria-label="Selected completed model metadata">
+          {selectedModelMetadata?<>
+            <p>Training run: {selectedModelMetadata.id??'Unavailable'}. Recorded name: {selectedModelMetadata.name??'Unavailable — no recorded human name'}.</p>
+            <p>Base model: {selectedModelMetadata.baseModel??'Unavailable'}. Base revision: {selectedModelMetadata.baseRevision??'Unavailable'}.</p>
+            <p>Run method/version declaration: {selectedModelMetadata.method??'Unavailable'}.</p>
+            <p>Training pairs: {selectedModelMetadata.trainingPairs??'Unavailable'} · Validation pairs: {selectedModelMetadata.validationPairs??'Unavailable'} · Recorded steps: {selectedModelMetadata.steps??'Unavailable'}.</p>
+            <p>Recorded input SHA-256: {selectedModelMetadata.inputHash??'Unavailable'}.</p>
+            <p>Completion time: {selectedModelMetadata.completedAt??'Unavailable'}. Creation time (not completion): {selectedModelMetadata.createdAt??'Unavailable'}.</p>
+            {selectedModelMetadata.issues.map((issue,index)=><p key={index}>{issue}</p>)}
+            <p>Recorded metadata only; missing fields are not reconstructed from current settings. Original run artifacts remain in Training runs. Counts, completion and loss do not establish biological function or generalization.</p>
+          </>:<p role="status">{!modelId?'Choose a completed run to inspect its recorded metadata.':selectedModelChoices.length>1?'Selected metadata is ambiguous: multiple completed records use this identifier. Inspect original run history.':'Selected completed model metadata is unavailable in the current displayed source.'}</p>}
+        </section>
         <label className="field-label">Desired function</label>
         <textarea
           ref={destinations.generate.fieldRef}
