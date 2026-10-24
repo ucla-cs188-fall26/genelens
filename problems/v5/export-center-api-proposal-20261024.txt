@@ -1,0 +1,51 @@
+Original S22 export center: implementation API proposal, 2026-10-24
+Scope derives from specs/v5/biolens-menu-audit-v5.txt S22 and M01; this is not
+completion evidence. Current four File commands immediately invoke distinct
+App producers; original selected-evidence, run and recovery exports are separate.
+
+Required final destination groups: Workspace, Selected evidence, Sequence,
+Analysis run, Recovery originals. One connected registry command opens the same
+dialog from File, compact Menu and palette. Existing direct repeat actions may
+remain, but do not replace this full scope with a four-download catalog.
+
+Use actual producer-owned descriptors, not reconstructed result/input objects:
+id, group, label, fileType, target, exact document/history/run/source identity,
+draft inclusion/exclusion, omitted/unsupported data limitations, enabled/reason,
+and a captured dispatch/currentness capability. A row without an original
+artifact exposes an honest unavailable reason and a real relevant preparation
+route, not a fake download. No default latest-input substitution for run inputs.
+
+Workspace archive must preserve existing createProjectArchive and serialization,
+automatic evidence snapshot, explicit viewed history state, retained local draft
+and checksums. External structure fetch remains non-atomic and carries its
+original captured-document identity/observed time; unknown evidence isn't none.
+Sequence FASTA uses projectExportState/projectFastaExport, not reference browsing
+or unpublished DNA. BED uses original mapped-annotation producer; VCF retains
+original verified-linear-window restrictions and no inferred genotype.
+Selected evidence original export includes every original record with existing
+source/version/coverage/omission disclosures. Analysis run exports original
+record manifest/inputs/results, not current editor preparation. Recovery uses
+original actor/workspace journal entries and preserves unknown outcomes.
+
+Opening, switching groups and inspecting metadata are read-only. Capture only
+after actual actor/workspace/history/current source and literal dialog session
+admission. Recheck before local generation, each asynchronous data acquisition
+and browser download; an old callback cannot transfer bytes or status into a new
+actor/workspace/modal. Preserve accepted computation monitoring independently.
+Initial synchronous flight latch prevents duplicate download generation. Closing
+does not imply cancellation of an already requested browser download.
+
+Generation failure retains selection and exposes explicit retry only after the
+original attempted generation has settled. Separate preparing / download
+requested / generation failed from OS file-save completion: anchor dispatch
+alone cannot truthfully say file saved. Actual native download success and parsed
+artifact identity require browser download evidence, not just a callback spy.
+
+Implement regression-first in stages while retaining the full S22 backlog:
+1 shared destination + exact snapshot metadata and original four producer
+  bridges, actual registry/menu/palette opening and no-write baseline;
+2 original selected-evidence/run/recovery producer bridges, cross-surface
+  ownership/unknown-outcome/raw-input checks and original full record oracles;
+3 actual both-layout download events and parsed originals, scope transitions,
+  generation failure/retry and native focus/keyboard/short-screen checks.
+No stage alone proves S22, whole V5, device/AT/human or scientific acceptance.
