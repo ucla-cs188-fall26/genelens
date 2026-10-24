@@ -109,3 +109,10 @@ test('actual spare-capacity wait retires only speculative demand with no retry l
  await f.flush();assert.equal(f.requests().length,2);assert.equal(f.timers.size,0,'quota release does not auto-retry the consumed prediction');
 }));
 
+test('never-armed directional ready coverage waits through another foreground reader and arms only after its clear',()=>fixture(async f=>{
+ await firstReady(f);const higher=f.makeResources(f.props.actorId,f.props.sessionToken),ticket=higher.ledger.request({key:higher.ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:policy.nativeReservation});await ticket.ready;
+ try{await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.equal(f.latest.start,100000);assert.equal(f.latest.referenceCoverage.status,'ready');assert.equal(f.governor.foregroundDemand.getSnapshot().blocked,true);assert.equal(f.requests().length,2);assert.equal(f.timers.size,0,'no speculative quiet timer while external foreground demand remains');}
+ finally{const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring'].includes(status))ticket.finish();}
+ await f.flush();assert.equal(f.governor.foregroundDemand.getSnapshot().blocked,false);assert.equal(f.timers.size,1,'never-armed current ready prediction may now settle');await f.fire();await f.flush();assert.equal(f.requests().length,3);assert.equal(f.requests()[2].url.searchParams.get('purpose'),'prefetch');assert.equal(f.latest.start,100000);assert.deepEqual(f.errors,[]);
+}));
+
