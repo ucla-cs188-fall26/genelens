@@ -53,3 +53,37 @@ equivalence. Unsupported object-valued header fields fail classification rather
 than being serialized. This presentation code grants no action authority.
 V5.12 proposal95ba3582 is separate source/frame evidence; toolbar grouping and
 recovery unknown/empty semantics are NOT implemented by this checkpoint.
+
+Root-review correction (supersedes scale and actor/time claims above)
+Original baseline used scaleLock={min,max}; applyAction accepts that object but
+actual ScaleControl/lockedSignalRange use [min,max]. Thus earlier16PASS did NOT
+prove the real UI scale-label purpose. This was an author fixture mistake, not
+a product normalization contract. Corrected TESTONLY944a2b1a uses arrays and
+adds automatic removal, unknown object forms, unavailable actor/time and
+duplicate-ID mounted update controls. Actual6PASS7FAIL985.4195ms; scale-label,
+missing metadata and duplicate-key controls fail; other cases pass.
+Productiondeee69b1 accepts only finite increasing zero-containing two-element
+arrays; null/omission means automatic, unknown objects stay neutral updates.
+Recorded actor/time now explicitly show Actor unavailable/Time unavailable,
+never borrowed current identity or Invalid Date. Fragment presentation keys use
+original chronological row position, not ambiguous recorded IDs. Revision
+callbacks and recorded IDs remain untouched; append retains original keys.
+First corrected cohort17PASS2FAIL598.6545ms: one test used invalid [1,9] (does not
+contain zero), one treated controlled host Set insertion order as DOM order.
+Adapter91b6a2b1 uses [-1,9] and finds the literal revision3 row; does not claim
+native DOM ordering. Actual19PASS528.1337ms.
+277b1b57 adds actual mounted EvidenceStatus/ScaleControl edits→Lock[-4,4] and
+Automatic null→canonical track events→actual mounted History scale labels.
+No scientific reducer/producer stub or changed payload shape.20PASS653.6348ms.
+Root also identified importRestore!==undefined overstated false/null evidence.
+4352e1d0 replaces fake schema-only receipt with actual inverseAction output,
+canonical applyAction restoration positive and malformed receipt negatives.
+Actual6PASS1FAIL105.9359ms, then dcc1655b qualifies schema/index/intent/overlay
+shape and imported source identity against the known absent-source catalog.
+Malformed/unknown restoration loses classification rather than claiming added
+or restored. No feature reads or model validation policy changes.
+
+Latest exact same six-file command above at dcc1655b:
+20PASS0FAIL577.6992ms, exit0, skip/cancel0; Node22.23.4.
+Actor/time unavailable and duplicate mounted row survival are now controlled
+proofs; native readability/order/AT remain unproved. Root source review pending.
