@@ -1,0 +1,31 @@
+Selected source routing root integration,2026-10-24
+
+Root reviewed complete isolated3d13a11f..7a2c3ed2 production/test delta:
+private source registry, callback-free minted selection generation check,
+committed selection hook, per-source producer incarnations, 2D/3D/transcript/
+exon/omitted-exon/overflow propagation, global disable retirement before passive
+cleanup. Integrated99c5aaac..5c4e85f7. Original scientific gates, payload fields,
+coordinate/geometry algorithms, source keys, projection budgets and options kept.
+Root refreshed only two reviewed source pins, original assertions unchanged.
+
+Explicit Node22.23.4, eight files56PASS0FAIL/cancel/skip/todo2394.8138ms:
+evidence-selected-source,selected-evidence-dependency-mounted,
+evidence-selected-hook-mounted,sequence-tracks-staged-mounted,
+staged-scene-evidence-mounted,molecule-edit-lifecycle-mounted,
+evidence-lane-placement-mounted,evidence-surface-ctrl-mounted.
+Log:D:/BioLens-Verification-Archive/audits/v5-root-selected-source-20261024-a.log
+
+App policy is still desktop-wire-logical-v1. Final explicit v2 activation,
+verified finite workspace READ including viewers, canonical per-source owner,
+current selected transcript dependency and actual App pipeline/native validation
+remain open; this foundation is not claimed as activated source priority.
+
+Separately integrated actual annotation focus-feedback corrections64a10f78..
+8b5a0160 after reading full two-line product delta and both regressions.
+Focused annotation compact/browsing/filter cohort12PASS363.5666ms.
+Log:D:/BioLens-Verification-Archive/audits/v5-root-annotation-focus-20261024-a.log
+Original browser workflow must rerun unchanged on current root; no passing
+clipboard/caret/read-only/native claim follows from mounted tests.
+
+Previous full4757 PASS/build29.90s were at5841bf7e, before these integrations.
+No current full/build claim or completion of original V5 acceptance is implied.
