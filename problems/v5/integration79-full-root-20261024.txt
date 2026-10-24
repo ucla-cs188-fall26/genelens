@@ -1,0 +1,31 @@
+Integration79 original full root verification,2026-10-24
+
+Full79 original launcher terminal0 at96ce7733 production, subsequente3d31970
+documentation only:4799PASS,0FAIL/cancel/skip/todo91103.2214ms.
+Explicit Node22.23.4, explicit .venv Python selection, original assertions/
+deadlines/retries/profiles unchanged. Classifier diagnostic environment restored.
+No runtime source changes or parallel browser/build during full run.
+Retained log/result:
+D:/BioLens-Verification-Archive/audits/v5-seventyninth-integration-units-stage-20261024-a
+result acceptanceEligible=false; diagnostic regression evidence, not V5 acceptance.
+
+Includes reviewed shared numeric-draft/source-span refactor, editable effective
+tissue fields, bounded browser longtask session aggregate, actual committed hook
+lifetime tests, and all integrated annotation focus/blur corrections. Separate
+current production build30.22s passes, original large chunk warning remains.
+The earlier full77 fixture failure and all A/B native evidence are retained;
+no threshold/oracle relaxation or hidden rerun substitutes for those histories.
+
+Separate native D2PASS30332.819ms verifies original annotation workflow and real
+pointer caret/draft restoration in Studio+Immersive at45546d5d. Native longtask
+probe1PASS3134.691ms verifies actual helper/browser API on isolated blank host,
+not app-origin attribution or a responsiveness benchmark. Detailed source/
+test boundaries are in navigation-observation-and-tissue-numeric-root-20261024.txt.
+
+Original full-goal scope remains active: selected source-priority final App
+activation/READ/source receipts/selected transcript guards; full nanopore prep;
+remaining tissue/optimizer/protein/dataset controls and runtime workflows;
+direct navigation/glyph/picking/final-layer/per-intent longtask instrumentation;
+scientific/provider/physical Mac/device/human/AT/performance release gates.
+All reviewer agents remain assigned; V5.18 UI evidence and V5.19 whole-scope map
+are supplements to original requirements, not completion or scope replacements.
