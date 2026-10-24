@@ -23,7 +23,7 @@ import {createTranscriptCatalogReader,selectTranscriptCatalog} from '../shared/t
 import {projectTranscriptPrimer} from '../shared/transcript-primer-projection.js';
 import {selectPrimerPair} from '../shared/primer-pair-selection.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
-import {transcriptReferenceIntervals,localReferenceRequestIdentities} from '../shared/transcript-reference.js';
+import {transcriptReferenceIntervals,transcriptDependencyPlan,qualifyTranscriptDependencySegments,localReferenceRequestIdentities} from '../shared/transcript-reference.js';
 import AnalysisLayerControls from './AnalysisLayerControls.jsx';
 import VariantConsequenceResults from './VariantConsequenceResults.jsx';
 import {collectImportedVariants,prepareVariantRequest} from '../shared/variant-consequences.js';
@@ -47,21 +47,25 @@ const defaults={motifs:true,collection:'',backgroundMode:'uniform',background:{A
 function readSettings(key) { try { return restoreAutomaticSettings(localStorage.getItem(key),defaults,localStorage.getItem(key+':quarantined-import')); } catch(error) { return {settings:{...defaults,collection:'quarantined-settings',motifBankQuarantined:true},recovery:{raw:null,status:'quarantined',requestedId:'quarantined-settings',error:'Saved settings storage is unavailable: '+error.message}}; } }
 
 /** The worker owns bounded local compute only; presentation changes are not dependencies. */
-export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',taskOwner,settings,domain='project',coverage,enabled=true,isSourceCurrent=null,acquireReference=null}) {
+export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',taskOwner,settings,domain='project',coverage,enabled=true,isSourceCurrent=null,acquireReference=null,referenceAccess=undefined,referenceDependency=null}) {
   // Actual App supplies verified actor/auth/load/history identity. Owner fallback
   // keeps legacy isolated callers compatible; workspace strings are not actors.
   const workerOwner=taskOwner??owner;
+  const declaredSourceCurrent=isSourceCurrent;
+  isSourceCurrent=useMemo(()=>referenceAccess===undefined?declaredSourceCurrent:()=>{try{return !!referenceAccess&&referenceAccess.isCurrent()===true&&(!declaredSourceCurrent||declaredSourceCurrent()===true);}catch{return false;}},[referenceAccess,declaredSourceCurrent]);
+  const referenceReader=referenceAccess===undefined?acquireReference:referenceAccess?.acquire;
+  const referenceAuthority=referenceDependency??referenceAccess;
   const sourceIsCurrent=predicate=>{try{return predicate==null||predicate()===true;}catch{return false;}};
   const sourceScope=useRef(null);
   useLayoutEffect(()=>{const scope={predicate:isSourceCurrent};sourceScope.current=scope;return()=>{if(sourceScope.current===scope)sourceScope.current=null;};},[isSourceCurrent]);
-  const ownsSource=()=>!!sourceScope.current&&sourceIsCurrent(sourceScope.current.predicate);
+  const ownsSource=()=>!!sourceScope.current&&sourceIsCurrent(sourceScope.current.predicate)&&(!completionScope.current?.isCurrent||completionScope.current.isCurrent());
   const readReference=async(interval,purpose,signal,generation)=>{
     if(!sourceIsCurrent(isSourceCurrent))throw Error('Reference source retired.');
-    if(acquireReference){
-      const lease=acquireReference({...interval,consumerId:'automatic-'+purpose,generation,purpose,signal});
+    if(referenceReader){
+      const lease=referenceReader({...interval,genome:state.genome,chrom:state.chrom,...(referenceAuthority?.source?{source:referenceAuthority.source}:{}),consumerId:'automatic-'+purpose,generation,purpose,signal});
       try{const covered=await lease.ready;if(!sourceIsCurrent(isSourceCurrent)||covered.status!=='ready')throw Error(covered.error||'Reference coverage unavailable.');return {genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,sequence:covered.sequence};}finally{lease.release();}
     }
-    if(isSourceCurrent)throw Error('Current reference store acquisition is unavailable.');
+    if(isSourceCurrent||referenceAccess!==undefined)throw Error('Current reference store acquisition is unavailable.');
     const response=await fetch('/api/region?'+new URLSearchParams({genome:state.genome,chrom:state.chrom,...interval,tracks:'false',purpose}),{signal});const data=await response.json();if(!response.ok)throw Error(data.error||'Reference request failed.');return data;
   };
   const transcript=useMemo(()=>{
@@ -89,26 +93,61 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   },[haloIdentity,enabled,settings.paused,settings.motifs,isSourceCurrent]);
   const referenceIdentity=requestIdentities.transcript;
   const [completion,setCompletion]=useState(null);
+  const selectedModel=parsedSelected===undefined?transcriptModel(selected):parsedSelected;
+  const chosenKey=preferredTranscript||(selectedModel?transcriptSelectionKey(selectedModel):'');
+  const demandToken=useMemo(()=>Object.freeze({}),[referenceIdentity,chosenKey,referenceDependency?.token,referenceDependency?.isCurrent]);
+  const committedDemand=useRef(null);
+  useLayoutEffect(()=>{committedDemand.current=demandToken;return()=>{if(committedDemand.current===demandToken)committedDemand.current=null;};},[demandToken]);
+  const [dependencyState,setDependencyState]=useState(null);
   useEffect(()=>{
     if(!enabled||!sourceIsCurrent(isSourceCurrent)||settings.paused||!transcript||state.genome==='custom'||transcript.chrom&&transcript.chrom!==state.chrom||transcript.genome&&transcript.genome!==state.genome)return;
-    const needed=transcriptReferenceIntervals(models,state,{fullExons:settings.primers&&settings.primerTemplate==='transcript'});
+    const qualified=!!referenceAuthority?.source&&typeof referenceAuthority?.actorId==='string';
+    const needed=qualified?transcriptDependencyPlan(models,state,{fullExons,selectedModelKey:chosenKey}):transcriptReferenceIntervals(models,state,{fullExons});
     const missing=needed.intervals;
     if(needed.error){setCompletion({identity:referenceIdentity,segments:[],error:needed.error});return;}
     if(!missing.length){setCompletion({identity:referenceIdentity,segments:[]});return;}
-    const controller=new AbortController();let stopped=false;
+    const controller=new AbortController(),leases=[];let stopped=false;
+    const owns=()=>!stopped&&sourceIsCurrent(isSourceCurrent);
     (async()=>{
       const segments=[];
-      for(const interval of missing){
+      for(const interval of qualified?needed.acquisitionOrder:missing){
         if(!sourceIsCurrent(isSourceCurrent))return;
+        if(qualified){
+          if(typeof referenceReader!=='function')throw Error('Current reference store acquisition is unavailable.');
+          const lease=referenceReader({source:referenceAuthority.source,genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,consumerId:'automatic-transcript-flank',generation:controller,purpose:'transcript-flank',signal:controller.signal});leases.push(lease);
+          const ready=await lease.ready;if(!owns()||ready.status!=='ready')throw Error(ready.error||'Reference coverage unavailable.');segments.push(lease.coverage());continue;
+        }
         const segment=await readReference(interval,'transcript-flank',controller.signal,controller);
         if(segment.genome!==state.genome||segment.chrom!==state.chrom||segment.start!==interval.start||segment.end!==interval.end||segment.sequence?.length!==interval.end-interval.start)throw new Error('Reference completion identity mismatch.');
         segments.push(segment);
       }
-      if(!stopped&&sourceIsCurrent(isSourceCurrent))setCompletion({identity:referenceIdentity,segments});
-    })().catch(error=>{if(!stopped&&sourceIsCurrent(isSourceCurrent))setCompletion({identity:referenceIdentity,segments:[],error:error.message});});
-    return()=>{stopped=true;controller.abort();};
-  },[referenceIdentity,enabled,settings.paused,settings.primers,settings.primerTemplate,isSourceCurrent]);
+      const value=qualified?qualifyTranscriptDependencySegments({plan:needed,segments,actorId:referenceAuthority.actorId,source:referenceAuthority.source,isCurrent:owns}):{segments};
+      if(owns())setCompletion({identity:referenceIdentity,...value});
+    })().catch(error=>{for(const lease of leases)lease.release();if(owns())setCompletion({identity:referenceIdentity,segments:[],error:error.message});});
+    return()=>{stopped=true;controller.abort();for(const lease of leases)lease.release();};
+  },[referenceIdentity,enabled,settings.paused,settings.primers,settings.primerTemplate,isSourceCurrent,referenceReader,referenceAuthority?.actorId,referenceAuthority?.source]);
+  // Selection adds demand independently; it never cancels ordinary completion.
+  useEffect(()=>{
+    if(!enabled||settings.paused||!referenceReader||!referenceAuthority?.source||!sourceIsCurrent(isSourceCurrent)||!chosenKey)return;
+    const controller=new AbortController(),leases=[];
+    const current=()=>!controller.signal.aborted&&committedDemand.current===demandToken&&sourceIsCurrent(isSourceCurrent)&&sourceIsCurrent(referenceDependency?.isCurrent);
+    const plan=transcriptDependencyPlan(models,state,{fullExons,selectedModelKey:chosenKey});
+    if(plan.error||plan.selectionStatus!=='selected')return;
+    setDependencyState({token:demandToken,status:'loading'});
+    void(async()=>{
+      for(const interval of plan.parts.filter(part=>part.context)){
+        if(!current())return;
+        const lease=referenceReader({source:referenceAuthority.source,genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,consumerId:'automatic-selected-transcript',generation:demandToken,purpose:'transcript-flank',signal:controller.signal,dependency:{context:'transcript-tool',token:referenceDependency?.token??demandToken,isCurrent:current}});leases.push(lease);
+        const result=await lease.ready;if(!current())return;if(result.dependencyState?.status==='failed')throw Error(result.dependencyState.reason);if(result.status!=='ready')throw Error(result.error||'Selected transcript dependency unavailable.');
+      }
+      if(current())setDependencyState({token:demandToken,status:'ready'});
+    })().catch(()=>{if(current())setDependencyState({token:demandToken,status:'failed',reason:'Selected transcript dependency delivery failed; ordinary reference completion remains available.'});}).finally(()=>{for(const lease of leases)lease.release();});
+    return()=>{controller.abort();for(const lease of leases)lease.release();};
+  },[referenceIdentity,enabled,settings.paused,referenceReader,isSourceCurrent,referenceAuthority?.source,demandToken]);
   const completedReference=completion?.identity===referenceIdentity?completion:null;
+  const completionCurrent=!completedReference?.isCurrent||completedReference.isCurrent();
+  const completionScope=useRef(null);
+  useLayoutEffect(()=>{completionScope.current=completedReference;return()=>{if(completionScope.current===completedReference)completionScope.current=null;};},[completedReference]);
   // Never structured-clone histories, tracks, or saved jobs into scientific workers.
   const currentHalo=halo?.identity===haloIdentity?halo:null;
   const sourceManifest=useMemo(()=>({validated:state.sourceManifest?.validated===true,geneticCode:state.sourceManifest?.geneticCode,transl_table:state.sourceManifest?.transl_table,sourceVersion:state.sourceManifest?.sourceVersion,version:state.sourceManifest?.version,release:state.sourceManifest?.release}),[state.sourceManifest?.validated,state.sourceManifest?.geneticCode,state.sourceManifest?.transl_table,state.sourceManifest?.sourceVersion,state.sourceManifest?.version,state.sourceManifest?.release]);
@@ -136,7 +175,9 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     const queue=createLatestOnlyController({
       send:task=>{
         if(!ownsSource())throw Error('Reference source authority retired.');
-        dispatched={id:task.id,input:task.input,refreshNonce:refreshNonce.current,sourceCurrent:sourceScope.current.predicate};
+        const qualifiedCurrent=completionScope.current?.isCurrent;
+        if(qualifiedCurrent&&!qualifiedCurrent())throw Error('Transcript reference completion authority retired.');
+        dispatched={id:task.id,input:task.input,refreshNonce:refreshNonce.current,sourceCurrent:sourceScope.current.predicate,qualifiedCurrent};
         if(failedNonce===refreshNonce.current)throw Error('Local analysis worker failed; run again to retry.');
         if(!worker)createWorker();
         worker.postMessage(phaseDiagnosticTask(globalThis.window,task));
@@ -147,7 +188,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
         catch(error){worker=null;failedNonce=refreshNonce.current;currentWorker.terminate();throw error;}
       },
       publish:message=>{
-        if(!ownsSource()||dispatched?.sourceCurrent!==sourceScope.current.predicate)return;
+        if(!ownsSource()||dispatched?.sourceCurrent!==sourceScope.current.predicate||dispatched?.qualifiedCurrent&&!dispatched.qualifiedCurrent()||dispatched?.qualifiedCurrent!==completionScope.current?.isCurrent)return;
         if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'worker',publisher:queue,requestId:message.id,result:message.result});
         setCompleted({...message,taskOwner:workerOwner,dispatchedInput:dispatched?.id===message.id?dispatched.input:null,refreshNonce:dispatched?.id===message.id?dispatched.refreshNonce:null,sourceCurrent:dispatched.sourceCurrent});
       },
@@ -179,10 +220,10 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       fullBaseline.current=null;
   },[fullResult,boundResult,input,nonce,enabled,settings.paused,settings.catalogPending,completed,isSourceCurrent]);
   useLayoutEffect(()=>()=>{fullBaseline.current=null;},[]);
-  return {status:!enabled?'disabled during replay':!sourceIsCurrent(isSourceCurrent)||!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:sourceIsCurrent(isSourceCurrent)?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,runNow:()=>setNonce(value=>value+1)};
+  return {status:!enabled?'disabled during replay':!sourceIsCurrent(isSourceCurrent)||!completionCurrent||!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:sourceIsCurrent(isSourceCurrent)&&completionCurrent?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,referenceCompletion:referenceAccess!==undefined&&!referenceAccess||!completionCurrent?{status:'unavailable',versionStatus:'unverified',sourceVersion:null}:completedReference?{status:completedReference.error?'failed':'ready',versionStatus:completedReference.versionStatus??'unverified',sourceVersion:completedReference.sourceVersion??null}:null,referenceDependencyState:dependencyState?.token===demandToken?dependencyState:null,runNow:()=>setNonce(value=>value+1)};
 }
 
-export default function AutomaticAnalysis({state:workingState,selected,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,reference,referenceLocation,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio'}) {
+export default function AutomaticAnalysis({state:workingState,selected,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,reference,referenceLocation,referenceAccess=undefined,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio'}) {
   const phaseRender=beginPhaseRender(globalThis.window,'AutomaticAnalysis');
   useCommitDiagnostic('AutomaticAnalysis');
   const storageKey='biolens:automatic-local:v1';
@@ -237,7 +278,10 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   const effective=useMemo(()=>({...settings,background:settings.backgroundMode==='custom'?settings.background:undefined,collection:collectionId,catalogPending:collectionId===JASPAR_LIBRARY.id&&!!settings.profileIds&&!catalog,resolvedCollection:collectionId===JASPAR_LIBRARY.id&&settings.profileIds&&catalog?{...catalog,motifs:catalog.motifs.filter(motif=>settings.profileIds.includes(motif.id))}:undefined}),[settings,collectionId,catalog]);
   const activeCollection=effective.motifBankQuarantined?null:effective.resolvedCollection||((effective.importedCollection?.id===effective.collection)?effective.importedCollection:MOTIF_COLLECTIONS.find(collection=>collection.id===effective.collection));
   const executionSettings=useMemo(()=>({...effective,layers:executionLayerControls(effective,layerRequests,owner)}),[effective,layerRequests,owner]);
-  const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,taskOwner,settings:executionSettings,domain,coverage,enabled,isSourceCurrent:source.isCurrent,acquireReference:source.acquireReference});
+  const dependencyOwner=referenceAccess??source.referenceAuthority;
+  const dependencyToken=useMemo(()=>Object.freeze({}),[owner,taskOwner,actorId,preferredTranscript,selectedModel]);
+  const referenceDependency=useMemo(()=>dependencyOwner?{actorId:dependencyOwner.actorId,source:dependencyOwner.source,token:dependencyToken,isCurrent:dependencyOwner.isCurrent??source.isCurrent}:null,[dependencyOwner,dependencyToken,source.isCurrent]);
+  const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,taskOwner,settings:executionSettings,domain,coverage,enabled,isSourceCurrent:source.isCurrent,acquireReference:source.acquireReference,referenceAccess,referenceDependency});
   const update=patch=>setSettings(previous=>({...previous,...patch}));
   const importProfiles=useScopedFileImport({scope:storageKey,readOnly:!enabled,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>importProfileCollection(JSON.parse(raw)),onImport:(_raw,collection)=>{if(replaceRecoveredCollection({importedCollection:collection,collection:collection.id}))setImportError('');},onError:setImportError});
   useLayoutEffect(()=>{profileImportRef.current=importProfiles;},[importProfiles]);
@@ -285,6 +329,8 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
     <small>Result display preferences are local to this workspace and layout. The most recent 128 list/detail/catalog preferences are retained; older display choices reset if this limit is exceeded. Scientific results are not truncated by this preference limit.</small>
     {settingsRecovery&&<section aria-label="Saved motif collection recovery"><p role={settingsRecovery.status==='quarantined'?'alert':'status'}>{settingsRecovery.status==='quarantined'?'Saved motif collection quarantined: ':'Original saved settings preserved for review: '}{settingsRecovery.error}</p>{settingsRecovery.storageError&&<p role="alert">{settingsRecovery.storageError}</p>}<p>The original saved bytes are retained. Choose a validated collection or import a replacement to continue; replacing preferences first preserves a separate recovery record.{settingsRecovery.status==='quarantined'?' Preference changes stay in memory until recovery is resolved.':''}</p><button disabled={typeof settingsRecovery.raw!=='string'} onClick={()=>download('biolens-original-automatic-settings.json',settingsRecovery.raw)}>Export original automatic settings</button>{settingsRecovery.status==='quarantined'&&MOTIF_COLLECTIONS.filter(collection=>collection.id===settingsRecovery.requestedId).map(collection=><button key={collection.id} onClick={()=>replaceRecoveredCollection({collection:collection.id,importedCollection:null})}>Use bundled {collection.label}</button>)}<button onClick={discardRecoveredCollection}>Discard saved collection recovery</button></section>}
     {coverage&&<p>Coverage [{coverage.start}, {coverage.end}): {coverage.scope}. {coverage.boundaryPolicy}</p>}
+    {analysis.referenceCompletion&&<p role="status">Transcript reference completion: {analysis.referenceCompletion.status}. Source version {analysis.referenceCompletion.versionStatus==='verified'?analysis.referenceCompletion.sourceVersion:'unverified; no provider snapshot guarantee'}. {analysis.referenceError}</p>}
+    {analysis.referenceDependencyState?.status==='failed'&&<p role="status">{analysis.referenceDependencyState.reason}</p>}
     <div><label><SettingsControl id="settings.automatic.pause"><input type="checkbox" checked={settings.paused} onChange={event=>update({paused:event.target.checked})}/></SettingsControl> Pause local refresh</label> <SettingsControl id="settings.automatic.run" unavailableReason={settings.paused?'Local refresh is paused. Resume local refresh before using Run now.':'Local execution is disabled in this context.'}><button disabled={settings.paused||!enabled} onClick={analysis.runNow}>Run now</button></SettingsControl></div>
     {analysis.error&&<p role="alert">{analysis.error}</p>}
     {result?.presentation?.status==='partial-pending'&&<p role="status">{result.presentation.reason} Selection summary is pending for {result.presentation.selection.range?`[${result.presentation.selection.range.start}, ${result.presentation.selection.range.end})`:'no selected interval'}.</p>}
@@ -323,7 +369,6 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
     </fieldset>
     {result&&<>
       {result.source.coverage?.halo&&<small>Motif boundary halo: {typeof result.source.coverage.halo==='string'?result.source.coverage.halo:`${result.source.coverage.halo.left} bases left / ${result.source.coverage.halo.right} right${result.source.coverage.halo.partial?' · incomplete; unloaded windows unknown':''}`}. Statistics retain their loaded-tile scope.</small>}
-      {analysis.referenceError&&<p role="status">Transcript reference completion: {analysis.referenceError}</p>}
       <h4>Sequence summary</h4>
       <VariantConsequenceResults result={result.variantConsequences}/>
       {result.motifs&&<p>Profile scoring background: {Object.entries(result.motifs.background).map(([base,value])=>`${base} ${value}`).join(' · ')}. {result.motifs.thresholdPolicy}. {result.motifs.significance} Family size: {result.motifs.statisticalScope.profileTests} profile/position/strand tests. {result.motifs.incremental.mode}: {result.motifs.incremental.rescannedWindows} windows rescored, {result.motifs.incremental.reusedWindows} reused.</p>}
