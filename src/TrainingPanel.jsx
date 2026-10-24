@@ -134,6 +134,11 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const completedModelOptions=models.filter((m)=>m.status==='complete').map(record=>({record,presentation:completedModelPresentation(record)}));
   const selectedModelChoices=completedModelOptions.filter(item=>item.record.id===modelId);
   const selectedModelMetadata=selectedModelChoices.length===1?selectedModelChoices[0].presentation:null;
+  // Admission for NEW generation only. Issued immutable requests keep their
+  // existing flight/recovery ownership when the displayed model list refreshes.
+  const generationSelection=useMemo(()=>({models,modelId,record:selectedModelChoices.length===1?selectedModelChoices[0].record:null}),[dispatchOwner,models,modelId,selectedModelChoices.length,selectedModelChoices[0]?.record]),committedGenerationSelection=useRef(null);
+  useInsertionEffect(()=>{committedGenerationSelection.current=generationSelection;return()=>{if(committedGenerationSelection.current===generationSelection)committedGenerationSelection.current=null;};},[generationSelection]);
+  const ownsGenerationSelection=()=>{if(committedGenerationSelection.current!==generationSelection||!generationSelection.record)return false;const current=generationSelection.models.filter(model=>model.id===generationSelection.modelId&&model.status==='complete');return current.length===1&&current[0]===generationSelection.record;};
   const [obsoleteCancellation,retireCancellation]=field('cancellingModel',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
   async function cancelModel(model){if(!ownsDispatch()||mutationBlocked||!capturePermission()()||cancellingModel)return;setCancellingModel(model.id);try{const job=await api(`/workspaces/${work.id}/models/${model.id}/cancel`,{});if(!ownsDispatch())return;setCancelMessage(`Training ${job.status}; cancellation ${job.cancellation?.status||'not requested'}. Only confirmed process termination counts as cancelled.`);await workspaceJobs.refresh(work.id);}catch(error){if(ownsDispatch())onError(error.message);}finally{if(ownsDispatch())setCancellingModel(null);}}
   const [pretrainedMode, setPretrainedMode] = field('pretrainedMode',"chat"), [pretrainedPrompt, setPretrainedPrompt] = field('pretrainedPrompt',"Explain what a gene is in two sentences."),
@@ -210,7 +215,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
     }
   }
   async function generate() {
-    if (!ownsTask('generate') || !temperatureDraft.canRun() || mutationBlocked || pretrainedBusy || busy || active) return;
+    if (!ownsTask('generate') || !ownsGenerationSelection() || !temperatureDraft.canRun() || mutationBlocked || pretrainedBusy || busy || active) return;
     const canSubmit=capturePermission();
     if(!canSubmit())return;
     if(generationFlight.current)return;
@@ -242,7 +247,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const sharedReason=mutationBlocked?(readOnly?'Historical snapshot: return to live to run a new model computation.':'Edit permission is required to run a model computation. Use an editable copy.'):flightReason;
   const pretrainedReason=sharedReason||(!pretrainedPrompt.trim()?'Enter a pretrained prompt.':pretrainedMode==='chat'&&pretrainedMessages.length>16?'Clear or shorten the conversation before another chat turn.':null);
   const trainReason=sharedReason;
-  const generateReason=sharedReason||(temperatureDraft.dirty?'Commit or discard the temperature draft before generation.':!temperatureDraft.valid?temperatureDraft.error||'Enter a valid generation temperature.':!modelId?'Choose a completed model run before generation.':null);
+  const generateReason=sharedReason||(temperatureDraft.dirty?'Commit or discard the temperature draft before generation.':!temperatureDraft.valid?temperatureDraft.error||'Enter a valid generation temperature.':!modelId?'Choose a completed model run before generation.':selectedModelChoices.length===0?'The selected completed model is unavailable. Choose a current completed run before generation.':selectedModelChoices.length>1?'The selected model identity is ambiguous. Inspect the recorded runs and choose a unique completed model before generation.':null);
   const availabilityId=React.useId();
   const parsedTrainingConfig=useMemo(()=>{try{return JSON.parse(config);}catch{return null;}},[config]);
   const resultCurrency=result?.manifest?analysisCurrency(result.manifest,work.state,{modelId,function:functionText,maxTokens:100,temperature}):'incompatible';
