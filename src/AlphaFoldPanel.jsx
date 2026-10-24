@@ -15,13 +15,13 @@ import {useScopedFileImport} from './use-scoped-file-import.js';
 import {captureStructureQuery,historicalStructureCorrespondences,selectHistoricalStructure} from '../shared/structure-observation.js';
 import {archiveSupplement} from '../shared/archive-format.js';
 import {validateAF3ProviderInput} from '../shared/alphafold-provider-capabilities.js';
-import {useScientificDestination} from './scientific-destination-context.js';
+import {useScientificDestination,useScientificDestinationContext} from './scientific-destination-context.js';
 import {workspaceFieldStore} from './workspace-field-owner.js';
 import AF3PartnerFields from './AF3PartnerFields.jsx';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 
 export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, onError, onCreate, proteinContext = null, structureEnabled = false, replaySnapshot = null }) {
-  const destinations={existing:useScientificDestination('protein.existing'),similarity:useScientificDestination('protein.similarity'),predict:useScientificDestination('protein.predict')};
+  const destinationContext=useScientificDestinationContext();
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(work.id,!mutationBlocked);
   if(readOnly)proteinContext=null; // Never reinterpret old evidence with a live transcript result.
@@ -35,6 +35,20 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
   const fieldScope='alphafold'+(readOnly?`:replay:${replayKey}`:'');
   const field = (key, value) => useWorkspaceField(work.id,fieldScope,key,value);
+  const [taskChoice,setTaskChoice]=field('taskChoice','existing');
+  const selectedTask=['existing','similarity','predict'].includes(taskChoice)?taskChoice:'existing';
+  const committedTask=useRef(null);
+  useLayoutEffect(()=>{committedTask.current=selectedTask;return()=>{committedTask.current=null;};},[selectedTask,dispatchOwner]);
+  useEffect(()=>{
+    const task={'protein.existing':'existing','protein.similarity':'similarity','protein.predict':'predict'}[destinationContext?.id];
+    if(task&&ownsDispatch()&&destinationContext.controller.pending(destinationContext.scope,destinationContext.id))setTaskChoice(task);
+  },[destinationContext,dispatchOwner]);
+  function chooseTask(task){
+    if(!ownsDispatch())return;
+    destinationContext?.controller.cancel(destinationContext.scope,destinationContext.token);
+    setTaskChoice(task);
+  }
+  const destinations={existing:useScientificDestination('protein.existing',{ready:selectedTask==='existing'}),similarity:useScientificDestination('protein.similarity',{ready:selectedTask==='similarity'}),predict:useScientificDestination('protein.predict',{ready:selectedTask==='predict'})};
   const [accession, setAccession] = field('accession', ""), [records, setRecords] = field('records', null),
     [declarationRead, setDeclarationRead] = useState(null),
     [name, setName] = field('name', work.state.name), [type, setType] = field('type', "dna"),
@@ -144,8 +158,8 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
     return()=>{request.status='retired';if(declarationRequest.current===request)declarationRequest.current=null;};
   },[declarationOwner,declarationRetry]);
   useEffect(()=>{if(!readOnly&&ownsDispatch())workspaceJobs.ensure(work.id);},[dispatchOwner,work.id,readOnly]);
-  async function run(task,{allowReplay=false,mutation=false,kind='task'}={}) {
-    if (!ownsDispatch()||busy || runLeases.current.has(lookupOwner) || readOnly&&!allowReplay || mutation&&(mutationBlocked||!capturePermission()())) return;
+  async function run(task,{allowReplay=false,mutation=false,kind='task',taskId='predict'}={}) {
+    if (!ownsDispatch()||committedTask.current!==taskId||busy || runLeases.current.has(lookupOwner) || readOnly&&!allowReplay || mutation&&(mutationBlocked||!capturePermission()())) return;
     const owner=lookupRequests.current;
     const lease={kind,release:()=>setBusy(false)},leases=runLeases.current;
     leases.set(lookupOwner,lease);
@@ -184,14 +198,15 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
       <p>Existing database proteins, similarity search, and new AlphaFold3 jobs are separate workflows. Structure predictions do not verify biological function.</p></div></div>
     {readOnly && <p role="status">Historical observations only. Live lookup, submission, policy activation and status polling are disabled. {validReplayCutoff(replaySnapshot)?`Cutoff: revision ${replaySnapshot.revision}, ${new Date(replaySnapshot.at).toISOString()}.`:'Historical cutoff unavailable.'} Equal-millisecond observations are excluded because event ordering is unavailable. {!jobs.length&&!searchJobs.length&&'No eligible stored provider snapshot; legacy or pruned history is unavailable, not reconstructed from current jobs.'} {!evidence.length&&'No structure evidence recorded before this cutoff.'}</p>}
     {!readOnly&&monitored.error && <p role="status">Job monitoring {monitored.status}: {monitored.error} <button onClick={() => workspaceJobs.refresh(work.id)}>Resume status refresh</button></p>}
-    <div className="studio-grid"><div className="studio-input">
+    <div role="group" aria-label="Protein task">{[['existing','Existing structure'],['similarity','Similarity search'],['predict','New prediction']].map(([id,label])=><button key={id} type="button" aria-pressed={selectedTask===id} onClick={()=>chooseTask(id)}>{label}</button>)}</div>
+    <div className="studio-grid"><div className="studio-input"><section hidden={selectedTask!=='existing'} aria-label="Existing structure task">
       <h3 ref={destinations.existing.headingRef} tabIndex={-1} data-scientific-destination="protein.existing">Existing protein structures</h3>
       <label className="field-label" htmlFor="af-accession">UniProt accession</label>
       <input ref={destinations.existing.fieldRef} id="af-accession" value={accession} onChange={e => changeAccession(e.target.value)} />
       {proteinContext && <p role="status">Annotated protein context: {proteinContext.status}. {proteinContext.verifiedAccession !== true && 'No verified protein accession; a transcript or gene name is not enough for accession lookup.'}</p>}
       {proteinContext&&<p role="status">{preparedProtein.reason}</p>}
       {proteinContext?.verifiedAccession&&<p>Accession {proteinContext.accession} · {proteinContext.accessionProvenance?.source} · {proteinContext.accessionProvenance?.verification}. Context: {proteinContext.origin?.genome}/{proteinContext.origin?.chrom}, transcript {proteinContext.origin?.transcriptId}.</p>}
-      <button disabled={busy||readOnly} onClick={() => run(() => lookup(),{kind:'lookup'})}>Look up AlphaFold database</button>
+      <button disabled={busy||readOnly} onClick={() => run(() => lookup(),{kind:'lookup',taskId:'existing'})}>Look up AlphaFold database</button>
       <p>Lookup fetches existing protein predictions—not predictions of your edited DNA. Results may have multiple fragments.</p>
       {displayedRecords && (displayedRecords.length ? displayedRecords.map((record, i) => <article key={(record.entryId || record.modelEntityId || i) + "-" + i}>
         <h4>{record.uniprotDescription || record.entryId || record.modelEntityId || accession}</h4>
@@ -202,6 +217,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
         {record.uniprotSequence && <button onClick={() => { setProtein(record.uniprotSequence); }}>Use protein for similarity search</button>}
       </article>) : <p>{readOnly?'No eligible historical structure observation.':'No database prediction found for this accession.'}</p>)}
       {!readOnly&&<SavedStructureEvidence evidence={evidence} correspondences={correspondences}/>}
+      </section><section hidden={selectedTask!=='similarity'} aria-label="Similarity search task">
       <h3 ref={destinations.similarity.headingRef} tabIndex={-1} data-scientific-destination="protein.similarity">Protein similarity search</h3>
       <p>BLASTP against UniProtKB/Swiss-Prot. A similar protein is not necessarily an identical structure or function, and may not have an AlphaFold entry.</p>
       <label className="field-label" htmlFor="af-protein">Protein sequence / single-record FASTA</label>
@@ -215,7 +231,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
         try { await api(base + "/similarity", {...payload,consent:searchConsent||Boolean(searchAuthorization.policyId),computation:searchSubmission.begin(payload,searchAuthorization)}); if(ownsDispatch())searchSubmission.acknowledged(); }
         catch(error){if(ownsDispatch())searchSubmission.rejected(error);throw error;}
         finally { if(ownsDispatch())await workspaceJobs.refresh(work.id); }
-      },{mutation:true})}>Find similar proteins</button>
+      },{mutation:true,taskId:'similarity'})}>Find similar proteins</button>
       {searchJobs.map(job => <article key={job.id}><strong>BLAST: {job.status}</strong>
         {typeof job.sequence==='string'&&<button onClick={()=>download('blast-'+job.id+'-query.json',JSON.stringify({jobId:job.id,sequence:job.sequence,database:job.database,provider:job.provider,inputHash:job.inputHash,historicalObservation:job.historicalObservation,limitations:'Stored query only. Contact email and unspecified request fields are not reconstructed.'},null,2))}>Export stored search query</button>}
         {readOnly&&<HistoricalJobNotice job={job}/>}
@@ -223,15 +239,15 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
         {job.noHits && <p>No significant hits reported by BLAST.</p>}
         {job.parsingWarning && <p>{job.parsingWarning}</p>}
         {(job.hits || []).map((hit, i) => <div key={hit.accession || i}>
-          <button disabled={busy||readOnly} onClick={() => run(() => lookup(hit.accession),{kind:'lookup'})}>Look up {hit.accession} in AlphaFold DB</button>
-          {(hit.alignments||[]).map(hsp=><button key={hsp.id} disabled={busy||readOnly||hsp.status!=='parsed'} onClick={()=>run(()=>lookup(hit.accession,{jobId:job.id,querySequence:job.sequence,accession:hit.accession,hsp}),{kind:'lookup'})}>Map explicit alignment {hsp.id+1} to {hit.accession}{hsp.status!=='parsed'?' · incomplete':''}</button>)}
+          <button disabled={busy||readOnly} onClick={() => run(() => lookup(hit.accession),{kind:'lookup',taskId:'similarity'})}>Look up {hit.accession} in AlphaFold DB</button>
+          {(hit.alignments||[]).map(hsp=><button key={hsp.id} disabled={busy||readOnly||hsp.status!=='parsed'} onClick={()=>run(()=>lookup(hit.accession,{jobId:job.id,querySequence:job.sequence,accession:hit.accession,hsp}),{kind:'lookup',taskId:'similarity'})}>Map explicit alignment {hsp.id+1} to {hit.accession}{hsp.status!=='parsed'?' · incomplete':''}</button>)}
           {hit.alignmentsTruncated&&<small>First 100 HSPs retained for this hit; additional alignments are not mapped.</small>}
           <p>{hit.identityPercent != null ? `${hit.identityPercent}% identity` : "Identity unavailable"} · alignment {hit.alignmentLength ?? "?"} aa · E-value {hit.evalue ?? "?"}. First alignment segment, not whole-query identity.</p>
         </div>)}
         {job.result && <button onClick={() => download("blast-" + job.id + ".txt", job.result, "text/plain")}>Download BLAST report</button>}
         {job.resultTruncated && <p>Stored report truncated to 100,000 characters.</p>}
       </article>)}
-    </div><div className="studio-output">
+    </section></div><div className="studio-output" hidden={selectedTask!=='predict'}>
       <h3 ref={destinations.predict.headingRef} tabIndex={-1} data-scientific-destination="protein.predict">New AlphaFold3 input</h3>
       <label className="field-label" htmlFor="af-name">Job name</label><input id="af-name" value={name} onChange={e => setName(e.target.value)} />
       <label className="field-label" htmlFor="af-type">Main chain type</label>
