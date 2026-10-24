@@ -45,3 +45,14 @@ pins updated from 0dbeef13d397ed3ecdc858d15a1e6cf7664f3c93 to reviewed
 Exact two original files then 9pass, zero fail/cancel/skip/todo, 819.7318ms:
 D:/BioLens-Verification-Archive/audits/v5-root-paired-disclosures-20261024-a.log.
 Full85 remains a recorded failure; a later complete run is still required.
+
+App activation b703e486 reviewed against original App: separate sequence scope
+uses the exact original actor/load/history callback; original full scientific
+scope is retained. Paired viewport feeds scientific and physical-read props
+separately to AutomaticAnalysis. Actual App AST + real scope hooks 4pass,
+355.6765ms, log v5-root-paired-app-junction-20261024-a.log under audits.
+Reviewed App pin a157bd23b63339371cc425d6200b2b2afd35de0a replaces only old
+App hash in canvas bridge tests; original scene/layout pins and behavioral
+assertions unchanged. Canvas plus actual paired junction 10pass, zero failures,
+1702.6981ms, audits/v5-root-paired-app-canvas-20261024-a.log.
+Live paired network-retention/performance and complete integration remain open.

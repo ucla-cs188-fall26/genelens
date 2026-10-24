@@ -1,0 +1,19 @@
+Actual Tissue candidate arrival baseline, 2026-10-24
+Root source b703e486; original two-layout case 53a164b8; no product focus fix.
+Original integrated browser config, one worker, unchanged deadlines/renderer.
+Report:
+D:/BioLens-Verification-Archive/audits/v5-root-tissue-candidate-arrival-20261024-a/report.json
+
+Terminal 0pass/2fail. Both Studio and Immersive reach real App readiness,
+shared palette Tissue route, original private raw input, original row51
+inspection and correct config.candidate_genes editor identity. Both fail the
+same viewport/overflow clip and center-hit oracle: fullyInside=false and
+occlusionFree=false. The editor exists but is not brought into view.
+
+Subsequent actual focus, trusted Tab, partial numeric draft, refused dirty
+close, Escape restoration and final no-write/raw/canonical assertions were
+not reached. Do not claim those behaviors from this run. Failure screenshots,
+error contexts and bounded ledgers remain in the report's artifacts directory.
+Next correction: explicit current candidate inspection owns a literal one-shot
+editor reveal/focus request. Hidden/replaced/retired requests cannot focus later
+or write input. Preserve exact original geometry and interaction assertions.
