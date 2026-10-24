@@ -158,8 +158,13 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
     const compatible=canonical&&evidenceRetrievalIdentity(track,location.genome,owner)===evidenceRetrievalIdentity(canonical,location.genome,owner);
     return (track.vcfDataset||compatible)?localCompact.tracks.find(item=>item.id===track.id&&item.vcfDataset===canonical?.vcfDataset)||track:track;
   }),[rendered,localCompact.tracks,key,enabled,compactSources,canonicalCompactSources]);
-  return { tracks: resolution?materializedTracks.filter(track=>resolution.enabledIds.includes(track.id)):materializedTracks,
-    contextTracks:resolution?materializedTracks.filter(track=>resolution.contextIds.includes(track.id)):[],contextResolution:resolution?.status??'legacy',contextReason:resolution?.reason??null,
+  // Resolution is rebuilt to recheck authority on every render, but equal ID
+  // membership must not manufacture a new scientific snapshot on hover/focus.
+  const enabledIdsKey=resolution?JSON.stringify(resolution.enabledIds):null,contextIdsKey=resolution?JSON.stringify(resolution.contextIds):null;
+  const resolvedTracks=useMemo(()=>resolution?materializedTracks.filter(track=>resolution.enabledIds.includes(track.id)):materializedTracks,[materializedTracks,enabledIdsKey]);
+  const resolvedContextTracks=useMemo(()=>resolution?materializedTracks.filter(track=>resolution.contextIds.includes(track.id)):[],[materializedTracks,contextIdsKey]);
+  return { tracks:resolvedTracks,
+    contextTracks:resolvedContextTracks,contextResolution:resolution?.status??'legacy',contextReason:resolution?.reason??null,
     cancel:enabled&&location.genome!=='custom'?id=>{if(!ownsScope()||active.current?.key!==key)return;const target=typeof id==='string'?id:null;if(budgeted)owned.cancel(target);localCompact.cancel(target);for(const intent of intents)if(!target||target===intent.id)stopped.current.add(sourceKeys.get(intent.id));active.current.cancel(target);}:undefined,
     retry: id => {if(!ownsScope())return;const target=typeof id==='string'?id:null;for(const intent of intents)if(!target||target===intent.id)stopped.current.delete(sourceKeys.get(intent.id));if(!target||localRoutingSources.get(target))localCompact.retry(target);if(target&&localRoutingSources.get(target))return;if(budgeted)owned.retry(target);retrySource.current=target;setRetry(value => value + 1);}, hasIntent: enabled && (resolution?resolution.enabledIds.length:intents.length) > 0 };
 }
