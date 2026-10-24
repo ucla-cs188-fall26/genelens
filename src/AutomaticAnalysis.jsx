@@ -20,6 +20,7 @@ import {useTranscriptToolDependency} from './use-transcript-tool-dependency.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
 import {createLatestOnlyController} from '../shared/latest-only-controller.js';
 import {transcriptSelectionKey} from '../shared/transcript-selection.js';
+import {useTranscriptReadScope} from './use-transcript-read-scope.js';
 import {createTranscriptCatalogReader,selectTranscriptCatalog,selectTranscriptPrioritySource} from '../shared/transcript-catalog.js';
 import {projectTranscriptPrimer} from '../shared/transcript-primer-projection.js';
 import {selectPrimerPair} from '../shared/primer-pair-selection.js';
@@ -48,7 +49,7 @@ const defaults={motifs:true,collection:'',backgroundMode:'uniform',background:{A
 function readSettings(key) { try { return restoreAutomaticSettings(localStorage.getItem(key),defaults,localStorage.getItem(key+':quarantined-import')); } catch(error) { return {settings:{...defaults,collection:'quarantined-settings',motifBankQuarantined:true},recovery:{raw:null,status:'quarantined',requestedId:'quarantined-settings',error:'Saved settings storage is unavailable: '+error.message}}; } }
 
 /** The worker owns bounded local compute only; presentation changes are not dependencies. */
-export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',taskOwner,settings,domain='project',coverage,enabled=true,isSourceCurrent=null,acquireReference=null,referenceAccess=undefined,referenceDependency=null}) {
+export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=EMPTY_MODELS,preferredTranscript,variantRequest,range,owner='workspace',taskOwner,settings,domain='project',coverage,enabled=true,isSourceCurrent=null,acquireReference=null,referenceAccess=undefined,referenceReadAccess=undefined,referenceReadScope=null,referenceDependency=null}) {
   // Actual App supplies verified actor/auth/load/history identity. Owner fallback
   // keeps legacy isolated callers compatible; workspace strings are not actors.
   const workerOwner=taskOwner??owner;
@@ -56,6 +57,12 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const referenceAuthority=referenceDependency??referenceAccess;
   const sourceIsCurrent=predicate=>{try{return predicate==null||predicate()===true;}catch{return false;}};
   const remoteIsCurrent=()=>{try{return sourceIsCurrent(isSourceCurrent)&&(referenceAccess===undefined||!!referenceAccess&&referenceAccess.source?.assembly===state.genome&&referenceAccess.chrom===state.chrom&&referenceAccess.isCurrent()===true);}catch{return false;}};
+  const paired=referenceReadAccess!==undefined&&referenceReadScope?.qualified===true;
+  const physicalAccess=paired?referenceReadAccess:referenceAccess;
+  const physicalReader=paired?physicalAccess?.acquire:referenceReader;
+  const physicalAuthority=paired?physicalAccess:referenceAuthority;
+  const physicalCurrent=()=>{try{return paired?sourceIsCurrent(isSourceCurrent)&&sourceIsCurrent(referenceReadScope?.isCurrent)&&!!physicalAccess&&physicalAccess.source?.assembly===state.genome&&physicalAccess.chrom===state.chrom&&physicalAccess.isCurrent()===true:remoteIsCurrent();}catch{return false;}};
+  const physicalCurrentNow=physicalCurrent();
   const sourceScope=useRef(null);
   useLayoutEffect(()=>{const scope={predicate:isSourceCurrent};sourceScope.current=scope;return()=>{if(sourceScope.current===scope)sourceScope.current=null;};},[isSourceCurrent]);
   const ownsSource=()=>!!sourceScope.current&&sourceIsCurrent(sourceScope.current.predicate);
@@ -102,36 +109,37 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const [dependencyState,setDependencyState]=useState(null);
   useEffect(()=>{
     if(!enabled||!sourceIsCurrent(isSourceCurrent)||settings.paused||!transcript||state.genome==='custom'||transcript.chrom&&transcript.chrom!==state.chrom||transcript.genome&&transcript.genome!==state.genome)return;
-    const qualified=!!referenceAuthority?.source&&typeof referenceAuthority?.actorId==='string';
+    const qualified=!!physicalAuthority?.source&&typeof physicalAuthority?.actorId==='string';
     const needed=qualified?transcriptDependencyPlan(models,state,{fullExons,selectedModelKey:chosenKey}):transcriptReferenceIntervals(models,state,{fullExons});
     const missing=needed.intervals;
     if(needed.error){setCompletion({identity:referenceIdentity,segments:[],error:needed.error});return;}
     if(!missing.length){setCompletion({identity:referenceIdentity,segments:[]});return;}
     const controller=new AbortController(),leases=[];let stopped=false;
-    const owns=()=>!stopped&&remoteIsCurrent();
+    const owns=()=>!stopped&&physicalCurrent();
     (async()=>{
       const segments=[];
       for(const interval of qualified?needed.acquisitionOrder:missing){
         if(!sourceIsCurrent(isSourceCurrent))return;
         if(qualified){
-          if(!remoteIsCurrent()||typeof referenceReader!=='function')throw Error('Current reference store acquisition is unavailable.');
-          const lease=referenceReader({source:referenceAuthority.source,genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,consumerId:'automatic-transcript-flank',generation:controller,purpose:'transcript-flank',signal:controller.signal});leases.push(lease);
+          if(!physicalCurrent()||typeof physicalReader!=='function')throw Error('Current reference store acquisition is unavailable.');
+          const lease=physicalReader({source:physicalAuthority.source,genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,consumerId:'automatic-transcript-flank',generation:controller,purpose:'transcript-flank',signal:controller.signal});leases.push(lease);
           const ready=await lease.ready;if(!owns()||ready.status!=='ready')throw Error(ready.error||'Reference coverage unavailable.');segments.push(lease.coverage());continue;
         }
         const segment=await readReference(interval,'transcript-flank',controller.signal,controller);
         if(segment.genome!==state.genome||segment.chrom!==state.chrom||segment.start!==interval.start||segment.end!==interval.end||segment.sequence?.length!==interval.end-interval.start)throw new Error('Reference completion identity mismatch.');
         segments.push(segment);
       }
-      const value=qualified?qualifyTranscriptDependencySegments({plan:needed,segments,actorId:referenceAuthority.actorId,source:referenceAuthority.source,isCurrent:owns}):{segments};
+      const raw=qualified?{plan:needed,segments,actorId:physicalAuthority.actorId,source:physicalAuthority.source,isCurrent:owns}:null;
+      const value=paired?{raw}:qualified?qualifyTranscriptDependencySegments(raw):{segments};
       if(owns())setCompletion({identity:referenceIdentity,...value});
     })().catch(error=>{for(const lease of leases)lease.release();if(!stopped&&sourceIsCurrent(isSourceCurrent))setCompletion({identity:referenceIdentity,segments:[],error:error.message});});
     return()=>{stopped=true;controller.abort();for(const lease of leases)lease.release();};
-  },[referenceIdentity,enabled,settings.paused,settings.primers,settings.primerTemplate,isSourceCurrent,referenceAccess,referenceReader,referenceAuthority?.actorId,referenceAuthority?.source]);
+  },[referenceIdentity,enabled,settings.paused,settings.primers,settings.primerTemplate,isSourceCurrent,physicalAccess,physicalReader,physicalAuthority?.actorId,physicalAuthority?.source,referenceReadScope,physicalCurrentNow]);
   // Selection adds demand independently; it never cancels ordinary completion.
   useEffect(()=>{
-    if(!enabled||settings.paused||!referenceReader||!referenceAuthority?.source||!remoteIsCurrent()||!chosenKey)return;
+    if(!enabled||settings.paused||!physicalReader||!physicalAuthority?.source||!physicalCurrent()||!chosenKey)return;
     const controller=new AbortController(),leases=[];
-    const current=()=>!controller.signal.aborted&&committedDemand.current===demandToken&&remoteIsCurrent()&&sourceIsCurrent(referenceDependency?.isCurrent);
+    const current=()=>!controller.signal.aborted&&committedDemand.current===demandToken&&physicalCurrent()&&sourceIsCurrent(referenceDependency?.isCurrent);
     if(!current())return;
     const plan=transcriptDependencyPlan(models,state,{fullExons,selectedModelKey:chosenKey});
     if(plan.error||plan.selectionStatus!=='selected')return;
@@ -139,14 +147,22 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     void(async()=>{
       for(const interval of plan.parts.filter(part=>part.context)){
         if(!current())return;
-        const lease=referenceReader({source:referenceAuthority.source,genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,consumerId:'automatic-selected-transcript',generation:demandToken,purpose:'transcript-flank',signal:controller.signal,dependency:{context:'transcript-tool',token:referenceDependency?.token??demandToken,isCurrent:current}});leases.push(lease);
+        const lease=physicalReader({source:physicalAuthority.source,genome:state.genome,chrom:state.chrom,start:interval.start,end:interval.end,consumerId:'automatic-selected-transcript',generation:demandToken,purpose:'transcript-flank',signal:controller.signal,dependency:{context:'transcript-tool',token:referenceDependency?.token??demandToken,isCurrent:current}});leases.push(lease);
         const result=await lease.ready;if(!current())return;if(result.dependencyState?.status==='failed')throw Error(result.dependencyState.reason);if(result.status!=='ready')throw Error(result.error||'Selected transcript dependency unavailable.');
       }
       if(current())setDependencyState({token:demandToken,status:'ready'});
     })().catch(()=>{if(current())setDependencyState({token:demandToken,status:'failed',reason:'Selected transcript dependency delivery failed; ordinary reference completion remains available.'});}).finally(()=>{for(const lease of leases)lease.release();});
     return()=>{controller.abort();for(const lease of leases)lease.release();};
-  },[referenceIdentity,enabled,settings.paused,referenceReader,isSourceCurrent,referenceAccess,referenceAuthority?.source,demandToken]);
-  const completedReference=completion?.identity===referenceIdentity?completion:null;
+  },[referenceIdentity,enabled,settings.paused,physicalReader,isSourceCurrent,physicalAccess,physicalAuthority?.source,referenceReadScope,physicalCurrentNow,demandToken]);
+  const completedReference=useMemo(()=>{
+    if(completion?.identity!==referenceIdentity)return null;
+    if(!completion.raw)return completion;
+    // This captured full scientific owner qualifies retained bytes anew. Old
+    // workers and old outputs retain their original qualification callback.
+    const raw=completion.raw,isCurrent=()=>raw.isCurrent()&&remoteIsCurrent();
+    try{return {identity:referenceIdentity,...qualifyTranscriptDependencySegments({...raw,isCurrent})};}
+    catch{return {identity:referenceIdentity,segments:[],isCurrent,error:'Transcript reference qualification is unavailable.'};}
+  },[completion,referenceIdentity,referenceAccess,isSourceCurrent]);
   const completionCurrent=!completedReference?.isCurrent||completedReference.isCurrent();
   const completionScope=useRef(null);
   useLayoutEffect(()=>{completionScope.current=completedReference;return()=>{if(completionScope.current===completedReference)completionScope.current=null;};},[completedReference]);
@@ -154,8 +170,10 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const currentHalo=halo?.identity===haloIdentity?halo:null;
   const sourceManifest=useMemo(()=>({validated:state.sourceManifest?.validated===true,geneticCode:state.sourceManifest?.geneticCode,transl_table:state.sourceManifest?.transl_table,sourceVersion:state.sourceManifest?.sourceVersion,version:state.sourceManifest?.version,release:state.sourceManifest?.release}),[state.sourceManifest?.validated,state.sourceManifest?.geneticCode,state.sourceManifest?.transl_table,state.sourceManifest?.sourceVersion,state.sourceManifest?.version,state.sourceManifest?.release]);
   const referenceSegments=completionCurrent?completedReference?.segments||EMPTY_SEGMENTS:EMPTY_SEGMENTS;
+  const workerQualification=referenceSegments.length?completedReference?.isCurrent:undefined;
+  const qualificationByInput=useRef(new WeakMap());
   const completionCoverage=useMemo(()=>completedReference?{status:!completionCurrent?'unavailable':completedReference.error?'failed':'ready',versionStatus:completionCurrent?completedReference.versionStatus??'unverified':'unverified',sourceVersion:completionCurrent?completedReference.sourceVersion??null:null,limitation:completionCurrent&&completedReference.versionStatus==='verified'?null:'Transcript flank source version is unverified; no provider snapshot guarantee.'}:null,[completedReference,completionCurrent]);
-  const input=useMemo(()=>({state:{sequence:state.sequence,reference:state.reference,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:state.sourceVersion,sourceManifest,sequenceRevision:state.sequenceRevision,draftMappingUnknown:state.draftMappingUnknown,analysisReferenceSegments:referenceSegments,analysisHalo:currentHalo},range,owner,transcript,transcripts:models,variantRequest,settings,domain,coverage:coverage||completionCoverage?{...coverage,...(completionCoverage?{referenceCompletion:completionCoverage}:{}),halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined}),[state.sequence,state.reference,state.genome,state.chrom,state.start,state.sourceVersion,sourceManifest,state.sequenceRevision,state.draftMappingUnknown,referenceSegments,currentHalo,range,owner,transcript,models,variantRequest,settings,domain,coverage,completionCoverage]);
+  const input=useMemo(()=>({state:{sequence:state.sequence,reference:state.reference,genome:state.genome,chrom:state.chrom,start:state.start,sourceVersion:state.sourceVersion,sourceManifest,sequenceRevision:state.sequenceRevision,draftMappingUnknown:state.draftMappingUnknown,analysisReferenceSegments:referenceSegments,analysisHalo:currentHalo},range,owner,transcript,transcripts:models,variantRequest,settings,domain,coverage:coverage||completionCoverage?{...coverage,...(completionCoverage?{referenceCompletion:completionCoverage}:{}),halo:currentHalo?{left:currentHalo.left.length,right:currentHalo.right.length,partial:currentHalo.partial}:'pending'}:undefined}),[state.sequence,state.reference,state.genome,state.chrom,state.start,state.sourceVersion,sourceManifest,state.sequenceRevision,state.draftMappingUnknown,referenceSegments,currentHalo,range,owner,transcript,models,variantRequest,settings,domain,coverage,completionCoverage,workerQualification]);
   // Compare the exact serialized mapping only when its immutable array changes.
   // Acknowledgment may replace draft segment objects without changing this key.
   const segmentsToken=useMemo(()=>JSON.stringify(state.sequenceRevision?.segments),[state.sequenceRevision?.segments]);
@@ -178,7 +196,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     const queue=createLatestOnlyController({
       send:task=>{
         if(!ownsSource())throw Error('Reference source authority retired.');
-        const qualifiedCurrent=task.input.state.analysisReferenceSegments.length?completionScope.current?.isCurrent:undefined;
+        const qualifiedCurrent=task.input.state.analysisReferenceSegments.length?qualificationByInput.current.get(task.input):undefined;
         if(qualifiedCurrent&&!qualifiedCurrent())throw Error('Transcript reference completion authority retired.');
         dispatched={id:task.id,input:task.input,refreshNonce:refreshNonce.current,sourceCurrent:sourceScope.current.predicate,qualifiedCurrent};
         if(failedNonce===refreshNonce.current)throw Error('Local analysis worker failed; run again to retry.');
@@ -193,7 +211,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       publish:message=>{
         if(!ownsSource()||dispatched?.sourceCurrent!==sourceScope.current.predicate||dispatched?.qualifiedCurrent&&(!dispatched.qualifiedCurrent()||dispatched.qualifiedCurrent!==completionScope.current?.isCurrent))return;
         if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'worker',publisher:queue,requestId:message.id,result:message.result});
-        setCompleted({...message,taskOwner:workerOwner,dispatchedInput:dispatched?.id===message.id?dispatched.input:null,refreshNonce:dispatched?.id===message.id?dispatched.refreshNonce:null,sourceCurrent:dispatched.sourceCurrent});
+        setCompleted({...message,taskOwner:workerOwner,dispatchedInput:dispatched?.id===message.id?dispatched.input:null,refreshNonce:dispatched?.id===message.id?dispatched.refreshNonce:null,sourceCurrent:dispatched.sourceCurrent,qualifiedCurrent:dispatched.qualifiedCurrent});
       },
     });
     queueRef.current=queue;
@@ -206,19 +224,21 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     // The passive effect already runs after commit. The latest-only controller
     // bounds bursts to one active and one replaceable pending request; a second
     // timer task adds scheduling latency without providing an additional bound.
+    qualificationByInput.current.set(input,workerQualification);
     queue?.submit({key,input});
     return()=>{queue?.invalidate();};
-  },[key,nonce,settings.paused,enabled,isSourceCurrent,workerOwner]);
-  const current=completed?.key===key&&completed?.sourceCurrent===isSourceCurrent&&sourceIsCurrent(isSourceCurrent);
-  const fullResult=useMemo(()=>enabled&&sourceIsCurrent(isSourceCurrent)&&completed?.sourceCurrent===isSourceCurrent&&!settings.catalogPending?bindLocalResult(completed,input,key):null,[completed,key,state.sequenceRevision?.id,enabled,settings.catalogPending,isSourceCurrent]);
+  },[key,nonce,settings.paused,enabled,isSourceCurrent,workerOwner,workerQualification]);
+  const resultQualificationCurrent=value=>!value?.qualifiedCurrent||value.qualifiedCurrent===workerQualification&&sourceIsCurrent(value.qualifiedCurrent);
+  const current=completed?.key===key&&completed?.sourceCurrent===isSourceCurrent&&sourceIsCurrent(isSourceCurrent)&&resultQualificationCurrent(completed);
+  const fullResult=useMemo(()=>enabled&&sourceIsCurrent(isSourceCurrent)&&resultQualificationCurrent(completed)&&completed?.sourceCurrent===isSourceCurrent&&!settings.catalogPending?bindLocalResult(completed,input,key):null,[completed,key,state.sequenceRevision?.id,enabled,settings.catalogPending,isSourceCurrent,workerQualification,completionCurrent]);
   const fullBaseline=useRef(null);
-  const boundResult=useMemo(()=>fullResult||(enabled&&sourceIsCurrent(isSourceCurrent)&&fullBaseline.current?.taskOwner===workerOwner&&fullBaseline.current?.sourceCurrent===isSourceCurrent&&!settings.catalogPending&&!completed?.error?bindSelectionOnlyResult(fullBaseline.current,input,nonce):null),[fullResult,completed,input,nonce,enabled,settings.catalogPending,isSourceCurrent,workerOwner]);
+  const boundResult=useMemo(()=>fullResult||(enabled&&sourceIsCurrent(isSourceCurrent)&&resultQualificationCurrent(fullBaseline.current)&&fullBaseline.current?.taskOwner===workerOwner&&fullBaseline.current?.sourceCurrent===isSourceCurrent&&!settings.catalogPending&&!completed?.error?bindSelectionOnlyResult(fullBaseline.current,input,nonce):null),[fullResult,completed,input,nonce,enabled,settings.catalogPending,isSourceCurrent,workerOwner,workerQualification,completionCurrent]);
   useLayoutEffect(()=>{if(globalThis.window?.__BIOLENS_PHASE_DIAGNOSTIC__?.enabled===true)recordPhasePublication(globalThis.window,{stage:'bind',publisher:queueRef.current,requestId:completed?.id,previous:completed?.result,result:boundResult});},[completed,boundResult]);
   useLayoutEffect(()=>{
     // Only a committed full-key binding can establish an acknowledged baseline.
     // Never promote partial output, an explicit refresh, or an aborted render.
     if(enabled&&!settings.paused&&!settings.catalogPending&&!completed?.error&&fullResult&&completed?.refreshNonce===nonce)
-      fullBaseline.current={result:fullResult,dispatchedInput:input,refreshNonce:nonce,sourceCurrent:isSourceCurrent,taskOwner:workerOwner};
+      fullBaseline.current={result:fullResult,dispatchedInput:input,refreshNonce:nonce,sourceCurrent:isSourceCurrent,taskOwner:workerOwner,qualifiedCurrent:completed.qualifiedCurrent};
     else if(!boundResult?.presentation||!enabled||settings.paused||settings.catalogPending||completed?.error||fullBaseline.current?.refreshNonce!==nonce)
       fullBaseline.current=null;
   },[fullResult,boundResult,input,nonce,enabled,settings.paused,settings.catalogPending,completed,isSourceCurrent]);
@@ -226,7 +246,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   return {status:!enabled?'disabled during replay':!sourceIsCurrent(isSourceCurrent)||!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:sourceIsCurrent(isSourceCurrent)?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,referenceCompletion:referenceAccess!==undefined&&!referenceAccess||!completionCurrent?{status:'unavailable',versionStatus:'unverified',sourceVersion:null}:completedReference?{status:completedReference.error?'failed':'ready',versionStatus:completedReference.versionStatus??'unverified',sourceVersion:completedReference.sourceVersion??null}:null,referenceDependencyState:dependencyState?.token===demandToken?dependencyState:null,runNow:()=>setNonce(value=>value+1)};
 }
 
-export default function AutomaticAnalysis({state:workingState,selected,selectionIntent,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,reference,referenceLocation,referenceAccess=undefined,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio'}) {
+export default function AutomaticAnalysis({state:workingState,selected,selectionIntent,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,reference,referenceLocation,referenceAccess=undefined,referenceReadAccess=undefined,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio'}) {
   const phaseRender=beginPhaseRender(globalThis.window,'AutomaticAnalysis');
   useCommitDiagnostic('AutomaticAnalysis');
   const storageKey='biolens:automatic-local:v1';
@@ -282,10 +302,11 @@ export default function AutomaticAnalysis({state:workingState,selected,selection
   const effective=useMemo(()=>({...settings,background:settings.backgroundMode==='custom'?settings.background:undefined,collection:collectionId,catalogPending:collectionId===JASPAR_LIBRARY.id&&!!settings.profileIds&&!catalog,resolvedCollection:collectionId===JASPAR_LIBRARY.id&&settings.profileIds&&catalog?{...catalog,motifs:catalog.motifs.filter(motif=>settings.profileIds.includes(motif.id))}:undefined}),[settings,collectionId,catalog]);
   const activeCollection=effective.motifBankQuarantined?null:effective.resolvedCollection||((effective.importedCollection?.id===effective.collection)?effective.importedCollection:MOTIF_COLLECTIONS.find(collection=>collection.id===effective.collection));
   const executionSettings=useMemo(()=>({...effective,layers:executionLayerControls(effective,layerRequests,owner)}),[effective,layerRequests,owner]);
-  const dependencyOwner=referenceAccess??source.referenceAuthority;
+  const referenceReadScope=useTranscriptReadScope({models:transcripts,sources:readCatalog.sources(),workspaceId:owner,fallback:referenceAccess});
+  const dependencyOwner=referenceReadAccess===undefined?referenceAccess??source.referenceAuthority:referenceReadAccess;
   const priorityCandidate=useMemo(()=>selectTranscriptPrioritySource(readCatalog.sources(),{workspaceId:owner,preferredTranscript,selectedModel,genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.sequence.length}),[catalogModels,owner,preferredTranscript,selectedModel,state.genome,state.chrom,state.start,state.sequence.length]);
   const referenceDependency=useTranscriptToolDependency({referenceOwner:dependencyOwner,remoteCurrent:dependencyOwner?.isCurrent??source.isCurrent,workspaceId:owner,actorId,preferredReceipt,selectionIntent,selected,candidate:priorityCandidate});
-  const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,taskOwner,settings:executionSettings,domain,coverage,enabled,isSourceCurrent:source.isCurrent,acquireReference:source.acquireReference,referenceAccess,referenceDependency});
+  const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,taskOwner,settings:executionSettings,domain,coverage,enabled,isSourceCurrent:source.isCurrent,acquireReference:source.acquireReference,referenceAccess,referenceReadAccess,referenceReadScope,referenceDependency});
   const update=patch=>setSettings(previous=>({...previous,...patch}));
   const importProfiles=useScopedFileImport({scope:storageKey,readOnly:!enabled,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>importProfileCollection(JSON.parse(raw)),onImport:(_raw,collection)=>{if(replaceRecoveredCollection({importedCollection:collection,collection:collection.id}))setImportError('');},onError:setImportError});
   useLayoutEffect(()=>{profileImportRef.current=importProfiles;},[importProfiles]);
