@@ -1,0 +1,62 @@
+Prospective connected Rename native plan, 2026-10-24
+
+Original S20/V5.22; not execution or acceptance. Root reviews/integrates first
+and owns runner/Vite. Keep installed integrated-browser defaults/deadlines,
+one declared1440x1000 viewport and both Studio/Immersive; no force/second-click
+workaround, artificial timeout change, internal callback/state injection or
+production instrumentation. Current controlled47PASS is not native proof.
+
+Reuse exact canonical controlled API pattern from v5-annotation-roster.spec.js:
+initialState + applyAction(load custom,start:0,sequence240bases) and canonical
+view/selection seed; verified non-guest user and exact owner role. Full work
+initial/state/revision/events are returned. Strict /auth/me {user}, work list,
+work document, organisms/chromosomes/models/policies allowlist; unexpected GET
+and ALL POST are bounded32records/8192bodybytes with explicit overflow failure.
+No live provider/data. Automatic local analysis off, saved actor layout/resume;
+do not persist a test marker that prevents intentional role/session changes.
+Always afterEach attach bounded ledger/errors with stack even on failure,
+testInfo.outputPath screenshot artifacts. No fixture may silently accept writes.
+
+Open actual sole Search genome combobox -> Control+k -> exact Rename workspace
+registry button; palette closes and actual Rename workspace modal appears.
+No preceding controls warmup. Assert visible actual target saved name + full
+workspace ID and original input draft; opening alone0POST. Use actual name
+input/Save name/Close dialog, not evaluated React callbacks.
+
+A. Pending/newer draft/close-reopen (both layouts)
+Type First submitted and click Save once; first exact eventsPOST held before
+response. Assert Save disabled, saving names submitted text, actual name input
+and Close remain usable; native edit Newer draft stays literal same input node.
+Close/reopen through actual command while ACK held: same private draft, Save
+still disabled, no secondPOST. Release original canonical rename event through
+actual applyAction and exact request.id/revision. Current new opening must stay
+open with Newer draft, no old Saved/error outcome attached, no unsolicited
+focus movement/close. Explicit second Save after settlement sends exactly
+one new canonical rename with Newer draft, accepted event closes current modal.
+Exact2renamePOSTs only; event IDs distinct, captured body names unchanged.
+Canonical DNA/source/selection/overlays/annotations/tracks unchanged, only names,
+events/revisions and allowed list-refreshGET change. Screenshot pending/newopen.
+Browser physical focus/caret assertions are independent from model equality.
+
+B. Uncertain original response/recovery (both layouts)
+Single explicit Save; controlled response fails without accepted event after
+request was issued. Modal remains, name retained, actual recovery status visible,
+Save disabled with unresolved-original-operation explanation. Reopen keeps
+preparation and original recovery block; no automatic or manual second initial
+POST, no false Saved. Assert actual local original journal ID/payload matches
+the one outgoing canonical request (read-only localStorage capture), no automatic
+retry. Do not archive/drop/retry the original as part of this case. Honest
+controlled transport failure, not real server persistence/no-send certainty.
+
+Optional separate owner-retirement case after A/B reviewed: hold Save, switch
+actual account/workspace via supported UI, release original response; inspect
+new owner/modal remains unaffected and old actor private draft is not adopted.
+Explicit same-ID workspace-choice needs a supported native selection action;
+do not dispatch a synthetic change event just to exercise it. Current canonical
+AST/controller tests already cover same-ID intent retirement, not native proof.
+Viewer/replay actual disabled command and explanation also remain native gates.
+
+No OS download/save, real server permissions/storage durability, physical IME,
+AT/human/performance or all26family completion claim. Native source merge must
+preserve root paired activation/export/API changes and reviewed pins; author
+does not refresh pins. After this slice continue original26-surface inventory.
