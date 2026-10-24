@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {act} from 'react';
 import {mountedProviderUI,text} from './helpers/provider-ui-mounted.js';
 const receipt={id:'quarantine-fixture-original',rawSha256:'a'.repeat(64),archivedAt:'2026-10-23T00:00:00.000Z',missingProvenance:true};
 const response=(actorId='actor',workspaceId='workspace',quarantines=[])=>({schema:1,actorId,workspaceId,quarantines});
@@ -30,7 +31,7 @@ test('verified empty and nonempty are distinct scoped inventory receipts, not sc
  });
 });
 
-test('actor/workspace ABA, stale completion, unmount and readOnly cannot publish another inventory',async()=>{
+test('actor/workspace ABA, stale completion and readOnly cannot publish another inventory',async()=>{
  const calls=[],releases=[];
  await mountedProviderUI('GenerationRecoveryQuarantines.jsx',{userId:'actor',workspaceId:'workspace'},{api:(path,body)=>{calls.push({path,body});return new Promise(resolve=>releases.push(resolve));}},async f=>{
   let pending;await f.act(async()=>{pending=refresh(f).props.onClick();});await f.render({userId:'other'});await f.render({userId:'actor'});releases.shift()(response('actor','workspace',[receipt]));await f.act(async()=>pending);assert.doesNotMatch(text(f.state.tree),new RegExp(receipt.id));assert.match(text(f.state.tree),/inventory (?:has )?not (?:been )?checked/i);
@@ -38,4 +39,18 @@ test('actor/workspace ABA, stale completion, unmount and readOnly cannot publish
   await f.render({readOnly:true});assert.equal(f.state.tree,null);assert.equal(calls.length,2);
   await f.render({readOnly:false});await f.act(async()=>{pending=refresh(f).props.onClick();});await f.render({userId:null});releases.shift()(response('actor','other-workspace',[receipt]));await f.act(async()=>pending);assert.equal(f.state.tree,null);assert.ok(calls.every(call=>call.body===undefined));
  });
+});
+
+test('new owner pending/failure does not re-label retained old-owner records; malformed receipts are unavailable',async()=>{
+ let mode='ready',failure;
+ await mountedProviderUI('GenerationRecoveryQuarantines.jsx',{userId:'actor',workspaceId:'workspace'},{api:async()=>{if(mode==='ready')return response('actor','workspace',[receipt]);if(mode==='bad')return response('foreign','workspace',[]);return new Promise((_,reject)=>failure=reject);}},async f=>{
+  await f.act(async()=>refresh(f).props.onClick());assert.match(text(f.state.tree),new RegExp(receipt.id));await f.render({userId:'other'});mode='pending';let pending;await f.act(async()=>{pending=refresh(f).props.onClick();});assert.doesNotMatch(text(f.state.tree),new RegExp(receipt.id));failure(Error('SIMULATED failed new-owner inventory'));await f.act(async()=>pending);assert.doesNotMatch(text(f.state.tree),new RegExp(receipt.id));
+  mode='bad';await f.act(async()=>refresh(f).props.onClick());assert.match(text(f.state.tree),/inventory unavailable/i);assert.doesNotMatch(text(f.state.tree),/No durable generation quarantines/);
+ });
+});
+
+test('actual unmount retires a held inventory response without any extra request or download',async()=>{
+ let release,pending;const calls=[],downloads=[];
+ await mountedProviderUI('GenerationRecoveryQuarantines.jsx',{userId:'actor',workspaceId:'workspace'},{api:(...args)=>{calls.push(args);return new Promise(resolve=>release=resolve);},download:(...args)=>downloads.push(args)},async f=>{await f.act(async()=>{pending=refresh(f).props.onClick();});});
+ await act(async()=>{release(response('actor','workspace',[receipt]));await pending;});assert.equal(calls.length,1);assert.deepEqual(downloads,[]);
 });
