@@ -6,12 +6,13 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {useSubmissionIdentity} from '../../src/use-submission-identity.js';
 import {activateWorkspaceFieldActor} from '../../src/workspace-field-owner.js';
-import {compileRarePreparationHooks} from './rare-preparation-hooks.js';
+import {compileRarePreparationHooks,compileTissuePreviewHooks} from './rare-preparation-hooks.js';
 export const nodes=(node,predicate)=>!node||typeof node!=='object'?[]:[...(predicate(node)?[node]:[]),...(node.children||[]).flatMap(child=>nodes(child,predicate))];
 export const text=node=>typeof node==='string'||typeof node==='number'?String(node):!node||typeof node!=='object'?'':(node.children||[]).map(text).join(' ');
 let mountSerial=0;
 const require=createRequire(import.meta.url);
 const rarePreparationURL=await compileRarePreparationHooks();
+const tissuePreviewURL=await compileTissuePreviewHooks();
 export async function mountedProviderUI(file,props,services,run){
  props={...props,actorId:props.actorId||props.annotationUserId||'provider-fixture-actor'};
  activateWorkspaceFieldActor(props.actorId||props.annotationUserId||'provider-fixture-actor');
@@ -25,6 +26,7 @@ export async function mountedProviderUI(file,props,services,run){
  source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
   if(path==='react')return 'const {React,useState,useEffect,useInsertionEffect,useLayoutEffect,useRef,useMemo,useSyncExternalStore}=globalThis.__providerUI;';
   if(path==='./RareResearchPreparationFields.jsx')return `import ${binding} from ${JSON.stringify(rarePreparationURL)};`;
+  if(path==='./TissuePreparationPreview.jsx')return `import ${binding} from ${JSON.stringify(tissuePreviewURL)};`;
   if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
   if(path==='./api.js')return 'const {api,download}=globalThis.__providerUI;';
   if(path==='./use-workspace-field.js')return `const useWorkspaceField=globalThis.__providerUI.field;import {useWorkspaceToolField,useWorkspaceToolWriter} from ${JSON.stringify(new URL(path,url).href)};`;
