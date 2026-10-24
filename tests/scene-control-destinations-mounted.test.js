@@ -57,7 +57,16 @@ test('all actual pan/zoom/head-on destinations preserve exact native callbacks w
  await act(async()=>f.focuses.at(-1).props.onClick());assert.deepEqual(f.calls,[['head-on']]);await f.render('settings.navigation.zoom-in');await act(async()=>f.focuses.at(-1).props.onClick());assert.deepEqual(f.calls.at(-1),['zoom',.5]);
 }));
 test('pending metadata, replay navigation and graphics recovery explain the same disabled native controls',()=>mounted('WorkspaceViewportToolbar.jsx',async f=>{
- for(const [id,patch]of [['settings.navigation.metadata.retry',{metadataStatus:'pending'}],['settings.navigation.pan-left',{navigationDisabled:true}],['settings.navigation.tracks',{graphicsLost:true}]]){await f.render(id,patch);assert.equal(f.focuses.at(-1).props['data-settings-unavailable'],id);assert.deepEqual(f.calls,[]);}
+ for(const [id,patch]of [['settings.navigation.metadata.retry',{metadataStatus:'pending'}],['settings.navigation.pan-left',{navigationDisabled:true}],['settings.navigation.tracks',{graphicsLost:true}]]){
+  await f.render(id,patch);
+  if(id==='settings.navigation.pan-left'){
+   assert.equal(f.focuses.at(-1).props['data-settings-availability-group'],true);
+   assert.equal(f.text(f.focuses.at(-1).props.children),'Pan and zoom unavailable during replay.');
+   const control=[...f.nodes].find(node=>node.props['data-settings-control']===id),description=[...f.nodes].find(node=>node.props.id===control.props['aria-describedby']);
+   assert.equal(control.disabled,true);assert.equal(description.props['data-settings-unavailable'],id);assert.match(f.text(description.props.children),/unavailable.*replay/);
+  }else assert.equal(f.focuses.at(-1).props['data-settings-unavailable'],id);
+  assert.deepEqual(f.calls,[]);
+ }
 }));
 test('ready metadata missing-control request is truthful and never starts an unnecessary read',()=>mounted('WorkspaceViewportToolbar.jsx',async f=>{
  for(const id of ['settings.navigation.metadata.retry','settings.navigation.metadata.details']){await f.render(id,{metadataStatus:'ready'});assert.equal(f.focuses.at(-1).props['data-settings-prerequisite'],id);assert.deepEqual(f.calls,[]);}
