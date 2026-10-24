@@ -1,0 +1,43 @@
+Annotation roster current native root review,2026-10-24
+
+Root read complete native workflow and canonical fixture probe. Integrated
+41478662..4e770b1e. Actual current runtimecfb84d6e: Appfd0d514f..., Manager
+a7327906..., fixture LF Gitblobdb931939b9368bbf9d1b14fc780c60f1bfb746c5.
+Root independently read retained C report/source-after.json and viewed Immersive
+readonly-original-frame screenshot: saved original target/project101–102 and
+36bp visible84–119, readable bases and separate Inspector/card are present.
+
+C native terminal0:Studio+Immersive2PASS,0unexpected/flaky/skip,28779.2ms.
+Audit:D:/BioLens-Verification-Archive/audits/v5-annotation-roster-native-author-20261024-c
+Same original browser/assertions/one worker/deadlines. Root frozen source during
+run; source-before/after agree. No parallel full classifier/build. Controlled
+API fixture, actual application and software Chromium; no biological/realdevice
+or physical gesture/AT/performance claim.
+
+All assertions reached:51 canonical annotations50+1 ordered pages; explicit
+details; clean Close returns opener focus; seeded conflicting tail draft retains
+SAME field/text across search; dirty switch/Close refuse with visible guidance;
+same actor becomes viewer, raw local draft remains exact; enabled readonly field
+CtrlA/C copies exact text via actual browser clipboard; mutations unavailable;
+explicit Frame inspects canonical tail and visible84–119; zero ALL nonGET writes,
+unchanged project DNA/event/revision and original private draft bytes.
+
+Prior failures remain retained. A:both layouts missing warning after real focus
+removed above-row text/moved target. Source correction preserves feedback on
+focus and truthful off-filter explanation. B:both passed those formerly blocked
+steps and clipboard but final frame failed because fixture load lacked required
+start:0. C changes ONLY fixture constructor start0; no assertion/retry/deadline
+relaxation. Actual-model probe verifies240bp origin0..240,51distinct annotations,
+revision53,original tail100..102 and84–119 frame in both layouts. Root probePASS.
+Raw SHA differs isolated versus root because checkout newline conversion; Git
+normalized fixture blob matches, no byte-identical raw-file claim.
+
+Pointer caret placement, remaining focus-shift combinations, native IME/AT and
+original full V5 acceptance remain open. UI reviewer continues those checks.
+
+Separate frame diagnostic correctioncfb84d6e: refused start marker retried every
+render; new100frame regression failed3P1F114.9033ms before correction. Observer
+now attempts start once; original successful timing/order/retirement retained.
+Seven-file timing cohort34PASS0FAIL/cancel/skip323.9667ms. Logs:
+D:/BioLens-Verification-Archive/audits/v5-frame-refusal-baseline-20261024-a.log
+D:/BioLens-Verification-Archive/audits/v5-frame-refusal-root-20261024-a.log
