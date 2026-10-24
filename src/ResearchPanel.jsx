@@ -4,7 +4,7 @@ import ToolResultDisclosure from './ToolResultDisclosure.jsx';
 import RareResearchPreparationFields from './RareResearchPreparationFields.jsx';
 import TissuePreparationPreview from './TissuePreparationPreview.jsx';
 import NanoporePreparation from './NanoporePreparation.jsx';
-import {createToolOwnerGuard} from '../shared/tool-field-scope.js';
+import {createToolOwnerGuard,acquireToolField} from '../shared/tool-field-scope.js';
 import {historicalToolSnapshot,historicalPanelScope} from '../shared/historical-tool-snapshot.js';
 import {
   FlaskConical,
@@ -19,7 +19,7 @@ import { api, download } from "./api.js";
 import {createAnalysisRun,finishAnalysisRun,analysisCurrency,restoreComputationManifest,analysisExecutionStatus,reconcileAnalysisFailure,unresolvedRunBlocksSubmission,findOutstandingAnalysis} from '../shared/analysis-run.js';
 import {nanoporeSceneWindow,suppliedResearchAnchor} from '../shared/research-output.js';
 import {researchSolverWarning} from '../shared/research-solver-warning.js';
-import { useWorkspaceField,useWorkspaceToolField,useWorkspaceToolWriter } from './use-workspace-field.js';
+import { useWorkspaceField,useWorkspaceToolField,useWorkspaceToolWriter,workspaceToolFieldWriterMatches } from './use-workspace-field.js';
 import RecoveredComputationRuns from './RecoveredComputationRuns.jsx';
 import {useHistoryInspectionIntent,settleOriginalTerminalStatus} from './use-history-inspection-intent.js';
 import {useWorkspaceJobs,workspaceJobs} from './use-workspace-jobs.js';
@@ -130,6 +130,20 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
     return ready&&preparationCurrent()&&preparationSlot.current===slot;
   };
   const changePreparedInput=next=>{if(!preparationCurrent())return false;onInputIntent?.();importJson.invalidate();setInput(next);return true;};
+  const candidateInputEntry=useMemo(()=>acquireToolField(workspaceFieldStore,workspaceId,panelScope,kind,'input',storedInput).entry,[dispatchOwner]);
+  const candidateProviderOwner=useMemo(()=>({}),[preparationScope,mutationBlocked,setInput]),committedCandidateProvider=useRef(null);
+  useInsertionEffect(()=>{committedCandidateProvider.current=candidateProviderOwner;return()=>{if(committedCandidateProvider.current===candidateProviderOwner)committedCandidateProvider.current=null;};},[candidateProviderOwner]);
+  const candidateProviderCurrent=()=>ownsDispatch()&&committedCandidateProvider.current===candidateProviderOwner&&!mutationBlocked&&workspaceFieldStore.actorAvailable(actorId)&&workspaceToolFieldWriterMatches(setInput,candidateInputEntry);
+  const readInputReceipt=expected=>candidateProviderCurrent()&&workspaceFieldStore.value(candidateInputEntry)===expected?workspaceFieldStore.receipt(candidateInputEntry):null;
+  const isInputReceiptCurrent=receipt=>candidateProviderCurrent()&&workspaceFieldStore.receiptCurrent(receipt);
+  const onCandidateInputIntent=receipt=>isInputReceiptCurrent(receipt)?onInputIntent?.():false;
+  const writeCandidateInput=(text,receipt)=>{
+    if(typeof text!=='string'||!isInputReceiptCurrent(receipt))return {accepted:false};
+    importJson.invalidate();
+    if(!isInputReceiptCurrent(receipt))return {accepted:false};
+    const original=workspaceFieldStore.setWithReceipt(candidateInputEntry,text);
+    return {accepted:original!==null,receipt:original};
+  };
   const preparationDraftChanged=()=>{if(preparationCurrent())preparationChanged(value=>value+1);};
   const emptyGuidance=toolRunEmptyState({run:runManifest,busy,result,readOnly,hasHistory:!!workspaceId});
   const originalStatusMessage=useOriginalToolRunStatus({actorId,workspaceId,action:'research',provider:'local-research',manifest:runManifest,readOnly,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
@@ -262,7 +276,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
             </button>
           </div>
           {kind==='rare'&&<RareResearchPreparationFields input={input} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged}/>}
-          {kind==='tissue'&&<TissuePreparationPreview input={input} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged} onExport={text=>download('tissue-input.json',text)}/>}
+          {kind==='tissue'&&<TissuePreparationPreview input={input} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} readInputReceipt={readInputReceipt} isInputReceiptCurrent={isInputReceiptCurrent} writeCandidateInput={writeCandidateInput} onCandidateInputIntent={onCandidateInputIntent} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged} onExport={text=>download('tissue-input.json',text)}/>}
           {kind==='nanopore'&&<NanoporePreparation input={input} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged} onExport={text=>download('nanopore-input.json',text)}/>}
           <label className="field-label" htmlFor="research-input">
             Input configuration & model assumptions
