@@ -80,3 +80,15 @@ again. This avoids requiring an impossible Close/reopen while Close is blocked.
 Original-to-backup move can only reuse exact originally observed raw evidence.
 No original storage rewrite, automatic acknowledgment, submission or remote read.
 Actual same ten-file final cohort81PASS,0FAIL/cancel/skip/todo,2832.6141ms.
+
+Root-requested readonly keyboard copy access
+TESTONLYffac3ae6 actual0P2F219.0517ms reached disabled raw note and endpoint
+fields. Successor uses readonly, focusable retained fields; submission controls
+remain disabled and literal change handlers deny current readonly/replay state.
+Note additionally checks its committed exact owner before event-owned changes;
+endpoint existing current blocked/pending guards remain unchanged. Editable busy
+endpoint disabling is preserved. One original note assertion migrates from
+disabledtrue to readonlytrue/disabledfalse while preserving original no-save count.
+Actual same ten-file final cohort83PASS,0FAIL/cancel/skip/todo,2871.0824ms.
+This proves mounted props/raw preservation/handler denial, not native clipboard
+or screen-reader acceptance. No global permission/store/App/pin changes.
