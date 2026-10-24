@@ -1,0 +1,30 @@
+Local timing / selected dependency server root review — 2026-10-23
+
+Integrated recorder chain through ec7693e5 after reading source, all pure tests,
+observer/privacy contracts and finalization correction. Root16PASS169.9456ms,
+zero fail/cancel/skip, explicit Node22.23.4. Data-layer completion cannot suppress
+later actual letters/picking/frame measurements; explicit recording close is
+separate and leaves missing stages null. No App/renderer telemetry wired yet.
+
+Integrated finite-context server chain through84eea2cc after full route/private
+context/producer/broker/bootstrap and actual fixture review. Root13files69PASS,
+zero fail/cancel/skip,414.6778ms,exit0. Fresh D TEMP/TMP restored in finally:
+D:/BioLens-Verification-Archive/audits/v5-selected-dependency-server-root-20261023.log
+Existing canonical workspace GET READ permits viewers. Source/catalog validation
+precedes selected non-gene rootP2; descendants stay completion. Transcript context
+is restricted to bounded sequence-only flank purpose. Ordinary missing context
+keeps original public reads; no client rank/principal or private-click proof.
+Canonical currentness rechecked at existing provider starts/result delivery;
+only revoked subscriber rejects/demotes. No new poller, signature grant, source
+verification acquisition, provider bounds or scientific payload change.
+
+Protocol decision is explicit in6dd07a61: an HMAC/grant tier is unnecessary for
+bounded public scheduling intent and would not prove a UI gesture. Context adds
+no private read authority beyond the canonical existing workspace helper.
+
+Actual client selected delivery accounting, selected transcript-only partition,
+App action wiring and native proof remain OPEN. Saturated two-reader evidence
+capacity needs a reviewed live-demand solution; another body merely waiting is
+not proof of prompt promotion. P2 cannot consume reserved P1 capacity. Existing
+scientific span/rows/retries/deadlines and retained cleanup accounting remain.
+Last full60 predates these changes; no full V5 completion/performance claim.
