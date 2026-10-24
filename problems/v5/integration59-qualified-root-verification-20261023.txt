@@ -1,0 +1,25 @@
+Full59 root checkpoint — 2026-10-23
+
+Frozen sourcea7ec53a4; original explicit-Python full unit launcher and original
+tests/*.test.js selection, no deadline/retry/assertion/threshold changes.
+Node22.23.4 SHA DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F;
+explicit C:/Safe Room/Code/BioLens Example/.venv/Scripts/python.exe.
+Caller classifier-stage diagnostic env1 restored in finally.
+D:/BioLens-Verification-Archive/audits/v5-fifty-ninth-integration-units-stage-20261023-a
+Terminal exit0:4400 PASS,zero fail/cancel/skip/todo,91503.7323ms.
+Launcher passedtrue/environmentRestoredtrue/acceptanceEligiblefalse.
+
+Full58 remains failed and retained; this successor follows only reviewed App
+source-pin and extracted callback fixture repairs. Canvas module's five actual
+cases now execute rather than a failed module-level pin check. No product delta
+between full58 and59. Original failures/assertions/evidence not overwritten.
+
+This checkpoint includes actual governed App E/P loading, catalog viewer/replay
+availability, owned exact-temperature draft and synchronous retained-handler
+repair, classifier CRLF diagnostics and scientific actor-lifecycle fixtures.
+Prior root build47.83s and both-layout native catalog2PASS/temperature2PASS are
+separately retained. Full59 does not prove performance, live provider validity,
+Mac/VoiceOver/device/human gates or explain previous classifier timeouts.
+
+Pending isolated UI hierarchy/source-summary and directional prefetch candidates
+are NOT included here. Full original V5 goal remains active and incomplete.
