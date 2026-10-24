@@ -28,3 +28,18 @@ test('source and selection receipt ABA retire captured routing before React with
 test('full provider source and retrieval variants remain distinct while revoked READ cannot create or use routing',()=>fixture(f=>{
  const keys=[];for(const patch of [{},{hubUrl:'https://other.test/hub'},{sourceTrack:'other-provider'},{sourceSample:'sample-B'},{snapshotId:'snapshot-B'},{sourceVersion:'requested-v2'},{schemaVersion:'schema2'},{aggregation:'sum'}]){const token=createEvidenceDependencySource({...f.options,intent:{...intent,...patch}}),selected=bindSelectedEvidenceRecord({id:'same'},{[EVIDENCE_DEPENDENCY_SOURCE]:token});keys.push(readSelectedEvidenceDependency(selected,f.scope).sourceKeys[0]);}assert.equal(new Set(keys).size,keys.length);f.retireRead();assert.equal(createEvidenceDependencySource(f.options),null);assert.throws(()=>createEvidenceDependencySource({...f.options,readScope:{workspaceId:'foreign',isCurrent:()=>true}}),/READ scope/);
 }));
+
+test('source qualification cannot return a routing token when its final external predicate retires the actual ledger',()=>fixture(f=>{
+ let first=true;const sourceOwner={isCurrent:()=>{if(first){first=false;f.ledger.dispose();return true;}return false;}};
+ assert.equal(createEvidenceDependencySource({...f.options,sourceOwner}),null,'callback completion does not certify the ledger owner that it retired');
+}));
+
+test('selected qualification rechecks source after an external READ predicate retires its canonical receipt',()=>fixture(f=>{
+ const selected=bindSelectedEvidenceRecord({id:'row'},{[EVIDENCE_DEPENDENCY_SOURCE]:createEvidenceDependencySource(f.options)});
+ assert.equal(readSelectedEvidenceDependency(selected,{...f.scope,isCurrent:()=>{f.retireSource();return true;}}),null,'source retired during context check cannot produce current-only routing');
+}));
+
+test('reentrant stale selection callback cannot override the actual private selection generation',()=>fixture(f=>{
+ const selected=bindSelectedEvidenceRecord({id:'row'},{[EVIDENCE_DEPENDENCY_SOURCE]:createEvidenceDependencySource(f.options)});
+ assert.equal(readSelectedEvidenceDependency(selected,{...f.scope,selectionCurrent:()=>{f.selection.invalidate();return true;}}),null,'final callback-free generation check must observe reentrant selection retirement');
+}));
