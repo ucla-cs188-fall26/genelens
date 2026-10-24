@@ -1020,6 +1020,25 @@ body { overflow: hidden; }
   width: 70px;
   height: 3px;
 }
+.scene-controls-content .view-footer {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.scene-controls-content .lod-switch {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+.scene-controls-content .rotate-control {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.scene-controls-content .rotate-control input[type="range"] {
+  flex: 0 0 70px;
+  width: 70px;
+  margin: 0;
+  display: block;
+}
 .stream-note {
   padding: 10px 16px;
   color: #819daa;
