@@ -7,6 +7,7 @@ import {tools} from '../shared/examples.js';
 import {researchProjects} from '../shared/research-examples.js';
 import {settleOriginalTerminalStatus} from '../src/use-history-inspection-intent.js';
 import {useOriginalToolRunStatus} from '../src/use-original-tool-run-status.js';
+import {activateWorkspaceFieldActor} from '../src/workspace-field-owner.js';
 
 const label=node=>text(node).replace(/\s+/g,' ').trim();
 const button=(f,name)=>{const node=f.find(item=>item.type==='button'&&label(item)===name);assert.ok(node,name);return node;};
@@ -34,11 +35,15 @@ async function fixture(action,mode,run){
  const props={state,workspaceId:id,workspaceRevision:0,historyToken:{eventCount:0,headEventId:null},actorId,annotationUserId:actorId,onError:message=>errors.push(message),onRecord:async(...args)=>{recorded.push(args);recordReached.resolve();if(mode==='recording-error')await recordGate.promise;},onInspectRun:(manifest,result)=>inspected.push({manifest,result})};
  try{await mountedProviderUI(action==='optimization'?'OptimizationPanel.jsx':'ResearchPanel.jsx',props,services,async parent=>{
   const childProps=()=>parent.find(node=>node.props.action===action&&node.props.onRestore).props;
-  await mountedProviderUI('RecoveredComputationRuns.jsx',childProps(),services,async child=>run({parent,child,childProps,work,requests,recorded,inspected,exports,errors,refreshes,executionReached,executionGate,summaryReached,summaryGate,recordReached,recordGate,statusReached,statusGate,statusResponse,statusApplied,statusFailed,holdStatus(){holdStatus=true;},pauseMonitoring(){monitoringPaused=true;},resumeMonitoring(){monitoringPaused=false;},holdEmptyLookup(){holdSummary=true;},kind,runName:action==='optimization'?'Run optimization':'Run research model',exportName:action==='optimization'?'Export solution':'Export research result',executions:()=>executions,persists:()=>persists,holdOutstanding(){const input=JSON.parse(parent.find(node=>node.type==='textarea').props.value);reserveComputation(work,actorId,{action,provider,input:{kind,input},context:state,authorization:{trigger:'user',requestId:'outstanding-original-A'}});holdSummary=true;}}));
+  await mountedProviderUI('RecoveredComputationRuns.jsx',childProps(),services,async child=>run({parent,child,childProps,work,requests,recorded,inspected,exports,errors,refreshes,executionReached,executionGate,summaryReached,summaryGate,recordReached,recordGate,statusReached,statusGate,statusResponse,statusApplied,statusFailed,holdStatus(){holdStatus=true;},observeMonitor(){registrySnapshot=[...work.computationRuns];},pauseMonitoring(){monitoringPaused=true;},resumeMonitoring(){monitoringPaused=false;},holdEmptyLookup(){holdSummary=true;},kind,runName:action==='optimization'?'Run optimization':'Run research model',exportName:action==='optimization'?'Export solution':'Export research result',executions:()=>executions,persists:()=>persists,holdOutstanding(){const input=JSON.parse(parent.find(node=>node.type==='textarea').props.value);reserveComputation(work,actorId,{action,provider,input:{kind,input},context:state,authorization:{trigger:'user',requestId:'outstanding-original-A'}});holdSummary=true;}}));
  });}finally{executionGate.resolve();summaryGate.resolve();recordGate.resolve();statusGate.resolve();}
 }
 function displayed(f){const exporting=f.parent.find(node=>node.type==='button'&&node.props['aria-label']===f.exportName);assert.ok(exporting,'Actual displayed result can be exported');exporting.props.onClick();return JSON.parse(f.exports.at(-1).data);}
 async function inspectB(f){await f.child.act(async()=>button(f.child,'Inspect recorded output').props.onClick());const original=displayed(f);assert.equal(original.manifest.id,'original-history-B');assert.equal(original.result.marker,'history-B');}
+async function changeActor(f,actorId){
+ await f.parent.act(async()=>{activateWorkspaceFieldActor(null);activateWorkspaceFieldActor(actorId);});
+ await f.parent.render({actorId,annotationUserId:actorId});
+}
 
 for(const action of ['optimization','research']){
  test(`actual ${action} completed/lost-response/recording-error A never replaces newer history B, but original A stays recorded`,{timeout:15000},async()=>{
@@ -63,8 +68,8 @@ for(const action of ['optimization','research']){
   for(const boundary of ['input','input-ABA','actor','actor-ABA','source-ABA','replay','replay-ABA','kind-ABA','paused-ABA','unknown-ABA','status-read-failure','status-identity-mismatch'])await fixture(action,boundary==='kind-ABA'?'kind-ABA':boundary==='unknown-ABA'?'unknown-failure':boundary.startsWith('status-')?boundary:'completed',async f=>{
    let pending;await f.parent.act(async()=>{pending=button(f.parent,f.runName).props.onClick();await f.executionReached.promise;});const original=f.work.computationRuns.at(-1),input=()=>f.parent.find(node=>node.type==='textarea'),oldInput=input().props.value;
    if(boundary.startsWith('input')){await f.parent.act(async()=>input().props.onChange({target:{value:'{"marker":"newer-unsent-input"}'}}));if(boundary==='input-ABA')await f.parent.act(async()=>input().props.onChange({target:{value:oldInput}}));}
-   if(boundary==='actor')await f.parent.render({actorId:'other',annotationUserId:'other'});
-   if(['actor-ABA','paused-ABA','unknown-ABA','status-read-failure','status-identity-mismatch'].includes(boundary)){await f.parent.render({actorId:'other',annotationUserId:'other'});await f.parent.render({actorId:'actor',annotationUserId:'actor'});}
+   if(boundary==='actor')await changeActor(f,'other');
+   if(['actor-ABA','paused-ABA','unknown-ABA','status-read-failure','status-identity-mismatch'].includes(boundary)){await changeActor(f,'other');await changeActor(f,'actor');}
    if(boundary==='source-ABA'){const state=f.parent.props().state;await f.parent.render({state:{...state,chrom:'other-source'}});await f.parent.render({state});}
    if(boundary==='replay')await f.parent.render({readOnly:true,replayRevision:1});
    if(boundary==='replay-ABA'){await f.parent.render({readOnly:true,replayRevision:1});await f.parent.render({readOnly:false,replayRevision:null});}
@@ -74,6 +79,9 @@ for(const action of ['optimization','research']){
    }
    const freshVerification=['actor-ABA','replay-ABA','kind-ABA','paused-ABA','status-read-failure','status-identity-mismatch'].includes(boundary);if(freshVerification)f.holdStatus();if(boundary==='paused-ABA'){f.pauseMonitoring();await f.parent.render({});}
    f.executionGate.resolve();await f.parent.act(async()=>pending);
+   // A retired callback cannot refresh a replacement owner. Model an actual
+   // independent current-monitor observation, then retain fresh-ID verification.
+   if(freshVerification){f.observeMonitor();await f.parent.render({});}
    assert.equal(f.inspected.some(item=>item.result.marker==='computation-A'),false);assert.equal(f.inspected.length,boundary==='kind-ABA'?1:0);assert.equal(f.parent.find(node=>node.type==='button'&&node.props['aria-label']===f.exportName),undefined);assert.equal(original.status,boundary==='unknown-ABA'?'unknown':'completed');assert.equal(f.recorded.length,boundary==='unknown-ABA'?0:1);if(f.recorded.length)assert.equal(f.recorded[0][1].manifest.id,original.id);assert.deepEqual(f.errors,[]);assert.equal(f.executions(),1);
    if(boundary==='input')assert.equal(input().props.value,'{"marker":"newer-unsent-input"}');if(boundary==='input-ABA')assert.equal(input().props.value,oldInput);
    if(['input-ABA','source-ABA'].includes(boundary)){assert.equal(button(f.parent,f.runName).props.disabled,false,'A proven terminal original must not leave its same-input pending blocker stranded within the same owner');const empty=f.parent.find(node=>node.props.className==='empty-solution');assert.match(text(empty),/Original run completed/);assert.match(text(empty),/availability is not known/);assert.match(text(empty),/Durable computation history/);assert.match(text(empty),/Inspect recorded output/);}
