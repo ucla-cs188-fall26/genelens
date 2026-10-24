@@ -12,7 +12,7 @@ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),zero={rea
 const sourceKey=intent=>JSON.stringify([evidenceRetrievalIdentity(intent,'hg38','workspace'),evidenceSourceIdentity(intent)]);
 async function fixture(run,options={}){
  const previous={fetch:globalThis.fetch,set:globalThis.setTimeout,clear:globalThis.clearTimeout,act:globalThis.IS_REACT_ACT_ENVIRONMENT},scope={actorId:'actor',sessionToken:{}},governor=createEvidenceResourceGovernor(policy.aggregate),ledger=createGovernedEvidenceResourceLedger({...scope,...policy.evidence,governor,isCurrent:()=>true}),requests=[],timers=new Map();let root,current,selection=null,next=0;
- const acquisition={...scope,catalog:[],resources:{...policy.evidence,ledger},dependencyScope:{workspaceId:options.workspaceId??'workspace',isCurrent:()=>true}};
+ const acquisition={...scope,catalog:[],resources:{...policy.evidence,ledger},dependencyScope:{workspaceId:options.workspaceId??'workspace',isCurrent:()=>true},...(options.brand?{dependencySourceOwner:{isCurrent:()=>true}}:{})};
  const state={tracks:[],trackIntents:intents,overlays:{}},location={genome:'hg38',chrom:'chr1',size:1024},view={center:512,span:1024};
  function Harness(){current=useEvidenceTracks(state,location,view,true,'workspace',null,{...acquisition,selectedDependency:selection});return null;}
  const render=async()=>act(async()=>{root.render(React.createElement(Harness));for(let i=0;i<120;i++)await Promise.resolve();});
@@ -60,3 +60,9 @@ test('retired selected stream retains native debit until captured cleanup before
 test('actual hook selection retirement and A B A replacement release only contextual demand preserving ordinary acquisition',()=>fixture(async f=>{
  const ordinary=[...f.requests];await f.select('a');assert.equal(f.requests.length,3);const a=f.requests[2];await f.select('b');assert.equal(a.signal.aborted,true);assert.ok(ordinary.every(row=>!row.signal.aborted));assert.equal(f.requests.at(-1).url.searchParams.get('id'),'catalog-b');const b=f.requests.at(-1);await f.select(null);assert.equal(b.signal.aborted,true);assert.ok(ordinary.every(row=>!row.signal.aborted));await f.select('a');assert.equal(f.requests.at(-1).url.searchParams.get('context'),'selected-evidence');assert.notEqual(f.requests.at(-1),a);
 }));
+
+test('actual funded complete remote track retains private canonical source capability for selected record promotion',()=>fixture(async f=>{
+ for(const request of [...f.requests])await f.respond(request);
+ assert.ok(f.current.tracks.every(track=>track.completeness.complete));assert.deepEqual(f.current.tracks.map(track=>track.features[0].value),[2,2]);assert.deepEqual(f.current.tracks.map(track=>evidenceSourceIdentity(track)),intents.map(evidenceSourceIdentity));
+ for(const track of f.current.tracks)assert.ok(Object.getOwnPropertySymbols(track).some(symbol=>symbol.description==='biolens-evidence-dependency-source'),'complete actual owned source must carry registered routing capability rather than relying on presentation track ID');
+},{brand:true}));
