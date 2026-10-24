@@ -1,0 +1,25 @@
+Precommit scientific owner bridge successor,2026-10-24
+
+Root review of0b00f8fb found scientificOwner was only an accessToken memo input;
+actor/session and load/locus intent alone cannot certify a working edit receipt
+before React commits. Explicit optional scientificOwner is now a capability object
+with isCurrent(). When supplied it is checked on EVERY access currentness check,
+independently from actor store currentness. Bare opaque/malformed supplied owner
+cannot authorize acquisition. Absence retains standalone legacy internal guards;
+final App MUST pass its canonical scientific receipt guard.
+
+Frozen476cb4ea actual mounted test uses workRef plus monotonic receipt captured
+in that capability: actual canonical source A changes to B before React; captured
+access must refuse acquire and existing real branded coverage must be unreadable.
+Restoring the exact original A object with a later receipt still cannot revive it.
+A fresh current scientific capability then reuses the compatible actor store DNA
+without new fetch. No actor store retirement or second factory is introduced.
+Baseline8PASS1FAIL243.4437ms; new test reached currentness before React and saw
+true instead of false. No assertion/limit/workload relaxation.
+
+Final nine-file85PASS0FAIL/skip/cancel567.1087ms,explicit Nodev22.23.4,exit0:
+D:/BioLens-Verification-Archive/audits/v5-reference-access-precommit-successor-20261024-a.log
+Same focused cohorts as owned-reference-access-bridge-candidate-20261024.txt.
+Root final App canonical receipt capability, selected owner/READ validation,
+policy/pressure activation and native current workflows remain open. This proves
+controlled hook lifetime/cached DNA behavior, not upstream or latency acceptance.
