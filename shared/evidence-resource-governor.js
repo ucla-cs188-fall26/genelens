@@ -12,9 +12,13 @@ function vector(value){
 // biological DTOs, source strings and actor/session authority stay in children.
 export function createEvidenceResourceGovernor({capacity,foregroundReserve}={}){
  const sessionToken={};let disposed=false;
+ const demands=new Set(),listeners=new Set();let snapshot=Object.freeze({blocked:false,epoch:0});
+ const observe=listener=>{try{Promise.resolve(listener()).catch(()=>{});}catch{}};
+ function publishDemand(){const blocked=!disposed&&demands.size>0;if(blocked===snapshot.blocked)return;snapshot=Object.freeze({blocked,epoch:Math.min(Number.MAX_SAFE_INTEGER,snapshot.epoch+1)});for(const listener of [...listeners])observe(listener);}
+ const foregroundDemand=Object.freeze({getSnapshot:()=>snapshot,subscribe(listener){if(typeof listener!=='function')throw TypeError('Demand listener required.');if(!disposed)listeners.add(listener);observe(listener);return()=>listeners.delete(listener);}});
  const ledger=createEvidenceResourceLedger({actorId:'internal-capacity',sessionToken,isCurrent:()=>!disposed,capacity,foregroundReserve});
- const record={ledger,current:()=>!disposed};
- const governor=Object.freeze({diagnostics:()=>ledger.diagnostics(),dispose(){if(disposed)return;disposed=true;ledger.dispose();}});
+ const record={ledger,current:()=>!disposed,publishDemand,addDemand(){if(disposed)throw abort();const token={};demands.add(token);let released=false;return()=>{if(released)return;released=true;demands.delete(token);publishDemand();};}};
+ const governor=Object.freeze({foregroundDemand,diagnostics:()=>ledger.diagnostics(),dispose(){if(disposed)return;disposed=true;demands.clear();publishDemand();listeners.clear();ledger.dispose();}});
  governors.set(governor,record);return governor;
 }
 
@@ -48,6 +52,7 @@ export function createGovernedEvidenceResourceLedger({governor,actorId,sessionTo
  function assertCurrent(){if(!current()){dispose();throw abort();}}
  function release(sub){
   if(!sub.live)return;sub.live=false;const group=sub.group;group.subscribers.delete(sub);
+  sub.releaseDemand?.();
   sub.reject(abort());
   // Retire local authority before parent release can synchronously wake another
   // session. The parent still owns any admitted balance until captured finish.
@@ -81,6 +86,10 @@ export function createGovernedEvidenceResourceLedger({governor,actorId,sessionTo
   group.localHead??=localTicket;
   let resolve,reject;const ready=new Promise((yes,no)=>{resolve=yes;reject=no;});ready.catch(()=>{});
   const sub={group,local:localTicket,parent:null,parentSubscriber:Object.freeze({}),priority,live:true,granted:false,resolve,reject,error:null};group.subscribers.add(sub);
+  // Include local waiters before parent attachment. Retained-only envelopes and
+  // refused requests are not live native foreground demand. Assign the captured
+  // release before notification so synchronous owner disposal cannot leak it.
+  if(priority==='foreground'&&amount.readers>0&&localTicket.snapshot().status!=='refused'){sub.releaseDemand=parent.addDemand();parent.publishDemand();}
   try{attachParent(sub);}catch(error){sub.error=error;reject(error);release(sub);}
   localTicket.ready.then(async()=>{
    if(!sub.live)throw abort();attachParent(sub);await sub.parent.ready;
@@ -88,6 +97,7 @@ export function createGovernedEvidenceResourceLedger({governor,actorId,sessionTo
    sub.granted=true;group.combined=true;resolve();
   }).catch(error=>{
    sub.error=error;reject(error);
+   sub.releaseDemand?.();
    // Parent refusal/cancellation cannot leave an unspent local debit behind.
    // Keep the finite refused snapshot until the caller explicitly releases.
    if(!sub.granted){sub.local.release();if(!group.combined&&!group.subscribers.size)finishUnspent(group);}
@@ -105,6 +115,7 @@ export function createGovernedEvidenceResourceLedger({governor,actorId,sessionTo
     if(group.finished||group.unspentFinished)return;
     if(!group.combined)throw Error('Native finish requires combined ready admission.');
     group.finished=true;remove(group);
+    for(const subscriber of group.subscribers)subscriber.releaseDemand?.();
     try{group.localHead.finish();}finally{group.parentHead.finish();}
     if(!group.subscribers.size)all.delete(group);
    }

@@ -30,3 +30,9 @@ test('subscription snapshots isolate reentrant additions/removals and throwing/r
 test('listener may synchronously retire its own admitted demand and disposal clears only live registrations',()=>fixture(async({governor,child})=>{
  const ledger=child(),ticket=request(ledger);await ticket.ready;let retired=0;const off=governor.foregroundDemand.subscribe(()=>{if(governor.foregroundDemand.getSnapshot().blocked){retired++;ticket.release();}});assert.equal(retired,1);assert.equal(governor.foregroundDemand.getSnapshot().blocked,false);assert.equal(governor.diagnostics().used.readers,1);ticket.finish();off();const pending=request(ledger);await pending.ready;governor.dispose();assert.equal(governor.foregroundDemand.getSnapshot().blocked,false);pending.finish();assert.equal(governor.diagnostics().used.readers,0);
 }));
+
+test('synchronous observer disposal during registration cannot leak a demand or start a parent reader',()=>fixture(async({governor,child})=>{
+ const ledger=child(),channel=governor.foregroundDemand,initial=channel.getSnapshot();assert.ok(Object.isFrozen(channel));assert.ok(Object.isFrozen(initial));assert.deepEqual(Object.keys(initial),['blocked','epoch']);assert.equal(channel.getSnapshot(),initial);
+ const off=channel.subscribe(()=>{if(channel.getSnapshot().blocked)ledger.dispose();});const ticket=request(ledger);await assert.rejects(ticket.ready,{name:'AbortError'});assert.equal(channel.getSnapshot().blocked,false);assert.deepEqual(governor.diagnostics().used,zero);off();
+ governor.dispose();let notified=0;const retiredOff=channel.subscribe(()=>notified++);assert.equal(notified,1);assert.equal(channel.getSnapshot().blocked,false);retiredOff();
+}));
