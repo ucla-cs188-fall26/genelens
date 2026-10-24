@@ -1,0 +1,99 @@
+BioLens V5.12 implementation followthrough proposal — 2026-10-23
+
+Status: proposed, source/frame backed; no additional product acceptance claimed.
+Original V5 and its S01–S26 families remain authoritative and fully in scope.
+This refines truthful recorded-action labels and disabled-control explanation
+placement; it does not replace original thresholds, parity or native gates.
+
+Retained native evidence
+Root audit: D:/BioLens-Verification-Archive/audits/v5-models-tasks-native-root-20261023-a
+report.json: expected6, unexpected/flaky/skipped0; duration85651.804ms.
+Report startTime2026-10-24T06:07:43.207Z (local review date Oct23).
+These are the six Models/preview/recovery cases, not full V5 acceptance.
+All four actual PNGs were independently viewed artifact-only, no new browser:
+
+artifacts/v5-models-task-chooser-stu-04069-thout-running-a-computation/models-generate-task-layout.png
+SHA256 0EEFE5E381279534AA1BDEA91ECF98984993E7F64C8D61EEA87188DF82B5D202
+artifacts/v5-models-task-chooser-stu-04069-thout-running-a-computation/models-historical-task-layout.png
+SHA256 977456016C9990D908967D296D2F934E6D4374A68DBB6FF7C10ED6CF4FDBD4C2
+artifacts/v5-models-task-chooser-imm-ac134-thout-running-a-computation/models-generate-task-layout.png
+SHA256 5EF8D52151498595D69C7EB39AD58954193A21CA3B5CD33809A2AED3CF5B13EE
+artifacts/v5-models-task-chooser-imm-ac134-thout-running-a-computation/models-historical-task-layout.png
+SHA256 1747EF566733BE38A66B47AB994E5909E312DBEA209D5F1D45E28D4DB11E1844
+
+Observed contradiction and source
+Studio history repeats the same long disabled replay-navigation explanation
+four times around y90–120, wrapping/squeezing the viewport toolbar. Immersive
+omits that permanent toolbar, so that frame does not establish the same defect.
+WorkspaceViewportToolbar.jsx wraps Pan left/right and Zoom out/in separately
+with SettingsControl. settings-destination-context.js appends a bare inline span
+for every disabled child. styles.css .viewer-tools is a flex row. The explanation
+currently has no stable ID/aria-describedby relationship to its own button.
+Unavailable reasons are necessary; hiding all of them or using title/hover-only
+would exchange a visible usability defect for an accessibility defect.
+
+Proposed bounded API (not implemented/approved by this document)
+1. An explicit dense-toolbar availability group owns one visible concise shared
+   explanation for its identical current replay reason, scoped to that actual
+   toolbar/provider instance. No global query or shared document ID.
+2. Each original disabled native button keeps its own unique description link.
+   SettingsControl gains an opt-in grouped-reason presentation, not a global
+   CSS rule hiding unavailable reasons throughout scientific forms.
+3. A settings command arriving at a disabled exact field focuses a visible,
+   named explanation target for that field/group. It must not consume an
+   unready target, enable the control, move the camera or substitute another
+   action. Native keyboard access to the reason remains available through the
+   visible group explanation; disabled native buttons need not become actions.
+4. The shared explanation can name Pan/Zoom collectively; distinct errors or
+   permissions are not merged. Current metadata retry failure/graphics recovery
+   reasons keep their separate meaning. Studio and modal duplicate control
+   instances require unique IDs and literal local refs, not destination IDs as
+   document-global IDs.
+5. Existing callback-ref cleanup, owner/source ABA retirement, explicit requested
+   fallback focus and current provider lifetime remain unchanged.
+
+Regression-first acceptance work
+Mount the real toolbar and settings provider with all four navigation controls
+disabled: one visible shared reason, four correctly linked descriptions, no
+original handlers invoked. Test exact disabled destination arrival and current
+visible explanation focus; live mode clears only its own reason. Two mounted
+instances must not duplicate DOM IDs or cross-focus. Test retired request/source
+ABA, healthy enabled callbacks, unrelated distinct failure reasons and React19
+ref cleanup. Controlled host tests cannot establish CSS wrapping or AT output.
+Then root-owned native Studio replay capture must show reduced duplication and
+readable controls, with actual keyboard/exact-arrival focus and no navigation.
+Retain Immersive parity and original small-layout/geometry requirements.
+
+Recorded History truthfulness (separate approved implementation lane)
+Full source proposal: history-action-truthfulness-review-20261023.txt,027832ed.
+WorkspaceHistoryPanel currently labels every track event 'added a UCSC track'.
+Actual applyAction replaces same-ID tracks, including scale saves. User BED
+imports are not UCSC. Canonical training/generation/research receipts should be
+described as recorded results, not proof a computation was newly launched.
+Frozen baseline6d33e0c9 actual0PASS3FAIL1214.1681ms on Node22.23.4: all canonical
+producer/scale safety and original revision-click preconditions reached before
+the wrong label. Final immutability assertions after failed labels were not
+reached. No History product change exists at this proposal checkpoint.
+Use exact prior recorded source headers; unknown/pruned prefixes stay neutral.
+Do not replay DNA/features or borrow current state merely to label a row. Keep
+all original rows/order/revision callbacks and avoid folding while closed.
+
+Recovery-state qualification, not an inferred provider error
+Both Generate frames show 'Preserved unreadable generation recovery'. Actual
+GenerationRecoveryQuarantines starts state=null, renders this disclosure for
+every live actor, and reads inventory only after explicit Refresh. Therefore
+the screenshot does not prove a quarantine exists, nor a verified empty result.
+Its unconditional 'Opaque originals are retained' wording asserts more than
+that unqueried local state proves. A separate source-backed baseline should
+distinguish unqueried/failed/verified-empty/verified-nonempty without automatic
+GET, deletion, resubmission, hiding actual recovery or changing service fields.
+Historical mode returns null in this component; duplicate historical ledger
+notices in other recovery children are a separate presentation question.
+
+Generate metadata qualification
+Studio Generate is scrolled; no initial hierarchy conclusion follows. The
+collapsed completed-model option visibly clips a long label, while the full
+metadata below remains available. This is evidence for a later compact,
+distinguishing-label/readability review, not proof native popup/AT is unreadable
+or permission to remove model identity/provenance. No additional product change
+is proposed here before those exact contracts and tests are reviewed.
