@@ -154,6 +154,13 @@ test('actual tissue numeric field names active path, retains other raw drafts an
  assert.ok(f.nodes().some(n=>n.props?.['data-tissue-table-scroll']&&n.props.style.overflowX==='auto'&&n.props.style.maxWidth==='100%'));
  await f.render({readOnly:true});const count=f.changes.length;await act(async()=>input('budget').props.onChange({target:{value:'999'}}));assert.equal(f.changes.length,count);assert.equal(input('budget').props.readOnly,true);
 },{editable:true}));
+test('actual complete Tissue model controls preserve incomplete depth and numeric drafts without defaults or Run',()=>fixture(async f=>{
+ const field=key=>f.nodes().find(node=>node.props?.['data-tissue-field']===key);
+ for(const key of ['depth_options','cost_per_million','detection_model','dispersion','sigmoid_scale','splice_read_multiplier','ase_read_multiplier','usable_read_fraction','coverage_grid','cost_penalty','invasiveness_penalty','turnaround_penalty','risk_penalty','robustness_sigma','seed','time_limit','$method'])assert.ok(field(key),key+' actual control');
+ assert.equal(field('dispersion').props.value,'');assert.deepEqual(f.changes,[]);
+ await act(async()=>field('depth_options').props.onChange({target:{value:'[30,'}}));assert.equal(f.guard().status,'blocked');await act(async()=>field('dispersion').props.onChange({target:{value:'4.5'}}));await act(async()=>field('dispersion').props.onBlur());assert.equal(field('depth_options').props.value,'[30,');assert.equal(f.guard().status,'blocked');
+ const node=field('depth_options');await act(async()=>node.props.onKeyDown({key:'Escape',target:node,currentTarget:node,preventDefault(){},stopPropagation(){}}));assert.equal(f.guard().status,'ready');await act(async()=>field('$method').props.onChange({target:{value:'greedy'}}));assert.equal(JSON.parse(f.changes.at(-1)).method,'greedy');
+},{editable:true}));
 test('actual tissue preview readonly inspection exports current original but stale actor/source callbacks cannot',()=>fixture(async f=>{
  const oldExport=f.button('Export original tissue input').props.onClick,oldPage=f.button('Next expression page').props.onClick;
  await act(async()=>{f.revoke();oldExport();oldPage();});assert.deepEqual(f.exports,[]);
