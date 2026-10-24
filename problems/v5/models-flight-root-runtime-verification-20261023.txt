@@ -32,3 +32,8 @@ onUpdate release after started=true but before delegate invocation could strand
 an unstarted native charge. Author adding actual regression/correction before
 integration. Actual App loading still unactivated; S17 chooser remains separate.
 Original all26/full V5 performance/device/human/science gates remain open.
+
+Same exact nine-file Models command rerun explicitly with new Nodev22.23.4:
+47PASS0FAIL3061.1755ms,0skip/cancel/todo,exit0. This is qualified new-runtime
+focused evidence, not a new full-suite result. New build started separately;
+no build outcome at this checkpoint.
