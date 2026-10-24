@@ -20,3 +20,7 @@ test('reentrant current readers cannot create context from authority or workspac
  const g=fixture();let calls=0;assert.equal(createWorkspaceDependencyReadScope({...g.options,readWork:()=>{calls++;return calls===1?g.work:{...g.work};}}),null);
  const h=fixture();assert.equal(createWorkspaceDependencyReadScope({...h.options,readGeneration:()=>{h.authority.sessionToken={};return h.options.generation;}}),null);
 });
+
+for(const [name,retire] of [['membership',f=>f.setWork({...f.work,members:[]})],['workspace',f=>f.setWork({...f.work,id:'other'})],['history',f=>f.setHistory(0)],['generation',f=>f.nextGeneration()]])test('final authority callback cannot return current '+name+' context after retiring its actual source',()=>{
+ const f=fixture();let calls=0;f.authority.isCurrent=()=>{if(++calls===3)retire(f);return true;};assert.equal(createWorkspaceDependencyReadScope(f.options),null,'no external callback may run after final scope verification');
+});
