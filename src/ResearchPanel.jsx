@@ -1,6 +1,7 @@
 import React, { useState, useEffect,useRef,useMemo,useInsertionEffect,useLayoutEffect,useSyncExternalStore } from "react";
 import {workspaceFieldStore} from './workspace-field-owner.js';
 import ToolResultDisclosure from './ToolResultDisclosure.jsx';
+import RareResearchPreparationFields from './RareResearchPreparationFields.jsx';
 import {createToolOwnerGuard} from '../shared/tool-field-scope.js';
 import {historicalToolSnapshot,historicalPanelScope} from '../shared/historical-tool-snapshot.js';
 import {
@@ -111,6 +112,23 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
     runManifest=readOnly?historical.manifest:storedManifest;
   const historyIntent=useHistoryInspectionIntent([actorId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[actorId,workspaceId,panelScope,kind,readOnly,mutationsAllowed]);
   const onInputIntent=historyIntent.invalidate;
+  const preparationSource=useMemo(()=>({actorId,workspaceId,kind,panelScope,genome:state.genome,chrom:state.chrom,start:state.start,sequenceRevision:state.sequenceRevision?.id,replayRevision}),[actorId,workspaceId,kind,panelScope,state.genome,state.chrom,state.start,state.sequenceRevision?.id,replayRevision]);
+  const preparationScope=useMemo(()=>({}),[dispatchOwner,preparationSource,state.sequence]),preparationOwner=useMemo(()=>({}),[preparationScope,input]),committedPreparation=useRef(null),preparationSlot=useRef(null),[,preparationChanged]=useState(0);
+  useInsertionEffect(()=>{committedPreparation.current=preparationOwner;return()=>{if(committedPreparation.current===preparationOwner)committedPreparation.current=null;};},[preparationOwner]);
+  const preparationCurrent=()=>ownsDispatch()&&committedPreparation.current===preparationOwner&&!readOnly&&workspaceFieldStore.actorAvailable(actorId);
+  const registerPreparationGuard=useMemo(()=>read=>{
+    const slot={owner:preparationOwner,read};preparationSlot.current=slot;
+    if(preparationCurrent())preparationChanged(value=>value+1);
+    return()=>{if(preparationSlot.current===slot){preparationSlot.current=null;if(preparationCurrent())preparationChanged(value=>value+1);}};
+  },[preparationOwner]);
+  const preparationReady=()=>{
+    if(kind!=='rare')return true;
+    const slot=preparationSlot.current;if(!preparationCurrent()||slot?.owner!==preparationOwner)return false;
+    let ready=false;try{ready=slot.read()?.status==='ready';}catch{}
+    return ready&&preparationCurrent()&&preparationSlot.current===slot;
+  };
+  const changePreparedInput=next=>{if(!preparationCurrent())return false;onInputIntent?.();importJson.invalidate();setInput(next);return true;};
+  const preparationDraftChanged=()=>{if(preparationCurrent())preparationChanged(value=>value+1);};
   const emptyGuidance=toolRunEmptyState({run:runManifest,busy,result,readOnly,hasHistory:!!workspaceId});
   const originalStatusMessage=useOriginalToolRunStatus({actorId,workspaceId,action:'research',provider:'local-research',manifest:runManifest,readOnly,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
   const activeTool=useRef(null);if(!activeTool.current)activeTool.current=createToolOwnerGuard(null);activeTool.current.owner=JSON.stringify([workspaceId,kind]);
@@ -118,7 +136,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
   const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>setInput(text),onError});
   let policyInput=null;try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))policyInput={kind,input:parsed};}catch{/* Keep invalid draft editable. */}
   async function run() {
-    if (!ownsDispatch() || mutationBlocked || busy) return;
+    if (!ownsDispatch() || mutationBlocked || busy || !preparationReady()) return;
     const canSubmit=capturePermission();
     if(!canSubmit())return;
     let manifest=null,completed=null,dispatched=false;
@@ -241,6 +259,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
               Export input
             </button>
           </div>
+          {kind==='rare'&&<RareResearchPreparationFields input={input} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged}/>}
           <label className="field-label" htmlFor="research-input">
             Input configuration & model assumptions
           </label>
@@ -254,7 +273,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
           />
           {readOnly&&<p role="status">{historical.record?`Historical saved event ${historical.record.id} at revision ${replayRevision??'unknown'}; original recorded input and output.`:'No recorded result for this tool at this historical revision.'}</p>}
           <LocalComputationPolicyControls workspaceId={workspaceId} action="research" provider="local-research" input={policyInput} readOnly={readOnly} mutationsAllowed={mutationsAllowed} onAuthorization={setAuthorization} onError={onError}/>
-          <button className="primary run-solver" onClick={run} disabled={busy || mutationBlocked || unresolvedRunBlocksSubmission(runManifest,activeInput)}>
+          <button className="primary run-solver" onClick={run} disabled={busy || mutationBlocked || !preparationReady() || unresolvedRunBlocksSubmission(runManifest,activeInput)}>
             {busy ? <Loader2 size={15} className="spin" /> : <Play size={15} />}{" "}
             {busy ? "Running research model…" : "Run research model"}
           </button>
