@@ -18,7 +18,7 @@ const zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
 async function fixture(run){
  const saved={window:globalThis.window,document:globalThis.document,act:globalThis.IS_REACT_ACT_ENVIRONMENT},window=new Target(),document=new Target();document.visibilityState='visible';document.hasFocus=()=>true;document.activeElement=null;
  const owner=node(),rootRef={current:owner},capacity={...zero,readers:2},governor=createEvidenceResourceGovernor({capacity,foregroundReserve:zero}),ledger=createGovernedEvidenceResourceLedger({governor,actorId:'A',sessionToken:{},isCurrent:()=>true,capacity,foregroundReserve:zero}),actionStatus=createActionStatus();
- let props={busy:false,navigationPending:false,draftPending:false,foregroundDemand:governor.foregroundDemand,actionStatus},root,value;
+ let props={busy:false,navigationPending:false,draftPending:false,foregroundDemand:governor.foregroundDemand,structureDemand:governor.structureDemand,actionStatus},root,value;
  globalThis.window=window;globalThis.document=document;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  try{
   const {useTutorialInteractionBarriers}=await import('../src/use-tutorial-interaction-barriers.js'),{useSpeculationPressure}=await import('../src/use-speculation-pressure.js');
@@ -70,5 +70,27 @@ test('real child layout subscription before parent channel connection receives r
 test('actual root-ref object replacement preserves existing stable subscription and synchronous physical notification',()=>fixture(async f=>{
  const channel=f.value.pressure,subscribe=f.value.barriers.subscribe,read=f.value.barriers.readCurrent,states=[];const off=channel.subscribe(()=>states.push(channel.getSnapshot().blocked));await f.render({rootRef:{current:f.owner}});assert.equal(f.value.pressure,channel);assert.equal(f.value.barriers.subscribe,subscribe);assert.equal(f.value.barriers.readCurrent,read);const before=states.length;
  await f.act(async()=>{f.window.emit('pointerdown',{target:f.owner,pointerId:31,buttons:1});assert.equal(states.length,before+1,'existing subscriber receives event before a React rerender');assert.equal(states.at(-1),true);});await f.act(async()=>f.window.emit('pointerup',{target:f.owner,pointerId:31,buttons:0}));assert.equal(states.at(-1),false);off();
+}));
+
+test('actual queued selected structure demand synchronously denies speculation before admission and clears only after exact release',()=>fixture(async f=>{
+ const channel=f.value.pressure,states=[];channel.subscribe(()=>states.push(channel.getSnapshot().blocked));assert.equal(channel.getSnapshot().blocked,false);
+ const blocker=f.ledger.request({key:f.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,readers:2}});await blocker.ready;
+ const selected=f.ledger.request({key:f.ledger.allocateResourceKey(),subscriber:{},priority:'structure',reservation:{...zero,readers:1}});selected.ready.catch(()=>{});
+ try{assert.equal(selected.snapshot().status,'waiting');assert.equal(f.governor.structureDemand.getSnapshot().blocked,true);assert.equal(channel.getSnapshot().blocked,true);assert.equal(states.at(-1),true);assert.equal(f.governor.foregroundDemand.getSnapshot().blocked,false);selected.release();assert.equal(channel.getSnapshot().blocked,false);assert.equal(states.at(-1),false);}finally{selected.release();blocker.release();blocker.finish();}
+}));
+
+test('selected channel replacement retires old composition and late old demand cannot block its successor',()=>fixture(async f=>{
+ const prior=f.value.pressure,next=createEvidenceResourceGovernor({capacity:{...zero,readers:2},foregroundReserve:zero}),nextLedger=createGovernedEvidenceResourceLedger({governor:next,actorId:'next',sessionToken:{},isCurrent:()=>true,capacity:{...zero,readers:2},foregroundReserve:zero});let oldTicket,nextTicket;
+ try{
+  await f.render({structureDemand:next.structureDemand});assert.notEqual(f.value.pressure,prior);assert.equal(prior.getSnapshot().blocked,true);assert.equal(f.value.pressure.getSnapshot().blocked,false);
+  oldTicket=f.ledger.request({key:f.ledger.allocateResourceKey(),subscriber:{},priority:'structure',reservation:{...zero,readers:1}});await oldTicket.ready;assert.equal(f.value.pressure.getSnapshot().blocked,false);
+  nextTicket=nextLedger.request({key:nextLedger.allocateResourceKey(),subscriber:{},priority:'structure',reservation:{...zero,readers:1}});await nextTicket.ready;assert.equal(f.value.pressure.getSnapshot().blocked,true);nextTicket.release();nextTicket.finish();assert.equal(f.value.pressure.getSnapshot().blocked,false);
+ }finally{oldTicket?.release();oldTicket?.finish();nextTicket?.release();nextTicket?.finish();nextLedger.dispose();next.dispose();assert.deepEqual(next.diagnostics().used,zero);}
+}));
+
+test('selected synchronous notification tolerates observer reentry and optional absence retains original foreground denial',()=>fixture(async f=>{
+ const channel=f.value.pressure;let calls=0,off;const listener=()=>{calls++;if(calls===2){off();off=channel.subscribe(listener);}};off=channel.subscribe(listener);channel.subscribe(()=>{throw Error('Selected observer failure');});channel.subscribe(()=>Promise.reject(Error('Selected observer rejection')));
+ const selected=f.ledger.request({key:f.ledger.allocateResourceKey(),subscriber:{},priority:'structure',reservation:{...zero,readers:1}});
+ try{await selected.ready;assert.equal(channel.getSnapshot().blocked,true);assert.equal(calls,3);selected.release();selected.finish();assert.equal(channel.getSnapshot().blocked,false);await f.render({structureDemand:undefined});assert.equal(f.value.pressure.getSnapshot().blocked,false);f.actionStatus.setPending(1);assert.equal(f.value.pressure.getSnapshot().blocked,true);f.actionStatus.setPending(0);assert.equal(f.value.pressure.getSnapshot().blocked,false);await Promise.resolve();}finally{off();selected.release();selected.finish();}
 }));
 
