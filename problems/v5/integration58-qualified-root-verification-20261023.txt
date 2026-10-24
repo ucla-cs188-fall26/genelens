@@ -1,0 +1,30 @@
+Full58 root integration verification — 2026-10-23
+
+Source frozen1db98fa3, build source991834f2 (later only native-test/receipt).
+Original full unit launcher, explicit .venv Python, Node22.23.4, unchanged
+tests/assertions/deadlines/retries, diagnostic env1 restored after terminal exit.
+D:/BioLens-Verification-Archive/audits/v5-fifty-eighth-integration-units-stage-20261023-a
+Terminal exit1:4395 tests,4393 PASS,two FAIL,zero cancelled/skipped/todo,
+91942.9301ms. This is NOT a green full run or V5 acceptance.
+
+All23,770 public-marker parse/recognition/classifier pipeline passed22322.1416ms.
+No classifier timing/dependency/model change made; one pass does NOT identify
+or fix prior full56/57 timeout cause. Diagnostic framing repair changes only
+stage delivery. Earlier failures/raw evidence remain retained.
+
+Two failures:
+1 canvas-bridge-lifecycle source pin refused App0817c1b2 vs olde3193b7c.
+Root read entire exact blob delta: shared runtime owner import/hook/E+P props,
+catalog captured modal/actor/source/history predicate and guarded Add/Close.
+Canvas expressions, actual scene source and dock policy unchanged. Updated only
+reviewed App pin/comment; actual registration/retirement assertions unchanged.
+2 workspace-share-catalog-boundaries extracted callback omitted newly required
+isCatalogOwnerCurrent/historyIndex/readOnlyProject lexical bindings. Explicit
+current-editable fixture added; original actual workspace/assembly/write/rejection
+assertions unchanged. Added negative stale owner/replay/viewer actual-handler
+checks require zero additional dispatch. No production changes for either fix.
+
+Focused two repaired files:10 PASS,zero fail/cancel/skip,1663.496ms,exit0.
+D:/BioLens-Verification-Archive/audits/v5-full58-fixture-root-repair-20261023.log
+Full successor required; full58 remains failed. Original all-family/device/human,
+loading/performance and scientific qualification gates remain open.

@@ -62,7 +62,10 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Successor: reviewed one unconditional App-lived cancellation hook, actual
 // canonical auth/work/history reader and dialog prop; no Canvas/boot changes.
 // Exact guard/reader positive+negative checks remain in App wiring test.
-for(const [source,pin]of[[sceneSource,'01809d92b22f8305242960967eef555e2dc916a2'],[appSource,'e3193b7c9532212f87f82d401b8e61bc860a1c3f'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+// Reviewed complete App delta e3193b7c→0817c1b2: explicit shared runtime
+// resource owner and E/P acquisition props; captured catalog modal/source/session
+// owner and actual availability/guarded Add/Close. Canvas callbacks unchanged.
+for(const [source,pin]of[[sceneSource,'01809d92b22f8305242960967eef555e2dc916a2'],[appSource,'0817c1b2d31482d25facbca3edc22336e92ac6df'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}

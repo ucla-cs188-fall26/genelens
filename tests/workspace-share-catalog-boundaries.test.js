@@ -40,9 +40,14 @@ test('production source catalog retains workspace/assembly child key and guarded
 
 test('App catalog validates latest workspace/assembly and propagates actual writes and rejection',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),scope=app.indexOf('<SourceCatalogDialog '),start=app.indexOf('onAdd={payload=>{',scope)+'onAdd={payload=>{'.length,end=app.indexOf('          }}',start),body=app.slice(start,end);assert.ok(scope>=0&&end>start);
- const work={id:'A'},state={genome:'hg38'},workRef={current:{id:'A',state:{genome:'hg38'}}},calls=[],action=(...args)=>{calls.push(args);return Promise.resolve('accepted');},callback=Function('work','state','workRef','browsingState','action',`return payload=>{${body}}`)(work,state,workRef,value=>value,action),payload={id:'track'};
+ const work={id:'A'},state={genome:'hg38'},workRef={current:{id:'A',state:{genome:'hg38'}}},calls=[],action=(...args)=>{calls.push(args);return Promise.resolve('accepted');};
+ const makeCallback=({isCatalogOwnerCurrent=()=>true,historyIndex=null,readOnlyProject=false}={})=>Function('work','state','workRef','browsingState','action','isCatalogOwnerCurrent','historyIndex','readOnlyProject',`return payload=>{${body}}`)(work,state,workRef,value=>value,action,isCatalogOwnerCurrent,historyIndex,readOnlyProject);
+ const callback=makeCallback(),payload={id:'track'};
  assert.equal(await callback(payload),'accepted');assert.deepEqual(calls,[['track',payload]]);
  workRef.current={id:'B',state:{genome:'hg38'}};await assert.rejects(callback(payload),/workspace or assembly changed/);workRef.current={id:'A',state:{genome:'hg19'}};await assert.rejects(callback(payload),/workspace or assembly changed/);assert.equal(calls.length,1);
+ workRef.current={id:'A',state:{genome:'hg38'}};
+ for(const unavailable of [{isCatalogOwnerCurrent:()=>false},{historyIndex:0},{readOnlyProject:true}])await assert.rejects(makeCallback(unavailable)(payload),/workspace or assembly changed/);
+ assert.equal(calls.length,1,'Actual App guard never dispatches retired, replay or viewer Add');
  assert.match(app,/modal === "tracks" && <SourceCatalogDialog workspaceId=\{work\.id\} genome=\{state\.genome\} enabledTracks=\{work\.state\.tracks\}/);
 });
 
