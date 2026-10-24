@@ -1,0 +1,83 @@
+Original V5 S16 Models task chooser / blocker reasons — 2026-10-23
+
+Fresh isolated base b742c4f5, source plan04dd6298. No App/new store/pins,
+server/browser/fullsuite/model execution or scientific dataset/policy changes.
+Original full V5 and all26-family/device/human/performance scope unchanged.
+
+Chain:0bbae1b0 TESTONLY ->0c87ddb5 PROD TrainingPanel ->fc6f051a replay TESTONLY
+->139b430f one-prop replay fix ->55267654 expanded actual-panel tests
+->f61cb569 four faithful legacy adapters. Do NOT integrate0c87 alone.
+
+Actual baseline3cases0pass3fail1651.8946ms: original prompt/config controllers,
+zeroPOST, real Traincommand/ref focus, and current cancellingmodel disabledRun
+positives reached before missing task choice/selectedstate/associated reason.
+Later assertions unreached. No setup failure or native visual claim in baseline.
+
+Source changes only src/TrainingPanel.jsx:
+- Neutral Models heading, Use pretrained / Train / Generate task buttons with
+  current aria-pressed; actor/workspace/replay-scoped private existing field.
+- Same original fields/forms/preview/flight controllers stay mounted. Plain
+  native hidden wrappers; train wraps the grid rather than relying on hidden
+  CSS being stronger than .studio-grid display:grid. No empty visible grid card.
+- Same actual owned destination pending/reveal/ready/cancel protocol; current
+  command reveals its group before focusing original field. Click-only choice
+  cancels exact admitted token. Historical pretrained targets its original
+  unavailable explanation, never an invented current conversation.
+- INITIAL scientific dispatch guards current selected task and existing disabled
+  busy/active conditions; shared actor/flight/input owners do not rotate on choice.
+  Already-issued pretrained/training/durable generation acknowledgements survive.
+- Disabled computations link actual current permission/input/temperature/model
+  or operation reason. Current active modelID/status is explicit; loading or
+  cancelling is not relabeled Training in progress. Existing flight gets local
+  presentation-only operation text; no durable/computation schema change.
+- Original recovery controls remain globally reachable; explicit secondary View
+  actions reveal retained response/candidate without auto-switching on late ACK.
+  Existing generation recovery/cancel/archive/quarantine/policy controls retain
+  their own guards. Dataset examples scoped to Train; monitoring/draft status
+  use already reviewed compact mode with critical recovery kept visible.
+
+Root found a real first-draft regression: pretrained RecoveredComputationRuns
+moved out of its live-only branch without passing readOnly. fc6f051a actual
+3pass1fail547.1328ms: actual service had a live cached pretrained ledger and
+zeroPOST passed; historical output exposed thatID. Later noinspection/monitor/
+GET assertions unreached. 139b430f adds readOnly={readOnly}; actual4pass542.9487ms
+then excludes live rows/actions and leaves only original disabled history monitor.
+Generation RecoveredComputationRuns/GenerationRecoveryQuarantines already had
+readOnly and remain unchanged. Original historical behavior must be preserved.
+
+Expanded actual panel13 cases: real strict field store, destination provider,
+dataset preview, monitoring, draft recovery and computation recovery children.
+Unrelated policy JSX is inert; actual hook/handler/submit identities remain real.
+Proof: raw unknown/duplicate/huge-number dataset bytes, preview page26–27, native
+node and partial temperature0. draft survive task transitions; actual refs focus;
+click-only pending retirement; no arrival GET/POST/consent/model change; history
+cached-ledger exclusion; actual null-shell actor replacement and source change
+deny retained enabled initial handlers; viewer may choose/inspect but cannot run;
+three held original operations publish original ACK without choosing a new task.
+Generation case uses real journal/lock/prepare/execute path with a controlled
+SIMULATED response, not a model/server/provider execution or biological claim.
+
+Compatibility retained: first14files71cases61pass9fail1cancel1218.7957ms (legacy
+hidden Generate direct invocation / old no-ready source shape). Four adapters
+explicitly click the original new Generate task before original operations and
+assert exact per-field ready hook expression; no original science assertion drop.
+Intermediate partial adapter67pass3fail1cancel1046.6800ms missed two CRLF source
+replacements; corrected exact legitimate task selection, no product changes.
+
+Final frozen f61cb569 HEAD identical before/after explicit Node22.23.4 command:
+ C:/Program Files/nodejs/node.exe --test
+ tests/models-task-chooser-mounted.test.js tests/generation-temperature-draft-mounted.test.js
+ tests/generation-history-refresh-mounted.test.js tests/generation-recovery-inspection-mounted.test.js
+ tests/generation-history-mounted.test.js tests/history-inspection-intent-mounted.test.js
+ tests/history-consumer-intent-mounted.test.js tests/training-policy-consent-copy-mounted.test.js
+ tests/training-partial-metrics-mounted.test.js tests/training-preview-panel-wiring.test.js
+ tests/training-dataset-preview-mounted.test.js tests/historical-pretrained-destination-mounted.test.js
+ tests/live-tool-permissions.test.js tests/scientific-destination-fields-mounted.test.js
+ tests/pretrained-run.test.js
+Actual84pass0fail0cancel0skip1796.6928ms NODE_EXIT=0.
+
+Controlled ref/hidden-attribute evidence is not native CSS/keyboard/AT/caret proof.
+Native existing preview must explicitly route Generate before its model selection
+and back to Train before final raw edit, preserving every original1003-row/export/
+metadata/no-request assertion. New both-layout chooser cases pending separate
+source freeze/root review/execution. Long picker readability remains unproved.
