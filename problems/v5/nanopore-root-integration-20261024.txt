@@ -1,0 +1,16 @@
+Root reviewed and integrated full Nanopore preparation through bbf5365a.
+Reviewed the exact config/policy/hypothesis/truth source-span patchers, shared
+scanner extraction, owned preparation hook additions, actual leaf and Research
+bridge. Original JSON omissions, unknown lexical values and hypothesis order
+remain preserved. Add requires explicit supplied data; Delete reviews original
+row identity and preserves the selected evaluator truth rather than a neighbor.
+
+Root review found missing composition tracking in declared truth and new-row
+explicit truth. Retained additive red tests f39e58be and fix bbf5365a cover both.
+The twenty-file command from nanopore-full-preparation-focused-receipt-20261024.txt
+passed 107 tests, zero failures/cancellations/skips/todo, 2750.5754 ms.
+Output: D:/BioLens-Verification-Archive/audits/v5-root-nanopore-preparation-20261024-a.log.
+Reviewed ResearchPanel pin: 007f69a5aa640223c9b6cc1a2ef4265d3efbbdff.
+
+These are actual mounted/source correctness checks. They do not establish
+native IME/device usability, scientific validation, or full V5 acceptance.
