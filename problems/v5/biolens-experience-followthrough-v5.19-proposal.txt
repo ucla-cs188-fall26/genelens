@@ -8,6 +8,10 @@ only misleading leaf wording and refreshed reviewed Research source pin. This
 subsequent focused proof is not part of earlier full78 or native acceptance.
 
 Current evidence, keeping source boundaries exact
+Latest authoritative root update:full79 at96ce7733 production (e3d31970 docs only)
+terminal0,4799PASS/0FAIL/cancel/skip/todo91103.2214ms; same production build30.22s.
+Original cases/assertions/deadlines remain. This supersedes full78 as latest
+completed full diagnostic evidence, not original V5 device/science acceptance.
 integration78-full-root-20261024.txt:full78 original launcher at44dadffc passed
 4786/0FAIL/cancel/skip/todo91910.5333ms; explicitNode22.23.4/Python, diagnostic
 classifier flag restored. Previous77 missing-import failures retained. Green
@@ -20,8 +24,10 @@ annotation-roster-native-root-20261024.txt:original C runtimecfb84d6e,Studio+
 Immersive2PASS28779.2ms,controlled API/actualApp/softwareChromium. All51 roster,
 same-field conflicting draft/filter, refused dirty switch/close, viewer exact
 readonly clipboard, canonical Frame,0nonGET/unchangedDNA/events/revision reached.
-This PRECEDES later caret/blur correction; current literal-pointer D is pending,
-not silently green. Physical Mac/AT/IME/latency/human evidence still required.
+This C PRECEDES later caret/blur correction. Subsequent D at45546d5d passed2cases
+30332.819ms,allC assertions plus real pointer caret/raw restoration verified.
+Physical Mac/AT/IME/latency/human evidence still required. Separate browser
+longtask probe1PASS3134.691ms uses blank host, not wholeApp causal/paint evidence.
 staged-scene-root-integration-20261024.txt:integrated Molecule evidence pipeline,
 96focusedPASS2080.4336ms/build29.58s; exact old oracle/gates retained. No native
 3D/GPU/performance completion. GeneStructure/glyph/geometry/custom sort remain.
@@ -150,7 +156,8 @@ S06 scales/rotation/context: concise labels/numeric ownership/native combination
 S07 arrangement: local reset/handles/cancel/zoom; actual size/device proof.
 S08 scene/status/graphics/recovery: local diagnostics partial; all real next actions.
 S09 exact annotations: current alternatives; all boundary/range/strand routes.
-S10 annotation roster: C51row/clipboard/frame narrow pass; current pointer D pending.
+S10 annotation roster: C51row/clipboard/frame and D actual pointer restoration
+ narrow both-layout passes; full device/AT/IME/combination coverage remains open.
 S11 saved notes/sketches: ViewportInkList still Remove+metadata, inspect/locate
  saved-view preview is concrete future work; never invent a genomic anchor.
 S12 editors: current exact tests/native long deletion; supported device/IME breadth.
