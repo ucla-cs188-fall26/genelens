@@ -1,0 +1,37 @@
+V5.13 current completed-model readiness checkpoint — 2026-10-23
+Tree D:/BioLens-Verification-Archive/worktrees/v5-model-selection-readiness-20261023
+Base94589a4f. Proposal f9ea9fbe remains original-scope followthrough, not acceptance.
+
+TESTONLYf290225a original3PASS/new3FAIL1097.9586ms: missing, failed and ambiguous
+selected completed IDs left Generate enabled after metadata correctly reported
+unavailable/ambiguous. Current positive/retained ID/zeroPOST preconditions reached.
+d8f5436d expanded actual4PASS5FAIL485.1973ms: retained literal Generate callback
+after missing or A→B→A model list enters real preparation and reports cross-tab
+locking unavailable. No new POST was observed; this is initial admission failure,
+not proof scientific computation bypassed server checks. Optional metadata
+unknowns are a positive and must not be promoted to scientific ineligibility.
+
+Productionc10322f3 TrainingPanel only, seven additive/changed lines:
+specific missing/ambiguous reason after original shared/temp/noID checks; new
+committed selection incarnation scoped to dispatch owner/current model array/ID
+and exact unique completed record. generate() rechecks this INITIAL admission.
+Same-array current status/membership is checked at invocation; callback cannot
+use just disabled DOM state. No auto model selection or optional metadata gate.
+This token is absent from issued flight/ACK/recovery checks, so list refresh
+cannot cancel an already-issued original request.
+First4filecohort67PASS1FAIL1524.1162ms: extracted generation-submission fixture
+lacked ownsGenerationSelection. Separate isolated14PASS1FAIL210.5484ms confirmed
+ReferenceError, not a product failure. abd06418 evaluates the actual selection
+factory and guard initializers against one real unique completed model in that
+existing route test; original late-inspection/immutable-request assertions kept.
+No ()=>true guard or relaxed assertion. New actual held-flight testf7b9c648
+retires model list after original dispatch, then verifies exact original ACK,
+candidate and identity survive while new Generate is unavailable. Existing
+actor/task/source/permission/temperature/journal controls retained unchanged.
+
+Final command at f7b9c648:
+& 'C:/Program Files/nodejs/node.exe' --test tests/completed-model-choice-mounted.test.js tests/models-task-chooser-mounted.test.js tests/model-action-lifecycle-mounted.test.js tests/generation-submission.test.js tests/generation-temperature-draft-mounted.test.js tests/generation-history-refresh-mounted.test.js tests/training-history.test.js tests/training-preview.test.js
+98PASS0FAIL1634.8162ms, exit0 skip/cancel0, Node22.23.4.
+Prior adapted97PASS1640.5902ms retained. No browser/server/build/fullsuite run.
+No App/pin/service/backend/policy/provider changes. Root source review and native
+current-list feedback followthrough remain required, not full S16/V5 acceptance.
