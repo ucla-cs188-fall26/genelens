@@ -1,0 +1,28 @@
+Tutorial current layout routes: copy-only correction, 2026-10-23
+Original M06/Help and V5.10 proposal; no new scope/defaults or version bump.
+Base232f9e68; TESTONLY215c7cbf, source75d718e5.
+
+Baseline node --test tests/tutorial-actual-control-labels.test.js:
+3 PASS/1 FAIL229.5196ms. Actual menu controls/guide orientation prerequisite
+reached, then missing actual Studio layout/Immersive layout words failed.
+Later command-route/obsolete-switch assertions were unreached in that case.
+
+Source changes ONLY orientation body sentence in shared/adaptive-tutorial.js.
+It names View > Studio layout / Immersive layout (Menu first in Immersive) and
+Command palette > Switch to Studio / Switch to Immersive. These are actual menu
+and shared registry labels. Original orientation ID, title, other guidance,
+tutorial version, goals/profile/resume/reading/setup/scientific semantics stay.
+Legitimate Workspace controls route is not mislabeled a defect or removed.
+
+First successor invocation mistakenly included nonexistent
+tests/tutorial-resume-mounted.test.js alongside actual core/label files. Node
+returned17 PASS181.7114ms but that proves NO resume file execution. Path audit
+found absence; this result is only narrower evidence, not the final receipt.
+
+Correct actual final command:
+node --test tests/tutorial-actual-control-labels.test.js tests/adaptive-tutorial.test.js
+ tests/tutorial-resume.test.js tests/tutorial-skill-guidance.test.js
+ tests/tutorial-skill-mounted.test.js
+5files32 PASS/0 FAIL422.3126ms, skip/cancel0, bounded tail output.
+No App/AlphaFoldPanel/source pins/browser/server changes. Native/human clarity
+and full V5/all26 acceptance remain separate OPEN gates.
