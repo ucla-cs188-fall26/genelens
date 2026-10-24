@@ -1,0 +1,45 @@
+Root Full63 and recovery inventory review, 2026-10-23
+
+Original full unit suite at 9b64e545 failed: 4519 tests, 4518 pass,
+1 fail, zero cancel/skip/todo, 91557.7447 ms, exit 1. Evidence retained:
+D:/BioLens-Verification-Archive/audits/v5-sixtythird-integration-units-stage-20261023-a
+The file-level failure was the History/editor data-URL test loader missing
+the new real history-action-presentation import. After import resolution,
+legacy key and unknown-action assertions also needed the intentional new
+presentation semantics. 6ec4c37b keeps all original callback/diff/editor
+checks, asserts chronological keys AND exact reverse revision content,
+and asserts the neutral recorded-change fallback. Initial focused adapter
+run was 4/5; corrected original five-case cohort passed 194.4785 ms. This
+does not relabel Full63 as green. Focused logs retained with a/b suffixes:
+D:/BioLens-Verification-Archive/audits/v5-history-editor-boundary-adapter-root-20261023
+
+Root read the complete recovery component/tests/receipt at 45bdee6f, then
+identified an additional retained-callback entry race in the new synchronous
+pending publication. Agent added actual stale A callback after B ready and
+after-unmount checks (6 pass/1 fail baseline), then entry current-owner guard.
+Root read the entire correction product/test diff at 2358223a before merging
+the eight commits as 9e0cbaed..b395608a.
+Unknown/pending/failed/verified-empty/nonempty inventories now have distinct
+copy. Only exact-owner previous presentation can survive refresh failure;
+old actor rows cannot be relabelled to the new actor. Retired callbacks cannot
+publish pending state or issue a request. Original explicit GET/inspection,
+raw export, validation, service, scientific no-resubmission and permissions
+remain unchanged; no automatic inventory fetch was added.
+
+Root actual four-file cohort at b395608a: 24 pass, zero fail/cancel/skip/todo,
+378.705 ms, exit 0, Node22.23.4:
+node --test tests/generation-recovery-inventory-state-mounted.test.js
+ tests/generation-recovery-inspection-mounted.test.js
+ tests/generation-recovery-archive-client.test.js
+ tests/workspace-history-editor-boundaries.test.js
+D:/BioLens-Verification-Archive/audits/v5-recovery-inventory-root-20261023.log
+
+MENU13 source diagnostic refreshed before these recovery changes at 9b64e545:
+26 families, 480 reachable files, 817 control templates, 823 OPEN boundaries.
+SHA256 b2c0374a364896cd54184ee4557dce63a829ffc2aac3fb6fe3688c1bd318722e
+D:/BioLens-Verification-Archive/audits/v5-workspace-control-inventory-20261023-current.json
+This is import/template evidence only, not runtime or both-layout certification.
+
+V5 remains incomplete. Actual client selected-delivery integration, required-set
+and rendered milestone measurement, progressive projection consumption, toolbar
+followthrough, native/browser parity and original device/human gates remain open.
