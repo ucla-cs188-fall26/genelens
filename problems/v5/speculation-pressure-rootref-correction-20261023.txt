@@ -1,0 +1,26 @@
+Stable interaction subscription lifetime correction (2026-10-23)
+
+Root review identified d980 internal[rootRef] cleanup cleared stable observers,
+while subscribe/readCurrent identities did not change. Composed channel therefore
+did not reconnect; actual physical-event pressure notifications could be delayed
+until React render after replacing the ref OBJECT, despite correct synchronous
+readCurrent. Root App currently stable ref does not excuse generic hook contract.
+
+TESTONLYfb804a7b: actual composition+originalbarrier22cases21PASS1FAIL260.1318ms,
+Nodeexit1. Actual newrootref render completed with same pressure/channel/subscribe/
+readCurrent identity; next physical pointerdown lacked expected notification
+BEFORE rerender. Later pointerup assertion initially unreachable.
+
+Productc92b6de13d44b8d6ef3f517b1536f596eb848fdb: internal lifetimecleanup still
+retires exactphysical listeners and failclosednotify, but does NOT clear stable
+subscribers. Dedicated[] layoutcleanup clears observerSet on actual hook retirement,
+ordered AFTER lifetimecleanup notification. Same existing DOM observation only.
+Originaltutorialflags/readCurrent/pointercapture semantics unchanged. Existing
+StrictMode wrapper test retained; no claim R3F proved native effectreplay.
+
+Exactc92checkpoint9filecohort from priorP0receipt:
+99PASS0FAIL/skip/cancel428.2101ms, Nodeexit0, HEADbefore/afterc92b6de1 stable.
+C:/Program Files/nodejs/node.exe v22.23.4
+SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F
+No App/server/pin/scientific/limit/default changes. Controlled actualReact/observer
+fixture; native fullApp still root-owned. Original LOAD/P0 acceptance remains open.
