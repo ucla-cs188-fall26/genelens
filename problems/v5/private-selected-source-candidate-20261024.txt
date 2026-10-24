@@ -1,0 +1,94 @@
+Private selected-source routing candidate and qualified controls,2026-10-24
+
+Isolated feature/v5-selected-source-brand at root3d13a11f. Final source7a2c3ed2.
+No App/default policy/pin updates or browser/full-suite run in this lane. Root
+owns final verified READ/source-intent scope and selected activation. Versioned
+proposal/parallel review f0e67c2e is retained separately; no V5 scope is reduced.
+
+Private routing API
+shared/evidence-selected-source.js computes the SAME original E canonical key
+from actual intent + assembly + workspace/provider identity, never public track ID
+alone. Registered opaque Symbol tokens bind actual ledger actor/session, finite
+workspace READ and explicit canonical source-owner receipt/currentness. No row
+payload is in that token. Public JSON, fresh same-description symbols or cloned
+opaque token objects cannot manufacture registration. No biological/scientific,
+provenance, edit or provider snapshot authority is granted by priority routing.
+
+Source currentness reads external predicates in two phases then performs a final
+actual ledger owner check. Selection currentness rechecks source AFTER external
+READ/selection callbacks and finishes with callback-free private capture receipt.
+shared/selection-intent.js keeps existing capture shape, wrap/invalidate timing
+and legacy isCurrent semantics. New readSelectionIntent uses ONLY private minted
+capture WeakMap state/generation equality, no callback/accessor or render mutation.
+Root-requested reentry baseline062e3849:4PASS3FAIL242.9136ms;4852d349 fixes actual
+ledger disposal, canonical receipt retirement and stale selection callback cases.
+Actual minted receipt, JSON/spread/accessor/proxy refusal controls remain.
+
+Producer and actual selector propagation
+Actual owned hook opts in only with explicit selected resources, matched READ
+scope and acquisition.dependencySourceOwner capability. Tokens are published
+post-commit as bounded per-source metadata on existing owned track headers, not
+new raw rows, a second cache or per-record indexes. Scientific raw/projection
+payload and resource ownership remain original. Compatible views reuse source
+identity; no whole ordinary factory restart is caused by source-token metadata.
+Insertion-committed per-source incarnations preserve unrelated-source changes.
+Removing/re-adding same key retires old incarnation permanently. Global disable
+sets membership empty at commit BEFORE passive cleanup; re-enable is fresh.
+Final App MUST bind preReact canonical source-intent receipt guard, not a boolean.
+
+Original2D/3D pointer/keyboard/overflow selected payloads retain token while all
+original fields/options/scientific and ephemeral gates stay intact. Gene/model
+presenters propagate only parent registered source through existing DTO creation;
+transcript parts preserve that parent. No changes to annotations/base selection,
+scientific algorithms, original record order, quotas, row counts or source fields.
+Symbol metadata disappears from JSON. Legacy/unbranded records remain inspectable
+and do not claim priority; a later catalogue cannot relabel an old selected object.
+Mounted selection hook uses private source + exact actor/session/workspace and
+insertion-committed selection intent, captured once per literal selection incarnation.
+
+Meaningful baselines and corrections retained
+8092c61e actual funded strict-wire complete producer:6PASS1FAIL1421.6612ms after
+both exact provider headers/original rows reached; only source capability missing.
+c5a6aa3e actual staged2D, realTHREE3D and transcript part selectors:
+17PASS3FAIL2728.0996ms, all token-loss assertions after original payload/gate/hit/
+Ctrl/world positives. Helper and producer/binders24b25cd5 close those assertions.
+6550159b actual source membership A-off-A:7PASS1FAIL314.9156ms; a62baaf8 fixes
+per-source committed incarnations. Unrelated-source removal stays current.
+41ad00b5 global enabled false child-layout baseline8PASS1FAIL311.6957ms;
+ba77c5be retires membership before parent passive cleanup and cannot revive on
+re-enable. Initial layout fixture accidentally returned Array.push number as
+cleanup; fixed BEFORE meaningful baseline, not relabeled product evidence.
+
+Actual3D overflow initial8dd67f82 fixture used36bp, where original integer bins
+could not reach overflow; that first failure is setup, not token-loss proof.
+804a9efa uses3600 original integer rows over1000bp and selected-record injection
+under unchanged original budgets. Actual original chooser, details references and
+Ctrl intent pass, then token assertion fails:13PASS1FAIL2196.1797ms.
+7a2c3ed2 one-line parent binding closes that original overflow path.
+Additional2D omitted-exon test initially supplied only parsed transcriptModel;
+original geneExons geometry requires raw exonStarts/exonEnds. Added matching
+original raw coordinates; no geometry/parser/assertion relaxation. Actual exon
+geometry + original gene omission action and canonical models/parts retain token.
+
+Final14-file95PASS0FAIL/skip/cancel2421.6682ms, explicit Nodev22.23.4,exit0:
+D:/BioLens-Verification-Archive/audits/v5-selected-source-final-agent-20261024-b.log
+Files selected-evidence-dependency-mounted,evidence-selected-source,
+evidence-selected-hook-mounted,sequence-tracks-staged-mounted,
+staged-scene-evidence-mounted,evidence-hook-admission-mounted,
+evidence-track-array-memo-mounted,transcript-context,transcript-display,
+transcript-presentation,transcript-context-ownership-mounted,
+transcript-context-presentation-mounted,selection-state,v5-evidence-source-intent.
+Controlled routing tests are not native performance, physical heap or live-upstream
+proof. Source pins intentionally untouched until root complete delta review.
+
+Frozen committed LF source blobs for root review
+SceneEvidenceRenderers744dfbdff096f36fd1317e2569f70ace5c24d8ce
+SceneMolecularRenderersc3c9748f834e2a582c145168cf9696aaf070fd3a
+SequenceTrackseaa53d1e4f6d2d46c025c6a187ad91cba236c681
+
+Complete ordered chain from root3d13a11f:
+f0e67c2e,8092c61e,16c02a5a,c5a6aa3e,062e3849,4852d349,24b25cd5,
+6550159b,a62baaf8,f23e97f2,41ad00b5,ba77c5be,8dd67f82,804a9efa,7a2c3ed2.
+Root App source-owner/READ/current selection wiring, explicit v2 activation,
+actual transcript chosen tool dependencies and both-layout native workflows remain
+OPEN. All original whole-goal scientific/runtime/device/human gates remain.
