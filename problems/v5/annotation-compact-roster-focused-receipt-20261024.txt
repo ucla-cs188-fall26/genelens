@@ -1,0 +1,49 @@
+Annotation compact roster / guarded child retention — isolated focused receipt
+2026-10-24; Node v22.23.4. No App/source-pin/browser/full-suite/build changes.
+
+Frozen direction955db274/a2480e4c; child TESTONLYb78d32b7 baseline0P5F286.4206ms:
+all reached missing registration API, no setup/module failures. Initial roster
+baseline0P2F215.6308ms reached eager editor construction/missing Frame.
+Product33c91f23; composed/negative controls252175c3; faithful adapters5cf01c13.
+Followup TESTONLY17e26985: permission change silently removed same-owner editor,
+0P1F206.8602ms. Successor separates editor owner/session from action authority;
+permission/source changes retire old handlers without discarding same-owner editor.
+Actor/workspace/session ABA cannot revive an old expansion.
+
+Actual ten-file final cohort:78PASS,0FAIL/cancel/skip/todo,2887.5866ms,exit0.
+node --test tests/annotation-child-draft-guard-mounted.test.js
+ tests/annotation-compact-roster-mounted.test.js
+ tests/annotation-note-draft-mounted.test.js
+ tests/annotation-endpoint-draft-mounted.test.js
+ tests/annotation-manager-filter-focus-mounted.test.js
+ tests/annotation-manager-browsing-mounted.test.js
+ tests/annotation-manager-error-ownership.test.js
+ tests/annotation-manager-permission.test.js
+ tests/annotation-manager-project-commands.test.js
+ tests/annotation-inspection-view-mounted.test.js
+Local output:annotation-final-focused.log; original failure logs retained.
+
+Actual composed manager mounts actual note/endpoint hook bodies: immediate raw
+change then Close in same turn; out-of-filter retention; held save; failed save
+plus remote conflict; blank endpoint draft; explicit discards then clean close;
+one original issued operation, no extra submission. Other controls cover missing,
+dirty, throwing/reentrant replacement readers, clean close, page51/tail identity,
+source/actor callbacks and permission retirement. Child reader returns metadata
+only; absent/error/uncertain never means clean. No new journal/automatic save.
+Actual native DOM focus/caret/AT and end-to-end roster browser proof remain open.
+
+Compatibility history: original manager cohort19P12F328.0776ms because detail
+controls now require explicit expansion. Adapters preserve original exact command,
+restore, permission, error, provenance and key assertions while opening the real
+row. Symbolic child fixtures register deliberate clean readers only for navigation;
+they do not establish actual dirty-child semantics (composed test does).
+First filter adapter mistakenly expanded every focus-only case; retained React-row
+versus undefined assertion caused heap failure while formatting the assertion.
+Owned command terminal; separate diagnostic10s test watchdog retained1P/1cancel.
+Corrected fixture expands only the editor-specific test; original focus/filter
+assertions remain. This is not an application memory/performance finding.
+
+Paging keeps original object/order/counts with50roster rows; an expanded editor
+outside page/filter is additionally retained and explicitly labeled. No original
+annotation truncation, biological cap, batch semantics or data-schema change.
+Full V5 acceptance/device/human/performance/scientific gates remain unchanged.
