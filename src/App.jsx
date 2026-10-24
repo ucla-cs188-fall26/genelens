@@ -855,6 +855,8 @@ export default function App() {
     readCurrent:()=>({work:workRef.current,actorId:statusIdentity.current?.userId,sessionToken:authIdentity.current,authPhase:authIdentity.current.phase,historyIndex:committedDraftAcceptance.current?.historyIndex})});
   const committedSettingsSourceOwner=useRef(null);
   useLayoutEffect(()=>{committedSettingsSourceOwner.current=settingsSourceOwner;return()=>{if(committedSettingsSourceOwner.current===settingsSourceOwner)committedSettingsSourceOwner.current=null;};},[settingsSourceOwner]);
+  const catalogModalSession=modal==='tracks'?captureModalSession():null;
+  const isCatalogOwnerCurrent=()=>catalogModalSession!==null&&isCurrentModalSession(catalogModalSession)&&authIdentity.current===commandSession&&isCommandOwnerCurrent()&&committedSettingsSourceOwner.current===settingsSourceOwner;
   const settingsDestinationLatest=useRef(null),[settingsDestinationRequest,setSettingsDestinationRequest]=useState(null);
   const profileCatalogOwner=useMemo(()=>({}),[settingsSourceOwner,layout]);
   const profileCatalog=useProfileSettingsCatalog({owner:profileCatalogOwner,isCurrent:()=>committedSettingsSourceOwner.current===settingsSourceOwner&&settingsSourceGuard(workRef.current)&&authIdentity.current===commandSession&&isCommandOwnerCurrent()});
@@ -1415,8 +1417,8 @@ export default function App() {
               }
             }}/>}
       {accountDialog}
-      {modal === "tracks" && <SourceCatalogDialog workspaceId={work.id} genome={state.genome} enabledTracks={work.state.tracks} onClose={()=>setModal(null)} onAdd={payload=>{
-            if(workRef.current?.id!==work.id || browsingState(workRef.current.state).genome!==state.genome)return Promise.reject(new Error('The workspace or assembly changed. Reopen the source catalog for the intended context.'));
+      {modal === "tracks" && <SourceCatalogDialog workspaceId={work.id} genome={state.genome} enabledTracks={work.state.tracks} readOnly={historyIndex!==null} mutationsAllowed={!readOnlyProject} isOwnerCurrent={isCatalogOwnerCurrent} onClose={()=>{if(isCatalogOwnerCurrent())setModal(null);}} onAdd={payload=>{
+            if(!isCatalogOwnerCurrent() || historyIndex!==null || readOnlyProject || workRef.current?.id!==work.id || browsingState(workRef.current.state).genome!==state.genome)return Promise.reject(new Error('The workspace or assembly changed. Reopen the source catalog for the intended context.'));
             return action('track',payload);
           }}/>}
       {modal === 'scene-controls' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="scene-controls" open={true}><SceneControlsDialog legend={sceneLegend} onClose={()=>{retireSettingsDestination();setModal(null);}} toolbar={sceneControlToolbar} footer={sceneControlFooter} context={sceneControlContext} caption={sceneLevel==='genome'?atlasCaption(state,sceneChromosomeLayout(state,chromosomes)):null}

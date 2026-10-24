@@ -1,0 +1,32 @@
+Actual App catalog availability integration — 2026-10-23
+
+Root reviewed catalog leaf source, mounted regressions and native fixture before
+integrating 75796cd7/31c2772a/6e1a4e50/41109583/7825584a.
+App now supplies actual replay and project editability plus captured modal,
+actor/session/work-generation/history and committed displayed-source lifetime.
+Historical inspection does not require the live assembly to equal replay DNA.
+Actual Add retains canonical work/assembly and transport permission guards.
+Captured Close cannot dismiss a later modal. No provider or source policy change.
+
+Root mounted catalog/reload cohort: 15 PASS, zero fail/cancel/skip,
+494.7511ms, Node22.23.4. Root classifier CRLF + scientific fixture repair cohort:
+65 PASS, zero fail/cancel/skip,1535.7674ms. The latter fixes diagnostic framing
+and faithful test prerequisites, NOT the unresolved real classifier timeout.
+
+Native e2e/v5-source-catalog-availability.spec.js, same original config/deadlines:
+D:/BioLens-Verification-Archive/audits/v5-catalog-availability-native-root-20261023-d
+Terminal exit0, two layouts PASS (24.3s reported), no retries or relaxed limits.
+Viewer/replay schema inspection and linked disabled reasons; live Add exact
+original payload once; immutable custom working DNA, browse and viewer state;
+zero page errors/unknown reads. Controlled HTTP, not live catalog resolution.
+One explicit History selection view event is separately admitted and asserted;
+only one additional exact track event is admitted. Two schema GETs; six catalog
+GETs comprise three dialogs and three existing live reference metadata contexts.
+
+Retained preceding native attempts a/b/c failed fixture expectations: a assumed
+replay used live hg38 instead of historical custom; b omitted the actual explicit
+History view event; c counted only dialog catalog GETs, omitting existing metadata
+reads. Corrected fixtures preserve exact event/payload/state assertions, explicitly
+serve SIMULATED custom metadata, and keep strict unknown-request rejection.
+No product changes to replay, metadata acquisition or history semantics.
+V5 complete acceptance and full-suite/classifier gates remain open.

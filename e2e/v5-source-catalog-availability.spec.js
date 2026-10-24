@@ -13,7 +13,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: viewer and replay in
  const makeWork=(id,viewer)=>{const event={id:id+'-view',type:'view',payload:{panX:1},userId:user.id,revision:1,time:1700000000000};return {id,name:'SIMULATED '+(viewer?'viewer':'editable')+' catalog',owner:viewer?'SIMULATED-other-owner':user.id,members:[user.id],roles:{[user.id]:viewer?'viewer':'owner'},initial:structuredClone(initial),state:applyAction(initial,event),revision:1,events:[event]};};
  const viewer=makeWork('SIMULATED-viewer-'+layout,true),editable=makeWork('SIMULATED-editable-'+layout,false),viewerBefore=structuredClone(viewer),editableBefore=structuredClone(editable);
  const definition={id:'SIMULATED-catalog-row',catalogId:'SIMULATED-catalog-row',sourceTrack:'SIMULATED-catalog-row',assembly:'hg38',source:'UCSC',label:'SIMULATED inspectable source',description:'Controlled SIMULATED catalog metadata; not a biological measurement claim',type:'bed',kind:'custom',compatibility:{state:'available',renderer:'interval'}};
- const reads=[],writes=[],errors=[],unknown=[];let overflow=false,schemaReads=0,catalogReads=0,committed=null;
+ const reads=[],writes=[],errors=[],unknown=[];let overflow=false,schemaReads=0,catalogReads=0,committed=null,historySelection=null;
  const keep=(rows,value)=>{if(rows.length>=96)overflow=true;else rows.push(value);};
  await page.addInitScript(({actor,id,layout})=>{
   localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));
@@ -26,9 +26,13 @@ for(const layout of ['studio','immersive'])test(`${layout}: viewer and replay in
   const request=route.request(),url=new URL(request.url()),path=url.pathname;
   if(request.method()!=='GET'){
    let event;try{event=request.postDataJSON();}catch{}
-   if(path===`/api/workspaces/${editable.id}/events`&&request.method()==='POST'&&writes.length===1&&event?.type==='track'&&event.revision===1&&event.payload?.catalogSelection===true&&event.payload.id===definition.id&&event.payload.catalogId===definition.id&&event.payload.assembly==='hg38'&&event.payload.kind==='custom'&&typeof event.id==='string'){
-    committed={...event,revision:2,userId:user.id,time:1700000001000,payload:{...definition,id:'source-SIMULATED-catalog',features:[]}};
-    editable.state=applyAction(editable.state,committed);editable.events.push(committed);editable.revision=2;
+   if(path===`/api/workspaces/${editable.id}/events`&&request.method()==='POST'&&writes.length===1&&event?.type==='view'&&event.revision===1&&JSON.stringify(event.payload)===JSON.stringify({panel:'history'})&&typeof event.id==='string'){
+    historySelection={...event,revision:2,userId:user.id,time:1700000000500};editable.state=applyAction(editable.state,historySelection);editable.events.push(historySelection);editable.revision=2;
+    return route.fulfill({json:{workspace:editable,event:historySelection}});
+   }
+   if(path===`/api/workspaces/${editable.id}/events`&&request.method()==='POST'&&writes.length===2&&event?.type==='track'&&event.revision===2&&event.payload?.catalogSelection===true&&event.payload.id===definition.id&&event.payload.catalogId===definition.id&&event.payload.assembly==='hg38'&&event.payload.kind==='custom'&&typeof event.id==='string'){
+    committed={...event,revision:3,userId:user.id,time:1700000001000,payload:{...definition,id:'source-SIMULATED-catalog',features:[]}};
+    editable.state=applyAction(editable.state,committed);editable.events.push(committed);editable.revision=3;
     return route.fulfill({json:{workspace:editable,event:committed}});
    }
    return route.fulfill({status:400,json:{error:'Only the exact explicit live editable catalog Add is admitted'}});
@@ -39,8 +43,10 @@ for(const layout of ['studio','immersive'])test(`${layout}: viewer and replay in
   else if(path==='/api/organisms')value=[{id:'hg38',name:'Human reference catalog fixture',assembly:'hg38'}];
   else if(path==='/api/genome/hg38/chromosomes')value=[{name:'chr1',size:1000000}];
   else if(path==='/api/genome/hg38/chromosome-overview'){expect(url.searchParams.get('chrom')).toBe('chr1');value={genome:'hg38',chrom:'chr1',size:1000000,genes:[],bins:[],representativeLabels:[],warnings:['SIMULATED controlled annotation fixture; no biological absence claim']};}
-  else if(path==='/api/genome/hg38/tracks'){catalogReads++;value=[definition];}
-  else if(path==='/api/genome/hg38/schema'){expect(url.searchParams.get('id')).toBe(definition.id);schemaReads++;value={fields:[{name:'SIMULATED-original-field',type:'string'}],source:'SIMULATED schema fixture'};}
+  // Replay inspects historical working DNA (custom), not the live hg38 browse.
+  // Both catalogs are explicit SIMULATED metadata; no provider-ID resolution claim.
+  else if(path==='/api/genome/hg38/tracks'||path==='/api/genome/custom/tracks'){catalogReads++;value=[{...definition,assembly:path.includes('/custom/')?'custom':'hg38'}];}
+  else if(path==='/api/genome/hg38/schema'||path==='/api/genome/custom/schema'){expect(url.searchParams.get('id')).toBe(definition.id);schemaReads++;value={fields:[{name:'SIMULATED-original-field',type:'string'}],source:'SIMULATED schema fixture'};}
   else if(path==='/api/track'){expect(url.searchParams.get('id')).toBe(definition.id);value={...definition,features:[],status:'empty',completeness:{complete:true}};}
   else if(path.endsWith('/computation-policies'))value={policies:[],runs:[]};
   else if(path.endsWith('/models')||path.includes('/alphafold/'))value=[];
@@ -48,18 +54,21 @@ for(const layout of ['studio','immersive'])test(`${layout}: viewer and replay in
   await fulfillEvidenceFixture(route,value);
  });
  const command=async label=>{await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();await page.keyboard.press('Control+k');const palette=page.getByRole('dialog',{name:'Command palette',exact:true});await palette.getByRole('searchbox',{name:'Search commands',exact:true}).fill(label);await palette.getByRole('button',{name:label,exact:true}).click();};
- const openCatalog=async()=>{await command('Evidence source catalog');const dialog=page.getByRole('dialog',{name:'UCSC track catalog',exact:true});await expect(dialog).toBeVisible();await expect(dialog.getByRole('button',{name:'Inspect schema: '+definition.label,exact:true})).toBeVisible();return dialog;};
+ const openCatalog=async(assembly='hg38')=>{await command('Evidence source catalog');const dialog=page.getByRole('dialog',{name:'UCSC track catalog',exact:true});await expect(dialog).toBeVisible();await expect(dialog.getByText('Assembly: '+assembly+'.',{exact:false})).toBeVisible();await expect(dialog.getByRole('button',{name:'Inspect schema: '+definition.label,exact:true})).toBeVisible();return dialog;};
  const inspect=async dialog=>{const before=schemaReads;await dialog.getByRole('button',{name:'Inspect schema: '+definition.label,exact:true}).click();await expect(dialog.locator('pre')).toContainText('SIMULATED-original-field');expect(schemaReads).toBe(before+1);};
  try{
   await page.goto('/');await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout',layout);
   let dialog=await openCatalog();await inspect(dialog);await expect(dialog.getByRole('button',{name:'Add '+definition.label,exact:true})).toBeDisabled();await expect(dialog.getByText(/requires edit permission/)).toBeVisible();expect(writes).toEqual([]);
   await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();await command('Open workspace controls');await page.getByRole('combobox',{name:'Select workspace',exact:true}).selectOption(editable.id);
-  await command('History & replay');await page.getByRole('slider',{name:'History revision',exact:true}).fill('0');await expect(page.getByRole('region',{name:'Historical playback',exact:true})).toBeVisible();
-  dialog=await openCatalog();await inspect(dialog);await expect(dialog.getByRole('button',{name:'Add '+definition.label,exact:true})).toBeDisabled();await expect(dialog.getByText(/Return to live to add evidence sources/)).toBeVisible();expect(writes).toEqual([]);
+  await command('History & replay');await expect.poll(()=>editable.revision).toBe(2);expect(writes).toHaveLength(1);expect(JSON.parse(writes[0].body)).toMatchObject({type:'view',payload:{panel:'history'}});
+  await page.getByRole('slider',{name:'History revision',exact:true}).fill('0');await expect(page.getByRole('region',{name:'Historical playback',exact:true})).toBeVisible();
+  dialog=await openCatalog('custom');await inspect(dialog);await expect(dialog.getByRole('button',{name:'Add '+definition.label,exact:true})).toBeDisabled();await expect(dialog.getByText(/Return to live to add evidence sources/)).toBeVisible();expect(writes).toHaveLength(1);
   await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();await page.getByRole('region',{name:'Historical playback',exact:true}).getByRole('button',{name:'Return to live',exact:true}).click();
-  dialog=await openCatalog();const add=dialog.getByRole('button',{name:'Add '+definition.label,exact:true});await expect(add).toBeEnabled();expect(writes).toEqual([]);await add.click();await expect.poll(()=>editable.revision).toBe(2);
-  expect(writes).toHaveLength(1);const sent=JSON.parse(writes[0].body);expect(sent).toMatchObject({revision:1,type:'track',payload:{catalogSelection:true,id:definition.id,catalogId:definition.id,assembly:'hg38',kind:'custom'}});
-  expect(editable.state).toEqual(applyAction(editableBefore.state,committed));expect(editable.state.sequence).toBe(editableBefore.state.sequence);expect(editable.state.genome).toBe('custom');expect(editable.state.source).toBe('SIMULATED');expect(editable.state.browseLocation).toEqual(initial.browseLocation);expect(viewer).toEqual(viewerBefore);
-  expect(schemaReads).toBe(2);expect(catalogReads).toBe(3);expect(errors).toEqual([]);expect(unknown).toEqual([]);expect(overflow).toBe(false);
+  dialog=await openCatalog();const add=dialog.getByRole('button',{name:'Add '+definition.label,exact:true});await expect(add).toBeEnabled();expect(writes).toHaveLength(1);await add.click();await expect.poll(()=>editable.revision).toBe(3);
+  expect(writes).toHaveLength(2);const sent=JSON.parse(writes[1].body);expect(sent).toMatchObject({revision:2,type:'track',payload:{catalogSelection:true,id:definition.id,catalogId:definition.id,assembly:'hg38',kind:'custom'}});
+  expect(editable.state).toEqual(applyAction(applyAction(editableBefore.state,historySelection),committed));expect(editable.state.sequence).toBe(editableBefore.state.sequence);expect(editable.state.genome).toBe('custom');expect(editable.state.source).toBe('SIMULATED');expect(editable.state.browseLocation).toEqual(initial.browseLocation);expect(viewer).toEqual(viewerBefore);
+  // Three dialog loads plus existing reference metadata loads for viewer,
+  // editable, and return-to-live contexts; schema inspection itself adds none.
+  expect(schemaReads).toBe(2);expect(catalogReads).toBe(6);expect(errors).toEqual([]);expect(unknown).toEqual([]);expect(overflow).toBe(false);
  }finally{await testInfo.attach('bounded-catalog-availability-diagnostics',{body:JSON.stringify({reads,writes,errors,unknown,overflow,schemaReads,catalogReads}),contentType:'application/json'});}
 });
