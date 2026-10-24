@@ -1,0 +1,33 @@
+S17 native partner preparation authoring, 2026-10-23
+Source checkpoint1f8665bc, prospective e2e/v5-af3-partner-preparation.spec.js.
+Exactly2cases, Studio+Immersive. UNRUN by author; no browser/server/discovery/build.
+Root independently reviewed/integrated file as d9e70513; root execution pending.
+
+Actual App authenticated controlled existing user/work, actual shared command
+New structure prediction, same parent/form/Advanced JSON controls. Original
+scientific pipeline—not injected field/state/change—is exercised. All API writes
+blocked; ALL browserPOSTs logged, bounded read/error/unknown ledgers overflowfail.
+Initial configuredfalse declaration/evidence GET each exactly1; later partner
+editing/export must not repeat them. Actual consent stays unchecked, AF3 submit
+disabled. This is offline preparation, NOT provider readiness/execution proof.
+
+Real native scalar edit preserves literal field node; add explicitProtein, fill
+FASTA/idZZ, reorder original node and add/remove temporary DNA. Raw unknown
+largeint/negativezero/exponent/duplicate unknown keys persist. Original falsyIDnull
+and omittedRNAid remain raw. Deliberate native download asserts COMPLETE exact
+native dialect/name/seed/normalized DNA,protein,RNA order/effectiveIDs. Main input,
+combined-location label, source/work bytes and zeroPOST invariant stay unchanged.
+No forced focus/click, injected DOM/state, changed deadline/retry/project settings.
+
+Diagnostic-tail refinement: mirrored text bounded4096codeunits with explicit
+mirrorCodeUnits/mirrorTruncated and test overflowfailure. It is an excerpt on
+failure if unexpected content is larger, never claimed a complete record. Actual
+download assertion reads full output, never truncated. Arrays limit64; messages
+2000chars; observedPOST body bytes>4096 trigger overflow. No scientific payload
+sample or acceptance record is fabricated from diagnostics.
+
+Source-only authorship cannot establish actual current native parsing/hit/focus/
+download, latency, provider/access, replay/human/AT or full S17/26family acceptance.
+Root must run exact frozen cases, retain original failures and independently
+review actual artifacts before claims. No new dataset/provider requests performed
+by this author. Remaining task-chooser scope is separate, not covered by this2.
