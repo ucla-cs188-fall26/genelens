@@ -73,7 +73,7 @@ function installPairedBodyFixture(intents) {
     if (!intent) throw Error('Unrecognized controlled source');
     const record = addRecord('evidence', url, options.signal),
       start = intent.id === 'a' ? 0 : 5,
-      end = intent.id === 'a' ? 60 : 65;
+      end = intent.id === 'a' ? 2020 : 2525;
     const model = {
       schema: 'biolens-transcript-model/1',
       id: 'model-' + intent.id,
@@ -84,7 +84,7 @@ function installPairedBodyFixture(intents) {
         start,
         end: 30
       }, {
-        start: 40,
+        start: intent.id === 'a' ? 2000 : 2500,
         end
       }],
       cdsStart: start,
@@ -203,7 +203,8 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
     baseline = structuredClone(work),
     writes = [],
     errors = [],
-    unknown = [];
+    unknown = [],
+    regionReads = [];
   const keep = (rows, value) => {
     expect(rows.length).toBeLessThan(64);
     rows.push(value);
@@ -263,14 +264,14 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
           expect(body.type).toBe('selection');
           expect(body.payload).toEqual({
             start: 0,
-            end: 60,
+            end: 2020,
             name: 'SIMULATED observed a',
             sourceContext: {
               domain: 'reference',
               genome: 'hg38',
               chrom: 'chr1',
               start: 0,
-              end: 60,
+              end: 2020,
               sourceVersion: null,
               inspectionOnly: true
             }
@@ -328,6 +329,11 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
     };else if (path === '/api/region') {
       const start = Number(url.searchParams.get('start')),
         end = Number(url.searchParams.get('end'));
+      keep(regionReads, {
+        start,
+        end,
+        purpose: url.searchParams.get('purpose')
+      });
       expect(end - start).toBeLessThanOrEqual(100000);
       data = {
         genome: 'hg38',
@@ -428,6 +434,10 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
       pOrdinary = pBefore.filter(row => !new URL(row.url).searchParams.has('context')),
       pSelected = pBefore.find(row => new URL(row.url).searchParams.get('context') === 'transcript-tool');
     expect(pOrdinary.length).toBeGreaterThan(0);
+    expect(regionReads.some(row => row.start === 0 && row.end === 542 && row.purpose === 'visible-sequence')).toBe(true);
+    expect(regionReads.every(row => row.end <= 2000 || row.start >= 2020), 'actual viewport/optional reads must not warm the held A distal exon').toBe(true);
+    expect(pOrdinary.some(row => new URL(row.url).searchParams.get('start') === '2000')).toBe(true);
+    expect(new URL(pSelected.url).searchParams.get('start')).toBe('2000');
     expect(new URL(pSelected.url).searchParams.get('workspaceId')).toBe(work.id);
     expect(pBefore.every(row => !row.aborted && !row.cancelled)).toBe(true);
     if (editor) {
@@ -490,7 +500,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
     expect(pAfter.find(row => row.url === pSelected.url).aborted).toBe(true);
     expect(pAfter.filter(row => !new URL(row.url).searchParams.has('context')).every(row => !row.aborted && !row.cancelled)).toBe(true);
     expect(new URL(pAfter.at(-1).url).searchParams.get('workspaceId')).toBe(work.id);
-    expect(new URL(pAfter.at(-1).url).searchParams.get('start')).toBe('5');
+    expect(new URL(pAfter.at(-1).url).searchParams.get('start')).toBe('2500');
     expect(writes).toEqual([]);
     expect(work).toEqual(baseline);
     expect(errors).toEqual([]);
@@ -507,7 +517,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
       contentType: 'application/json'
     });
   } finally {
-    const automaticUI = await page.locator('.automatic-analysis').evaluateAll(nodes=>nodes[0]?.textContent?.slice(0,12000)??null).catch(error => ({
+    const automaticUI = await page.locator('.automatic-analysis').evaluateAll(nodes => nodes[0]?.textContent?.slice(0, 12000) ?? null).catch(error => ({
       unavailable: String(error?.message || error).slice(0, 1000)
     }));
     const records = await allBodies().catch(error => ({
@@ -521,6 +531,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
         errors,
         unknown,
         automaticUI,
+        regionReads,
         qualification: 'Bounded terminal observations; custom browser stream ACK only, not native fetch abort or HTTP broker proof'
       }, null, 2),
       contentType: 'application/json'
