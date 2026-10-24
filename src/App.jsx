@@ -940,6 +940,13 @@ export default function App() {
     onUnavailable:setNotice});
   const boundMenuCommands=bindWorkspaceMenuCommands(workspaceCommands.invoke);
   useEffect(()=>{if(modal!=='commands')setShellMenuQuery('');},[modal]);
+  const contextMenuOwner=useMemo(()=>({}),[surfaceSession,surfaceActor,surfaceWorkspace,surfaceGeneration,historyIndex,layout,work?.owner,work?.roles?.[surfaceActor]]);
+  const contextMenuActions=useWorkspaceContextMenu({position:contextMenu,setPosition:rawSetContextMenu,owner:contextMenuOwner,rootRef:workspaceRoot,readContext:readSceneCardContext,
+    isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&surfaceSession.userId===surfaceActor&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&workRef.current?.owner===work?.owner&&workRef.current?.roles?.[surfaceActor]===work?.roles?.[surfaceActor]&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex&&!modal&&!tutorialOpen&&!noteEditor,
+    captureIntent:()=>({selection:selectionIntent.capture(),modal:captureModalSession()}),isIntentCurrent:ticket=>selectionIntent.isCurrent(ticket.selection)&&isCurrentModalSession(ticket.modal),
+    readAction:key=>resolveWorkspaceContextAction(key,{context:workspaceCommands.readContext(),handlers:workspaceCommands.readHandlers(),onAnnotationPrepare:()=>setDockOpen(true)}),
+    onFrame:frameOpenedDNA,onSelect:()=>setInteractionMode('select'),onEdit:()=>activatePanel('edit'),onAnnotate:()=>setDockOpen(true),onProperties:()=>setPropertiesOpen(true)});
+  useInsertionEffect(()=>{const controller=contextMenuActions;contextMenuController.current=controller;return()=>{if(contextMenuController.current===controller)contextMenuController.current=null;};},[contextMenuActions]);
   const viewerPointer=useRef(null);
   const viewerNavigationOwner=useMemo(()=>({}),[commandActor,commandWorkspace,commandSession,authPhase,historyIndex,commandGeneration,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,declaredSourceVersion(state),state.browsingReference,activeStrand]);
   const viewerNavigationHead=work?.state;
@@ -1003,13 +1010,6 @@ export default function App() {
   }
   const annotationManagerChromosomes=modal==='annotations'?matchingChromosomeMetadata(inspectionDocument,rawChromosomes,chromosomeAssembly):[];
   const annotationManagerCommands=modal==='annotations'?createAnnotationManagerCommands({workspaceId:work.id,userId:user.id,historyIndex,documentState:inspectionDocument,displayState:state,workingStrand:dockEditorStrand,selectionAvailable:annotationManagerSelectionAvailable,readOnly:historyIndex!==null||readOnlyProject,readContext:readMotifAnnotationContext,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,action,setSelected,setPropertiesOpen,setRange,setNoteEditor,setModal,frameWorkingDNA,frameOpenedDNA,setReplayView,updateView,navigate,fail}):null;
-  const contextMenuOwner=useMemo(()=>({}),[surfaceSession,surfaceActor,surfaceWorkspace,surfaceGeneration,historyIndex,layout,work?.owner,work?.roles?.[surfaceActor]]);
-  const contextMenuActions=useWorkspaceContextMenu({position:contextMenu,setPosition:rawSetContextMenu,owner:contextMenuOwner,rootRef:workspaceRoot,readContext:readSceneCardContext,
-    isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&surfaceSession.userId===surfaceActor&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&workRef.current?.owner===work?.owner&&workRef.current?.roles?.[surfaceActor]===work?.roles?.[surfaceActor]&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex&&!modal&&!tutorialOpen&&!noteEditor,
-    captureIntent:()=>({selection:selectionIntent.capture(),modal:captureModalSession()}),isIntentCurrent:ticket=>selectionIntent.isCurrent(ticket.selection)&&isCurrentModalSession(ticket.modal),
-    readAction:key=>resolveWorkspaceContextAction(key,{context:workspaceCommands.readContext(),handlers:workspaceCommands.readHandlers(),onAnnotationPrepare:()=>setDockOpen(true)}),
-    onFrame:frameOpenedDNA,onSelect:()=>setInteractionMode('select'),onEdit:()=>activatePanel('edit'),onAnnotate:()=>setDockOpen(true),onProperties:()=>setPropertiesOpen(true)});
-  useInsertionEffect(()=>{const controller=contextMenuActions;contextMenuController.current=controller;return()=>{if(contextMenuController.current===controller)contextMenuController.current=null;};},[contextMenuActions]);
   const sceneControlSession=modal==='scene-controls'?captureModalSession():null;
   function handoffSceneControl(callback){
     if(sceneControlSession&&!isCurrentModalSession(sceneControlSession))return;
