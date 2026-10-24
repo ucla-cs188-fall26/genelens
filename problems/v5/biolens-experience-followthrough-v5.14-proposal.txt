@@ -1,0 +1,84 @@
+BioLens V5.14 implementation followthrough proposal — 2026-10-23
+Status: prospective native fixture/API plan and qualified visual findings.
+Original V5/S01–S26, LOAD07 and original deadlines/workload/resource bounds remain
+authoritative; no new reduced acceptance or full-V5 completion claim.
+
+Reviewed source now integrated by root
+7f37c2b1 stages actual SequenceTracks projection through useStagedTrackProjection
+and staged-track-projection.js. Root reported17file90PASS1040.291ms controlled
+checks. Actual default scheduler is setTimeout(callback,0), quantum2048; native
+coverage MUST NOT override it or inject a held scheduler/app state. Publication
+is final-only for the whole current bundle; unchanged-layer reuse is still an
+open LOAD07 requirement, not silently satisfied by cancellation/final-only work.
+SequenceTracks renders per-row data-projection-status pending/failed text and
+withholds projected marks. Source/viewport/context replacement changes opaque
+projection owner/token; callbacks require projection.isCurrent().
+
+Proposed native cases: two layouts, original integrated runner120s/20s
+1. Controlled explicit SIMULATED workspace A has one small known interval row.
+   Workspace B has four distinct declared sources, each16384 original interval
+   records (65536 total), each below current strict wire final-row bound20000 if
+   that path is used. Data size/record counts are declared before execution and
+   may not be inflated on a failed timing observation. No measured-signal or
+   biological claim. Working sequence stays at or below model100000-base limit.
+   The four sources have distinct IDs/full provenance; same-name source controls
+   remain distinct. Exact generator/header bytes must be source-reviewed before
+   authoring the executable fixture; no arbitrary unknown catalog payload.
+2. Use supported real workspace selector and original sequence-dock command to
+   replace A with B. API responses are controlled at existing workspace/track
+   endpoints only; no script assigns App state, scheduling, focus or callbacks.
+   Prefer saved custom sourceData as existing large-source fixtures do; if a
+   remote progressive path is needed use fulfillEvidenceFixture and actual
+   strict frame limits. Do not fabricate a provider receipt or use JSON where
+   the actual progressive decoder expects framed transport.
+3. Observe literal pending shells and no projected clickable .track-feature/
+   gene-hit-target/overflow source marks from A. A passive bounded DOM observer
+   may record actual transitions if a full native round-trip misses a short
+   shell; it must not delay work, fabricate events or equate old ready data with
+   a pending state. To prove interaction WHILE pending, actual marker must be
+   present at the real input/viewport action. If not observed, fail/qualify the
+   run; do not silently warm, inject timers, or claim responsiveness.
+4. Real native Search typing preserves entered query during pending projection;
+   its debounce GET is explicitly scoped to the exact typed query/assembly and
+   responds with a truthful controlled result. No command/data-search mixing.
+   A second action uses original 2D wheel with actual mouse coordinate, current
+   center/span and original anchor math (SequenceTracks left144/right980). It
+   must retire old viewport publication while preserving text/working DNA.
+   Admit only explicit canonical view event(s) produced by that one deliberate
+   action, with exact payload/source/revision verification; do not blanket allow
+   POST. Scientific ledger remains unchanged. If exact view coalescing source
+   allows more than one event, source-review the bounded ledger before execution.
+5. Ready marks must belong only to B/current viewport and explicit source. An
+   exact current native record/summary inspection uses original Inspector path,
+   verifies known original record count, source version, source interval and
+   original tail ID; a summary is observed coverage, not synthetic measurements.
+   Existing inspector pagination/export contracts must be read before choosing
+   exact locators; no invented action labels or testing solely aggregate count.
+   Native ordinary inspection may emit its existing explicit selection event:
+   source-review/admit that exact event separately if actual App does so, never
+   claim zero all-POST while deliberately navigating/selecting. No edit/run/job,
+   source import/add/scale mutation or provider submission is authorized.
+6. Retain initial, pending and final viewport PNGs via testInfo.outputPath plus
+   bounded read/write/error/transition diagnostics with overflow failure. Keep
+   original test workers/retries/deadlines; root owns server/browser. No author
+   browser or server has been launched. This is a PLAN, not pending native proof.
+
+Remaining visual findings: scoped controls, not all-layout/AT conclusions
+Root native History/toolbar successor report independently read: expected2,
+unexpected/flaky/skipped0,duration20528.895ms, audit
+D:/BioLens-Verification-Archive/audits/v5-history-toolbar-native-root-20261023-b.
+Original direct cold scale click, Lock/Automatic, History and disabled-arrival
+keyboard/ledger assertions passed after stable bounded palette status geometry.
+That does not establish all dynamic commands or all source-label readability.
+Original failed Studio frame repeats long JSON source identity in row/path/live
+Current feedback. Recommend concise distinguishing labels/control names with
+full identity/provenance in an explicit accessible disclosure, preserving exact
+opaque target identity, full-source search and same-name distinctions. No hash-
+alone authority, truncation-based matching or hidden reasons. Review fixture
+label API before changing exact native label oracles; no label product here.
+Root observed Rotation wrapping as Rotati/on in the actual Scene controls frame.
+Propose a narrow real-field label layout regression/minimum readable label area
+that preserves exact input/ref/keyboard/value and small-screen containment. Do
+not infer every size or AT failure from one frame; obtain both layout frames and
+actual small-width/zoom keyboard checks before claiming closure. No broad form
+restyling or scientific control movement is authorized by this observation.
