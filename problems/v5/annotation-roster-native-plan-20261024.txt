@@ -24,7 +24,7 @@ masking loss. All browser nonGET requests are bounded32/8192bytes and rejected;
 unknownGET/pageerror/overflow fails. No remote provider/inference.
 
 Exact native journey
-1. Same Search genome/CtrlK/actual Search and manage annotations command.
+1. Same Search genome/CtrlK/actual Manage annotations command (annotations.open).
 2. First50 actual roster rows match ALL original first50 labels/order. Closed
    first row has no rename field. Deliberate Editdetails opens SAME actual note/
    endpoint children. Clean Close details returns focus to its literal opener.
@@ -75,3 +75,8 @@ Do not use arbitrary first()/nth() to resolve duplicate annotation labels. A
 stable per-row identity/disclosure contract may need review for those fixtures;
 the new controlled51 fixture deliberately uses unique original labels and checks
 exact childID before any action, without new product/test-only data attributes.
+
+Pre-run source review correction:64482a80 initially used the old nested-menu
+Search and manage annotations text as a palette label. Actual registry row58 is
+annotations.open / Manage annotations. Corrected exact query/button only, before
+any native run; it is not a product failure or relaxed mutation/retention oracle.
