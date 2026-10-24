@@ -1,0 +1,34 @@
+Full57 diagnostic run and fixture triage, 2026-10-23
+
+Source14bd4f90;be578669 documentation only. Original full launcher with explicit
+same .venv Python and caller BIOLENS_CLASSIFIER_STAGE_DIAGNOSTIC=1:
+D:/BioLens-Verification-Archive/audits/v5-fifty-seventh-integration-units-stage-20261023-a
+Terminal exit1:4331tests,4315PASS11FAIL5cancelled,0skip/todo,97326.8852ms.
+Classifier23770-marker case again timed out46861.387ms; no trusted stage suffix.
+Do not call this a green full run or attribute missing stage to startup failure.
+
+Other reached failures: three classifier-owned cleanup source-extractor cases
+lacked the actual stage capture binding under enabled diagnostics; four extracted
+scientific callbacks lacked new ownsDispatch lexical binding; five current-history
+cases cancelled while awaiting now-retired callback monitor refresh; deferred
+catch and two empty-state cases require faithful new owned flight fixtures.
+Those scientific fixtures assigned separate test-only review, not prod fallback.
+One screenshot policy failed because new native case omitted per-test output path.
+
+Root corrections: existing classifier adapter now injects REAL
+createClassifierStageCapture in its existing process/timer-boundary extraction;
+all timeout/owned-exit/original cause assertions unchanged. Chooser screenshot
+uses testInfo.outputPath while retaining the original PNG buffer attachment.
+Actual node --test tests/classifier-owned-cleanup.test.js
+ tests/e2e-screenshot-output-policy.test.js WITH diagnosticenv1:
+8PASS0FAIL137.6517ms,0skip/cancel/todo,exit0; caller env restored in finally.
+These fixes postdate full57 and do not fix inference speed.
+
+Separate ONE author diagnostic process (no root runtime installation) completed
+EUR0.9957118549752025 in21057.7647ms with exact actualQC/model payload and bundled
+script, instrumented executor not the default private server factory. It emitted
+943stderrbytes/13CRLF stage records; original actual parser rejected them all.
+This establishes diagnostic parser CRLF delivery defect, not timeout root cause.
+Broad raw array-load interval includes NumPy import/artifact/arrays; no narrower
+attribution from that one successful run. Parser-only regression/fix is separately
+frozen and awaiting root integration; original evidence remains unchanged.

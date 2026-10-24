@@ -62,7 +62,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: protein tasks reveal
   await expect(panel.getByLabel('Send this protein sequence and email to EMBL-EBI for BLAST.',{exact:true})).not.toBeChecked();
   await expect(panel.locator('.studio-input')).toBeHidden();await expect(panel.locator('.studio-grid > :visible')).toHaveCount(1);
   keep(rectangles,{phase:'prediction-return',input:await panel.locator('.studio-input').boundingBox(),output:await panel.locator('.studio-output').boundingBox()});expect(rectangles[0].input).toBe(null);expect(rectangles[0].output.height).toBeGreaterThan(0);
-  await testInfo.attach('chooser-prediction-visible-layout',{body:await page.screenshot(),contentType:'image/png'});
+  await testInfo.attach('chooser-prediction-visible-layout',{body:await page.screenshot({path:testInfo.outputPath('chooser-prediction-visible-layout.png')}),contentType:'image/png'});
   await expect(location).toHaveText(locationBefore);expect({configReads,evidenceReads}).toEqual(initialCounts);expect(databaseReads).toBe(1);
   expect(writes).toEqual([]);expect(unknown).toEqual([]);expect(errors).toEqual([]);expect(overflow).toBe(false);expect(work).toEqual(original);
  }finally{await testInfo.attach('bounded-protein-task-diagnostics',{body:JSON.stringify({requests,writes,unknown,errors,overflow,configReads,evidenceReads,databaseReads,rectangles}),contentType:'application/json'});}
