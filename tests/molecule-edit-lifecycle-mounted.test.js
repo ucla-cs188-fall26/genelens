@@ -17,7 +17,9 @@ const pins={
  // no geometry algorithm/effect ordering or original lifecycle oracle changed.
  // Reviewed staged evidence consumer and independent gene/transcript lifetime
  // guards; original BasePairs geometry/effect bodies remain unchanged.
- '../src/SceneMolecularRenderers.jsx':'087478d99467a8b7805762f41331bc2addcb1fef',
+ // Reviewed complete source-routing delta: token binding on original gene
+ // projections only; base geometry, glyphs, selection and edit effects unchanged.
+ '../src/SceneMolecularRenderers.jsx':'c3c9748f834e2a582c145168cf9696aaf070fd3a',
  '../shared/model.js':'947b871e94d76350571da90411bb244347dbb6ca',
  './static-scene-caption-mounted.test.js':'3fcb6ac66227e21f0d2cd093cc14540776d71006',
 };
