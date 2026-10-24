@@ -1,4 +1,5 @@
-import React, { useState,useRef,useEffect,useMemo,useLayoutEffect } from "react";
+import React, { useState,useRef,useEffect,useMemo,useLayoutEffect,useInsertionEffect,useSyncExternalStore } from "react";
+import {workspaceFieldStore} from './workspace-field-owner.js';
 import ToolResultDisclosure from './ToolResultDisclosure.jsx';
 import PrimerPreparationFields from './PrimerPreparationFields.jsx';
 import {collectImportedVariants} from '../shared/variant-consequences.js';
@@ -65,6 +66,7 @@ export default function OptimizationPanel({
   const mutationBlocked=readOnly||!mutationsAllowed;
   const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
   const panelScope=historicalPanelScope('optimization',readOnly,replayRevision,state.analyses);
+  const actorEpoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
   const setWorkspaceToolFields=useWorkspaceToolWriter();
   const latestHistorical=readOnly?state.analyses?.findLast(record=>tools.some(tool=>tool[0]===record.kind)):null;
   const [kind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind',latestHistorical?.kind||'crispr');
@@ -78,8 +80,14 @@ export default function OptimizationPanel({
     [storedResultSource, setResultSource] = field('resultSource', null),
     [storedManifest,setRunManifest]=field('runManifest', null),
     [inspecting, setInspecting] = field('inspecting', false),
-    [busy, setBusy] = field('busy', false),
+    [obsoleteBusy, retireBusy] = field('busy', false),
     [showModel, setShowModel] = useState(false);
+  const dispatchOwner=useMemo(()=>({}),[actorEpoch,workspaceId,panelScope,kind,readOnly]),committedDispatch=useRef(null);
+  useInsertionEffect(()=>{committedDispatch.current=dispatchOwner;return()=>{if(committedDispatch.current===dispatchOwner)committedDispatch.current=null;};},[dispatchOwner]);
+  const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
+  const [flight,setFlight]=useState(null),busy=flight?.owner===dispatchOwner&&flight.busy===true;
+  const setBusy=value=>{if(ownsDispatch())setFlight(previous=>ownsDispatch()?{owner:dispatchOwner,busy:value}:previous);};
+  useLayoutEffect(()=>{if(ownsDispatch()&&obsoleteBusy)retireBusy(false);},[dispatchOwner]);
   const [ancestryPanel,setAncestryPanel]=field('ancestryPanel',null);
   const [ancestrySample,setAncestrySample]=field('ancestrySample','');
   const [classifierRead,setClassifierRead]=useState(null),[classifierRetry,setClassifierRetry]=useState(0);
@@ -150,7 +158,7 @@ export default function OptimizationPanel({
     setKind(k);
   };
   async function run() {
-    if (mutationBlocked || busy || binding.preparing) return;
+    if (!ownsDispatch() || mutationBlocked || busy || binding.preparing) return;
     if(kind==='population-crispr'&&!binding.populationReadiness?.ready){onError(binding.populationReadiness?.reason||'Review cohort compatibility before running population CRISPR.');return;}
     if(kind==='ancestry-classifier'&&classifierReadiness?.status!=='prepared'){onError(classifierReadiness?.reason||classifierError||'Wait for the declared classifier and prepare compatible genotypes.');return;}
     const canSubmit=capturePermission();
@@ -158,7 +166,8 @@ export default function OptimizationPanel({
     let manifest=null,completed=null,dispatched=false;
     try{if(unresolvedRunBlocksSubmission(runManifest,JSON.parse(input)))return;}catch{/* Parsing error is reported below. */}
     const presentation=onInputIntent?.();
-    const ownsPresentation=historyIntent.capture();
+    const presentationCurrent=historyIntent.capture();
+    const ownsPresentation=()=>ownsDispatch()&&presentationCurrent();
     const ownerCurrent=historyIntent.captureOwner();
     const settleStatus=observed=>{if(ownerCurrent()&&manifest?.id===observed?.id)setRunManifest(current=>ownerCurrent()?settleOriginalTerminalStatus(current,observed):current);};
     setBusy(true);
@@ -174,7 +183,7 @@ export default function OptimizationPanel({
         if(existing){if(ownsPresentation()){setRunManifest(existing);setResult(existing.output||null);setResultInput(existing.inputs);setResultSource(analysisResultSource(existing));}return;}
       }
       manifest=await createAnalysisRun({module:kind,input:data,state:capturedState,workspaceId,invocation,ownership:binding.ownership,scope:sourceLinked&&!synthetic?'sequence':'scenario',valueKind:synthetic?'simulated':'predicted',outputType:kind==='motif'?'interval':kind==='codon'?'proposed-sequence':'table'});
-      if(!canSubmit()||!ownerCurrent())return;
+      if(!ownsDispatch()||!canSubmit()||!ownerCurrent())return;
       if(ownsPresentation())setRunManifest(manifest);
       dispatched=true;
       const operation = api("/optimize/" + kind, {...data,...(workspaceId?{computation:{...authorization,workspaceId,requestId:manifest.id,invocation}}:{})});
@@ -197,7 +206,7 @@ export default function OptimizationPanel({
       if(ownsPresentation()&&activeTool.current.matches(JSON.stringify([workspaceId,kind])))onError(e.message,presentation);
     } finally {
       setBusy(false);
-      if(workspaceId)workspaceJobs.refresh(workspaceId);
+      if(ownsDispatch()&&workspaceId)workspaceJobs.refresh(workspaceId);
     }
   }
   async function useClassifierGenotypes(){

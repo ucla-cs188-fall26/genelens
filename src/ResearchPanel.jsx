@@ -1,4 +1,5 @@
-import React, { useState, useEffect,useRef } from "react";
+import React, { useState, useEffect,useRef,useMemo,useInsertionEffect,useLayoutEffect,useSyncExternalStore } from "react";
+import {workspaceFieldStore} from './workspace-field-owner.js';
 import ToolResultDisclosure from './ToolResultDisclosure.jsx';
 import {createToolOwnerGuard} from '../shared/tool-field-scope.js';
 import {historicalToolSnapshot,historicalPanelScope} from '../shared/historical-tool-snapshot.js';
@@ -81,6 +82,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
   const capturePermission=useToolMutationPermission(workspaceId,!mutationBlocked);
   const [authorization, setAuthorization] = useState({trigger:'user'});
   const panelScope=historicalPanelScope('research',readOnly,replayRevision,state.researchRuns);
+  const actorEpoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
   const setWorkspaceToolFields=useWorkspaceToolWriter();
   const latestHistorical=readOnly?state.researchRuns?.findLast(record=>researchProjects.some(project=>project[0]===record.kind)):null;
   const [kind,setKind]=useWorkspaceField(workspaceId,panelScope,'kind',latestHistorical?.kind||'rare');
@@ -92,9 +94,17 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
     [storedResult, setResult] = field('result', null),
     [storedManifest,setRunManifest]=field('runManifest', null),
     [readIndex,setReadIndex]=field('readIndex',0),
-    [cancelPending,setCancelPending]=field('cancelPending',false),
-    [busy, setBusy] = field('busy', false),
+    [obsoleteCancelPending,retireCancelPending]=field('cancelPending',false),
+    [obsoleteBusy, retireBusy] = field('busy', false),
     [showPlots, setShowPlots] = useState(false);
+  const dispatchOwner=useMemo(()=>({}),[actorEpoch,workspaceId,panelScope,kind,readOnly]),committedDispatch=useRef(null);
+  useInsertionEffect(()=>{committedDispatch.current=dispatchOwner;return()=>{if(committedDispatch.current===dispatchOwner)committedDispatch.current=null;};},[dispatchOwner]);
+  const ownsDispatch=()=>committedDispatch.current===dispatchOwner&&workspaceFieldStore.actorAvailable()&&workspaceFieldStore.actorVersion()===actorEpoch;
+  const [flight,setFlight]=useState(null),currentFlight=flight?.owner===dispatchOwner?flight:null;
+  const busy=!!currentFlight?.busy,cancelPending=!!currentFlight?.cancelPending;
+  function updateFlight(key,value){if(ownsDispatch())setFlight(previous=>ownsDispatch()?{...(previous?.owner===dispatchOwner?previous:{owner:dispatchOwner}),[key]:value}:previous);}
+  const setBusy=value=>updateFlight('busy',value),setCancelPending=value=>updateFlight('cancelPending',value);
+  useLayoutEffect(()=>{if(!ownsDispatch())return;if(obsoleteBusy)retireBusy(false);if(obsoleteCancelPending)retireCancelPending(false);},[dispatchOwner]);
   const catalog=useResearchArtifactCatalog({actorId,workspaceId,panelScope,kind,readOnly,request:api});
   const artifacts=catalog.files;
   const input=readOnly?JSON.stringify(historical.input,null,2):storedInput,result=readOnly?historical.result:storedResult,
@@ -108,13 +118,14 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
   const importJson=useScopedFileImport({scope:JSON.stringify([workspaceId,panelScope,kind]),readOnly,isOwnerCurrent:()=>activeTool.current.matches(JSON.stringify([workspaceId,kind])),onImport:text=>setInput(text),onError});
   let policyInput=null;try{const parsed=JSON.parse(input);if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))policyInput={kind,input:parsed};}catch{/* Keep invalid draft editable. */}
   async function run() {
-    if (mutationBlocked || busy) return;
+    if (!ownsDispatch() || mutationBlocked || busy) return;
     const canSubmit=capturePermission();
     if(!canSubmit())return;
     let manifest=null,completed=null,dispatched=false;
     try{if(unresolvedRunBlocksSubmission(runManifest,JSON.parse(input)))return;}catch{/* Parsing error is reported below. */}
     const presentation=onInputIntent?.();
-    const ownsPresentation=historyIntent.capture();
+    const presentationCurrent=historyIntent.capture();
+    const ownsPresentation=()=>ownsDispatch()&&presentationCurrent();
     const ownerCurrent=historyIntent.captureOwner();
     const settleStatus=observed=>{if(ownerCurrent()&&manifest?.id===observed?.id)setRunManifest(current=>ownerCurrent()?settleOriginalTerminalStatus(current,observed):current);};
     setBusy(true);
@@ -128,11 +139,11 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
         if(existing){if(ownsPresentation()){setRunManifest(existing);setResult(existing.output||null);}return;}
       }
       manifest=await createAnalysisRun({module:kind,input:data,workspaceId,scope:'scenario',valueKind:'simulated',outputType:kind==='rare'?'cohort-allocation':'report',modelVersion:'biolens-research 0.1.0'});
-      if(!canSubmit()||!ownerCurrent())return;
+      if(!ownsDispatch()||!canSubmit()||!ownerCurrent())return;
       if(ownsPresentation())setRunManifest(manifest);
       dispatched=true;
       const operation=api(workspaceId?`/workspaces/${workspaceId}/research/${kind}`:"/research/" + kind, workspaceId?{runId:manifest.id,input:data,computation:authorization}:data);
-      if(workspaceId)workspaceJobs.refresh(workspaceId);
+      if(ownsDispatch()&&workspaceId)workspaceJobs.refresh(workspaceId);
       const r = await operation;
       completed=finishAnalysisRun(r.manifest||manifest,analysisExecutionStatus(r),{workspaceId,output:r,solver:r.method||null,feasible:r.feasible??null,limitations:[r.explanation||'Simulation model with declared assumptions; not clinical validation.']});
       if(ownsPresentation()){
@@ -152,7 +163,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
     } finally {
       setBusy(false);
       setCancelPending(false);
-      if(workspaceId)workspaceJobs.refresh(workspaceId);
+      if(ownsDispatch()&&workspaceId)workspaceJobs.refresh(workspaceId);
     }
   }
   const prefix = kind === "tissue" ? "tissue" : kind,
@@ -162,7 +173,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
   let activeInput;try{activeInput=JSON.parse(input);}catch{activeInput=null;}
   const currency=analysisCurrency(runManifest,state,activeInput);
   async function publishSimulation(options={}){try{await onPublishSimulation?.(nanoporeSceneWindow(result,runManifest,options));}catch(error){onError(error.message);}}
-  async function cancel(){if(mutationBlocked||!capturePermission()()||!workspaceId||!runManifest)return;setCancelPending(true);try{await api(`/workspaces/${workspaceId}/research/${runManifest.id}/cancel`,{});}catch(error){setCancelPending(false);onError(error.message);}}
+  async function cancel(){if(!ownsDispatch()||mutationBlocked||!capturePermission()()||!workspaceId||!runManifest)return;setCancelPending(true);try{await api(`/workspaces/${workspaceId}/research/${runManifest.id}/cancel`,{});}catch(error){if(ownsDispatch()){setCancelPending(false);onError(error.message);}}}
   return (
     <section className="optimization">
       {!readOnly&&!mutationsAllowed&&<p role="status" aria-label="Live project permissions">Read-only shared project: use an editable copy to run or save analyses. Inspection and exports remain available.</p>}
