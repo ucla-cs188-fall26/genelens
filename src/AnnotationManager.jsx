@@ -107,7 +107,7 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError,chr
   const leaveRow=(event,a)=>{
     if(event.currentTarget.contains(event.relatedTarget))return;
     setEditing(current=>current?.owner===owner&&current.id===a.id?null:current);
-    if(!matches(a)){setFilterMessage('Editing finished. This annotation no longer matches the search.');restoreSearch(event.relatedTarget);}
+    if(!matches(a)&&a.id!==expandedId){setFilterMessage('Editing finished. This annotation no longer matches the search.');restoreSearch(event.relatedTarget);}
   };
   const focusOutsideRow=event=>{
     if(event.target.closest?.('article'))return;
@@ -116,7 +116,7 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError,chr
     // deliberate focus outside the row also ends its filter retention.
     const active=allItems.find(a=>a.id===activeId);
     setEditing(current=>current?.owner===owner?null:current);
-    if(active&&!matches(active))setFilterMessage('Editing finished. This annotation no longer matches the search.');
+    if(active&&!matches(active)&&active.id!==expandedId)setFilterMessage('Editing finished. This annotation no longer matches the search.');
   };
   const call = (type, payload,usesSelection=false) => {
     if(!owns())return Promise.resolve(false);
