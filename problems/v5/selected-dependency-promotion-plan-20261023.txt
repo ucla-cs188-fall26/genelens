@@ -1,0 +1,125 @@
+LOAD03 selected/pinned dependency promotion: source/protocol proposal
+2026-10-23, root inspected1db98fa3de9e1a6ef69b81c727db57e8c6df012c.
+PLAN ONLY, no routes/App/crypto/protocol product authorized by this receipt.
+
+Original LOAD02 table P2 includes currently selected/pinned feature; LOAD03 says
+deliberate request promotes ONLY required dependencies and explains unavailable
+dependencies. Existing source-derived gene roots P2 do NOT satisfy selected
+non-gene track or specifically requested transcript/flank promotion by themselves.
+
+Canonical Git source blobs read:
+server/genome-reference-routes.js d411ac20d2d2e0a991475262255bc2b9571784e3
+server/genome.js f3a9d21cc6a1b974bc459edc7b510fad80f2c56e
+server/evidence-progress-response.js 76e00fdfc17828ed8b570cc8cbdc5e9c9b16b5dc
+server/provider-start-broker.js 3f689be550cff5da1102c6fb2716c92392337e64
+server/workspace-request-access.js 505ca4a3ad4648ba165ec4a22f877dfb729e1537
+src/AutomaticAnalysis.jsx ad2d9fae2c0027abeec7586858e198fd0d038456
+shared/evidence-source-intents.js 91bcaebee8af750d32bacba93690407df2f88514
+
+Actual remaining paths:
+1 App selected feature is local transient state; preferredTranscript is a local
+workspace input field, not server-verified selection. resolveEvidenceSourceIntents
+only resolves enabled+implicit gene identity; it carries no selected authority.
+2 useOwnedEvidenceTracks/sharedreader acquisition has no dependency-grant demand.
+evidence-progress-client passes id/kind/hub/delivery but no validated context.
+Budgeted-reader task keys coalesce canonical source independently of UI alias.
+Adding alias-local priority to task key would wrongly duplicate biological cache.
+3 /track route progressive responder starts background; trackData AFTER actual
+catalog validation overrides ROOT to structure(gene) or evidence(other) and all
+completion children to completion. Thus a new route kind alone would be ignored
+by current producer. Descendant completion must remain lower priority.
+4 AutomaticAnalysis chooses preferred/selected/first transcript, but computes
+transcriptReferenceIntervals(models,...) over ALL loaded overlapping models.
+readReference acquires every missing interval purpose transcript-flank; /region
+maps ALL flanks/halo to background. A preferred isoform must not promote every
+model's flanks or unrelated motif halos. Exact required-subset mapping is needed.
+5 Existing broker liveKind/pacing/RR/aging already handles multiple live classes
+and independent release; underlying ucsc canonical URL key omits subscriber class.
+It currently has no current-workspace/session predicate for queued authorization
+revocation; only native signal removes live demand. HTTP ingress validation alone
+cannot promise permission/current-head validation at a later provider start.
+
+Smallest complete authorization design proposed for review:
+A One server-owned bounded dependency grant, not client selected=true/class.
+Authenticated workspace GET authority admits viewer READ without workspace writes
+or violating existing POST viewer restrictions. A narrow dependency-context GET
+accepts finite action selected-evidence|transcript-tool and bounded exact source,
+record identity/version/anchor, request interval and current workspace head.
+Before ANY source verification fetch: canonical session+current membership+
+workspace head/source intent/assembly checks; never trust workspace.owner as actor.
+The selection/pin is an explicit client intent, but authority comes only after
+server verifies that exact resource is currently accessible/canonical.
+
+B Verify canonical resource with CURRENT catalog and actual existing producer.
+Do not echo a client feature/version as verified. If saved server workspace already
+contains exact canonical record+version/source/geometry, validate it there. For
+transient public reference observations absent in saved intents, bounded exact
+trackData verification read can confirm membership/version/anchor. This is REAL
+additional acquisition, scheduled ordinary class and accounted, never free or P2
+before verification. Reuse existing ucsc cache/coalescing; preserve its original
+per-acquisition seven-provider-request bound. No wholechrom scan or unlimited
+server record cache. A missing/ambiguous/unverified record yields explicit
+dependency unavailable, no new grant. Imported/local resources stay local; their
+explicit flanks require independently resolved genuine reference identity.
+This extra verification read is a protocol tradeoff requiring root approval; an
+alternative signed observation receipt needs separate wire/body-limit review,
+not thousands of unaccounted per-row tokens appended to existing5k-page frames.
+
+C Grant is an opaque authenticated bounded capability (e.g server HMAC), binding
+exact canonical principal+session, workspace/head, action, source tuple+verified
+version, contig, canonical record+anchor and FINITE allowed dependency intervals.
+No sequence contents, raw feature fields or private source URLs in telemetry.
+Explicit configured finite expiry/max encoded bytes/interval count must be root
+reviewed BEFORE product; no invented timeout acceptance gate in this source plan.
+Missing/unknown version is recorded unverified, never pinned to a fabricated
+provider snapshot. Client must not launder a different current-source version.
+Existing read permission is not proof of source-selection identity by itself.
+
+D /track and /region validate capability against CURRENT canonical session,
+membership/head/source before admitting selected demand. A private trusted demand
+object marks exact required ROOT P2 structure; children remain completion and
+unrelated roots retain original classes. /region upgrades only grant-bounded
+transcript dependency intervals, not all flank purpose or motif halo traffic.
+Client supplies token, never rank/principal. Missing ordinary token preserves
+current behavior; supplied invalid token explicitly refuses rather than silently
+promoting/falling back. No durable job/event/scientific producer changes.
+Queued provider admission must recheck private grant currentness on its existing
+scheduled provider-start path and release that subscriber when revoked/expired;
+do not preempt other subscribers or claim interrupting already-started upstream.
+Original maxActive6/background5/1050spacing/backoff/retries/aging/caps unchanged.
+
+E Client demanded target is an opaque current selection/action scope, captured
+actor/session/source/record revision. Release on unpin/newselection/source/auth/
+workspace/head/unmount. Canonical reader aliases retain their own demand handles.
+If ordinary read is already dispatched but queued upstream, create an additional
+ACCOUNTED selected-class subscriber delivery (same server canonical URL resource)
+only as required to attach live promoted demand; class must not alter sourcecache
+identity. Both bodies/tickets/cleanup are accounted, one canonical result adopts.
+Releasing selected lease demotes server demand, surviving ordinary subscriber
+continues; never abort another alias. Need actual evidence-reader equivalent of
+reviewed D reference class delivery, not merely changing client lease metadata.
+This resource/decode extension requires explicit accounting review before product.
+
+Regression-first minimum actual-chain tests before protocol production:
+1 Invalid session/workspace/viewer write attempt/head/source/record/version/hub/
+sample/forged/expired/cross-account capability fails before promoted providerstart;
+allowed viewer GET works, no durable mutation. Exact same-source positive control.
+2 Actual catalog renderer cannot be spoofed by kind or ID substring. Selected
+non-gene root becomes P2 only valid grant; seven descendants remain completion;
+unselected enabled evidence and optional genes/halo retain original demands.
+3 Preferred transcript with two distinct model flanks promotes ONLY exact chosen
+model required intervals; overlapping joint needed interval retains both scopes;
+no inferred affinity/coordinate conversion or same-name isoform substitution.
+4 Actual queued broker ordinary+selected same resource executes once; P2 joins/
+release demotes; sameprincipal and otherprincipal RR/aging/debt unaffected. Queued
+membership/head expiry prunes only offending subscriber at actual permitted start.
+5 Actual client two accounted native bodies, late conflict and oldactor cleanup;
+no hidden budget bypass, same cachekey with new demand, original result/science
+DTO/cap/retry/version semantics preserved. Unavailable grant explains dependency.
+6 Actual App selected/reference/tool interaction is final integration proof;
+compatibility helper/pure token tests alone don't close LOAD03/native requirements.
+
+Disjoint ownership proposal: server grant verification+producer/broker route lane;
+client canonical evidence demand-delivery/resource lane; transcript exact dependency
+subset lane; root App actual current selected/tool intent. Stage contracts first.
+No numerical latency, OS-memory, liveprovider or full LOAD completion claim.
