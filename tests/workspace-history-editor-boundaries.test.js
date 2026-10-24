@@ -19,6 +19,7 @@ async function production(name){
  .replace("import NamedVersionControls from './NamedVersionControls.jsx';",'const NamedVersionControls="test-bookmarks";')
  .replace("from './EditFeedback.js'",`from ${JSON.stringify(new URL('../src/EditFeedback.js',import.meta.url).href)}`)
  .replace("from '../shared/canonical-history-edit.js'",`from ${JSON.stringify(new URL('../shared/canonical-history-edit.js',import.meta.url).href)}`)
+ .replace("from '../shared/history-action-presentation.js'",`from ${JSON.stringify(new URL('../shared/history-action-presentation.js',import.meta.url).href)}`)
  .replace("from '../shared/model.js'",`from ${JSON.stringify(new URL('../shared/model.js',import.meta.url).href)}`);
  const {code}=await transform(source,{loader:'jsx',format:'esm'});
  const Component=(await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
@@ -37,7 +38,7 @@ test('production full history panel retains DOM, diff disclosure, keyed reverse 
  assert.equal(tree.type,'section');assert.equal(tree.props.className,'history-panel');assert.deepEqual(all.find(n=>n.type==='test-resize').props,{label:'version history',minWidth:320,anchoredBottom:true,resetKey:'immersive'});
  const named=all.find(n=>n.type==='test-bookmarks');assert.deepEqual(named.props,{name:'Name',readOnly:false,bookmarks,onNameChange:props.onBookmarkNameChange,onSave:props.onSaveBookmark,onSelectRevision:props.onSelectBookmark});
  assert.deepEqual(all.filter(n=>n.props?.className==='diff-added'||n.props?.className==='diff-removed').map(n=>[n.key,n.props.className,n.props.children]),[['0','diff-removed','AC'],['1','diff-added','TT']]);
- const list=all.find(n=>n.props?.className==='history-events');assert.deepEqual(list.props.children.map(n=>n.key),['second','first']);assert.deepEqual(events,before);assert.ok(text(list).includes('3 bases replaced by 2'));
+ const list=all.find(n=>n.props?.className==='history-events');assert.deepEqual(list.props.children.map(n=>n.key),['1','0']);assert.ok(text(list.props.children[0]).includes('revision 2'));assert.ok(text(list.props.children[1]).includes('revision 1'));assert.deepEqual(events,before);assert.ok(text(list).includes('3 bases replaced by 2'));
  const disclosure=all.find(n=>n.props?.role==='status');assert.ok(text(disclosure).includes('intended local draft (not yet acknowledged)'));assert.ok(text(disclosure).includes('against revision 2'));
  assert.equal(all.find(n=>n.props?.['aria-label']==='History revision').props.value,2);assert.equal(all.find(n=>n.type==='button'&&text(n)==='Restore this version').props.disabled,true);
 });
@@ -47,7 +48,7 @@ test('production history callbacks remain delegated with precise event revision 
  for(const [label,name] of [['Return to live','onReturnLive'],['Pause','onPlay'],['Restore this version','onRestore']])assert.equal(all.find(n=>n.type==='button'&&text(n).trim()===label).props.onClick,callbacks[name]);
  assert.equal(all.find(n=>n.props?.['aria-label']==='Close history panel').props.onClick,callbacks.onClose);assert.equal(all.find(n=>n.props?.['aria-label']==='Stop replay').props.onClick,callbacks.onStop);
  for(const [label,name] of [['Replay speed','onSpeedChange'],['History revision','onRevisionChange'],['Diff base revision','onDiffFromChange']])assert.equal(all.find(n=>n.props?.['aria-label']===label).props.onChange,callbacks[name]);
- const event=all.find(n=>n.type==='button'&&n.key==='event');assert.equal(event.props.className,'active');event.props.onClick();assert.deepEqual(calls,[['event',2]]);assert.ok(text(event).includes('unknown'));assert.ok(all.some(n=>text(n)==='No sequence changes.'));assert.ok(all.some(n=>n.props?.role==='status'&&/Comparing historical revision 2.*revision 0/.test(text(n))));
+ const event=all.find(n=>n.type==='button'&&n.key==='event');assert.equal(event.props.className,'active');event.props.onClick();assert.deepEqual(calls,[['event',2]]);assert.ok(text(event).includes('recorded a workspace change'));assert.ok(all.some(n=>text(n)==='No sequence changes.'));assert.ok(all.some(n=>n.props?.role==='status'&&/Comparing historical revision 2.*revision 0/.test(text(n))));
 });
 
 test('production advanced editor retains controlled local fields, bounded preview and exact selection intents',()=>{
