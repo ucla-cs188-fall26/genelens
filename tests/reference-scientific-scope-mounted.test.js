@@ -4,6 +4,7 @@ import React,{act} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {initialState,applyAction} from '../shared/model.js';
 import {useReferenceScientificScope} from '../src/use-reference-scientific-scope.js';
+import {advanceOriginalRecordsSourceReceipt} from '../shared/original-records-source-receipt.js';
 
 async function fixture(run){
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -25,10 +26,12 @@ test('session owner, malformed prefix, reentrant reader and unmount never revive
 }));
 
 test('sequence scope retains byte ownership across metadata ABA while default scientific scope retires',()=>fixture(async f=>{
- const full=f.scope;await f.render({mode:'sequence'});const read=f.scope;
+ const original=advanceOriginalRecordsSourceReceipt(null,f.work);await f.render({mode:'sequence'});const read=f.scope;
  const track={id:'b',source:'UCSC',assembly:'hg38',catalogId:'signal',type:'bigWig',features:[]};
  f.append('track',track);f.append('overlay',{key:'b',enabled:false});f.append('overlay',{key:'b',enabled:true});
- assert.equal(full.isCurrent(),false);assert.equal(read.isCurrent(),true);
+ const updated=advanceOriginalRecordsSourceReceipt(original,f.work);
+ assert.notEqual(updated.epoch,original.epoch,'full scientific epoch still rotates for the exact same canonical metadata events');
+ assert.equal(updated.sequenceEpoch,original.sequenceEpoch);assert.equal(read.isCurrent(),true);
  await f.render({work:f.work});assert.equal(f.scope,read);
  f.append('edit',{start:0,end:1,sequence:'A'});f.append('edit',{start:0,end:1,sequence:'N'});
  assert.equal(read.isCurrent(),false);await f.render({work:f.work});assert.notEqual(f.scope,read);assert.equal(f.scope.isCurrent(),true);
