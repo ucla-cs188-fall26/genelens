@@ -1,0 +1,46 @@
+S16 completed-model identity and metadata: focused evidence, 2026-10-23
+Isolated base58275ab928fb8afabe812a4a7b96c778572b1868.
+No App, AF3, Primer, evidence, schema, server or scientific execution changes.
+
+Test-firstae9e878f: missing pure presenter0PASS/1FAIL79.926ms,exit1
+(module72.7717ms). Presenter2c7aa8d3:3PASS74.9129ms,exit0.
+Actual Panel baseline40eb78b2:0PASS/3FAIL398.4753ms,exit1. Original options
+with same date/steps omitted their distinguishing IDs; selected current and
+historical metadata explanation did not exist. This is no training failure.
+
+Panel productf51e1d24; final test control7e62385a.
+First expanded successor15PASS/1FAIL598.7485ms: capture adapter inserted an
+extra space around numeric0, while product correctly displayed zero. Fixture
+regex now admits whitespace only; exact zero/unavailable assertions remain.
+
+Final command:
+node --test tests/completed-model-presentation.test.js tests/completed-model-choice-mounted.test.js tests/training-history.test.js tests/training-partial-metrics-mounted.test.js tests/generation-history-mounted.test.js tests/generation-history-refresh-mounted.test.js tests/historical-pretrained-destination-mounted.test.js tests/training-policy-consent-copy-mounted.test.js
+Actual16PASS/0FAIL543.8466ms,exit0; no skip/cancel/retry.
+Existing generation fixture act warnings were not suppressed in the earlier
+full output; final displayed summary filtered test counts and preserved actual
+native Node exit code. This is not browser or complete S16 acceptance.
+
+Pure presenter reads actual record metadata only: original run ID, optional
+recorded top-level name, base model, metrics.baseModelRevision, recorded method
+declaration, manifest-input/metrics pair counts, recorded input hash, steps,
+completedAt and separately labeled createdAt. No standard human-name field is
+produced by current training; fallback explicitly says Training run plus ID.
+Unknown config.name is never reinterpreted as model identity. No current model
+constant, draft dataset, present provider or creation time fills missing metadata.
+Conflicting recorded counts/hash/base stay unavailable with explicit conflict.
+Zero stays zero; malformed legacy data never becomes Invalid Date or fake count.
+
+Actual mounted Panel controls preserve original complete-only filter, IDs,
+selection setter, Generate/Run/policy/consent handlers, raw config and exact
+Export dataset. Selecting another record updates current metadata; replacing,
+removing or duplicating an ID cannot retain convenient old metadata. In-place
+current metadata changes are read fresh, not through a cross-render authority
+cache. Historical source uses only immutable displayed work.state.models, not
+current monitor records; selector remains disabled exactly as before.
+
+No new callbacks, requests, polling, default scientific choices, training,
+model download, generation or DNA application occur. Counts and completion
+are recorded metadata, not biological provenance, quality or generalization.
+Original S16 already requires these labels; no new version/gate is proposed.
+Native chooser readability/task use, dataset schema/rights/qualification and
+all original V5 provider/device/human/performance/full-scope gates remain open.
