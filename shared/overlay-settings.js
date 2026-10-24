@@ -67,7 +67,7 @@ export function overlaySettingsSnapshot(workspaceId,documentState){
   const displayQualification=qualification.length>512?qualification.slice(0,512)+'… (full source metadata retained)':qualification;
   rows.push(Object.freeze({key,name,enabled:typeof enabled==='boolean'?enabled:null,track,role:safeRole,id,label:`Overlay ${name} · ${key} · ${displayQualification}`,searchText:qualification,unavailableReason}));
  }
- const ordinals=sourceCommandOrdinals(rows.map(row=>JSON.stringify([row.key,row.role]))),presented=rows.map(row=>{const qualifier=row.role?.[0]==='category'?'Layer category':ordinals.get(JSON.stringify([row.key,row.role])),sourcePresentation=sourceCommandPresentation({qualifier,sourceId:row.key,name:row.name,identity:row.role});return Object.freeze({...row,label:`Overlay ${sourceCommandName(row.name)} · ${qualifier}`,sourcePresentation});});
+ const ordinals=sourceCommandOrdinals(rows.map(row=>JSON.stringify([row.key,row.role]))),presented=rows.map(row=>{const ordinal=ordinals.get(JSON.stringify([row.key,row.role])),qualifier=row.role?.[0]==='category'?'Layer category':row.role?.[0]==='unresolved'?`source unavailable · ${ordinal}`:ordinal,sourcePresentation=sourceCommandPresentation({qualifier,sourceId:row.key,name:row.name,identity:row.role});return Object.freeze({...row,label:`Overlay ${sourceCommandName(row.name)} · ${qualifier}`,sourcePresentation});});
  return Object.freeze({rows:Object.freeze(presented),membershipKey:JSON.stringify(rows.map(({key,enabled,role,id,label,unavailableReason})=>[key,enabled,role,id,label,unavailableReason]))});
 }
 export function currentOverlayTarget(id,claim){

@@ -1,6 +1,6 @@
 // Presentation only: ordinals/labels never resolve or authorize a source.
 export function sourceCommandOrdinals(keys,prefix='Source'){
- return new Map([...new Set(keys)].sort().map((key,index)=>[key,`${prefix} ${index+1}`]));
+ return new Map([...new Set(keys)].sort().map((key,index)=>[key,`${prefix} #${index+1}`]));
 }
 export function sourceCommandName(value){const text=String(value??'Source unavailable');return text.length>80?text.slice(0,80)+'…':text;}
 export function sourceCommandPresentation({qualifier,sourceId,name,identity}){
