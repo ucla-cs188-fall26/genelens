@@ -3,7 +3,7 @@ import {initialState,applyAction} from '../shared/model.js';
 
 for(const layout of ['studio','immersive'])test(`${layout}: complete annotation roster retains dirty tail editor and readonly copy without implicit writes`,async({page,context},testInfo)=>{
  await page.setViewportSize({width:1440,height:1000});
- const user={id:'SIMULATED-roster-'+layout,name:'SIMULATED annotation actor',guest:false},initial=applyAction(initialState(),{id:'SIMULATED-load',type:'load',payload:{genome:'custom',chrom:'SIMULATED-roster',sequence:'ACGT'.repeat(60),source:'SIMULATED'}});
+ const user={id:'SIMULATED-roster-'+layout,name:'SIMULATED annotation actor',guest:false},initial=applyAction(initialState(),{id:'SIMULATED-load',type:'load',payload:{genome:'custom',chrom:'SIMULATED-roster',start:0,sequence:'ACGT'.repeat(60),source:'SIMULATED'}});
  let work={id:'SIMULATED-roster-'+layout,name:'SIMULATED annotation roster',owner:user.id,members:[user.id],roles:{[user.id]:'owner'},initial,state:initial,revision:0,events:[]};
  const seed=(type,payload)=>{const event={id:'SIMULATED-seed-'+(work.revision+1),revision:work.revision+1,type,payload,userId:user.id,userName:user.name,time:'2026-10-24T00:00:00.000Z'};work={...work,state:applyAction(work.state,event),revision:event.revision,events:[...work.events,event]};};
  for(let index=0;index<51;index++)seed('annotation',{kind:'highlight',start:index*2,end:index*2+2,label:index===0?'SIMULATED only first':index===50?'SIMULATED prior baseline':'SIMULATED row '+(index+1),color:'#66dfb1'});
