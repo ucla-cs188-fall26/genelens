@@ -6,7 +6,8 @@ test.afterEach(async({page},info)=>{const read=terminal.get(page);if(read)await 
 
 async function fixture(page,layout,{uncertain=false}={}){
  const user={id:'SIMULATED-rename-'+layout,name:'SIMULATED Rename actor',guest:false};
- let state=applyAction(initialState(),{id:'SIMULATED-load',type:'load',payload:{name:'SIMULATED original workspace',genome:'custom',chrom:'SIMULATED-rename',start:0,sequence:'ACGT'.repeat(60),source:'SIMULATED'}});
+ let state=applyAction(initialState(),{id:'SIMULATED-load',type:'load',payload:{genome:'custom',chrom:'SIMULATED-rename',start:0,sequence:'ACGT'.repeat(60),source:'SIMULATED'}});
+ state=applyAction(state,{id:'SIMULATED-initial-name',type:'rename',payload:{name:'SIMULATED original workspace'}});
  state=applyAction(state,{id:'SIMULATED-selection',type:'selection',payload:{start:100,end:108,name:'SIMULATED retained selection'}});
  state=applyAction(state,{id:'SIMULATED-view',type:'view',payload:{center:120,span:200,sceneLevel:'sequence',dockOpen:false,camera:null,strand:'+'}});
  let work={id:'SIMULATED-rename-'+layout,owner:user.id,members:[user.id],roles:{[user.id]:'owner'},initial:state,state,revision:0,events:[]};
