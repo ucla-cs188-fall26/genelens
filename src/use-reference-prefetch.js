@@ -17,12 +17,12 @@ export function useReferencePrefetch({governed,resources,config,scope,storeOwner
   if(!direction||!Number.isSafeInteger(extent)||extent<=0)return;
   const length=Math.min(width,100000),start=direction>0?now.end:Math.max(0,now.start-length),end=direction>0?Math.min(extent,now.end+length):now.start;
   if(end<=start)return;
-  const controller=new AbortController();let dead=false,consumed=false,timer=null,lease=null;
+  const controller=new AbortController();let dead=false,consumed=false,visibleReady=false,timer=null,lease=null;
   const current=()=>!dead&&!consumed&&committed.current===token&&storeOwner.current===owner&&(!isCurrent||isCurrent())&&(!intent||intent.isCurrent());
   const retire=()=>{consumed=true;if(timer!==null){clearTimeout(timer);timer=null;}controller.abort();lease?.release();};
   const pressured=()=>{try{return channel.getSnapshot().blocked!==false;}catch{return true;}};
-  const control={ready(coverage){
-   if(!current()||coverage.status!=='ready'||coverage.start!==now.start||coverage.end!==now.end||pressured()||timer!==null||lease)return;
+  const arm=()=>{
+   if(!current()||!visibleReady||pressured()||timer!==null||lease)return;
    timer=setTimeout(()=>{
     timer=null;if(!current()||pressured()){retire();return;}
     try{
@@ -31,9 +31,14 @@ export function useReferencePrefetch({governed,resources,config,scope,storeOwner
      lease.ready.then(()=>retire(),()=>retire());
     }catch{retire();}
    },80);
+  };
+  const control={ready(coverage){
+   if(!current()||coverage.status!=='ready'||coverage.start!==now.start||coverage.end!==now.end)return;
+   // Remember readiness only, not another scientific payload/snapshot owner.
+   visibleReady=true;arm();
   }};
   active.current=control;
-  const unsubscribe=channel.subscribe(()=>{if((timer!==null||lease)&&pressured())retire();});
+  const unsubscribe=channel.subscribe(()=>{if(pressured()){if(timer!==null||lease)retire();}else arm();});
   return()=>{dead=true;retire();unsubscribe();if(active.current===control)active.current=null;};
  },[token]);
  return coverage=>active.current?.ready(coverage);
