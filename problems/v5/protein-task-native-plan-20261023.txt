@@ -1,0 +1,32 @@
+Protein task chooser native followthrough — 2026-10-23
+
+Prospective / UNRUN. No browser/server/discovery/config or deadline changes.
+New e2e/v5-protein-task-chooser.spec.js: exactly 2 cases, both layouts.
+Existing e2e/v5-af3-partner-preparation.spec.js retains exactly 2 cases and all
+original lossless bytes/export/read/consent/no-write assertions; additive arrival
+assertion verifies the current command selected New prediction, focused the
+original sequence field, and hid the retained input card.
+
+New cases: actual Ctrl+K registry commands reveal all three normative tasks and
+focus their original exact fields; no implicit query rewrite or synthetic event.
+Native textarea Home/ArrowRight establishes a caret, then exact raw bytes, native
+node identity and caret survive task/command transitions. A controlled explicit
+database GET returns one clearly SIMULATED record; only its original result
+button hands off protein to the retained similarity field with actual focus.
+No lookup before the explicit lookup button, no reads due handoff, no POST at
+all, no consent grant, no provider/inference or DNA/source/location mutation.
+
+Native hidden/card evidence: both original source sections remain attached but
+prediction hides their outer card; exactly one direct grid card is visible.
+Actual input boundingBox must be null, output positive height, and a screenshot
+is attached for root readability/placement review. This is not a global chrome
+union/performance/device/AT measurement or proof of every task action.
+Bounded 64-record logs, 4096-byte observed POST bound, explicit overflow failure;
+always attached diagnostics, unchanged original 120s/20s runner policy.
+Syntax checks only: both files node --check EXIT0 on Node v22.23.4.
+No browser acceptance is claimed. Prior root partner2 PASS predates the chooser.
+
+Next original requirements: S17 native task usability and source chips still need
+review of actual frames. Completed-model option readability has no retained popup
+visual baseline (6a1de262); no new version or speculative label change justified.
+Original all26-family parity/full V5 human/device/performance gates remain open.
