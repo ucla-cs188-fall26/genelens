@@ -66,3 +66,15 @@ test('duplicate recorded IDs preserve every original revision row when appending
  });}finally{console.error=originalError;}
  assert.equal(seen.some(text=>/same key|unique.*key/i.test(text)),false,'original recorded IDs must not become colliding React presentation keys');
 });
+
+test('real ScaleControl Lock and Automatic callbacks produce correctly labelled recorded array-scale events',async()=>{
+ const initial=initialState(),track={id:'SIMULATED-real-scale',source:'SIMULATED',sourceVersion:'A',label:'SIMULATED signal',type:'bigWig',kind:'signal',units:'fixture units',features:[],status:'complete',scaleLock:[-2,2]},events=[event('track',track,1)];let state=applyAction(initial,events[0]);
+ await mountedChrome('EvidenceStatus',{tracks:[track],onScale:(source,scaleLock)=>{assert.equal(source.id,track.id);const next=event('track',{...state.tracks[0],scaleLock},events.length+1);events.push(next);state=applyAction(state,next);}},async({all,render})=>{
+  await act(async()=>all.find(node=>node.props['aria-label']===track.id+' scale minimum').props.onChange({target:{value:'-4'}}));
+  let rows=await render({});await act(async()=>rows.find(node=>node.props['aria-label']===track.id+' scale maximum').props.onChange({target:{value:'4'}}));
+  rows=await render({});await act(async()=>rows.find(node=>node.type==='button'&&chromeText(node)==='Lock scale').props.onClick());
+  assert.deepEqual(events[1].payload.scaleLock,[-4,4]);rows=await render({tracks:state.tracks});await act(async()=>rows.find(node=>node.type==='button'&&chromeText(node)==='Automatic scale').props.onClick());assert.equal(events[2].payload.scaleLock,null);
+ });
+ assert.equal(state.tracks.length,1);assert.equal(state.sequence,initial.sequence);
+ await mountedChrome('WorkspaceHistoryPanel',props(initial,events,()=>{}),async({all})=>{const rows=eventRows(all);assert.equal(rows.length,3);assert.match(chromeText(rows[0]),/changed a source scale/);assert.match(chromeText(rows[1]),/changed a source scale/);assert.match(chromeText(rows[2]),/added an evidence source/);});
+});
