@@ -1,0 +1,26 @@
+Never-armed ready retention correction (2026-10-23)
+
+TESTONLYb8c469a2 actual14case13PASS1FAIL359.3194ms Nodeexit1. External actual
+foreground child ticket held through current visible-ready publication; ready
+and blockedtrue verified, timer0 correct. After actual external release/finish,
+blockedfalse verified but quiet timer remained0 vs expected1. Later native GET
+assertions initially unreachable. This is separate from armed cancellation.
+
+Fix115b1ebbc11c9def02795caca5778b586073f705 stores only a boolean that exact
+current visible coverage reached ready, not another coverage/sequence payload.
+On channel clear, arm() checks original committed token/owner/intent/currentness
+and readiness; if NEVERarmed it starts original80ms timer. Pressure after arm or
+lease still consumes prediction permanently; clear cannot resurrect. Existing
+queued/started cancellation and pressure-clear/no-newnav controls remain intact.
+
+Exact11file command from prior receipt:105PASS0FAIL/skip/cancel425.4835ms.
+Before/afterHEAD115b1ebb stable, Nodeexit0.
+C:/Program Files/nodejs/node.exe v22.23.4
+SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F
+
+Root should compose real transient P0 interaction/save pressure through the
+observable channel so a neverarmed current pan can resume on clear. Explicit
+config.blocked (particularly memory) deliberately resets/consumes current plan;
+clearing that field alone remains NOT a new navigation. App composition remains
+root-owned; no App edits or physical-memory detection claim. No new quota/limit,
+retry/native/scientific source/pin changes. Controlled hook/nativeAPI proof only.
