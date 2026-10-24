@@ -17,3 +17,14 @@ error contexts and bounded ledgers remain in the report's artifacts directory.
 Next correction: explicit current candidate inspection owns a literal one-shot
 editor reveal/focus request. Hidden/replaced/retired requests cannot focus later
 or write input. Preserve exact original geometry and interaction assertions.
+
+Reviewed/integrated literal one-attempt arrival44b7bf49, original6file cohort
+46pass679.2521ms, audits/v5-root-tissue-candidate-arrival-focused-20261024-a.log.
+Unchanged native successor B terminal0pass2fail:
+D:/BioLens-Verification-Archive/audits/v5-root-tissue-candidate-arrival-20261024-b/report.json
+Both layouts now pass clipped geometry/center hit, actual focused gene, trusted
+four Tabs, partial numeric draft, dirty-close refusal, Escape revert and exact
+raw input/storage assertions. Both fail final zero-POST oracle: one118byte
+workspace event request. Fixture currently records only body byte count, so
+actual action identity/phase must be captured before diagnosis or correction.
+No waiver of zero writes and no claim of complete native pass.

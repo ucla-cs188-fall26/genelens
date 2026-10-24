@@ -32,3 +32,14 @@ may already satisfy model0..65 inside viewport0..1024. This cache hypothesis
 requires explicit source/request inspection; do not force redundant fetching
 or weaken actual lifetime assertions to make the fixture green. Next native
 fixture must place required transcript flanks beyond actual fetched coverage.
+
+Successor C: Studio viewer/editor only, fixture72d17201, terminal0pass2fail.
+D:/BioLens-Verification-Archive/audits/v5-root-paired-selected-reference-20261024-c/report.json
+Distal exons2000..2020/2500..2525 are outside actual warm visible0..542;
+ordinary and contextual P bodies now observed, with exact bounds/workspace.
+Viewer fails pBefore all-active assertion: some original bodies already abort.
+Editor reaches canonical selection and B overlay, then fails identical-body
+ledger: multiple earlier bodies cancelled and new ordinary reads started.
+All original lifecycle oracles retained. This is now actual source-handover
+regression evidence; real E publication/catalogue to AA composition is being
+isolated before a product correction. No assertion filters or forced fetching.
