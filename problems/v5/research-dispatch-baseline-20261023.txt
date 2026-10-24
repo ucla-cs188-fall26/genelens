@@ -1,0 +1,52 @@
+Research actual action lifecycle baseline — 2026-10-23
+
+Product base 5876c3fc823105592e1a05511befc0dd1787f3d5; TESTONLY dcc07710.
+No Research/Optimization product changes. Existing permission/history/field
+hooks are actual; JSX children are captured and literal action closures are
+exposed by test-only source instrumentation. API/monitor are controlled, not
+HTTP/provider execution. Original running cancellation manifest is produced by
+actual createAnalysisRun and deliberately owned by each actor's field entry.
+
+Initial harness attempt under prior runtime: three PASS / three FAIL with six
+cancelled, 676.7153 ms. The three reached failures were retired cancellation;
+Run unmount/ABA controls passed. Later cancellation was fixture scheduling:
+the harness sampled requests before async hashing reached dispatch. Corrected
+source waits for exact POST/held-GET boundary or operation completion, no sleeps.
+An intervening attempted command could not execute because Node was absent;
+it is not a test pass despite PowerShell's stale native-exit behavior.
+
+Root identified an external runtime update; no agent installation performed.
+Corrected command uses explicit C:/Program Files/nodejs/node.exe, v22.23.4,
+SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F.
+This is distinct from older v22.11 receipts.
+Actual corrected standalone command:
+& 'C:/Program Files/nodejs/node.exe' --test tests/research-action-lifecycle-mounted.test.js
+Exit 1; 12 tests, seven PASS, five FAIL, zero cancelled, 484.6949 ms.
+
+Reached failures:
+- Literal unissued Cancel after A -> null/unmount -> B, ABA and actual strict
+  actor retirement before React replacement each dispatches cancellation POST.
+- Run after strict actor retirement before replacement render still dispatches
+  scientific POST. Its history owner remains committed while store authority is
+  unavailable; origin-preserving permission alone is insufficient for dispatch.
+- Old held cancellation error after replacement calls unguarded onError with
+  original private failure. No stored-data leak is inferred from this control.
+
+Passing controls:
+- Current Cancel exact original run ID/body; current Run exact input/run ID and
+  original result recording.
+- Old Run after real unmount and ABA cannot dispatch (existing history gate).
+- Held outstanding ledger lookup cannot cross real history-owner unmount.
+- Already-issued original Run remains one POST and records its scientific
+  output for original workspace. This durability behavior must be preserved.
+- Held successful cancellation does not alter replacement presentation.
+
+Minimal proposed successor, not authorized by this receipt alone:
+Panel-local committed mount/work/replay/kind plus strict actual actor epoch and
+availability gate before any new action dispatch; repeat at Run's existing
+post-hash/pre-POST gate. Cancellation completion/error/pending cleanup must be
+owned. Preserve intentional original issued Run onRecord/reconciliation and
+shared permission semantics. Do not suppress legitimate read-only GETs or
+claim cancellation provider success. Test both current and retired held locks
+and original-account return before freezing product. Optimization requires its
+own real regression; no extrapolated confirmed defect is recorded here.
