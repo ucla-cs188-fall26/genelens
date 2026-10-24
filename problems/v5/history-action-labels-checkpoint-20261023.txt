@@ -1,0 +1,55 @@
+History recorded-action labels checkpoint — 2026-10-23
+
+Isolated tree: D:/BioLens-Verification-Archive/worktrees/v5-history-action-labels-20261023
+Base670fa86c. No App/pin/permission/scientific reducer changes.
+Original source plan027832ed remains in the Models task tree; root read it.
+
+Frozen TESTONLY baseline6d33e0c9
+Command: & 'C:/Program Files/nodejs/node.exe' --test tests/history-action-labels-mounted.test.js
+Node22.23.4; actual0PASS3FAIL1214.1681ms, exit1; skip/cancel0.
+All three failures were product-label assertions after actual mounted output:
+1 real applyAction same-ID scale replacement: count1/source/DNA unchanged,
+  exact recorded revision2 clicked once, then 'added a UCSC track' failed scale.
+2 real parseImport BED + createImportContext/partitionImportedRecords: source
+  User import, one retained feature/track, no DNA change, then false UCSC label.
+3 real canonical training record + exact revision1 click, then raw 'training'
+  failed readable recorded-result label. No inference/provider was launched.
+Final deep immutability assertions AFTER the failed labels were not reached in
+the first two baseline cases; they pass on the successor. No setup failures.
+
+Separate production8424c65c
+shared/history-action-presentation.js; src/WorkspaceHistoryPanel.jsx only.
+Actual model semantics read before implementation: batch recursively applies
+children; load replaces tracks; restore replaces state; importRestore inserts a
+previously absent imported track. The presentation fold follows only recorded
+source headers/scale values, never applyAction/replay or DNA/features payloads.
+One label per original row; original reverse order/revision callback unchanged.
+Initial missing/duplicate catalogs, missing/noncontiguous revisions and duplicate
+event IDs lose classification confidence. Explicit load/restore can establish a
+new known catalog. Unknown action labels are neutral. All canonical action types
+have readable labels; result receipts do not claim a new computation launched.
+
+Expanded test commits2d3f9c30/c2fa501f
+Inventory equality to PROJECT_EVENT_TYPES, unknown fallback, source A→B→A,
+remove/re-add, nested batch/load/restore/importRestore, new scaled source vs
+existing source, duplicate IDs/pruned prefix, accessor/feature/DNA read traps,
+immutability, actual row revision callbacks. Actual events.map counter delegates
+to native Array.map: no fold while closed, one fold on open/current prefix,
+unchanged renders memoized. Existing exact-edit/recorded-source/both-strand/focus
+and hidden comparison tests retained unchanged.
+
+Final exact command at c2fa501f:
+& 'C:/Program Files/nodejs/node.exe' --test tests/history-action-presentation.test.js tests/history-action-labels-mounted.test.js tests/history-hidden-comparison-mounted.test.js tests/history-exact-edit-mounted.test.js tests/history-recorded-source-mounted.test.js tests/history-inspection-focus-mounted.test.js
+Actual16PASS0FAIL491.9494ms, exit0, skip/cancel0. Prior15PASS575.3679ms retained.
+These are controlled React/actual producer and pure metadata proofs, not native
+History readability, AT output, full-suite or full V5 acceptance. Root must
+review the entire helper/source and run its serial checks before integration.
+
+Remaining explicitly open
+Native both-layout History labels/keyboard inspection; unknown actor/time copy;
+all other original V5 parity and performance/device/human gates. Source header
+comparison is a declared finite metadata schema, not arbitrary provider payload
+equivalence. Unsupported object-valued header fields fail classification rather
+than being serialized. This presentation code grants no action authority.
+V5.12 proposal95ba3582 is separate source/frame evidence; toolbar grouping and
+recovery unknown/empty semantics are NOT implemented by this checkpoint.
