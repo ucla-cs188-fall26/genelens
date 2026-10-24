@@ -33,6 +33,9 @@ async function fixture(run){
  export function Mounted({assembly='SIMULATED',metadata=null}){
  const state={genome:assembly,chrom:'chr1',browsingReference:true},shownView={center:50,span:100},activeStrand='+',sceneLevel='sequence',historyIndex=null,chromosomes=React.useMemo(()=>metadata||[{name:'chr1',size:1000}],[metadata]),chromosomeAssembly=assembly;
  ${names.map(name=>'const '+slice(declarations.get(name))+';').join('\n')}
+ // Ref-only presentation dependency of the actual sole Search JSX. The full
+ // App/controller ownership is exercised by workspace-context-menu-app-mounted.
+ const contextMenuActions={searchRef:useRef(null)};
  const decode=value=>String(value??'');
  ${slice(effects[0])}\n${slice(submits[0])}
  return (${slice(elements[0])});}`;
