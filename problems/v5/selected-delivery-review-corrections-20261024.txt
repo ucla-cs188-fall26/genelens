@@ -1,0 +1,25 @@
+Stage B review corrections — 2026-10-24
+
+Test-only checkpoints 937e7307 and 3568da19 retain the public transport-context
+bypass and signed-zero observation counterexamples. The first signed-zero
+fixture used an asynchronous shared request count; 3568 captures request
+identity instead. Its two-case run reached both intended failures (0 PASS,
+2 FAIL, 129.5634 ms). The first refusal failure prevented later acquire
+boundaries from being evaluated in that baseline. The signed-zero assertions
+confirmed actual strict-wire -0 and +0 before the comparator incorrectly
+accepted their equality.
+
+Production e62290c925bee9866ca77355e33782064313bbd4 rejects caller-owned
+dependencyContext at legacy, governed and contextual public acquire boundaries.
+Only the captured contextual factory's private transport closure produces that
+field. This isolates client accounting; existing server READ authorization is
+unchanged. Numeric cross-delivery observations use Object.is, preserving signed
+zero. Shared wire parsing and its original canonical equality remain unchanged.
+
+Verification: the same 21-file Stage B cohort recorded in the preceding receipt
+passed 138 tests, zero failures/skips/cancellations, 599.1036 ms, Node exit 0.
+Node v22.23.4; fresh D TEMP/TMP restored. Retained log:
+D:/BioLens-Verification-Archive/audits/selected-review-abbc680494ac4395b24dee5508e6ee6b/test.log
+
+No App activation, policy autoswitch, Stage D flank integration, provider/browser
+execution or performance acceptance is established by these controlled tests.
