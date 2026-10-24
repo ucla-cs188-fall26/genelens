@@ -1,41 +1,10 @@
+import {jsonObjectSourceSpans as objectSpans} from './json-object-source-spans.js';
 const fields=Object.freeze([
  {key:'cases',label:'Simulated cases',unit:'cases',hint:'Simulator default when omitted: 1000.'},
  {key:'months',label:'Simulation duration',unit:'months',hint:'Simulator default when omitted: 12 months.'},
  {key:'capacity',label:'Analyst capacity per month',unit:'analyst-hours/month',hint:'Simulator default when omitted: 120 analyst-hours/month.'},
  {key:'seed',label:'Simulation seed',unit:'seed',hint:'Simulator scalar default when omitted: 42. Advanced seed representations remain in JSON.'}
 ].map(Object.freeze));
-const whitespace=char=>char===' '||char==='\t'||char==='\r'||char==='\n';
-function stringEnd(text,start){
- let index=start+1;
- while(index<text.length){if(text[index]==='\\'){index+=2;continue;}if(text[index++]==='"')return index;}
- throw Error('JSON string is incomplete.');
-}
-// JSON.parse validates syntax; this scanner only locates spans in that original
-// source. Parsed unknown values are never reserialized or normalized.
-function objectSpans(text,open){
- let index=open+1;const entries=[];
- while(index<text.length){
-  while(whitespace(text[index]))index++;
-  if(text[index]==='}')return {entries,close:index};
-  const end=stringEnd(text,index),key=JSON.parse(text.slice(index,end));index=end;
-  while(whitespace(text[index]))index++;
-  index++;while(whitespace(text[index]))index++;
-  const start=index;let depth=0;
-  while(index<text.length){
-   const char=text[index];
-   if(char==='"'){index=stringEnd(text,index);continue;}
-   if(char==='{'||char==='[')depth++;
-   else if(char==='}'||char===']'){if(depth===0)break;depth--;}
-   else if(char===','&&depth===0)break;
-   index++;
-  }
-  let stop=index;while(stop>start&&whitespace(text[stop-1]))stop--;
-  entries.push({key,start,end:stop});
-  if(text[index]==='}')return {entries,close:index};
-  index++;
- }
- throw Error('JSON object is incomplete.');
-}
 function parse(text){
  if(typeof text!=='string')throw Error('Keep the original JSON text draft.');
  const value=JSON.parse(text);
