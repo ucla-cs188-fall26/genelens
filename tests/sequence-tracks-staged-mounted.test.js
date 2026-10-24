@@ -8,6 +8,9 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {projectIntervals,projectSignal,signalMaximum,isSignalTrack} from '../src/track-projection.js';
 import {evidenceOverlaps} from '../shared/evidence-boundary.js';
+import {createEvidenceDependencySource,EVIDENCE_DEPENDENCY_SOURCE} from '../shared/evidence-selected-source.js';
+import {createEvidenceResourceLedger} from '../shared/evidence-resource-ledger.js';
+import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 
 const require=createRequire(import.meta.url);let fixtureSerial=0;
 function scheduler(){let serial=0;const tasks=new Map();return {schedule:fn=>{tasks.set(++serial,fn);return serial;},cancel:id=>tasks.delete(id),get size(){return tasks.size;},step(){const entry=tasks.entries().next().value;if(entry){tasks.delete(entry[0]);entry[1]();}},async drain(){let count=0;while(tasks.size){assert.ok(++count<10000);await act(async()=>this.step());}}};}
@@ -80,3 +83,11 @@ test('retired literal scheduled callback and synchronous scheduler cannot publis
  const lease=startTrackProjection({tracks:[],min:0,max:10,isCurrent:()=>true,scheduler,onResult:value=>results.push(value),onError:error=>errors.push(error)});lease.cancel();callback();assert.equal(cancelled,1);assert.deepEqual(results,[]);assert.deepEqual(errors,[]);
  startTrackProjection({tracks:[],min:0,max:10,isCurrent:()=>true,scheduler:{schedule:fn=>{fn();return 2;},cancel:()=>cancelled++},onResult:value=>results.push(value),onError:error=>errors.push(error)});assert.equal(cancelled,2);assert.equal(results.length,0);assert.match(errors[0].message,/must defer/);
 });
+
+test('actual staged 2D pointer and keyboard selection retain registered source token and original scientific payload',()=>mounted(async f=>{
+ const sessionToken={},zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0},ledger=createEvidenceResourceLedger({actorId:'A',sessionToken,isCurrent:()=>true,capacity:zero,foregroundReserve:zero}),intent={id:'source',source:'UCSC',assembly:'hg38',catalogId:'catalog',sourceTrack:'provider',kind:'custom'},scientific={isCurrent:()=>true},details={unknown:'Original retained metadata'};
+ try{
+  const token=createEvidenceDependencySource({intent,assembly:'hg38',workspaceId:'workspace',actorId:'A',sessionToken,ledger,isCurrent:()=>true,readScope:{workspaceId:'workspace',isCurrent:()=>true},sourceOwner:{isCurrent:()=>true}}),track={...f.track,...intent,[EVIDENCE_DEPENDENCY_SOURCE]:token,features:[{...f.track.features[0],details,[AUTOMATIC_PRESENTATION_GATE]:scientific}]};
+  await f.render({data:{...f.props.data,tracks:[track]}});await f.clock.drain();const mark=f.marks()[0];assert.ok(mark);await act(async()=>mark.props.onClick({ctrlKey:true}));assert.equal(f.selected.at(-1).id,'one');assert.equal(f.selected.at(-1).details,details);assert.equal(f.selected.at(-1)[AUTOMATIC_PRESENTATION_GATE],scientific);assert.equal(f.selected.at(-1)[EVIDENCE_DEPENDENCY_SOURCE],token,'actual pointer selector must not drop canonical routing source');let prevented=false;await act(async()=>mark.props.onKeyDown({key:'Enter',preventDefault(){prevented=true;}}));assert.equal(prevented,true);assert.equal(f.selected.at(-1)[EVIDENCE_DEPENDENCY_SOURCE],token);
+ }finally{ledger.dispose();}
+}));

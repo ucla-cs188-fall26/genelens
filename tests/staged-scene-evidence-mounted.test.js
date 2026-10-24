@@ -5,7 +5,17 @@ import {createRequire} from 'node:module';
 import {mountedSceneEvidence} from './helpers/staged-scene-fixture.js';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 import {transcriptContextModels} from '../shared/transcript-context.js';
+import {createEvidenceDependencySource,EVIDENCE_DEPENDENCY_SOURCE} from '../shared/evidence-selected-source.js';
+import {createEvidenceResourceLedger} from '../shared/evidence-resource-ledger.js';
 const THREE=createRequire(import.meta.url)('three');
+
+for(const gene of [false,true])test('actual staged 3D '+(gene?'transcript part':'evidence instance')+' selector retains registered parent source and original inspection options',()=>mountedSceneEvidence(async f=>{
+ const sessionToken={},zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0},ledger=createEvidenceResourceLedger({actorId:'A',sessionToken,isCurrent:()=>true,capacity:zero,foregroundReserve:zero}),intent={id:'A',source:'UCSC',assembly:'hg38',catalogId:'catalog',sourceTrack:'provider',kind:gene?'genes':'custom'},scientific={isCurrent:()=>true},details=gene?{transcriptModel:{id:'TX',status:'noncoding',strand:'+',exons:[{start:5,end:10}]}}:{unknown:'Original metadata'};
+ try{
+  const token=createEvidenceDependencySource({intent,assembly:'hg38',workspaceId:'workspace',actorId:'A',sessionToken,ledger,isCurrent:()=>true,readScope:{workspaceId:'workspace',isCurrent:()=>true},sourceOwner:{isCurrent:()=>true}}),track={...f.a,...intent,[EVIDENCE_DEPENDENCY_SOURCE]:token,[AUTOMATIC_PRESENTATION_GATE]:scientific,features:[{...f.a.features[0],strand:'+',details}]};
+  await f.render({data:{...f.props.data,tracks:[track]}});await f.scheduler.drain();const mesh=(gene?f.transcriptMeshes():f.meshes())[0];assert.ok(mesh);const hits=[];mesh.raycast(f.instanceRayFor(mesh),hits);assert.ok(hits.length);mesh.__r3f.handlers.onClick({instanceId:0,object:mesh,intersections:[{object:mesh,instanceId:0}],point:new THREE.Vector3(1,2,3),ctrlKey:true,stopPropagation(){}});assert.equal(f.selected.length,1);assert.deepEqual(f.selected[0][1].world,[1,2,3]);assert.equal(f.selected[0][1].zoom,true);if(!gene){assert.equal(f.selected[0][0].details,details);assert.equal(f.selected[0][0][AUTOMATIC_PRESENTATION_GATE],scientific);}assert.equal(f.selected[0][0][EVIDENCE_DEPENDENCY_SOURCE],token,'actual original selector must retain canonical parent source');if(!gene)assert.equal(f.selected[0][1].candidates[0][EVIDENCE_DEPENDENCY_SOURCE],token);
+ }finally{ledger.dispose();}
+}));
 
 test('actual fixture current THREE raycast and inspection payload stay valid independently of staging capability',()=>mountedSceneEvidence(async f=>{
  await f.scheduler.drain();const mesh=f.meshes().find(mesh=>mesh.userData.trackId==='A');assert.ok(mesh);const hits=[];mesh.raycast(f.rayFor(mesh),hits);assert.ok(hits.length);
