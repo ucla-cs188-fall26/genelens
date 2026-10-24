@@ -12,7 +12,7 @@ export function useReferencePrefetch({governed,resources,config,scope,storeOwner
   const valid=governed&&resources&&enabled&&!blocked&&eligible&&tilePlan&&owner?.scope===scope&&typeof channel?.getSnapshot==='function'&&typeof channel?.subscribe==='function';
   const now=valid?{scope,sourceKey,chrom,start:tilePlan.start,end:tilePlan.end}:null;previous.current=now;
   if(!now)return;
-  const width=now.end-now.start,direction=before&&before.scope===scope&&before.sourceKey===sourceKey&&before.chrom===chrom&&before.end-before.start===width?Math.sign(now.start-before.start):0;
+  const width=now.end-now.start,direction=before&&before.scope===scope&&before.sourceKey===sourceKey&&before.chrom===chrom&&before.end-before.start===width&&Math.abs(now.start-before.start)<=width?Math.sign(now.start-before.start):0;
   const extent=chromosomes.find(record=>record.name===chrom)?.size;
   if(!direction||!Number.isSafeInteger(extent)||extent<=0)return;
   const length=Math.min(width,100000),start=direction>0?now.end:Math.max(0,now.start-length),end=direction>0?Math.min(extent,now.end+length):now.start;
