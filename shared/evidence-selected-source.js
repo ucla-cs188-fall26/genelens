@@ -23,6 +23,12 @@ export function bindSelectedEvidenceRecord(record,source){
 
 export function selectedEvidenceSourceCurrent(selected){const token=selected?.[EVIDENCE_DEPENDENCY_SOURCE],source=token&&sources.get(token);return source?.owns()===true;}
 
+// Exact routing registration only; this does not certify biological payloads.
+export function selectedEvidenceSourceMatches(record,{actorId,workspaceId,sourceKey}={}){
+ const token=record?.[EVIDENCE_DEPENDENCY_SOURCE],source=token&&sources.get(token);
+ return !!source&&source.actorId===actorId&&source.workspaceId===workspaceId&&source.key===sourceKey&&source.owns()===true;
+}
+
 // Publish only after the complete batch passes a second ownership check.
 // Row getters may reenter state; no partially branded array escapes.
 export function bindSelectedEvidenceRecords(records,source){
