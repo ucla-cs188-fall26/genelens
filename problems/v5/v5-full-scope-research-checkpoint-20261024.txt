@@ -1,0 +1,39 @@
+V5.16 followthrough evidence delta / Research next lane — 2026-10-24
+This supplements frozen full requirement map acf54e0c; no new spec version,
+requirement, acceptance threshold or permission is introduced.
+
+Research TESTONLY branch starts59bd7909. Subsequent readonly root observation
+651087d9 records selected-pressure work; it is not a claim that the Research
+candidate contains those changes. Actual source/receipt boundaries remain exact.
+integration68-selected-reference-root-20261024.txt retains original full68:
+a0ce3518,4626PASS2FAIL,90923.0502ms. Four-file19PASS445.4995ms repairs are
+focused only. Full67 historical4602PASS does not replace newer failed evidence.
+staged-scene-root-integration-20261024.txt now confirms root source review and
+integration through914e75a4;15files96PASS2080.4336ms; build29.58s. No native3D,
+WebGL/device/paint/latency threshold or complete scene hitching acceptance.
+Other geometry, GeneStructure/transcripts, guide derivation/custom sort work
+remain separate; no synchronous helper foundation is relabeled responsiveness.
+
+Annotation candidate21020e15 plus mapacf54e0c remains isolated/root-review queued:
+81focusedPASS2832.6141ms, actual composed child controls, no browser/AT/fullsuite.
+This new lane does not modify that candidate, App, source pins or active selected
+reference/Inspector/source-label/timing owners. Existing original menu/AC rows
+remain open individually, including all26surfaces and all18optimizer/3research
+projects. Actual capability != complete native task or scientific qualification.
+
+Next proposed source slice is rare Research only: fd214dbb TEST/API freeze,
+actual parent-hook wiring regressions plus pure source-span regression tests,
+UNRUN pending root review. Capacity/months/cases/seed are actual producer fields;
+no invented defaults, scalar-only server seed policy or clinical interpretation.
+Temporary invalid/partial numeric text must not silently execute an older
+committed input. Proposed guard metadata and actual retained Run handler need
+explicit source review before implementation. Tissue candidate dataset and
+nanopore hypotheses require distinct future forms; no umbrella S18 completion.
+No Python/provider/native execution, no data acquisition or model fitting.
+
+Unchanged original release gates: input p95<=50ms,warm base p95<=150ms,
+bytes-to-usable p95<=100ms,no core navigation app task>50ms,0obsolete takeovers,
+0optional dependency gates,provider pacing. Safari/Chrome Mac device/AT/IME,
+zoom/short viewport and>=90percent unassisted human success remain actual
+measurement obligations. Original scientific/rights/cohort/calibration/biology
+gates remain inherited; no focused pass substitutes for them or a full rerun.
