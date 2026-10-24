@@ -52,7 +52,7 @@ export function createGovernedReferenceStore(options,createCore){
  function recordFor(task){let record=records.get(task);if(!record){let resolve,reject;const ready=new Promise((yes,no)=>{resolve=yes;reject=no;});ready.catch(()=>{});record={task,active:true,deliveries:new Map(),ready,resolve,reject,chosen:null,observed:null,error:null};records.set(task,record);}return record;}
  function finishUnstarted(delivery){if(delivery.granted&&!delivery.started&&!delivery.finished){delivery.finished=true;delivery.head.finish();}}
  function retireDelivery(delivery){
-  if(delivery.retired)return;if(!delivery.winner)physical(delivery.record,delivery,'retired');delivery.retired=true;
+  if(delivery.retired)return;delivery.retired=true;if(!delivery.winner)physical(delivery.record,delivery,'retired');
   for(const ticket of delivery.subscribers.values())ticket.release();delivery.subscribers.clear();delivery.controller.abort();finishUnstarted(delivery);
   if(!delivery.winner){delivery.rawPin?.release();delivery.rawPin=null;}
  }
