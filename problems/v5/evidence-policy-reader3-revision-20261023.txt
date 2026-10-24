@@ -1,0 +1,23 @@
+2026-10-23 -- explicit unselected policy revision, no runtime activation
+Root chose actual three finite server classes before D implementation. Previous
+desktop-wire-logical-v1 was NEVER selected in App/activated. Add explicit revision
+p-reader3-20261023. P readers3/transient192Mi; retained128Mi/rows65536/keys16Mi,
+foreground reserve and E vectors/wire/scientific limits remain unchanged.
+Aggregate now readers5/transient1728Mi; other aggregate fields unchanged by sum.
+Finite serverClassByPurpose distinguishes foreground/background/prefetch, while
+the local accounting priority still reserves P1 rather than trusting query numbers.
+
+TESTFIRSTcfd45e87:1PASS1FAIL/3cancelled198.682ms: old-policy second background
+grant stayed pending before assertion, so fixture teardown never ran. Not three
+extra production failures. TESTONLY3bba72ea checks actual admitted count BEFORE
+awaiting queued grants; unchanged capacity oracle now clean3PASS2FAIL170.3016ms:
+missing explicit revision and1vs2 lower-class readers, no cancelled tests.
+
+Successor command:
+node --test tests/evidence-runtime-policy.test.js tests/evidence-projection-policy.test.js tests/evidence-resource-ledger.test.js tests/evidence-resource-governor.test.js
+39PASS309.3204ms exit0. Actual governor/child reservations include fixed store
+retained pin, separately charged prefetch and ordinary-background native grants,
+then third actual foreground grant. All captured tickets/pins clean to zero.
+This demonstrates logical admission only, NOT real HTTP/server promotion,
+preemption, browser heap or App activation. D exact store/routebroker regressions
+and source review remain required before any D product or policy invocation.
