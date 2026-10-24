@@ -15,7 +15,7 @@ source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full
  if(path.endsWith('/tissue-preparation-presentation.js'))return `import {projectTissuePreparation as originalProject} from ${JSON.stringify(href)};const projectTissuePreparation=(...args)=>{globalThis.__tissuePreviewProbe.builds++;return originalProject(...args);};`;
  return `import ${binding} from ${JSON.stringify(href)};`;
 });
-source=source.replace('return <section','capture(<section').replace('</section>;','</section>);return null;');
+source=source.replace('return <section','capture(<section').replace(/<\/section>;\r?\n}/,'</section>);return null;\n}');
 const {code}=await transform(`let capture;export function setup(fn){capture=fn;}\n${source}`,{loader:'jsx',format:'esm'}),module=await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 async function fixture(run){
  const previous=globalThis.IS_REACT_ACT_ENVIRONMENT,oldProbe=globalThis.__tissuePreviewProbe;
