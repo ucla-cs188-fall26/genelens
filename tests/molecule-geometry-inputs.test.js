@@ -9,7 +9,7 @@ import {createRoot} from '@react-three/fiber';
 const require=createRequire(import.meta.url);
 const source=await readFile(new URL('../src/SceneMolecularRenderers.jsx',import.meta.url),'utf8');
 const start=source.indexOf('  const span = view.span,',source.indexOf('function Molecule('));
-const end=source.indexOf('  const trackMaxima=',start);
+const end=source.indexOf('  const guideComplexes=',start);
 assert.ok(start>=0&&end>start);
 // Execute the actual production memo derivation in React, not a copied formula.
 const module=`import {useMemo} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
