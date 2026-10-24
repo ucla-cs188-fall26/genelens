@@ -1,0 +1,97 @@
+BioLens V5.15 bounded original-record inspection proposal — 2026-10-24
+Status: source/API proposal + actual mounted baseline only. NO PRODUCT CHANGE.
+Original V5/S01–S26 and performance/accessibility/ownership gates unchanged.
+
+Concrete evidence and boundary
+Root staged native C passed original two cases; root observed final Inspector
+with large raw aggregation JSON and simultaneous scene card after 2D click.
+That image alone does not prove a latency threshold failure or forbid legitimate
+two-surface inspection. Root also notes pending4 is actual DOM/task state at
+trusted input/wheel; most rows are clipped below dock in pending PNG. Do not
+claim every pending text was visible/readable. These qualifications supplement
+V5.14, not a reason to reduce its unchanged native workload or source semantics.
+
+Actual source contradiction, not just visual preference
+WorkspaceInspector always opens Source feature details and eagerly JSON.stringify
+each object-valued selected.details entry. A projected summary's aggregation
+contains originalFeatures with16384 originals. projectIntervalsWork deliberately
+retains every original occurrence/reference/order in that array. Mounting an
+Inspector therefore creates a huge string before any request to inspect originals.
+TESTONLY256e7da6 in density-summary-inspector-mounted.test.js uses the actual
+projectIntervals producer and actual mounted WorkspaceInspector, with16384 rows
+including repeated references at positions31/32 and exact tail16383. Real count/
+reference/order/tail preconditions pass. A delegating non-enumerable toJSON
+counter on originalFeatures (returns the SAME content via slice) observes1 whole
+array serialization during arrival, expected0. Actual0PASS1FAIL714.7171ms,
+Node22.23.4, exit1 skip/cancel0. No browser/server/build. This proves eager work,
+not its duration on a target device; no scientific/original-data cap is proposed.
+
+Proposed focused component/API (pending root review)
+Add a read-only ObservedOriginalRecords component for the existing known summary
+aggregation.originalFeatures array, with props:
+  {selection, records, declaredCount, sourcePresentation,
+   owner, isCurrent, onExportError}
+selection and records are the EXACT retained objects, never a copied/deduped
+second catalog/store. sourcePresentation is declared recorded metadata, not
+current-source substitution. owner is an actual opaque committed actor/session/
+document/history/source inspection lifetime; isCurrent checks that exact lifetime
+and selection before each action. Optional App bridge/root ownership must be
+reviewed separately; leaf component must not invent isCurrent:true when missing.
+No App edits are authorized in this proposal checkpoint.
+
+Presentation behavior
+Initial summary still shows method/count/coverage/known limits and source
+identity without stringifying originalFeatures. An explicit closed Original
+observed records disclosure names both declared summary count and retained array
+length. Missing/unverified counts stay unavailable. Summary count is observed
+records, not biological feature absence or assay measurement. If declared count
+and retained rows differ, show both and unknown completeness; never imply the
+list is complete merely because its page is complete. Empty retained array means
+no originals attached, not no biological feature/evidence exists.
+Opening disclosure reads at most100 original array positions for that page,
+preserving duplicates/occurrence order. Stable row keys are original ordinals,
+not record IDs. Show original ordinal, supplied ID/name, original interval and
+declared source/version; unknown fields explicitly unavailable. Do not silently
+coerce reference/source coordinates into working DNA or act on page arrival.
+First/Previous/Next/Last + explicit page control allow keyboard tail access in
+at most a deliberate Last action, not164 sequential Next activations. State
+resets on actual record selection/owner replacement; shrink persists clamping
+so old pages cannot resurrect after growth. Harmless view/hover/scale-only ACK
+must not reset page or re-read all rows. No auto-scroll/focus steal on receipt.
+Original full per-record metadata may open lazily for ONE explicit occurrence,
+without invoking selection/navigation/job/science callbacks.
+
+Export and unknown metadata
+If export is added, its explicit action serializes every retained occurrence in
+order with full supplied fields/source summary. Call it Export retained original
+records (JSON), not original file bytes: lexical duplicate-key/number tokens
+already parsed upstream are not reconstructed. No automatic export/GET/upload,
+source mutation/delete, cap/truncation or silently dropped invalid row. Export
+rechecks current owner/selection immediately before snapshot/download; stale
+callbacks cannot download previous actor/source. Errors remain local/read-only.
+Other known aggregation scalar fields stay available; unknown/large nested
+metadata uses explicit lazy disclosure rather than being silently discarded.
+Do not broaden this cohort into rewriting all scientific result objects.
+
+Authority/source contract to close before product
+Root should supply current inspection scope using actual verified actor epoch,
+workspace/load/history/source receipt and current selected snapshot. Same string
+IDs or source A→B→A cannot revive old callbacks. Source header/receipt identity
+must distinguish semantic source change from harmless view/feature materialization;
+do not key lifetime on every work.state/revision/object refresh. The selected
+retained record snapshot remains read-only; this capability grants no scientific
+mutation/navigation permission. Actual committed readers only, no render ref
+writes. Source/actor/replay/selection replacement and unmount retire handlers;
+standalone absent authority is explanation-only, not permissive fallback.
+
+Regression/native acceptance before merge
+Keep full16384 producer data/current nativeC oracle intact until reviewed migration.
+Actual initial mount no whole-array stringify; closed disclosure no eager row
+render; page bounds100, Last reaches original16383; duplicate references31/32
+remain two occurrences; original records/unknown fields/order unchanged. Current
+per-record inspection/export positive, malformed count/empty/partial explicit,
+source/actor/history/selection ABA and retained old callbacks denied, harmless
+view/page retention, shrink/grow clamp, no writes/science/navigation on disclosure.
+Root-owned native original workload must then prove actual keyboard/tail/source
+inspection and export semantics, not replace its exact source assertions with
+aggregate counts alone. No claimed native/AT/device/performance completion yet.
