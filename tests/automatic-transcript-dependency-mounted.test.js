@@ -16,20 +16,24 @@ const start=text.indexOf('export function useAutomaticAnalysis('),end=text.index
 const moduleText=`import {useCallback,useMemo,useState,useRef,useEffect,useLayoutEffect} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};\n${shared}\nconst EMPTY_MODELS=[],EMPTY_SEGMENTS=[];\n${text.slice(start,end).replace("new URL('./automatic-analysis.worker.js',import.meta.url)","'controlled-worker'")}`;
 const {useAutomaticAnalysis}=await import('data:text/javascript;base64,'+Buffer.from(moduleText).toString('base64'));
 const source={provider:'UCSC',assembly:'hg38',hubUrl:null,version:null},state={genome:'hg38',chrom:'chr1',start:20,sequence:'N'.repeat(20),reference:'N'.repeat(20)},models=[{id:'chosen',genome:'hg38',chrom:'chr1',strand:'+',exons:[{start:0,end:30},{start:40,end:60}],cdsStart:0,cdsEnd:70},{id:'other',genome:'hg38',chrom:'chr1',strand:'-',exons:[{start:10,end:25},{start:40,end:70}],cdsStart:0,cdsEnd:70}];
-async function fixture(run,{versions=false,plain=false,project=false,pendingAccess=false}={}){
+async function fixture(run,{versions=false,plain=false,project=false,pendingAccess=false,unknown=false,held=false,selectedFailure=false,heldWorker=false}={}){
  const previous={worker:globalThis.Worker,fetch:globalThis.fetch,act:globalThis.IS_REACT_ACT_ENVIRONMENT},requests=[],workers=[],stores=[],leases=[],bypasses=[];let root,live=true;const token={};
- const store=createReferenceSequenceStore({actorId:'actor',sessionToken:{},isCurrent:()=>live,request:async query=>({genome:'hg38',chrom:'chr1',start:query.start,end:query.end,sequence:'N'.repeat(query.end-query.start),source:'UCSC',sourceVersion:versions&&query.start>=40?'v2':'v1'})});stores.push(store);
+ const waiting=[];
+ const store=createReferenceSequenceStore({actorId:'actor',sessionToken:{},isCurrent:()=>live,request:async query=>{if(held)await new Promise(resolve=>waiting.push(resolve));return {genome:'hg38',chrom:'chr1',start:query.start,end:query.end,sequence:'N'.repeat(query.end-query.start),source:'UCSC',sourceVersion:unknown?null:versions&&query.start>=40?'v2':'v1'};}});stores.push(store);
  const acquireReference=input=>{requests.push(input);const lease=store.acquire({...input,source,chrom:'chr1'});leases.push(lease);return plain?{...lease,coverage:()=>({...lease.coverage()})}:lease;};
  // This old OFF store cannot accept contextual consumer metadata yet. The
  // controlled acquisition delegates original scientific fields only, preserving
  // actual private coverage authority while observing the hook's demand API.
- const observedAcquire=input=>{const {dependency,...scientific}=input;const lease=acquireReference(scientific);requests[requests.length-1]=input;return lease;};
+ const observedAcquire=input=>{const {dependency,...scientific}=input;const lease=acquireReference(scientific);requests[requests.length-1]=input;return selectedFailure&&dependency?{...lease,ready:lease.ready.then(value=>({...value,dependencyState:{status:'failed',reason:'Selected transcript dependency delivery failed.'}}))}:lease;};
  let props={state,owner:'work',taskOwner:{},actorId:'actor',domain:'reference',isSourceCurrent:()=>live,acquireReference:observedAcquire,transcripts:models,preferredTranscript:transcriptSelectionKey(models[0]),referenceDependency:{actorId:'actor',source,token,isCurrent:()=>live},settings:{motifs:false,primers:true,primerTemplate:'transcript',layers:{}}};
  if(project){const working=automaticSource({state,browsingReference:false,owner:'work',actorId:'actor'});props={...props,state:working.state,domain:working.domain,isSourceCurrent:working.isCurrent,acquireReference:working.acquireReference,referenceAccess:pendingAccess?null:{actorId:'actor',source,chrom:'chr1',acquire:observedAcquire,isCurrent:()=>live}};globalThis.fetch=async url=>{bypasses.push(url);throw Error('Controlled direct fetch bypass refused');};}
- globalThis.Worker=class{sent=[];constructor(){workers.push(this);}postMessage(message){if(message.type==='cancel'){queueMicrotask(()=>this.onmessage?.({data:{type:'cancelled',id:message.id,key:message.key}}));return;}this.sent.push(message);queueMicrotask(()=>{if(!this.terminated)this.onmessage?.({data:{id:message.id,key:message.key,result:runAutomaticAnalysis(message.input)}});});}terminate(){this.terminated=true;}};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
- function Harness(){useAutomaticAnalysis(props);return null;}
+ const workerResponses=[];
+ globalThis.Worker=class{sent=[];constructor(){workers.push(this);}postMessage(message){if(message.type==='cancel'){queueMicrotask(()=>this.onmessage?.({data:{type:'cancelled',id:message.id,key:message.key}}));return;}this.sent.push(message);const respond=()=>{if(!this.terminated)this.onmessage?.({data:{id:message.id,key:message.key,result:runAutomaticAnalysis(message.input)}});};if(heldWorker)workerResponses.push(respond);else queueMicrotask(respond);}terminate(){this.terminated=true;}};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ let current,renders=0;
+ function Harness(){renders++;current=useAutomaticAnalysis(props);return null;}
  const render=async patch=>{props={...props,...patch};await act(async()=>{root.render(React.createElement(Harness));for(let i=0;i<120;i++)await Promise.resolve();});};
- try{const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({requests,workers,bypasses,render,retire:()=>{live=false;},token});}
+ const completeReads=async()=>{for(let index=0;index<10;index++)await act(async()=>{for(const resolve of waiting.splice(0))resolve();for(let i=0;i<120;i++)await Promise.resolve();});};
+ try{const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({requests,workers,bypasses,render,completeReads,completeWorkers:async()=>act(async()=>{for(const respond of workerResponses.splice(0))respond();for(let i=0;i<120;i++)await Promise.resolve();}),get current(){return current;},get renders(){return renders;},retire:()=>{live=false;},token});}
  finally{if(root)await act(async()=>root.unmount());for(const lease of leases)lease.release();for(const store of stores)store.dispose();globalThis.Worker=previous.worker;globalThis.fetch=previous.fetch;if(previous.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous.act;}
 }
 test('actual AA hook marks only exact chosen partitions contextual and preserves original all-model scientific interval bytes',()=>fixture(async f=>{
@@ -46,3 +50,31 @@ test('actual project automaticSource completion uses explicit owned reference ac
 test('explicit pending owned reference access refuses project completion without legacy network fallback',()=>fixture(async f=>{
  assert.equal(f.bypasses.length,0);assert.equal(f.requests.length,0);assert.equal(f.workers.flatMap(worker=>worker.sent).some(task=>task.input.state.analysisReferenceSegments.length>0),false);
 },{project:true,pendingAccess:true}));
+
+test('unknown actual branded flank versions remain visibly unverified while original ordered five-field worker segments stay complete',()=>fixture(async f=>{
+ assert.equal(f.current.referenceCompletion.status,'ready');assert.equal(f.current.referenceCompletion.versionStatus,'unverified');assert.equal(f.current.referenceCompletion.sourceVersion,null);
+ const last=f.workers.flatMap(worker=>worker.sent).at(-1);assert.equal(last.input.coverage.referenceCompletion.versionStatus,'unverified');assert.equal(last.input.coverage.referenceCompletion.sourceVersion,null);assert.match(last.input.coverage.referenceCompletion.limitation,/no provider snapshot guarantee/);
+ const segments=last.input.state.analysisReferenceSegments;
+ assert.deepEqual(segments,transcriptReferenceIntervals(models,state,{fullExons:true}).intervals.map(row=>({genome:'hg38',chrom:'chr1',...row,sequence:'N'.repeat(row.end-row.start)})));assert.ok(segments.every(row=>Object.keys(row).sort().join(',')==='chrom,end,genome,sequence,start'));
+},{unknown:true}));
+
+test('selection A B A while real ordinary reads are held retires only selected demand and preserves all-model science',()=>fixture(async f=>{
+ const ordinary=f.requests.filter(row=>!row.dependency),old=f.requests.find(row=>row.dependency);assert.ok(ordinary.length>0);assert.ok(old);
+ await f.render({preferredTranscript:transcriptSelectionKey(models[1])});assert.equal(old.signal.aborted,true);assert.ok(ordinary.every(row=>!row.signal.aborted));
+ const b=f.requests.filter(row=>row.dependency).at(-1);assert.notEqual(b,old);
+ await f.render({preferredTranscript:transcriptSelectionKey(models[0])});assert.equal(b.signal.aborted,true);assert.ok(ordinary.every(row=>!row.signal.aborted));const replacement=f.requests.filter(row=>row.dependency).at(-1);assert.notEqual(replacement,old);
+ await f.completeReads();assert.equal(f.current.referenceCompletion.status,'ready');assert.deepEqual(f.workers.flatMap(worker=>worker.sent).at(-1).input.state.analysisReferenceSegments,transcriptReferenceIntervals(models,state,{fullExons:true}).intervals.map(row=>({genome:'hg38',chrom:'chr1',...row,sequence:'N'.repeat(row.end-row.start)})));
+},{held:true}));
+
+test('finite selected-delivery failure outcome remains visible independently from real complete ordinary coverage',()=>fixture(async f=>{
+ assert.equal(f.current.referenceDependencyState.status,'failed');assert.match(f.current.referenceDependencyState.reason,/ordinary reference completion remains available/);assert.equal(f.current.referenceCompletion.status,'ready');assert.ok(f.workers.flatMap(worker=>worker.sent).at(-1).input.state.analysisReferenceSegments.length>0);
+},{selectedFailure:true}));
+
+test('retired actual source cannot complete held real reference reads into a scientific worker',()=>fixture(async f=>{
+ assert.ok(f.requests.length>0);f.retire();await f.completeReads();await f.render({});assert.equal(f.workers.flatMap(worker=>worker.sent).some(task=>task.input.state.analysisReferenceSegments.length>0),false);assert.equal(f.current.result,null);assert.equal(f.current.status,'unavailable');
+},{held:true}));
+
+test('captured held real worker response cannot publish after reference owner retires before React replacement',()=>fixture(async f=>{
+ assert.equal(f.current.referenceCompletion.status,'ready');assert.ok(f.workers.flatMap(worker=>worker.sent).some(task=>task.input.state.analysisReferenceSegments.length>0));const renders=f.renders;
+ f.retire();await f.completeWorkers();assert.equal(f.renders,renders,'retired worker publication must not schedule React state');assert.equal(f.current.result,null);await f.render({});assert.equal(f.current.status,'unavailable');assert.equal(f.current.result,null);
+},{heldWorker:true}));
