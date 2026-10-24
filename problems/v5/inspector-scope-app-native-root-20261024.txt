@@ -1,0 +1,39 @@
+Root actual Inspector scope integration,2026-10-24
+
+Original full70 at75335478 terminal0:4658PASS,0FAIL/cancel/skip/todo,
+90377.794ms. Evidence:D:/BioLens-Verification-Archive/audits/
+v5-seventieth-integration-units-stage-20261024-a. Predates current scope bridge.
+
+Read full metadata receipt/hook/test/API before integrating1c201927..b8b852e3.
+Root App e205f109 binds opaque verifiedsession/actor/workspace/load/history owner,
+literal insertion-committed selection and existing immediate selectionIntent.
+Actual source-prefix helper detects sourceABA before React; unknown/foreign
+recorded provenance is allowed for current read-only inspection, never science.
+View/scale/materialization ACKs retain owner/page. No render authority ref writes.
+Wholeevent prefix O(events) metadata work, not a measured speedup claim.
+
+Rootfour-file component/hook27PASS718.5961ms. Fully read f80 AppAST extraction
+test and integrated6778c56b; actualApp scope+literalInspectorprop4PASS449.1948ms,
+session/load/work/history/unmount, setter/sourceABA and neutralACK retained.
+Logs:v5-inspector-scope-root-20261024-a.log,v5-inspector-app-root-20261024-a.log
+under D:/BioLens-Verification-Archive/audits.
+
+Reviewed complete actualAppdelta and refreshed Canvaspin8253f385... only. First
+Canvasrun2PASS then Nodeprocess terminal3221226505, no third assertion diagnostic;
+retained v5-inspector-canvas-root-20261024-a.log. Unchanged explicit rerun B:
+6PASS2024.5932ms,terminal0. Crash not relabelled assertion failure or acceptance.
+
+Native migration changes only original full-array eager-tail expectation to
+explicit known-originals disclosure,100rows,Last84,Inspect16384; original65536
+workload, trustedpending input/wheel, no staleA, exactBsource/version/count,
+immutabledata, zeroWRITE/error/unknownread assertions all retained. No scheduler,
+retry,deadline/perf threshold changed. Bothlayouts2PASS42.9s,terminal0:
+D:/BioLens-Verification-Archive/audits/v5-inspector-scope-native-root-20261024-a.
+Root independently viewed Immersive final PNG: actual tail/source/per-recordJSON
+readable alongside3D; current sceneCard remains alongsideInspector. No fullraw
+arrayrender, no original records removed. Full export is component-tested only;
+native export/download remains a separate verification gap.
+
+These are controlled software-browser/runtime proofs, not physicaldevice/AT,
+wholeV5 performance or completion. AA/projectreference bridge, finalselected
+activation, resize/annotation followthrough and remaining originalgates stayopen.
