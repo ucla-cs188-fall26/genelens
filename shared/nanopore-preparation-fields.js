@@ -144,11 +144,13 @@ export function appendNanoporeHypothesis(text,row,{explicitTruth}={}){return att
  if(!object(row)||!nanoporeHypothesisKinds.includes(row.kind)||typeof row.start!=='number'||!Number.isFinite(row.start)||typeof row.end!=='number'||!Number.isFinite(row.end)||row.end<row.start)throw Error('Choose an explicit kind/start/end for the new hypothesis.');
  if(has(row,'prior')&&numeric(row.prior)<=0)throw Error('Prior must be positive.');
  if(has(row,'allele_fraction')&&(numeric(row.allele_fraction)<0||row.allele_fraction>1))throw Error('Allele fraction must be between zero and one.');
- const parsed=parse(text),entry=parsed.entry('hypotheses');let next;
- if(entry){const array=hypothesisArray(text,parsed);next=text.slice(0,array.spans.close)+(array.rows.length?',':'')+JSON.stringify(row)+text.slice(array.spans.close);}
- else{
-  if(explicitTruth!==0)throw Error('Choose evaluator truth explicitly for the new one-row hypothesis set; no default model is substituted.');
-  next=patchMember(text,parsed.spans,'hypotheses',[row]);const selected=patchNanoporeTruth(next,0);if(!selected.ok)throw Error(selected.error);next=selected.text;
+ const parsed=parse(text),entry=parsed.entry('hypotheses');let next,count=0;
+ if(entry){const array=hypothesisArray(text,parsed);count=array.rows.length;next=text.slice(0,array.spans.close)+(count?',':'')+JSON.stringify(row)+text.slice(array.spans.close);}
+ else next=patchMember(text,parsed.spans,'hypotheses',[row]);
+ const truth=has(parsed.value,'truth')?parsed.value.truth:1,originalChoice=!!entry&&Number.isSafeInteger(truth)&&truth>=0&&truth<count;
+ if(!originalChoice){
+  if(!Number.isSafeInteger(explicitTruth)||explicitTruth<0||explicitTruth>count)throw Error('Choose evaluator truth explicitly for this new or previously unbound hypothesis set; no default model is substituted.');
+  const selected=patchNanoporeTruth(next,explicitTruth);if(!selected.ok)throw Error(selected.error);next=selected.text;
  }
  return {ok:true,text:next,value:row};
 });}
@@ -169,6 +171,6 @@ export function patchNanoporePreparationField(text,key,draft){
  if(hypothesis)return patchNanoporeHypothesisField(text,Number(hypothesis[1]),hypothesis[2],draft);
  const target=/^\$target:(\d+)$/.exec(key);if(target)return patchNanoporeHypothesisTarget(text,Number(target[1]),draft);
  if(key==='$delete')return attempt(text,()=>prepareNanoporeDeletion(text,numeric(draft)));
- if(key==='$append')return attempt(text,()=>{const parsed=parse(text),values=JSON.parse(draft),row=buildNanoporeHypothesis(values,rawDeclaredLength(parsed.value));return appendNanoporeHypothesis(text,row,{explicitTruth:values.explicitTruth===0||values.explicitTruth==='0'?0:undefined});});
+ if(key==='$append')return attempt(text,()=>{const parsed=parse(text),values=JSON.parse(draft),row=buildNanoporeHypothesis(values,rawDeclaredLength(parsed.value));return appendNanoporeHypothesis(text,row,{explicitTruth:values.explicitTruth===undefined||values.explicitTruth===''?undefined:numeric(values.explicitTruth)});});
  return patchNanoporeConfigField(text,key,draft);
 }

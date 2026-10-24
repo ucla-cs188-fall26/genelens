@@ -3,6 +3,7 @@ import {workspaceFieldStore} from './workspace-field-owner.js';
 import ToolResultDisclosure from './ToolResultDisclosure.jsx';
 import RareResearchPreparationFields from './RareResearchPreparationFields.jsx';
 import TissuePreparationPreview from './TissuePreparationPreview.jsx';
+import NanoporePreparation from './NanoporePreparation.jsx';
 import {createToolOwnerGuard} from '../shared/tool-field-scope.js';
 import {historicalToolSnapshot,historicalPanelScope} from '../shared/historical-tool-snapshot.js';
 import {
@@ -123,7 +124,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
     return()=>{if(preparationSlot.current===slot){preparationSlot.current=null;if(preparationCurrent())preparationChanged(value=>value+1);}};
   },[preparationOwner]);
   const preparationReady=()=>{
-    if(!['rare','tissue'].includes(kind))return true;
+    if(!['rare','tissue','nanopore'].includes(kind))return true;
     const slot=preparationSlot.current;if(!preparationCurrent()||slot?.owner!==preparationOwner)return false;
     let ready=false;try{ready=slot.read()?.status==='ready';}catch{}
     return ready&&preparationCurrent()&&preparationSlot.current===slot;
@@ -262,6 +263,7 @@ export default function ResearchPanel({ state, onRecord, onError, workspaceId, a
           </div>
           {kind==='rare'&&<RareResearchPreparationFields input={input} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged}/>}
           {kind==='tissue'&&<TissuePreparationPreview input={input} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged} onExport={text=>download('tissue-input.json',text)}/>}
+          {kind==='nanopore'&&<NanoporePreparation input={input} owner={preparationScope} sourceContext={preparationSource} readOnly={readOnly} onChange={changePreparedInput} registerPreparationGuard={registerPreparationGuard} onDraftStateChange={preparationDraftChanged} onExport={text=>download('nanopore-input.json',text)}/>}
           <label className="field-label" htmlFor="research-input">
             Input configuration & model assumptions
           </label>

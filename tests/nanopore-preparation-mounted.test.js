@@ -55,6 +55,20 @@ test('actual nanopore1001row roster reaches original tail without whole-input re
  for(let i=0;i<20;i++)await act(async()=>f.action('next').props.onClick());assert.equal(rows().length,1);assert.equal(rows()[0].props['data-nanopore-row'],1000);assert.equal(f.builds,1);
  await f.render({onExport:value=>f.exports.push(value)});assert.equal(f.builds,1);await act(async()=>f.action('export').props.onClick());assert.deepEqual(f.exports,[f.original]);
 },{input:JSON.stringify({config:{genome_size:2000},hypotheses:Array.from({length:1001},(_,i)=>({kind:'deletion',start:i,end:i+1,evidence_types:['custom metadata']})),truth:1000})}));
+test('actual nanopore advanced coordinates stay untouched while supported weights remain editable and readonly-copyable',()=>fixture(async f=>{
+ await act(async()=>f.action('edit:0').props.onClick());assert.equal(f.field('$target:0').props.readOnly,true);assert.equal(f.guard().status,'ready');
+ await act(async()=>f.field('$hyp:0:prior').props.onChange({target:{value:'2'}}));await act(async()=>f.field('$hyp:0:prior').props.onKeyDown(f.key('Enter','$hyp:0:prior')));
+ const value=JSON.parse(f.changes.at(-1));assert.equal(value.hypotheses[0].start,-0.5);assert.equal(value.hypotheses[0].end,30.5);assert.equal(value.hypotheses[0].prior,2);
+ await f.render({readOnly:true});assert.equal(f.field('prefix').props.readOnly,true);const before=f.changes.length;await act(async()=>f.field('prefix').props.onChange({target:{value:'900'}}));assert.equal(f.changes.length,before);await act(async()=>f.action('export').props.onClick());assert.equal(f.exports.at(-1),f.props.input);
+},{input:'{"config":{"genome_size":10,"prefix":0.5},"hypotheses":[{"kind":"deletion","start":-0.5,"end":30.5,"prior":1},{"kind":"reference","start":0,"end":0}],"truth":0}'}));
+test('actual nanopore add waits for composition and deletion review cannot discard another raw field',()=>fixture(async f=>{
+ await act(async()=>f.action('delete:0').props.onClick());await act(async()=>f.field('prefix').props.onChange({target:{value:'-'}}));await act(async()=>f.action('confirm-delete').props.onClick());assert.deepEqual(f.changes,[]);await act(async()=>f.action('cancel-delete').props.onClick());assert.equal(f.field('prefix').props.value,'-');assert.equal(f.guard().status,'blocked');await act(async()=>f.field('prefix').props.onKeyDown(f.key('Escape','prefix')));
+ await act(async()=>f.action('add').props.onClick());await act(async()=>f.field('$new:kind').props.onChange({target:{value:'deletion'}}));await act(async()=>f.field('$new:target').props.onChange({target:{value:'boundary:5'}}));await act(async()=>f.field('$new:target').props.onCompositionStart());await act(async()=>f.action('confirm-add').props.onClick());assert.deepEqual(f.changes,[]);
+ await act(async()=>f.field('$new:target').props.onCompositionEnd());await act(async()=>f.action('confirm-add').props.onClick());const value=JSON.parse(f.changes.at(-1));assert.equal(value.hypotheses.length,4);assert.deepEqual(value.hypotheses[3],{kind:'deletion',start:5,end:5});assert.equal(value.truth,2);
+}));
+test('actual nanopore malformed declared values remain inspectable without object-to-string crashes',()=>fixture(async f=>{
+ await act(async()=>f.action('edit:0').props.onClick());assert.equal(f.field('$hyp:0:kind').props.value,'__advanced_kind__');assert.equal(f.guard().status,'ready');assert.deepEqual(f.changes,[]);
+},{input:'{"policy":{"toString":0},"hypotheses":[{"kind":{"toString":0},"start":0,"end":0}],"truth":0}'}));
 test('actual nanopore deletion requires explicit review and preserves chosen original truth occurrence',()=>fixture(async f=>{
  await act(async()=>f.action('delete:0').props.onClick());assert.deepEqual(f.changes,[]);assert.equal(f.guard().status,'blocked');assert.ok(f.action('confirm-delete'));
  await act(async()=>f.action('confirm-delete').props.onClick());assert.equal(f.changes.length,1);const next=JSON.parse(f.changes[0]);assert.equal(next.truth,1);assert.equal(next.hypotheses[1].kind,'inversion');assert.ok(f.changes[0].includes('"unknown":900719925474099312345'));assert.ok(f.changes[0].includes('"vendor":{"x":1,"x":2}'));

@@ -5,6 +5,7 @@ import {readNanoporePreparation,patchNanoporePreparationField,prepareNanoporeDel
 
 const policyLabels={sequence_all:'Sequence all',random:'Random acceptance',target_intervals:'Target intervals',breakpoint:'Breakpoint proximity',coverage:'Coverage balance',sitewise:'Sitewise uncertainty',sv_information:'Structural-variant information'};
 const hypothesisNumbers=[['prior','Prior weight'],['allele_fraction','Allele fraction'],['uncertainty','Model uncertainty width'],['confidence','Declared confidence metadata (unused in web inference)']];
+const hypothesisHints={prior:'When omitted: 1. Supplied priors are relative weights; the model normalizes them.',allele_fraction:'When omitted: 1.',uncertainty:'When omitted: 0. Current channel uses max(1, uncertainty).',confidence:'When omitted: 1. Declared metadata; no current web inference effect.'};
 const appendField={key:'$append'},deleteField={key:'$delete'};
 const object=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 function short(value){if(typeof value!=='string'&&typeof value!=='number')return 'Advanced value';const text=String(value);return text.length>120?text.slice(0,120)+'…':text;}
@@ -27,6 +28,7 @@ export default function NanoporePreparation({input,owner,sourceContext,readOnly=
  const fields=useOwnedPreparationFields({input,owner,sourceContext,readOnly:readOnly||!onChange,onChange:deliver,registerPreparationGuard,onDraftStateChange,readFields:readNanoporePreparation,patchField:patchNanoporePreparationField});
  const editable=!readOnly&&typeof onChange==='function';
  const model=fields.model,rows=model.hypotheses.rows,length=nanoporeDeclaredLength(model),available=workspaceFieldStore.actorAvailable(sourceContext?.actorId);
+ const needsAppendTruth=!rows||model.truth?.effectiveIndex===null||model.truth?.effectiveIndex===undefined||model.truth.effectiveIndex<0||model.truth.effectiveIndex>=rows.length;
  const carries=expectedInput.current?.scope===scope&&expectedInput.current.text===input;
  const visible=record=>record?.scope===scope&&(record.input===input||carries);
  const open=visible(expanded)?expanded:null,newRow=visible(adding)?adding:null,pendingReview=visible(review)?review:null;
@@ -75,7 +77,7 @@ export default function NanoporePreparation({input,owner,sourceContext,readOnly=
   if(fields.commit(appendField)){appendRef.current=null;setAdding(null);}
  };
  const exportOriginal=()=>{
-  if(!current()||delivery.current?.token!==token)return;
+  if(!current()||delivery.current?.token!==token||typeof input!=='string')return;
   const failed=()=>tell('Original input could not be exported. Retry export or copy Advanced JSON.');
   try{Promise.resolve(delivery.current.onExport?.(input)).catch(failed);}catch{failed();}
  };
@@ -94,7 +96,7 @@ export default function NanoporePreparation({input,owner,sourceContext,readOnly=
   <h4>Prepare synthetic nanopore experiment</h4>
   {!available?<p role="status">Verified account unavailable. Original input inspection is paused.</p>:!model.ok?<p role="status">Preparation unavailable: {model.error} Original Advanced JSON remains editable.</p>:<>
    <p>These assumptions describe a synthetic chromosome, not the opened DNA. Preparation does not run or apply the model. Unknown fields and omissions stay in Advanced JSON.</p>
-   <fieldset><legend>Simulation parameters</legend>{model.fields.map(configInput)}</fieldset>
+   <fieldset><legend>Simulation parameters</legend>{model.fields.filter(field=>['genome_size','pores','duration','prefix','error','threshold'].includes(field.key)).map(configInput)}<details><summary>More simulation parameters</summary>{model.fields.filter(field=>!['genome_size','pores','duration','prefix','error','threshold'].includes(field.key)).map(configInput)}</details></fieldset>
    <label>Sampling policy<select data-nanopore-field="$policy" value={model.policy.provided?(typeof model.policy.value==='string'?model.policy.value:'__advanced_policy__'):''} disabled={!editable} onChange={event=>{fields.change(policyField,event.target.value);fields.commit(policyField);}}><option value="">Omitted — producer uses structural-variant information</option>{model.policy.provided&&!model.policy.choices.includes(model.policy.value)&&<option value={typeof model.policy.value==='string'?model.policy.value:'__advanced_policy__'}>Advanced value retained</option>}{model.policy.choices.map(value=><option key={value} value={value}>{policyLabels[value]}</option>)}</select></label>
    <label>Evaluator truth (original index, zero-based)<input type="text" inputMode="numeric" data-nanopore-field="$truth" value={fields.valueFor(truthField)} readOnly={!editable||truthField.advancedOnly} onChange={event=>fields.change(truthField,event.target.value)} onBlur={()=>fields.commit(truthField)} onKeyDown={event=>fields.keyDown(event,truthField)}/></label>
    <small>{model.truth.provided?model.truth.representation==='advanced'?'Advanced truth representation retained. Choose an explicit original row before deletion.':'Supplied evaluator truth; this is not an inferred best hypothesis.':'Omitted — producer uses index 1. No hypothesis has been generated or selected by this form.'}</small>{model.truth.error&&<p role="status">{model.truth.error}</p>}{fields.errorFor(truthField)&&<p role="alert">{fields.errorFor(truthField)}</p>}
@@ -111,7 +113,7 @@ export default function NanoporePreparation({input,owner,sourceContext,readOnly=
      {record&&object(row)&&<div><button type="button" onClick={()=>closeRow(record)}>Close hypothesis details</button>{index<page*50||index>page*50+49?<p>Open details retained outside the current page.</p>:null}
       <label>Structural-variant kind<select data-nanopore-field={`$hyp:${index}:kind`} value={typeof row.kind==='string'?row.kind:'__advanced_kind__'} disabled={!editable} onChange={event=>{const field=hypothesisField('kind');edit(field,event.target.value);commit(field);}}>{!nanoporeHypothesisKinds.includes(row.kind)&&<option value={typeof row.kind==='string'?row.kind:'__advanced_kind__'}>Advanced kind retained</option>}{nanoporeHypothesisKinds.map(kind=><option key={kind} value={kind}>{kind}</option>)}</select></label>
       {scalar(targetField,'Synthetic target (1-based interval or boundary:N)')}{target===null&&<p>Original advanced coordinates are retained in Advanced JSON. Other supported fields can still be edited; no current-reference mapping is inferred.</p>}
-      {hypothesisNumbers.map(([key,label])=>scalar(hypothesisField(key,row[key],Object.hasOwn(row,key)&&(typeof row[key]!=='number'||!Number.isFinite(row[key]))),label))}
+      {hypothesisNumbers.map(([key,label])=><React.Fragment key={key}>{scalar(hypothesisField(key,row[key],Object.hasOwn(row,key)&&(typeof row[key]!=='number'||!Number.isFinite(row[key]))),label)}<small>{hypothesisHints[key]} No default is written by this form.</small></React.Fragment>)}
       {scalar(hypothesisField('evidence_types',evidenceText,Object.hasOwn(row,'evidence_types')&&(!Array.isArray(row.evidence_types)||row.evidence_types.some(value=>typeof value!=='string'))),'Declared evidence labels (JSON string array; unused by web inference)')}
      </div>}
     </article>;
@@ -119,14 +121,14 @@ export default function NanoporePreparation({input,owner,sourceContext,readOnly=
    <button type="button" disabled={!editable} data-nanopore-action="add" onClick={beginAdd}>Add explicit hypothesis</button>
    {newRow&&<fieldset><legend>New hypothesis — no default row is created</legend><label>Kind<select data-nanopore-field="$new:kind" value={newRow.values.kind} onChange={event=>changeAdd(newRow,'kind',event.target.value)}><option value="">Choose kind</option>{nanoporeHypothesisKinds.map(kind=><option key={kind} value={kind}>{kind}</option>)}</select></label>
     {['target','prior','allele_fraction','uncertainty','confidence','evidence_types'].map(key=><label key={key}>{key==='target'?'Target (1-based interval or boundary:N)':key==='evidence_types'?'Declared evidence metadata (JSON string array; optional)':`${key} (optional; omitted remains omitted)`}<input type="text" data-nanopore-field={`$new:${key}`} value={newRow.values[key]} onChange={event=>changeAdd(newRow,key,event.target.value)} onCompositionStart={()=>{if(current()&&appendRef.current?.identity===newRow.identity)appendComposing.current.add(key);}} onCompositionEnd={()=>{if(current()&&appendRef.current?.identity===newRow.identity)appendComposing.current.delete(key);}} onKeyDown={event=>{if(event.key==='Escape'&&!event.defaultPrevented&&!event.isComposing&&!event.nativeEvent?.isComposing&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.shiftKey&&event.target===event.currentTarget){event.preventDefault();event.stopPropagation();cancelAdd(newRow);}}}/></label>)}
-    {!model.hypotheses.provided&&<label>Explicit evaluator truth for this new one-row set<select data-nanopore-field="$new:explicitTruth" value={newRow.values.explicitTruth} onChange={event=>changeAdd(newRow,'explicitTruth',event.target.value)}><option value="">Choose explicitly</option><option value="0">New row 1 · index 0</option></select></label>}
+    {needsAppendTruth&&<label>Explicit evaluator truth for the resulting set (index 0–{count})<input type="text" inputMode="numeric" data-nanopore-field="$new:explicitTruth" value={newRow.values.explicitTruth} onChange={event=>changeAdd(newRow,'explicitTruth',event.target.value)}/></label>}
     {fields.errorFor(appendField)&&<p role="alert">{fields.errorFor(appendField)}</p>}<button type="button" data-nanopore-action="confirm-add" onClick={()=>confirmAdd(newRow)}>Add reviewed hypothesis</button><button type="button" data-nanopore-action="cancel-add" onClick={()=>cancelAdd(newRow)}>Cancel new hypothesis</button>
    </fieldset>}
    {pendingReview&&<fieldset><legend>Confirm original-row deletion</legend><p>{pendingReview.result.review.message} Other original rows and unknown data are retained. This does not run the model.</p><button type="button" data-nanopore-action="confirm-delete" onClick={()=>confirmDelete(pendingReview)}>Confirm deletion and truth update</button><button type="button" data-nanopore-action="cancel-delete" onClick={()=>cancelDelete(pendingReview)}>Cancel deletion</button></fieldset>}
    {fields.dirty&&<p role="status">Finish or cancel preparation drafts before a new Run. Enter commits a field; Escape reverts its local draft.</p>}
    {model.limitations.map(text=><p key={text}>{text}</p>)}
   </>}
-  {available&&<button type="button" data-nanopore-action="export" disabled={!onExport} onClick={exportOriginal}>Export original nanopore input</button>}
+  {available&&<button type="button" data-nanopore-action="export" disabled={!onExport||typeof input!=='string'} onClick={exportOriginal}>Export original nanopore input</button>}
   {message?.token===token&&<p role="status">{message.text}</p>}
  </section>;
 }

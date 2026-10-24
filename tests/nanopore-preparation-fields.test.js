@@ -23,6 +23,13 @@ test('nanopore array append/delete preserves source separators, escaped strings 
  const row={kind:'duplication',start:5,end:5};const appended=appendNanoporeHypothesis(raw,row);assert.equal(appended.ok,true);assert.ok(appended.text.includes(raw.slice(0,raw.indexOf(' ],'))));assert.deepEqual(JSON.parse(appended.text).hypotheses.at(-1),row);assert.equal(JSON.parse(appended.text).truth,0);
  assert.equal(appendNanoporeHypothesis('{"unknown":1}',row).ok,false);const explicit=appendNanoporeHypothesis('{"unknown":1}',row,{explicitTruth:0});assert.equal(explicit.ok,true);assert.deepEqual(JSON.parse(explicit.text),{unknown:1,hypotheses:[row],truth:0});
 });
+test('nanopore append cannot silently bind previously invalid/default truth to the new row',()=>{
+ const row={kind:'deletion',start:1,end:2};
+ for(const raw of ['{"hypotheses":[],"truth":0}','{"hypotheses":[{"kind":"reference","start":0,"end":0}]}','{"hypotheses":[{"kind":"reference","start":0,"end":0}],"truth":true}']){
+  assert.equal(appendNanoporeHypothesis(raw,row).ok,false);
+  const explicit=appendNanoporeHypothesis(raw,row,{explicitTruth:0});assert.equal(explicit.ok,true);assert.equal(JSON.parse(explicit.text).truth,0);
+ }
+});
 test('nanopore config edits preserve fractional prefix, unknown source and advanced seed without defaults',()=>{
  const raw='{ "config":{"prefix":800,"seed":null,"extra":{"x":1,"x":2}}, "vendor":900719925474099312345 }';
  const changed=patchNanoporeConfigField(raw,'prefix','800.5');assert.equal(changed.ok,true);assert.equal(changed.text,raw.replace('"prefix":800','"prefix":800.5'));
