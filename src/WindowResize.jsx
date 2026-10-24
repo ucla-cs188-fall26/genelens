@@ -1,4 +1,4 @@
-import React, {useRef, useLayoutEffect,useState} from 'react';
+import React, {useRef, useLayoutEffect,useState,useMemo} from 'react';
 
 // Resize presentation only. Pointer capture keeps resizing independent of the
 // viewport's camera controls, and keyboard arrows provide the same operation.
@@ -10,6 +10,18 @@ export default function WindowResize({label, minWidth=240, minHeight=160, maxWid
   const previousReset=useRef(resetKey);
   const rememberedWidth=persistedSize?.width??persistedWidth,rememberedHeight=persistedSize?.height;
   const previousSaved=useRef({width:rememberedWidth,height:rememberedHeight});
+  const owner=useMemo(()=>({}),[resetKey]),lifetime=useRef(null);
+  useLayoutEffect(()=>{lifetime.current=owner;return()=>{if(lifetime.current===owner){cancelDrag();lifetime.current=null;}};},[owner]);
+  function currentHandle(button){return lifetime.current===owner&&handle.current===button;}
+  function cancelDrag(){
+    const current=drag.current;if(!current)return;
+    drag.current=null;
+    if(handle.current===current.button&&current.button.parentElement===current.panel){
+      for(const {property,value,priority} of current.styles){if(value==null||value==='')current.panel.style.removeProperty(property);else if(current.panel.style.setProperty)current.panel.style.setProperty(property,value,priority);else current.panel.style[property==='max-height'?'maxHeight':property]=value;}
+      managedAnchors.current=new Map(current.anchors);
+    }
+    if(current.button.hasPointerCapture(current.id))current.button.releasePointerCapture(current.id);
+  }
   useLayoutEffect(()=>{
     const button=handle.current,panel=button?.parentElement;if(!panel)return;
     const reset=!Object.is(previousReset.current,resetKey);previousReset.current=resetKey;
@@ -23,7 +35,7 @@ export default function WindowResize({label, minWidth=240, minHeight=160, maxWid
       bindParent();
       const next={right:anchor(horizontalAnchor,panel,anchoredRight?'right':'left')==='right',bottom:anchor(verticalAnchor,panel,anchoredBottom?'bottom':'top')==='bottom'};
       setHandleAnchors(previous=>previous.right===next.right&&previous.bottom===next.bottom?previous:next);
-      if(panel.tagName==='DETAILS'&&!panel.open){drag.current=null;clear();return;}
+      if(panel.tagName==='DETAILS'&&!panel.open){cancelDrag();clear();return;}
       if(drag.current||panel.getClientRects?.().length===0)return;
       if(!Number.isFinite(rememberedWidth)&&!Number.isFinite(rememberedHeight))return;
       const box=panel.getBoundingClientRect();apply(button,Number.isFinite(rememberedWidth)?rememberedWidth:box.width,Number.isFinite(rememberedHeight)?rememberedHeight:box.height,{width:Number.isFinite(rememberedWidth),height:Number.isFinite(rememberedHeight)});
@@ -56,15 +68,16 @@ export default function WindowResize({label, minWidth=240, minHeight=160, maxWid
     return next;
   }
   function finish(event) {
-    const current=drag.current;if(!current||current.id!==event.pointerId)return;
+    const current=drag.current;if(!currentHandle(event.currentTarget)||!current||current.id!==event.pointerId)return;
+    if(current.panel!==event.currentTarget.parentElement){cancelDrag();return;}
     drag.current=null;
     if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
     if(current.size)current.onResize?.(current.size);
   }
   return <button ref={handle} type="button" className={`window-resize${handleAnchors.right?' window-resize-left':''}${handleAnchors.bottom?' window-resize-top':''}`} aria-label={`Resize ${label}`} title="Drag to resize; arrow keys resize, Shift for larger steps" onClick={event=>event.stopPropagation()}
-    onPointerDown={event=>{if(event.button!==0||drag.current)return;event.preventDefault();event.stopPropagation();const panel=event.currentTarget.parentElement,box=panel.getBoundingClientRect(),horizontal=anchor(horizontalAnchor,panel,anchoredRight?'right':'left'),vertical=anchor(verticalAnchor,panel,anchoredBottom?'bottom':'top');drag.current={id:event.pointerId,x:event.clientX,y:event.clientY,width:box.width,height:box.height,onResize,xFactor:horizontal==='right'?-1:horizontal==='center'?2:1,yFactor:vertical==='bottom'?-1:vertical==='center'?2:1};event.currentTarget.setPointerCapture(event.pointerId);}}
-    onPointerMove={event=>{const current=drag.current;if(!current||current.id!==event.pointerId)return;event.stopPropagation();current.size=apply(event.currentTarget,current.width+(event.clientX-current.x)*current.xFactor,current.height+(event.clientY-current.y)*current.yFactor);}}
-    onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}
-    onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();event.stopPropagation();const box=event.currentTarget.parentElement.getBoundingClientRect(),step=event.shiftKey?40:10;const size=apply(event.currentTarget,box.width+(event.key==='ArrowRight'?step:event.key==='ArrowLeft'?-step:0),box.height+(event.key==='ArrowDown'?step:event.key==='ArrowUp'?-step:0));onResize?.(size);}}
+    onPointerDown={event=>{if(!currentHandle(event.currentTarget)||event.button!==0||drag.current)return;event.preventDefault();event.stopPropagation();const panel=event.currentTarget.parentElement,box=panel.getBoundingClientRect(),horizontal=anchor(horizontalAnchor,panel,anchoredRight?'right':'left'),vertical=anchor(verticalAnchor,panel,anchoredBottom?'bottom':'top');const styles=['width','height','max-height','left','top','bottom'].map(property=>({property,value:panel.style.getPropertyValue?.(property)??panel.style[property==='max-height'?'maxHeight':property],priority:panel.style.getPropertyPriority?.(property)??''}));drag.current={id:event.pointerId,button:event.currentTarget,panel,styles,anchors:new Map(managedAnchors.current),x:event.clientX,y:event.clientY,width:box.width,height:box.height,onResize,xFactor:horizontal==='right'?-1:horizontal==='center'?2:1,yFactor:vertical==='bottom'?-1:vertical==='center'?2:1};event.currentTarget.setPointerCapture(event.pointerId);}}
+    onPointerMove={event=>{const current=drag.current;if(!currentHandle(event.currentTarget)||!current||current.id!==event.pointerId)return;if(current.panel!==event.currentTarget.parentElement){cancelDrag();return;}event.stopPropagation();current.size=apply(event.currentTarget,current.width+(event.clientX-current.x)*current.xFactor,current.height+(event.clientY-current.y)*current.yFactor);}}
+    onPointerUp={finish} onPointerCancel={event=>{if(currentHandle(event.currentTarget)&&drag.current?.id===event.pointerId)cancelDrag();}} onLostPointerCapture={event=>{if(currentHandle(event.currentTarget)&&drag.current?.id===event.pointerId)cancelDrag();}}
+    onKeyDown={event=>{if(!currentHandle(event.currentTarget)||event.defaultPrevented||event.isComposing||event.nativeEvent?.isComposing||event.metaKey||event.ctrlKey||event.altKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();event.stopPropagation();const box=event.currentTarget.parentElement.getBoundingClientRect(),step=event.shiftKey?40:10;const size=apply(event.currentTarget,box.width+(event.key==='ArrowRight'?step:event.key==='ArrowLeft'?-step:0),box.height+(event.key==='ArrowDown'?step:event.key==='ArrowUp'?-step:0));onResize?.(size);}}
   >↔</button>;
 }
