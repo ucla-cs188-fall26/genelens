@@ -1,0 +1,37 @@
+Root verification and selected dependency foundation, 2026-10-23
+
+Full original unit run at 6d7f72de: 4493 tests, 4484 pass, 9 fail,
+0 cancelled/skipped/todo, 89625.3643 ms, exit 1. Evidence retained at
+D:/BioLens-Verification-Archive/audits/v5-sixtyfirst-integration-units-stage-20261023-a
+Launcher result passed=false, acceptanceEligible=false, environmentRestored=true.
+Failures were extracted genome function fixtures omitting the actual imported
+hasDependencyReadContext helper. No provider timing or scientific assertion was
+changed. c32a359c passes the real helper into all three fixtures; all original
+9 affected tests then passed, 186.0502 ms. This does not relabel the failed full run.
+
+Build at 6d7f72de passed in 34.81 s; main bundle 2218.49 kB, gzip 660.52 kB.
+Existing large chunk warning remains. Log:
+D:/BioLens-Verification-Archive/audits/v5-root-build-20261023-g.log
+
+Root read the selected policy/governor/ledger/owner changes, pure transcript
+partition/reconstruction, all added tests, original scientific oracle and receipt.
+Integrated b3a6b790/529e9f9a/e5a41ac1/3c28ee38 as
+6dbe1dee/d86ab961/b23d441b/53bf2dcb. Explicit new v2-selected policy adds
+physical selected-delivery reserves; v1 and App policy selection remain unchanged.
+Conservative total-used capacity semantics and finite ordinary FIFO behavior are
+retained; this is not an infinite-stream fairness or physical heap guarantee.
+Pure partition restores original all-model ordered scientific intervals, without
+granting source coverage authority. Client must validate real scoped source parts.
+
+Root focused check at 53bf2dcb: 9 files, 73 pass, 0 fail/cancel/skip/todo,
+349.2071 ms, exit 0, Node v22.23.4. Caller TEMP/TMP were unchanged.
+Log D:/BioLens-Verification-Archive/audits/v5-selected-policy-partition-root-20261023.log
+Command: node --test tests/selected-resource-policy.test.js
+ tests/runtime-resource-owner-mounted.test.js tests/evidence-resource-ledger.test.js
+ tests/evidence-resource-governor.test.js tests/evidence-foreground-demand.test.js
+ tests/evidence-runtime-policy.test.js tests/transcript-dependency-partition.test.js
+ tests/transcript-reference.test.js tests/transcript-model.test.js
+
+Selected client deliveries, chosen transcript caller integration, App activation,
+rendered timing milestones, progressive projection adoption, native platform and
+complete V5 acceptance remain open. No full completion claim.
