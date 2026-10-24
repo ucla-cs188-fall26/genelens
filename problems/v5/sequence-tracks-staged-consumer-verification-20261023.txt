@@ -1,0 +1,56 @@
+Actual SequenceTracks staged consumer — scoped verification, 2026-10-23
+
+Worktree D:/BioLens-Verification-Archive/worktrees/v5-staged-sequence-tracks-20261023
+Base ab42261a plus reviewed generator FIRST cherry-picks through800753bd.
+New tests/producer contract97726538; expanded controls7b3b125b;
+product7f7af302; existing fixture scheduler adaptersd96de35d.
+This receipt also removes imports made unused by the consumer migration.
+
+Original new baseline: 0 pass / 3 fail, 1194.8326 ms, exit 1.
+Qualify these: pending-shell assertion was reached; runner module was missing;
+the second fixture subsequently proved to reuse a cached data-URL module carrying
+the first fixture's host closure. It is NOT three independent product defects.
+Unique per-fixture import fragment corrected this harness identity (assertions
+unchanged); actual source/actor ABA controls then executed successfully.
+Initial product 2 pass / 1 fixture failure330.6675; qualified fixture standalone
+1 pass119.5649; corrected original+generator cohort37 pass393.2695.
+Broader consumer cohort46 pass / 9 fail1387.6429: immediate-read fixtures did not
+advance the new asynchronous producer. Test-only injected scheduler/drain repairs
+retain every original inspection, exon count, payload, annotation/export and Ctrl
+assertion. Static annotation markup now follows actual mounted projection then
+serializes its actual JSX; there is no fake projected output or sync fallback.
+
+Final command (explicit C:/Program Files/nodejs/node.exe, v22.23.4):
+node --test tests/sequence-tracks-staged-mounted.test.js tests/track-projection-work.test.js tests/track-projection.test.js tests/evidence-projection-cache.test.js tests/evidence-viewport.test.js tests/evidence-boundary.test.js tests/sequence-tracks-exon-overflow-mounted.test.js tests/sequence-tracks-exon-wheel-mounted.test.js tests/sequence-tracks-annotation-visibility.test.js tests/sequence-tracks-gene-hit-target.test.js tests/sequence-tracks-drag-ownership.test.js tests/v5-boundary-evidence-mounted.test.js tests/v5-sequence-readiness-mounted.test.js tests/evidence-surface-ctrl-mounted.test.js tests/compact-query-consumers-mounted.test.js tests/intended-working-context-composed-mounted.test.js tests/intended-presentation-proof-count-mounted.test.js
+Actual 90 PASS / 0 fail / 0 cancelled, 1072.0436 ms, exit 0 (before import-only
+cleanup in this receipt). No full suite/build/browser/server/inference executed.
+
+All original maxima precede all visible filters, followed by the same 140-bin and
+300-display policies. Actual ordinary filter scans and reviewed Work aggregators
+yield through one scheduled macrotask at a time. Default quantum2048 is scheduling
+metadata, not a source/output cap. No partial Map is published or cached. Errors
+show unavailable; pending shows source-labelled shells with no old mark/tab-stop
+callbacks. Base sequence/annotations/intended-edit UI remain independent.
+
+Hook owner is installed/retired at insertion commit. Current-render token mismatch
+already hides old results; scheduled callbacks recheck before resumption/publication.
+No render-written authority ref is added. Literal old row/exon/overflow/disclosure
+callbacks check the projection lifetime. Source/viewport/account ABA, cancellation
+at multiple scan/aggregate continuations, late literal scheduled callback, unmount,
+source replacement and failed partial output controls pass. A synchronous injected
+scheduler fails explicitly rather than recursively draining work. Unchanged inputs
+retain the same completed Map with zero scheduling on hover/selection/presence.
+New committed inputs clear the previous bundle, avoiding retaining old-source
+projection data throughout a replacement run. Inputs are never frozen/mutated.
+
+Ownership is the existing real producer replacement-snapshot contract documented
+in the test-first note. Governed data is frozen; ordinary owned data need not be.
+No Object.isFrozen opt-out, arbitrary record cap, App prop migration, worker clone,
+new network or scientific authority is introduced. Source-account authorization
+remains with the existing callers/gates; this hook is not a new permission source.
+
+Remaining: actual browser input/paint responsiveness and differential DOM/inspection
+proof; native stable sort/custom callback atomic cost; rendered/exon expansion and
+click-time signal overflow projection; scene reader/worker adoption; telemetry
+navigation wiring and all original latency/scientific/native/human V5 gates.
+Pure scheduling and mounted algorithm proofs do not close those requirements.

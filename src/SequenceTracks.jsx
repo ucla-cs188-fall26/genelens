@@ -1,10 +1,10 @@
 import React, { useRef, useMemo,useEffect,useLayoutEffect,useState } from "react";
 import { BASE_COLORS, complement } from "../shared/model.js";
-import { isSignalTrack, projectSignal, projectIntervals, signalMaximum, normalizedSignal, signalScaleLabel } from "./track-projection.js";
+import { isSignalTrack, projectSignal, normalizedSignal, signalScaleLabel } from "./track-projection.js";
 import {geneExons,geneWindowContext} from "../shared/gene-annotation.js";
 import { annotationFragments } from './scene-targets.js';
 import { evidenceCoverageLabel } from '../shared/evidence.js';
-import {evidenceOverlaps,evidenceCoordinateLabel} from '../shared/evidence-boundary.js';
+import {evidenceCoordinateLabel} from '../shared/evidence-boundary.js';
 import {primerPresentationColor} from '../shared/primer-pair-selection.js';
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automatic-scene-gate.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
