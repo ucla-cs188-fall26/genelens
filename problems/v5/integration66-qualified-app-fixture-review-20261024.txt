@@ -1,0 +1,31 @@
+Full66 retained failure and actual App fixture/source review, 2026-10-24
+
+Full original suite at e53f38d8:4597tests,4594PASS,3FAIL,zero cancel/skip/todo,
+90008.7496ms,exit1. Original Python/runtime/command/assertion/deadline selection;
+evidence retained, never relabelled green:
+D:/BioLens-Verification-Archive/audits/v5-sixtysixth-integration-units-stage-20261024-a
+
+Failures: Canvas source-review pin still named pre-instrumentation App blob;
+actual reference-App extraction omitted new navigationTiming/navigationMeasurement
+declarations; status-boundary regex expected existing statusProps as first prop.
+Root read the COMPLETE App diff from prior8a98540f source blob to instrumentation,
+plus the harmless status-prop reorder. Canvas/scene/dock callback code and original
+permissions stay unchanged. Reviewed new normalized App blob:
+7e7a34a968e7abce96fa8ca9ab39ff3724d0d0c2.
+6cd6c99c updates only that App pin (other pins/assertions retained), executes the
+real useNavigationViewTiming hook in the actual extracted pipeline (no mock/null
+substitute), and preserves statusProps-first JSX convention. All original callbacks,
+reference/authority/prefetch/cancellation assertions remain.
+
+Root focused five-file22PASS,zero fail/cancel/skip/todo,1649.2718ms,exit0:
+node --test tests/canvas-bridge-lifecycle-mounted.test.js
+ tests/v5-reference-app-cutover.test.js tests/workspace-statusbar-boundary.test.js
+ tests/navigation-reference-timing-bridge.test.js tests/navigation-view-timing-hook-mounted.test.js
+D:/BioLens-Verification-Archive/audits/v5-navigation-app-adapters-root-20261024.log
+This focused repair does not prove a full rerun or close V5.
+
+Build at e53f38d8 passed30.89s,existing chunk warning retained:
+D:/BioLens-Verification-Archive/audits/v5-root-build-20261024-b.log
+Three user-owned dirty v4 files remain untouched. Pending selected reference/AA/E,
+actual scene staging review, renderer/timing finalization, source-disclosure/Inspector
+followthrough, full per-control parity and original acceptance gates remain open.
