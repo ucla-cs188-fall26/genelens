@@ -10,7 +10,7 @@ export function useWorkspaceContextMenu({position,setPosition,owner,rootRef,read
  const cancelPreparation=()=>{epoch.current++;pending.current=null;setAnnotationRequest(null);};
  useLayoutEffect(()=>{
   const root=rootRef.current;if(!root)return;const doc=root.ownerDocument;
-  const interaction=event=>{if(!pending.current||!event.isTrusted)return;if(!root.contains(event.target)){if(event.type==='focusin')cancelPreparation();return;}if(event.type==='focusin'&&event.target===annotationRef.current)return;cancelPreparation();};
+  const interaction=event=>{if(!event.isTrusted||!pending.current&&!returnTicket.current)return;if(event.type==='focusin'&&pending.current&&event.target===annotationRef.current&&root.contains(event.target))return;returnTicket.current=null;if(pending.current)cancelPreparation();};
   for(const type of ['pointerdown','keydown','compositionstart','beforeinput','focusin'])doc.addEventListener(type,interaction,true);
   return()=>{for(const type of ['pointerdown','keydown','compositionstart','beforeinput','focusin'])doc.removeEventListener(type,interaction,true);};
  });
