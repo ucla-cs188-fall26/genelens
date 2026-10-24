@@ -68,6 +68,7 @@ export function createEvidenceContextualReader(options){
   }catch(error){for(const sub of [...delivery.members])settle(sub,error);retire(delivery);if(!task.subscribers.size){task.finished=true;remove(task);drop(task);}}
  }
  function acquire(input={}){
+  if(Object.hasOwn(input,'dependencyContext'))throw TypeError('Transport dependency context is factory-owned.');
   if(!current())throw abort();const {intent,assembly,chrom,tile,signal,isCurrent:readCurrent,onRoot,dependency}=input;
   const source=evidenceSourceIdentity({...intent,assembly});if(!source||typeof intent.id!=='string'||!intent.id||typeof chrom!=='string'||!chrom||!Number.isSafeInteger(tile?.start)||!Number.isSafeInteger(tile?.end)||tile.start<0||tile.end<=tile.start||signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Exact evidence subscriber authority required.');
   if(Object.hasOwn(input,'dependency')&&(!dependency||dependency.context!=='selected-evidence'||!dependency.token||typeof dependency.token!=='object'||typeof dependency.isCurrent!=='function'||!currentOf(dependency.isCurrent)||!currentOf(readScope)))throw TypeError('Current captured selection context required.');

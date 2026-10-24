@@ -73,6 +73,7 @@ export function createEvidenceBudgetedReader({actorId,sessionToken,isCurrent,req
   },error=>{for(const sub of [...task.subscribers])settle(sub,error);}).finally(()=>{removeTask(task);dropBases(task);task.ticket.release();}).catch(()=>{});
  }
  function acquire(input={}){
+  if(Object.hasOwn(input,'dependencyContext'))throw TypeError('Transport dependency context is factory-owned.');
   if(Object.hasOwn(input,'dependency'))throw TypeError('Captured workspace context factory required.');
   if(!current())throw Error('Evidence factory is retired or disposed.');
   const {intent,assembly,chrom,tile,signal,isCurrent:subscriberCurrent,onRoot}=input,source=evidenceSourceIdentity({...intent,assembly});

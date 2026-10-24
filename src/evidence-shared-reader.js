@@ -28,6 +28,7 @@ export function createEvidenceSharedReader({actorId,sessionToken,isCurrent=()=>t
   catch(error){remove(sub,error);}
  }
  function acquire(input={}){
+  if(Object.hasOwn(input,'dependencyContext'))throw TypeError('Transport dependency context is factory-owned.');
   if(Object.hasOwn(input,'dependency'))throw TypeError('Captured governed workspace context required.');
   const {intent,assembly,chrom,tile,signal,isCurrent:subscriberCurrent,onRoot}=input;
   if(!current())throw Error('Evidence factory is retired or disposed.');

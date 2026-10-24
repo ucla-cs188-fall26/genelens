@@ -23,7 +23,7 @@ export function sameEvidenceDeliveryObservation({left,right,scope,phase}={}){
  const frames=[],leftPath=new Set(),rightPath=new Set();
  function enter(a,b,context){
   const type=kind(a);if(type!==kind(b))return false;
-  if(type!=='object'&&type!=='array')return a===b;
+  if(type!=='object'&&type!=='array')return type==='number'?Object.is(a,b):a===b;
   if(leftPath.has(a)||rightPath.has(b))invalid();let keys;
   if(type==='array'){if(a.length!==b.length)return false;}
   else{keys=Object.keys(a).filter(key=>!omitted(context,key));const other=Object.keys(b).filter(key=>!omitted(context,key));if(keys.length!==other.length||keys.some(key=>!Object.hasOwn(b,key)))return false;}
