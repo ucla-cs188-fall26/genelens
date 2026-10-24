@@ -1,0 +1,31 @@
+D1 selected reference physical delivery candidate — 2026-10-24
+
+Production cbb7ad5238bd331294cd973e2e5a3f2303523c61 changes only actual store,
+governed adapter and scoped reference client, plus native-shaped composition
+tests. It adds selected transcript class/structure ticket/body and captured
+workspace transport; no App/default activation, scientific reconstruction,
+worker, provider scheduling or evidence-hook migration is claimed.
+
+Reviewed root timing prerequisites are composed at a277272e/f16b756d and exact
+root reference-required-timing.js at458a76db; opaque plan lifetime, generation,
+same clock and timing token fields remain intact. Existing root fixture helper
+binding c32a359c is composed as505c0a38. These are integration prerequisites,
+not new D1 behavior. First broad run93PASS3FAIL527.6986ms exposed those missing
+isolated prerequisites (module import plus two extracted producer bindings),
+not product assertions. Their original failure log is retained separately.
+
+Exact final458a76db before/after: sixteen files112PASS0FAIL/skip/cancel,
+456.2282ms, Nodeexit0, explicit Node22.23.4; fresh D TEMP/TMP restored.
+D:/BioLens-Verification-Archive/audits/selected-reference-final-5dc0f67154da4b5896980f0e5f5d532a/test.log
+
+Actual fetch→ReadableStream→scoped client→strict response reader→governed store
+tests prove ordinary2/selected3/P1fourth admission, selected aliases/context URL,
+last-release abort with held native charge, ordinary survival after selected
+transport failure, pre-adoption observed version/base conflicts, old cleanup vs
+replacement and reentrant admission retirement before native invocation. Original
+reference store/viewport, exact partition, timing, selected policy and server
+contextual route/producer tests also pass. Controlled transport is not browser,
+live upstream, physical heap, fairness-under-infinite-demand or latency proof.
+
+D2 qualified reconstruction API tests are a separate test-only checkpoint after
+this source. D2/E actual AA/hook migrations and final App v2 remain required.
