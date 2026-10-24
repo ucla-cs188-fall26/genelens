@@ -19,7 +19,7 @@ export function useReferenceViewport(options){
   const storeOwner=useRef(null),committedScope=useRef(null);
   const dependencyScope=options.dependencyScope;
   const committedDependencyScope=useRef(null);
-  const dependencyEnabled=!!(governed&&resources?.structureReserve&&dependencyScope?.workspaceId===work?.id);
+  const dependencyEnabled=!!(governed&&resources?.structureReserve&&typeof dependencyScope?.workspaceId==='string'&&dependencyScope.workspaceId===work?.id);
   // Cache ownership follows actor/session/workspace, not a chosen READ epoch.
   // Each consumer still carries its original private dependency.isCurrent.
   const capturedDependencyScope=useMemo(()=>{
