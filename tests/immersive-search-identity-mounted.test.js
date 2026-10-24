@@ -21,5 +21,5 @@ test('actual App header retains one same Search host through both layout switche
   original.props.onCompositionEnd({currentTarget:{value:'TP53'}});assert.equal(environment.searchComposition.current,false);assert.deepEqual(calls,[['composing',true],['composing',false],['query','TP53']]);
   original.localCaret=3;await render({layout:'immersive'});assert.equal(input()[0],original);assert.equal(input()[0].localCaret,3);assert.equal(input()[0].props.value,'MYC');
   await render({layout:'studio'});assert.equal(input()[0],original);assert.equal(input().length,1);
- },{wrap:(GenomeSearch,props,env)=>renderHeader(React,env.create,{...environment,...props,GenomeSearch,WorkspaceLayoutSwitch:Boundary,WorkspaceHeaderActions:Boundary,WorkspaceCommandButton:Boundary,Menu:Boundary,Dna:Boundary})});
+ },{wrap:(GenomeSearch,props,env)=>{const searchRef=React.useRef(null);return renderHeader(React,env.create,{...environment,...props,contextMenuActions:{searchRef},GenomeSearch,WorkspaceLayoutSwitch:Boundary,WorkspaceHeaderActions:Boundary,WorkspaceCommandButton:Boundary,Menu:Boundary,Dna:Boundary});}});
 });
