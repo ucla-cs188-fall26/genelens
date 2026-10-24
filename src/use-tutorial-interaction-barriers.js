@@ -66,9 +66,12 @@ export function useTutorialInteractionBarriers({rootRef}){
    active=false;if(lifetime.current===slot)lifetime.current=null;
    for(const [type,handler]of listeners)host.removeEventListener(type,handler,true);
    document.removeEventListener('visibilitychange',visibility,true);pointers.clear();
-   notify();observers.current.clear();
+   notify();
   };
  },[rootRef]);
+ // Stable subscribers outlive root-ref reconfiguration. Clear only at actual
+ // hook retirement, after the lifetime cleanup has published failclosed state.
+ useLayoutEffect(()=>()=>observers.current.clear(),[]);
  // Reconcile late/replaced actual roots without listener/ref attachment churn.
  useLayoutEffect(()=>{lifetime.current?.publish();});
  return {...flags,readCurrent,subscribe};
