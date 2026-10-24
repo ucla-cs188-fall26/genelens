@@ -1,0 +1,73 @@
+BioLens V5.13 implementation followthrough proposal — 2026-10-23
+Status: proposed, TESTONLY baseline frozen. No additional product authorized or
+implemented by this checkpoint. Original V5/S01–S26/gates remain authoritative.
+
+Distinct confirmed issue: current model readiness contradicts its own metadata
+TrainingPanel.jsx133–136 derives completedModelOptions and selectedModelChoices
+from the current displayed model source (historical snapshots use saved models,
+live uses actual monitored models). Selected metadata already states missing or
+ambiguous. However generateReason currently requires only nonempty modelId,
+after existing mutation/busy/temperature checks. Generate DNA uses that reason
+as disabled/aria-describedby; generate() has no matching current unique-complete
+membership admission. A retained model-A ID can remain enabled after its current
+record disappears, becomes failed, or duplicates another record with that ID.
+The user sees an unavailable/ambiguous model beside an enabled Generate action.
+
+Existing completed-model-choice-mounted.test.js already proves metadata stops
+displaying stale values, but did not inspect Run availability. TESTONLYf290225a
+adds three actual mounted current-source transitions to that original fixture.
+Each reaches unique complete positive enabled, replacement metadata unavailable
+or ambiguous, unchanged selected draft ID and zero POST/error, then fails because
+Generate remains enabled. Actual3PASS3FAIL1097.9586ms on Node22.23.4; original
+three tests pass. Recovery-to-complete assertions AFTER the failing disabled
+assertion were not reached. No inference/provider/native runner was launched.
+Command: & 'C:/Program Files/nodejs/node.exe' --test tests/completed-model-choice-mounted.test.js
+
+Scope and authority distinction
+server/training.js validateGeneration requires model.status==='complete'. This
+baseline is a local readiness/feedback contradiction, NOT proof the server runs
+an incomplete model or a cross-account scientific leak. The model-list fixture
+changes actual current panel input; no app-state injection or production guard
+stub is added. Metadata completeness/quality is not scientific eligibility: a
+unique complete record with missing optional counts/hash/base metadata must not
+be rejected just because its presentation contains Unavailable fields.
+
+Proposed narrow implementation, pending root review
+Use current unique completed-ID membership as one additional INITIAL Generate
+admission and truthful disabled reason. Keep selected draft ID intact; do not
+auto-pick another run. Exact absence/ambiguity reason must be visible and linked
+to the original action, including read-only/historical priority. Preserve all
+existing permission, selected-task, busy, temperature, policy and source guards.
+Do not rotate a dispatched flight owner merely when the current model list
+refreshes. Issued request/ACK/recovery remains bound to its original immutable
+input. Do not require optional metadata or invent stronger model applicability.
+
+Regression acceptance before merge
+Missing/failed/duplicate current selected ID disables new Generate with reason;
+unique complete restores readiness without rewriting ID/objective/temperature.
+Different-ID valid records do not silently replace selection. Unique complete
+with legacy missing metadata remains eligible under original scientific guards.
+Literal old Generate callback after list transition must not prepare/POST new
+work; current positive and an already-issued held ACK still behave as before.
+Existing original model-action, choice, submission, history, recovery, preview,
+temperature and policy cohorts retained; focused tests are not native acceptance.
+Root-owned native followthrough should verify current-source replacement and
+clear action feedback without creating real provider/model work.
+
+Retained-frame review and other questions (not additional proven defects)
+V5.12 records all four native Models frame hashes and report6PASS85651.804ms.
+Studio Generate is scrolled, so no initial-placement conclusion follows. In the
+captured Immersive Generate frame, selected-model full metadata precedes Desired
+function; a closed native option clips its very rich label. All full metadata is
+still available. A compact distinguishing option plus explicit provenance
+disclosure may improve hierarchy, but popup/AT distinguishability and original
+S16 provenance requirements must be reviewed before changing it. No label or
+metadata hiding is implemented here.
+RecoveredComputationRuns readOnly returns the same generic ledger-excluded status
+for pretrained and generation; both global instances explain the two repeated
+historical notices/bordered area in retained frames. Current ledger exclusion is
+tested and correct. Prefer a later parent-scoped single explanation or truthful
+action-specific labels only after original recovery reachability/critical states
+are inventoried. Repetition alone is not evidence current live jobs leaked.
+V5.12 toolbar/recovery fixes/native plans remain separate; passing their controls
+does not close model-readiness or all26-family parity.
