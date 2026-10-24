@@ -1,0 +1,19 @@
+Root full73 review,2026-10-24
+
+Original full73 at3d13a11f:4717tests,4715PASS2FAIL,zero skip/cancel/todo,
+90537.0801ms,terminal1. Evidence retained:
+D:/BioLens-Verification-Archive/audits/v5-seventythird-integration-units-stage-20261024-a.
+Both failures were original App hook-order source fixtures searching literal
+two-space useReferenceViewport expression. Actual App now assigns the returned
+referenceAccess capability in the SAME hook position. Updated only those exact
+search anchors to actual const referenceAccess=useReferenceViewport declaration.
+Original auth/bootstrap/socket/viewport/playback ordering, shared-ref, viewport
+dependency and actor ownership assertions retained. No product change.
+Roottwo-file28PASS278.9078ms,terminal0,zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/audits/v5-reference-order-root-20261024-a.log.
+
+Full73 remains failed evidence; no corrected full rerun claimed. Root continued
+full annotation source/test/legacy adapter review and identified retained-text
+keyboard copy accessibility gap in disabled tombstone fields. Candidate held for
+correction; not integrated. UI measuredclearance and selectedregistry/Research
+agents remain active. OriginalfullV5/native/performance/device/science gates open.
