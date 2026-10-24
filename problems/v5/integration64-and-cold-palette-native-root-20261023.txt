@@ -1,0 +1,39 @@
+Root Full64 and retained cold palette native failure, 2026-10-23
+
+Build e6c3a3c9 passed30.32s,exit0,existing chunk warning retained:
+D:/BioLens-Verification-Archive/audits/v5-root-build-20261023-j.log
+Native source c2705e45/8f47ede3 reviewed in full and integrated as869f1184/94589a4f.
+No runner deadlines, retries, renderer or worker policy changed.
+
+Native at94589a4f:0expected,2unexpected,0skip/flaky,52313.807ms,exit1.
+D:/BioLens-Verification-Archive/audits/v5-history-toolbar-native-root-20261023-a
+Both layouts reached initial live canvas and exact enabled dynamic scale command,
+then palette remained open after its first real click (20s expectation). No scale
+save/History/replay assertions were reached. These failures do not prove those
+later features work or fail. Root viewed Studio failed palette PNG and Immersive
+initial live viewport PNG. Failed palette visibly repeats/wraps long identity
+JSON in current status and clips command row; focus-induced geometry is under
+investigation, not yet a proven causal diagnosis. No forced/second click, warmed
+collection, shorter label substitute or relaxed timeout has been used.
+The original older scale-arrival fixture explicitly opens/closes collection first;
+that sequence must not become a workaround for direct cold access. Controlled
+actual App cold command admission now passes both layouts, narrowing suspicion
+without proving browser pointer event behavior. UI reviewer remains active.
+
+Full64 at94589a4f:4548tests,4547pass,1fail,zero cancel/skip/todo,
+92344.164ms,exit1,environmentRestored=true,acceptanceEligible=false.
+D:/BioLens-Verification-Archive/audits/v5-sixtyfourth-integration-units-stage-20261023-a
+Only failure scene-control-destinations-mounted expected obsolete individual
+pan-left reason focus rather than the intentionally shared visible reason.
+b3f0d144 now asserts that exact visible group text plus original disabled
+pan-left control's unique described-by link and exact full replay explanation;
+all original no-handler-call checks retained. Root paired original destinations
+and new group cohort16pass,0fail/cancel/skip/todo,469.1041ms,exit0:
+node --test tests/scene-control-destinations-mounted.test.js
+ tests/toolbar-availability-group-mounted.test.js
+D:/BioLens-Verification-Archive/audits/v5-scene-group-arrival-adapter-root-20261023.log
+Full64 remains failed evidence; this focused adapter does not relabel it green.
+
+V5 remains active and incomplete. Native cold arrival, latest full rerun, actual
+selected client and staged projection integration, navigation/renderer timing,
+all original parity/performance/device/human gates remain outstanding.
