@@ -1,0 +1,27 @@
+Full diagnostic unit run at201c7f36,2026-10-24. Same runtime production98f56e6f
+as actual context browser K; later changes are test fixtures and documentation.
+Original explicit Node22.23.4/Python launcher, classifier diagnostic flag restored,
+source frozen throughout. No assertion/deadline/retry/resource changes.
+Authoritative evidence:
+D:/BioLens-Verification-Archive/audits/v5-eightyfourth-integration-units-stage-20261024-a/result.json
+and sibling test.log. Exit0,5014pass,zero fail/cancel/skip/todo,90774.8655ms.
+Original full83 failures and binding-only/finite-canvas diagnostics retained.
+Classifier passes; prior full80 timeout is not retroactively diagnosed.
+
+Same production build passed30.57s, existing large chunk warning:
+D:/BioLens-Verification-Archive/audits/v5-root-build-20261024-j.log.
+Actual context K4pass0unexpected/skip/flaky22207.589ms:
+D:/BioLens-Verification-Archive/audits/v5-root-context-menu-app-20261024-k/report.json.
+Exact preceding native failures and final scope are in context-menu-native-root-
+20261024.txt. Genuine pointer/keyboard, original native Tab, zero workspace
+non-GET ledger, Search/name focus, viewer reason and both200x200 cases reached.
+
+This checkpoint includes Rare21fields/13policies and retained composition,
+exact optional field-write receipts, selected evidence failure disclosure,
+actual App owned context handoffs, stable boot hook order, separate return
+lifetime/new-input cancellation, short Studio shared menu and same Search,
+physical camera no-op/original producer ownership, and keyboard-hint visibility.
+Tissue candidate forms, P-scope unrelated-overlay correction, Rename S20 and
+other original acceptance families remain separate unfinished work.
+Full V5 physical-device/human/scientific/provider/performance and all26surface
+acceptance is not established by these diagnostic unit/browser/build results.
