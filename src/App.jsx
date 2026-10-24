@@ -1039,6 +1039,7 @@ export default function App() {
       <header className={layout==='immersive'?'topbar immersive-topbar':'topbar'}>
         {layout==='immersive'&&<WorkspaceCommandButton commandId="workspace.menu" commands={workspaceCommands} label="Menu" aria-label="Workspace menu" aria-haspopup="dialog"/>}
         {layout==='studio'&&<>
+        <span className="studio-short-menu"><WorkspaceCommandButton commandId="workspace.menu" commands={workspaceCommands} label="Menu" aria-label="Workspace menu" aria-haspopup="dialog"/></span>
         <button
           className="mobile-menu"
           aria-label="Toggle navigation"
