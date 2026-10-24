@@ -32,7 +32,7 @@ async function fixture(run){
  const button=label=>[...nodes].find(node=>node.tag==='button'&&(node.props['aria-label']===label||content(node.props.children)===label)),gene=()=>[...nodes].find(node=>node.props['data-tissue-candidate-field']==='gene');
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(module.default,props)));};
  const click=async label=>{const node=button(label);assert.ok(node,label);doc.activeElement=node;await act(async()=>node.props.onClick({currentTarget:node}));};
- try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({raw,owner,state,doc,nodes,scrolls,focuses,writes,button,gene,render,click,actor,props:()=>props});}
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({raw,owner,state,doc,nodes,scrolls,focuses,writes,button,gene,render,click,actor,rawABA:()=>{workspaceFieldStore.set(entry,'{"external":true}');workspaceFieldStore.set(entry,raw);},props:()=>props});}
  finally{await act(async()=>root.unmount());actor.retire();if(previous.act===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=previous.act;if(previous.host===undefined)delete globalThis.__tissueArrivalHost;else globalThis.__tissueArrivalHost=previous.host;if(previous.storage===undefined)delete globalThis.localStorage;else globalThis.localStorage=previous.storage;}
 }
 
@@ -52,3 +52,9 @@ test('native scroll reentrancy retires actual actor before focus and old callbac
 test('owner replacement and unmount make literal old Inspect inert',async()=>{
  let old,opener,focuses;await fixture(async f=>{old=f.button('Inspect candidate row 1').props.onClick;opener=f.button('Inspect candidate row 1');focuses=f.focuses;await f.render({owner:{}});await act(async()=>old({currentTarget:opener}));assert.equal(focuses.length,0);await f.click('Inspect candidate row 2');assert.equal(focuses.length,1);});old({currentTarget:opener});assert.equal(focuses.length,1);
 });
+test('raw input receipt retirement during native reveal cancels focus without reviving the request',()=>fixture(async f=>{
+ f.state.onScroll=f.rawABA;await f.click('Inspect candidate row 1');assert.equal(f.scrolls.length,1);assert.equal(f.focuses.length,0);f.state.onScroll=null;await f.render({onExport(){}});assert.equal(f.focuses.length,0);await f.click('Inspect candidate row 2');assert.equal(f.focuses.length,1);assert.equal(f.gene().props.value,'B');assert.deepEqual(f.writes,[]);
+}));
+test('explicit readonly inspection can reveal its copyable field without granting write authority',()=>fixture(async f=>{
+ await f.render({readOnly:true,readInputReceipt:()=>null,isInputReceiptCurrent:()=>false});await f.click('Inspect candidate row 1');assert.equal(f.scrolls.length,1);assert.equal(f.focuses.length,1);assert.equal(f.gene().props.readOnly,true);assert.equal(f.gene().props.disabled,undefined);assert.deepEqual(f.writes,[]);
+}));
