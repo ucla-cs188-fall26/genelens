@@ -22,8 +22,9 @@ export function createTranscriptReadScope({models,sources,workspaceId,fallback})
   }
   if([...required.keys()].some(key=>!matches.has(key)))return full();
   const entries=[...matches.values()],key=JSON.stringify(entries.map(entry=>[entry.snapshot,entry.sourceKey,entry.version]));
+  const headers=new Map(entries.map(entry=>[entry.track,entry.sourceKey]));
   const plain=()=>entries.every(entry=>JSON.stringify(entry.model)===entry.snapshot&&JSON.stringify(required.get(entry.key))===entry.snapshot&&JSON.stringify([entry.track.sourceVersion??null,entry.track.version??null,entry.track.snapshotId??null])===entry.version);
-  const owns=()=>{try{return plain()&&entries.every(entry=>readSelectedEvidenceSourceRegistration(entry.track,{workspaceId})?.sourceKey===entry.sourceKey)&&plain();}catch{return false;}};
+  const owns=()=>{try{return plain()&&[...headers].every(([track,sourceKey])=>readSelectedEvidenceSourceRegistration(track,{workspaceId})?.sourceKey===sourceKey)&&plain();}catch{return false;}};
   return Object.freeze({qualified:true,key,isCurrent:owns});
  }catch{return full();}
 }
