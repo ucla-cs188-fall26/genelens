@@ -64,10 +64,27 @@ test('actual store same-turn raw A to B to A cannot revive the original review',
  assert.equal(f.intents.length,0);assert.equal(f.requests.filter(row=>row.body!==undefined).length,0);
 }));
 test('actual parent permission revocation at confirmation notification blocks replacement',()=>fixture('assembly',async f=>{
- await f.render({onInputIntent:()=>f.render({mutationsAllowed:false})});
+ await f.render({onInputIntent:()=>{f.renderSync({mutationsAllowed:false});assert.equal(button(f,'Replace with example').props.disabled,true,'actual permission-revoked render committed before returning');}});
  await f.act(async()=>button(f,'Replace with example').props.onClick());
  await f.act(async()=>button(f,'Confirm replacement').props.onClick());
  assert.equal(f.currentRaw(),f.raw);assert.equal(f.requests.filter(row=>row.body!==undefined).length,0);
+}));
+for(const failure of ['throw','reject'])test('actual notification '+failure+' retains original input and reports fixed local failure',()=>fixture('assembly',async f=>{
+ await f.render({onInputIntent:()=>{if(failure==='throw')throw Error('private failure');return Promise.reject(Error('private failure'));}});
+ await f.act(async()=>button(f,'Replace with example').props.onClick());
+ await f.act(async()=>button(f,'Confirm replacement').props.onClick());
+ assert.equal(f.currentRaw(),f.raw);assert.match(text(f.state.tree),/notification failed.*Original input was retained/);assert.ok(!text(f.state.tree).includes('private failure'));
+}));
+test('ordinary synchronous notification keeps confirmation synchronous',()=>fixture('assembly',async f=>{
+ await f.act(async()=>button(f,'Replace with example').props.onClick());const confirm=button(f,'Confirm replacement').props.onClick;
+ await f.act(async()=>{confirm();assert.deepEqual(JSON.parse(f.currentRaw()),examples.assembly);});
+}));
+test('held notification cannot consume a newer independent review',()=>fixture('assembly',async f=>{
+ let release,pending;await f.render({onInputIntent:()=>new Promise(resolve=>{release=resolve;})});
+ await f.act(async()=>button(f,'Replace with example').props.onClick());const confirm=button(f,'Confirm replacement').props.onClick;
+ await f.act(async()=>{pending=confirm();});assert.equal(f.currentRaw(),f.raw);
+ await f.act(async()=>button(f,'Replace with example').props.onClick());
+ await f.act(async()=>{release();await pending;});assert.equal(f.currentRaw(),f.raw);assert.ok(button(f,'Confirm replacement'));
 }));
 for(const retirement of ['readonly','source','raw precommit','actor ABA'])test('actual example confirmation retires on '+retirement,()=>fixture('assembly',async f=>{
  await f.act(async()=>button(f,'Replace with example').props.onClick());const old=button(f,'Confirm replacement').props.onClick;

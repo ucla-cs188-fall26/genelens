@@ -1,5 +1,5 @@
 import React,{act,useState,useEffect,useInsertionEffect,useLayoutEffect,useRef,useMemo,useSyncExternalStore} from 'react';
-import {createRoot} from '@react-three/fiber';
+import {createRoot,flushSync} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {transform} from 'esbuild';
 import {createRequire} from 'node:module';
@@ -49,8 +49,9 @@ export async function mountedProviderUI(file,props,services,run){
   const module=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#provider-ui-'+(++mountSerial));
   const canvas={width:20,height:20};root=createRoot(canvas);
   const render=async patch=>{props={...props,...patch};const child=React.createElement(module.Mounted,props);await act(async()=>root.render(services.strictMode?React.createElement(React.StrictMode,null,child):child));};
+  const renderSync=patch=>{props={...props,...patch};const child=React.createElement(module.Mounted,props);flushSync(()=>root.render(services.strictMode?React.createElement(React.StrictMode,null,child):child));};
   const all=predicate=>nodes(state.tree,predicate),find=predicate=>all(predicate)[0];
-  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({all,find,render,state,props:()=>props,act});
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({all,find,render,renderSync,state,props:()=>props,act});
  }finally{
   try{if(root)await act(async()=>root.unmount());}
   finally{activateWorkspaceFieldActor(null);if(priorUI===undefined)delete globalThis.__providerUI;else globalThis.__providerUI=priorUI;if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
