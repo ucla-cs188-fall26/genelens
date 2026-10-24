@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { noteDraftRecord, readNoteDraft } from '../shared/annotation-note-draft.js';
 import { annotationCoordinates } from './annotation-coordinates.js';
 
-export function AnchoredNoteEditor({ annotation, onSave, onClose, onError,workspaceId='legacy',userId='legacy',readOnly=false,compact=false }) {
+export function AnchoredNoteEditor({ annotation, onSave, onClose, onError,workspaceId='legacy',userId='legacy',readOnly=false,compact=false,registerDraftGuard }) {
   const [text,setText]=useState(annotation.label||''),[status,setStatus]=useState('Saved'),[storageError,setStorageError]=useState(''),[legacyDraft,setLegacyDraft]=useState(null),[scopedUnknown,setScopedUnknown]=useState(null),[conflict,setConflict]=useState(false),[saving,setSaving]=useState(false),[saveEpoch,setSaveEpoch]=useState(0);
   const draftKey=`biolens:annotation-draft:${encodeURIComponent(userId)}:${encodeURIComponent(workspaceId)}:${annotation.id}`;
   const legacyKey=`biolens:annotation-draft:${annotation.id}`,latest=useRef(null),inflight=useRef(null),mounted=useRef(false),acknowledged=useRef(annotation.label||''),loaded=useRef(null),failed=useRef(false),draft=useRef(null),needsReview=useRef(false),accepted=useRef(null),liveObserved=useRef(null);
@@ -10,6 +10,23 @@ export function AnchoredNoteEditor({ annotation, onSave, onClose, onError,worksp
   if(presentation.current?.key!==presentationKey)presentation.current={key:presentationKey};
   useLayoutEffect(()=>{latest.current={text,key:draftKey,id:annotation.id,onSave,onError,readOnly,label:annotation.label||'',identity:{workspaceId,userId,annotationId:annotation.id}};if(!readOnly)liveObserved.current={key:draftKey,label:annotation.label||''};},[text,draftKey,annotation.id,annotation.label,onSave,onError,readOnly,workspaceId,userId]);
   useLayoutEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  useLayoutEffect(()=>{
+    if(!registerDraftGuard)return;
+    let active=true;
+    const read=()=>{
+      if(!active||!mounted.current||latest.current?.key!==draftKey)return {status:'unavailable'};
+      try{
+        const raw=localStorage.getItem(draftKey),stored=readNoteDraft(raw,latest.current.identity);
+        if(stored.status==='unknown'||localStorage.getItem(legacyKey)!==null||localStorage.getItem(`${draftKey}:unreviewed-source`)!==null)return {status:'unknown'};
+      }catch{return {status:'storage-failed'};}
+      if(inflight.current)return {status:'pending'};
+      if(needsReview.current)return {status:'conflict'};
+      if(latest.current.text!==baseline(latest.current)||draft.current&&draft.current.text!==baseline(latest.current))return {status:'dirty'};
+      return {status:'clean'};
+    };
+    const cleanup=registerDraftGuard(read);
+    return()=>{active=false;if(typeof cleanup==='function')cleanup();};
+  },[registerDraftGuard,draftKey,readOnly,annotation.label,annotation.start,annotation.end,annotation.anchor]);
   const storageFailure=error=>{if(mounted.current)setStorageError(`Local persistence unavailable: ${error.message}. Keep this editor open or copy its text before reload.`);};
   const markReview=value=>{needsReview.current=value;if(mounted.current)setConflict(value);};
   const baseline=current=>accepted.current?.key===current.key&&[accepted.current.previous,accepted.current.text].includes(current.label)?accepted.current.text:current.label;

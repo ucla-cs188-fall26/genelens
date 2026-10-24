@@ -3,7 +3,7 @@ import {annotationIntervalBounds,annotationIntervalUpdate} from '../shared/annot
 import {endpointBaseline,sameEndpointBaseline,readEndpointDraft,endpointDraft} from '../shared/annotation-endpoint-draft.js';
 import {useWorkspaceField,useToolDraftStatus} from './use-workspace-field.js';
 
-export default function AnnotationIntervalFields({annotation,state,chromosomes,onSave,onError,readOnly=false,isLive=true,workspaceId='legacy',userId='legacy'}){
+export default function AnnotationIntervalFields({annotation,state,chromosomes,onSave,onError,readOnly=false,isLive=true,workspaceId='legacy',userId='legacy',registerDraftGuard}){
  const owner=JSON.stringify([userId,workspaceId]),identity=JSON.stringify([userId,workspaceId,annotation.id]);
  const [stored,setStored]=useWorkspaceField(owner,'annotation-endpoints:'+annotation.id,'input',null),draftStatus=useToolDraftStatus(owner);
  const [sharedBusy,setSharedBusy]=useWorkspaceField(owner,'annotation-endpoints:'+annotation.id,'busy',false);
@@ -18,6 +18,21 @@ export default function AnnotationIntervalFields({annotation,state,chromosomes,o
  let bounds,error;try{bounds=annotationIntervalBounds(annotation,state,chromosomes);}catch(cause){error=cause.message;}
  useLayoutEffect(()=>{latest.current={identity,annotation,state,chromosomes,onSave,onError,blocked,isLive,stored,setStored,baseline,sharedBusy,setSharedBusy};});
  useLayoutEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+ useLayoutEffect(()=>{
+  if(!registerDraftGuard)return;
+  let active=true;
+  const read=()=>{
+   const current=latest.current;
+   if(!active||!mounted.current||current?.identity!==identity)return {status:'unavailable'};
+   if(pending.current||current.sharedBusy)return {status:'pending'};
+   const value=readEndpointDraft(current.stored);
+   if(value.status==='unknown')return {status:'unknown'};
+   if(value.record&&!sameEndpointBaseline(value.record.baseline,current.baseline))return {status:'conflict'};
+   return {status:value.record?'dirty':'clean'};
+  };
+  const cleanup=registerDraftGuard(read);
+  return()=>{active=false;if(typeof cleanup==='function')cleanup();};
+ },[registerDraftGuard,identity,blocked,baseline.domain,baseline.assembly,baseline.contig,baseline.sequenceRevision,baseline.start,baseline.end]);
  useEffect(()=>{setMessage('');setSaving(false);accepted.current=null;},[identity]);
  useEffect(()=>{
   const ack=accepted.current;

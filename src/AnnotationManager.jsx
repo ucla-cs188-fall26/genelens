@@ -7,6 +7,7 @@ import {restoredAnnotationTarget} from '../shared/annotation-restoration.js';
 export function AnnotationManager({ state, range, onAction, onFocus, onError,chromosomes=[],referenceState=state,referenceChromosomes=chromosomes,readOnly=false,isLive=true,onEditNote,workspaceId='legacy',userId='legacy',readContext,selectionAvailable=true,browsingReference=false,canEditNote=()=>true,onReturnWorking }) {
   const [query, setQuery] = useState(""), [includeDeleted, setIncludeDeleted] = useState(false);
   const [editing,setEditing]=useState(null),[filterMessage,setFilterMessage]=useState('');
+  const [expanded,setExpanded]=useState(null),[page,setPage]=useState(0),draftGuards=useRef(new Map()),switchSerial=useRef(0);
   const search=useRef(null),owner=JSON.stringify([userId,workspaceId]);
   const context=readContext?.(),commandIntent=useRef(0),committed=useRef(null);
   const token=useMemo(()=>({}),[owner,readOnly,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,context?.sourceKey,context?.generation,context?.historyIndex,context?.session]);
@@ -30,6 +31,42 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError,chr
   const matches=a=>`${a.label} ${a.author} ${a.status} ${a.mappingStatus} ${annotationCoordinates(a)} ${(a.tags || []).join(" ")}`.toLowerCase().includes(query.toLowerCase());
   const activeId=editing?.owner===owner?editing.id:null;
   const items=allItems.filter(a=>matches(a)||a.id===activeId);
+  const expandedId=expanded?.token===token?expanded.id:null;
+  const expandedAnnotation=allItems.find(a=>a.id===expandedId);
+  const lastPage=Math.max(0,Math.ceil(items.length/50)-1),visiblePage=Math.min(page,lastPage);
+  const pageItems=items.slice(visiblePage*50,(visiblePage+1)*50);
+  const shownItems=expandedAnnotation&&!pageItems.includes(expandedAnnotation)?[...pageItems,expandedAnnotation]:pageItems;
+  useLayoutEffect(()=>{setPage(value=>Math.min(value,lastPage));},[lastPage]);
+  const registerGuards=useMemo(()=>{
+    const register=kind=>read=>{
+      const slot={read,token,id:expandedId};draftGuards.current.set(kind,slot);
+      return()=>{if(draftGuards.current.get(kind)===slot)draftGuards.current.delete(kind);};
+    };
+    return {note:register('note'),interval:register('interval')};
+  },[token,expandedId]);
+  const canInspect=()=>{
+    if(committed.current!==token)return false;
+    if(!readContext)return true;
+    const current=readContext(context);
+    return !!current&&current.workspaceId===workspaceId&&current.userId===userId&&current.generation===context?.generation&&current.historyIndex===context?.historyIndex&&current.sourceKey===context?.sourceKey&&current.currentIntent===true;
+  };
+  const hasEndpoints=a=>['highlight','text'].includes(a.kind)&&a.end>a.start&&a.anchor?.kind!=='boundary'&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id);
+  const switchEditor=id=>{
+    if(!canInspect())return false;
+    if(id===expandedId)return true;
+    const serial=++switchSerial.current;
+    if(expandedAnnotation){
+      const kinds=hasEndpoints(expandedAnnotation)?['note','interval']:['note'];
+      const captured=kinds.map(kind=>draftGuards.current.get(kind));
+      for(let index=0;index<captured.length;index++){
+        const slot=captured[index];let status='unavailable';
+        try{if(slot?.token===token&&slot.id===expandedId)status=slot.read()?.status;}catch{}
+        if(status!=='clean'||serial!==switchSerial.current||!canInspect()||draftGuards.current.get(kinds[index])!==slot){setFilterMessage('Keep this annotation open. Save, retry, review or discard its local draft before closing or editing another annotation.');return false;}
+      }
+    }
+    if(serial!==switchSerial.current||!canInspect())return false;
+    setExpanded(id===null?null:{id,token});setFilterMessage('');return true;
+  };
   const hasDestination=node=>!!node?.isConnected&&typeof node.focus==='function'&&(typeof document==='undefined'||node!==document.body)&&!node.disabled&&!node.matches?.(':disabled')&&!node.closest?.('[hidden],[inert]')&&(typeof node.getClientRects!=='function'||node.getClientRects().length>0);
   const restoreSearch=destination=>queueMicrotask(()=>{
     // A deliberate, connected destination wins. Do not steal focus from a
@@ -72,12 +109,19 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError,chr
     <label><input type="checkbox" checked={includeDeleted} onChange={e => {commandIntent.current++;setIncludeDeleted(e.target.checked);}}/> Include deleted targets and notes</label>
     {items.length === 0 && <p>No matching annotations.</p>}
     {filterMessage&&<p role="status">{filterMessage}</p>}
-    {items.map(a => <article key={a.id} onFocusCapture={()=>{setEditing({owner,id:a.id});setFilterMessage('');}} onBlurCapture={event=>leaveRow(event,a)}><button title="Inspect annotation; Ctrl-click to frame" onClick={event => onFocus(a,{zoom:event.ctrlKey})}>{a.label || a.kind || "Annotation"}</button><small>{annotationCoordinates(a)} · {a.status || "open"} · {a.mappingStatus || "anchored"} · {a.author}</small>
+    {expandedId&&!expandedAnnotation&&<p role="status">The open annotation is no longer available. Its retained local draft has not been applied to another annotation.</p>}
+    <p>{items.length} annotations · {items.length?visiblePage*50+1:0}–{Math.min(items.length,(visiblePage+1)*50)} shown</p>
+    <button type="button" disabled={visiblePage===0} onClick={()=>{if(canInspect())setPage(value=>Math.max(0,value-1));}}>Previous annotations</button>
+    <button type="button" disabled={visiblePage>=lastPage} onClick={()=>{if(canInspect())setPage(value=>Math.min(lastPage,value+1));}}>Next annotations</button>
+    {shownItems.map(a => <article key={a.id} onFocusCapture={()=>{setEditing({owner,id:a.id});setFilterMessage('');}} onBlurCapture={event=>leaveRow(event,a)}><button title="Inspect annotation" onClick={() => {if(canInspect())onFocus(a,{zoom:false});}}>{a.label || a.kind || "Annotation"}</button><button type="button" aria-label={`Frame ${a.label||a.kind||'Annotation'}`} onClick={()=>{if(canInspect())onFocus(a,{zoom:true});}}>Frame</button><button type="button" onClick={()=>switchEditor(a.id)} aria-expanded={expandedId===a.id}>Edit details</button><small>{annotationCoordinates(a)} · {a.status || "open"} · {a.mappingStatus || "anchored"} · {a.author}</small>
+      {expandedId===a.id&&<div aria-label={`Annotation details ${a.id}`}>
+      {!pageItems.includes(a)&&<p role="status">This open annotation is outside the current roster page or filter. Its editor remains open.</p>}
+      <button type="button" onClick={()=>switchEditor(null)}>Close details</button>
       {a.id===activeId&&!matches(a)&&<p role="status">Editing annotation — no longer matches the search. It stays here until you leave this row or change the search.</p>}
-      <AnchoredNoteEditor key={'note:'+JSON.stringify([userId,workspaceId,a.id])} compact annotation={a} workspaceId={workspaceId} userId={userId} readOnly={readOnly||(state.deletedAnnotations||[]).some(item=>item.id===a.id)} onSave={payload=>onAction('updateAnnotation',payload)} onError={reportError}/>
+      <AnchoredNoteEditor key={'note:'+JSON.stringify([userId,workspaceId,a.id])} registerDraftGuard={registerGuards.note} compact annotation={a} workspaceId={workspaceId} userId={userId} readOnly={readOnly||(state.deletedAnnotations||[]).some(item=>item.id===a.id)} onSave={payload=>onAction('updateAnnotation',payload)} onError={reportError}/>
       {onEditNote&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<button disabled={readOnly||!canEditNote(a)} onClick={()=>{if(!readOnly&&canEditNote(a))onEditNote(a.id);}}>Edit annotation text</button>}
       {onEditNote&&!readOnly&&!canEditNote(a)&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<small>The text editor cannot show this working annotation while browsing elsewhere. Edit text inline, or Return to opened DNA first.</small>}
-      {['highlight','text'].includes(a.kind)&&a.end>a.start&&a.anchor?.kind!=='boundary'&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<AnnotationIntervalFields key={'endpoints:'+JSON.stringify([userId,workspaceId,a.id])} workspaceId={workspaceId} userId={userId} isLive={isLive} annotation={a} state={a.anchor?.domain==='reference'?referenceState:state} chromosomes={a.anchor?.domain==='reference'?referenceChromosomes:chromosomes} readOnly={readOnly} onSave={payload=>onAction('updateAnnotation',payload)} onError={reportError}/>}
+      {hasEndpoints(a)&&<AnnotationIntervalFields key={'endpoints:'+JSON.stringify([userId,workspaceId,a.id])} registerDraftGuard={registerGuards.interval} workspaceId={workspaceId} userId={userId} isLive={isLive} annotation={a} state={a.anchor?.domain==='reference'?referenceState:state} chromosomes={a.anchor?.domain==='reference'?referenceChromosomes:chromosomes} readOnly={readOnly} onSave={payload=>onAction('updateAnnotation',payload)} onError={reportError}/>}
       <div>{(state.deletedAnnotations || []).some(item => item.id === a.id) ? <>
         {restoration.get(a.id)?.reason&&<p role="status">{restoration.get(a.id).reason}{needsRestoreSelection(a)&&!canReanchor?' Return to opened DNA and choose a single current working target before restoring.':''}</p>}
         <button disabled={readOnly||!isLive||restoration.get(a.id)?.mode==='unavailable'||needsRestoreSelection(a)&&!canReanchor} onClick={() => {if(restoration.get(a.id)?.mode==='unavailable'||needsRestoreSelection(a)&&!canReanchor)return;return call("restoreAnnotation", { id: a.id, ...(needsRestoreSelection(a) ? { anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } } : {}) },needsRestoreSelection(a));}}>{needsRestoreSelection(a) ? "Restore at current selection" : "Restore"}</button>
@@ -88,6 +132,7 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError,chr
         {a.anchor?.domain !== 'reference' && <button disabled={readOnly||!canReanchor} onClick={() => {if(!canReanchor)return;return call("updateAnnotation", { id: a.id, anchor: { kind: range.start === range.end ? "boundary" : "interval", start: range.start, end: range.end, boundary: range.start, strand: state.view.strand || "+" } },true);}}>Reanchor to current selection</button>}
         <input aria-label={`Color annotation ${a.id}`} disabled={readOnly} type="color" value={a.color || "#66dfb1"} onChange={e => call("updateAnnotation", { id: a.id, color: e.target.value })}/>
       </>}</div>
+      </div>}
     </article>)}
   </section>;
 }
