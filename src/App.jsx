@@ -918,6 +918,10 @@ export default function App() {
     const presentation={panel,owner:scientificTaskOwner,isCurrent:()=>scientificTaskPanelLatest.current===presentation&&authIdentity.current===commandSession&&isCommandOwnerCurrent()};
     scientificTaskPanelLatest.current=presentation;setScientificTaskPanel(presentation);
   }
+  function openPreparationPanel(panel){
+    if(!isCommandOwnerCurrent())return;
+    showScientificTaskPanel(panel);setPanel(panel);setMenuOpen(false);setContextMenu(null);
+  }
   function openScientificDestination(id,panel){
     if(!isCommandOwnerCurrent())return;
     const intent=++scientificDestinationEpoch.current;
@@ -925,7 +929,7 @@ export default function App() {
     scientificDestinationLatest.current=request;setScientificDestinationRequest(request);
     // Task inspection preserves the current historical snapshot. Unlike the
     // generic panel action, it neither returns to live nor emits a view action.
-    showScientificTaskPanel(panel);setPanel(panel);setMenuOpen(false);setContextMenu(null);
+    openPreparationPanel(panel);
   }
   const commandHandlers=createWorkspaceMenuCommandHandlers(menuCallbacks);
   for(const {id,panel}of workspaceSettingsDestinations)commandHandlers[id]=()=>openSettingsDestination(id,panel);
@@ -934,8 +938,8 @@ export default function App() {
   commandHandlers[EVIDENCE_SCALE_SETTINGS_HANDLER]=metadata=>openSettingsDestination(metadata.command.id,'collection',()=>!!currentEvidenceScaleTarget(metadata.command.id,metadata.context.evidenceScaleSettingsCatalog));
   for(const id of ['models.pretrained','models.train','models.generate'])commandHandlers[id]=()=>openScientificDestination(id,'training');
   for(const id of ['protein.existing','protein.similarity','protein.predict'])commandHandlers[id]=()=>openScientificDestination(id,'alphafold');
-  for(const [id]of tools)commandHandlers[`design.${id}`]=()=>{setCommandDesignKind(id);activatePanel('analysis');};
-  for(const [id]of researchProjects)commandHandlers[`research.${id}`]=()=>{setCommandResearchKind(id);activatePanel('research');};
+  for(const [id]of tools)commandHandlers[`design.${id}`]=()=>{setCommandDesignKind(id);openPreparationPanel('analysis');};
+  for(const [id]of researchProjects)commandHandlers[`research.${id}`]=()=>{setCommandResearchKind(id);openPreparationPanel('research');};
   Object.assign(commandHandlers,{'tracks.open':()=>setModal('tracks'),'view.dock':()=>setDockOpen(true),'view.search':()=>requestAnimationFrame(()=>{if(isCommandOwnerCurrent())document.querySelector('[aria-label="Search genome"]')?.focus();}),'share.open':()=>share(),'account.open':()=>{setAuthMode(user?.guest?'register':'login');setModal('auth');}});
   const workspaceCommands=useWorkspaceCommands({actorId:commandActor,workspaceId:commandWorkspace,historyIndex,sessionToken:authIdentity.current,verified:authPhase==='verified',
     context:{evidenceScaleSettingsCatalog:evidenceScaleSettings.catalog,overlaySettingsCatalog:overlaySettings.catalog,profileSettingsCatalog:profileCatalog.catalog,canEdit:!readOnlyProject&&historyIndex===null&&!navigationPreview&&!busy,readOnly:readOnlyProject,replaying:historyIndex!==null,commandState:{'annotate.select':{enabled:!busy,reason:'Wait for the current operation to finish before selecting bases.'},'layout.studio':{checked:layout==='studio'},'layout.immersive':{checked:layout==='immersive'},'view.dock.toggle':{checked:dockOpen},'view.properties':{checked:ordinarySurfaces.owned('inspector',propertiesOpen)},'view.collection':{checked:ordinarySurfaces.owned('collection',menuOpen)},'view.reverse':{checked:activeStrand==='-'},'view.theme':{checked:shownView.theme==='light'},'view.motion':{checked:!!shownView.reducedMotion},'automatic.open':{checked:ordinarySurfaces.owned('automatic',automationOpen)},'share.open':{enabled:work?.owner===commandActor,reason:'Only the workspace owner can manage invitation links.'}}},
