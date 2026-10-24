@@ -1,6 +1,12 @@
 import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 
+const terminalLedgers=new WeakMap();
+test.afterEach(async({page},testInfo)=>{
+ const read=terminalLedgers.get(page);
+ if(read)await testInfo.attach('context-terminal-ledger',{body:JSON.stringify(read()),contentType:'application/json'});
+});
+
 // Prospective actual-App F proof. No runner or App adapter is included here.
 async function fixture(page,layout){
  const user={id:'SIMULATED-context-'+layout,name:'SIMULATED context actor',guest:false};
@@ -10,7 +16,8 @@ async function fixture(page,layout){
  const work={id:'SIMULATED-context-'+layout,name:'SIMULATED context fixture',owner:user.id,members:[user.id],roles:{[user.id]:'owner'},initial:structuredClone(state),state:structuredClone(state),revision:0,events:[]},original=structuredClone(work),writes=[],errors=[],unknown=[],reads=[];let overflow=false;
  const keep=(list,value)=>{if(list.length>=64)overflow=true;else list.push(value);};
  await page.addInitScript(({actor,id,layout})=>{localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:layout:'+actor,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false,transcripts:false}));},{actor:user.id,id:work.id,layout});
- page.on('pageerror',error=>keep(errors,error.message.slice(0,2000)));
+ terminalLedgers.set(page,()=>({layout,writes,errors,unknown,reads,overflow}));
+ page.on('pageerror',error=>keep(errors,{message:error.message.slice(0,2000),stack:error.stack?.slice(0,4000)}));
  await page.route('**/api/**',async route=>{
   const request=route.request(),path=new URL(request.url()).pathname;
   if(request.method()!=='GET'){const raw=request.postData()||'';if(Buffer.byteLength(raw)>8192)overflow=true;keep(writes,{method:request.method(),path,body:raw.slice(0,8192)});return route.fulfill({status:400,json:{error:'Context opening, focus and annotation preparation authorize no mutation.'}});}
