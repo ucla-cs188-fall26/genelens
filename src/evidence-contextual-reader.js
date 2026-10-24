@@ -1,6 +1,6 @@
 import {createEvidenceBudgetedReader} from './evidence-budgeted-reader.js';
 import {evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
-import {EVIDENCE_PROGRESS_LIMITS} from '../shared/evidence-progress-wire.js';
+import {EVIDENCE_PROGRESS_LIMITS,awaitEvidenceOwnership} from '../shared/evidence-progress-wire.js';
 import {registerEvidencePayloadView} from './evidence-payload-ownership.js';
 import {sameEvidenceDeliveryObservation} from './evidence-delivery-observation.js';
 const abort=()=>new DOMException('Evidence dependency subscriber retired.','AbortError');
@@ -22,7 +22,7 @@ export function createEvidenceContextualReader(options){
  function drop(task){task.rootOwner?.release();task.rootOwner=null;for(const delivery of task.deliveries.values())retire(delivery);}
  function remove(task){if(tasks.get(task.key)===task)tasks.delete(task.key);}
  function release(sub){
-  if(sub.released)return;sub.released=true;sub.signal?.removeEventListener('abort',sub.abort);leases.delete(sub);sub.task.subscribers.delete(sub);sub.delivery?.members.delete(sub);sub.resultOwner?.release();sub.resultOwner=null;
+  if(sub.released)return;sub.released=true;sub.callbackController.abort();sub.signal?.removeEventListener('abort',sub.abort);leases.delete(sub);sub.task.subscribers.delete(sub);sub.delivery?.members.delete(sub);sub.resultOwner?.release();sub.resultOwner=null;
   if(!sub.settled){sub.settled=true;sub.reject(abort());}if(sub.delivery)notify(sub);sub.listeners.clear();
   if(sub.delivery&&!sub.delivery.members.size)retire(sub.delivery);
   if(!sub.task.subscribers.size){remove(sub.task);drop(sub.task);}
@@ -38,7 +38,7 @@ export function createEvidenceContextualReader(options){
  function deliveryLive(delivery){for(const sub of [...delivery.members])if(!subCurrent(sub))release(sub);return current()&&delivery.active&&!delivery.task.finished&&delivery.members.size>0;}
  async function deliver(sub,task){
   if(!subCurrent(sub)){release(sub);return;}const owner=task.rootOwner.retain();
-  try{const value=immutable({...task.root,id:sub.id});registerEvidencePayloadView(owner,value,{kind:'alias',base:task.root,id:sub.id},scope);await sub.onRoot?.(value,owner);if(!subCurrent(sub))release(sub);}catch(error){settle(sub,error);}finally{owner.release();}
+  try{const value=immutable({...task.root,id:sub.id});registerEvidencePayloadView(owner,value,{kind:'alias',base:task.root,id:sub.id},scope);await awaitEvidenceOwnership(sub.onRoot?.(value,owner),sub.callbackController.signal);if(!subCurrent(sub))release(sub);}catch(error){settle(sub,error);}finally{owner.release();}
  }
  async function observeRoot(delivery,data,ownership){
   if(!deliveryLive(delivery))throw abort();const task=delivery.task;delivery.rootOwner=ownership.retain();
@@ -74,7 +74,7 @@ export function createEvidenceContextualReader(options){
   const kind=dependency?'selected':'ordinary',version=intent.sourceVersion&&intent.sourceVersion!=='not supplied'?intent.sourceVersion:null,key=JSON.stringify([source,version,chrom,tile.start,tile.end,'biolens-evidence-progress/1',EVIDENCE_PROGRESS_LIMITS]);let task=tasks.get(key);const shared=!!task;
   if(!task){const {dependency:unused,onRoot:rootCallback,signal:outerSignal,isCurrent:outerCurrent,...native}=input;task={key,input:{...native,intent:{...intent,id:source.catalogId},tile:{...tile}},subscribers:new Set(),deliveries:new Map(),root:null,rootOwner:null,rootPromise:Promise.resolve(),finished:false};tasks.set(key,task);}
   let delivery=task.deliveries.get(kind);if(!delivery?.active)delivery=start(task,kind);
-  let resolve,reject;const ready=new Promise((yes,no)=>{resolve=yes;reject=no;});ready.catch(()=>{});const sub={task,delivery,id:intent.id,signal,readCurrent,onRoot,dependency:dependency?{token:dependency.token,isCurrent:dependency.isCurrent}:null,resolve,reject,settled:false,released:false,resultOwner:null,listeners:new Set()};sub.abort=()=>release(sub);delivery.members.add(sub);task.subscribers.add(sub);leases.add(sub);signal?.addEventListener('abort',sub.abort,{once:true});
+  let resolve,reject;const ready=new Promise((yes,no)=>{resolve=yes;reject=no;});ready.catch(()=>{});const sub={task,delivery,id:intent.id,signal,readCurrent,onRoot,callbackController:new AbortController(),dependency:dependency?{token:dependency.token,isCurrent:dependency.isCurrent}:null,resolve,reject,settled:false,released:false,resultOwner:null,listeners:new Set()};sub.abort=()=>release(sub);delivery.members.add(sub);task.subscribers.add(sub);leases.add(sub);signal?.addEventListener('abort',sub.abort,{once:true});
   if(!subCurrent(sub))release(sub);else{if(!delivery.lease)attach(delivery);if(task.root){task.rootPromise=Promise.all([task.rootPromise,deliver(sub,task)]);}}
   return {ready,shared,release:()=>release(sub),snapshot:()=>delivery.lease?.snapshot()??{status:'released',priority:kind==='selected'?'structure':policy.priority},subscribeResource(listener){if(typeof listener!=='function')throw TypeError('Resource listener required.');if(sub.released)return()=>{};sub.listeners.add(listener);notify(sub);return()=>sub.listeners.delete(listener);},takeResultOwnership(){if(!subCurrent(sub)){release(sub);return null;}const owner=sub.resultOwner;sub.resultOwner=null;return owner;}};
  }
