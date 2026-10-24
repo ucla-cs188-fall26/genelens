@@ -1,0 +1,45 @@
+V5.12 generation-recovery inventory followthrough — 2026-10-23
+Supplement to biolens-experience-followthrough-v5.12-proposal.txt (95ba3582).
+Original V5/all26 requirements unchanged; toolbar remains proposal-only here.
+
+Tree D:/BioLens-Verification-Archive/worktrees/v5-recovery-inventory-truth-20261023
+Baseff29950d. No App/pin/service/schema/scientific mutation changes.
+
+Actual baseline8de1de0c:
+& 'C:/Program Files/nodejs/node.exe' --test tests/generation-recovery-inventory-state-mounted.test.js
+0PASS4FAIL779.5772ms, exit1, skip/cancel0, Node22.23.4.
+Mounted actual GenerationRecoveryQuarantines with only explicit API/download
+boundaries controlled. Unqueried text falsely implied retained originals;
+pending lacked truthful checking state; verified empty lacked workspace-scoped
+wording; actor ABA correctly excluded stale content but lacked unknown-state
+feedback. Later assertions after these failures were not reached.
+
+827ea9e1 changes only local presentation status/copy. Existing explicit Refresh
+durable quarantine inventory remains the sole inventory action. No auto GET,
+new retry/cancel/delete/reset/resubmit, permission or commit-owner changes.
+Unqueried/pending/failed/verified empty/nonempty are distinct. Conditional
+provenance caveat makes no claim an original exists before receipt verification.
+Same-owner prior rows remain inspectable after refresh failure, explicitly
+labelled previous verified records, not proof of current inventory.
+Original inspection exact content/export/actor retirement and archive contract
+cohorts retained: first3files16PASS424.5535ms.
+
+Further observed concrete issue and amendment to V5.12
+c65d090e adds actual unmount, foreign/malformed receipt and completed-A→B pending
+read controls. Actual5PASS1FAIL246.8308ms: spread(previous) relabelled old actor
+items as the new owner during pending state. The original catch/item update
+patterns used the same unscoped spread, so failures could expose old rows too.
+c55f6a29 retains previous presentation only when previous.owner===current owner;
+does not change request endpoints, validation, epochs or authorization.
+Currentness still rejects late A completion after actor/workspace ABA; readOnly
+and no actor render nothing. Actual unmount completes held response after the
+real helper cleanup, with no extra request/download. New-owner failures cannot
+relabel old-owner rows; foreign identity response is failed, never verified empty.
+
+Final exact command at c55f6a29:
+& 'C:/Program Files/nodejs/node.exe' --test tests/generation-recovery-inventory-state-mounted.test.js tests/generation-recovery-inspection-mounted.test.js tests/generation-recovery-archive-client.test.js
+18PASS0FAIL260.3898ms, exit0, skip/cancel0, Node22.23.4.
+Controlled leaf/contract proofs, not native readability, provider or full V5
+acceptance. Root source review/serial verification required before integration.
+No browser/server/build was launched. Original recovery exports/receipts and
+scientific no-resubmission semantics remain unchanged.
