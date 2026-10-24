@@ -1,0 +1,62 @@
+Narrow C-reader/store telemetry hooks — SOURCE PROPOSAL ONLY, 2026-10-23
+
+Prerequisite: root review pure recorderadaef6de. No hooks implemented here.
+Do not conflate body headers, full bytes, decoded source, React commit, paint
+or actual base-picking. All later producers remain independent acceptance work.
+
+Proposed next source/test-first lane (no App/renderer edits)
+Optional finite onTiming(stage) observer on fetchReferenceRegion and
+readReferenceRegionResponse, forwarded by scoped store-resource adapter only.
+It receives fixed labels, never query/sequence/URL/actor/exception/JSON payload.
+Clock/tokens/segments stay in an owned caller adapter, not transport callbacks.
+No default observer or global metrics singleton; generic durable api unchanged.
+
+Actual boundaries to test
+- Before exact compatible coverage lookup: cache-start; returned fully ready,
+  gap-free current coverage=>whole-hit. Any actual missing span=>miss; rejected
+  source/version/error=>unavailable. Do not perform another lookup just to time
+  or perturb LRU. Prefetch/halo demand does not become current viewport latency.
+- Local admission queued before ticket.ready, granted at actual delegate start
+  (reference-store-resources.startDelivery). This is BROWSER admission wait,
+  not server broker pacing. Server waitMs needs separately reviewed same-clock
+  instrumentation, not subtraction across machines.
+- network-start immediately before native fetch. Returning Response is headers,
+  NOT network-end. Body network-end occurs after clean EOF in actual response
+  read loop, before TextDecoder/parseBoundedFiniteJSON.
+- decode-start/end bracket actual decode+JSON/validation/freezing work with
+  declared scope. Existing onValidatedResult then resource retention/cleanup
+  remains original; it is NOT first-visible-bases or interactive-picking proof.
+
+Reentrant observer must never change dispatch/cleanup meaning
+Observer throw/rejection is contained. If notification retires last consumer,
+recheck existing current predicates before native fetch/decode/publication.
+Known pre-fetch refusal still reports confirmed no-body and frees unspent
+reservation; native reader charges finish only on original cleanup receipts.
+No extra requests, retries, cap/deadline changes or blind finish on injected
+factory throw. Already-started coalesced consumers retain original ownership.
+
+Required regression cohort
+Actual client/reader/store with fake clock: compatible warm path0fetch;
+one cold native body held across headers/chunks/EOF and decode; canceled body;
+reentrant release before native start; observer throw/reject; late source/actor
+ABA cannot publish current stage; exact original result identity and resource
+accounting/cleanup receipts. Keep original transport/native-hung tests unchanged.
+
+Important adapter limits to resolve BEFORE actual navigation wiring
+Pure recorder holds one explicit boundary per stage. Multiple physical requests
+need an owned required-set aggregator, with first-start/last-end defined as an
+inclusive critical-path window (not summed/exclusive CPU time). Retired requests
+can populate compatible cache but cannot finish another current generation.
+Joining an ALREADY-started coalesced read has no new navigation-local queue/start:
+leave those stages unavailable instead of inventing a start time or clipping
+negative elapsed time. Extra optional requests are outside essential DNA window.
+Do not report whole navigation timings from one arbitrary chunk when others are
+pending; root must review aggregation/known-required-set proof before that bridge.
+
+Root/renderer-owned later stages: original navigation intent commit, first exact
+letters committed/visible, usable verified base picking, critical frame work,
+and exact enabled-set completion. Data coverage ready cannot stand in for them.
+Device/network/source labels remain declared categories, actual long tasks need
+owned PerformanceObserver support/unavailable and cleanup proof. Real native
+measurement and original quiet performance gates remain open; no hook/module
+unit pass establishes latency or complete original LOAD10 acceptance.

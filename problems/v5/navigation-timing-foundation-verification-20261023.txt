@@ -1,0 +1,40 @@
+LOAD10 local navigation timing foundation — 2026-10-23
+
+Root approved pure recorder only after source review86493a11. No App, renderer,
+reader, store, transport, provider or PerformanceObserver hooks are added.
+New shared/navigation-timing.js is dependency-injected local metadata only.
+
+API: createNavigationTimingRecorder({now,maxSamples=128,onRecord=null});
+activate()->fresh opaque owner, begin(owner,finiteSegments)->opaque handle;
+mark(handle,fixedStage), cacheOutcome(handle,hit/miss/unavailable),
+retire(handle,cancelled/obsolete), obsoleteCompletion(handle), snapshot(owner),
+dispose(). Owner rotation clears old records; literal owner ABA cannot revive.
+No owner/handle/user/workspace/resource IDs serialize. Segment categories are
+finite LOD/device/network/source enums plus positive safe interval size; unknown
+categories, raw URLs, arbitrary keys, accessors/proxies are refused without
+coercion. Data snapshots are frozen copies. No global collector, upload or IO.
+
+Thirteen explicit stage slots; missing stage/duration is null, not0. Stage0
+elapsed is a real valid measurement. Paired ends require starts. Cache outcome
+is explicit compatible whole-hit/miss observation, never derived from elapsed
+time. Cancellation/retirement/late obsolete completion are distinct. No stage
+automatically claims actual paint/picking or scientific readiness. Long tasks
+are explicitly unavailable/countnull; observer/device instrumentation remains
+future work, not fabricated0. This does not complete LOAD10 by itself.
+
+Bounded retention maxSamples128 by default, exactly13 stage slots each. Active
+samples are never evicted to hide slow first observations; capacity refuses new
+sample and counts it. Only completed/retired samples can be evicted. Dropped/
+refused counts and lower-bound/incomplete flags prohibit quiet acceptance from
+silently excluded first/slow cases. Snapshot reads do not call clock/touch LRU.
+Observers cannot recurse indefinitely, throw/reject into admission or mutate
+records; suppressed delivery/failures explicit and old-owner async errors do
+not charge a new owner. No timing callback creates permissions or workflow work.
+
+TESTFIRST53210ddd missing module0PASS1FAIL63.7577ms is capability baseline,
+not proof of an existing telemetry product bug. First ten tests10PASS81.7003ms;
+expanded12PASS83.3883ms. Final14PASS0FAIL/cancel77.7303ms, exit0:
+& 'C:/Program Files/nodejs/node.exe' --test tests/navigation-timing.test.js
+Productadaef6de; additional controls2b023ece. Explicit Node22.23.4, fakeclock and
+pure observer fixtures only. No inference/browser/build/full-suite execution.
+Original performance thresholds/first-sample obligations are unchanged.
