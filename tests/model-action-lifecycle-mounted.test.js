@@ -101,4 +101,14 @@ for(const action of ['train','pretrained','cancel']){
     await f.settle(f.posts[1],{status:'cancelling',cancellation:{status:'requested'},text:'replacement response'});await replacement.promise;
     if(action==='pretrained')assert.equal(f.snapshot().pretrainedResult.text,'replacement response');
   }));
+  test(`actual Models ${action}: returning original actor is not stranded by a settled retired flight`,()=>fixture(async f=>{
+    const original=await f.invoke(f.actions()[action]),request=f.posts[0];
+    await f.switchActor('actor-B');
+    await f.settle(request,{status:'cancelled',cancellation:{status:'confirmed'},text:'original completed response'});await original.promise;
+    await f.switchActor('actor-A');
+    assert.equal(f.posts.length,1,'Returning to the original account must not automatically resubmit');
+    if(action==='train')assert.equal(f.snapshot().busy,false,'Persisted training busy cannot permanently block original-account recovery');
+    if(action==='pretrained')assert.equal(f.snapshot().pretrainedBusy,false);
+    if(action==='cancel')assert.equal(f.snapshot().cancellingModel,null,'Retired cancellation flight cannot block original-account recovery');
+  }));
 }
