@@ -149,7 +149,7 @@ export function useEvidenceTracks(state, location, view, enabled = true, owner =
   // Keys bind owner/source/chromosome; missing coverage retains loading semantics.
   const waitingTracks=result.key===key&&result.intentsKey===intentsKey&&result.scope===scope?null:intents.map(intent=>budgeted&&remoteEvidenceIntent(intent)?{...intent,features:[],status:'waiting'}:cachedViewportTrack(intent));
   const legacyRendered=waitingTracks||result.tracks;
-  const rendered=!enabled||location.genome==='custom'?state.tracks:budgeted?intents.map(intent=>owned.tracks.find(track=>track.id===intent.id)||legacyRendered.find(track=>track.id===intent.id)||{...intent,features:[],status:'waiting'}):legacyRendered;
+  const rendered=useMemo(()=>!enabled||location.genome==='custom'?state.tracks:budgeted?intents.map(intent=>owned.tracks.find(track=>track.id===intent.id)||legacyRendered.find(track=>track.id===intent.id)||{...intent,features:[],status:'waiting'}):legacyRendered,[enabled,location.genome,state.tracks,budgeted,intents,owned.tracks,legacyRendered]);
   // Preserve unchanged immutable evidence through caret/status renders. Keep
   // fresh waiting/retrieval arrays and compact completions as real invalidations;
   // this memo owns only the final materialization, never retrieval or permission.

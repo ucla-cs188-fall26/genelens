@@ -25,13 +25,20 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
  const policyKey=JSON.stringify([resources?.readerPolicy?.priority,...fields.map(field=>resources?.readerPolicy?.reservation?.[field]),resources?.projectionPolicy?.kind,resources?.projectionPolicy?.priority]);
  const actorToken=useMemo(()=>Object.freeze({}),[active,ledger,scope.actorId,scope.sessionToken,scope.isCurrent,owner,resources?.cachePolicy?.maxEntries,resources?.cachePolicy?.maxBytes,resources?.projectionPolicy?.kind,resources?.projectionPolicy?.priority]);
  const viewToken=useMemo(()=>Object.freeze({}),[actorToken,key,intentsKey,acquisition?.intent,policyKey,enabled]);
+ const dependencyScope=acquisition?.dependencyScope,selected=acquisition?.selectedDependency;
+ const dependencyScopeValid=typeof owner==='string'&&dependencyScope?.workspaceId===owner&&typeof dependencyScope.isCurrent==='function';
+ const selectedKeys=JSON.stringify(Array.isArray(selected?.sourceKeys)?selected.sourceKeys:[]);
+ const selectionToken=useMemo(()=>Object.freeze({}),[viewToken,selected?.token,selected?.isCurrent,selectedKeys]);
+ const selectionCommit=useRef(null);
+ useInsertionEffect(()=>{selectionCommit.current=selectionToken;return()=>{if(selectionCommit.current===selectionToken)selectionCommit.current=null;};},[selectionToken]);
  const actorCommit=useRef(null),viewCommit=useRef(null),runtime=useRef(null),stopped=useRef(new Set());
  useInsertionEffect(()=>{actorCommit.current=actorToken;return()=>{if(actorCommit.current===actorToken)actorCommit.current=null;};},[actorToken]);
  useInsertionEffect(()=>{viewCommit.current=viewToken;return()=>{if(viewCommit.current===viewToken)viewCommit.current=null;};},[viewToken]);
  const [session,setSession]=useState(null),[publication,setPublication]=useState(null),[metadata,setMetadata]=useState(null),[retry,setRetry]=useState(0),target=useRef(null);
  const actorCurrent=()=>{try{return active&&actorCommit.current===actorToken&&ledger?.owns({actorId:scope.actorId,sessionToken:scope.sessionToken})&&(!scope.isCurrent||scope.isCurrent()===true);}catch{return false;}};
  const viewCurrent=()=>actorCurrent()&&viewCommit.current===viewToken&&(!acquisition?.intent||acquisition.intent.isCurrent());
- const remote=intents.filter(remoteEvidenceIntent);
+ const remoteKey=JSON.stringify(intents.filter(remoteEvidenceIntent).map(intent=>intent.id));
+ const remote=useMemo(()=>intents.filter(remoteEvidenceIntent),[intentsKey,remoteKey]);
  const sourceKey=intent=>sourceKeys.get(intent.id);
  const tileKey=(intent,tile)=>`${JSON.stringify([sourceKey(intent),location.chrom])}:${tile.start}:${tile.end}`;
  const projectionKey=intent=>JSON.stringify([key,sourceKey(intent)]);
@@ -58,7 +65,24 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   let dead=false,pressureReleased=false;const fundScope={ledger,actorId:scope.actorId,sessionToken:scope.sessionToken},controllers=new Map(remote.map(intent=>[intent.id,new AbortController()]));
   const byId=new Map(remote.map(intent=>[intent.id,intent]));
   const current=id=>!dead&&viewCurrent()&&session.live&&(!id||byId.has(id)&&!stopped.current.has(sourceKey(byId.get(id))))&&!controllers.get(id)?.signal.aborted;
-  const factory=createEvidenceSharedReader({...fundScope,isCurrent:()=>!dead&&viewCurrent(),resourceLedger:ledger,resourcePolicy:resources.readerPolicy});
+  let capturedDependencyScope;
+  try{if(dependencyScopeValid&&dependencyScope.isCurrent()===true)capturedDependencyScope=dependencyScope;}catch{}
+  const factory=createEvidenceSharedReader({...fundScope,isCurrent:()=>!dead&&viewCurrent(),resourceLedger:ledger,resourcePolicy:capturedDependencyScope?{...resources.readerPolicy,dependencyPriority:'structure'}:resources.readerPolicy,...(capturedDependencyScope?{dependencyScope:capturedDependencyScope}:{})});
+  // A selected subscriber is additional demand for the SAME canonical task.
+  // The surviving ordinary subscriber owns publication and all derived costs.
+  const pending=new Set();let selectedDemand=null;
+  function attachSelected(entry){
+   const demand=selectedDemand;
+   if(!capturedDependencyScope||!demand?.isCurrent()||!demand.keys.has(sourceKey(entry.intent))||entry.selected)return;
+   let lease,unsubscribe;
+   try{
+    lease=factory.acquire({...entry.input,dependency:{context:'selected-evidence',token:demand.token,isCurrent:demand.isCurrent}});
+    entry.selected={lease,demand,release(){unsubscribe?.();lease.release();if(entry.selected?.lease===lease)entry.selected=null;}};
+    unsubscribe=lease.subscribeResource(state=>{if(current(entry.intent.id)&&demand.isCurrent())update(entry.intent.id,{dependencyState:{...state,kind:'selected-reader'}});});
+    lease.ready.then(()=>{if(current(entry.intent.id)&&demand.isCurrent())update(entry.intent.id,{dependencyState:{status:'ready',kind:'selected-reader'}});},error=>{if(current(entry.intent.id)&&demand.isCurrent()&&error.name!=='AbortError')update(entry.intent.id,{dependencyState:{status:resourceError(error)?'refused':'failed',kind:'selected-reader',reason:resourceError(error)?'Selected evidence demand cannot fit the explicit capacity.':'Selected evidence delivery failed; ordinary retrieval remains active.'}});}).finally(()=>entry.selected?.demand===demand&&entry.selected.release());
+   }catch(error){if(current(entry.intent.id)&&demand.isCurrent())update(entry.intent.id,{dependencyState:{status:'failed',kind:'selected-reader',reason:'Selected evidence delivery is unavailable; ordinary retrieval remains active.'}});}
+  }
+  const setSelected=demand=>{for(const entry of pending)entry.selected?.release();selectedDemand=demand;for(const intent of remote)update(intent.id,{dependencyState:undefined});if(demand)for(const entry of pending)attachSelected(entry);};
   session.cache.retainSourceKeys(remote.map(sourceKey));
   const allowedRaw=new Set(remote.flatMap(intent=>tiles.map(tile=>tileKey(intent,tile)))),allowedProjection=new Set(remote.map(projectionKey));
   for(const [name,entry] of session.raw)if(!allowedRaw.has(name)){session.raw.delete(name);entry.ownership.release();}
@@ -110,23 +134,31 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
      if(old&&!force&&!['partial','failed'].includes(old.data.status))continue;
      try{
       await retryEvidenceTransport(async()=>{
-       const lease=factory.acquire({intent,assembly:location.genome,chrom:location.chrom,tile,signal,isCurrent:()=>current(id),onRoot:async(data,ownership)=>{if(!current(id))return;putRaw(name,data,ownership);await project(intent);}});
+       const input={intent,assembly:location.genome,chrom:location.chrom,tile,signal,isCurrent:()=>current(id)};
+       const lease=factory.acquire({...input,onRoot:async(data,ownership)=>{if(!current(id))return;putRaw(name,data,ownership);await project(intent);}});
+       const entry={intent,input,selected:null};pending.add(entry);attachSelected(entry);
        const unsubscribe=lease.subscribeResource(state=>{if(current(id))setResource(id,{...state,kind:'reader'});});let pin;
        try{const data=await lease.ready;pin=lease.takeResultOwnership();if(!current(id)||!pin)throw abort();putRaw(name,data,pin);await project(intent,{name,data,ownership:pin});return data;}
-       finally{pin?.release();unsubscribe();lease.release();}
+       finally{pending.delete(entry);entry.selected?.release();pin?.release();unsubscribe();lease.release();}
       },{signal,onRetry:({attempt,maxAttempts,delay})=>{if(current(id))update(id,{status:'retrying',retrievalMessage:`Retrying evidence transport (${attempt}/${maxAttempts}) in ${delay} ms; loaded observations retained.`});}});
      }catch(error){if(!current(id))break;update(id,{status:resourceError(error)?'waiting':session.projections.has(projectionKey(intent))?'partial':'failed',resourceState:resourceError(error)?{status:'refused',kind:'capacity'}:undefined,error:resourceError(error)?undefined:error.message,retrievalMessage:resourceError(error)?'Evidence acquisition or projection cannot fit the explicit capacity; loaded observations and enabled intent retained.':undefined});}
     }
    })();
   },100);
-  const control={token:viewToken,cancel(id){for(const intent of remote)if(!id||intent.id===id){stopped.current.add(sourceKey(intent));controllers.get(intent.id).abort();update(intent.id,{status:'cancelled',resourceState:undefined,retrievalMessage:'Retrieval stopped; loaded observations and enabled intent retained.'});}}};runtime.current=control;
+  const control={token:viewToken,setSelected,cancel(id){for(const intent of remote)if(!id||intent.id===id){stopped.current.add(sourceKey(intent));controllers.get(intent.id).abort();update(intent.id,{status:'cancelled',resourceState:undefined,dependencyState:undefined,retrievalMessage:'Retrieval stopped; loaded observations and enabled intent retained.'});}}};runtime.current=control;
   return()=>{dead=true;clearTimeout(timer);for(const controller of controllers.values())controller.abort();factory.dispose();if(runtime.current===control)runtime.current=null;};
- },[session,publication,viewToken,retry]);
- const tracks=remote.map(intent=>{
+ },[session,publication,viewToken,retry,dependencyScope?.workspaceId,dependencyScope?.isCurrent]);
+ useEffect(()=>{
+  const control=runtime.current;if(control?.token!==viewToken)return;
+  const isCurrent=()=>{try{return selectionCommit.current===selectionToken&&viewCurrent()&&dependencyScopeValid&&dependencyScope.isCurrent()===true&&selected?.token&&typeof selected.token==='object'&&typeof selected.isCurrent==='function'&&selected.isCurrent()===true;}catch{return false;}};
+  control.setSelected(isCurrent()?{token:selected.token,isCurrent,keys:new Set(JSON.parse(selectedKeys))}:null);
+  return()=>control.setSelected(null);
+ },[session,publication,viewToken,retry,selectionToken,dependencyScope?.workspaceId,dependencyScope?.isCurrent]);
+ const tracks=useMemo(()=>remote.map(intent=>{
   const data=publication?.token===viewToken?snapshot.tracks.find(track=>track.id===intent.id):null,patch=metadata?.token===viewToken?metadata.values[intent.id]:null;
   const base=data??{...intent,features:empty,status:'waiting'};
   if(session?.token===actorToken&&session.error)return {...base,status:'waiting',resourceState:{status:'refused',kind:'authority'},retrievalMessage:session.error};
   return patch?{...base,...Object.fromEntries(Object.entries(patch).filter(([,value])=>value!==undefined))}:base;
- });
+ }),[remote,publication?.token,snapshot,viewToken,metadata,session,actorToken]);
  return {tracks,cache:session?.token===actorToken&&session.live?session.cache:null,cancel:id=>{if(viewCurrent()&&runtime.current?.token===viewToken)runtime.current.cancel(id);},retry:id=>{if(!viewCurrent())return;for(const intent of remote)if(!id||intent.id===id)stopped.current.delete(sourceKey(intent));target.current=id||null;setRetry(value=>value+1);}};
 }
