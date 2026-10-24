@@ -76,3 +76,8 @@ test('literal App keyboard and right-gesture callbacks preserve modifier IME and
 test('actual App held callbacks stay inert after the entire composed owner unmounts',async()=>{
  let held,calls;await fixture(async f=>{await f.open();held=f.current.element.props.onAnnotate;calls=f.calls;});held();assert.deepEqual(calls,[]);
 });
+test('actual App routes the exact controller refs to one existing Search and only the intended annotation dock',()=>{
+ const wanted=new Map();function visit(node){if(!node||typeof node!=='object')return;if(node.type==='JSXElement'&&['GenomeSearch','WorkspaceSequenceDock','WorkspaceSequenceLens'].includes(node.openingElement.name?.name)){const name=node.openingElement.name.name;assert.equal(wanted.has(name),false);wanted.set(name,node.openingElement.attributes);}for(const value of Object.values(node))if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object')visit(value);}visit(tree);
+ const expression=(name,attribute)=>{const found=wanted.get(name)?.find(item=>item.name?.name===attribute)?.value?.expression;return found?source.slice(found.start,found.end):null;};
+ assert.equal(expression('GenomeSearch','inputRef'),'contextMenuActions.searchRef');assert.equal(expression('WorkspaceSequenceDock','annotationFocusRequest'),'contextMenuActions.annotationFocusRequest');assert.equal(expression('WorkspaceSequenceDock','annotationInputRef'),'contextMenuActions.annotationRef');assert.equal(expression('WorkspaceSequenceLens','annotationFocusRequest'),null);assert.equal(expression('WorkspaceSequenceLens','annotationInputRef'),null);
+});
