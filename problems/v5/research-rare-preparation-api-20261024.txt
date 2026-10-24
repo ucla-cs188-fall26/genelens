@@ -1,0 +1,77 @@
+S18/MENU12 rare research preparation — source/API proposal, 2026-10-24
+Base59bd7909b81a23f6fdd2decf24714b714c8ac024. TESTONLY; no product authorized
+until root reviews this exact boundary. Annotation candidate remains untouched.
+
+Actual producer evidence
+research/src/biolens_research/api.py JSON-loads stdin and invokes rare.web_run.
+rare.py RareConfig declares cases/months/capacity/seed and many other assumptions;
+web_run passes payload.config into that dataclass and payload.policy into simulate.
+generate requires1..100000cases,1..60months, finite nonnegative capacity; cases
+and months feed NumPy array sizes/range, so fractional counts are not supported.
+Capacity is analyst-hours per simulated month: generated case review_hours are
+charged under capacity in each monthly allocation. Fractional capacity is valid.
+seed feeds numpy.random.default_rng directly, which supports more than the
+ordinary scalar UI. Do NOT redefine server seed/schema semantics for this form.
+Example1000/12/120/42 is already explicitly synthetic, not scientific defaults
+for a new user dataset. Constructor defaults and example time_limit differ;
+therefore never populate omitted fields from the example or invent defaults.
+ResearchPanel has an existing raw input field, import/export/reset, strict actor
+dispatch, history/scenario scope, policy authorization and original run ledger.
+It has NO useAnalysisBinding-derived context regeneration to add here.
+
+Scoped API proposal
+shared/rare-research-input-fields.js:
+ readRareResearchInputFields(raw)->{ok,error?,fields:[{key,label,unit,provided,
+ value,error?}]}. Exactly cases/months/capacity/seed; unknowns not interpreted.
+ patchRareResearchConfigField(raw,key,draft)->{ok,text,value?,error?}.
+ Traverse JSON source spans, preserving every byte outside the selected value.
+ Validate syntax with JSON.parse but never stringify the whole parsed model.
+ Duplicate root config or duplicate selected nested key refuses unchanged;
+ unrelated duplicate keys/escaped keys/large numeric literals stay exact.
+ Missing config creates only config:{selected:value}; never fills other fields.
+ Explicit config:null/array/nonobject refuses, leaving Advanced JSON editable.
+ Capacity accepts finite nonnegative decimals; cases/months existing bounds and
+ integer shape. Scalar seed control accepts nonnegative exactly representable
+ integers; existing null/array/large seed stays unchanged and explicitly directed
+ to Advanced JSON. This is a UI editing representation limit, NOT a new Run or
+ server restriction. No policy/dynamics/fairness/hypothesis edits in this slice.
+
+src/RareResearchPreparationFields.jsx owned leaf:
+ {input,owner,sourceContext,readOnly,onChange,registerPreparationGuard}.
+ Owner binds actual strict actor epoch/workspace/project/history/source lifetime.
+ onChange receives a lossless complete raw draft only after valid explicit field
+ commit. Temporary empty/minus/exponent text stays in local owned raw field state;
+ Enter/valid blur commits, Escape restores, IME/modifier behavior stays native.
+ Callback identity change uses latest committed delegate without discarding raw
+ draft. Input/model/source/actor ABA retires old handlers; no render-written refs.
+ registerPreparationGuard(read)->literalcleanup provides only ready/blocked
+ metadata, synchronously dirty on event BEFORE React commits. Missing/dirty/
+ invalid/retired guard cannot permit an actual retained Run handler to use old
+ committed input silently. Root must review this actual Run admission addition;
+ existing policy/consent/permission and already-issued original ACK remain intact.
+ No field action performs Run/Apply, POST, reference lookup or dataset acquisition.
+
+ResearchPanel integration ONLY for kind===rare; other projects unchanged.
+ Existing input scope is supplied SIMULATED scenario, not current DNA selection.
+ Field callback invokes original onInputIntent/importJson.invalidate/setInput path.
+ Advanced JSON stays the authoritative original string; incomplete JSON remains
+ editable and form explains unavailable. Export uses exact existing input string.
+ No automatic defaults, automatic scenario reset, biological/clinical claims or
+ relinking of imported/manual data. Raw preservation claim covers form/input/export;
+ existing explicit Run JSON.parse/server serialization is unchanged and does not
+ preserve arbitrary numeric lexical precision or duplicate-key source text.
+
+Regression checkpoints before product
+Pure source-span controls: exact nested replacement; unknown bytes/order/duplicates;
+ missing fields/config; duplicate relevant paths; invalid/nonobject/incomplete;
+ fractional capacity/zero; invalid count; advanced seed representations preserved.
+Actual ResearchPanel mounted baseline: rare form route missing; exact raw field
+passed unchanged; successful form callback uses actual original input field;
+both projects remain reachable, no POST/onRecord/Reset from preparation. Child
+body proof must be actual mounted leaf, not a JSX stub or parent-only assertion.
+Further composed actual leaf->Panel controls: partial raw -> retained Run refuses;
+ Enter exact capacity then original explicit Run input/manifest; import/pinned raw
+ unknown bytes and export; source/actor/history/null ABA; old completion separate
+ from new input; permission/readOnly; current positive. No scientific run needed
+for first red, no Python/provider/browser, no App/source pins/schema modification.
+All three S18 projects and original V5 scientific/device/human gates remain open.
