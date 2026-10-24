@@ -83,3 +83,20 @@ test('actual parent foreground demand cancels quiet prediction without relying o
  await f.flush();assert.equal(f.timers.size,0,'pressure release alone does not resurrect canceled prediction');assert.deepEqual(f.errors,[]);
 }));
 
+test('actual missing channel and disabled prefetch preserve visible acquisition without speculation',()=>fixture(async f=>{
+ await firstReady(f);await f.render({prefetch:{enabled:true,blocked:null},view:{center:150000,span:100000}});await f.fire();await f.flush();assert.equal(f.latest.referenceCoverage.status,'ready');assert.equal(f.requests().length,2);assert.equal(f.timers.size,0);
+ await f.render({prefetch:{...prefetch(f),enabled:false},view:{center:250000,span:100000}});await f.fire();await f.flush();assert.equal(f.requests().length,3);assert.equal(f.timers.size,0);assert.deepEqual(f.errors,[]);
+}));
+
+test('actual adjacent prediction clips to known contig extent without a larger task or scene publication',()=>fixture(async f=>{
+ await firstReady(f);await f.render({view:{center:940000,span:100000}});await f.fire();await f.flush();assert.equal(f.latest.start,890000);assert.equal(f.latest.end,990000);await f.fire();await f.flush();const request=f.requests().at(-1).url;assert.equal(request.searchParams.get('purpose'),'prefetch');assert.equal(request.searchParams.get('start'),'990000');assert.equal(request.searchParams.get('end'),'1000000');assert.equal(f.latest.start,890000);assert.equal(f.latest.end,990000);assert.equal(f.timers.size,0);assert.deepEqual(f.errors,[]);
+}));
+
+test('actual spare-capacity wait retires only speculative demand with no retry loop or provider failure',()=>fixture(async f=>{
+ await firstReady(f);await f.render({view:{center:150000,span:100000}});await f.fire();await f.flush();assert.equal(f.timers.size,1);
+ const other=f.makeResources(f.props.actorId,f.props.sessionToken),ticket=other.ledger.request({key:other.ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,readers:2}});await ticket.ready;
+ try{await f.fire();await f.flush();assert.equal(f.requests().length,2,'speculation must not start past general reader quota');assert.equal(f.timers.size,0);assert.equal(f.latest.referenceCoverage.status,'ready');assert.deepEqual(f.errors,[]);}
+ finally{const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring'].includes(status))ticket.finish();}
+ await f.flush();assert.equal(f.requests().length,2);assert.equal(f.timers.size,0,'quota release does not auto-retry the consumed prediction');
+}));
+
