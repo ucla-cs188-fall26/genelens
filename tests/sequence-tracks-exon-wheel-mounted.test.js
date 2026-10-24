@@ -6,12 +6,14 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
+import {createProjectionTestScheduler} from './helpers/projection-scheduler.js';
 
 // Complete actual SequenceTracks and its gated child hooks mount through a
 // native SVG/DOM host adapter. This is not browser paint/hit-testing/AT proof.
 const require=createRequire(import.meta.url);let serial=0;
 const HostParent=React.createContext(null);
 async function fixture(run){
+ const projectionScheduler=createProjectionTestScheduler();
  const keys=['window','IS_REACT_ACT_ENVIRONMENT','__exonHost'],previous=Object.fromEntries(keys.map(key=>[key,globalThis[key]])),mounted=new Set();let root;
  const Native=forwardRef(function Native({tag,...props},ref){
   const stable=useRef(null);if(!stable.current){const attrs=new Map();stable.current=Object.assign(new EventTarget(),{tagName:tag.toUpperCase(),hidden:false,style:{},getAttribute:key=>attrs.get(key)??null,setAttribute:(key,value)=>attrs.set(key,String(value)),removeAttribute:key=>attrs.delete(key)});}
@@ -39,9 +41,9 @@ async function fixture(run){
   const exons=Array.from({length:129},(_,index)=>({start:100+index*4,end:102+index*4}));
   const gene={id:'many-exons',name:'Many exon gene',genome:'hg38',chrom:'chrFixture',start:100,end:614,strand:'+',details:{exonStarts:exons.map(exon=>exon.start),exonEnds:exons.map(exon=>exon.end)}};
   const track={id:'gene-source',label:'Declared source',kind:'genes',features:[gene]},state={genome:'hg38',chrom:'chrFixture',start:0,sequence:'A'.repeat(800),annotations:[],overlays:{}},data={genome:state.genome,chrom:state.chrom,start:0,sequence:state.sequence,tracks:[track]},selected=[],zoomed=[];
-  let props={workspaceId:'working',userId:'actor',state,data,view:{center:400,span:800},peers:[],onSelect:(record,options)=>selected.push({record,options}),onHover(){},onRange(){},onZoom:(...args)=>zoomed.push(args)};
+  let props={projectionScheduler,workspaceId:'working',userId:'actor',state,data,view:{center:400,span:800},peers:[],onSelect:(record,options)=>selected.push({record,options}),onHover(){},onRange(){},onZoom:(...args)=>zoomed.push(args)};
   const original=structuredClone({state,data});
-  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Component,props)));};
+  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(Component,props)));await projectionScheduler.drain();};
   const nodes=()=>[...mounted];
   const text=value=>Array.isArray(value)?value.map(text).join(''):typeof value==='string'||typeof value==='number'?String(value):React.isValidElement(value)?text(value.props.children):'';
   const readable=()=>nodes().filter(node=>['TEXT','TITLE','SPAN','P','SMALL','BUTTON','SUMMARY'].includes(node.tagName)).map(node=>text(node.props.children)).join('\n');

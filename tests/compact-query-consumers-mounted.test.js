@@ -14,6 +14,7 @@ import {projectEvidenceData} from '../shared/automatic-presentation.js';
 import {vcfSourceWork} from '../src/vcf-source-worker.js';
 import {useCompactVcfTracks} from '../src/use-compact-vcf-tracks.js';
 import {createMountedNativeHost} from './helpers/mounted-native-host.js';
+import {createProjectionTestScheduler} from './helpers/projection-scheduler.js';
 const require=createRequire(import.meta.url),range={genome:'hg38',chrom:'chr1',start:100,end:160};
 const text=node=>typeof node==='string'||typeof node==='number'?String(node):!node||typeof node!=='object'?'':(node.children||[]).map(text).join('');
 let serial=0;
@@ -36,6 +37,7 @@ async function component(file,native){
  return result;
 }
 for(const mappedGap of [false,true])test(`actual context, graph and evidence status disclose ${mappedGap?'mapped gap as unresolved':'original empty query without absence inference'}`,async()=>{
+ const projectionScheduler=createProjectionTestScheduler();
  const track=await fixture(mappedGap?111:1001),result=await materializeVcfRegion(track,range);
  let state=applyAction(initialState(),{id:'seed',type:'load',payload:{...range,sequence:'A'.repeat(60),source:'SIMULATED',tracks:[result]}});
  if(mappedGap)state=applyAction(state,{id:'delete',type:'edit',payload:{start:0,end:60,sequence:''}});
@@ -46,10 +48,11 @@ for(const mappedGap of [false,true])test(`actual context, graph and evidence sta
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;let root,observed;
  function Mounted(){
   const view={center:130,span:60};
-  observed={context:GenomeContext({state,view,data,level:'sequence',onTracks(){}}),graph:SequenceTracks.type({workspaceId:'mounted-query',state,view,data,peers:[],onSelect(){},onZoom(){},onHover(){},onRange(){}}),status:{get children(){return native.snapshot().children;}}};return React.createElement(EvidenceStatus,{tracks:data.tracks,onRetry(){}});
+  observed={context:GenomeContext({state,view,data,level:'sequence',onTracks(){}}),graph:SequenceTracks.type({projectionScheduler,workspaceId:'mounted-query',state,view,data,peers:[],onSelect(){},onZoom(){},onHover(){},onRange(){}}),status:{get children(){return native.snapshot().children;}}};return React.createElement(EvidenceStatus,{tracks:data.tracks,onRetry(){}});
  }
  try{
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await act(async()=>root.render(React.createElement(Mounted)));
+  await projectionScheduler.drain();
   for(const [consumer,tree]of Object.entries(observed)){
    if(mappedGap){assert.doesNotMatch(text(tree),/Local VCF query returned no records/,consumer);if(consumer!=='status')assert.match(text(tree),/Coverage unresolved/,consumer);}
    else{assert.match(text(tree),/Local VCF query returned no records for hg38 chr1:\[100,160\) \(reference coordinates\)/,consumer);assert.match(text(tree),/Current display coverage and genome-wide absence are not established/,consumer);}

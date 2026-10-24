@@ -7,10 +7,12 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {normalizeEvidence} from '../shared/evidence.js';
+import {createProjectionTestScheduler} from './helpers/projection-scheduler.js';
 
 // Actual SequenceTracks, hooks and children; controlled native hosts are not
 // browser painting, native hit-testing, navigation or GPU evidence.
 test('mounted SVG keeps boundary coordinates and ordinary inspection exact',async()=>{
+ const projectionScheduler=createProjectionTestScheduler();
  const previous={window:globalThis.window,IS_REACT_ACT_ENVIRONMENT:globalThis.IS_REACT_ACT_ENVIRONMENT,__boundaryHost:globalThis.__boundaryHost},nodes=new Set();let root;
  const Native=forwardRef(function Native({tag,...props},ref){
   const stable=useRef(null);if(!stable.current){const attrs=new Map();stable.current=Object.assign(new EventTarget(),{tagName:tag.toUpperCase(),hidden:false,style:{},getAttribute:key=>attrs.get(key)??null,setAttribute:(key,value)=>attrs.set(key,String(value)),removeAttribute:key=>attrs.delete(key)});}
@@ -26,7 +28,8 @@ test('mounted SVG keeps boundary coordinates and ordinary inspection exact',asyn
   const feature=normalizeEvidence({chrom:'SIMULATED',chromStart:10,chromEnd:10,name:'Boundary event'},{assembly:'custom',chrom:'SIMULATED',track:'events',family:'interval',format:'bed',sourceVersion:'v1'}),before=structuredClone(feature),selected=[];
   const state={genome:'custom',chrom:'SIMULATED',start:0,sequence:'A'.repeat(20),annotations:[],overlays:{}},track={id:'events',kind:'custom',type:'bed',features:[feature],viewportCoverage:{sourceEnd:20}},data={genome:state.genome,chrom:state.chrom,start:0,sequence:state.sequence,tracks:[track]};
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
-  await act(async()=>root.render(React.createElement(Component,{workspaceId:'working',userId:'actor',state,data,view:{center:15,span:10},peers:[],onSelect:(record,options)=>selected.push({record,options}),onHover(){},onRange(){}})));
+  await act(async()=>root.render(React.createElement(Component,{projectionScheduler,workspaceId:'working',userId:'actor',state,data,view:{center:15,span:10},peers:[],onSelect:(record,options)=>selected.push({record,options}),onHover(){},onRange(){}})));
+  await projectionScheduler.drain();
   const hit=[...nodes].find(node=>node.props.className==='track-feature');assert.ok(hit,'left-boundary event must actually render');assert.match(hit.props['aria-label'],/inter-base boundary 10/);
   hit.props.onKeyDown({key:'Enter',preventDefault(){}});assert.equal(selected.length,1);assert.equal(selected[0].record.id,feature.id);assert.equal(selected[0].record.start,10);assert.equal(selected[0].record.end,10);assert.equal(selected[0].record.anchor.kind,'boundary');assert.equal(selected[0].options.zoom,false);
   assert.ok([...nodes].some(node=>node.tagName==='RECT'&&node.props.width===2),'minimum visual width is pixels, not a fabricated genomic base');assert.deepEqual(feature,before);

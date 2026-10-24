@@ -10,6 +10,7 @@ import {initialState,applyAction} from '../shared/model.js';
 import {createEvidenceRecordCommands} from '../src/workspace-evidence-record-commands.js';
 import {createMountedAnnotationPresenter} from './helpers/mounted-annotation-presenter.js';
 import {actualJsxCompiler} from './helpers/actual-jsx-module.js';
+import {createProjectionTestScheduler} from './helpers/projection-scheduler.js';
 const require=createRequire(import.meta.url),THREE=require('three');extend(THREE);
 const contextPath=new URL('../src/ScenePresentationContext.jsx',import.meta.url);
 let contextSource=await readFile(contextPath,'utf8');
@@ -37,7 +38,8 @@ const Molecular=await load('SceneMolecularRenderers',{capture:true,tail:'export 
 async function fixture(run){
  const names=['window','IS_REACT_ACT_ENVIRONMENT','__evidenceSurfaceTree'],previous=Object.fromEntries(names.map(key=>[key,globalThis[key]]));globalThis.window=new EventTarget();globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const canvas={width:1000,height:800},root=createRoot(canvas);let scene;
- const render=async(Component,props)=>act(async()=>root.render(React.createElement(Component,props))),tree=()=>globalThis.__evidenceSurfaceTree;
+ const projectionScheduler=createProjectionTestScheduler();
+ const render=async(Component,props)=>{await act(async()=>root.render(React.createElement(Component,{...props,projectionScheduler})));await projectionScheduler.drain();},tree=()=>globalThis.__evidenceSurfaceTree;
  try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:1000,height:800,top:0,left:0},camera:{position:[0,0,28]},frameloop:'never',dpr:1,onCreated:state=>{scene=state.scene;}});await run({render,tree,get scene(){return scene;}});}finally{await act(async()=>root.unmount());for(const key of names)if(previous[key]===undefined)delete globalThis[key];else globalThis[key]=previous[key];}
 }
 test('actual mounted 2D and accessible record surfaces preserve inspection and forward only explicit Ctrl',()=>fixture(async f=>{
