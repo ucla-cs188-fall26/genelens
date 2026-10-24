@@ -1,0 +1,16 @@
+Root source reviewed and integrated Rare full assumptions throughb41b6c6a,
+after the separately pushed full82 checkpointff7ee1ad.
+Compared all21 fields/default hints/ranges/13policies with actual RareConfig,
+generate and policy branches. Original4field API, advanced representations,
+fractional comparison semantics, omissions and unknown source bytes preserved.
+The form prepares supplied simulation assumptions; no scientific validation or
+clinical evidence claim. Producer/solver and initial-only Run policy unchanged.
+
+Reviewed0e48aeb7 carries active composition only for still-retained raw fields
+under the exact expected accepted input/scope; external/actor/source ownership
+replacement still resets. Actual cross-field IME regression retainedf9d29716.
+Original ten-file command from rare-complete-assumptions-focused-receipt-20261024.txt:
+51pass,zero fail/cancel/skip/todo562.5904ms, root output:
+D:/BioLens-Verification-Archive/audits/v5-root-rare-complete-assumptions-20261024-a.log.
+No ResearchPanel/App source-pin delta from this slice. Full82 predates it;
+native/device/human/scientific and complete S18/Tissue acceptance remain open.
