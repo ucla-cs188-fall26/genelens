@@ -15,9 +15,9 @@ test('selected store envelope funds four delivery-class references per pending t
   assert.throws(()=>make(332,true),/envelope|budget/i,'a fourth delivery reference cannot borrow the original three-class floor');
   const legacy=make(332,false);stores.push(legacy);legacy.dispose();await flush();
   const store=make(333,true);stores.push(store);await flush();
-  for(const [index,purpose] of ['prefetch','motif-halo','visible-sequence','transcript-flank'].entries()){
-   leases.push(store.acquire({source:{provider:'UCSC',assembly:'hg38',hubUrl:null,version:null},chrom:'chr1',start:0,end:16,consumerId:'class-'+index,generation:{},purpose,...(index===3?{dependency:{context:'transcript-tool',token:{},isCurrent:()=>true}}:{})}));await flush();
+  for(const [index,purpose] of ['prefetch','motif-halo','transcript-flank','visible-sequence'].entries()){
+   leases.push(store.acquire({source:{provider:'UCSC',assembly:'hg38',hubUrl:null,version:null},chrom:'chr1',start:0,end:16,consumerId:'class-'+index,generation:{},purpose,...(index===2?{dependency:{context:'transcript-tool',token:{},isCurrent:()=>true}}:{})}));await flush();
   }
-  assert.equal(requests.length,4);assert.deepEqual(requests.map(row=>row.purpose),['prefetch','motif-halo','visible-sequence','transcript-flank']);assert.equal(requests[3].dependencyContext.context,'transcript-tool');assert.equal(governor.diagnostics().used.readers,4);assert.equal(store.stats().pending,1,'four physical classes still share one canonical scientific task');
+  assert.equal(requests.length,4,JSON.stringify({purposes:requests.map(row=>row.purpose),states:leases.map(lease=>lease.snapshot().resourceState)}));assert.deepEqual(requests.map(row=>row.purpose),['prefetch','motif-halo','transcript-flank','visible-sequence']);assert.equal(requests[2].dependencyContext.context,'transcript-tool');assert.equal(governor.diagnostics().used.readers,4);assert.equal(store.stats().pending,1,'four physical classes still share one canonical scientific task');
  }finally{for(const lease of leases)lease.release();for(const store of stores)store.dispose();await flush();ledger.dispose();governor.dispose();assert.deepEqual(governor.diagnostics().used,zero);}
 });
