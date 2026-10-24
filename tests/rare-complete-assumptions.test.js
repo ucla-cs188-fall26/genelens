@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import * as actual from '../shared/rare-research-input-fields.js';
 test('complete rare schema enumerates actual21 configuration fields and13 original policies without defaults',async()=>{
  const source=await readFile(new URL('../research/src/biolens_research/rare.py',import.meta.url),'utf8');
- const config=source.slice(source.indexOf('class RareConfig:'),source.indexOf('@dataclass\nclass RareData:'));
+ const config=source.slice(source.indexOf('class RareConfig:'),source.indexOf('class RareData:'));
  const keys=[...config.matchAll(/^    (\w+):/gm)].map(match=>match[1]);assert.equal(keys.length,21);
  const model=actual.readRareResearchPreparationFields('{}');assert.equal(model.ok,true);assert.deepEqual(model.fields.map(field=>field.key).sort(),keys.sort());
  assert.equal(model.fields.every(field=>!field.provided),true);assert.equal(model.policy.provided,false);
