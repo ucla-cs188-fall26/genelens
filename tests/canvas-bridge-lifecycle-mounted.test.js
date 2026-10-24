@@ -68,7 +68,10 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Reviewed complete App0817c1b2→8a98540f: one denial-only speculation pressure
 // hook import/call and governed viewport prefetch option. Canvas expressions,
 // source/session authority, actual view updates and document handlers unchanged.
-for(const [source,pin]of[[sceneSource,'01809d92b22f8305242960967eef555e2dc916a2'],[appSource,'8a98540f927f2bebf68d1d0c99cc8d9e9e2b0333'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+// Root read the complete App delta through58356403 and status-prop ordering:
+// accepted-view local timing hook/observer, captured reference timing, explicit
+// local status diagnostics. Canvas callbacks/dock policy/permissions unchanged.
+for(const [source,pin]of[[sceneSource,'01809d92b22f8305242960967eef555e2dc916a2'],[appSource,'7e7a34a968e7abce96fa8ca9ab39ff3724d0d0c2'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
