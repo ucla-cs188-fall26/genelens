@@ -17,7 +17,7 @@ async function fixture(run){
  const errors=[],calls=[],held=[],canvas={width:20,height:20},root=createRoot(canvas);setup(value=>{tree=value;});
  let props={workspaceId:'A',userId:'u',isLive:true,readOnly:false,state:{genome:'custom',chrom:'A',start:1000,sequence:'ACGTACGT',annotations:[{id:'same-id',kind:'highlight',start:1,end:3,label:'Original'}],deletedAnnotations:[],view:{}},range:{start:1,end:3},onFocus(){},onError:error=>errors.push(error),readContext:expected=>({...context,currentIntent:!expected||expected.session===context.session}),onAction(type,payload){let reject;const promise=new Promise((_resolve,fail)=>{reject=fail;});calls.push({type,payload});held.push({promise,reject});return promise;}};
  const find=predicate=>nodes(tree).find(predicate),button=label=>find(node=>node.type==='button'&&node.props.children===label);
- const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(AnnotationManager,props)));};
+ const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(AnnotationManager,props)));if(!find(n=>n.type==='note-editor'))await act(async()=>button('Edit details')?.props.onClick());};
  const close=async()=>{if(!closed){closed=true;await act(async()=>root.unmount());}};
  try{
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});

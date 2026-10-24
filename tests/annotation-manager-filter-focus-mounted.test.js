@@ -21,7 +21,7 @@ async function mounted(run){
  const find=predicate=>nodes().find(predicate),row=()=>find(node=>node.type==='article'),search=()=>find(node=>node.props?.['aria-label']==='Search annotations');
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(production.AnnotationManager,props)));};
  const query=async value=>act(async()=>search().props.onChange({target:{value}}));
- const focus=async()=>act(async()=>row().props.onFocusCapture());
+ const focus=async(expand=false)=>act(async()=>{row().props.onFocusCapture();if(expand)find(node=>node.type==='button'&&node.props.children==='Edit details')?.props.onClick();});
  const saved=async label=>render({state:{...props.state,annotations:[{...props.state.annotations[0],label}]}});
  const blur=async({inside=false,destination=null}={})=>act(async()=>row().props.onBlurCapture({currentTarget:{contains:target=>inside&&target===destination},relatedTarget:destination}));
  const managerFocus=async inside=>act(async()=>tree.props.onFocusCapture({target:{closest:()=>inside?{}:null}}));
@@ -29,7 +29,7 @@ async function mounted(run){
  finally{await act(async()=>root.unmount());globalThis.IS_REACT_ACT_ENVIRONMENT=previous;}
 }
 test('focused manager row retains stable child identity when accepted label no longer matches',()=>mounted(async f=>{
- await f.query('Old unique');await f.focus();const key=f.row().key,editor=f.nodes().find(n=>n.type==='note-editor');
+ await f.query('Old unique');await f.focus(true);const key=f.row().key,editor=f.nodes().find(n=>n.type==='note-editor');
  await f.saved('Renamed outside filter');assert.equal(f.row().key,key);
  const current=f.nodes().find(n=>n.type==='note-editor');assert.equal(current.type,editor.type);assert.equal(current.key,editor.key);
  assert.equal(current.props.workspaceId,'w');assert.equal(current.props.userId,'u');assert.equal(current.props.annotation.label,'Renamed outside filter');
