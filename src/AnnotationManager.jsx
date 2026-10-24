@@ -144,7 +144,6 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError,chr
       {expandedId===a.id&&<div aria-label={`Annotation details ${a.id}`}>
       {(!matches(a)||!pageItems.includes(a))&&<p role="status">This open annotation is outside the current roster page or filter. Its editor remains open.</p>}
       <button type="button" onClick={event=>switchEditor(null,event?.currentTarget)}>Close details</button>
-      {a.id===activeId&&!matches(a)&&<p role="status">Editing annotation — no longer matches the search. It stays here until you leave this row or change the search.</p>}
       <AnchoredNoteEditor key={'note:'+JSON.stringify([userId,workspaceId,a.id])} registerDraftGuard={registerGuards.note} compact annotation={a} workspaceId={workspaceId} userId={userId} readOnly={readOnly||a.id===unavailableId||(state.deletedAnnotations||[]).some(item=>item.id===a.id)} onSave={payload=>saveChild(a.id,payload)} onError={reportError}/>
       {onEditNote&&a.id!==unavailableId&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<button disabled={readOnly||!canEditNote(a)} onClick={()=>{if(owns()&&currentAnnotations.current?.token===token&&currentAnnotations.current.ids.has(a.id)&&canEditNote(a))onEditNote(a.id);}}>Edit annotation text</button>}
       {onEditNote&&!readOnly&&!canEditNote(a)&&!(state.deletedAnnotations||[]).some(item=>item.id===a.id)&&<small>The text editor cannot show this working annotation while browsing elsewhere. Edit text inline, or Return to opened DNA first.</small>}
