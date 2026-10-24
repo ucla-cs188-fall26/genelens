@@ -1,0 +1,69 @@
+Actual 3D scene evidence staging — FIRST TEST/API contract, UNIMPLEMENTED
+
+Base bacde4765ef07b81f0abcbf011e834d3f6948ba0. No App/telemetry/browser work.
+Original source oracle freezes complete evidence-projection-cache.js,
+scene-targets.js and guide-presentation.js Git blobs, plus previously frozen
+original projection/summarizer bytes. Tests verify exact identities before use.
+Do NOT substitute SequenceTracks simple filter: original scene expands mapped
+fragments, preserves original recordStart/recordEnd, excludes only actually
+displayed guide sites from that run, then applies exact selected-record injection.
+
+Proposed private createStagedSceneEvidenceReader({scheduler,workQuantum=2048,
+onChange}) owns one current viewport/source lifecycle and bounded current tracks.
+commit(input) adopts authority only from hook layout/insertion commit. read(input)
+is pure/nonmutating and immediately hides incompatible old output before commit.
+dispose() retires tasks/listeners/caches. Input: opaque owner/isCurrent predicate,
+actual immutable tracks, overlays, viewport min/max, existing evidence limit,
+displayedGuides, selected, excludeGenes and fullOverflow. No new source/row cap.
+Output: status; ordered layers with exact original track and pending/ready/failed
+state; tracks contains ONLY current final selected original-shape ready outputs.
+Missing/pending is not empty biological evidence. Unknown/errors are explicit.
+
+Each source record object/features/source/gate identity and actual projection
+dependencies form its task identity. Array arrival/reorder alone must not retire
+unchanged ready tracks. IDs are not authority; duplicate IDs/occurrences retain
+original order. Current ready lanes remain inspectable while unrelated new lanes
+stage. New viewport/actor/history/source owner invalidates all old lane outputs
+and literal mesh/raycast/overflow callbacks. A→B→A cannot revive an earlier task.
+Guide changes invalidate only applicable guide-binding-site projections. Selection
+changes reuse completed projection but cooperatively build/match selection indexes;
+no slow full synchronous fallback while the new selected output is unconfirmed.
+
+Cooperative work must include maxima, guide exclusion, mapped-fragment traversal,
+aggregation and selection-index construction/member loops—not merely yields between
+tracks. Original errors/order/occurrence identity/gates/extrema/missing runs and
+inspection originals remain exact. One owned scheduled continuation at a time;
+tasks publish final-only per track, no partially built cache. Preserve all existing
+budget values and atomic native sort limitation. No worker clone in this slice.
+
+Hook constructs immutable desired metadata without authority writes in render,
+installs committed owner/manifest before callbacks drain, and cancels/returns work
+on replacement/unmount. A changed manifest within same owner may retain exact ready
+source tasks. Cleanup must not discard unchanged ready work merely because another
+source arrived, yet stale tasks cannot publish when no committed subscriber exists.
+StrictMode rehearsal needs a fresh current connection, never a disposed-controller
+revival. Hook/controller interface may refine after root source review; no App API.
+
+Actual Molecule integration replaces its synchronous maxima/readProjection/
+readSelection boundary only, passing final current tracks to actual EvidenceLanes.
+Render pending source status passively. Retire source-specific mesh raycasts and
+literal callbacks using an ephemeral current projection gate combined with existing
+automatic gate, never replace scientific gates or strip symbols. BasePairs/DNA/
+camera/geometry and unrelated source meshes remain unchanged while work stages.
+GeneStructure uses the same legacy reader but its own direct transcript scan; its
+scope must stay explicit rather than claim all 3D work solved by Molecule adoption.
+
+Mounted tests must run actual Molecule + actual EvidenceLanes/TrackInstances and
+THREE raycast. Native DOM portal output may be controlled, not scientific results,
+readers or mesh code. Demonstrate original ready ray hits; zero stale hits/callbacks
+after viewport retirement; original selected payload/world/candidates preserved;
+new-source arrival does not remove unchanged ready mesh; pending source has no
+interactable mesh; unmount cancels all scheduled work. This is algorithm/lifecycle
+proof, not WebGL rendering, input latency or native browser acceptance.
+
+Further review controls before production: selected absent/overflow/ID-less/NaN,
+duplicate track/record occurrences, guide-run mismatch, excluded/hidden genes,
+partial source metadata, source gate revocation, failed partial source, observer
+throw/reentrant disposal, resume after owner retirement, per-stage cancellation,
+no hover recompute, and preserved pure original source/input bytes. Root reviews
+baseline/test/API before any product implementation.

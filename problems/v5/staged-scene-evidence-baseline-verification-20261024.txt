@@ -1,0 +1,52 @@
+3D evidence reader/Molecule TEST-ONLY baseline, 2026-10-24
+
+Isolated D:/BioLens-Verification-Archive/worktrees/v5-staged-scene-evidence-20261023
+Base bacde4765ef07b81f0abcbf011e834d3f6948ba0. No production/App/telemetry edits.
+Verified node_modules junction to existing root installation; no install/copy.
+Runtime explicit C:/Program Files/nodejs/node.exe, Node v22.23.4.
+
+Frozen original oracle passes exact UTF8/Git blob identities for complete scene
+projection reader, scene fragment helper, guide suppression helper and previously
+frozen original signal/interval/summarizer algorithms. Work tests are capability
+regressions; missing new module does not imply original scientific output failure.
+
+First pure run: 1 pass / 3 missing-module failures, 240.9929 ms, exit1.
+First mounted run: 0 pass / 2 setup failures, 557.216 ms, exit1. Bounded isolated
+first-case diagnosis reproduced setup failure178.4133ms: broad from-regex matched
+words inside actual installed Drei shader text as imports. Fixed TEST helper to
+rewrite only anchored actual single-line import declarations; no product fallback.
+Corrected mounted baseline: 0 pass / 2 reached assertions, 1397.8424ms, exit1:
+  initial pending should have0 evidence meshes, actual1 (synchronous projection);
+  new B source should be pending/no mesh, actual B mesh immediately present.
+Later stale-raycast and cleanup assertions were NOT reached in that baseline.
+
+Added independent positive fixture control: actual original Molecule + actual
+EvidenceLanes/TrackInstances/THREE raycast and exact click world/candidates succeed.
+Only actual installed Drei's native ReactDOM root output is adapted. No scientific
+results, reader or evidence meshes are stubbed. Canonical contexts and actual
+BasePairs, StableLine and transcript/evidence modules compile/mount from source.
+The positive is not browser WebGL/paint/hit-testing/latency evidence.
+
+Final TEST-ONLY baseline command:
+node --test tests/staged-scene-evidence.test.js tests/staged-scene-evidence-mounted.test.js
+Actual 2 PASS / 5 FAIL / 0 cancelled, 897.6628 ms, exit1:
+ 2 positives: exact frozen source identities, actual current raycast/click payload.
+ 2 reached intended synchronous-consumer assertions as above.
+ 3 missing-module capabilities; downstream differential, source/viewport/actor ABA
+ and selected/gate/original output controls NOT reached until implementation.
+No retries/deadlines/scientific caps/source pins or root files changed.
+
+API/implementation pending root review in staged-scene-evidence-consumer-test-api-
+20261023.txt. Source outputs remain exact original shapes: prefer a private result
+owner brand or separate projection-gate prop, not changing/replacing the existing
+automatic scientific gate. Leaf mesh raycast/callback lifetime must combine both.
+New pending tasks share one scheduled continuation with bounded work quanta; use
+fair per-source continuations so an independent small source need not await all
+of an unrelated large source. Final-only per source, original input order on
+publication, no partially populated scientific caches and no stale mesh reuse.
+
+More negative controls listed in API plan are still to be authored/reached before
+production freeze. Root review of this baseline precedes product implementation.
+This is the central3D consumer lane, not a claim of improved3D latency or complete
+LOAD07/17. Atomic sorting, matrix/glyph upload, transcript work, renderer/native
+input and exact before/after main-thread captures remain explicit separate gates.
