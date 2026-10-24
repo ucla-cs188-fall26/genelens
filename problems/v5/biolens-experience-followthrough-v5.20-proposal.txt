@@ -1,0 +1,71 @@
+BioLens V5.20 context action ownership and reachable handoff followthrough
+2026-10-24 PROPOSAL. Original V5 MENU requirements and all 26 surface families
+remain binding. This follows V5.19's separate whole-goal map, not a replacement,
+new acceptance waiver, new approval requirement or reduced native/device gate.
+
+Evidence-backed reason for this implementation-followthrough checkpoint
+At root1dbc886a, App still supplies unscoped StudioContextMenu with unconditional
+close; opening stores coordinates only. Annotate opens dock then a global
+setTimeout/querySelector focus. Search similarly uses a global selector. Existing
+committed scene context checks include actual workspace/actor/history/generation
+and head identity, but bare sceneCardLifetime excludes session/generation. This
+is a source gap to original owned/reachable context action requirements, not a
+claim that any actual provider or server authorization has been bypassed.
+
+Actual complete-component controlled baselines in the isolated context branch:
+- 363dd851: 1 pass / 3 fail,242.8129ms. Existing original Frame/Close positive;
+  negative small-viewport placement, no initial action focus, supplied retired
+  scope not enforced. The supplied-scope case establishes a new API gap, not a
+  previously wired App ownership exploit.
+- e9627832:17 pass/3 fail,526.0399ms. Actual CSS minimum220 defeated measured
+  maxWidth184; throwing admitted action stranded Close; reentrant external
+  current reader could swap the root during return checks. b6f0b43e additionally
+  established secondary close errors replacing original action failure.
+- 1430643a:21 pass/3 fail,2764.081ms. Supplied shared availability was ignored,
+  unavailable reason absent, held callback still dispatched after availability
+  changed. 966ca56c actual full child/search corrected baseline0/2,395.3899ms,
+  reached missing literal refs. Initial missing actor-fixture setup is qualified
+  separately in context-menu-availability-field-checkpoint-20261024.txt.
+- Corrected frozen source through0829083b:14file104pass/0fail/cancel/skip/todo,
+  1069.1684ms on Node22.23.4. This is controlled actual React/hook/native-host
+  correctness, not browser geometry, native IME, AT, human or performance proof.
+
+Required actual-App continuation, preserving original callback semantics
+1. Each opening owns one literal popup identity/invoker plus verified opaque
+   session/actor/workspace/load/history/source context. Target-dependent actions
+   additionally recheck actual selection intent, including ABA before React
+   rerender. Retired popup callbacks cannot adopt a replacement owner or close
+   a newer popup. Scope checks never serve as new scientific permissions.
+2. Same original six actions remain available through shared current command
+   metadata. Keep unavailable reasons visible and linked to focusable disabled
+   actions; re-read authority at invocation. Close must remain independent of
+   action eligibility and a failed callback. Properties OPEN is not TOGGLE;
+   annotation preparation is not annotation mutation; Edit must not silently
+   switch to a different editor. No duplicate permission predicates.
+3. Search focuses the same sole controlled input through its literal ref.
+   Annotate reveals the existing intended editor's original name field through
+   one request/token and actual child readiness. Preserve label/DNA/selection,
+   drafts, original payload and submission guards. Explicit current arrival may
+   reveal nearest scroll; hidden/unready field must not consume the request.
+   Parent must cancel on newer modal/user focus/source/selection/owner intent.
+4. Escape/explicit Close restore only current visible literal invoker or existing
+   owned fallback. Tab must not trap. An action intentionally changing focus
+   must not be overwritten by closing the old popup. Frame's admitted view
+   change can retire old context; any post-frame handoff needs an explicitly
+   current continuation rather than borrowing the retired scope.
+
+Prospective evidence and remaining gates
+a43af03a freezes actual-App desktop both-layout cases plus separate200x200
+cases. Exact native keyboard and canvas hit-tested right-click, original action
+labels, first focus/arrows/Home/End/Tab/Escape, Search/name focus, viewer disabled
+reason, unchanged source/DNA/selection/events/revision and bounded ALLnonGET
+ledger are specified. No browser run/discovery yet; Root F source integration
+must precede execution. Its composing KeyboardEvent probe explicitly asserts
+isTrusted:false; it is not native IME. Real200% browser zoom, physical inputs,
+AT, additional Frame/Properties/Edit handoffs and human intuitive-use criteria
+remain open. No source test or tiny CSS viewport substitutes for those gates.
+
+Priority: finish one actual Root F bridge and retain the first native results
+before further context aliases/polish. Selected loading/native work and all other
+original V5 families remain independently required. Passing this cohort cannot
+be promoted to full menu, whole-App accessibility or V5 acceptance.
