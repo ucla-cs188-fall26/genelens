@@ -10,16 +10,17 @@ export default function GenerationRecoveryQuarantines({workspaceId,userId,readOn
  if(readOnly||!userId)return null;
  const visible=state?.owner===owner?state:null;
  async function load(id=null){
+  if(committed.current!==owner)return;
   const generation=++intent.current,current=()=>committed.current===owner&&intent.current===generation;
-  if(!id)setState(previous=>({...previous?.owner===owner?previous:null,owner,status:'pending',error:null}));
+  if(!id)setState(previous=>({...((previous?.owner===owner)?previous:null),owner,status:'pending',error:null}));
   try{
-   if(id){const item=await inspectGenerationQuarantine({userId,workspaceId},id,{request:api});if(current())setState(previous=>({...previous?.owner===owner?previous:null,owner,item,error:null}));}
+   if(id){const item=await inspectGenerationQuarantine({userId,workspaceId},id,{request:api});if(current())setState(previous=>({...((previous?.owner===owner)?previous:null),owner,item,error:null}));}
    else{
     const response=await api(`/workspaces/${workspaceId}/generation-recovery-state`),items=response?.quarantines;
     if(response?.schema!==1||response.actorId!==userId||response.workspaceId!==workspaceId||!Array.isArray(items)||items.length>8||!items.every(item=>typeof item?.id==='string'&&/^[A-Za-z0-9_-]{8,100}$/.test(item.id)&&typeof item.rawSha256==='string'&&/^[a-f0-9]{64}$/.test(item.rawSha256)&&typeof item.archivedAt==='string'&&item.archivedAt.length<=80&&item.missingProvenance===true))throw Error('Durable quarantine inventory could not be verified for this account and workspace.');
     if(current())setState({owner,items,status:'ready',error:null});
    }
-  }catch(error){if(current())setState(previous=>({...previous?.owner===owner?previous:null,owner,...(!id?{status:'failed'}:{}),error:error.message}));}
+  }catch(error){if(current())setState(previous=>({...((previous?.owner===owner)?previous:null),owner,...(!id?{status:'failed'}:{}),error:error.message}));}
  }
  return <details><summary>Generation recovery inventory</summary>
   <p>{!visible?.status?'Inventory not checked for this account and workspace.':visible.status==='pending'?'Checking durable generation recovery inventory…':visible.status==='failed'?'Inventory unavailable. The current inventory has not been verified.':visible.items.length?`${visible.items.length} preserved unreadable generation recovery record${visible.items.length===1?'':'s'} recorded for this account and workspace.`:'No durable generation quarantines recorded for this account and workspace.'}</p>
