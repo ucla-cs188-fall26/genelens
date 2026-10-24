@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {initialState,applyAction} from '../shared/model.js';
 import {evidenceSourceIdentity} from '../shared/evidence-source-identity.js';
 import {fulfillEvidenceFixture} from './helpers/evidence-progress-fixture.js';
+import {expectReadableRotation} from './helpers/rotation-layout-assertions.js';
 
 // Actual original ScaleControl -> canonical event ACK -> History; original
 // settings command -> actual grouped reason. Controlled SIMULATED API only.
@@ -47,7 +48,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: recorded scale Histo
   const beforeArrival=structuredClone(work);await command('Pan left');const dialog=page.getByRole('dialog',{name:'Scene controls',exact:true}),reason=dialog.locator('[data-settings-availability-group]');await expect(reason).toHaveCount(1);await expect(reason).toBeVisible();await expect(reason).toBeFocused();await expect(reason).toHaveText('Pan and zoom unavailable during replay.');
   const ids=[];for(const name of ['Pan left','Pan right','Zoom out','Zoom in']){const control=dialog.getByRole('button',{name,exact:true});await expect(control).toBeDisabled();ids.push(await control.getAttribute('aria-describedby'));}expect(ids.every(Boolean)).toBe(true);expect(new Set(ids).size).toBe(4);
   await page.keyboard.press('Shift+Tab');await expect(dialog.getByRole('button',{name:'Reset to head-on view',exact:true})).toBeFocused();await page.keyboard.press('Tab');await expect(reason).toBeFocused();expect(work).toEqual(beforeArrival);expect(writes).toHaveLength(3);
-  await testInfo.attach('history-disabled-navigation-reason',{body:await page.screenshot({path:testInfo.outputPath('history-disabled-navigation-reason.png')}),contentType:'image/png'});
+  await expectReadableRotation(page,dialog);await testInfo.attach('history-disabled-navigation-reason',{body:await page.screenshot({path:testInfo.outputPath('history-disabled-navigation-reason.png')}),contentType:'image/png'});
   await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();await expect(dialog).toHaveCount(0);await expect(revision).toHaveValue('0');
   expect(work.initial).toEqual(original.initial);expect(work.state.sequence).toBe(original.state.sequence);expect(work.state.reference).toBe(original.state.reference);expect(work.state.selection).toEqual(original.state.selection);expect(work.state.tracks[0]).toEqual({...track,scaleLock:null});expect(work.events.map(event=>event.type)).toEqual(['track','track','view']);expect(writes.every(write=>write.path===`/api/workspaces/${work.id}/events`&&write.method==='POST')).toBe(true);expect(errors).toEqual([]);expect(unknown).toEqual([]);expect(overflow).toBe(false);
  }finally{await testInfo.attach('bounded-history-toolbar-diagnostics',{body:JSON.stringify({reads,writes,errors,unknown,overflow}),contentType:'application/json'});}
