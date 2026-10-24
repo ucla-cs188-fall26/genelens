@@ -1,12 +1,13 @@
 import React, { useState,useRef,useEffect,useMemo,useLayoutEffect,useInsertionEffect,useSyncExternalStore } from "react";
 import {workspaceFieldStore} from './workspace-field-owner.js';
 import {optimizerOpenSequenceCapability} from '../shared/optimizer-open-sequence.js';
+import {optimizerPreparationPresentation} from '../shared/optimizer-preparation-presentation.js';
 import ToolResultDisclosure from './ToolResultDisclosure.jsx';
 import PrimerPreparationFields from './PrimerPreparationFields.jsx';
 import {collectImportedVariants} from '../shared/variant-consequences.js';
 import {validateAncestryPanel,prepareAncestryInput} from '../shared/ancestry-input.js';
 import {prepareClassifierInput,packClassifierInput,classifierGenotypeQC,classifierQualityReview} from '../shared/ancestry-classifier-input.js';
-import {createToolOwnerGuard} from '../shared/tool-field-scope.js';
+import {createToolOwnerGuard,acquireToolField} from '../shared/tool-field-scope.js';
 import {historicalToolSnapshot,historicalPanelScope} from '../shared/historical-tool-snapshot.js';
 import {
   FlaskConical,
@@ -136,7 +137,8 @@ export default function OptimizationPanel({
     resultInput=readOnly?historical.input:storedResultInput,resultSource=readOnly?historical.source:storedResultSource,
     runManifest=readOnly?historical.manifest:storedManifest;
   const historyIntent=useHistoryInspectionIntent([annotationUserId,workspaceId,panelScope,kind,readOnly,mutationsAllowed,input,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id],notifyInputIntent,[annotationUserId,workspaceId,panelScope,kind,readOnly,mutationsAllowed]);
-  const onInputIntent=historyIntent.invalidate;
+  const exampleSlot=useRef(null),[exampleReview,setExampleReview]=useState(null);
+  const onInputIntent=(...args)=>{if(exampleSlot.current){exampleSlot.current=null;setExampleReview(null);}return historyIntent.invalidate(...args);};
   const emptyGuidance=toolRunEmptyState({run:runManifest,busy,result,readOnly,hasHistory:!!workspaceId});
   const originalStatusMessage=useOriginalToolRunStatus({actorId:annotationUserId,workspaceId,action:'optimization',provider:'local-optimizer',manifest:runManifest,readOnly,busy,monitored:useWorkspaceJobs(workspaceId),request:api,captureOwner:historyIntent.captureOwner,setManifest:setRunManifest});
   const recordedQualityReview=useMemo(()=>classifierQualityReview(result?.qualityReview),[result]);
@@ -158,6 +160,23 @@ export default function OptimizationPanel({
     classifierChoice.current++;
     setKind(k);
   };
+  const exampleOwner=useMemo(()=>({}),[dispatchOwner,input,mutationBlocked,busy,inspecting,state.genome,state.chrom,state.start,state.sequence,state.reference,state.source,declaredSourceVersion(state),state.sequenceRevision?.id]);
+  const committedExample=useRef(null);
+  const exampleInputEntry=useMemo(()=>acquireToolField(workspaceFieldStore,workspaceId,panelScope,kind,'input',input).entry,[dispatchOwner]);
+  useInsertionEffect(()=>{committedExample.current=exampleOwner;return()=>{if(committedExample.current===exampleOwner){committedExample.current=null;exampleSlot.current=null;}};},[exampleOwner]);
+  useLayoutEffect(()=>{if(exampleReview?.owner!==exampleOwner)setExampleReview(null);},[exampleOwner]);
+  const exampleCurrent=()=>ownsDispatch()&&!mutationBlocked&&!busy&&committedExample.current===exampleOwner&&workspaceFieldStore.value(exampleInputEntry)===input;
+  function requestExample(){if(!exampleCurrent())return;const request={owner:exampleOwner,current:historyIntent.capture()};exampleSlot.current=request;setExampleReview(request);}
+  function cancelExample(request){if(!exampleCurrent()||exampleSlot.current!==request||!request.current())return;exampleSlot.current=null;setExampleReview(null);}
+  function confirmExample(request){
+    if(!exampleCurrent()||exampleSlot.current!==request||!request.current())return;
+    exampleSlot.current=null;setExampleReview(null);onInputIntent?.();
+    if(!exampleCurrent())return;
+    classifierChoice.current++;importJson.invalidate();binding.invalidatePrimerPresentation();
+    if(!exampleCurrent())return;
+    if(kind==='population-crispr'){setInspecting(false);binding.edit(JSON.stringify(syntheticPopulationExample(examples[kind]),null,2),true);}
+    else setInput(JSON.stringify(examples[kind],null,2));
+  }
   const openSequenceCapability=optimizerOpenSequenceCapability({kind,readOnly,selection,sequenceLength:state.sequence.length,transcript});
   async function run() {
     if (!ownsDispatch() || mutationBlocked || busy || binding.preparing) return;
@@ -241,7 +260,8 @@ export default function OptimizationPanel({
       onError(e.message);
     }
   }
-  let currentInput;try{currentInput=JSON.parse(input);}catch{currentInput=null;}
+  const currentInput=useMemo(()=>{try{return JSON.parse(input);}catch{return null;}},[input]);
+  const preparationPresentation=useMemo(()=>optimizerPreparationPresentation(kind,currentInput),[kind,currentInput]);
   const currency=analysisCurrency(runManifest,state,currentInput);
   return (
     <section className="optimization">
@@ -277,12 +297,23 @@ export default function OptimizationPanel({
             <h3>{tools.find((t) => t[0] === kind)[1]}</h3>
             <button
               className="text-button"
-              disabled={mutationBlocked||busy} onClick={() => {if(mutationBlocked||busy)return;onInputIntent?.();classifierChoice.current++;importJson.invalidate();binding.invalidatePrimerPresentation();if(kind==='population-crispr'){setInspecting(false);binding.edit(JSON.stringify(syntheticPopulationExample(examples[kind]),null,2),true);}else setInput(JSON.stringify(examples[kind], null, 2));}}
+              disabled={mutationBlocked||busy} onClick={requestExample}
             >
-              {kind==='population-crispr'?'Load synthetic population example':'Reset example'}
+              Replace with example
             </button>
           </div>
           <p>{tools.find((t) => t[0] === kind)[2]}</p>
+          <section aria-label="Mode preparation checklist"><h4>Review this mode's inputs</h4>
+            <p>{preparationPresentation.status==='incomplete'?'Finish an editable JSON object; incomplete text is retained.':'Input presence only — values and biological suitability have not been validated.'}</p>
+            <ul>{preparationPresentation.rows.map(row=><li key={row.key}>{row.key}: {row.status}</li>)}</ul>
+            <p>{preparationPresentation.guidance}</p><small>{preparationPresentation.scope}</small>
+          </section>
+          {exampleReview?.owner===exampleOwner&&exampleReview.current()&&<section aria-label="Example replacement review"><h4>Replace current input?</h4>
+            <p>{kind==='ancestry-classifier'?'This is an empty declared-model preparation configuration, not a synthetic person.':'This is a synthetic/demo example, not measured biological data.'} Confirmation replaces the entire current input, including manual/imported fields and unknown JSON. No solver runs.</p>
+            <button type="button" onClick={()=>{if(exampleCurrent()&&exampleSlot.current===exampleReview&&exampleReview.current())download('biolens-'+kind+'-input.json',input);}}>Export input before replacement</button>
+            <button type="button" onClick={()=>cancelExample(exampleReview)}>Cancel replacement</button>
+            <button type="button" onClick={()=>confirmExample(exampleReview)}>Confirm replacement</button>
+          </section>}
           {kind==='ancestry-classifier'&&!readOnly&&<fieldset><legend>Validated genetic ancestry classifier</legend>
             <p>Local categorical reference-group prediction from imported GRCh37 genotypes. Classifier confidence is not ancestry percentages, admixture, ethnicity or genealogy. No external DNA upload; no user training required.</p>
             <p role="status">{classifierError?`Classifier unavailable: ${classifierError}`:classifierMetadata?`${classifierMetadata.model.id} v${classifierMetadata.model.version} · ${classifierMetadata.markers.length} declared GRCh37 markers · minimum 90% complete calls`:'Loading declared classifier metadata…'}</p>
