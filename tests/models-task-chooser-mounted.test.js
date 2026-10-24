@@ -122,6 +122,15 @@ test('issued durable generation retains its exact original identity and candidat
  },{models:[{id:'SIMULATED-completed',status:'complete',createdAt:1}],post:()=>{reached();return gate;}});
 });
 
+test('current model-list retirement blocks only new generation and preserves an already-issued immutable ACK',async()=>{
+ let resolve,reached;const gate=new Promise(done=>{resolve=done;}),posted=new Promise(done=>{reached=done;});
+ await fixture(async f=>{
+  await f.act(async()=>f.button('Generate').props.onClick());let pending;await f.act(async()=>{pending=f.button('Generate DNA').props.onClick();await Promise.race([pending,posted]);});assert.equal(f.writes.length,1);const original=structuredClone(f.writes[0]);
+  await f.refreshModels([]);await f.act(async()=>{resolve({sequence:'GGTT',limitations:'SIMULATED preserved original ACK'});await pending;});
+  assert.deepEqual(f.writes,[original]);assert.match(f.text(),/Generation acknowledged/);assert.match(f.text(),/GGTT/);assert.equal(f.button('Generate DNA').props.disabled,true);assert.match(f.text(),/selected completed model is unavailable/);assert.deepEqual(f.errors,[]);assert.deepEqual(f.work,f.before);
+ },{models:[{id:'SIMULATED-completed',status:'complete',createdAt:1}],post:()=>{reached();return gate;}});
+});
+
 test('actual active run reasons follow loading/training/cancelling snapshots and clear without automatic computation',()=>fixture(async f=>{
  for(const status of ['loading','training','cancelling']){
   await f.refreshModels([{id:'SIMULATED-current-'+status,status,createdAt:1}]);const run=f.button('Run pretrained model');assert.equal(run.props.disabled,true);const description=f.nodes().find(node=>node.props.id===run.props['aria-describedby']);assert.ok(description);assert.match(text(description.props.children),new RegExp('SIMULATED-current-'+status+' is '+status));
