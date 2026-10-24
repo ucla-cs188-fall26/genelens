@@ -28,3 +28,6 @@ test('a replaced controls instance or nonfinite physical pose cannot publish the
 test('physical camera-only and target-only movement both remain deliberate view changes',()=>{
  for(const kind of ['position','target']){const f=fixture();f.start();if(kind==='position')f.camera.position.z+=1;else f.target.y+=1;f.end();assert.equal(f.changes.length,1,kind);}
 });
+for(const retired of [false,true])test(`actual held camera gesture cannot adopt a replacement callback (${retired?'original source retired':'original source current'})`,()=>{
+ const f=fixture();let current=true,replacement=0;f.env.props.onCameraChange=value=>{if(current)f.changes.push(value);};f.start();current=!retired;f.env.props={...f.env.props,onCameraChange:()=>replacement++};f.camera.position.y+=1;f.end();assert.equal(replacement,0,'new render/source callback cannot inherit an old admitted gesture');assert.equal(f.changes.length,retired?0:1,'the original producer retains its own currentness guard');
+});
