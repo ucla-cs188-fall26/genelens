@@ -49,6 +49,10 @@ function catalog(state){
  }
  return map;
 }
+function supportedRestoration(restore,head,size){
+ const schema=value(restore,'schema'),index=value(restore,'index'),intentsPresent=value(restore,'intentsPresent'),intentIndex=value(restore,'intentIndex'),intent=value(restore,'intent'),overlayPresent=value(restore,'overlayPresent'),overlayValue=value(restore,'overlayValue');
+ return (head.source==='User import'||head.source==='User VCF import'||typeof head['import.id']==='string')&&schema===1&&Number.isSafeInteger(index)&&index>=0&&index<=size&&typeof intentsPresent==='boolean'&&Number.isSafeInteger(intentIndex)&&intentIndex>=-1&&intentIndex<=size&&(intentsPresent||intentIndex===-1)&&(intentIndex===-1?intent===null:!!intent&&typeof intent==='object'&&!Array.isArray(intent)&&value(intent,'id')===head.id)&&typeof overlayPresent==='boolean'&&(overlayPresent?typeof overlayValue==='boolean':overlayValue===null);
+}
 export const recordedActionLabels=Object.freeze({
  load:'opened a sequence',edit:'edited DNA',annotation:'added an annotation',
  updateAnnotation:'updated an annotation',removeAnnotation:'removed an annotation',restoreAnnotation:'restored an annotation',
@@ -69,8 +73,10 @@ export function historyEventSummaries({initial,events}){
   if(depth>32){sources=null;return label;}
   if(type==='track'){
    const next=header(payload),prior=next&&sources?.get(next.id),nextScale=scale(payload);
+   const restoration=value(event,'importRestore');
+   if(restoration!==undefined&&(!sources||!next||prior||!supportedRestoration(restoration,next,sources.size))){sources=null;return label;}
    if(sources&&next){
-    if(!prior)label=value(event,'importRestore')!==undefined?'restored an evidence source':'added an evidence source';
+    if(!prior)label=restoration!==undefined?'restored an evidence source':'added an evidence source';
     else if(equal(prior.head,next)&&prior.scale&&nextScale&&!equal(prior.scale,nextScale))label='changed a source scale';
     else label='updated an evidence source';
     sources.set(next.id,{head:next,scale:nextScale});
