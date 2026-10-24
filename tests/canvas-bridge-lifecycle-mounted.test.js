@@ -76,7 +76,10 @@ const sceneSource=await readFile(sceneURL,'utf8'),appSource=await readFile(appUR
 // Reviewed sole further App delta: denial-only structure demand subscription.
 // Reviewed complete three-line delta: pass the captured navigation capability
 // into the scene and mount its passive frame observer inside the same Canvas.
-for(const [source,pin]of[[sceneSource,'8c9c4639721cadbc7fc9e2ca08f065b2279da44c'],[appSource,'fd0d514f244237391423d1a3d480b9dca8f4aa45'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
+// Reviewed complete selected-profile App delta: early original draft hook,
+// finite READ/per-source/selection wiring, shared reference scope and AA intent.
+// Actual Canvas registration/callback expressions and layout policy unchanged.
+for(const [source,pin]of[[sceneSource,'8c9c4639721cadbc7fc9e2ca08f065b2279da44c'],[appSource,'e706b91c542b697870aa2753abc575d481401a08'],[await readFile(new URL('../shared/layout-preferences.js',import.meta.url),'utf8'),'90ce7b475e4adfb3c60927e3c1facf6e3c2fff0a']]){
  const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),pin,'Review actual scene/App/dock source before updating pin');
 }
 function descendants(node,predicate,result=[]){if(!node||typeof node!=='object')return result;if(predicate(node))result.push(node);for(const [key,value]of Object.entries(node)){if(key==='loc')continue;if(Array.isArray(value))value.forEach(child=>descendants(child,predicate,result));else if(value&&typeof value==='object')descendants(value,predicate,result);}return result;}
