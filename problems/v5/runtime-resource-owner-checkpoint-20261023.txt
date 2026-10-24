@@ -1,0 +1,34 @@
+Committed runtime resource owner prerequisite, 2026-10-23
+
+Root source src/use-runtime-resource-owner.js is NOT App wired yet. This provides
+the mount/authority bridge required before actual E/P activation, not LOAD closure.
+Explicit named original logical policy only. Aggregate governor allocated in an
+effect and survives narrower actor/workspace authority replacements. E/P child
+ledgers bind exact committed authority actor/session/function, dispose on change,
+and retain admitted old native charges in the shared parent until captured finish.
+Before construction or without verified authority, both resources are explicit
+null and status waiting, never an undefined opt-out fallback. Consumers must
+preserve this gate when actual App/reference hook integration follows reviewed D.
+
+Test-first a195a809 actual3FAIL0PASS148.7123ms missing-module setup, not old bugs.
+Initial implementation3PASS189.1435ms. Expanded actual four-file cohort35PASS,
+0FAIL/skip/cancel/todo,363.1803ms terminal exit0:
+node --test tests/runtime-resource-owner-mounted.test.js
+ tests/evidence-runtime-policy.test.js tests/evidence-resource-governor.test.js
+ tests/evidence-hook-admission-mounted.test.js
+Actual hook mounted with real governor/children; first render exposes no governor,
+replacement shares the same parent, all five native reader slots can stay charged
+through retirement, new current request waits until original cleanup, ABA never
+revives ledger authority. Current-positive owns predicate precedes synchronous
+revocation assertion; mutated supplied authority also cannot redefine capability.
+All owned tickets clean to zero; no native HTTP/browser/heap/latency claim.
+StrictMode/Suspense/actual App startup and hook delivery composition remain gates
+before activation. This new prerequisite postdates full55 and is not covered by
+that full-suite source/build receipt. Existing wire/scientific limits unchanged.
+
+Separate Models review: root read complete348ae28e actual mounted fixture/receipt
+and Train/pretrained/Cancel source. Independent author-tree command15tests:
+6PASS9FAIL648.5489ms exit1,0skip/cancel. Real retired unissued callbacks each POST
+after null/unmount replacement, ABA or precommit actor revocation; current and
+already-issued controls pass. Authorized isolated minimal TrainingPanel dispatch
+guard with held adoption/error/refresh controls. No shared permission policy change.

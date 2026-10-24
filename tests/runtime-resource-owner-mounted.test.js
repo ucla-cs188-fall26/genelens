@@ -12,11 +12,11 @@ async function fixture(run){
  authority=next('actor-A');
  function Probe(){current=useRuntimeResourceOwner({authority,policyName:'desktop-wire-logical-v1'});renders.push(current);return null;}
  const render=async value=>{authority=value;await act(async()=>root.render(React.createElement(Probe)));};
- try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await render(authority);await run({get current(){return current;},renders,render,next,revoke:()=>{live=false;},act});}
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});await render(authority);await run({get current(){return current;},get authority(){return authority;},renders,render,next,revoke:()=>{live=false;},act});}
  finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
 test('resource owner begins explicitly pending and commits exact E/P ledgers without render allocation',()=>fixture(async f=>{
- assert.equal(f.renders[0].status,'waiting');assert.equal(f.renders[0].evidence,null);assert.equal(f.renders[0].reference,null);
+ assert.equal(f.renders[0].status,'waiting');assert.equal(f.renders[0].evidence,null);assert.equal(f.renders[0].reference,null);assert.equal(f.renders[0].governor,null);
  assert.equal(f.current.status,'ready');assert.ok(f.current.evidence.ledger);assert.ok(f.current.reference.ledger);assert.equal(f.current.isCurrent(),true);
  const active=f.current;await f.render(f.next(null));assert.equal(f.current.status,'waiting');assert.equal(f.current.evidence,null);assert.equal(active.isCurrent(),false);
 }));
@@ -31,5 +31,12 @@ test('replacement authority shares parent charge until captured old native clean
  }finally{pending?.release();pending?.finish();for(const ticket of held){ticket.release();ticket.finish();}assert.deepEqual(old.governor.diagnostics().used,zero);}
 }));
 test('synchronous authority revocation retires current capability without waiting for a render',()=>fixture(async f=>{
- const current=f.current;f.revoke();assert.equal(current.isCurrent(),false);assert.equal(current.reference.ledger.owns({actorId:'actor-A',sessionToken:{}}),false);
+ const current=f.current,ledger=current.reference.ledger,scope={actorId:f.authority.actorId,sessionToken:f.authority.sessionToken};assert.equal(ledger.owns(scope),true);
+ const key=ledger.allocateResourceKey();f.revoke();assert.equal(current.isCurrent(),false);assert.equal(ledger.owns(scope),false);
+ assert.throws(()=>ledger.request({key,subscriber:{},priority:'foreground',reservation:{...zero,readers:1}}),{name:'AbortError'});
+}));
+test('mutating the supplied authority cannot redefine a captured actor capability',()=>fixture(async f=>{
+ const current=f.current,scope={actorId:f.authority.actorId,sessionToken:f.authority.sessionToken};
+ assert.equal(current.reference.ledger.owns(scope),true);f.authority.actorId='actor-B';
+ assert.equal(current.isCurrent(),false);assert.equal(current.reference.ledger.owns(scope),false);
 }));
