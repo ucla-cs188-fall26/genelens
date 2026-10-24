@@ -9,6 +9,7 @@ import {mergeEvidenceTiles} from '../shared/evidence-viewport.js';
 import {retryEvidenceTransport} from '../shared/evidence-transport-retry.js';
 import {awaitEvidenceOwnership} from '../shared/evidence-progress-wire.js';
 import {createEvidenceDependencySource,EVIDENCE_DEPENDENCY_SOURCE} from '../shared/evidence-selected-source.js';
+import {createSelectedEvidenceDependencyStateOwner} from '../shared/selected-evidence-dependency-state.js';
 const empty=Object.freeze([]),initial=Object.freeze({tracks:empty});
 // Public, stateless empty placeholder only. No actor data/cache/listeners live here.
 const idle=Object.freeze({getSnapshot:()=>initial,subscribe:()=>()=>{},connect:()=>({commit(){},disconnect(){}}),dispose(){}});
@@ -94,7 +95,12 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   const factory=createEvidenceSharedReader({...fundScope,isCurrent:()=>!dead&&viewCurrent(),resourceLedger:ledger,resourcePolicy:capturedDependencyScope?{...resources.readerPolicy,dependencyPriority:'structure'}:resources.readerPolicy,...(capturedDependencyScope?{dependencyScope:capturedDependencyScope}:{})});
   // A selected subscriber is additional demand for the SAME canonical task.
   // The surviving ordinary subscriber owns publication and all derived costs.
-  const pending=new Set();let selectedDemand=null;
+  const pending=new Set(),dependencyStateOwners=new Map(remote.map(intent=>[intent.id,createSelectedEvidenceDependencyStateOwner()]));let selectedDemand=null;
+  const publishSelectedState=(id,demand,state)=>{
+   if(selectedDemand!==demand||!current(id)||!demand.isCurrent())return;
+   const binding=dependencyStateOwners.get(id).bind(state,{dependency:demand,sourceKey:sourceKey(byId.get(id)),workspaceId:owner,isCurrent:()=>current(id)&&demand.isCurrent()&&selectedDemand===demand});
+   if(selectedDemand===demand&&current(id)&&demand.isCurrent())update(id,{dependencyState:binding});
+  };
   function attachSelected(entry){
    const demand=selectedDemand;
    if(!capturedDependencyScope||!demand?.isCurrent()||!demand.keys.has(sourceKey(entry.intent))||entry.selected)return;
@@ -102,11 +108,11 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
    try{
     lease=factory.acquire({...entry.input,dependency:{context:'selected-evidence',token:demand.token,isCurrent:demand.isCurrent}});
     entry.selected={lease,demand,release(){unsubscribe?.();lease.release();if(entry.selected?.lease===lease)entry.selected=null;}};
-    unsubscribe=lease.subscribeResource(state=>{if(current(entry.intent.id)&&demand.isCurrent())update(entry.intent.id,{dependencyState:{...state,kind:'selected-reader'}});});
-    lease.ready.then(()=>{if(current(entry.intent.id)&&demand.isCurrent())update(entry.intent.id,{dependencyState:{status:'ready',kind:'selected-reader'}});},error=>{if(current(entry.intent.id)&&demand.isCurrent()&&error.name!=='AbortError')update(entry.intent.id,{dependencyState:{status:resourceError(error)?'refused':'failed',kind:'selected-reader',reason:resourceError(error)?'Selected evidence demand cannot fit the explicit capacity.':'Selected evidence delivery failed; ordinary retrieval remains active.'}});}).finally(()=>entry.selected?.demand===demand&&entry.selected.release());
-   }catch(error){if(current(entry.intent.id)&&demand.isCurrent())update(entry.intent.id,{dependencyState:{status:'failed',kind:'selected-reader',reason:'Selected evidence delivery is unavailable; ordinary retrieval remains active.'}});}
+    unsubscribe=lease.subscribeResource(state=>publishSelectedState(entry.intent.id,demand,{...state,kind:'selected-reader'}));
+    lease.ready.then(()=>publishSelectedState(entry.intent.id,demand,{status:'ready',kind:'selected-reader'}),error=>{if(error.name!=='AbortError')publishSelectedState(entry.intent.id,demand,{status:resourceError(error)?'refused':'failed',kind:'selected-reader',reason:resourceError(error)?'Selected evidence demand cannot fit the explicit capacity.':'Selected evidence delivery failed; ordinary retrieval remains active.'});}).finally(()=>entry.selected?.demand===demand&&entry.selected.release());
+   }catch(error){publishSelectedState(entry.intent.id,demand,{status:'failed',kind:'selected-reader',reason:'Selected evidence delivery is unavailable; ordinary retrieval remains active.'});}
   }
-  const setSelected=demand=>{for(const entry of pending)entry.selected?.release();selectedDemand=demand;for(const intent of remote)update(intent.id,{dependencyState:undefined});if(demand)for(const entry of pending)attachSelected(entry);};
+  const setSelected=demand=>{selectedDemand=demand;for(const stateOwner of dependencyStateOwners.values())stateOwner.clear();for(const entry of pending)entry.selected?.release();for(const intent of remote)update(intent.id,{dependencyState:undefined});if(demand)for(const entry of pending)attachSelected(entry);};
   session.cache.retainSourceKeys(remote.map(sourceKey));
   const allowedRaw=new Set(remote.flatMap(intent=>tiles.map(tile=>tileKey(intent,tile)))),allowedProjection=new Set(remote.map(projectionKey));
   for(const [name,entry] of session.raw)if(!allowedRaw.has(name)){session.raw.delete(name);entry.ownership.release();}
@@ -170,7 +176,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
    })();
   },100);
   const control={token:viewToken,setSelected,cancel(id){for(const intent of remote)if(!id||intent.id===id){stopped.current.add(sourceKey(intent));controllers.get(intent.id).abort();update(intent.id,{status:'cancelled',resourceState:undefined,dependencyState:undefined,retrievalMessage:'Retrieval stopped; loaded observations and enabled intent retained.'});}}};runtime.current=control;
-  return()=>{dead=true;clearTimeout(timer);for(const controller of controllers.values())controller.abort();factory.dispose();if(runtime.current===control)runtime.current=null;};
+  return()=>{dead=true;for(const stateOwner of dependencyStateOwners.values())stateOwner.retire();clearTimeout(timer);for(const controller of controllers.values())controller.abort();factory.dispose();if(runtime.current===control)runtime.current=null;};
  },[session,publication,viewToken,retry,dependencyScope?.workspaceId,dependencyScope?.isCurrent]);
  useEffect(()=>{
   const control=runtime.current;if(control?.token!==viewToken)return;

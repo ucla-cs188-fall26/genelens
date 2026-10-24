@@ -4,6 +4,7 @@ import {readSelectionIntent} from './selection-intent.js';
 
 export const EVIDENCE_DEPENDENCY_SOURCE=Symbol('biolens-evidence-dependency-source');
 const sources=new WeakMap();
+const dependencies=new WeakMap();
 const current=read=>{try{return typeof read==='function'&&read()===true;}catch{return false;}};
 const workspace=value=>typeof value==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(value);
 
@@ -22,6 +23,11 @@ export function bindSelectedEvidenceRecord(record,source){
 }
 
 export function selectedEvidenceSourceCurrent(selected){const token=selected?.[EVIDENCE_DEPENDENCY_SOURCE],source=token&&sources.get(token);return source?.owns()===true;}
+
+export function selectedEvidenceDependencyCurrent(dependency,{sourceKey,workspaceId}={}){
+ try{const scope=dependency?.token&&dependencies.get(dependency.token);
+ return !!scope&&(sourceKey===undefined||scope.key===sourceKey)&&(workspaceId===undefined||scope.workspaceId===workspaceId)&&scope.owns()&&current(dependency.isCurrent)&&scope.owns();}catch{return false;}
+}
 
 // Exact routing registration only; this does not certify biological payloads.
 export function selectedEvidenceSourceMatches(record,{actorId,workspaceId,sourceKey}={}){
@@ -67,5 +73,6 @@ export function readSelectedEvidenceDependency(selected,{actorId,sessionToken,wo
  if(!source||source.actorId!==actorId||source.sessionToken!==sessionToken||source.workspaceId!==workspaceId||!workspace(workspaceId)||!selectionToken||typeof selectionToken!=='object'||typeof selectionCurrent!=='function'||typeof isCurrent!=='function')return null;
  const owns=()=>readSelectionIntent(selectionToken)&&source.owns()&&current(isCurrent)&&current(()=>selectionCurrent(selectionToken))&&source.owns()&&readSelectionIntent(selectionToken);
  if(!owns())return null;
- return Object.freeze({token:Object.freeze({}),sourceKeys:Object.freeze([source.key]),isCurrent:owns});
+ const dependencyToken=Object.freeze({});dependencies.set(dependencyToken,{owns,key:source.key,workspaceId});
+ return Object.freeze({token:dependencyToken,sourceKeys:Object.freeze([source.key]),isCurrent:owns});
 }

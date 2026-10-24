@@ -3,6 +3,7 @@ import {isSignalTrack} from './track-projection.js';
 import {signalScaleGroups,validateSharedSignalScale} from '../shared/shared-signal-scale.js';
 import {evidenceDisplayStatus} from '../shared/evidence-display-status.js';
 import {compactEmptyQueryMessage} from '../shared/compact-query-presentation.js';
+import {readSelectedEvidenceDependencyState} from '../shared/selected-evidence-dependency-state.js';
 import {SettingsControl,useSettingsDisclosure} from './settings-destination-context.js';
 import {prepareEvidenceScaleSettings,evidenceScaleRowsForTrack,evidenceScaleSourcePresentationKey,prepareEvidenceSharedScaleSettings,evidenceSharedScaleRowsForGroup,evidenceSharedScalePresentationKey} from '../shared/evidence-scale-settings.js';
 function ScaleSetting({row,ready,children}){return row?<SettingsControl id={row.id} ready={ready} unavailableReason="Enter a finite increasing scale containing zero before using Lock scale.">{children}</SettingsControl>:children;}
@@ -75,6 +76,8 @@ function EvidenceJsonDisclosure({label,track,records=false,active}){
 }
 function EvidenceSourceStatus({track,active,onRetry,onCancel,onScale,scaleSettingsCatalog}){
   const [open,setOpen]=useState(false);
+  const selectedState=readSelectedEvidenceDependencyState(track.dependencyState,track),selectedFailure=['failed','refused'].includes(selectedState?.status)?selectedState:null;
+  const retrySource=()=>{if(selectedFailure&&readSelectedEvidenceDependencyState(track.dependencyState,track)!==selectedFailure)return;onRetry(track.id);};
   const settingsRows=useMemo(()=>evidenceScaleRowsForTrack(scaleSettingsCatalog,track),[scaleSettingsCatalog,track]);
   useSettingsDisclosure({ids:settingsRows.map(row=>row.id),open,onOpen:()=>setOpen(true)});
   return <details open={open} onToggle={event=>{if(event.target===event.currentTarget)setOpen(event.currentTarget.open);}}><summary>{track.label||track.id} · {evidenceDisplayStatus(track)}</summary>
@@ -83,11 +86,12 @@ function EvidenceSourceStatus({track,active,onRetry,onCancel,onScale,scaleSettin
       {track.fetchedAt&&<small>Retrieved {track.fetchedAt}; displayed {track.displayedAt||track.fetchedAt}</small>}
       {(track.error||track.viewportCoverage?.partial)&&<p role="status">{track.error||track.completeness?.limitation||'Some viewport tiles are unavailable; missing observations are not evidence of absence.'}</p>}
       {track.retrievalMessage&&<p role="status">{track.retrievalMessage}</p>}
+      {selectedFailure&&<p role="status">{selectedFailure.status==='refused'?'Extra loading for this selected source cannot fit the current capacity. Regular retrieval and loaded observations remain available. Retrying unchanged will not increase capacity.':'Extra loading for this selected source failed. Regular retrieval and loaded observations remain available. Retry this source restarts its regular retrieval too.'}</p>}
       {track.resourceState?.status==='refused'&&<p role="status">Retrieval is paused because this request cannot fit the current resource policy. Waiting or retrying unchanged will not increase capacity. Existing observations remain available; disable the source to release its loaded evidence.</p>}
-      {track.resourceState?.status==='refused'&&onRetry&&<button onClick={()=>onRetry(track.id)}>Retry resource request for {track.label||track.id}</button>}
+      {track.resourceState?.status==='refused'&&onRetry&&<button onClick={retrySource}>Retry resource request for {track.label||track.id}</button>}
       {onCancel&&track.status!=='cancelled'&&<button onClick={()=>onCancel(track.id)}>Stop retrieval for {track.label||track.id}</button>}
-      {track.status==='cancelled'&&<button onClick={()=>onRetry(track.id)}>Resume retrieval for {track.label||track.id}</button>}
-      {['failed','partial'].includes(track.status)&&<button onClick={()=>onRetry(track.id)}>Retry this source</button>}
+      {track.status==='cancelled'&&<button onClick={retrySource}>Resume retrieval for {track.label||track.id}</button>}
+      {['failed','partial'].includes(track.status)&&<button onClick={retrySource}>Retry this source</button>}
       {track.summary&&<details><summary>Observed density summary ({track.completeness?.returned??track.features.length} records{track.completeness?.complete?'':track.completeness?.countsAreLowerBounds?'; lower bound':'; inconsistent coverage'})</summary>
         <p>{track.summary.method}. Unobserved bases are gaps, not zero-valued measurements. Counts include distinct overlapping source records.</p>
         <table><thead><tr><th>Reference interval (0-based)</th><th>Records</th><th>Observed bases</th><th>Value</th><th>Range</th></tr></thead><tbody>{track.summary.bins.map(bin=><tr key={bin.start}><td>{bin.start}–{bin.end}</td><td>{bin.recordCount}</td><td>{bin.coveredBases} / {bin.end-bin.start}</td><td>{bin.value===null?'unavailable':bin.value}</td><td>{bin.minimum??'—'} to {bin.maximum??'—'}</td></tr>)}</tbody></table>
