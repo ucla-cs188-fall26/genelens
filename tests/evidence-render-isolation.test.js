@@ -25,6 +25,8 @@ import {primerPresentationColor} from ${JSON.stringify(new URL('../shared/primer
 import {transcriptSpanSegments} from ${JSON.stringify(new URL('../shared/transcript-presentation.js',import.meta.url).href)};
 import {useCommittedEvent} from ${JSON.stringify(new URL('../src/use-committed-event.js',import.meta.url).href)};
 import {useAutomaticSceneGate} from ${JSON.stringify(new URL('../src/use-automatic-scene-gate.js',import.meta.url).href)};
+import {useAutomaticDOMGate} from ${JSON.stringify(new URL('../src/use-automatic-dom-gate.js',import.meta.url).href)};
+import {combinedPresentationGate} from ${JSON.stringify(new URL('../shared/combined-presentation-gate.js',import.meta.url).href)};
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent,guardAutomaticRaycast} from ${JSON.stringify(new URL('../shared/automatic-scene-gate.js',import.meta.url).href)};
 const colors={custom:'#64cbb7',signal:'#64cbb7'};
 const counts={track:0,gene:0};function Line(){return null;}function Html(){return null;}function TranscriptParts(){return null;}

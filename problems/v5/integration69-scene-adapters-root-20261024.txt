@@ -1,0 +1,25 @@
+Full69 root review,2026-10-24
+
+Original full suite at e00a9220:4652tests,4643PASS9FAIL,zero cancel/skip/todo,
+90611.3094ms,terminal1. Original evidence retained at
+D:/BioLens-Verification-Archive/audits/v5-sixtyninth-integration-units-stage-20261024-a.
+
+Three placement cases stopped at old full SceneEvidenceRenderers source pin.
+Root read entire delta09fba6e8..38240028: independent projection/scientific gates,
+scaled-copy source mapping, current pin/page controls and original scientific
+payload retention. Placement calculations and original assertions unchanged.
+Updated only reviewed pin to382400282b9acbf84d8c71d739397e4bbdb4821d.
+
+Six other failures were actual extracted renderer bodies missing newly required
+combinedPresentationGate (and gene body's useAutomaticDOMGate) imports. Adapters
+now import real production helpers; no fallback/stub or duplicated implementation.
+Original raycast, immediate retirement, render isolation, zero/missing signal,
+selection, callback ownership and placement assertions retained unchanged.
+Root exactthree-file cohort10PASS383.6477ms,exit0,zero skip/cancel:
+D:/BioLens-Verification-Archive/audits/v5-scene-adapters-root-20261024-a.log.
+
+The original full run remains failed evidence. Focused correction is not a full
+rerun pass, browser/device performance or V5 completion. Returned reference-access
+hook/App bridge, Inspector scope/native migration and final selected activation
+remain required. UI and parallel reviewers are continuing versioned proposals
+and actual component work in separate worktrees.

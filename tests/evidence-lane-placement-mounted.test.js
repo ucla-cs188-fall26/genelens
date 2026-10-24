@@ -41,7 +41,7 @@ async function fixture(run){
   const url=new URL('../src/SceneEvidenceRenderers.jsx',import.meta.url),full=await readFile(url,'utf8');
   // Root read the complete prior-pin delta: actual ordinary-surface context,
   // composed callback cleanup and hidden projection only; placement unchanged.
-  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'09fba6e8e0136623a44e4cd626f28b154fb0f401','Reviewed actual full source pin');
+  const canonicalSource=full.replaceAll('\r\n','\n');assert.equal(createHash('sha1').update(`blob ${Buffer.byteLength(canonicalSource)}\0`).update(canonicalSource).digest('hex'),'382400282b9acbf84d8c71d739397e4bbdb4821d','Reviewed actual full source pin');
   const start=full.indexOf('function CollapsedEvidenceLabel('),end=full.indexOf('export function TrackInstances(',start);assert.ok(start>=0&&end>start);
   const imports=`import React,{useRef,useState,useMemo,useCallback,useLayoutEffect,useContext} from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)};
 import {SceneOrdinarySurfaceContext} from ${JSON.stringify(new URL('../src/scene-ordinary-surface-context.js',import.meta.url).href)};
