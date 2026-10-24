@@ -1,0 +1,51 @@
+Root navigation observation / tissue numeric integration,2026-10-24
+
+45546d5d adds bounded local long-task numerical totals to actual committed
+navigation-session hook. Native PerformanceObserver support is checked before
+observing longtask with buffered:false. Maximum256 entries processed per callback;
+invalid/prior-window/excess entries counted as discarded, observed totals are
+explicit lower bounds. Task names/attribution/URLs/entry objects are not retained.
+Only numeric duration/count aggregates are exported. Unsupported/failing/retired
+observation reports unavailable/count:null, not a fabricated zero. Source/unmount
+disconnects; stale delivery cannot charge replacement session. No network IO.
+Actual mounted/pure eight-file timing cohort39PASS287.8542ms,0FAIL/cancel/skip.
+Log:D:/BioLens-Verification-Archive/audits/v5-root-long-task-observer-20261024-b.log
+
+Native actual helper + browser PerformanceObserver probe2cacc31e:1PASS,
+3134.691ms total,0unexpected/flaky/skip. Same-origin blank host intentionally
+isolates API behavior; deliberate80ms blocking task is NOT a latency benchmark.
+Assert real observer supplies numerical task>=50ms and retired state unavailable.
+Audit:D:/BioLens-Verification-Archive/audits/v5-root-long-task-native-20261024-a
+Primary API reference:https://www.w3.org/TR/longtasks-1/
+Session aggregate is NOT per-navigation attribution, app-origin attribution,
+all-thread/all-task completeness, GPU/paint measurement or a performance pass.
+Those original LOAD10/performance requirements remain open.
+
+Root read ALL numeric tissue production/test/adapter delta before integrating
+acdedcf5..47fddce4. Shared source-span scanner and owned numeric-draft hook are
+mechanical extraction from original rare code; original rare/accepted-A tests
+retained. Numeric edits name active config/patient/legacy path, preserve exact
+unrelated source bytes/unknown literals/duplicates and do not materialize omitted
+defaults. Incomplete drafts block new literal Run only; accepted original work
+retains existing prePOST permission/owner checks. Dataset tables have bounded
+horizontal scroll; native readability/AT is not proved by mounted structure.
+Reviewed Research pin refreshed and misleading Preview-only copy corrected.
+Original18file cohort incl result-disclosure93PASS2477.5797ms,0FAIL/cancel/skip.
+Log:D:/BioLens-Verification-Archive/audits/v5-root-tissue-numeric-20261024-a.log
+Tissue common controls are not complete three-project/full scientific acceptance.
+
+Root read D annotation native report/source-after and integrated V5.18 proposal,
+retained A/B/C history, additive pointer test and final receipt34c21ab4..96ce7733.
+D at45546d5d:2PASS30332.819ms,0unexpected/flaky/skip. Literal pointer hit/caret0/
+unchanged field bounds/typeX/backspace exact raw draft, plus ALL original C
+roster/filter/refusal/read-only-copy/Frame/source/zero-write assertions passed.
+Exact source Appfd0d514f...,Manager4d1da3c8...,fixturea472f8a3... unchanged.
+Audit:D:/BioLens-Verification-Archive/audits/v5-annotation-roster-native-author-20261024-d
+No physical device/IME/AT/all-viewport/full-V5 inference.
+
+Current96ce7733 production build terminal0,30.22s; existing large chunk warning.
+Log:D:/BioLens-Verification-Archive/audits/v5-root-build-20261024-g.log
+Full79 launched separately after build, no result claimed here before terminal.
+Original full78 at44dadffc4786PASS remains historical. Final App source-priority
+activation, nanopore preparation, remaining nested workflows and original complete
+scientific/device/human/performance gates remain active. Reviewer agents continue.
