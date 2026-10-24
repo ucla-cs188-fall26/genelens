@@ -89,3 +89,17 @@ card and Inspector; do not automatically call intentionally selected cards an
 ordinary-surface violation. Neither observation authorizes reducing original
 scope. All original human/device/AT/performance/provider gates remain open where
 not independently demonstrated; this document does not certify them.
+
+Subsequent scoped D evidence (history above unchanged)
+OriginalDhandle74976 terminal0, root45546d5d, b18d9e61 additive mouse controls plus
+ALL original C assertions:2expected0unexpected0flaky0skipped30332.819ms. Studio
+16.6s/Imm11s. Literal measured-point mouse click kept input bounds identical and
+placed caret0; X inserted at0 and Backspace restored exact raw draft. Subsequent
+single other-row click traversed retained input blur and produced refusal. Entire
+readonly clipboard/Frame/zero-write/source workflow still passed. Exact App,
+Manager and fixture blobs plus rootHEAD unchanged before/after; owned Vite/port
+cleaned. D report uses corresponding ...-20261024-d/report.json audit directory.
+This supplies the declared browser pointer followthrough at1440x1000 in these
+two layouts; it does not retroactively turn C's CtrlA into pointer evidence or
+prove nativeMac/AT/device/allviewports/timing acceptance. Old backend native
+caret/payload cases still need their separately reviewed explicit-detail adapters.

@@ -1,0 +1,48 @@
+# Original annotation workflow plus real pointer caret: D
+
+24 October 2026. Originalhandle74976 terminalexit0.
+Root45546d5dc647cc58e0fa06c19489a3640d74cd00, isolatedtestb18d9e61.
+Actual report expected2/unexpected0/flaky0/skipped0/duration30332.819ms.
+Studio16.6s, Immersive11.0s. Original C controls/assertions were all retained;
+only additive literal-pointer/caret/type/backspace checks precede original switch.
+
+Audit
+D:/BioLens-Verification-Archive/audits/v5-annotation-roster-native-author-20261024-d
+report.json,runner.log,native.config.mjs,source-before.json,source-after.json,
+testInfo.outputPath artifacts. Audit-local config imports actual root integrated
+config and overrides ONLY testDir to isolated frozen e2e. Same default120s/20s,
+oneworker/retry0/renderer/viewport1440x1000, real source fixture/model data.
+
+Identical before/after
+App blobfd0d514f244237391423d1a3d480b9dca8f4aa45
+Manager blob4d1da3c8e93821ee15047a83fbf5e504b4c6fad3
+Fixture bloba472f8a3c57fb4e6935d2fa98232a3196e3bcf7f
+RootHEAD45546d5dc647cc58e0fa06c19489a3640d74cd00
+Use canonical Git source identity; LF/CRLF raw fixture hashes are not asserted
+equal across checkouts. Prior C canonical fixturedb931939... remains separate.
+
+Reached
+- Exact original51 records as ordered first50 plus originaltail1.
+- Explicit actual Editdetails, cleanClose returns to its literal invoker.
+- Current source-tail draft survives filter with same actual input DOM identity.
+- Measured leading text point passes elementFromPoint; ONE real mouse click,
+  unchanged field boundingbox, caret[0,0]. TypeX gives exact prefix, Backspace
+  returns original text and exact raw scoped draft JSON (no normalization waiver).
+- Single other-row Editdetails after real retained-field blur refuses; explicit
+  dirty Close also preserves draft/guidance. No second click/force/warm workaround.
+- Sameactor canonical role→viewer reload retains draft; readonly input remains
+  enabled/focusable; mutating buttons disabled. Actual CtrlA/C + browser clipboard
+  readback exact. Browser permission is qualified, not physical OS/AT proof.
+- Explicit original Frame shows canonical saved annotation/project/source and
+  actual84–119 viewport. All nonGET writes0; canonical DNA/events/revision and
+  exact private draft bytes unchanged. No science/provider execution.
+
+Cleanup
+Port5195 absent and no matching Vite/Playwright/roster Node process after original
+terminal; evidence environment restored in finally. Root source lease explicitly
+released. No build/fullsuite/inference parallel or hidden browser restart by
+author. Expected mocked-backend WebSocket reconnect warnings were retained in
+runner.log, not hidden or called an online collaboration proof.
+
+Earlier A/B failures and C success remain in their original audits and V5.18/
+annotation-native-and-caret-checkpoint receipt. No broad V5 completion claim.
