@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as reference from '../shared/transcript-reference.js';
 import {transcriptSelectionKey} from '../shared/transcript-selection.js';
+import {literalTranscriptReferenceIntervals} from './helpers/transcript-reference-original.js';
 const state={genome:'hg38',chrom:'chr1',start:20,reference:'ACGT'.repeat(5)},dna=start=>Array.from({length:2000},(_,i)=>'ACGT'[(i+start)%4]).join('');
 const model=(id,exons,strand='+',version='v1')=>({id,genome:'hg38',chrom:'chr1',sourceVersion:version,version,strand,exons:exons.map(([start,end])=>({start,end})),cdsStart:0,cdsEnd:2000,geneticCode:1});
 const models=[model('same-name',[[0,30],[35,60]]),model('same-name',[[10,25],[40,70]],'-','v2')];
@@ -22,4 +23,18 @@ test('original scientific limits are unchanged and transport partition is bounde
 });
 test('reconstruction refuses missing duplicate wrong locus or altered partition replies without fabricating ready coverage',()=>{
  const plan=reference.transcriptDependencyPlan(models,state,{selectedModelKey:transcriptSelectionKey(models[0])}),valid=originalSegments(plan.acquisitionOrder);for(const bad of [valid.slice(1),[...valid,valid[0]],valid.map((value,i)=>i?value:{...value,chrom:'chr2'}),valid.map((value,i)=>i?value:{...value,sequence:value.sequence+'N'})])assert.throws(()=>reference.reconstructTranscriptDependencySegments(plan,bad));assert.deepEqual(reference.reconstructTranscriptDependencySegments(plan,valid),originalSegments(plan.intervals));
+});
+
+test('literal original differential cohort preserves exact scientific union errors and reconstructed sequence on both strands',()=>{
+ for(let seed=0;seed<36;seed++)for(const fullExons of [false,true]){
+  const all=Array.from({length:4},(_,m)=>{const exons=Array.from({length:5},(_,n)=>[seed+m*7+n*40,seed+m*7+n*40+12+(seed%9)]),value=model('isoform-'+m,exons,m%2?'-':'+','version-'+m);value.cdsStart=10;value.cdsEnd=170;value.stopCodonSegments=[{start:180+m,end:183+m}];return value;}),input={...state,start:25+seed,reference:'N'.repeat(seed%25)},original=literalTranscriptReferenceIntervals(all,input,{fullExons}),plan=reference.transcriptDependencyPlan(all,input,{fullExons,selectedModelKey:transcriptSelectionKey(all[seed%4])});
+  assert.deepEqual(reference.transcriptReferenceIntervals(all,input,{fullExons}),original);assert.deepEqual(plan.intervals,original.intervals);assert.equal(plan.totalBases,original.totalBases);assert.ok(plan.parts.length<=192);assert.equal(plan.parts.reduce((sum,part)=>sum+part.end-part.start,0),original.totalBases);
+  const replies=plan.acquisitionOrder.map(({start,end})=>({genome:input.genome,chrom:input.chrom,start,end,sequence:dna(0).slice(start,end)})),expected=original.intervals.map(({start,end})=>({genome:input.genome,chrom:input.chrom,start,end,sequence:dna(0).slice(start,end)}));assert.deepEqual(reference.reconstructTranscriptDependencySegments(plan,replies),expected);
+ }
+ for(const end of [101000,101001]){const all=[{...model('wide',[[1000,end]]),cdsEnd:end}],input={...state,start:0,reference:''},original=literalTranscriptReferenceIntervals(all,input),plan=reference.transcriptDependencyPlan(all,input,{selectedModelKey:transcriptSelectionKey(all[0])});assert.deepEqual(plan.intervals,original.intervals);assert.equal(plan.totalBases,original.totalBases);assert.equal(plan.error,original.error);if(original.error)assert.deepEqual(plan.parts,[]);}
+ const invalid=[model('invalid',[[0.5,3]])],original=literalTranscriptReferenceIntervals(invalid,state),plan=reference.transcriptDependencyPlan(invalid,state,{selectedModelKey:transcriptSelectionKey(invalid[0])});assert.equal(plan.error,original.error);assert.deepEqual(plan.parts,[]);
+});
+
+test('forged or cloned scheduling plan cannot bypass exact bounded reconstruction shape',()=>{
+ const plan=reference.transcriptDependencyPlan(models,state,{selectedModelKey:transcriptSelectionKey(models[0])}),valid=originalSegments(plan.acquisitionOrder);assert.throws(()=>reference.reconstructTranscriptDependencySegments(structuredClone(plan),valid));assert.throws(()=>reference.reconstructTranscriptDependencySegments({...plan},valid));assert.deepEqual(reference.reconstructTranscriptDependencySegments(plan,valid),originalSegments(plan.intervals));
 });
