@@ -1,0 +1,73 @@
+V5 context-menu shared availability and actual field arrival followthrough
+2026-10-24. Controlled source/React evidence; not native acceptance.
+
+Original MENU ownership, accessibility and shared-command requirements remain
+authoritative. This extends the previously reviewed measured menu foundation;
+it neither completes all 26 families nor establishes browser/AT/device results.
+
+Minimal additive chain after final foundation receipt 041abf0d/native plan
+fad6a663:
+1430643a actual menu availability baseline
+48767ec8 shared presentation reader and event-time admission
+966ca56c actual full editor/search literal-ref baseline
+ad8d0eb8 literal fields and owned readiness source
+0f62bf97 expanded regression controls
+
+The menu baseline reached 21 pass / 3 fail, 2764.081 ms. Original callbacks and
+ownership tests passed; unavailable reason was absent, a held callback still
+executed after availability changed, and supplied bad metadata failed open.
+The corrected field baseline reached 0 pass / 2 fail, 395.3899 ms, at missing
+literal annotation/search refs. Initial local fixture bootstrap had first failed
+because createVerifiedToolActor lacked its required actor argument (0/1,
+186.3709 ms); this is not a product counterexample. Corrected actual complete
+InlineSequenceEditor executes hooks, canonical private preparation and children;
+only native DOM/focus/scroll and icons are controlled. No child is replaced by
+a fabricated authority or manually called function.
+
+Source API:
+StudioContextMenu readAction(key), where key is frame/select/edit/annotate/
+properties/search. Omitted reader preserves legacy callers. Supplied reader must
+return enabled===true; missing/throwing/disabled data fails closed. disabledReason
+is visible and uniquely linked through aria-describedby; unavailable items remain
+keyboard focusable with aria-disabled. Close is independent. Actual invocation
+re-reads metadata and checks popup ownership again after that external reader.
+Root must supply shared current metadata; this component invents no permissions
+and keeps all six original callbacks/semantics.
+
+GenomeSearch inputRef attaches to its existing sole controlled combobox, without
+autofocus or a second query. Original handlers/query/IME/location remain intact.
+
+WorkspaceSequenceLens and WorkspaceSequenceDock pass optional
+annotationFocusRequest={token,isCurrent} and annotationInputRef to the original
+InlineSequenceEditor Name highlighted DNA annotation input. Root must route a
+request to exactly one intended editor, reveal that surface, and guard verified
+session/source/selection/current modal/user interaction. No App wiring is in this
+checkpoint. The child reuses existing annotationToken/annotationCurrent, not the
+sequence textarea focusToken. Same token/request is not reauthorized by wrapping
+it in a new object. Owner/request replacement retires old tokens. Hidden,
+disabled or not-ready fields do not consume a still-current request. An explicit
+current request may reveal nearest scroll, rechecks currentness, consumes before
+native focus, and never edits label/selection/DNA or submits annotations. No
+timers, document query, polling, observers or new store are introduced. Exact
+React callback-ref returned cleanup is forwarded once without extra null calls.
+
+Final explicit Node v22.23.4 command:
+node --test tests/viewport-context-menu-owned-mounted.test.js
+tests/context-menu-position.test.js tests/ordinary-surface-focus.test.js
+tests/ordinary-surface-hook-focus-mounted.test.js
+tests/owned-tutorial-window-mounted.test.js
+tests/workspace-viewport-chrome-boundaries.test.js
+tests/workspace-menu-commands.test.js
+tests/workspace-menubar-availability-mounted.test.js
+tests/workspace-guide-modebar-boundaries.test.js
+tests/workspace-keyboard-hook.test.js
+tests/annotation-preparation-focus-mounted.test.js
+tests/inline-annotation-ownership-mounted.test.js
+tests/combined-location-search-mounted.test.js
+tests/immersive-search-identity-mounted.test.js
+104 pass, 0 fail/cancel/skip/todo, 1069.1684 ms. Earlier focused actual new
+menu/field run: 32 pass, 654.3689 ms. These are correctness checks, not a speed
+benchmark. Native real clipping/reachability and App F ownership/handoffs remain
+open under the separately frozen prospective plan; source CSS is not evidence
+that a browser can focus every item at 200% zoom. No browser/build/fullsuite,
+App edit, source-pin refresh or scientific permission change was performed.
