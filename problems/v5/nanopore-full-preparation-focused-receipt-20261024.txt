@@ -1,0 +1,39 @@
+Nanopore full structured preparation: focused source checkpoint, 2026-10-24
+
+Isolated branch feature/v5-nanopore-preparation, base47fddce4.
+Product/test chain: f63dfad8, d0904457, 67e2815d, a3b2b909,
+7ccb90c6, 7701acee, f61d333e, ebae5e44. Root review/integration pending.
+
+Original red checkpoints retained in this worktree:
+- Pure API: 0 PASS / 1 FAIL, 115.9043ms, missing proposed module;
+  five test bodies unreached, not an existing scientific algorithm defect.
+- Actual owned leaf: 0 PASS / 1 FAIL, 246.0174ms, missing proposed component;
+  four test bodies unreached.
+- Actual Research bridge: 0 PASS / 2 FAIL, 4905.8209ms, reached missing
+  preparation route/actual child controls rather than a setup failure.
+
+Final focused command, explicit installed Node v22.23.4:
+node --test tests/nanopore-preparation-fields.test.js tests/nanopore-preparation-mounted.test.js tests/research-nanopore-preparation-mounted.test.js tests/tissue-preparation-fields.test.js tests/tissue-preparation-presentation.test.js tests/tissue-preparation-preview-mounted.test.js tests/research-tissue-preview-mounted.test.js tests/rare-research-input-fields.test.js tests/rare-research-preparation-fields-mounted.test.js tests/research-rare-preparation-mounted.test.js tests/research-action-lifecycle-mounted.test.js tests/research-artifact-read-recovery-mounted.test.js tests/computation-completion-intent-mounted.test.js tests/document-producer-input-intents.test.js tests/history-consumer-intent-mounted.test.js tests/live-tool-permissions.test.js tests/scientific-error-owner-handlers.test.js tests/tool-run-empty-state-mounted.test.js tests/workspace-scientific-playback-boundaries.test.js tests/workspace-surface-inventory.test.js
+
+Actual retained nanopore-twenty-cohort.log: 105 PASS, 0 FAIL/cancel/skip/todo,
+9937.0182ms. git diff --check passed. No browser/server/Python/model run.
+
+Implemented full config/policy/truth plus original-order hypothesis inspection,
+human interval/boundary target editing, scalar/declared evidence metadata,
+explicit Add and reviewed atomic Delete. All rows accessible in bounded pages;
+1001-row tail covered. Unknown JSON/source lexemes and omissions retained.
+Invalid/unbound original truth requires an explicit choice when adding a row;
+deleting chosen truth refuses until replacement. No reorder UI/default rows.
+Raw incomplete drafts/IME and event-owned same-turn Run refusal are covered.
+Only initial unissued Run admission gains the preparation guard: original
+accepted A survives later inspected B, subject to original dispatch authority.
+
+Actual web_run/simulate contract is authoritative. Unused Genome.haplotype
+constraints are not new Run validation. Advanced coordinates/seed/representations
+remain in Advanced JSON without becoming a representation-based Run refusal.
+Confidence/evidence_types are explicitly unused by current web inference.
+
+Controlled mounted transports prove payload/ownership wiring, not scientific
+validity. Native readability, full acceptance, device/human/performance/science
+gates remain open. No App or source-pin changes; root must review full Panel
+delta before independently refreshing its disclosure source pin.
