@@ -6,11 +6,14 @@ import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {useSubmissionIdentity} from '../../src/use-submission-identity.js';
 import {activateWorkspaceFieldActor} from '../../src/workspace-field-owner.js';
+import {compileRarePreparationHooks} from './rare-preparation-hooks.js';
 export const nodes=(node,predicate)=>!node||typeof node!=='object'?[]:[...(predicate(node)?[node]:[]),...(node.children||[]).flatMap(child=>nodes(child,predicate))];
 export const text=node=>typeof node==='string'||typeof node==='number'?String(node):!node||typeof node!=='object'?'':(node.children||[]).map(text).join(' ');
 let mountSerial=0;
 const require=createRequire(import.meta.url);
+const rarePreparationURL=await compileRarePreparationHooks();
 export async function mountedProviderUI(file,props,services,run){
+ props={...props,actorId:props.actorId||props.annotationUserId||'provider-fixture-actor'};
  activateWorkspaceFieldActor(props.actorId||props.annotationUserId||'provider-fixture-actor');
  const url=new URL('../../src/'+file,import.meta.url);let source=await readFile(url,'utf8');
  const state={React,useState,useEffect,useInsertionEffect,useLayoutEffect,useRef,useMemo,useSyncExternalStore,...services};
@@ -21,6 +24,7 @@ export async function mountedProviderUI(file,props,services,run){
  };
  source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
   if(path==='react')return 'const {React,useState,useEffect,useInsertionEffect,useLayoutEffect,useRef,useMemo,useSyncExternalStore}=globalThis.__providerUI;';
+  if(path==='./RareResearchPreparationFields.jsx')return `import ${binding} from ${JSON.stringify(rarePreparationURL)};`;
   if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
   if(path==='./api.js')return 'const {api,download}=globalThis.__providerUI;';
   if(path==='./use-workspace-field.js')return `const useWorkspaceField=globalThis.__providerUI.field;import {useWorkspaceToolField,useWorkspaceToolWriter} from ${JSON.stringify(new URL(path,url).href)};`;
@@ -30,7 +34,7 @@ export async function mountedProviderUI(file,props,services,run){
   if(path==='./use-submission-identity.js')return 'const {useSubmissionIdentity}=globalThis.__providerUI;';
   return `import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`;
  });
- source+='\nconst mountedOwner=globalThis.__providerUI; function capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};} export function Mounted(props){mountedOwner.tree='+file.replace('.jsx','')+'(props);return null;}';
+ source+=`\nimport {renderRarePreparation} from ${JSON.stringify(new URL('./rare-preparation-hooks.js',import.meta.url).href)};const mountedOwner=globalThis.__providerUI; function capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};} export function Mounted(props){mountedOwner.tree=${file.replace('.jsx','')}(props);return renderRarePreparation(mountedOwner.tree);}`;
  const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'});
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT,priorUI=globalThis.__providerUI;
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.__providerUI=state;

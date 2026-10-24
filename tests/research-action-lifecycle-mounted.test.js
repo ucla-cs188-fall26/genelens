@@ -10,8 +10,10 @@ import {initialState} from '../shared/model.js';
 import {createAnalysisRun} from '../shared/analysis-run.js';
 import {researchExamples} from '../shared/research-examples.js';
 import {activateWorkspaceFieldActor,workspaceFieldStore} from '../src/workspace-field-owner.js';
+import {compileRarePreparationHooks} from './helpers/rare-preparation-hooks.js';
 
 const require=createRequire(import.meta.url);
+const rarePreparationURL=await compileRarePreparationHooks();
 let serial=0;
 async function fixture(action,run,{obsolete=false}={}){
   const keys=['window','localStorage','IS_REACT_ACT_ENVIRONMENT','__researchActions'];
@@ -36,6 +38,7 @@ async function fixture(action,run,{obsolete=false}={}){
   try{
     const url=new URL('../src/ResearchPanel.jsx',import.meta.url);let source=await readFile(url,'utf8');
     source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
+      if(path==='./RareResearchPreparationFields.jsx')return `import ${binding} from ${JSON.stringify(rarePreparationURL)};`;
       if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
       if(path==='./api.js')return 'const {api,download}=globalThis.__researchActions;';
       if(path==='./use-workspace-jobs.js')return 'const {useWorkspaceJobs,workspaceJobs}=globalThis.__researchActions;';
@@ -43,7 +46,7 @@ async function fixture(action,run,{obsolete=false}={}){
     });
     assert.ok(source.includes('  const prefix ='));
     source=source.replace('  const prefix =','  globalThis.__researchActions.actions={run,cancel:()=>cancel()};globalThis.__researchActions.snapshot={busy,cancelPending,result,runManifest};\n  const prefix =');
-    source+='\nfunction capture(type,props,...children){return {type,props,children};}export function Mounted(props){ResearchPanel(props);return null;}';
+    source+=`\nimport {renderRarePreparation} from ${JSON.stringify(new URL('./helpers/rare-preparation-hooks.js',import.meta.url).href)};function capture(type,props,...children){return {type,props,children};}export function Mounted(props){return renderRarePreparation(ResearchPanel(props));}`;
     const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'}),{Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#research-'+serial);
     const canvas={width:20,height:20};root=createRoot(canvas);
     await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});

@@ -11,7 +11,9 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {initialState} from '../shared/model.js';
 import {researchArtifactEntry,researchArtifactUrl} from '../shared/research-artifact-catalog.js';
+import {compileRarePreparationHooks} from './helpers/rare-preparation-hooks.js';
 const require=createRequire(import.meta.url);let serial=0;
+const rarePreparationURL=await compileRarePreparationHooks();
 const text=x=>typeof x==='string'||typeof x==='number'?String(x):Array.isArray(x)?x.map(text).join(''):text(x?.children||[]);
 const nodes=x=>!x||typeof x!=='object'?[]:[x,...(x.children||[]).flatMap(nodes)];
 function published(){const {set,name}=researchArtifactEntry('rare-v4-f6877fd','rare_manifest.json');return [{...set,setId:set.id,name,url:researchArtifactUrl(set,name),manifestUrl:researchArtifactUrl(set,set.manifest),valueKind:'simulated'}];}
@@ -24,12 +26,13 @@ async function mounted(run){
  try{
   const url=new URL('../src/ResearchPanel.jsx',import.meta.url);let source=await readFile(url,'utf8');
   source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
+   if(path==='./RareResearchPreparationFields.jsx')return `import ${binding} from ${JSON.stringify(rarePreparationURL)};`;
    if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
    if(path==='./api.js')return 'const {api,download}=globalThis.__researchRead;';
    if(path==='./use-workspace-jobs.js')return 'const {useWorkspaceJobs,workspaceJobs}=globalThis.__researchRead;';
    return `import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`;
   });
-  source+='\nconst owner=globalThis.__researchRead;function capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}export function Mounted(props){owner.tree=ResearchPanel(props);return null;}';
+  source+=`\nimport {renderRarePreparation} from ${JSON.stringify(new URL('./helpers/rare-preparation-hooks.js',import.meta.url).href)};const owner=globalThis.__researchRead;function capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};}export function Mounted(props){owner.tree=ResearchPanel(props);return renderRarePreparation(owner.tree);}`;
   const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'}),{Mounted}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')+'#research-read-'+serial);
   const canvas={width:20,height:20};root=createRoot(canvas);await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   const render=async patch=>{props={...props,...patch};actorScope.activate(props.actorId);await act(async()=>root.render(React.createElement(Mounted,props)));};await render({});

@@ -26,7 +26,7 @@ test('actual permitted human Run consumes newer producer intent before asynchron
   const start=source.indexOf('  async function run()'),end=source.indexOf('    setBusy(true);',start);assert.ok(start>=0&&end>start);const prefix=source.slice(start,end)+'\n}';
   // This extracted producer-intent unit starts with a current permitted owner;
   // actual strict actor retirement is exercised by mounted panel cohorts.
-  const calls=[],env={ownsDispatch:()=>true,mutationBlocked:false,busy:false,binding:{preparing:false},kind:'codon',capturePermission:()=>()=>true,runManifest:null,input:'{}',unresolvedRunBlocksSubmission:()=>false,onInputIntent:()=>calls.push('intent'),historyIntent:{capture:()=>()=>true,captureOwner:()=>()=>true}};
+  const calls=[],env={preparationReady:()=>true,ownsDispatch:()=>true,mutationBlocked:false,busy:false,binding:{preparing:false},kind:'codon',capturePermission:()=>()=>true,runManifest:null,input:'{}',unresolvedRunBlocksSubmission:()=>false,onInputIntent:()=>calls.push('intent'),historyIntent:{capture:()=>()=>true,captureOwner:()=>()=>true}};
   const run=Function('env',`with(env){${prefix};return run;}`)(env);await run();assert.deepEqual(calls,['intent']);
   env.mutationBlocked=true;await run();assert.deepEqual(calls,['intent']);env.mutationBlocked=false;env.unresolvedRunBlocksSubmission=()=>true;await run();assert.deepEqual(calls,['intent']);
  }
