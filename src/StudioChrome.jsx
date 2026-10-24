@@ -1,4 +1,4 @@
-import React from "react";
+import React,{useId} from "react";
 import {arrangementShelf} from '../shared/arrangement-shelf.js';
 import {useContextMenuPresentation} from './use-context-menu-presentation.js';
 import { MousePointer2, Move3d, Scissors, Layers, Settings2, History, Maximize2, X, Search, Tag, Pencil, MapPin, Highlighter, Type } from "lucide-react";
@@ -39,7 +39,8 @@ export function StudioToolShelf({ mode, onMode, onDock, onLayers, onProperties, 
   </div>;
 }
 
-export function StudioContextMenu({ position, onClose, onFrame, onSelect, onEdit, onAnnotate, onProperties, onSearch,scope,rootRef }) {
+export function StudioContextMenu({ position, onClose, onFrame, onSelect, onEdit, onAnnotate, onProperties, onSearch,scope,rootRef,readAction }) {
+  const reasonPrefix=useId(),keys=['frame','select','edit','annotate','properties','search'];
   const actions=[
     ["Frame opened DNA", Maximize2, onFrame, "Home"],
     ["Select bases", MousePointer2, onSelect, ""],
@@ -48,13 +49,16 @@ export function StudioContextMenu({ position, onClose, onFrame, onSelect, onEdit
     ["Properties", Settings2, onProperties, "N"],
     ["Find gene or location", Search, onSearch, "F3"],
   ];
-  const menu=useContextMenuPresentation({position,scope,rootRef,onClose,labels:['Close context menu',...actions.map(([label])=>label)],callbacks:[null,...actions.map(([, ,callback])=>callback)]});
+  const availability=keys.map(key=>{if(readAction===undefined)return {enabled:true};try{const value=readAction(key);return value?.enabled===true?value:{enabled:false,disabledReason:value?.disabledReason||'This action is unavailable in the current workspace.'};}catch{return {enabled:false,disabledReason:'This action is unavailable in the current workspace.'};}});
+  const menu=useContextMenuPresentation({position,scope,rootRef,onClose,labels:['Close context menu',...actions.map(([label])=>label)],callbacks:[null,...actions.map(([, ,callback])=>callback)],actionKeys:[null,...keys],readAction});
   if (!position) return null;
   return <div className="viewport-context-menu" role="menu" aria-label="Viewport context menu"
     ref={menu.menuRef} onKeyDown={menu.onKeyDown} style={menu.style}>
     <div className="context-menu-heading" role="presentation">GENOME VIEWPORT<button role="menuitem" ref={menu.items[0]} tabIndex={menu.activeIndex===0?0:-1} aria-label="Close context menu" onClick={()=>menu.invoke(0)}><X size={13} /></button></div>
-    {actions.map(([label, Icon,, shortcut],index) => <button role="menuitem" key={label} ref={menu.items[index+1]} tabIndex={menu.activeIndex===index+1?0:-1}
-      onClick={() => menu.invoke(index+1)}><Icon size={15} /><span>{label}</span><kbd>{shortcut}</kbd></button>)}
+    {actions.map(([label, Icon,, shortcut],index) => <React.Fragment key={label}><button role="menuitem" ref={menu.items[index+1]} tabIndex={menu.activeIndex===index+1?0:-1}
+      aria-disabled={!availability[index].enabled||undefined} aria-describedby={!availability[index].enabled?`${reasonPrefix}-${keys[index]}`:undefined}
+      onClick={() => menu.invoke(index+1)}><Icon size={15} /><span>{label}</span><kbd>{shortcut}</kbd></button>
+      {!availability[index].enabled&&<small id={`${reasonPrefix}-${keys[index]}`}>{availability[index].disabledReason}</small>}</React.Fragment>)}
     <small>Right-click for actions · right-drag to pan</small>
   </div>;
 }
