@@ -48,6 +48,10 @@ test('retired exact load and source/locus ABA never revive old access or accept 
  await f.render({historyIndex:0});assert.equal(f.current,null);
 }));
 
+test('captured source must match actual assembly and exact declared source fields before access publication',()=>fixture(async f=>{
+ const source=f.current.source;for(const referenceSource of [{...source,assembly:'hg19'},{...source,version:''},{...source,extra:true}]){await f.render({referenceSource});assert.equal(f.current,null);assert.equal(f.requests.length,0);}await f.render({referenceSource:source});assert.equal(f.current.isCurrent(),true);
+}));
+
 for(const v1 of [false,true])test('actual '+(v1?'v1 ordinary':'v2 selected')+' bridge forwards only supported scoped dependency authority',()=>fixture(async f=>{
  const access=f.current;assert.equal(typeof access?.acquire,'function');if(v1){assert.throws(()=>access.acquire({...input(access),dependency:{context:'transcript-tool',token:{},isCurrent:()=>true}}),/context|dependency|captured/i);const lease=access.acquire(input(access));await lease.ready;lease.release();assert.equal(f.requests[0].url.searchParams.has('context'),false);}else{const lease=access.acquire({...input(access),dependency:{context:'transcript-tool',token:{},isCurrent:()=>true}});await lease.ready;lease.release();assert.equal(f.requests[0].url.searchParams.get('context'),'transcript-tool');assert.equal(f.requests[0].url.searchParams.get('workspaceId'),'workspace');}
 },{v1}));
