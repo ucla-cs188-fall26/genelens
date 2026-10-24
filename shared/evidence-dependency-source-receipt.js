@@ -12,7 +12,7 @@ function immutableMetadata(row){
  for(const key of metadata){const descriptor=Object.getOwnPropertyDescriptor(row,key);if(key in row&&!descriptor||descriptor&&(!Object.hasOwn(descriptor,'value')||!primitive(descriptor.value)))return false;}
  const descriptor=Object.getOwnPropertyDescriptor(row,'compatibility');
  if('compatibility' in row&&!descriptor)return false;
- if(descriptor){if(!Object.hasOwn(descriptor,'value'))return false;const value=descriptor.value;if(value!=null){if(!Object.isFrozen(value))return false;for(const key of ['state','renderer','adapter']){const item=Object.getOwnPropertyDescriptor(value,key);if(key in value&&!item||item&&(!Object.hasOwn(item,'value')||!primitive(item.value)))return false;}}}
+ if(descriptor){if(!Object.hasOwn(descriptor,'value'))return false;const value=descriptor.value;if(value!=null){if(typeof value!=='object'||!Object.isFrozen(value))return false;for(const key of ['state','renderer','adapter']){const item=Object.getOwnPropertyDescriptor(value,key);if(key in value&&!item||item&&(!Object.hasOwn(item,'value')||!primitive(item.value)))return false;}}}
  return true;
 }
 export function freezeEvidenceDependencyCatalog(catalog){
