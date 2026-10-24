@@ -56,3 +56,10 @@ test('equivalent resource wrapper and contained closer views preserve actual ver
  await f.fire();await f.flush();const count=f.requests().length,coverage=f.latest.referenceCoverage;
  await f.render({resources:{...f.props.resources},view:{center:50000,span:72}});await f.flush();assert.equal(f.timers.size,0);assert.equal(f.requests().length,count);assert.equal(f.latest.sequence,'N'.repeat(72));assert.ok(readReferenceSequenceCoverage(coverage,{genome:'hg38',chrom:'chr1',actorId:'actor-A'}));assert.deepEqual(f.errors,[]);
 }));
+
+test('actual governed actor/session retirement preserves old decoder debit and never publishes across null-pending gap',()=>fixture(async f=>{
+ const first=await f.fire();await f.flush();assert.equal(f.requests().length,1);assert.equal(f.governor.diagnostics().used.readers,1,'actual scoped transport must own the admitted native ticket');
+ const nextToken={};await f.render({actorId:'actor-B',sessionToken:nextToken,resources:null});await f.flush();assert.equal(f.requests()[0].signal.aborted,true);assert.equal(f.requests()[0].cancels,1);assert.equal(f.governor.diagnostics().used.readers,1);assert.equal(f.timers.size,0);assert.equal(f.latest?.sequence,undefined);
+ const nextResources=f.makeResources('actor-B',nextToken);await f.render({resources:nextResources});const second=await f.fire();await f.flush();assert.equal(f.requests().length,1,'new session cannot reset parent native credit');assert.equal(f.latest?.resourceState?.status,'waiting');
+ await act(async()=>f.requests()[0].finishCancel());await f.flush();assert.equal(f.requests().length,2);await act(async()=>{f.requests()[1].respond();await second.pending;await first.pending;});await f.flush();assert.equal(f.latest.sequence,'N'.repeat(100000));assert.ok(readReferenceSequenceCoverage(f.latest.referenceCoverage,{genome:'hg38',chrom:'chr1',actorId:'actor-B'}));assert.equal(f.governor.diagnostics().used.readers,0);assert.deepEqual(f.errors,[]);assert.equal(f.props.state.sequence,'ACGT');
+},{held:true,capacity:{...policy.capacity,readers:1},foregroundReserve:{...policy.foregroundReserve,readers:0}}));
