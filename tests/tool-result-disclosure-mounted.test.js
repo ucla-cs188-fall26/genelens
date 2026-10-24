@@ -20,7 +20,10 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // result disclosure builders and original raw-result export remain unchanged.
 // Root reviewed strict dispatch ownership and local flight-state migration;
 // extracted result disclosure JSX/builders and raw export handlers are unchanged.
-const pins={ResearchPanel:'d8f627baa5f5018f15b896d3f3d7374fbcfdb847',OptimizationPanel:'35506c91b68a56ffdc5a3a599aa21302dcb37cf0'};
+// Root reviewed complete rare-preparation delta: exact raw JSON field patches,
+// committed draft guard at initial Run admission only, and the actual leaf.
+// Extracted result disclosure builders and original export remain unchanged.
+const pins={ResearchPanel:'1717acd2d4d7de77d19f643de3451167b9c4a539',OptimizationPanel:'35506c91b68a56ffdc5a3a599aa21302dcb37cf0'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');

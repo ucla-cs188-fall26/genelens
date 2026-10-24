@@ -1,0 +1,21 @@
+Rare Research preparation: root integration, 2026-10-24
+
+Reviewed complete production helper, mounted leaf, ResearchPanel delta and all
+new/modified tests/adapters from isolated fd214dbb through14ada0b0. Integrated
+03466139..9d152ba9 after annotation browser lease released. Refreshed only the
+reviewed ResearchPanel source pin in original result-disclosure tests; original
+assertions and export/disclosure builders unchanged.
+
+Explicit Node22.23.4, original thirteen-file cohort plus original result-
+disclosure mounted tests:80PASS,0FAIL/cancel/skip/todo,2290.2672ms.
+Retained log:D:/BioLens-Verification-Archive/audits/v5-root-rare-research-20261024-a.log.
+
+Exact unrelated JSON bytes/large literals/duplicates remain intact; no omitted
+default materialization. Partial numeric drafts block new Run synchronously.
+Explicit commits preserve other incomplete drafts. Accepted original A still
+dispatches once through existing permission/owner checks while inspecting B.
+Preparation performs no scientific computation or automatic submission.
+
+Not all Research/S18 acceptance: tissue and nanopore forms remain pending;
+native browser/IME/assistive technology and scientific validation are not proved
+by this mounted/pure cohort. Overall V5 remains active and incomplete.
