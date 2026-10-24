@@ -1,5 +1,6 @@
 import {parseBoundedFiniteJSON,awaitEvidenceOwnership} from '../shared/evidence-progress-wire.js';
 import {retryAfterMilliseconds} from '../shared/evidence-transport-retry.js';
+import {observeReferenceTiming} from '../shared/reference-timing-observer.js';
 const MAX_BYTES=1024*1024,abort=()=>new DOMException('Reference response owner retired.','AbortError');
 const freeze=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))freeze(child);Object.freeze(value);}return value;};
 const field=(value,key)=>{const d=value&&Object.getOwnPropertyDescriptor(value,key);if(!d||!Object.hasOwn(d,'value'))throw TypeError('Explicit reference authority required.');return d.value;};
@@ -18,7 +19,7 @@ function validate(value,expected){
 
 // Scoped exact reference transport used by governed acquisition; api() is separate.
 // Allocation cleanup is independent of readiness and never inferred from abort.
-export async function readReferenceRegionResponse(response,{expected,signal,isCurrent=()=>true,onValidatedResult,onReaderCleanup,onCleanupObserverFailure}={}){
+export async function readReferenceRegionResponse(response,{expected,signal,isCurrent=()=>true,onValidatedResult,onReaderCleanup,onCleanupObserverFailure,onTiming}={}){
  let body,bodyInspected=false,reader,cleanEOF=false;
  const observerFailure=()=>{try{Promise.resolve(onCleanupObserverFailure?.(Object.freeze({code:'CLEANUP_OBSERVER_FAILED'}))).catch(()=>{});}catch{}};
  const notify=(status,reason)=>{try{Promise.resolve(onReaderCleanup?.(Object.freeze({status,reason}))).catch(observerFailure);}catch{observerFailure();}};
@@ -35,8 +36,11 @@ export async function readReferenceRegionResponse(response,{expected,signal,isCu
    if(next.value.byteLength>MAX_BYTES-used){const error=Error('Reference response exceeds the explicit body resource capacity.');error.name='ResourceLimitError';throw error;}
    bytes.set(next.value,used);used+=next.value.byteLength;
   }
+  observeReferenceTiming(onTiming,'network-end');current();
+  observeReferenceTiming(onTiming,'decode-start');current();
   let parsed;try{parsed=parseBoundedFiniteJSON(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,used)));}catch{throw Error('Reference response JSON is invalid or exceeds its structural limits.');}
   const value=freeze(validate(parsed,expected));current();
+  observeReferenceTiming(onTiming,'decode-end');current();
   if(onValidatedResult){await awaitEvidenceOwnership(onValidatedResult(value,Object.freeze({frameBytes:used,rows:0,bases:expected.end-expected.start})),signal);current();}
   return value;
  }catch(error){if(signal?.aborted||error?.name==='AbortError')throw abort();throw error;}

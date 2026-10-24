@@ -29,6 +29,12 @@ export function createGovernedReferenceStore(options,createCore){
  },error=>{envelopeError=error;throw error;});envelopeReady.catch(()=>{});
  const notify=record=>{for(const consumer of [...record.task.subscribers])api?.notify(consumer);};
  const current=record=>live()&&record.active&&!record.task.cancelled&&record.task.subscribers.size>0;
+ function timing(record,delivery,event){
+  for(const consumer of [...delivery.subscribers.keys()]){
+   if(!current(record)||delivery.retired)return;
+   if(!consumer.released&&record.task.subscribers.has(consumer))observeReferenceTiming(consumer.onTiming,event);
+  }
+ }
  function recordFor(task){let record=records.get(task);if(!record){let resolve,reject;const ready=new Promise((yes,no)=>{resolve=yes;reject=no;});ready.catch(()=>{});record={task,active:true,deliveries:new Map(),ready,resolve,reject,chosen:null,observed:null,error:null};records.set(task,record);}return record;}
  function finishUnstarted(delivery){if(delivery.granted&&!delivery.started&&!delivery.finished){delivery.finished=true;delivery.head.finish();}}
  function retireDelivery(delivery){
@@ -61,10 +67,13 @@ export function createGovernedReferenceStore(options,createCore){
     // User observers can synchronously retire the last consumer. No native
     // callback exists until delegate invocation, so retain the unspent proof.
     if(delivery.retired||!current(record)){finishUnstarted(delivery);throw abort();}
+    timing(record,delivery,'request-admitted');
+    if(delivery.retired||!current(record)){finishUnstarted(delivery);throw abort();}
     const purpose=[...delivery.subscribers.keys()].find(consumer=>!consumer.released)?.purpose;
     if(!purpose)throw abort();
     delivery.started=true;
     const value=await delegate({...record.task.query,purpose,signal:delivery.controller.signal,isCurrent:()=>current(record)&&!delivery.retired,
+     onTiming:event=>timing(record,delivery,event),
      onValidatedResult:(body,allocation)=>{
       if(!current(record)||delivery.retired)throw abort();
       if(delivery.rawValue||!Object.isFrozen(body)||!Number.isSafeInteger(allocation?.frameBytes)||allocation.frameBytes<1||allocation.frameBytes>1024*1024||allocation.rows!==0||allocation.bases!==record.task.query.end-record.task.query.start)throw qualified();
@@ -94,6 +103,8 @@ export function createGovernedReferenceStore(options,createCore){
    const kind=serverClass[consumer.purpose];let delivery=record.deliveries.get(kind);
    if(!delivery||delivery.retired){delivery={kind,key:ledger.allocateResourceKey(),subscribers:new Map(),controller:new AbortController(),started:false,granted:false,finished:false,retired:false,rawPin:null};record.deliveries.set(kind,delivery);}
    const ticket=ledger.request({key:delivery.key,subscriber:consumer,priority:priority[consumer.purpose],reservation:native,onLastRelease:()=>delivery.controller.abort()});delivery.head??=ticket;delivery.subscribers.set(consumer,ticket);
+   // A late coalesced join did not observe the original queue/start window.
+   if(!delivery.started)observeReferenceTiming(consumer.onTiming,'request-queued');
    // Combined ready can settle before a released subscriber's continuation.
    // Only an unstarted reservation may finish without a native cleanup receipt.
    ticket.ready.then(()=>{delivery.granted=true;if(delivery.retired||!current(record))finishUnstarted(delivery);notify(record);},error=>{delivery.error=error;failIfExhausted(record);notify(record);});
@@ -122,3 +133,4 @@ export function createGovernedReferenceStore(options,createCore){
  try{core=createCore({...options,isCurrent:live},hooks);}catch(error){hooks.dispose();throw error;}
  return core;
 }
+import {observeReferenceTiming} from './reference-timing-observer.js';

@@ -1,6 +1,7 @@
 import {sha256} from '@noble/hashes/sha2.js';
 import {bytesToHex} from '@noble/hashes/utils.js';
 import {createGovernedReferenceStore} from './reference-store-resources.js';
+import {observeReferenceTiming} from './reference-timing-observer.js';
 
 const purposes=new Set(['visible-sequence','motif-halo','transcript-flank','prefetch']);
 const coverageOwners=new WeakMap();
@@ -62,7 +63,15 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
   const status=conflict?'failed':!missing.length?'ready':slices.length?'partial':'unloaded';
   return freeze({status,source:{...query.source},chrom:query.chrom,start:query.start,end:query.end,slices,missing,provenance:slices.map(slice=>slice.provenance),...(status==='ready'?{sequence:slices.map(slice=>slice.sequence).join('')}:{}),sourceVersion:!conflict&&versions.size===1&&slices.every(slice=>slice.provenance.versionStatus==='verified')?[...versions][0]:null,versionStatus:slices.length&&slices.every(slice=>slice.provenance.versionStatus==='verified')?'verified':'unverified',...(conflict?{error:'Conflicting reference sequence or provider versions; coverage is not coherent.'}:{}),limitation:'Payload identity is verified; unknown provider versions are not an upstream version guarantee.'});
  }
- function lookup(input){const query=queryIdentity(input,Math.max(maxRequestBases,Math.floor(maxSnapshotBytes/4)));if(!current())return freeze({status:'unloaded',slices:[],missing:[{start:query.start,end:query.end}],provenance:[]});for(const [key,entry]of [...cache])if(entry.chunk.key===query.key&&entry.chunk.end>query.start&&entry.chunk.start<query.end){cache.delete(key);cache.set(key,entry);}return snapshot(query);}
+ function lookup(input){
+  const query=queryIdentity(input,Math.max(maxRequestBases,Math.floor(maxSnapshotBytes/4))),observer=Object.getOwnPropertyDescriptor(input,'onTiming')?.value;
+  const unloaded=()=>freeze({status:'unloaded',slices:[],missing:[{start:query.start,end:query.end}],provenance:[]});
+  observeReferenceTiming(observer,'cache-lookup-start');if(!current())return unloaded();
+  for(const [key,entry]of [...cache])if(entry.chunk.key===query.key&&entry.chunk.end>query.start&&entry.chunk.start<query.end){cache.delete(key);cache.set(key,entry);}
+  const value=snapshot(query);observeReferenceTiming(observer,'cache-lookup-end');if(!current())return unloaded();
+  observeReferenceTiming(observer,value.status==='ready'?'cache-hit':value.status==='failed'?'cache-unavailable':'cache-miss');
+  return current()?value:unloaded();
+ }
  function validatePayload(query,body){
   if(body?.genome!==query.source.assembly||body.chrom!==query.chrom||body.start!==query.start||body.end!==query.end||typeof body.sequence!=='string'||body.sequence.length!==query.end-query.start||!/^[ACGTRYSWKMBDHVN]+$/i.test(body.sequence))throw Error('Reference response identity, bounds or exact DNA payload is invalid.');
   if((body.hubUrl??null)!==query.source.hubUrl||body.source!=='UCSC')throw Error('Reference response does not verify the requested provider/hub source.');
@@ -109,7 +118,7 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
   Promise.resolve().then(async()=>{
    if(!current()){dispose();return;}if(task.cancelled||!task.subscribers.size)return;
    try{
-    const body=await (hooks?hooks.request(task,request):request({...task.query,signal:task.controller.signal,purpose:task.purpose}));
+    const body=await (hooks?hooks.request(task,request):request({...task.query,signal:task.controller.signal,purpose:task.purpose,onTiming:stage=>{for(const consumer of [...task.subscribers])if(current()&&!task.cancelled&&!consumer.released)observeReferenceTiming(consumer.onTiming,stage);}}));
     if(!current()){dispose();return;}if(task.cancelled||!task.subscribers.size)return;
     const chunk=admit(task,body);hooks?.admitted(task,body,chunk);for(const consumer of task.subscribers)consumer.chunks.push(chunk);
    }catch(error){if(!task.cancelled&&!hooks?.resourceFailure(task,error))for(const consumer of task.subscribers)consumer.error=String(error?.message||'Reference request failed.').slice(0,1024);}
@@ -125,7 +134,10 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
   if(consumers.size>=maxConsumers||reservedBytes+reserved>maxSnapshotBytes)throw Error('Reference consumer snapshot budget exhausted.');
   const retained=knownChunks(query.key).filter(chunk=>chunk.end>query.start&&chunk.start<query.end);
   if(retained.length>64)throw Error('Reference coverage fragmentation exceeds its snapshot bound.');
-  let resolve;const ready=new Promise(yes=>{resolve=yes;}),consumer={query,resolve,tasks:new Set(),chunks:retained,released:false,done:false,reserved,signal:input.signal,consumerId:input.consumerId,generation:input.generation,purpose:input.purpose,onUpdate:typeof input.onUpdate==='function'?input.onUpdate:null};
+  const timingObserver=Object.getOwnPropertyDescriptor(input,'onTiming')?.value;
+  const timingPending=typeof timingObserver==='function'?[]:null;let timingReady=false;
+  let resolve;const ready=new Promise(yes=>{resolve=yes;}),consumer={query,resolve,tasks:new Set(),chunks:retained,released:false,done:false,reserved,signal:input.signal,consumerId:input.consumerId,generation:input.generation,purpose:input.purpose,onUpdate:typeof input.onUpdate==='function'?input.onUpdate:null,
+   onTiming:timingPending?stage=>{if(consumer.released||!current())return;if(!timingReady)timingPending.push(stage);else observeReferenceTiming(timingObserver,stage);}:null};
   const initial=snapshot(query),missing=initial.missing,existing=[...tasks].filter(task=>!task.cancelled&&task.query.key===query.key&&missing.some(part=>task.query.end>part.start&&task.query.start<part.end)),gaps=missing.flatMap(part=>subtract(part.start,part.end,existing.map(task=>task.query))),needed=[];
   for(const gap of gaps)for(let start=gap.start;start<gap.end;start+=maxRequestBases){if(tasks.size+needed.length>=maxPending)throw Error('Reference pending request budget exhausted.');needed.push({start,end:Math.min(gap.end,start+maxRequestBases)});}
   if(tasks.size+needed.length>maxPending)throw Error('Reference pending request budget exhausted.');
@@ -134,7 +146,12 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
    for(const task of existing){task.subscribers.add(consumer);consumer.tasks.add(task);if(input.purpose==='visible-sequence')task.purpose=input.purpose;hooks?.subscribed(task,consumer);}
    for(const part of needed){const task={query:{...query,...part},controller:new AbortController(),subscribers:new Set([consumer]),purpose:input.purpose,cancelled:false};tasks.add(task);consumer.tasks.add(task);hooks?.subscribed(task,consumer);start(task);}
   }catch(error){release(consumer);throw error;}
-  consumer.abort=()=>release(consumer);input.signal?.addEventListener('abort',consumer.abort,{once:true});if(input.signal?.aborted)release(consumer);else settle(consumer);
+  consumer.abort=()=>release(consumer);input.signal?.addEventListener('abort',consumer.abort,{once:true});if(input.signal?.aborted)release(consumer);
+  // A queued timing observer may synchronously dispose this store. Publish only
+  // after native listener ownership exists, so retirement cannot attach it late.
+  timingReady=true;
+  if(timingPending){for(const stage of timingPending)if(!consumer.released&&current())observeReferenceTiming(timingObserver,stage);timingPending.length=0;}
+  if(!consumer.released)settle(consumer);
   return {ready,snapshot:()=>consumerSnapshot(consumer),coverage:()=>brand(consumerSnapshot(consumer)),release:()=>release(consumer)};
  }
  function dispose(){if(disposed)return;disposed=true;for(const consumer of [...consumers])release(consumer);for(const key of [...cache.keys()])remove(key);conflicts.clear();sourcePredicates.clear();hooks?.dispose();}
