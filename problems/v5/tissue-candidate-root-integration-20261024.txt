@@ -1,0 +1,28 @@
+Root reviewed and integrated Tissue candidate source through4e8b4016 after
+pushed full84. Actual patient_from_json/validate/web_run source checked: whole
+config override, exact original row identity, six fields, default prior0.1 and
+aggregate tolerance1e-8, fractional min_reads, explicit empty unique identifiers,
+and supplied versus omitted synthetic-on-Run expression semantics preserved.
+No invented TPM, expression cascade, default candidate or whole JSON rewrite.
+
+Actual scoped Research input provider uses original private receipts and exact
+setWithReceipt token. Existing four numeric fields and original unissued Run
+guard/accepted-operation policy remain; no App/scientific producer change.
+Root reviewed source pin a61bf0b47ab35b4338b21e94f5be1adcad0f20e4.
+
+Root review found two gaps before integration: retired candidate presence
+falling back to unguarded legacy common-field writes, and current failed review
+notification stranding Confirm in busy state. Retained red4a5a06e4 and correction
+4e8b4016 preserve no-candidate legacy behavior, deny active retired receipts,
+retain independent drafts, allow explicit current retry, and keep retired
+proposals inspectable/disabled with Cancel-to-reinspect. No fresh rebranding.
+
+Exact15-file command in tissue-candidate-preparation-focused-receipt-20261024.txt:
+root111pass,zero fail/cancel/skip/todo2082.8441ms, retained:
+D:/BioLens-Verification-Archive/audits/v5-root-tissue-candidates-20261024-a.log.
+Reviewed disclosure9pass401.3548ms:
+D:/BioLens-Verification-Archive/audits/v5-root-tissue-candidate-disclosure-20261024-a.log.
+Original full84 predates this source. Native clicked-editor viewport/focus,
+all remaining Tissue/model settings, device/human/scientific acceptance and
+whole original S18/V5 requirements remain open. Node controls do not establish
+that an editor appended after three tables is reachable without extra scrolling.

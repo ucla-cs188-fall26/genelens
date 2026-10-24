@@ -27,7 +27,7 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');
 // child with existing raw-input export. Result builders/export are unchanged.
 // Reviewed numeric tissue delta: same initial-only preparation guard and raw
 // input change bridge as rare; original result builders/export unchanged.
-const pins={ResearchPanel:'007f69a5aa640223c9b6cc1a2ef4265d3efbbdff',OptimizationPanel:'b0296c0e49bb53635242ddcb38ab6218cc196943'};
+const pins={ResearchPanel:'a61bf0b47ab35b4338b21e94f5be1adcad0f20e4',OptimizationPanel:'b0296c0e49bb53635242ddcb38ab6218cc196943'};
 let serial=0;
 function walk(node,found=[]){if(!node||typeof node!=='object')return found;if(node.type)found.push(node);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(child=>walk(child,found));else if(value&&typeof value==='object')walk(value,found);return found;}
 const text=node=>node.children.join('');
