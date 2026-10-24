@@ -31,3 +31,13 @@ test('actual Research tissue numeric edits deny same-turn dirty Run then send ex
  const expected=f.raw.replace('"budget":2000.5','"budget":2000.125');assert.equal(f.find(n=>n.type==='textarea'&&n.props.id==='research-input').props.value,expected);assert.equal(run().props.disabled,false);
  await f.act(async()=>run().props.onClick());const posts=f.requests.filter(r=>r.body!==undefined);assert.equal(posts.length,1);assert.ok(posts[0].path.endsWith('/research/tissue'));assert.deepEqual(posts[0].body.input,JSON.parse(expected));assert.equal(posts[0].body.input.patient.budget,1500);assert.equal(posts[0].body.computation.trigger,'user');assert.equal(f.records.length,1);assert.equal(f.records[0][1].manifest.id,posts[0].body.runId);
 },{allowExplicitRun:true}));
+test('actual Research candidate provider binds original private input write and refuses same-turn ABA',()=>fixture(async f=>{
+ const preview=()=>f.find(node=>node.type?.name==='TissuePreparationPreview');
+ assert.equal(typeof preview().props.readInputReceipt,'function');assert.equal(typeof preview().props.writeCandidateInput,'function');
+ const receipt=preview().props.readInputReceipt(f.raw);assert.ok(receipt);
+ const entry=workspaceFieldStore.acquire(f.props().workspaceId,'research:tool:tissue','input',null),write=preview().props.writeCandidateInput;
+ await f.act(async()=>{workspaceFieldStore.set(entry,'{"foreign":true}');workspaceFieldStore.set(entry,f.raw);assert.equal(write(f.raw+' ',receipt).accepted,false);});
+ const current=preview().props.readInputReceipt(f.raw),next=f.raw.replace('"prior":0.5','"prior":0.4');let answer;
+ await f.act(async()=>{answer=preview().props.writeCandidateInput(next,current);});assert.equal(answer.accepted,true);assert.equal(workspaceFieldStore.receiptCurrent(answer.receipt),true);assert.equal(f.find(node=>node.type==='textarea'&&node.props.id==='research-input').props.value,next);
+ assert.equal(f.requests.filter(row=>row.body!==undefined).length,0);
+}));
