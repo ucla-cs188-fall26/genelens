@@ -11,6 +11,9 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError,chr
   const search=useRef(null),owner=JSON.stringify([userId,workspaceId]);
   const context=readContext?.(),commandIntent=useRef(0),committed=useRef(null);
   const token=useMemo(()=>({}),[owner,readOnly,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,context?.sourceKey,context?.generation,context?.historyIndex,context?.session]);
+  // Permission/source changes retire action authority, not the same owner's
+  // unsaved child editor. Account/session replacement never revives an old one.
+  const editorOwner=useMemo(()=>({}),[owner,context?.session]);
   useLayoutEffect(()=>{committed.current=token;return()=>{if(committed.current===token)committed.current=null;};},[token]);
   const canReanchor=selectionAvailable&&Number.isSafeInteger(range?.start)&&Number.isSafeInteger(range?.end)&&range.start>=0&&range.end>=range.start&&range.end<=(state.sequence?.length??0);
   const rangeToken=useMemo(()=>({}),[token,selectionAvailable,range?.start,range?.end,state.view?.strand]),committedRange=useRef(null);
@@ -31,7 +34,7 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError,chr
   const matches=a=>`${a.label} ${a.author} ${a.status} ${a.mappingStatus} ${annotationCoordinates(a)} ${(a.tags || []).join(" ")}`.toLowerCase().includes(query.toLowerCase());
   const activeId=editing?.owner===owner?editing.id:null;
   const items=allItems.filter(a=>matches(a)||a.id===activeId);
-  const expandedId=expanded?.token===token?expanded.id:null;
+  const expandedId=expanded?.owner===editorOwner?expanded.id:null;
   const expandedAnnotation=allItems.find(a=>a.id===expandedId);
   const lastPage=Math.max(0,Math.ceil(items.length/50)-1),visiblePage=Math.min(page,lastPage);
   const pageItems=items.slice(visiblePage*50,(visiblePage+1)*50);
@@ -65,7 +68,7 @@ export function AnnotationManager({ state, range, onAction, onFocus, onError,chr
       }
     }
     if(serial!==switchSerial.current||!canInspect())return false;
-    setExpanded(id===null?null:{id,token});setFilterMessage('');return true;
+    setExpanded(id===null?null:{id,owner:editorOwner});setFilterMessage('');return true;
   };
   const hasDestination=node=>!!node?.isConnected&&typeof node.focus==='function'&&(typeof document==='undefined'||node!==document.body)&&!node.disabled&&!node.matches?.(':disabled')&&!node.closest?.('[hidden],[inert]')&&(typeof node.getClientRects!=='function'||node.getClientRects().length>0);
   const restoreSearch=destination=>queueMicrotask(()=>{
