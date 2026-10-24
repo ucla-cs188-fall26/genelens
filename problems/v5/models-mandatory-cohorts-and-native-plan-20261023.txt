@@ -1,0 +1,68 @@
+Models mandatory broadening and prospective native followthrough — 2026-10-23
+
+Product remains139b430f; no additional product/App/pins. Original checkpointf4cf
+documents84 focused passes but did not cover all original model-action/choice/
+extracted-generation cases. Root requested mandatory broadening before acceptance.
+
+Initial extra8files90cases:75pass15fail0cancel974.8691ms. Fourteen failures were
+the model-action fixture invoking train/pretrained raw callbacks while its only
+supplied model was training (original buttons already disabled), with no explicit
+new task selection. Remaining failure was regex extraction ending at removed
+const active delimiter, before actual race assertions. No product failure inferred.
+
+TESTONLY256a9056:
+- Actual model-action render is captured, actual task button chosen after each
+  legitimate render. Train/pretrained positives supply a nonblocking completed
+  record; cancellation retains original training record. Same recordID and ALL
+  original payload/actor/retired-ACK/busy/identity assertions preserved. No guard
+  is bypassed, no product default restored to Train.
+- Completed model inspection explicitly chooses Generate; original raw-dataset
+  export explicitly chooses Train. Original unknown/count/hash/ID/history checks
+  retained, no claiming invisible metadata as native visibility proof.
+- Generation callback extracted by actual Babel AST body. New ownsDispatch and
+  ownsTask are compiled from their actual initializers, active from its actual
+  declaration. Fresh real strict field-store actor + exact committed owner/task
+  supplies legitimate current context, not a true-guard stub. All original late
+  inspection/new generation/same-input identity assertions unchanged.
+
+Final exact frozen256a9056 HEAD before/after, explicit Node22.23.4:
+ C:/Program Files/nodejs/node.exe --test
+ tests/models-task-chooser-mounted.test.js tests/generation-temperature-draft-mounted.test.js
+ tests/generation-history-refresh-mounted.test.js tests/generation-recovery-inspection-mounted.test.js
+ tests/generation-history-mounted.test.js tests/history-inspection-intent-mounted.test.js
+ tests/history-consumer-intent-mounted.test.js tests/training-policy-consent-copy-mounted.test.js
+ tests/training-partial-metrics-mounted.test.js tests/training-preview-panel-wiring.test.js
+ tests/training-dataset-preview-mounted.test.js tests/historical-pretrained-destination-mounted.test.js
+ tests/live-tool-permissions.test.js tests/scientific-destination-fields-mounted.test.js
+ tests/pretrained-run.test.js tests/model-action-lifecycle-mounted.test.js
+ tests/completed-model-choice-mounted.test.js tests/generation-submission.test.js
+ tests/training-history.test.js tests/generation-recovery-archive-client.test.js
+Actual145pass0fail0skip0cancel1939.0645ms NODE_EXIT=0.
+Server generation-recovery routes/full suite are root-owned, not executed here.
+Root separately reported reviewed20file148PASS1888.0149ms at8fbf8c2e; it is a
+different retained root cohort, not relabeled as this author's145-case run.
+
+Native TESTONLY separate243bfb24:
+ e2e/v4-generation-lost-ack.spec.js current Generate DNA command before initial
+ form and after reload. Original0.735 partial/Enter/Escape/wheel behavior, durable
+ dispatched/ACK journal, exact original requestID/input/model/application lineage,
+ provider1/POST1 and noDNAchange assertions ALL unchanged.
+ e2e/v5-training-preview.spec.js Generate command before model selection and
+ Train command before final malformed raw edit. Original1003 validation rows,
+ exact unknown/duplicate/large-number bytes/export/modelmetadata assertions kept.
+Counts2+2 unchanged, no deadline/retry/config changes.
+
+NEW prospective ec22eb70 e2e/v5-models-task-chooser.spec.js exactly2layout cases:
+actual3commands/fieldfocus/taskvisibility; same prompt/config/objective/temperature
+node identity and raw drafts, preview secondpage, config caret and exact modelID;
+partial0. persists through tasks, native Escape restores0 with no run; explicit
+task button keyboardSpace; screenshot retained. Actual historical0 entry via a
+preexisting view-only revision1 fixture, unavailable pretrained explanation
+focus/no live prompt, return-live private draft restoration and history screenshot.
+All browserPOSTs bounded/forbidden; controlled SIMULATED metadata only, source/DNA/
+work remains immutable. No provider/model execution, consent/policy or datasets.
+
+All3 native files node --check EXIT0 only. No native/server/discovery run by
+author. These are queued proof, not acceptance. Completed-model selection uses
+native selectOption; popup/AT/readability is still unproved, never inferred from
+known-ID selection. Original all26/fullV5/device/human/performance gates remain.
