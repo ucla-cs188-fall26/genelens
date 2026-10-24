@@ -24,6 +24,14 @@ test('new user focus, new modal, owner revocation and unmount defeat retained re
 test('Escape delivered from another current visible control does not move its focus',()=>{
  const f=fixture();f.controller.capture('tool');f.menu.focus();f.controller.restore('tool');assert.equal(f.tasks.size,0);assert.equal(f.doc.activeElement,f.menu);f.controller.dispose();
 });
+
+test('explicit native invoker is literal and does not borrow a previous active control',()=>{
+ const f=fixture();f.controller.capture('context',f.menu);f.inside.focus();f.controller.restore('context');f.surface.hidden=true;f.flush();assert.ok(f.doc.activeElement===f.menu,'literal explicit invoker mismatch');f.controller.dispose();
+});
+
+test('explicit null or foreign invoker cannot revive an earlier capture',()=>{
+ for(const value of ['null','foreign']){const f=fixture();f.controller.capture('context',f.opener);f.controller.capture('context',value==='null'?null:f.outside);f.inside.focus();f.controller.restore('context');f.surface.hidden=true;f.flush();assert.ok(f.doc.activeElement===f.selected,'owned fallback must replace invalid explicit invoker');f.controller.dispose();}
+});
 test('palette handoff reads existing modal root invoker rather than retaining disconnected query input',()=>{
  const f=fixture(),previousRAF=globalThis.requestAnimationFrame;globalThis.requestAnimationFrame=f.schedule;
  try{const modal=f.node({parent:f.root,modal:true}),close=f.node({parent:modal});modal.querySelectorAll=()=>[close];const owner=modalFocusOwner(f.doc).acquire({element:modal,preferred:close,opener:f.opener,onClose(){}});assert.equal(modalFocusOwner(f.doc).returnTarget(),f.opener);f.controller.capture('tool');owner.release();modal.isConnected=false;close.isConnected=false;f.inside.focus();f.flush();f.controller.restore('tool');f.surface.hidden=true;f.flush();assert.equal(f.doc.activeElement,f.opener);
