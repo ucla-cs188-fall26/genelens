@@ -261,11 +261,27 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
       if (editor && request.method() === 'POST' && path === `/api/workspaces/${work.id}/events`) {
         if (writes.length === 1) {
           expect(body.type).toBe('selection');
-          expect(body.payload).toEqual({start:0,end:60,name:'SIMULATED observed a',sourceContext:{domain:'reference',genome:'hg38',chrom:'chr1',start:0,end:60,sourceVersion:null,inspectionOnly:true}});
+          expect(body.payload).toEqual({
+            start: 0,
+            end: 60,
+            name: 'SIMULATED observed a',
+            sourceContext: {
+              domain: 'reference',
+              genome: 'hg38',
+              chrom: 'chr1',
+              start: 0,
+              end: 60,
+              sourceVersion: null,
+              inspectionOnly: true
+            }
+          });
         } else {
           expect(writes.length).toBe(2);
           expect(body.type).toBe('overlay');
-          expect(body.payload).toEqual({key:'b',enabled:false});
+          expect(body.payload).toEqual({
+            key: 'b',
+            enabled: false
+          });
         }
         expect(body.revision).toBe(work.revision);
         const event = {
@@ -377,6 +393,28 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
     await page.goto('/');
     await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout', layout);
     await expect.poll(async () => (await bodies()).filter(row => !new URL(row.url).searchParams.has('context')).length).toBe(2);
+    await command('Automatic local context');
+    const automatic = page.getByRole('region', {
+      name: 'Automatic local analysis',
+      exact: true
+    });
+    await expect(automatic).toBeVisible();
+    await expect(automatic.getByRole('checkbox', {
+      name: 'Pause local refresh',
+      exact: true
+    })).not.toBeChecked();
+    await expect(automatic.getByRole('checkbox', {
+      name: 'Primer geometry around exact selection',
+      exact: true
+    })).toBeChecked();
+    await expect(automatic.getByRole('combobox', {
+      name: 'Primer template',
+      exact: true
+    })).toHaveValue('transcript');
+    await expect(automatic.getByRole('combobox', {
+      name: 'Preferred transcript',
+      exact: true
+    }).locator('option')).toHaveCount(editor ? 2 : 3);
     await select('a');
     await expect.poll(async () => (await bodies()).filter(row => new URL(row.url).searchParams.get('context') === 'selected-evidence').length).toBe(1);
     let records = await bodies(),
@@ -394,11 +432,17 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
     expect(pBefore.every(row => !row.aborted && !row.cancelled)).toBe(true);
     if (editor) {
       await expect.poll(() => writes.length).toBe(1);
-      expect(work.revision).toBe(baseline.revision+1);
-      expect(work.events).toHaveLength(baseline.events.length+1);
-      expect(work.events.at(-1)).toMatchObject({id:writes[0].body.id,type:'selection',revision:baseline.revision+1,payload:writes[0].body.payload,userId:user.id});
-      expect(work.state).toEqual(applyAction(baseline.state,work.events.at(-1)));
-      const beforeOverlay=structuredClone(work);
+      expect(work.revision).toBe(baseline.revision + 1);
+      expect(work.events).toHaveLength(baseline.events.length + 1);
+      expect(work.events.at(-1)).toMatchObject({
+        id: writes[0].body.id,
+        type: 'selection',
+        revision: baseline.revision + 1,
+        payload: writes[0].body.payload,
+        userId: user.id
+      });
+      expect(work.state).toEqual(applyAction(baseline.state, work.events.at(-1)));
+      const beforeOverlay = structuredClone(work);
       await command('Scene collection');
       const toggle = page.getByRole('button', {
         name: 'SIMULATED source b',
@@ -409,7 +453,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
       await expect(toggle).toHaveAttribute('aria-pressed', 'false');
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await expect.poll(() => writes.length).toBe(2);
-      expect(writes.map(row=>row.body.type)).toEqual(['selection','overlay']);
+      expect(writes.map(row => row.body.type)).toEqual(['selection', 'overlay']);
       expect(work.revision).toBe(beforeOverlay.revision + 1);
       expect(work.events).toHaveLength(beforeOverlay.events.length + 1);
       const accepted = work.events.at(-1);
@@ -423,7 +467,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
         },
         userId: user.id
       });
-      expect(work.events).toEqual([...beforeOverlay.events,accepted]);
+      expect(work.events).toEqual([...beforeOverlay.events, accepted]);
       expect(work.state).toEqual(applyAction(beforeOverlay.state, accepted));
       expect(work.state.sequence).toBe(baseline.state.sequence);
       expect(work.state.reference).toBe(baseline.state.reference);
@@ -463,6 +507,9 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
       contentType: 'application/json'
     });
   } finally {
+    const automaticUI = await page.locator('.automatic-analysis').evaluateAll(nodes=>nodes[0]?.textContent?.slice(0,12000)??null).catch(error => ({
+      unavailable: String(error?.message || error).slice(0, 1000)
+    }));
     const records = await allBodies().catch(error => ({
       unavailable: String(error?.message || error).slice(0, 1000)
     }));
@@ -473,6 +520,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
         writes,
         errors,
         unknown,
+        automaticUI,
         qualification: 'Bounded terminal observations; custom browser stream ACK only, not native fetch abort or HTTP broker proof'
       }, null, 2),
       contentType: 'application/json'
