@@ -1,3 +1,4 @@
+import {observeReferenceTiming} from './reference-timing-observer.js';
 const fields=['readers','transientBytes','retainedBytes','rowSlots','keySlots'];
 const priorities={'visible-sequence':'foreground','motif-halo':'evidence','transcript-flank':'evidence',prefetch:'evidence'};
 const classes={'visible-sequence':'foreground','motif-halo':'background','transcript-flank':'background',prefetch:'prefetch'};
@@ -133,4 +134,3 @@ export function createGovernedReferenceStore(options,createCore){
  try{core=createCore({...options,isCurrent:live},hooks);}catch(error){hooks.dispose();throw error;}
  return core;
 }
-import {observeReferenceTiming} from './reference-timing-observer.js';

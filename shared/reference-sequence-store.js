@@ -66,6 +66,7 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
  function lookup(input){
   const query=queryIdentity(input,Math.max(maxRequestBases,Math.floor(maxSnapshotBytes/4))),observer=Object.getOwnPropertyDescriptor(input,'onTiming')?.value;
   const unloaded=()=>freeze({status:'unloaded',slices:[],missing:[{start:query.start,end:query.end}],provenance:[]});
+  if(!current())return unloaded();
   observeReferenceTiming(observer,'cache-lookup-start');if(!current())return unloaded();
   for(const [key,entry]of [...cache])if(entry.chunk.key===query.key&&entry.chunk.end>query.start&&entry.chunk.start<query.end){cache.delete(key);cache.set(key,entry);}
   const value=snapshot(query);observeReferenceTiming(observer,'cache-lookup-end');if(!current())return unloaded();
