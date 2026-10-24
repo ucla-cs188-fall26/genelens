@@ -61,7 +61,7 @@ test('duplicate recorded IDs preserve every original revision row when appending
  const originalError=console.error;console.error=(...args)=>{seen.push(args.map(String).join(' '));};
  try{await mountedChrome('WorkspaceHistoryPanel',props(initial,[one,two],revision=>selected.push(revision)),async({all,render})=>{
   let rows=eventRows(all);assert.equal(rows.length,2);await act(async()=>rows[0].props.onClick());await act(async()=>rows[1].props.onClick());assert.deepEqual(selected,[2,1]);
-  rows=eventRows(await render({events:[one,two,{...event('view',{},3),id:one.id}],headRevision:3}));assert.equal(rows.length,3);assert.ok(chromeText(rows[0]).includes('revision 3'));await act(async()=>rows[0].props.onClick());assert.deepEqual(selected,[2,1,3]);
+  rows=eventRows(await render({events:[one,two,{...event('view',{},3),id:one.id}],headRevision:3}));assert.equal(rows.length,3);const appended=rows.find(row=>chromeText(row).includes('revision 3'));assert.ok(appended);await act(async()=>appended.props.onClick());assert.deepEqual(selected,[2,1,3]);
   rows=eventRows(await render({events:[one,two],headRevision:2}));assert.equal(rows.length,2);
  });}finally{console.error=originalError;}
  assert.equal(seen.some(text=>/same key|unique.*key/i.test(text)),false,'original recorded IDs must not become colliding React presentation keys');

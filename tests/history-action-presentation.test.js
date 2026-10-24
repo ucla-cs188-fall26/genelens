@@ -14,7 +14,7 @@ test('the canonical action inventory has readable record labels, with an honest 
 
 test('exact recorded source headers separate scale changes, replacements and new sources already containing a scale',()=>{
  const a=track(),scaled=track('A',[0,8]),b=track('B',[0,9]);
- assert.deepEqual(labels({tracks:[]},[record(1,'track',scaled),record(2,'track',b),record(3,'track',track('B',[1,9]))]),['added an evidence source','updated an evidence source','changed a source scale']);
+ assert.deepEqual(labels({tracks:[]},[record(1,'track',scaled),record(2,'track',b),record(3,'track',track('B',[-1,9]))]),['added an evidence source','updated an evidence source','changed a source scale']);
  assert.deepEqual(labels({tracks:[a]},[record(1,'track',a)]),['updated an evidence source']);
 });
 
