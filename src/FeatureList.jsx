@@ -1,5 +1,6 @@
 import React, { useCallback,useId,useMemo,useState,useSyncExternalStore,useRef,useLayoutEffect } from "react";
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from '../shared/automatic-scene-gate.js';
+import {bindSelectedEvidenceRecord} from '../shared/evidence-selected-source.js';
 
 export function FeatureList({ data, view, onSelect }) {
   const [filter, setFilter] = useState(""), [page, setPage] = useState(0);
@@ -29,7 +30,7 @@ export function FeatureList({ data, view, onSelect }) {
   return <section className="feature-list" aria-label="Accessible genomic features"><input aria-label="Find evidence record" placeholder="Filter loaded evidence" value={filter} onChange={e => { setFilter(e.target.value); setPage(0); }}/><p>{records.length} loaded records in view. Page {currentPage + 1}. Loaded records include layers hidden from the workspace.</p>
     <ul>{records.slice(currentPage*50,currentPage*50+50).map(({record:f,track,key,gates},index)=>{
       const current=gates.every(automaticGateCurrent),hidden=data?.overlays?.[track.kind]===false||data?.overlays?.[track.id]===false,reasonId=`${reasonPrefix}-${currentPage}-${index}`;
-      return <li key={key}><button disabled={!current} aria-describedby={!current?reasonId:undefined} onClick={event=>{if(gates.every(automaticGateCurrent))onSelect(f,{zoom:event?.ctrlKey===true});}}>{f.name||f.kind} · {f.start+1}–{f.end}{f.value!=null?` · ${f.value}`:""}</button><span> · {track.label||track.id}{track.source?` · ${track.source}`:''} · {!data?.overlays?'Layer visibility unavailable':hidden?'Layer hidden':'Layer shown'}</span>{gates.length>0&&<span> · Automatic projection {current?'current':'no longer current'}</span>}{!current&&<><p id={reasonId}>This automatic projection is no longer current. Selection is unavailable; retained record details remain readable.</p><details><summary>Retained record details</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(f,null,2)}</pre></details></>}</li>;
+      return <li key={key}><button disabled={!current} aria-describedby={!current?reasonId:undefined} onClick={event=>{if(gates.every(automaticGateCurrent))onSelect(bindSelectedEvidenceRecord(f,track),{zoom:event?.ctrlKey===true});}}>{f.name||f.kind} · {f.start+1}–{f.end}{f.value!=null?` · ${f.value}`:""}</button><span> · {track.label||track.id}{track.source?` · ${track.source}`:''} · {!data?.overlays?'Layer visibility unavailable':hidden?'Layer hidden':'Layer shown'}</span>{gates.length>0&&<span> · Automatic projection {current?'current':'no longer current'}</span>}{!current&&<><p id={reasonId}>This automatic projection is no longer current. Selection is unavailable; retained record details remain readable.</p><details><summary>Retained record details</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(f,null,2)}</pre></details></>}</li>;
     })}</ul>
     <button disabled={currentPage === 0} onClick={() => changePage(currentPage-1)}>Previous records</button><button disabled={currentPage>=pageCount-1} onClick={() => changePage(currentPage+1)}>Next records</button>
   </section>;
