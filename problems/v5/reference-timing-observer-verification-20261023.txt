@@ -1,0 +1,39 @@
+Scoped reference timing observers — 2026-10-23
+
+TEST/API baseline c349ac30: actual7 tests0PASS7FAIL121.4968ms, exit1/0cancel.
+Initial505.5232ms run retained; unreached eof label corrected to actualclean-eof.
+These were missing observer capability, not existing timing/latency failures.
+
+Product3e9cb446 adds finite optional onTiming(stage) only to exact C client/
+response and current store consumers. Shared emitter accepts fixed strings and
+contains sync/async observer faults. No recorder import/global collector/App or
+renderer hook. No query/sequence/IDs/URLs/arbitrary attrs delivered to observer.
+
+network-start is before fetch with post-observer current check; reentrant
+retirement reports original confirmedno-body without native fetch. network-end
+is actual clean body EOF, not headers. Decode includes TextDecoder, bounded JSON,
+source validation and freezing, with current checks between observer callbacks.
+Cleanup receipts and full resource charge remain original, never timing-derived.
+Store reports local ticket queued/admitted, not server provider queue. Only
+actual current subscribers of that physical delivery receive future events.
+Already-started coalesced joins never invent past queue/admitted/network-start.
+Cache lookup captures authority before observer, performs original single lookup/
+LRU operation, distinguishes actual whole-ready hit/missing/error and refuses
+ready result if observer retires owner. No additional fetch or source mixing.
+
+Additional source counterexample during observer implementation: queued callback
+could dispose before acquire installed abort listener, then leave it attached
+late. Actual targeted1PASS1FAIL121.3334ms retained. Observer76f048cf controls
+include counted real signal listeners and coalesced join semantics. Correction
+buffers only early queued labels until consumer listeners are installed; then
+retirement removes them normally. Optional buffer absent when no observer and
+bounded by original per-consumer pending task count. No budget cap or policy
+change; original conservative metadata allowance is not a browser heap claim.
+
+Original seven observer tests7PASS117.6705ms. Expanded seven-file57PASS968.9465ms.
+Final seven-file60PASS0FAIL/cancel290.6218ms, exit0, explicitNode22.23.4:
+& 'C:/Program Files/nodejs/node.exe' --test tests/reference-timing-boundaries.test.js tests/reference-region-client.test.js tests/reference-region-response-contract.test.js tests/reference-store-governed-deliveries.test.js tests/reference-store-native-body-composition.test.js tests/v5-reference-sequence-store.test.js tests/v5-reference-store-viewport.test.js
+Tests use actual client/native streams/store/governor, controlled fetch only.
+No server/browser/scientific execution. Original request/result identity and
+native hung/retained accounting cohorts remain. No full LOAD10/performance claim.
+Navigation required-set correlation remains SOURCE PROPOSAL, not implemented.

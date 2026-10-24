@@ -1,0 +1,71 @@
+Required-set timing contract — SOURCE PROPOSAL ONLY, 2026-10-23
+
+No App/navigation aggregator code. Current observer accepts finite stage strings
+per ACTUAL store consumer; global constructor latest-navigation callback is
+explicitly forbidden. Before any navigation wiring root must review this next
+opaque-token/correlation contract and its fake-clock/real-store regressions.
+
+Authoritative producer, not inferred chunk IDs
+Each actual native delivery receives one fresh frozen opaque physical token at
+creation, scoped to that store actor/session/task/class lifetime. Coalesced
+subscribers of that SAME delivery share token; a replacement delivery never
+reuses it even for identical locus/source. Tokens have no string/coordinate/
+account properties and never serialize in telemetry. Source/class/interval
+validation stays original store/broker authority; caller may not invent tokens.
+
+Acquire synchronously derives exact essential missing coverage from original
+compatible lookup/gap plan, including fragmentation/request splitting, before
+any native callback/microtask can start. After actual planned task/delivery
+tokens exist and consumer listener ownership is installed, issue one branded
+opaque required-plan to that consumer BEFORE draining queued notifications.
+Plan records private captured missing spans, task/consumer ownership and exact
+required physical-token set. Cache-only plan seals empty set; all network/queue/
+decode stages remain unavailable, not0. Only visible-sequence essentials count;
+prefetch/halo/transcript/evidence are separate consumers and cannot finish DNA.
+
+Proposed additive private observer API
+onTimingPlan(plan) once, then onPhysicalTiming(plan,physicalToken,stage,atMs).
+Actual producer timestamps once before subscriber fanout using same monotonic
+realm clock; no server/client clock subtraction. Only original current consumer
+gets callbacks. Plan/data must be read through store-owned WeakMap/brand proof,
+not arbitrary public JSON. Existing finite onTiming(stage) stays compatible;
+these additional opaque facts are internal and require separate source review.
+
+Aggregator API proposal
+createRequiredReferenceTiming({readPlan,now}) -> begin(navigationOwner,plan),
+observe(boundHandle,physicalToken,stage,atMs), retire(boundHandle), snapshot.
+begin verifies exact current owner/plan consumer/scope then seals dependencies.
+No adding arbitrary requests after seal. Each stage belongs to a captured token;
+unknown/duplicate/replacement token never supplies another request's completion.
+Retirement of one navigation cannot satisfy/finalize another current navigation.
+
+Independent windows, not guessed sums or ordering
+For wholly known new requests: earliest required queue/start and last required
+clean EOF; decode-first-start and last decode-end are separate windows. Report
+inclusive critical-path windows, not summed CPU, and do not force data completion
+to wait for rendering milestones or pretend coverage ready is paint. Recorder
+may need a reviewed timestamp-aware admission bridge; never call mark at a later
+arbitrary time and claim it was the original physical start.
+
+Already-started coalesced join marks its early queue/network-start unknown;
+never use some other chunk's start, invented intent-time start or clippednegative
+elapsed. Decode may still be known independently if not begun and all required
+future decode boundaries are observed. Unknown early windows remain unavailable
+even if data later completes. Sealed-set accounting must not silently drop an
+aborted required request to make aggregate completion look faster.
+
+Actual multi-class winning-delivery subtlety
+Governed task can have foreground/background delivery alternatives; first valid
+winner supplies compatible data and retires another. Plan must explicitly bind
+known alternatives per original missing-span task and actual satisfying token,
+or declare timing incomplete when an unlisted later alternative wins. Do not
+credit an arbitrary winning body to an unrelated required token. This is timing
+uncertainty only: original biological coverage/resource cleanup must continue.
+
+Tests required before implementation/adoption: fake clock two essential chunks
+out of order, one cached/one missing, cache-only, late already-started join,
+independent decode/EOF order, delivery-class race, owner/source ABA, partial
+abort/unknown token, queued reentrant retirement, plan callback release before
+native start, exact compatible result identity and no extra requests. All bytes/
+tokens bounded by existing store consumer/task limits. Missing stages staynull;
+loss/count flags truthful. No full LOAD10/native/quiet gate acceptance inferred.
