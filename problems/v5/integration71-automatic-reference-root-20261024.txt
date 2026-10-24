@@ -1,0 +1,30 @@
+Root integration checkpoint,2026-10-24
+
+Original full71 at850f7c00:4681PASS,0FAIL/cancel/skip/todo,90621.2862ms,
+terminal0. Evidence:D:/BioLens-Verification-Archive/audits/
+v5-seventyfirst-integration-units-stage-20261024-a. Predates AA source below.
+
+Read complete AA production9783190a/1e5febd2/local-null correction59b64371 and
+retired coverage3acd1e58 plus final13 actual-hook cases. Integrated minimal chain
+764eeaf8..0a9f7b0c; D1/E/D2 prerequisites already present, no stale root overwrite.
+Current branded source partitions reconstruct original all-model five-field worker
+segments; chosen demand is separate from ordinary scientific completion. Unknown
+flank versions remain explicitly unverified; selected failure stays distinct.
+Explicit null remote access blocks fallback IO while actual local custom/hg38
+project ORF worker/result remains usable. Held reads/workers and source retirement
+retain currentness checks. Parent no-selection guards retained.
+
+Root review asked whether already-published dependent result could remain visible
+after remote-only retirement. Actual new controls passed before any added defense:
+existing exact binding hides dependent result and preserves local-only result.
+Do not call that concern a proven bug. Stronger control DID expose new replacement
+worker coverage labelled ready/verified after segments retired. One-line correction
+marks it unavailable/unverified/null version, preserving valid local work.
+
+Root exactseven-file47PASS444.046ms,terminal0,zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/audits/v5-aa-root-20261024-a.log.
+Actual controlled hook/real science worker algorithm, not a native upstream job or
+wholeApp bridge proof. AA candidate fixture deliberately strips selected metadata
+at old OFF acquisition boundary; actual D1 native composition separate. ActualApp
+does not yet supply referenceAccess nor activate selected v2; returned hook bridge
+is a pending candidate. Full V5 gate/currentness/native/performance audit remains.
