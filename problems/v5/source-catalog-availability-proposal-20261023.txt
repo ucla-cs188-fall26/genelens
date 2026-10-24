@@ -1,0 +1,53 @@
+Source catalog edit availability / original G3 — 2026-10-23
+
+Isolated base 90f09a915a31ade138f0a4244882b0d586c7fab1; TESTONLY, no product.
+Original menu audit G3 requires availability reason and useful next action while
+preserving read-only inspection/export. No new spec version or science policy.
+
+Current source: SourceCatalogDialog does not accept/forward readOnly or edit
+availability. TrackCatalog Add and preset controls only gate request/compatibility,
+not permissions. App catalog onAdd checks workspace/assembly then action('track')
+enforces actual mutation admission. This is an enabled-but-unusable affordance,
+not evidence of a permission bypass or a provider/network leak.
+
+New actual mounted baseline tests/track-catalog-availability-mounted.test.js.
+Actual Catalog + draft-status/recovery children and strict verified actor; GET
+transport is controlled. onAdd uses the real captureToolMutationPermission
+adapter, plus explicit fixture mount/workspace guard; writes are recorded calls,
+not an App/server integration proof. Synthetic metadata has no measurement claim.
+Initial fixture0pass4fail459.8351ms: lookup assumed literal string children,
+so no target was found; product assertions unreached. Corrected only label-text
+composition. Actual corrected1pass3fail627.1594ms:
+- replay + viewer actual catalog/schema GET/returned schema/no-add positive all
+  reached, then Add disabled false vs expected true. Reason assertions unreached.
+- editable original exact Add payload once, no extra catalog read PASSES.
+- literal Add handler after unmount invokes adapter, which denies the write;
+  zero writes passed, then zero adapter calls failed. No mutation bypass claimed.
+
+Proposed leaf API (review before product):
+ SourceCatalogDialog + TrackCatalog additive readOnly=false,
+ mutationsAllowed=true, isOwnerCurrent optional guarded current-reader.
+ Actual App will pass historyIndex!==null, !viewerProject (or exact existing
+ permission source), and strict current actor/session/work/assembly admission.
+ Root owns that App wiring; no callback/permission object fabricated by the leaf.
+ Legacy omitted-reader callers preserve standalone compatibility, while real
+ wired readers must return literal true, exceptions/false fail closed.
+
+Keep catalog/schema GET, filters, hub draft, original source/preset selection and
+schema inspection available in viewer/replay. Show Return to live for replay,
+edit-permission/editable-copy guidance for viewer, beside disabled Add/preset.
+Do not disable the whole catalog fieldset or implicitly load/change a source.
+Add only gains the same current availability guard as the actual handler.
+
+Separate exact dispatch lifetime from metadata read lifetime: committed token
+includes actual strict actor epoch, workspace/assembly/source and permission;
+retire on unmount and genuine replacement, never borrow a later actor. Recheck
+before each original sequential preset callback and after ACK before current UI
+publication; already-issued Add remains the originating action. No auto retry,
+dataset/threshold/schema change, new science request or cancellation policy.
+
+Further tests before acceptance: permission revoke/restore ABA, actor null/B/A,
+source/hub/assembly/workspace replacement, stale Add and schema callbacks,
+sequential preset held ACK then retirement, pending prevents duplicate; original
+catalog reload/schema inspection positives unchanged. App bridge and native both
+layouts still required after root wiring. Full original V5 scope remains open.
