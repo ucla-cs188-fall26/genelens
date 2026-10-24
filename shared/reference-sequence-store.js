@@ -5,6 +5,9 @@ import {observeReferenceTiming} from './reference-timing-observer.js';
 
 const purposes=new Set(['visible-sequence','motif-halo','transcript-flank','prefetch']);
 const coverageOwners=new WeakMap();
+const timingPlans=new WeakMap();
+export function readReferenceTimingPlan(plan){const entry=plan&&timingPlans.get(plan);try{return entry?.lifetime.current?.()===true?entry.descriptor:null;}catch{return null;}}
+function timingLifetime(current,conflicts,key){return {current:()=>current()&&!conflicts.has(key)};}
 const intentPredicates=new WeakMap();
 export function scopeReferenceSequenceCoverage(value,isCurrent){
  const owner=coverageOwners.get(value);if(!owner||typeof isCurrent!=='function')throw Error('Verified coverage and intent authority required.');
@@ -110,7 +113,7 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
   consumer.done=true;consumer.resolve(consumerSnapshot(consumer));
  }
  function release(consumer){
-  if(consumer.released)return;consumer.released=true;consumer.signal?.removeEventListener('abort',consumer.abort);
+  if(consumer.released)return;consumer.released=true;if(consumer.timingLifetime)consumer.timingLifetime.current=null;consumer.signal?.removeEventListener('abort',consumer.abort);
   consumers.delete(consumer);reservedBytes-=consumer.reserved;
   for(const task of consumer.tasks){task.subscribers.delete(consumer);hooks?.released(task,consumer);if(!task.subscribers.size){tasks.delete(task);task.cancelled=true;task.controller.abort();}}
   consumer.tasks.clear();settle(consumer);consumer.chunks=[];
@@ -136,8 +139,13 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
   const retained=knownChunks(query.key).filter(chunk=>chunk.end>query.start&&chunk.start<query.end);
   if(retained.length>64)throw Error('Reference coverage fragmentation exceeds its snapshot bound.');
   const timingObserver=Object.getOwnPropertyDescriptor(input,'onTiming')?.value;
+  const planObserver=Object.getOwnPropertyDescriptor(input,'onTimingPlan')?.value,physicalObserver=Object.getOwnPropertyDescriptor(input,'onPhysicalTiming')?.value;
+  const physicalPending=[];let physicalReady=false,plan=null;
+  const lifetime=hooks&&input.purpose==='visible-sequence'&&typeof planObserver==='function'&&typeof physicalObserver==='function'?timingLifetime(current,conflicts,query.key):null;
+  const publishPhysical=(token,stage,atMs)=>{if(!lifetime?.current?.()||consumer.released)return;if(!physicalReady){physicalPending.push([token,stage,atMs]);return;}try{const result=physicalObserver(plan,token,stage,atMs);Promise.resolve(result).catch(()=>{});}catch{}};
   const timingPending=typeof timingObserver==='function'?[]:null;let timingReady=false;
   let resolve;const ready=new Promise(yes=>{resolve=yes;}),consumer={query,resolve,tasks:new Set(),chunks:retained,released:false,done:false,reserved,signal:input.signal,consumerId:input.consumerId,generation:input.generation,purpose:input.purpose,onUpdate:typeof input.onUpdate==='function'?input.onUpdate:null,
+   timingLifetime:lifetime,onPhysicalTiming:lifetime?publishPhysical:null,
    onTiming:timingPending?stage=>{if(consumer.released||!current())return;if(!timingReady)timingPending.push(stage);else observeReferenceTiming(timingObserver,stage);}:null};
   const initial=snapshot(query),missing=initial.missing,existing=[...tasks].filter(task=>!task.cancelled&&task.query.key===query.key&&missing.some(part=>task.query.end>part.start&&task.query.start<part.end)),gaps=missing.flatMap(part=>subtract(part.start,part.end,existing.map(task=>task.query))),needed=[];
   for(const gap of gaps)for(let start=gap.start;start<gap.end;start+=maxRequestBases){if(tasks.size+needed.length>=maxPending)throw Error('Reference pending request budget exhausted.');needed.push({start,end:Math.min(gap.end,start+maxRequestBases)});}
@@ -148,6 +156,16 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
    for(const part of needed){const task={query:{...query,...part},controller:new AbortController(),subscribers:new Set([consumer]),purpose:input.purpose,cancelled:false};tasks.add(task);consumer.tasks.add(task);hooks?.subscribed(task,consumer);start(task);}
   }catch(error){release(consumer);throw error;}
   consumer.abort=()=>release(consumer);input.signal?.addEventListener('abort',consumer.abort,{once:true});if(input.signal?.aborted)release(consumer);
+  if(lifetime?.current?.()&&!consumer.released){
+   const groups=[...consumer.tasks].map(task=>hooks.describeTiming(task,consumer));
+   if(groups.every(Boolean)&&initial.status!=='failed'){
+    plan=Object.freeze({});timingPlans.set(plan,{lifetime,descriptor:Object.freeze({kind:'visible-sequence-required-set',complete:true,cacheOnly:missing.length===0,groups:Object.freeze(groups)})});
+    try{Promise.resolve(planObserver(plan)).catch(()=>{});}catch{}
+   }else lifetime.current=null;
+  }
+  physicalReady=true;
+  if(plan)for(const event of physicalPending)publishPhysical(...event);
+  physicalPending.length=0;
   // A queued timing observer may synchronously dispose this store. Publish only
   // after native listener ownership exists, so retirement cannot attach it late.
   timingReady=true;

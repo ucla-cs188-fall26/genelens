@@ -22,6 +22,18 @@ export function createGovernedReferenceStore(options,createCore){
  if(!Number.isSafeInteger(retainedFloor)||!Number.isSafeInteger(referenceFloor)||storeCost.retainedBytes<retainedFloor||storeCost.rowSlots<referenceFloor)throw TypeError('Reference store envelope does not cover its original declared budgets.');
  let disposed=false,api,core,envelopePin,envelopeGranted=false,envelopeError;
  const records=new Map(),consumerErrors=new WeakMap();
+ const clock=options.timingNow??(()=>performance.now());
+ function physical(record,delivery,event){
+  const bits={'request-queued':1,'network-start':2,'decode-start':4};
+  delivery.timingFlags|=bits[event]??0;
+  const recipients=[...record.task.subscribers].filter(consumer=>!consumer.released&&consumer.onPhysicalTiming);
+  if(!recipients.length)return;
+  let at=null;try{const value=clock();if(Number.isFinite(value)&&value>=0)at=value;}catch{}
+  for(const consumer of recipients){
+   if(!current(record))break;
+   if(!consumer.released)consumer.onPhysicalTiming?.(delivery.token,event,at);
+  }
+ }
  const live=()=>{try{return !disposed&&ledger.owns(scope)&&isCurrent()===true;}catch{return false;}};
  const envelope=ledger.request({key:ledger.allocateResourceKey(),subscriber:Object.freeze({}),priority:'foreground',reservation:storeCost});
  const envelopeReady=envelope.ready.then(()=>{
@@ -31,6 +43,7 @@ export function createGovernedReferenceStore(options,createCore){
  const notify=record=>{for(const consumer of [...record.task.subscribers])api?.notify(consumer);};
  const current=record=>live()&&record.active&&!record.task.cancelled&&record.task.subscribers.size>0;
  function timing(record,delivery,event){
+  physical(record,delivery,event);
   for(const consumer of [...delivery.subscribers.keys()]){
    if(!current(record)||delivery.retired)return;
    if(!consumer.released&&record.task.subscribers.has(consumer))observeReferenceTiming(consumer.onTiming,event);
@@ -39,7 +52,7 @@ export function createGovernedReferenceStore(options,createCore){
  function recordFor(task){let record=records.get(task);if(!record){let resolve,reject;const ready=new Promise((yes,no)=>{resolve=yes;reject=no;});ready.catch(()=>{});record={task,active:true,deliveries:new Map(),ready,resolve,reject,chosen:null,observed:null,error:null};records.set(task,record);}return record;}
  function finishUnstarted(delivery){if(delivery.granted&&!delivery.started&&!delivery.finished){delivery.finished=true;delivery.head.finish();}}
  function retireDelivery(delivery){
-  if(delivery.retired)return;delivery.retired=true;
+  if(delivery.retired)return;if(!delivery.winner)physical(delivery.record,delivery,'retired');delivery.retired=true;
   for(const ticket of delivery.subscribers.values())ticket.release();delivery.subscribers.clear();delivery.controller.abort();finishUnstarted(delivery);
   if(!delivery.winner){delivery.rawPin?.release();delivery.rawPin=null;}
  }
@@ -87,7 +100,7 @@ export function createGovernedReferenceStore(options,createCore){
     if(!current(record)||delivery.retired)throw abort();
     if(value!==delivery.rawValue||!delivery.rawPin)throw qualified();
     if(record.error)throw record.error;
-    if(!record.chosen){record.chosen=delivery;delivery.winner=true;for(const other of record.deliveries.values())retireDelivery(other);record.resolve(value);}
+    if(!record.chosen){record.chosen=delivery;delivery.winner=true;physical(record,delivery,'selected');for(const other of record.deliveries.values())retireDelivery(other);record.resolve(value);}
    }catch(error){
     delivery.error=error;
     if(!delivery.started)finishUnstarted(delivery);
@@ -100,9 +113,9 @@ export function createGovernedReferenceStore(options,createCore){
  const hooks={
   connect(value){api=value;},
   subscribed(task,consumer){
-   const record=recordFor(task);if(record.chosen)return;
+   const record=recordFor(task);record.joins??=new WeakMap();if(consumer.onPhysicalTiming)record.joins.set(consumer,new Map([...record.deliveries.values()].map(value=>[value,value.timingFlags])));if(record.chosen)return;
    const kind=serverClass[consumer.purpose];let delivery=record.deliveries.get(kind);
-   if(!delivery||delivery.retired){delivery={kind,key:ledger.allocateResourceKey(),subscribers:new Map(),controller:new AbortController(),started:false,granted:false,finished:false,retired:false,rawPin:null};record.deliveries.set(kind,delivery);}
+   if(!delivery||delivery.retired){delivery={record,token:Object.freeze({}),timingFlags:0,kind,key:ledger.allocateResourceKey(),subscribers:new Map(),controller:new AbortController(),started:false,granted:false,finished:false,retired:false,rawPin:null};record.deliveries.set(kind,delivery);for(const subscriber of task.subscribers)record.joins.get(subscriber)?.set(delivery,0);physical(record,delivery,'request-queued');}
    const ticket=ledger.request({key:delivery.key,subscriber:consumer,priority:priority[consumer.purpose],reservation:native,onLastRelease:()=>delivery.controller.abort()});delivery.head??=ticket;delivery.subscribers.set(consumer,ticket);
    // A late coalesced join did not observe the original queue/start window.
    if(!delivery.started)observeReferenceTiming(consumer.onTiming,'request-queued');
@@ -116,6 +129,7 @@ export function createGovernedReferenceStore(options,createCore){
    const record=records.get(task);if(!record)return;for(const delivery of record.deliveries.values()){const ticket=delivery.subscribers.get(consumer);if(ticket){delivery.subscribers.delete(consumer);ticket.release();if(!delivery.subscribers.size)retireDelivery(delivery);}}
    if(!task.subscribers.size&&!record.chosen)record.reject(abort());
   },
+  describeTiming(task,consumer){const record=records.get(task),joins=record?.joins?.get(consumer);if(!record||!joins)return null;return Object.freeze({alternatives:Object.freeze([...record.deliveries.values()].map(delivery=>Object.freeze({token:delivery.token,early:joins.get(delivery)??7}))),selected:record.chosen?.token??null});},
   request(task,delegate){const record=recordFor(task);record.delegate=delegate;for(const delivery of record.deliveries.values())startDelivery(record,delivery,delegate);return record.ready;},
   admitted(task){releaseBodies(recordFor(task));},
   finished(task){const record=records.get(task);if(!record)return;record.active=false;for(const delivery of record.deliveries.values())retireDelivery(delivery);releaseBodies(record);records.delete(task);},
