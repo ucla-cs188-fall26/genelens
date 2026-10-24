@@ -1,5 +1,6 @@
 import { finiteSignal } from './evidence.js';
 import {evidenceOverlaps,isEvidenceBoundary} from './evidence-boundary.js';
+import {projectionWorkControl,drainProjectionWork} from './projection-work.js';
 
 // Stable power-of-two tiles cover the entire viewport and a bounded pan margin.
 // Request count stays bounded even at chromosome scale; bases need not be loaded.
@@ -41,21 +42,27 @@ export function mergeEvidenceTiles(intent, tiles, pages, viewport) {
 // Bins are explicitly summaries of observed records, never synthetic observations.
 // Covered bases are a union; weighted means weight source rows by overlap length.
 export function summarizeEvidence(features, start, end, family, count = 128,{sourceEnd=null}={}) {
+  return drainProjectionWork(summarizeEvidenceWork(features,start,end,family,count,{sourceEnd}));
+}
+export function* summarizeEvidenceWork(features,start,end,family,count=128,{sourceEnd=null}={},options={}){
+  const control=projectionWorkControl(options);control.check();
   const bins = Array.from({length: Math.min(count, Math.max(1,end-start))}, () => ({}));
   const starts=Array.from({length:bins.length},()=>[]);
   for (let i=0;i<bins.length;i++) {
+    const checkpoint=control.step('projection-interval-aggregate');if(checkpoint){yield checkpoint;control.check();}
     const a=Math.floor(start+(end-start)*i/bins.length), b=Math.floor(start+(end-start)*(i+1)/bins.length);
     bins[i]={start:a,end:b,recordCount:0,boundaryCount:0,intervalCount:0,missingCount:0,minimum:null,maximum:null,weightedSum:0,weight:0};
   }
   let ordinal=0;
   for (const feature of features) {
+    const checkpoint=control.step('projection-interval-aggregate');if(checkpoint){yield checkpoint;control.check();}
     const occurrence=ordinal++;
     if(isEvidenceBoundary(feature)){
       if(!evidenceOverlaps(feature,start,end,sourceEnd))continue;
       // Search actual integer bin boundaries, not a rounded proportional bin:
       // unequal-width bins still assign an internal-edge event to the right.
       let lo=0,hi=bins.length;
-      while(lo<hi){const mid=(lo+hi)>>1;if(bins[mid].end<=feature.start)lo=mid+1;else hi=mid;}
+      while(lo<hi){const next=control.step('projection-interval-aggregate');if(next){yield next;control.check();}const mid=(lo+hi)>>1;if(bins[mid].end<=feature.start)lo=mid+1;else hi=mid;}
       const bin=bins[Math.min(lo,bins.length-1)];if(!bin)continue;
       bin.recordCount++;bin.boundaryCount++;
       const value=finiteSignal(feature.value);if(value===null)bin.missingCount++;
@@ -66,6 +73,7 @@ export function summarizeEvidence(features, start, end, family, count = 128,{sou
     const last=Math.min(bins.length-1,Math.floor((feature.end-1-start)/(end-start)*bins.length));
     let enqueued=false;
     for(let index=first;index<=last;index++) {
+    const next=control.step('projection-interval-aggregate');if(next){yield next;control.check();}
     const bin=bins[index];
     const a=Math.max(feature.start,bin.start), b=Math.min(feature.end,bin.end);
     if(b<=a)continue;
@@ -79,17 +87,22 @@ export function summarizeEvidence(features, start, end, family, count = 128,{sou
     }
   }
   const active=[];
-  return {family,method:family==='signal'?'overlap-weighted observed-row mean; zero-width events have no mean weight':'observed overlapping interval and boundary event count',boundaryPolicy:'Half-open viewport/bin membership; a known final source boundary is included only when sourceEnd equals the viewport end. Boundary events cover zero bases.',bins:bins.map(({weightedSum,weight,...bin},index)=>{
+  const result=[];
+  for(let index=0;index<bins.length;index++){
+    const {weightedSum,weight,...bin}=bins[index];
     let retained=0;
-    for(const item of active)if(item.lastIndex>=index&&item.feature.end>bin.start)active[retained++]=item;
+    for(const item of active){const checkpoint=control.step('projection-interval-aggregate');if(checkpoint){yield checkpoint;control.check();}if(item.lastIndex>=index&&item.feature.end>bin.start)active[retained++]=item;}
     active.length=retained;
-    for(const item of starts[index])active.push(item);
+    for(const item of starts[index]){const checkpoint=control.step('projection-interval-aggregate');if(checkpoint){yield checkpoint;control.check();}active.push(item);}
     starts[index].length=0;
     // Original clipped tuples sorted ONLY by start. Input ordinal restores
     // stable ties after earlier bins sorted this reusable active array.
     active.sort((x,y)=>Math.max(x.feature.start,bin.start)-Math.max(y.feature.start,bin.start)||x.ordinal-y.ordinal);
+    control.check();
     let coveredBases=0,right=-1;
-    for(const {feature} of active){const a=Math.max(feature.start,bin.start),b=Math.min(feature.end,bin.end);if(b<=a)continue;coveredBases+=Math.max(0,b-Math.max(a,right));right=Math.max(right,b);}
-    return {...bin,coveredBases,unobservedBases:bin.end-bin.start-coveredBases,value:family==='signal'?(weight?weightedSum/weight:null):bin.recordCount};
-  })};
+    for(const {feature} of active){const checkpoint=control.step('projection-interval-aggregate');if(checkpoint){yield checkpoint;control.check();}const a=Math.max(feature.start,bin.start),b=Math.min(feature.end,bin.end);if(b<=a)continue;coveredBases+=Math.max(0,b-Math.max(a,right));right=Math.max(right,b);}
+    result.push({...bin,coveredBases,unobservedBases:bin.end-bin.start-coveredBases,value:family==='signal'?(weight?weightedSum/weight:null):bin.recordCount});
+  }
+  yield control.flush('projection-interval-aggregate');control.check();
+  return {family,method:family==='signal'?'overlap-weighted observed-row mean; zero-width events have no mean weight':'observed overlapping interval and boundary event count',boundaryPolicy:'Half-open viewport/bin membership; a known final source boundary is included only when sourceEnd equals the viewport end. Boundary events cover zero bases.',bins:result};
 }
