@@ -15,11 +15,12 @@ import {AutomaticPresentationContext,useResultPresentation} from './automatic-re
 import GuideConfiguration from './GuideConfiguration.jsx';
 import OrfConfiguration from './OrfConfiguration.jsx';
 import {orfCandidateDisclosure} from '../shared/orf-candidate-presentation.js';
-import {useWorkspaceField} from './use-workspace-field.js';
+import {useWorkspaceField,useWorkspaceFieldReceipt} from './use-workspace-field.js';
+import {useTranscriptToolDependency} from './use-transcript-tool-dependency.js';
 import {useScopedFileImport} from './use-scoped-file-import.js';
 import {createLatestOnlyController} from '../shared/latest-only-controller.js';
 import {transcriptSelectionKey} from '../shared/transcript-selection.js';
-import {createTranscriptCatalogReader,selectTranscriptCatalog} from '../shared/transcript-catalog.js';
+import {createTranscriptCatalogReader,selectTranscriptCatalog,selectTranscriptPrioritySource} from '../shared/transcript-catalog.js';
 import {projectTranscriptPrimer} from '../shared/transcript-primer-projection.js';
 import {selectPrimerPair} from '../shared/primer-pair-selection.js';
 import {useAutomaticDOMGate} from './use-automatic-dom-gate.js';
@@ -223,7 +224,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   return {status:!enabled?'disabled during replay':!sourceIsCurrent(isSourceCurrent)||!state.sequence?'unavailable':settings.paused?'paused':settings.catalogPending?'loading profile collection':!current?'pending':completed.error?'failed':'ready',result:sourceIsCurrent(isSourceCurrent)?boundResult:null,error:current?completed.error:null,referenceError:completedReference?.error,referenceCompletion:referenceAccess!==undefined&&!referenceAccess||!completionCurrent?{status:'unavailable',versionStatus:'unverified',sourceVersion:null}:completedReference?{status:completedReference.error?'failed':'ready',versionStatus:completedReference.versionStatus??'unverified',sourceVersion:completedReference.sourceVersion??null}:null,referenceDependencyState:dependencyState?.token===demandToken?dependencyState:null,runNow:()=>setNonce(value=>value+1)};
 }
 
-export default function AutomaticAnalysis({state:workingState,selected,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,reference,referenceLocation,referenceAccess=undefined,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio'}) {
+export default function AutomaticAnalysis({state:workingState,selected,selectionIntent,selectedPrimerPair,selectedPrimerGate,onSelectPrimerPair,tracks=[],range:workingRange,owner,taskOwner,actorId,onSelect,onAnnotate,onResults,reference,referenceLocation,referenceAccess=undefined,browsingReference=false,draft,enabled=true,presentationVisible=true,layout='studio'}) {
   const phaseRender=beginPhaseRender(globalThis.window,'AutomaticAnalysis');
   useCommitDiagnostic('AutomaticAnalysis');
   const storageKey='biolens:automatic-local:v1';
@@ -251,6 +252,7 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   const source=useMemo(()=>automaticSource({state:workingState,reference,referenceLocation,browsingReference,draft,owner,actorId,range:browsingReference?selected?.anchor:workingRange}),[workingState,reference,referenceLocation?.genome,referenceLocation?.chrom,browsingReference,draft,owner,actorId,selected?.anchor,workingRange]);
   const {state,range,domain,coverage}=source;
   const [preferredTranscript,setPreferredTranscript]=useWorkspaceField(owner,'preferred-transcript','input','');
+  const preferredReceipt=useWorkspaceFieldReceipt(owner,'preferred-transcript','input','');
   const [variantSample,setVariantSample]=useWorkspaceField(owner,'variant-sample','input','');
   const rawImportedTracks=useMemo(()=>(workingState.tracks||[]).filter(isImportedTrack),[workingState.tracks]);
   const compactSources=useCompactVcfTracks(rawImportedTracks,{genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.reference.length},owner,workingState.overlays||{});
@@ -279,8 +281,8 @@ export default function AutomaticAnalysis({state:workingState,selected,selectedP
   const activeCollection=effective.motifBankQuarantined?null:effective.resolvedCollection||((effective.importedCollection?.id===effective.collection)?effective.importedCollection:MOTIF_COLLECTIONS.find(collection=>collection.id===effective.collection));
   const executionSettings=useMemo(()=>({...effective,layers:executionLayerControls(effective,layerRequests,owner)}),[effective,layerRequests,owner]);
   const dependencyOwner=referenceAccess??source.referenceAuthority;
-  const dependencyToken=useMemo(()=>Object.freeze({}),[owner,taskOwner,actorId,preferredTranscript,selectedModel]);
-  const referenceDependency=useMemo(()=>dependencyOwner?{actorId:dependencyOwner.actorId,source:dependencyOwner.source,token:dependencyToken,isCurrent:dependencyOwner.isCurrent??source.isCurrent}:null,[dependencyOwner,dependencyToken,source.isCurrent]);
+  const priorityCandidate=useMemo(()=>selectTranscriptPrioritySource(readCatalog.sources(),{workspaceId:owner,preferredTranscript,selectedModel,genome:state.genome,chrom:state.chrom,start:state.start,end:state.start+state.sequence.length}),[catalogModels,owner,preferredTranscript,selectedModel,state.genome,state.chrom,state.start,state.sequence.length]);
+  const referenceDependency=useTranscriptToolDependency({referenceOwner:dependencyOwner,remoteCurrent:dependencyOwner?.isCurrent??source.isCurrent,workspaceId:owner,actorId,preferredReceipt,selectionIntent,selected,candidate:priorityCandidate});
   const analysis=useAutomaticAnalysis({state,selected,parsedSelected:selectedModel,transcripts,preferredTranscript,variantRequest,range,owner,taskOwner,settings:executionSettings,domain,coverage,enabled,isSourceCurrent:source.isCurrent,acquireReference:source.acquireReference,referenceAccess,referenceDependency});
   const update=patch=>setSettings(previous=>({...previous,...patch}));
   const importProfiles=useScopedFileImport({scope:storageKey,readOnly:!enabled,isOwnerCurrent:()=>true,maxBytes:250000,parse:raw=>importProfileCollection(JSON.parse(raw)),onImport:(_raw,collection)=>{if(replaceRecoveredCollection({importedCollection:collection,collection:collection.id}))setImportError('');},onError:setImportError});
