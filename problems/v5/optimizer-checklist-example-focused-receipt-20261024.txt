@@ -39,3 +39,29 @@ keyboard/focus and complete MENU13 control/device/human/scientific gates remain.
 Root recent full80:4921PASS5FAIL per087d7d47, NOT current all-green; classifier
 timeout retained with trusted array-load-begin stage, not a causal diagnosis.
 Original requirements/thresholds remain unchanged; V5.20 is separately root-owned.
+
+Root receipt review followthrough: TESTONLY7753aada actual10case8PASS2FAIL
+842.6492ms. Actual store input A->B->A within one act revives old confirmation
+under raw equality; this is a confirmed authority defect. The second assertion
+used async f.render inside notification and did not prove its permission commit
+had completed before continuation; qualify it as a scheduled-update experiment,
+not a separate committed-permission defect. Faithful fixtureef9d6624 exposes
+actual R3F flushSync render; test asserts the disabled permission-revoked control
+is already committed before returning from notification, then denies mutation.
+
+Product0ba7d3f6 captures original private field receipt at review request and
+checks receiptCurrent before confirmation/export and after notification. It
+consumes the request before notification, awaits only an actual returned
+thenable, catches throw/rejection with fixed local status/no replacement, and
+rechecks captured committed owner/permission/flight/source/raw receipt. Own
+history invalidation is not falsely required to remain current. A latest literal
+request marker denies an old awaited notification when a new review is opened.
+Ordinary sync notification replacement remains synchronous (explicit test).
+
+Final same10file command now57PASS0FAIL/cancel/skip1044.544ms, retained
+optimizer-checklist-receipt-final.log; actual unmount/actor/source/rawABA,
+committed permission, thrown/rejected notification and held-new-review controls.
+No new Run/scientific/persistence semantics; no author pin changes. Fixture
+helper additive renderSync must merge with ROOT'S newer Nano child compiler,
+not replace it with this older-base whole file. Root3fccae1c cache65PASS is a
+separate qualified receipt; original full80 remains non-green.
