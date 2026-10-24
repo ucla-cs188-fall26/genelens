@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React,{act,useState,useLayoutEffect} from 'react';
+import {readFile} from 'node:fs/promises';
+import {parse} from '@babel/parser';
+import {transform} from 'esbuild';
+import {useModalSession} from '../src/use-modal-session.js';
+import {mountedChrome} from './helpers/mounted-workspace-chrome.js';
+const source=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),ast=parse(source,{sourceType:'module',plugins:['jsx']}),dialogs=[],openers=[];
+function walk(node){if(!node||typeof node!=='object')return;if(node.type==='JSXElement'&&node.openingElement.name?.name==='RenameWorkspaceDialog')dialogs.push(node);if(node.type==='JSXAttribute'&&node.name?.name==='onRename')openers.push(node.value.expression);for(const value of Object.values(node))if(Array.isArray(value))value.forEach(walk);else if(value&&typeof value==='object')walk(value);}walk(ast);assert.equal(dialogs.length,1);assert.ok(openers.length>=1);
+const jsx=(await transform('function actualDialog(){return '+source.slice(dialogs[0].start,dialogs[0].end)+';}',{loader:'jsx',format:'esm'})).code,renderDialog=new Function('env','with(env){'+jsx+';return actualDialog();}'),openDialog=new Function('env','with(env){return ('+source.slice(openers[0].start,openers[0].end)+');}');
+function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};}
+// Complete actual dialog and Modal execute their hooks. Native hosts are the
+// controlled boundary; this is not browser focus or server authorization proof.
+async function fixture(run){
+ const gate=deferred(),calls=[],jobs=[],work={id:'SIMULATED-rename-work',state:{name:'Original workspace',sequence:'ACGT',genome:'custom',chrom:'SIMULATED',start:0}},before=structuredClone(work);let current,refreshes=0;
+ const action=async(type,payload)=>{calls.push({type,payload:structuredClone(payload)});await gate.promise;return {type,payload};};
+ function Probe({Component}){const [newName,setNewName]=useState(''),[modal,setModal,captureModalSession,isCurrentModalSession]=useModalSession('SIMULATED-actor',work.id),env={React,RenameWorkspaceDialog:Component,newName,setNewName,modal,setModal,captureModalSession,isCurrentModalSession,action,refreshList:()=>{refreshes++;},state:work.state};useLayoutEffect(()=>{openDialog(env)();},[]);useLayoutEffect(()=>{current={newName,modal};});return modal==='rename'?renderDialog(env):null;}
+ return mountedChrome('WorkspaceCreationDialogs',{},async f=>{
+  const input=()=>f.env.nativeNodes().find(node=>node.tag==='input'&&node.props['aria-label']==='Workspace name'),save=()=>f.env.nativeNodes().find(node=>node.tag==='button'&&node.props.children==='Save name');
+  const change=async text=>act(async()=>input().props.onChange({target:{value:text}})),click=async callback=>act(async()=>{const pending=(callback||save().props.onClick)();if(pending?.then){pending.catch(()=>{});jobs.push(pending);}}),settle=async()=>act(async()=>{gate.resolve();await Promise.all(jobs);});
+  try{await run({input,save,calls,change,click,settle,get current(){return current;},get refreshes(){return refreshes;}});}finally{gate.resolve();await act(async()=>Promise.allSettled(jobs));assert.deepEqual(work,before,'presentation fixture never mutates DNA/work state');}
+ },{componentExport:'RenameWorkspaceDialog',wrap:Component=>React.createElement(Probe,{Component})});
+}
+test('actual Rename unchanged-input success preserves captured action and current modal close',()=>fixture(async f=>{
+ await f.change('Submitted name');await f.click();assert.deepEqual(f.calls,[{type:'rename',payload:{name:'Submitted name'}}]);await f.settle();assert.equal(f.current.modal,null);assert.equal(f.refreshes,1);
+}));
+test('actual Rename disables duplicate submission while its original save is held',()=>fixture(async f=>{
+ await f.change('Submitted name');await f.click();assert.equal(f.calls.length,1);assert.equal(f.save().props.disabled,true,'pending Save must not remain enabled');
+}));
+test('actual Rename retained Save callback cannot dispatch two initial actions while first is held',()=>fixture(async f=>{
+ await f.change('Submitted name');const held=f.save().props.onClick;await f.click(held);await f.click(held);assert.equal(f.calls.length,1,'single-use pending admission must precede dispatch');
+}));
+for(const next of ['Newer draft','Submitted name'])test(`actual Rename old ACK keeps newer ${next==='Submitted name'?'same-value ABA':'text'} open and retained`,()=>fixture(async f=>{
+ await f.change('Submitted name');await f.click();await f.change('Intermediate draft');await f.change(next);await f.settle();assert.deepEqual(f.calls,[{type:'rename',payload:{name:'Submitted name'}}]);assert.equal(f.current.newName,next);assert.equal(f.current.modal,'rename','old ACK must not dismiss newer input intent');assert.equal(f.input().props.value,next);
+}));
