@@ -66,6 +66,22 @@ test('actual nanopore add waits for composition and deletion review cannot disca
  await act(async()=>f.action('add').props.onClick());await act(async()=>f.field('$new:kind').props.onChange({target:{value:'deletion'}}));await act(async()=>f.field('$new:target').props.onChange({target:{value:'boundary:5'}}));await act(async()=>f.field('$new:target').props.onCompositionStart());await act(async()=>f.action('confirm-add').props.onClick());assert.deepEqual(f.changes,[]);
  await act(async()=>f.field('$new:target').props.onCompositionEnd());await act(async()=>f.action('confirm-add').props.onClick());const value=JSON.parse(f.changes.at(-1));assert.equal(value.hypotheses.length,4);assert.deepEqual(value.hypotheses[3],{kind:'deletion',start:5,end:5});assert.equal(value.truth,2);
 }));
+test('actual evaluator truth cannot blur-commit during native composition',()=>fixture(async f=>{
+ await act(async()=>f.field('$truth').props.onCompositionStart?.());
+ await act(async()=>f.field('$truth').props.onChange({target:{value:'1'}}));
+ await act(async()=>f.field('$truth').props.onBlur());assert.deepEqual(f.changes,[],'composition is not an explicit completed truth edit');
+ await act(async()=>f.field('$truth').props.onCompositionEnd());
+ await act(async()=>f.field('$truth').props.onBlur());assert.equal(JSON.parse(f.changes.at(-1)).truth,1);
+}));
+test('actual explicit new-set truth prevents Add confirmation until composition finishes',()=>fixture(async f=>{
+ await act(async()=>f.action('add').props.onClick());
+ for(const [key,value] of [['kind','deletion'],['target','3-5']])await act(async()=>f.field('$new:'+key).props.onChange({target:{value}}));
+ await act(async()=>f.field('$new:explicitTruth').props.onCompositionStart?.());
+ await act(async()=>f.field('$new:explicitTruth').props.onChange({target:{value:'0'}}));
+ await act(async()=>f.action('confirm-add').props.onClick());assert.deepEqual(f.changes,[],'truth composition must not finalize the row transaction');
+ await act(async()=>f.field('$new:explicitTruth').props.onCompositionEnd());
+ await act(async()=>f.action('confirm-add').props.onClick());assert.equal(JSON.parse(f.changes.at(-1)).truth,0);
+},{input:'{"config":{"genome_size":100}}'}));
 test('actual nanopore malformed declared values remain inspectable without object-to-string crashes',()=>fixture(async f=>{
  await act(async()=>f.action('edit:0').props.onClick());assert.equal(f.field('$hyp:0:kind').props.value,'__advanced_kind__');assert.equal(f.guard().status,'ready');assert.deepEqual(f.changes,[]);
 },{input:'{"policy":{"toString":0},"hypotheses":[{"kind":{"toString":0},"start":0,"end":0}],"truth":0}'}));
