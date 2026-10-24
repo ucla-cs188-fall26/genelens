@@ -40,7 +40,7 @@ test('mutating the supplied authority cannot redefine a captured actor capabilit
  assert.equal(current.reference.ledger.owns(scope),true);f.authority.actorId='actor-B';
  assert.equal(current.isCurrent(),false);assert.equal(current.reference.ledger.owns(scope),false);
 }));
-test('StrictMode replay leaves usable committed children and one shared current parent',()=>fixture(async f=>{
+test('StrictMode wrapper preserves usable committed children and one shared current parent',()=>fixture(async f=>{
  const first=f.current;assert.equal(first.status,'ready');
  const ledger=first.reference.ledger,ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'foreground',reservation:{...zero,readers:1}});
  try{await ticket.ready;assert.equal(first.governor.diagnostics().used.readers,1);await f.render(f.next('actor-B'));assert.equal(f.current.status,'ready');assert.equal(f.current.governor,first.governor);assert.equal(first.isCurrent(),false);assert.equal(first.governor.diagnostics().used.readers,1);}
