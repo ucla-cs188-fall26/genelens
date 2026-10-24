@@ -2,6 +2,7 @@
 // The source-selected real drawer wrapper has a field-store probe, not a claim
 // that every scientific panel or browser scroll geometry is mounted here.
 import test from 'node:test';
+import {searchWorkspaceCommands} from '../shared/workspace-command-registry.js';
 import assert from 'node:assert/strict';
 import React,{act,useRef,useState,useMemo,useLayoutEffect,useImperativeHandle} from 'react';
 import {createRoot} from '@react-three/fiber';
@@ -141,3 +142,8 @@ test('actual Studio to Immersive entry admits at most one ordinary owner without
  await f.invoke('layout.immersive');assert.equal(f.current.layout,'immersive');assert.ok(['collectionVisible','automaticVisible','inspectorVisible','toolVisible'].filter(id=>f.current[id]).length<=1,'layout entry must not expose all retained raw flags');
  await f.invoke('layout.studio');assert.deepEqual(f.current.presentation,studio);assert.equal(f.current.collectionVisible,true);assert.equal(f.current.automaticVisible,true);assert.equal(f.current.inspectorVisible,true);assert.equal(f.current.toolVisible,true);assert.equal(f.form.text,'Across layout entry');assert.equal(f.form.instance,instance);assert.deepEqual({work:f.work,draft:f.draft},f.before);
 },{layout:'studio'}));
+for(const layout of ['studio','immersive'])test(`${layout}: actual App cold dynamic scale command admits collection without a registered collection node`,()=>mounted(async f=>{
+ assert.equal(f.current.collectionVisible,false);f.environment.trackData={tracks:[{id:'SIMULATED-cold',label:'SIMULATED cold signal',type:'bigWig',kind:'signal',source:'UCSC',assembly:'hg38',catalogId:'SIMULATED',sourceVersion:'A',units:'fixture units',features:[]}]};await f.render();await act(async()=>f.current.setModal('commands'));
+ const rows=searchWorkspaceCommands('SIMULATED-cold scale minimum',f.current.commands.context,f.current.commands.handlers),row=rows.find(row=>row.label.startsWith('Signal scale minimum'));
+ assert.ok(row);assert.equal(row.enabled,true);assert.deepEqual(row.surface,{kind:'ordinary',id:'collection',intent:'open'});let result;await act(async()=>{result=f.current.commands.invoke(row.id);});assert.equal(result.executed,true);assert.equal(result.value,undefined);assert.equal(f.current.modal,null);assert.equal(f.current.collectionVisible,true);assert.equal(f.current.settingsRequest.id,row.id);assert.equal(f.current.settingsRequest.isCurrent(),true);assert.deepEqual(f.calls,[]);
+},{layout}));
