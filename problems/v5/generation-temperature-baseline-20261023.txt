@@ -1,0 +1,47 @@
+Generation temperature AC24/MENU10 baseline — 2026-10-23
+
+Product base 90f09a915a31ade138f0a4244882b0d586c7fab1, includes reviewed Models
+dispatch/local-flight repair. New isolated D tree, verified junction to existing
+root node_modules; no install. TrainingPanel source unchanged.
+
+Actual component/native input props mounted with real strict actor fields,
+submission/permission/history hooks. Test-only source instrumentation captures
+the returned JSX tree and committed generationInput/temperature; nested leaves
+are captured, not replaced with fake scientific outputs. No button invocation,
+provider execution, policy write, generation journal mutation or HTTP occurs.
+Actual complete model makes existing Generate DNA enabled in the current zero
+default control. This confirms an enabled valid fixture, not generation success.
+
+Runtime explicit C:/Program Files/nodejs/node.exe v22.23.4, SHA256
+DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F.
+Command:
+& 'C:/Program Files/nodejs/node.exe' --test tests/generation-temperature-draft-mounted.test.js
+First actual run: two PASS / seven FAIL, 2610.4104 ms, zero cancelled, exit 1.
+Source audit corrected an unreached button label in invalid-input cases from
+Generate candidate to exact existing Generate DNA and added current enabled
+positive. Final actual baseline: two PASS / seven FAIL, 489.7712 ms, zero
+cancelled, exit 1. Both runs reached intended numeric assertions, no setup errors.
+
+Reached failures: empty becomes0; '-' and '1e' are converted rather than kept;
+out-of-range3 and NaN replace committed scientific value; typing valid0.735
+commits immediately before Enter; Escape has no owned draft handler. Later
+assertions for inline validation and invalid-draft Run disabling are not yet
+reached/proven. The server accepts any finite [0,2] value: .1 is a UI hint, not
+an authorized new quantization rule. Original default0 must remain unchanged.
+Passing controls: default0/current action enabled without POST; literal retired
+numeric writer cannot change B or returning A's actor-owned value.
+
+Tests simulate input props/keyboard algorithms, not trusted native editing.
+Native number fields may expose partial text as empty value; '-'/'1e' tests
+declare desired draft semantics for a future text/inputMode field, not browser
+proof that number input emits those literal strings. Wheel spin behavior is
+an explicit unverified hypothesis: no wheel defect or fix is claimed here.
+
+Proposed narrow successor for root review only: owned raw numeric draft separate
+from committed temperature, exact original finite0..2 validation, nearby error,
+Enter valid commit/Escape restore with IME/modifier/current-target guards, invalid
+draft prevents explicit Run without altering original policy/journal identity.
+Prefer a text/inputMode decimal field to preserve native raw text without number
+spinner side effects. Preserve current result/input recovery, strict actor/source
+lifetimes, unknown advanced training JSON, original server rules/defaults.
+No product implementation is in this checkpoint; native/full acceptance open.
