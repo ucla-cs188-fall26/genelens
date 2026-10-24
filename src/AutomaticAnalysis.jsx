@@ -95,7 +95,8 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const [completion,setCompletion]=useState(null);
   const selectedModel=parsedSelected===undefined?transcriptModel(selected):parsedSelected;
   const chosenKey=preferredTranscript||(selectedModel?transcriptSelectionKey(selectedModel):'');
-  const demandToken=useMemo(()=>Object.freeze({}),[referenceIdentity,chosenKey,referenceDependency?.token,referenceDependency?.isCurrent]);
+  const selectedDependencyCurrent=sourceIsCurrent(referenceDependency?.isCurrent);
+  const demandToken=useMemo(()=>Object.freeze({}),[referenceIdentity,chosenKey,referenceDependency?.token,referenceDependency?.isCurrent,selectedDependencyCurrent]);
   const committedDemand=useRef(null);
   useLayoutEffect(()=>{committedDemand.current=demandToken;return()=>{if(committedDemand.current===demandToken)committedDemand.current=null;};},[demandToken]);
   const [dependencyState,setDependencyState]=useState(null);

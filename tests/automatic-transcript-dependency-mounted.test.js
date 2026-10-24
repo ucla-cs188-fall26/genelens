@@ -101,5 +101,6 @@ test('denied selected capability admits no lease or loading state while held ord
 },{held:true}));
 
 test('retired unchanged selected capability does not keep a previously published loading outcome',()=>fixture(async f=>{
- let admitted=true;const capability={actorId:'actor',source,token:{},isCurrent:()=>admitted};await f.render({referenceDependency:capability});assert.equal(f.current.referenceDependencyState.status,'loading');admitted=false;await f.render({});assert.equal(f.current.referenceDependencyState,null,'retired capability must not present its old selected outcome as current');
+ let admitted=true;const capability={actorId:'actor',source,token:{},isCurrent:()=>admitted};await f.render({referenceDependency:capability});assert.equal(f.current.referenceDependencyState.status,'loading');const selected=f.requests.filter(row=>row.dependency).at(-1),ordinary=f.requests.filter(row=>!row.dependency),before=f.requests.length;admitted=false;await f.render({});assert.equal(f.current.referenceDependencyState,null,'retired capability must not present its old selected outcome as current');assert.equal(selected.signal.aborted,true,'retired selected effect releases immediately on commit');assert.equal(f.requests.length,before);assert.ok(ordinary.every(row=>!row.signal.aborted));
 },{held:true}));
+
