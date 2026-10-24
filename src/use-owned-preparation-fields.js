@@ -11,7 +11,7 @@ export function useOwnedPreparationFields({input,owner,sourceContext,readOnly=fa
  const model=useMemo(()=>readFields(input),[input,readFields]);
  useInsertionEffect(()=>{
   const pending=pendingInput.current,carry=pending?.scope===scope&&pending.text===input?pending.values:new Map();
-  committed.current=lifetime;raw.current={owner:lifetime,values:new Map(carry)};composing.current=new Set();pendingInput.current=null;
+  committed.current=lifetime;raw.current={owner:lifetime,values:new Map(carry)};composing.current=new Set(pending?.scope===scope&&pending.text===input?[...(pending.composing||[])].filter(key=>carry.has(key)):[]);pendingInput.current=null;
   return()=>{if(committed.current===lifetime){committed.current=null;raw.current=null;}};
  },[lifetime]);
  useLayoutEffect(()=>{if(raw.current?.owner===lifetime&&raw.current.values.size)setDrafts({owner:lifetime,values:new Map(raw.current.values)});},[lifetime]);
@@ -34,7 +34,7 @@ export function useOwnedPreparationFields({input,owner,sourceContext,readOnly=fa
   const draft=raw.current.values.get(field.key),result=patchField(input,field.key,draft);
   if(!result.ok){setErrors({owner:lifetime,key:field.key,message:result.error});return false;}
   raw.current.values.delete(field.key);
-  pendingInput.current={scope,text:result.text,values:new Map(raw.current.values)};
+  pendingInput.current={scope,text:result.text,values:new Map(raw.current.values),composing:new Set(composing.current)};
   const accepted=delegate.current?.owner===lifetime?delegate.current.onChange?.(result.text):false;
   if(accepted===false&&current()){pendingInput.current=null;raw.current.values.set(field.key,draft);}
   if(current()){setErrors(null);publish();}return accepted!==false;
