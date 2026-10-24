@@ -12,7 +12,7 @@ const require=createRequire(import.meta.url),file=new URL('../src/TissuePreparat
 let source=await readFile(file,'utf8');
 source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
  const href=path.startsWith('.')?new URL(path,file).href:pathToFileURL(require.resolve(path)).href;
- if(path.endsWith('/tissue-preparation-presentation.js'))return `import {projectTissuePreparation as originalProject} from ${JSON.stringify(href)};const projectTissuePreparation=(...args)=>{globalThis.__tissuePreviewProbe.builds++;return originalProject(...args);};`;
+ if(path.endsWith('/tissue-preparation-fields.js'))return `import {readTissuePreparationInputFields as originalRead,patchTissuePreparationField} from ${JSON.stringify(href)};const readTissuePreparationInputFields=(...args)=>{globalThis.__tissuePreviewProbe.builds++;return originalRead(...args);};`;
  return `import ${binding} from ${JSON.stringify(href)};`;
 });
 source=source.replace('return <section','capture(<section').replace(/<\/section>;\r?\n}/,'</section>);return null;\n}');

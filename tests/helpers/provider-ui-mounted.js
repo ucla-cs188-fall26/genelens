@@ -36,7 +36,7 @@ export async function mountedProviderUI(file,props,services,run){
   if(path==='./use-submission-identity.js')return 'const {useSubmissionIdentity}=globalThis.__providerUI;';
   return `import ${binding} from ${JSON.stringify(path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`;
  });
- source+=`\nimport {renderRarePreparation} from ${JSON.stringify(new URL('./rare-preparation-hooks.js',import.meta.url).href)};const mountedOwner=globalThis.__providerUI; function capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};} export function Mounted(props){mountedOwner.tree=${file.replace('.jsx','')}(props);return renderRarePreparation(mountedOwner.tree);}`;
+ source+=`\nimport {renderRarePreparation} from ${JSON.stringify(new URL('./rare-preparation-hooks.js',import.meta.url).href)};const mountedOwner=globalThis.__providerUI; function capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};} export function Mounted(props){mountedOwner.tree=${file.replace('.jsx','')}(props);return renderRarePreparation(mountedOwner.tree,tree=>{mountedOwner.tissueTree=tree;});}`;
  const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'});
  const prior=globalThis.IS_REACT_ACT_ENVIRONMENT,priorUI=globalThis.__providerUI;
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.__providerUI=state;
