@@ -23,6 +23,6 @@ test('depths preserve positive fractions and lexical noops while rejecting dupli
 test('MILP grid is conditional and original advanced seeds retain failed or unused state',()=>{
  assert.equal(patch('{"method":"milp"}','coverage_grid','2.5',complete).ok,false);assert.equal(patch('{"method":"milp"}','coverage_grid','2',complete).ok,true);
  assert.equal(patch('{"method":"exact"}','coverage_grid','2.5',complete).ok,true,'unused exact parameter is not a new Run restriction');
- for(const seed of [null,[1,2],-1,9007199254740992]){const raw=JSON.stringify({patient:{seed}}),result=read(raw,complete);assert.equal(result.fields.find(field=>field.key==='seed').advancedOnly,true);assert.equal(JSON.parse(raw).patient.seed,seed===null?null:JSON.parse(raw).patient.seed);}
+ for(const seed of [null,[1,2],-1,9007199254740992]){const raw=JSON.stringify({patient:{seed}}),result=read(raw,complete);assert.equal(result.fields.find(field=>field.key==='seed').advancedOnly,true);assert.deepEqual(JSON.parse(raw).patient.seed,seed);}
  assert.equal(patch('{"config":{"detection_model":"poisson","detection_model":"sigmoid"}}','detection_model','negative_binomial',complete).ok,false);
 });
