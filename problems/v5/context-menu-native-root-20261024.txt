@@ -1,0 +1,45 @@
+Actual App context-menu native followthrough, 2026-10-24.
+Final source98f56e6f: App9f468a6d7b1e67363b417694d337b0d929fcb3e1,
+GenomeScene500dbc3a72b642978d8c0426ec067c6e402ff579. Reviewed source pins
+retain all original Canvas/layout oracles. Runtime source frozen during runs.
+
+Reports retained independently under
+D:/BioLens-Verification-Archive/audits/v5-root-context-menu-app-20261024-{suffix}/report.json:
+A0pass4fail93303.019ms; misplaced new hooks after !work boot return.
+B selected no tests because anchored title filter was wrong; no test execution.
+C0pass1fail24343.805ms; bounded terminal ledger confirmed actual React more-hooks
+error. Source235d2f84 moves the same hooks before the real conditional return.
+D0pass1fail27148.944ms; boot/menu work, Escape removes menu but return focus lost.
+E1pass3fail39397.495ms; Studio reached ledger then stationary camera view POST;
+Immersive Tab left body focused; tiny Studio header consumed all Canvas space.
+F0pass1fail24765.15ms; numeric DOM geometry proves topbar152px/modebar38px,
+zero app-body/Canvas height in200x200. G1pass7240.284ms after compact Studio
+shared Menu+same controlled Search, full command routes retained via shared menu.
+H2pass2fail13910.854ms; both tiny layouts pass, both desktop Tab assertions fail.
+I0pass1fail7262.768ms and J0pass1fail7001.587ms: passive native focus flow,
+no values or injected UI events. prepareTab really focuses the literal scene;
+browser then chooses connected Reset button under #viewer-keyboard-hint, whose
+rect becomes0x0 as parent :focus visibility disappears. Corrected common-ancestor
+:focus-within visibility preserves native text-field cue exclusions. No invented
+tab order or preventDefault workaround, no assertion/deadline/retry relaxation.
+
+K4pass0fail/skip/flaky22207.589ms. Original desktop keyboard+pointer, Search,
+annotation preparation, viewer-disabled reasons and200x200 cases pass in BOTH
+layouts. Genuine right-click, original native Tab, Escape/Close, roving arrows,
+Home/End, synthetic-composition exclusion, exact empty field focus, immutable
+fixture DNA/selection/events/revision and zero non-GET ledger all reached.
+Synthetic composition is explicitly untrusted; this is not native IME proof.
+
+Stationary camera gestures now compare actual admitted/start/end physical pose;
+changed gestures/genomic pan/cleanup remain. A held gesture retains its original
+producer callback and original App view-command source/session guard.
+Owned popup dispatch is separate from one-frame Escape/Close return lifetime;
+new input/focus/popup/modal/source/account intent retires old work.
+
+Root focused latest49pass1723.3112ms (hint/context/descriptor/camera/Canvas),
+earlier camera-owner69pass1739.0526ms. Named logs retain exact commands/scopes.
+Actual controlled API/full DOM/software Chromium evidence only: no live server
+authorization/provider/scientific, physical Mac/AT, real200percent browser zoom,
+human-task success, all26surface or whole V5 acceptance claim. Compact Menu
+all-category/setting routes and post-Frame new-owner focus remain separate gates.
+Full82ff7ee1ad predates this batch; full83 running separately at this checkpoint.

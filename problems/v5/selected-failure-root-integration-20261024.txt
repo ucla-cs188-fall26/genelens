@@ -1,0 +1,23 @@
+Root reviewed selected dependency-state UI chain37aaaf58/28f15106/26d0daea/
+e0904359, original requested-source/workspace bindings and final private owner
+generation checks. Current selected-only failed/refused disclosure leaves
+ordinary scientific status/rows intact. Retry explicitly restarts whole source;
+retained old buttons recheck original private state before dispatch.
+
+Exact eight existing paths validated before Node invocation: selected failure
+mounted, dependency-state, selected-hook, selected-source, source-registration,
+source-matcher, source-batch and selected-delivery-contract. Root57pass,zero
+fail/cancel/skip/todo1331.718ms:
+D:/BioLens-Verification-Archive/audits/v5-root-selected-failure-disclosure-20261024-c.log.
+Earlier A24pass covered three files only: a guessed nonexistent fourth filename
+was silently ignored by Node. B validated seven paths41pass. Neither is claimed
+as broader than actual execution. Refusal rendering uses controlled metadata;
+no native governor-refusal/UI or live provider proof. Original LOAD gates remain.
+
+Reviewed prerequisite optional setWithReceipt b946c936 preserves exact legacy
+set ordering/returnundefined. It returns the token assigned before updater,
+persistence or listeners, never a later reentrant writer's fresh receipt.
+Six field-store/actor/receipt files19pass232.6346ms; root output:
+D:/BioLens-Verification-Archive/audits/v5-root-field-write-receipt-20261024-a.log.
+No Tissue candidate editor acceptance from this prerequisite. Full83 scope is
+independent; full82 predates these source changes.
