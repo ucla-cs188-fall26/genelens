@@ -8,7 +8,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: Models tasks retain 
  const initial=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'SIMULATED-models',start:0,sequence:'ACGT'.repeat(24),source:'SIMULATED',tracks:[]}}),event={id:'SIMULATED-existing-view',type:'view',payload:{panX:1},revision:1,userId:user.id,time:1700000000000};
  const work={id:'SIMULATED-model-task-'+layout,owner:user.id,members:[user.id],roles:{[user.id]:'owner'},state:applyAction(initial,event),initial:structuredClone(initial),revision:1,events:[event]},original=structuredClone(work);
  const models=['A','B'].map((suffix,index)=>({id:'SIMULATED-recorded-model-'+suffix,status:'complete',createdAt:1,completedAt:2,baseModel:'SIMULATED recorded base',metrics:{steps:20,pairs:2,validationPairs:0,baseModelRevision:'SIMULATED-base-'+suffix},manifest:{modelVersion:'SIMULATED recorded training method',inputHash:String(index+1).repeat(64),inputs:{pairs:[{function:'SIMULATED one',dna:'ACGT'},{function:'SIMULATED two',dna:'TGCA'}],validationPairs:[]}}}));
- const reads=[],writes=[],unknown=[],errors=[];let overflow=false;
+ const reads=[],writes=[],unknown=[],errors=[];let overflow=false,historySelection=null;
  const keep=(rows,value)=>{if(rows.length>=96)overflow=true;else rows.push(value);};
  await page.addInitScript(({actor,id,layout})=>{
   localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));
@@ -18,7 +18,15 @@ for(const layout of ['studio','immersive'])test(`${layout}: Models tasks retain 
  page.on('pageerror',error=>keep(errors,error.message.slice(0,2000)));
  page.on('request',request=>{if(request.method()!=='POST')return;const body=request.postData()||'';if(Buffer.byteLength(body)>8192)overflow=true;keep(writes,{path:new URL(request.url()).pathname,bytes:Buffer.byteLength(body)});});
  await page.route('**/api/**',async route=>{
-  const request=route.request(),path=new URL(request.url()).pathname;if(request.method()!=='GET')return route.fulfill({status:400,json:{error:'No computation or mutation authorized in task-choice fixture'}});
+  const request=route.request(),path=new URL(request.url()).pathname;
+  if(request.method()!=='GET'){
+   let body;try{body=request.postDataJSON();}catch{}
+   if(request.method()==='POST'&&path===`/api/workspaces/${work.id}/events`&&writes.length===1&&body?.revision===1&&body.type==='view'&&typeof body.id==='string'&&JSON.stringify(body.payload)===JSON.stringify({panel:'history'})){
+    historySelection={...body,revision:2,userId:user.id,time:1700000001000};work.state=applyAction(work.state,historySelection);work.events.push(historySelection);work.revision=2;
+    return route.fulfill({json:{workspace:work,event:historySelection}});
+   }
+   return route.fulfill({status:400,json:{error:'Only the exact explicit History view action is admitted; no computation authorized'}});
+  }
   keep(reads,path);let value;
   if(path==='/api/auth/me')value={user};else if(path==='/api/workspaces')value=[work];else if(path===`/api/workspaces/${work.id}`)value=work;
   else if(path.endsWith('/models'))value=models;
@@ -39,7 +47,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: Models tasks retain 
   const raw=JSON.stringify({steps:1,maxTokens:64,learningRate:.001,pairs:Array.from({length:27},(_,i)=>({function:'SIMULATED pair '+i,dna:'ACGT'})),validationPairs:[]}).replace(/}$/,',"unknown":9007199254740993,"duplicate":1,"duplicate":2}');
   await config.fill(raw);const configNode=await config.elementHandle();await config.press('Home');await config.press('ArrowRight');const caret=await config.evaluate(node=>({start:node.selectionStart,end:node.selectionEnd}));
   const preview=panel.locator('details[aria-label="Training dataset preview"]');await preview.locator(':scope > summary').click();await preview.getByRole('button',{name:'Next pairs page',exact:true}).click();await expect(preview.locator('[data-training-row="pairs"]')).toHaveCount(2);await expect(preview.locator('[data-training-row="pairs"]').first()).toHaveAttribute('data-original-ordinal','26');
-  await command('Generate DNA');const objective=panel.getByRole('textbox',{name:'Desired function',exact:true});await expect(objective).toBeFocused();await expect(choices.getByRole('button',{name:'Generate',exact:true})).toHaveAttribute('aria-pressed','true');await expect(config).toBeHidden();
+  await command('Generate candidate');const objective=panel.getByRole('textbox',{name:'Desired function',exact:true});await expect(objective).toBeFocused();await expect(choices.getByRole('button',{name:'Generate',exact:true})).toHaveAttribute('aria-pressed','true');await expect(config).toBeHidden();
   const model=panel.getByRole('combobox',{name:'Trained model',exact:true}),temperature=panel.getByRole('textbox',{name:'Generation temperature',exact:true});await model.selectOption('SIMULATED-recorded-model-A');const selectedModel=await model.inputValue();
   await objective.fill('SIMULATED retained objective');const objectiveNode=await objective.elementHandle(),temperatureNode=await temperature.elementHandle();await temperature.fill('0.');await expect(temperature).toHaveValue('0.');await expect(panel.getByRole('button',{name:'Generate DNA',exact:true})).toBeDisabled();
   const selection=await model.inputValue();expect(selection).toBe(selectedModel);
@@ -48,11 +56,12 @@ for(const layout of ['studio','immersive'])test(`${layout}: Models tasks retain 
   const generateChoice=choices.getByRole('button',{name:'Generate',exact:true});await generateChoice.focus();await generateChoice.press('Space');await expect(generateChoice).toHaveAttribute('aria-pressed','true');await expect(objective).toBeVisible();await expect(objective).toHaveValue('SIMULATED retained objective');expect(await objective.evaluate((node,old)=>node===old,objectiveNode)).toBe(true);
   await expect(model).toHaveValue(selectedModel);await expect(temperature).toHaveValue('0.');expect(await temperature.evaluate((node,old)=>node===old,temperatureNode)).toBe(true);await temperature.press('Escape');await expect(temperature).toHaveValue('0');await expect(panel.getByRole('button',{name:'Generate DNA',exact:true})).toBeEnabled();
   await testInfo.attach('models-generate-task-layout',{body:await page.screenshot({path:testInfo.outputPath('models-generate-task-layout.png')}),contentType:'image/png'});
-  await command('History & replay');await page.getByRole('slider',{name:'History revision',exact:true}).fill('0');await expect(page.getByRole('region',{name:'Historical playback',exact:true})).toBeVisible();
+  expect(writes).toEqual([]);await command('History & replay');await expect.poll(()=>work.revision).toBe(2);await page.getByRole('slider',{name:'History revision',exact:true}).fill('0');await expect(page.getByRole('region',{name:'Historical playback',exact:true})).toBeVisible();
   await command('Use pretrained model');await expect(panel.getByRole('heading',{name:'Pretrained model · historical results only',exact:true})).toBeFocused();await expect(panel.locator('#pretrained-prompt')).toHaveCount(0);await expect(panel.getByText(/No current conversation is shown or executed in replay/)).toBeVisible();
   await testInfo.attach('models-historical-task-layout',{body:await page.screenshot({path:testInfo.outputPath('models-historical-task-layout.png')}),contentType:'image/png'});
   await page.getByRole('region',{name:'Historical playback',exact:true}).getByRole('button',{name:'Return to live',exact:true}).click();await command('Use pretrained model');await expect(prompt).toBeFocused();await expect(prompt).toHaveValue('SIMULATED retained prompt\nNo inference requested.');
   await command('Train model');await expect(config).toHaveValue(raw);
-  expect(writes).toEqual([]);expect(unknown).toEqual([]);expect(errors).toEqual([]);expect(overflow).toBe(false);expect(work).toEqual(original);
+  expect(writes).toHaveLength(1);expect(writes[0].path).toBe(`/api/workspaces/${work.id}/events`);expect(historySelection).not.toBe(null);
+  expect(unknown).toEqual([]);expect(errors).toEqual([]);expect(overflow).toBe(false);expect(work.state).toEqual(applyAction(original.state,historySelection));expect(work.events).toEqual([...original.events,historySelection]);expect(work.state.sequence).toBe(original.state.sequence);expect(work.state.reference).toBe(original.state.reference);
  }finally{await testInfo.attach('bounded-model-task-diagnostics',{body:JSON.stringify({reads,writes,unknown,errors,overflow}),contentType:'application/json'});}
 });

@@ -37,7 +37,7 @@ for(const layout of ['Studio','Immersive'])test(`${layout}: lost generation resp
   else return route.fulfill({status:404,json:{error:'Unsupported fixture read'}});
   return route.fulfill({json:data});
  });
- const openGeneration=async()=>{await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();await page.keyboard.press('Control+k');const palette=page.getByRole('dialog',{name:'Command palette',exact:true});await palette.getByRole('searchbox',{name:'Search commands',exact:true}).fill('Generate DNA');await palette.getByRole('button',{name:'Generate DNA',exact:true}).click();};
+ const openGeneration=async()=>{await page.getByRole('combobox',{name:'Search genome',exact:true}).focus();await page.keyboard.press('Control+k');const palette=page.getByRole('dialog',{name:'Command palette',exact:true});await palette.getByRole('searchbox',{name:'Search commands',exact:true}).fill('Generate candidate');await palette.getByRole('button',{name:'Generate candidate',exact:true}).click();};
  await page.goto('/');await openGeneration();await expect(page.getByRole('combobox',{name:'Trained model',exact:true})).toHaveValue('controlled-adapter');
  await page.getByRole('textbox',{name:'Desired function',exact:true}).fill('Original immutable objective');
  const temperature=page.getByRole('textbox',{name:'Generation temperature',exact:true}),generate=page.getByRole('button',{name:'Generate DNA',exact:true});

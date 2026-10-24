@@ -48,7 +48,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: inspect and export a
   await expect(editor).toHaveValue(raw);
   const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'Export dataset',exact:true}).click();
   const download=await downloaded;expect(await readFile(await download.path(),'utf8')).toBe(raw);
-  await command('Generate DNA');
+  await command('Generate candidate');
   const chooser=page.getByRole('combobox',{name:'Trained model',exact:true});
   await expect(chooser.locator('option[value="SIMULATED-model-A"]')).toContainText('SIMULATED-model-A');
   await expect(chooser.locator('option[value="SIMULATED-model-B"]')).toContainText('SIMULATED-model-B');

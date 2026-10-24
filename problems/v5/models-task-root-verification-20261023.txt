@@ -1,0 +1,41 @@
+Models task chooser root integration — 2026-10-23
+
+Root read complete TrainingPanel product, actual real-child/mounted tests and
+legacy adapters through256a9056. Replay recovery regression fixed before merge:
+globally reachable pretrained recovery passes actual readOnly and excludes live
+ledger rows/actions. Original actor/flight/journal/source/consent owners retained.
+Use pretrained / Train / Generate are separate visible groups with retained
+original controls; initial dispatch requires current task, issued ACKs survive.
+Associated disabled reasons identify actual operation/model status/input cause.
+
+Root20file148PASS,zero fail/cancel/skip,1888.0149ms,Node22.23.4:
+D:/BioLens-Verification-Archive/audits/v5-models-task-root-focused-20261023.log
+Includes original Models actor/ACK/cancel, completed choices, generation journal,
+numeric draft/current precommit controls, history and dataset preview assertions.
+Author145 cohort is separately qualified; no relabeling of different selections.
+
+Reviewed prospective native243bfb24/ec22eb70/86afd3ce before running. Root corrected
+navigation commands to CURRENT registry Generate candidate; actual scientific
+Run button remains Generate DNA. Root source review also established generic
+History command emits an explicit existing view event. New fixture admits and
+asserts ONLY that exact panel:history event, forbids all scientific/other POSTs,
+and verifies canonical state equals original plus that single event. Original
+raw drafts/DNA/source and existing scientific oracles are unchanged. No product
+history/command semantics altered to make a fixture pass.
+
+Native six PASS,zero unexpected/flaky/skipped,85651.804ms,terminal0; original
+config/deadlines/retries, merged source670fa86c plus native-only corrections:
+D:/BioLens-Verification-Archive/audits/v5-models-tasks-native-root-20261023-a
+Two new chooser cases: exact command focus/task visibility, same native fields/
+caret/raw unknown bytes/preview page/model ID/partial temperature, keyboardSpace,
+historical explanation focus/live-ledger exclusion and return-live drafts.
+Two original preview cases retain1003rows/exact exports/metadata; two original
+lost-ACK cases retain0.735 numeric/wheel behavior, exact original journal/request/
+provider identity and ONE execution. No model download/inference/biological claim.
+
+Root directly viewed all four retained1440x1000 Generate/history frames. Generate
+Studio is scrolled to lower input, so it is not initial-entry hierarchy proof.
+Historical Studio reveals repeated disabled toolbar reasons; independent UI
+review now owns that concrete followthrough. Long native picker popup readability
+and device/AT/human/performance gates remain unproven. Last full60 predates Models
+and server/timing additions; full integration/build remain required.
