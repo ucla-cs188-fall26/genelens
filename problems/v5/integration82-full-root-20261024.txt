@@ -1,0 +1,26 @@
+Full diagnostic unit run at8ccadf7b (laterbf0ee504 documentation only),2026-10-24.
+Original explicit Node22.23.4 and repository Python launcher. Diagnostic
+classifier flag restored afterward; no assertions/deadlines/retries/resource
+thresholds changed. Source remained frozen throughout this run.
+Authoritative result:
+D:/BioLens-Verification-Archive/audits/v5-eightysecond-integration-units-stage-20261024-a/result.json
+and sibling test.log. Exit0,4953pass,zero fail/cancel/skip/todo,92821.9216ms.
+Original full80/full81 failures and their source/test successors remain recorded.
+Classifier passes this run; prior load timeout is not retrospectively diagnosed.
+
+Same runtime production6b6a7b30 build passed32.08s; existing large chunk warning:
+D:/BioLens-Verification-Archive/audits/v5-root-build-20261024-i.log.
+Actual App selected evidence custom-stream checks pass Studio and Immersive:
+D:/BioLens-Verification-Archive/audits/v5-root-selected-browser-stream-20261024-d/report.json.
+Independent real native HTTP completed/aborted cleanup probe2pass1202.316ms:
+D:/BioLens-Verification-Archive/audits/v5-root-native-http-abort-20261024-a/report.json.
+These separately establish their stated scopes; custom App streams do not prove
+HTTP broker/provider fairness, and native transport does not prove full App UI.
+
+This checkpoint integrates selected ownership/loading, source version identity,
+cache lifetime and initial workspace boot correction, controlled cancellation,
+context-menu foundation, complete Nano preparation, optimizer applicability,
+advisory checklists and explicit receipt-bound example replacement.
+Full original V5/device/human/scientific/performance acceptance remains open.
+Pending isolated App context handoffs, Rare expanded assumptions and Tissue
+dataset preparation are not included in this full run.
