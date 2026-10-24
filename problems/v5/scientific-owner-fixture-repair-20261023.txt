@@ -1,0 +1,40 @@
+Scientific ownership fixture compatibility — 2026-10-23
+
+TESTONLY isolated base be578669. Root full57 retained at
+D:/BioLens-Verification-Archive/audits/v5-fifty-seventh-integration-units-stage-20261023-a/test.log:
+4315 PASS / 11 FAIL / five cancelled, 97326.8852 ms. No full acceptance claimed.
+Classifier plain timeout has no trusted last stage; no causal inference or
+classifier fix is made here. Root separately owns classifier diagnostic fixture
+and screenshot policy corrections. No panel/product/source-pin changes here.
+
+Six affected fixture files repaired:
+- document-producer-input-intents, optimization-source and population-binding
+  declare a current ownsDispatch predicate for extracted producer/source/readiness
+  unit scopes. Actual strict retirement remains covered by mounted cohorts.
+- scientific-error-owner-handlers binds current workspace/actor/tool predicate,
+  retaining input-only original-owner status settlement and all error assertions.
+- computation-completion-intent models actual strict actor null/new activation
+  for actor transitions. It publishes a controlled independent current monitor
+  observation after an original completion instead of depending on a retired
+  callback to refresh a replacement owner. Real fresh original-ID GET validation,
+  held status errors/mismatch, pause, unknown, record identity, payload isolation,
+  input/tool/history/actor ABA and all original assertions remain.
+- tool-run-empty-state no longer seeds cached busy as running authority. Its busy
+  scenario starts one actual explicit Run with real original history position,
+  holds controlled scientific response, and reads current local-flight guidance.
+  Side-effect assertions start AFTER that explicit authorized action and still
+  require zero extra guidance actions/requests. Exactly one intentional POST is
+  asserted; every non-running scenario retains original total-zero side-effect
+  assertions. Held response is released/awaited in finally; no work leaks.
+
+Initial focused six-file adapter attempt: 13 PASS / two FAIL / five cancelled,
+2083.9905 ms. Actual failures were old cached-busy scenarios. Bounded diagnostic
+on late-completion cases: zero PASS / zero FAIL / two cancelled, 528.6643 ms;
+temporary label identified replay-ABA waiting for a monitor observation. Labels
+were removed. Corrected history-only six PASS, 1297.6424 ms. Corrected six-file
+20 PASS / zero FAIL/cancelled, 1373.7335 ms. Final ten-file56 PASS / zero
+FAIL/cancelled, 1660.3917 ms, exit0:
+& 'C:/Program Files/nodejs/node.exe' --test tests/document-producer-input-intents.test.js tests/optimization-source.test.js tests/population-binding-mounted.test.js tests/scientific-error-owner-handlers.test.js tests/computation-completion-intent-mounted.test.js tests/tool-run-empty-state-mounted.test.js tests/research-action-lifecycle-mounted.test.js tests/optimization-action-lifecycle-mounted.test.js tests/live-tool-permissions.test.js tests/history-inspection-intent-mounted.test.js
+
+Explicit Node22.23.4, no installation; no full-suite/browser/server/science run.
+No compatibility mode, generic production predicate or restored busy authority.
