@@ -19,10 +19,10 @@ async function fixture(run,options={}){
   globalThis.fetch=async(raw,fetchOptions={})=>{
    const url=new URL(raw,'http://fixture'),request={url,signal:fetchOptions.signal,cancels:0};requests.push(request);
    if(url.pathname==='/api/region'){const start=Number(url.searchParams.get('start')),end=Number(url.searchParams.get('end'));return new Response(JSON.stringify({genome:'hg38',chrom:'chr1',start,end,sequence:'N'.repeat(end-start),source:'UCSC',tracks:[],warnings:[],fetchedAt:'2026-10-23T00:00:00Z'}),{headers:{'content-type':'application/json'}});}
-   assert.equal(url.pathname,'/api/track');const contextual=url.searchParams.get('context')==='selected-evidence',provider=url.searchParams.get('id').replace('catalog-','provider-'),data=options.data?.(request,requests.length)??{sourceVersion:'v1',fetchedAt:contextual?'2026-10-23T01:00:00Z':'2026-10-23T00:00:00Z',features:[{id:'row',start:1,end:4,value:options.conflict&&contextual?1:0}]};
+   assert.equal(url.pathname,'/api/track');const contextual=url.searchParams.get('context')==='selected-evidence';if(contextual&&options.contextFailure)throw new TypeError('Controlled native fetch transport failure');const provider=url.searchParams.get('id').replace('catalog-','provider-'),data=options.data?.(request,requests.length)??{sourceVersion:'v1',fetchedAt:contextual?'2026-10-23T01:00:00Z':'2026-10-23T00:00:00Z',...(options.terminalConflict?{measurementFamily:contextual?'accessibility':'conservation'}:{}),features:[{id:'row',start:1,end:4,value:options.conflict&&contextual?1:0}]};
    const wire=evidenceWireResponse(url,data,{sourceTrack:provider}),lines=(await wire.text()).trim().split('\n');request.frames=lines;
    const body=new ReadableStream({start(controller){request.controller=controller;},cancel(){request.cancelled=true;request.cancels++;return new Promise(resolve=>request.finishCancel=resolve);}});
-   request.sendRoot=()=>{request.controller.enqueue(new TextEncoder().encode(lines[0]+'\n'));request.rootSent=true;};request.sendTerminal=()=>{if(!request.rootSent)request.sendRoot();request.controller.enqueue(new TextEncoder().encode(lines[1]+'\n'));request.controller.close();request.closed=true;};
+   request.sendRoot=()=>{request.controller.enqueue(new TextEncoder().encode(lines[0]+'\n'));request.rootSent=true;};request.sendTerminal=({close=true}={})=>{if(!request.rootSent)request.sendRoot();request.controller.enqueue(new TextEncoder().encode(lines[1]+'\n'));if(close){request.controller.close();request.closed=true;}};
    return new Response(body,{headers:wire.headers});
   };
   const trackCalls=()=>requests.filter(request=>request.url.pathname==='/api/track');
@@ -50,6 +50,20 @@ test('reentrant selected admission observer release spends no native body and pr
 }));
 test('factory workspace scope and old selection token retirement cannot borrow current ordinary or replacement context authority',()=>fixture(async f=>{
  const ordinary=f.acquire(input());await f.flush();assert.throws(()=>f.make({dependencyScope:{workspaceId:'bad/work',isCurrent:()=>true}}),/workspace|context/i);let current=true;const old=f.selected('A',{dependency:{context:'selected-evidence',token:{},isCurrent:()=>current}});await f.flush();assert.equal(f.requests().length,2);current=false;old.release();const fresh=f.selected('A');await f.flush();assert.equal(f.requests().length,3);assert.equal(f.requests()[1].signal.aborted,true);assert.equal(f.requests()[2].signal.aborted,false);f.requests()[1].finishCancel?.();await f.flush();assert.equal(f.requests()[2].signal.aborted,false);assert.equal(f.requests()[0].signal.aborted,false);void ordinary;void fresh;
+}));
+
+test('selected native fetch failure preserves original retry classification and ordinary source survival',()=>fixture(async f=>{
+ const ordinary=f.acquire(input()),chosen=f.selected();await assert.rejects(chosen.ready,error=>error.name==='TypeError'&&error.transportFailure===true);await f.flush();assert.equal(f.requests().length,2);assert.equal(f.requests()[0].signal.aborted,false);assert.equal(f.governor.diagnostics().used.readers,1);f.requests()[0].sendTerminal();const result=await ordinary.ready;assert.equal(result.features[0].value,0);assert.ok(f.keep(ordinary.takeResultOwnership()));assert.equal(f.requests().length,2,'no automatic contextual retry was introduced');
+},{contextFailure:true}));
+
+test('already validated terminal scientific metadata conflict refuses adoption before either held EOF releases native credit',()=>fixture(async f=>{
+ const ordinary=f.acquire(input()),chosen=f.selected();await f.flush();for(const request of f.requests())request.sendRoot();await f.flush();f.requests()[0].sendTerminal({close:false});await f.flush();assert.equal(f.governor.diagnostics().used.readers,2);f.requests()[1].sendTerminal({close:false});await f.flush();await assert.rejects(ordinary.ready,error=>error.name==='EvidenceObservationConflictError');await assert.rejects(chosen.ready,error=>error.name==='EvidenceObservationConflictError');assert.equal(ordinary.takeResultOwnership(),null);assert.equal(chosen.takeResultOwnership(),null);assert.equal(f.governor.diagnostics().used.readers,2,'conflict abort is not cleanup credit');
+},{terminalConflict:true}));
+
+test('retired selected root backpressure cannot strand surviving ordinary completion or leak a late rejection',()=>fixture(async f=>{
+ let reject,finished=false;const gate=new Promise((_resolve,no)=>reject=no),unhandled=[],observe=error=>unhandled.push(error);process.on('unhandledRejection',observe);
+ try{const ordinary=f.acquire(input()),chosen=f.selected('A',{onRoot:()=>gate});ordinary.ready.then(()=>finished=true,()=>{});await f.flush();f.requests()[0].sendRoot();await f.flush();chosen.release();await assert.rejects(chosen.ready,{name:'AbortError'});await f.flush();f.requests()[0].sendTerminal();await f.flush();assert.equal(finished,true,'retired contextual callback must release canonical root backpressure');assert.ok(f.keep(ordinary.takeResultOwnership()));reject(Error('Late retired projection rejection'));await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(unhandled,[]);}
+ finally{reject?.(Error('Retired test callback'));await f.flush();process.removeListener('unhandledRejection',observe);}
 }));
 
 async function observations(run,data){return fixture(async f=>{
