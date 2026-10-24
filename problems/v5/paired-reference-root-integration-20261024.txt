@@ -32,3 +32,16 @@ Original composed red baseline remains in author commits 82bca1c7/a966285e:
 This is controlled mounted evidence, not live App activation or browser/network
 performance proof. App junction review, full integration and native verification
 remain required. Whole V5, physical device, human and scientific gates stay open.
+
+Full85 terminal: 5050pass/2fail, zero cancel/skip/todo, 90294.2243ms.
+Original diagnostic-enabled unit launcher and thresholds unchanged. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-eightyfifth-integration-units-stage-20261024-a.
+Both failures stopped at stale AutomaticAnalysis source-identity pins before
+executing closed-transcript-primer and working-transcript-disclosure cases.
+Root reviewed full paired source delta; extracted primer/disclosure JSX and
+their scientific/action assertions are unchanged. Only the two AutomaticAnalysis
+pins updated from 0dbeef13d397ed3ecdc858d15a1e6cf7664f3c93 to reviewed
+6cb088103c545fa0515694f4bf29c4c1edab51ca; other source pins unchanged.
+Exact two original files then 9pass, zero fail/cancel/skip/todo, 819.7318ms:
+D:/BioLens-Verification-Archive/audits/v5-root-paired-disclosures-20261024-a.log.
+Full85 remains a recorded failure; a later complete run is still required.
