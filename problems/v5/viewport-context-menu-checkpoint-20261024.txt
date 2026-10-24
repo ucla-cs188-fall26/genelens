@@ -1,0 +1,82 @@
+# Owned measured viewport context-menu foundation
+
+24 October 2026. Isolated basee3d31970, no App or source-pin changes.
+APIaa6bdf63 -> baseline363dd851 -> literal-invoker baseline3d0cf803 ->
+production763346d1 -> tests7a167f1d -> review baselinee9627832 ->
+secondary-error baselineb6f0b43e -> corrected productionb70cc0d5 -> thisreceipt.
+Do not integrate763 alone; actual CSS min-width finding needs b70 successor.
+
+Exact source paths
+shared/context-menu-position.js NEW
+src/use-context-menu-presentation.js NEW
+src/StudioChrome.jsx (same exported menu and original callback functions)
+src/ordinary-surface-focus.js (optional literal invoker argument only)
+src/studio.css (context-menu-only label wrapping)
+Exact tests
+tests/viewport-context-menu-owned-mounted.test.js NEW
+tests/context-menu-position.test.js NEW
+tests/ordinary-surface-focus.test.js (additive two literal-invoker controls)
+Plus API/this receipt underproblems/v5. No new specification version for the
+already explicit original MENU01/02/03/04/16 requirements; full26scope unchanged.
+
+Actual baseline and review history
+363 actual full StudioChrome module/actual React menu:1PASS3FAIL242.8129ms.
+Original Frame callback effect once+Close once PASS. Negative200x200 coordinates
+and absent initial action focus fail. Supplied scope retirement invokes oldFrame:
+NEW component API gap, not proof of an App/server permission bypass.
+3d literal capture extension:5PASS2FAIL125.2002ms. Existing five ordinary helper
+tests pass; optional literal capture and invalid explicit invoker clearing fail.
+Basic implemented11PASS268.62ms.
+Expanded17PASS3FAIL388.5286ms: two fixture key helpers assumed React.act.then
+returns the callback result; it does not. One purported held key callback read
+node.props AFTER replacement instead of retaining the literal old function.
+Corrected only those fixture captures/async return; original oracles retained,
+20then27PASS. Local native host also sets isConnected true on reattachment,
+matching actual DOM rather than retaining its cleanup false flag.
+
+Source review corrected an inadequate containment model BEFORE native claims:
+actual studio.css min-width220 overrides max-width184 at200viewport. Updated
+controlled host reads the real literal CSS declaration through PostCSS, models
+its precedence and asserts actual rightedge. e962 actual17PASS3FAIL526.0399ms
+retains that overflow, callback throw stranding old popup, and external lifetime
+reader replacing root during return. b70 adds explicit minWidth0, scoped wrapping,
+old-popup finally-close preserving throw and final current-root/connected checks.
+b6 targeted0PASS1FAIL257.5484ms catches secondary onClose error replacing original
+action error; successor preserves original action exception. No error swallowed
+when the close itself is the sole failure; no automatic retry or replay.
+
+Current semantics
+Opaque owner/position plus COMMIT-published root epoch retire captured callbacks
+on owner/root/position ABA. No render authority writes. Initial dispatch latch
+precedes trusted callback, exact callback once, then only old-popup close metadata
+{expectedPosition,reason}; root adapter must compare literal position in updater.
+Legacy omittedscope receives its original zero-argument onClose. Supplied null/
+invalid scope or explicit retired root cannot borrow legacy authority.
+Visible Close plus original six action buttons form seven real menuitems. Initial
+first action focus, Up/Down wrap, Home/End, Enter/Space, typeahead, Escape and Tab
+controller preserve IME/modifier/already-owned event ownership. No execution on
+focus/hover. Measured size+viewport caps replace fixed232x280; own scroll and
+nearest active-item scrolling. Scope/current callbacks do not become a second
+scientific store or permission predicate. Callback arguments remain original.
+Optional ordinaryFocus.capture(id,literalInvoker) is backward compatible; invalid
+explicit invoker clears old capture and uses only the existing scoped fallback.
+Same controller protects return from replacement/new focus/modal/retired owner.
+
+Verification
+Final ten files72PASS0FAIL0SKIP0CANCEL893.8541ms, exact command:
+& 'C:/Program Files/nodejs/node.exe' --test tests/viewport-context-menu-owned-mounted.test.js tests/context-menu-position.test.js tests/ordinary-surface-focus.test.js tests/ordinary-surface-hook-focus-mounted.test.js tests/owned-tutorial-window-mounted.test.js tests/workspace-viewport-chrome-boundaries.test.js tests/workspace-menu-commands.test.js tests/workspace-menubar-availability-mounted.test.js tests/workspace-guide-modebar-boundaries.test.js tests/workspace-keyboard-hook.test.js | Select-Object -Last 13
+TAP result evidence, not pipeline shell exit alone. Nodev22.23.4 actual React/R3F
+hooks with controlled native DOM/focus/viewport APIs and actual source imports.
+StrictMode wrapper cleanup is tested, not claimed as native ReactDOM replay proof.
+No browser/server/build/fullsuite/performance/inference run for this cohort.
+
+Explicit OPEN parent/browser boundaries
+App/F remains ROOT-owned: capture literal pointer/keyboard invoker/current actor/
+source/history owner, guarded close updater, actual same command availability and
+selected target disclosure. Do not invent aliases/permissions because labels
+look similar. Current App Annotate timer/global query still needs owned handoff;
+Frame/Properties focus after intentional owner rotation needs real current-locus
+integration. Component-only scope tests are not actual App authority evidence.
+Native200percent/narrow/short containment, real Tab onward focus, pointer/keyboard
+open, click/frame/annotate handoff, permission/currentness and AT/device proof
+remain open. No full menu/26-family/application completion from72 source cases.
