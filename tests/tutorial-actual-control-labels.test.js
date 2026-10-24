@@ -19,3 +19,10 @@ test('navigation tutorial distinguishes actual pose-reset, working-frame and ove
  const toolbar=await read('src/WorkspaceViewportToolbar.jsx'),shelf=await read('src/StudioChrome.jsx'),footer=await read('src/WorkspaceViewFooter.jsx'),body=tutorialSteps({goals:['explore'],level:'intermediate'}).map(step=>step.body).join(' ');
  assert.match(toolbar,/aria-label="Reset to head-on view"/);assert.ok(shelf.includes('Frame opened DNA'));for(const label of ['Chromosome','Genome','Sequence overview','Bases','Helix']){assert.ok(footer.includes(label));assert.ok(body.includes(label));}assert.match(body,/keeping locus and zoom/);assert.match(body,/Frame opened DNA returns to the opened working construct/);
 });
+
+test('beginner orientation names actual menu and shared-command layout routes, not an absent permanent switch',async()=>{
+ const menu=await read('src/WorkspaceMenubar.jsx'),app=await read('src/App.jsx'),step=tutorialSteps({level:'beginner',goals:['explore']}).find(item=>item.id==='orientation');
+ assert.ok(menu.includes('label="View"'));for(const label of ['Studio layout','Immersive layout']){assert.ok(menu.includes(label));assert.ok(step.body.includes(label));}
+ for(const id of ['layout.studio','layout.immersive'])assert.ok(step.body.includes(resolveWorkspaceCommand(id).label));
+ assert.match(step.body,/open Menu first in Immersive/);assert.match(app,/layout==='immersive'&&<WorkspaceCommandButton commandId="workspace\.menu"/);assert.doesNotMatch(step.body,/labeled Studio \/ Immersive switch/);
+});
