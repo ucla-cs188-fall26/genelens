@@ -1,0 +1,62 @@
+S17 actual partner parent integration checkpoint, 2026-10-23
+Base1f7b4343, after root-reviewed F13 strict mount/actor dispatch guard e146f423.
+Tree D:/BioLens-Verification-Archive/worktrees/v5-af3-partner-parent-20261023
+
+Existing helper/leaf chain re-applied unchanged from c1aeff9b..b1b3246f. Tiny builder
+missing-type correction already root-owned/integrated separately. This source
+does not change producer normalization, limits, consent/provider/export policy.
+
+Parent-only production50b97f9d (8 additions/2 deletions): imports leaf and existing
+declaredSourceVersion helper. Same fieldScope const now feeds original field
+access AND new leaf; same partners value/setPartners, owner=actual dispatchOwner.
+Current work/source/revision/replay/mainType stamp qualifies stale leaf actions.
+editable=true preserves original LOCAL preparation in replay/viewer context,
+not scientific submission or recorded job input mutation. Both form and existing
+Advanced JSON callback use current F13 ownsDispatch before same setter. Original
+af-partners id/value/placeholder and all envelope, run, consent, hashes, readiness,
+config/lookup/query/job/cancellation/export code otherwise remain unchanged.
+No App, scientific store schema or source-pin changes.
+
+Legacy fixture fix2ba01f0f is separate TESTONLY:
+tests/profile-sequence-file-import-mounted.test.js supplies actual React
+useInsertionEffect/useSyncExternalStore to its existing transform plus verified
+actor fixture lifecycle. Root reported previous full54 setup failure before
+assertions. No old import/linkage/profile/scientific assertion removed. Its
+3file focused group with F13/partner AST14 PASS755.6058ms.
+
+New dfddd901 actual composed test executes actual AlphaFoldPanel, AF3PartnerFields,
+strict actor/workspace field store, real api transport wrapper, actual monitor
+service and native-host fields. Only icons/unrelated JSX subpanels are inert,
+and download capture is controlled (not native file proof). It does not stub the
+partner component, parent callbacks, mirror fields, profile store or builder.
+Controlled actual fetch permits initial config/structure-evidence GET; actual
+monitor has its bounded fixture list reads. Every unexpected read or non-GET
+throws. Thus "no extra reads" is compared AFTER required initial setup, not a
+false blanket0GET claim. No server/provider/job is launched by unit fixture.
+
+Three actual composition cases: current raw→row and row→same raw losslessness,
+same native node through acknowledged field echo, normalized explicit offline
+JSON export; actual parent consent checkbox state unchanged and no extra reads;
+real replay-scoped local preparation/export with0network reads and immutable
+work/DNA/source; real F13 unmount refuses old Advanced JSON AND row callbacks
+without old field/request mutation. Original-node and actual form prerequisites
+are reached before assertions. Earlier standalone leaf contract/ABA tests remain.
+First3cases PASS1051.6863ms; final includes explicit nonvacuous consent invariance.
+
+Final executed command:
+node --test tests/af3-partner-parent-mounted.test.js
+ tests/af3-partner-fields-mounted.test.js tests/af3-partner-fields.test.js
+ tests/af3-partner-panel-wiring.test.js tests/af3-actor-lifecycle-mounted.test.js
+ tests/profile-sequence-file-import-mounted.test.js
+ tests/af3-declaration-recovery-mounted.test.js tests/af3-provider-declaration-mounted.test.js
+ tests/alphafold-linked-context.test.js tests/alphafold-manual-intent-mounted.test.js
+ tests/historical-structure-mounted.test.js tests/scientific-destination-fields-mounted.test.js
+ tests/structure-inspection-callback.test.js tests/structure-residue-inventory-mounted.test.js
+14files88 PASS/0 FAIL1180.8931ms, skip/cancel0, bounded tail output.
+
+This supersedes leaf receipt's parent-hold/missing-wiring status: actual AST
+source wiring and controlled parent composition now PASS, not intentionally red.
+It is NOT native geometry/caret/keyboard/download/provider/AT/human acceptance.
+Root must full-read/independently verify current net, then own actual both-layout
+native execution. Native source file is a separate next checkpoint, no author
+runner/server launched. S17 task chooser and full original all26 remain OPEN.
