@@ -1,0 +1,37 @@
+Selected structure demand denial-only pressure successor,2026-10-24
+
+Leaf API useSpeculationPressure adds optional structureDemand channel, same
+getSnapshot/subscribe contract as actual governor.structureDemand. Undefined
+preserves original standalone behavior. Channel currentness participates in the
+committed token; blocked reads and subscription include structure synchronously.
+It can only DENY optional speculation. It grants no permissions, scientific
+currentness, resource tickets or new prefetch work. No App/default policy or
+useReferencePrefetch/source algorithm change.
+
+Actual governor/child ledger tests add queued native structure demand while two
+ordinary readers occupy capacity: pressure blocks synchronously before selected
+admission, foreground demand stays false, and exact selected release clears.
+Replacement structure channel retires old composition; late old demand cannot
+block successor. Observer unsubscribe/resubscribe/throw/rejection remains safe.
+Optional absence retains existing foreground/action denial and original scopes.
+
+Initial a2fbcb8b fixture forgot opt-in structureReserve field required to ENABLE
+original structure priority, so failures were setup/native validation rather than
+product proof (one cleanup assertion also masked initial error). c4c3c8df adds
+explicit ZERO structureReserve to governor/child, leaving all numeric capacities
+and original foreground semantics unchanged. Replayed original source against
+corrected fixture:10PASS3FAIL228.8007ms,exit1; qualified actual product baseline:
+D:/BioLens-Verification-Archive/audits/v5-selected-pressure-corrected-baseline-20261024-a.log
+
+Productionc15db27c four-line change. Final five-file56PASS0FAIL/skip/cancel,
+375.3428ms,explicit Nodev22.23.4,exit0:
+D:/BioLens-Verification-Archive/audits/v5-selected-pressure-final-20261024-a.log
+Files speculation-pressure-mounted,reference-directional-prefetch-hook,
+evidence-resource-governor,selected-resource-policy,runtime-resource-owner-mounted.
+Original P5 never-armed-ready versus armed-consumed rules and P1 exclusivity
+remain checked by unchanged original cohorts. No performance, physical heap or
+infinite-demand fairness claim.
+
+Root still must pass actual governor.structureDemand in App and verify current
+selected evidence/transcript workflows in both layouts. This helper does not
+close final selected activation, native runtime or whole V5 requirements.
