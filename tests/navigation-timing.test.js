@@ -65,3 +65,10 @@ test('reentrant owner rotation cannot revive the record returned by begin',()=>{
 test('same-owner async observer rejection is retained as delivery uncertainty',async()=>{
  const f=fixture({onRecord:()=>Promise.reject(Error('observer only'))});f.begin();await Promise.resolve();await Promise.resolve();assert.equal(f.read().counters.observerFailures,1);assert.equal(f.read().recordingComplete,false);
 });
+test('enabled-layer completion does not suppress later actual bases picking or frame milestones',()=>{
+ const f=fixture(),handle=f.begin();f.at(5);assert.equal(f.recorder.mark(handle,'enabled-layers-complete'),true);
+ f.at(10);assert.equal(f.recorder.mark(handle,'exact-bases'),true);f.at(12);assert.equal(f.recorder.mark(handle,'base-picking-ready'),true);
+ f.at(13);assert.equal(f.recorder.mark(handle,'critical-frame-start'),true);f.at(15);assert.equal(f.recorder.mark(handle,'critical-frame-end'),true);
+ const live=f.read().samples[0];assert.equal(live.status,'active');assert.equal(live.durations.enabledLayers,5);assert.equal(live.durations.firstExactBases,10);assert.equal(live.durations.basePicking,12);assert.equal(live.durations.criticalFrame,2);
+ f.at(16);assert.equal(f.recorder.finalize(handle),true);const ended=f.read().samples[0];assert.equal(ended.status,'completed');assert.equal(ended.endedAtMs,16);assert.deepEqual(ended.stages,live.stages);assert.equal(f.recorder.mark(handle,'network-start'),false);
+});
