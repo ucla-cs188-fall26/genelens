@@ -52,3 +52,8 @@ test('same handle moved to a replacement panel cannot commit old geometry into t
 test('callbacks retained after actual unmount cannot resize or persist',async()=>{
  let retained,node,parent,commits;await mounted(async f=>{node=f.current();retained=node.props;parent=f.parent;commits=f.commits;await f.send('onPointerDown');await f.send('onPointerMove',{clientX:130});});const after=snapshot(parent);retained.onPointerMove(event(node,{clientX:180}));retained.onPointerUp(event(node));retained.onKeyDown(event(node,{key:'ArrowRight'}));retained.onPointerDown(event(node));assert.deepEqual(snapshot(parent),after);assert.equal(commits.length,0);
 });
+test('held pointer exclusively owns resize; arrows cannot persist an intermediate conflicting geometry',async()=>{
+ for(const ending of ['onPointerCancel','onPointerUp'])await mounted(async f=>{
+  const before=f.snapshot();await f.send('onPointerDown');await f.send('onPointerMove',{clientX:130,clientY:120});const preview=f.snapshot();const key=await f.send('onKeyDown',{key:'ArrowRight'});assert.equal(key.log.prevented,0);assert.equal(key.log.stopped,0);assert.deepEqual(f.snapshot(),preview);assert.equal(f.commits.length,0);await f.send(ending);if(ending==='onPointerCancel'){assert.deepEqual(f.snapshot(),before);assert.equal(f.commits.length,0);}else assert.deepEqual(f.commits,[{width:430,height:320}]);
+ });
+});
