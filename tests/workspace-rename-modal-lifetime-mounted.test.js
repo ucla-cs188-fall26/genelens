@@ -44,3 +44,11 @@ test('actual canonical same-workspace choice retires existing rename modal inten
  assert.equal(f.current.isCurrent(ticket),false,'explicit same-ID workspace choice must rotate the existing modal session');
  await act(async()=>{await heldSave();});assert.deepEqual(f.calls,[],'retired Save must not submit');
 }));
+
+for(const action of ['close','changeName'])test(`retained old ${action} cannot act on a reopened rename dialog`,()=>fixture(async f=>{
+ await f.open();await f.change('Retained draft');const old=f.current.rename[action];
+ await f.close();await f.open();
+ await act(async()=>{old({target:{value:'Obsolete write'}});});
+ assert.equal(f.current.modal,'rename','old Close must not dismiss the new opening');
+ assert.equal(f.current.rename.name,'Retained draft','old change handler must not write the new opening');
+}));
