@@ -21,6 +21,15 @@ export function bindSelectedEvidenceRecord(record,source){
  return record&&typeof record==='object'&&entry?.owns()&&record[EVIDENCE_DEPENDENCY_SOURCE]!==token?{...record,[EVIDENCE_DEPENDENCY_SOURCE]:token}:record;
 }
 
+// Publish only after the complete batch passes a second ownership check.
+// Row getters may reenter state; no partially branded array escapes.
+export function bindSelectedEvidenceRecords(records,source){
+ const token=source?.[EVIDENCE_DEPENDENCY_SOURCE],entry=token&&sources.get(token);
+ if(!Array.isArray(records)||!entry?.owns())return records;
+ const bound=records.map(record=>record&&typeof record==='object'&&record[EVIDENCE_DEPENDENCY_SOURCE]!==token?{...record,[EVIDENCE_DEPENDENCY_SOURCE]:token}:record);
+ return entry.owns()?bound:records;
+}
+
 export function readSelectedEvidenceDependency(selected,{actorId,sessionToken,workspaceId,isCurrent,selectionToken,selectionCurrent}={}){
  const token=selected?.[EVIDENCE_DEPENDENCY_SOURCE],source=token&&sources.get(token);
  if(!source||source.actorId!==actorId||source.sessionToken!==sessionToken||source.workspaceId!==workspaceId||!workspace(workspaceId)||!selectionToken||typeof selectionToken!=='object'||typeof selectionCurrent!=='function'||typeof isCurrent!=='function')return null;
