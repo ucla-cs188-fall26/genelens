@@ -1,0 +1,34 @@
+Paired physical reads and scientific qualification: root integration checkpoint
+2026-10-24, branch v5, source 7ebf8202
+
+Reviewed API e5077e26 and complete implementation through 8149ede2; root
+integrated 98596cf8..7ebf8202. App activation is not yet included. The original
+default reference capability contract remains available. Optional paired
+capabilities share the same actor-owned reference store and original bounds,
+source/locus validation, acquisition accounting, and retirement checks.
+
+Physical sequence epochs exclude unrelated overlay changes, while the full
+scientific epoch still retires on them. Ordinary transcript physical ownership
+requires every model's exact registered source, model snapshot and observed
+version. Imported, ambiguous or unqualified models retain full-scope fallback.
+Retained raw DNA is qualified under a newly captured full scientific owner;
+old queued work, published results and selection-only baselines retain their
+original qualification callback. No worker callback borrows the latest owner.
+
+Root exact tests (all paths validated before invocation):
+reference-access-bridge-mounted, reference-scientific-scope-mounted,
+automatic-reference-scope-overlay-mounted, automatic-transcript-dependency-mounted,
+transcript-tool-dependency-mounted, transcript-read-scope,
+transcript-qualified-dependency-contract, transcript-dependency-partition,
+automatic-analysis-hook-worker-mounted, automatic-analysis-hook,
+selection-binding-mounted, transcript-tool-component-junction.
+All are tests/<name>.test.js. Result: 77pass, zero fail/cancel/skip/todo,
+634.9274ms. Log:
+D:/BioLens-Verification-Archive/audits/v5-root-paired-reference-20261024-a.log.
+
+Original composed red baseline remains in author commits 82bca1c7/a966285e:
+2pass/2fail. The root did not previously contain that new test file; the
+98e5ebf4 modify/delete integration kept the complete final file as a new test.
+This is controlled mounted evidence, not live App activation or browser/network
+performance proof. App junction review, full integration and native verification
+remain required. Whole V5, physical device, human and scientific gates stay open.
