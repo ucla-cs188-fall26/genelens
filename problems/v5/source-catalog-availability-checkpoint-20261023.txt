@@ -1,0 +1,46 @@
+Catalog availability checkpoint — 2026-10-23
+
+Original G3 requirements, no new specification version or biological policy.
+Base 90f09a91, baseline75796cd7, production31c2772a; no App/source pins.
+SourceCatalogDialog forwards additive readOnly/mutationsAllowed/isOwnerCurrent.
+TrackCatalog keeps metadata/schema inspection GET and original drafts/filter/
+preset/source state available. Only Add/preset editing gets reason-linked disabled
+state for history/viewer. Original exact source payload and preset resolution
+unchanged, no new dataset/scientific eligibility or network mutation protocol.
+
+Read owner includes strict actual actor epoch + workspace/assembly/source/reload.
+Separate committed dispatch token includes permission. Latest reader/onAdd refs
+are committed without keying owner on inline callback identity. Both read and
+mutation callbacks reject retired/missing owner, actor or false/throwing reader.
+Optional reader omission preserves legacy standalone compatibility; supplied
+reader must return literal true. Current App must supply actual current reader.
+Synchronous private pending attempt prevents duplicate Add; preset rechecks
+current exact token before EACH original sequential callback. Already issued
+Add stands; old acknowledgement cannot issue next source or publish old error/
+busy to a replacement owner. No request abortion/cancellation policy introduced.
+
+Actual baseline: initial0pass4fail459.8351ms fixture label-composition setup
+failure; corrected1pass3fail627.1594ms. Schema GET/noAdd positives passed before
+viewer/replay Add disabled failure; reason assertions unreached. Editable exact
+payload positive passed. Unmounted old callback reached permission adapter,
+which rejected mutation; zero writes positive passed before zero calls failed.
+This was not a permission bypass claim.
+
+Focused successor command:
+ C:/Program Files/nodejs/node.exe --test
+ tests/track-catalog-availability-mounted.test.js
+ tests/track-catalog-reload-mounted.test.js
+Actual15pass0fail0skip0cancel498.6832ms EXIT0, Node22.23.4.
+Includes original4 reload/schema controls plus new11cases:
+viewer/history schema GET preserved + proper reason, exact editable Add once,
+unmount, permission ABA, latest inline/current reader and synchronous revocation,
+actor null/B/A + held stale schema, workspace/assembly/hub-source ABA, held preset
+first ACK/permission ABA/duplicate click: old second source denied, new current
+preset positively adds exact original two sources.
+
+App integration contract pending root: actual historyIndex!==null and live
+viewer/editability props; current opaque actor/session/work/assembly/modal
+predicate, not a guessed child source of authority. App onAdd retains existing
+action('track') transport guard. No App-native acceptance from leaf tests.
+Native both layouts pending actual permission/source catalog bridge and fixture.
+Full original V5 all26-family, human/device/performance gates remain open.
