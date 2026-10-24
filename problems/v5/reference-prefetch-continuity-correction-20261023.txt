@@ -1,0 +1,30 @@
+Prefetch continuity / native ready ordering correction (2026-10-23)
+
+Root review identified samewidth samecontig FAR goto was treated as pan in5f.
+TESTONLY0a68804f: actual13cases12PASS1FAIL330.1367ms Nodeexit1. Missing safety
+assertion actual1 quiettimer vs expected0 after valid ready[700000,800000).
+Extent-clipping positive was corrected to genuine adjacent near-edge pan
+[790000,890000) -> [890000,990000), retaining exact[990000,1000000) cap oracle.
+This changes an invalid fixture assumption, not the contig-clipping requirement.
+
+Narrow correction2e4a913b5f5be51deda13654383da446af8a65c8 requires committed
+samewidth intervals overlap OR touch: abs(startdelta)<=visiblewidth. A distant
+new locus retires old demand without predicting a pan. Later genuine continuous
+pan from that current locus can create a fresh candidate. No arbitrary kilometer
+threshold, hidden geometry change or camera mutation.
+
+New actual composition ordering control observes governor.foregroundDemand and
+actual aggregate reader debit inside actual hook ready setStream callback. Actual
+C scopedreader finally confirms EOF/releaseLock and invokes native head.finish
+BEFORE delegate resolves; actual core then admits/notifies ready. Observed current
+ready callback has blockedfalse/readers0 and arms timer, then actualprefetchGET.
+No mocked cleanup/result reorder or synthetic ready callback. Multi-gap final
+coverage must be ready; partial callbacks cannot arm. Unconfirmed cleanup remains
+charged and blocked, not force-finished to satisfy this test.
+
+Exact final focused command same11files listed in preceding successor receipt:
+104PASS0FAIL/skip/cancel411.4375ms Nodeexit0. Before/afterHEAD2e4a913b exact.
+C:/Program Files/nodejs/node.exe v22.23.4
+SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F
+No App/server/sourcepins/policy/limits change. Original qualifications remain:
+controlled React/native APIs, not fullApp/nativeprovider/physicalmemory proof.
