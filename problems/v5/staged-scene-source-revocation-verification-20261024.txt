@@ -1,0 +1,27 @@
+Pending scientific source revocation successor, 2026-10-24
+
+Previous actual scene cohort77PASS1575.6655ms remains retained in the first receipt.
+Additional regression d2f231f1 used actual staged work, a real original scientific
+gate and controlled source revocation after one continuation. Actual0PASS1FAIL
+263.1522ms exit1: privately cached ready output1 instead of0, even though existing
+renderer gates already prevented its visibility. This was a stricter current-data
+adoption gap, not evidence of a stale drawn mesh or scientific submission.
+
+Fix cbb0287c subscribes the ORIGINAL scientific gate for current source entries,
+includes it in work currentness and retires the partial generator/projection/output
+on revocation. Listener ownership is installed before callbacks can publish and
+released immediately when revoked, including reentrant registration retirement.
+Running generators are invalidated cooperatively rather than return() while
+executing. Missing notifications are also fenced at the next owned continuation.
+Layer becomes explicitly unavailable with source-owner-retired reason, not ready,
+failed provider data or an apparently empty observation. New explicitly committed
+current source can prepare a fresh entry; old gates never revive old output.
+No source values, scientific gate, endpoints, caps or App authority change.
+
+Candidate Molecular source Git blob now77e692694523a31e7f3408ddc5a15c04e3003000,
+superseding candidate5ac1f8f6 in the earlier receipt. Original lifecycle source-pin
+guard remains UNCHANGED and requires root full-source review before refresh.
+Final12file command is identical to staged-scene-evidence-successor-verification-
+20261024.txt, now78 tests including21 new pure/mounted controls. Exactcbb0287c actual
+78PASS/0fail/0cancel1629.6641ms exit0. Root owns complete
+integration/native/latency proof. No browser/server/inference/full-suite performed.
