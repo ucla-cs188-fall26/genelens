@@ -35,3 +35,16 @@ This activates reviewed logical accounting, not engine heap or measured latency.
 App-native loading scenarios, original workload performance, selected-source
 priority/directional prefetch and all26/full V5 gates remain open. No new full
 suite/build pass claimed; full57 compatibility failures/timeout remain recorded.
+
+Actual native App/canvas/pointer/keyboard/auth source pipeline then executed
+e2e/v5-reference-pipeline.spec.js under existing integrated browser config:
+studio+immersive2PASS, terminalexit0, displayed1.1m, no retries/skips.
+D:/BioLens-Verification-Archive/audits/v5-governed-reference-native-root-20261023-a
+Original delayedgene/readyDNA ray+hover+anchored source inspection, unchanged
+camera/geometry identity, exact A-B-A cache reuse, chr3navigation/account aborts,
+logout→separateverifiedguest and immutable workingDNA/source controls all passed.
+Actual current App budget activation is exercised, not a dormant helper-only
+claim. Controlled UCSC-shaped GETs and auth/navigation fixture, not live provider,
+OS/heap/GPU latency, physical-device or complete performance acceptance.
+No claim that native requestfailed alone proves all internal resource cleanup;
+held-body accounting remains separately verified by actual hook/store tests.
