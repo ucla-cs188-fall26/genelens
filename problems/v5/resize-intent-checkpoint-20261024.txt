@@ -1,0 +1,65 @@
+# MENU15 deliberate resize intent checkpoint
+
+24 October 2026. Isolated D:/BioLens-Verification-Archive/worktrees/
+v5-resize-intent-20261024, branch feature/v5-resize-intent-20261024,
+base03037fee. Dependencies junction to existing root node_modules; no copy.
+V5.17 proposal44def36e is independently frozen in the Inspector worktree.
+Do NOT integrate old112c283a V5.16 over the parallel full-scope V5.16 document.
+
+Exact candidate order
+f3e18ac4 tests/window-resize-intent-mounted.test.js original baseline
+a638761c src/WindowResize.jsx only production
+ecf4c9c9 expanded actual tests / CSSOM boundary correction
+this receipt
+No App, settings, source pins, layout store or science/protocol edits.
+
+Actual baseline
+Initial fixture run0PASS4FAIL362.6003ms: local native host factory overwrote
+props.children when no explicit children arguments were supplied, removing the
+actual provider subtree. No product assertions reached. Corrected only local
+host createElement argument forwarding; actual components/hooks/refs unchanged.
+Then1PASS3FAIL300.6329ms, exit1: successful release once PASS; actual cancel
+and unexpected lostcapture each invoked persistence1vs0; MetaArrow consumed1vs0.
+Later geometry restore, remaining modifiers and persistence assertions were not
+reached in those failing cases. These are controlled event calls, not native
+pointer cancellation/capture evidence.
+
+Scoped product
+Successful finish retires before releasing capture, then calls the original
+pointerdown onResize once. cancelDrag retires first, restores only the captured
+actual panel's inline width/height/max-height/left/top/bottom and saved priority,
+restores private managed-anchor bookkeeping, and releases capture without save.
+Only matching pointer can finish/cancel. Same node reparented to a replacement
+panel cannot receive old preview or commit. Native handle ref + render-bound
+resetKey incarnation + committed layout lifetime deny retained old handlers.
+Unmount/reset retire held gestures; no new scientific action or store.
+Keyboard defaultPrevented/composition/Meta/Control/Alt reject before preventing
+or resizing; documented plain/Shift arrows keep10/40steps/clamping/callbacks.
+
+Test boundary correction
+The controlled style.removeProperty originally deleted its JS property; real
+CSSStyleDeclaration exposes an empty string after removal. The new local fake
+now uses empty strings. This makes exact snapshot comparisons browser-shaped;
+no assertion relaxed. Production supports actual getPropertyValue/priority/
+setProperty and retains a simple controlled-host fallback.
+
+Verification (explicit installed Nodev22.23.4)
+New8cases:8PASS0FAIL0SKIP0CANCEL367.5032ms.
+Broadened actual original restoration/presentation/Inspector/history/sidebar:
+35PASS0FAIL0SKIP0CANCEL631.8676ms. Exact command (bounded output only):
+& 'C:/Program Files/nodejs/node.exe' --test tests/window-resize-intent-mounted.test.js tests/window-size-restoration-mounted.test.js tests/workspace-presentation-boundaries.test.js tests/workspace-inspector-boundary.test.js tests/workspace-history-editor-boundaries.test.js tests/workspace-sidebar-header-boundaries.test.js | Select-Object -Last 16
+All35 TAP cases passed; pipeline shell exit alone is not substituted for TAP.
+
+Actual assertions include original captured callback + successful local layout
+field write; no write on cancel; exact preview snapshot restore; foreign pointer;
+modified/native-composition/already-owned keyboard; current plain/Shift steps;
+resetA-B-A retained closure denial; reparented handle; actual unmount denial.
+Real WindowResize and PersistedWindowResize/context execute under React; native
+button refs are attached to controlled DOM/style/geometry/capture boundaries.
+No native browser/device/AT claim, no broad geometry or timing acceptance.
+No browser/server/build/fullsuite/classifier execution by this author.
+
+Root followthrough
+Review full production diff first, then rerun focused source. Native genuine
+capture/cancel/keyboard in both layouts remains open; no force events or replace
+native cancellation with a JavaScript handler invocation to call it native.
