@@ -54,7 +54,7 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
       "DNA containing the EcoRI recognition site GAATTC",
     ),
     [draftResult, setResult] = field('result', null),
-    [busy, setBusy] = field('busy', false),
+    [obsoleteBusy, retireBusy] = field('busy', false),
     [draftTemperature, setTemperature] = field('temperature', 0);
   const historical = readOnly ? trainingHistory(work.state) : null;
   const config = historical ? (historical.config === null ? '' : JSON.stringify(historical.config,null,2)) : draftConfig;
@@ -123,10 +123,26 @@ export default function TrainingPanel({ work, userId, onError, onCreate, readOnl
   const completedModelOptions=models.filter((m)=>m.status==='complete').map(record=>({record,presentation:completedModelPresentation(record)}));
   const selectedModelChoices=completedModelOptions.filter(item=>item.record.id===modelId);
   const selectedModelMetadata=selectedModelChoices.length===1?selectedModelChoices[0].presentation:null;
-  const [cancellingModel,setCancellingModel]=field('cancellingModel',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
+  const [obsoleteCancellation,retireCancellation]=field('cancellingModel',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
   async function cancelModel(model){if(!ownsDispatch()||mutationBlocked||!capturePermission()()||cancellingModel)return;setCancellingModel(model.id);try{const job=await api(`/workspaces/${work.id}/models/${model.id}/cancel`,{});if(!ownsDispatch())return;setCancelMessage(`Training ${job.status}; cancellation ${job.cancellation?.status||'not requested'}. Only confirmed process termination counts as cancelled.`);await workspaceJobs.refresh(work.id);}catch(error){if(ownsDispatch())onError(error.message);}finally{if(ownsDispatch())setCancellingModel(null);}}
   const [pretrainedMode, setPretrainedMode] = field('pretrainedMode',"chat"), [pretrainedPrompt, setPretrainedPrompt] = field('pretrainedPrompt',"Explain what a gene is in two sentences."),
-    [pretrainedResult, setPretrainedResult] = field('pretrainedResult',null), [pretrainedBusy, setPretrainedBusy] = field('pretrainedBusy',false), [pretrainedMessages, setPretrainedMessages] = field('pretrainedMessages',[]);
+    [pretrainedResult, setPretrainedResult] = field('pretrainedResult',null), [obsoletePretrainedBusy,retirePretrainedBusy] = field('pretrainedBusy',false), [pretrainedMessages, setPretrainedMessages] = field('pretrainedMessages',[]);
+  // A local request lock is not durable evidence that a server job is running.
+  // Retire old cached flags only for the currently committed actor/field entry.
+  useLayoutEffect(()=>{
+    if(!ownsDispatch())return;
+    if(obsoleteBusy)retireBusy(false);
+    if(obsoletePretrainedBusy)retirePretrainedBusy(false);
+    if(obsoleteCancellation!==null)retireCancellation(null);
+  },[dispatchOwner]);
+  const [localFlight,setLocalFlight]=useState(null);
+  const currentFlight=localFlight?.owner===dispatchOwner?localFlight:null;
+  const busy=!!currentFlight?.busy,pretrainedBusy=!!currentFlight?.pretrainedBusy,cancellingModel=currentFlight?.cancellingModel??null;
+  function setFlight(key,value){
+    if(!ownsDispatch())return;
+    setLocalFlight(previous=>ownsDispatch()?{...(previous?.owner===dispatchOwner?previous:{owner:dispatchOwner}),[key]:value}:previous);
+  }
+  const setBusy=value=>setFlight('busy',value),setPretrainedBusy=value=>setFlight('pretrainedBusy',value),setCancellingModel=value=>setFlight('cancellingModel',value);
   const pretrainedSubmission=useSubmissionIdentity(work.id,'pretrained');
   const pretrainedOwnerKey=JSON.stringify([userId,work.id,readOnly?replaySnapshot?.key:'live']),pretrainedOwner=useRef({key:pretrainedOwnerKey,mounted:true,generation:0});
   if(pretrainedOwner.current.key!==pretrainedOwnerKey){pretrainedOwner.current.mounted=false;pretrainedOwner.current={key:pretrainedOwnerKey,mounted:true,generation:0};}
