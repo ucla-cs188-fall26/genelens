@@ -1,0 +1,50 @@
+Nanopore actual-web contract correction / regression freeze — 2026-10-24
+Base47fddce4. Root approved full A→B→C, NO reorder UI. Parent proposalce930585
+remains scope history; this exact web-path correction governs implementation.
+No App/pin/model/validator/Python/provider/browser changes.
+
+web_run invokes simulate directly. It DOES NOT instantiate Genome or call
+Genome.haplotype. That helper's chromosome-bound/slice checks are not web input
+validation. Never add genome-bound/nonnegative/integer hypothesis restrictions
+to original Run from the unused helper. Negative/fractional advanced coordinates
+stay exact. Ordinary human-coordinate controls can label them unsupported and
+leave them in Advanced JSON; other row fields remain editable without touching
+them. Original end>=start,prior>0,allele_fraction[0,1] apply to supported edits.
+Zero-span is valid source shape and must not become fabricated nonempty interval.
+prefix is arithmetic/min in simulate, not range/slice; finite positive fractional
+prefix remains allowed. pores feeds range; genome_size feeds integer indexing
+via start*20//genome_size. Seed retains advanced forms, not new scalar-only Run.
+confidence/evidence_types occur only in dataclass declaration, unused in current
+web inference. If editable, label declared metadata/no current model effect;
+do not invent confidence calibration, evidence-type choices or scientific merit.
+uncertainty is consumed through max(1,h.uncertainty); no new zero/positive bound
+from its name. Advanced/raw input remains source of truth, not normalized by UI.
+
+Pure API proposals
+readNanoporePreparation(raw)->{ok,fields,policy,hypotheses,truth,limitations}.
+fields explicit config scalar metadata with provided/value/advancedOnly; omitted
+default hints not values written. hypotheses:{provided,status,rows,count}; null
+counts for omitted/unavailable. Complete array occurrences/order, no identity IDs.
+truth:{provided,value,effectiveIndex?,representation,error?}; default1 only named
+effective hint, never persisted. Advanced bool/null/list preserved, not implicitly
+converted to an integer by form. Scalar UI shows original index/row relationship.
+patchNanoporeConfigField(raw,key,draft),patchNanoporePolicy(raw,value),
+patchNanoporeTruth(raw,index),patchNanoporeHypothesisField(raw,index,key,draft)
+preserve original text outside explicit target spans. Relevant ambiguity refuses
+form edit only, not a new server validation/Run denial. No default row generation.
+appendNanoporeHypothesis(raw,explicitRow,{explicitTruth?}) after user review.
+prepareNanoporeDeletion(raw,index)->{ok,text,review,error?}; review contains exact
+original input/index,original chosen truth row,new index and readable transition.
+Pure result is NOT authorization: actual component must recheck committed raw/
+actor/source owner and display actual explicit Confirm before delivering text.
+Delete selected truth refuses; user must explicitly choose another first. Delete
+before supplied scalar truth decrements its index in SAME reviewed transaction,
+preserving chosen original row, all unknown bytes and ordering. Omitted/ambiguous
+truth requires explicit choice/cancel, never picks0/1/neighbor. No reorder action.
+
+All new fields use shared owned raw preparation hook. New Run guard only initial
+admission; clean acceptedA retains original immutable input/policy/operation owner
+after laterB inspection. Preparation actions never Run/Apply/POST/reset currentDNA.
+Parent/leaf original export exact input string; no external-file-byte claim.
+Output sampled<=500/sequence unavailable/Ns/prefix-observation versus evaluator
+truth distinctions and original V5 scientific/device/human/performance gates stay.
