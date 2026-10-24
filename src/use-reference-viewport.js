@@ -18,7 +18,21 @@ export function useReferenceViewport(options){
   ]);
   const storeOwner=useRef(null),committedScope=useRef(null);
   const dependencyScope=options.dependencyScope;
-  const capturedDependencyScope=useMemo(()=>governed&&resources?.structureReserve&&dependencyScope?.workspaceId===work?.id?dependencyScope:undefined,[governed,!!resources?.structureReserve,dependencyScope?.workspaceId,dependencyScope?.isCurrent,work?.id]);
+  const committedDependencyScope=useRef(null);
+  const dependencyEnabled=!!(governed&&resources?.structureReserve&&dependencyScope?.workspaceId===work?.id);
+  // Cache ownership follows actor/session/workspace, not a chosen READ epoch.
+  // Each consumer still carries its original private dependency.isCurrent.
+  const capturedDependencyScope=useMemo(()=>{
+    if(!dependencyEnabled)return undefined;
+    const workspaceId=work.id,reader=Object.freeze({workspaceId,isCurrent(){
+      try{
+        const entry=committedDependencyScope.current;
+        const owns=()=>entry&&committedDependencyScope.current===entry&&entry.reader===reader&&entry.actorId===actorId&&entry.sessionToken===sessionToken&&entry.workspaceId===workspaceId&&entry.value?.workspaceId===workspaceId;
+        return !!owns()&&entry.value.isCurrent?.()===true&&!!owns();
+      }catch{return false;}
+    }});return reader;
+  },[dependencyEnabled,work?.id,actorId,sessionToken]);
+  useInsertionEffect(()=>{const entry={reader:capturedDependencyScope,value:dependencyScope,actorId,sessionToken,workspaceId:work?.id};committedDependencyScope.current=entry;return()=>{if(committedDependencyScope.current===entry)committedDependencyScope.current=null;};});
   const scope=useMemo(()=>({actorId,sessionToken}),[actorId,sessionToken,isCurrent,governed,resources?.ledger,resourceKey,capturedDependencyScope]);
   const [publishedOwner,setPublishedOwner]=useState(null);
   useInsertionEffect(()=>{committedScope.current=scope;return()=>{if(committedScope.current===scope)committedScope.current=null;};},[scope]);
