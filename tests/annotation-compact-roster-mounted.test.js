@@ -79,6 +79,14 @@ test('explicit Frame action uses original annotation with zoom true without modi
  assert.deepEqual(f.calls,[[f.annotations[0],{zoom:true}]]);
 }));
 
+test('native focus before click must not remove search or refusal feedback above the intended row',()=>fixture(async f=>{
+ const search=f.nodes().find(node=>node.props?.['aria-label']==='Search annotations');await act(async()=>search.props.onChange({target:{value:'Annotation 1'}}));
+ const message=copy=>f.nodes().find(node=>node.type==='p'&&node.props.role==='status'&&node.props.children===copy),searchCopy='Search updated; matching annotations are shown.';
+ assert.ok(message(searchCopy));let row=f.nodes().find(node=>node.type==='article'&&node.key==='a0');await act(async()=>row.props.onFocusCapture({}));assert.ok(message(searchCopy),'focus must not remove an above-row feedback paragraph before the subsequent click');
+ const button=copy=>f.nodes().find(node=>node.type==='button'&&node.props.children===copy);await act(async()=>button('Edit details').props.onClick());const note=f.nodes().find(node=>node.type==='note-editor'),endpoint=f.nodes().find(node=>node.type==='interval-fields');note.props.registerDraftGuard(()=>({status:'dirty'}));endpoint.props.registerDraftGuard(()=>({status:'clean'}));await act(async()=>button('Close details').props.onClick());
+ const warning='Keep this annotation open. Save, retry, review or discard its local draft before closing or editing another annotation.';assert.ok(message(warning));row=f.nodes().find(node=>node.type==='article'&&node.key==='a9');await act(async()=>row.props.onFocusCapture({}));assert.ok(message(warning),'focus does not clear a refusal that has not been resolved');
+}));
+
 test('permission changes retire old actions without silently removing current owner editor',()=>fixture(async f=>{
  const button=label=>f.nodes().find(n=>n.type==='button'&&n.props.children===label);
  await act(async()=>button('Edit details').props.onClick());const note=f.nodes().find(n=>n.type==='note-editor'),oldClose=button('Close details').props.onClick;
