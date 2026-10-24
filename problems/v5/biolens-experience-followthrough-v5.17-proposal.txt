@@ -1,0 +1,72 @@
+# BioLens V5.17 implementation followthrough: deliberate resize cancellation
+
+24 October 2026. PROPOSED; source finding, not measured native behavior.
+This supplements original V5 MENU15 and MENU14. It does not replace or reduce
+original V5, its 26-family parity requirement, or any prior acceptance gates.
+
+Distinct finding
+The Inspector/source-label/Rotation/loading lanes do not cover resize intent.
+Current src/WindowResize.jsx uses one finish(event) for onPointerUp,
+onPointerCancel and onLostPointerCapture. finish invokes current.onResize when
+current.size exists. A canceled pointer sequence therefore follows the same
+local persistence callback as a deliberate completed resize. Live preview also
+remains applied instead of restoring the pre-drag inline geometry.
+
+The same actual handle's onKeyDown recognizes arrow keys without checking
+defaultPrevented, composition, Meta, Control or Alt. Such arrows are prevented
+and stopped and invoke resize. This contradicts original MENU15's explicit
+modifier/composition/already-owned event discipline. Shift remains the documented
+larger-step modifier and must keep working.
+
+Actual consumer and consequence
+src/PersistedWindowResize.jsx passes an onResize that calls the existing
+setPresentationForLayout for windowSizes, and tools/properties panelWidths.
+The layout is deliberately captured to avoid writing a different arrangement.
+Preserve that protection; this proposal changes no ownership or persistence
+store. An interruption should not be relabeled a successful local arrangement
+commit. No scientific workspace event is required or authorized by resizing.
+
+Bounded implementation proposal (not yet authorized product)
+Keep the original handle, refs, sizing/clamping/anchor mathematics, preview and
+callbacks. Separate successful pointer release from cancellation. At admitted
+pointerdown capture exact pre-drag inline geometry/managed-anchor bookkeeping.
+On matching pointercancel or unexpected lost capture, retire the gesture before
+release effects, restore that snapshot and emit no onResize callback. Successful
+pointerup commits the original computed size once; its consequent lostcapture
+must not cancel or commit again. Account/layout/reset/unmount retirement needs
+the same explicit cancellation decision and must not restore stale geometry
+into a replacement panel. Define this in tests before changing effects.
+
+For keyboard, reject already-owned/composing and undocumented Meta/Control/Alt
+arrows before preventDefault or resize. Plain arrows and documented Shift arrows
+retain the existing 10/40 CSS-pixel steps, clamping and callback semantics.
+Do not reinterpret modified arrows or invent new shortcuts.
+
+Regression-first acceptance cases
+1. Actual mounted handle: pointerdown -> move changes preview; matching cancel
+   restores original explicit dimensions/anchors and callback count remains zero.
+2. Matching pointerup commits exactly once. The following lostpointercapture
+   does not duplicate persistence or revert the successful geometry.
+3. Unexpected lostcapture during drag cancels; a foreign pointer does neither.
+4. Actual PersistedWindowResize/context composition: cancel does not write local
+   arrangement; release writes only the captured arrangement and expected fields.
+5. Meta/Control/Alt, composition and defaultPrevented arrow events cause no
+   preventDefault, propagation stop, geometry mutation or persistence. Plain and
+   Shift arrow controls preserve the original step/limits.
+6. Layout/panel replacement and unmount retire held callbacks. No restored stale
+   DOM, cross-layout write, selection or scientific workspace action.
+
+Evidence to retain and remaining limits
+First prove the original actual handler counterexamples with controlled mounted
+hosts and an explicit fake style/pointer API, qualified as controlled React.
+Browser verification then covers genuine pointer cancellation/capture behavior,
+keyboard operation and panel containment in both layouts. Source and controlled
+tests cannot establish physical trackpad/touch/device or AT acceptance.
+No native resize failure has been captured here. No new regression or product
+test has run for this proposal. Current changes are documentation only.
+
+Priority and dependency
+Finish root-owned Inspector lifetime bridge first so already integrated bounded
+inspection becomes usable. Resize is the next independent small interaction
+slice; it is not a reason to delay current loading/renderer/native evidence work
+or to claim the overall application complete.
