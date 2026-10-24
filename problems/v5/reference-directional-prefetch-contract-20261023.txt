@@ -1,0 +1,64 @@
+LOAD06 directional sequence prefetch: proposed API/regression contract
+2026-10-23; source checkpoint 3dd7f377; NO prefetch production implementation.
+
+Authority: specs/v5/biolens-experience-spec-v5.txt LOAD06 requires small directional
+prefetch AFTER navigation settles AND visible target ready; adjacent next-useful
+scale; byte/request bounded; reverse/new locus/memory/higher work cancel demand.
+It supplies no millisecond or zoom-factor threshold. Do not invent either as an
+acceptance criterion. Proposed implementation uses the existing viewport 80ms
+quiet timer as a conservative scheduling choice, not a new performance gate.
+
+Add optional prefetch argument to useReferenceViewport:
+  {enabled:true, blocked:null|'foreground'|'memory'}
+Absence/disabled preserves exact current hook behavior. Only governed resources
+may enable speculation. Explicit null resources never schedule it. Parent must
+derive blocked from actual App-lifetime foreground/pressure authority; an idle
+literal at a callsite is NOT proof of cross-owner P1/memory cancellation. No new
+untrusted HTTP priority/account fields. Root owns eventual App pressure bridge.
+
+Direction comes from TWO committed eligible same-source/same-contig visible
+intervals at the same sequence LOD: sign(new center-old center). A first mount,
+source/version/contig/session change, or equal center provides no direction.
+Existing original view/read intent scopes remain authoritative. A reverse move
+retires the old timer/lease immediately; a new prediction requires its new visible
+interval to become ready and settle. Zoom-only changes have no direction and
+retire speculation. New intent may reuse verified cache but never old demand.
+
+One adjacent interval only, length min(current visible integer interval width,
+100000), touching the forward visible edge, clipped to authoritative known contig
+extent. For reverse direction use the left adjacent interval clipped at zero.
+Unknown extent: no right-edge speculation (do not guess final chromosome extent).
+No whole-chromosome query, pan margin, extra next-zoom level or larger task limit.
+Here next useful scale is the CURRENT eligible sequence LOD's bounded adjacent
+window; a different zoom-scale interpretation requires root review before product.
+Fractional logical viewport width100001 still uses at most100000 speculative
+bases; essential visible coverage retains its existing split-gap behavior.
+
+AFTER visible coverage.ready AND final navigation commit, one80ms quiet timer
+may acquire from the SAME actor/session store, consumerId viewport-prefetch,
+new opaque generation, purpose prefetch, captured native AbortSignal. No direct
+fetch/cache side channel. Actual D store uses independent P5 delivery/ticket and
+raw handoff; visible adoption/promotion remains actual required class GET logic.
+At most ONE speculative consumer; existing64consumer/16pending/8Mi cache and8Mi
+snapshot bounds unchanged. Existing P3-reader policy is NOT an instruction to
+fill all3 readers. Foreground reserve still applies. Refused/waiting speculation
+does not retry/spin, emit provider errors, publish DNA, clear visible loading or
+replace visible resource status. On completion release its snapshot lease while
+the original byte-bounded store cache may retain verified canonical chunks.
+
+New pan/zoom/intent/source/locus/auth/working-DNA takeover, higher-work or memory
+block, disabled prefetch, replay/custom/unmount must cancel pending timer and
+release exact captured lease. Started native charge retires ONLY actual confirmed
+cleanup; do not equate abort with credit. A ready visible consumer must remain
+unchanged. Memory block also forbids further speculation until cleared and a NEW
+eligible navigation commits; do not immediately reacquire the canceled prediction.
+
+Tests use actual imported hook, real governed store/client/reader/governor and
+native Response streams with controlled fetch/timers. Test-first positive shows
+ready-first+quiet+oneadjacentpurpose; negative controls firstmount/heldvisible,
+pressure and reversal/zoom/newcontig. Native fullApp pressure and live upstream
+fairness remain later proofs; this contract doesn't close them or originalLOAD.
+
+Production ownership after review: new pure planner helper + hook only. Hook
+source remains FROZEN while root integrates resource activation. Implement later
+against integrated root, preserving original OFF tests and owned cleanup.
