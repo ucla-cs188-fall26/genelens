@@ -23,11 +23,12 @@ test('cooperative projection APIs preserve complete frozen outputs and exact ori
  for(const name of ['projectSignalWork','projectIntervalsWork','signalMaximumWork'])assert.equal(typeof current[name],'function',name);
  assert.equal(typeof evidence.summarizeEvidenceWork,'function');
  const records=dense();records.push({id:'terminal',start:300,end:300,value:null},{id:'internal',start:150,end:150,value:0});
+ const gate=Symbol('original presentation gate'),gateValue=Object.freeze({testOwner:true});records[0][gate]=gateValue;const unchanged=JSON.stringify(records);
  for(const bins of [1,17,140,1000]){
   for(const name of ['projectSignal','projectIntervals']){
    const expected=original[name](records,0,300,bins,{sourceEnd:300});
    const work=name==='projectSignal'?current.projectSignalWork(records,0,300,bins,{workQuantum:7}):current.projectIntervalsWork(records,0,300,bins,{sourceEnd:300},{workQuantum:7});
-   const result=drain(work).value;assert.deepEqual(result,expected);
+   const result=drain(work).value;assert.deepEqual(result,expected);assert.equal(JSON.stringify(result),JSON.stringify(expected));
    if(records.length<=bins)assert.equal(result,records,'Fast path returns original array');
    else for(let index=0;index<result.length;index++){
     const actualMembers=result[index].details.aggregation.originalFeatures,expectedMembers=expected[index].details.aggregation.originalFeatures;
@@ -37,6 +38,7 @@ test('cooperative projection APIs preserve complete frozen outputs and exact ori
  }
  for(const track of [undefined,{scaleLock:[-2,4]}])assert.equal(drain(current.signalMaximumWork(records,track,{workQuantum:3})).value,original.signalMaximum(records,track));
  assert.deepEqual(drain(evidence.summarizeEvidenceWork(records,0,300,'signal',17,{sourceEnd:300},{workQuantum:3})).value,originalEvidence.summarizeEvidence(records,0,300,'signal',17,{sourceEnd:300}));
+ assert.equal(JSON.stringify(records),unchanged);assert.equal(records[0][gate],gateValue);
 });
 test('cooperative yields occur inside grouping aggregation and original-member work, then cancellation refuses result',()=>{
  const records=dense();
@@ -45,6 +47,11 @@ test('cooperative yields occur inside grouping aggregation and original-member w
   [options=>current.projectIntervalsWork(records,0,300,17,{sourceEnd:300},options),['projection-interval-aggregate','projection-interval-members']]]){
   let live=true;const result=drain(factory({workQuantum:1,isCurrent:()=>live}));for(const phase of phases)assert.ok(result.yields.some(item=>item.phase===phase),phase);
   const work=factory({workQuantum:1,isCurrent:()=>live});assert.equal(work.next().done,false);live=false;assert.throws(()=>work.next(),error=>error.name==='AbortError');
+  for(const phase of phases){
+   live=true;const internal=factory({workQuantum:1,isCurrent:()=>live});let observed;
+   do{observed=internal.next();assert.equal(observed.done,false);}while(observed.value.phase!==phase||observed.value.work<25);
+   live=false;assert.throws(()=>internal.next(),error=>error.name==='AbortError','Cancellation inside '+phase);
+  }
   live=true;const retired=factory({workQuantum:1,isCurrent:()=>live});assert.equal(retired.next().done,false);assert.deepEqual(retired.return(),{value:undefined,done:true});
  }
 });
@@ -53,5 +60,21 @@ test('unusual original bins and malformed inputs retain frozen behavior rather t
   const expected=outcome(()=>original[name](records,0,3,bins,{sourceEnd:3}));
   const actual=outcome(()=>drain(name==='projectSignal'?current.projectSignalWork(records,0,3,bins,{workQuantum:1}):current.projectIntervalsWork(records,0,3,bins,{sourceEnd:3},{workQuantum:1})).value);
   assert.deepEqual(actual,expected);
+ }
+});
+test('private quantum validates before fast paths and cancellation checks both sides of fast returns',()=>{
+ const factories=[options=>current.projectSignalWork([],0,1,140,options),options=>current.projectIntervalsWork([],0,1,140,{},options),options=>current.signalMaximumWork([],{scaleLock:[-2,4]},options),options=>evidence.summarizeEvidenceWork([],0,1,'interval',0,{},options)];
+ for(const factory of factories){
+  for(const workQuantum of [0,-1,1.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1,'2'])assert.throws(()=>factory({workQuantum}).next(),/quantum/);
+  let live=false;assert.throws(()=>factory({isCurrent:()=>live}).next(),error=>error.name==='AbortError');live=true;
+  const work=factory({isCurrent:()=>live});assert.equal(work.next().done,false);live=false;assert.throws(()=>work.next(),error=>error.name==='AbortError');
+ }
+});
+test('legacy custom array filter and reducer behavior remain atomic without extra getter calls',()=>{
+ for(const name of ['projectIntervals','signalMaximum']){
+  const make=()=>{const records=[{start:0,end:1,value:-3},{start:1,end:2,value:4}];let calls=0;Object.defineProperty(records,name==='projectIntervals'?'filter':'reduce',{get(){calls++;return Array.prototype[name==='projectIntervals'?'filter':'reduce'];}});return {records,calls:()=>calls};};
+  const before=make(),after=make();const expected=name==='projectIntervals'?original.projectIntervals(before.records,0,2,1):original.signalMaximum(before.records);
+  const actual=drain(name==='projectIntervals'?current.projectIntervalsWork(after.records,0,2,1,{},{}):current.signalMaximumWork(after.records,undefined,{})).value;
+  assert.deepEqual(actual,expected);assert.equal(after.calls(),before.calls());
  }
 });
