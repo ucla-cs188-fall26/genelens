@@ -1,0 +1,26 @@
+Root integration checkpoint, 2026-10-24
+
+Full67 at 94a93255: original tests/*.test.js, explicit Node22.23.4 and Python
+launcher, 4602 passed; zero failures/cancelled/skipped/todo; 89092.1867ms.
+Terminal exit0, environmentRestored true. This predates Rotation changes and is
+not full V5 acceptance. Evidence: D:/BioLens-Verification-Archive/audits/
+v5-sixtyseventh-integration-units-stage-20261024-a/{result.json,test.log}.
+
+Reviewed complete Rotation CSS, mounted regression, native helper and native
+callers before integrating 9ec9993b/a5dcc4d5/4ae130dd. Initial root browser run
+v5-rotation-native-root-20261024-a: original desktop History2 passed; both new
+390x844 cases failed because exact Rotate DNA slider was absent from accessible
+Scene controls. This was not geometry proof: later assertions were unreached.
+Source investigation found studio.css responsive .studio-app .rotate-control
+display:none. Root5d886242 adds explicit higher-specificity display:flex only
+inside Scene controls. Focused mounted regression1PASS225.8486ms.
+
+UNCHANGED four browser cases at5d886242:4PASS, terminal0,23.5s. Original desktop
+History interaction/three exact event writes retained; narrow Studio/Immersive
+exact command arrival focuses actual slider, Rotation text occupies one line,
+text/slider remain inside dialog+viewport, workspace unchanged and zero writes.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-rotation-native-root-20261024-b.
+Original deadlines/retries/assertions unchanged; controlled simulated API,
+one worker/software browser. Expected absent fixture websocket backend emitted
+ECONNREFUSED; page-error/unknown-request bounded assertions passed. These four
+cases do not prove whole-device, human usability or full V5 completion.
