@@ -84,4 +84,7 @@ test('throwing trusted callback still closes only its own popup and preserves th
 test('focus return rechecks root identity after the external lifetime reader',()=>mounted(async f=>{
  let swap=false;const real=f.props.rootRef.current,foreign={...real};await f.render({scope:{...f.props.scope,isCurrent:()=>{if(swap)f.props.rootRef.current=foreign;return true;}}});await key(f,'Escape');await f.render({position:null});swap=true;await f.flush();assert.equal(f.focus.filter(value=>value==='invoker').length,0,'external lifetime callback cannot substitute a different root');
 }));
+test('a secondary close callback error does not replace the original trusted action error',()=>mounted(async f=>{
+ const actionError=new Error('SIMULATED original action'),closeError=new Error('SIMULATED close');await f.render({onFrame:()=>{throw actionError;},onClose:request=>{f.closes.push(request);throw closeError;}});const invoke=f.find(node=>node.props.role==='menuitem'&&text(node.props.children)==='Frame opened DNAHome').props.onClick;assert.throws(invoke,error=>error===actionError);assert.equal(f.closes.length,1);
+}));
 
