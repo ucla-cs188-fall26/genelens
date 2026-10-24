@@ -1,8 +1,11 @@
 BioLens V5.19 whole-goal priority and evidence map — 2026-10-24 PROPOSAL
 Separate from UI-owned V5.18. Original experience spec/menu audit remain binding;
 no scope replacement, threshold change, new approval rule or acceptance waiver.
-Read current root45546d5d and named receipts below. Numeric tissue candidate
-adf61d56 is ISOLATED pending root review, not current-root completed behavior.
+Read root45546d5d and named receipts below, then authoritative root integration
+report47fddce4: numeric tissue candidate is now integrated after complete source/
+test review,18file original cohort+disclosure93PASS2477.5797ms. Root corrected
+only misleading leaf wording and refreshed reviewed Research source pin. This
+subsequent focused proof is not part of earlier full78 or native acceptance.
 
 Current evidence, keeping source boundaries exact
 integration78-full-root-20261024.txt:full78 original launcher at44dadffc passed
@@ -24,7 +27,7 @@ staged-scene-root-integration-20261024.txt:integrated Molecule evidence pipeline
 3D/GPU/performance completion. GeneStructure/glyph/geometry/custom sort remain.
 Rare Research5841bf7e:reviewed13cohort+disclosure80PASS2290.2672ms; tissue
 readonly1ae7321d:16cohort+disclosure88PASS2436.0095ms. Source/parent/leaf proof,
-not solver validation. Isolated tissue numeric25PASS430.4045ms awaits review;
+not solver validation. Tissue numeric root93PASS2477.5797ms is now integrated;
 four explicit parameters do not complete S18's dataset/assumption workflows.
 
 Status convention for EVERY row below: foundations/qualified evidence described,
@@ -98,7 +101,7 @@ AUTO04 exact transcript edge/codon fixes; unchanged science qualification remain
 ANN01 drag boundary/range/source preview exists; physical/native complete journey.
 ANN02 explicit coordinate/click alternatives and Frame; annotation C narrow proof.
 TOOL01 per-tool source/input summaries uneven; inspect every18optimizer/3research.
-TOOL02 rare/primer/guide preparation exists; tissue numeric unmerged/nanopore open.
+TOOL02 rare/primer/guide/tissue numeric preparation exists; nanopore remains open.
 TOOL03 Activity/original inspector/owned cancellation; every job-kind route parity.
 TOOL04 inventory/prepared input/authorization lifetime fixed; explicit Run preserved.
 SHARE01 durable explicit invitation writes/read-only open; full role/native journey.
@@ -176,7 +179,7 @@ Concrete parallel cohorts, avoiding current owner collisions
  policy activation; actual A-B-none-A/viewer/disable/incarnation/cleanup/preemption
  and native2D/3D selection proof, ordinary DNA readiness/accounting unchanged.
  No threshold waiver or priority hint accepted from arbitrary public caller.
-2 This scientific-preparation lane: root-review tissue numeric candidate, then
+2 This scientific-preparation lane: tissue numeric integrated; next implement
  nanopore original-ordinal hypothesis/truth/synthetic-scope FIRST, followed by
  actual config/array editing. Intermediate readonly preview is not final S18.
  Keep known accepted cleanA versus laterB run boundary; no new clinical defaults.
