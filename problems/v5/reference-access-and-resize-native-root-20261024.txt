@@ -1,0 +1,26 @@
+Root reviewed integration/native checkpoint,2026-10-24
+
+Read complete returned reference-access hook, all nine actual mounted cases,
+sourcevalidation/precommit corrections and receipts before minimalintegration
+c5bda2ef..b1a45a32. State-backed committed availability; same actorstore/cache,
+finite exact source/locus/pin/bounds/purpose forwarding, scoped branded coverage.
+Explicit scientificOwner capability refuses preReact sourceABA independently of
+actorstore lifetime; fresh capability can reuse valid DNA without newfetch.
+Root exactnine-file85PASS548.4162ms,terminal0,zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/audits/v5-reference-access-root-20261024-a.log.
+Final App MUST bind canonical receipt capability and pass referenceAccess; that
+junction is still pending, not implied by actual hook tests. Selectedv2 final
+policy/READ/selection and structure-pressure composition also remain pending.
+
+Reviewed complete native resize fixture/qualified plan before64d64290/fc69eab7.
+Root browserA terminal1:StudioPASS6.6s;ImmersiveFAIL2.6s, first drag handle center
+elementFromPoint did not hit actualhandle. All later Immersive cancellation/save/
+keyboard checks unreached. No forceclick, viewport/workload/threshold changes.
+Root independently viewed failing PNG: collection starts under global top chrome;
+actual obstruction/handle geometry needs bounded diagnostics/source review.
+Evidence:D:/BioLens-Verification-Archive/audits/v5-resize-native-root-20261024-a.
+UI reviewer continues investigation. Studio pass proves controlled browser API
+triggered trusted captureloss, not physical device/OS pointer cancellation.
+
+Original V5 completion/performance/device/human/scientific gates unchanged.
+No later full-suite or wholeApp reference bridge success claimed in this receipt.
