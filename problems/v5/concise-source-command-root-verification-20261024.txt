@@ -1,0 +1,30 @@
+Root review/integration, 2026-10-24
+
+Read all production source and test/native deltas b19cfc36..a6e980cc before
+integrating explicit candidate commits as ea5f44f2..fe614ad3. Existing Rotation
+native assertion composes unchanged. No App/source authority/pin changes.
+
+Individual scale, declared shared groups and saved overlays show bounded names
+with qualifiers based on sorted full source headers. Full original IDs, metadata,
+versions and URLs remain in separate lazy native details and searchable identity.
+Original opaque current-target validation/dispatch retained. Ordinals are display
+only; arbitrary full identity can still contain the same search token. No fuzzy
+first-match execution. Disabled reason visible; expanding details executes no
+command. Existing legacy membership keys remain based on original metadata.
+
+Root exact fifteen-file focused command matches candidate checkpoint's explicit
+list. 66PASS,0FAIL/cancel/skip/todo,832.1009ms, terminal0, Node22.23.4.
+
+Root native atfe614ad3: actual original scale, shared scale, long saved-source
+arrival and History cases in BOTH Studio and Immersive. 8PASS,terminal0,1.1m.
+Evidence: D:/BioLens-Verification-Archive/audits/v5-concise-commands-native-root-20261024-a.
+Original exact writes, pending ACKs, source identities and immutable-state checks
+retained. Long-source cases add keyboard summary Enter/Tab, full1500/9000 URL,
+End/Home scrolling, ShiftTab/close BEFORE original exact command arrival. No
+assertions/retries/deadlines relaxed. Expected fixture websocket ECONNREFUSED;
+bounded page-error/unknown-read checks passed. Software browser/controlled API,
+not physical-device/human accessibility or full V5 acceptance.
+
+Independent review discovered possible selected-reference fourth-class envelope
+accounting gap; D1 remains unmerged pending audit, unrelated to these UI checks.
+Full67 green predates this UI integration; no later full-suite claim is made.
