@@ -30,3 +30,12 @@ rich-metadata limitations; original VCF restriction. Metadata creation performs
 no download/acquisition/mutation. Catalog is not connected UI or S22 completion;
 selected evidence/run/recovery bridges, owned dispatch, actual download and all
 original native/device/human/scientific/performance gates remain open.
+
+Actual native Rename four cases PASS,0unexpected/skipped/flaky,29002.714ms:
+D:/BioLens-Verification-Archive/audits/v5-root-rename-owned-20261024-a/report.json
+Both layouts cold shared command opening, original pending input DOM/newer
+draft, Close/reopen/late ACK isolation, explicit next Save and original exact
+compact POST/id/revisions/canonical state/journal cleanup. Separate uncertain
+response retains original journal operation and denies blind repeat; no live
+server authorization, physical device, AT or actual storage durability claim.
+Controlled API is explicit; no real remote scientific job runs.

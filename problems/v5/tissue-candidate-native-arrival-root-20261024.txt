@@ -28,3 +28,21 @@ raw input/storage assertions. Both fail final zero-POST oracle: one118byte
 workspace event request. Fixture currently records only body byte count, so
 actual action identity/phase must be captured before diagnosis or correction.
 No waiver of zero writes and no claim of complete native pass.
+
+Diagnostic C Studio0pass1fail confirms exact118byte compact view event
+payload{panel:'research'} during phase open-research-command. It is the actual
+task-opening route, not arrival focus or a candidate edit. Report sibling
+v5-root-tissue-candidate-arrival-20261024-c retains exact bounded body/phase.
+Root223d4324 actual App destination-function regression0pass2fail reproduces
+all21 Design/Research task routes emitting view and changing historical context.
+Correction893049d3 uses existing local scientific presentation through common
+openPreparationPanel; generic deliberate activatePanel behavior remains.
+Original task-field-store assertions retained with destination-name adaptation;
+new actual destination effects +original store test3pass292.8735ms.
+
+Unchanged full native D BOTH PASS,0unexpected/skipped/flaky,14434.114ms:
+D:/BioLens-Verification-Archive/audits/v5-root-tissue-candidate-arrival-20261024-d/report.json
+Actual viewport/clip/hit/focus, trusted Tab and partial draft/dirtyclose/Escape,
+exact raw input/storage, canonical state and ZERO-POST end oracles all reached.
+Original A/B/C failures retained. Full S18 remaining model/tissue/expression,
+scientific/device/human/performance gates remain independent and open.
