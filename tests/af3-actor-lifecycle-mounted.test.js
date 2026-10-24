@@ -8,6 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 import {createWorkspaceScience} from '../src/workspace-science.js';
+import {activateWorkspaceFieldActor} from '../src/workspace-field-owner.js';
 
 const require=createRequire(import.meta.url),text=value=>typeof value==='string'||typeof value==='number'?String(value):Array.isArray(value)?value.map(text).join(''):value?.children?text(value.children):'';
 const nodes=node=>!node||typeof node!=='object'?[]:[node,...(node.children||[]).flatMap(nodes)];
@@ -20,7 +21,7 @@ async function fixture(run){
  globalThis.window=new EventTarget();globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const storage=new Map();globalThis.localStorage={getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)};
  const actor=createVerifiedToolActor('actor-A'),requests=[],posts=[],lookups=[],refreshes=[],errors=[],exports=[];
- let currentActor='actor-A',root,props;
+ let currentActor='actor-A',root,props,monitoredJobs=[];
  const workspace={id:'shared-af3-'+(++serial),owner:'actor-A',members:['actor-A','actor-B'],roles:{'actor-A':'owner','actor-B':'editor'},state:{name:'Same DNA',genome:'custom',chrom:'SIMULATED',sequence:'ACGT',reference:'ACGT',start:0},structureEvidence:[],structureCorrespondences:[]};
  const workRef={current:workspace},statusIdentity={current:{workspaceId:workspace.id,userId:currentActor}},loadGeneration={current:1};
  const service={api:(path,body)=>{
@@ -28,7 +29,7 @@ async function fixture(run){
   if(path.startsWith('/alphafold/database/')){const request={...deferred(),actor:currentActor,path};lookups.push(request);return request.promise;}
   if(body!==undefined){const request={...deferred(),actor:currentActor,path,body};posts.push(request);return request.promise;}
   return Promise.resolve([]);
- },download:(name,raw)=>exports.push({actor:currentActor,name,raw}),useWorkspaceJobs:()=>({jobs:[],similarity:[]}),workspaceJobs:{ensure(){},async refresh(id){refreshes.push({actor:currentActor,id});}}};
+ },download:(name,raw)=>exports.push({actor:currentActor,name,raw}),useWorkspaceJobs:()=>({jobs:monitoredJobs,similarity:[]}),workspaceJobs:{ensure(){},async refresh(id){refreshes.push({actor:currentActor,id});}}};
  globalThis.__afActorAudit=service;
  try{
   const url=new URL('../src/AlphaFoldPanel.jsx',import.meta.url);let source=await readFile(url,'utf8');
@@ -55,9 +56,10 @@ async function fixture(run){
    // same-instance continuity from the drawer's workspace-only key.
    await act(async()=>actor.activate(null));workRef.current=null;statusIdentity.current={workspaceId:null,userId:null};loadGeneration.current++;
    await act(async()=>root.render(null));service.tree=null;
-   currentActor=next;actor.activate(next);workRef.current=workspace;statusIdentity.current={workspaceId:workspace.id,userId:next};await render();
+   currentActor=next;monitoredJobs=[];actor.activate(next);workRef.current=workspace;statusIdentity.current={workspaceId:workspace.id,userId:next};await render();
   }
-  await run({workspace,requests,posts,lookups,refreshes,errors,exports,field,button,policy,change,consent,searchConsent,switchActor,settle,tree:()=>service.tree});
+  await run({workspace,requests,posts,lookups,refreshes,errors,exports,field,button,policy,change,consent,searchConsent,switchActor,settle,tree:()=>service.tree,
+   setJobs:async rows=>{monitoredJobs=rows;await render();},revokeAndInvoke:async callback=>act(async()=>{currentActor=null;statusIdentity.current={workspaceId:null,userId:null};workRef.current=null;activateWorkspaceFieldActor(null);callback();})});
  }finally{
   try{await act(async()=>{for(const request of requests)request.resolve({configured:false});for(const lookup of lookups)lookup.resolve([]);for(const post of posts)post.resolve({id:'owned-original'});});if(root)await act(async()=>root.unmount());}
   finally{actor.retire();for(const key of keys)if(prior[key]===undefined)delete globalThis[key];else globalThis[key]=prior[key];}
@@ -102,3 +104,18 @@ test('actual auth and App source establish null-work drawer unmount before repla
  assert.match(transitions,/activateWorkspaceFieldActor\(null\)/);assert.match(transitions,/workRef\.current=null/);assert.match(transitions,/setWork\(null\)/);
  const empty=app.indexOf('if (!work)'),mounted=app.indexOf('<ScientificToolDrawer ');assert.ok(empty>=0&&mounted>empty,'Empty-work early shell precedes real drawer');assert.match(drawer,/<AlphaFoldPanel key=\{keyedPanelIdentity\}/);
 });
+
+test('actual actor revocation rejects retained submit synchronously before a replacement render',()=>fixture(async f=>{
+ await f.settle(f.requests[0],ready());await f.change('af-email','private-A@example.test');await f.change('af-protein','MKKK');await f.consent();
+ const captured=f.button('Find similar proteins').props.onClick;await f.revokeAndInvoke(captured);assert.equal(f.posts.length,0,'Actual actor availability, not just last committed epoch/render, gates dispatch');
+}));
+
+test('retired lookup cannot dispatch a private old accession GET into replacement session',()=>fixture(async f=>{
+ await f.change('af-accession','PRIVATE-A');const retired=f.button('Look up AlphaFold database').props.onClick;
+ await f.switchActor('actor-B');await act(async()=>{retired();});assert.equal(f.lookups.length,0);
+}));
+
+test('retired direct AF3 cancellation callback cannot dispatch into replacement session',()=>fixture(async f=>{
+ await f.settle(f.requests[0],ready());await f.setJobs([{id:'original-A-job',status:'running',userId:'actor-A',input:{name:'A job'},providerContract:{manifest:structuredClone(manifest)}}]);
+ const retired=f.button('Request cancellation of A job').props.onClick;await f.switchActor('actor-B');await act(async()=>{retired();});assert.equal(f.posts.length,0);
+}));
