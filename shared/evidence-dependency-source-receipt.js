@@ -21,10 +21,10 @@ export function freezeEvidenceDependencyCatalog(catalog){
 }
 function catalogHead(catalog,assembly){
  let snapshot=catalogSnapshots.get(catalog);
- if(!snapshot){const headers=catalog.map(header).filter(Boolean);snapshot={headers,genes:new Map()};if(Object.isFrozen(catalog)&&catalog.every((row,index)=>Object.hasOwn(Object.getOwnPropertyDescriptor(catalog,String(index))||{},'value')&&immutableMetadata(row)))catalogSnapshots.set(catalog,snapshot);}
- if(snapshot.genes.has(assembly))return snapshot.genes.get(assembly);
+ if(!snapshot){const headers=catalog.map(header).filter(Boolean);snapshot={headers};if(Object.isFrozen(catalog)&&catalog.every((row,index)=>Object.hasOwn(Object.getOwnPropertyDescriptor(catalog,String(index))||{},'value')&&immutableMetadata(row)))catalogSnapshots.set(catalog,snapshot);}
+ if(snapshot.assembly===assembly)return snapshot.gene;
  const resolved=resolveEvidenceSourceIntents({state:{tracks:[],overlays:{}},assembly,catalog:snapshot.headers}),candidate=resolved.intents.find(intent=>resolved.contextIds.includes(intent.id))??null;
- const gene=candidate&&snapshot.headers.filter(row=>row.id===candidate.id).length===1?candidate:null;snapshot.genes.set(assembly,gene);return gene;
+ const gene=candidate&&snapshot.headers.filter(row=>row.id===candidate.id).length===1?candidate:null;snapshot.assembly=assembly;snapshot.gene=gene;return gene;
 }
 const fields=state=>[state?.genome,state?.chrom,state?.start,state?.end,state?.sequence,state?.reference,state?.source,state?.sequenceRevision?.id,state&&declaredSourceVersion(state)];
 const equal=(a,b)=>a.length===b.length&&a.every((value,index)=>Object.is(value,b[index]));
