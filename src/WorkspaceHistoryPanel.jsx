@@ -1,6 +1,6 @@
 import React,{useMemo,useState,useRef,useInsertionEffect,useLayoutEffect} from 'react';
 import {canonicalHistoryEdit} from '../shared/canonical-history-edit.js';
-import {historyEventSummaries} from '../shared/history-action-presentation.js';
+import {historyEventSummaries,recordedHistoryActor,recordedHistoryTime} from '../shared/history-action-presentation.js';
 import {Pause,Play,Square,X,ChevronRight} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import NamedVersionControls from './NamedVersionControls.jsx';
@@ -128,7 +128,7 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                       {events
                         .slice()
                         .reverse()
-                        .map((e,index) => (<React.Fragment key={e.id}>
+                        .map((e,index) => (<React.Fragment key={events.length-1-index}>
                           <button
                             className={
                               historyIndex === e.revision ? "active" : ""
@@ -141,10 +141,10 @@ export default function WorkspaceHistoryPanel({open=true,scrollRef,layout,headRe
                               style={{ background: e.color }}
                             />
                             <span>
-                              <strong>{e.userName}</strong>{" "}
+                              <strong>{recordedHistoryActor(e)}</strong>{" "}
                               {summaries?.[events.length-1-index]?.label??'Recorded workspace change'}
                               <small>
-                                {new Date(e.time).toLocaleString()} · revision{" "}
+                                {recordedHistoryTime(e)} · revision{" "}
                                 {e.revision}
                                 {e.type === "edit" &&
                                   ` · ${e.payload.end - e.payload.start} bases replaced by ${e.payload.sequence.length}`}

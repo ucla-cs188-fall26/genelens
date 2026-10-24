@@ -29,8 +29,16 @@ function scale(track){
  const descriptor=track&&Object.getOwnPropertyDescriptor(track,'scaleLock');
  if(descriptor&&!('value'in descriptor))return null;
  if(descriptor?.value===undefined||descriptor.value===null)return {automatic:true};
- const lock=descriptor.value,min=value(lock,'min'),max=value(lock,'max');
- return Number.isFinite(min)&&Number.isFinite(max)?{min,max}:null;
+ const lock=descriptor.value;
+ if(!Array.isArray(lock)||lock.length!==2)return null;
+ const min=value(lock,'0'),max=value(lock,'1');
+ return Number.isFinite(min)&&Number.isFinite(max)&&min<=0&&max>=0&&max>min?{min,max}:null;
+}
+export function recordedHistoryActor(event){const name=value(event,'userName');return typeof name==='string'&&name.trim()?name:'Actor unavailable';}
+export function recordedHistoryTime(event){
+ const time=value(event,'time');
+ if(typeof time!=='number'&&typeof time!=='string'||typeof time==='string'&&!time.trim())return 'Time unavailable';
+ const date=new Date(time);return Number.isFinite(date.getTime())?date.toLocaleString():'Time unavailable';
 }
 function catalog(state){
  const tracks=value(state,'tracks');if(!Array.isArray(tracks))return null;
