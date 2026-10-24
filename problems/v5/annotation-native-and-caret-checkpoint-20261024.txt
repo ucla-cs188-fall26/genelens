@@ -1,0 +1,72 @@
+# Annotation native/focus checkpoint
+
+24 October 2026. Root-owned product, isolated source/tests. No App/pin edits.
+Original51-record native authored in separate resize worktree. Actual root Vite
+is used through an audit-local config extending root integrated-browser config;
+ONLY testDir differs to select the isolated frozen file. No checked config change.
+Original120s test/20s expectation/oneworker/retry0/renderer/workload preserved.
+
+Actual root browser runs, not retries
+A originalhandle94142/rootad1ed631, fixture5b1b17a1:
+0PASS2FAIL59384.156ms, no skip/flaky. First original Editdetails refusal text
+missing after fifty+one roster, exacttail/filter/node/draft assertions reached.
+Later readonly/clipboard/Frame assertions unreached. Normal-flow feedback cleared
+by row focus above clicked button; actualmanager baseline343e5b8f6PASS1FAIL
+732.8724ms. Firstfix1bf78d44 stops focus clearing. Secondbaselinea52ed93d
+7PASS1FAIL375.5095ms proves focus removes above-Close outside-filter explanation;
+028c7ee7 fixes exact truthful !matches/page membership predicate.
+Final original-source ten-file cohort89PASS2923.6054ms.
+
+B originalhandle29542/root4fac708d, SAME fixture5b1b:
+0PASS2FAIL64530.159ms, no skip/flaky. Both now reach actual dirty switch/Close
+refusal, readonly role reload and exact browser clipboard copy. Final original
+Frame inspection fails. Fixture incorrectly omitted start0; real model produces
+undefined source origin and real inspection correctly reports malformed document.
+This is author fixture failure, not proof of a Frame product defect. App/manager/
+fixture hashes stable, HEAD4fac->015777 changed docs only. No source/oracle bypass.
+
+C originalhandle23953/rootcfb84d6e, fixturefa8f6d6b adds ONLY start0:
+2PASS28779.2ms, Studio15.5s/Imm10.5s, zero unexpected/flaky/skip.
+Real producer/inspection/location probe source-closes51distinct IDs, source0..240,
+reference===240bp DNA, active originaltail100..102 and exact Frame84–119.
+ALL original assertions reached; strict all nonGET writes zero and original
+canonical DNA/events/revision/private draft unchanged. App/manager/fixture hashes
+and rootHEAD identical before/after. Port5195 and owned Vite/Playwright processes
+absent after each terminal; evidence environment restored. No parallel heavy
+browser/build/inference was launched. Browser clipboard is not physical OS/AT.
+
+Retained artifacts
+D:/BioLens-Verification-Archive/audits/v5-annotation-roster-native-author-20261024-a
+D:/BioLens-Verification-Archive/audits/v5-annotation-roster-native-author-20261024-b
+D:/BioLens-Verification-Archive/audits/v5-annotation-roster-native-author-20261024-c
+Each has report.json/runner.log/native.config.mjs/artifacts. B/C also retain source-
+before/after.json. Both C draft and readonly Frame images independently viewed;
+SHA256 provenance is in V5.18 proposal26b57318. Root canonical fixture blob
+db931939b9368bbf9d1b14fc780c60f1bfb746c5, LF/CRLF raw SHA difference qualified.
+
+Next focus/caret regression and correction (not claimed as native C proof)
+Source/frame lower paragraph falsely promised editor goes away on leaving/search
+and appeared ABOVE input only on focus. Root also identified retained-row blur
+replacing unresolved Keepguidance with Editingfinished before another click.
+bd787e2e actualmanager8PASS2FAIL358.0024ms confirms both. These tests execute
+actual manager/hook callbacks; child bodies are symbolic here, so not native caret.
+a9762fc8 removes obsolete duplicate paragraph only.
+806ca9c9 guards leaveRow/focusOutsideRow completion copy for expanded retained
+editors, preserving temporary nonexpanded exit semantics/restoration guards.
+4459ad45 adds both temporary blur/outside positives and truthful legacy copy
+adapter. Firstbroadened91PASS1FAIL3909.5112ms was one old copy assertion, not a
+product defect: replacing its old substring with exact honest outside-filter
+paragraph and no-obsolete-promise assertion preserves all original identity,
+source/filter/payload/permission checks. Final ten files92PASS2962.6622ms:
+& 'C:/Program Files/nodejs/node.exe' --test tests/annotation-compact-roster-mounted.test.js tests/annotation-child-draft-guard-mounted.test.js tests/annotation-note-draft-mounted.test.js tests/annotation-endpoint-draft-mounted.test.js tests/annotation-manager-filter-focus-mounted.test.js tests/annotation-manager-browsing-mounted.test.js tests/annotation-manager-permission.test.js tests/annotation-manager-error-ownership.test.js tests/annotation-manager-project-commands.test.js tests/annotation-command-invocation-owner.test.js | Select-Object -Last 13
+TAP evidence, not pipeline shell exit alone. No fullsuite/build claim by author.
+
+Prospective next native b18d9e61, SAME original two C cases plus additive controls:
+Before literal other-row switch, measure actual note input box/border/padding and
+leading text point. Real mouse click (no force/scroll/secondclick) must hit input,
+leave its box identical and place caret[0,0]. TypeX -> exact prefix, Backspace ->
+original text AND exact raw draft bytes, then all original C workflow/oracles.
+Now the subsequent single other-row Editdetails click also traverses actual
+retained-input blur. Node --check and original model fixture probe pass. UNRUN,
+root review/source-freeze ACK required before browser. This is separate from C's
+programmatic focus/CtrlA/C copy proof; no pointer caret claim until actually run.
