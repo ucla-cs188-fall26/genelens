@@ -1,0 +1,15 @@
+Retired lookup timing correction — 2026-10-23
+
+Root review found core lookup emitted cache-start before current-owner check.
+TESTFIRST704223f4 actual retired store lookup:0PASS1FAIL87.7586ms, exit1.
+Product7a19ecfa adds the current precheck before optional observer, preserving
+the post-observer check before any LRU mutation and ready snapshot publication.
+An already retired store returns original unloaded shape with zero callbacks.
+Existing reentrant cache-start retirement control remains unchanged and passes.
+Resource observer import is now with top imports, not bottom of module.
+
+Final original+new seven-file61PASS0FAIL/cancel285.2165ms, exit0:
+& 'C:/Program Files/nodejs/node.exe' --test tests/reference-timing-boundaries.test.js tests/reference-region-client.test.js tests/reference-region-response-contract.test.js tests/reference-store-governed-deliveries.test.js tests/reference-store-native-body-composition.test.js tests/v5-reference-sequence-store.test.js tests/v5-reference-store-viewport.test.js
+No App, navigation aggregation, renderer/native/provider or scientific changes.
+This supersedes only that observer scoping gap in2245a9a6; all prior evidence
+and full original LOAD10/performance acceptance qualifications remain.
