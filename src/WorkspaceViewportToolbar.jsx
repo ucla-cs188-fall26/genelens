@@ -2,7 +2,7 @@ import React from 'react';
 import {Dna,Eye,EyeOff,ChevronLeft,ChevronRight,Minus,Plus,RotateCcw} from 'lucide-react';
 import {StudioToolShelf} from './StudioChrome.jsx';
 import {sceneToolLabel} from '../shared/scene-tool-label.js';
-import {SettingsControl,SettingsUnavailableTargets} from './settings-destination-context.js';
+import {SettingsControl,SettingsUnavailableTargets,SettingsAvailabilityGroup} from './settings-destination-context.js';
 
 export default function WorkspaceViewportToolbar({shelfOrder,shelfDensity,busy,mode,onMode,onDock,dockOpen,onLayers,onProperties,propertiesOpen,onHistory,onFrame,tracksVisible,graphicsLost,onToggleTracks,navigationDisabled,onPanLeft,onPanRight,onZoom,spanLabel,onResetHeadOn,metadataAssembly,metadataStatus,metadataKnownSizes=false,metadataMessage,onRetryMetadata,onMetadataDetails}) {
   return <>
@@ -24,6 +24,7 @@ export default function WorkspaceViewportToolbar({shelfOrder,shelfDensity,busy,m
         </button></SettingsControl>
       </div>
       <div className="viewer-tools">
+        <SettingsAvailabilityGroup active={navigationDisabled} reason="This navigation control is unavailable in the current replay context." summary="Pan and zoom unavailable during replay.">
         <SettingsControl id="settings.navigation.pan-left" unavailableReason="This navigation control is unavailable in the current replay context."><button aria-label="Pan left" disabled={navigationDisabled} onClick={onPanLeft}><ChevronLeft size={15}/></button></SettingsControl>
         <SettingsControl id="settings.navigation.pan-right" unavailableReason="This navigation control is unavailable in the current replay context."><button aria-label="Pan right" disabled={navigationDisabled} onClick={onPanRight}><ChevronRight size={15}/></button></SettingsControl>
         <span className="divider"/>
@@ -31,6 +32,7 @@ export default function WorkspaceViewportToolbar({shelfOrder,shelfDensity,busy,m
         <span className="zoom-level">{spanLabel}</span>
         <SettingsControl id="settings.navigation.zoom-in" unavailableReason="This navigation control is unavailable in the current replay context."><button aria-label="Zoom in" disabled={navigationDisabled} onClick={()=>onZoom(.5)}><Plus size={15}/></button></SettingsControl>
         <SettingsControl id="settings.navigation.head-on"><button title="Reset to head-on view (keep locus and zoom)" aria-label="Reset to head-on view" onClick={onResetHeadOn}><RotateCcw size={14}/></button></SettingsControl>
+        </SettingsAvailabilityGroup>
       </div>
     </div>
   </>;
