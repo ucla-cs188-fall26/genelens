@@ -1,0 +1,36 @@
+2026-10-23 -- independent source-only review, no root edits/runtime
+Read complete root src/use-runtime-resource-owner.js and current six mounted
+cases (initial waiting, E/P/parent retirement+ABA, synchronous revoke, mutable
+authority, StrictMode wrapper, actual Suspense abandoned candidate). Root source
+was changing unrelated paths during review; module content is the reviewed31line
+hook from4a1d30ac plus later test additions, not a claim to certify whole root.
+
+No concrete authority/accounting blocker found. Parent creation occurs in effect
+and depends only on stable named immutable policy, not biological authority.
+Insertion commits the exact lifetime; render allocates no ledger. Candidate
+output begins explicitnull evidence/reference/governor. Children are exposed only
+for exact committed lifetime and parent, plus current captured actor/session/
+predicate identity. Old callbacks re-read that committed guard; revoked/mutated
+authority cannot redefine a captured ledger. Old native ticket finishes remain
+captured and the same parent carries debit across account/work/ABA replacement.
+Suspense case actually renders another candidate yet preserves committed owner.
+
+Qualification1: module intentionally keys lifetime on authority OBJECT as well
+as primitives/predicate. Actual App MUST pass stable memoized referenceAuthority,
+not a fresh equivalent object every status render, or it will retire children and
+their caches. Parent remains stable, so this is not false accounting credit, but
+would be a needless lifetime/cache regression. Test actual App invocation later.
+
+Qualification2: current test named StrictMode replay wraps the R3F root and
+asserts usability/shared parent. It DOES NOT assert that effect setup/cleanup
+replay actually happened. Do not label it verified replay without a setup/cleanup
+prerequisite counter or nativeDOM evidence. Existing earlier renderer fixtures
+have previously not replayed effects. This is a proof-scope issue, not evidence
+that this hook fails actual StrictMode; root can rename/strengthen separately.
+
+Pending activation must remain fail-closed from FIRST commit: no omission of
+resources to choose legacy calls while governor/children are pending. D factory
+now distinguishes absent field (deliberate legacy) from explicitnull/undefined
+invalid resources (refused before requests). Root still owns actual App/viewport
+bridge, resource status forwarding, lifetime evidence and native/full gates.
+No source/type change or activation is authorized by this review.
