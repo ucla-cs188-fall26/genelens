@@ -5,6 +5,8 @@ const terminalLedgers=new WeakMap();
 test.afterEach(async({page},testInfo)=>{
  const read=terminalLedgers.get(page);
  if(read)await testInfo.attach('context-terminal-ledger',{body:JSON.stringify(read()),contentType:'application/json'});
+ const geometry=await page.evaluate(()=>({viewport:{width:innerWidth,height:innerHeight},elements:['.studio-app','.topbar','.studio-modebar','.app-body','.browser-card','.scene','.scene canvas'].map(selector=>{const node=document.querySelector(selector);if(!node)return {selector,missing:true};const rect=node.getBoundingClientRect(),style=getComputedStyle(node);return {selector,x:rect.x,y:rect.y,width:rect.width,height:rect.height,display:style.display,position:style.position,minHeight:style.minHeight,flex:style.flex,boxSizing:style.boxSizing,padding:style.padding};})})).catch(()=>({unavailable:true}));
+ await testInfo.attach('context-terminal-geometry',{body:JSON.stringify(geometry),contentType:'application/json'});
 });
 
 // Prospective actual-App F proof. No runner or App adapter is included here.
