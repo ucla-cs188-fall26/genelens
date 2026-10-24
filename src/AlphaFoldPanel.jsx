@@ -124,6 +124,16 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
   const evidence=React.useMemo(()=>readOnly?historicalStructureEvidence([...(work.structureEvidence||[]),...(archiveSupplement(work.archivedSnapshots,'structureEvidence')||[])],replaySnapshot):structureEvidence,[readOnly,work.structureEvidence,work.archivedSnapshots,structureEvidence,replaySnapshot?.revision,replaySnapshot?.at]);
   const correspondences=React.useMemo(()=>readOnly?historicalStructureCorrespondences([...(work.structureCorrespondences||[]),...(archiveSupplement(work.archivedSnapshots,'structureCorrespondences')||[])],replaySnapshot):structureCorrespondences,[readOnly,work.structureCorrespondences,work.archivedSnapshots,structureCorrespondences,replaySnapshot?.revision,replaySnapshot?.at]);
   const displayedRecords=readOnly?[...new Map([...correspondences.map(item=>[item.entryId,{entryId:item.entryId}]),...evidence.filter(item=>item.record?.entryId).map(item=>[item.record.entryId,item.record])]).values()]:records;
+  const currentRecords=useRef(null);
+  useInsertionEffect(()=>{currentRecords.current=displayedRecords;return()=>{currentRecords.current=null;};},[displayedRecords,dispatchOwner]);
+  function handoffProtein(record){
+    const current=()=>ownsDispatch()&&currentRecords.current?.includes(record)===true;
+    if(committedTask.current!=='existing'||!current())return;
+    if(destinationContext){
+      if(!destinationContext.requestOwned('protein.similarity',{isCurrent:current}))return;
+    }else chooseTask('similarity');
+    setProtein(record.uniprotSequence);
+  }
   const jobs = readOnly?historicalProviderJobs([...(work.alphafoldJobs||[]),...(archiveSupplement(work.archivedSnapshots,'alphafoldJobs')||[]),...monitored.jobs],replaySnapshot):monitored.jobs;
   const searchJobs = readOnly?historicalProviderJobs([...(work.proteinSearchJobs||[]),...(archiveSupplement(work.archivedSnapshots,'proteinSearchJobs')||[]),...monitored.similarity],replaySnapshot):monitored.similarity;
   const [cancellingJob,setCancellingJob]=field('cancellingJob',null),[cancelMessage,setCancelMessage]=field('cancelMessage','');
@@ -214,7 +224,7 @@ export default function AlphaFoldPanel({ work, readOnly, mutationsAllowed=true, 
         <p>{record.toolUsed || "Prediction method not supplied"} · {record.entryId || record.modelEntityId} · reported global confidence {record.globalMetricValue ?? "not supplied"}</p>
 {readOnly?<HistoricalStructure {...selectHistoricalStructure(record.entryId,evidence,correspondences)}/>:<StructureMapping record={record} context={proteinContext} alignment={selectedAlignment} readOnly={readOnly} mutationsAllowed={mutationsAllowed} onError={onError} work={work} workspaceId={work.id} savedEvidence={evidence.filter(item=>item.record?.entryId===record.entryId).at(-1)} onCorrespondence={item=>setStructureCorrespondences(previous=>[...previous.filter(record=>record.id!==item.id),item])} onEvidence={item=>setStructureEvidence(previous=>[...previous.filter(record=>record.id!==item.id),item])}/>}
         {[['mmCIF', record.cifUrl], ['PDB', record.pdbUrl], ['Confidence JSON', record.paeDocUrl]].map(([label, url]) => safeStructureUrl(url) && <a key={label} href={safeStructureUrl(url)} target="_blank" rel="noreferrer">{label} ↗ </a>)}
-        {record.uniprotSequence && <button onClick={() => { setProtein(record.uniprotSequence); }}>Use protein for similarity search</button>}
+        {record.uniprotSequence && <button onClick={() => handoffProtein(record)}>Use protein for similarity search</button>}
       </article>) : <p>{readOnly?'No eligible historical structure observation.':'No database prediction found for this accession.'}</p>)}
       {!readOnly&&<SavedStructureEvidence evidence={evidence} correspondences={correspondences}/>}
       </section><section hidden={selectedTask!=='similarity'} aria-label="Similarity search task">
