@@ -17,7 +17,8 @@ export function useImmersivePanelClearance(forwardedRef,{enabled}){
   const entry=attached.current;if(!entry)return;
   if(!enabled){entry.stop?.();entry.stop=null;return;}
   const node=entry.node,root=node.closest?.('.studio-app'),view=node.ownerDocument?.defaultView;
-  const chrome=root&&['.immersive-topbar','.workspace-quiet-status'].map(selector=>root.querySelector(selector)).filter(Boolean),parent=node.offsetParent;
+  const readChrome=()=>['.immersive-topbar','.workspace-quiet-status'].map(selector=>root.querySelector(selector)).filter(Boolean),parent=node.offsetParent;
+  let chrome=root&&readChrome();
   if(!root||!view||root.getAttribute('data-layout')!=='immersive'){entry.stop?.();entry.stop=null;return;}
   if(entry.root===root&&entry.parent===parent&&entry.chrome?.length===chrome.length&&entry.chrome.every((value,index)=>value===chrome[index])){entry.measure?.();return;}
   entry.stop?.();
@@ -38,9 +39,17 @@ export function useImmersivePanelClearance(forwardedRef,{enabled}){
    write('top',`${top-origin}px`);write('max-height',`${Math.max(0,bottom-top)}px`);
   };
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
-  for(const target of new Set([root,parent,node,...chrome].filter(Boolean)))observer?.observe(target);
+  const observeSizes=()=>{for(const target of new Set([root,parent,node,...chrome].filter(Boolean)))observer?.observe(target);};observeSizes();
+  // QuietStatus can mount from its own external-store subscription without an
+  // App/Sidebar commit. Discover only direct child composition in this app root;
+  // do not observe the document, descendants, text, attributes or other roots.
+  const discovery=typeof MutationObserver==='function'?new MutationObserver(records=>{
+   if(!current()||!records.some(record=>record.type==='childList'&&record.target===root))return;
+   const next=readChrome();if(next.length===chrome.length&&next.every((value,index)=>value===chrome[index]))return;
+   chrome=next;entry.chrome=next;observer?.disconnect();observeSizes();measure();
+  }):null;discovery?.observe(root,{childList:true});
   view.addEventListener('resize',measure);entry.measure=measure;
-  entry.stop=()=>{if(entry.token!==token)return;entry.token=null;observer?.disconnect();view.removeEventListener('resize',measure);for(const [key,value]of original){if(owned.has(key)&&style.getPropertyValue(key)===owned.get(key)&&style.getPropertyPriority(key)===''){if(value.value)style.setProperty(key,value.value,value.priority);else style.removeProperty(key);}}entry.root=null;entry.parent=null;entry.chrome=null;entry.measure=null;};
+  entry.stop=()=>{if(entry.token!==token)return;entry.token=null;observer?.disconnect();discovery?.disconnect();view.removeEventListener('resize',measure);for(const [key,value]of original){if(owned.has(key)&&style.getPropertyValue(key)===owned.get(key)&&style.getPropertyPriority(key)===''){if(value.value)style.setProperty(key,value.value,value.priority);else style.removeProperty(key);}}entry.root=null;entry.parent=null;entry.chrome=null;entry.measure=null;};
   measure();
  });
  useLayoutEffect(()=>()=>{attached.current?.stop?.();},[]);
