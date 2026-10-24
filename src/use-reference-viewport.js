@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useRef,useInsertionEffect,startTransition} from 'react';
+import {useEffect,useMemo,useRef,useState,useInsertionEffect,startTransition} from 'react';
 import {api} from './api.js';
 import {createReferenceSequenceStore,scopeReferenceSequenceCoverage} from '../shared/reference-sequence-store.js';
 import {EvidenceCache} from '../shared/evidence-cache.js';
@@ -14,9 +14,13 @@ export function useReferenceViewport(options){
   const resourceKey=JSON.stringify([
     ...['nativeReservation','storeReservation'].flatMap(name=>['readers','transientBytes','retainedBytes','rowSlots','keySlots'].map(field=>resources?.[name]?.[field])),
     ...['priorityByPurpose','serverClassByPurpose'].flatMap(name=>['visible-sequence','motif-halo','transcript-flank','prefetch'].map(purpose=>resources?.[name]?.[purpose])),
+    ...['readers','transientBytes','retainedBytes','rowSlots','keySlots'].map(field=>resources?.structureReserve?.[field]),
   ]);
   const storeOwner=useRef(null),committedScope=useRef(null);
-  const scope=useMemo(()=>({actorId,sessionToken}),[actorId,sessionToken,isCurrent,governed,resources?.ledger,resourceKey]);
+  const dependencyScope=options.dependencyScope;
+  const capturedDependencyScope=useMemo(()=>governed&&resources?.structureReserve&&dependencyScope?.workspaceId===work?.id?dependencyScope:undefined,[governed,!!resources?.structureReserve,dependencyScope?.workspaceId,dependencyScope?.isCurrent,work?.id]);
+  const scope=useMemo(()=>({actorId,sessionToken}),[actorId,sessionToken,isCurrent,governed,resources?.ledger,resourceKey,capturedDependencyScope]);
+  const [publishedOwner,setPublishedOwner]=useState(null);
   useInsertionEffect(()=>{committedScope.current=scope;return()=>{if(committedScope.current===scope)committedScope.current=null;};},[scope]);
   useEffect(() => {
     if (!state.genome || state.genome === "custom") {
@@ -50,13 +54,13 @@ export function useReferenceViewport(options){
     if(typeof actorId!=='string'||!actorId.length||!sessionToken||typeof sessionToken!=='object')return;
     if(governed&&!resources?.ledger?.owns?.({actorId,sessionToken}))return;
     let store;
-    try{store=createReferenceSequenceStore({actorId,sessionToken,...(governed?{resources}:{}),isCurrent:()=>committedScope.current===scope&&(!isCurrent||isCurrent()),request:query=>{
+    try{store=createReferenceSequenceStore({actorId,sessionToken,...(governed?{resources}:{}),...(capturedDependencyScope?{dependencyScope:capturedDependencyScope}:{}),isCurrent:()=>committedScope.current===scope&&(!isCurrent||isCurrent()),request:query=>{
       const {source,chrom,start,end,signal,purpose}=query;
       // The existing standard UCSC endpoint has no verified hub sequence route.
       if(source.hubUrl!==null)throw Error('Hub reference sequence transport is unavailable; no standard-source substitution was made.');
       return governed?fetchReferenceRegion(query):api('/region?'+new URLSearchParams({genome:source.assembly,chrom,start,end,tracks:'false',purpose}),undefined,{signal});
     }});}catch(error){if(!governed)throw error;return;}
-    const owner={scope,store,optional:new EvidenceCache({maxEntries:6,maxBytes:8*1024*1024})};storeOwner.current=owner;
+    const owner={scope,store,optional:new EvidenceCache({maxEntries:6,maxBytes:8*1024*1024})};storeOwner.current=owner;setPublishedOwner(owner);
     return()=>{if(storeOwner.current===owner)storeOwner.current=null;store.dispose();};
   },[scope]);
   const tilePlan = useMemo(() => {
@@ -67,6 +71,32 @@ export function useReferenceViewport(options){
     return {start,end,key:`${state.genome}:${state.chrom}:${start}:${end}`};
   }, [view.center, view.span, sceneLevel, state.genome, state.chrom, chromosomes]);
   const sourceKey=JSON.stringify(referenceSource??{provider:'UCSC',assembly:state.genome,hubUrl:null,version:null});
+  // The public dependency capability follows scientific source/load ownership,
+  // not view pose or the immutable wrapper replaced by a view acknowledgement.
+  const accessToken=useMemo(()=>Object.freeze({}),[scope,work?.id,historyIndex,sourceKey,state.genome,state.chrom,state.start,state.sequence,state.reference,state.sequenceRevision?.id,state.sourceVersion,state.sourceManifest?.sourceVersion,state.sourceManifest?.version,state.sourceManifest?.release,options.scientificOwner,intent]);
+  const committedAccess=useRef(null);
+  useInsertionEffect(()=>{committedAccess.current=accessToken;return()=>{if(committedAccess.current===accessToken)committedAccess.current=null;};},[accessToken]);
+  const accessLifetime=useMemo(()=>{
+    if(!publishedOwner||publishedOwner.scope!==scope||!work||historyIndex!==null||state.genome==='custom')return null;
+    const owner=publishedOwner,source=Object.freeze(JSON.parse(sourceKey)),chrom=state.chrom,leases=new Set();
+    const current=()=>{try{return committedAccess.current===accessToken&&committedScope.current===scope&&storeOwner.current===owner&&(!isCurrent||isCurrent()===true)&&(!intent||intent.isCurrent()===true);}catch{return false;}};
+    const sameSource=value=>value&&Reflect.ownKeys(value).length===4&&['provider','assembly','hubUrl','version'].every(key=>value[key]===source[key]);
+    const allowed=new Set(['source','genome','chrom','start','end','consumerId','generation','purpose','signal','dependency']);
+    const access=Object.freeze({actorId,source,chrom,isCurrent:current,acquire(input){
+      if(!current())throw Error('Reference dependency access retired.');
+      if(!input||Reflect.ownKeys(input).some(key=>!allowed.has(key)))throw TypeError('Unsupported reference dependency query field.');
+      if(!sameSource(input.source)||input.genome!==source.assembly||input.chrom!==chrom)throw TypeError('Reference dependency source or locus mismatch.');
+      if(!Number.isSafeInteger(input.start)||!Number.isSafeInteger(input.end)||input.start<0||input.end<=input.start||input.end-input.start>100000)throw TypeError('Reference dependency bounds exceed the original request profile.');
+      if(!['motif-halo','transcript-flank'].includes(input.purpose))throw TypeError('Unsupported reference dependency purpose.');
+      const lease=owner.store.acquire({source,chrom,start:input.start,end:input.end,consumerId:input.consumerId,generation:input.generation,purpose:input.purpose,...(input.signal!==undefined?{signal:input.signal}:{}),...(Object.hasOwn(input,'dependency')?{dependency:input.dependency}:{})});
+      const release=()=>{leases.delete(release);lease.release();};leases.add(release);
+      const ready=lease.ready.then(value=>{if(!current())throw Error('Reference dependency access retired.');return value;});ready.catch(()=>{});
+      return {...lease,ready,coverage:()=>scopeReferenceSequenceCoverage(lease.coverage(),current),release};
+    }});
+    return {access,retire(){for(const release of [...leases])release();}};
+  },[publishedOwner,scope,accessToken]);
+  const referenceAccess=accessLifetime?.access??null;
+  useEffect(()=>()=>accessLifetime?.retire(),[accessLifetime]);
   const viewportInsideLoaded = !state.browsingReference&&!!state.sequence&&!!tilePlan&&tilePlan.start>=state.start&&tilePlan.end<=state.start+state.sequence.length;
   const visibleReady=useReferencePrefetch({governed,resources,config:options.prefetch,scope,storeOwner,sourceKey,chrom:state.chrom,tilePlan,chromosomes,eligible:!!work&&historyIndex===null&&state.genome!=='custom'&&!viewportInsideLoaded,intent,isCurrent});
   useEffect(() => {
@@ -143,4 +173,5 @@ export function useReferenceViewport(options){
     // never cancel/reacquire scientific data or manufacture a cache lookup.
     work?.id,scope,sourceKey,evidenceContextOwner,intent,
   ]);
+  return referenceAccess&&storeOwner.current===publishedOwner&&committedScope.current===scope?referenceAccess:null;
 }
