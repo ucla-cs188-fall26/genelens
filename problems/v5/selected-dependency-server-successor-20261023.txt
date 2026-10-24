@@ -1,0 +1,60 @@
+Selected dependency finite-context server successor (2026-10-23)
+Basebfd2e639; TEST/contract3db00845, product2777cdc6bfabbf14c0cf54c9bece4ffc61f3dbd4.
+No client/App/HMAC/grant endpoint/extra verification source GET.
+
+Actual baseline3db:7cases0PASS7FAIL549.1812ms Nodeexit1. Original route ignored new
+context; selected root stayed evidence, new auth/refusal/strictbounds contracts
+missing. Newcontext authorization is NOT a claim old public reads were privacy
+bugs. First assertions often failed before later controls; do not count them as
+independently reproduced historical bugs. Baseline actual full producer functions
+and catalog/normalizers are extracted verbatim from Babel AST, only upstreamIO
+controlled; actual route/canonicalworkspaceaccess/completeEvidence/broker execute.
+
+Exact wire in preceding contract: context=selected-evidence on/track, or
+context=transcript-tool on/region with purpose=transcript-flank and tracks=false;
+workspaceId bounded1..128ASCIIidentity. Unknown context/rank/actor fields refuse;
+missingcontext keeps original public semantics. Viewer READ accepted via same
+canonical workspace helper, current user/session principal, no workspace writes
+or workingDNA-locus constraint on legitimate publicreference browsing.
+
+Private server WeakSet-issued context/WeakMap demand marker cannot be forged by
+plain producer context field or req.query.kind. Actual trackData validates catalog,
+chromosome/adapter/source and exact un-clipped contextual bounds, then rootP2;
+all completionchildren stay completion and original sevenquerylimit. Region
+genomeId/chrom/range validation precedes contextual sequenceP2; no added metadata
+fetch. Scientific DTO/source/version/normalJSON preserved; unsupported ordinary
+declaration stays unsupported while contextual promotion refuses422.
+
+Canonical currentness reuses existing synchronous session+workspaceREAD closure
+at already-scheduled permitted providerstart and resultdelivery, no poller/expiry.
+Actualucsc forwards private predicate; original keys/principals/pacing1050/retries/
+backoff/active6/background5/fairRR/aging/task/subscribercaps unchanged. Invalid
+queued subscriber alone releases/demotes; surviving ordinary alias executesonce.
+Already-started provider work isn't claimed preempted; stale resultonlysubscriber
+rejects. Route writer checks currentness before page/final publication and retains
+existing postheader sanitizedincomplete/ownedclose behavior, no secondJSON.
+
+Additional tests include actual progressivewriter+strictdecoder incomplete path,
+plaincontextspoofnegative, full ACTUAL genome.js module controlledfetch/clock test
+proving actualucsc forwarding blocks revoked source fetch (not merely fixture
+adapter forwarding), and four actualbroker queued/revoked/result/sharedcontrols.
+Original bootstrap test retains exactonce/order assertions with new additive
+readDependencyWorkspace binding verified methodGET/paramsid/auth, no assertiondrop.
+
+Exact277checkpoint69PASS0FAIL/skip/cancel390.4245ms Nodeexit0, HEADbefore/afterstable.
+C:/Program Files/nodejs/node.exe v22.23.4
+SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F
+FreshD TEMP/TMP restored. Retained full log:
+D:/BioLens-Verification-Archive/audits/selected-dependency-server-bc22712f36484b61a6a9940d6677c6b1/test.log
+node --test tests/selected-dependency-route-producer.test.js
+ tests/selected-dependency-ucsc-authority.test.js tests/provider-context-currentness.test.js
+ tests/genome-reference-routes.test.js tests/genome-provider-route-demand.test.js
+ tests/v5-provider-evidence-priority.test.js tests/provider-start-broker.test.js
+ tests/v5-evidence-progress-route-producer.test.js tests/genome-provider-demand.test.js
+ tests/genome-provider-cancel-bound.test.js tests/v5-evidence-progress-postheader.test.js
+ tests/v5-evidence-progress-route-wiring.test.js tests/workspace-request-access.test.js
+
+Controlled Node/actual producer+broker proof, not browser/liveprovider/performance
+or full LOAD03 completion. Remaining REQUIRED: client currentselection/tool exact
+dependency subset, sharedreader accounted class-demand delivery and live release,
+App actual action/cancellation wiring and native proof. No sourcepins refreshed.
