@@ -28,6 +28,33 @@ are symbolic in this extraction, so it proves eager element construction and
 manager callback routing only; NOT actual child draft, DOM focus or native proof.
 Run only after root reads tests. Existing full child/editor suites stay intact.
 
+Authorized initial baseline executed unchanged at955db274:0PASS/2FAIL,
+215.6308ms, exit1,0skip/cancel. Both intended assertions reached: eager note
+editor construction and missing explicit Frame. No setup/module failure.
+Raw output retained locally as annotation-roster-baseline.log. This result
+does not exercise child drafts; original scientific/native behavior unchanged.
+
+Source-audited proposed child bridge (requires root approval before product)
+Neither actual child exposes a safe-close reader today. Optional prop
+registerDraftGuard(read)->literal cleanup registers a private current reader;
+its output is metadata only: clean/dirty/pending/conflict/unknown/storage-failed.
+No original text, endpoint numbers, DNA, extra journal or persistence authority.
+Manager reads both current children synchronously before switch/close. Missing
+or not-ready status refuses rather than assumes clean. Any dirty/pending/
+conflict/unknown/storage-failed status keeps the existing editor mounted and
+explains its actual Save/Retry/Review/Discard or copy-before-close next action.
+Read-only does not imply clean. No automatic save/discard on roster navigation.
+Only both-clean allows deliberate switch/close. Filter/page never requests it.
+Child readers must use current event-mutated/private refs (including immediately
+after onChange before rerender), committed owner and mount; no render authority
+writes. Registration uses committed effect; cleanup removes only captured slot.
+Actor/source retirement invalidates old readers; old cleanup cannot remove a
+replacement. Endpoints derive unknown/dirty from exact current strict-store raw,
+pending/sharedBusy; note includes persistence error and unreviewed legacy state.
+Add real-child composed synchronous-change->switch, heldsave, remoteconflict,
+storage failure, unknown legacy, replacement and stale cleanup tests before
+production freeze. Do not infer clean merely because local storage has bytes.
+
 Before production freeze add composed actual-child mounted controls for raw note
 and endpoint partial text, pending save/conflict, filter/page retention, deliberate
 switch/close, actor A/null/B/A, source/history/readOnly replacement, stale literal
