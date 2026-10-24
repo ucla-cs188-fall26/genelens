@@ -9,14 +9,14 @@ const require=createRequire(import.meta.url),{parse}=require('@babel/parser');le
 
 // Real components, hooks and settings context; only DOM output, shelf and icons
 // are controlled boundaries. This is not CSS, focus or browser geometry proof.
-export async function mountedChrome(name,props,run,{useProps=value=>value,wrap=(Component,value)=>React.createElement(Component,value),components=[],hostFactory=createMountedNativeHost,settingsProviderProps}={}){
+export async function mountedChrome(name,props,run,{useProps=value=>value,wrap=(Component,value)=>React.createElement(Component,value),components=[],hostFactory=createMountedNativeHost,settingsProviderProps,componentExport='default'}={}){
  const key='__mountedChrome'+(++sequence),host=hostFactory(),prior=globalThis.IS_REACT_ACT_ENVIRONMENT,env={create:host.create},cache=new Map();let root;
  globalThis[key]=env;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  async function compile(url){
   if(cache.has(url.href))return cache.get(url.href);
   const task=(async()=>{let source=await readFile(url,'utf8'),changes=[],body=parse(source,{sourceType:'module',plugins:['jsx']}).program.body;
    if(url.pathname.endsWith('/'+name+'.jsx')){
-    const exported=body.find(node=>node.type==='ExportDefaultDeclaration')?.declaration,component=exported?.type==='FunctionDeclaration'?exported:body.find(node=>node.type==='FunctionDeclaration'&&node.id?.name===name),returned=component?.body?.body.find(node=>node.type==='ReturnStatement');
+    const exported=componentExport==='default'?body.find(node=>node.type==='ExportDefaultDeclaration')?.declaration:body.find(node=>node.type==='ExportNamedDeclaration'&&node.declaration?.id?.name===componentExport)?.declaration,component=exported?.type==='FunctionDeclaration'?exported:body.find(node=>node.type==='FunctionDeclaration'&&node.id?.name===name),returned=component?.body?.body.find(node=>node.type==='ReturnStatement');
     if(!returned?.argument)throw new Error('Expected actual component root return expression');
     changes.push({start:returned.argument.start,end:returned.argument.end,text:'(globalThis['+JSON.stringify(key)+'].output=('+source.slice(returned.argument.start,returned.argument.end)+'))'});
    }
@@ -44,7 +44,7 @@ export async function mountedChrome(name,props,run,{useProps=value=>value,wrap=(
    const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:menubar?'React.createElement':'create'});return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');})();cache.set(url.href,task);return task;
  }
  try{
-  const Component=(await import(await compile(new URL('../../src/'+name+'.jsx',import.meta.url)))).default,{SettingsDestinationProvider}=await import(await compile(new URL('../../src/settings-destination-context.js',import.meta.url))),canvas={width:20,height:20};root=createRoot(canvas);
+  const Component=(await import(await compile(new URL('../../src/'+name+'.jsx',import.meta.url))))[componentExport],{SettingsDestinationProvider}=await import(await compile(new URL('../../src/settings-destination-context.js',import.meta.url))),canvas={width:20,height:20};root=createRoot(canvas);
   await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});
   env.components=Object.fromEntries(await Promise.all(components.map(async name=>[name,(await import(await compile(new URL('../../src/'+name+'.jsx',import.meta.url)))).default])));
   env.nativeNodes=()=>host.nodes;
