@@ -1,0 +1,34 @@
+Temperature precommit intent correction — 2026-10-23
+
+Independent review of frozen eae54bb5 found a real interval not covered by
+after-act tests: onChange queues raw state, but insertion-committed presentation
+still describes clean prior value until React commits. A retained Generate
+callback called synchronously in that interval can begin old scientific input.
+Do not integrate eae alone without this successor.
+
+TESTFIRST 8ea4fa3b actual hook: ten PASS / one FAIL, 201.4241 ms, exit1.
+TESTFIRST bb424f72 actual parent synchronous empty and valid-dirty input intent
+plus hook control: zero PASS / three FAIL, 347.0914 ms, exit1. Parent tests release
+only controlled requests on red so an unauthorized POST fails assertions rather
+than leaving an unresolved test. No real network/provider scientific job.
+
+Approved product a3c19bf5 adds one event-owned pending-intent marker inside the
+existing owned numeric hook. Current onChange invalidates Run synchronously;
+it cannot grant authority, commit numeric value or write scientific/persisted
+state. Insertion commit clears only the exact committed draft marker. Owner
+retirement cannot borrow it. Enter refuses stale precommit presentation; Escape
+deliberately cancels pending raw intent. Same-value input cannot strand Run.
+No render-authority ref writes, callback identity resets or journal/schema change.
+
+Actual parent empty and valid-dirty synchronous old Generate now make zero POST
+and zero journal entries. Existing exact0.735 original journal/manifest/requestId
+one-POST acknowledgment, finite[0,2]/default0, owner/source/model/function/value
+ABA, IME/modifier/target, callback rerender and history controls remain passing.
+Added 174fafc1 covers same-value/early Escape and precommit Enter not committing
+old numeric value; subsequent deliberate current Enter still commits0.735.
+
+First corrected nine-file92 PASS, 1043.2838 ms. Final nine-file94 PASS / zero
+FAIL/cancelled, 1783.7905 ms, exit0 on explicit Node22.23.4:
+& 'C:/Program Files/nodejs/node.exe' --test tests/generation-temperature-draft-mounted.test.js tests/owned-numeric-draft-mounted.test.js tests/model-action-lifecycle-mounted.test.js tests/completed-model-choice-mounted.test.js tests/training-history.test.js tests/generation-history-mounted.test.js tests/generation-history-refresh-mounted.test.js tests/training-policy-consent-copy-mounted.test.js tests/generation-submission.test.js
+No root/App/server changes, no inference/browser/build/full-suite run. Original
+eae receipt remains historical; full native/device/AC24 acceptance stays open.
