@@ -1,0 +1,16 @@
+Rare Research regression-first baseline — 2026-10-24
+Frozen TEST/API fd214dbb, evidence-only25e58dd1; source unchanged by execution.
+Node v22.23.4, explicit C:/Program Files/nodejs/node.exe.
+node --test tests/rare-research-input-fields.test.js
+ tests/research-rare-preparation-mounted.test.js
+Actual0PASS3FAIL,0cancel/skip/todo,993.2085ms. Original log retained locally
+research-rare-baseline.log. No Python/provider/browser/server/build/fullsuite.
+
+Pure file failed module load: missing proposed rare-research-input-fields.js.
+Its four assertion bodies were NOT reached; this proves missing capability only.
+Both actual ResearchPanel hook cases reached explicit missing rare form assertions;
+no setup/module failures in that mounted parent fixture. Actual existing raw input
+is seeded through strict verified actor store; no scientific POST permitted.
+They do not yet prove leaf-body behavior, numeric raw lifetime or Run admission.
+Those remain required separate composed controls before product freeze.
+No product/source changes or acceptance claims; root API review still required.
