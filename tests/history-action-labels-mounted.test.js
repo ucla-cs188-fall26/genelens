@@ -12,8 +12,8 @@ const eventRows=all=>all.filter(node=>node.type==='button'&&node.props.className
 
 test('actual track replacement scale receipt is described as a scale change, not a UCSC source addition',async()=>{
  const initial=initialState(),track={id:'SIMULATED-signal',label:'SIMULATED signal',type:'bigWig',source:'SIMULATED',sourceVersion:'A',units:'arbitrary fixture units',features:[]};
- const add=event('track',track,1),before=applyAction(initial,add),scale=event('track',{...track,scaleLock:{min:0,max:7.5}},2),after=applyAction(before,scale),events=[add,scale],snapshot=structuredClone({initial,events,after});
- assert.equal(before.tracks.length,1);assert.equal(after.tracks.length,1);assert.equal(after.sequence,before.sequence);assert.equal(after.tracks[0].source,track.source);assert.deepEqual(after.tracks[0].scaleLock,{min:0,max:7.5});
+ const add=event('track',track,1),before=applyAction(initial,add),scale=event('track',{...track,scaleLock:[0,7.5]},2),after=applyAction(before,scale),events=[add,scale],snapshot=structuredClone({initial,events,after});
+ assert.equal(before.tracks.length,1);assert.equal(after.tracks.length,1);assert.equal(after.sequence,before.sequence);assert.equal(after.tracks[0].source,track.source);assert.deepEqual(after.tracks[0].scaleLock,[0,7.5]);
  const selected=[];
  await mountedChrome('WorkspaceHistoryPanel',props(initial,events,revision=>selected.push(revision)),async({all})=>{
   const rows=eventRows(all);assert.equal(rows.length,2);await act(async()=>rows[0].props.onClick());assert.deepEqual(selected,[2],'the original event row selects its exact recorded revision once');
@@ -47,4 +47,22 @@ test('closed History does not fold newly received headers; visible unchanged ren
   await render({open:false,events:appended,headRevision:2});assert.equal(folds,1,'hidden receipt does not fold');
   await render({open:true});assert.equal(folds,2,'explicit reopening folds the current recorded prefix once');
  });
+});
+
+test('missing or invalid recorded actor/time is explicitly unavailable, never an invented actor or Invalid Date',async()=>{
+ const initial=initialState(),events=[{...event('view',{},1),userName:undefined,time:undefined},{...event('view',{},2),userName:' ',time:'not-a-time'}];
+ await mountedChrome('WorkspaceHistoryPanel',props(initial,events,()=>{}),async({all})=>{
+  const text=all.map(chromeText).join('');assert.match(text,/Actor unavailable/);assert.match(text,/Time unavailable/);assert.doesNotMatch(text,/Invalid Date|undefined/);
+ });
+});
+
+test('duplicate recorded IDs preserve every original revision row when appending and updating History',async()=>{
+ const initial=initialState(),one=event('view',{},1),two={...event('view',{},2),id:one.id},selected=[],seen=[];
+ const originalError=console.error;console.error=(...args)=>{seen.push(args.map(String).join(' '));};
+ try{await mountedChrome('WorkspaceHistoryPanel',props(initial,[one,two],revision=>selected.push(revision)),async({all,render})=>{
+  let rows=eventRows(all);assert.equal(rows.length,2);await act(async()=>rows[0].props.onClick());await act(async()=>rows[1].props.onClick());assert.deepEqual(selected,[2,1]);
+  rows=eventRows(await render({events:[one,two,{...event('view',{},3),id:one.id}],headRevision:3}));assert.equal(rows.length,3);assert.ok(chromeText(rows[0]).includes('revision 3'));await act(async()=>rows[0].props.onClick());assert.deepEqual(selected,[2,1,3]);
+  rows=eventRows(await render({events:[one,two],headRevision:2}));assert.equal(rows.length,2);
+ });}finally{console.error=originalError;}
+ assert.equal(seen.some(text=>/same key|unique.*key/i.test(text)),false,'original recorded IDs must not become colliding React presentation keys');
 });
