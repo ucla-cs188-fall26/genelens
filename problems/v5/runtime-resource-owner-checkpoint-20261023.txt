@@ -31,6 +31,22 @@ same parent through authority replacement while a native charge stays held.
 Successor same four-file command36PASS0FAIL510.5267ms,0skip/cancel/todo,exit0.
 Suspense/actual App startup and delivery composition remain independently open.
 
+Additional abandoned Suspense transition actually renders candidate actor B,
+which exposes null resources; the still-committed A capability remains valid.
+Discarding candidate B restores the SAME A child ledger and aggregate parent.
+Actual six hook tests6PASS293.5513ms; no speculative-render mutation observed in
+this controlled case. Actual App startup/delivery still requires integration.
+
+Scoped task-choice cancellation: root read complete934b4ec0 regression and narrow
+12bfc725 product/expanded listener controls before integration017a28a8/0d13a2d2.
+Only exact active scope+token consumes pending focus and removes owned listeners;
+stale/null/foreign inputs cannot cancel a replacement. This is not scientific job
+cancellation or a permission API. Actual five-file destination/App-focus +runtime
+owner cohort37PASS1663.8218ms,0FAIL/skip/cancel/todo. S17 chooser itself pending.
+Native partner diagnostic-only tailc1d6a6d1 changes explicit excerpt bounds, not
+science/download oracles; prior actual two-layout proof recorded in full55,
+no post-tail rerun claimed. V5.10 chooser/readability source plans integrated.
+
 Separate Models review: root read complete348ae28e actual mounted fixture/receipt
 and Train/pretrained/Cancel source. Independent author-tree command15tests:
 6PASS9FAIL648.5489ms exit1,0skip/cancel. Real retired unissued callbacks each POST

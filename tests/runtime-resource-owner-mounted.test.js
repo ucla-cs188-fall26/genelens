@@ -46,3 +46,19 @@ test('StrictMode replay leaves usable committed children and one shared current 
  try{await ticket.ready;assert.equal(first.governor.diagnostics().used.readers,1);await f.render(f.next('actor-B'));assert.equal(f.current.status,'ready');assert.equal(f.current.governor,first.governor);assert.equal(first.isCurrent(),false);assert.equal(first.governor.diagnostics().used.readers,1);}
  finally{ticket.release();ticket.finish();assert.deepEqual(first.governor.diagnostics().used,zero);}
 },{strict:true}));
+test('abandoned suspended authority render cannot revoke the committed resource owner',async()=>{
+ const {useRuntimeResourceOwner}=await import('../src/use-runtime-resource-owner.js'),prior=globalThis.IS_REACT_ACT_ENVIRONMENT;
+ globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+ const canvas={width:10,height:10},root=createRoot(canvas),never=new Promise(()=>{}),attempts=[];
+ const a={actorId:'actor-A',sessionToken:{},isCurrent:()=>true},b={actorId:'actor-B',sessionToken:{},isCurrent:()=>true};let committed;
+ function Probe({authority,suspend}){const owner=useRuntimeResourceOwner({authority,policyName:'desktop-wire-logical-v1'});attempts.push(owner);React.useLayoutEffect(()=>{committed=owner;});if(suspend)throw never;return null;}
+ const view=(authority,suspend=false)=>React.createElement(React.Suspense,{fallback:null},React.createElement(Probe,{authority,suspend}));
+ try{
+  await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:10,height:10,top:0,left:0},frameloop:'never',dpr:1});
+  await act(async()=>root.render(view(a)));const original=committed;assert.equal(original.status,'ready');
+  const before=attempts.length;await act(async()=>React.startTransition(()=>root.render(view(b,true))));
+  assert.ok(attempts.length>before,'candidate authority actually rendered');assert.equal(attempts.at(-1).evidence,null);
+  assert.equal(original.isCurrent(),true);assert.equal(committed,original);
+  await act(async()=>root.render(view(a)));assert.equal(committed.status,'ready');assert.equal(committed.governor,original.governor);assert.equal(committed.reference.ledger,original.reference.ledger);
+ }finally{await act(async()=>root.unmount());if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+});
