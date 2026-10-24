@@ -24,9 +24,10 @@ test('actual chooser distinguishes same-date/same-steps original IDs and selecte
 
 test('current replacement/missing/duplicate records never retain obsolete selected metadata or invent unknown counts',()=>fixture(async f=>{
  await f.replaceModels([{id:'model-A',status:'complete',createdAt:1}]);assert.match(text(f.metadata()),/Unavailable/);assert.doesNotMatch(text(f.metadata()),/revision-model-A|Invalid Date/);
- await f.replaceModels([{id:'model-A',status:'complete',metrics:{pairs:0,validationPairs:0,steps:0}}]);assert.match(text(f.metadata()),/Training pairs: 0/);assert.match(text(f.metadata()),/Validation pairs: 0/);
+ await f.replaceModels([{id:'model-A',status:'complete',metrics:{pairs:0,validationPairs:0,steps:0}}]);assert.match(text(f.metadata()),/Training pairs:\s+0/);assert.match(text(f.metadata()),/Validation pairs:\s+0/);
  await f.replaceModels([]);assert.match(text(f.metadata()),/unavailable/i);assert.doesNotMatch(text(f.metadata()),/revision-model-A/);
  await f.replaceModels([record('model-A'),record('model-A','b')]);assert.match(text(f.metadata()),/ambiguous/i);assert.deepEqual(f.posts,[]);
+ const snapshot=[record('model-A')];await f.replaceModels(snapshot);snapshot[0].metrics.baseModelRevision='newly-recorded-revision';await f.render({});assert.match(text(f.metadata()),/newly-recorded-revision/,'Current recorded metadata is not a cross-render cached authority');
 }));
 
 test('historical chooser describes only immutable snapshot metadata and remains disabled',()=>fixture(async f=>{
