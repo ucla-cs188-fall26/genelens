@@ -1,0 +1,24 @@
+Independent existing browser regression cases at pushed full84 runtime3361e48f,
+2026-10-24. Runtime source frozen, original cases/assertions/deadlines unchanged.
+Explicit one-worker integrated browser configuration and fresh evidence paths;
+browser output environment restored after each terminal run.
+
+Annotation roster:2pass0unexpected/skip/flaky31444.841ms, Studio+Immersive.
+D:/BioLens-Verification-Archive/audits/v5-root-annotation-roster-20261024-e/report.json.
+Original complete51-record roster, dirty tail editor/raw conflicts, refused dirty
+switch/close, real pointer/caret/raw restoration, read-only copy and canonical
+Frame behavior reached; unchanged simulated DNA/events/revision and no implicit
+non-GET writes. This supersedes earlier native source for these exact cases.
+
+Models and Protein task choosers:4pass0unexpected/skip/flaky43996.36ms,
+both existing cases in both layouts. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-scientific-task-choosers-20261024-a/report.json.
+Actual App/shared commands/task groups/original fields and retained drafts/model
+selection/explicit record handoff exercised under controlled API fixtures. No
+training, generation, provider execution or scientific efficacy is established.
+
+These current full-App DOM/software Chromium proofs complement full84's5014
+diagnostic unit passes, build30.57s and context-menu K4browser passes. They do not
+establish all individual controls, physical Mac/AT/native IME/human/performance,
+provider/authorization/scientific or whole original V5 acceptance. Unintegrated
+Tissue candidate, Rename and P-scope corrections remain separate pending work.
