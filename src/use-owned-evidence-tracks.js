@@ -3,12 +3,12 @@ import {createEvidenceSharedReader} from './evidence-shared-reader.js';
 import {createOwnedEvidenceCache} from './evidence-owned-cache.js';
 import {createEvidencePublicationStore} from './evidence-publication-store.js';
 import {useEvidencePublicationSnapshot} from './use-evidence-publication-snapshot.js';
-import {createEvidencePayloadOwnership,createEvidenceCompositeOwnership} from './evidence-payload-ownership.js';
+import {createEvidencePayloadOwnership,createEvidenceCompositeOwnership,isEvidencePayloadOwnership} from './evidence-payload-ownership.js';
 import {estimateEvidenceProjection,estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {mergeEvidenceTiles} from '../shared/evidence-viewport.js';
 import {retryEvidenceTransport} from '../shared/evidence-transport-retry.js';
 import {awaitEvidenceOwnership} from '../shared/evidence-progress-wire.js';
-import {createEvidenceDependencySource,EVIDENCE_DEPENDENCY_SOURCE} from '../shared/evidence-selected-source.js';
+import {createEvidenceDependencySource,EVIDENCE_DEPENDENCY_SOURCE,selectedEvidenceSourceMatches} from '../shared/evidence-selected-source.js';
 import {createSelectedEvidenceDependencyStateOwner} from '../shared/selected-evidence-dependency-state.js';
 const empty=Object.freeze([]),initial=Object.freeze({tracks:empty});
 // Public, stateless empty placeholder only. No actor data/cache/listeners live here.
@@ -186,10 +186,20 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
  },[session,publication,viewToken,retry,selectionToken,dependencyScope?.workspaceId,dependencyScope?.isCurrent]);
  const tracks=useMemo(()=>remote.map(intent=>{
   const data=publication?.token===viewToken?snapshot.tracks.find(track=>track.id===intent.id):null,patch=metadata?.token===viewToken?metadata.values[intent.id]:null;
-  const base=data??{...intent,features:empty,status:'waiting'};
+  const name=sourceKey(intent),sameRouting=routing?.actorToken===actorToken&&routing.readCurrent===dependencyScope?.isCurrent&&routing.workspaceId===dependencyScope?.workspaceId;
+  const candidate=sameRouting?routing.tokens.get(name):null;
+  const exactRouting=sameRouting&&routing.sourceOwner===sourceOwner&&routing.sourceKeysKey===sourceKeysKey;
+  const exactCurrent=candidate&&(!data||!exactRouting)&&selectedEvidenceSourceMatches({[EVIDENCE_DEPENDENCY_SOURCE]:candidate},{actorId:scope.actorId,workspaceId:owner,sourceKey:name});
+  const token=exactRouting?candidate:exactCurrent?candidate:null;
+  // An unrelated source-set handover must not erase still-owned A records.
+  // This only reads an existing funded same-viewport projection; no render
+  // retain, new allocation, source-ID lookup or scientific promotion occurs.
+  let previous=null;
+  try{if(!data&&session?.token===actorToken&&session.live&&active&&enabled&&resources?.structureReserve&&exactCurrent&&actorCurrent()&&(!acquisition?.intent||acquisition.intent.isCurrent()))previous=session.projections.get(projectionKey(intent));}catch{}
+  const retained=previous&&isEvidencePayloadOwnership(previous.ownership,{ledger,actorId:scope.actorId,sessionToken:scope.sessionToken})?previous.track:null;
+  const base=data??retained??{...intent,features:empty,status:'waiting'};
   if(session?.token===actorToken&&session.error)return {...base,status:'waiting',resourceState:{status:'refused',kind:'authority'},retrievalMessage:session.error};
-  const token=routing?.actorToken===actorToken&&routing.sourceOwner===sourceOwner&&routing.readCurrent===dependencyScope?.isCurrent&&routing.workspaceId===dependencyScope?.workspaceId&&routing.sourceKeysKey===sourceKeysKey?routing.tokens.get(sourceKey(intent)):null;
   return patch||token?{...base,...(patch?Object.fromEntries(Object.entries(patch).filter(([,value])=>value!==undefined)):{}),...(token?{[EVIDENCE_DEPENDENCY_SOURCE]:token}:{})}:base;
- }),[remote,publication?.token,snapshot,viewToken,metadata,session,actorToken,routing,sourceOwner,dependencyScope?.workspaceId,dependencyScope?.isCurrent,sourceKeysKey]);
+ }),[remote,publication?.token,snapshot,viewToken,metadata,session,actorToken,routing,sourceOwner,dependencyScope?.workspaceId,dependencyScope?.isCurrent,sourceKeysKey,active,enabled,resources?.structureReserve,acquisition?.intent]);
  return {tracks,cache:session?.token===actorToken&&session.live?session.cache:null,cancel:id=>{if(viewCurrent()&&runtime.current?.token===viewToken)runtime.current.cancel(id);},retry:id=>{if(!viewCurrent())return;for(const intent of remote)if(!id||intent.id===id)stopped.current.delete(sourceKey(intent));target.current=id||null;setRetry(value=>value+1);}};
 }
