@@ -710,6 +710,20 @@ a:hover {
   background: #0c161c;
   box-shadow: 0 5px 25px #0002;
 }
+.command-palette-status {
+  box-sizing: border-box;
+  height: 5.6em;
+  line-height: 1.4;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.command-list > button {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
 .viewer-toolbar {
   display: flex;
   justify-content: space-between;
