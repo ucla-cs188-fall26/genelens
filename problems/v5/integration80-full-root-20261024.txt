@@ -1,0 +1,22 @@
+Full diagnostic unit run at root fcef6cbe, 2026-10-24.
+Original explicit launcher, Node22.23.4 and explicit repository Python path,
+classifier stage diagnostic enabled only for this run and restored afterward.
+Authoritative evidence:
+D:/BioLens-Verification-Archive/audits/v5-eightieth-integration-units-stage-20261024-a/result.json
+and sibling test.log. Exit1, 4921 passed and 5 failed; not a green checkpoint.
+
+Failures retained without assertion/deadline/retry/threshold changes:
+- ancestry-full-vcf-pipeline: classifier timeout, last verified array-load-begin.
+- automatic-catalog-classification-proof-mounted: two cases did not instrument
+  the changed catalog import, so the observation ledger was absent.
+- v5-reference-app-cutover: extraction omitted the newly actual dependency scope.
+- workspace-navigation-lifecycles: old declaration-order assertion predates the
+  earlier draft hook required by eager dependency-scope activation.
+
+Catalog observation fixture now instruments the exact current import, preserves
+selectTranscriptPrioritySource, and forwards the actual reader.sources method.
+All existing classification, compact publication, ownership and immutable input
+assertions retained. Focused two tests pass, 404.8013 ms; output retained at
+D:/BioLens-Verification-Archive/audits/v5-root-catalog-proof-seam-20261024-a.log.
+Other failures still require independent correction or diagnosis. No full V5
+acceptance claim, and no claim that this focused successor fixes the timeout.

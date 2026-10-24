@@ -22,7 +22,7 @@ async function mountedProof(run){
  const pending=[],counts=new Map(),catalogs=[],compactSnapshots=[],values=new Map();
  const owner={React,work:(_operation,payload)=>new Promise((resolve,reject)=>pending.push({payload,resolve,reject})),
   classify:track=>{counts.set(track,(counts.get(track)||0)+1);return isImportedTrack(track);},
-  reader:parse=>{const read=createTranscriptCatalogReader(parse);return tracks=>{const result=read(tracks);catalogs.push({tracks,result});return result;};}};
+  reader:parse=>{const read=createTranscriptCatalogReader(parse),observe=tracks=>{const result=read(tracks);catalogs.push({tracks,result});return result;};observe.sources=()=>read.sources();return observe;}};
  globalThis.window=new EventTarget();globalThis.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};
  globalThis.IS_REACT_ACT_ENVIRONMENT=true;globalThis.__catalogProof=owner;
  let root;
@@ -42,7 +42,9 @@ async function mountedProof(run){
   source=source.replace("import JasparCollection,{useJasparCollectionController} from './JasparCollection.jsx';",'const JasparCollection=()=>null;'+jaspar.slice(hookStart,hookEnd).replace('export function','function'));
   source=source.replace("import {useCompactVcfTracks} from './use-compact-vcf-tracks.js';",'const {useCompactVcfTracks}=globalThis.__catalogProof;');
   source=source.replace("import {isImportedTrack,sourceScopedImportedTracks} from '../shared/import-source-context.js';",`import {sourceScopedImportedTracks} from ${JSON.stringify(new URL('../shared/import-source-context.js',url).href)};const isImportedTrack=globalThis.__catalogProof.classify;`);
-  source=source.replace("import {createTranscriptCatalogReader,selectTranscriptCatalog} from '../shared/transcript-catalog.js';",`import {selectTranscriptCatalog} from ${JSON.stringify(new URL('../shared/transcript-catalog.js',url).href)};const createTranscriptCatalogReader=globalThis.__catalogProof.reader;`);
+  const catalogImport="import {createTranscriptCatalogReader,selectTranscriptCatalog,selectTranscriptPrioritySource} from '../shared/transcript-catalog.js';";
+  assert.ok(source.includes(catalogImport),'instrument the actual current catalog import without dropping priority selection');
+  source=source.replace(catalogImport,`import {selectTranscriptCatalog,selectTranscriptPrioritySource} from ${JSON.stringify(new URL('../shared/transcript-catalog.js',url).href)};const createTranscriptCatalogReader=globalThis.__catalogProof.reader;`);
   source=source.replace(/^import (\w+) from ['"]([^'"]+\.jsx)['"];$/gm,(_,name)=>`const ${name}=()=>null;`);
   source=source.replace(/from ['"]([^'"]+)['"]/g,(_,specifier)=>`from ${JSON.stringify(specifier.startsWith('.')?new URL(specifier,url).href:specifier.startsWith('file:')?specifier:pathToFileURL(require.resolve(specifier)).href)}`);
   source=source.replace('from '+JSON.stringify(new URL('./WorkingTranscriptDisclosure.jsx',url).href),'from '+JSON.stringify(workingDisclosureURL));
