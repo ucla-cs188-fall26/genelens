@@ -40,3 +40,13 @@ test('owned scalar immediately refuses retained Run capability after input inten
   await act(async()=>{const retained=f.get();retained.onChange({target:{value:''}});allowed=retained.canRun();});
   assert.equal(allowed,false,'A queued dirty draft must invalidate Run before commit, not only after layout effects');
 }));
+test('same-value input and synchronous Escape cannot strand the numeric Run gate',()=>fixture(async f=>{
+  await f.change('1.2');assert.equal(f.get().canRun(),true);
+  await act(async()=>{const retained=f.get(),target={};retained.onChange({target:{value:''}});retained.onKeyDown({key:'Escape',target,currentTarget:target,preventDefault(){}});});
+  assert.equal(f.get().raw,'1.2');assert.equal(f.get().canRun(),true);
+}));
+test('synchronous Enter cannot commit stale presentation before pending text arrives',()=>fixture(async f=>{
+  const commits=[];await f.render({onCommit:value=>commits.push(value)});
+  await act(async()=>{const retained=f.get(),target={};retained.onChange({target:{value:'0.735'}});retained.onKeyDown({key:'Enter',target,currentTarget:target,preventDefault(){}});});
+  assert.deepEqual(commits,[]);await f.enter();assert.deepEqual(commits,[0.735]);
+}));
