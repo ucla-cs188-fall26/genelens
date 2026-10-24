@@ -1,0 +1,107 @@
+BioLens V5.10 implementation-followthrough proposal
+Review date2026-10-23: task-first protein workflows and truthful guide handoffs
+
+Authority: original V5 S17, TOOL02/03, IMM05/06 and M06/Help remain unchanged.
+This adds concrete sequencing/interaction checks for source-confirmed remaining
+work, not a replacement specification, new scientific workflow or completed gate.
+All26 families, original thresholds, native/device/AT/human and strict performance
+targets remain authoritative. Current focused tests never establish full V5.
+
+Source reviewed read-only at root50e429baaabd7fe8c7840d74604ac7dd21100338.
+No AlphaFoldPanel or App edits in this proposal. Root owns integration/servers.
+
+1. Concrete source contradictions
+A. Original menu audit S17 (152–156) explicitly calls for a task chooser Existing
+structure / Similarity search / New prediction, scoped inputs and one primary
+next action. AlphaFoldPanel165–213 currently renders all three sections together
+inside studio-grid: Existing protein structures, Protein similarity search and
+New AlphaFold3 input. Scientific destination refs provide precise focus routes,
+but no selected task or chooser exists. The warning that they are separate
+workflows is useful copy, not the missing task-selection behavior. Source proves
+missing chooser; it does NOT establish crowding/contrast/native click failure.
+B. S17 partner JSON-only gap has an independent candidate, not full S17 closure:
+helper+leaf b1b3246f, actual parent still held/absent. Tiny producer correction is
+already separately integrated. Neither change creates the task chooser, source
+chips or full native behavior and cannot be relabeled complete S17.
+C. Newly offered first-visit guide must describe actual current controls. Shared
+adaptive-tutorial.js73 orientation still tells beginners to use "the labeled
+Studio / Immersive switch" and "Workspace controls". Current App997–1030 renders
+Immersive Menu/Search/Frame, not that permanent switch. Actual menu View entries
+are Studio layout / Immersive layout; shared registry IDs layout.studio and
+layout.immersive are titled Switch to Studio / Switch to Immersive. The current
+menu View route is Scene collection, while guide source calls Workspace controls.
+This is a source-backed discoverability mismatch, not human first-use evidence.
+
+2. Priority and ownership
+P0: preserve separate F13 lifecycle correction before parent reshaping. Reviewer
+reported actual frozen975e7027 baseline2PASS/2FAIL463ms: literal old similarity
+submission survived faithful null/unmount. Private field scoping and several
+late-read/ACK controls passed. This is qualified reported frozen evidence, not
+an independent native/current-root result from this author. Root reviews/merges
+minimal mount/actor dispatch guard; never paper over it by hiding a button.
+P1: integrate reviewed partner helper/leaf through SAME canonical field scope/
+setter, without riding consent/authorization callbacks on row handles. Preserve
+local replay preparation/offline export; no recorded job mutation or new network.
+P1: implement the original S17 chooser and source-intent ownership below, only
+after F13 and canonical partner bridge. No duplicate controllers or blanket panel
+deletion. P2: correct guide route copy/handoffs against current registry while
+preserving tutorial version, stable step IDs, saved progress and manual Help.
+
+3. S17 task-selection contract
+Choose task using ordinary accessible native controls. Task identity is local
+presentation, not a scientific result, source certification or request permission.
+The existing protein.existing / protein.similarity / protein.predict commands
+must reveal the SAME appropriate selected task before focusing their actual
+control; do not create a second tool instance or return success to hidden fields.
+Stable IDs/labels and Menu access survive both layouts. A chooser is not merely
+three links that scroll past the other two active submission areas.
+
+Keep existing field owners/controllers mounted or otherwise prove preservation:
+accession, protein/email, main chain, partners, seed, uploaded/manual inputs,
+private drafts, source links, saved observations, provider contract and issued
+request identities must not be reset/recreated merely by choosing another task.
+Native hidden/inert state may distinguish inactive sections while preserving
+their DOM/form state. Existing requests continue under App/service ownership;
+task selection/close does not stop monitoring, abort issued work or start new work.
+No declaration/read retry, accession fetch, similarity search or submission merely
+because the user selects a task. Existing bounded declaration opening policy
+must be separately preserved, not silently broadened into per-tab reads.
+
+Each selected task explains scope before its explicit action:
+- Existing structure: accession/database record, not a prediction of edited DNA;
+  mapping/accession/isoform confidence remains explicit and current only if verified.
+- Similarity: exact user/linked protein and email destination; similarity is not
+  identity/function validation; existing transmission consent/policy stays exact.
+- New input: local preparation versus a deliberately submitted provider job,
+  explicit chain types/IDs/order and current native/provider limits. Offline
+  export is independent; local replay preparation is not historical recorded input.
+
+One primary next action is a presentation hierarchy, not permission to delete
+secondary export/inspection or silently switch an action from offline export to
+remote submission after a declaration arrives. Keep actual action names and all
+current consent, declared contract, request hashes, quotas and server admission.
+No new computed result, DNA application, automatic type/translation or biological
+hypothesis is inferred by chooser, form arrival or a guide.
+
+4. Required regression-first acceptance
+- Actual mounted current parent, not stubbed task children: task chooser + exact
+  command reveal/focus, only selected active surface, old current-owner callbacks
+  and literal source/request guards retained. Existing tests remain meaningful.
+- Fill distinct drafts in all three tasks, including incomplete partner input;
+  choose back/forth and through exact shared commands. Preserve canonical bytes,
+  caret/scroll/native identities where required, no field overwrite/repeated GET
+  or POST. A held issued operation and its later result retain original identity.
+- Actor/workspace/replay/source ABA and null/unmount: old callbacks inert; current
+  private drafts isolated. Task selection cannot restore permission or copy
+  another actor's transient consent. Keep separate F13 original counterexample.
+- Native both layouts: explicit task selection and exact command arrival; ordinary
+  keyboard/Tab/IME/escape/focus return; no duplicate form/job. Prove actual selected
+  visibility and boundaries, not just source inventory or a green unit count.
+- Guide source tests and actual task handoff use current real route/command names,
+  not obsolete permanent controls. Keep original IDs/profile/resume/science guards.
+  Native first-visit usability remains separate from invitation/pure gate tests.
+
+No new product in this document. Next work should remain disjoint: source-reviewed
+F13 first, root-coordinated partner parent bridge, regression-first actual chooser,
+then small copy/handoff correction. Do not manufacture more versions for status
+updates or count this proposal as completion of any original acceptance family.
