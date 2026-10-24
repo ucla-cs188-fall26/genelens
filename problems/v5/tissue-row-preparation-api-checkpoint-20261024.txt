@@ -1,0 +1,40 @@
+Tissue Stage B exact API checkpoint — 2026-10-24
+
+Stage A is frozen at6d83babd for root review. No Stage B production yet.
+This elaborates approved ee77eaa9 without replacing original S18 scope.
+
+Pure API shared/tissue-row-preparation.js:
+readTissueRowPreparation(raw,index?), tissueRowFields,
+patchTissueRowField(raw,index,key,draft),
+prepareTissueRowRename(raw,index,name),
+prepareTissueRowDeletion(raw,index), appendTissueRow(raw,explicitRecord).
+Return shape follows the existing candidate preparation helper. Original
+raw text is retained on refusal; structural operations return requiresReview
+and a concrete expression-coverage warning. Scalar booleans are actual
+booleans, not truthy strings. Names are explicit supplied text with source
+uniqueness; no trim/casefold, identifier remapping or inferred tissue.
+
+Actual source tissue.py Tissue/validate/patient_from_json: seven fields,
+whole config.tissues override, fractional nonnegative five numeric values,
+no nonempty-tissue-array constraint. Unknown Tissue constructor keys may
+fail the original Run and remain unchanged/visible in Advanced JSON; this
+preview must not certify constructor validity. Omitted tissues remain
+omitted, distinct from explicit empty. Add creates no omitted defaults.
+No automatic expression edits, no zero TPM or synthetic data materialized.
+
+Mounted integration proposal: use one existing selected-row editor and
+private input-receipt transaction across gene/tissue rows. Selecting another
+dataset while raw/review/IME drafts exist refuses synchronously. Dataset
+kind and original row identity belong to the captured owner; no parallel
+draft journal or fresh receipt adoption. Keep candidate public UI/old tests
+unchanged, add tissue Inspect and a tissue-specific legend/fields. Reuse
+the literal focus/reveal request for the tissue name only after current
+explicit inspection. Preserve old four-field clean Run without provider.
+
+Needed actual controls: effective-path edit, same-turn raw receipt ABA,
+source/account/session/permission retirement, mixed common draft carry,
+IME and raw numeric retention, readonly keyboard copy, reviewed rename/
+delete/add and retry after notification refusal. Original accepted Run A
+must complete unchanged while user inspects/prepares B. Expression coverage
+remains explicit unknown until original model validation; Stage C is still
+required. Native arrival/readability requires separate current App proof.
