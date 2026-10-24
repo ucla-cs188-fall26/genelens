@@ -74,7 +74,9 @@ export function readTissueCandidatePreparation(raw,index){
    fields=tissueCandidateFields.map(field=>{
     const provided=has(row,field.key),value=row[field.key],duplicate=spans.entries.filter(entry=>entry.key===field.key).length>1;
     const advancedOnly=provided&&(field.type==='number'?typeof value!=='number':field.type==='string'?typeof value!=='string':!field.choices.includes(value));
-    return {...field,name:field.key,key:`$candidate:${index}:${field.key}`,provided,value,advancedOnly,error:duplicate?'Duplicate selected field is ambiguous; repair Advanced JSON first.':null};
+    let error=duplicate?'Duplicate selected field is ambiguous; repair Advanced JSON first.':null;
+    if(provided&&!advancedOnly&&!error)try{editedValue(field,value);}catch(failure){error=failure.message;}
+    return {...field,name:field.key,key:`$candidate:${index}:${field.key}`,provided,value,advancedOnly,error};
    });
   }
   return {ok:true,status:parsed.array?'supplied':'omitted',path:parsed.path,shadowedPaths:parsed.shadowedPaths,rows:parsed.rows,count:parsed.rows?.length??null,fields,expressionSource:parsed.expressionSource,dependency:dependencyMessage(parsed)};

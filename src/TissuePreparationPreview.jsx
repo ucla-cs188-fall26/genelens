@@ -2,6 +2,7 @@ import React,{useInsertionEffect,useMemo,useRef,useState,useSyncExternalStore} f
 import {workspaceFieldStore} from './workspace-field-owner.js';
 import {readTissuePreparationInputFields,patchTissuePreparationField} from '../shared/tissue-preparation-fields.js';
 import {useOwnedPreparationFields} from './use-owned-preparation-fields.js';
+import {readTissueCandidatePreparation,tissueCandidateFields,patchTissueCandidateField,prepareTissueCandidateRename,prepareTissueCandidateDeletion,appendTissueCandidate} from '../shared/tissue-candidate-preparation.js';
 
 const sections=[
  {key:'candidateGenes',label:'Candidate genes',columns:['gene','prior','clinical_weight','abnormality','min_reads','transcript_abundance']},
@@ -15,17 +16,130 @@ function cell(value){
  if(typeof value==='object')return 'Advanced JSON value';
  const text=String(value);return text.length>160?`${text.slice(0,160)}… (${text.length} characters; full value in original JSON)`:text;
 }
-export default function TissuePreparationPreview({input,owner,sourceContext,readOnly=false,onExport,onChange,registerPreparationGuard,onDraftStateChange}){
+export default function TissuePreparationPreview({input,owner,sourceContext,readOnly=false,onExport,onChange,readInputReceipt,isInputReceiptCurrent,writeCandidateInput,onCandidateInputIntent,registerPreparationGuard,onDraftStateChange}){
  const epoch=useSyncExternalStore(workspaceFieldStore.subscribeActor,workspaceFieldStore.actorVersion,workspaceFieldStore.actorVersion);
- const sourceKey=JSON.stringify(sourceContext??null),token=useMemo(()=>({}),[epoch,input,owner,sourceKey,readOnly]),committed=useRef(null),delegate=useRef(null);
+ const sourceKey=JSON.stringify(sourceContext??null),scope=useMemo(()=>({}),[epoch,owner,sourceKey,readOnly]),token=useMemo(()=>({}),[scope,input]),committed=useRef(null),delegate=useRef(null),committedScope=useRef(null);
+ const [candidate,setCandidate]=useState(null),[candidateReview,setCandidateReview]=useState(null),[newCandidate,setNewCandidate]=useState(null),[candidateMessage,setCandidateMessage]=useState(null);
+ const candidateRef=useRef(null),reviewRef=useRef(null),newRef=useRef(null),expectedOwn=useRef(null),writePermit=useRef(null),preparedWrite=useRef(null),serial=useRef(0),fieldChanges=useRef(new Map()),composing=useRef(new Set());
+ const pendingField={key:'$candidate:apply'};
+ const selection=candidate?.scope===scope&&(candidate.input===input||expectedOwn.current?.scope===scope&&expectedOwn.current.text===input)?candidate.index:null;
+ const candidateModel=useMemo(()=>readTissueCandidatePreparation(input,selection),[input,selection]);
+ const scopeCurrent=()=>committedScope.current===scope&&workspaceFieldStore.actorVersion()===epoch&&workspaceFieldStore.actorAvailable(sourceContext?.actorId)&&JSON.stringify(sourceContext??null)===sourceKey;
+ const receiptCurrent=receipt=>scopeCurrent()&&!readOnly&&typeof isInputReceiptCurrent==='function'&&isInputReceiptCurrent(receipt);
+ const writable=record=>!!record&&record.scope===scope&&record.input===input&&receiptCurrent(record.receipt)&&typeof writeCandidateInput==='function';
+ const tell=message=>{if(scopeCurrent())setCandidateMessage({scope,message});};
+ const patchPrepared=(raw,key,draft)=>{
+  const permit=writePermit.current,match=/^\$candidate:(\d+):(gene|prior|clinical_weight|abnormality|min_reads|transcript_abundance)$/.exec(key);
+  if(match||key===pendingField.key){
+   if(!permit||permit.field!==key||!writable(permit.record))return {ok:false,text:raw,error:'Original candidate input authority is unavailable. Reinspect the current dataset.'};
+   if(permit.review&&reviewRef.current!==permit.review)return {ok:false,text:raw,error:'The original candidate review retired.'};
+   const review=permit.review;
+   const result=review&&review.field.key===key?review.result:match&&match[2]!=='gene'?patchTissueCandidateField(raw,Number(match[1]),match[2],draft):{ok:false,text:raw,error:'Review the candidate change before confirmation.'};
+   if(result.ok)preparedWrite.current={record:permit.record,text:result.text,key};
+   return result;
+  }
+  if(reviewRef.current||newRef.current)return {ok:false,text:raw,error:'Finish or cancel the candidate draft/review before committing another field.'};
+  if(candidateRef.current&&writable(candidateRef.current)){
+   if(!permit||permit.field!==key)return {ok:false,text:raw,error:'Finish the current preparation intent before committing.'};
+   const result=patchTissuePreparationField(raw,key,draft);if(result.ok)preparedWrite.current={record:permit.record,text:result.text,key};return result;
+  }
+  return patchTissuePreparationField(raw,key,draft);
+ };
+ const deliverPrepared=text=>{
+  const prepared=preparedWrite.current;preparedWrite.current=null;
+  if(!prepared)return onChange?.(text);
+  if(prepared.text!==text||!writable(prepared.record))return false;
+  expectedOwn.current={scope,text,identity:prepared.record.identity};
+  let answer;
+  try{answer=writeCandidateInput(text,prepared.record.receipt);}catch{expectedOwn.current=null;tell('Candidate write outcome is unavailable. Inspect the original current input before retrying; no automatic retry was issued.');return false;}
+  if(answer?.accepted!==true){expectedOwn.current=null;tell('Candidate input write was refused. Raw drafts remain unapplied.');return false;}
+  if(!receiptCurrent(answer.receipt)){expectedOwn.current=null;tell('The input changed again during the write. Original candidate authority retired; inspect the current dataset before continuing.');return false;}
+  if(prepared.key===pendingField.key){candidateRef.current=null;setCandidate(null);}
+  else if(candidateRef.current?.identity===prepared.record.identity){const next={...candidateRef.current,input:text,receipt:answer.receipt};candidateRef.current=next;setCandidate(next);}
+  fieldChanges.current.delete(prepared.key);reviewRef.current=null;newRef.current=null;setCandidateReview(null);setNewCandidate(null);
+  setCandidateMessage(null);
+  return true;
+ };
  const [pages,setPages]=useState(null),[failure,setFailure]=useState(null);
  const editable=typeof onChange==='function';
- const fields=useOwnedPreparationFields({input,owner,sourceContext,readOnly:readOnly||!editable,onChange,registerPreparationGuard,onDraftStateChange,readFields:readTissuePreparationInputFields,patchField:patchTissuePreparationField});
+ const fields=useOwnedPreparationFields({input,owner,sourceContext,readOnly:readOnly||!editable,onChange:deliverPrepared,registerPreparationGuard,onDraftStateChange,readFields:readTissuePreparationInputFields,patchField:patchPrepared});
  const snapshot=fields.model.presentation;
  useInsertionEffect(()=>{committed.current=token;return()=>{if(committed.current===token)committed.current=null;};},[token]);
+ useInsertionEffect(()=>{committedScope.current=scope;return()=>{if(committedScope.current===scope){committedScope.current=null;candidateRef.current=null;reviewRef.current=null;newRef.current=null;if(expectedOwn.current?.scope===scope)expectedOwn.current=null;fieldChanges.current=new Map();composing.current=new Set();}};},[scope]);
+ useInsertionEffect(()=>{if(expectedOwn.current?.scope===scope&&expectedOwn.current.text===input)return;if(candidateRef.current?.input!==input){candidateRef.current=null;reviewRef.current=null;newRef.current=null;fieldChanges.current=new Map();composing.current=new Set();}},[token]);
  useInsertionEffect(()=>{const captured={token,onExport};delegate.current=captured;return()=>{if(delegate.current===captured)delegate.current=null;};},[token,onExport]);
  const available=workspaceFieldStore.actorAvailable(sourceContext?.actorId);
  const current=()=>committed.current===token&&workspaceFieldStore.actorVersion()===epoch&&workspaceFieldStore.actorAvailable(sourceContext?.actorId)&&JSON.stringify(sourceContext??null)===sourceKey;
+ const rowCurrent=record=>current()&&candidateRef.current===record&&writable(record);
+ const editCandidate=(record,field,value)=>{if(!rowCurrent(record)||reviewRef.current||field.advancedOnly&&field.type!=='enum')return;fieldChanges.current.set(field.key,{generation:++serial.current,value});fields.change(field.type==='enum'?{...field,advancedOnly:false}:field,value);};
+ async function commitCandidate(record,field,review=null){
+  if(!writable(record)||composing.current.has(field.key))return;
+  if(review?reviewRef.current!==review:candidateRef.current!==record)return;
+  if(field.key!==pendingField.key&&!fieldChanges.current.has(field.key))return;
+  const generation=fieldChanges.current.get(field.key)?.generation;
+  try{let notification=onCandidateInputIntent?.(record.receipt);if(notification&&typeof notification.then==='function')notification=await notification;if(notification===false){tell('Preparation was not accepted. The candidate draft is retained.');return;}}catch{tell('Preparation notification failed. The unapplied candidate draft is retained.');return;}
+  if(!writable(record)||fieldChanges.current.get(field.key)?.generation!==generation)return;
+  if(review?reviewRef.current!==review:candidateRef.current!==record)return;
+  writePermit.current={record,field:field.key,review};
+  try{fields.commit(field);}finally{writePermit.current=null;}
+ }
+ const keyCandidate=(event,record,field)=>{
+  if(!current()||candidateRef.current!==record)return;
+  if(event.defaultPrevented||event.isComposing||event.nativeEvent?.isComposing||composing.current.has(field.key)||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target!==event.currentTarget)return;
+  if(event.key!=='Enter'){fields.keyDown(event,field);if(event.key==='Escape')fieldChanges.current.delete(field.key);return;}
+  if(field.name==='gene'){event.preventDefault();return renameCandidate(record,field);}
+  event.preventDefault();return commitCandidate(record,field);
+ };
+ const chooseCandidate=index=>{
+  if(!current())return;if(!readOnly&&editable&&!fields.isReady()){tell('Finish or revert the current raw preparation drafts before switching candidates.');return;}
+  const receipt=readInputReceipt?.(input)??null,record={scope,input,index,identity:{},serial:++serial.current,receipt};candidateRef.current=record;fieldChanges.current=new Map();composing.current=new Set();setCandidate(record);setCandidateMessage(null);
+ };
+ const closeCandidate=record=>{if(!current()||candidateRef.current!==record)return;if(!readOnly&&editable&&!fields.isReady()){tell('Finish or revert candidate drafts before closing.');return;}candidateRef.current=null;setCandidate(null);};
+ const beginReview=(record,field,result)=>{
+  if(!writable(record))return;if(!result.ok){tell(result.error);return;}
+  const review={scope,input,identity:{},record,receipt:record.receipt,field,result};reviewRef.current=review;setCandidateReview(review);
+  if(field.key===pendingField.key)fields.change(field,'review');
+ };
+ const renameCandidate=(record,field)=>{
+  if(!rowCurrent(record)||reviewRef.current||composing.current.has(field.key)||!fields.canCommitAlone(field))return;
+  const draft=fieldChanges.current.get(field.key)?.value;if(draft===undefined)return;
+  const result=prepareTissueCandidateRename(input,record.index,draft);
+  if(result.ok&&result.text===input){fields.revert(field);fieldChanges.current.delete(field.key);return;}
+  beginReview(record,field,result);
+ };
+ const deleteCandidate=record=>{if(!rowCurrent(record))return;if(!fields.isReady()){tell('Finish or revert raw preparation drafts before reviewing deletion.');return;}beginReview(record,pendingField,prepareTissueCandidateDeletion(input,record.index));};
+ const confirmReview=async review=>{if(reviewRef.current!==review||review.confirming||!writable(review.record)||review.input!==input)return;const next={...review,confirming:true};reviewRef.current=next;setCandidateReview(next);await commitCandidate(next.record,next.field,next);};
+ const cancelReview=review=>{if(!current()||reviewRef.current!==review)return;fields.revert(review.field);reviewRef.current=null;setCandidateReview(null);newRef.current=null;setNewCandidate(null);};
+ const beginAdd=()=>{
+  if(!current()||!fields.isReady()){tell('Finish or revert current preparation drafts before adding a candidate.');return;}
+  const record={scope,input,identity:{},receipt:readInputReceipt?.(input)??null};if(!writable(record)){tell('Candidate editing requires current private input authority. Inspection and the original scalar fields remain available.');return;}
+  candidateRef.current=null;setCandidate(null);
+  setCandidateMessage(null);
+  const adding={record,values:{gene:'',prior:'',clinical_weight:'',abnormality:'',min_reads:'',transcript_abundance:''},identity:{},generation:0,geneProvided:false};newRef.current=adding;setNewCandidate(adding);fields.change(pendingField,'new candidate');
+ };
+ const editNew=(adding,key,value)=>{
+  if(!current()||reviewRef.current||newRef.current?.identity!==adding.identity||!writable(adding.record))return;
+  const next={...newRef.current,values:{...newRef.current.values,[key]:value},generation:++serial.current,geneProvided:newRef.current.geneProvided||key==='gene'};newRef.current=next;setNewCandidate(next);
+ };
+ const prepareAdd=adding=>{
+  if(newRef.current!==adding||!writable(adding.record))return;
+  if(!adding.geneProvided){tell('Supply an identifier or explicitly choose an empty supplied identifier. No default candidate is created.');return;}
+  if(composing.current.size){tell('Finish native composition before reviewing the supplied candidate.');return;}
+  const row={gene:adding.values.gene};
+  for(const field of tissueCandidateFields){const value=adding.values[field.key];if(field.key==='gene'||value==='')continue;if(field.type==='number'){if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim())){tell(`Finish ${field.label} or leave it omitted.`);return;}row[field.key]=Number(value);}else row[field.key]=value;}
+  beginReview(adding.record,pendingField,appendTissueCandidate(input,row));
+ };
+ const cancelAdd=adding=>{if(!current()||newRef.current?.identity!==adding.identity)return;fields.revert(pendingField);newRef.current=null;reviewRef.current=null;for(const key of composing.current)if(key.startsWith('$new:'))composing.current.delete(key);setNewCandidate(null);setCandidateReview(null);};
+ const commonChange=(field,value)=>{if(!current()||readOnly)return;fieldChanges.current.set(field.key,{generation:++serial.current,value});fields.change(field,value);};
+ const commonCommit=field=>candidateRef.current&&writable(candidateRef.current)?commitCandidate(candidateRef.current,field):fields.commit(field);
+ const commonKey=(event,field)=>candidateRef.current&&writable(candidateRef.current)?keyCandidate(event,candidateRef.current,field):fields.keyDown(event,field);
+ const restoreDraftInspection=record=>{
+  if(!current()||candidateRef.current!==record)return;for(const field of [...(candidateModel.fields||[]),pendingField]){fields.revert(field);fields.compositionEnd(field);fieldChanges.current.delete(field.key);}candidateRef.current=null;reviewRef.current=null;setCandidate(null);setCandidateReview(null);composing.current=new Set();
+ };
+ const cancelNewKey=(event,adding)=>{
+  if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||event.nativeEvent?.isComposing||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.target!==event.currentTarget||newRef.current?.identity!==adding.identity||!current())return;
+  event.preventDefault();event.stopPropagation();cancelAdd(adding);
+ };
  const move=(key,next)=>{if(current())setPages(previous=>current()?{owner:token,values:{...(previous?.owner===token?previous.values:{}),[key]:next}}:previous);};
  const exportOriginal=()=>{
   if(!current()||delegate.current?.token!==token)return;
@@ -39,8 +153,8 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
    {editable&&<fieldset aria-label="Tissue numeric preparation"><legend>Prepare explicit tissue constraints</legend>{fields.model.fields.map(field=>{
     const path=field.path||field.insertionPath,error=fields.errorFor(field);
     return <label key={field.key}>{field.label} ({field.unit})
-     <input type="text" inputMode="decimal" data-tissue-field={field.key} data-tissue-path={path.join('.')} aria-label={field.label} value={fields.valueFor(field)} readOnly={readOnly} disabled={!fields.available}
-      onChange={event=>fields.change(field,event.target.value)} onBlur={()=>fields.commit(field)} onKeyDown={event=>fields.keyDown(event,field)} onCompositionStart={()=>fields.compositionStart(field)} onCompositionEnd={()=>fields.compositionEnd(field)}/>
+     <input type="text" inputMode="decimal" data-tissue-field={field.key} data-tissue-path={path.join('.')} aria-label={field.label} value={fields.valueFor(field)} readOnly={readOnly||candidateReview?.scope===scope||newCandidate?.record.scope===scope} disabled={!fields.available}
+      onChange={event=>commonChange(field,event.target.value)} onBlur={()=>commonCommit(field)} onKeyDown={event=>commonKey(event,field)} onCompositionStart={()=>{if(current()&&!readOnly){composing.current.add(field.key);fields.compositionStart(field);}}} onCompositionEnd={()=>{if(current()&&!readOnly){composing.current.delete(field.key);fields.compositionEnd(field);}}}/>
      <small>Changes {path.join('.')}{field.shadowedPaths.length>0?`; overriding ${field.shadowedPaths.map(path=>path.join('.')).join(', ')} stays unchanged`:''}. {field.hint}</small>
      {error&&<span role="alert">{error}</span>}
     </label>;
@@ -53,12 +167,43 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
      <h5>{section.label}</h5><p>{data.sourceLabel}{data.path&&<> · {data.path.join('.')}</>}</p>
      {data.status==='omitted'?<p>Not supplied. No default records have been created by this preview.</p>:data.status==='unavailable'?<p role="status">Supplied value is not an array. Original JSON remains available for review.</p>:<>
       <p>{data.count} supplied rows · {data.count?page*50+1:0}–{Math.min(data.count,(page+1)*50)} shown. Original order; no all-row validation claimed.</p>
-      <div data-tissue-table-scroll={section.key} role="region" aria-label={`${section.label} table scroll area`} tabIndex={0} style={{minWidth:0,maxWidth:'100%',overflowX:'auto'}}><table><thead><tr><th>Original row</th>{section.columns.map(key=><th key={key}>{key}</th>)}</tr></thead><tbody>{rows.map((row,index)=><tr key={page*50+index} data-tissue-row={`${section.key}:${page*50+index}`}><td>{page*50+index+1}</td>{section.columns.map(key=><td key={key}>{row&&typeof row==='object'&&!Array.isArray(row)?cell(row[key]):'Unavailable row shape'}</td>)}</tr>)}</tbody></table></div>
+      <div data-tissue-table-scroll={section.key} role="region" aria-label={`${section.label} table scroll area`} tabIndex={0} style={{minWidth:0,maxWidth:'100%',overflowX:'auto'}}><table><thead><tr><th>Original row</th>{section.columns.map(key=><th key={key}>{key}</th>)}{section.key==='candidateGenes'&&<th>Preparation</th>}</tr></thead><tbody>{rows.map((row,index)=><tr key={page*50+index} data-tissue-row={`${section.key}:${page*50+index}`}><td>{page*50+index+1}</td>{section.columns.map(key=><td key={key}>{row&&typeof row==='object'&&!Array.isArray(row)?cell(row[key]):'Unavailable row shape'}</td>)}{section.key==='candidateGenes'&&<td><button type="button" aria-label={`Inspect candidate row ${page*50+index+1}`} onClick={()=>chooseCandidate(page*50+index)}>Inspect / prepare</button></td>}</tr>)}</tbody></table></div>
       <button type="button" aria-label={`Previous ${section.key} page`} disabled={page===0} onClick={()=>move(section.key,Math.max(0,page-1))}>Previous rows</button>
       <button type="button" aria-label={`Next ${section.key} page`} disabled={page>=lastPage} onClick={()=>move(section.key,Math.min(lastPage,page+1))}>Next rows</button>
      </>}
     </section>;
    })}
+   <section aria-label="Candidate dataset preparation">
+    <h5>Prepare supplied candidate genes</h5><p>{candidateModel.dependency||candidateModel.error}</p>
+    <button type="button" disabled={readOnly||typeof writeCandidateInput!=='function'} onClick={beginAdd}>Add supplied candidate</button>
+    {candidate?.scope===scope&&selection!==null&&candidateRef.current===candidate&&<fieldset key={candidate.serial} aria-label="Original candidate editor">
+     <legend>Original candidate row {candidate.index+1} · {candidateModel.path?.join('.')}</legend>
+     {!writable(candidate)&&<p role="status">Candidate editing authority is unavailable or retired. Read-only inspection remains; reinspect the current row before editing.</p>}
+     {(candidateModel.fields||[]).map(field=><label key={field.key}>{field.label}
+      {field.type==='enum'&&writable(candidate)?<select data-tissue-candidate-field={field.name} value={field.advancedOnly?'__advanced__':fields.valueFor(field)} disabled={!!candidateReview} onChange={event=>{editCandidate(candidate,field,event.target.value);commitCandidate(candidate,field);}}>
+       <option value="" disabled={field.provided}>Omitted — producer default {field.defaultHint}</option>{field.advancedOnly&&<option value="__advanced__">Advanced original value retained</option>}{field.choices.map(value=><option key={value} value={value}>{value}</option>)}
+      </select>:<input type="text" inputMode={field.type==='number'?'decimal':undefined} data-tissue-candidate-field={field.name} value={fields.valueFor(field)} readOnly={!writable(candidate)||field.advancedOnly||!!candidateReview} onChange={event=>editCandidate(candidate,field,event.target.value)} onBlur={()=>field.name==='gene'?renameCandidate(candidate,field):commitCandidate(candidate,field)} onKeyDown={event=>keyCandidate(event,candidate,field)} onCompositionStart={()=>{if(rowCurrent(candidate)&&!reviewRef.current){composing.current.add(field.key);fields.compositionStart(field);}}} onCompositionEnd={()=>{if(rowCurrent(candidate)&&!reviewRef.current){composing.current.delete(field.key);fields.compositionEnd(field);}}}/>}
+      <small>{field.advancedOnly?'Advanced representation preserved in original JSON.':field.defaultHint?`Omitted producer default: ${field.defaultHint}. No value is materialized.`:'Supplied identifier; no inferred gene mapping.'}</small>{fields.errorFor(field)&&<span role="alert">{fields.errorFor(field)}</span>}
+     </label>)}
+     <button type="button" disabled={!writable(candidate)} onClick={()=>deleteCandidate(candidate)}>Review candidate deletion</button>
+     <button type="button" onClick={()=>closeCandidate(candidate)}>Close candidate</button>
+     {!writable(candidate)&&fields.dirty&&<button type="button" onClick={()=>restoreDraftInspection(candidate)}>Revert unapplied candidate drafts</button>}
+    </fieldset>}
+    {newCandidate?.record.scope===scope&&newRef.current?.identity===newCandidate.identity&&<fieldset aria-label="New supplied candidate">
+     <legend>Explicit new candidate · omitted fields stay omitted</legend>
+     {tissueCandidateFields.map(field=><label key={field.key}>{field.label}{field.key!=='gene'&&' (optional)'}
+      {field.type==='enum'?<select data-tissue-new-field={field.key} value={newCandidate.values[field.key]} disabled={!!candidateReview} onChange={event=>editNew(newCandidate,field.key,event.target.value)} onKeyDown={event=>cancelNewKey(event,newCandidate)}><option value="">Omitted</option>{field.choices.map(value=><option key={value} value={value}>{value}</option>)}</select>:<input type="text" data-tissue-new-field={field.key} value={newCandidate.values[field.key]} readOnly={!!candidateReview} onChange={event=>editNew(newCandidate,field.key,event.target.value)} onKeyDown={event=>cancelNewKey(event,newCandidate)} onCompositionStart={()=>{if(current()&&!reviewRef.current&&writable(newCandidate.record)&&newRef.current?.identity===newCandidate.identity)composing.current.add('$new:'+field.key);}} onCompositionEnd={()=>{if(current()&&newRef.current?.identity===newCandidate.identity)composing.current.delete('$new:'+field.key);}}/>}
+     </label>)}
+     <button type="button" onClick={()=>editNew(newCandidate,'gene','')}>Use empty supplied identifier</button>
+     <button type="button" disabled={!!candidateReview} onClick={()=>prepareAdd(newCandidate)}>Review supplied candidate</button>
+     <button type="button" onClick={()=>cancelAdd(newCandidate)}>Cancel new candidate and revert draft</button>
+    </fieldset>}
+    {candidateReview?.scope===scope&&reviewRef.current===candidateReview&&<fieldset aria-label="Candidate change review"><legend>Review candidate change</legend><p>{candidateReview.result.review.message}</p>
+     <button type="button" disabled={candidateReview.confirming} onClick={()=>confirmReview(candidateReview)}>Confirm candidate change</button>
+     <button type="button" onClick={()=>cancelReview(candidateReview)}>Cancel change and revert candidate draft</button>
+    </fieldset>}
+    {candidateMessage?.scope===scope&&<p role="status">{candidateMessage.message}</p>}
+   </section>
    {snapshot.limitations.map(text=><p key={text}>{text}</p>)}
   </>}
   {available&&<button type="button" disabled={!onExport} onClick={exportOriginal}>Export original tissue input</button>}
