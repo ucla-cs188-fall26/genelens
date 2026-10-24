@@ -7,12 +7,14 @@ import ReferenceSequencePicker from './ReferenceSequencePicker.jsx';
 import EvidenceStatus from './EvidenceStatus.jsx';
 import {ActionStatusText} from './ActionStatus.js';
 import {TRACK_COLORS} from './SequenceTracks.jsx';
+import {useImmersivePanelClearance} from './use-immersive-panel-clearance.js';
 
 export default function WorkspaceCollectionSidebar({open,scrollRef,layout,workspaceId,workspaceName,workspaces,onRefreshList,onWorkspaceChange,online,actionStatus,statusIdentity,draftPending,busy,viewDirty,syncPaused,onClose,assembly,organisms,onOrganismChange,referenceSequences,referenceDisabled,onReferenceOpen,overlays,tracks,overlaySettingsSnapshot,onBrowseTracks,onToggleOverlay,evidenceKey,evidenceReadOnly,evidenceTracks,onEvidenceRetry,onEvidenceCancel,onScale,onSharedScale,scaleSettingsCatalog,onNew,onExport}) {
   const destination=useSettingsDestination('settings.layers');
+  const panelRef=useImmersivePanelClearance(scrollRef,{enabled:open&&layout==='immersive'});
   const overlayRows=overlaySettingsSnapshot?.rows||readOverlaySettingsSnapshot(workspaceId,{overlays,tracks}).rows;
   return (
-        <aside className={"sidebar " + (open ? "open" : "")} hidden={!open} ref={scrollRef} data-ordinary-surface="collection">
+        <aside className={"sidebar " + (open ? "open" : "")} hidden={!open} ref={panelRef} data-ordinary-surface="collection">
           <WindowResize label="scene collection" resetKey={layout}/>
           <div className="workspace-picker">
             <span className="eyebrow">WORKSPACE</span>
