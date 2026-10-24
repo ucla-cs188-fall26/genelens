@@ -1,0 +1,24 @@
+Root E integration,2026-10-24
+
+Read full two-file production22da074c delta, corrected baseline23cebb93, final
+six-case actual hook tests and held-cleanup31e95539, bff1 receipt/API. Integrated
+minimal candidate as c8a63525..1ea3affb. Single cherry conflict was duplicate
+resolved-array memo comment from root0c6860cf; kept rootcomment+identicalmemo,
+no source authority or algorithm divergence.
+
+Separate committed selected-demand effect attaches contextual alias only to
+pending ordinary canonical tasks. Ordinary readers/cache/derived publication
+survive selection A-B-none-A; complete warm cache does not refetch for priority.
+Captured workspace must match; Stop releases both selected and ordinary demand
+for that source, others survive. Distinct dependencyState preserves selected
+failure through ordinary complete success. Native held-cancel keeps reader debit
+until actual cleanup, then replacement can dispatch. Neutral materialization
+array identity retained. Cancel/retry callback identity globally not claimed.
+
+Root exactseven-file run51PASS459.1668ms,exit0,zero skip/cancel/todo:
+D:/BioLens-Verification-Archive/audits/v5-selected-e-root-20261024-a.log.
+Actual hooks/governor/strict-wire fixture, not browser/device/performance proof.
+App still defaults v1 and does not supply selectedDependency/dependencyScope;
+final captured selection/structure-pressure/currentApp activation remains work.
+AA qualified completion and project reference-access bridge remain separate
+candidates, not made complete by these hook checks.
