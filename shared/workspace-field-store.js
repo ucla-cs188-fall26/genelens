@@ -102,6 +102,15 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     catch{return {status:'unavailable'};}
     return {status:'ready',unowned:true,storageVersion:1,workspaceId:owner.workspaceId,panel:capture.entries[index].panel,field:capture.entries[index].field,originalText:original.raw};
   }
+  function writeWithReceipt(entry,next){
+    if(!current(entry)||requireActor&&actor===null)return null;
+    entry=canonical(entry);rotateReceipt(entry);
+    const token=receiptStates.get(entry).token;
+    entry.value=typeof next==='function'?next(entry.value):next;
+    entry.bytes=weight(entry.value);entry.touched=++serial;
+    persist(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);
+    return token;
+  }
   return {
     captureLegacyDrafts,exportLegacyDraft,
     activateActor(next){
@@ -121,7 +130,8 @@ export function createWorkspaceFieldStore({storage=()=>globalThis.localStorage,m
     acquire,value:entry=>current(entry)?canonical(entry).value:undefined,
     receipt:entry=>current(entry)?receiptStates.get(canonical(entry))?.token:null,
     receiptCurrent(token){const capture=token&&receipts.get(token);return !!capture&&capture.actor===actor&&capture.epoch===epoch&&(!requireActor||actor!==null)&&fields.get(capture.entry.key)===capture.entry&&capture.state.token===token;},
-    set(entry,next){if(!current(entry)||requireActor&&actor===null)return;entry=canonical(entry);rotateReceipt(entry);entry.value=typeof next==='function'?next(entry.value):next;entry.bytes=weight(entry.value);entry.touched=++serial;persist(entry);[...entry.listeners].forEach(fn=>fn());sweep(entry);},
+    set(entry,next){writeWithReceipt(entry,next);},
+    setWithReceipt:writeWithReceipt,
     subscribe(entry,listener){if(!current(entry))return()=>{};entry=canonical(entry);entry.listeners.add(listener);return()=>{entry.listeners.delete(listener);sweep();};},
     status,
     subscribeStatus(id,listener){if(!statusListeners.has(id))statusListeners.set(id,new Set());const listeners=statusListeners.get(id);listeners.add(listener);return()=>{listeners.delete(listener);if(!listeners.size)statusListeners.delete(id);sweep();};},
