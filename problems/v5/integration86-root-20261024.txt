@@ -1,0 +1,24 @@
+Full86 and production build checkpoint, 2026-10-24
+Runtime b703e486, source/test checkpoint f971fa05; later 1776cf32 docs only.
+
+Production build PASS31.16s, original existing large-chunk warning retained.
+D:/BioLens-Verification-Archive/audits/v5-root-build-20261024-k.log
+
+Original explicit diagnostic-enabled full unit launcher: terminal5057pass4fail,
+zero cancel/skip/todo,89349.5814ms. No threshold/retry/deadline changes.
+D:/BioLens-Verification-Archive/audits/v5-eightysixth-integration-units-stage-20261024-a
+Full86 is FAILED, not replaced by later focused evidence.
+
+Three failures were original source-order tests searching for the old literal
+single referenceAccess declaration, so indexOf returned -1 after actual paired
+destructuring activation. Only that literal marker updated in reference-viewport-
+hook, workspace-navigation-lifecycles and workspace-session-lifecycle tests.
+All original order/currentness/authority assertions retained. Exact three files
+35pass, zero fail/cancel/skip/todo,291.1757ms:
+D:/BioLens-Verification-Archive/audits/v5-root-paired-order-fixtures-20261024-a.log.
+
+Fourth failure: v5-reference-app-cutover.test.js actual declaration extractor
+recognizes only Identifier names, omitting paired ObjectPattern and new sequence
+scope. It fails before executing original cases. Faithful extraction correction
+is under review; no original behavior oracle is waived. Complete revalidation
+after the next source batch and original native/device/human gates remain open.

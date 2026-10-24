@@ -43,7 +43,7 @@ test('actual socket stopped/current-work guards reject late messages and cleanup
 });
 
 test('App preserves bootstrap then socket registration before viewport and canonical shared refs',async()=>{
- const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),source=await readFile(new URL('../src/use-workspace-session-lifecycle.js',import.meta.url),'utf8');const auth=app.indexOf('=createWorkspaceAuthTransitions('),boot=app.indexOf('  useWorkspaceBootstrap('),socket=app.indexOf('  useWorkspaceSocket('),viewport=app.indexOf('  const referenceAccess=useReferenceViewport(');assert.ok(auth<boot&&boot<socket&&socket<viewport);assert.match(source,/\}, \[\]\)/);assert.match(source,/\[work\?\.id, user\?\.id\]/);assert.match(app,/socket = useRef\(null\)/);assert.doesNotMatch(source,/useRef|useState|useMemo|createAuthSessionController/);assert.doesNotMatch(app,/new WebSocket\(/);
+ const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),source=await readFile(new URL('../src/use-workspace-session-lifecycle.js',import.meta.url),'utf8');const auth=app.indexOf('=createWorkspaceAuthTransitions('),boot=app.indexOf('  useWorkspaceBootstrap('),socket=app.indexOf('  useWorkspaceSocket('),viewport=app.indexOf('  const {scientific:referenceAccess,read:referenceReadAccess}=useReferenceViewport(');assert.ok(auth<boot&&boot<socket&&socket<viewport);assert.match(source,/\}, \[\]\)/);assert.match(source,/\[work\?\.id, user\?\.id\]/);assert.match(app,/socket = useRef\(null\)/);assert.doesNotMatch(source,/useRef|useState|useMemo|createAuthSessionController/);assert.doesNotMatch(app,/new WebSocket\(/);
 });
 
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
