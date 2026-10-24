@@ -86,7 +86,7 @@ for(const custom of [true,false])test('explicit null remote capability preserves
 
 test('already published dependent project result hides when remote authority retires while local project remains valid',()=>fixture(async f=>{
  const before=f.current.result;assert.ok(before);assert.equal(f.current.referenceCompletion.status,'ready');assert.ok(f.workers.flatMap(worker=>worker.sent).at(-1).input.state.analysisReferenceSegments.length>0);
- f.holdWorkers();f.retire();await f.render({});assert.equal(f.current.result,null,'retired qualified dependent result cannot survive through baseline binding');const replacement=f.workers.flatMap(worker=>worker.sent).at(-1);assert.equal(replacement.input.state.analysisReferenceSegments.length,0,'valid local project still dispatches independently');await f.completeWorkers();assert.ok(f.current.result);assert.notEqual(f.current.result,before);
+ f.holdWorkers();f.retire();await f.render({});assert.equal(f.current.result,null,'retired qualified dependent result cannot survive through baseline binding');const replacement=f.workers.flatMap(worker=>worker.sent).at(-1);assert.equal(replacement.input.state.analysisReferenceSegments.length,0,'valid local project still dispatches independently');assert.equal(replacement.input.coverage.referenceCompletion.status,'unavailable');assert.equal(replacement.input.coverage.referenceCompletion.sourceVersion,null);await f.completeWorkers();assert.ok(f.current.result);assert.notEqual(f.current.result,before);
 },{project:true}));
 
 test('already published local-only project result survives remote-only retirement without replacement science',()=>fixture(async f=>{
