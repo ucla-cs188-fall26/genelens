@@ -1,0 +1,67 @@
+LOAD03 Stage A + pure Stage C freeze (2026-10-23)
+Base8fbf8c2e828b092f782b8fcf3209ea2325eb9b68.
+TESTONLYb3a6b790 baseline10cases1PASS9FAIL253.0476ms Nodeexit1: old-class rejection
+positive passed; newnamedpolicy/newoptionalclass/helper APIs absent. Newcapability
+reds, not nine historical scientific bugs. Stage A529e9f9a972e86e4faa9fccd1c295c21fca3e23b;
+Stage Ce5a41ac146dd397b1f996743a3f2d9c2c32ebc67. No B/D/E activation.
+
+A: explicit desktop-wire-logical-v2-selected only. V1 policy literal/object shape,
+ownpropertyabsence/newclassrejection remain unchanged. Same original native/wire
+limits and reservations; v2 adds full E/P selected delivery reserves/checkedsum.
+Aggregate reader7/transient2232Mi/retained1234Mi/rows4448032/key1620Mi;
+P1reserve EXACT original1/64Mi/36Mi/16384/4Mi, P2reserve2/504Mi/82Mi/188192/324Mi.
+Optional structureReserve only enables finite structure class when explicitly
+configured. Parent+children honor reserve; resourceowner hook conditionally forwards
+newfield, no property added to oldpolicy. ForegroundDemand unchanged, separate
+structureDemand readonly snapshot/initialsubscription/isolatedsnapshotlisteners.
+No publicpriority/account authorization or server/policyURL/defaultswitch.
+
+Ordinary admission ceiling equals original when newselectedreserve UNUSED, not
+a protected separate bank while selected allocations count in totalUsed. Root
+approved conservative original fits(totalUsed,cost,classCapacity) semantics;
+no reserve-usage-aware rewrite or infinite-selectedstream fairness claim. Tests
+prove existing ordinary holds aren't canceled, finite selectedfinish allows
+ordinaryFIFO to resume, lateold cleanup can't clear replacement demand, and P2
+cannot consume exclusive P1 slot. Actual named fullvectors test holds2ordinaryE+
+2ordinaryP, THEN selectedE+selectedP, THEN P1, all7native tickets accounted.
+Mounted actual resourceowner test verifies BOTH childreserve forwarding with
+explicit v2 argument and pendingfirstcommit; no App autoswitch. Its cohort was
+corrected to admit original ordinary cohort BEFORE selected (initial interleaving
+would conservatively wait, not a product fairness bug or reason to relax quota).
+
+C: original transcriptReferenceIntervals function untouched; additive pure
+transcriptDependencyPlan and reconstructTranscriptDependencySegments only. Exact
+unique transcriptSelectionKey match with known id/genome/chrom/strand selects;
+missing/ambiguous target => explicit unavailable + ALLoriginalcoverage ordinary,
+no fallback firstmodel. Versions/strand/exon/CDS identity remain in selectionkey.
+Original scientific64interval/100000base union/error retained; exact partition
+selectedsubset vs other-model-only ordinary, nohalo/boundaryexpansion. Max192
+transportpieces explicit (64 union+2cuts*64selected), selectedfirst acquisition
+ORDER only; reconstruction restores original ordered{genome,chrom,start,end,sequence}
+coverage EXACTLY. It creates no reference-coverage brand or read authority and
+doesn'tinvent per-request fetchedAt/provenance for a merged result. Eventual caller
+must validate each real source/owner/currentness through existing scoped reader.
+Private WeakMap-issued bounded plan; forged/cloned plan and missing/duplicate/
+wronglocus/wronglength replies refuse, no fabricated complete. No AA/input/cache/
+worker/orchestration/product integration yet. Alloriginal isoforms still analyzed.
+
+7new C cases include literal ORIGINAL helper oracle +72bothstrand/fullExons cohorts,
+real64interval/192piece positive,100000/100001base boundary, invalidcoordinates,
+stopsegments, same-name/version identities, exact reconstruction and no truncation.
+
+Exactcombinedcheckpoint e5a41ac1 before/after stable, Nodeexit0:
+9files73PASS0FAIL/skip/cancel1165.756ms, freshD TEMP/TMP restored.
+C:/Program Files/nodejs/node.exe v22.23.4
+SHA256 DCCC52DE28D8DF2EE22D2062424F8C563070D95D8AD70C54C4BF01D590DEC14F
+Log D:/BioLens-Verification-Archive/audits/selected-policy-partition-d8dc7377fa0a4b1fb6d28f6d0c7e8da2/test.log
+node --test tests/selected-resource-policy.test.js tests/runtime-resource-owner-mounted.test.js
+ tests/evidence-resource-ledger.test.js tests/evidence-resource-governor.test.js
+ tests/evidence-foreground-demand.test.js tests/evidence-runtime-policy.test.js
+ tests/transcript-dependency-partition.test.js tests/transcript-reference.test.js
+ tests/transcript-model.test.js
+
+Explicit budgetrevision funds ADDITIONAL physical contextual bodies. Not original
+workload/deadline/wirelimit relaxation, retroactive performancepass or physicalheap
+bound. No App/clientreader/server/pin/default activation. Next required B/D/E actual
+class deliveries, exactchosenflank runtime, hook/caches/P2pressure/App/native remain
+OPEN. Root review required before further production stages.
