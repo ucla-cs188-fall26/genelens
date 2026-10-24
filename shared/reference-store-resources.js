@@ -1,4 +1,4 @@
-import {observeReferenceTiming} from './reference-timing-observer.js';
+import {observeReferenceTiming,referenceTimingNow} from './reference-timing-observer.js';
 const fields=['readers','transientBytes','retainedBytes','rowSlots','keySlots'];
 const priorities={'visible-sequence':'foreground','motif-halo':'evidence','transcript-flank':'evidence',prefetch:'evidence'};
 const classes={'visible-sequence':'foreground','motif-halo':'background','transcript-flank':'background',prefetch:'prefetch'};
@@ -22,7 +22,7 @@ export function createGovernedReferenceStore(options,createCore){
  if(!Number.isSafeInteger(retainedFloor)||!Number.isSafeInteger(referenceFloor)||storeCost.retainedBytes<retainedFloor||storeCost.rowSlots<referenceFloor)throw TypeError('Reference store envelope does not cover its original declared budgets.');
  let disposed=false,api,core,envelopePin,envelopeGranted=false,envelopeError;
  const records=new Map(),consumerErrors=new WeakMap();
- const clock=options.timingNow??(()=>performance.now());
+ const clock=options.timingNow??referenceTimingNow;
  function physical(record,delivery,event){
   const bits={'request-queued':1,'network-start':2,'decode-start':4};
   delivery.timingFlags|=bits[event]??0;
@@ -111,6 +111,7 @@ export function createGovernedReferenceStore(options,createCore){
   })();delivery.startPromise.catch(()=>{});
  }
  const hooks={
+  timingClock:clock,
   connect(value){api=value;},
   subscribed(task,consumer){
    const record=recordFor(task);record.joins??=new WeakMap();if(consumer.onPhysicalTiming)record.joins.set(consumer,new Map([...record.deliveries.values()].map(value=>[value,value.timingFlags])));if(record.chosen)return;

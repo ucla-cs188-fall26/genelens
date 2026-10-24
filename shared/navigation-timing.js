@@ -1,4 +1,7 @@
 // Local diagnostic metadata only. No sequence, public/private IDs or upload API.
+import {referenceTimingNow} from './reference-timing-observer.js';
+import {readReferenceTimingPlan,referenceTimingPlanMatches} from './reference-sequence-store.js';
+import {createRequiredReferenceTiming} from './reference-required-timing.js';
 const stages=['intent','cache-lookup-start','cache-lookup-end','request-queued',
   'network-start','network-end','decode-start','decode-end','exact-bases',
   'base-picking-ready','critical-frame-start','critical-frame-end','enabled-layers-complete'];
@@ -12,7 +15,6 @@ const categories={
 const pairs={
   'cache-lookup-end':'cache-lookup-start','network-end':'network-start',
   'decode-end':'decode-start','critical-frame-end':'critical-frame-start',
-  'base-picking-ready':'exact-bases',
 };
 const frozen=value=>Object.freeze(value);
 function segmentsOf(value){
@@ -32,7 +34,7 @@ function counters(){return {intents:0,completed:0,cancelled:0,retired:0,obsolete
   cacheHits:0,cacheMisses:0,cacheUnavailable:0,droppedSamples:0,refusedIntents:0,
   rejectedEvents:0,clockFailures:0,observerFailures:0,suppressedNotifications:0};}
 
-export function createNavigationTimingRecorder({now=()=>performance.now(),maxSamples=128,onRecord=null}={}){
+export function createNavigationTimingRecorder({now=referenceTimingNow,maxSamples=128,onRecord=null}={}){
   if(typeof now!=='function'||!Number.isSafeInteger(maxSamples)||maxSamples<=0||onRecord!==null&&typeof onRecord!=='function')throw TypeError('Explicit bounded navigation diagnostics configuration required');
   let owner=null,disposed=false,records=new Map(),counts=counters(),lastTime=null,notifying=false;
   function time(){
@@ -43,7 +45,7 @@ export function createNavigationTimingRecorder({now=()=>performance.now(),maxSam
   const difference=(entry,end,start='intent')=>entry.stages[end]===null||entry.stages[start]===null?null:entry.stages[end]-entry.stages[start];
   function sample(entry){
     return frozen({segments:entry.segments,status:entry.status,endedAtMs:entry.endedAtMs,
-      stages:frozen({...entry.stages}),obsoleteCompletions:entry.obsoleteCompletions,
+      stages:frozen({...entry.stages}),obsoleteCompletions:entry.obsoleteCompletions,requiredReference:entry.requiredReference??null,
       durations:frozen({cacheLookup:difference(entry,'cache-lookup-end','cache-lookup-start'),
         queue:difference(entry,'network-start','request-queued'),network:difference(entry,'network-end','network-start'),
         decode:difference(entry,'decode-end','decode-start'),firstExactBases:difference(entry,'exact-bases'),
@@ -64,6 +66,7 @@ export function createNavigationTimingRecorder({now=()=>performance.now(),maxSam
   }
   function activate(){
     if(disposed)return null;
+    for(const entry of records.values())entry.requiredCollector?.dispose();
     records.clear();records=new Map();counts=counters();owner=frozen({});return owner;
   }
   function begin(expectedOwner,metadata){
@@ -89,6 +92,34 @@ export function createNavigationTimingRecorder({now=()=>performance.now(),maxSam
     const elapsed=observed-entry.started;entry.stages[stage]=elapsed;
     notify(entry,stage,elapsed);return true;
   }
+  // These observers carry one opaque consumer generation. Only the actual store
+  // can brand a matching same-clock plan; copied snapshots cannot supply times.
+  function referenceObservers(handle){
+    const entry=active(handle);if(!entry||entry.status!=='active')return null;
+    if(entry.referenceObservers)return entry.referenceObservers;
+    const generation=frozen({}),current=()=>active(handle)===entry&&entry.status==='active';
+    const collector=createRequiredReferenceTiming({readPlan:readReferenceTimingPlan,isCurrent:current});
+    entry.requiredCollector=collector;let plan=null,measurement=null,bound=false;
+    const relative=window=>window===null?null:window.start<entry.started?null:frozen({start:window.start-entry.started,end:window.end-entry.started,duration:window.duration});
+    const publish=()=>{
+      if(!current())return;
+      const value=collector.snapshot(measurement);
+      if(value.status==='unavailable'){entry.requiredReference=frozen({status:'unavailable',reason:'required-plan-retired'});return;}
+      const windows=frozen(Object.fromEntries(Object.entries(value.windows).map(([key,value])=>[key,relative(value)]))),winningWindows=frozen(Object.fromEntries(Object.entries(value.winningWindows).map(([key,value])=>[key,relative(value)])));
+      const negative=Object.keys(windows).some(key=>value.windows[key]!==null&&windows[key]===null||value.winningWindows[key]!==null&&winningWindows[key]===null);
+      entry.requiredReference=frozen({...value,windows,winningWindows,...(negative?{status:'invalid',reason:'physical-time-before-intent',recordingComplete:false,winningRecordingComplete:false}:{})});
+      notify(entry,'required-reference',null);
+    };
+    entry.referenceObservers=frozen({generation,
+      onTiming(stage){if(!current()||typeof stage!=='string')return;if(stage==='cache-lookup-start'||stage==='cache-lookup-end')mark(handle,stage);else if(stage.startsWith('cache-'))cacheOutcome(handle,stage.slice(6));},
+      onTimingPlan(value){
+        if(!current()||bound)return;bound=true;
+        if(!referenceTimingPlanMatches(value,now,generation)){entry.requiredReference=frozen({status:'unavailable',reason:'clock-or-generation-mismatch'});return;}
+        plan=value;measurement=collector.begin(generation,plan);publish();
+      },
+      onPhysicalTiming(value,token,stage,atMs){if(!current()||value!==plan||!measurement)return;collector.observe(measurement,token,stage,atMs);publish();},
+    });return entry.referenceObservers;
+  }
   // Closing measurement is explicit, independent of biological/data/paint marks.
   // A completed record can still contain unavailable milestones, never false0.
   function finalize(handle){
@@ -96,6 +127,7 @@ export function createNavigationTimingRecorder({now=()=>performance.now(),maxSam
     if(!entry||entry.status!=='active')return false;
     const observed=time();entry.status='completed';
     entry.endedAtMs=observed===null?null:observed-entry.started;counts.completed++;
+    entry.requiredCollector?.dispose();entry.requiredCollector=null;
     notify(entry,'finalized',entry.endedAtMs);return true;
   }
   function cacheOutcome(handle,outcome){
@@ -110,6 +142,7 @@ export function createNavigationTimingRecorder({now=()=>performance.now(),maxSam
     if(!entry||entry.status!=='active'||!['cancelled','obsolete'].includes(reason))return false;
     const observed=time();entry.status=reason==='cancelled'?'cancelled':'retired';
     entry.endedAtMs=observed===null?null:observed-entry.started;counts[reason==='cancelled'?'cancelled':'retired']++;
+    entry.requiredCollector?.dispose();entry.requiredCollector=null;
     notify(entry,entry.status,entry.endedAtMs);return true;
   }
   function obsoleteCompletion(handle){
@@ -126,6 +159,6 @@ export function createNavigationTimingRecorder({now=()=>performance.now(),maxSam
       countsAreLowerBounds:!!counts.droppedSamples||!!counts.refusedIntents,
       longTasks:frozen({status:'unavailable',count:null}),scope:'Local diagnostic stage records; no paint, device, network or acceptance guarantee'});
   }
-  function dispose(){disposed=true;records.clear();owner=null;}
-  return {activate,begin,mark,finalize,cacheOutcome,retire,obsoleteCompletion,snapshot,dispose};
+  function dispose(){disposed=true;for(const entry of records.values())entry.requiredCollector?.dispose();records.clear();owner=null;}
+  return {activate,begin,mark,referenceObservers,finalize,cacheOutcome,retire,obsoleteCompletion,snapshot,dispose};
 }

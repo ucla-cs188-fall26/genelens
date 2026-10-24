@@ -7,6 +7,7 @@ const purposes=new Set(['visible-sequence','motif-halo','transcript-flank','pref
 const coverageOwners=new WeakMap();
 const timingPlans=new WeakMap();
 export function readReferenceTimingPlan(plan){const entry=plan&&timingPlans.get(plan);try{return entry?.lifetime.current?.()===true?entry.descriptor:null;}catch{return null;}}
+export function referenceTimingPlanMatches(plan,clock,generation){const entry=plan&&timingPlans.get(plan);return !!readReferenceTimingPlan(plan)&&entry.clock===clock&&entry.generation===generation;}
 function timingLifetime(current,conflicts,key){return {current:()=>current()&&!conflicts.has(key)};}
 const intentPredicates=new WeakMap();
 export function scopeReferenceSequenceCoverage(value,isCurrent){
@@ -159,7 +160,7 @@ function createCoreReferenceStore({actorId,sessionToken,request,maxBytes=8*1024*
   if(lifetime?.current?.()&&!consumer.released){
    const groups=[...consumer.tasks].map(task=>hooks.describeTiming(task,consumer));
    if(groups.every(Boolean)&&initial.status!=='failed'){
-    plan=Object.freeze({});timingPlans.set(plan,{lifetime,descriptor:Object.freeze({kind:'visible-sequence-required-set',complete:true,cacheOnly:missing.length===0,groups:Object.freeze(groups)})});
+    plan=Object.freeze({});timingPlans.set(plan,{lifetime,clock:hooks.timingClock,generation:input.generation,descriptor:Object.freeze({kind:'visible-sequence-required-set',complete:true,cacheOnly:missing.length===0,groups:Object.freeze(groups)})});
     try{Promise.resolve(planObserver(plan)).catch(()=>{});}catch{}
    }else lifetime.current=null;
   }
