@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import React,{act,useState,useEffect,useMemo,useRef,useCallback,useLayoutEffect} from 'react';
+import React,{act,useState,useEffect,useMemo,useRef,useCallback,useLayoutEffect,useInsertionEffect,useSyncExternalStore} from 'react';
 import {createRoot} from '@react-three/fiber';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
@@ -8,13 +8,15 @@ import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
 import {useScopedFileImport} from '../src/use-scoped-file-import.js';
 import {importProfileCollection} from '../shared/automatic-analysis.js';
+import {createVerifiedToolActor} from './helpers/verified-tool-actor.js';
 const require=createRequire(import.meta.url),deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
 const event=promise=>({target:{files:[{size:100,text:()=>promise}]}});
 const walk=(node,predicate)=>{if(!node||typeof node!=='object')return null;if(predicate(node))return node;for(const child of node.children||[]){const found=walk(child,predicate);if(found)return found;}return null;};
 async function mountedAlpha(run){
+ const actor=createVerifiedToolActor('profile-file-import');
  const url=new URL('../src/AlphaFoldPanel.jsx',import.meta.url);let source=await readFile(url,'utf8');
  source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>{
-  if(path==='react')return 'const {React,useState,useRef,useEffect,useLayoutEffect,useMemo}=globalThis.__filePanel;';
+  if(path==='react')return 'const {React,useState,useRef,useEffect,useLayoutEffect,useMemo,useInsertionEffect,useSyncExternalStore}=globalThis.__filePanel;';
   if(path.endsWith('.jsx'))return `const ${binding}=()=>null;`;
   if(path==='./api.js')return 'const {api,download}=globalThis.__filePanel;';
   if(path==='./use-workspace-field.js')return 'const useWorkspaceField=globalThis.__filePanel.field;';
@@ -25,13 +27,13 @@ async function mountedAlpha(run){
  source+='\nfunction capture(type,props,...children){return {type,props:props||{},children:children.flat(Infinity)};} export function Mounted(props){globalThis.__filePanel.tree=AlphaFoldPanel(props);return null;}';
  const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'capture'});
  const field=(_id,_panel,_key,initial)=>useState(initial),errors=[];
- globalThis.__filePanel={React,useState,useRef,useEffect,useLayoutEffect,useMemo,field,api:async()=>[],download(){},workspaceJobs:{ensure(){},refresh(){}},useWorkspaceJobs:()=>({jobs:[],similarity:[]})};
+ globalThis.__filePanel={React,useState,useRef,useEffect,useLayoutEffect,useMemo,useInsertionEffect,useSyncExternalStore,field,api:async()=>[],download(){},workspaceJobs:{ensure(){},refresh(){}},useWorkspaceJobs:()=>({jobs:[],similarity:[]})};
  const production=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
  const canvas={width:20,height:20},root=createRoot(canvas),prior=globalThis.IS_REACT_ACT_ENVIRONMENT;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  let props={work:{id:'w',state:{name:'Test',sequence:'CURRENTDNA'},structureEvidence:[]},readOnly:false,mutationsAllowed:false,onError:message=>errors.push(message)};
  const render=async patch=>{props={...props,...patch};await act(async()=>root.render(React.createElement(production.Mounted,props)));};
  const find=predicate=>walk(globalThis.__filePanel.tree,predicate);
- try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({find,render,errors});}finally{await act(async()=>root.unmount());delete globalThis.__filePanel;globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
+ try{await root.configure({gl:{domElement:canvas,render(){},setSize(){},setPixelRatio(){}},size:{width:20,height:20,top:0,left:0},frameloop:'never',dpr:1});await render({});await run({find,render,errors});}finally{await act(async()=>root.unmount());actor.retire();delete globalThis.__filePanel;globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
 test('actual AlphaFold delayed upload cannot overwrite manual/DNA choices; accepted newest raw file sets linkage together',()=>mountedAlpha(async f=>{
  const file=()=>f.find(node=>node.type==='input'&&node.props.accept?.includes('.fasta')),sequence=()=>f.find(node=>node.props.id==='af-sequence');
