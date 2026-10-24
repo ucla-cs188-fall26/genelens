@@ -38,7 +38,8 @@ async function fixture(run){
  return mountedChrome('WorkspaceCreationDialogs',{},async f=>{
   const input=()=>f.env.nativeNodes().find(node=>node.tag==='input'&&node.props['aria-label']==='Workspace name'),save=()=>f.env.nativeNodes().find(node=>node.tag==='button'&&node.props.children==='Save name');
   const change=async text=>act(async()=>input().props.onChange({target:{value:text}})),click=async callback=>act(async()=>{const pending=(callback||save().props.onClick)();if(pending?.then){pending.catch(()=>{});jobs.push(pending);}}),settle=async()=>act(async()=>{gate.resolve();await Promise.all(jobs);});
-  try{await run({input,save,calls,change,click,settle,requests:transport.requests,journal:()=>transport.recoveryJournal.list({workspaceId:work.id,userId:actorId}),get current(){return current;},get refreshes(){return refreshes;}});}finally{gate.resolve();await act(async()=>Promise.allSettled(jobs));assert.deepEqual(work,before,'original captured workspace is immutable');assert.equal(workRef.current.state.sequence,before.state.sequence,'rename changes no DNA');}
+  const receive=async(type,payload)=>{const event={id:'SIMULATED-received-'+(workRef.current.revision+1),revision:workRef.current.revision+1,userId:'SIMULATED-collaborator',type,payload};const next={...workRef.current,state:applyAction(workRef.current.state,event),revision:event.revision,events:[...workRef.current.events,event]};transport.accept(next);await f.render({});return next;};
+  try{await run({input,save,calls,change,click,settle,receive,requests:transport.requests,journal:()=>transport.recoveryJournal.list({workspaceId:work.id,userId:actorId}),get current(){return current;},get refreshes(){return refreshes;}});}finally{gate.resolve();await act(async()=>Promise.allSettled(jobs));assert.deepEqual(work,before,'original captured workspace is immutable');assert.equal(workRef.current.state.sequence,workRef.current.events.filter(event=>event.type==='edit').reduce((state,event)=>applyAction(state,event),before.state).sequence,'rename changes no DNA beyond explicitly received edits');}
  },{componentExport:'RenameWorkspaceDialog',wrap:Component=>React.createElement(Probe,{Component})}).finally(()=>{transport.restore();actor.retire();});
 }
 test('actual Rename unchanged-input success preserves captured action and current modal close',()=>fixture(async f=>{
@@ -52,4 +53,10 @@ test('actual Rename retained Save callback cannot dispatch two initial actions w
 }));
 for(const next of ['Newer draft','Submitted name'])test(`actual Rename old ACK keeps newer ${next==='Submitted name'?'same-value ABA':'text'} open and retained`,()=>fixture(async f=>{
  await f.change('Submitted name');await f.click();await f.change('Intermediate draft');await f.change(next);await f.settle();assert.deepEqual(f.calls,[{type:'rename',payload:{name:'Submitted name'}}]);assert.equal(f.current.newName,next);assert.equal(f.current.modal,'rename','old ACK must not dismiss newer input intent');assert.equal(f.input().props.value,next);
+}));
+
+for(const [type,payload] of [['rename',{name:'Collaborator name'}],['edit',{start:0,end:1,sequence:'T'}],['view',{center:2}]])test(`actual current Rename preparation survives harmless ${type} receipt`,()=>fixture(async f=>{
+ await f.change('Prepared name');const held=f.save().props.onClick;
+ await f.receive(type,payload);assert.equal(f.current.modal,'rename');assert.equal(f.input().props.value,'Prepared name');
+ await f.click(held);assert.deepEqual(f.calls,[{type:'rename',payload:{name:'Prepared name'}}]);await f.settle();assert.equal(f.current.modal,null);
 }));
