@@ -103,3 +103,6 @@ for(const kind of ['user-focus','modal','source','new-popup'])test(`deferred con
 for(const kind of ['pointerdown','keydown','compositionstart','beforeinput','foreign-pointer'])test(`trusted ${kind} cancels deferred return even without a focus change`,()=>fixture(async f=>{
  await f.open();await act(async()=>f.find('Close context menu').props.onClick());await act(async()=>f.emit(kind==='foreign-pointer'?'pointerdown':kind,kind==='foreign-pointer'?{}:f.rootNode));await f.flush();assert.ok(f.doc.activeElement!==f.invoker,'physical intent without focusin must still cancel old return');
 },{deferredFocus:true}));
+test('actual App Tab prepares native focus at the literal invoker without preventing default or scheduling return',()=>fixture(async f=>{
+ await f.open();let prevented=0;await act(async()=>f.menu.props.onKeyDown({key:'Tab',shiftKey:true,target:f.doc.activeElement,preventDefault(){prevented++;},stopPropagation(){}}));assert.equal(f.position,null);assert.equal(prevented,0);assert.ok(f.doc.activeElement===f.invoker,'native Tab must retain a connected sequential-focus anchor');await f.flush();assert.ok(f.doc.activeElement===f.invoker);
+},{deferredFocus:true}));
