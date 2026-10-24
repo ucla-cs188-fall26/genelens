@@ -1,0 +1,91 @@
+# BioLens V5.18: stable annotation targets through focus and retained review
+
+24 October 2026. Evidence-backed implementation followthrough, not replacement
+scope or certification. Original V5 MENU03/MENU13/MENU14/MENU17, annotation
+surface requirements and all26 families remain authoritative. V5.16 full-scope
+map and V5.17 resize followthrough are not superseded.
+
+Observed interaction, not a styling preference
+Native annotation roster A reached the original51st annotation and retained its
+draft outside filtering, but BOTH layouts lost the expected refusal guidance
+after one literal other-row Editdetails click. The intended edit stayed retained.
+Actual manager source cleared a normal-flow Searchupdated paragraph on focus,
+above the target row. Controlled actual-manager baseline6PASS1FAIL732.8724ms
+proved focus removes that paragraph before click; keeping the paragraph fixed
+until the deliberate action resolves removes the unnecessary focus-time shift.
+
+A second actual-manager baseline7PASS1FAIL375.5095ms showed off-filter expanded
+row focus made pageItems include that row and removed its above-Close explanation.
+The corrected predicate includes actual !matches, so focus-only retention does
+not remove a still-true explanation. These fixes changed no annotation action,
+child draft guard, source mapping, permission or execution authority.
+
+Recorded native evidence and strict qualification
+A:0expected2unexpected0flaky0skipped59384.156ms; stopped at missing refusal copy.
+B:0expected2unexpected0flaky0skipped64530.159ms; original refusal/readonly/copy
+controls advanced, then final Frame inspection failed. Fixture load lacked
+required start0, producing a malformed source document. This was an author
+fixture defect, not an established Frame product defect. Corrected only start0;
+real model/inspection/location probe verifies source0..240, reference===DNA,
+51unique records, active canonical tail100..102, Frame label84–119.
+C:2expected0unexpected0flaky0skipped28779.2ms at rootcfb84d6e; bothlayouts passed
+all original assertions:50+1 ordered roster, exacttail, cleanClosefocus, retained
+input node/text through filtering, dirty switch/Close refusal, sameactor readonly
+reload and exact browser clipboard copy, canonical saved Frame and zero writes.
+App/Manager/fixture hashes and rootHEAD unchanged during C. Original workload,
+deadlines, source/body and clipboard assertions retained. Source content equality
+uses Git blobdb931939b9368bbf9d1b14fc780c60f1bfb746c5; raw fixture SHA differs
+between LF/CRLF checkouts. No physical clipboard/AT/device/all-V5 claim.
+
+Retained original reports
+D:/BioLens-Verification-Archive/audits/v5-annotation-roster-native-author-20261024-{a,b,c}/report.json
+The brace notation names three separate retained reports, not one filesystempath.
+C artifact subdirectories end with studi-d4ed4-opy-without-implicit-writes and
+immer-e9e4a-opy-without-implicit-writes. Both draft and readonly frames were viewed.
+Draft Studio SHA256E043A828C0E05066E97B7993956DD18DF6AB32B2D91F50F6EFE1678D78120D89
+Draft Imm SHA25621083F752A4CAE068A23CAEEEC7DE1FD79D54DDD4E855F8A82223DBB26427880
+Readonly Studio SHA256C6052697A6CA8BE3DC837A48046F29FF911262DFF27B5BD12A70239F0B1251CB
+Readonly Imm SHA2565900EF2BF839A2ECF9B70FCEF0A4F11BB6BA0D2D1919A8EFE14EBE6063EBC3FB
+
+Next concrete focus/caret issue
+C draft frames visibly show a second paragraph below Close details and ABOVE
+the note field: It stays here until you leave this row or change the search.
+That promise is false for an explicitly expanded retained editor: it stays open
+until a successful deliberate Close/switch after draft review. The paragraph is
+also inserted only when the off-filter row gains focus, moving the pointer's
+intended note field. C used programmatic focus and CtrlA/C, so C does NOT prove
+pointer caret placement or prove a reproduced wrong-caret native failure.
+
+Actual controlled baselinebd787e2e:8PASS2FAIL358.0024ms, proving this focus-only
+insertion and blur replacing an unresolved Keepwarning with Editingfinished.
+Scoped correction removes only the obsolete duplicate paragraph. Keep the true
+outside-filter explanation and all dirty/pending/conflict/refusal guards.
+For explicitly expanded retained rows, blur is not editing completion and must
+not replace unresolved guidance before the destination click. Temporary,
+NONexpanded focus retention still ends on exit with its original explanation.
+Actual positive controls for both temporary blur and outside-focus remain.
+
+Acceptance followthrough under original requirements
+- One literal native click invokes its intended current control; do not warm,
+  force, repeat-click, or accept a silent miss as successful guarded dismissal.
+- Search/refusal/source explanations remain readable. No global removal or
+  hover-only availability reasons. Remove false duplicate wording, not safeguards.
+- Refocus a retained note through real pointer down/up at a measured point before
+  its first glyph: field geometry remains stable and caret0 receives one typed
+  character at position0. Preserve exact draft identity/baseline and zero writes.
+- Exercise blur to another real row's Editdetails: still one click, retained
+  conflict refuses with honest guidance, not an Editingfinished claim.
+- Keep independent readonly browser-copy evidence and existing exact payload/
+  permissions/endpoint/source tests. Do not infer pointer caret from CtrlA.
+- Existing old v4 filter-focus cases must explicitly cleanClose details before
+  expecting an expanded row to vanish. Preserve caret/conflict/payload oracles;
+  no broad subset counts or arbitrary duplicate-label first/nth selection.
+
+Remaining review questions, not invented failures
+Draft frames show a visually detached Include deleted checkbox under generic
+modal styling; associated native label/keyboard behavior still needs separate
+review before a layout change. Final Frame shows both a contextual annotation
+card and Inspector; do not automatically call intentionally selected cards an
+ordinary-surface violation. Neither observation authorizes reducing original
+scope. All original human/device/AT/performance/provider gates remain open where
+not independently demonstrated; this document does not certify them.
