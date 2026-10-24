@@ -17,6 +17,7 @@ import {projectIntendedPresentation} from '../shared/edit-presentation-projectio
 import {IntendedWorkingContext} from './IntendedWorkingContext.js';
 import {TrackEditPreview,editPreviewLabel} from './TrackEditPreview.js';
 import {useStagedTrackProjection} from './use-staged-track-projection.js';
+import {bindSelectedEvidenceRecord} from '../shared/evidence-selected-source.js';
 function GatedTrackRow({track,children}){
   const gate=track[AUTOMATIC_PRESENTATION_GATE],ref=useAutomaticDOMGate(gate);
   const guard=event=>{if(!automaticGateCurrent(gate)){event.stopPropagation();event.preventDefault();}};
@@ -30,7 +31,7 @@ function ExonOmissionDetails({track,items,onSelect}){
     <p>Source track {track.id} · {track.source||'source not supplied'} · version {declaredSourceVersion(track)??'not supplied'}</p>
     <p>Display budget only, not absent exons. Inspect an original gene for all source intervals.</p>
     <ul style={{maxHeight:220,overflowY:'auto',overflowWrap:'anywhere'}}>{items.map(({feature,count})=>{const anchor=recordReferenceAnchor(feature);return <li key={transcriptSourceIdentity(feature)}>
-      <button type="button" onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();if(automaticGateCurrent(gate))onSelect({...feature,kind:track.kind,track:track.id,url:track.url},{zoom:event.ctrlKey===true});}} onKeyDown={event=>event.stopPropagation()}>
+      <button type="button" onPointerDown={event=>event.stopPropagation()} onClick={event=>{event.stopPropagation();if(automaticGateCurrent(gate))onSelect(bindSelectedEvidenceRecord({...feature,kind:track.kind,track:track.id,url:track.url},track),{zoom:event.ctrlKey===true});}} onKeyDown={event=>event.stopPropagation()}>
         {transcriptDisplayLabel({...feature,track:feature.track||track.id})} · {anchor?`${anchor.assembly} ${anchor.contig}:${anchor.start+1}–${anchor.end} (source interval)`:`${feature.start+1}–${feature.end} (display interval)`}: {count} in-view exons · 128 displayed · {count-128} omitted
       </button>
     </li>;})}</ul>
@@ -281,8 +282,8 @@ function SequenceTracks({
             const description=t.kind === "methylation" && /epic|illumina|450k|27k|probe/i.test(`${t.id} ${t.label || ""}`) ? "Array probe location, not measured methylation. Any BED score is track metadata, not a methylation beta value." : f.description;
             return {feature:f,fx,fw,geneHitWidth:Math.min(right-fx,Math.max(fw,fw>65?240:fw)),
               title:`${f.name||f.id||'Evidence record'} · ${t.label||t.id} · ${state.chrom}:${evidenceCoordinateLabel(f,t.viewportCoverage?.sourceEnd)}${signal?` · value ${f.value??'unavailable'}${t.units?` ${t.units}`:''}`:''}${t.source?` · ${t.source}`:''}${f.description?` · ${f.description}`:''}${t.kind==='genes'?` · ${f.name} · ${geneWindowContext(f,min,max)}`:''}`,
-              select:event=>projection.isCurrent()&&onSelect({...f,kind:t.kind,track:t.id,url:t.url,description},{zoom:event?.ctrlKey===true}),
-              keyboardSelect:event=>projection.isCurrent()&&onSelect({...f,kind:t.kind,track:t.id,url:t.url},{zoom:event?.ctrlKey===true}),
+              select:event=>projection.isCurrent()&&onSelect(bindSelectedEvidenceRecord({...f,kind:t.kind,track:t.id,url:t.url,description},t),{zoom:event?.ctrlKey===true}),
+              keyboardSelect:event=>projection.isCurrent()&&onSelect(bindSelectedEvidenceRecord({...f,kind:t.kind,track:t.id,url:t.url},t),{zoom:event?.ctrlKey===true}),
               hover:()=>projection.isCurrent()&&onHover({...f,kind:t.kind,track:t.id,description}),
               unhover:()=>projection.isCurrent()&&onHover(null)};
           });
@@ -326,7 +327,7 @@ function SequenceTracks({
                         const start=Math.max(min,exon.start),end=Math.min(max,exon.end);
                         const feature={...f,kind:"Exon",name:`${f.name} · exon ${exon.start+1}–${exon.end}`,start:exon.start,end:exon.end,track:t.id,description:"Reference exon interval; representative annotated transcript. DNA edits do not recompute this model."};
                         return <rect key={exon.start} data-exon="true" x={x(start)} y={y+4} width={Math.max(.8,x(end)-x(start))} height="10" fill={TRACK_COLORS.genes}
-                          onPointerOver={event=>{event.stopPropagation();if(projection.isCurrent())onHover(feature);}} onClick={event=>{event.stopPropagation();if(projection.isCurrent())onSelect({...feature,url:t.url},{zoom:event.ctrlKey});}}/>;
+                          onPointerOver={event=>{event.stopPropagation();if(projection.isCurrent())onHover(feature);}} onClick={event=>{event.stopPropagation();if(projection.isCurrent())onSelect(bindSelectedEvidenceRecord({...feature,url:t.url},t),{zoom:event.ctrlKey});}}/>;
                       })}
                       {!["+","-"].includes(f.strand)?null:<text x={Math.min(right-10,fx+fw*.8)} y={y+13} fill={TRACK_COLORS.genes} fontSize="12" pointerEvents="none">{f.strand==="+"?"→":"←"}</text>}
                       {fw>65&&<foreignObject data-gene-label-viewport="true" x={fx+3} y={y+14} width={Math.max(0,geneHitWidth-3)} height={12} pointerEvents="none"><div xmlns="http://www.w3.org/1999/xhtml" style={{color:'#a4dbbe',fontSize:10,lineHeight:'12px',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',pointerEvents:'none'}}>{geneLabel}</div></foreignObject>}
@@ -347,8 +348,8 @@ function SequenceTracks({
               stroke="#0d171d" strokeWidth="3" paintOrder="stroke"
               role="button" tabIndex="0" aria-label={`Inspect ${overflow} additional ${t.kind} features`}
               onKeyDown={(event)=>{if(["Enter"," "].includes(event.key)){event.preventDefault();event.currentTarget.dispatchEvent(new MouseEvent("click",{bubbles:true}));}}}
-              onClick={()=>projection.isCurrent()&&onSelect({kind:"Track overflow",name:`${overflow} additional ${t.label||t.kind} features`,start:min,end:max,
-                details:{visibleFeatureCount:visible.length,displayedFeatureCount:300,additionalFeatures:(signal?projectSignal(visible,min,max,140):visible).slice(300)}})}>
+              onClick={()=>projection.isCurrent()&&onSelect(bindSelectedEvidenceRecord({kind:"Track overflow",name:`${overflow} additional ${t.label||t.kind} features`,start:min,end:max,
+                details:{visibleFeatureCount:visible.length,displayedFeatureCount:300,additionalFeatures:(signal?projectSignal(visible,min,max,140):visible).slice(300)}},t))}>
               Showing 300 / {visible.length} · click for additional features
             </text>}
             {projection.status==='ready'&&!t.features.length && (

@@ -15,6 +15,7 @@ import {evidenceLegend,evidenceSpatialTitle} from './evidence-legend.js';
 import {independentSignalScales} from '../shared/shared-signal-scale.js';
 import {evidenceLanePage} from '../shared/evidence-lane-pages.js';
 import {combinedPresentationGate} from '../shared/combined-presentation-gate.js';
+import {bindSelectedEvidenceRecord} from '../shared/evidence-selected-source.js';
 
 const colors = {
   genes: "#66dfb1",
@@ -142,8 +143,8 @@ function TrackInstancesContent({ track,projectionGate, row, min, max, center, sp
     onClick={event=>{
       if(!automaticGateCurrent(gate))return;
       event.stopPropagation();const feature=track.features[event.instanceId];
-      const eligible=[...new Set(event.intersections.filter(hit=>hit.object===event.object&&Number.isInteger(hit.instanceId)).map(hit=>hit.instanceId))].map(index=>track.features[index]).filter(Boolean).map(candidate=>({...candidate,kind:candidate.kind||track.kind,track:track.id,url:track.url,source:track.source,description:candidate.description||track.description,...(scientificGate?{[AUTOMATIC_PRESENTATION_GATE]:scientificGate}:{})}));
-      if(feature&&automaticGateCurrent(gate))onSelect({...feature,kind:feature.kind||track.kind,track:track.id,url:track.url,source:track.source,description:feature.description||track.description,...(scientificGate?{[AUTOMATIC_PRESENTATION_GATE]:scientificGate}:{})},{world:event.point.toArray(),candidates:eligible,zoom:event.ctrlKey===true});
+      const eligible=[...new Set(event.intersections.filter(hit=>hit.object===event.object&&Number.isInteger(hit.instanceId)).map(hit=>hit.instanceId))].map(index=>track.features[index]).filter(Boolean).map(candidate=>bindSelectedEvidenceRecord({...candidate,kind:candidate.kind||track.kind,track:track.id,url:track.url,source:track.source,description:candidate.description||track.description,...(scientificGate?{[AUTOMATIC_PRESENTATION_GATE]:scientificGate}:{})},track));
+      if(feature&&automaticGateCurrent(gate))onSelect(bindSelectedEvidenceRecord({...feature,kind:feature.kind||track.kind,track:track.id,url:track.url,source:track.source,description:feature.description||track.description,...(scientificGate?{[AUTOMATIC_PRESENTATION_GATE]:scientificGate}:{})},track),{world:event.point.toArray(),candidates:eligible,zoom:event.ctrlKey===true});
     }}>
     <boxGeometry args={[1,track.kind==="genes"&&!track.exon ? .055 : .4,.65]}/>
     <meshStandardMaterial color={primerPresentationColor(track,colors[track.kind]||colors.custom)} transparent opacity={.88}/>
