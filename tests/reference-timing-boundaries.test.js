@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fetchReferenceRegion} from '../src/reference-region-client.js';
-import {createReferenceSequenceStore} from '../shared/reference-sequence-store.js';
+import {createReferenceSequenceStore,readReferenceTimingPlan} from '../shared/reference-sequence-store.js';
+import {createRequiredReferenceTiming} from '../shared/reference-required-timing.js';
 import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
 import {observeReferenceTiming} from '../shared/reference-timing-observer.js';
 
@@ -43,6 +44,54 @@ test('aborted open body never invents network-end or decode and original native 
 });
 
 const Mi=1024*1024,zero={readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0};
+test('two current consumers receive the same once-captured physical timestamp and isolated retirement',async()=>{
+ const original=globalThis.fetch,f=governed(),one=[],two=[];let first,second,calls=0;
+ const observers=events=>({onTimingPlan:plan=>assert.ok(readReferenceTimingPlan(plan)),onPhysicalTiming:(plan,token,stage,at)=>events.push({token,stage,at})});
+ try{globalThis.fetch=async()=>{calls++;return response();};first=f.store.acquire({...query,consumerId:'one',generation:{},...observers(one)});second=f.store.acquire({...query,consumerId:'two',generation:{},...observers(two)});await Promise.all([first.ready,second.ready]);assert.equal(calls,1);for(const stage of ['request-admitted','network-start','network-end','decode-start','decode-end','selected']){const a=one.find(value=>value.stage===stage),b=two.find(value=>value.stage===stage);assert.ok(a);assert.equal(a.token,b.token);assert.equal(a.at,b.at);}first.release();assert.equal(second.snapshot().status,'ready');}
+ finally{first?.release();second?.release();await f.close();globalThis.fetch=original;}
+});
+test('actual two missing chunks are sealed together and cached coverage is excluded from the later plan',async()=>{
+ const original=globalThis.fetch,f=governed(),timing=createRequiredReferenceTiming({readPlan:readReferenceTimingPlan,isCurrent:()=>true}),owner={},plans=[];let first,second,calls=0,handle;
+ const observers={onTimingPlan:plan=>{plans.push(readReferenceTimingPlan(plan));handle=timing.begin(owner,plan);},onPhysicalTiming:(plan,token,stage,at)=>timing.observe(handle,token,stage,at)};
+ try{
+  globalThis.fetch=async url=>{calls++;const params=new URL(url,'http://fixture.invalid').searchParams,start=Number(params.get('start')),end=Number(params.get('end'));return new Response(JSON.stringify({...body,start,end,sequence:'A'.repeat(end-start)}),{headers:{'content-type':'application/json'}});};
+  first=f.store.acquire({...query,end:100004,consumerId:'two-chunks',generation:{},...observers});assert.equal(plans[0].groups.length,2);assert.equal((await first.ready).sequence.length,100004);assert.equal(timing.snapshot(handle).recordingComplete,true);assert.equal(calls,2);first.release();
+  second=f.store.acquire({...query,start:100000,end:100008,consumerId:'cached-plus-missing',generation:{},...observers});assert.equal(plans[1].groups.length,1);assert.equal((await second.ready).sequence,'AAAAAAAA');assert.equal(calls,3);assert.equal(timing.snapshot(handle).recordingComplete,true);
+ }finally{first?.release();second?.release();timing.dispose();await f.close();globalThis.fetch=original;}
+});
+
+test('plan callback retirement installs no late listener and starts no native request',async()=>{
+ const original=globalThis.fetch,f=governed(),controller=new AbortController(),listeners=new Set(),signal=controller.signal;let lease,plan,calls=0,physical=0;
+ const add=signal.addEventListener.bind(signal),remove=signal.removeEventListener.bind(signal);
+ signal.addEventListener=(type,listener,...args)=>{if(type==='abort')listeners.add(listener);return add(type,listener,...args);};signal.removeEventListener=(type,listener,...args)=>{if(type==='abort')listeners.delete(listener);return remove(type,listener,...args);};
+ try{globalThis.fetch=async()=>{calls++;return response();};lease=f.store.acquire({...query,consumerId:'reentrant-plan',generation:{},signal,onTimingPlan:value=>{plan=value;f.store.dispose();},onPhysicalTiming:()=>physical++});await lease.ready;await flush();assert.equal(calls,0);assert.equal(physical,0);assert.equal(listeners.size,0);assert.equal(readReferenceTimingPlan(plan),null);}
+ finally{lease?.release();await f.close();globalThis.fetch=original;}
+});
+test('actual branded required plan is sealed before physical notifications and retires with its lease',async()=>{
+ const original=globalThis.fetch,f=governed(),owner={},events=[];
+ const timing=createRequiredReferenceTiming({readPlan:readReferenceTimingPlan,isCurrent:value=>value===owner});let plan,handle,lease,calls=0;
+ try{
+  globalThis.fetch=async()=>{calls++;return response();};
+  lease=f.store.acquire({...query,consumerId:'required',generation:{},onTimingPlan:value=>{plan=value;handle=timing.begin(owner,value);assert.ok(handle);events.push('plan');},onPhysicalTiming:(value,token,stage,at)=>{assert.equal(value,plan);assert.equal(events[0],'plan');events.push(stage);assert.equal(timing.observe(handle,token,stage,at),true);}});
+  assert.equal((await lease.ready).status,'ready');assert.equal(calls,1);
+  assert.deepEqual(events,['plan','request-queued','request-admitted','network-start','network-end','decode-start','decode-end','selected']);
+  assert.equal(timing.snapshot(handle).recordingComplete,true);assert.equal(readReferenceTimingPlan({}),null);
+  lease.release();assert.equal(readReferenceTimingPlan(plan),null);assert.equal(timing.snapshot(handle).status,'unavailable');
+  let cachedHandle;const cached=f.store.acquire({...query,consumerId:'cached',generation:{},onTimingPlan:value=>{cachedHandle=timing.begin(owner,value);},onPhysicalTiming:()=>assert.fail('cache has no physical request')});
+  await cached.ready;assert.equal(timing.snapshot(cachedHandle).recordingComplete,true);assert.equal(timing.snapshot(cachedHandle).windows.network,null);assert.equal(calls,1);cached.release();
+ }finally{lease?.release();timing.dispose();await f.close();globalThis.fetch=original;}
+});
+
+test('actual started shared reader retains unknown early windows and future decode without a second request',async()=>{
+ const original=globalThis.fetch,f=governed(),owner={},timing=createRequiredReferenceTiming({readPlan:readReferenceTimingPlan,isCurrent:()=>true});let first,joined,stream,handle,calls=0;
+ try{
+  globalThis.fetch=async()=>{calls++;return new Response(new ReadableStream({start(value){stream=value;}}),{headers:{'content-type':'application/json'}});};
+  first=f.store.acquire({...query,consumerId:'early',generation:{}});await flush();
+  joined=f.store.acquire({...query,consumerId:'late',generation:{},onTimingPlan:plan=>{handle=timing.begin(owner,plan);},onPhysicalTiming:(plan,token,stage,at)=>timing.observe(handle,token,stage,at)});
+  first.release();stream.enqueue(encoded);stream.close();assert.equal((await joined.ready).status,'ready');
+  const observed=timing.snapshot(handle);assert.equal(calls,1);assert.equal(observed.earlyUnknownRequests,1);assert.equal(observed.windows.admission,null);assert.equal(observed.windows.network,null);assert.ok(observed.windows.decode);assert.equal(observed.recordingComplete,false);
+ }finally{first?.release();joined?.release();timing.dispose();await f.close();globalThis.fetch=original;}
+});
 function governed(){
  const capacity={readers:3,transientBytes:192*Mi,retainedBytes:128*Mi,rowSlots:65536,keySlots:16*Mi},foregroundReserve={readers:1,transientBytes:64*Mi,retainedBytes:36*Mi,rowSlots:16384,keySlots:4*Mi},sessionToken={};
  const governor=createEvidenceResourceGovernor({capacity,foregroundReserve}),ledger=createGovernedEvidenceResourceLedger({governor,actorId:'timing-fixture',sessionToken,isCurrent:()=>true,capacity,foregroundReserve});
