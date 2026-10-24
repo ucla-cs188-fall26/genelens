@@ -8,7 +8,7 @@ import {fetchReferenceRegion} from './reference-region-client.js';
 import {useReferencePrefetch} from './use-reference-prefetch.js';
 
 export function useReferenceViewport(options){
-  const {work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,actorId,sessionToken,isCurrent,intent,referenceSource,evidenceContextOwner,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch=0,metadataOwnerToken,setMetadataStatus=()=>{},readMetadataScope,metadataSetTimer,metadataClearTimer,resources}=options;
+  const {work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,actorId,sessionToken,isCurrent,intent,timing,referenceSource,evidenceContextOwner,setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch=0,metadataOwnerToken,setMetadataStatus=()=>{},readMetadataScope,metadataSetTimer,metadataClearTimer,resources}=options;
   const governed=Object.hasOwn(options,'resources');
   // Equivalent presentation wrappers must not retire a compatible store.
   const resourceKey=JSON.stringify([
@@ -89,14 +89,15 @@ export function useReferenceViewport(options){
       setLoadingTiles(false);
       return;
     }
-    let dead=false,lease=null,timer=null,optionalError=null;const controller=new AbortController(),generation={};
+    const timingObservers=timing?.isCurrent()?timing.reference:null;
+    let dead=false,lease=null,timer=null,optionalError=null;const controller=new AbortController(),generation=timingObservers?.generation??{};
     const query={source:JSON.parse(sourceKey),chrom:state.chrom,start:tilePlan.start,end:tilePlan.end};
     const owns=()=>!dead&&storeOwner.current===owner&&committedScope.current===scope&&(!isCurrent||isCurrent())&&(!intent||intent.isCurrent());
     const optional=()=>evidenceContextOwner==='source-intent'?null:[...owner.optional.entries.values()].map(entry=>entry.value).reverse().find(value=>value.sourceKey===sourceKey&&value.chrom===query.chrom&&value.start<=query.start&&value.end>=query.end);
     const region=coverage=>{const context=optional();return {genome:state.genome,chrom:state.chrom,start:coverage.start,end:coverage.end,...(coverage.status==='ready'?{sequence:coverage.sequence}:{}),source:'UCSC',tracks:context?.tracks??[],warnings:[...(context?.warnings??[]),...(coverage.status==='ready'?[]:['Reference sequence coverage is incomplete; gaps are not DNA ambiguity.']),...(optionalError?[optionalError]:[])],optionalContextStatus:context?'ready':optionalError?'failed':'loading',optionalContextScope:context?{start:context.start,end:context.end}:null,referenceCoverage:coverage,...(governed?{resourceState:coverage.resourceState??null,resourceMessage:coverage.resourceState?.reason??null}:{}),sourceVersion:coverage.sourceVersion??null,versionStatus:coverage.versionStatus,fetchedAt:coverage.provenance?.[0]?.fetchedAt??null,sequenceStatus:coverage.status==='failed'?'failed':coverage.status==='ready'?'ready':'loading',sequenceError:coverage.error};};
     const publish=coverage=>{if(owns()){visibleReady(coverage);startTransition(()=>{if(owns())setStream(region(intent?scopeReferenceSequenceCoverage(coverage,intent.isCurrent):coverage));});}};
     let cached;
-    try{cached=owner.store.coverage(query);}catch(error){fail(error.message);setLoadingTiles(false);return;}
+    try{cached=owner.store.coverage({...query,onTiming:timingObservers?.onTiming});}catch(error){fail(error.message);setLoadingTiles(false);return;}
     // Preserve legacy implicit gene context without putting optional payloads in
     // immutable DNA chunks. Unified enabled-source acquisition remains LOAD14.
     const startOptional=()=>{
@@ -111,7 +112,7 @@ export function useReferenceViewport(options){
     };
     const retire=()=>{dead=true;if(timer!==null)clearTimeout(timer);controller.abort();lease?.release();};
     if(cached.status==='ready'){
-      try{lease=owner.store.acquire({...query,consumerId:'viewport',generation,purpose:'visible-sequence',signal:controller.signal});publish(lease.coverage());setLoadingTiles(false);startOptional();}catch(error){fail(error.message);setLoadingTiles(false);}
+      try{lease=owner.store.acquire({...query,...timingObservers,consumerId:'viewport',generation,purpose:'visible-sequence',signal:controller.signal});publish(lease.coverage());setLoadingTiles(false);startOptional();}catch(error){fail(error.message);setLoadingTiles(false);}
       return retire;
     }
     publish(cached);
@@ -119,7 +120,7 @@ export function useReferenceViewport(options){
       if(dead)return;
       setLoadingTiles(true);
       try {
-        lease=owner.store.acquire({...query,consumerId:'viewport',generation,purpose:'visible-sequence',signal:controller.signal,onUpdate:publish});
+        lease=owner.store.acquire({...query,...timingObservers,consumerId:'viewport',generation,purpose:'visible-sequence',signal:controller.signal,onUpdate:publish});
         const result=await lease.ready;
         if(owns()){publish(lease.coverage());if(result.error)fail(result.error);if(result.status==='ready')startOptional();}
       } catch (e) {
@@ -138,6 +139,8 @@ export function useReferenceViewport(options){
     state.end,
     historyIndex,
     !!work,
+    // Timing observes this existing acquisition. A measurement-only change must
+    // never cancel/reacquire scientific data or manufacture a cache lookup.
     work?.id,scope,sourceKey,evidenceContextOwner,intent,
   ]);
 }

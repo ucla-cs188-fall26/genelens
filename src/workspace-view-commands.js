@@ -4,11 +4,12 @@ import {boundGenomicPinchView} from '../shared/genomic-pinch.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 
 // Fresh snapshots, existing refs and scheduling owners; no hooks or resources.
-export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance,isCurrentInteraction=()=>true,onStrandIntent=()=>{},historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail}){
+export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance,isCurrentInteraction=()=>true,onStrandIntent=()=>{},onViewIntent=()=>{},historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail}){
   const workspaceId=work?.id,actor=user?.id,generation=loadGeneration.current,source=work?.state,revision=work?.revision,headId=work?.events?.at(-1)?.id??null;
   const viewer=work?.owner!==actor&&work?.roles?.[actor]==='viewer';
   const expected=source&&{genome:source.genome,chrom:source.chrom,start:source.start,sequence:source.sequence,revision:source.sequenceRevision?.id,sourceVersion:declaredSourceVersion(source)};
   let flushGeneration=0;
+  const observeView=(next,previous)=>{try{onViewIntent(next,previous);}catch{/* Diagnostics cannot interrupt navigation. */}};
   const owns=()=>{
     const current=workRef.current,dna=current?.state;
     return !!workspaceId&&!!actor&&current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&readCommittedDraftAcceptance()?.historyIndex===historyIndex&&(current.owner!==actor&&current.roles?.[actor]==='viewer')===viewer&&!!expected&&dna?.genome===expected.genome&&dna.chrom===expected.chrom&&dna.start===expected.start&&dna.sequence===expected.sequence&&dna.sequenceRevision?.id===expected.revision&&declaredSourceVersion(dna)===expected.sourceVersion&&Number.isInteger(revision)&&current.revision>=revision&&Array.isArray(current.events)&&(current.events[revision-1]?.id??null)===headId&&!current.events.slice(revision).some(event=>['edit','batch','load','restore'].includes(event.type));
@@ -29,7 +30,7 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
       if(Object.keys(v).every(key=>Object.is(v[key],viewRef.current[key])))return;
       if(['+','-'].includes(p.strand)&&p.strand!==(viewRef.current.strand||'+'))onStrandIntent(p.strand);
       if (navigationPreviewRef.current) viewDirty.current = true;
-      viewRef.current = v; setView(v); return;
+      observeView(v,viewRef.current);viewRef.current = v; setView(v); return;
     }
     if (p.sceneLevel && p.sceneLevel !== viewRef.current.sceneLevel) v.camera = null;
     const chr = chromosomes.find((c) => c.name === state.chrom);
@@ -45,7 +46,7 @@ export function createWorkspaceViewCommands({work,user,workRef,statusIdentity,lo
     if(['+','-'].includes(p.strand)&&p.strand!==(viewRef.current.strand||'+'))onStrandIntent(p.strand);
     const sampleTime=Date.now();
     if(!gestureSamples.current.length)gestureSamples.current.push({time:sampleTime-1,center:viewRef.current.center,span:viewRef.current.span,rotation:viewRef.current.rotation});
-    viewRef.current = v;
+    observeView(v,viewRef.current);viewRef.current = v;
     viewDirty.current = true;
     if (!viewFrame.current) viewFrame.current = requestAnimationFrame(() => { viewFrame.current = null; setView(viewRef.current); });
     gestureSamples.current.push({ time: sampleTime, center: v.center, span: v.span, rotation: v.rotation });

@@ -1,0 +1,24 @@
+import {createNavigationTimingRecorder} from './navigation-timing.js';
+const level=view=>view?.sceneLevel==='genome'?'genome':view?.sceneLevel==='chromosome'||view?.span>=5e6?'chromosome':'sequence';
+/** Exact accepted view objects, never a coordinate-equality or global latest callback. */
+export function createNavigationViewTiming({isCurrent,now,onRecord,source='unavailable'}={}){
+ if(typeof isCurrent!=='function')throw TypeError('Current navigation lifetime required.');
+ const recorder=createNavigationTimingRecorder({...(now?{now}:{}),...(onRecord?{onRecord}:{})}),owner=recorder.activate(),views=new WeakMap();let disposed=false,latest=null;
+ const current=()=>{try{return !disposed&&isCurrent()===true;}catch{return false;}};
+ function recordView(view,previous){
+  if(!current()||!view||typeof view!=='object'||!Number.isFinite(view.span)||view.span<=0)return null;
+  if(latest){latest.retired=true;recorder.retire(latest.handle,'obsolete');}
+  const handle=recorder.begin(owner,{lodFrom:level(previous),lodTo:level(view),intervalSize:Math.ceil(view.span),source});
+  if(!handle)return null;
+  const entry={handle,retired:false},active=()=>current()&&latest===entry&&!entry.retired;
+  latest=entry;const observers=recorder.referenceObservers(handle);
+  const capability=Object.freeze({isCurrent:active,reference:observers,
+   mark:stage=>active()&&recorder.mark(handle,stage),
+   finalize:()=>active()&&recorder.finalize(handle),
+   obsoleteCompletion:()=>recorder.obsoleteCompletion(handle)});
+  views.set(view,capability);return capability;
+ }
+ return Object.freeze({recordView,capture:view=>current()&&view&&typeof view==='object'&&views.get(view)?.isCurrent()?views.get(view):null,
+  snapshot:()=>current()?recorder.snapshot(owner):Object.freeze({status:'unavailable'}),
+  dispose(){if(disposed)return;disposed=true;if(latest)latest.retired=true;recorder.dispose();}});
+}

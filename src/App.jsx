@@ -31,6 +31,7 @@ import {useReferenceViewport} from './use-reference-viewport.js';
 import {useReferenceSourceCatalog} from './use-reference-source-catalog.js';
 import {useReferenceIntent} from './use-reference-intent.js';
 import {useRuntimeResourceOwner} from './use-runtime-resource-owner.js';
+import {useNavigationViewTiming} from './use-navigation-view-timing.js';
 import {useSpeculationPressure} from './use-speculation-pressure.js';
 import {useDocumentOpenReadLifetime} from './use-document-open-read-lifetime.js';
 import {matchingChromosomeMetadata,ownsChromosomeDescriptor} from '../shared/chromosome-metadata.js';
@@ -429,7 +430,6 @@ export default function App() {
   const [bulkEditPreview,setBulkEditPreview]=useWorkspaceField(work?.id,'native-bulk-preview','input',null);
   const viewerProject = !!user && work?.owner !== user.id && work?.roles?.[user.id] === "viewer";
   const readOnlyProject = authPhase!=='verified'||!!navigationPreview||viewerProject;
-  const {updateView,zoom,resetHeadOn,panGenome,pinchView,pinchChromosome}=createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,onStrandIntent:()=>selectionIntent.invalidate(),historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail});
   useWorkspaceJobLifecycle(work?.id,historyIndex!==null,user?.id);
   useAcknowledgedEditorDraft({localDraft,work,setLocalDraft});
   useWorkspaceResume({userId:user?.id,work,historyIndex,view,range,selected,localBrowse,unresolvedResume,resumedWorkspace,viewRef,setView,setRange,setSelected,setLocalBrowse,setUnresolvedResume,setNotice});
@@ -475,6 +475,9 @@ export default function App() {
   },[user?.id,work?.id,authPhase,authIdentity.current]);
   const runtimeResources=useRuntimeResourceOwner({authority:referenceAuthority,policyName:'desktop-wire-logical-v1'});
   const referenceIntent=useReferenceIntent({authority:referenceAuthority,generation:loadGeneration.current,historyIndex,genome:state.genome,chrom:state.chrom,readCurrent:()=>({generation:loadGeneration.current,historyIndex:committedDraftAcceptance.current?.historyIndex})});
+  const navigationTiming=useNavigationViewTiming({authority:referenceAuthority,intent:referenceIntent,source:state});
+  const navigationMeasurement=navigationTiming.capture(view);
+  const {updateView,zoom,resetHeadOn,panGenome,pinchView,pinchChromosome}=createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,onStrandIntent:()=>selectionIntent.invalidate(),onViewIntent:navigationTiming.recordView,historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail});
   const referenceSource=useMemo(()=>({provider:'UCSC',assembly:state.genome,hubUrl:null,version:null}),[state.genome]);
   const referenceCatalog=useReferenceSourceCatalog({...referenceAuthority,source:referenceSource,enabled:!!work&&historyIndex===null&&state.genome!=='custom'});
   const evidence = useEvidenceTracks(work?.state||state,state,shownView,historyIndex===null,work?.id,automaticPublisher.sceneDiagnostics,{...referenceAuthority,intent:referenceIntent,catalog:referenceCatalog.catalog,resources:runtimeResources.evidence});
@@ -544,7 +547,7 @@ export default function App() {
   useWorkspaceBootstrap({authController,retireAuthWorkspace,finishAuthSession,setOrganisms,fail});
   useWorkspaceSocket({work,user,socket,workRef,statusIdentity,followingRef,viewRef,accept,setOnline,setPeers,setWork,setLocalBrowse,setView,fail,readSavedWorkspace,loadGeneration});
   const speculationPressure=useSpeculationPressure({foregroundDemand:runtimeResources.governor?.foregroundDemand,interactionBarriers:tutorialBarriers,actionStatus,busy,navigationPending:!!navigationPreview,draftPending});
-  useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,...referenceAuthority,intent:referenceIntent,referenceSource,evidenceContextOwner:'source-intent',resources:runtimeResources.reference,prefetch:{enabled:true,foregroundDemand:speculationPressure},setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch:chromosomeMetadataRetry,metadataOwnerToken:chromosomeMetadataToken,setMetadataStatus:setChromosomeMetadataStatus,readMetadataScope:()=>chromosomeMetadataScope.current});
+  useReferenceViewport({work,state,view,sceneLevel,chromosomes,historyIndex,tileCache,...referenceAuthority,intent:referenceIntent,timing:navigationMeasurement,referenceSource,evidenceContextOwner:'source-intent',resources:runtimeResources.reference,prefetch:{enabled:true,foregroundDemand:speculationPressure},setChromosomeAssembly,setChromosomes,setStream,setLoadingTiles,fail,metadataRetryEpoch:chromosomeMetadataRetry,metadataOwnerToken:chromosomeMetadataToken,setMetadataStatus:setChromosomeMetadataStatus,readMetadataScope:()=>chromosomeMetadataScope.current});
   useWorkspacePlayback({playing,work,userId:user?.id,readPlaybackOwner:()=>({workspaceId:workRef.current?.id,userId:statusIdentity.current?.userId,historyIndex:committedDraftAcceptance.current?.historyIndex}),historyIndex,speed,state,playTimer,replayClock,setPlaying,setReplayView,setHistoryIndex});
   useViewportWheel({workspaceId:work?.id,sceneElement,zoomHandler,zoom,viewTimer,viewFrame});
   const sourceData=useMemo(()=>{
@@ -1425,7 +1428,7 @@ export default function App() {
           }}/>}
       {modal === 'scene-controls' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="scene-controls" open={true}><SceneControlsDialog legend={sceneLegend} onClose={()=>{retireSettingsDestination();setModal(null);}} toolbar={sceneControlToolbar} footer={sceneControlFooter} context={sceneControlContext} caption={sceneLevel==='genome'?atlasCaption(state,sceneChromosomeLayout(state,chromosomes)):null}
         location={<WorkspaceHeaderNotices organisms={organisms} assembly={state.genome} chrom={state.chrom} workspaceName={state.name} onRename={()=>{setNewName(state.name);setModal('rename');}} replaying={historyIndex!==null} center={shownView.center} span={shownView.span} source={state.source} openSpan={formatSpan(state.sequence.length)} revision={historyIndex??work.revision}/>}/></SettingsDestinationProvider>}
-      {modal === 'workspace-status' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="workspace-status" open={true}><WorkspaceStatusDialog statusProps={workspaceStatusProps} onClose={()=>{retireSettingsDestination();setModal(null);}}/></SettingsDestinationProvider>}
+      {modal === 'workspace-status' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="workspace-status" open={true}><WorkspaceStatusDialog timing={navigationTiming} statusProps={workspaceStatusProps} onClose={()=>{retireSettingsDestination();setModal(null);}}/></SettingsDestinationProvider>}
       {modal === 'activity' && <WorkspaceActivityDialog workspaceId={work.id} actorId={user.id} scopeOwner={settingsSourceOwner} sessionToken={commandSession} readOnly={viewerProject||historyIndex!==null} historical={historyIndex!==null} isCurrent={isActivityOwnerCurrent} cancellation={activityCancellation} onClose={()=>setModal(null)}/>}
       {modal === 'workspace-hints' && <NavigationHintsDialog onClose={()=>setModal(null)} onDismiss={()=>{setHintOpen(false);localStorage.setItem("biolens:hints-dismissed","1");setModal(null);}}/>}
       {modal === 'chromosome-metadata' && <ChromosomeMetadataDialog message={chromosomeMetadataMessage(state.genome,currentChromosomeMetadataStatus,chromosomes.length>0)} pending={currentChromosomeMetadataStatus.status==='pending'} onRetry={retryChromosomeMetadata} onClose={()=>setModal(null)}/>}
