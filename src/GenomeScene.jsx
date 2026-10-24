@@ -261,7 +261,7 @@ export default function GenomeScene(props) {
       <OrbitControls
         key={level}
         ref={controls}
-        onStart={()=>{cameraGesture.current=true;cameraGestureOrigin.current=cameraGesturePose(controls.current);}}
+        onStart={()=>{cameraGesture.current=true;cameraGestureOrigin.current={pose:cameraGesturePose(controls.current),onCameraChange:props.onCameraChange};}}
         onChange={()=>{
           const control=controls.current;
           if(!cameraGesture.current||recentering.current||level!=="sequence"||!control||!props.onGenomicPan)return;
@@ -280,14 +280,14 @@ export default function GenomeScene(props) {
         }}
         onEnd={()=>{
           const completedGesture=cameraGesture.current;
-          const origin=cameraGestureOrigin.current;cameraGestureOrigin.current=null;
+          const admitted=cameraGestureOrigin.current,origin=admitted?.pose;cameraGestureOrigin.current=null;
           cameraGesture.current=false;
           if(controls.current?.[PINCH_CONTROL_CLEANUP]===true)return;
           if(!completedGesture)return;
           if(!["orbit","inspect","select",undefined].includes(props.interactionMode)||!controls.current)return;
           const pose=cameraGesturePose(controls.current);
           if(!origin||!pose||origin.control!==controls.current||sameCameraGesturePose(origin,pose))return;
-          props.onCameraChange?.({position:[...pose.position],target:[...pose.target]});
+          admitted.onCameraChange?.({position:[...pose.position],target:[...pose.target]});
         }}
         enabled={["orbit","inspect","select",undefined].includes(props.interactionMode)}
         enableZoom={false}
