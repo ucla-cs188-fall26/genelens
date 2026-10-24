@@ -44,3 +44,7 @@ test('actual unchanged hover and irrelevant selection reuse completed geometry w
 test('actual disconnect and reconnect creates a fresh projection lifetime without reviving old meshes',()=>mountedSceneEvidence(async f=>{
  await f.scheduler.drain();const old=f.meshes()[0],ray=f.rayFor(old);await f.remount();assert.equal(f.meshes().length,0);assert.equal(f.scheduler.size,1);const stale=[];old.raycast(ray,stale);assert.equal(stale.length,0);await f.scheduler.drain();const fresh=f.meshes()[0];assert.ok(fresh);assert.notEqual(fresh,old);const current=[];fresh.raycast(f.rayFor(fresh),current);assert.ok(current.length);await f.close();assert.equal(f.scheduler.size,0);assert.ok(f.roots.every(root=>root.closed));
 }));
+
+test('pending gene source explicitly qualifies derived transcript context rather than implying absence',()=>mountedSceneEvidence(async f=>{
+ await f.scheduler.drain();await f.render({data:{...f.props.data,tracks:[f.a,{id:'gene-source',kind:'genes',label:'Gene source',features:[]}]}});assert.match(f.text(),/Transcript context includes ready sources only; pending or failed sources are not absent annotations/);assert.ok(f.meshes().some(mesh=>mesh.userData.trackId==='A'));await f.close();assert.equal(f.scheduler.size,0);
+}));

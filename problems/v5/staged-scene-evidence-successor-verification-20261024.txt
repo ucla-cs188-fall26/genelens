@@ -1,0 +1,73 @@
+Actual Molecule staged evidence successor — 2026-10-24
+
+Isolated feature/v5-staged-scene-evidence, base bacde476.
+Baseline96b8076f; expanded controls115228e7; productbed2606e;
+geometry extraction adapter6a64c4e5; AST-equivalent formatting003f0345;
+reconnect/partial transcript qualification8b4bf9a3; final test+receipt checkpoint.
+No App, telemetry, browser, full-suite, server, science or acquisition changes.
+
+Final command, explicit C:/Program Files/nodejs/node.exe v22.23.4:
+node --test tests/staged-scene-evidence.test.js tests/staged-scene-evidence-mounted.test.js tests/track-projection-work.test.js tests/track-projection.test.js tests/evidence-projection-cache.test.js tests/evidence-viewport.test.js tests/evidence-boundary.test.js tests/scene-molecular-boundary.test.js tests/static-scene-caption-mounted.test.js tests/molecule-geometry-inputs.test.js tests/evidence-surface-ctrl-mounted.test.js tests/evidence-lane-pages.test.js
+Actual12files77PASS /0fail /0cancel,1575.6655ms, exit0.
+New pure+mounted tests:20 cases, not browser/WebGL acceptance.
+
+Retain initial broader result70PASS2FAIL1445.384ms: original lifecycle source-pin
+guard stopped its module and geometry-input extractor referred to removed
+trackMaxima endpoint. Test-only extractor now ends at next guideComplexes boundary,
+executing the same unchanged geometry/point derivation and all original assertions.
+molecule-edit-lifecycle-mounted.test.js source pin is DELIBERATELY UNCHANGED pending
+root full-source review: old reviewed module d2ea4017ae2fb83053a5c4da79b9758817cd4bf9;
+candidate module5ac1f8f6e6e85770d355cdfe58e8cd44fc7ff807. It is not included in the
+passing12file command. Do not describe the entire original molecular cohort green.
+
+Exact scene semantics: complete frozen original reader, mapped-fragment and guide
+helper blobs +original projection/summarizer algorithms remain independent oracles.
+All final fields, record occurrences/references, symbols, extrema/missing runs,
+selected injection, overflow order and guide-run exclusions match. Default reader
+maxima/error ordering remains postprojection. Molecule explicitly preserves its
+legacy all-source same-ID last-track maximum (including hidden last source), while
+unrelated IDs retain independent publication. Null/missing/malformed fragment
+name/message controls preserve original outcomes; no arbitrary new data cap.
+
+One insertion-committed hook lifetime and one fair round-robin scheduled callback
+drive current source tasks. Work yields inside maxima, guide filtering, mapped
+fragment traversal, aggregation, original membership and selection indexes. Small
+independent source actually completes while large source is still pending. No
+partial per-source scientific cache/output is adopted. Changed viewport/source/
+actor/history/strand owns a new lifetime; same-owner new-source arrival preserves
+unchanged ready output and actual mesh. Hover/irrelevant selection schedules0 work.
+Selection may reuse completed geometry/indexes while preparing exact new output.
+read(input) does not adopt authority or mutate cache in render; commit/notifications
+maintain memoized completed views. No render-written authority ref is added.
+
+Physical mesh/callback adoption combines existing scientific gate AND independent
+ephemeral result gate. Inspection payloads retain the ORIGINAL scientific gate;
+sharedScale presentation clones still receive the exact ephemeral source guard.
+Actual THREE raycast/click/candidates/world payloads prove current positive and
+stale negative. Scientific revocation, viewport retirement, actor/history A→B→A,
+explicit disconnect/reconnect and unmount remain guarded. StrictMode effect replay
+is not claimed from this controlled renderer; explicit fresh reconnect is proven.
+Retired gate predicates detach their controller/source closure; inactive gates
+never reactivate after a replacement result. Old cancelled scheduler callbacks
+cannot consume a replacement callback slot or advance its work. Throwing/async
+observer failures and reentrant disposal release owned work without fake adoption.
+
+Actual Molecule/EvidenceLanes/TrackInstances/BasePairs/THREE code mounts. Only real
+installed Drei's native ReactDOM root output is controlled; projection outputs,
+reader and evidence meshes are not stubbed. Pending/failed source text is passive;
+derived transcript context explicitly qualifies pending gene-source membership.
+Existing ready DNA/geometry/source lanes remain independent. Source metadata and
+original scientific gate are never rewritten to manufacture current ownership.
+Existing original APIs/defaults/caps and canonical data remain unchanged.
+
+Formatting-only003f0345 used installed @babel/parser+generator offline for four
+new modules, preserving comments. Before/after ASTs were equal after removing
+location/raw-trivia/comment metadata; the full12file cohort was rerun afterward.
+No package installation/network and no source-pin refresh occurred.
+
+Remaining original scope: GeneStructure/direct transcript aggregation, guide
+complex derivation, geometry/instance/glyph upload, native sort/custom callback
+atomic cost, resource accounting of future worker transfers, LOAD10 vertical
+instrumentation and exact3D before/after main-thread/native input traces. This
+Molecule consumer lane is actual scheduling adoption, NOT a measured speedup,
+strict-latency pass, complete3D hitching fix or full LOAD07/17/V5 acceptance.
