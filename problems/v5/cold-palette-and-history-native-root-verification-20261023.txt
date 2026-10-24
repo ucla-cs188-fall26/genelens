@@ -1,0 +1,42 @@
+Root unchanged native cold command successor, 2026-10-23
+
+Root read actual cold App controlled diagnostic f320ffe7, focus-status test
+90d54c97/5d707029, and exact palette/CSS product394667a0; integrated as
+8e832768/56f39991/86b425f8/b0494880. No command handler/currentness/authority
+or browser oracle change. Stable fixed-height status retains full live feedback,
+keyboard tab stop and scrollable overflow. Command rows wrap inside the dialog.
+The initial failing test JSON escaping was corrected before its claimed status
+baseline; source CSS checks alone do not prove browser geometry or click behavior.
+
+Root actual palette/cold App pair24pass,0fail/cancel/skip/todo,781.2467ms,exit0:
+node --test tests/command-palette-foundation-mounted.test.js
+ tests/ordinary-surface-app-mounted.test.js
+D:/BioLens-Verification-Archive/audits/v5-cold-palette-root-20261023.log
+
+EXACT unchanged native2case rerun at b0494880 terminal0:
+expected2,unexpected0,flaky0,skipped0,20528.895ms.
+D:/BioLens-Verification-Archive/audits/v5-history-toolbar-native-root-20261023-b/report.json
+Original integrated config,120s test/20s expect,1worker,1440x1000software renderer.
+No warmed destination, forced/second click, label substitute, timeout/retry
+change or shortened scientific payload. Caller browser output env restored.
+Controlled no-backend websocket proxy ECONNREFUSED remains expected fixture IO.
+Original failed run-a remains retained, not overwritten or relabelled.
+
+Both layouts now reach first cold exact source-scale field with focus/zero writes,
+real Lock[-4,4] and Automatic null canonical ACKs, two truthful History scale rows,
+one explicit History view event, replay0 and exact disabled Pan-left setting
+arrival at visible shared reason. ShiftTab head-on/Tab reason works without
+camera/science action. Exact full write ledger remains three eventPOSTs; no
+other writes, overflow, pageerror or unknown read accepted. Original DNA/reference/
+selection/source/initial retained. All assertions reached.
+
+Root independently viewed Studio replay viewport and Immersive Scene-controls
+reason screenshots from run-b, plus failed Studio palette and run-a initial
+Immersive frames. Shared reason is visible once and toolbar no longer has four
+long duplicate explanations. Scene-controls Rotation label wraps narrowly in
+this frame; UI reviewer informed for further spec. No claim across all sizes,
+physical devices, AT, full feature parity, fullsuite-at-palette or wholeV5.
+
+Current remaining implementation includes selected client integration, progressive
+projection consumer, navigation/renderer timing bridge, current-model readiness
+and original parity/performance/device/human gates. Goal remains active.
