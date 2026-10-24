@@ -9,7 +9,7 @@ export function createClassifierStageCapture(){
  const ordinary=value=>{stderr=(stderr+value).slice(-2000);};
  function record(value){
   const match=RECORD.exec(value.slice(PREFIX.length)),elapsed=match?Number(match[2]):NaN;
-  if(invalid||!match||records.length>=13||match[1]!==STAGES[records.length]||!Number.isFinite(elapsed)||elapsed<0||records.length&&elapsed<records.at(-1).elapsedMs){invalid=true;return;}
+  if(invalid||value.includes('\r')||!match||records.length>=13||match[1]!==STAGES[records.length]||!Number.isFinite(elapsed)||elapsed<0||records.length&&elapsed<records.at(-1).elapsedMs){invalid=true;return;}
   records.push({stage:match[1],elapsedMs:elapsed});
  }
  function fragment(value,end){
@@ -23,7 +23,12 @@ export function createClassifierStageCapture(){
    }
   }
   if(!end)return;
-  if(mode==='pending'){if(pending.startsWith(PREFIX))record(pending);else ordinary(pending+'\n');}
+  if(mode==='pending'){
+   // Windows text stderr uses CRLF. Remove only its one delimiter CR;
+   // embedded/extra CR remains invalid and ordinary stderr is byte-for-text intact.
+   if(pending.startsWith(PREFIX))record(pending.endsWith('\r')?pending.slice(0,-1):pending);
+   else ordinary(pending+'\n');
+  }
   else if(mode==='ordinary')ordinary('\n');
   pending='';mode='pending';
  }
