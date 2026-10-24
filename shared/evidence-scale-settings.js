@@ -11,7 +11,6 @@ export function parseEvidenceScaleSettingsId(id){
  const shared=typeof id==='string'&&id.length<180&&id.match(/^settings\.layers\.signal-scale:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[1-9]\d*:shared:(?:0|[1-9]\d*):(?:0|[1-9]\d*):(select|minimum|maximum|lock|automatic)$/);
  return shared?{control:shared[1],shared:true}:null;
 }
-const display=value=>String(value).length>256?String(value).slice(0,256)+'… (full metadata retained)':String(value);
 function header(track){
  try{
   if(!track||typeof track!=='object'||!isSignalTrack(track))return null;
@@ -57,11 +56,11 @@ export function prepareEvidenceSharedScaleSettings(claim){
  prepareEvidenceScaleSettings(claim);const scope=bindings.get(claim).presentationScope;
  if(serial===Number.MAX_SAFE_INTEGER)throw Error('Evidence scale scope exhausted.');
  const nonce=globalThis.crypto.randomUUID()+':'+(++serial),rows=[];
- const groups=sharedGroups(claim.tracks),ordinals=sourceCommandOrdinals(groups.map(group=>group.key),'Group'),sourceRows=prepareEvidenceScaleSettings(claim);
+ const groups=sharedGroups(claim.tracks),ordinals=sourceCommandOrdinals(groups.map(group=>group.key),'Group'),sourceRows=new Map(prepareEvidenceScaleSettings(claim).filter(row=>row.control==='minimum').map(row=>[row.key,row.sourcePresentation]));
  groups.forEach((group,index)=>{
   const entries=[...group.tracks.map(track=>({control:'select',track})),...controls.map(control=>({control,track:null}))];
   const sourcePresentation=sourceGroupPresentation({units:group.units,tracks:group.tracks.map(track=>({id:track.id,identity:sourceSettingsIdentity(track)}))},ordinals.get(group.key));
-  entries.forEach((entry,member)=>rows.push(Object.freeze({...entry,group,sourcePresentation:entry.track?sourceRows.find(row=>row.key===header(entry.track).key).sourcePresentation:sourcePresentation,groupQualifier:ordinals.get(group.key),id:prefix+nonce+':shared:'+index+':'+member+':'+entry.control,presentationKey:scope+':shared:'+group.key})));
+  entries.forEach((entry,member)=>rows.push(Object.freeze({...entry,group,sourcePresentation:entry.track?sourceRows.get(header(entry.track).key):sourcePresentation,groupQualifier:ordinals.get(group.key),id:prefix+nonce+':shared:'+index+':'+member+':'+entry.control,presentationKey:scope+':shared:'+group.key})));
  });
  const result=Object.freeze(rows);sharedBindings.set(claim,result);return result;
 }
