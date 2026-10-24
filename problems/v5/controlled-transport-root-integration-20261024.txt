@@ -1,0 +1,29 @@
+Root reviewed and integrated private native transport ordering f1069739.
+Original logical signal still retires scientific publication immediately.
+After response handover the decoder owns reader cancellation before native
+transport abort, and pending/rejected cleanup never becomes a confirmed ACK.
+Generic decoder and resource accounting classifications remain unchanged.
+
+Root seven-file cohort (controlled transport, progress client, selected hook,
+reference envelope bound, resource governor, resource ledger, browser fixture):
+62pass,zero fail/cancel/skip/todo472.4524ms. Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-controlled-transport-20261024-b.log.
+Earlier root command named a nonexistent third fixture and Node silently ignored
+it: its21pass covered ONLY controlled-transport and selected-hook files. It must
+not be represented as three-file coverage; this later explicit cohort supersedes
+that limited command. No assertions/deadlines or retries changed.
+
+Root independently repeated real native fetch/loopback HTTP original probe:
+2pass,0unexpected/skipped/flaky,1202.316ms, report:
+D:/BioLens-Verification-Archive/audits/v5-root-native-http-abort-20261024-a/report.json.
+Clean EOF and heldROOT logical cancellation both yielded original confirmed
+cleanup receipt, with server normal-end versus abort-close distinctions checked.
+
+Separate actual App/browser stream repeat C failed BOTH layouts before startup:
+0pass,2unexpected,49360.131ms; bounded terminal ledgers have zero requests/writes
+and pageerror Cannot read properties of null (reading id). Evidence:
+D:/BioLens-Verification-Archive/audits/v5-root-selected-browser-stream-20261024-c/report.json.
+Cache reader initialization incorrectly admitted absent scope/workspace IDs as
+equal before reading work.id. Correction and native successor pending. This
+App failure is not hidden by the standalone transport pass. Full80 remains
+non-green; no whole V5 or native provider/broker/scientific acceptance claim.
