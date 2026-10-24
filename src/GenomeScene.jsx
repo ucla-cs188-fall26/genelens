@@ -18,6 +18,7 @@ import { SceneAnnotations, SceneRecordCard } from "./SceneAnnotations.jsx";
 import {savedAnnotationCard} from './saved-annotation-card.js';
 import {cardPlacementKey} from '../shared/layout-preferences.js';
 import {attachCameraSnapshot} from '../shared/camera-snapshot.js';
+import {cameraGesturePose,sameCameraGesturePose} from '../shared/camera-gesture-pose.js';
 import {broadSceneFeaturePosition,sceneChromosomeLayout} from '../shared/scene-chromosome-layout.js';
 import { localXAtCoordinate } from "./scene-targets.js";
 import { initialRenderLoad, observeRenderLoad, presentationBudgets } from '../shared/adaptive-presentation.js';
@@ -142,7 +143,7 @@ export default function GenomeScene(props) {
   const recordProjectionContext=useRef(null);
   const projectionLifetime=useRef(null);
   const controls=useRef();
-  const cameraGesture=useRef(false), recentering=useRef(false);
+  const cameraGesture=useRef(false),cameraGestureOrigin=useRef(null), recentering=useRef(false);
   const htmlPortal=useRef();
   const hoverTimer=useRef();
   const hoverOwnerRef=useRef(null);
@@ -260,7 +261,7 @@ export default function GenomeScene(props) {
       <OrbitControls
         key={level}
         ref={controls}
-        onStart={()=>{cameraGesture.current=true;}}
+        onStart={()=>{cameraGesture.current=true;cameraGestureOrigin.current=cameraGesturePose(controls.current);}}
         onChange={()=>{
           const control=controls.current;
           if(!cameraGesture.current||recentering.current||level!=="sequence"||!control||!props.onGenomicPan)return;
@@ -279,11 +280,14 @@ export default function GenomeScene(props) {
         }}
         onEnd={()=>{
           const completedGesture=cameraGesture.current;
+          const origin=cameraGestureOrigin.current;cameraGestureOrigin.current=null;
           cameraGesture.current=false;
           if(controls.current?.[PINCH_CONTROL_CLEANUP]===true)return;
           if(!completedGesture)return;
           if(!["orbit","inspect","select",undefined].includes(props.interactionMode)||!controls.current)return;
-          props.onCameraChange?.({position:controls.current.object.position.toArray(),target:controls.current.target.toArray()});
+          const pose=cameraGesturePose(controls.current);
+          if(!origin||!pose||origin.control!==controls.current||sameCameraGesturePose(origin,pose))return;
+          props.onCameraChange?.({position:[...pose.position],target:[...pose.target]});
         }}
         enabled={["orbit","inspect","select",undefined].includes(props.interactionMode)}
         enableZoom={false}
