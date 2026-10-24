@@ -1,5 +1,6 @@
 import {useEffect,useInsertionEffect,useMemo,useRef,useState} from 'react';
 import {api} from './api.js';
+import {freezeEvidenceDependencyCatalog} from '../shared/evidence-dependency-source-receipt.js';
 const EMPTY=[];
 // Optional source metadata, never a dependency of visible sequence delivery.
 export function useReferenceSourceCatalog({actorId,sessionToken,isCurrent,source,enabled}){
@@ -13,7 +14,7 @@ export function useReferenceSourceCatalog({actorId,sessionToken,isCurrent,source
   api('/genome/'+encodeURIComponent(source.assembly)+'/tracks',undefined,{signal:controller.signal}).then(catalog=>{
    if(!current())return;
    if(!Array.isArray(catalog)||catalog.length>20000||JSON.stringify(catalog).length*2>16*1024*1024)throw Error('Reference source catalog is invalid or exceeds its metadata bound.');
-   setResult({owner,status:'ready',catalog,error:null});
+   setResult({owner,status:'ready',catalog:freezeEvidenceDependencyCatalog(catalog),error:null});
   }).catch(error=>{if(current())setResult({owner,status:'failed',catalog:EMPTY,error:error.message});});
   return()=>{stopped=true;controller.abort();};
  },[owner,allowed]);
