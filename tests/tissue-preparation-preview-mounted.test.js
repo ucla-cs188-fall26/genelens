@@ -180,3 +180,13 @@ test('actual complete Tissue controls retain IME drafts and deny literal enum ca
  const stale=field('$method').props.onChange,count=f.changes.length;await act(async()=>{f.revoke();stale({target:{value:'milp'}});});assert.equal(f.changes.length,count);
  f.activate('other');f.activate('tissue-user');await act(async()=>stale({target:{value:'greedy'}}));assert.equal(f.changes.length,count);
 },{editable:true}));
+
+test('actual tissue row preparation preserves mixed raw drafts and refuses cross-dataset switch and private receipt ABA',()=>fixture(async f=>{
+ const raw='{"patient":{"candidate_genes":[{"gene":"G0"}],"tissues":[{"name":"shadow"}]},"config":{"tissues":[{"name":"blood","clinical_risk":1,"vendor":900719925474099312345}]},"expression":[{"gene":"G0","tissue":"blood","median_TPM":2}]}';
+ f.externalWrite(raw);await f.render({input:raw});const inspect=f.button('Inspect tissue row 1');assert.ok(inspect,'actual effective tissue row inspection');await act(async()=>inspect.props.onClick());
+ const field=key=>f.nodes().find(node=>node.props?.['data-tissue-option-field']===key);
+ assert.equal(field('name').props.value,'blood');await act(async()=>field('turnaround').props.onChange({target:{value:'1e-'}}));assert.equal(f.guard().status,'blocked');
+ await act(async()=>f.button('Inspect candidate row 1').props.onClick());assert.equal(field('turnaround').props.value,'1e-','switch cannot discard pending row draft');
+ await act(async()=>field('clinical_risk').props.onChange({target:{value:'0.125'}}));await act(async()=>field('clinical_risk').props.onBlur());assert.equal(field('turnaround').props.value,'1e-');assert.equal(JSON.parse(f.changes.at(-1)).config.tissues[0].clinical_risk,0.125);assert.ok(f.changes.at(-1).includes('"vendor":900719925474099312345'));assert.deepEqual(JSON.parse(f.changes.at(-1)).expression,JSON.parse(raw).expression);
+ const old=field('clinical_risk').props.onChange,count=f.changes.length,current=f.currentRaw();await act(async()=>{f.externalWrite('{"external":true}');f.externalWrite(current);old({target:{value:'2'}});});assert.equal(f.changes.length,count);
+},{editable:true,candidateProvider:true}));
