@@ -4,16 +4,19 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
+import {createMountedJsxTreeCapture} from './helpers/mounted-jsx-tree-capture.js';
 const require=createRequire(import.meta.url);
-async function production(name){
+async function production(name,mounted=false){
  let source=await readFile(new URL(`../src/${name}.jsx`,import.meta.url),'utf8');
  source=source.replace("from 'react'",`from ${JSON.stringify(pathToFileURL(require.resolve('react')).href)}`)
  .replace(/import \{([^}]+)\} from 'lucide-react';/g,(_,names)=>'const '+names.split(',').map(name=>`${name.trim()}=${JSON.stringify('test-'+name.trim())}`).join(',')+';')
  .replace("import Modal from './WorkspaceModal.jsx';",'const Modal="test-canonical-modal";');
- const {code}=await transform(source,{loader:'jsx',format:'esm'});
+ if(mounted)source+='\nconst native=(...args)=>globalThis.__renameBoundaryCapture.create(...args);';
+ const {code}=await transform(source,{loader:'jsx',format:'esm',...(mounted?{jsxFactory:'native'}:{})});
  return import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
 }
 const {NewWorkspaceDialog:NewDialog,RenameWorkspaceDialog:RenameDialog}=await production('WorkspaceCreationDialogs'),{default:Account}=await production('AccountDialog');
+const {RenameWorkspaceDialog:MountedRename}=await production('WorkspaceCreationDialogs',true),capture=createMountedJsxTreeCapture();
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
 
@@ -27,8 +30,8 @@ test('production creation dialog preserves controlled drafts, canonical modal an
  const invalid=nodes(NewDialog({...props,preview:{records:[],error:'Invalid DNA'}}));assert.equal(text(invalid.find(n=>n.props?.role==='status')),'Invalid DNA');assert.equal(invalid.find(n=>n.type==='button').props.disabled,true);
 });
 
-test('production rename dialog delegates the guarded App save callback without local async/session state',()=>{
- const close=()=>{},change=()=>{},save=()=>{},tree=RenameDialog({name:'Working name',onNameChange:change,onSave:save,onClose:close}),all=nodes(tree);
+test('production rename dialog delegates the guarded App save callback without local async/session state',async()=>{
+ const close=()=>{},change=()=>{},save=()=>{};let tree;const prior=globalThis.__renameBoundaryCapture;globalThis.__renameBoundaryCapture=capture;try{tree=await capture.render(MountedRename,{name:'Working name',onNameChange:change,onSave:save,onClose:close});}finally{if(prior===undefined)delete globalThis.__renameBoundaryCapture;else globalThis.__renameBoundaryCapture=prior;}const all=nodes(tree);
  assert.equal(tree.type,'test-canonical-modal');assert.equal(tree.props.title,'Rename workspace');assert.equal(tree.props.onClose,close);assert.equal(all.find(n=>n.type==='input').props.value,'Working name');assert.equal(all.find(n=>n.type==='input').props.onChange,change);assert.equal(all.find(n=>n.type==='button').props.onClick,save);assert.equal(text(all.find(n=>n.type==='button')),'Save name');
 });
 
@@ -53,7 +56,7 @@ test('production account dialog preserves controlled register/login forms, mode 
 test('App keeps conditional modal mounts, shared draft owners, session guard and auth field/session callbacks',async()=>{
  const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8');
  assert.match(app,/modal === "new" && <NewWorkspaceDialog name=\{newName\} sequence=\{newSequence\} preview=\{newSequencePreview\}/);assert.match(app,/onCreate=\{newDocument\}/);
- assert.match(app,/modal === "rename" && <RenameWorkspaceDialog name=\{newName\}/);assert.match(app,/const session=captureModalSession\(\);\s*await action\("rename", \{ name: newName \}\);\s*if\(isCurrentModalSession\(session\)\)setModal\(null\);\s*refreshList\(\);/);
+ assert.match(app,/modal === "rename" && <RenameWorkspaceDialog name=\{renameDraft.name\}/);assert.match(app,/rename:name=>action\('rename',\{name\}\)/);assert.match(app,/refreshList,captureModalSession,isCurrentModalSession/);assert.match(app,/onNameChange=\{renameDraft.changeName\} onClose=\{renameDraft.close\} onSave=\{renameDraft.save\}/);
  assert.match(app,/modal === "auth" && <AccountDialog guest=\{user\?\.guest\?\?true\} userName=\{user\?\.name\|\|''\} mode=\{authMode\} name=\{auth\.name\} email=\{auth\.email\} password=\{auth\.password\}/);assert.match(app,/onModeChange=\{changeAuthMode\} onSubmit=\{signIn\}/);
  assert.match(app,/onSignOut=\{signOut\}/);assert.match(app,/onNameChange=\{e=>changeAuthField\('name',e\.target\.value\)\} onEmailChange=\{e=>changeAuthField\('email',e\.target\.value\)\} onPasswordChange=\{e=>changeAuthField\('password',e\.target\.value\)\}/);
  assert.equal((app.match(/\{accountDialog\}/g)||[]).length,2,'Same controlled account dialog remains reachable in session gate and workspace');

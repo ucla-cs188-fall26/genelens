@@ -13,7 +13,8 @@ async function load(name,replacements){
  for(const [before,after] of replacements)source=source.replace(before,after);
  if(name==='WorkspaceCollectionSidebar')source=source.replace("from './settings-destination-context.js'",`from ${JSON.stringify(new URL('../src/settings-destination-context.js',import.meta.url).href)}`)+'\nconst native=(...args)=>globalThis.__sidebarBoundaryCapture.create(...args);';
  source=source.replace(/from\s+(['"])(\.[^'"]+)\1/g,(_all,_quote,path)=>`from ${JSON.stringify(new URL(path,new URL(`../src/${name}.jsx`,import.meta.url)).href)}`);
- const {code}=await transform(source,{loader:'jsx',format:'esm',...(name==='WorkspaceCollectionSidebar'?{jsxFactory:'native'}:{})});
+ if(name==='WorkspaceHeaderNotices')source+='\nconst native=(...args)=>globalThis.__sidebarBoundaryCapture.create(...args);';
+ const {code}=await transform(source,{loader:'jsx',format:'esm',...(['WorkspaceCollectionSidebar','WorkspaceHeaderNotices'].includes(name)?{jsxFactory:'native'}:{})});
  return (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;
 }
 const Sidebar=await load('WorkspaceCollectionSidebar',[
@@ -26,6 +27,7 @@ const Sidebar=await load('WorkspaceCollectionSidebar',[
 ]);
 const Header=await load('WorkspaceHeaderNotices',[["import {ChevronRight,Settings2,X,Check} from 'lucide-react';",'const ChevronRight="i-right",Settings2="i-settings",X="i-x",Check="i-check";']]);
 async function sidebarTree(props){const prior=globalThis.__sidebarBoundaryCapture;globalThis.__sidebarBoundaryCapture=capture;try{return await capture.render(Sidebar,props);}finally{if(prior===undefined)delete globalThis.__sidebarBoundaryCapture;else globalThis.__sidebarBoundaryCapture=prior;}}
+async function headerTree(props){const prior=globalThis.__sidebarBoundaryCapture;globalThis.__sidebarBoundaryCapture=capture;try{return await capture.render(Header,props);}finally{if(prior===undefined)delete globalThis.__sidebarBoundaryCapture;else globalThis.__sidebarBoundaryCapture=prior;}}
 function all(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(all)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
 function sidebarProps(){return {open:true,layout:'immersive',workspaceId:'w',workspaceName:'Current',workspaces:[],online:false,actionStatus:{},statusIdentity:{workspaceId:'w',userId:'u'},viewDirty:{current:true},syncPaused:true,assembly:'hg38',organisms:[{id:'hg38',name:'Human',scientific:'Homo sapiens',assembly:'hg38'}],referenceSequences:[{name:'chr11',size:100}],referenceDisabled:false,overlays:{genes:true,unknown:false},tracks:[{id:'genes',label:'Genes',kind:'gene'}],evidenceKey:'w:live',evidenceReadOnly:false,evidenceTracks:[{id:'genes'}]};}
@@ -59,14 +61,14 @@ test('production sidebar passes scope/refetch/evidence callbacks and overlay int
  assert.equal(custom.find(n=>n.type==='test-reference').key,'custom');assert.equal(custom.find(n=>n.type==='test-reference').props.disabled,true);assert.equal(custom.find(n=>n.type==='test-evidence').props.readOnly,true);assert.equal(custom.find(n=>n.type==='test-evidence').props.onScale,undefined);
 });
 
-test('production header/notices preserves sibling hosts, interval display and dismiss/rename handlers',()=>{
- const rename=()=>{},error=()=>{},notice=()=>{},resume=()=>{},prior={sequenceRevision:'r'},tree=Header({organisms:[],assembly:'custom',chrom:'draft',workspaceName:'Project',onRename:rename,replaying:true,center:50,span:100,source:'SIMULATED',openSpan:'100 bp',revision:7,error:'Failed',notice:'Retained',unresolvedResume:{reason:'deleted target',priorContext:prior},onDismissError:error,onDismissNotice:notice,onDismissResume:resume}),nodes=all(tree);
+test('production header/notices preserves sibling hosts, interval display and dismiss/rename handlers',async()=>{
+ const rename=()=>{},error=()=>{},notice=()=>{},resume=()=>{},prior={sequenceRevision:'r'},tree=await headerTree({organisms:[],assembly:'custom',chrom:'draft',workspaceName:'Project',onRename:rename,replaying:true,center:50,span:100,source:'SIMULATED',openSpan:'100 bp',revision:7,error:'Failed',notice:'Retained',unresolvedResume:{reason:'deleted target',priorContext:prior},onDismissError:error,onDismissNotice:notice,onDismissResume:resume}),nodes=all(tree);
  assert.equal(tree.type,Symbol.for('react.fragment'));assert.equal(tree.props.children.length,4);assert.equal(tree.props.children[0].props.className,'workspace-top viewport-title');
  assert.ok(text(tree).includes('Custom DNA'));assert.ok(text(tree).includes('REPLAY'));assert.ok(text(tree).includes('revision 7'));assert.match(text(tree),/draft:1–100/);
  assert.equal(nodes.find(n=>n.props?.title==='Rename workspace').props.onClick,rename);
  for(const [label,fn] of [['Dismiss error',error],['Dismiss notice',notice],['Dismiss unresolved previous target',resume]])assert.equal(nodes.find(n=>n.props?.['aria-label']===label).props.onClick,fn);
  assert.equal(text(nodes.find(n=>n.type==='pre')),JSON.stringify(prior,null,2));
- const quiet=Header({organisms:[],assembly:'custom',chrom:'draft',workspaceName:'P',center:0,span:10,revision:1});assert.equal(all(quiet).filter(n=>n.props?.role).length,0);assert.ok(text(quiet).includes('LIVE WORKSPACE'));
+ const quiet=await headerTree({organisms:[],assembly:'custom',chrom:'draft',workspaceName:'P',center:0,span:10,revision:1});assert.equal(all(quiet).filter(n=>n.props?.role).length,0);assert.ok(text(quiet).includes('LIVE WORKSPACE'));
 });
 
 test('App keeps workspace-switch order, reference navigation and source-scoped evidence guards',async()=>{
@@ -86,5 +88,5 @@ test('App keeps workspace-switch order, reference navigation and source-scoped e
  assert.match(app,/referenceSequences=\{chromosomeAssembly===state\.genome\?chromosomes:\[\]\} referenceDisabled=\{historyIndex!==null \|\| state\.genome==='custom'\}/);
  assert.match(app,/onReferenceOpen=\{openReferenceChromosome\}/);const openStart=app.indexOf('  async function openReferenceChromosome('),openEnd=app.indexOf('  function retryChromosomeMetadata(',openStart);assert.ok(openStart>=0&&openEnd>openStart);const openBody=app.slice(openStart,openEnd);assert.match(openBody,/ownsChromosomeDescriptor\(sequence,chromosomeMetadataScope.current,state.genome,chromosomeMetadataToken\)/);assert.match(openBody,/navigate\(\{chrom:sequence.name,start:0,end:sequence.size\}\)/);assert.match(openBody,/committedDraftAcceptance.current\?\.historyIndex===historyIndex\)fail\(error.message\)/);
  assert.match(app,/unresolvedResume=\{unresolvedResume\?\.workspaceId===work\?\.id\?unresolvedResume:null\}/);
- assert.match(app,/onRename=\{\(\)=>\{setNewName\(state\.name\);setModal\("rename"\);\}\}/);
+ assert.match(app,/onRename=\{\(\)=>workspaceCommands.invoke\('workspace.rename'\)\}/);assert.match(app,/renameCommand=\{workspaceCommands.resolve\('workspace.rename'\)\}/);
 });
