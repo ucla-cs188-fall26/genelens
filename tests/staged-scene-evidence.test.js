@@ -44,3 +44,56 @@ test('viewport and owner ABA never expose stale tracks or partial cancelled sour
  try{reader.commit(input);clock.step();const changed={...input,min:100,max:200};assert.equal(reader.read(changed).tracks.length,0);reader.commit(changed);const other={...input,owner:{}};reader.commit(other);reader.commit(input);assert.equal(reader.read(input).tracks.length,0);await clock.drain();assert.deepEqual(reader.read(input).tracks,expected(input));}
  finally{reader.dispose();assert.equal(clock.size,0);}
 });
+
+test('selected aliases missing metadata duplicate tracks and hidden genes remain exact without hover recomputation',async()=>{
+ const clock=sceneScheduler(),reader=await create({scheduler:clock,workQuantum:3}),idless={name:'Alias',start:4,end:9},a={id:'duplicate',kind:'custom',features:[idless,{id:'truthy',name:'Alias',start:4,end:9},{id:'nan',name:NaN,start:NaN,end:NaN}]},b={id:'duplicate',kind:'conservation',features:[{id:'other',start:3,end:5,value:-9}]},gene={id:'genes',kind:'genes',features:[{id:'g',start:1,end:5}]},input=base([a,a,b,gene]);
+ try{for(const selected of [null,{id:'unmatched',name:'Alias',start:4},{name:'Alias',start:4},{id:'nan',name:NaN,start:NaN}]){
+  const current={...input,selected,excludeGenes:true,fullOverflow:true};reader.commit(current);await clock.drain();assert.deepEqual(reader.read(current).tracks,expected(current));assert.equal(reader.read(current).tracks.length,3);
+ }
+ const current={...input,selected:null};reader.commit(current);await clock.drain();const output=reader.read(current),hover={...current};reader.commit(hover);assert.equal(clock.size,0);assert.equal(reader.read(hover),output);assert.equal(reader.read(hover).tracks[0],reader.read(hover).tracks[1]);
+ }finally{reader.dispose();assert.equal(clock.size,0);}
+});
+
+test('guide run and source-specific failure do not hide an independent ready track or invent partial results',async()=>{
+ const clock=sceneScheduler(),reader=await create({scheduler:clock,workQuantum:2}),good={id:'good',kind:'custom',features:[{id:'safe',start:2,end:3}]},bad={id:'bad',kind:'conservation',features:[null]},guides={id:'guide',kind:'custom',runId:'run-A',presentation:'guide-binding-sites',features:[{id:'retain',sourceRecordId:'g',start:1,end:3}]},input={...base([good,bad,guides]),displayedGuides:[{runId:'other-run',g:{id:'g'}}]};
+ try{reader.commit(input);await clock.drain();const value=reader.read(input);assert.equal(value.status,'failed');assert.equal(value.layers[1].status,'failed');assert.equal(value.tracks.length,2);assert.deepEqual(value.tracks.map(track=>track.id),['good','guide']);assert.equal(value.tracks[1].features[0],guides.features[0]);reader.commit(input);assert.equal(clock.size,0,'Identical failed source must not auto-retry');}
+ finally{reader.dispose();}
+});
+
+test('actual staged internals yield and abort inside maxima guide fragment aggregation and selection-index/member phases',async()=>{
+ const {sceneProjectionWork,sceneSelectionWork,selectionSignature}=await import('../src/scene-evidence-work.js');
+ const records=Array.from({length:80},(_,i)=>({id:'r'+i,start:i,end:i+3,value:i,mappedSegments:[{start:i,end:i+1},{start:i+1,end:i+2}]})),track={id:'guide',kind:'conservation',runId:'run',presentation:'guide-binding-sites',features:records},input={...base([track]),displayedGuides:Array.from({length:8},(_,i)=>({runId:'other',g:{id:i}}))};
+ const phases=['projection-signal-maximum','scene-guide-index','scene-guide-filter','scene-visible-record','scene-visible-fragment','projection-signal-group','projection-signal-members','scene-selection-index'];
+ for(const phase of phases){let live=true,work=sceneProjectionWork(track,input,{workQuantum:1,isCurrent:()=>live}),step;do{step=work.next();assert.equal(step.done,false,phase+' must be reached');}while(step.value.phase!==phase);live=false;assert.throws(()=>work.next(),{name:'AbortError'});}
+ let complete=sceneProjectionWork(track,input,{workQuantum:3,isCurrent:()=>true}),step;do{step=complete.next();}while(!step.done);const projection=step.value;let live=true,selection=sceneSelectionWork(projection,selectionSignature(projection,records[70]),17,true,{workQuantum:1,isCurrent:()=>live});do{step=selection.next();assert.equal(step.done,false);}while(step.value.phase!=='scene-selection-members');live=false;assert.throws(()=>selection.next(),{name:'AbortError'});
+});
+
+test('late cancelled scheduler callback cannot consume replacement work and observer failures or reentrant disposal do not leak',async()=>{
+ const callbacks=[],scheduled=new Map();let serial=0,notifications=0;const scheduler={schedule:fn=>{callbacks.push(fn);scheduled.set(++serial,fn);return serial;},cancel:id=>scheduled.delete(id)},reader=await create({scheduler,workQuantum:1,onChange:()=>{notifications++;if(notifications%2)throw Error('observer');return Promise.reject(Error('async observer'));}}),track={id:'A',kind:'custom',features:[{start:1,end:2}]},input=base([track]);
+ reader.commit(input);const old=callbacks[0];reader.commit({...input,owner:{}});const before=[...scheduled.keys()];old();assert.deepEqual([...scheduled.keys()],before,'Retired callback must not take new owner timer slot');
+ while(scheduled.size){const [id,callback]=scheduled.entries().next().value;scheduled.delete(id);callback();}await Promise.resolve();assert.ok(notifications>0);reader.dispose();assert.equal(scheduled.size,0);
+ const clock=sceneScheduler();let currentReader;currentReader=await create({scheduler:clock,onChange:()=>currentReader.dispose()});currentReader.commit(input);await clock.drain();assert.equal(clock.size,0);assert.equal(currentReader.read(input).tracks.length,0);
+});
+
+test('Molecule legacy same-ID maximum dependency includes the actual last hidden source without coupling unrelated IDs',async()=>{
+ const clock=sceneScheduler(),reader=await create({scheduler:clock}),a={id:'same',kind:'conservation',features:[{id:'a',start:1,end:3,value:2}]},last={id:'same',kind:'custom',features:[{id:'last',start:1,end:3,value:-19}]},other={id:'other',kind:'genes',features:[]},input={...base([a,last,other]),overlays:{custom:false},maximaById:true};
+ try{reader.commit(input);await clock.drain();const maxima=new Map(input.tracks.map(track=>[track.id,track.id==='same'?19:1]));assert.deepEqual(reader.read(input).tracks,expected({...input,maxima}));assert.equal(reader.read(input).tracks[0].maximum,19);}
+ finally{reader.dispose();}
+});
+
+test('invalid work quantum refuses without scheduling or source mutation',async()=>{
+ for(const workQuantum of [0,-1,.5,NaN,Infinity])await assert.rejects(create({scheduler:sceneScheduler(),workQuantum}),/positive safe integer/);
+});
+
+test('fair per-source quanta publish a small independent source before a large source completes',async()=>{
+ const clock=sceneScheduler(),reader=await create({scheduler:clock,workQuantum:2}),large={id:'large',kind:'conservation',features:Array.from({length:600},(_,i)=>({id:'l'+i,start:i/10,end:i/10+1,value:i}))},small={id:'small',kind:'custom',features:[{id:'s',start:2,end:3}]},input=base([large,small]);
+ try{reader.commit(input);let turns=0;while(reader.read(input).layers[1].status!=='ready'){assert.equal(clock.size,1);assert.ok(++turns<100);clock.step();}assert.equal(reader.read(input).layers[0].status,'pending');assert.deepEqual(reader.read(input).tracks.map(track=>track.id),['small']);await clock.drain();assert.deepEqual(reader.read(input).tracks,expected(input));}
+ finally{reader.dispose();}
+});
+
+test('original malformed fragment and source errors retain exact name/message without output adoption',async()=>{
+ const {sceneProjectionWork}=await import('../src/scene-evidence-work.js'),outcome=run=>{try{return {value:run()};}catch(error){return {name:error.name,message:error.message};}},drain=work=>{let next;do{next=work.next();}while(!next.done);return next.value;};
+ for(const features of [undefined,null,[null],[{start:1,end:3,mappedSegments:[null]}]]){
+  const track={id:'bad',kind:'custom',features},input=base([track]),before=outcome(()=>original.projectViewportEvidence(input)),after=outcome(()=>drain(sceneProjectionWork(track,input,{workQuantum:1,isCurrent:()=>true})));assert.equal(after.name,before.name);assert.equal(after.message,before.message);
+ }
+});
