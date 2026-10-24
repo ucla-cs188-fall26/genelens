@@ -273,3 +273,6 @@ pointer device and human-task success, provider/rights/cohort/independentTEST/
 calibration/significance/biological gates need their specified evidence. No
 software-only source map/unit/native4cases substitutes for those original gates.
 Strict p95<=50/150/100ms and core-navigation app task<=50ms remain unchanged.
+Post-full82 root report: Rare source reviewed against actual producer and merged
+atb41b6c6a, root51focusedPASS562.5904ms. Thus it is now root production but
+still excluded from the earlier full82 source; no App/ResearchPanel pin delta.
