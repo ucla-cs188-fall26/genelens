@@ -1,0 +1,46 @@
+Tissue preparation FIRST readonly checkpoint — 2026-10-24
+Base5841bf7e includes integrated rare preparation. No numeric edits/Run changes
+until this checkpoint is reviewed. Original S18/TOOL01/02/MENU12 scope retained.
+
+projectTissuePreparation(raw) in shared/tissue-preparation-presentation.js:
+ {status:'ready'|'unavailable',error?,shape:'patient'|'flat',effectiveFields,
+ datasets:{candidateGenes,tissues,expression},limitations}.
+ effectiveFields exactly budget/max_tissues/max_invasiveness/max_turnaround:
+ {key,provided,value,path:null|['config',key]|['patient',key]|[key],shadowedPaths}.
+ Uses actual config-over-patient/legacy-root precedence. Container null/array is
+ explicitly unsupported in this UI, never silently treated as omitted/default.
+ Dataset descriptors:{status:'supplied'|'omitted'|'unavailable',path,rows,count,
+ sourceLabel}. rows is actual parsed array, not deduped/cloned/trimmed; count is
+ null for omitted/unavailable,0only actual supplied empty array. Config can also
+ override candidate_genes/tissues. Expression always comes from TOPLEVEL key,
+ never patient.expression or config.expression. Source label means supplied
+ metadata, not measured/rights/clinical verification. Omissions get named producer
+ default/synthetic hints, never written arrays or fabricated source observations.
+
+TissuePreparationPreview props:{input,owner,sourceContext,readOnly,onExport}.
+ Memoize full projection on input only; do not parse/stringify entire input on
+ page/status/caret updates. Three independent50-row pages, exact original ordinal
+ keys, counts/tail access, fixed schema columns and bounded cell excerpts with
+ explicit truncation. No eager full row JSON construction. Full ORIGINAL input
+ export passes exact raw string to parent existing download after current-owner
+ check. Actual parsed row preview is not lossless per-record JSON serialization.
+ No subset is described as all-row validation; no prior sum/coverage/science
+ qualification claims merely because array shape renders. Parent Advanced JSON,
+ import/export/reset and original Run/policy/accepted-A semantics unchanged.
+ Readonly users may inspect/export; mutable permission never inferred from it.
+ Actor epoch/availability + expected user/workspace/project/source/raw owner
+ insertion-committed token guards literal page/export callbacks and ABA/unmount.
+ No render authority writes, polling, dataset fetching or scientific submission.
+
+Minimal ResearchPanel bridge only kind===tissue, pass current raw input and same
+ existing source scope owner. Preserve rare field leaf/readiness behavior exactly;
+ new readonly preview does not acquire Run authorization or invent input defaults.
+ Actual parent route and actual mounted leaf must be proved, not JSX stub labels.
+
+First regressions: config/patient/root effective paths; shadowed values displayed
+ honestly; dataset override paths; expression root-only; absent versus empty/null;
+ unknown raw preserved; fractional declared values not given new integer bounds;
+1001rows final-page ordinal1001 with every row reachable; no eager whole-input
+ serialization on neutral rerender; private export inert after source/actor ABA;
+ readonly positive inspection/export; no POST/default generation. Further numeric
+ controls/actual local invalid-draft new-Run denial await root readonly proof.
