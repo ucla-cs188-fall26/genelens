@@ -1,0 +1,47 @@
+Tissue numeric SECOND checkpoint — 2026-10-24
+Readonly FIRST reviewed/integrated by root1ae7321d;16cohort+disclosure88PASS.
+Original S18 all3projects remain required. No App/source-pin/solver/schema edits.
+
+readTissuePreparationInputFields(raw)->{ok,error?,fields,presentation}.
+One input parse through existing projectTissuePreparation; presentation is that
+same invocation's readonly snapshot, never a public reusable authority token.
+Fields exactly budget/max_tissues/max_invasiveness/max_turnaround. Each includes
+actual effective path, shadowed paths, provided/value and explicit insertion path.
+For omitted field insert into existing patient object, or legacy flat root when
+patient absent. Existing config member always wins and is edited there. Never
+add an override merely because config contains some other field. UI names path
+before commit. No automatic defaults/array edits/prior changes.
+patchTissuePreparationField(raw,key,draft)->{ok,text,value?,path?,error?}.
+All four numeric values finite nonnegative; ONLY max_tissues integer. Fractional
+budget/invasiveness/turnaround remain valid; zero valid. Exact source-span edit,
+not whole config stringify. Refuse duplicate relevant containers/ACTIVE selected
+key; preserve unrelated/fully shadowed duplicates and huge literals. Unsupported
+explicit containers refuse unchanged. No new Run restrictions for Advanced JSON.
+
+Reuse source scanner via mechanical neutral extraction from rare helper with
+unchanged original rare tests. Reuse rare owned raw-field/IME/currentness/guard
+logic through one shared local hook, preserving exact expected-input carry and
+all initial Run versus accepted-A semantics. No new journal, global cache/store
+policy, render authority refs or scientific mutation API. Callback identity is
+delivery only; actor/source/raw owner remains authority.
+TissuePreparationPreview gains optional existing parent change/guard/notify props;
+actual current editable Panel passes them. Viewer/historical inspection still
+exports current original; no mutation capability inferred from readonly preview.
+Numeric model contains presentation so page/status renders never add whole-input
+parse/validation. Pure old projector API remains available unchanged. Nativehost
+test counter moves to actual combined builder, retaining exact once assertions.
+
+Parent readiness applies initial new Run admission for rare AND tissue. Captured
+clean original A survives later B inspection via unchanged original prePOST
+permission/owner checks. Missing/dirty current reader denies new literal Run.
+Defaults remain hints/omissions, raw unknowns/import/export preserved. Tissue
+arrays/project-specific expression/patient semantics unchanged.
+
+Tests first: config-over-patient edit exactpath; legacy root and absent insertion;
+unrelated duplicate/large literal byte equality; active duplicates refusal;
+fractional/zero allowed and countfraction refused; actual editable leaf Enter/
+Escape/IME/actor/readOnly/source/committed-callback and cross-field raw retention;
+actual parent+leaf dirty->oldRun zeroPOST; commit exact active override and original
+explicit Run identity/policy, accepted-A slow lookup unchanged. Existing readonly
+1001row/no-rebuild/export/source tests stay. Horizontal table wrapper bounded
+maxWidth100percent/overflowXauto; mounted presence is NOT native readability proof.
