@@ -35,3 +35,16 @@ test('canonical recorded training receipt gets a readable recording label withou
  assert.equal(after.models.length,1);assert.equal(after.sequence,initial.sequence);
  await mountedChrome('WorkspaceHistoryPanel',props(initial,[record],revision=>selected.push(revision)),async({all})=>{const [row]=eventRows(all);assert.ok(row);await act(async()=>row.props.onClick());assert.deepEqual(selected,[1]);assert.match(chromeText(row),/recorded (?:a )?(?:model|training)/i);assert.doesNotMatch(chromeText(row),/ran|launched/);});
 });
+
+test('closed History does not fold newly received headers; visible unchanged renders reuse the label memo',async()=>{
+ const initial=initialState();let folds=0;
+ const counted=events=>Object.defineProperty(events,'map',{value:function(...args){folds++;return Array.prototype.map.apply(this,args);}});
+ const first=counted([event('track',{id:'SIMULATED-source',source:'SIMULATED'},1)]);
+ await mountedChrome('WorkspaceHistoryPanel',{...props(initial,first,()=>{}),open:false},async({render})=>{
+  assert.equal(folds,0,'hidden opening does not fold');await render({});assert.equal(folds,0);
+  await render({open:true});assert.equal(folds,1);await render({});assert.equal(folds,1);
+  const appended=counted([...first,event('removeTrack',{id:'SIMULATED-source'},2)]);
+  await render({open:false,events:appended,headRevision:2});assert.equal(folds,1,'hidden receipt does not fold');
+  await render({open:true});assert.equal(folds,2,'explicit reopening folds the current recorded prefix once');
+ });
+});
