@@ -46,6 +46,7 @@ const flush = async () => {
     keySlots: 0
   };
 async function fixture(run) {
+  let actorLive=true;
   const previous = {
       fetch: globalThis.fetch,
       Worker: globalThis.Worker,
@@ -57,7 +58,7 @@ async function fixture(run) {
     scope = {
       actorId: 'actor',
       sessionToken: {},
-      isCurrent: () => true
+      isCurrent: () => actorLive
     },
     governor = createEvidenceResourceGovernor(policy.aggregate),
     ledger = createGovernedEvidenceResourceLedger({
@@ -345,7 +346,7 @@ async function fixture(run) {
         dependencySourceOwner: sourceOwner
       }),
       projection = useMemo(() => createAutomaticProjectionReader(), []),
-      automatic = projection({
+      automatic = useMemo(()=>projection({
         sourceData: work.state,
         state: work.state,
         historyIndex: null,
@@ -354,7 +355,7 @@ async function fixture(run) {
         analyses: [],
         evidenceTracks: evidence.tracks,
         hasEvidenceIntent: evidence.hasIntent
-      }, null),
+      }, null),[projection,work.state,evidence.tracks,evidence.hasIntent]),
       readCatalog = useMemo(() => createTranscriptCatalogReader(transcriptModel), []),
       catalogModels = readCatalog(automatic.tracks),
       parsedModels = useMemo(() => selectTranscriptCatalog(catalogModels, null, {
@@ -465,6 +466,7 @@ async function fixture(run) {
         return work;
       },
       workRef,
+      retireActor:()=>{actorLive=false;},
       append,
       render,
       requests,
@@ -511,3 +513,5 @@ test('actual governed E catalogue B overlay retains original A P demand through 
   }));
   assert.equal(f.requests.length, requests.length);
 }));
+
+for(const reason of ['hide','remove-readd','version','actor','locus-ABA'])test('actual E continuity still retires original P demand for '+reason,()=>fixture(async f=>{const requests=[...f.requests];if(reason==='hide')f.append('overlay',{key:'a',enabled:false});else if(reason==='remove-readd'){f.append('removeTrack',{id:'a'});f.append('track',f.a);}else if(reason==='version')f.append('track',{...f.a,sourceVersion:'new-pin'});else if(reason==='actor')f.retireActor();else{f.append('browse',{genome:'hg38',chrom:'chr2',start:20,end:40});f.append('browse',{genome:'hg38',chrom:'chr1',start:20,end:40});}await f.render();assert.ok(requests.every(row=>row.signal.aborted),'old scope must not be preserved across '+reason);}));
