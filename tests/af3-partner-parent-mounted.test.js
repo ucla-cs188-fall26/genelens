@@ -46,3 +46,16 @@ test('actual replay panel preserves same editable local partner preparation and 
 test('real parent F13 guard and leaf cleanup reject old Advanced JSON and row callbacks after unmount',()=>fixture(async f=>{
  await f.changeRaw('[{"type":"dna","sequence":"ACGT"}]');const oldRaw=f.raw().props.onChange,oldField=f.field(0,'sequence').props.onChange,before=f.canonical(),reads=structuredClone(f.requests);await f.unmount();oldRaw({target:{value:'[]'}});oldField({target:{value:'TGCA'}});assert.equal(f.canonical(),before);assert.deepEqual(f.requests,reads);assert.deepEqual(f.exports,[]);
 }));
+
+test('actual protein panel offers explicit task choices without replacing mounted preparation or reading data',()=>fixture(async f=>{
+ const reads=structuredClone(f.requests),raw=f.raw();
+ assert.ok(raw,'actual preparation controller and existing canonical partners field mounted');
+ assert.ok(f.button('Existing protein'),'explicit task choice missing');
+ assert.ok(f.button('Find similar proteins'),'existing scientific action remains independently available');
+ assert.ok(f.button('Find similar protein'),'explicit similarity task choice missing');
+ assert.ok(f.button('Predict a structure'),'explicit preparation task choice missing');
+ await f.act(async()=>f.button('Predict a structure').props.onClick());
+ assert.ok(f.raw()===raw,'task arrival preserves actual mounted field identity');
+ assert.deepEqual(f.requests,reads,'task choice performs no lookup, metadata refresh or submission');
+ assert.deepEqual(f.work,f.before);
+}));
