@@ -130,11 +130,12 @@ export function createStagedTranscriptParts({scheduler=trackProjectionScheduler,
    for(const part of bucket)if(part.start===record.start&&part.end===record.end&&part.sourceRecordKey===record.sourceRecordKey)return owns()?part:null;
    return null;
   };
-  const sections=next.displayed.map(model=>{
+  const sectionFor=model=>{
    const entry=matching&&cache.get(model),ready=entry?.intent===capturedIntent&&owns();
    return {model,status:ready?'ready':matching&&failure?'unavailable':'pending',parts:ready?entry.visible:empty};
-  });
-  return {token:capturedIntent,status:matching&&counts&&owns()?'ready':matching&&failure?'unavailable':'pending',counts:matching&&owns()?counts:null,sections,currentModel,currentPart,isCurrent:owns};
+  };
+  const sections=next.displayed.map(sectionFor);
+  return {token:capturedIntent,status:matching&&counts&&owns()?'ready':matching&&failure?'unavailable':'pending',counts:matching&&owns()?counts:null,sections,sectionFor,currentModel,currentPart,isCurrent:owns};
  }
  return Object.freeze({
   commit(next){

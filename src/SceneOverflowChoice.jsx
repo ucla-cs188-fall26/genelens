@@ -1,15 +1,15 @@
 import React, {useState,useRef,useMemo,useLayoutEffect} from 'react';
 
-export default function OverflowChoice({records,label,onSelect,onNavigate,recordLabel=record=>record.name||record.kind||"Record",recordLocation=record=>`${record.start+1}–${record.end}`}){
+export default function OverflowChoice({records,label,onSelect,onNavigate,recordLabel=record=>record.name||record.kind||"Record",recordLocation=record=>`${record.start+1}–${record.end}`,disabled=false}){
   const [page,setPage]=useState(0),pageCount=Math.max(1,Math.ceil(records.length/100)),current=Math.min(page,pageCount-1);
   const owner=useRef(null),interaction=useRef(null);
   // A native select change event need not carry modifier keys. Capture intent
   // from its actual initiating pointer/key event, never from a previous change.
-  const token=useMemo(()=>({records,onSelect}),[records,onSelect]),clear=()=>{interaction.current=null;};
+  const token=useMemo(()=>({records,onSelect}),[records,onSelect,disabled]),clear=()=>{interaction.current=null;};
   useLayoutEffect(()=>{owner.current=token;clear();return()=>{if(owner.current===token)owner.current=null;if(interaction.current?.owner===token)clear();};},[token]);
-  const begin=event=>{interaction.current=owner.current===token?{owner:token,zoom:event.ctrlKey===true}:null;};
-  return <label className="scene-overflow-choice">{label}<select aria-label={`Inspect ${label}`} title="Choose a record to inspect. Hold Ctrl while choosing to frame its verified source." value="" onPointerDown={begin} onKeyDown={event=>{if(event.key==='Escape')clear();else begin(event);}} onBlur={clear} onPointerCancel={clear} onChange={event=>{
-    if(owner.current!==token)return;
+  const begin=event=>{interaction.current=!disabled&&owner.current===token?{owner:token,zoom:event.ctrlKey===true}:null;};
+  return <label className="scene-overflow-choice">{label}<select disabled={disabled} aria-label={`Inspect ${label}`} title="Choose a record to inspect. Hold Ctrl while choosing to frame its verified source." value="" onPointerDown={begin} onKeyDown={event=>{if(event.key==='Escape')clear();else begin(event);}} onBlur={clear} onPointerCancel={clear} onChange={event=>{
+    if(disabled||owner.current!==token)return;
     const intent=interaction.current;clear();
     const raw=event.target.value;if(typeof raw!=='string'||!/^(0|[1-9]\d*)$/.test(raw))return;
     const index=Number(raw);if(!Number.isSafeInteger(index)||index>=records.length)return;
