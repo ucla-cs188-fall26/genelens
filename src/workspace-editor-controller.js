@@ -9,6 +9,8 @@ import {sequenceRevision} from '../shared/coordinate-model.js';
 import {undoSource} from '../shared/retained-undo.js';
 import {acknowledgeEditFeedback,captureEditFeedback} from './edit-feedback-evidence.js';
 import {createSettingsSourceGuard} from '../shared/settings-source-guard.js';
+import {advancedEditPayload,prepareAdvancedEditPreview} from '../shared/advanced-edit-preview.js';
+const preparedAdvancedEdits=new WeakMap();
 
 export function useAcknowledgedEditorDraft({localDraft,work,setLocalDraft}){
   useEffect(()=>{
@@ -67,18 +69,25 @@ export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRe
     if(retry&&recoveryRetry.current?.workspaceId===work.id&&recoveryRetry.current.userId===user?.id&&!['permanent','conflict'].includes(recoveryRetry.current.controller.state().status))recoveryRetry.current.controller.start({status:'saved'});
     return action("edit", payload, false, null, operationId);
   }
-  async function applyEdit(mode) {
-    const identity={workspaceId:work?.id,userId:user?.id},unavailable='The original editable source is unavailable. Review this edit in its original workspace.';
-    const admissionReason=()=>{
-      const before=targetReason();if(before)return before;
-      if(workRef.current?.id!==work?.id||readEditEvidence&&!readEditEvidence(identity))return unavailable;
-      const after=targetReason();return after||(workRef.current?.id!==work?.id?unavailable:null);
-    };
-    const initialReason=admissionReason();if(initialReason)return fail(initialReason);
+  const identity={workspaceId:work?.id,userId:user?.id},unavailable='The original editable source is unavailable. Review this edit in its original workspace.';
+  function baseAdmissionReason(){
+    const before=targetReason();if(before)return before;
+    if(workRef.current?.id!==work?.id||readEditEvidence&&!readEditEvidence(identity))return unavailable;
+    const after=targetReason();return after||(workRef.current?.id!==work?.id?unavailable:null);
+  }
+  function reviewAdmissionReason(isReviewCurrent,phase){
+    const before=baseAdmissionReason();if(before)return before;
+    try{if(typeof isReviewCurrent!=='function'||isReviewCurrent(phase)!==true)return 'This advanced edit review changed or closed. Prepare a current review before applying DNA.';}catch{return 'This advanced edit review changed or closed. Prepare a current review before applying DNA.';}
+    return baseAdmissionReason();
+  }
+  async function issueEdit(mode,prepared=null) {
+    const admissionReason=()=>prepared?reviewAdmissionReason(prepared.isReviewCurrent,'confirm'):baseAdmissionReason();
+    const refuse=reason=>{prepared?.onRefuse(reason);return fail(reason);};
+    const initialReason=admissionReason();if(initialReason)return refuse(initialReason);
     const current=workRef.current;
     const owner=current;
     const active=()=>workRef.current?.id===owner.id&&(!readEditEvidence||!!readEditEvidence(identity));
-    const operationId=crypto.randomUUID(),payload={start:range.start,end:mode==='insert'?range.start:range.end,sequence:mode==='delete'?'':editSequence.replace(/\s/g,'')};
+    const operationId=crypto.randomUUID(),payload=prepared?.payload??advancedEditPayload(mode,range,editSequence);
     let descriptor=null,refusal=null;const retiredTarget={};
     const requireTarget=()=>{refusal=admissionReason();if(refusal)throw retiredTarget;};
     try{
@@ -87,9 +96,10 @@ export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRe
       requireTarget();onEditFeedback?.(descriptor);
       requireTarget();onEditorDraft?.({...draft,operationId,owner:current.id,genome:current.state.genome,chrom:current.state.chrom,start:current.state.start,parentSequence:current.state.sequence,status:'pending',editDescriptor:descriptor});
       requireTarget();onEditFeedback?.(withEditStatus(descriptor,'saving'));
-    }catch(error){if(error===retiredTarget)return fail(refusal);if(active()){onEditFeedbackUnavailable?.();setNotice(`Exact edit explanation unavailable: ${error.message} The original operation will still be handled normally.`);}}
-    const beforeIssue=admissionReason();if(beforeIssue)return fail(beforeIssue);
+    }catch(error){if(error===retiredTarget)return refuse(refusal);if(active()){onEditFeedbackUnavailable?.();setNotice(`Exact edit explanation unavailable: ${error.message} The original operation will still be handled normally.`);}}
+    const beforeIssue=admissionReason();if(beforeIssue)return refuse(beforeIssue);
     try {
+      prepared?.onIssue();
       const event=await action('edit',payload,false,null,operationId);
       if(!active())return;
       const journal={baseRevision:owner.revision,baseSequence:owner.state.sequence,source:owner.state,operations:[{id:operationId,payload,expectedSequence:owner.state.sequence,nextSequence:owner.state.sequence.slice(0,payload.start)+payload.sequence.toUpperCase()+owner.state.sequence.slice(payload.end)}]};
@@ -98,5 +108,28 @@ export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRe
       setNotice(confirmed?.persistence.state==='saved'?`Sequence edit saved to version history at revision ${confirmed.persistence.revision}.`:'Original edit outcome is unconfirmed. Reconcile its existing operation before retrying.');
     } catch(error) {if(active()&&descriptor)onEditFeedback?.(withEditStatus(descriptor,error.status===409||error.conflict?'conflict':'outcome-unconfirmed'));}
   }
-  return {editDNA,applyEdit};
+  function applyEdit(mode){return issueEdit(mode);}
+  function prepareAdvancedEdit(mode,{isReviewCurrent}={}){
+    const reason=!targetReady?'The owned advanced edit review connection is unavailable.':reviewAdmissionReason(isReviewCurrent,'prepare');
+    if(reason){fail(reason);return {prepared:false,reason};}
+    const preview=prepareAdvancedEditPreview({mode,state,range,replacementDNA:editSequence,strand,workspaceId:work.id,revision:work.revision});
+    const after=reviewAdmissionReason(isReviewCurrent,'prepare');if(after){fail(after);return {prepared:false,reason:after};}
+    const receipt=Object.freeze({}),entry={workspaceId:work.id,actorId:user?.id,phase:'prepared',promise:null,reason:null};
+    entry.confirm=()=>{
+      if(entry.phase!=='prepared')return entry.promise;
+      const refused=reviewAdmissionReason(isReviewCurrent,'confirm');
+      if(refused){entry.phase='retired';entry.reason=refused;fail(refused);return entry.promise=Promise.resolve({issued:false,reason:refused});}
+      entry.phase='confirming';
+      const attempt=issueEdit(mode,{payload:preview.payload,isReviewCurrent,onIssue:()=>{entry.phase='issued';},onRefuse:reason=>{entry.reason=reason;}});
+      entry.promise=Promise.resolve(attempt).then(()=>{const issued=entry.phase==='issued';if(!issued)entry.phase='retired';return {issued,reason:entry.reason};},error=>{if(entry.phase!=='issued')entry.phase='retired';throw error;});
+      return entry.promise;
+    };
+    preparedAdvancedEdits.set(receipt,entry);return Object.freeze({prepared:true,preview,receipt});
+  }
+  function applyPreparedEdit(receipt){
+    const entry=preparedAdvancedEdits.get(receipt);
+    if(!entry||entry.workspaceId!==work?.id||entry.actorId!==user?.id){const reason='The original prepared edit is unavailable. Prepare a current review before applying DNA.';fail(reason);return Promise.resolve({issued:false,reason});}
+    return entry.confirm();
+  }
+  return {editDNA,applyEdit,prepareAdvancedEdit,applyPreparedEdit};
 }
