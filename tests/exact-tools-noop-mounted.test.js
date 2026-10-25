@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {act} from 'react';
-import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
+import {mountedChrome,chromeText,openExactPrecision} from './helpers/mounted-workspace-chrome.js';
 const state={genome:'custom',chrom:'SIMULATED-noop',start:0,sequence:'ACGTACGT',selection:null};
 const button=env=>env.nativeNodes().find(node=>node.tag==='button'&&chromeText(node)==='Save highlight');
 const field=(env,name)=>env.nativeNodes().find(node=>node.props['aria-label']===name);
 async function fixture(run,extra={}){
  const saved=[];
- return mountedChrome('ExactTools',{state,range:{start:0,end:2},strand:'+',mode:'highlight',onRange(){},onPin(){},onAnnotation:payload=>saved.push(payload),onClose(){},onError:error=>{throw error;},...extra},value=>run({...value,saved}),{componentExport:'ExactTools'});
+ return mountedChrome('ExactTools',{state,range:{start:0,end:2},strand:'+',mode:'highlight',onRange(){},onPin(){},onAnnotation:payload=>saved.push(payload),onClose(){},onError:error=>{throw error;},...extra},async value=>{await openExactPrecision(value.env);return run({...value,saved});},{componentExport:'ExactTools'});
 }
 for(const [name,value,extra]of [
  ['Selection first base','01',{}],

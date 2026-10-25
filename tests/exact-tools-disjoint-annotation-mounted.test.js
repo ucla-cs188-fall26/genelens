@@ -6,7 +6,7 @@ import {createSelectionIntent} from '../shared/selection-intent.js';
 import {createModalSession} from '../shared/modal-session.js';
 import {createWorkspaceAnnotationCommands} from '../src/workspace-annotation-commands.js';
 import {motifAnnotationSourceKey} from '../shared/motif-annotation-preparation.js';
-import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
+import {mountedChrome,chromeText,openExactPrecision} from './helpers/mounted-workspace-chrome.js';
 
 // Actual ExactTools + actual command factory + canonical reducer at a controlled
 // action/ACK boundary. This is not HTTP, queue, browser or whole-App proof.
@@ -15,6 +15,7 @@ async function composed(run,{holdSelection=false,failSelectionOnce=false,mapCont
  const accept=(type,payload,operationId)=>{const work=workRef.current,event={id:operationId||'SIMULATED-action-'+(work.revision+1),revision:work.revision+1,type,payload:structuredClone(type==='selection'&&payload.kind!=='interval-set'&&mapContiguousPayload?mapContiguousPayload(payload):payload),userId:actor},next={...work,state:applyAction(work.state,event),events:[...work.events,event],revision:work.revision+1};workRef.current=next;renderWork(next);return event;};
  const action=(type,payload,allowHistorical,navigationGeneration,operationId)=>{issued.push({type,payload:structuredClone(payload)});if(failSelectionOnce&&type==='selection'&&payload.kind==='interval-set'){failSelectionOnce=false;return Promise.reject(new Error('SIMULATED unconfirmed selection response'));}if(holdSelection&&type==='selection'&&payload.kind==='interval-set')return new Promise(resolve=>{release=()=>resolve(accept(type,payload,operationId));});return Promise.resolve(accept(type,payload,operationId));};
  await mountedChrome('ExactTools',{mode:'highlight'},async harness=>{
+  await openExactPrecision(harness.env);
   try{await run({...harness,get current(){return current;},intent,issued,errors,workRef,modal,actor,release:async()=>{if(release){const finish=release;release=null;await act(async()=>finish());}}});}
   finally{if(release){const finish=release;release=null;await act(async()=>finish());}}
  },{componentExport:'ExactTools',useProps:props=>{

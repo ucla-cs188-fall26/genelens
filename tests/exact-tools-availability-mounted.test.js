@@ -5,7 +5,7 @@ import {initialState,applyAction} from '../shared/model.js';
 import {exactToolAvailability} from '../shared/exact-tool-availability.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {createWorkspaceAnnotationCommands} from '../src/workspace-annotation-commands.js';
-import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
+import {mountedChrome,chromeText,openExactPrecision} from './helpers/mounted-workspace-chrome.js';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {createWorkspaceMenuCommandHandlers} from '../shared/workspace-menu-commands.js';
@@ -21,7 +21,7 @@ test('actual App Base-snapped range route admits a verified viewer mode used by 
 
 async function panel(run,{viewer=false,mode='highlight',historyIndex=null,availabilityPatch,contextPatch={}}={}){
  const actor='SIMULATED-availability-A',state=applyAction(initialState(),{id:'SIMULATED-seed',type:'load',payload:{genome:'custom',chrom:'SIMULATED-exact-permissions',start:0,sequence:'ACGTACGTACGT'}}),workRef={current:{id:'SIMULATED-permission-work',owner:viewer?'other':actor,roles:viewer?{[actor]:'viewer'}:{},state}},intent=createSelectionIntent(),scope={},actions=[],errors=[];let current;
- await mountedChrome('ExactTools',{mode,historyIndex,availabilityPatch,contextPatch},async harness=>run({...harness,workRef,intent,scope,actor,actions,errors,get current(){return current;}}),{componentExport:'ExactTools',useProps:props=>{
+ await mountedChrome('ExactTools',{mode,historyIndex,availabilityPatch,contextPatch},async harness=>{await openExactPrecision(harness.env);return run({...harness,workRef,intent,scope,actor,actions,errors,get current(){return current;}});},{componentExport:'ExactTools',useProps:props=>{
   const [range,rawRange]=useState({start:0,end:1}),[selected,rawSelected]=useState(null),[editText,rawText]=useState(''),[mode,rawMode]=useState(props.mode),[boundary,rawBoundary]=useState(null),[lens,setLensOpen]=useState(false),[focus,setFocusToken]=useState(0),[context,setContextMenu]=useState(null),[properties,setPropertiesOpen]=useState(false),[note,setNoteEditor]=useState(null),[notice,setNotice]=useState(''),[annotation,setAnnotation]=useState('');
   const setters=useMemo(()=>({setRange:intent.wrap(rawRange),setSelected:intent.wrap(rawSelected),setEditSequence:intent.wrap(rawText),setInteractionMode:intent.wrap(rawMode),setNumericPinBoundary:intent.wrap(rawBoundary)}),[]),formIntent=useRef(0),work=workRef.current,isViewer=work.owner!==actor&&work.roles?.[actor]==='viewer';
   const commands=createWorkspaceAnnotationCommands({historyIndex:props.historyIndex,state:work.state,work,user:{id:actor},activeStrand:'+',interactionMode:mode,preparedNote:'',color:'#123456',range,annotation,annotationFormIntent:formIntent,shownView:{span:36},socket:{current:null},workRef,statusIdentity:{current:{userId:actor}},committedDraftAcceptance:{current:{historyIndex:props.historyIndex}},loadGeneration:{current:1},selectionIntent:intent,exactSelectionScope:scope,captureModalSession:()=>scope,isCurrentModalSession:ticket=>ticket===scope,action:async(type,payload)=>{actions.push({type,payload});return {id:'SIMULATED-action',type,payload};},...setters,setPropertiesOpen,setNoteEditor,setNotice,setContextMenu,setLensOpen,setFocusToken,setAnnotation});

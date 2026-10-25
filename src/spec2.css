@@ -22,6 +22,9 @@
 .spec2-app .exact-tools { right: 20px; top: 140px; width: min(285px,calc(100% - 84px)); max-height: 65%; overflow: auto; }
 .spec2-app .exact-tools label { display: flex; flex-direction: column; gap: 5px; margin: 8px 0; }
 .spec2-app .exact-tools output { display: block; padding: 6px; color: #f6bd60; font-family: monospace; }
+.spec2-app .exact-tools > output { font-family: inherit; }
+.spec2-app .exact-precision { margin: 8px 0; border-top: 1px solid var(--panel-border); }
+.spec2-app .exact-precision > summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
 .spec2-app .exact-tools input,.spec2-app .exact-tools textarea { width: 100%; }
 .spec2-app .exact-tools input[type="color"] { width: 50px; min-height: 32px; }
 .spec2-app .first-use-hints { left: 64px; bottom: 80px; width: 300px; max-width: calc(100% - 90px); }

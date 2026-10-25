@@ -16,14 +16,14 @@ test('selection initially contains no annotation-only fields or save action',()=
  assert.deepEqual(f.calls.annotation,[]);
 }));
 for(const mode of ['select','highlight','text'])test(mode+' hides numeric/disjoint precision behind a closed native disclosure',()=>fixture(mode,async f=>{
- const nodes=walk(f.env.output),details=nodes.find(node=>node.type==='details');
+ const nodes=walk(f.env.output),details=nodes.find(node=>node.props?.tag==='details');
  assert.ok(details,'native precision disclosure is required');assert.equal(details.props.open,false);
- assert.ok(walk(details).some(node=>node.type==='summary'&&chromeText(node)==='Precision selection'));
+ assert.ok(walk(details).some(node=>node.props?.tag==='summary'&&chromeText(node)==='Precision selection'));
  assert.ok(walk(details).some(node=>node.props?.['aria-label']==='Selection first base'));
  assert.doesNotMatch(chromeText(f.env.output),/internal\s*\[/);
 }));
 test('valid numeric edit previews exact local interval without issuing selection or annotation',()=>fixture('highlight',async f=>{
- const details=find(f.env,'details','Precision selection');
+ const details=f.env.nativeNodes().find(node=>node.tag==='details');
  assert.ok(details);
  await act(async()=>details.props.onToggle({currentTarget:{open:true}}));
  await act(async()=>find(f.env,'input','Selection first base').props.onChange({target:{value:'2'}}));

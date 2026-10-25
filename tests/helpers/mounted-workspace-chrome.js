@@ -54,3 +54,9 @@ export async function mountedChrome(name,props,run,{useProps=value=>value,wrap=(
  }finally{if(root)await act(async()=>root.unmount());delete globalThis[key];if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
 export function chromeText(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(chromeText).join('');}
+export async function openExactPrecision(env){
+ const disclosure=env.nativeNodes().find(node=>node.tag==='details'&&chromeText(node).includes('Precision selection'));
+ if(!disclosure||typeof disclosure.props.onToggle!=='function')throw Error('Actual exact precision disclosure is unavailable.');
+ if(!disclosure.props.open)await act(async()=>disclosure.props.onToggle({currentTarget:{open:true}}));
+ if(!disclosure.props.open)throw Error('Actual exact precision disclosure did not open.');
+}

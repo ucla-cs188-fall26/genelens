@@ -28,7 +28,10 @@ Proposed ADDITIVE optional onPreviewRange({start,end}) callback:
   no durable selection, ACK/recovery marker or autosave. Source/READ guards remain.
 - Leaf owns typed first/last fields. Parent range is an outgoing preview echo,
   not a second independent authority to rewrite an in-progress typed draft.
-  Capture original source-scope + private selection receipt after local preview;
+  Root previewExactRange returns the actual private selection receipt or null.
+  Leaf accepts only that returned token through readSelectionIntent and the
+  original selectionIntent.isCurrent; fresh self-captures/clones grant nothing.
+  Capture original source-scope + returned private selection receipt;
   synchronize external scene ranges only on a NEW external intent/source. Do not
   use fixed time delays. Canonical pending/unconfirmed saves remain blocked;
   separate sets never become enclosing spans without the explicit existing action.
