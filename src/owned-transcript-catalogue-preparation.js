@@ -1,6 +1,6 @@
 import {readOwnedEvidencePreparationInput} from './use-owned-evidence-tracks.js';
 import {estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
-import {countTranscriptCatalogueWork,estimateTranscriptCatalogue,parseTranscriptCatalogueWork} from '../shared/transcript-catalogue-work.js';
+import {assertTranscriptCoercionEnvironment,TRANSCRIPT_CONTROLLER_FRAMES,countTranscriptCatalogueWork,estimateTranscriptCatalogue,parseTranscriptCatalogueWork} from '../shared/transcript-catalogue-work.js';
 import {createEvidencePayloadOwnership,isEvidencePayloadOwnership} from './evidence-payload-ownership.js';
 
 const abort=()=>new DOMException('Transcript catalogue preparation retired.','AbortError');
@@ -22,6 +22,7 @@ async function run(work,{signal,schedule,isCurrent}){
 }
 /** Additive endpoint only. App/AA and legacy catalogue reader do not call it. */
 export async function prepareOwnedTranscriptCatalogue(features,{scope:providedScope,signal,isCurrent,schedule=()=>new Promise(resolve=>setTimeout(resolve,0)),workQuantum=2048}={}){
+ assertTranscriptCoercionEnvironment();
  if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('Native catalogue cancellation signal required.');
  if(typeof isCurrent!=='function'||typeof schedule!=='function')throw TypeError('Catalogue scope and scheduler functions required.');
  const priority='evidence',scope=Object.freeze({ledger:providedScope?.ledger,actorId:providedScope?.actorId,sessionToken:providedScope?.sessionToken});
@@ -31,15 +32,18 @@ export async function prepareOwnedTranscriptCatalogue(features,{scope:providedSc
  const controller=new AbortController(),stop=()=>{if(signal?.aborted||support?.retirementSignal.aborted)controller.abort();};
  signal?.addEventListener('abort',stop);if(signal?.aborted)stop();
  const current=()=>{
+  assertTranscriptCoercionEnvironment();
   if(controller.signal.aborted||!support?.isCurrent())return false;
   let ready=false;try{ready=isCurrent()===true;}catch{}
-  return ready&&!controller.signal.aborted&&support.isCurrent();
+  assertTranscriptCoercionEnvironment();
+  const sourceReady=support.isCurrent();assertTranscriptCoercionEnvironment();
+  return ready&&!controller.signal.aborted&&sourceReady;
  };
  try{
   support=await descriptor.acquire({signal:controller.signal});
   support.retirementSignal.addEventListener('abort',stop);if(support.retirementSignal.aborted)stop();
   if(!current())throw abort();
-  const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:1});
+  const envelope=estimateEvidenceEnvelope({intentUnits:0,aliasCount:TRANSCRIPT_CONTROLLER_FRAMES});
   controlTicket=scope.ledger.request({key:scope.ledger.allocateResourceKey(),subscriber:{},priority,reservation:envelope.reservation});
   await wait(controlTicket.ready,controller.signal);if(!current())throw abort();
   controlPin=controlTicket.retain({token:Object.freeze({}),cost:envelope.retainedCost});finish(controlTicket);controlTicket=null;
@@ -59,9 +63,12 @@ export async function prepareOwnedTranscriptCatalogue(features,{scope:providedSc
   let released=false;
   const heldSupport=support,heldOwnership=ownership;
   const result=Object.freeze({models,counts,isCurrent(){
+   try{assertTranscriptCoercionEnvironment();}catch{return false;}
    if(released||signal?.aborted||!heldSupport.isCurrent()||!isEvidencePayloadOwnership(heldOwnership,scope))return false;
    let ready=false;try{ready=isCurrent()===true;}catch{}
-   return ready&&!released&&!signal?.aborted&&heldSupport.isCurrent()&&isEvidencePayloadOwnership(heldOwnership,scope);
+   const owned=heldSupport.isCurrent()&&isEvidencePayloadOwnership(heldOwnership,scope);
+   try{assertTranscriptCoercionEnvironment();}catch{return false;}
+   return ready&&!released&&!signal?.aborted&&owned;
   },release(){if(released)return;released=true;heldOwnership.release();heldSupport.release();}});
   if(!result.isCurrent()){result.release();throw abort();}
   transferred=true;return result;

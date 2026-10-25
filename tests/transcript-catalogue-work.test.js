@@ -4,6 +4,7 @@ import {transcriptModel} from '../shared/automatic-analysis.js';
 import {createTranscriptCatalogReader} from '../shared/transcript-catalog.js';
 import {countTranscriptCatalogueWork,estimateTranscriptCatalogue,parseTranscriptCatalogueWork,transcriptModelWork} from '../shared/transcript-catalogue-work.js';
 import {evidenceRuntimePolicy} from '../shared/evidence-runtime-policy.js';
+import {createEvidenceResourceGovernor,createGovernedEvidenceResourceLedger} from '../shared/evidence-resource-governor.js';
 const drain=iterator=>{let value;do{value=iterator.next();}while(!value.done);return value.value;};
 const gene=(id='SIMULATED')=>({id,name:id,start:0,end:30,strand:'+',details:{exonStarts:[0,20],exonEnds:[10,30],cdsStart:0,cdsEnd:30,chrom:'chr1',genome:'hg38'}});
 for(const [name,starts,ends]of [['arrays',[0,20],[10,30]],['string','0,20,','10,30,'],['empty entries','0,, ,bad,','10,,20,30,'],['unfiltered arrays',[null,'',Infinity],[false,'4',NaN]],['sparse',Array(2),Array(2)]])test('exact scientific model Work preserves '+name,()=>{
@@ -47,9 +48,53 @@ test('representative logical outputs fit original policy while pathological and 
 test('source retirement between work slices cannot publish partial catalogue',()=>{
  let live=true;const work=parseTranscriptCatalogueWork([gene(),gene('second')],{workQuantum:1,isCurrent:()=>live});assert.equal(work.next().done,false);live=false;assert.throws(()=>work.next(),{name:'AbortError'});
 });
-for(const field of ['cdsStart','cdsEnd','transl_table'])test('preflight bounds genePred numeric coercion '+field,()=>{
+for(const field of ['cdsStart','cdsEnd','transl_table'])test('preflight prices genePred numeric coercion '+field,()=>{
  const input=gene();input.details[field]=Array(10000).fill('0');
- assert.throws(()=>drain(countTranscriptCatalogueWork([input])),{name:'ResourceLimitError'});
+ const counts=drain(countTranscriptCatalogueWork([input]));assert.ok(counts.coercionUnits>0);assert.ok(counts.coercionSlots>=10000);
+ assert.deepEqual(drain(transcriptModelWork(input)),transcriptModel(input));
+});
+test('coercion accounting includes nested joins commas null and original call multiplicity',()=>{
+ const input=gene();input.details.cdsStart=[['0'],[null],['1']];
+ const counts=drain(countTranscriptCatalogueWork([input]));assert.equal(counts.coercionUnits,12);assert.equal(counts.coercionSlots,20);
+ assert.deepEqual(drain(transcriptModelWork(input)),transcriptModel(input));
+});
+test('paid coercion retains original native TypeError without normalizing numeric objects',()=>{
+ const input=gene();input.details.cdsStart={toString:'not callable',valueOf:0};
+ const counts=drain(countTranscriptCatalogueWork([input]));assert.equal(counts.coercionUnits,30);
+ let original;try{transcriptModel(input);}catch(error){original=error;}assert.equal(original?.name,'TypeError');
+ assert.throws(()=>drain(transcriptModelWork(input)),{name:original.name,message:original.message});
+});
+test('ordinary JSON exon-list objects preserve original bounded String conversion',()=>{
+ const input=gene();input.details.exonStarts={};input.details.exonEnds={};
+ const counts=drain(countTranscriptCatalogueWork([input]));assert.equal(counts.coercionUnits,30);assert.equal(counts.coercionSlots,2);
+ assert.deepEqual(drain(transcriptModelWork(input)),transcriptModel(input));
+});
+test('actual original ledger refuses excessive coercion vectors without a capacity increase',async()=>{
+ const policy=evidenceRuntimePolicy('desktop-wire-logical-v2-selected'),governor=createEvidenceResourceGovernor(policy.aggregate),scope={actorId:'SIMULATED-coercion-budget',sessionToken:{},isCurrent:()=>true},ledger=createGovernedEvidenceResourceLedger({...scope,...policy.evidence,governor});
+ try{
+  for(const extra of [{coercionUnits:Math.ceil(policy.evidence.capacity.transientBytes/8)+1},{coercionSlots:policy.evidence.capacity.rowSlots}]){
+   const estimate=estimateTranscriptCatalogue({models:1,exons:0,listEntries:0,properties:0,stringUnits:0,sources:1,...extra});
+   const ticket=ledger.request({key:ledger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:estimate.reservation});
+   try{await assert.rejects(ticket.ready,{name:'ResourceLimitError'});}finally{ticket.release();}
+  }
+  assert.deepEqual(governor.diagnostics().used,{readers:0,transientBytes:0,retainedBytes:0,rowSlots:0,keySlots:0});
+ }finally{ledger.dispose();governor.dispose();}
+});
+test('changed native join semantics are distinctly unpreparable and remain supported by legacy',()=>{
+ const before=Object.getOwnPropertyDescriptor(Array.prototype,'join'),input=gene();input.details.cdsStart=['7'];let calls=0;
+ Object.defineProperty(Array.prototype,'join',{...before,value(){calls++;return '0';}});
+ try{
+  assert.throws(()=>drain(countTranscriptCatalogueWork([input])),{name:'UnpreparableInputError'});assert.equal(calls,0);
+  assert.equal(transcriptModel(input).cdsStart,0);assert.equal(calls,2);
+ }finally{Object.defineProperty(Array.prototype,'join',before);}
+});
+test('inherited parser getters decline preparation without probing and preserve original legacy semantics',()=>{
+ const before=Object.getOwnPropertyDescriptor(Object.prototype,'version');let calls=0;
+ Object.defineProperty(Object.prototype,'version',{configurable:true,get(){calls++;return 'SIMULATED inherited version';}});
+ try{
+  assert.throws(()=>drain(countTranscriptCatalogueWork([gene()])),{name:'UnpreparableInputError'});assert.equal(calls,0);
+  assert.equal(transcriptModel(gene()).version,'SIMULATED inherited version');assert.equal(calls,1);
+ }finally{if(before)Object.defineProperty(Object.prototype,'version',before);else delete Object.prototype.version;}
 });
 test('primitive numeric strings retain scientific values and count temporary string units',()=>{
  const input=gene();Object.assign(input.details,{cdsStart:'0',cdsEnd:'30',transl_table:'11'});

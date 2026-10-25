@@ -57,6 +57,7 @@ async function fixture(run, {
   qualifiedReads = true,
   claimedReadScope = null,
   coldSupport = false,
+  isolateOwnedSource = false,
   secondGeneSource = false
 } = {}) {
   let actorLive = true;
@@ -381,7 +382,7 @@ async function fixture(run, {
         hasEvidenceIntent: evidence.hasIntent
       }, null), [projection, work.state, evidence.tracks, evidence.hasIntent]),
       readCatalog = useMemo(() => createTranscriptCatalogReader(transcriptModel), []),
-      catalogModels = readCatalog(automatic.tracks),
+      catalogModels = isolateOwnedSource&&wireFeatures!==a.features?[]:readCatalog(automatic.tracks),
       parsedModels = useMemo(() => selectTranscriptCatalog(catalogModels, twoModels?transcriptModel(selected):null, {
         genome: 'hg38',
         chrom: 'chr1',
@@ -772,15 +773,27 @@ test('actual owned E producer exposes a funded preparation support input only fo
   support.release();support.release();
 },{twoModels:true,coldSupport:true}));
 
-for(const field of ['cdsStart','cdsEnd','transl_table'])test('stage2 actual owned JSON numeric coercion refuses unpriced '+field+' array scratch',()=>fixture(async f=>{
+for(const field of ['cdsStart','cdsEnd','transl_table'])test('stage2 actual owned JSON numeric coercion prices fitting '+field+' array scratch',()=>fixture(async f=>{
  const details={genome:'hg38',chrom:'chr1',exonStarts:[0,20],exonEnds:[10,65],cdsStart:0,cdsEnd:65,[field]:Array(10000).fill('0')};
  f.setWireFeatures([{id:'SIMULATED-coercion',name:'SIMULATED-coercion',start:0,end:65,strand:'+',details}]);
  await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
  const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage();assert.equal(track.features.length,1);assert.equal(track.features[0].details[field].length,10000);
  let returned;
- try{await assert.rejects(prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,schedule:()=>Promise.resolve()}).then(value=>{returned=value;return value;}),{name:'ResourceLimitError'});}
+ try{returned=await prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,schedule:()=>Promise.resolve()});assert.deepEqual(returned.models,createTranscriptCatalogReader(transcriptModel)([track]));assert.ok(returned.counts.coercionUnits>0);assert.ok(returned.counts.coercionSlots>=10000);assert.ok(f.usage().retainedBytes>before.retainedBytes);}
  finally{returned?.release();assert.deepEqual(f.usage(),before);}
 },{coldSupport:true}));
+
+for(const field of ['cdsStart','cdsEnd','transl_table'])test('stage2 actual owned native TypeError refunds '+field+' coercion',()=>fixture(async f=>{
+ const details={genome:'hg38',chrom:'chr1',exonStarts:[0,20],exonEnds:[10,65],cdsStart:0,cdsEnd:65,[field]:{toString:'not callable',valueOf:0}};
+ f.setWireFeatures([{id:'SIMULATED-coercion-error',name:'SIMULATED-coercion-error',start:0,end:65,strand:'+',details}]);
+ await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+ const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage();
+ assert.throws(()=>transcriptModel(track.features[0]),TypeError);
+ await assert.rejects(prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,schedule:()=>Promise.resolve()}),TypeError);
+ assert.deepEqual(f.usage(),before);
+ // Isolate actual producer/endpoint: the unchanged old AA parser would throw
+ // before the new endpoint can be reached in this intentionally invalid input.
+},{coldSupport:true,isolateOwnedSource:true}));
 
 for(const field of ['cdsStart','cdsEnd','transl_table'])test('stage2 small valid owned numeric array preserves legacy '+field+' model',()=>fixture(async f=>{
  const details={genome:'hg38',chrom:'chr1',exonStarts:[0,20],exonEnds:[10,65],cdsStart:0,cdsEnd:65,[field]:[field==='cdsEnd'?'65':field==='transl_table'?'1':'0']};
@@ -791,6 +804,21 @@ for(const field of ['cdsStart','cdsEnd','transl_table'])test('stage2 small valid
  let result;
  try{result=await prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,schedule:()=>Promise.resolve()});assert.deepEqual(result.models,expected);}
  finally{result?.release();assert.deepEqual(f.usage(),before);}
+},{coldSupport:true}));
+
+test('stage2 valid numeric coercion waits for real derived quota before model construction',()=>fixture(async f=>{
+ const details={genome:'hg38',chrom:'chr1',exonStarts:[0,20],exonEnds:[10,65],cdsStart:['0'],cdsEnd:['65'],transl_table:['1']};
+ f.setWireFeatures([{id:'SIMULATED-queued-coercion',name:'SIMULATED-queued-coercion',start:0,end:65,strand:'+',details}]);
+ await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+ const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage(),waiting=f.fundingScope.ledger.diagnostics().waiting,caller=new AbortController(),phases=[];let unblock,settled=false;
+ const operation=prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,signal:caller.signal,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:async receipt=>{phases.push(receipt.phase);if(!unblock)unblock=await f.blockEvidenceRetained();}});
+ operation.then(()=>{settled=true;},()=>{settled=true;});
+ try{
+  await flush();assert.ok(unblock);assert.equal(settled,false);assert.ok(phases.includes('catalogue-coercion-count'));
+  assert.ok(f.fundingScope.ledger.diagnostics().waiting>waiting);assert.equal(phases.includes('catalogue-property-copy'),false);
+  caller.abort();await assert.rejects(operation,{name:'AbortError'});
+ }finally{unblock?.();}
+ assert.deepEqual(f.usage(),before);
 },{coldSupport:true}));
 
 test('stage2 actual owned output co-admits separately and releases its exact derived funding',()=>fixture(async f=>{
