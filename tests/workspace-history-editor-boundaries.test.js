@@ -20,6 +20,9 @@ async function production(name){
  .replace("from './EditFeedback.js'",`from ${JSON.stringify(new URL('../src/EditFeedback.js',import.meta.url).href)}`)
  .replace("from '../shared/canonical-history-edit.js'",`from ${JSON.stringify(new URL('../shared/canonical-history-edit.js',import.meta.url).href)}`)
  .replace("from '../shared/history-action-presentation.js'",`from ${JSON.stringify(new URL('../shared/history-action-presentation.js',import.meta.url).href)}`)
+ .replace("from './use-history-filters.js'",`from ${JSON.stringify(new URL('../src/use-history-filters.js',import.meta.url).href)}`)
+ .replace("from '../shared/history-filter-presentation.js'",`from ${JSON.stringify(new URL('../shared/history-filter-presentation.js',import.meta.url).href)}`)
+ .replace("from './settings-destination-context.js'",`from ${JSON.stringify(new URL('../src/settings-destination-context.js',import.meta.url).href)}`)
  .replace("from '../shared/model.js'",`from ${JSON.stringify(new URL('../shared/model.js',import.meta.url).href)}`);
  const {code}=await transform(source,{loader:'jsx',format:'esm'});
  const Component=(await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)).default;

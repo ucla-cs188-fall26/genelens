@@ -1,0 +1,31 @@
+History S24 first leaf root integration — 2026-10-25
+
+Reviewed source37e991f3/helper7d3aa83a and original baseline/adaptation19405f69.
+Integrated a3ae8d0c..1aee733b. Original full-prefix history summaries and exact
+comparison still consume complete original events. Filtered presentation keeps
+original occurrence indices/revisions, order and duplicate IDs; filters never
+fold a partial history into misleading source-scale labels. Same-name actors
+remain distinct with full literal recorded identity available. Unknown/bounded
+batch metadata remains conservatively included with explicit uncertainty.
+
+Actual nine-file root cohort29PASS0FAIL/cancelled/skipped/todo823.4252ms:
+history-filter-controls-mounted/history-filter-presentation,
+history-action-labels-mounted/history-exact-edit-mounted,
+history-hidden-comparison-mounted/history-inspection-focus-mounted,
+history-inspection-intent-mounted/history-recorded-source-mounted,
+workspace-history-editor-boundaries (all tests/*.test.js).
+Full TAP D:/BioLens-Verification-Archive/audits/v5-root-history-filter-leaf-20261025-b.log.
+
+First attempt24PASS1fileFAIL724.562ms: older source-to-dataURL boundary fixture
+did not resolve three new relative imports. Added real absolute imports for
+new hook/helper/existing settings context, without replacing them with stubs
+or changing any original form/revision/diff/bookmark/callback assertion.
+Retained first attempt log v5-root-history-filter-leaf-20261025-a.log.
+
+This is first leaf integration, not complete S24. App still needs approved
+stable auth/actor/workspace scope, always-mounted hidden lifetime, and existing
+settings provider/three exact destination routes. Current App uses legacy
+readonly fallback; tool replacement can still unmount and reset filter choices.
+Owner/ABA/neutral-render controls, actual App bridge, native both-layout
+settings-focus/persistence/no-write evidence and original large-list/device/
+AT/human/full26-family gates remain open. No whole-V5 completion claim.
