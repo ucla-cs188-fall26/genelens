@@ -20,6 +20,12 @@ test('frozen originals and actual current exon/merge exports agree before new wo
  const records=[raw(),{...raw(),details:{exonStarts:'100,105,120',exonEnds:'103,110,130'}}];assert.deepEqual(display.mergeTranscriptDisplayRecords(records),oldDisplay.mergeTranscriptDisplayRecords(records));
 });
 
+test('legacy synchronous exports preserve native array-method and segment-getter behavior separately from source-contract work APIs',()=>{
+ const make=()=>{const starts=[200];starts.filter=()=>[100];return {...raw(),details:{exonStarts:starts,exonEnds:'110'}};};assert.deepEqual(genes.geneExons(make()),oldGenes.geneExons(make()));
+ function records(counter){const segment={end:10,referenceStart:100,referenceEnd:110};Object.defineProperty(segment,'start',{get(){counter.count++;return 0;}});return [{...raw(),sourceRecordId:'canonical',mappedSegments:[segment]},{...raw(),sourceRecordId:'canonical',mappedSegments:[segment]}];}
+ const actual={count:0},expected={count:0};assert.deepEqual(display.mergeTranscriptDisplayRecords(records(actual)),oldDisplay.mergeTranscriptDisplayRecords(records(expected)));assert.equal(actual.count,expected.count,'legacy native sort does not pre-read a singleton coordinate');
+});
+
 test('gene exon work preserves original formats strand fractions unknown fields sparse arrays and direct bigGenePred identity',()=>{
  assert.equal(typeof genes.geneExonsWork,'function');const sparse=Array(3);sparse[1]=100;const cases=[...fixtures(),{...raw(),details:{exonStarts:sparse,exonEnds:[5,110,130]}}];
  for(const gene of cases){const actual=drain(genes.geneExonsWork(gene,{workQuantum:3}));assert.deepEqual(actual.result,oldGenes.geneExons(gene));assert.deepEqual(genes.geneExons(gene),actual.result);if(gene.structuralAnnotation?.format==='bigGenePred')assert.equal(actual.result,gene.structuralAnnotation.exons);}
