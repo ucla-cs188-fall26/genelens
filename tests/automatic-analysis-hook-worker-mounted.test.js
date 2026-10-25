@@ -13,6 +13,7 @@ import {transcriptReferenceIntervals,localReferenceRequestIdentities} from '../s
 import {bindSelectionOnlyResult} from '../shared/selection-only-binding.js';
 import {phaseDiagnosticTask,recordWorkerPhase,recordPhasePublication} from '../shared/phase-diagnostic.js';
 import {recordOrdinaryTranscriptInputs,transcriptDiagnosticEnabled} from '../shared/transcript-dependency-diagnostic.js';
+import {createOrdinaryReferenceLeaseOwner} from '../shared/ordinary-reference-lease-owner.js';
 
 // Actual exported hook, extracted by AST. Only browser Worker delivery and the
 // native host renderer are controlled; controller/key/science bindings are real.
@@ -20,7 +21,7 @@ const source=await readFile(new URL('../src/AutomaticAnalysis.jsx',import.meta.u
 const declaration=parse(source,{sourceType:'module',plugins:['jsx']}).program.body
  .filter(node=>node.type==='ExportNamedDeclaration'&&node.declaration?.id?.name==='useAutomaticAnalysis');
 assert.equal(declaration.length,1);
-const bindings={useEffect,useLayoutEffect,useMemo,useRef,useState,bindLocalResult,transcriptModel,
+const bindings={createOrdinaryReferenceLeaseOwner,useEffect,useLayoutEffect,useMemo,useRef,useState,bindLocalResult,transcriptModel,
  createLatestOnlyController,createPrimitiveExecutionKeyReader,localExecutionDependencies,
  transcriptSelectionKey,transcriptReferenceIntervals,localReferenceRequestIdentities,
  bindSelectionOnlyResult,phaseDiagnosticTask,recordWorkerPhase,recordPhasePublication,recordOrdinaryTranscriptInputs,transcriptDiagnosticEnabled,

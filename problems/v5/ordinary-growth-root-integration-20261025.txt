@@ -1,0 +1,31 @@
+Ordinary catalogue growth root integration - 2026-10-25
+
+Reviewed actual independent source B regression43c730b4 -> root7aedeab3 and
+three-file physical ownership correction451e7fd3 -> rootc19ded81.
+No optional preparation-support producer or generic semantic cache integrated.
+Old scientific generations cancel immediately; physical leases may transfer only
+across complete full-model-string multiset growth with identical other request
+context and BOTH captured old/new owners current. Scientific ordering/keys remain
+original. Changed/removing models or retired source do not transfer.
+
+Exact leases reuse without reacquisition. Expanded queries pass original store
+preflight and synchronously join old overlapping requests BEFORE old release;
+existing quota refusal preserves funded original coverage, without claiming new
+complete readiness. One ready reaction per physical lease; obsolete generation
+waiters detach. Owned unmount disposes handles. Bounds/defaults unchanged.
+
+Root reviewed AutomaticAnalysis blob4a286bf1e65e9bb1481f7a835831d49199992e64.
+Updated two original presentation source pins after confirming their extracted
+branches unchanged, and six actual extracted-hook fixture import/binding lists
+to use the REAL new shared owner, without stubs or assertion changes.
+Exact16-file cohort100PASS1443.7305ms, zero fail/cancel/skip/todo:
+D:/BioLens-Verification-Archive/audits/v5-root-ordinary-growth-integration-20261025-a.log
+Original production build PASS22.93s; existing1200kB warning retained:
+D:/BioLens-Verification-Archive/audits/v5-root-ordinary-growth-build-20261025-a.log
+
+Original four startup browser cases still require a fresh unchanged run.
+Source ABA/late callback followup and full-suite verification remain separate.
+Full95 on earlier6981f914 remains FAILED5300P1F classifier loading deadline;
+unchanged focused ancestry followup1PASS16706.6075ms does not explain that failure.
+Log v5-root-full95-ancestry-followup-20261025-a.log in the same audit directory.
+No timing/model/parity/marker/assertion relaxation. Full V5 remains incomplete.

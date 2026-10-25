@@ -17,6 +17,7 @@ const start=source.indexOf('export function useAutomaticAnalysis(');
 const end=source.indexOf('export default function AutomaticAnalysis(',start);
 assert.ok(start>=0&&end>start);
 const imports=[
+  ['{createOrdinaryReferenceLeaseOwner}','ordinary-reference-lease-owner.js'],
   ['{bindLocalResult,transcriptModel}','automatic-analysis.js'],
   ['{createPrimitiveExecutionKeyReader as originalKeyReader}','primitive-execution-key-reader.js'],
   ['{bindSelectionOnlyResult}','selection-only-binding.js'],

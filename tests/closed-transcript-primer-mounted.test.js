@@ -26,7 +26,9 @@ const bytes=Buffer.from(source.replace(/\r\n/g,'\n'));
 // extracted original primer branch and its scientific/action oracles unchanged.
 // Reviewed private selected-tool field/selection/source guard and admission;
 // original primer branch and scientific/action oracles remain unchanged.
-assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'60092bea0756729d05006cc19d9296164c481665');
+// Root reviewed qualified ordinary physical lease handover; this extracted
+// primer presentation and its scientific/action oracles remain unchanged.
+assert.equal(createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex'),'4a286bf1e65e9bb1481f7a835831d49199992e64');
 function nodes(value,out=[]){if(!value||typeof value!=='object')return out;if(value.type)out.push(value);for(const child of Object.values(value))if(Array.isArray(child))child.forEach(item=>nodes(item,out));else if(child&&typeof child==='object')nodes(child,out);return out;}
 const ast=nodes(parse(source,{sourceType:'module',plugins:['jsx']}));
 const unique=predicate=>{const found=ast.filter(predicate);assert.equal(found.length,1);return source.slice(found[0].start,found[0].end);};
