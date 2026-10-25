@@ -1,8 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { initialState, applyAction } from '../shared/model.js';
 import { canonicalWireRows, evidenceWireResponse } from '../tests/helpers/evidence-wire-response.js';
+import {captureStartupReferenceProofs,assertReferenceBodyHistory} from './helpers/reference-startup-cause.js';
 const dependencyDiagnostic=process.env.BIOLENS_TRANSCRIPT_DEPENDENCY_DIAGNOSTIC==='1';
-const referenceStoreDiagnostic=process.env.BIOLENS_REFERENCE_STORE_DIAGNOSTIC==='1';
+// These controlled startup cases require cause proof for a completed foreground
+// winner. The application runtime remains diagnostic-off outside these tests.
+const referenceStoreDiagnostic=true;
 
 // Serialized once into the page with the original strict-wire producers in the
 // same lexical scope. Function serialization preserves actual newline literals.
@@ -14,12 +17,16 @@ function installPairedBodyFixture(intents) {
       kind,
       url,
       aborted,
-      cancelled
+      cancelled,
+      bodyId,
+      delivery
     }) => ({
       kind,
       url,
       aborted,
-      cancelled
+      cancelled,
+      bodyId,
+      delivery
     }))
   };
   const addRecord = (kind, url, signal) => {
@@ -28,6 +35,8 @@ function installPairedBodyFixture(intents) {
     const record = {
       kind,
       url: url.href,
+      bodyId: records.length+1,
+      delivery:kind==='reference'?window.__BIOLENS_REFERENCE_DELIVERY_BINDINGS__?.forSignal(signal)??null:null,
       aborted: false,
       cancelled: false
     };
@@ -444,7 +453,9 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
     expect(pOrdinary.some(row => new URL(row.url).searchParams.get('start') === '2000')).toBe(true);
     expect(new URL(pSelected.url).searchParams.get('start')).toBe('2000');
     expect(new URL(pSelected.url).searchParams.get('workspaceId')).toBe(work.id);
-    expect(pBefore.every(row => !row.aborted && !row.cancelled)).toBe(true);
+    const startupCauses=await page.evaluate(()=>window.__BIOLENS_REFERENCE_STORE_CAUSES__?.snapshot()??null);
+    const startupProofs=captureStartupReferenceProofs(pBefore,startupCauses);
+    assertReferenceBodyHistory(pBefore,startupProofs,startupCauses);
     if (editor) {
       await expect.poll(() => writes.length).toBe(1);
       expect(work.revision).toBe(baseline.revision + 1);
@@ -490,7 +501,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
       expect(work.state.sequenceRevision).toEqual(baseline.state.sequenceRevision);
       const pAfter = await pBodies();
       expect(pAfter).toEqual(pBefore);
-      expect(pAfter.every(row => !row.aborted && !row.cancelled)).toBe(true);
+      assertReferenceBodyHistory(pAfter,startupProofs,await page.evaluate(()=>window.__BIOLENS_REFERENCE_STORE_CAUSES__?.snapshot()??null));
       expect(errors).toEqual([]);
       expect(unknown).toEqual([]);
       return;
@@ -504,7 +515,8 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
     await expect.poll(async () => (await pBodies()).filter(row => new URL(row.url).searchParams.get('context') === 'transcript-tool').length).toBe(2);
     const pAfter = await pBodies();
     expect(pAfter.find(row => row.url === pSelected.url).aborted).toBe(true);
-    expect(pAfter.filter(row => !new URL(row.url).searchParams.has('context')).every(row => !row.aborted && !row.cancelled)).toBe(true);
+    expect(pAfter.filter(row=>!new URL(row.url).searchParams.has('context')).map(row=>row.bodyId)).toEqual(pOrdinary.map(row=>row.bodyId));
+    assertReferenceBodyHistory(pAfter,startupProofs,await page.evaluate(()=>window.__BIOLENS_REFERENCE_STORE_CAUSES__?.snapshot()??null),{selectedAbort:pSelected.bodyId});
     expect(new URL(pAfter.at(-1).url).searchParams.get('workspaceId')).toBe(work.id);
     expect(new URL(pAfter.at(-1).url).searchParams.get('start')).toBe('2500');
     expect(writes).toEqual([]);
@@ -544,6 +556,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
         dependencyInputs,
         ordinaryInputs,
         referenceStoreCauses,
+        startupCausePolicy:'All history retained; retired startup ordinary body requires exact native-signal winner/task/READY-consumer proof; runtime diagnostics otherwise off.',
         qualification: 'Bounded terminal observations; custom browser stream ACK only, not native fetch abort or HTTP broker proof'
       }, null, 2),
       contentType: 'application/json'

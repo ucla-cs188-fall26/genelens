@@ -33,6 +33,14 @@ test('actual original decoder/store links a validated winner and retired sibling
   assert.equal(records.length,2,'the ordinary consumer does not reacquire its already satisfied interval');
   const diagnostic=host.__BIOLENS_REFERENCE_STORE_CAUSES__.snapshot();assert.equal(diagnostic.overflow,false);
   const winner=diagnostic.rows.find(row=>row.event==='delivery-chosen'&&row.kind==='foreground');assert.ok(winner);
+  const binding=host.__BIOLENS_REFERENCE_DELIVERY_BINDINGS__.forSignal(background.signal);
+  assert.equal(binding.task,winner.task);assert.equal(binding.kind,'background');assert.equal(binding.start,0);assert.equal(binding.end,542);
+  assert.ok(diagnostic.rows.some(row=>row.event==='delivery-retired'&&row.delivery===binding.delivery&&row.cause==='winner-selection'));
+  assert.equal(host.__BIOLENS_REFERENCE_DELIVERY_BINDINGS__.forSignal(new AbortController().signal),null);
+  let probes=0;const unknown=new Proxy({}, {get(){probes++;throw Error('probe');},getPrototypeOf(){probes++;throw Error('probe');}});
+  assert.equal(host.__BIOLENS_REFERENCE_DELIVERY_BINDINGS__.forSignal(unknown),null);assert.equal(probes,0);
+  const fakeSignal=new AbortController().signal;recordReferenceStoreCause(host,{event:'delivery-queued',signal:fakeSignal,task:{},delivery:{}});
+  assert.equal(host.__BIOLENS_REFERENCE_DELIVERY_BINDINGS__.forSignal(fakeSignal),null,'public recorder cannot register a native signal');
   assert.ok(diagnostic.rows.some(row=>row.event==='delivery-validated'&&row.delivery===winner.delivery));
   assert.ok(diagnostic.rows.some(row=>row.event==='delivery-retired'&&row.kind==='background'&&!row.winner&&row.cause==='winner-selection'&&row.task===winner.task));
   assert.ok(diagnostic.rows.some(row=>row.event==='task-admitted'&&row.task===winner.task));

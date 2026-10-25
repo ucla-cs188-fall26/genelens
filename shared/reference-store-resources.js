@@ -5,6 +5,17 @@ const priorities={'visible-sequence':'foreground','motif-halo':'evidence','trans
 const classes={'visible-sequence':'foreground','motif-halo':'background','transcript-flank':'background',prefetch:'prefetch'};
 const abort=()=>new DOMException('Reference delivery retired.','AbortError');
 const qualified=()=>Object.assign(Error('Reference transport lacks an exact prefunded body handoff.'),{name:'ReferenceQualificationError'});
+let diagnosticSignals,diagnosticHosts;
+function bindDiagnosticSignal(host,signal,ids){
+ try{
+ diagnosticSignals??=new WeakMap();diagnosticHosts??=new WeakSet();
+ diagnosticSignals.set(signal,{host:new WeakRef(host),ids});
+ if(!diagnosticHosts.has(host)){
+  diagnosticHosts.add(host);
+  Object.defineProperty(host,'__BIOLENS_REFERENCE_DELIVERY_BINDINGS__',{configurable:true,value:Object.freeze({forSignal(value){const binding=diagnosticSignals.get(value);return binding?.host.deref()===host?Object.freeze({...binding.ids}):null;}})});
+ }
+ }catch{/* Optional readonly diagnostics cannot interrupt native delivery. */}
+}
 function vector(value){if(!value||typeof value!=='object'||Reflect.ownKeys(value).length!==5)throw TypeError('Exact reference resource vector required.');return Object.freeze(Object.fromEntries(fields.map(key=>{const d=Object.getOwnPropertyDescriptor(value,key);if(!d||!Object.hasOwn(d,'value')||!Number.isSafeInteger(d.value)||d.value<0)throw TypeError('Exact reference resource vector required.');return [key,d.value];})));}
 function mapping(input,expected){if(!input||Reflect.ownKeys(input).length!==4)throw TypeError('Finite reference demand mapping required.');for(const key of Object.keys(expected)){const d=Object.getOwnPropertyDescriptor(input,key);if(!d||!Object.hasOwn(d,'value')||d.value!==expected[key])throw TypeError('Reference demand mapping differs from trusted finite purposes.');}return Object.freeze({...expected});}
 
@@ -31,7 +42,7 @@ export function createGovernedReferenceStore(options,createCore){
  if(!Number.isSafeInteger(retainedFloor)||!Number.isSafeInteger(referenceFloor)||storeCost.retainedBytes<retainedFloor||storeCost.rowSlots<referenceFloor)throw TypeError('Reference store envelope does not cover its original declared budgets.');
  let disposed=false,api,core,envelopePin,envelopeGranted=false,envelopeError;
  const records=new Map(),consumerErrors=new WeakMap(),dependencyErrors=new WeakMap();
- const trace=(event,record,delivery,cause=null,status=null)=>{if(referenceStoreDiagnosticEnabled(globalThis.window))recordReferenceStoreCause(globalThis.window,{event,cause,status,task:record.task,delivery,source:record.task.query.source,start:record.task.query.start,end:record.task.query.end,kind:delivery.kind,winner:delivery.winner===true,subscribers:delivery.subscribers.size});};
+ const trace=(event,record,delivery,cause=null,status=null)=>{if(referenceStoreDiagnosticEnabled(globalThis.window)){const ids=recordReferenceStoreCause(globalThis.window,{event,cause,status,task:record.task,delivery,source:record.task.query.source,start:record.task.query.start,end:record.task.query.end,kind:delivery.kind,winner:delivery.winner===true,subscribers:delivery.subscribers.size});if(event==='delivery-queued'&&ids)bindDiagnosticSignal(globalThis.window,delivery.controller.signal,ids);}};
  const clock=options.timingNow??referenceTimingNow;
  function physical(record,delivery,event){
   const bits={'request-queued':1,'network-start':2,'decode-start':4};

@@ -19,6 +19,8 @@ export function recordReferenceStoreCause(host,input){
   const id=value=>{if(!value||!['object','function'].includes(typeof value))return null;if(!collector.ids.has(value))collector.ids.set(value,collector.next++);return collector.ids.get(value);};
   const enumeration=(key,allowed)=>{const value=own(input,key);return allowed.has(value)?value:null;};
   const integer=key=>{const value=own(input,key);return Number.isSafeInteger(value)&&value>=0?value:null;};
-  collector.rows.push({index:collector.rows.length+1,event:enumeration('event',events),cause:enumeration('cause',causes),kind:enumeration('kind',kinds),purpose:enumeration('purpose',purposes),status:enumeration('status',statuses),task:id(own(input,'task')),delivery:id(own(input,'delivery')),consumer:id(own(input,'consumer')),source:id(own(input,'source')),generation:id(own(input,'generation')),start:integer('start'),end:integer('end'),subscribers:integer('subscribers'),winner:own(input,'winner')===true,ordinary:own(input,'ordinary')===true});
+  const row={index:collector.rows.length+1,event:enumeration('event',events),cause:enumeration('cause',causes),kind:enumeration('kind',kinds),purpose:enumeration('purpose',purposes),status:enumeration('status',statuses),task:id(own(input,'task')),delivery:id(own(input,'delivery')),consumer:id(own(input,'consumer')),source:id(own(input,'source')),generation:id(own(input,'generation')),start:integer('start'),end:integer('end'),subscribers:integer('subscribers'),winner:own(input,'winner')===true,ordinary:own(input,'ordinary')===true};
+  collector.rows.push(row);
+  return Object.freeze({task:row.task,delivery:row.delivery,source:row.source,start:row.start,end:row.end,kind:row.kind});
  }catch{/* Test-only collection cannot change store behavior. */}
 }
