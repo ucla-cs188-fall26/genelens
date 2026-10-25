@@ -59,3 +59,14 @@ test('actual canonical producer and separate scene display wrappers retain origi
  assert.equal(prepared.status,'ready');assert.deepEqual(prepared.sections[0].parts,transcriptContextParts(displayed));assert.deepEqual(prepared.sectionFor(displayed),prepared.sections[0]);assert.equal(prepared.sectionFor({...displayed}).status,'pending','same-label unretained wrapper cannot borrow a prepared part array');assert.deepEqual(prepared.counts,{models:1,displayedModels:1,parts:2,geometryParts:2});
  for(const part of prepared.sections[0].parts)assert.deepEqual(prepared.currentPart(part),currentTranscriptPart(models,part));reader.dispose();
 });
+
+test('identity-only composite membership gates stay stable across neutral snapshots and retire with exact view/local ownership',()=>{
+ const clock=scheduler(),models=[model('A')],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const ready=reader.read(value),neutral=reader.read({...value});let localLive=true;const local={isCurrent:()=>localLive,subscribe:()=>()=>{}};
+ assert.equal(ready.membership,neutral.membership);const gate=ready.membership.gateFor(models[0],local);assert.equal(gate,neutral.membership.gateFor(models[0],local));assert.equal(gate.isCurrent(),true);assert.equal(ready.membership.gateFor({...models[0]},local).isCurrent(),false);
+ let retired=0;const release=gate.subscribe(()=>{retired++;});const moved={...value,min:1};reader.commit(moved);assert.equal(gate.isCurrent(),false);assert.equal(retired,1);reader.commit(value);clock.drain();assert.equal(gate.isCurrent(),false);const fresh=reader.read(value).membership.gateFor(models[0],local);assert.notEqual(fresh,gate);assert.equal(fresh.isCurrent(),true);localLive=false;assert.equal(fresh.isCurrent(),false);release();reader.dispose();
+});
+
+test('composite membership checks source and final local ownership after a reentrant predicate instead of caching a proof result',()=>{
+ const clock=scheduler(),models=[model('A')],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();let armed=false;
+ const local={isCurrent(){if(armed)reader.commit({...value,sourceOwner:{}});return true;},subscribe:()=>()=>{}},gate=reader.read(value).membership.gateFor(models[0],local);assert.equal(gate.isCurrent(),true);armed=true;assert.equal(gate.isCurrent(),false);reader.dispose();
+});
