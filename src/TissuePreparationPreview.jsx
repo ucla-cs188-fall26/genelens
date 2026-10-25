@@ -155,6 +155,8 @@ export default function TissuePreparationPreview({input,owner,sourceContext,read
  };
  const editNew=(adding,key,value)=>{
   if(!current()||reviewRef.current||newRef.current?.identity!==adding.identity||!writable(adding.record))return;
+  const field=datasets[kindFor(adding.record)].fields.find(field=>field.key===key);
+  if(field?.type==='boolean'&&!['','true','false'].includes(value))return;
   const next={...newRef.current,values:{...newRef.current.values,[key]:value},generation:++serial.current,providedKeys:[...new Set([...newRef.current.providedKeys,key])]};newRef.current=next;setNewCandidate(next);
  };
  const prepareAdd=adding=>{
