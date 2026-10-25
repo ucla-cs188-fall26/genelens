@@ -18,20 +18,24 @@ export default function OriginalMetadataInspection({selection,value,enabled=true
  useLayoutEffect(()=>{setState(previous=>previous&&previous.owner!==owner?null:previous);},[owner]);
  function current(){try{const captured=committed.current,same=()=>enabled&&captured?.owner===owner&&captured.navigation===navigation&&intent.current?.owner===owner&&intent.current.navigation===navigation&&committed.current===captured;return same()&&(!captured.isCurrent||captured.isCurrent()===true)&&same();}catch{return false;}}
  function visible(target,root){try{if(!target||!root||root.isConnected===false||target.isConnected===false||!root.contains(target)||target.disabled||target.closest?.('[hidden],[inert]')||!target.getClientRects?.().length||typeof target.focus!=='function')return false;const style=root.ownerDocument?.defaultView?.getComputedStyle?.(target);return style?.visibility!=='hidden'&&style?.visibility!=='collapse';}catch{return false;}}
+ function stopWatching(request){if(request?.onFocus){request.document.removeEventListener?.('focusin',request.onFocus);request.onFocus=null;}}
  function change(patch,invoker){
   if(!current())return;const next={owner,open,path,page,...patch},root=rootRef.current;
-  const request=invoker&&visible(invoker,root)?{owner,navigation:next,root,invoker,consumed:false}:null;
-  if(!current())return;intent.current={owner,navigation:next};focusRequest.current=request;setState(next);
+  const request=invoker&&visible(invoker,root)?{owner,navigation:next,root,invoker,consumed:false,interrupted:false,document:root.ownerDocument}:null;
+  if(!current())return;
+  if(request){request.onFocus=event=>{if(event.target!==invoker)request.interrupted=true;};request.document.addEventListener?.('focusin',request.onFocus);}
+  if(!current()){stopWatching(request);return;}
+  stopWatching(focusRequest.current);intent.current={owner,navigation:next};focusRequest.current=request;setState(next);
  }
  useLayoutEffect(()=>{
   const request=focusRequest.current;if(!request||request.consumed||request.navigation!==navigation||request.owner!==owner)return;request.consumed=true;
   const root=request.root,heading=headingRef.current,doc=root?.ownerDocument;
   const same=()=>focusRequest.current===request&&rootRef.current===root&&headingRef.current===heading&&open&&root?.isConnected!==false;
-  const focusUnchanged=()=>doc?.activeElement===request.invoker||doc?.activeElement===doc?.body&&request.invoker.isConnected===false;
+  const focusUnchanged=()=>!request.interrupted&&(doc?.activeElement===request.invoker||doc?.activeElement===doc?.body&&request.invoker.isConnected===false);
   const mayFocus=()=>same()&&current()&&same()&&visible(heading,root)&&focusUnchanged()&&current()&&same()&&heading.isConnected!==false&&focusUnchanged();
-  if(mayFocus()){try{heading.scrollIntoView?.({block:'nearest',inline:'nearest'});if(mayFocus())heading.focus({preventScroll:true});}catch{/* Failed reveal must not grant focus or navigation. */}}
+  try{if(mayFocus()){heading.scrollIntoView?.({block:'nearest',inline:'nearest'});if(mayFocus())heading.focus({preventScroll:true});}}catch{/* Failed reveal must not grant focus or navigation. */}finally{stopWatching(request);}
  });
- useLayoutEffect(()=>()=>{focusRequest.current=null;},[owner]);
+ useLayoutEffect(()=>()=>{stopWatching(focusRequest.current);focusRequest.current=null;},[owner]);
  const view=useMemo(()=>{
   if(!open)return null;
   const type=typeOf(node);
