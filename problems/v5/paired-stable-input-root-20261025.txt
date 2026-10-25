@@ -118,3 +118,31 @@ no page errors/unknown API reads. This is physical terminal history, not proof
 of cancellation cause or foreground-winner logical readiness. Prior narrow
 winner model does not explain the canceled distal2000 body. Source/lifetime
 diagnostic classification remains required; original assertions unchanged.
+
+Ordinary committed diagnostic I
+Reviewed6708bd19/1c32f679, integrated80ae30ad/8a870cee. Optional bounded128-row
+observer emits opaque object/controller identities and already-computed flags;
+no sequence/model serialization/predicate invocation or product ownership/deps
+changed. Actual six-file32PASS503.8455ms; original two transcript source checks
+reviewed to60092bea,9PASS741.1283ms. TAPs v5-root-ordinary-diagnostic-20261025-a
+and v5-root-ordinary-diagnostic-reviewed-pins-20261025-a in existing audits.
+
+Original unchanged four startup cases with diagnosticflag enabled onfd618435:
+1PASS3FAIL44323.785ms, zero skipped/flaky. Same445 failures/same passingStudio
+editor as H. Report
+D:/BioLens-Verification-Archive/audits/v5-root-paired-startup-diagnostic-20261025-i/report.json.
+Both viewers record initial setupcontroller16, cleanup16, newsetup21. Changed
+dependencies between those captures: models14->19, readScope15->20, ordinary
+identity12->17, scientificidentity13->18. Physicalaccess9/reader10/source11,
+sourceCurrent null, paired/currenttrue remain unchanged. Studio viewer records
+canceled2000 ordinary then fresh same2000 ordinary. Thus actual ordinary effect
+cleanup occurs at model/read-scope/key transition without READcap replacement.
+Model cardinality/content are NOT recorded, so A->A+B remains a hypothesis
+requiring actual controlled catalogue-growth proof. Immersive editor records
+only one setup while historical0..542 canceled; separate store winner/coverage
+qualification remains unresolved. No all-cancellation explanation claimed.
+
+Next approved investigation: exact catalogue-growth retained-interval demand
+and successor-before-old-release reconciliation, preserving original ordered
+scientific model/task identity and per-source currentness. No native assertion
+filtering or changed deadlines. Stage1 cold support is separate/unactivated.
