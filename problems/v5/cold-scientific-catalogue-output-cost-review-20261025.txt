@@ -60,8 +60,11 @@ by retained source support until output owner release. No legacy WeakMap entry.
 
 Policy comparisons (original evidence limits1GiB retained/1.5GiB transient/
 4194304rows/1280Mi key units, unchanged; these are derived vector-only examples):
-M16000,T160000,L320000,K640000,S2000000,P1 => retained35,745,152;
-transient130,690,304; rowSlots3,072,032; keys704,024. Fits standalone limits.
+M16000,T160000,L320000,K640000,S14800000,P1 => retained61,345,152;
+transient233,090,304; rowSlots3,072,032; keys704,024. Fits standalone limits.
+S includes800M fixed provenance slice upper bound plus2,000,000 text units;
+the earlier provisionalS2,000,000 understated this count rule for16000 genePred
+rows and is superseded here. Pure16000 actual scalar-count test also fits policy.
 For numeric ARRAY starts/ends L0, same other bounds => rowSlots1,792,032.
 M20000 shortcut aliases,T/L/K/S0,P1 => retained20,481,152;
 transient40,962,304; rowSlots240,032; keys80,024. Fits standalone limits.

@@ -20,6 +20,9 @@ test('complete16000 catalogue preserves original order and every model with boun
  do{result=iterator.next();if(!result.done){assert.ok(result.value.work-previous<=64);previous=result.value.work;yields++;}}while(!result.done);
  assert.ok(yields>16000/64);assert.equal(result.value.length,16000);
  assert.deepEqual(result.value,createTranscriptCatalogReader(transcriptModel)([{features:rows}]));
+ const counts=drain(countTranscriptCatalogueWork(rows));assert.equal(counts.models,16000);assert.equal(counts.exons,32000);assert.equal(counts.listEntries,0);assert.equal(counts.stringUnits,12800000);
+ const reservation=estimateTranscriptCatalogue(counts).reservation,capacity=evidenceRuntimePolicy('desktop-wire-logical-v2-selected').evidence.capacity;
+ for(const field of ['transientBytes','retainedBytes','rowSlots','keySlots'])assert.ok(reservation[field]<=capacity[field],'actual counted16000 output vector fits unchanged standalone policy '+field);
 });
 test('single huge string-list model yields during nested parse and counting',()=>{
  const input=gene();input.details.exonStarts=Array(10000).fill('0').join(',');input.details.exonEnds=Array(10000).fill('1').join(',');
@@ -35,7 +38,7 @@ test('cost tracks actual array aliases versus string-list scratch, not wire byte
 });
 test('representative logical outputs fit original policy while pathological and unsafe sums refuse',()=>{
  const capacity=evidenceRuntimePolicy('desktop-wire-logical-v2-selected').evidence.capacity;
- for(const counts of [{models:16000,exons:160000,listEntries:320000,properties:640000,stringUnits:2000000,sources:1},{models:20000,exons:0,listEntries:0,properties:0,stringUnits:0,sources:1}]){
+ for(const counts of [{models:16000,exons:160000,listEntries:320000,properties:640000,stringUnits:14800000,sources:1},{models:20000,exons:0,listEntries:0,properties:0,stringUnits:0,sources:1}]){
   const estimate=estimateTranscriptCatalogue(counts);for(const field of ['transientBytes','retainedBytes','rowSlots','keySlots'])assert.ok(estimate.reservation[field]<=capacity[field]);
  }
  assert.ok(estimateTranscriptCatalogue({models:1,exons:1000000,listEntries:2000000,properties:40,stringUnits:20000000,sources:1}).reservation.rowSlots>capacity.rowSlots);
