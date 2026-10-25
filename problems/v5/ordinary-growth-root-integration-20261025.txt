@@ -29,3 +29,16 @@ Full95 on earlier6981f914 remains FAILED5300P1F classifier loading deadline;
 unchanged focused ancestry followup1PASS16706.6075ms does not explain that failure.
 Log v5-root-full95-ancestry-followup-20261025-a.log in the same audit directory.
 No timing/model/parity/marker/assertion relaxation. Full V5 remains incomplete.
+
+Original startup J, source4a78584b, fresh build and isolated real backend:
+2PASS2FAIL19833.561ms; zero skip/flaky. Original four cases/assertions unchanged.
+Both Studio cases PASS. Both Immersive cases fail original445 because historical
+ordinary0..542 body is cancelled; current ordinary2000..2020 and selected-context
+2000..2020 bodies remain active. Immersive viewer shows setup16->cleanup16->setup21;
+editor only setup16. No diagnostic overflow, no errors/unknown requests recorded.
+Thus catalogue-growth handover no longer cancels current2000 demand in this run,
+but does not explain or certify the older0..542 cancellation. Actual foreground
+winner/cancellation-cause evidence remains required before changing any assertion.
+D:/BioLens-Verification-Archive/audits/v5-root-paired-startup-growth-20261025-j/report.json
+contains separately encoded complete body/ordinary-input ledgers. No full startup
+pass claimed and no original assertion narrowed to exclude historical bodies.
