@@ -1,0 +1,53 @@
+Original metadata explicit descent focus - test/API freeze 2026-10-25
+Base67b23ede, isolated v5-metadata-descent-focus-20261025 worktree.
+Original V5 S05/MENU keyboard scope applies; V5.29 proposal is additive only.
+No product/App/root/native changes. Root local field-key prewrap style untouched.
+
+Actual ref-backed navigator baseline opens original disclosure, focuses literal
+Inspect original button, descends real original string, verifies exact scalar
+child and native-type replacement unmount of old button. No current-value heading
+exists, so explicit target oracle fails. Corrected baseline0PASS1FAIL252.9288ms
+before the additive unmount assertion; rerun retained alongside exact final test.
+Controlled native refs/connectivity/focus only, not trusted browser/AT proof.
+
+Fixture qualification: first custom host used one React Host type for every DOM
+tag and kept initial tag on reused nodes. It reported scalar text in an ol, so
+scalar precondition failed before target oracle (336.63ms). Bounded diagnostic
+confirmed this fixture fidelity issue. Corrected host uses a distinct component
+type per native tag, preserving real React DOM replacement/unmount semantics.
+No product workaround or deletion of original scalar/unmount prerequisites.
+Logs original-metadata-focus-baseline.log,original-metadata-focus-setup-diagnostic.log,
+original-metadata-focus-baseline-corrected.log in D:/BioLens-Verification-Archive/audits.
+
+Proposed API is internal only; existing public props remain unchanged.
+1 Add local details-root and current-value heading refs. Heading tabIndex=-1,
+  type/path context uses existing bounded labels and actual original values.
+  Stable useId-associated existing type/count status may describe heading.
+2 Explicit descend(key,event.currentTarget) captures exact invoker and NEW local
+  navigation intent. An event-owned intent ref (insertion-committed owner) retires
+  old nav callbacks before React, including rapid A->B->A path intent. No source
+  permission or biological eligibility is created; optional existing isCurrent
+  only narrows local presentation. Do not adopt a new source/read authority.
+3 Ref-ready layout commit consumes only THAT explicit descend request. Require
+  same committed owner/navigation/intent, actual open disclosure/root/heading and
+  connected root. Check optional existing current reader before and after external
+  visibility/reveal operations; final root/heading/intent identity recheck too.
+4 Nearest reveal then preventScroll heading focus only when active element is
+  original invoker OR body after its native unmount. Invoker must have belonged
+  to same current root when admitted; after descent it normally is disconnected.
+  A connected unrelated/user-focused control wins. No global query/timer/fallback.
+5 Initial open, neutral ACK, pages/chunks, Parent/root/path buttons, pending data
+  and source arrival do not auto-focus unless explicitly designed separately.
+  Current proposal covers only Inspect descent that replaces its focused control.
+  Parent/root controls retain their existing literal native buttons.
+6 Closed disclosure, hidden/detached heading/root, selection/value/owner ABA,
+  reentrant current reader/reveal, user focus change, exception and actual unmount
+  retire request; no stale callback can revive it. StrictMode ref replay must not
+  perform a second scroll/focus. Listener-free local effect preferred.
+
+Preserve original bounded100-entry pages/Last, all ancestor access, unknown keys,
+scalar Unicode chunks, accessors/missing occurrences without invoking getters,
+separate aggregation originalFeatures and exact full original-record export.
+No science/navigation/store write, metadata coercion, global selected identity,
+new external read or recursive serialization. Root native keyboard/clipping and
+actual App precommit source lifetime remain separate integration gates.
