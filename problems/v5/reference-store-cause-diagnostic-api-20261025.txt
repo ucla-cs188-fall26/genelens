@@ -1,0 +1,44 @@
+Actual reference-store cancellation cause diagnostic — proposal only
+
+Original startupJ:2PASS2FAIL19833.561ms; only historical Immersive0..542 ordinary
+body cancellation remains, while2000 ordinary/selected active. No harmlessness
+claim. Existing ca82 isolated foreground-winner proof does not classify nativeJ.
+
+Opt-in window.__BIOLENS_REFERENCE_STORE_DIAGNOSTIC__ (new test env flag).
+Private collector128 rows +overflow, WeakMap opaque task/delivery/consumer/source/
+generation IDs; snapshot copies. Store ONLY numeric IDs, safe numeric start/end,
+finite purpose/class/phase/cause/status enums, subscriber counts and already
+computed booleans. NEVER sequence/model/serialized source-key/version/workspace
+strings, caps, callback/predicate results computed anew, or raw objects in rows.
+Flagoff does not collect. Own-data flag/input reads never call getters/functions.
+
+Instrumentation points (no branch/order/currentness changes):
+- reference-store-resources: delivery queued/start, existing validated-result
+  success, confirmed/unconfirmed cleanup status, chosen winner, retirement.
+  retireDelivery gains a diagnostic cause argument at existing call sites:
+  winner-selection, last-delivery-subscriber, task-finished, store-disposed.
+  Trace original task/delivery IDs and finite delivery.kind. Winner flag tells
+  self retirement after completed delivery from losing sibling cancellation.
+- reference-sequence-store: actual task admitted, consumer settle, consumer
+  release and last-consumer task cancellation. Capture consumerSnapshot ONCE at
+  existing resolve site; emit ONLY its already computed status and targetbounds.
+  No extra lookup/coverage()/isCurrent(), validation or callbacks. Label ordinary
+  by exact existing consumerId==='automatic-transcript-flank' boolean; no raw ID.
+- Cross-module task and consumer object IDs connect physical losing delivery to
+  original required logical consumer and its admitted/ready coverage. Source
+  object ID only, not parsing JSON query.key. Core/adapter share actual task IDs.
+
+Native original4 file: same setup/assertions/deadlines, new separate env flag
+only; add bounded snapshot to final ledger. Root owns run/source/pins. No API
+priority fields or different physical workload. If a sibling winner retires the
+ordinary0..542 body AND exact same-source task admits then settles its ordinary
+consumer ready, evidence supports one safe physical handover. If not, preserve
+failure and investigate actual cause. Do not filter historical bodies or relax
+assertions based on the diagnostic itself. Performance/default behavior claim
+excluded; diagnostic source and normal source receipts separate.
+
+Required tests: absent flag no collection, no getter/predicate calls, bounded
+IDs/rows+snapshot copies/no payload text; actual original store/decoder foreground
+winner shows selected/loser cause then ordinary ready without reacquire; actual
+last-subscriber release has different cause; original resource/cleanup oracles
+unchanged and aggregate zero. Generic semantic cache/support APIs unrelated.
