@@ -26,7 +26,8 @@ function* preparedPartsWork(model,cached,retain,min,max,options){
 }
 
 /** One current source membership index; full part arrays only for explicitly
- * displayed models. Other model arrays are discarded after exact counting.
+ * displayed wrappers and corresponding canonical action targets. Other model
+ * arrays are discarded after exact counting.
  * Source ownership and per-view intent are separate, never semantic ABA grants. */
 export function createStagedTranscriptParts({scheduler=trackProjectionScheduler,workQuantum=2048,onChange=()=>{}}={}){
  let active=true,input=null,sourceOwner=null,sourceModels=null,members=null,intent=null,viewIndex=null,viewMembers=null,work=null,pending=null,failure=null,counts=null;
@@ -48,33 +49,47 @@ export function createStagedTranscriptParts({scheduler=trackProjectionScheduler,
  function startView(){
   const captured={kind:'view',iterator:null,intent,input},options={workQuantum,isCurrent:()=>current()&&work===captured&&intent===captured.intent};
   captured.iterator=(function*(){
-   const control=projectionWorkControl(options),index=new Map(),visibleMembers=new Set(),occurrences=new Map(),queue=[],queued=new Set();
+   const control=projectionWorkControl(options),index=new Map(),visibleMembers=new Set(),occurrences=new Map(),queue=[],queued=new Set(),retained=new Set();
    for(const model of captured.input.models){
     const receipt=control.step('transcript-view-membership');if(receipt){yield receipt;control.check();}
     if(!members.has(model))throw Error('Current transcript model is outside its captured source catalogue.');
     const key=members.get(model).key,bucket=index.get(key);if(bucket)bucket.push(model);else index.set(key,[model]);
     visibleMembers.add(model);occurrences.set(model,(occurrences.get(model)||0)+1);
    }
-   for(const group of [captured.input.displayed,captured.input.models])for(const model of group){
+   // Scene display and canonical source models are intentionally distinct
+   // wrappers. Preserve display parts, but validate actions against canonical
+   // parts exactly as currentTranscriptPart did, never a display substitution.
+   for(const display of captured.input.displayed){
     const receipt=control.step('transcript-part-priority');if(receipt){yield receipt;control.check();}
-    if(!visibleMembers.has(model))throw Error('Displayed transcript is outside the captured current model set.');
+    const key=display.sourceRecordKey??transcriptSourceIdentity(display),bucket=index.get(key)||empty;
+    let canonical=null;
+    for(const candidate of bucket){
+     const receipt=control.step('transcript-part-priority');if(receipt){yield receipt;control.check();}
+     if(!display.sourceRecordKey||display.sourceVersion==null||display.sourceVersion===(candidate.sourceVersion??candidate.transcriptSource?.sourceVersion)){canonical=candidate;break;}
+    }
+    if(!canonical)throw Error('Displayed transcript is outside the captured current model set.');
+    for(const model of [canonical,display]){retained.add(model);if(!queued.has(model)){queued.add(model);queue.push(model);}}
+   }
+   for(const model of captured.input.models){
+    const receipt=control.step('transcript-part-priority');if(receipt){yield receipt;control.check();}
     if(!queued.has(model)){queued.add(model);queue.push(model);}
    }
+   for(const model of cache.keys())if(!retained.has(model))cache.delete(model);
    yield {kind:'view-ready',index,visibleMembers};control.check();
    let total=0;
    for(const model of queue){
     const receipt=control.step('transcript-count-model');if(receipt){yield receipt;control.check();}
-    const retain=captured.input.displayed.includes(model),cached=cache.get(model);
+    const retain=retained.has(model),cached=cache.get(model),canonical=visibleMembers.has(model),displayed=captured.input.displayed.includes(model);
     let result;
     if(modelCounts.has(model)&&(!retain||cached?.intent===captured.intent))result={count:modelCounts.get(model)};
     else result=yield* preparedPartsWork(model,cached,retain,captured.input.min,captured.input.max,options);
-    total+=result.count*occurrences.get(model);
-    yield {kind:'model-ready',model,result,retain};control.check();
+    if(canonical)total+=result.count*occurrences.get(model);
+    yield {kind:'model-ready',model,result,retain,canonical,displayed};control.check();
    }
    let geometryParts=0;
    for(const model of captured.input.displayed){
     const receipt=control.step('transcript-geometry-count');if(receipt){yield receipt;control.check();}
-    geometryParts+=Math.min(128,modelCounts.get(model)||0);
+    geometryParts+=Math.min(128,cache.get(model).visible.length);
    }
    return {models:captured.input.models.length,displayedModels:captured.input.displayed.length,parts:total,geometryParts};
   })();
@@ -87,11 +102,11 @@ export function createStagedTranscriptParts({scheduler=trackProjectionScheduler,
    if(next.done){work=null;if(captured.kind==='source'){members=next.value;startView();}else{counts=next.value;notify();}return;}
    if(next.value.kind==='view-ready'){viewIndex=next.value.index;viewMembers=next.value.visibleMembers;notify();}
    else if(next.value.kind==='model-ready'){
-    const {model,result,retain}=next.value;modelCounts.set(model,result.count);
+    const {model,result,retain,canonical,displayed}=next.value;if(canonical)modelCounts.set(model,result.count);
     if(retain&&result.parts)cache.set(model,{...result,intent:captured.intent});
     // Unselected counts are private until the complete total is known. Avoid
     // one render per unrelated model while only selected data is actionable.
-    if(retain)notify();
+    if(displayed)notify();
    }
    if(work===captured&&current())schedule();
   }catch(error){if(work!==captured)return;cancel();failure=error;notify();}
@@ -133,7 +148,8 @@ export function createStagedTranscriptParts({scheduler=trackProjectionScheduler,
    if(sourceChanged){members=null;cache=new Map();modelCounts=new Map();}
    else{
     if(viewChanged)modelCounts=new Map();
-    for(const model of cache.keys())if(!next.displayed.includes(model))cache.delete(model);
+    // Keep only the previous bounded displayed/target set until staged view
+    // preparation proves the next set, then prune there. No historical growth.
    }
    input=next;sourceOwner=nextSourceOwner;sourceModels=nextSourceModels;
    if(preserveSource)return;
