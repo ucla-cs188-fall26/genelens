@@ -38,24 +38,26 @@ export function useAdvancedEditScope({owner,work,documentState=work?.state,actor
  const guard=useMemo(()=>sourceGuard(work,documentState,historyIndex),[sourceOwner]);
  let captured=null;try{captured=selectionIntent?.capture();}catch{}
  const selection=useMemo(()=>captured,[sourceOwner,selectionIntent,captured?.generation]);
- const token=useMemo(()=>({}),[sourceOwner,selectionIntent,selection?.generation,openingState,open]);
- useInsertionEffect(()=>{const entry={token,readCurrent,writeOpen,open};committed.current=entry;return()=>{if(committed.current===entry)committed.current=null;};});
- const scope=useMemo(()=>{
-  function isCurrent(expected){
+ const sourceToken=useMemo(()=>({}),[sourceOwner,openingState,open]);
+ const token=useMemo(()=>({}),[sourceToken,selectionIntent,selection?.generation]);
+ useInsertionEffect(()=>{const entry={token,sourceToken,readCurrent,writeOpen,open};committed.current=entry;return()=>{if(committed.current===entry)committed.current=null;};});
+  function check(expected,expectedToken,requireSelection){
    try{
     const entry=committed.current;
-    const passive=()=>!!owner&&['object','function'].includes(typeof owner)&&!!authSession&&typeof authSession==='object'&&typeof actorId==='string'&&!!actorId&&Number.isSafeInteger(generation)&&generation>=0&&expected===token&&entry?.token===token&&committed.current===entry&&entry.open===true&&opening.current===openingState&&workspaceFieldStore.actorAvailable(actorId)&&workspaceFieldStore.actorVersion()===epoch&&readSelectionIntent(selection)&&selectionIntent.isCurrent(selection);
+    const passive=()=>!!owner&&['object','function'].includes(typeof owner)&&!!authSession&&typeof authSession==='object'&&typeof actorId==='string'&&!!actorId&&Number.isSafeInteger(generation)&&generation>=0&&expected===expectedToken&&entry?.sourceToken===sourceToken&&(!requireSelection||entry.token===token&&readSelectionIntent(selection)&&selectionIntent.isCurrent(selection))&&committed.current===entry&&entry.open===true&&opening.current===openingState&&workspaceFieldStore.actorAvailable(actorId)&&workspaceFieldStore.actorVersion()===epoch;
     const valid=context=>context?.verified===true&&context.canRead===true&&context.actorId===actorId&&context.authSession===authSession&&context.generation===generation&&context.historyIndex===historyIndex&&guard(context);
     if(!passive()||typeof entry.readCurrent!=='function')return false;
     const first=entry.readCurrent();if(!passive()||!valid(first))return false;
     const last=entry.readCurrent();return passive()&&valid(last)&&passive();
    }catch{return false;}
   }
-  return Object.freeze({owner:token,isCurrent});
- },[token]);
+ const scope=useMemo(()=>Object.freeze({owner:token,isCurrent:expected=>check(expected,token,true)}),[token]);
+ // This READ-only source/opening capability is not a selection or write grant.
+ // Numeric own-echo adoption additionally requires its exact private write receipt.
+ const sourceScope=useMemo(()=>Object.freeze({owner:sourceToken,isCurrent:expected=>check(expected,sourceToken,false)}),[sourceToken]);
  const controls=useMemo(()=>{
   const retire=()=>{if(!committed.current)return false;const next={};opening.current=next;publishOpening(next);return true;};
   return {retire,setOpen(value){const entry=committed.current;if(!entry||typeof entry.writeOpen!=='function')return;retire();return entry.writeOpen(value);}};
  },[]);
- return {...controls,scope};
+ return {...controls,scope,sourceScope};
 }
