@@ -1,0 +1,23 @@
+Integration91 root — 2026-10-25
+
+Runtime source98b25d6a;45b88b54 producer-contract documentation only during
+run. Original explicit Node/Python full selection/deadlines unchanged.
+5238PASS1FAIL0cancelled/skipped/todo70131.9983ms. This full run FAILED.
+Evidence D:/BioLens-Verification-Archive/audits/v5-ninetyfirst-integration-units-stage-20261025-a.
+
+Only failure: tests/molecule-edit-lifecycle-mounted.test.js intentionally
+rejected changed SceneMolecularRenderers blob53b691ff..61450702 before tests
+could execute. Root reviewed complete source5c5b4c1a: only GeneStructure
+staged evidence/committed model gates and corresponding imports changed;
+Molecule/BasePairs effect algorithms and ordering unchanged. Updated ONLY
+that source pin with review comment. Original model/template pins and all
+lifecycle assertions retained. New three-file focused18PASS1676.0654ms:
+molecule-edit-lifecycle-mounted, gene-structure-staging-mounted,
+scene-molecular-boundary (tests/*.test.js). TAP
+D:/BioLens-Verification-Archive/audits/v5-root-full91-reviewed-pin-20261025-a.log.
+
+This correction does not retroactively pass integration91. New full suite/
+build needed after next batch. History App persistence/settings/native and
+Gene CPU/native/performance, paired loading physical lifetime and remaining
+original V5 requirements remain open. Full90 earlier green checkpoint remains
+qualified to its earlier source. No completion or unexplained-timeout fix claim.
