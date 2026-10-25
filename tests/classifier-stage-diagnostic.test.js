@@ -68,8 +68,9 @@ test('opt-in Python watchdog frames are bounded metadata copies without parent p
 
 test('diagnostic timeout includes only sanitized observed Python frames after original owned cleanup',async()=>{
  const f=fixture(),task=run(f,{enabled:true,createCapture:await parser()}),rejected=assert.rejects(task,error=>{
-  assert.match(error.message,/Classifier inference timeout\./);assert.match(error.message,/load_numeric_model \(numeric-predictor.py:28\)/);assert.equal(error.message.includes('PRIVATE-SAMPLE'),false);return true;
+  assert.match(error.message,/Classifier inference timeout\./);assert.match(error.message,/load_numeric_model \(numeric-predictor.py:28\)/);assert.match(error.message,/pandas\/io\/api.py:31; site-packages/);assert.equal(error.message.includes('PRIVATE-SAMPLE'),false);return true;
  });
  f.child.stderr.emit('data',line('startup',0)+'Timeout (0:00:25)!\n  File "C:\\PRIVATE-SAMPLE\\numeric-predictor.py", line 28 in load_numeric_model\n');
+ f.child.stderr.emit('data','  File "C:\\PRIVATE-SAMPLE\\site-packages\\pandas\\io\\api.py", line 31 in <module>\n');
  const inference=[...f.timers.values()].find(timer=>timer.ms===30000);assert.ok(inference);inference.fn();await tick();assert.deepEqual(f.stops,[f.child]);f.exit();await rejected;assert.equal(f.timers.size,0);
 });

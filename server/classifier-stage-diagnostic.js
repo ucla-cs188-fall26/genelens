@@ -3,6 +3,16 @@ const PREFIX='BIOLENS_CLASSIFIER_STAGE ';
 const STAGES=['startup','stdin-begin','stdin-end','import-numeric-begin','import-numeric-end','evidence-begin','evidence-end','array-load-begin','array-load-end','predict-begin','predict-end','output-begin','output-end'];
 const RECORD=/^\{\s*"stage"\s*:\s*"([a-z-]+)"\s*,\s*"elapsedMs"\s*:\s*((?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)\s*\}$/;
 
+// Reported filename provenance only: never retain an installation/user prefix.
+function packageFrame(path){
+ const parts=path.replaceAll('\\','/').split('/'),site=parts.lastIndexOf('site-packages');
+ const index=site>=0?site+1:parts.findIndex(part=>['numpy','scipy','sklearn','pandas'].includes(part));
+ if(index<0||!['numpy','scipy','sklearn','pandas'].includes(parts[index]))return {};
+ const relative=parts.slice(index),module=relative.join('/');
+ if(relative.length<2||relative.length>9||module.length>120||relative.some(part=>!part||part==='.'||part==='..'||!/^[A-Za-z0-9_.-]+$/.test(part)))return {};
+ return {module,origin:site>=0?'site-packages':'package-path'};
+}
+
 export function createClassifierStageCapture(){
  let pending='',mode='pending',stderr='',invalid=false,overflow=false,finished=false;
  const records=[],stack=[];let readingStack=false;
@@ -13,7 +23,7 @@ export function createClassifierStageCapture(){
   const file=match[1].replaceAll('\\','/').split('/').at(-1),number=Number(match[2]);
   if(file.length>100||!Number.isSafeInteger(number)||number<1)return;
   if(!/^[A-Za-z0-9_. -]+\.(?:py|pyx)$/.test(file)&&!/^<frozen [A-Za-z0-9_.]+>$/.test(file))return;
-  stack.push({file,line:number,function:match[3]});
+  stack.push({file,line:number,function:match[3],...packageFrame(match[1])});
  }
  const ordinary=value=>{stderr=(stderr+value).slice(-2000);};
  function record(value){
