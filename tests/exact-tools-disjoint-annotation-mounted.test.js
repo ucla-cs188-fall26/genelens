@@ -6,7 +6,7 @@ import {createSelectionIntent} from '../shared/selection-intent.js';
 import {createModalSession} from '../shared/modal-session.js';
 import {createWorkspaceAnnotationCommands} from '../src/workspace-annotation-commands.js';
 import {motifAnnotationSourceKey} from '../shared/motif-annotation-preparation.js';
-import {mountedChrome} from './helpers/mounted-workspace-chrome.js';
+import {mountedChrome,chromeText} from './helpers/mounted-workspace-chrome.js';
 
 // Actual ExactTools + actual command factory + canonical reducer at a controlled
 // action/ACK boundary. This is not HTTP, queue, browser or whole-App proof.
@@ -22,10 +22,10 @@ async function composed(run,{holdSelection=false,failSelectionOnce=false}={}){
   const setters=useMemo(()=>({setRange:intent.wrap(rawRange),setSelected:intent.wrap(rawSelected),setEditSequence:intent.wrap(rawText),setInteractionMode:intent.wrap(rawMode),setNumericPinBoundary:intent.wrap(rawBoundary)}),[]),annotationFormIntent=useRef(0),exactScope=useMemo(()=>({}),[]);renderWork=setWork;
   const commands=createWorkspaceAnnotationCommands({historyIndex:null,state:work.state,work,user:{id:actor},activeStrand:'+',interactionMode:mode,preparedNote:'',color:'#66dfb1',range,annotation,annotationFormIntent,shownView:{span:36},socket:{current:null},workRef,statusIdentity,committedDraftAcceptance:{current:{historyIndex:null}},loadGeneration,selectionIntent:intent,exactSelectionScope:exactScope,captureModalSession:()=>modal.capture(),isCurrentModalSession:ticket=>modal.isCurrent(ticket),action,...setters,setPropertiesOpen,setNoteEditor,setNotice,setContextMenu,setLensOpen,setFocusToken,setAnnotation});
   current={commands,range,work,selected,text,mode,boundary,lens,focus,context,properties,note,notice};
-  return {state:work.state,range,strand:'+',mode,onSelectIntervals:commands.selectIntervals,onRange:commands.prepareExactRange,onPin:commands.placePin,selectionIntent:intent,selectionScope:exactScope,selectionToken:commands.exactSelectionToken,onAnnotation:payload=>commands.annotateExact(payload,{selectionToken:commands.exactSelectionToken,scope:exactScope,propagateError:true}),onClose:()=>commands.chooseTool('orbit'),onError:error=>errors.push(error.message||String(error))};
+  return {state:work.state,range,strand:'+',mode,onSelectIntervals:commands.selectIntervals,onRange:commands.prepareExactRange,onPin:commands.placePin,selectionIntent:intent,selectionScope:exactScope,selectionToken:commands.exactSelectionToken,onAnnotation:payload=>commands.annotateExact(payload,{selectionToken:commands.exactSelectionToken,scope:exactScope,propagateError:true}),onClose:()=>commands.chooseTool('orbit'),onError:error=>{const message=error.message||String(error);errors.push(message);setNotice(message);}};
  }});
 }
-const button=(env,label)=>env.nativeNodes().find(node=>node.tag==='button'&&node.props.children===label);
+const button=(env,label)=>env.nativeNodes().find(node=>node.tag==='button'&&chromeText(node)===label);
 async function chooseDisjoint(env){const field=env.nativeNodes().find(node=>node.props['aria-label']==='Disjoint selection intervals');await act(async()=>field.props.onChange({target:{value:'1-3, 6-8'}}));await act(async()=>{button(env,'Select disjoint intervals').props.onClick();});}
 
 test('actual acknowledged disjoint selection cannot save the previous contiguous one-base highlight',()=>composed(async f=>{
