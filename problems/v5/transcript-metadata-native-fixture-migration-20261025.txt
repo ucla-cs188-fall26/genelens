@@ -55,3 +55,25 @@ Log D:/BioLens-Verification-Archive/audits/transcript-metadata-fixture-assertion
 No native passing claim from parsing/parity. Root should run unchanged original
 four current V5 picking and two exon-overflow cases under original120s config.
 Original V5 all26/scientific/AT/device/human/performance gates remain unchanged.
+
+Root native A reported terminal5PASS1FAIL2.8min (not author browser execution):
+all four current V5 transcript cases and Immersive overflow passed; Studio overflow
+timed out120s at helper69 Metadata root during lastPartInspected, after earlier
+complete129 arrays/A+B inspections passed. Snapshot selected TX-B last exon and
+metadata summary only. Earlier nativeopen attribute was insufficient body readiness.
+Retain original report v5-root-original-transcript-metadata-browser-20261025-a.
+
+Test-only successor d0701ded uses one strict current action union: actual CLOSED
+summary OR actual rendered Metadata root. Playwright re-resolves that current
+action if old target is replaced; no .first, force, sleep, repeated blind toggle,
+warming, timeout/config change or waived assertions. It then checks actual path,
+resetting Metadata root only if summary reopened a retained non-root path.
+Actual component control demonstrates ownerA open observation becomes stale after
+ownerB retirement; old toggle stays denied; current ownerB toggle opens exact B.
+Five actual metadata/chunk/preview/focus files30PASS1194.3775ms; Node helper parse
+passes. Log D:/BioLens-Verification-Archive/audits/transcript-metadata-disclosure-owner-readiness.log
+This is a controlled state/readiness counterexample, not proof of A's exact browser
+event timing or a source toggle defect. Residual: if an old Root action completes
+BEFORE owner retirement then successor closes, the union cannot promise success
+for all ACK timings. Root's unchanged native oracles must establish readiness;
+do not use arbitrary stable-duration waits or repeated clicks to conceal failure.
