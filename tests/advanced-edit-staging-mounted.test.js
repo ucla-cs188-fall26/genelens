@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {act} from 'react';
+import {prepareAdvancedEditPreview} from '../shared/advanced-edit-preview.js';
 import {initialState,applyAction} from '../shared/model.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {createWorkspaceDraftCommands} from '../src/workspace-editor-controller.js';
@@ -91,3 +92,5 @@ test('unmount retires literal Confirm without issuing an operation',async()=>{
 for(const [sequence,boundary,expected] of [['ACGT',4,'After working base 4'],['',0,'Empty working sequence; insertion boundary 0']])test('insertion review describes actual sequence boundary '+boundary+' length '+sequence.length,()=>mountedChrome('AdvancedRangeEditor',{layout:'studio',shownPanel:'edit',sequence,start:1000,range:{start:boundary,end:boundary},replacementDNA:'TT',annotationLabel:'',color:'#123456',annotations:[],onApplyEdit(){}},async({env})=>{await click(button(env,'Insert'));assert.ok(env.nativeNodes().some(node=>node.tag==='p'&&text(node.props.children).includes(expected)));assert.ok(env.nativeNodes().some(node=>node.tag==='p'&&text(node.props.children).includes('origin-adjusted working boundary')));}));
 
 test('held confirmation communicates checking without claiming server success',()=>mountedAdvancedEditReview(async({env,f})=>{let release;f.waitForIssue=new Promise(resolve=>{release=resolve;});await click(button(env,'Replace'));let pending;await act(async()=>{pending=button(env,'Confirm replacement').props.onClick();});assert.ok(env.nativeNodes().some(node=>node.props.role==='status'&&text(node.props.children).includes('Checking current edit review')));await act(async()=>{release();await pending;});}));
+
+test('proven not-issued result states that no edit was sent alongside precise refusal reason',async()=>{const owner={},preview=prepareAdvancedEditPreview({mode:'replace',state:{sequence:'ACGT',start:1000},range:{start:1,end:2},replacementDNA:'T'});await mountedChrome('AdvancedRangeEditor',{layout:'studio',shownPanel:'edit',sequence:'ACGT',start:1000,range:{start:1,end:2},replacementDNA:'T',annotationLabel:'',color:'#123456',annotations:[],reviewScope:{owner,isCurrent:()=>true},onPrepareEdit:()=>({prepared:true,preview,receipt:{}}),onConfirmEdit:()=>({issued:false,reason:'The selected target changed.'})},async({env})=>{await click(button(env,'Replace'));await click(button(env,'Confirm replacement'));assert.ok(env.nativeNodes().some(node=>node.props.role==='status'&&text(node.props.children)==='This review was not sent. The selected target changed.'));});});

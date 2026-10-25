@@ -50,7 +50,7 @@ export function useAdvancedEditReview({sequence,start,range,replacementDNA,stran
   const attempt={ticket:choice.ticket,promise:null};flight.current=attempt;setStored({...choice,phase:'confirming'});
   let result;try{result=choice.confirm();}catch(error){result=Promise.reject(error);}
   attempt.promise=Promise.resolve(result).then(value=>{
-   if(current(choice,'confirm'))setStored({...choice,phase:'handled',message:value?.issued===false?value.reason||'This review was not sent. Prepare a current review.':'Review confirmed. See edit status for the operation outcome.'});return value;
+   if(current(choice,'confirm'))setStored({...choice,phase:'handled',message:value?.issued===false?'This review was not sent. '+(value.reason||'Prepare a current review.'):'Review confirmed. See edit status for the operation outcome.'});return value;
   },error=>{if(current(choice,'confirm'))setStored({...choice,phase:'handled',message:error?.message||String(error)});});
   return attempt.promise;
  }
