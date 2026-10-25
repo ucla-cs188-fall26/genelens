@@ -10,6 +10,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: Export reviews exact
  const initial=applyAction(initialState(),{type:'load',payload:{genome:'custom',chrom:'SIMULATED-export',start:0,sequence:'ACGT',source:'SIMULATED',tracks:[{id:'supplied-observations',name:'SIMULATED imported observations',kind:'genes',source:'user',assembly:'custom',features:[summary]}]}});
  const record={id:'SIMULATED-original-run',kind:'tissue',manifest:{id:'SIMULATED-run',scope:'scenario',inputs:{note:'ORIGINAL recorded input'}},input:{note:'ORIGINAL recorded input'},result:{unknown:[1,2,3]},extra:{retained:true}};
  initial.researchRuns=[record];
+ initial.annotations=[{id:'SIMULATED-boundary',label:'SIMULATED boundary note',start:2,end:2},{id:'SIMULATED-interval',label:'SIMULATED interval',start:1,end:3}];
  const work={id:'SIMULATED-export-'+layout,owner:'SIMULATED-other-owner',members:['SIMULATED-other-owner',user.id],roles:{[user.id]:'viewer'},initial,state:structuredClone(initial),revision:0,events:[]},canonical=structuredClone(work);
  const writes=[],unknown=[],errors=[];let structureReads=0,overflow=false;
  const keep=(rows,value)=>{if(rows.length>=32)overflow=true;else rows.push(value);};
@@ -55,6 +56,8 @@ for(const layout of ['studio','immersive'])test(`${layout}: Export reviews exact
   await dialog.getByRole('button',{name:'Sequence',exact:true}).click();
   await dialog.getByRole('button',{name:'Compatible working-copy difference',exact:true}).click();await expect(dialog.getByRole('button',{name:'Download selected artifact',exact:true})).toBeDisabled();await expect(dialog.getByRole('region',{name:'Export scope',exact:true})).toContainText('requires a verified reference window');
   expect(await download(dialog,'Working DNA','sequence.fasta')).toContain('ACGT');
+  await dialog.getByRole('button',{name:'Mapped interval annotations',exact:true}).click();const omissions=dialog.getByRole('region',{name:'BED omission review',exact:true});await expect(omissions).toContainText('1 of 2 annotation occurrences omitted');await expect(omissions).toContainText('SIMULATED boundary note');await expect(omissions).toContainText('Zero-length');
+  const bed=await download(dialog,'Mapped interval annotations','annotations.bed');expect(bed).toContain('SIMULATED interval');expect(bed).not.toContain('SIMULATED boundary note');
   await dialog.getByRole('button',{name:'Analysis run',exact:true}).click();expect(JSON.parse(await download(dialog,'Research: tissue','biolens-researchRuns-1.json'))).toEqual(record);
   await dialog.getByRole('button',{name:'Recovery originals',exact:true}).click();expect(JSON.parse(await download(dialog,'Original retained operations','biolens-pending-operations.json'))).toEqual([]);
   await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();await expect(dialog).toHaveCount(0);await expect(page.getByRole('combobox',{name:'Search genome',exact:true})).toBeFocused();

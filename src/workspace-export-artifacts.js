@@ -1,6 +1,6 @@
 import {describeWorkspaceExports} from '../shared/workspace-export-catalog.js';
 import {projectExportState,projectFastaExport} from '../shared/project-fasta.js';
-import {exportAnnotationBed} from '../shared/annotation-export.js';
+import {exportAnnotationBed,reviewAnnotationBed} from '../shared/annotation-export.js';
 import {exportVariantVcf} from '../shared/variant-export.js';
 import {createProjectArchive} from '../shared/project-archive.js';
 import {serializeProjectArchive} from '../shared/archive-download.js';
@@ -37,7 +37,7 @@ export function captureWorkspaceExportSnapshot({work,viewedState,historyIndex=nu
   'export.annotations':()=>({name:'annotations.bed',text:exportAnnotationBed(state,work.id),type:'text/plain'}),
   'export.vcf':()=>({name:'working-copy-difference.vcf',text:exportVariantVcf(state),type:'text/plain'})
  };
- const rows=descriptors.map(row=>Object.freeze({...row,...(row.id==='export.vcf'&&state.genome==='custom'?{enabled:false,reason:'VCF export requires a verified reference window and matching reference mapping.'}:{}),prepare:generators[row.id]}));
+ const rows=descriptors.map(row=>Object.freeze({...row,...(row.id==='export.annotations'?{review:()=>reviewAnnotationBed(state)}:{}),...(row.id==='export.vcf'&&state.genome==='custom'?{enabled:false,reason:'VCF export requires a verified reference window and matching reference mapping.'}:{}),prepare:generators[row.id]}));
  const records=selected?.details?.aggregation?.originalFeatures;
  if(Array.isArray(records)){
   const sourceCurrent=()=>{try{return current()&&originalRecordsScope?.isCurrent(selected,records)===true&&current();}catch{return false;}};

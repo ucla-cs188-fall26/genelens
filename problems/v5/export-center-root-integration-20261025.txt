@@ -40,3 +40,27 @@ Same hook/artifact/original archive-download cohort14PASS208.4904ms, zero
 fail/cancel/skip/todo;v5-root-export-artifact-retirement-20261025-a.log under
 the existing audits directory. No original producer/serializer or browser
 download success claim changed; whole-source checkpoint predates this fix.
+
+BED omission inventory successor
+Shared bedEntries supplies identical skip/projection decisions to original
+BED bytes and new reviewAnnotationBed. Review retains original occurrence
+indices and annotation references, including duplicate IDs/repeated objects;
+zero/reversed intervals and no surviving anchor pieces have explicit reasons.
+Snapshot captures a deferred review callback; selecting BED prepares inventory,
+not opening Export or selecting unrelated artifacts. Dialog exposes every
+omission through25-row pages and distinguishes rich metadata loss. Review
+failure is explicit and disables download. Archive retains original objects.
+
+Five-file hook/artifact/archive/annotation/actual-dialog cohort21PASS,
+689.2158ms; original API/output assertions retained. First mounted attempt
+10PASS1FAIL314.2501ms exposed omission page retained on returning to artifact;
+selection now explicitly resets its page, preserving original assertion.
+Logs v5-root-bed-omission-review-20261025-a/b/c.log under existing audits.
+Actual extended original native bothlayouts2PASS, six real downloads perlayout
+(including BED) plus all prior archive/evidence/run/recovery/FASTA/noPOST/focus
+assertions. Native verifies one of two original annotations omitted by name
+and reason before download, exact kept label in savedBED and omitted label
+absent. Report
+D:/BioLens-Verification-Archive/audits/v5-root-export-bed-review-20261025-d/report.json.
+No native paging/large-inventory/device/AT/latency claim; original S22 VCF
+preflight, provider file bridges and remaining broader gates stay open.
