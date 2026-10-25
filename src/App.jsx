@@ -176,6 +176,10 @@ import {locusSketchAnnotationPayload} from '../shared/sketch-annotation-payload.
 import {createPreparedAnnotationSubmitter} from './prepared-annotation-submit.js';
 import {motifAnnotationSourceKey} from '../shared/motif-annotation-preparation.js';
 import ViewportInkList from './ViewportInkList.jsx';
+import {useViewportInkScope} from './use-viewport-ink-scope.js';
+import {viewportInkRestoreAvailability} from '../shared/viewport-ink-restore.js';
+import {viewportInkAnchor} from '../shared/viewport-ink-inspection.js';
+import {workspaceHasMember} from '../shared/workspace-membership.js';
 import AnnotationOverlay from "./AnnotationOverlay.jsx";
 import SceneTooltip from "./SceneTooltip.jsx";
 import GenomeContext from "./GenomeContext.jsx";
@@ -500,6 +504,16 @@ export default function App() {
     return {actorId:verified?actorId:null,sessionToken:{},isCurrent:()=>verified&&authIdentity.current===session&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===actorId&&workRef.current?.id===workspaceId};
   },[user?.id,work?.id,authPhase,authIdentity.current]);
   const {committedDraftAcceptance,onEditorDraft}=useEditorDraftAcceptance({work,historyIndex,workRef,automaticPublisher,setLocalDraft});
+  const inkSourceOwner=useMemo(()=>({authority:referenceAuthority,generation:loadGeneration.current,historyIndex,session:captureModalSession()}),[referenceAuthority,loadGeneration.current,historyIndex,modal]);
+  const currentInkConnection=()=>referenceAuthority.isCurrent()&&modal==='annotations'&&isCurrentModalSession(inkSourceOwner.session)&&loadGeneration.current===inkSourceOwner.generation&&committedDraftAcceptance.current?.historyIndex===inkSourceOwner.historyIndex&&workspaceHasMember(workRef.current,referenceAuthority.actorId);
+  const inkInspectionScope=useViewportInkScope({owner:inkSourceOwner,work,historyIndex,annotations:inspectionDocument.freeformAnnotations,readWork:()=>workRef.current,isCurrent:currentInkConnection});
+  const readInkRestoreAvailability=record=>viewportInkRestoreAvailability(record,{state,chromosomes,historyIndex,readOnly:readOnlyProject,navigationPending:!!navigationPreviewRef.current,current:currentInkConnection()});
+  function restoreInkView(record,index,scope){
+    const records=inspectionDocument.freeformAnnotations;
+    if(scope!==inkInspectionScope||!scope.isCurrent({records,record,index})||!readInkRestoreAvailability(record).enabled)return;
+    const anchor=viewportInkAnchor(record);
+    updateView({center:anchor.center,span:anchor.span,sceneLevel:anchor.sceneLevel});
+  }
   const runtimeResources=useRuntimeResourceOwner({authority:referenceAuthority,policyName:'desktop-wire-logical-v2-selected'});
   const referenceIntent=useReferenceIntent({authority:referenceAuthority,generation:loadGeneration.current,historyIndex,genome:state.genome,chrom:state.chrom,readCurrent:()=>({generation:loadGeneration.current,historyIndex:committedDraftAcceptance.current?.historyIndex})});
   const referenceScientificGeneration=loadGeneration.current;
@@ -511,7 +525,7 @@ export default function App() {
   const dependencyReadGeneration=loadGeneration.current;
   const dependencyReadOwner=useMemo(()=>({}),[referenceAuthority,work?.id,historyIndex,dependencyReadGeneration]);
   const dependencyReadScope=useMemo(()=>createWorkspaceDependencyReadScope({authority:referenceAuthority,workspaceId:work?.id,historyIndex,generation:dependencyReadGeneration,workRef,historyRef:committedDraftAcceptance,generationRef:loadGeneration,authRef:authIdentity,statusRef:statusIdentity}),
-    [dependencyReadOwner,referenceAuthority.isCurrent(),workRef.current?.id===work?.id,workRef.current?.members?.includes(referenceAuthority.actorId),committedDraftAcceptance.current?.historyIndex===null]);
+    [dependencyReadOwner,referenceAuthority.isCurrent(),workRef.current?.id===work?.id,workspaceHasMember(workRef.current,referenceAuthority.actorId),committedDraftAcceptance.current?.historyIndex===null]);
   const navigationTiming=useNavigationViewTiming({authority:referenceAuthority,intent:referenceIntent,source:state});
   const navigationMeasurement=navigationTiming.capture(view);
   const {updateView,zoom,resetHeadOn,panGenome,pinchView,pinchChromosome}=createWorkspaceViewCommands({work,user,workRef,statusIdentity,loadGeneration,readCommittedDraftAcceptance:()=>committedDraftAcceptance.current,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,onStrandIntent:()=>selectionIntent.invalidate(),onViewIntent:navigationTiming.recordView,historyIndex,readOnlyProject,chromosomes,state,range,selected,shownView,viewRef,viewDirty,viewFrame,viewTimer,gestureSamples,navigationPreviewRef,setPresentation,setView,setReplayView,action,navigate,fail});
@@ -1404,8 +1418,7 @@ export default function App() {
                     <small>Viewport notes, not genomic coordinates. Bound to this region and zoom.</small>
                     <label>Color <input aria-label="Free-form annotation color" type="color" value={color} onChange={e => setColor(e.target.value)}/></label>
                     <button onClick={() => setInteractionMode("orbit")}>Done</button>
-                    <ViewportInkList annotations={state.freeformAnnotations||[]} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} readOnly={readOnlyProject||historyIndex!==null}
-                      onRemove={id=>{const current=workRef.current,actor=statusIdentity.current?.userId;if(current?.id!==work.id||actor!==user?.id)return;if(!canDispatchWorkspaceRecovery())throw Error('Return to the live, editable workspace and finish navigation before removing saved viewport ink.');return action('removeFreeformAnnotation',{id});}} onError={fail}/>
+                    <button onClick={()=>workspaceCommands.invoke('annotations.open')}>Manage saved viewport marks</button>
                   </div>}
                   {layout==='studio'&&modal!=='scene-controls'&&sceneControlFooter}
                   <WorkspaceSequenceDock state={state} editorStrand={dockEditorStrand} editorState={dockEditorState} editorRange={dockEditorRange} editorViewport={dockEditorViewport} editorReadOnly={dockEditorReadOnly} editorReadOnlyDescription={dockEditorReadOnlyDescription} range={range} workspaceId={work.id} userId={user.id} readSubmissionEvidence={readSketchSubmissionEvidence} submissionVersion={work.revision} onOpenRecovery={openSketchRecovery} interactionMode={interactionMode} acknowledgedEvents={work.events} acknowledgedRevision={work.revision} historyIndex={historyIndex} readOnlyProject={readOnlyProject}
@@ -1544,7 +1557,11 @@ export default function App() {
       {modal === "restore-preview" && restorePreview && <VersionRestoreDialog preview={restorePreview} current={restorePreviewCurrent()} readOnly={readOnlyProject} onClose={()=>setModal(null)} onConfirm={confirmVersionRestore}/>}
       {modal === "import" && <WorkspaceImportDialog state={state} referenceState={work.state} chromosomes={chromosomes} workspaceId={work.id} revision={work.revision} pending={documentCreationPending} onInputIntent={documentInputIntent} onImport={importData} onError={fail} onClose={()=>setModal(null)}/>}
       {runSnapshotInspection?.workspaceId===work.id&&<RunSnapshotInspection key={`${runSnapshotInspection.inspection.identity.runId}:${runSnapshotInspection.inspection.target.start0}:${runSnapshotInspection.inspection.target.end0}`} inspection={runSnapshotInspection.inspection} onClose={()=>setRunSnapshotInspection(null)}/>}
-      {modal === "annotations" && <AnnotationManagerDialog readContext={readMotifAnnotationContext} onClose={() => setModal(null)} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={inspectionDocument} range={range} chromosomes={annotationManagerChromosomes} referenceState={state} referenceChromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} selectionAvailable={annotationManagerSelectionAvailable} browsingReference={!!state.browsingReference} canEditNote={annotationManagerCommands.canEditNote} onReturnWorking={annotationManagerCommands.onReturnWorking} onAction={annotationManagerCommands.onAction} onEditNote={annotationManagerCommands.onEditNote} onError={error => fail(error.message || error)} onFocus={annotationManagerCommands.onFocus}/>}
+      {modal === "annotations" && <AnnotationManagerDialog readContext={readMotifAnnotationContext} onClose={() => setModal(null)} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} state={inspectionDocument} range={range} chromosomes={annotationManagerChromosomes} referenceState={state} referenceChromosomes={chromosomes} readOnly={historyIndex!==null||readOnlyProject} selectionAvailable={annotationManagerSelectionAvailable} browsingReference={!!state.browsingReference} canEditNote={annotationManagerCommands.canEditNote} onReturnWorking={annotationManagerCommands.onReturnWorking} onAction={annotationManagerCommands.onAction} onEditNote={annotationManagerCommands.onEditNote} onError={error => fail(error.message || error)} onFocus={annotationManagerCommands.onFocus}>
+        <ViewportInkList annotations={inspectionDocument.freeformAnnotations||[]} workspaceId={work.id} userId={user.id} isLive={historyIndex===null} readOnly={readOnlyProject||historyIndex!==null}
+          inspectionScope={inkInspectionScope} readRestoreAvailability={readInkRestoreAvailability} onRestoreSavedView={restoreInkView}
+          onRemove={id=>{const current=workRef.current,actor=statusIdentity.current?.userId;if(current?.id!==work.id||actor!==user?.id)return;if(!canDispatchWorkspaceRecovery())throw Error('Return to the live, editable workspace and finish navigation before removing saved viewport ink.');if(!currentInkConnection())return;return action('removeFreeformAnnotation',{id});}} onError={fail}/>
+      </AnnotationManagerDialog>}
       {modal === 'layout-arrangement' && <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="layout-arrangement" open={true}><LayoutArrangementDialog layout={layout} presentation={presentation} onChange={setPresentation} draftOwner={layoutDraftOwner} draftOpening={layoutDraftOpening} isCurrentDraft={isCurrentLayoutDraft} onClose={()=>{retireSettingsDestination();setModal(null);}}/></SettingsDestinationProvider>}
       {modal === "features" && <FeatureListDialog data={{...trackData,overlays:state.overlays}} view={shownView} onSelect={(feature,options) => { if(evidenceRecordCommands.select(feature,options)!==false)setModal(null); }} onClose={()=>setModal(null)}/>}
       {modal === "conflicts" && <RecoveryConflictDialog store={actionStatus} identity={statusIdentity.current} readLocalEntries={()=>recoveryJournal.list({workspaceId:work.id,userId:user.id})}
