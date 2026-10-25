@@ -1,0 +1,45 @@
+Tissue Stage C source/focused checkpoint — 2026-10-25
+
+Isolated D model-preparation worktree; Stage A through6d83babd,
+Stage B throughabe305db, then Stage C chronology:
+4d76e394 pure API/tests,3928d56b actual mounted baseline,
+6007ab93 expanded controls,0d6586a1 production. Root approved the
+exact C direct-DataFrame contract before this implementation.
+
+Pure baseline0PASS/1fileFAIL61.4716ms: missing module, five bodies
+unreached. Mounted baseline26PASS2FAIL856.1278ms: missing original
+expression row1001 Inspect and explicit Add; later controls unreached.
+First successor44PASS2FAIL845.0804ms retained. A mechanical editing
+command using unavailable python.exe alias failed without executing
+Python; no install/inference. The intended exact source replacements
+were then applied with installed Node. Successor46PASS4188.3685ms;
+expanded four-file49PASS870.6107ms.
+
+Final author15-file command:
+node --test tests/tissue-model-preparation.test.js tests/tissue-row-preparation.test.js tests/tissue-expression-preparation.test.js tests/tissue-preparation-fields.test.js tests/tissue-preparation-presentation.test.js tests/tissue-preparation-preview-mounted.test.js tests/research-tissue-preview-mounted.test.js tests/tissue-candidate-preparation.test.js tests/tissue-candidate-arrival-mounted.test.js tests/rare-research-preparation-fields-mounted.test.js tests/research-rare-preparation-mounted.test.js tests/research-nanopore-preparation-mounted.test.js tests/research-action-lifecycle-mounted.test.js tests/history-consumer-intent-mounted.test.js tests/computation-completion-intent-mounted.test.js
+116PASS0FAIL/cancelled/skipped/todo2543.5821ms; diffcheck clean.
+Retained tissue-expression-cohort.log. Node22.23.4; installed junction;
+no browser/server/build/model/scientific action or root/App/pin edits.
+
+Production: new shared/tissue-expression-preparation.js and narrow
+TissuePreparationPreview.jsx adapter extension. All three datasets share
+one selected row and original receipt transaction. A static dataset
+adapter selects exact fields/patch/identity-review/delete/Add semantics;
+it grants no permission or actor authority. Existing Run and accepted-A
+ownership, original raw-copy and gene/tissue guards are retained.
+
+Root-only expression, all original order/ordinals/unknown bytes retained.
+Ordinary explicit pair/TPM/source/variability controls, no fake provenance.
+Omitted column vs missing variability cell are distinguished. Add requires
+explicit variability when the column exists; introducing a new column
+warns that earlier missing cells need explicit values, never fills zero.
+Pair changes are reviewed and exact duplicates refused; final deletion
+leaves supplied[] rather than synthetic data. Advanced DataFrame shapes
+remain original JSON without denying an original clean Run.
+
+Actual controls: original row1001 paging/edit, fractional TPM and IME,
+no inferred variability/source, real-store ABA, cross-dataset dirty refusal,
+reviewed pair, partial-column Add, held notification/source retirement,
+readonly keyboard copy, stale review and final empty deletion. Controlled
+Node tests do not establish actual browser readability/IME, full integration,
+all S18 scientific/scenario workflows or original device/human/perf gates.

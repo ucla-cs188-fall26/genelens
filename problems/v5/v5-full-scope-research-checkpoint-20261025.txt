@@ -1,0 +1,70 @@
+V5 whole-goal / parallel-review checkpoint — 2026-10-25
+
+Additive evidence delta to original V5 and V5.19 scope map. No new version,
+threshold, permission, or narrower replacement requirement. Source reviewed
+root99fad4a2 and its named receipts, plus separate unmerged Tissue B/C.
+Root subsequently reports A17497104 integrated97PASS2698.4801ms and full88
+LIVE70873 onaeeb59de. Do not invent its terminal result or run extra heavy
+work concurrently. Root App, pins, native and performance owners remain root.
+
+Latest completed full evidence read from root: integration87-full-root-
+20261024.txt, source440b0e1d/runtimeb703e486,5065PASS0FAIL/cancel/skip/todo
+91053.0382ms; same-runtime build31.16s. Earlier failed85 and86 remain
+retained;86 had5057PASS4FAIL89349.5814ms before fixture corrections.
+Full87 predates later arrival, Rename, reference handover/source rechecks,
+and all complete Tissue model/row/expression controls. It is not V5 acceptance.
+
+Root named native evidence: Tissue D two layouts2PASS14434.114ms after
+local task-opening893049d3; original zeroPOST, geometry/center hit/focus,
+raw incomplete draft and Escape oracles. Generic activatePanel remains for
+deliberate legacy actions; preparation tasks preserve history locally.
+Rename four controlled native cases PASS29002.714ms, exact original writes
+and uncertain-response journal controls; not actual storage durability or
+general device evidence. Original earlier native failures stay retained.
+
+S18 / TOOL01-02 / AC13,24,25 status:
+Rare complete assumptions/policies, Nano full hypothesis/config/policy/truth,
+and original Tissue common/candidate controls have source/focused evidence.
+Tissue A complete20config+root10methods is root integrated. B seven-field
+effective tissue rows and C five-field root observations are now frozen
+separately, B106PASS2930.0364ms and combined C116PASS2543.5821ms; not yet
+root integration/full/native proof. Preserve source precedence, omissions,
+fractional actual constraints, user-declared provenance, original advanced
+shapes/unknown bytes and accepted Run A while inspecting B. All3 projects'
+full task/result/simulation/artifact/source-anchor and both-layout per-control
+native matrix remains required; a form count does not close S18.
+
+Next independent source-proven production proposal after B/C handoff:
+LOAD17 genomic primer cancellation. shared/automatic-analysis.js:166
+primerCandidates still synchronously validates/scans both flank loops,
+including reverse complement and ambiguity checks for every pair. The work
+branch at281 uses reuse(), unlike transcript primers' reuseWork(). Existing
+flanks<=1000 and cap<=1000 remain binding; total must count every valid pair
+even after output cap. Propose primerCandidatesWork + synchronous drain
+compatibility and reuseWork branch, regression first against frozen original
+output/errors/ordering/caps and inside-pair worker/noWorker cancellation/cache
+retirement. No altered biological scores/defaults/limits/engine semantics;
+no performance or responsiveness claim without actual measured consumer work.
+This is source-proven synchronous work, not a measured timeout diagnosis.
+Implementation requires root scope review; no product in this checkpoint.
+
+Other independent requirements remain explicit: S22 current export catalog is
+preparatory (root rename integration receipt), not connected Export center;
+S25 recovery guided conflict task; MENU13/AC25 exact every-control parity,
+including18modes/3projects and26surface families. Keep source-present versus
+native exercised versus scientific qualified separate. Central3D remaining
+GeneStructure/transcript/geometry work in SceneMolecularRenderers.jsx is not
+closed by Molecule evidence staging. LOAD07 independent-ready-source reuse,
+LOAD10 true same-realm renderer/picking/frame timing and LOAD17 current-owner
+cooperation retain original distinct obligations. No new helper substitutes
+for actual consumer integration or end-to-end performance evidence.
+
+All original IMM/LAY/NAV/EDIT/DATA/AUTO/ANN/TOOL/SHARE/OWNER/MENU,
+LOAD01-17,AC01-25 and S01-26 still apply. Original p95 input50ms,warm
+bases150ms,bytes-to-usable100ms,no core navigation app task>50ms,zero
+obsolete takeovers/optional gates/provider pacing remain unchanged.
+Safari/Chrome Mac trackpad/mouse/natural scroll/momentum/Fn/modifiers/IME,
+VoiceOver/reduced motion/zoom/short viewport and>=90percent unassisted human
+success require actual evidence. Scientific rights/cohort/TEST/calibration/
+biology/provider gates are inherited unchanged. No focused/source pass closes
+those gates. Continue concrete product and exact native tasks, not spec churn.
