@@ -245,6 +245,16 @@ test('actual expression partial variability Add requires an explicit number and 
  await act(async()=>field('expression_variability').props.onChange({target:{value:'0.2'}}));await act(async()=>f.button('Review supplied expression').props.onClick());await act(async()=>f.button('Confirm expression change').props.onClick());assert.deepEqual(JSON.parse(f.changes[0]).expression[1],{gene:'H',tissue:'blood',median_TPM:1.5,expression_variability:0.2});
 },{editable:true,candidateProvider:true}));
 
+test('actual supplied observation labels match captured required pair TPM and conditional variability',()=>fixture(async f=>{
+ for(const withVariability of [false,true]){
+  const raw=JSON.stringify({expression:[{gene:'G',tissue:'blood',median_TPM:2,...(withVariability?{expression_variability:0.1}:{})}]});f.externalWrite(raw);await f.render({input:raw});await act(async()=>f.button('Add supplied expression').props.onClick());
+  const label=key=>{const node=f.nodes().find(node=>node.type==='label'&&[node.props.children].flat().some(child=>child?.props?.['data-tissue-new-field']===key));assert.ok(node);return [node.props.children].flat().filter(value=>typeof value==='string').join('');};
+  for(const key of ['gene','tissue','median_TPM'])assert.match(label(key),/required/i,key);assert.match(label('expression_variability'),withVariability?/required/i:/optional/i);assert.match(label('source'),/optional/i);assert.deepEqual(f.changes,[]);
+  await act(async()=>f.button('Cancel new expression and revert draft').props.onClick());
+ }
+ const raw='{"expression":[{"gene":"G","tissue":"blood","median_TPM":2}]}';f.externalWrite(raw);await f.render({input:raw});await act(async()=>f.button('Inspect expression row 1').props.onClick());const input=f.nodes().find(node=>node.props?.['data-tissue-expression-field']==='gene');await act(async()=>input.props.onChange({target:{value:'H'}}));await act(async()=>f.nodes().find(node=>node.props?.['data-tissue-expression-field']==='gene').props.onBlur());assert.ok(f.nodes().find(node=>node.type==='fieldset'&&node.props['aria-label']==='Expression change review'));
+},{editable:true,candidateProvider:true}));
+
 test('actual expression held identity review cannot commit after source retirement and readonly row stays copyable',()=>fixture(async f=>{
  const raw='{"expression":[{"gene":"G","tissue":"blood","median_TPM":2,"source":"DECLARED ONLY"}]}';f.externalWrite(raw);await f.render({input:raw});await act(async()=>f.button('Inspect expression row 1').props.onClick());const field=key=>f.nodes().find(node=>node.props?.['data-tissue-expression-field']===key);await act(async()=>field('gene').props.onChange({target:{value:'H'}}));await act(async()=>field('gene').props.onBlur());
  let release;await f.render({onCandidateInputIntent:()=>new Promise(resolve=>{release=resolve;})});let pending;await act(async()=>{pending=f.button('Confirm expression change').props.onClick();});assert.equal(typeof release,'function');
