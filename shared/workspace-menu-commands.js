@@ -3,7 +3,7 @@
 const rows=[
  ['workspace.menu','onWorkspaceMenu'],['settings.open','onSettings'],['view.evidence-controls','onEvidenceControls'],
  ['workspace.new','onNew'],['workspace.rename','onRenameWorkspace'],['workspace.open','onOpenControls'],['workspace.import','onImport'],['workspace.copy','onCopy'],
- ['export.workspace','onExportWorkspace'],['export.fasta','onExportFasta'],['export.annotations','onExportAnnotations'],['export.vcf','onExportVcf'],
+ ['export.open','onExportCenter'],['export.workspace','onExportWorkspace'],['export.fasta','onExportFasta'],['export.annotations','onExportAnnotations'],['export.vcf','onExportVcf'],
  ['edit.dna','onEditDNA'],['edit.undo','onUndo',[false]],['edit.redo','onUndo',[true]],['recovery.open','onConflicts'],['edit.advanced','onAdvancedEditor'],
  ['history.open','onActivatePanel',['history']],['design.open','onActivatePanel',['analysis']],['models.open','onActivatePanel',['training']],['protein.open','onActivatePanel',['alphafold']],['research.open','onActivatePanel',['research']],
  ['collaboration.follow','onFollow'],['layout.studio','onRequestLayout',['studio']],['layout.immersive','onRequestLayout',['immersive']],

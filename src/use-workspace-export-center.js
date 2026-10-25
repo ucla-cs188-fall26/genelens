@@ -33,6 +33,12 @@ export function useWorkspaceExportCenter(options){
   if(!ownsModal(ticket))return false;const entry=read(owner);if(!entry||!ownsModal(ticket))return false;
   opened.current=null;setTicket(null);setPhase(null);entry.onClose();return true;
  },[owner,ticket,read,ownsModal]);
+ const rowStatus=useCallback(row=>{
+  if(!current(ticket)||!ticket.snapshot.rows.includes(row))return {enabled:false,reason:'Reopen Export for the current document snapshot.'};
+  if(row.enabled===false)return {enabled:false,reason:row.reason||'This artifact is unavailable in the captured snapshot.'};
+  try{if(row.isCurrent&&row.isCurrent()!==true)return {enabled:false,reason:'The original artifact source changed. Reopen Export for its current source.'};}catch{return {enabled:false,reason:'The original artifact source could not be verified.'};}
+  return {enabled:true,reason:null};
+ },[ticket,current]);
  const exportRow=useCallback(async row=>{
   if(flight.current||!current(ticket)||!ticket.snapshot.rows.includes(row)||row.enabled===false||typeof row.prepare!=='function')return false;
   const entry=read(owner),attempt={ticket,row};flight.current=attempt;setBusy(true);
@@ -52,6 +58,6 @@ export function useWorkspaceExportCenter(options){
   }finally{if(flight.current===attempt){flight.current=null;if(committed.current)setBusy(false);}}
  },[owner,ticket,current,read]);
  const displayed=ticket?.owner===owner?ticket:null;
- return {open,close,exportRow,busy,snapshot:displayed?.snapshot??null,
+ return {open,close,exportRow,rowStatus,busy,snapshot:displayed?.snapshot??null,
   available:!!displayed&&current(displayed),phase:phase?.ticket===displayed?phase:null};
 }

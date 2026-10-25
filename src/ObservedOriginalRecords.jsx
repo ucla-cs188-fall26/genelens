@@ -1,5 +1,6 @@
 import React,{useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {download} from './api.js';
+import {serializeRetainedOriginalRecords} from '../shared/original-records-export.js';
 export const ORIGINAL_RECORD_PAGE_SIZE=100;
 const label=value=>typeof value==='string'&&value.trim()?value:typeof value==='number'&&Number.isFinite(value)?String(value):'Unavailable';
 
@@ -17,7 +18,7 @@ export default function ObservedOriginalRecords({selection,records,declaredCount
  const count=Number.isSafeInteger(declaredCount)&&declaredCount>=0?declaredCount:null;
  async function exportRecords(){
   if(!current())return;
-  try{const {originalFeatures,...aggregation}=selection.details.aggregation,summary={...selection,details:{...selection.details,aggregation}},text=JSON.stringify({summary,originalRecords:records},null,2);if(current())download('biolens-retained-original-records.json',text,'application/json');}
+  try{const text=serializeRetainedOriginalRecords(selection,records);if(current())download('biolens-retained-original-records.json',text,'application/json');}
   catch(error){if(current()){change({message:error.message});onExportError?.(error.message);}}
  }
  function inspect(index){if(!current())return;try{change({record:index,recordText:JSON.stringify(records[index],null,2)??'Original value unavailable',message:null});}catch(error){change({record:null,message:`Original metadata could not be displayed: ${error.message}`});}}

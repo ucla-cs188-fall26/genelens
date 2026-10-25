@@ -37,7 +37,7 @@ function resolveTree(node,resolveCommand,readCommand){
  return React.cloneElement(node,{},React.Children.map(node.props.children,child=>resolveTree(child,resolveCommand,readCommand)));
 }
 
-export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,activeStrand,theme,reducedMotion,nav,busy,onNew,onRenameWorkspace,onOpenControls,onImport,onCopy,onExportWorkspace,onExportFasta,onExportAnnotations,onExportVcf,onEditDNA,onUndo,onConflicts,onAdvancedEditor,onActivatePanel,onFollow,onRequestLayout,onCommands,onArrange,onFrame,onResetHeadOn,onToggleProperties,onToggleDock,onToggleCollection,onReverseComplement,onToggleTheme,onToggleMotion,onConventional,onImmersive,onFeatures,onSceneControls,onWorkspaceStatus,onToggleAutomatic,onSelect,onChooseTool,onAnnotations,onActivity,onTutorial,onHints,resolveCommand,readCommand=resolveCommand}) {
+export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,activeStrand,theme,reducedMotion,nav,busy,onNew,onRenameWorkspace,onOpenControls,onImport,onCopy,onExportCenter,onExportWorkspace,onExportFasta,onExportAnnotations,onExportVcf,onEditDNA,onUndo,onConflicts,onAdvancedEditor,onActivatePanel,onFollow,onRequestLayout,onCommands,onArrange,onFrame,onResetHeadOn,onToggleProperties,onToggleDock,onToggleCollection,onReverseComplement,onToggleTheme,onToggleMotion,onConventional,onImmersive,onFeatures,onSceneControls,onWorkspaceStatus,onToggleAutomatic,onSelect,onChooseTool,onAnnotations,onActivity,onTutorial,onHints,resolveCommand,readCommand=resolveCommand}) {
   const tree=(
         <div className="studio-menubar">
           <StudioMenu label="File">
@@ -46,6 +46,7 @@ export default function WorkspaceMenubar({replaying,conflictCount,peers,userId,a
             <button {...menuRoute('onOpenControls')} onClick={onOpenControls}><Layers size={14} />Open workspace controls</button>
             <button {...menuRoute('onImport')} onClick={onImport}><FilePlus size={14} />Import sequence, tracks or project</button>
             <button {...menuRoute('onCopy')} onClick={onCopy}>Create my copy</button>
+            <button {...menuRoute('onExportCenter')} onClick={onExportCenter}><Download size={14} />Export…</button>
             <button {...menuRoute('onExportWorkspace')} onClick={onExportWorkspace}><Download size={14} />Export workspace</button>
             <button title={!replaying ? 'Export the saved working construct; excludes reference browsing and unsaved editor drafts.' : 'Export the working construct at the selected historical snapshot.'} {...menuRoute('onExportFasta')} onClick={onExportFasta}><Dna size={14} />Export DNA FASTA</button>
             <button title="Export saved project and reference interval annotations at the current document or selected historical snapshot, independent of reference browsing." {...menuRoute('onExportAnnotations')} onClick={onExportAnnotations}><Download size={14} />Export interval annotations (mapped BED)</button>

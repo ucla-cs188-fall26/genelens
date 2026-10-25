@@ -143,6 +143,9 @@ import WorkspaceHistoryPanel from './WorkspaceHistoryPanel.jsx';
 import AdvancedRangeEditor from './AdvancedRangeEditor.jsx';
 import {NewWorkspaceDialog,RenameWorkspaceDialog} from './WorkspaceCreationDialogs.jsx';
 import {useWorkspaceRename} from './use-workspace-rename.js';
+import {useWorkspaceExportCenter} from './use-workspace-export-center.js';
+import WorkspaceExportDialog from './WorkspaceExportDialog.jsx';
+import {captureWorkspaceExportSnapshot,prepareWorkspaceArchiveBundle} from './workspace-export-artifacts.js';
 import AccountDialog from './AccountDialog.jsx';
 import WorkspaceImportDialog from './WorkspaceImportDialog.jsx';
 import AnnotationManagerDialog from './AnnotationManagerDialog.jsx';
@@ -180,7 +183,6 @@ import {AnchoredNoteEditor} from './AnchoredNoteEditor.jsx';
 import { parseImport } from "../shared/import-format.js";
 import { projectExportState, projectFastaExport } from '../shared/project-fasta.js';
 import {hasPendingWorkingDraft,sceneAnalyses} from '../shared/scene-analysis-state.js';
-import { createProjectArchive } from "../shared/project-archive.js";
 import {serializeProjectArchive} from "../shared/archive-download.js";
 import { referenceExcerpt } from "../shared/sequence-navigation.js";
 import {exportAnnotationBed} from '../shared/annotation-export.js';
@@ -704,16 +706,15 @@ export default function App() {
   const {recordAnalysis,applySequenceProposal,scientificToolError,focusAnalysisResult,inspectRun,showGuides}=createWorkspaceScience({work,user,state,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail});
   const {documentInputIntent,copyDocument,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail});
   async function exportWorkspaceArchive() {
+    const isCurrent=()=>authIdentity.current===commandSession&&isCommandOwnerCurrent()&&workRef.current===work;
     try {
+      if(!isCurrent())return;
       const capturedAutomatic=captureAutomaticEvidence(automaticPublisher,work.id,evidenceProjection,{wideTrackView,matchingOverview,state});
-      const capturedWork=structuredClone(work),capturedOptions=structuredClone({ ...capturedAutomatic, viewedState: state, historyIndex, draft: localDraft?.owner === work.id ? localDraft : null });
-      const documentCapturedAt=new Date().toISOString();
-      try{const structures=await api(`/workspaces/${capturedWork.id}/structure-evidence`);if(!Array.isArray(structures))throw new Error('Invalid structure evidence response.');capturedWork.structureEvidence=structures;capturedWork.structureEvidenceFetch={status:'retrieved',documentCapturedAt,observedAt:new Date().toISOString(),documentRevision:capturedWork.revision,note:'Evidence fetched after document capture; each snapshot retains its own original identity, not an atomic document/evidence snapshot.'};}
-      catch(error){capturedWork.structureEvidenceFetch={status:'unavailable',documentCapturedAt,observedAt:new Date().toISOString(),documentRevision:capturedWork.revision,error:error.message,lastKnownSnapshot:Array.isArray(capturedWork.structureEvidence),note:'Export retains last-known evidence when available. Missing evidence is unknown, not an assertion that no structures exist.'};}
-      const bundle = await createProjectArchive(capturedWork, capturedOptions);
+      const bundle=await prepareWorkspaceArchiveBundle({work,viewedState:state,historyIndex,draft:localDraft,automatic:capturedAutomatic,readStructures:id=>api(`/workspaces/${id}/structure-evidence`),isCurrent});
+      if(!isCurrent())return;
       download("biolens-workspace.json", serializeProjectArchive(bundle));
       setNotice("Archive exported with recorded inputs/results, coverage snapshots and checksums. External files are listed, not downloaded; unsaved drafts remain unapplied.");
-    } catch (error) { fail(error.message); }
+    } catch (error) { if(isCurrent())fail(error.message); }
   }
   async function searchGenome(e) {
     e?.preventDefault();
@@ -867,7 +868,7 @@ export default function App() {
   const menuCallbacks={
     onWorkspaceMenu:()=>setModal('workspace-menu'),onSettings:()=>{setShellMenuQuery('settings');setModal('commands');},onEvidenceControls:()=>setEvidenceControlsOpen(true),
     onNew:()=>{setNewSequence('');setModal('new');},onRenameWorkspace:()=>renameDraft.open(),onOpenControls:()=>setMenuOpen(true),onImport:()=>setModal('import'),onCopy:copyDocument,
-    onExportWorkspace:exportWorkspaceArchive,onExportFasta:()=>download('sequence.fasta',projectFastaExport(work,historyIndex)),
+    onExportCenter:()=>exportCenter.open(),onExportWorkspace:exportWorkspaceArchive,onExportFasta:()=>download('sequence.fasta',projectFastaExport(work,historyIndex)),
     onExportAnnotations:()=>{try{download('annotations.bed',exportAnnotationBed(projectExportState(work,historyIndex),work.id));}catch(error){fail(error.message);}},
     onExportVcf:()=>{try{download('working-copy-difference.vcf',exportVariantVcf(projectExportState(work,historyIndex)),'text/plain');}catch(error){fail(error.message);}},
     onEditDNA:openLens,onUndo:undo,onConflicts:()=>setModal('conflicts'),onAdvancedEditor:()=>{activatePanel('edit');setAdvancedEditing(true);},onActivatePanel:activatePanel,
@@ -954,6 +955,16 @@ export default function App() {
     isCurrent:()=>authIdentity.current===renameSession&&renameSession.phase==='verified'&&renameSession.userId===renameActor&&statusIdentity.current?.userId===renameActor&&workRef.current?.id===renameWorkspace&&workRef.current?.owner===renameOwnerId&&workRef.current?.roles?.[renameActor]===renameRole&&committedDraftAcceptance.current?.historyIndex===historyIndex,
     readPermission:()=>workspaceCommands.readCommand('workspace.rename'),readRecovery:()=>recoveryJournal.list({workspaceId:renameWorkspace,userId:renameActor}),
     rename:name=>action('rename',{name}),refreshList,captureModalSession,isCurrentModalSession,onOpen:()=>setModal('rename'),onClose:()=>setModal(null),onUnavailable:setNotice});
+  const exportOwner=useMemo(()=>({}),[commandSession,commandActor,commandWorkspace,commandGeneration,historyIndex]);
+  const exportOwnerCurrent=()=>authIdentity.current===commandSession&&isCommandOwnerCurrent();
+  const exportCenter=useWorkspaceExportCenter({owner:exportOwner,isCurrent:exportOwnerCurrent,
+    capture:()=>{
+      const capturedWork=work;if(workRef.current!==capturedWork)throw Error('Wait for the current document snapshot.');
+      let recovery=[],recoveryError=null;try{recovery=recoveryJournal.list({workspaceId:capturedWork.id,userId:commandActor});}catch(error){recoveryError=error.message;}
+      return captureWorkspaceExportSnapshot({work:capturedWork,viewedState:state,historyIndex,draft:localDraft,
+        automatic:captureAutomaticEvidence(automaticPublisher,capturedWork.id,evidenceProjection,{wideTrackView,matchingOverview,state}),selected,originalRecordsScope,recovery,recoveryError,
+        readStructures:id=>api(`/workspaces/${id}/structure-evidence`),isCurrent:()=>exportOwnerCurrent()&&workRef.current===capturedWork});
+    },captureModalSession,isCurrentModalSession,onOpen:()=>setModal('export'),onClose:()=>setModal(null),download,onUnavailable:setNotice});
   const contextMenuOwner=useMemo(()=>({}),[surfaceSession,surfaceActor,surfaceWorkspace,surfaceGeneration,historyIndex,layout,work?.owner,work?.roles?.[surfaceActor]]);
   const contextMenuActions=useWorkspaceContextMenu({position:contextMenu,setPosition:rawSetContextMenu,owner:contextMenuOwner,rootRef:workspaceRoot,readContext:readSceneCardContext,
     isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&surfaceSession.userId===surfaceActor&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&workRef.current?.owner===work?.owner&&workRef.current?.roles?.[surfaceActor]===work?.roles?.[surfaceActor]&&loadGeneration.current===surfaceGeneration&&committedDraftAcceptance.current?.historyIndex===historyIndex&&!modal&&!tutorialOpen&&!noteEditor,
@@ -1453,6 +1464,7 @@ export default function App() {
       {modal === "rename" && <RenameWorkspaceDialog name={renameDraft.name} targetName={work.state.name} workspaceId={work.id}
         pending={renameDraft.pending} disabled={renameDraft.disabled} readOnly={renameDraft.readOnly} reason={renameDraft.reason} message={renameDraft.message} status={renameDraft.status} storageMessage={renameDraft.storageMessage}
         onNameChange={renameDraft.changeName} onClose={renameDraft.close} onSave={renameDraft.save}/>}
+      {modal==='export'&&exportCenter.snapshot&&<WorkspaceExportDialog snapshot={exportCenter.snapshot} available={exportCenter.available} busy={exportCenter.busy} phase={exportCenter.phase} rowStatus={exportCenter.rowStatus} onExport={exportCenter.exportRow} onClose={exportCenter.close}/>}
       {modal === "share" && <WorkspaceShareDialog invite={invite} role={inviteRole} effectiveRole={inviteEffectiveRole} status={inviteStatus} onRefresh={()=>share()} replaceAllowed={work.owner===user?.id} onClose={()=>setModal(null)}
         onRoleChange={e=>setInviteRole(e.target.value)} onReplace={()=>share(true)} onCopy={async () => {
               if(!invite||inviteStatus!=='ready')return;

@@ -8,7 +8,7 @@ const rows=[
  ['workspace.menu','modal','workspace-menu','open'],['settings.open','modal','commands','open'],['view.evidence-controls','ordinary','evidence','open'],
  ['workspace.open','ordinary','collection','open'],['view.collection','ordinary','collection','toggle'],
  ['automatic.open','ordinary','automatic','toggle'],['view.properties','ordinary','inspector','toggle'],
- ['history.open','ordinary','history','open'],
+ ['history.open','ordinary','history','open'],['export.open','modal','export','open'],
  ...['design.open','models.open','protein.open','research.open','models.pretrained','models.train','models.generate','protein.existing','protein.similarity','protein.predict',...tools.map(([id])=>'design.'+id),...researchProjects.map(([id])=>'research.'+id)].map(id=>[id,'ordinary','tool','open']),
  ...['workspace.new','workspace.rename','workspace.import','commands.open','layout.arrange','view.scene-controls','workspace.status','tracks.open','view.features','annotations.open','recovery.open','account.open','share.open','help.hints'].map(id=>[id,'modal',id,'open']),
  ...['view.dock','view.dock.toggle','view.conventional','edit.advanced'].map(id=>[id,'persistent','dock',id==='view.dock.toggle'?'toggle':'open']),

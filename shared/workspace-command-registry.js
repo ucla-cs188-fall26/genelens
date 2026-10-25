@@ -14,6 +14,7 @@ const rows=[
  ['workspace.open','Open workspace controls','File','open switch sources collection'],
  ['workspace.import','Import sequence, tracks or project','File','import fasta bed gff vcf archive'],
  ['workspace.copy','Create my copy','File','duplicate editable copy'],
+ ['export.open','Export…','File','download artifact sequence evidence run recovery scope'],
  ['export.workspace','Export workspace','File','archive reproducibility'],
  ['export.fasta','Export DNA FASTA','File','saved sequence download'],
  ['export.annotations','Export interval annotations (mapped BED)','File','bed intervals source'],
