@@ -52,3 +52,13 @@ test('actual navigator preserves scalar type distinctions full key chunks and un
   assert.equal(value.unknown,'unchanged');assert.equal(Object.is(value.negativeZero,-0),true);
  },{hostFactory:taggedHost});
 });
+
+test('deep originals retain every parent without rendering unbounded breadcrumb controls',async()=>{
+ let value={terminal:'original'};for(let i=0;i<12;i++)value={next:value};
+ await mountedChrome('OriginalMetadataInspection',{selection:{},value},async({all,render})=>{
+  let nodes=all;await act(async()=>nodes.find(node=>node.type==='details').props.onToggle({currentTarget:{open:true}}));nodes=await render({});
+  for(let i=0;i<12;i++){await act(async()=>nodes.find(node=>node.type==='button'&&chromeText(node)==='Inspect next').props.onClick());nodes=await render({});}
+  assert.equal(nodes.filter(node=>node.type==='button'&&chromeText(node)==='next').length<=8,true);assert.ok(nodes.some(node=>chromeText(node).includes('12 levels')));
+  await act(async()=>nodes.find(node=>node.type==='button'&&chromeText(node)==='Parent metadata value').props.onClick());nodes=await render({});assert.ok(nodes.some(node=>node.type==='button'&&chromeText(node)==='Inspect next'));
+ },{hostFactory:taggedHost});
+});
