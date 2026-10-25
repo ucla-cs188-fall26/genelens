@@ -53,7 +53,8 @@ async function fixture(run, {
   actualChild = false,
   twoModels = false,
   qualifiedReads = true,
-  claimedReadScope = null
+  claimedReadScope = null,
+  secondGeneSource = false
 } = {}) {
   let actorLive = true;
   let selected = null;
@@ -119,8 +120,8 @@ async function fixture(run, {
       source: 'UCSC',
       assembly: 'hg38',
       sourceTrack: 'provider-b',
-      kind: 'conservation',
-      type: 'bigWig',
+      kind: secondGeneSource?'genes':'conservation',
+      type: secondGeneSource?'bigGenePred':'bigWig',
       features: []
     },
     state = applyAction(initialState(), {
@@ -206,7 +207,7 @@ async function fixture(run, {
     ...a.features[0],id:'chosen-b',end:100,
     details:{transcriptModel:{...models[0],id:'chosen-b',exons:[{start:0,end:30},{start:80,end:100}],cdsEnd:100}}
   });
-  let wireFeatures = a.features, wireSignedZero = false, wireFetchedAt='2026-10-22T00:00:00Z';
+  let wireFeatures = a.features,wireFeaturesB=[], wireSignedZero = false, wireFetchedAt='2026-10-22T00:00:00Z';
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   globalThis.setTimeout = (callback, delay, ...args) => {
     if (delay !== 100) return previous.setTimeout(callback, delay, ...args);
@@ -234,7 +235,7 @@ async function fixture(run, {
       const wire = evidenceWireResponse(url.href, {
         sourceVersion: 'v1',
         fetchedAt: wireFetchedAt,
-        features: intent === a ? wireFeatures : []
+        features: intent === a ? wireFeatures : wireFeaturesB
       }, {
         sourceTrack: intent.sourceTrack
       });
@@ -540,6 +541,7 @@ async function fixture(run, {
       requests,
       workers,
       setWireFeatures: (features, signedZero=false) => { wireFeatures = features; wireSignedZero=signedZero; },
+      setSecondSourceFeatures:features=>{wireFeaturesB=features;},
       setWireFetchedAt: value => { wireFetchedAt=value; },
       usage: () => ({...governor.diagnostics().used}),
       a,
@@ -713,3 +715,18 @@ for(const [name,claimedReadScope] of [
   assert.equal(f.current.requiredRead.qualified,true,'actual producer scope is complete; malformed prop is isolated to the hook boundary');
   assert.equal(f.requests.length,0,'claimed qualification without a callable read owner cannot borrow scientific acquire');
 },{actualChild:true,twoModels:true,claimedReadScope}));
+
+test('actual complete catalogue growth preserves the still-required current ordinary A interval',()=>fixture(async f=>{
+  const ordinary=f.requests.filter(row=>!row.url.searchParams.has('context')),oldRead=f.current.requiredRead;
+  assert.deepEqual(f.current.parsedModels.map(model=>model.id),['chosen']);
+  const second=structuredClone(f.a.features[0]);
+  second.id='chosen-b';second.end=100;
+  second.details.transcriptModel={...second.details.transcriptModel,id:'chosen-b',exons:[{start:0,end:30},{start:80,end:100}],cdsEnd:100};
+  f.setSecondSourceFeatures([second]);
+  await act(async()=>{f.current.evidence.retry('b');await flush();});await f.settleEvidence();
+  assert.deepEqual(f.current.parsedModels.map(model=>model.id),['chosen','chosen-b']);
+  assert.equal(oldRead.isCurrent(),true,'old A source/model qualification still current');
+  assert.equal(f.current.requiredRead.qualified,true,'new complete A+B catalogue source qualification is current');
+  assert.deepEqual(f.workers.flatMap(worker=>worker.sent).at(-1).input.transcripts.map(model=>model.id),['chosen','chosen-b']);
+  assert.ok(ordinary.every(row=>!row.signal.aborted),'growth must retain a current required ordinary A interval');
+},{actualChild:true,secondGeneSource:true}));
