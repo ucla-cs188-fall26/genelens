@@ -473,7 +473,9 @@ export default function App() {
   useWorkspaceRecovery({workspaceId:work?.id,userId:user?.id,isLive:historyIndex===null,readOnlyProject,syncPaused:syncPause.paused,canDispatch:canDispatchWorkspaceRecovery,readUndoDispatchers:()=>retainedUndo.readDispatchers(),workRef,statusIdentity,recoveryRetry,accept,setRecoveryCount,setRecoveryRetryStatus,setNotice,fail,readSavedWorkspace,loadGeneration});
   const scientificDestinationEpoch=useRef(0),scientificDestinationLatest=useRef(null),[scientificDestinationRequest,setScientificDestinationRequest]=useState(null),scientificTaskPanelLatest=useRef(null),[scientificTaskPanel,setScientificTaskPanel]=useState(null);
   const scientificTaskOwner=useMemo(()=>({}),[user?.id,work?.id,historyIndex,authIdentity.current,loadGeneration.current]);
-  const shownPanel = scientificTaskPanel?.owner===scientificTaskOwner&&scientificTaskPanel.isCurrent()?scientificTaskPanel.panel:historyIndex === null ? panel : state.view.panel || "explore";
+  const historyPresentationOwner=useMemo(()=>({}),[authIdentity.current,user?.id,work?.id,loadGeneration.current]);
+  const [historyPresentation,setHistoryPresentation]=useState(null);
+  const shownPanel = historyPresentation?.owner===historyPresentationOwner&&historyPresentation.isCurrent()?"history":scientificTaskPanel?.owner===scientificTaskOwner&&scientificTaskPanel.isCurrent()?scientificTaskPanel.panel:historyIndex === null ? panel : state.view.panel || "explore";
   const sceneLevel = shownView.sceneLevel === "genome" ? "genome" : shownView.sceneLevel === "chromosome" || shownView.span >= 5e6 ? "chromosome" : "sequence";
   const annotationDensity=useAnnotationDensityReport([user?.id,work?.id,historyIndex,state.genome,state.chrom,state.start,state.sequenceRevision?.id,shownView.center,shownView.span,activeStrand,sceneLevel]);
   const draftPending = hasPendingWorkingDraft(localDraft,work);
@@ -512,6 +514,12 @@ export default function App() {
   const chromosomeOverview=chromosomeOverviewRead.overview,loadingOverview=chromosomeOverviewRead.loading;
   const toolOpen = ["alphafold", "research", "training", "analysis"].includes(shownPanel);
   const workspaceRoot=useRef(null),surfaceSession=authIdentity.current,surfaceGeneration=loadGeneration.current,surfaceActor=user?.id,surfaceWorkspace=work?.id;
+  const historyFilterOwner=useMemo(()=>({}),[surfaceSession,surfaceActor,surfaceWorkspace]);
+  const historyFilterModal=captureModalSession(),historyFilterIntent=useRef({});
+  const historyFilterOpening=useMemo(()=>({modal:historyFilterModal,intent:historyFilterIntent.current}),[historyFilterModal,historyFilterIntent.current]);
+  function isCurrentHistoryFilterOwner(expected,opening){
+    return expected===historyFilterOwner&&!!surfaceActor&&!!surfaceWorkspace&&authIdentity.current===surfaceSession&&surfaceSession.phase==='verified'&&surfaceSession.userId===surfaceActor&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&opening?.intent===historyFilterIntent.current&&isCurrentModalSession(opening.modal);
+  }
   const tutorialBarriers=useTutorialInteractionBarriers({rootRef:workspaceRoot});
   const tutorialWindowOwner=useMemo(()=>({}),[surfaceSession,surfaceActor,surfaceWorkspace,surfaceGeneration]);
   const ownedTutorial=useOwnedTutorialWindow({owner:tutorialWindowOwner,rootRef:workspaceRoot,modalOpen:!!modal,isCurrent:()=>authIdentity.current===surfaceSession&&authIdentity.current.phase==='verified'&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&loadGeneration.current===surfaceGeneration});
@@ -927,18 +935,23 @@ export default function App() {
   const evidenceScaleSettings=useWorkspaceEvidenceScaleSettings({owner:settingsSourceOwner,workspaceId:commandWorkspace,tracks:trackData.tracks||[],readOnly:viewerProject||historyIndex!==null,work,historyIndex,referenceIntent,layout,readWork:()=>workRef.current,readHistory:()=>committedDraftAcceptance.current?.historyIndex,isCurrent:()=>committedSettingsSourceOwner.current===settingsSourceOwner&&settingsSourceGuard(workRef.current)&&authIdentity.current===commandSession&&isCommandOwnerCurrent()});
   useLayoutEffect(()=>{
     const request=settingsDestinationLatest.current;
-    if(request&&(!request.isCurrent()||!(request.panel==='automatic'?automaticVisible:request.panel==='collection'?collectionVisible:modal===request.panel)))retireSettingsDestination();
-  },[automaticVisible,collectionVisible,modal,settingsSourceOwner,work?.revision]);
+    if(request&&(!request.isCurrent()||!(request.panel==='automatic'?automaticVisible:request.panel==='collection'?collectionVisible:request.panel==='history'?historyVisible&&shownPanel==='history':modal===request.panel)))retireSettingsDestination();
+  },[automaticVisible,collectionVisible,historyVisible,shownPanel,modal,settingsSourceOwner,work?.revision]);
   useLayoutEffect(()=>()=>{scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;scientificTaskPanelLatest.current=null;settingsDestinationLatest.current=null;},[scientificTaskOwner]);
   function retireSettingsDestination(){settingsDestinationLatest.current=null;setSettingsDestinationRequest(null);}
-  function retireScientificDestination(clearPanel=false){scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;setScientificDestinationRequest(null);retireSettingsDestination();if(clearPanel){scientificTaskPanelLatest.current=null;setScientificTaskPanel(null);}}
+  function retireScientificDestination(clearPanel=false){historyFilterIntent.current={};setHistoryPresentation(null);scientificDestinationEpoch.current++;scientificDestinationLatest.current=null;setScientificDestinationRequest(null);retireSettingsDestination();if(clearPanel){scientificTaskPanelLatest.current=null;setScientificTaskPanel(null);}}
   function openSettingsDestination(id,panel,isTargetCurrent=()=>true){
     if(!isCommandOwnerCurrent())return;
     const request={id,panel,token:{},isCurrent:()=>settingsDestinationLatest.current===request&&committedSettingsSourceOwner.current===settingsSourceOwner&&settingsSourceGuard(workRef.current)&&authIdentity.current===commandSession&&isCommandOwnerCurrent()&&isTargetCurrent()===true};
     settingsDestinationLatest.current=request;setSettingsDestinationRequest(request);setContextMenu(null);
     if(panel==='automatic')setAutomationOpen(true);
     else if(panel==='collection')setMenuOpen(true);
+    else if(panel==='history'){setModal(null);showHistoryFilterPanel();}
     else if(['layout-arrangement','scene-controls','workspace-status','workspace-menu'].includes(panel))setModal(panel);
+  }
+  function showHistoryFilterPanel(){
+    if(!isCommandOwnerCurrent())return;
+    setHistoryPresentation({owner:historyPresentationOwner,isCurrent:()=>authIdentity.current===surfaceSession&&surfaceSession.phase==='verified'&&surfaceSession.userId===surfaceActor&&statusIdentity.current?.userId===surfaceActor&&workRef.current?.id===surfaceWorkspace&&loadGeneration.current===surfaceGeneration});
   }
   function showScientificTaskPanel(panel){
     if(!isCommandOwnerCurrent())return;
@@ -1400,8 +1413,8 @@ export default function App() {
                     </div>
                   )}
                 </section>
-                {shownPanel === "history" && historyIndex === null ? (
-                  <WorkspaceHistoryPanel open={historyVisible} scrollRef={ordinarySurfaces.refs.history} layout={layout} headRevision={work.revision} historyIndex={historyIndex} playing={playing} speed={speed} readOnly={readOnlyProject}
+                <SettingsDestinationProvider request={settingsDestinationRequest} owner={settingsSourceOwner} panel="history" open={historyVisible&&shownPanel==='history'}>
+                  <WorkspaceHistoryPanel open={historyVisible&&shownPanel==='history'} filterOwner={historyFilterOwner} filterOpening={historyFilterOpening} isCurrentFilterOwner={isCurrentHistoryFilterOwner} scrollRef={ordinarySurfaces.refs.history} layout={layout} headRevision={work.revision} historyIndex={historyIndex} playing={playing} speed={speed} readOnly={readOnlyProject}
                     diffFrom={diffFrom} diff={diff} historyTargetIsDraft={historyTarget.isDraft} historyInitial={work.initial} events={work.events} bookmarkName={bookmarkName} bookmarks={work.state.versionBookmarks||[]}
                     onBookmarkNameChange={changeBookmarkName} onSaveBookmark={saveNamedVersion} onSelectBookmark={selectNamedVersion}
                     onReturnLive={() => {
@@ -1427,7 +1440,8 @@ export default function App() {
                         setHistoryIndex(Number(e.target.value));
                         setPlaying(false);
                       }} onDiffFromChange={(e) => setDiffFrom(Number(e.target.value))}/>
-                ) : shownPanel === "edit" && advancedEditing ? (
+                </SettingsDestinationProvider>
+                {shownPanel === "edit" && advancedEditing ? (
                   <AdvancedRangeEditor layout={layout} shownPanel={shownPanel} sequence={state.sequence} start={state.start} range={range}
                     editFeedback={editFeedback.descriptor} onDismissEditFeedback={editFeedback.dismiss}
                     replacementDNA={editSequence} annotationLabel={annotation} color={color} annotations={state.annotations} mutationDisabled={historyIndex!==null||readOnlyProject}

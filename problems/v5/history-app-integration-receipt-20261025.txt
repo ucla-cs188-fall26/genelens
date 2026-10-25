@@ -1,0 +1,78 @@
+History App integration review checkpoint — 2026-10-25
+
+Isolated tree: D:/BioLens-Verification-Archive/worktrees/v5-history-app-bridge-20261025
+Base ec6ba7cf (current Account/Export/VCF source preserved). No root writes,
+source pin updates, browser/server/build/fullsuite execution by author.
+App canonical blob: 976f0661c95d180ce9c0bf22ec2c07362c374571.
+
+Root already integrated 72936508 as89c18a69: do not reapply equivalent531ba15d.
+New chronological chain after531:
+1e0132c8 8aafbaa0 046f874b 72af5817 74fba393 4b201668
+7cd16474 a7e53c8e a3e766e6 8abaa6fb 25ebb694 3992c1b8 62ace282.
+Root can review/apply final net instead; intermediate red tests are historical
+checkpoints, not a request to integrate an intentionally failing final tree.
+
+Production exact four files:
+src/App.jsx
+shared/workspace-command-registry.js
+shared/workspace-command-surfaces.js
+shared/workspace-settings-destinations.js
+Leaf/hook/helper already root-integrated remain unchanged here.
+
+Final focused actual command (explicit installed Node22.23.4):
+& 'C:/Program Files/nodejs/node.exe' --test tests/history-filter-app-bridge.test.js tests/history-filter-controls-mounted.test.js tests/history-filter-presentation.test.js tests/history-settings-fields-mounted.test.js tests/history-action-presentation.test.js tests/history-action-labels-mounted.test.js tests/history-exact-edit-mounted.test.js tests/history-inspection-focus-mounted.test.js tests/history-hidden-comparison-mounted.test.js tests/history-recorded-source-mounted.test.js tests/canonical-history-edit.test.js tests/settings-leaf-registry.test.js tests/settings-destination-focus.test.js tests/workspace-history-editor-boundaries.test.js tests/app-scientific-destination-mounted.test.js tests/workspace-command-registry.test.js
+Actual73PASS/0FAIL/cancel/skip/todo865.411ms.
+Retained log D:/BioLens-Verification-Archive/audits/history-app-final-focused.log.
+Controlled native refs execute actual leaf/settings provider/hooks; App tests
+execute extracted actual declarations/functions and original App mounted adapter.
+These are not full App/browser geometry, native focus, AT or responsiveness proof.
+
+Counterexamples and precise qualifications:
+- New owner test first setup lacked bookmarkName:1P1F1120.9108ms; corrected actual
+  props, no product assertion reached in failed mounted case.
+- Actual shownPanel replay predicate046f:2P1F402.3486ms. Borrowing the scientific
+  task owner loses History when historical revision rotates that owner. Fix
+  separate private History presentation owner session/actor/workspace/load;
+  scientific/comparison owners untouched. Successor3P344.3676ms.
+- Opening-retirement initial extractor string quoting:0P1moduleF56.1367ms.
+  Corrected actual baseline3P1F376.3335ms: retained filter writes analysis->edits
+  after explicit panel retirement before React. Fix private opening intent ref
+  plus actual modal token; existing explicit retirement advances intent first.
+  Same-owner choices and retained neutral-render handlers survive.
+- Initial broad cohort54P13F1232.857ms:12 actual-App setup bindings missing plus
+  original exact provider census. Faithful actual state/ref/modal adapter gives
+ 14P1F371.8055ms. Diagnostic proves failure was FIRST settings.history group
+  absent from static registry, NOT a demonstrated modal-visibility failure.
+  Actual descriptor added; original15App controls15P381.1181ms.
+- Explicit History branch closes previous modal before private reveal, as source
+  contract requires. That behavior is approved/source-correct; do not claim the
+  missing-group red proved modal behavior. Generic History command unchanged.
+- Original 48/72/90/92 settings cohorts remain exact named partitions; three
+  new leaves and one group are separate, not arbitrary subset waivers.
+
+Current presentation/filter boundaries:
+- Same current session/actor/workspace filter owner excludes normal DNA/view/
+  history/head/load presentation changes. Literal comparison owner still initial.
+- Exact opening combines actual modal capture and local explicit command/panel
+  intent. No render authority writes, no new store/schema/network/filter writes.
+- Separate History presentation includes load but excludes revision/head/DNA/view.
+  Explicit next command/generic panel clears it. Exact arrival in replay does not
+  change replay revision, return live, or issue a view/scientific action.
+- Always-mounted original History component/provider; open requires BOTH actual
+  historyVisible and shownPanel history. Closed rows/header fold/comparison remain
+  absent. Original AdvancedEditor conditional exclusivity retained.
+- Three exact original action/actor/clear refs focus once, arrival leaves all/all
+  intact; no implicit clear/filter/replay operation. Root pin review still needed.
+
+Prospective native followthrough, NOT RUN:
+Both layouts with canonical mixed recorded track-add, array scale-lock/update,
+view, annotation, edit, analysis, missing actor and same-name distinct actor IDs.
+Exact command arrival -> each original field focused with zero new writes; choose
+family/actor -> correct original occurrences/revisions, default/reset all/all;
+compare scale label still uses full prefix; duplicate IDs never become unique
+edit comparison because a sibling is filtered away. Change selected replay
+revision whose recorded panel is explore -> History stays visible, filter values
+retained; no automatic return-live. Deliberate row navigation may use original
+revision callback only. Open another tool, return History, modal Close/reopen ->
+private choices retained, old callbacks inert. Current native invoker/geometry,
+small viewport, keyboard/AT and all26 families remain open until root evidence.

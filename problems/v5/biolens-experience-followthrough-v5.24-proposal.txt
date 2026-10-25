@@ -1,0 +1,53 @@
+BioLens V5.24 implementation followthrough proposal — 2026-10-25
+Original V5 S24 and MENU13 remain authoritative; this is a concrete lifetime and
+replay-access clarification from actual source/regressions, not reduced scope.
+All26 surface families, performance, human/device/AT and native gates remain.
+
+Observed interaction contradiction:
+Recorded History originally has no event-family/actor filters. The new leaf
+preserves full original history summaries, occurrence order/indices and comparison
+ambiguity while exposing actual read-only private controls. App originally mounts
+History only at live head. Its displayed replay panel comes from recorded view;
+using the scientific task override to expose filters works only until selecting
+another historical revision. Actual predicate baseline2P1F402.3486ms reproduces
+History disappearing back to recorded explore. A filter must not take the user
+out of replay, rewrite the saved view, or disappear during ordinary revision
+inspection. Explicit local History presentation therefore has its own current
+session/actor/workspace/load lifetime, independent of replay revision.
+
+Meaningful interaction lifetime:
+Private filter choices belong to actual verified session/actor/workspace, survive
+neutral ACK/initial clones/history display, and stay mounted through another tool.
+Exact comparison still belongs to the literal canonical initial/full events.
+Current unissued handlers survive harmless collaborative renders; an older local
+filter choice, retired modal opening or explicit next panel/command intent must
+not overwrite current choices, including before React renders the new surface.
+Actual opening-retirement baseline3P1F376.3335ms proves the latter boundary was
+missing; narrow private intent token supplies it without scientific authority.
+
+Exact discoverability:
+Record family, actor and clear controls each have a stable shared command, actual
+original native ref, current settings provider and ready gate. Arrival focuses
+only; selecting a command does not clear/change filters, move replay or write.
+Full actor IDs are exact and same-name actors remain distinct; absent identity and
+unavailable selected actor are explained. Filter no-match means no matching
+recorded occurrences, never biological absence. Full history is folded before
+filtering, so hidden source-add rows cannot corrupt a later scale label.
+
+Evidence status:
+Final16-file controlled cohort73PASS865.411ms. Three actual leaf/provider ref
+arrivals focus once, preserve original fields and all/all values. Actual App
+junction and existing mounted command adapter are exercised; this is not native
+whole-App or geometry proof. Detailed retained failures, exact files/commands and
+prospective both-layout workflow are in history-app-integration-receipt-20261025.txt.
+Account root2nativePASS33719.173ms and Rename4nativePASS29002.714ms are independent
+narrow evidence, not History acceptance. No new native History run by author.
+
+Next acceptance work:
+Root review/integrate exact App bridge and pin separately, then native both-layout
+mixed-history task including historical revision change, exact field arrival,
+original row navigation, Close/tool replacement persistence and unchanged write
+ledger. Preserve canonical comparison ambiguity with duplicate IDs. The current
+100-position bounded Inspector, model/protein tasks, source routes and other
+families retain their independent requirements; filter implementation does not
+close the full26-family inventory or large-history responsiveness/AT/human gates.

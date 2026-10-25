@@ -4,7 +4,8 @@ import {createScientificDestinationFocus} from '../shared/scientific-destination
 import {settingsDestinationPanel,workspaceSettingsDestinations} from '../shared/workspace-settings-destinations.js';
 test('original seven surfaces and scene/status remain intact beside exact appearance destination',()=>{
  const groups=workspaceSettingsDestinations.filter(row=>row.controls);
- const appearance=groups.filter(row=>row.id==='settings.appearance'),original=groups.filter(row=>row.id!=='settings.appearance');assert.equal(appearance.length,1);assert.equal(appearance[0].panel,'workspace-menu');assert.deepEqual(appearance[0].controls,['Theme','Reduced motion']);
+ const history=groups.filter(row=>row.id==='settings.history');assert.equal(history.length,1);assert.equal(history[0].panel,'history');assert.deepEqual(history[0].controls,['Filter recorded actions','Filter recorded actors','Clear History filters']);
+ const appearance=groups.filter(row=>row.id==='settings.appearance'),original=groups.filter(row=>row.id!=='settings.appearance'&&row.id!=='settings.history');assert.equal(appearance.length,1);assert.equal(appearance[0].panel,'workspace-menu');assert.deepEqual(appearance[0].controls,['Theme','Reduced motion']);
  assert.deepEqual(original.slice(0,7).map(row=>row.id),['settings.layers','settings.motifs','settings.orfs','settings.guides','settings.primers','settings.transcript','settings.layout']);
  for(const row of groups){assert.equal(settingsDestinationPanel(row.id),row.panel);assert.ok(Object.isFrozen(row.controls));assert.ok(row.controls.length>1);}
  assert.deepEqual(original.slice(7).map(row=>row.id),['settings.navigation','settings.status']);assert.equal(settingsDestinationPanel('settings.navigation'),'scene-controls');assert.equal(settingsDestinationPanel('settings.status'),'workspace-status');assert.equal(settingsDestinationPanel('settings.appearance'),'workspace-menu');

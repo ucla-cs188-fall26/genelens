@@ -29,3 +29,36 @@ readonly fallback; tool replacement can still unmount and reset filter choices.
 Owner/ABA/neutral-render controls, actual App bridge, native both-layout
 settings-focus/persistence/no-write evidence and original large-list/device/
 AT/human/full26-family gates remain open. No whole-V5 completion claim.
+
+Connected App/settings successor
+Reviewed final ec6ba7cf..78bf2df6 net and applied excluding already integrated
+neutral-render test72936508. Production App exactblob
+976f0661c95d180ce9c0bf22ec2c07362c374571, plus shared command registry,
+surface registry and settings destinations. Existing Account/Export source
+retained; only App canvas pin changed after entire App hunk review.
+
+Private filter owner is actual verified session/actor/workspace independent of
+revision/head/view/DNA. Separate History presentation owner includes load and
+preserves replay revision selection. Existing scientific/comparison owners stay
+strict. Literal opening combines modal token and explicit panel/command intent,
+retiring old handlers before React without discarding private choices. Exact
+local History settings arrival closes any modal, reveals original always-mounted
+panel and focuses SAME action/actor/clear fields, with no replay/view write.
+Closed row/header/comparison materialization remains absent. AdvancedEditor
+conditional exclusivity preserved. Generic History command behavior unchanged.
+
+Actual original16-file author list at root73PASS1029.5527ms, zero fail/cancel/
+skip/todo;v5-root-history-app-connected-20261025-a.log. Canvas+auth fixture
+10PASS1838.8852ms;v5-root-history-app-canvas-fixture-20261025-a.log.
+Native90833a64 applied after review: both layouts2PASS21612.75ms,
+zero unexpected/skipped/flaky. Actual exact-three-command focus; arrival does
+not change filters/replay; explicit filter/clear correct original occurrences;
+same-name actors distinct; original source-scale label retained when source
+addition filtered out; original revision2 recorded explore and revision1 retain
+History visibility/choices; zero nonGET/full canonical object preserved.
+Report D:/BioLens-Verification-Archive/audits/v5-root-history-filters-owned-20261025-a/report.json.
+
+This supersedes earlier unconnected App status. Native tool Close/reopen,
+small-screen geometry, large-list resource/latency, device/AT/human and full
+S01-S26 parity remain distinct acceptance work. New full integration/build
+still required; prior full92 belongs to earlier source.

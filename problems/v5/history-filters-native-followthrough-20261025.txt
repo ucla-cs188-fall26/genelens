@@ -1,0 +1,31 @@
+History filters prospective native source — 2026-10-25
+
+NEW e2e/v5-history-filters-owned.spec.js, both current layouts, NOT RUN/discovered.
+Actual existing strict API fixture pattern copied from integrated
+v5-history-toolbar-truth.spec.js, same fulfillEvidenceFixture response convention,
+canonical initialState/applyAction, explicit start0, controlled SIMULATED only.
+No config/default census/deadline/concurrency changes or author server/browser.
+
+Seven original recorded occurrences with same-name distinct actor IDs, missing
+actor and repeated ID. Actual full-prefix track addition->array scaleLock label;
+original edit/view/annotation metadata. Exact command names derive connected
+static descriptors: Recorded action family filter, Recorded actor filter,
+Clear History filters. Actual child labels and original row structure source-read;
+revision-row selector excludes the separately aria-labelled exact-edit button,
+so original duplicate occurrences count/order, not auxiliary actions, are checked.
+
+Arrival changes no filter and focuses literal field; actual family+actor choice
+restricts original occurrences. Click original revision2 whose recorded panel is
+explore: actual History remains visible, filters unchanged, real history slider2.
+Exact actor/clear arrivals preserve current filters and replay revision. Explicit
+clear restoresall/all. Subsequent array-scale row keeps its full-prefix label
+under actor filtering; actual slider change to1 keeps History/currentactor.
+Full workspace equality and strict zero ALLnonGET ledger, bounded errors/unknown
+reads/overflow and finally diagnostics, testInfo.outputPath screenshot. No science,
+no saved filter state, no undocumented provider request allowances.
+
+Node --check PASS only; no native focus/click/geometry/readability result yet.
+This file does not cover keyboard AT, large-history scheduling, comparison ambiguity
+interaction, actor/modal stale handler browser dispatch, tool replacement draft
+persistence or all26-family parity. Controlled unit cohorts cover some lifetime
+boundaries but never substitute for native/human/device gates.
