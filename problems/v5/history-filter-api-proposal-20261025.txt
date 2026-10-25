@@ -53,6 +53,18 @@ zero means no recorded rows match, never biological absence or missing history.
 An explicitly selected revision outside filter remains selected with explanation;
 no implicit navigation/return-live or removal of its exact comparison.
 
+Original IMM09/MENU13 parity is NOT waived for these new controls. Proposed
+stable exact destinations settings.history.action-filter and
+settings.history.actor-filter plus an explicit clear action must reuse the
+existing settings registry/focus provider and SAME real select/button state.
+Root reviews the History provider/opening junction before App edits; opening
+History may have its original explicit recorded view event, whereas changing
+or clearing a filter adds no event. Do not silently allowlist scientific writes
+or call parent-panel opening complete per-control search parity. Filter state
+owner stays independent of stricter pending settings-focus/source lifetime.
+If this integration is staged, exact-control search/native parity remains OPEN
+in receipts rather than being dropped from original full scope.
+
 Metadata-only implementation boundary
 Suggested helper historyFilterRows(events) returns original event reference,
 original index, bounded metadata-known family Set and literal actor identity.
