@@ -21,16 +21,22 @@ export function FeatureList({ data, view, onSelect }) {
   useSyncExternalStore(subscribe,readGates,readGates);
   const records=loaded.filter(({record:f})=>f.end>view.center-view.span/2&&f.start<view.center+view.span/2&&`${f.name} ${f.track}`.toLowerCase().includes(filter.toLowerCase()));
   const pageCount=Math.max(1,Math.ceil(records.length/50)),currentPage=Math.min(page,pageCount-1);
-  const pageOwner=useMemo(()=>({}),[data,view.center,view.span,filter]),committedPageOwner=useRef(null);
+  const pageOwner=useMemo(()=>({}),[data,view.center,view.span,filter,currentPage]),committedPageOwner=useRef(null);
   useLayoutEffect(()=>{committedPageOwner.current=pageOwner;return()=>{if(committedPageOwner.current===pageOwner)committedPageOwner.current=null;};},[pageOwner]);
   // Clamp immediately for this render and retain the correction so later growth
   // cannot revive an out-of-range page from a previous source or viewport.
   useLayoutEffect(()=>{if(page!==currentPage)setPage(currentPage);},[page,currentPage]);
   const changePage=next=>{if(committedPageOwner.current!==pageOwner||!Number.isSafeInteger(next)||next<0||next>=pageCount)return;setPage(next);};
+  function selectRecord(record,track,gates,zoom){
+    if(committedPageOwner.current!==pageOwner||!gates.every(automaticGateCurrent)||committedPageOwner.current!==pageOwner)return false;
+    const selected=bindSelectedEvidenceRecord(record,track);
+    if(committedPageOwner.current!==pageOwner||!gates.every(automaticGateCurrent)||committedPageOwner.current!==pageOwner)return false;
+    return onSelect(selected,{zoom});
+  }
   return <section className="feature-list" aria-label="Accessible genomic features"><input aria-label="Find evidence record" placeholder="Filter loaded evidence" value={filter} onChange={e => { setFilter(e.target.value); setPage(0); }}/><p>{records.length} loaded records in view. Page {currentPage + 1}. Loaded records include layers hidden from the workspace.</p>
     <ul>{records.slice(currentPage*50,currentPage*50+50).map(({record:f,track,key,gates},index)=>{
       const current=gates.every(automaticGateCurrent),hidden=data?.overlays?.[track.kind]===false||data?.overlays?.[track.id]===false,reasonId=`${reasonPrefix}-${currentPage}-${index}`;
-      return <li key={key}><button disabled={!current} aria-describedby={!current?reasonId:undefined} onClick={event=>{if(gates.every(automaticGateCurrent))onSelect(bindSelectedEvidenceRecord(f,track),{zoom:event?.ctrlKey===true});}}>{f.name||f.kind} · {f.start+1}–{f.end}{f.value!=null?` · ${f.value}`:""}</button><span> · {track.label||track.id}{track.source?` · ${track.source}`:''} · {!data?.overlays?'Layer visibility unavailable':hidden?'Layer hidden':'Layer shown'}</span>{gates.length>0&&<span> · Automatic projection {current?'current':'no longer current'}</span>}{!current&&<><p id={reasonId}>This automatic projection is no longer current. Selection is unavailable; retained record details remain readable.</p><details><summary>Retained record details</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(f,null,2)}</pre></details></>}</li>;
+      return <li key={key}><button disabled={!current} aria-describedby={!current?reasonId:undefined} onClick={event=>selectRecord(f,track,gates,event?.ctrlKey===true)}>{f.name||f.kind} · {f.start+1}–{f.end}{f.value!=null?` · ${f.value}`:""}</button><button disabled={!current} aria-label={`Frame ${f.name||f.kind}`} aria-describedby={!current?reasonId:undefined} onClick={()=>selectRecord(f,track,gates,true)}>Frame</button><span> · {track.label||track.id}{track.source?` · ${track.source}`:''} · {!data?.overlays?'Layer visibility unavailable':hidden?'Layer hidden':'Layer shown'}</span>{gates.length>0&&<span> · Automatic projection {current?'current':'no longer current'}</span>}{!current&&<><p id={reasonId}>This automatic projection is no longer current. Selection is unavailable; retained record details remain readable.</p><details><summary>Retained record details</summary><pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(f,null,2)}</pre></details></>}</li>;
     })}</ul>
     <button disabled={currentPage === 0} onClick={() => changePage(currentPage-1)}>Previous records</button><button disabled={currentPage>=pageCount-1} onClick={() => changePage(currentPage+1)}>Next records</button>
   </section>;
