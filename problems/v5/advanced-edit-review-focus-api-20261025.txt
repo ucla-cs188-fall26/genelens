@@ -1,0 +1,45 @@
+S12 comparison reveal/focus followthrough - API for root review, 2026-10-25
+
+Evidence: actual staged child52b2 appends comparison below controlled fields. It
+does not retain the requesting native button or focus/reveal comparison. This is
+a source-backed reachability gap; no assertion that current native viewport hides
+it. Existing native guard proofs do not exercise this new comparison UI.
+No new specification version: existing V5.28 staged interaction scope applies.
+
+Proposed narrow source change (not App):
+- useAdvancedEditReview owns literal editorRootRef/comparisonRef/headingRef and
+  one focus-opening record keyed exactly existing preview ticket/scope/owner.
+- Replace/Insert/Delete passes event.currentTarget to request(mode,invoker).
+  Invocation admission/current factory/preview data remain entirely unchanged.
+- On actual child refs committed for THAT explicit prepared opening only, verify
+  existing current(choice,'confirm') before and after each external read/reveal.
+  Require invoker and heading connected, visible, same literal editor root,
+  enabled, and current native focus still invoker/body. No global query, timer,
+  document listener ownership created from render or independent UI authority.
+- Heading tabIndex=-1, labelled comparison section remains actual readonly region.
+  scrollIntoView({block:'nearest',inline:'nearest'}) once, recheck currentness,
+  root/target identity and intervening focus after reveal, then preventScroll focus.
+- No focus or scroll on neutral view ACK, strand rerender, pending/issued result,
+  data-only receipt, owner arrival or initial editor mount. Retired opening never
+  becomes current again just because fields/owner values return.
+- Reuse createOrdinarySurfaceFocus for explicit Cancel review return where useful,
+  exact existing opening/current guard and literal invoker only. Root-scoped
+  fallback must not be guessed. Prefer immediate explicit guarded return before
+  child unmount to avoid parent modal click-handoff race already proven in S11;
+  no new focus on advanced-editor Close (parent surface owns that dismissal).
+- Confirm does not return focus/claim success; current issued feedback remains
+  accessible and original transport/ACK continuity unchanged.
+
+Required actual ref-backed mounted controls before source freeze:
+1 Initial mount no focus/reveal. Explicit Replace focuses actual titled heading
+  once and nearest-reveals exact child, zero UUID/action/feedback.
+2 Neutral rerender retains same heading and no second reveal/focus.
+3 Newer user focus between admission/ref commit wins; invisible/disconnected
+  invoker or heading never receives focus. Current strict owner denies precommit.
+4 Reveal callback reentrantly retires source/opening or changes root/focus: no
+  following focus, no mutation; exception cannot leak authority.
+5 Explicit Cancel returns actual invoker only while same opening/source/owner,
+  no stale Close/Cancel can restore to fresh owner, no body/global fallback.
+6 StrictMode refs and actual unmount cleanup, held old callback/ABA negatives.
+Native root followthrough still necessary for actual clipping, keyboard route,
+both layouts/strands and Inspector+advanced+exact small viewport composition.
