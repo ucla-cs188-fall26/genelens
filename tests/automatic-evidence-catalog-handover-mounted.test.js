@@ -87,7 +87,8 @@ async function fixture(run, {
     }),
     evidenceResources = {
       ...policy.evidence,
-      ledger: evidenceLedger
+      ledger: evidenceLedger,
+      preparationSupport: coldSupport
     },
     resources = {
       ...policy.reference,
