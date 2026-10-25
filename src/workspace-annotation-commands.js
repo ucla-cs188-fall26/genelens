@@ -170,7 +170,7 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
     return annotate(payload,options);
   }
   function reconcileExactSelections(){
-    if(!ownsWorkingCommand()||!selectionIntent.isCurrent(formSelection)||!isCurrentModalSession(formSession))return {reconciled:0,remaining:exactSelections().length};
+    if(!ownsWorkingCommand(true,true)||!selectionIntent.isCurrent(formSelection)||!isCurrentModalSession(formSession))return {reconciled:0,remaining:exactSelections().length};
     const current=workRef.current,events=current.events;
     if(!Number.isSafeInteger(current.revision)||!Array.isArray(events)||events.length<current.revision)return {reconciled:0,remaining:exactSelections().length};
     let reconciled=0;
