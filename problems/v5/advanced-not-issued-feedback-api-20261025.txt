@@ -1,0 +1,59 @@
+Advanced unissued explanation followthrough API — 2026-10-25
+Original V5.28 remaining edge; no producer/hook/App product edits in this checkpoint.
+Isolated actual rootda9775cc includes original selected-target guard and Appbinding.
+
+Meaningful actual producer+mounted hook TEST0482bbec:2PASS1FAIL886.1897ms.
+Current original ACK positive proves Saved revision2; newer actual-hook descriptor
+at callback boundary is preserved. Reproduced target retirement inside FINAL
+Saving publication: actual action count0, canonical DNA unchanged, one original
+draft accepted/retained, fail explanation present, but hook descriptor saysSaving.
+This is truthful non-issue knowledge from preaction control flow, not uncertain
+network outcome or storage durability. No native/browser result inferred.
+
+Actual source seam
+createWorkspaceDraftCommands.applyEdit publishes local descriptor -> accepted
+draft -> Saving; final admissionReason refuses before action. useEditFeedback
+stores latest Saving. Generic publish(local-change) accepts a new local descriptor
+and can overwrite a newer explanation, so blindly republishing capturedA is wrong.
+Current App supplies publish/readEvidence but has no exact-not-issued callback.
+onEditFeedbackUnavailable uses dismiss of rendered descriptor and is not an
+original-operation cleanup capability. It must not be repurposed for this edge.
+
+Proposed minimal isolated successor after root review
+1. Hook method markNotIssued(originalDescriptor), tied to its ORIGINAL opaque slot.
+   Recheck committed.current.slot===slot, !slot.retired, exactoperationId+actor+
+   workspace+same complete body as original descriptor, and latest persistence
+   state==='saving'. After any body-comparison/external boundary recheck same
+   slot AND exact latest pointer. Newerbody/sameid alteredbody/saved/conflict/
+   unconfirmed/latestnull/retired slot refuse. Acknowledged work never demotes.
+2. Demote ONLY that latest explanation via withEditStatus(latest,'local-change');
+   keep original accepted draft/pair, operation ID and captured evidence. Return
+   boolean; never onEditorDraft(null), never change journal/action/selection.
+   No new receipt grants permission to issue. Cleanup of an existing local slot
+   is not a source/actor/scientific adoption; no new DTO or latestcontext borrowed.
+   If root chooses readContext guard, acknowledge that same-turn permission
+   revocation may deny demotion; exact old-state retraction must remain possible
+   without granting a replacement owner's authority. Final opaque slot guards
+   are mandatory whichever cleanup shape is selected.
+3. Producer optional onEditNotIssued(descriptor) only on PROVEN pre-action refusal
+   after descriptor exists; callback cannot issue. Fail text says this edit was
+   not sent and draft retained. Never invoke on action rejection/unknown outcome,
+   successful ACK, or after dispatch began. Recheck original latest hook slot;
+   callback returnfalse must not trigger fallback publish/dismiss/resubmit.
+4. Root later wires actual editFeedback.markNotIssued into factory. UIagent owns
+   workspace-editor-controller producer/private stage receipt and advancedleaf;
+   coordinate one narrow producer block, no overlapping edits by this reviewer.
+
+Required further actual hook controls before product freeze
+- ExactSaving demotes, pair/draft remains; olderid/forgedsameidbody rejected.
+- New descriptor published duringSaving/cleanup cannot be overwritten.
+- Saved/unconfirmed/conflict cannot be demoted; literal oldowner A/B/A/unmount
+  cannot clear successor; missing/invalid original evidence fails closed.
+- Alreadyissued heldACK after selection change still follows original canonical
+  ACK/recovery and canSaved; no late cleanup borrows issue knowledge.
+- Existing private capture/whole-descriptor ACK proof, beforeanchor and original
+  local draft acceptance must remain unchanged; no extraPOST/journal/Run.
+
+Command Node22.23.4: node --test
+ tests/advanced-edit-not-issued-feedback-mounted.test.js
+Log advanced-not-issued-baseline.log. No source pins/App/heavy/model execution.
