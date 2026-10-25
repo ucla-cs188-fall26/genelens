@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createStagedTranscriptParts} from '../src/staged-transcript-parts.js';
+import {transcriptContextParts,currentTranscriptModel,currentTranscriptPart} from '../shared/transcript-context.js';
+const model=(id,count=2)=>({id,name:id,start:0,end:count*10+5,strand:'-',transcriptSource:{track:'genes',source:'SIMULATED',sourceVersion:'v1'},details:{transcriptModel:{id,status:'noncoding',strand:'-',exons:Array.from({length:count},(_,index)=>({start:index*10,end:index*10+5})),cdsSegments:[],stopCodonSegments:[]}}});
+function scheduler(){let serial=0;const tasks=new Map();return {schedule(fn){tasks.set(++serial,fn);return serial;},cancel(id){tasks.delete(id);},get size(){return tasks.size;},step(){const row=tasks.entries().next().value;if(row){tasks.delete(row[0]);row[1]();}},drain(){let steps=0;while(tasks.size){assert.ok(++steps<100000);this.step();}}};}
+const input=(models,displayed=[models[0]])=>({owner:{},sourceOwner:{},models,sourceModels:models,displayed,min:0,max:100000,isCurrent:()=>true});
+
+test('selected parts publish exact full records before unrelated counts; pending full total is null, never zero',()=>{
+ const clock=scheduler(),models=[model('selected'),model('other',129)],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);
+ let snapshot=reader.read(value);assert.equal(snapshot.counts,null);assert.equal(snapshot.sections[0].status,'pending');
+ let reached=false;for(let i=0;i<100000;i++){clock.step();snapshot=reader.read(value);if(snapshot.sections[0].status==='ready'&&snapshot.counts===null){reached=true;break;}}
+ assert.ok(reached);assert.deepEqual(snapshot.sections[0].parts,transcriptContextParts(models[0]));assert.equal(snapshot.currentPart(snapshot.sections[0].parts[0]),currentTranscriptPart(models,snapshot.sections[0].parts[0]));
+ clock.drain();snapshot=reader.read(value);assert.deepEqual(snapshot.counts,{models:2,displayedModels:1,parts:131,geometryParts:2});assert.equal(clock.size,0);reader.dispose();
+});
+
+test('prepared current part/model validation matches original exact fields, scientific retirement and reentrant owner guard',()=>{
+ const clock=scheduler(),models=[model('selected')],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const snapshot=reader.read(value),part=snapshot.sections[0].parts[0];
+ assert.equal(snapshot.currentModel(models[0]),currentTranscriptModel(models,models[0]));assert.deepEqual(snapshot.currentPart(part),currentTranscriptPart(models,part));
+ for(const changed of [{...part,id:'forged'},{...part,start:part.start+1},{...part,end:part.end+1},{...part,sourceRecordKey:'forged'},{...part,sourceVersion:'other'}])assert.equal(snapshot.currentPart(changed),currentTranscriptPart(models,changed));
+ let live=true;const current={...value,isCurrent:()=>live};reader.commit(current);const active=reader.read(current);live=false;assert.equal(active.currentPart(part),null);reader.dispose();
+});
+
+test('read authority never revives across same-source view and actor/source ABA and all scheduled work is owned',()=>{
+ const clock=scheduler(),models=[model('selected',129)],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const original=reader.read(value),part=original.sections[0].parts[0];
+ const moved={...value,min:1};reader.commit(moved);assert.equal(original.currentPart(part),null);reader.commit(value);clock.drain();assert.equal(original.currentPart(part),null);assert.ok(reader.read(value).currentPart(part));
+ const other={...value,owner:{},sourceOwner:{}};reader.commit(other);assert.equal(reader.read(other).counts,null);reader.dispose();assert.equal(clock.size,0);assert.equal(reader.read(other).currentPart(part),null);
+});
+
+test('changing selected model priority never retains every unrelated full part array and does not publish stale partial counts',()=>{
+ const clock=scheduler(),models=[model('A'),model('B',129),model('C',17)],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const old=reader.read(value),next={...value,displayed:[models[1]]};
+ reader.commit(next);assert.equal(old.currentPart(old.sections[0].parts[0]),null);clock.drain();const current=reader.read(next);assert.deepEqual(current.sections[0].parts,transcriptContextParts(models[1]));assert.equal(current.currentPart(transcriptContextParts(models[0])[0]),null,'unselected part array/index is not an unlimited retained cache');assert.equal(current.counts.parts,148);reader.dispose();
+});
