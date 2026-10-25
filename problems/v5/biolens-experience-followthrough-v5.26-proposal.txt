@@ -1,12 +1,12 @@
-BioLens V5.26 implementation followthrough proposal — 2026-10-25
+BioLens V5.26 implementation followthrough proposal â€” 2026-10-25
 Original V5 S09, S07, MENU13 and all26 surface families remain authoritative.
 This records a newly reproduced wrong-target workflow and its required intent/ACK
 contract. It is not a replacement specification or full V5/S09 acceptance claim.
 
 Observed scientific-target contradiction:
-ExactTools can select disjoint1–3,6–8 (six bases), yet its Save highlight/Text used
+ExactTools can select disjoint1â€“3,6â€“8 (six bases), yet its Save highlight/Text used
 local contiguous start/end left over from BEFORE that choice. Actual composed
-ExactTools?real annotation commands?canonical model1P3F1621.0486ms proves a saved
+ExactTools -> real annotation commands -> canonical model1P3F1621.0486ms proves a saved
 [0,1) annotation despite acknowledged canonical[[0,3],[5,8]], and the same stale
 callback admission while selection ACK is held. selectIntervals did not invalidate
 the existing selection owner. Merely disabling after ACK cannot protect this gap:
@@ -43,7 +43,7 @@ Evidence, precise scope:
 - Root native original B: Studio highlight fails original20s pending-ACK disabled
   assertion, within original120s case deadline; later assertions not reached. First
   A selected zero tests due anchored grep, not an application pass/fail.
-- Root normal real-backend C:4PASS14238.427ms, two layouts×highlight/text. Actual
+- Root normal real-backend C:4PASS14238.427ms, two layoutsÃ—highlight/text. Actual
   pending ACK prevents saving; canonical disjoint remains separate; selectOnly
   creates no annotation; separate Save produces exactly the requested[1,5) mark.
 - Repeated recovery D exposed a further real defect: two aborted selection request

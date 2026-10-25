@@ -63,6 +63,7 @@ import {createWorkspaceAuthTransitions} from './workspace-auth-transitions.js';
 import {createWorkspaceCreation} from './workspace-creation.js';
 import {createWorkspaceScience as buildWorkspaceScience} from './workspace-science.js';
 import {createWorkspaceAnnotationCommands as buildWorkspaceAnnotationCommands} from './workspace-annotation-commands.js';
+import {exactToolAvailability} from '../shared/exact-tool-availability.js';
 import {createWorkspaceRevisionCommands as buildWorkspaceRevisionCommands} from './workspace-revision-commands.js';
 import {useWorkspaceBootstrap,useWorkspaceSocket} from './use-workspace-session-lifecycle.js';
 import {useAcknowledgedEditorDraft,useEditorDraftAcceptance,useAutomaticDraftContext,createWorkspaceDraftCommands as buildWorkspaceDraftCommands} from './workspace-editor-controller.js';
@@ -674,6 +675,7 @@ export default function App() {
       catch(error){if(workRef.current?.id===owner&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex)fail(error.message);}
     }else updateView(patch);
   }
+  const exactToolsAvailability=exactToolAvailability({verified:!!user?.id&&authPhase==='verified'&&authIdentity.current.phase==='verified'&&authIdentity.current.userId===user.id&&statusIdentity.current?.userId===user.id,workspaceId:work?.id,historyIndex,navigationPending:!!navigationPreview,browsingReference:state.browsingReference===true,viewer:!!viewerProject});
   const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,selectIntervals,annotate,prepareExactRange,annotateExact,reconcileExactSelections,exactSelectionToken}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,exactSelectionScope:scientificTaskOwner,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime});
   const sceneCardLifetime=useMemo(()=>({}),[work?.id,user?.id,historyIndex]);
   const committedSceneCardLifetime=useRef(null);
@@ -1386,6 +1388,7 @@ export default function App() {
                     previewBoundary={numericPinBoundary} onPreviewBoundary={setNumericPinBoundary}
                     onSelectIntervals={selectIntervals}
                     selectionIntent={selectionIntent} selectionScope={scientificTaskOwner} selectionToken={exactSelectionToken} onReconcileSelection={reconcileExactSelections}
+                    mutationAvailability={exactToolsAvailability.mutationAvailability} rangeAvailability={exactToolsAvailability.rangeAvailability}
                     onRange={prepareExactRange} onPin={placePin} onAnnotation={payload => annotateExact(payload,{scope:scientificTaskOwner,selectionToken:exactSelectionToken,propagateError:true})} onClose={() => chooseTool("orbit")} onError={error => fail(error.message || error)}/>}
                   {interactionMode === "draw" && <div className="annotation-help"><strong>LOCUS SKETCH</strong><span>Plane stays fixed while drawing; vector strokes follow this locus after release.</span>
                     <select aria-label="Sketch shape" value={sketchShape} onChange={e => setSketchShape(e.target.value)}>{["pen", "arrow", "rectangle", "ellipse"].map(shape => <option key={shape}>{shape}</option>)}</select>
