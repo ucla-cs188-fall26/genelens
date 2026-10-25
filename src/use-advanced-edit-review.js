@@ -11,7 +11,8 @@ export function useAdvancedEditReview({sequence,start,range,replacementDNA,stran
  const scope=useMemo(()=>({}),[sequence,start,range.start,range.end,replacementDNA,strand,mutationDisabled,owner,paired,complete]);
  const initial=useMemo(()=>({scope,ticket:{},phase:'idle'}),[scope]),[stored,setStored]=useState(null),choice=stored?.scope===scope?stored:initial,committed=useRef(null),intent=useRef(null),admitting=useRef(false),flight=useRef(null);
  useInsertionEffect(()=>{const entry={scope,choice,owner,readCurrent,ready,mutationDisabled};committed.current=entry;if(intent.current?.scope!==scope)intent.current=choice;return()=>{if(committed.current===entry)committed.current=null;};});
- const editorRootRef=useRef(null),comparisonRef=useRef(null),headingRef=useRef(null),focusOpening=useRef(null);
+ const editorRootRef=useRef(null),comparisonRef=useRef(null),headingRef=useRef(null),focusOpening=useRef(null),headingObservation=useRef(null);
+ function stopObservation(observation){if(observation?.listener){observation.document.removeEventListener?.('focusin',observation.listener);observation.listener=null;}}
  function current(expected=choice,phase='event',closing=null){
   try{
    const entry=committed.current,same=()=>entry&&committed.current===entry&&entry.scope===scope&&expected.scope===scope&&intent.current?.ticket===(closing?.ticket??expected.ticket)&&(entry.choice.ticket===expected.ticket||phase==='prepare'&&entry.choice.ticket===expected.previousTicket);
@@ -23,39 +24,49 @@ export function useAdvancedEditReview({sequence,start,range,replacementDNA,stran
   }catch{return null;}
  }
  function replace(next){intent.current=next;setStored(next);}
- function retire(){replace({scope,ticket:{},phase:'idle'});}
+ function retire(){stopObservation(headingObservation.current);replace({scope,ticket:{},phase:'idle'});}
  function request(mode,invoker){
   if(admitting.current||choice.phase==='confirming')return;admitting.current=true;
+  let retained=false,observation=null;
   try{
+   stopObservation(headingObservation.current);
+   const root=editorRootRef.current,document=root?.ownerDocument;
+   if(invoker&&document&&root.contains(invoker)){
+    observation={document,interrupted:false,listener:null};
+    observation.listener=event=>{if(event.target!==invoker)observation.interrupted=true;};
+    document.addEventListener?.('focusin',observation.listener);
+   }
+   headingObservation.current=observation;
    if(!current())return;
-   const opening={scope,ticket:{},previousTicket:choice.ticket,phase:'preparing',mode,invoker};intent.current=opening;
+   const opening={scope,ticket:{},previousTicket:choice.ticket,phase:'preparing',mode,invoker,observation};intent.current=opening;
    const isReviewCurrent=phase=>current(opening,phase)!==null;
    let result;
    try{result=paired?onPrepareEdit(mode,{isReviewCurrent}):{prepared:true,preview:prepareAdvancedEditPreview({mode,state:{sequence,start},range,replacementDNA,strand})};}
    catch(error){if(isReviewCurrent('prepare'))replace({...opening,phase:'invalid',message:error?.message||String(error)});return;}
    if(!isReviewCurrent('prepare'))return;
    if(result?.prepared!==true||!result.preview||paired&&(!result.receipt||typeof result.receipt!=='object')){replace({...opening,phase:'invalid',message:result?.reason||'A current edit review is unavailable. Review this target again.'});return;}
-   opening.preview=result.preview;opening.receipt=result.receipt;opening.confirm=paired?()=>onConfirmEdit(result.receipt):()=>onApplyEdit(mode);opening.phase='review';replace(opening);
-  }finally{admitting.current=false;}
+   opening.preview=result.preview;opening.receipt=result.receipt;opening.confirm=paired?()=>onConfirmEdit(result.receipt):()=>onApplyEdit(mode);opening.phase='review';retained=true;replace(opening);
+  }finally{if(!retained)stopObservation(observation);admitting.current=false;}
  }
  function visible(node,root){
   try{if(!node||!root||root.isConnected===false||node.isConnected===false||!root.contains(node)||node.disabled||node.closest?.('[hidden],[inert]')||!node.getClientRects?.().length||typeof node.focus!=='function')return false;const style=root.ownerDocument?.defaultView?.getComputedStyle?.(node);return style?.visibility!=='hidden'&&style?.visibility!=='collapse';}catch{return false;}
  }
- function disposeFocus(){focusOpening.current?.controller?.dispose();focusOpening.current=null;}
- useLayoutEffect(()=>()=>disposeFocus(),[scope]);
+ function disposeFocus(){stopObservation(focusOpening.current?.opening.observation);focusOpening.current?.controller?.dispose();focusOpening.current=null;}
+ useLayoutEffect(()=>()=>{stopObservation(headingObservation.current);disposeFocus();},[scope]);
  useLayoutEffect(()=>{
   if(!choice.preview){disposeFocus();return;}
   if(focusOpening.current?.opening.ticket===choice.ticket)return;
   disposeFocus();const root=editorRootRef.current,heading=headingRef.current,surface=comparisonRef.current,doc=root?.ownerDocument;
-  if(!root||!surface||!heading||!doc)return;
+  if(!root||!surface||!heading||!doc){stopObservation(choice.observation);return;}
   const opening=choice,request={opening,root,surface,closing:null,controller:null};focusOpening.current=request;
   const same=()=>focusOpening.current===request&&editorRootRef.current===root&&comparisonRef.current===surface&&root.isConnected!==false;
   const owned=()=>same()&&current(opening,request.closing?'field':'confirm',request.closing)!==null&&same();
-  if(!owned())return;
-  request.controller=createOrdinarySurfaceFocus({document:doc,isCurrent:owned,mayRestore:()=>visible(opening.invoker,root),readRoot:()=>root,readSurface:()=>surface,schedule:callback=>{callback();return null;},cancel:()=>{}});
+  if(!owned()){stopObservation(opening.observation);return;}
+  request.controller=createOrdinarySurfaceFocus({document:doc,isCurrent:owned,mayRestore:()=>!opening.observation?.interrupted&&visible(opening.invoker,root),readRoot:()=>root,readSurface:()=>surface,schedule:callback=>{callback();return null;},cancel:()=>{}});
   request.controller.capture('advanced-review',opening.invoker);
-  const mayFocus=()=>owned()&&headingRef.current===heading&&visible(opening.invoker,root)&&visible(heading,root)&&(doc.activeElement===opening.invoker||doc.activeElement===doc.body);
-  if(mayFocus()){try{heading.scrollIntoView?.({block:'nearest',inline:'nearest'});if(mayFocus())heading.focus({preventScroll:true});}catch{/* A failed reveal cannot grant focus or edit authority. */}}
+  const mayReveal=()=>owned()&&headingRef.current===heading&&visible(opening.invoker,root)&&visible(heading,root)&&(doc.activeElement===opening.invoker||doc.activeElement===doc.body);
+  const mayFocus=()=>!opening.observation?.interrupted&&mayReveal()&&!opening.observation?.interrupted;
+  try{if(mayReveal()){heading.scrollIntoView?.({block:'nearest',inline:'nearest'});if(mayFocus()){stopObservation(opening.observation);heading.focus({preventScroll:true});}}}catch{/* A failed reveal cannot grant focus or edit authority. */}finally{stopObservation(opening.observation);}
  });
  function cancel(){
   if(!current(choice,'field'))return;const next={scope,ticket:{},phase:'idle'},request=focusOpening.current;
