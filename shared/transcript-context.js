@@ -1,5 +1,5 @@
 import {mergeTranscriptDisplayRecords,mergeTranscriptDisplayRecordsWork,transcriptSpanSegments} from './transcript-presentation.js';
-import {transcriptSourceIdentity,transcriptDisplaySegments} from './transcript-display.js';
+import {transcriptSourceIdentity,transcriptDisplaySegments,transcriptDisplaySegmentsWork} from './transcript-display.js';
 import {AUTOMATIC_PRESENTATION_GATE,automaticGateCurrent} from './automatic-scene-gate.js';
 import {bindSelectedEvidenceRecords,bindSelectedEvidenceRecordsWork} from './evidence-selected-source.js';
 import {projectionWorkControl} from './projection-work.js';
@@ -75,6 +75,14 @@ export function currentTranscriptModel(models,record){
 }
 export function transcriptContextParts(model){
  return transcriptDisplaySegments(model).map(part=>({...part,track:model.track??model.transcriptSource?.track,sourceVersion:model.sourceVersion??model.transcriptSource?.sourceVersion,[AUTOMATIC_PRESENTATION_GATE]:model[AUTOMATIC_PRESENTATION_GATE]}));
+}
+export function* transcriptContextPartsWork(model,options={}){
+ const work=projectionWorkControl(options),parts=yield* transcriptDisplaySegmentsWork(model,options),result=[];
+ for(const part of parts){
+  const receipt=work.step('canonical-part-wrap');if(receipt){yield receipt;work.check();}
+  result.push({...part,track:model.track??model.transcriptSource?.track,sourceVersion:model.sourceVersion??model.transcriptSource?.sourceVersion,[AUTOMATIC_PRESENTATION_GATE]:model[AUTOMATIC_PRESENTATION_GATE]});
+ }
+ work.check();return result;
 }
 export function currentTranscriptPart(models,record){
  const model=currentTranscriptModel(models,record);if(!model)return null;
