@@ -1,0 +1,44 @@
+Controlled startup causal-ready assertion correction — approved narrow direction
+
+RootK original3PASS1FAIL39902.673ms retained. Immersive editor actual SAMEtask1:
+foreground2 validated/cleanupconfirmed/chosen; background6 with ordinaryconsumer7
+retired winner-selection; task1 admitted; consumer7 READY exact0..20; background
+cleanupconfirmed. Active ordinary2000+selected2000 survived. This establishes a
+legal completed-winner handover in that case, not a universal cancellation waiver.
+Original all-history-active source archived unchanged in archives/paired-startup-
+original-all-history-active-20261025.spec.txt (gitblob
+b95f31dea044132b693409a9c02cef028012e444); original rootK report stays authoritative.
+
+Correction preserves EVERY body record, row count, original body bound32, timeout,
+EOF-held responses, actions, canonical/DNA and E-priority assertions. Runtime
+default diagnostics OFF; these controlled startup tests explicitly always enable
+the bounded causal diagnostic because an exceptional retired body requires proof.
+Optional ordinary dependency diagnostic remains separately env-selected.
+
+Exact binding, no URL/count guess: only private actual delivery creation registers
+its native signal in a diagnostic WeakMap, with opaque task/delivery/source IDs.
+Readonly lookup returns numeric metadata copy for a known signal, null otherwise;
+no public registrar, raw signal export, query fields or scientific authority.
+Actual original reference client passes SAME signal to native fetch; unit test
+checks captured fetch.options.signal lookup matches actual delivery. Fixture
+stores this binding plus unique bodyId; neither changes request/response behavior.
+
+For each retired startup reference row, require ordinary/no context EXACT0..542,
+exact bound actual background delivery, its first retirement cause winner-selection,
+same-task foreground VALIDATED+cleanupconfirmed+CHOSEN, same-task core ADMITTED,
+actual ordinary consumer joined same task then READY exact0..20, and confirmed
+cleanup for losing delivery. No overflow/missing/ambiguous evidence accepted.
+No other dead body gets an exception; selected dependency cannot borrow proof.
+
+Afterward keep full pBefore/pAfter deep history equality for editor. Every proven
+startup row must stay byte-for-byte unchanged with SAME causal proof; all other
+bodies must remain active. Viewer additionally permits ONLY original selected A
+body to abort for explicit B switch; original selected count/Bscope assertions
+remain, ordinary bodyId history must remain identical (no new ordinary fetch).
+No broadly filtered history or reduced required set. All current2000 demands
+retain original lifetime checks. Assertion failures still emit complete ledgers.
+
+Tests: actual signal alias positive/unknown-proxy0traps; actual decoder/store proof;
+classifier rejects each missing/wrong/overflow/cross-task/cross-body proof and
+any later unproven cancellation; immutable history retained; no default runtime
+collection, no capacities/deadlines changed. Root reads full delta before native.
