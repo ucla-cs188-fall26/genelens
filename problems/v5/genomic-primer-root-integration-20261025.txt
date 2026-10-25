@@ -1,0 +1,21 @@
+Genomic primer work root integration — 2026-10-25
+
+Reviewed and integrated author API9935b790, tests e3f43556/6eae4a05/
+734dfe12/f95cc976/34921a67, source6db9a195, receipt a38b916c.
+Root source34317c31; integration chronology8584e6c6 through03e1e4aa.
+
+Actual root verification: original sixteen explicit filenames extracted from
+genomic-primer-work-focused-receipt-20261025.txt, count asserted16 and every
+path checked before Node22.23.4 --test.105PASS,0FAIL/cancelled/skipped/todo,
+798.6255ms. Full TAP retained at
+D:/BioLens-Verification-Archive/audits/v5-root-genomic-primer-work-20261025-a.log.
+
+Internal pair scans now yield through existing cooperative work machinery,
+including ambiguous pairs and pairs after the output cap. Original sync API,
+candidate contents/order/full totals, validation, cache behavior and explicit
+worker retry remain covered by the frozen original science oracle and actual
+worker/hook tests. No deadline, cap, model or biological rule was changed.
+
+This is focused work/cancellation evidence, not browser latency acceptance,
+GeneStructure staging, cold transcript performance, or full V5 completion.
+The prior full88 run remains failed; a fresh full integration run is required.
