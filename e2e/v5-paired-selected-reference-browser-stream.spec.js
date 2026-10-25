@@ -522,6 +522,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
     });
   } finally {
     const dependencyInputs=dependencyDiagnostic?await page.evaluate(()=>window.__BIOLENS_TRANSCRIPT_DEPENDENCY_INPUTS__?.snapshot()??null).catch(error=>({unavailable:String(error?.message||error).slice(0,1000)})):null;
+    const ordinaryInputs=dependencyDiagnostic?await page.evaluate(()=>window.__BIOLENS_ORDINARY_TRANSCRIPT_INPUTS__?.snapshot()??null).catch(error=>({unavailable:String(error?.message||error).slice(0,1000)})):null;
     const automaticUI = await page.locator('.automatic-analysis').evaluateAll(nodes => nodes[0]?.textContent?.slice(0, 12000) ?? null).catch(error => ({
       unavailable: String(error?.message || error).slice(0, 1000)
     }));
@@ -538,6 +539,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
         automaticUI,
         regionReads,
         dependencyInputs,
+        ordinaryInputs,
         qualification: 'Bounded terminal observations; custom browser stream ACK only, not native fetch abort or HTTP broker proof'
       }, null, 2),
       contentType: 'application/json'

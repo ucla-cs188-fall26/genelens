@@ -35,6 +35,7 @@ import {useCompactVariantRequest} from './use-compact-variant-request.js';
 import {download} from './api.js';
 import {persistentAnalysisSettings,restoreAutomaticSettings,preserveAutomaticRecovery,requestAnalysisLayer,executionLayerControls} from '../shared/local-analysis-preferences.js';
 import {localExecutionDependencies} from '../shared/local-execution-memo.js';
+import {recordOrdinaryTranscriptInputs,transcriptDiagnosticEnabled} from '../shared/transcript-dependency-diagnostic.js';
 import {beginPhaseRender,endPhaseRender,phaseDiagnosticTask,recordWorkerPhase,recordPhasePublication} from '../shared/phase-diagnostic.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
 import {bindSelectionOnlyResult} from '../shared/selection-only-binding.js';
@@ -100,6 +101,10 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   },[haloIdentity,enabled,settings.paused,settings.motifs,isSourceCurrent,referenceAccess,referenceReader]);
   const referenceIdentity=requestIdentities.transcript;
   const ordinaryIdentity=useMemo(()=>paired?ordinaryTranscriptRequestIdentity(referenceIdentity):referenceIdentity,[paired,referenceIdentity]);
+  const ordinaryDiagnosticEnabled=transcriptDiagnosticEnabled(globalThis.window);
+  const ordinaryDiagnosticKey=useMemo(()=>ordinaryDiagnosticEnabled?Object.freeze({}):null,[ordinaryDiagnosticEnabled,ordinaryIdentity]);
+  const referenceDiagnosticKey=useMemo(()=>ordinaryDiagnosticEnabled?Object.freeze({}):null,[ordinaryDiagnosticEnabled,referenceIdentity]);
+  const recordOrdinary=(phase,controller)=>{if(ordinaryDiagnosticEnabled)recordOrdinaryTranscriptInputs(globalThis.window,{phase,controller,ordinaryIdentity:ordinaryDiagnosticKey,referenceIdentity:referenceDiagnosticKey,models,readScope:referenceReadScope,physicalAccess,physicalReader,physicalSource:physicalAuthority?.source,sourceCurrent:isSourceCurrent,enabled,paused:settings.paused,primers:settings.primers,fullExons,paired,physicalCurrentNow});};
   const [completion,setCompletion]=useState(null);
   const selectedModel=parsedSelected===undefined?transcriptModel(selected):parsedSelected;
   const chosenKey=preferredTranscript||(selectedModel?transcriptSelectionKey(selectedModel):'');
@@ -108,6 +113,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
   const committedDemand=useRef(null);
   useLayoutEffect(()=>{committedDemand.current=demandToken;return()=>{if(committedDemand.current===demandToken)committedDemand.current=null;};},[demandToken]);
   const [dependencyState,setDependencyState]=useState(null);
+  useEffect(()=>{recordOrdinary('dependencies',null);},[ordinaryIdentity,enabled,settings.paused,settings.primers,settings.primerTemplate,isSourceCurrent,physicalAccess,physicalReader,physicalAuthority?.actorId,physicalAuthority?.source,referenceReadScope,physicalCurrentNow]);
   useEffect(()=>{
     if(!enabled||!sourceIsCurrent(isSourceCurrent)||settings.paused||!transcript||state.genome==='custom'||transcript.chrom&&transcript.chrom!==state.chrom||transcript.genome&&transcript.genome!==state.genome)return;
     const qualified=!!physicalAuthority?.source&&typeof physicalAuthority?.actorId==='string';
@@ -116,6 +122,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
     if(needed.error){setCompletion({identity:ordinaryIdentity,segments:[],error:needed.error});return;}
     if(!missing.length){setCompletion({identity:ordinaryIdentity,segments:[]});return;}
     const controller=new AbortController(),leases=[];let stopped=false;
+    recordOrdinary('setup',controller);
     const owns=()=>!stopped&&physicalCurrent();
     (async()=>{
       const segments=[];
@@ -134,7 +141,7 @@ export function useAutomaticAnalysis({state,selected,parsedSelected,transcripts=
       const value=paired?{raw}:qualified?qualifyTranscriptDependencySegments(raw):{segments};
       if(owns())setCompletion({identity:ordinaryIdentity,...value});
     })().catch(error=>{for(const lease of leases)lease.release();if(!stopped&&sourceIsCurrent(isSourceCurrent))setCompletion({identity:ordinaryIdentity,segments:[],error:error.message});});
-    return()=>{stopped=true;controller.abort();for(const lease of leases)lease.release();};
+    return()=>{recordOrdinary('cleanup',controller);stopped=true;controller.abort();for(const lease of leases)lease.release();};
   },[ordinaryIdentity,enabled,settings.paused,settings.primers,settings.primerTemplate,isSourceCurrent,physicalAccess,physicalReader,physicalAuthority?.actorId,physicalAuthority?.source,referenceReadScope,physicalCurrentNow]);
   // Selection adds demand independently; it never cancels ordinary completion.
   useEffect(()=>{
