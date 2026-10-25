@@ -1,0 +1,33 @@
+Integration99 root checkpoint - 2026-10-25
+
+Committed source295da970. Original full tests/*.test.js selection, explicit
+Node22.23.4/venvPython, original deadlines/concurrency/assertions unchanged.
+5345PASS, zero fail/cancel/skip/todo;51986.1037ms. Terminal process exit0,
+result.passedtrue/environmentRestoredtrue.
+D:/BioLens-Verification-Archive/audits/v5-ninetyninth-integration-units-stage-20261025-a/result.json
+and siblingtest.log. User dirty V4 verifier/bootstrap/stop files remain excluded
+from root commits. Source supplemented independently by committed identity above.
+
+Root reviewed e99a0b7f ->295da970: all five old invocation fixture cases now
+mount REAL ExactTools/hooks/local guards and extract actual App scope/token/
+callbacks, then use unchanged real command factory/transport/model/journal.
+No fake current()/Save replacement. Original workspace/source/history/viewer/
+absolute-source/payload assertions preserved; exact newer rejection message
+checked at the new actual boundary. Focused5files43PASS1948.1751ms:
+D:/BioLens-Verification-Archive/audits/v5-root-annotation-owned-invocation-20261025-a.log
+Earlier full98 remains FAILED5329P5F; this is a new full-source success.
+
+Same runtime batch build PASS13.32s, original chunk warning. Combined realbackend
+browser8PASS25630.833ms: all4 repeated annotation recovery cases and all4 corrected
+startup physical ownership cases, zero unexpected/skip/flaky. Both editor cases
+actually exercise exact signal-bound completed-winner exception while preserving
+complete body history and current needed reference requests. No causal overflow.
+See disjoint-annotation-native-root-20261025.txt and reference-cause-root-integration-
+20261025.txt for exact failed baselines, actual proof, scope and artifact paths.
+
+Not V5 completion: S09 optional precision/current-tool display and permission
+clarity remain; source-found no-op numeric input intent issue needs actual red;
+S07 shelf pin/visibility/reset breadth, canonical/display alias-aware transcript
+parts consumer, cold catalogue/key preparation and original all26family broader
+science/performance/device/AT/human gates remain open. Staged parts foundation
+is not a connected App/rendering improvement yet. Reviewers remain active.
