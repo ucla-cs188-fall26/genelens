@@ -1,0 +1,27 @@
+Integration98 root evidence - 2026-10-25
+
+Committed runtime source30289663. Original full unit selection, explicit
+Node22.23.4/venvPython, original deadlines/concurrency/assertions unchanged.
+5334tests5329PASS5FAIL, zero cancel/skip/todo;78066.3557ms. This run FAILED.
+D:/BioLens-Verification-Archive/audits/v5-ninetyeighth-integration-units-stage-20261025-a/result.json
+and siblingtest.log. Original evidence retained.
+
+All five failures are annotation-command-invocation-owner.test.js before their
+original behavior assertions: old exactCallbacks source extractor binds only
+selectRange/placePin/annotate/selectIntervals; actual App now references new
+prepareExactRange/annotateExact/captured exactSelectionScope/token. ReferenceError
+prepareExactRange is not defined prevents callback construction in each case.
+Old ExactTools inline onClick extraction is also stale because production now
+owns real save/selectExact functions and hook lifetimes. A faithful adapter must
+mount the real leaf and resolve actual App bindings to real factory/transport,
+preserving all five workspace/source/history/viewer/absolute-source/payload cases;
+no fake current() predicate or replacement Save implementation allowed.
+Reviewer assigned adapter; no correction integrated at this receipt.
+
+Independent current actual UI/backend normal-ACK disjoint cases4PASS14238.427ms
+and build18.92s remain narrow evidence, not proof of these five old test cases or
+whole-suite success. Unconfirmed recovery source candidate remains pending root
+review (including bounded repeated-failure recovery and exact requested ACK).
+New staged parts reader still has no active consumer; canonical/display wrapper
+alias mismatch requires actual regression/correction before activation. Broader
+original V5 science/performance/device/AT/human/all26family gates remain open.
