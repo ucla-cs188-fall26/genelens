@@ -47,3 +47,9 @@ test('actual GeneStructure rechecks original model identity after a reentrant in
  await f.render({canInspectTranscript:()=>{if(armed)metadata.id='changed-during-permission';return true;},data:{...f.props.data,tracks:[{id:'gene-source',kind:'genes',source:'SIMULATED',sourceVersion:'v1',features:[gene]}]}});await f.scheduler.drain();const mesh=f.transcriptMeshes()[0];assert.ok(mesh);mesh.__r3f.handlers.onClick(event(mesh));assert.equal(f.selected.length,1);
  armed=true;mesh.__r3f.handlers.onClick(event(mesh));assert.equal(f.selected.length,1,'permission callback cannot rebrand the original model during admission');
 }));
+
+test('actual GeneStructure reflects committed inspection permission changes without leaving a visible dead target',()=>mountedGene(async f=>{
+ const gene={id:'TX',name:'TX',start:5,end:12,strand:'+',details:{transcriptModel:{id:'TX',status:'noncoding',strand:'+',exons:[{start:5,end:12}]}}};await f.render({canInspectTranscript:()=>true,data:{...f.props.data,tracks:[{id:'genes',kind:'genes',source:'SIMULATED',sourceVersion:'v1',features:[gene]}]}});await f.scheduler.drain();const mesh=f.transcriptMeshes()[0];assert.ok(mesh);assert.equal(mesh.visible,true);
+ await f.render({canInspectTranscript:()=>false});assert.equal(mesh.visible,false,'current permission revocation must notify physical gate subscribers');mesh.__r3f.handlers.onClick(event(mesh));assert.equal(f.selected.length,0);
+ await f.render({canInspectTranscript:()=>true});assert.equal(mesh.visible,true);mesh.__r3f.handlers.onClick(event(mesh));assert.equal(f.selected.length,1);
+}));
