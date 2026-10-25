@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {act} from 'react';
+import {createRequire} from 'node:module';
+import {mountedSceneEvidence} from './helpers/staged-scene-fixture.js';
+import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
+const THREE=createRequire(import.meta.url)('three');
+const mountedGene=run=>mountedSceneEvidence(run,{renderer:'GeneStructure'});
+const event=mesh=>({instanceId:0,object:mesh,intersections:[{object:mesh,instanceId:0}],point:new THREE.Vector3(1,2,3),ctrlKey:true,stopPropagation(){}});
+
+test('actual GeneStructure fixture retains original current evidence and reference context independently of staging',()=>mountedGene(async f=>{
+ await f.scheduler.drain();assert.match(f.text(),/Reference gene annotations/);const mesh=f.meshes().find(mesh=>mesh.userData.trackId==='A');assert.ok(mesh);const hits=[];mesh.raycast(f.instanceRayFor(mesh),hits);assert.ok(hits.length);mesh.__r3f.handlers.onClick(event(mesh));assert.equal(f.selected.length,1);assert.equal(f.selected[0][0].id,'a');assert.equal(f.selected[0][0].name,'Original A');assert.equal(f.selected[0][1].zoom,true);assert.deepEqual(f.selected[0][1].world,[1,2,3]);
+}));
+
+test('actual GeneStructure defers non-gene evidence to owned scheduled work without initial interactive marks',()=>mountedGene(async f=>{
+ assert.equal(f.meshes().length,0,'cold current layer must stage rather than synchronously project');assert.equal(f.scheduler.size,1,'one shared fair scheduler owns work');await f.scheduler.drain();assert.ok(f.meshes().some(mesh=>mesh.userData.trackId==='A'));assert.equal(f.scheduler.size,0);
+}));
+
+test('actual GeneStructure retains ready source while independently staging newly arrived evidence',()=>mountedGene(async f=>{
+ await f.scheduler.drain();const ready=f.meshes().find(mesh=>mesh.userData.trackId==='A');assert.ok(ready);const b={id:'B',kind:'custom',features:Array.from({length:4096},(_,index)=>({id:'b'+index,name:'B'+index,start:index%30,end:index%30+1}))};
+ await f.render({data:{...f.props.data,tracks:[f.a,b]}});assert.equal(f.meshes().find(mesh=>mesh.userData.trackId==='A'),ready,'unchanged ready source must not flash or restart');assert.equal(f.meshes().some(mesh=>mesh.userData.trackId==='B'),false,'unfinished source has no interactive partial marks');assert.equal(f.scheduler.size,1);await f.scheduler.drain();assert.ok(f.meshes().some(mesh=>mesh.userData.trackId==='B'));
+}));
+
+test('actual GeneStructure viewport retirement rejects literal old evidence callback and real old raycast',()=>mountedGene(async f=>{
+ await f.scheduler.drain();const old=f.meshes()[0],click=old.__r3f.handlers.onClick,ray=f.instanceRayFor(old);const before=[];old.raycast(ray,before);assert.ok(before.length);
+ await f.render({view:{...f.props.view,center:19}});click(event(old));const stale=[];old.raycast(ray,stale);assert.equal(f.selected.length,0);assert.equal(stale.length,0,'retired physical mesh cannot occlude fresh picking');assert.equal(f.meshes().length,0);await f.scheduler.drain();const current=f.meshes()[0];assert.ok(current);current.__r3f.handlers.onClick(event(current));assert.equal(f.selected.length,1);
+}));
+
+test('actual GeneStructure actor/history ABA and unmount retire pending work and old source controls',()=>mountedGene(async f=>{
+ await f.scheduler.drain();const old=f.meshes()[0],click=old.__r3f.handlers.onClick;await f.render({userId:'B'});assert.equal(f.meshes().length,0);await f.scheduler.drain();await f.render({userId:'A',historyIndex:3,isLive:false});await f.scheduler.drain();await f.render({historyIndex:null,isLive:true});click(event(old));assert.equal(f.selected.length,0);await f.close();assert.equal(f.scheduler.size,0);assert.ok(f.roots.every(root=>root.closed));
+}));
+
+test('actual GeneStructure staged evidence preserves independent original scientific payload gate',()=>mountedGene(async f=>{
+ let live=true;const listeners=new Set(),scientific={isCurrent:()=>live,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn);}},details={unknown:'ORIGINAL'};
+ const track={...f.a,[AUTOMATIC_PRESENTATION_GATE]:scientific,features:[{...f.a.features[0],details}]};await f.render({data:{...f.props.data,tracks:[track]}});await f.scheduler.drain();const mesh=f.meshes()[0];assert.ok(mesh);const click=mesh.__r3f.handlers.onClick;click(event(mesh));assert.equal(f.selected[0][0][AUTOMATIC_PRESENTATION_GATE],scientific);assert.equal(f.selected[0][0].details,details);
+ await act(async()=>{live=false;for(const listener of [...listeners])listener();});click(event(mesh));assert.equal(f.selected.length,1);await f.close();assert.equal(listeners.size,0);
+}));
