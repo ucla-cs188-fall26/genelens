@@ -1,0 +1,35 @@
+Canonical catalogue/part foundation root integration - 2026-10-25
+
+Reviewed07bb34e6/cc29d790/a6e2137c/21b01873 -> rootb49d3899/e5970368/
+c0fb6300/c0dca3ed. These additive Work APIs are not yet connected to App/parts
+consumer; no user-visible scheduling improvement or completion claimed.
+
+Canonical source collection preserves complete features+overflow, original
+recordStart/end restoration, summary exclusion, private scientific/source
+binding, occurrence ordering and original span filtering. It is distinct from
+nearest-model scene catalogue. Source preparation separates viewport projection.
+Frozen original source oracle and native sparse/malformed errors retained.
+
+Part preparation checkpoints inside exon collection/stable sort, coding/stops,
+cut construction/sort, first-cover scan, mapped crossproducts/output, private
+binding and canonical wrapping. Frozen original outputs retain strand, phase,
+UTR/stop/unknown identity, provenance, gaps and complete129part inventory.
+Legacy synchronous functions retain original implementations.
+
+Atomic boundaries explicit: original Math.min/max spread after cooperative
+endpoint collection preserves native errors; metadata formatting is not a
+universal bounded-native claim. transcriptSpanSegments returns the existing
+mappedSegments array or constructs at most one span from scalar endpoints on
+the actual immutable JSON publication contract. Exotic accessors/coercions are
+not certified cooperative. Selected action membership and App reuse still need
+the actual staged reader/consumer integration and ownership/native evidence.
+
+Root exact11files60PASS1283.8925ms, zero fail/cancel/skip/todo:
+canonical-transcript-work, transcript-parts-work, transcript-context,
+transcript-display, gene-model-internals-work, gene-structure-model-work,
+evidence-selected-source-batch, gene-catalogue-staging-mounted,
+transcript-context-presentation-mounted, transcript-context-ownership-mounted,
+transcript-context-layout-mounted (all tests/*.test.js).
+D:/BioLens-Verification-Archive/audits/v5-root-canonical-parts-foundation-20261025-a.log
+Full96 on earlier source remains distinct; fresh combined build/full verification
+required after consumer/annotation batch. Original V5 goal remains incomplete.
