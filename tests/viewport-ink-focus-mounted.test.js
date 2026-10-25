@@ -100,3 +100,16 @@ test('StrictMode creates only current heading transfer and removes held return w
   const dismiss=close(env);dismiss.focus();await act(async()=>dismiss.props.onClick());assert.equal(frames.size,1);captured={frames,listeners,flush};
  },{strict:true});assert.equal(captured.frames.size,0);assert.equal(captured.listeners.size,0);captured.flush();
 });
+
+test('actual parent modal handoff reproduces loss of a standalone deferred child return',async()=>{
+ await viewportInkFocus(props(),async({env,doc,attachParentModal,flush})=>{
+  const parent=attachParentModal(),invoker=inspect(env);invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));assert.ok(doc.activeElement===heading(env));
+  const dismiss=close(env);dismiss.focus();parent.handoff();await act(async()=>dismiss.props.onClick());await act(async()=>flush());assert.ok(doc.activeElement===parent.close,'parent handoff ran first and displaced the deferred child return');
+ });
+});
+
+test('explicit modal return-before-close keeps the literal invoker through the actual parent handoff',async()=>{
+ await viewportInkFocus({...props(),returnFocusBeforeClose:true},async({env,doc,attachParentModal,flush})=>{
+  const parent=attachParentModal(),invoker=inspect(env);invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));const dismiss=close(env);dismiss.focus();parent.handoff();await act(async()=>dismiss.props.onClick());assert.ok(doc.activeElement===invoker,'modal composition must return before removing the focused child');await act(async()=>flush());assert.ok(doc.activeElement===invoker,'parent handoff must retain the deliberate child return');
+ });
+});
