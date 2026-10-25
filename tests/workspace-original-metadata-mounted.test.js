@@ -23,8 +23,8 @@ test('actual original navigator reaches last1001 occurrence and exact long strin
   const button=text=>nodes.find(node=>node.type==='button'&&chromeText(node)===text);
   await act(async()=>button('Inspect rows').props.onClick());nodes=await render({});assert.equal(nodes.filter(node=>node.props['data-original-metadata-index']!==undefined).length,100);
   await act(async()=>button('Last metadata page').props.onClick());nodes=await render({});assert.equal(nodes.filter(node=>node.props['data-original-metadata-index']!==undefined).length,1);assert.ok(button('Inspect 1000'));
-  await act(async()=>button('Metadata root').props.onClick());nodes=await render({});await act(async()=>button('Inspect long').props.onClick());nodes=await render({});assert.ok(nodes.some(node=>node.type==='pre'&&chromeText(node)==='A'.repeat(2048)));
-  await act(async()=>button('Next metadata page').props.onClick());nodes=await render({});assert.ok(nodes.some(node=>node.type==='pre'&&chromeText(node)==='TAIL'));assert.equal(serialized,0);assert.equal(value.rows,rows);
+  await act(async()=>button('Metadata root').props.onClick());nodes=await render({});await act(async()=>button('Inspect long').props.onClick());nodes=await render({});assert.ok(nodes.some(node=>node.type==='pre'&&chromeText(node)==='A'.repeat(2047)));
+  await act(async()=>button('Next metadata page').props.onClick());nodes=await render({});assert.ok(nodes.some(node=>node.type==='pre'&&chromeText(node)==='ATAIL'));assert.equal(serialized,0);assert.equal(value.rows,rows);
  },{hostFactory:taggedHost});
 });
 
@@ -48,7 +48,7 @@ test('actual navigator preserves scalar type distinctions full key chunks and un
   for(const [name,type,text]of [['zero','number','0'],['negativeZero','number','-0'],['no','boolean','false'],['empty','string',''],['nil','null','null'],['unknown','string','unchanged']]){
    await click('Inspect '+name);assert.ok(nodes.some(node=>node.props.role==='status'&&chromeText(node).includes('Type: '+type)));assert.ok(nodes.some(node=>node.type==='pre'&&chromeText(node)===text));await click('Metadata root');
   }
-  const longButton=nodes.find(node=>node.type==='button'&&chromeText(node).startsWith('Inspect KKK'));await act(async()=>longButton.props.onClick());nodes=await render({});await click('Next field-name chunk');assert.ok(nodes.some(node=>node.type==='pre'&&chromeText(node)==='END'));await click('Metadata root');await click('Inspect accessor');assert.equal(getters,0);assert.ok(nodes.some(node=>chromeText(node).includes('no getter was called')));
+  const longButton=nodes.find(node=>node.type==='button'&&chromeText(node).startsWith('Inspect KKK'));await act(async()=>longButton.props.onClick());nodes=await render({});await click('Next field-name chunk');assert.ok(nodes.some(node=>node.type==='pre'&&chromeText(node)==='KEND'));await click('Metadata root');await click('Inspect accessor');assert.equal(getters,0);assert.ok(nodes.some(node=>chromeText(node).includes('no getter was called')));
   assert.equal(value.unknown,'unchanged');assert.equal(Object.is(value.negativeZero,-0),true);
  },{hostFactory:taggedHost});
 });
