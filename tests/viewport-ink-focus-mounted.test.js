@@ -61,3 +61,19 @@ test('an invoker hidden before the opening commit cannot authorize heading focus
   const invoker=inspect(env);invoker.focus();await act(async()=>{invoker.props.onClick({currentTarget:invoker});invoker.hiddenForTest=true;doc.activeElement=doc.body;});assert.ok(doc.activeElement===doc.body,'hidden origin must not authorize a new focus transfer');
  });
 });
+
+test('only explicit Inspect requests nearest reveal; neutral clones and list arrival do not scroll',async()=>{
+ await viewportInkFocus(props(),async({env,render,reveals})=>{
+  assert.equal(reveals.length,0);const invoker=inspect(env);invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));assert.equal(reveals.length,1,'explicit Inspect must reveal its heading in the bounded scroll area');assert.ok(reveals[0].node===heading(env));assert.deepEqual(reveals[0].options,{block:'nearest',inline:'nearest'});
+  await render({annotations:structuredClone(annotations)});assert.equal(reveals.length,1,'neutral render must preserve scroll');
+ });
+});
+
+test('source retirement or intervening focus during nearest reveal prevents the following heading focus',async()=>{
+ for(const kind of ['source','focus']){
+  let allowed=true;const initial=props();initial.inspectionScope.isCurrent=()=>allowed;
+  await viewportInkFocus(initial,async({env,doc,reveals,setRevealObserver,external})=>{
+   const invoker=inspect(env),outside=external();setRevealObserver(()=>{if(kind==='source')allowed=false;else outside.focus();});invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));assert.equal(reveals.length,1);assert.ok(doc.activeElement===(kind==='source'?invoker:outside),'reveal must not grant stale focus authority');
+  });
+ }
+});
