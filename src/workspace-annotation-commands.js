@@ -126,6 +126,10 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
         if(options.propagateError)throw createNeverIssuedFailure('The original annotation source changed before issue.',{ticket:options.issueTicket,identity:{workspaceId,userId:actor,operationId:options.operationId,type:'annotation'},readJournalEntries:()=>recoveryJournal.list({workspaceId,userId:actor})});
         return;
       }
+      if(manual&&(annotationFormIntent.current!==formGeneration||!selectionIntent.isCurrent(formSelection)||!isCurrentModalSession(formSession)||exactSelections().length||workRef.current.state.selection?.kind==='interval-set')){
+        const outstanding=exactSelections(),message=outstanding.some(record=>record.phase==='pending')?'Wait for the current selection to be confirmed before saving an annotation.':outstanding.length?'The selection outcome is unconfirmed. Review the original operation before saving an annotation.':workRef.current.state.selection?.kind==='interval-set'?'The current selection contains separate intervals. Choose one confirmed contiguous interval before saving an annotation.':'The selection or annotation preparation changed. Review the current target before saving.';
+        if(options.propagateError)throw new Error(message);if(isCurrentModalSession(formSession))setNotice(message);return;
+      }
       const event=options.propagateError?await action("annotation",p||{...range,label:annotation,color},false,null,options.operationId,options.issueTicket):await action("annotation", p || { ...range, label: annotation, color });
       if(manual&&ownsWorkingCommand()&&annotationFormIntent.current===formGeneration&&selectionIntent.isCurrent(formSelection)&&isCurrentModalSession(formSession)&&workRef.current?.id===workspaceId&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex){annotationFormIntent.current++;setAnnotation("");}
       return event;
