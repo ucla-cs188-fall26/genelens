@@ -25,13 +25,13 @@ for(const layout of ['studio','immersive'])for(const workflow of ['model','tissu
  const writes=[],unknown=[],errors=[],geometry=[];const keep=(rows,value)=>{if(rows.length>=48)overflow=true;else rows.push(value);};
  await page.addInitScript(({actor,id,layout,inputKey,kindKey,raw})=>{
   localStorage.setItem('biolens:hints-dismissed','1');localStorage.setItem('biolens:resume:'+actor,JSON.stringify({workspaceId:id}));localStorage.setItem('biolens:layout:'+actor,JSON.stringify({layout,arrangements:{studio:{dockOpen:false},immersive:{dockOpen:false}}}));
-  localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false}));
+  localStorage.setItem('biolens:automatic-local:v1',JSON.stringify({paused:true,motifs:false,orfs:false,guides:false,primers:false,transcripts:false}));
   localStorage.setItem(inputKey,JSON.stringify({version:2,value:raw}));localStorage.setItem(kindKey,JSON.stringify({version:2,value:'tissue'}));
  },{actor:actor.id,id:work.id,layout,inputKey,kindKey,raw});
  page.on('pageerror',error=>keep(errors,error.message.slice(0,1024)));
  await page.route('**/api/**',async route=>{
   const request=route.request(),path=new URL(request.url()).pathname;
-  if(request.method()!=='GET'){const body=request.postData()||'';keep(writes,{phase,path,method:request.method(),bodyBytes:Buffer.byteLength(body),body:body.slice(0,1024),partial:body.length>1024});return route.fulfill({status:400,json:{error:'Local preparation authorizes no server mutation'}});}
+  if(request.method()!=='GET'){const body=request.postData()||'',bytes=Buffer.from(body);keep(writes,{phase,path,method:request.method(),bodyBytes:bytes.length,body:bytes.length<=1024?body:null,prefixBase64:bytes.subarray(0,1024).toString('base64'),bodySha256:createHash('sha256').update(bytes).digest('hex'),partial:bytes.length>1024});return route.fulfill({status:400,json:{error:'Local preparation authorizes no server mutation'}});}
   let value;if(path==='/api/auth/me')value={user:actor};else if(path==='/api/workspaces')value=[work];else if(path===`/api/workspaces/${work.id}`)value=work;
   else if(path==='/api/research/artifacts'||path==='/api/organisms'||path.endsWith('/chromosomes')||path.endsWith('/models')||path.includes('/alphafold/'))value=[];
   else if(path.endsWith('/computation-policies'))value={policies:[],runs:[]};else{keep(unknown,{phase,path});return route.fulfill({status:404,json:{error:'Undeclared complete Tissue fixture read'}});}
