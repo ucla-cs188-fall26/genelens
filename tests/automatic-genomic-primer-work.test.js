@@ -66,3 +66,10 @@ test('actual genomic pipeline keeps original committed cache on held cancellatio
   assert.deepEqual([...cache],before);assert.deepEqual(drain(analysis.runAutomaticAnalysisWork(input,cache,{workQuantum:7})).result,originalRun(input,oracle));assert.deepEqual([...cache.keys()],[...oracle.keys()]);
  }
 });
+
+test('genomic explicit refresh bypasses only exact layer cache and fast-path completion rechecks retirement',()=>{
+ assert.equal(typeof analysis.primerCandidatesWork,'function');const base=make(20),cache=new Map(),oracle=new Map();analysis.runAutomaticAnalysis(base,cache);originalRun(base,oracle);
+ const explicit={...base,settings:{...base.settings,layers:{primers:{paused:true,runNonce:1}}}},actual=drain(analysis.runAutomaticAnalysisWork(explicit,cache,{workQuantum:7}));assert.deepEqual(actual.result,originalRun(explicit,oracle));assert.ok(actual.receipts.some(row=>row.phase==='genomic-primer-pair'));assert.deepEqual([...cache.keys()],[...oracle.keys()]);
+ let checks=0;assert.throws(()=>drain(analysis.primerCandidatesWork('ACGT',null,{}, {isCurrent:()=>++checks===1})),{name:'AbortError'});assert.ok(checks>=2,'unresolved fast path does not publish after retirement');
+ assert.deepEqual(analysis.primerCandidates(base.state.sequence,base.range,{workQuantum:0,isCurrent:()=>false}),original(base.state.sequence,base.range),'legacy sync signature ignores work-only keys');
+});
