@@ -44,6 +44,7 @@ export function useWorkspaceExportCenter(options){
   if(flight.current||!current(ticket)||!ticket.snapshot.rows.includes(row)||row.enabled===false||typeof row.prepare!=='function')return false;
   const entry=read(owner),attempt={ticket,row,controller:new AbortController()};flight.current=attempt;setBusy(true);
   const owns=()=>{try{return flight.current===attempt&&!attempt.controller.signal.aborted&&current(ticket)&&(!row.isCurrent||row.isCurrent()===true)&&current(ticket);}catch{return false;}};
+  let downloadRequested=false;
   try{
    if(!owns())return false;
    setPhase({ticket,id:row.id,status:'preparing',message:`Preparing ${row.label}…`});
@@ -51,13 +52,14 @@ export function useWorkspaceExportCenter(options){
    if(!owns())return false;
    if(!artifact||typeof artifact.name!=='string'||typeof artifact.text!=='string')throw Error('The export producer did not return a complete artifact.');
    entry.download(artifact.name,artifact.text,artifact.type||'application/json');
+   downloadRequested=true;
    if(owns())setPhase({ticket,id:row.id,status:'requested',message:`Download requested: ${artifact.name}. Check your browser's downloads for completion.`});
    return true;
   }catch(error){
    if(owns())setPhase({ticket,id:row.id,status:'failed',message:`Export generation failed: ${error.message}. Your selection is retained; you can try again.`});
    return false;
-  }finally{if(flight.current===attempt){flight.current=null;if(committed.current)setBusy(false);}}
- },[owner,ticket,current,read]);
+  }finally{if(flight.current===attempt){flight.current=null;if(committed.current){setBusy(false);if(ownsModal(ticket)&&!rowStatus(row).enabled)setPhase({ticket,id:row.id,status:downloadRequested?'requested':'stopped',message:downloadRequested?'The browser download was already requested. Reopen Export for the current document.':'Export stopped because the captured document or artifact source changed. Reopen Export to review its current scope.'});}}}
+ },[owner,ticket,current,read,ownsModal,rowStatus]);
  const displayed=ticket?.owner===owner?ticket:null;
  return {open,close,exportRow,rowStatus,busy,snapshot:displayed?.snapshot??null,
   available:!!displayed&&current(displayed),phase:phase?.ticket===displayed?phase:null};

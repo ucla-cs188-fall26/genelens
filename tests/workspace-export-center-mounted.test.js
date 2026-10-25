@@ -25,7 +25,7 @@ test('held generation admits once and source retirement before React prevents do
  let resolve;f.setPrepare(()=>new Promise(done=>{resolve=done;}));await act(async()=>f.current.open());let pending;
  await act(async()=>{pending=f.current.exportRow(f.row);});assert.equal(f.current.busy,true);
  await act(async()=>f.current.exportRow(f.row));assert.equal(f.prepares,1);
- f.retireSource();await act(async()=>{resolve({name:'stale.json',text:'NEVER'});await pending;});assert.deepEqual(f.downloads,[]);assert.equal(f.current.busy,false);assert.equal(f.current.available,false);
+ f.retireSource();await act(async()=>{resolve({name:'stale.json',text:'NEVER'});await pending;});assert.deepEqual(f.downloads,[]);assert.equal(f.current.busy,false);assert.equal(f.current.available,false);assert.equal(f.current.phase.status,'stopped');assert.match(f.current.phase.message,/source changed/);
 }));
 test('close and reopen retain the current modal while old generation and literal callbacks retire',()=>fixture(async f=>{
  let resolve;f.setPrepare(()=>new Promise(done=>{resolve=done;}));await act(async()=>f.current.open());const oldSave=f.current.exportRow,oldClose=f.current.close;let pending;
