@@ -15,7 +15,7 @@ const sameView=(a,b)=>!!a&&!!b&&a.min===b.min&&a.max===b.max&&a.center===b.cente
  * No partial catalogue is published. Compatible last-view context is explicitly
  * noncurrent; it never lends callback or picking authority to pending work. */
 export function createStagedGeneStructure({scheduler=trackProjectionScheduler,workQuantum=2048,onChange=()=>{}}={}){
-  let active=true,input=null,scope=null,catalogue=null,ready=null,job=null,pending=null,failure=null;
+  let active=true,input=null,scope=null,catalogue=null,ready=null,job=null,pending=null,failure=null,intent=null;
   const current=()=>{try{return active&&input?.isCurrent()===true;}catch{return false;}};
   function notify(){try{onChange();}catch{}}
   function cancel(){
@@ -61,6 +61,7 @@ export function createStagedGeneStructure({scheduler=trackProjectionScheduler,wo
     commit(next){
       if(!active)return;
       const nextScope=sourceScope(next),sourceChanged=!sameSource(scope,nextScope),viewChanged=!sameView(input?.view,next.view);
+      if(sourceChanged||viewChanged)intent=Object.freeze({});
       input=next;
       if(sourceChanged){cancel();scope=nextScope;catalogue=null;ready=null;failure=null;}
       else if(viewChanged){if(job?.kind==='view')cancel();failure=null;}
@@ -68,9 +69,10 @@ export function createStagedGeneStructure({scheduler=trackProjectionScheduler,wo
     },
     read(next){
       const matching=sameSource(scope,sourceScope(next)),known=matching&&ready?.scope===scope?ready.result:null;
+      const capturedIntent=intent;
       const complete=current()&&matching&&known&&sameView(ready.view,next.view);
-      return {status:complete?'ready':matching&&failure?'unavailable':'pending',genes:known?.genes||empty,displayed:known?.displayed||empty,isCurrent:()=>current()&&matching&&ready?.result===known&&sameView(ready?.view,input?.view)&&sameView(input?.view,next.view)};
+      return {status:complete?'ready':matching&&failure?'unavailable':'pending',genes:known?.genes||empty,displayed:known?.displayed||empty,isCurrent:()=>current()&&intent===capturedIntent&&matching&&ready?.result===known&&sameView(ready?.view,input?.view)&&sameView(input?.view,next.view)};
     },
-    dispose(){if(!active)return;active=false;cancel();input=null;scope=null;catalogue=null;ready=null;failure=null;}
+    dispose(){if(!active)return;active=false;cancel();input=null;scope=null;catalogue=null;ready=null;failure=null;intent=null;}
   });
 }
