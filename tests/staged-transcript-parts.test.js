@@ -47,3 +47,8 @@ test('unrelated count completions do not publish per-model render churn; invalid
  const reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1,onChange(){notifications++;}});reader.commit(value);clock.drain();assert.equal(notifications,3,'view ready, selected ready, complete total only');
  const invalid={...value,displayed:[model('foreign')]};reader.commit(invalid);clock.drain();assert.equal(reader.read(invalid).status,'unavailable');assert.equal(reader.read(invalid).counts,null);reader.dispose();
 });
+
+test('read cannot borrow committed preparation for an uncommitted different source owner with identical models',()=>{
+ const clock=scheduler(),models=[model('A')],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const ready=reader.read(value),part=ready.sections[0].parts[0];
+ const different={...value,sourceOwner:{}};const uncommitted=reader.read(different);assert.equal(uncommitted.status,'pending');assert.equal(uncommitted.counts,null);assert.equal(uncommitted.currentPart(part),null);assert.equal(ready.isCurrent(),true);reader.dispose();
+});
