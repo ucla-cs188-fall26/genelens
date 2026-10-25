@@ -1,0 +1,19 @@
+Explicit FeatureList Frame — 2026-10-25
+Isolated base79a208e4. TEST73fd5b1f actualleaf0P3F406.9563ms;
+product2daec426. Actual source remains one FeatureList file, no App/pins.
+Explicit Frame uses original bindSelectedEvidenceRecord/onSelect zoomtrue.
+Ordinary Inspect stays zoomfalse, original Ctrl compatibility remains. Same
+scientific gates and parent readonly/history/source/READ guards remain; leaf
+does not invent permissions or new camera coordinates. Captured committed
+page/view/source owner rejects retired callbacks before/after source binding.
+
+node --test tests/feature-list-explicit-frame-mounted.test.js
+ tests/feature-list-selected-source-mounted.test.js
+ tests/feature-list-page-ownership-mounted.test.js
+ tests/feature-list-loaded-status.test.js tests/evidence-record-focus-commands.test.js
+18PASS0fail/cancel/skip/todo402.5641ms Node22.23.4; diffcheckclean.
+Log feature-frame-final.log in isolated worktree. Existing real command tests
+include readonly viewer local framing/history replay and ownership retirement;
+new controlled leaf proves callback options/record identity/hidden layer/stale
+scientific gate and literal source/view ABA/unmount. No native keyboard/browser
+focus, all26-family acceptance or synchronous flatten/filter performance claim.
