@@ -42,3 +42,16 @@ execution. Root factory7f9e1bef already present here via1b24df32; skip duplicate
 Skip copied helper baseline64b2729a on root; exact helper already integrated there.
 Minimal new source/test chain161f8341,4de752c8,688ed6b3,d244d3f1 (f1eb review optional).
 Do not merge rejected generic cache ancestry from unrelated support tree.
+
+Neutral factory-recapture followthrough (parent review request):
+6c222ea9 proves actual factory creates different token objects at same generation
+after canonical view ACK. Accepted preview then invalid draft already survives.
+Initially invalid draft with no preview failed9PASS1FAIL536.9697ms (log-neutral-a).
+757cec80 preserves that draft using its original private form token ONLY while
+parent coordinates are unchanged. It cannot authorize a changed-coordinate echo;
+those still require actual returned preview receipt.5cf89548 proves changed parent
+range and new generation with identical coordinates both retire the no-preview
+draft. No token interning or selection-intent producer semantics changed.
+Same10file command now67PASS744.087ms, log:
+D:/BioLens-Verification-Archive/audits/v5-s09-preview-neutral-ack-20261025-c.log
+Append chain6c222ea9,757cec80,5cf89548 before final App activation/native proof.
