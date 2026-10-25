@@ -61,3 +61,11 @@ test('actual canonical producer replacement retires fixed sourceRecordKey gene g
  const next=structuredClone(first);next.sourceVersion='v2';next.features[0].sourceVersion='v2';next.features[0].details.transcriptModel.exons[0].end=11;const replacement=transcriptContextModels([next],options);assert.notEqual(replacement,models);assert.notEqual(replacement[0],models[0]);assert.equal(replacement[0].sourceRecordKey,models[0].sourceRecordKey);assert.equal(models[0].details.transcriptModel.exons[0].end,12,'published old graph remains unchanged');
  await f.render({data:{...f.props.data,tracks:[next]},transcriptModels:replacement});click(event(old));assert.equal(f.selected.length,1);const stale=[];raycast.call(old,ray,stale);assert.equal(stale.length,0,'captured original raycast cannot borrow a new model epoch');await f.scheduler.drain();const current=f.transcriptMeshes()[0];assert.ok(current);current.__r3f.handlers.onClick(event(current));assert.equal(f.selected.length,2);assert.equal(f.selected[1][0].end,11);assert.equal(f.selected[1][0].details.source.version,'v2','original geometry payload records source version inside details.source');
 }));
+
+test('actual GeneStructure stages canonical membership instead of spreading or indexing the full model list during render',()=>mountedGene(async f=>{
+ const track={id:'gene-source',kind:'genes',source:'SIMULATED',sourceVersion:'v1',features:[{id:'TX',name:'TX',start:5,end:12,strand:'+',details:{transcriptModel:{id:'TX',status:'noncoding',strand:'+',exons:[{start:5,end:12}]}}}]},models=transcriptContextModels([track],{min:0,max:36});let iterations=0;
+ // Declared loop instrumentation, with unchanged original iteration output.
+ Object.defineProperty(models,Symbol.iterator,{value:function*(){iterations++;yield*Array.prototype.values.call(this);}});
+ await f.render({data:{...f.props.data,tracks:[track]},transcriptModels:models});assert.equal(iterations,0,'actual GeneStructure must not copy/index every canonical model in render');
+ await f.scheduler.drain();assert.ok(iterations>0,'all canonical membership is prepared in scheduled work');const current=f.transcriptMeshes()[0];assert.ok(current);current.__r3f.handlers.onClick(event(current));assert.equal(f.selected.length,1);
+}));
