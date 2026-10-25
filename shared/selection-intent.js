@@ -7,6 +7,7 @@ export function readSelectionIntent(token){const captured=token&&captures.get(to
  */
 export function createSelectionIntent(){
  let last=null;const owner={},state={generation:0},scopes=new WeakMap(),tickets=new WeakMap(),empty=Object.freeze([]);
+ const writes=new WeakMap();
  const entryFor=(scope,create=false)=>{if(!scope||!['object','function'].includes(typeof scope))return null;let entry=scopes.get(scope);if(!entry&&create){entry={records:new Map(),listeners:new Set(),snapshot:empty,serial:0};scopes.set(scope,entry);}return entry;};
  const publish=entry=>{entry.snapshot=Object.freeze([...entry.records.values()]);for(const listener of [...entry.listeners])try{listener();}catch{/* Observers cannot change admitted intent. */}};
  const beginSelection=(scope,kind,operationId)=>{
@@ -28,11 +29,20 @@ export function createSelectionIntent(){
   publish(entry);return true;
  };
  const wrap=setter=>value=>{state.generation++;return setter(value);};
+ // Additive local-write provenance only. The supplied delegate receives the
+ // receipt BEFORE it calls React/storage/updaters; existing wrap is unchanged.
+ // Receipt currentness is not proof React adopted the requested range.
+ const wrapWithReceipt=commit=>{
+  if(typeof commit!=='function')throw TypeError('Original selection write delegate required.');
+  const writer=value=>{state.generation++;const receipt=Object.freeze({});writes.set(receipt,{writer,generation:state.generation});commit(value,receipt);return receipt;};
+  return writer;
+ };
+ const isWriteReceiptCurrent=(receipt,writer)=>{const write=receipt&&writes.get(receipt);return !!write&&write.writer===writer&&write.generation===state.generation;};
  const submit=(request,context,apply)=>{
   if(last&&last.generation===state.generation&&retainExactSelectionState(last.request,request)===last.request&&retainExactSelectionState(last.context,context)===last.context)return false;
   apply();
   last={request:{...request},context:{...context},generation:state.generation};
   return true;
  };
- return {wrap,submit,beginSelection,settleSelection,subscribeSelections:(scope,listener)=>{const entry=entryFor(scope,true);if(!entry)return()=>{};entry.listeners.add(listener);return()=>entry.listeners.delete(listener);},getSelectionSnapshot:scope=>entryFor(scope)?.snapshot??empty,invalidate:()=>{state.generation++;},capture:()=>{const token=Object.freeze({owner,generation:state.generation});captures.set(token,{state,generation:state.generation});return token;},isCurrent:token=>token?.owner===owner&&token.generation===state.generation};
+ return {wrap,wrapWithReceipt,isWriteReceiptCurrent,submit,beginSelection,settleSelection,subscribeSelections:(scope,listener)=>{const entry=entryFor(scope,true);if(!entry)return()=>{};entry.listeners.add(listener);return()=>entry.listeners.delete(listener);},getSelectionSnapshot:scope=>entryFor(scope)?.snapshot??empty,invalidate:()=>{state.generation++;},capture:()=>{const token=Object.freeze({owner,generation:state.generation});captures.set(token,{state,generation:state.generation});return token;},isCurrent:token=>token?.owner===owner&&token.generation===state.generation};
 }
