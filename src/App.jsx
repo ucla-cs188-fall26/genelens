@@ -366,7 +366,7 @@ export default function App() {
   };
   const createWorkspaceAnnotationCommands=input=>{
     const commands=buildWorkspaceAnnotationCommands(input);
-    return {...localCommands(commands,['selectFeature','sceneSelectFeature','placePin','selectIntervals','annotate']),selectRange:(next,...args)=>{
+    return {...localCommands(commands,['selectFeature','sceneSelectFeature','placePin','selectIntervals','annotate','prepareExactRange','annotateExact']),selectRange:(next,...args)=>{
       // A layout/caret restoration can emit an unchanged native selection.
       // Actual same-target pointer ownership is handled by capture instead.
       if(next?.start!==input.range?.start||next?.end!==input.range?.end)stopFollowing();
@@ -674,7 +674,7 @@ export default function App() {
       catch(error){if(workRef.current?.id===owner&&statusIdentity.current?.userId===actor&&loadGeneration.current===generation&&committedDraftAcceptance.current?.historyIndex===historyIndex)fail(error.message);}
     }else updateView(patch);
   }
-  const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,selectIntervals,annotate}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime});
+  const {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,selectIntervals,annotate,prepareExactRange,annotateExact,reconcileExactSelections,exactSelectionToken}=createWorkspaceAnnotationCommands({historyIndex,state,work,user,activeStrand,interactionMode,preparedNote,color,range,annotation,annotationFormIntent,shownView,socket,workRef,statusIdentity,committedDraftAcceptance,loadGeneration,selectionIntent,exactSelectionScope:scientificTaskOwner,captureModalSession,isCurrentModalSession,action,setSelected,setPropertiesOpen,setRange,setEditSequence,setNoteEditor,setNotice,setNumericPinBoundary,setInteractionMode,setContextMenu,setLensOpen,setFocusToken,setAnnotation,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime});
   const sceneCardLifetime=useMemo(()=>({}),[work?.id,user?.id,historyIndex]);
   const committedSceneCardLifetime=useRef(null);
   useLayoutEffect(()=>{committedSceneCardLifetime.current=sceneCardLifetime;return()=>{if(committedSceneCardLifetime.current===sceneCardLifetime)committedSceneCardLifetime.current=null;};},[sceneCardLifetime]);
@@ -1385,7 +1385,8 @@ export default function App() {
                     color={color} onColor={setColor}
                     previewBoundary={numericPinBoundary} onPreviewBoundary={setNumericPinBoundary}
                     onSelectIntervals={selectIntervals}
-                    onRange={selectRange} onPin={placePin} onAnnotation={payload => annotate(payload,{propagateError:true})} onClose={() => chooseTool("orbit")} onError={error => fail(error.message || error)}/>}
+                    selectionIntent={selectionIntent} selectionScope={scientificTaskOwner} selectionToken={exactSelectionToken} onReconcileSelection={reconcileExactSelections}
+                    onRange={prepareExactRange} onPin={placePin} onAnnotation={payload => annotateExact(payload,{scope:scientificTaskOwner,selectionToken:exactSelectionToken,propagateError:true})} onClose={() => chooseTool("orbit")} onError={error => fail(error.message || error)}/>}
                   {interactionMode === "draw" && <div className="annotation-help"><strong>LOCUS SKETCH</strong><span>Plane stays fixed while drawing; vector strokes follow this locus after release.</span>
                     <select aria-label="Sketch shape" value={sketchShape} onChange={e => setSketchShape(e.target.value)}>{["pen", "arrow", "rectangle", "ellipse"].map(shape => <option key={shape}>{shape}</option>)}</select>
                     <label>Color <input aria-label="Locus sketch color" type="color" value={color} onChange={e => setColor(e.target.value)}/></label>
