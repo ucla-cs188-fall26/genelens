@@ -31,7 +31,7 @@ export function useViewportInkInspection({annotations,workspaceId,userId,isLive,
  function focusCurrent(request){
   try{
    const entry=committed.current,opening=request.opening,expected=request.phase==='return'?request.closing:opening;
-   const same=()=>focusOpening.current===request&&entry&&committed.current===entry&&entry.lifetime===request.lifetime&&entry.owner===request.owner&&intent.current?.ticket===expected.ticket&&(entry.choice.ticket===expected.ticket||request.phase==='return'&&entry.choice.ticket===opening.ticket)&&sameViewportInkRecord(opening.record,entry.annotations[opening.index]);
+   const same=()=>focusOpening.current===request&&entry&&committed.current===entry&&listRootRef.current===request.root&&request.root?.isConnected!==false&&entry.lifetime===request.lifetime&&entry.owner===request.owner&&intent.current?.ticket===expected.ticket&&(entry.choice.ticket===expected.ticket||request.phase==='return'&&entry.choice.ticket===opening.ticket)&&sameViewportInkRecord(opening.record,entry.annotations[opening.index]);
    if(!same()||!request.owner||typeof entry.isCurrent!=='function')return false;
    const captured={records:opening.records,record:opening.record,index:opening.index};
    return entry.isCurrent(captured)===true&&same()&&entry.isCurrent(captured)===true&&same();
@@ -44,10 +44,11 @@ export function useViewportInkInspection({annotations,workspaceId,userId,isLive,
   if(!selected){if(previous&&(previous.phase!=='return'||!focusCurrent(previous)))disposeFocus();return;}
   if(previous?.opening.ticket===selected.ticket)return;
   disposeFocus();const doc=listRootRef.current?.ownerDocument;if(!doc)return;
-  const request={lifetime,owner,opening:selected,phase:'open',surface:inspectionRef.current,controller:null};focusOpening.current=request;
-  request.controller=createOrdinarySurfaceFocus({document:doc,isCurrent:()=>focusCurrent(request),mayRestore:()=>visible(request.opening.invoker),readRoot:()=>listRootRef.current,readSurface:()=>request.surface});
+  const request={lifetime,owner,opening:selected,phase:'open',root:listRootRef.current,surface:inspectionRef.current,controller:null};focusOpening.current=request;
+  request.controller=createOrdinarySurfaceFocus({document:doc,isCurrent:()=>focusCurrent(request),mayRestore:()=>visible(request.opening.invoker),readRoot:()=>request.root,readSurface:()=>request.surface});
   request.controller.capture('ink-inspection',selected.invoker);
-  if(focusCurrent(request)&&visible(selected.invoker)&&visible(headingRef.current)&&(doc.activeElement===selected.invoker||doc.activeElement===doc.body))headingRef.current.focus({preventScroll:true});
+  const heading=headingRef.current,mayFocus=()=>focusCurrent(request)&&headingRef.current===heading&&visible(selected.invoker)&&visible(heading)&&(doc.activeElement===selected.invoker||doc.activeElement===doc.body);
+  if(mayFocus()){heading.scrollIntoView?.({block:'nearest',inline:'nearest'});if(mayFocus())heading.focus({preventScroll:true});}
  });
  function close(){
   if(!selected||!current(selected.record,selected.index,selected.records))return;
