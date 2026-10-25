@@ -49,3 +49,16 @@ real precision disclosure, not call hidden controls as if native interaction pro
 Full S09 task hierarchy/precision, all26-family parity, AT/physical devices/human
 and performance gates remain open. New V5.26 root-normalized proposal records the
 actual disjoint/pending/recovery evidence; this receipt does not replace it.
+
+Root reproducibility correction: the author command above names nonexistent
+tests/exact-tools-noop-currentness-mounted.test.js (root Test-Path false).
+Treat that command line as an author audit error, not a reproducible5file proof.
+Root checked each actual path then ran exact five files:
+tests/exact-tools-availability-mounted.test.js
+tests/exact-tools-noop-mounted.test.js
+tests/exact-tools-disjoint-annotation-mounted.test.js
+tests/workspace-annotation-commands.test.js
+tests/exact-tools-keyboard-ownership.test.js
+51PASS628.909ms, zero fail/cancel/skip/todo, including root additional preview
+receipt cases. D:/BioLens-Verification-Archive/audits/v5-root-exact-expanded-permissions-20261025-a.log
+No original author log/result erased or retroactively rewritten.

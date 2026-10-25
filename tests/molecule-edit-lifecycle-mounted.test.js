@@ -25,7 +25,9 @@ const pins={
  // membership gates only; Molecule/BasePairs effect bodies remain unchanged.
  // Reviewed scheduled complete Gene catalogue/view consumer; those same
  // Molecule/BasePairs effects are still unchanged.
- '../src/SceneMolecularRenderers.jsx':'ea600aa686baa08343a08056db28a20290a8dfec',
+ // Root reviewed owned selected-part/source-membership scheduling and raw
+ // geometry delivery; original BasePairs geometry/color/glyph effects unchanged.
+ '../src/SceneMolecularRenderers.jsx':'59872ddc613738035b31a1e48682464b718fb2b5',
  '../shared/model.js':'947b871e94d76350571da90411bb244347dbb6ca',
  './static-scene-caption-mounted.test.js':'3fcb6ac66227e21f0d2cd093cc14540776d71006',
 };

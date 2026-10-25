@@ -1,0 +1,44 @@
+Exact tool availability/no-op root integration - 2026-10-25
+
+Reviewed704cc605/33e7c943 -> rootffdd978f/e6a19d8a. Actual semantic coordinate
+no-op (leading zero/decimal representation), unchanged text or absent optional
+color callback rotated field stamp but React could bail, leaving current Save
+inert. Final source skips semantic no-ops; actual changed-value ABA still retires
+old Save. Root4files25PASS634.4058ms; v5-root-exact-noop-20261025-a.log.
+Source-backed V5.26 proposal9eb8895d integrated29eaa695, normalized UTF8.
+
+Root d237d255 adds pure shared/exact-tool-availability.js and actual App binding:
+verified auth phase AND literal actor/session/status match; current work/history/
+navigation/reference/viewer context. Both current viewer range inspection and
+mutation denial are explicit. Background busy/jobs/drafts do not become invented
+blanket barriers. Metadata is display-only, no external readers or new permission
+store. Root reviewed Appblob9bed7c0651780e20ab90ff66110a7a7fa42bac53 and updated
+canvas source pin only after unchanged callback/dock expression review.
+
+Reviewedc6dd102f/4b6834b2/d51beabe/b01b2b70 -> roota47cb141/d612c571/
+0bfb0f72/5811e0c3. Leaf own-data primitive availability, all omitted legacy,
+partial/malformed failclosed; disabled attributes plus event guards, linked visible
+keyboard-reachable reasons, grouped identical reason. Prepared local fields remain
+editable/copyable. Liveviewer Check recorded selection is prefix-only inspection
+through original ownsWorkingCommand(true,true), not new canonical edit permission.
+Actual sevenfiles51PASS9951.9514ms before expanded tests; exact final actual five
+files51PASS628.909ms separately (receipt command typo qualified explicitly).
+
+Native original viewerA FAILS at missing read-only explanation in a real viewer
+workspace created by actual owner invitation/join. Other assertions not reached.
+D:/BioLens-Verification-Archive/audits/v5-root-exact-viewer-red-20261025-a/report.json
+Fresh availability build PASS25.91s, original chunk warning retained. Native B/F
+sixcasesPASS: four inherited repeated annotation recovery + BOTH real viewer
+layouts. Actual viewer selected local3..6 bases is observed in Inspector as
+genomic1003..1006; shared state/events/revision, private recovery journals and
+network POSTs remain unchanged. No pageerrors/ledgeroverflow. Root report:
+D:/BioLens-Verification-Archive/audits/v5-root-exact-viewer-recovery-20261025-b-f/report.json
+Exact stats are read from that report; per-case summaries are not latency gates.
+This is not historical/reference/physical device/AT/human/menu-family acceptance.
+
+Root preview receipt producer7f9e1bef is additive and not yet wired to leaf:
+fresh source/actor/selection/modal guard, exact integer range, original local-only
+selectRange(false), returned private selection token. Existing selectRange return
+and drag/annotation/presence semantics unchanged. Owner+viewer, invalid and retired
+control cohort28PASS422.4986ms. Actual App preview bridge waits for the separately
+reviewed hierarchy/typed-parent-echo contract. All broader V5 gates remain open.
