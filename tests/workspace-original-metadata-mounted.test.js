@@ -62,3 +62,14 @@ test('deep originals retain every parent without rendering unbounded breadcrumb 
   await act(async()=>nodes.find(node=>node.type==='button'&&chromeText(node)==='Parent metadata value').props.onClick());nodes=await render({});assert.ok(nodes.some(node=>node.type==='button'&&chromeText(node)==='Inspect next'));
  },{hostFactory:taggedHost});
 });
+
+for(const kind of ['value','key'])test('actual original metadata '+kind+' chunks never split a supplied paired Unicode scalar',async()=>{
+ const text='A'.repeat(2047)+'\uD83D\uDE00'+'TAIL',value=kind==='value'?{original:text}:{[text]:'value'};
+ await mountedChrome('OriginalMetadataInspection',{selection:{},value},async({all,render})=>{
+  let nodes=all;await act(async()=>nodes.find(node=>node.type==='details').props.onToggle({currentTarget:{open:true}}));nodes=await render({});
+  const target=nodes.find(node=>node.type==='button'&&(kind==='value'?chromeText(node)==='Inspect original':chromeText(node).startsWith('Inspect AAA')));await act(async()=>target.props.onClick());nodes=await render({});
+  const first=nodes.find(node=>node.type==='pre'&&chromeText(node).startsWith('AAA'));assert.ok(first);const a=chromeText(first);assert.equal(/[\uD800-\uDBFF]$/.test(a),false,'first visible chunk must not end with half of supplied emoji');
+  await act(async()=>nodes.find(node=>node.type==='button'&&chromeText(node)===(kind==='value'?'Next metadata page':'Next field-name chunk')).props.onClick());nodes=await render({});
+  const second=nodes.find(node=>node.type==='pre'&&chromeText(node).endsWith('TAIL'));assert.ok(second);const b=chromeText(second);assert.equal(/^[\uDC00-\uDFFF]/.test(b),false);assert.equal(a+b,text);assert.ok(a.length<=2048&&b.length<=2048);
+ },{hostFactory:taggedHost});
+});
