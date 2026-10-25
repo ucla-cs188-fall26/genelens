@@ -41,3 +41,9 @@ test('actual GeneStructure transcript geometry also refuses a retired scientific
  const gene={id:'TX',name:'TX',start:5,end:12,strand:'+',details:{transcriptModel:{id:'TX',status:'noncoding',strand:'+',exons:[{start:5,end:12}]}}};await f.render({data:{...f.props.data,tracks:[{id:'gene-source',kind:'genes',source:'SIMULATED',sourceVersion:'v1',[AUTOMATIC_PRESENTATION_GATE]:scientific,features:[gene]}]}});await f.scheduler.drain();const mesh=f.transcriptMeshes()[0];assert.ok(mesh,'actual transcript geometry mounted');const click=mesh.__r3f.handlers.onClick;click(event(mesh));assert.equal(f.selected.length,1);
  await act(async()=>{live=false;for(const listener of [...listeners])listener();});click(event(mesh));assert.equal(f.selected.length,1,'old transcript source cannot borrow current view authority');
 }));
+
+test('actual GeneStructure rechecks original model identity after a reentrant inspection predicate',()=>mountedGene(async f=>{
+ let armed=false;const metadata={id:'TX',status:'noncoding',strand:'+',exons:[{start:5,end:12}]},gene={id:'TX',name:'TX',start:5,end:12,strand:'+',details:{transcriptModel:metadata}};
+ await f.render({canInspectTranscript:()=>{if(armed)metadata.id='changed-during-permission';return true;},data:{...f.props.data,tracks:[{id:'gene-source',kind:'genes',source:'SIMULATED',sourceVersion:'v1',features:[gene]}]}});await f.scheduler.drain();const mesh=f.transcriptMeshes()[0];assert.ok(mesh);mesh.__r3f.handlers.onClick(event(mesh));assert.equal(f.selected.length,1);
+ armed=true;mesh.__r3f.handlers.onClick(event(mesh));assert.equal(f.selected.length,1,'permission callback cannot rebrand the original model during admission');
+}));
