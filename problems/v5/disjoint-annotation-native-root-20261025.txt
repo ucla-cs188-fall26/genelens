@@ -61,3 +61,33 @@ creates exactly one annotation with correct range/kind/note. No application
 errors or bounded write-ledger overflow. Original redB retained separately.
 These four normal-ACK cases do not establish unconfirmed recovery, physical
 touch/Mac/AT/human acceptance or all inherited annotation tool workflows.
+
+Repeated-recovery followthrough: root34239b31 extends SAME four native cases
+without removing earlier normal-ACK assertions. After first correct Save, abort
+one disjoint selection and one deliberately chosen contiguous selection before
+backend; both operationIDs remain absent from backend events. Third contiguous
+selection is acknowledged. On original pre-recovery runtime18d723ac, nativeD
+Studio highlight FAILS because Save stays disabled despite canonical[11,16).
+Evidence v5-root-disjoint-repeated-recovery-red-20261025-d/report.json under audits.
+
+Reviewed487c8011/cff2ab54/552c953d/c8f7833f/70357219/50dc5bca -> root
+d332ff5d..6615f63c. Final source rejects initial arbitrary two-failure cutoff:
+one bounded uncertainty marker and one active request per exact scope allow
+repeated deliberate recovery. Selection had NO durable recovery journal; source
+now says choose/confirm a contiguous target rather than inventing an operation
+archive. Existing annotation recovery journal is unchanged. Clear older marker
+only after actual requested payload matches returned event AND original canonical
+prefix/current source/actual acknowledged current target are proven; mismatched
+end/strand/boundary do not clear. Old ACK cannot clear a newer pending ticket.
+Root exact6files41PASS801.0482ms; v5-root-repeated-selection-recovery-20261025-a.log.
+
+Combined real-backend native E/L8PASS25630.833ms, zero unexpected/skip/flaky:
+D:/BioLens-Verification-Archive/audits/v5-root-repeated-recovery-startup-20261025-e-l/report.json
+All four annotation cases prove normal disjoint fence+selectOnly+one exact Save,
+then two absent failed selections+third confirmed contiguous target unlocks Save,
+preserves note and creates exactly one SECOND correctly ranged[11,16) annotation.
+No reload, implicit annotation, failed-ID canonical event, pageerror or ledger
+overflow. Fresh runtime6615f63c build PASS13.32s, original chunk warning:
+v5-root-recovery-causal-build-20261025-a.log. Other four cases are separately
+reviewed loading policy checks in reference-cause root receipt. Wider S09
+current-mode optional precision and permission clarity remain separate work.

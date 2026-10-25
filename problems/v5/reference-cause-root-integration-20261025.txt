@@ -40,3 +40,27 @@ test correction must preserve pre/post active ownership and explicitly verify
 this exact already-completed startup handover; no broad historical-body filter,
 deadline change or inferred READY. Earlier H/I/J failures remain retained.
 Annotation target source, transcript consumer activation and broad V5 gates open.
+
+Reviewed0b970431/7d25ad70 -> root90f44cd1/4fe77eb5. Original all-history-active
+test source preserved unchanged under archives/paired-startup-original-all-history-active-20261025.spec.txt
+(original gitblobb95f31dea044132b693409a9c02cef028012e444). Each actual created
+delivery's native signal privately maps to copied opaque IDs through readonly
+lookup; public recorder cannot register signals. No request fields/authority/
+extra predicates. These controlled four cases explicitly enable diagnostic;
+application default stays off. Complete original body history/counters retained.
+Every exceptional dead startup0..542 body needs exact signal mapping + SAMEtask
+validated/cleaned foreground winner/admission + joined ordinary consumer READY
+exact0..20 + confirmed loser cleanup, with no overflow. Missing proof refuses.
+Every other body remains active except original selectedA during explicitBswitch;
+editor before/after full history equality and viewer ordinary bodyIDs unchanged.
+Root exact7files32PASS239.2128ms; v5-root-startup-causal-policy-20261025-a.log.
+
+Combined native E/L8PASS25630.833ms contains all four corrected startup cases
+PASS, zero unexpected/skip/flaky. BOTH editor cases actually include cancelled
+ordinary0..542 body3 bound task1/delivery6/source3 AND exact causal-ready proof;
+this exception branch was exercised, not vacuous. Ordinary2000..2020 remains
+active; selected coverage/permission/DNA/overlay assertions preserved. All cases
+have no diagnostic overflow/errors/unknown. Report:
+D:/BioLens-Verification-Archive/audits/v5-root-repeated-recovery-startup-20261025-e-l/report.json
+Build13.32s. Original K3P1F/J2P2F/H-I and earlier baseline failures retained;
+causal correction does not retroactively pass them or certify broad performance.
