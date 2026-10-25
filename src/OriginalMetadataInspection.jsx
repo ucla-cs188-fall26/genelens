@@ -1,4 +1,4 @@
-import React,{useInsertionEffect,useMemo,useRef,useState} from 'react';
+import React,{useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {originalMetadataChunk} from '../shared/original-metadata-chunk.js';
 
 const PAGE=100;
@@ -12,6 +12,9 @@ export default function OriginalMetadataInspection({selection,value,enabled=true
  const navigation=state?.owner===owner?state:null,open=navigation?.open===true;
  const path=navigation?.path??[],node=path.length?path.at(-1).value:value,page=navigation?.page??0;
  useInsertionEffect(()=>{const captured={owner,navigation,enabled,isCurrent};committed.current=captured;return()=>{if(committed.current===captured)committed.current=null;};});
+ // Hiding obsolete navigation is insufficient: remove its ancestor references
+ // from owned state before paint, without touching the successor owner's state.
+ useLayoutEffect(()=>{setState(previous=>previous&&previous.owner!==owner?null:previous);},[owner]);
  function current(){try{const captured=committed.current;if(!enabled||captured?.owner!==owner||captured.navigation!==navigation)return false;return (!captured.isCurrent||captured.isCurrent()===true)&&committed.current===captured;}catch{return false;}}
  function change(patch){if(current())setState({owner,open,path,page,...patch});}
  const view=useMemo(()=>{
