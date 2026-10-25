@@ -1,0 +1,46 @@
+S20 New workspace presentation - isolated checkpoint 2026-10-25
+
+Original V5 S20/MENU accessible names and explicit creation count requirements,
+with source-backed V5.30 proposal, remain authoritative. No new feature or reduced
+all26/scientific/AT/device/human/performance acceptance. No App/root/pins/native/
+browser/server/build/full suite authored. Root full108 started after focused run.
+
+Branchfeature/v5-new-workspace-label-count-20261025 in existing isolated D worktree
+v5-metadata-primitive-preview-20261025. Prior primitive metadata chain already
+root integrated; do not duplicate it. Minimal new chain:
+fc95024a actual mounted baseline;7d85676a source;then this receipt.
+Exact source src/WorkspaceCreationDialogs.jsx (two changed lines).
+Exact new test tests/new-workspace-presentation-mounted.test.js.
+Before source blob8b618d1e390696d36099a16bad0ae1ab6f0b5d43 matched root.
+After source blob6e47c8fa3e337f40940e37cdc7fb5ebdf46052c0.
+
+Actual baseline4cases1PASS3FAIL494.3417ms: original pending/invalid controls pass;
+declared accessible name absent, single and three-record primary count missing.
+Real NewWorkspaceDialog/Modal child/hooks execute through mountedChrome; native
+DOM output is controlled. This is not actual browser accessibility-tree proof.
+Log D:/BioLens-Verification-Archive/audits/new-workspace-presentation-baseline.log
+
+Source correction: input has explicit aria-label Workspace name matching its
+existing visible label; no new hook, state, ID or DOM restructuring. Primary
+button says Create N workspace(s) from exact existing preview.records.length.
+Original name/DNA values and literal callbacks, field editability during pending,
+invalid/pending disabled gate, error/status/closing copy, modal and all parent
+creation authority remain unchanged. Same actual native name node survives update.
+No new request/store/selection/science route; original three-record creation loop
+and captured new DNA/name/owner/modal/input guards were not modified.
+
+Final exact four-file command, explicit installed Node22.23.4:
+node --test tests/new-workspace-presentation-mounted.test.js
+ tests/workspace-creation-factory.test.js tests/workspace-creation-account-boundaries.test.js
+ tests/document-creation-owner-handlers.test.js
+32PASS0FAIL/cancel/skip/todo3514.7227ms.
+Log D:/BioLens-Verification-Archive/audits/new-workspace-presentation-corrected.log
+
+New leaf checks exact accessible-name declaration, retained controlled name and
+DNA, original literal name event delegation, one- and three-record complete
+preview/status, no callback before intentional Create, single callback on that
+click, pending retains editable input/Close, invalid preview remains disabled.
+Original account/creation factories and owner handlers retain their assertions.
+No claim that a callback spy certifies backend creation; actual creation count,
+durability, late owner handling and native AT/user readability remain their
+original separate proof obligations. Larger S25 guided review stays API only.
