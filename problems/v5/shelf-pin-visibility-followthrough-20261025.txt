@@ -43,6 +43,20 @@ Retained focused evidence:
   props preserve the original callback-object shape. Original assertions remain.
 - Final exact fourteen-file cohort below: 74/74, 1460.8343 ms, no skips/failures.
 
+Post-freeze hidden-label review found a real discovery gap: exact Free-form
+annotation did not find its existing Locus sketch command. The corrected
+fixture used the actual onToggleDock/onToggleCollection/onToggleProperties
+contract; that baseline was 1/2, 86.5395 ms. Existing command keywords now also
+retain the literal Free-form annotation, Toggle properties and Open history
+timeline shelf labels. IDs, labels, callbacks and eligibility remain unchanged.
+Original registry/menu plus the exact eleven-tool parity test: 14/14,
+151.8975 ms. The final expanded sixteen-file cohort is the fourteen-file command
+below plus tests/shelf-hidden-menu-parity.test.js and
+tests/workspace-command-registry.test.js: 82/82, 6612.1483 ms, zero skips/failures.
+All sixteen paths were checked before execution. Retained output:
+D:/BioLens-Verification-Archive/audits/shelf-final-with-hidden-route-parity.log
+No timing improvement or performance acceptance is inferred from these runs.
+
 Verified existing test paths / exact final command:
 node --test tests/shelf-pin-visibility-baseline-mounted.test.js tests/shelf-preference-migration.test.js tests/shelf-visibility-mounted.test.js tests/layout-shelf-actions-mounted.test.js tests/layout-setter-identity-mounted.test.js tests/layout-preferences.test.js tests/settings-leaf-registry.test.js tests/settings-leaf-fields-mounted.test.js tests/settings-destination-fields-mounted.test.js tests/layout-width-drafts-mounted.test.js tests/local-layout-reset-mounted.test.js tests/workspace-menu-commands.test.js tests/workspace-menubar-availability-mounted.test.js tests/workspace-viewport-chrome-boundaries.test.js
 
