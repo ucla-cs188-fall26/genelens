@@ -70,3 +70,8 @@ test('composite membership checks source and final local ownership after a reent
  const clock=scheduler(),models=[model('A')],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();let armed=false;
  const local={isCurrent(){if(armed)reader.commit({...value,sourceOwner:{}});return true;},subscribe:()=>()=>{}},gate=reader.read(value).membership.gateFor(models[0],local);assert.equal(gate.isCurrent(),true);armed=true;assert.equal(gate.isCurrent(),false);reader.dispose();
 });
+
+test('retiring membership observer cannot overwrite a newer reentrant committed view or leak a thrown observer error',()=>{
+ const clock=scheduler(),models=[model('A')],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const membership=reader.read(value).membership,local={isCurrent:()=>true,subscribe:()=>()=>{}},gate=membership.gateFor(models[0],local),latest={...value,min:2};
+ gate.subscribe(()=>reader.commit(latest));gate.subscribe(()=>{throw Error('observer');});assert.doesNotThrow(()=>reader.commit({...value,min:1}));clock.drain();assert.equal(reader.read(latest).status,'ready');assert.equal(reader.read({...value,min:1}).isCurrent(),false);reader.dispose();
+});
