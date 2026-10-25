@@ -43,8 +43,11 @@ Original menu-audit S12 requires advanced range edits to stage an exact before/
 after preview, identify Insert's boundary, and explain empty replacement deletion.
 Actual AdvancedRangeEditor buttons still immediately call onApplyEdit(mode).
 Current EditFeedback describes the most recent operation after activation; it
-cannot satisfy the before-apply requirement. This absence is source-backed. A
-new staged-UI mounted/native baseline is not yet executed; no preview fix is claimed.
+cannot satisfy the before-apply requirement. New actual leaf/producer/model
+baseline 98380d33 reaches all three modes: 10 passed / 3 failed, 589.9973 ms,
+because the preparation click issues DNA mutation before Review. This is not
+actual App/HTTP/native evidence. No staged-UI fix is claimed. The separate
+advanced-edit-staging-api-20261025.txt freezes the proposed receipt/producer API.
 
 Proposed next UI/API after the producer correction is integrated:
 - The existing Replace/Insert/Delete controls prepare a bounded exact immutable

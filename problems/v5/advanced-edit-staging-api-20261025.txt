@@ -1,0 +1,76 @@
+S12 advanced edit staging - proposed producer/leaf API, 2026-10-25
+Status: API FOR ROOT REVIEW. No staged-UI product or App bridge authored.
+The separate selected-target producer correction is frozen through b0f74e92.
+
+Actual UI baseline 98380d33 mounts the real AdvancedRangeEditor and child hooks,
+the real corrected createWorkspaceDraftCommands and canonical model. All initial
+range/replacement fields and zero prior issue assertions pass. Replace/Insert/
+Delete each issue immediately on first click, before any review. Exact combined
+target/staging run: 10 passed / 3 failed, 589.9973 ms. This is a controlled leaf/
+producer/model boundary, not actual App/HTTP/native proof. Baseline log:
+D:/BioLens-Verification-Archive/audits/advanced-edit-staging-mounted-baseline.log
+
+Recommended new producer methods (original applyEdit/editDNA remain APIs):
+  prepareAdvancedEdit(mode, {isReviewCurrent}) -> {preview, receipt} | refusal
+  applyPreparedEdit(receipt) -> the original operation/ACK/recovery result
+Root passes those as distinct onPrepareEdit/onConfirmEdit child props. Do NOT
+signal preparation by a new argument to old onApplyEdit: a legacy callback that
+ignores that argument could mutate DNA while the UI merely requests a preview.
+
+One shared pure payload builder is extracted from the actual original producer,
+then used by both paths. It preserves the original three semantics: Replace
+[start,end), Insert [start,start), Delete empty replacement; original whitespace
+handling and canonical DNA normalization come from existing shared model helpers.
+No solver/scientific rule is reimplemented. Display normalization is explicit;
+original operation payload bytes/coordinates must remain as reviewed.
+
+preview is read-only data: mode, exact requested splice, source/revision/working
+origin, removed/inserted lengths, explicit boundary/deletion explanation, bounded
+before/after context and exact normalized sequence-shape validation. Display is
+bounded, while complete entered/replacement data remains available. The plan does
+not infer biological efficacy or a genomic interval from a local insertion.
+
+receipt is an opaque object keyed by a module-private WeakMap to the ORIGINAL
+producer capture and exact payload, original selection token/scope/source guard,
+existing evidence reader and additional caller isReviewCurrent predicate. No
+UUID, journal row, draft publication or mutation is allocated during preparation.
+No later call can adopt newer fields merely because text/coordinates happen to
+match. A JSON export/import/clone of receipt cannot grant confirmation authority.
+
+The private receipt must survive neutral React/ACK producer recreation: lookup
+continues using its original captured guards, never the latest factory's target.
+Source/target/form/owner/opening ABA denies. Confirmation validates original
+factory authority, then original leaf predicate, then original factory authority
+again before issue. One initial flight latch prevents repeated Confirm from
+creating a second UUID/request; after actual issue keep original ACK/unknown/
+conflict/recovery semantics. No false cancellation or automatic fresh retry.
+
+Leaf: an insertion-committed meaningful form/opening ticket plus original parent
+review scope guards the preview. The caller predicate ONLY narrows producer
+authority; it cannot grant permission. User edit/Close retires it synchronously
+before React, and actual unmount retires it. Root's actual ordinary-surface scope
+must cover external panel dismissal/replacement before React; do not substitute
+render count or mode booleans. Same-owner neutral view/scale ACKs preserve review.
+No new scientific or parallel form store; existing range/editSequence remain sole
+field state. Preview state holds one receipt and read-only comparison only.
+
+All actual root callers must wire the preparation/confirmation pair atomically.
+Partial wiring is unavailable with a reason and cannot fall back to mutation.
+Compatibility proposal for wholly legacy callers: prepare a pure local comparison,
+retain the original onApplyEdit function captured at that moment, and call it only
+after explicit Confirm under current local form/opening guards. This is narrower
+than their old one-click behavior but is NOT an owned server authority proof.
+Root must review that compatibility choice before product; actual App uses the
+private receipt pair and actual parent scope, not this legacy fallback.
+
+Required tests before merge: all three existing payloads, empty replacement,
+nonzero origin 1000, both display strands, Insert ignores end for its boundary,
+raw field retention/invalid input, original receipt identity across neutral ACK,
+same-value field ABA, owner/source/history/load/panel-close before React, literal
+old Confirm/Close after reopen, reentrant readers and one held Confirm flight.
+Existing original edit/Undo/feedback/journal/recovery oracles remain. No source
+pin/native migration until exact Root App integration is source-reviewed.
+
+The existing never-issued Saving-publication edge is separately recorded in
+V5.28. Do not overwrite a newer descriptor to retract an older one. Any additional
+feedback-slot API must be exact-operation-owned and reviewed independently.
