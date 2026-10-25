@@ -3,8 +3,11 @@ import {X,Download,Save,Plus,Scissors,Tag} from 'lucide-react';
 import WindowResize from './PersistedWindowResize.jsx';
 import {BASE_COLORS} from '../shared/model.js';
 import EditFeedback from './EditFeedback.js';
+import {useAdvancedEditReview} from './use-advanced-edit-review.js';
+import AdvancedEditComparison from './AdvancedEditComparison.jsx';
 
-export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,annotationLabel,color,annotations,mutationDisabled,onClose,onExport,onSelectRange,onApplyEdit,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
+export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,strand='+',annotationLabel,color,annotations,mutationDisabled,onClose,onExport,onSelectRange,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
+  const review=useAdvancedEditReview({sequence,start,range,replacementDNA,strand,mutationDisabled,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope});
   return (
                   <section className="editor-panel">
                     <WindowResize label="sequence editor" minWidth={320} anchoredBottom resetKey={layout}/>
@@ -21,7 +24,7 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                             : "Sequence & annotations"}
                         </h2>
                       </div>
-                      <button aria-label="Close advanced editor" onClick={onClose}><X size={14} /></button>
+                      <button aria-label="Close advanced editor" onClick={()=>review.close(onClose)}><X size={14} /></button>
                       <button
                         aria-label="Export displayed sequence FASTA"
                         title="Export the recorded sequence displayed in this editor, not an unsaved draft."
@@ -75,8 +78,9 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                               type="number"
                               min="0"
                               max={sequence.length}
+                              readOnly={!review.fieldsReady}
                               value={range.start}
-                              onChange={onStartChange}
+                              onChange={event=>review.change('start',event,onStartChange)}
                             />
                           </label>
                           <label>
@@ -86,8 +90,9 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                               type="number"
                               min="0"
                               max={sequence.length}
+                              readOnly={!review.fieldsReady}
                               value={range.end}
-                              onChange={onEndChange}
+                              onChange={event=>review.change('end',event,onEndChange)}
                             />
                           </label>
                         </div>
@@ -97,34 +102,37 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                         <textarea
                           aria-label="Replacement DNA"
                           className="dna-input"
+                          readOnly={!review.fieldsReady}
                           placeholder="ACGT… (empty replacement deletes selection)"
                           value={replacementDNA}
-                          onChange={onReplacementChange}
+                          onChange={event=>review.change('replacement',event,onReplacementChange)}
                         />
                         <div className="inline-actions">
                           <button
                             className="primary"
-                            onClick={()=>onApplyEdit("replace")}
-                            disabled={mutationDisabled}
+                            onClick={()=>review.request("replace")}
+                            disabled={mutationDisabled||!review.ready}
                           >
                             <Save size={14} />
                             Replace
                           </button>
                           <button
-                            onClick={()=>onApplyEdit("insert")}
-                            disabled={mutationDisabled}
+                            onClick={()=>review.request("insert")}
+                            disabled={mutationDisabled||!review.ready}
                           >
                             <Plus size={14} />
                             Insert
                           </button>
                           <button
-                            onClick={()=>onApplyEdit("delete")}
-                            disabled={mutationDisabled}
+                            onClick={()=>review.request("delete")}
+                            disabled={mutationDisabled||!review.ready}
                           >
                             <Scissors size={14} />
                             Delete
                           </button>
                         </div>
+                        {review.unavailable&&<p>{review.unavailable}</p>}
+                        {review.review?<AdvancedEditComparison review={review.review} onConfirm={review.confirm} onCancel={review.cancel} readPreview={review.readPreview} message={review.message}/>:review.message&&<p role="status">{review.message}</p>}
                         <small>
                           Edits apply to the open sequence and are saved with
                           your identity and timestamp.
