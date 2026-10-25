@@ -24,3 +24,15 @@ test('an unavailable omission inventory is explicit and disables native download
   assert.ok(f.env.nativeNodes().some(node=>node.props.role==='alert'&&String(node.props.children).includes('omission inventory could not be prepared')));
  });
 });
+
+test('VCF incompatibility is reviewed before download and unchanged compatible DNA is explicit',async()=>{
+ const row={id:'vcf',group:'Workspace',label:'VCF',format:'VCF',filename:'difference.vcf',review:()=>({kind:'vcf',compatible:false,error:'Additional verified reference flank required.'})};
+ await mountedChrome('WorkspaceExportDialog',{snapshot:{label:'Original revision',rows:[row]},available:true,onExport(){assert.fail('No incompatible download');},onClose(){}},async f=>{
+  const nodes=()=>f.env.nativeNodes(),button=label=>nodes().find(node=>node.tag==='button'&&node.props.children===label);
+  await act(async()=>button('VCF').props.onClick());assert.equal(button('Download selected artifact').props.disabled,true);assert.ok(nodes().some(node=>node.props['aria-label']==='VCF compatibility review'));
+  assert.equal(nodes().some(node=>node.props['aria-label']==='BED omission review'),false);
+  const compatible={...row,review:()=>({kind:'vcf',compatible:true,hasDifference:false})};await f.render({snapshot:{label:'Compatible original revision',rows:[compatible]}});
+  await act(async()=>button('VCF').props.onClick());assert.equal(button('Download selected artifact').props.disabled,false);
+  assert.ok(nodes().some(node=>node.tag==='p'&&String(node.props.children).includes('headers with no variant rows')));
+ });
+});

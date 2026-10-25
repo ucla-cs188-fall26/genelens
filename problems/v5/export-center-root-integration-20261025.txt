@@ -64,3 +64,29 @@ absent. Report
 D:/BioLens-Verification-Archive/audits/v5-root-export-bed-review-20261025-d/report.json.
 No native paging/large-inventory/device/AT/latency claim; original S22 VCF
 preflight, provider file bridges and remaining broader gates stay open.
+
+VCF compatibility review successor
+Extracted original exporter validation/normalization into a single private plan
+used by both byte producer and reviewVariantVcf. No new biological rules,
+reference acquisition, inferred genotypes, or compatibility algorithm fork.
+Snapshot carries deferred callback; only selecting VCF runs the check.
+Dialog shows exact mapping/ambiguity/rearrangement/flank/normalization error
+and disables Download before attempting generation. Compatible unchanged DNA
+explicitly means headers/no variant rows, not missing data or no biology.
+
+Original exporter a753836349a5074594c6e1d19a0d5d8d1c962279 frozen as
+tests/helpers/variant-export-before-review.js (only relative import adapted;
+blob0fc91f7375ae4e537d0126d63cd6950168301109).224 simulated source/edit cases
+compare exact original bytes or exact original errors and preserve source
+graphs. Existing SNP/indel/BED assertions remain unchanged. Five-file actual
+dialog/artifact/hook/science cohort21PASS424.3267ms; full TAP
+D:/BioLens-Verification-Archive/audits/v5-root-vcf-review-20261025-b.log.
+
+Actual original extended Export native both layouts2PASS with zero skips,
+unexpected or flaky; now explicitly asserts VCF compatibility reason before
+Download (custom reference case), plus six original downloads/BED omission,
+archive integrity/originals/run/recovery/FASTA/focus/no-write checks.
+Report D:/BioLens-Verification-Archive/audits/v5-root-export-vcf-review-20261025-e/report.json.
+Native verified-reference normalization cases and large review cost remain
+separate verification; no latency/device/AT/human claim. Provider file bridges,
+broader native actor/history/error cases and original fullV5 gates remain open.
