@@ -1,4 +1,5 @@
 import test from 'node:test';
+import React from 'react';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
@@ -18,7 +19,7 @@ test('the SAME actual shared menubar is routed inline in Studio or into the owne
 
 test('actual inline scene bars remain Studio-only, while the same controls stay available in the real Scene controls dialog',()=>{
  for(const name of ['sceneControlToolbar','sceneControlFooter','sceneControlContext']){
-  const expressions=rows.filter(({node,parent})=>node.type==='JSXExpressionContainer'&&parent?.type==='JSXElement'&&parent.children.includes(node)&&slice(node.expression).includes(name)&&!slice(node.expression).includes('<'));assert.equal(expressions.length,1,name);const evaluate=Function('layout','modal',name,'return !!('+slice(expressions[0].node.expression)+');');assert.equal(evaluate('studio',null,{}),true);assert.equal(evaluate('immersive',null,{}),false,name+' is not resting Immersive chrome');
+  const expressions=rows.filter(({node,parent})=>node.type==='JSXExpressionContainer'&&parent?.type==='JSXElement'&&parent.children.includes(node)&&slice(node.expression).includes(name)&&!slice(node.expression).includes('<'));assert.equal(expressions.length,name==='sceneControlToolbar'?2:1,name);if(name==='sceneControlToolbar'){const optional=expressions.find(row=>row.parent.openingElement.attributes.some(item=>item.name?.name==='className'&&item.value?.value==='optional-tool-shelf'));assert.ok(optional,'second expression belongs only to explicitly pinned optional shelf');assert.match(slice(optional.node.expression),/React\.cloneElement\(sceneControlToolbar,\{visibleToolIds:presentation\.shelfPins,shelfOnly:true\}\)/);}const evaluate=Function('layout','modal',name,'React','presentation','return ('+slice(expressions[0].node.expression)+');'),original=React.createElement('controlled-scene-element',{onMode:()=>{}}),presentation={shelfPins:['orbit']},inline=evaluate('studio',null,original,React,presentation);assert.ok(inline);assert.equal(evaluate('immersive',null,original,React,presentation),false,name+' is not resting Immersive chrome');assert.equal(evaluate('studio','scene-controls',original,React,presentation),false);if(name==='sceneControlToolbar'){assert.equal(inline.type,original.type);assert.equal(inline.props.onMode,original.props.onMode);assert.equal(inline.props.visibleToolIds,presentation.shelfPins);}else assert.equal(inline,original);
  }
  const dialog=elements('SceneControlsDialog')[0];for(const [prop,variable]of [['toolbar','sceneControlToolbar'],['footer','sceneControlFooter'],['context','sceneControlContext']])assert.equal(attribute(dialog,prop).value.expression.name,variable);
 });
