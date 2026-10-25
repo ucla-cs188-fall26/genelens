@@ -30,3 +30,16 @@ test('retired owner and dispose cancel pending continuations without callback or
 test('observer failure cannot resurrect a retired job or duplicate scheduled catalogue publication',()=>{
  const clock=scheduler();let notifications=0;const reader=createStagedGeneStructure({scheduler:clock,workQuantum:1,onChange(){notifications++;throw Error('observer');}}),value=input();reader.commit(value);clock.drain();assert.equal(notifications,1);reader.commit(value);assert.equal(clock.size,0);assert.equal(reader.read(value).status,'ready');reader.dispose();
 });
+
+test('literal ready read never regains authority after view A to B to A before B finishes',()=>{
+ const clock=scheduler(),reader=createStagedGeneStructure({scheduler:clock,workQuantum:1}),first=input();
+ reader.commit(first);clock.drain();const original=reader.read(first),genes=original.genes;
+ assert.equal(original.isCurrent(),true);
+ const second={...first,view:{...first.view,center:6}};reader.commit(second);
+ assert.equal(original.isCurrent(),false);assert.equal(reader.read(second).genes,genes);
+ reader.commit(first);
+ assert.equal(original.isCurrent(),false,'old literal read cannot borrow returned A intent');
+ const returned=reader.read(first);assert.equal(returned.status,'ready');assert.equal(returned.isCurrent(),true);
+ assert.equal(returned.genes,genes,'immutable completed catalogue/result may be reused without reviving old authority');
+ assert.equal(clock.size,0);reader.dispose();assert.equal(returned.isCurrent(),false);
+});
