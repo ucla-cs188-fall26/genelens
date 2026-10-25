@@ -4,7 +4,8 @@ import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {pathToFileURL} from 'node:url';
 import {transform} from 'esbuild';
-import React from 'react';
+import React,{act} from 'react';
+import {mountedChrome} from './helpers/mounted-workspace-chrome.js';
 import {renderToStaticMarkup} from 'react-dom/server';
 const require=createRequire(import.meta.url);
 async function production(name){
@@ -31,7 +32,8 @@ async function production(name){
  // original JSX tree, retaining this fixture's existing controlled leaf scope.
  return props=>{const existed=Object.hasOwn(globalThis,'__historyBoundaryTree'),prior=globalThis.__historyBoundaryTree;try{renderToStaticMarkup(React.createElement(Component,props));return globalThis.__historyBoundaryTree;}finally{if(existed)globalThis.__historyBoundaryTree=prior;else delete globalThis.__historyBoundaryTree;}};
 }
-const History=await production('WorkspaceHistoryPanel'),Editor=await production('AdvancedRangeEditor');
+const History=await production('WorkspaceHistoryPanel');
+function editorTree(node){if(!React.isValidElement(node))return node;return {type:node.props.tag??node.type,key:node.key,props:{...node.props,children:[node.props.children].flat(Infinity).map(editorTree)}};}
 function nodes(node){if(!node||typeof node!=='object')return [];return [node,...[node.props?.children].flat(Infinity).flatMap(nodes)];}
 function text(node){if(node==null||typeof node==='boolean')return '';if(typeof node!=='object')return String(node);return [node.props?.children].flat(Infinity).map(text).join('');}
 
@@ -54,23 +56,29 @@ test('production history callbacks remain delegated with precise event revision 
  const event=all.find(n=>n.type==='button'&&n.key==='event');assert.equal(event.props.className,'active');event.props.onClick();assert.deepEqual(calls,[['event',2]]);assert.ok(text(event).includes('recorded a workspace change'));assert.ok(all.some(n=>text(n)==='No sequence changes.'));assert.ok(all.some(n=>n.props?.role==='status'&&/Comparing historical revision 2.*revision 0/.test(text(n))));
 });
 
-test('production advanced editor retains controlled local fields, bounded preview and exact selection intents',()=>{
+test('production advanced editor retains controlled local fields, bounded preview and exact selection intents',async()=>{
  const calls=[],range={start:30,end:33},sequence='ACGT'.repeat(20),props={layout:'studio',shownPanel:'edit',sequence,sequenceName:'DNA',assembly:'custom',chrom:'construct',start:100,end:180,range,replacementDNA:'TT',annotationLabel:'Note',color:'#66dfb1',annotations:[{id:'note',start:2,end:5,label:'Saved',color:'#123456'}],mutationDisabled:false,onSelectRange:value=>calls.push(['range',value]),onApplyEdit:mode=>calls.push(['edit',mode]),onRemoveAnnotation:id=>calls.push(['remove',id])};
- const all=nodes(Editor(props)),tree=Editor(props);
- assert.equal(tree.type,'section');assert.equal(tree.props.className,'editor-panel');assert.deepEqual(all.find(n=>n.type==='test-resize').props,{label:'sequence editor',minWidth:320,anchoredBottom:true,resetKey:'studio'});
+ return mountedChrome('AdvancedRangeEditor',props,async({env})=>{
+ const tree=editorTree(env.output),all=nodes(tree);
+ assert.equal(tree.type,'section');assert.equal(tree.props.className,'editor-panel');const resize=all.find(n=>n.type?.name==='PersistedWindowResize');assert.deepEqual({...resize.props,children:undefined},{label:'sequence editor',minWidth:320,anchoredBottom:true,resetKey:'studio',children:undefined});
  const preview=all.find(n=>n.props?.className==='sequence-preview'),bases=nodes(preview).filter(n=>n.type==='button');assert.equal(bases.length,70);assert.equal(bases[0].key,'10');assert.equal(bases[0].props.title,'Position 111');assert.deepEqual(bases.filter(n=>n.props.className==='selected').map(n=>n.key),['30','31','32']);bases[0].props.onClick();
  assert.equal(all.find(n=>n.props?.['aria-label']==='Edit start').props.value,30);assert.equal(all.find(n=>n.props?.['aria-label']==='Edit end').props.value,33);assert.equal(all.find(n=>n.props?.['aria-label']==='Edit end').props.max,80);assert.equal(all.find(n=>n.props?.['aria-label']==='Replacement DNA').props.value,'TT');assert.equal(all.find(n=>n.props?.['aria-label']==='Annotation label').props.value,'Note');
- for(const label of ['Replace','Insert','Delete'])all.find(n=>n.type==='button'&&text(n).trim()===label).props.onClick();
+ for(const [label,confirmation] of [['Replace','replacement'],['Insert','insertion'],['Delete','deletion']]){await act(async()=>env.nativeNodes().find(n=>n.tag==='button'&&text(n).trim()===label).props.onClick());await act(async()=>env.nativeNodes().find(n=>n.tag==='button'&&text(n).trim()==='Confirm '+confirmation).props.onClick());}
  const row=all.find(n=>n.key==='note'),rowButtons=nodes(row).filter(n=>n.type==='button');rowButtons[0].props.onClick();rowButtons[1].props.onClick();
  assert.deepEqual(calls,[['range',{start:10,end:11}],['edit','replace'],['edit','insert'],['edit','delete'],['range',{start:2,end:5}],['remove','note']]);
+ });
 });
 
-test('production advanced editor retains readonly mutation gates, empty content and callback identity',()=>{
- const callbacks=Object.fromEntries(['onClose','onExport','onAnnotate','onStartChange','onEndChange','onReplacementChange','onAnnotationChange','onColorChange'].map(name=>[name,()=>{}])),props={layout:'immersive',shownPanel:'edit',sequence:'',sequenceName:'DNA',assembly:'custom',chrom:'c',start:0,end:0,range:{start:0,end:0},replacementDNA:'',annotationLabel:'',color:'#66dfb1',annotations:[],mutationDisabled:true,...callbacks},all=nodes(Editor(props));
- assert.equal(all.find(n=>n.props?.['aria-label']==='Close advanced editor').props.onClick,callbacks.onClose);const exportButton=all.find(n=>n.props?.['aria-label']==='Export displayed sequence FASTA');assert.equal(exportButton.props.onClick,callbacks.onExport);assert.equal(exportButton.props.disabled,true);
- for(const [label,name] of [['Edit start','onStartChange'],['Edit end','onEndChange'],['Replacement DNA','onReplacementChange'],['Annotation label','onAnnotationChange'],['Annotation color','onColorChange']])assert.equal(all.find(n=>n.props?.['aria-label']===label).props.onChange,callbacks[name]);
+test('production advanced editor retains readonly mutation gates, empty content and callback identity',async()=>{
+ const delegated=[],callbacks=Object.fromEntries(['onClose','onExport','onAnnotate','onStartChange','onEndChange','onReplacementChange','onAnnotationChange','onColorChange'].map(name=>[name,event=>delegated.push([name,event])])),props={layout:'immersive',shownPanel:'edit',sequence:'',sequenceName:'DNA',assembly:'custom',chrom:'c',start:0,end:0,range:{start:0,end:0},replacementDNA:'',annotationLabel:'',color:'#66dfb1',annotations:[],mutationDisabled:true,...callbacks};
+ return mountedChrome('AdvancedRangeEditor',props,async({env})=>{const tree=editorTree(env.output),all=nodes(tree);
+ const exportButton=all.find(n=>n.props?.['aria-label']==='Export displayed sequence FASTA');assert.equal(exportButton.props.onClick,callbacks.onExport);assert.equal(exportButton.props.disabled,true);
+ for(const [label,name,value] of [['Edit start','onStartChange','1'],['Edit end','onEndChange','1'],['Replacement DNA','onReplacementChange','T']]){const event={target:{value}};await act(async()=>env.nativeNodes().find(n=>n.props?.['aria-label']===label).props.onChange(event));assert.ok(delegated.some(entry=>entry[0]===name&&entry[1]===event),'original callback receives literal event');}
+ for(const [label,name] of [['Annotation label','onAnnotationChange'],['Annotation color','onColorChange']])assert.equal(all.find(n=>n.props?.['aria-label']===label).props.onChange,callbacks[name]);
+ await act(async()=>env.nativeNodes().find(n=>n.props?.['aria-label']==='Close advanced editor').props.onClick());assert.ok(delegated.some(entry=>entry[0]==='onClose'));
  for(const label of ['Replace','Insert','Delete','Add annotation'])assert.equal(all.find(n=>n.type==='button'&&text(n).trim()===label).props.disabled,true);
- assert.equal(all.find(n=>n.type==='button'&&text(n).trim()==='Add annotation').props.onClick,callbacks.onAnnotate);assert.ok(text(Editor(props)).includes('Open a UCSC region or create your own sequence'));assert.ok(text(Editor(props)).includes('Your annotations appear in both the 2D and 3D'));
+ assert.equal(all.find(n=>n.type==='button'&&text(n).trim()==='Add annotation').props.onClick,callbacks.onAnnotate);assert.ok(text(tree).includes('Open a UCSC region or create your own sequence'));assert.ok(text(tree).includes('Your annotations appear in both the 2D and 3D'));
+ });
 });
 
 test('App history/editor callbacks preserve distinct playback orders, local field updates and recorded export',async()=>{
