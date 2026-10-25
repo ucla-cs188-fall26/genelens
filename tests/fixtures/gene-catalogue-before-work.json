@@ -1,0 +1,9 @@
+{
+  "schema": "biolens-gene-catalogue-before-work/1",
+  "commit": "543e014d759ff5b67dd7b2b1f63fe9385fe56a7c",
+  "path": "src/SceneMolecularRenderers.jsx",
+  "gitBlob": "614507027fbbe83e21dd2bddfcce1f19e1607955",
+  "body": "{\n    const records=[...(matches?chromosomeOverview.genes||[]:[]).map(gene=>({...gene,transcriptSource:{track:chromosomeOverview.track?.id,source:chromosomeOverview.track?.source,sourceVersion:chromosomeOverview.sourceVersion}})),...(data?.tracks||[]).filter(track=>track.kind===\"genes\"&&state.overlays?.genes!==false&&state.overlays?.[track.id]!==false).flatMap(track=>bindSelectedEvidenceRecords((track.features||[]).map(gene=>({...gene,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion},[AUTOMATIC_PRESENTATION_GATE]:gene[AUTOMATIC_PRESENTATION_GATE]??track[AUTOMATIC_PRESENTATION_GATE]})),track))];\n    return mergeTranscriptDisplayRecords(records).filter(gene=>transcriptSpanSegments(gene).some(segment=>segment.end>min&&segment.start<max)).sort((a,b)=>Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));\n  }",
+  "bounds": "const min=view.center-view.span/2,max=view.center+view.span/2;",
+  "matches": "chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom&&state.overlays?.genes!==false&&state.overlays?.[chromosomeOverview.track?.id]!==false"
+}
