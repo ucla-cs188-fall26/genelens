@@ -1,0 +1,94 @@
+GeneStructure FIRST checkpoint / actual producer contract — 2026-10-25
+
+Baseba6899f0 after initial baseline08913292. Original SceneMolecularRenderers
+Gitblob53b691ffc80fbf551023d9b26c3b0392aa00ebde unchanged before production.
+Chronological reviewed commits4117f85b,1cf46edd,fc30f9b4,0a2c8628,
+e94bb1e1,16edadd7,5c5b4c1a.8d7cc645 is unrelated cache-review documentation,
+not required for integration. Root reports integrationdcaa4da2.
+
+Product ONLY src/SceneMolecularRenderers.jsx +src/use-gene-structure-gates.js:
+existing staged reader excludeGenes:true/fullOverflow:true, original
+normalization defaults, independent ready source reuse and committed viewport/
+actor/source lifetime. No App/sourcepin/worker/sequence or scientific change.
+Original full canonical model list, two representative selection algorithm,
+source payload symbols, callbacks/options and raw provenance remain intact.
+Gene/transcript controls receive private committed membership gates while
+original scientific gates remain independently checked by actual leaves.
+
+Actual upstream route verified, not just optional fixture props:
+App1252-1255 passes workspaceId,userId={user.id},isLive={historyIndex===null},
+historyIndex to GenomeScene. GenomeScene249 spreads sameprops to GeneStructure.
+App1046 canInspectTranscript calls readSceneCardContext675: actual committed
+actor/workspace/auth/load/history/head-state predicates; no modelJSON scan.
+
+Supported publication contract (immutable use, not a freeze/prototype heuristic):
+* App509 passes actual working document plus displayed source location to
+  useEvidenceTracks. This covers working-reference and separately browsed
+  reference; new location/source/actor epochs replace source snapshots.
+* src/use-owned-evidence-tracks.js146-154 builds new merged track and envelope,
+  recursively freezes those actual newly published values, then publishes via
+  evidence-publication-store27-34 by replacing latest snapshot. Public output
+  is not mutated as subsequent source pages arrive. This is producer behavior,
+  not proof that any arbitrary frozen caller object is trustworthy.
+* Legacy/local src/useEvidenceTracks.js publishAll builds tracks:[...tracks]
+  and setResult(next). Page/status retries replace pages[index]/tracks[index],
+  mergeEvidenceTiles returns a new wrapper and new sorted feature array; it does
+  not rewrite old published feature geometry. Final materialization preserves
+  unchanged references only when source data itself is unchanged.
+* Working/imported model decisions shared/model.js294-312 replace track arrays
+  for track/removeTrack. shared/import-source-context.js64+ projects imported
+  evidence to fresh display fragments/wrappers; saved original records are not
+  rebased in place. New working revisions/publications recompute display arrays.
+* src/use-chromosome-overview.js15+ accepts one explicit read response and
+  setSnapshot({owner,status:'ready',overview}) replaces that publication; retry,
+  actor/location and source changes have their captured lifetime. It does not
+  edit an already published overview gene object in place.
+* App625 trackData useMemo observes source data/overview replacements. App627
+  transcriptContextModels useMemo observes trackData.tracks/overlays/viewport/
+  overview. shared/transcript-context.js7+ creates fresh model wrappers with
+  source metadata, then merge/filter returns a new model array. GeneStructure
+  separately builds new raw display wrappers from those changed publications.
+  Updating nested geometry/version is a new published graph, not mutating an
+  already exposed model object under an unchanged array.
+
+Gate qualification is precise: registered model object membership plus captured
+model-list/owner epoch and source identity, checked before AND after current
+inspection predicate. Actual scientific gate pointer is preserved/checked;
+scope retirement notifies actual DOM/THREE subscribers, including permission
+updates and old raycast closures. Full canonical membership is retained even
+for models without representative meshes. No latest model is borrowed.
+
+sourceRecordKey is a label, NOT a complete exon/CDS/model-version fingerprint.
+Without a scientific gate, arbitrary external same-object mutation of a
+published graph while retaining all model/list/source references is outside
+the supported React/producer contract and is NOT detected/qualified as safe by
+this hook. No claim that Object.isFrozen proves generic immutable semantics.
+Exact supported replacement16edadd7 uses ACTUAL transcriptContextModels:
+new track/new model array+objects, retained fixedsourceRecordKey, changed exon
+and sourceversion, no scientific gate. Old callback and captured old raycast
+refuse; current replacement returns new geometry/version. Old graph unchanged.
+Thus source membership epoch changes for actual supported model publications.
+
+Cost truth: registry setup walks full canonical+rendered model lists once per
+model/owner update and stores small source-identity strings, not full model JSON
+copies. A pointer admission visits ONLY its addressed model twice; no all-model
+JSON loop. Original gene collection/merge/spanfilter/native sort, transcript
+part counts and geometry CPU remain synchronous and OPEN for next checkpoint.
+
+Baselines retained:2PASS5FAIL1414.7458ms initial actual Gene source; same source
+after rebase2PASS5FAIL5025.2694ms. Extra reentrant guard7PASS1FAIL1395.9286ms;
+permission notification8PASS1FAIL1491.7927ms. First final-cohort54PASS1FAIL
+2358.7339ms was fixture sourceVersion path expectation: original geometry
+payload stores it in details.source.version, not top-level. No product field
+added; corrected assertion retains exact original version proof.
+
+Exact focused command:
+node --test tests/gene-structure-staging-mounted.test.js tests/staged-scene-evidence-mounted.test.js tests/scene-molecular-boundary.test.js tests/staged-scene-evidence.test.js tests/evidence-surface-ctrl-mounted.test.js
+Author55PASS0FAIL/cancel/skip/todo2307.2971ms; root55PASS2319.1616ms.
+Author log gene-structure-final-successor.log; diffcheck clean. Controlled
+installedDrei/THREE evidence, not actual browser rendering/performance proof.
+
+Root full90 b6cd76c4:5215PASS0FAIL69023.9835ms/build34.17s. Tissue six actual
+native cases PASS42443.129ms after faithful actor-alias fixture correction
+0d75cb24; not Mac/IME/readonly clipboard/human/scientific acceptance. Full90
+predates this Gene checkpoint. Original fullV5/LOAD07/10/17 gates unchanged.
