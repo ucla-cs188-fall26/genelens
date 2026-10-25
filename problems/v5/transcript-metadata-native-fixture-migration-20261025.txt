@@ -1,0 +1,57 @@
+Transcript/exon native metadata fixture migration - TEST ONLY 2026-10-25
+
+Frozen source a45aee35, isolated basee353b652. No product/App/pins/config/timeout/
+retry/workload edits. No browser, server, build, full suite or Playwright discovery
+run authored. Root full107 was active during source work; root owns next native.
+
+Exact changed files:
+e2e/helpers/original-metadata-ui.js (new reusable UI-only reader)
+e2e/v4-transcript-picking.spec.js
+e2e/v5-transcript-picking.spec.js
+e2e/v4-exon-overflow.spec.js
+This receipt is additive. Root dirty new native file remains untouched.
+
+Reason: original .feature-details > div code selectors address removed eager JSON
+blocks. Actual current UI exposes Source feature details disclosure, Metadata root,
+Inspect, Parent, explicit100-position pages and complete scalar/key chunks. This
+is an obsolete fixture boundary, not evidence that original transcript metadata,
+phase, source provenance or129-exon arrays disappeared.
+
+Helper performs actual native summary/button clicks and rendered DOM reads only.
+No React/application state, synthetic events, force clicks, viewport changes,
+source mutation, hidden DOM toggles or handler injection. It reads type/page
+status, all scalar/key chunks, all array/object pages and original occurrence
+indices. Primitive previews are used only when complete; truncated strings or
+nested values use explicit Inspect/Parent. Object keys are retained, including
+safe own-definition of __proto__; no untrusted assignment setter. Missing/accessor/
+unsupported runtime shapes fail rather than fabricate an original JSON value.
+
+Arrays verify each page count and every contiguous global index;129 must be
+100+29 and complete length129. Return text reproduces the old field's scalar or
+JSON.stringify(value,null,2) presentation for unchanged original expected values.
+No first-page sampling or cap, phase/source field omission or partial object
+waiver. Current UI path depth is awaited after descent/Parent before reading.
+
+Scientific and interaction oracles retained:
+- both layouts/modes and original synthetic fixtures/source geometry;
+- exact transcriptId/strand/segmentType/phase;
+- sourceSegment deepEqual and phaseSource toMatchObject with original record ID;
+- exact name/full129 exonStarts/full129 exonEnds;
+- exonOrdinal129/sourceRecordKey/sourceSegment/source deep values;
+- original camera/pointer/hit/placement/geometry/framing/control assertions;
+- original saved DNA/reference/tracks/annotations/event ledgers/scientific zeroes;
+- original short viewport/native chooser/passive diagnostics and snapshots.
+Original V4 chooser-name oracle remains historical and unchanged. Only metadata
+retrieval migrated; this does not certify that unrelated V4 route still passes.
+
+Lightweight verification:
+Explicit installed Node22.23.4 --check passed all four JS files.
+Babel AST expected-argument/matcher parity against original base files:
+v4-transcript-picking22 assertions,v5-transcript-picking22,v4-exon-overflow114.
+All158 expected argument ASTs and matcher semantics preserved, with the necessary
+field-only Locator toHaveText -> exact extracted text toBe adaptation. Original
+sourceSegment/phaseSource JSON parse/deep/match expected objects unchanged.
+Log D:/BioLens-Verification-Archive/audits/transcript-metadata-fixture-assertion-parity.log
+No native passing claim from parsing/parity. Root should run unchanged original
+four current V5 picking and two exon-overflow cases under original120s config.
+Original V5 all26/scientific/AT/device/human/performance gates remain unchanged.
