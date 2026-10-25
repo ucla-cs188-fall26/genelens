@@ -1,0 +1,66 @@
+Original primitive metadata row previews - isolated checkpoint 2026-10-25
+
+Original V5 S05/MENU bounded full-original inspection requirements and V5.29
+followthrough remain authoritative. No new acceptance criteria/version or native,
+AT/human/performance/scientific completion claim. No App/root/pins/browser/server/
+build/full suite authored. Root owns native field-reader migration separately.
+
+Base35eebbea includes frozen metadata focus integration. Ordered additive chain:
+8bc8637b baseline;6c2666a7 source;4bfd54da expanded tests;then this receipt.
+Production: shared/original-metadata-preview.js;src/OriginalMetadataInspection.jsx.
+Tests: tests/original-metadata-preview.test.js;
+tests/original-metadata-primitive-preview-mounted.test.js. No other source delta.
+
+Baseline actual navigator1PASS3FAIL561.371ms: safe no-coercion control already
+passed;1001-array/primitive distinctions/long string missing preview oracles failed.
+Real disclosure/page/row prerequisites reached. Log:
+D:/BioLens-Verification-Archive/audits/original-metadata-primitive-preview-baseline.log
+
+Known primitive-only helper: strings slice at most80 original UTF-16 units, moves
+cut back one only when it would split a supplied valid surrogate pair. Empty
+string explicitly shown as two quote characters plus empty-string label. Numbers,
+negativezero,booleans,null,undefined have truthful distinct text. Objects/arrays/
+functions/symbols/bigint get no eager primitive preview/coercion. Accessors/missing
+positions never pass a value to helper. Explicit Inspect still uses unchanged
+original node/path/chunks and can read full value; no dropped fields/occurrences.
+
+Actual page still at most100 positions. Each row has existing kind plus code
+preview, with explicit truncated-preview/Inspect copy. Visible bounded context is
+associated with Inspect by unique local IDREF. No per-row status/live region,
+recursive JSON, descendant traversal, serializer/getter invocation or mutation.
+No source/biological eligibility or input formatting/coordinate conversion added.
+
+Validation qualification: first source run26PASS1FAIL1086.1506ms because shared
+default mounted host reused one Host type across native tag replacements and
+reported full scalar pre as old ol after descent. New test uses distinct native
+tag components (same existing original-metadata fixture technique), so actual
+full-value prerequisite passes. No product workaround/oracle deletion. Corrected
+four mounted tests4PASS352.7934ms. BigInt no-eager conversion check spies actual
+global String apply with a Proxy, not ineffective BigInt.prototype.toString alone.
+Throwing object toJSON/toString/Symbol.toPrimitive and getter all remain untouched.
+
+Meaningful tests: actual1001 primitive tail page;0/-0/false/null/empty/undefined;
+single existing status rather than100 row live regions; actual ARIA IDREF
+resolution;79A+paired emoji boundary and full original Inspect; pure boundary
+positions77..81/exact80/100000-unit source retaining tail; missing/object/bigint
+no-coercion; original full Unicode chunks/accessor/deep ancestors; focus retirement
+controls; original Inspector boundary; existing Frame/source and reference checks.
+
+Final exact nine-file command, explicit installed Node22.23.4:
+node --test tests/workspace-inspector-boundary.test.js
+ tests/original-metadata-preview.test.js tests/original-metadata-primitive-preview-mounted.test.js
+ tests/workspace-original-metadata-mounted.test.js tests/original-metadata-focus-mounted.test.js
+ tests/original-metadata-chunk.test.js tests/feature-list-explicit-frame-mounted.test.js
+ tests/feature-list-selected-source-mounted.test.js tests/reference-sequences.test.js
+45PASS0FAIL/cancel/skip/todo1126.0255ms.
+Log D:/BioLens-Verification-Archive/audits/original-metadata-primitive-preview-original-boundary.log
+Prior exact eight files (same except Inspector boundary)40PASS959.0575ms,
+log original-metadata-primitive-preview-final.log under same audits directory.
+
+Root native full-array readers can use actual current path's metadata rows and
+their primitive code values, collecting all pages in original occurrence order.
+For129 original exon positions, require100+29, do not weaken to visible prefix or
+sample. No original expected coordinate/strand/value assertion should be relaxed.
+Nested objects/arrays remain explicit Inspect, original complete retained export
+unchanged. Native trusted input/clipping/readability/AT and exact source/owner
+transitions remain separate gates; controlled fixture passes cannot certify them.
