@@ -2,9 +2,10 @@ import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {inkInspectionScope,sameViewportInkRecord} from '../shared/viewport-ink-inspection.js';
 import {createOrdinarySurfaceFocus} from './ordinary-surface-focus.js';
 
-export function useViewportInkInspection({annotations,workspaceId,userId,isLive,readOnly,inspectionScope,readRestoreAvailability,onRestoreSavedView}){
+export function useViewportInkInspection({annotations,workspaceId,userId,isLive,readOnly,inspectionScope,readRestoreAvailability,onRestoreSavedView,returnFocusBeforeClose=false}){
  const capability=inkInspectionScope(inspectionScope),owner=capability.owner;
- const lifetime=useMemo(()=>({}),[owner,workspaceId,userId,isLive,readOnly]),initial=useMemo(()=>({lifetime,ticket:{}}),[lifetime]);
+ const returnBeforeUnmount=returnFocusBeforeClose===true;
+ const lifetime=useMemo(()=>({}),[owner,workspaceId,userId,isLive,readOnly,returnBeforeUnmount]),initial=useMemo(()=>({lifetime,ticket:{}}),[lifetime]);
  const [stored,setStored]=useState(null),[outcome,setOutcome]=useState(null),choice=stored?.lifetime===lifetime?stored:initial,committed=useRef(null),intent=useRef(null),admitting=useRef(false);
  const listRootRef=useRef(null),inspectionRef=useRef(null),headingRef=useRef(null),focusOpening=useRef(null);
  useInsertionEffect(()=>{const entry={lifetime,choice,annotations,owner,isCurrent:capability.isCurrent,readRestoreAvailability,onRestoreSavedView};committed.current=entry;if(intent.current?.lifetime!==lifetime)intent.current=choice;return()=>{if(committed.current===entry)committed.current=null;};});
@@ -51,7 +52,7 @@ export function useViewportInkInspection({annotations,workspaceId,userId,isLive,
   if(previous?.opening.ticket===selected.ticket)return;
   disposeFocus();const doc=listRootRef.current?.ownerDocument;if(!doc)return;
   const request={lifetime,owner,opening:selected,phase:'open',root:listRootRef.current,surface:inspectionRef.current,controller:null};focusOpening.current=request;
-  request.controller=createOrdinarySurfaceFocus({document:doc,isCurrent:()=>focusCurrent(request),mayRestore:()=>visible(request.opening.invoker),readRoot:()=>request.root,readSurface:()=>request.surface});
+  request.controller=createOrdinarySurfaceFocus({document:doc,isCurrent:()=>focusCurrent(request),mayRestore:()=>visible(request.opening.invoker),readRoot:()=>request.root,readSurface:()=>request.surface,...(returnBeforeUnmount?{schedule:callback=>{callback();return null;},cancel:()=>{}}:{})});
   request.controller.capture('ink-inspection',selected.invoker);
   const heading=headingRef.current,mayFocus=()=>focusCurrent(request)&&headingRef.current===heading&&visible(selected.invoker)&&visible(heading)&&(doc.activeElement===selected.invoker||doc.activeElement===doc.body);
   if(mayFocus()){heading.scrollIntoView?.({block:'nearest',inline:'nearest'});if(mayFocus())heading.focus({preventScroll:true});}

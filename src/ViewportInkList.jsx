@@ -3,8 +3,8 @@ import {useViewportInkInspection} from './use-viewport-ink-inspection.js';
 import {viewportInkLabel,viewportInkPreview,viewportInkAnchor,viewportInkMetadata} from '../shared/viewport-ink-inspection.js';
 
 /** Saved viewport ink is not a genomic/locus annotation or an in-progress draft. */
-export default function ViewportInkList({annotations=[],workspaceId,userId,isLive=true,readOnly=false,onRemove,onError,inspectionScope,readRestoreAvailability,onRestoreSavedView}){
-  const inspection=useViewportInkInspection({annotations,workspaceId,userId,isLive,readOnly,inspectionScope,readRestoreAvailability,onRestoreSavedView});
+export default function ViewportInkList({annotations=[],workspaceId,userId,isLive=true,readOnly=false,onRemove,onError,inspectionScope,readRestoreAvailability,onRestoreSavedView,returnFocusBeforeClose=false}){
+  const inspection=useViewportInkInspection({annotations,workspaceId,userId,isLive,readOnly,inspectionScope,readRestoreAvailability,onRestoreSavedView,returnFocusBeforeClose});
   const owner=useRef(null),latest=useRef(null),context=[workspaceId,userId,isLive,readOnly];
   if(!owner.current||context.some((value,index)=>!Object.is(value,owner.current.context[index])))owner.current={context};
   const token=owner.current,[pagination,setPagination]=useState(()=>({owner:token,page:0}));
