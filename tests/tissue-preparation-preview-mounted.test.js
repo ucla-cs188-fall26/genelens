@@ -190,3 +190,26 @@ test('actual tissue row preparation preserves mixed raw drafts and refuses cross
  await act(async()=>field('clinical_risk').props.onChange({target:{value:'0.125'}}));await act(async()=>field('clinical_risk').props.onBlur());assert.equal(field('turnaround').props.value,'1e-');assert.equal(JSON.parse(f.changes.at(-1)).config.tissues[0].clinical_risk,0.125);assert.ok(f.changes.at(-1).includes('"vendor":900719925474099312345'));assert.deepEqual(JSON.parse(f.changes.at(-1)).expression,JSON.parse(raw).expression);
  const old=field('clinical_risk').props.onChange,count=f.changes.length,current=f.currentRaw();await act(async()=>{f.externalWrite('{"external":true}');f.externalWrite(current);old({target:{value:'2'}});});assert.equal(f.changes.length,count);
 },{editable:true,candidateProvider:true}));
+
+test('actual tissue rename and singleton deletion are explicit reviews preserving observations and shadow rows',()=>fixture(async f=>{
+ const raw='{"patient":{"tissues":[{"name":"shadow"}]},"config":{"tissues":[{"name":"blood"}]},"expression":[{"gene":"G","tissue":"blood","median_TPM":2}]}';f.externalWrite(raw);await f.render({input:raw});
+ await act(async()=>f.button('Inspect tissue row 1').props.onClick());const field=key=>f.nodes().find(node=>node.props?.['data-tissue-option-field']===key);
+ await act(async()=>field('name').props.onChange({target:{value:'skin'}}));await act(async()=>field('name').props.onBlur());assert.deepEqual(f.changes,[]);assert.equal(f.guard().status,'blocked');
+ await act(async()=>f.button('Confirm tissue change').props.onClick());assert.equal(f.changes.length,1);assert.deepEqual(JSON.parse(f.changes[0]).patient.tissues,[{name:'shadow'}]);assert.deepEqual(JSON.parse(f.changes[0]).expression,JSON.parse(raw).expression);
+ await act(async()=>f.button('Review tissue deletion').props.onClick());assert.equal(f.changes.length,1);await act(async()=>f.button('Confirm tissue change').props.onClick());assert.deepEqual(JSON.parse(f.changes[1]).config.tissues,[]);assert.deepEqual(JSON.parse(f.changes[1]).expression,JSON.parse(raw).expression);
+},{editable:true,candidateProvider:true}));
+
+test('actual tissue Add omits defaults and refuses native composition confirmation before explicit review',()=>fixture(async f=>{
+ const raw='{"patient":{"tissues":[]},"expression":[],"unknown":900719925474099312345}';f.externalWrite(raw);await f.render({input:raw});
+ await act(async()=>f.button('Add supplied tissue').props.onClick());const field=key=>f.nodes().find(node=>node.props?.['data-tissue-new-field']===key);
+ await act(async()=>field('name').props.onChange({target:{value:'skin'}}));await act(async()=>field('feasible').props.onChange({target:{value:'false'}}));await act(async()=>field('collection_cost').props.onCompositionStart());await act(async()=>field('collection_cost').props.onChange({target:{value:'2.25'}}));
+ await act(async()=>f.button('Review supplied tissue').props.onClick());assert.equal(f.button('Confirm tissue change'),undefined);assert.deepEqual(f.changes,[]);
+ await act(async()=>field('collection_cost').props.onCompositionEnd());await act(async()=>f.button('Review supplied tissue').props.onClick());await act(async()=>f.button('Confirm tissue change').props.onClick());assert.deepEqual(JSON.parse(f.changes[0]).patient.tissues,[{name:'skin',feasible:false,collection_cost:2.25}]);assert.ok(f.changes[0].includes('"unknown":900719925474099312345'));assert.equal(f.guard().status,'ready');
+},{editable:true,candidateProvider:true}));
+
+test('actual tissue feasibility current positive and readonly copy preserve literal actor/source retirement',()=>fixture(async f=>{
+ const raw='{"tissues":[{"name":"blood","feasible":true}]}';f.externalWrite(raw);await f.render({input:raw});await act(async()=>f.button('Inspect tissue row 1').props.onClick());const field=key=>f.nodes().find(node=>node.props?.['data-tissue-option-field']===key);
+ await act(async()=>field('feasible').props.onChange({target:{value:'false'}}));assert.equal(JSON.parse(f.changes[0]).tissues[0].feasible,false);const old=field('feasible').props.onChange,count=f.changes.length;
+ await act(async()=>{f.revoke();old({target:{value:'true'}});});assert.equal(f.changes.length,count);f.activate('other');f.activate('tissue-user');await act(async()=>old({target:{value:'true'}}));assert.equal(f.changes.length,count);
+ await f.render({owner:{},readOnly:true});await act(async()=>f.button('Inspect tissue row 1').props.onClick());assert.equal(field('name').props.readOnly,true);assert.equal(field('name').props.disabled,undefined);assert.equal(field('name').props.value,'blood');
+},{editable:true,candidateProvider:true}));
