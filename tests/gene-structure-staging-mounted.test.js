@@ -69,3 +69,11 @@ test('actual GeneStructure stages canonical membership instead of spreading or i
  await f.render({data:{...f.props.data,tracks:[track]},transcriptModels:models});assert.equal(iterations,0,'actual GeneStructure must not copy/index every canonical model in render');
  await f.scheduler.drain();assert.ok(iterations>0,'all canonical membership is prepared in scheduled work');const current=f.transcriptMeshes()[0];assert.ok(current);current.__r3f.handlers.onClick(event(current));assert.equal(f.selected.length,1);
 }));
+
+test('actual GeneStructure consumes staged exon header and part geometry without duplicate selected parsing during render',()=>mountedGene(async f=>{
+ let insideWork=false,outsideExons=0,outsideParts=0;const exonArray=[{start:5,end:12}],metadata={id:'TX',status:'noncoding',strand:'+'},details={exonEnds:'12,',transcriptModel:metadata};
+ Object.defineProperty(details,'exonStarts',{enumerable:true,get(){if(!insideWork)outsideExons++;return '5,';}});Object.defineProperty(metadata,'exons',{enumerable:true,get(){if(!insideWork)outsideParts++;return exonArray;}});
+ const step=f.scheduler.step.bind(f.scheduler);f.scheduler.step=()=>{insideWork=true;try{step();}finally{insideWork=false;}};
+ await f.render({data:{...f.props.data,tracks:[{id:'genes',kind:'genes',source:'SIMULATED',sourceVersion:'v1',features:[{id:'TX',name:'TX',start:5,end:12,strand:'+',details}]}]}});await f.scheduler.drain();
+ assert.equal(outsideExons,0,'Gene header must consume exact scheduled exon count');assert.equal(outsideParts,0,'selected geometry must consume exact scheduled part records');assert.ok(f.transcriptMeshes().length);
+}));

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {createStagedTranscriptParts} from '../src/staged-transcript-parts.js';
 import {transcriptContextModels,transcriptContextParts,currentTranscriptModel,currentTranscriptPart} from '../shared/transcript-context.js';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
+import {geneExons} from '../shared/gene-annotation.js';
 const model=(id,count=2)=>({id,name:id,start:0,end:count*10+5,strand:'-',transcriptSource:{track:'genes',source:'SIMULATED',sourceVersion:'v1'},details:{transcriptModel:{id,status:'noncoding',strand:'-',exons:Array.from({length:count},(_,index)=>({start:index*10,end:index*10+5})),cdsSegments:[],stopCodonSegments:[]}}});
 function scheduler(){let serial=0;const tasks=new Map();return {schedule(fn){tasks.set(++serial,fn);return serial;},cancel(id){tasks.delete(id);},get size(){return tasks.size;},step(){const row=tasks.entries().next().value;if(row){tasks.delete(row[0]);row[1]();}},drain(){let steps=0;while(tasks.size){assert.ok(++steps<100000);this.step();}}};}
 const input=(models,displayed=[models[0]])=>({owner:{},sourceOwner:{},models,sourceModels:models,displayed,min:0,max:100000,isCurrent:()=>true});
@@ -74,4 +75,10 @@ test('composite membership checks source and final local ownership after a reent
 test('retiring membership observer cannot overwrite a newer reentrant committed view or leak a thrown observer error',()=>{
  const clock=scheduler(),models=[model('A')],value=input(models),reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const membership=reader.read(value).membership,local={isCurrent:()=>true,subscribe:()=>()=>{}},gate=membership.gateFor(models[0],local),latest={...value,min:2};
  gate.subscribe(()=>reader.commit(latest));gate.subscribe(()=>{throw Error('observer');});assert.doesNotThrow(()=>reader.commit({...value,min:1}));clock.drain();assert.equal(reader.read(latest).status,'ready');assert.equal(reader.read({...value,min:1}).isCurrent(),false);reader.dispose();
+});
+
+test('Gene-only visible exon count preserves exact original raw exon projection separately from clipped CDS parts',()=>{
+ for(const raw of [model('model-only',129),{...model('raw',129),details:{exonStarts:Array.from({length:129},(_,index)=>index*10),exonEnds:Array.from({length:129},(_,index)=>index*10+5)}},{...model('mapped'),details:{exonStarts:'0,10,',exonEnds:'5,15,'},mappedSegments:[{start:20,end:25,referenceStart:0,referenceEnd:5},{start:30,end:35,referenceStart:10,referenceEnd:15}]}]){
+  const clock=scheduler(),models=[raw],value={...input(models),includeGeneExonCounts:true},reader=createStagedTranscriptParts({scheduler:clock,workQuantum:1});reader.commit(value);clock.drain();const expected=geneExons(raw).filter(exon=>exon.end>value.min&&exon.start<value.max).slice(0,128).length;assert.equal(reader.read(value).sections[0].visibleExons,expected);reader.dispose();
+ }
 });
