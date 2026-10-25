@@ -1,0 +1,46 @@
+Root metadata / explicit Feature Frame / reference picker checkpoint, 2026-10-25
+
+Root source 3c199bc1 includes lazy complete-original metadata navigation,
+bounded primitive row previews, explicit descent focus, explicit source-bound
+Feature Frame, associated selection source descriptions, and reference catalogue
+availability / original-path retry. Existing parent selection, scientific READ,
+mutation and Frame authority remain separate from local inspection navigation.
+
+Root focused ten-file preview/focus/Feature/Inspector/reference cohort:
+49 PASS, 0 fail/cancel/skip/todo, 1796.9472 ms.
+D:/BioLens-Verification-Archive/audits/v5-root-metadata-preview-integration-20261025-a.log
+Earlier integrated metadata/Feature/picker eighteen-file cohort: 88 PASS,
+2235.7609 ms; v5-root-inspection-picker-final-20261025-a.log in the same audits directory.
+Build current preview/source-description source: PASS,18.65s; existing >1200kB
+chunk warning retained. v5-root-inspection-picker-build-20261025-c.log.
+
+Real production-server browser E: 6 PASS,58.6s, original one worker/deadlines,
+no retries. Fresh evidence directory:
+D:/BioLens-Verification-Archive/audits/v5-root-inspection-picker-browser-20261025-e
+report.json plus original artifacts. Studio/Immersive x owner/viewer metadata:
+collapsed means no eager list;100-row page; exact1001st occurrence; complete long
+Unicode scalar/key through <=2048-unit chunks; false and empty value preserved.
+Explicit keyboard Inspect focuses visible scalar heading, expansion alone keeps
+summary focus. Owner ordinary Inspect persists original selection only; complete
+view unchanged. Subsequent metadata navigation adds no events/writes. Explicit
+Frame persists original selection+view, viewer stays local/no POST and whole
+backend DTO unchanged. Tracks remain unchanged. Two picker cases use original
+catalogue callback, explain failed metadata, explicit Retry, exactly two total
+catalogue GETs and no workspace POST; ready chr1 replaces unavailable state.
+
+Earlier native setup A failures are retained: unsupported custom track enrichment
+and forbidden live simulated-reference load. Fixture correction uses supported
+custom load-with-tracks and real validated archive import respectively; product
+server guards unchanged. Native B four-pass/two-fail records an incorrect oracle
+that assumed owner ordinary Inspect did not persist selection. Corrected oracle
+preserves original selectFeature behavior and verifies entire view unchanged.
+Native C six-pass26.7s and D six-pass54.3s preceded primitive previews; D adds
+keyboard/empty focus. Their evidence directories end -a/-b/-c/-d respectively.
+
+This is not full transcript/exon browser regression or performance acceptance.
+Original transcript/exon tests need UI-selector migration preserving every full
+129-element array/source/phase/camera/state oracle. Native AT/device/human gates,
+metadata opened-node Object.keys atomic cost and retained-heap funding remain
+qualified. Source descriptions are associated in DOM, not certified by native AT.
+Advanced staging/numeric input, prepared canonical/full-parts Inspector activation,
+cold catalogue/key funding and original all26 acceptance remain open.

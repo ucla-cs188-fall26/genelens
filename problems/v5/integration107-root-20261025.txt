@@ -1,0 +1,34 @@
+Root full107 checkpoint, 2026-10-25
+
+Source3c199bc1, original full node --test tests/*.test.js selection via explicit
+Python launcher.5521tests:5519PASS2FAIL,0cancel/skip/todo,143748.7382ms.
+Result passedfalse/exit1/environmentRestoredtrue. Evidence retained at
+D:/BioLens-Verification-Archive/audits/v5-hundredseventh-integration-units-20261025-a
+result.json and test.log. Original workers/deadlines/retries/assertions unchanged;
+opt-in classifier stage diagnostics enabled. No runtime edits during execution.
+
+Failure1 ancestry-full-vcf-pipeline.test.js: all23770 public markers actual parse,
+recognition and compact preparation. Existing intermittent classifier30s timeout
+reproduced; last verified stage array-load-begin(+209.8907ms). Diagnostic Python
+load stack: get_data(importlib._bootstrap_external:1214),get_code1115,
+exec_module1019,_load_unlocked935,_find_and_load_unlocked1331,_find_and_load1360,
+_call_with_frames_removed488,_handle_fromlist1423. This locates the sampled wait
+in module loading, not a proven root cause or inference-math failure. Diagnostic
+sampling does not establish which file/device/resource caused the delay. Remains
+unresolved; no deadline/input/model change or blind green rerun.
+
+Failure2 workspace-sidebar-header-boundaries.test.js expected old inline
+history/custom-only referenceDisabled expression after App now uses the shared
+availability producer. Root updated the composition assertion to exact current
+producer inputs, disabled/reason/explicit guarded Retry bindings. Added actual
+shared producer checks preserving old live matching catalogue enabled and
+history/custom disabled/noRetry even with populated matching catalogues.
+All original switch ordering/navigation/READ guards unchanged. Exact two-file
+boundary+availability rerun6PASS0FAIL276.9364ms:
+D:/BioLens-Verification-Archive/audits/v5-root-picker-original-boundary-20261025-a.log
+This focused repair is not a successful full-suite result.
+
+Current metadata/Frame/picker native6PASS and focused49PASS remain valid within
+their scopes; see inspection-picker-root-integration-20261025.txt. Original full
+transcript/exon UI migration/native and all26 scientific/performance/device/AT/
+human acceptance remain open. Goal remains active.

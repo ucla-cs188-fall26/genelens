@@ -85,7 +85,17 @@ test('App keeps workspace-switch order, reference navigation and source-scoped e
  assert.match(reader,/workRef\.current\?\.id===options\.ownerWorkspaceId/);
  assert.match(reader,/loadGeneration\.current===options\.generation/);
  assert.ok(reader.indexOf("if(!current())return {status:'obsolete'}")<reader.indexOf('if(options.apply)options.apply('));
- assert.match(app,/referenceSequences=\{chromosomeAssembly===state\.genome\?chromosomes:\[\]\} referenceDisabled=\{historyIndex!==null \|\| state\.genome==='custom'\}/);
+ assert.match(app,/referenceSequences=\{chromosomeAssembly===state\.genome\?chromosomes:\[\]\} referenceDisabled=\{referencePicker\.disabled\}/);
+ assert.match(app,/const referencePicker=referencePickerAvailability\(\{assembly:state\.genome,catalogAssembly:chromosomeAssembly,sequences:chromosomes,status:currentChromosomeMetadataStatus,historyIndex\}\)/);
+ assert.match(app,/referenceUnavailableReason=\{referencePicker\.reason\} onReferenceRetry=\{referencePicker\.canRetry\?retryChromosomeMetadata:undefined\}/);
+ // Preserve the original history/custom disabling contract through the shared
+ // availability producer, including when a populated matching catalogue exists.
+ const {referencePickerAvailability}=await import('../shared/reference-picker-availability.js');
+ const catalog={assembly:'hg38',catalogAssembly:'hg38',sequences:[{name:'chr1',size:100}],status:{assembly:'hg38',status:'ready'},historyIndex:null};
+ assert.equal(referencePickerAvailability(catalog).disabled,false);
+ for(const patch of [{historyIndex:0},{assembly:'custom',catalogAssembly:'custom'}]){
+  const availability=referencePickerAvailability({...catalog,...patch});assert.equal(availability.disabled,true);assert.equal(availability.canRetry,false);
+ }
  assert.match(app,/onReferenceOpen=\{openReferenceChromosome\}/);const openStart=app.indexOf('  async function openReferenceChromosome('),openEnd=app.indexOf('  function retryChromosomeMetadata(',openStart);assert.ok(openStart>=0&&openEnd>openStart);const openBody=app.slice(openStart,openEnd);assert.match(openBody,/ownsChromosomeDescriptor\(sequence,chromosomeMetadataScope.current,state.genome,chromosomeMetadataToken\)/);assert.match(openBody,/navigate\(\{chrom:sequence.name,start:0,end:sequence.size\}\)/);assert.match(openBody,/committedDraftAcceptance.current\?\.historyIndex===historyIndex\)fail\(error.message\)/);
  assert.match(app,/unresolvedResume=\{unresolvedResume\?\.workspaceId===work\?\.id\?unresolvedResume:null\}/);
  assert.match(app,/onRename=\{\(\)=>workspaceCommands.invoke\('workspace.rename'\)\}/);assert.match(app,/renameCommand=\{workspaceCommands.resolve\('workspace.rename'\)\}/);
