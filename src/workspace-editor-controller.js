@@ -68,15 +68,19 @@ export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRe
     return action("edit", payload, false, null, operationId);
   }
   async function applyEdit(mode) {
-    const initialReason=targetReason();if(initialReason)return fail(initialReason);
-    const current=workRef.current,identity={workspaceId:work?.id,userId:user?.id};
-    if(current?.id!==work?.id||readEditEvidence&& !readEditEvidence(identity))return fail('The original editable source is unavailable. Review this edit in its original workspace.');
-    const afterEvidence=targetReason();if(afterEvidence)return fail(afterEvidence);
+    const identity={workspaceId:work?.id,userId:user?.id},unavailable='The original editable source is unavailable. Review this edit in its original workspace.';
+    const admissionReason=()=>{
+      const before=targetReason();if(before)return before;
+      if(workRef.current?.id!==work?.id||readEditEvidence&&!readEditEvidence(identity))return unavailable;
+      const after=targetReason();return after||(workRef.current?.id!==work?.id?unavailable:null);
+    };
+    const initialReason=admissionReason();if(initialReason)return fail(initialReason);
+    const current=workRef.current;
     const owner=current;
     const active=()=>workRef.current?.id===owner.id&&(!readEditEvidence||!!readEditEvidence(identity));
     const operationId=crypto.randomUUID(),payload={start:range.start,end:mode==='insert'?range.start:range.end,sequence:mode==='delete'?'':editSequence.replace(/\s/g,'')};
     let descriptor=null,refusal=null;const retiredTarget={};
-    const requireTarget=()=>{refusal=targetReason();if(refusal)throw retiredTarget;};
+    const requireTarget=()=>{refusal=admissionReason();if(refusal)throw retiredTarget;};
     try{
       const draft=prepareAnalysisDraft(current.state,null,payload,`draft:${operationId}`);
       descriptor=captureEditFeedback({operationId,actorId:user?.id,workspaceId:current.id,source:undoSource(current.state),baseline:{acknowledgedRevision:current.revision,sequenceRevision:sequenceRevision(current.state).id},beforeSequence:current.state.sequence,beforeState:{...current.state,sequenceRevision:sequenceRevision(current.state)},splice:{...payload,sequence:payload.sequence.toUpperCase()},strand,draftGeneration:++feedbackGeneration,mapping:{status:'mapped',beforeRevision:sequenceRevision(current.state).id,afterRevision:draft.sequenceRevision.id,provenance:{kind:'canonical-working-splice'}}});
@@ -84,7 +88,7 @@ export function createWorkspaceDraftCommands({state,work,user,workRef,recoveryRe
       requireTarget();onEditorDraft?.({...draft,operationId,owner:current.id,genome:current.state.genome,chrom:current.state.chrom,start:current.state.start,parentSequence:current.state.sequence,status:'pending',editDescriptor:descriptor});
       requireTarget();onEditFeedback?.(withEditStatus(descriptor,'saving'));
     }catch(error){if(error===retiredTarget)return fail(refusal);if(active()){onEditFeedbackUnavailable?.();setNotice(`Exact edit explanation unavailable: ${error.message} The original operation will still be handled normally.`);}}
-    const beforeIssue=targetReason();if(beforeIssue)return fail(beforeIssue);
+    const beforeIssue=admissionReason();if(beforeIssue)return fail(beforeIssue);
     try {
       const event=await action('edit',payload,false,null,operationId);
       if(!active())return;
