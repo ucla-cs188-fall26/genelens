@@ -41,7 +41,13 @@ export function useViewportInkInspection({annotations,workspaceId,userId,isLive,
  useLayoutEffect(()=>()=>disposeFocus(),[lifetime]);
  useLayoutEffect(()=>{
   const previous=focusOpening.current;
-  if(!selected){if(previous&&(previous.phase!=='return'||!focusCurrent(previous)))disposeFocus();return;}
+  if(!selected){
+   if(previous&&(previous.phase!=='return'||!focusCurrent(previous)))disposeFocus();
+   // Once this committed occurrence has been replaced, its local opening is
+   // retired. Returning values do not constitute another explicit Inspect.
+   if(choice.record)replace({lifetime,ticket:{}});
+   return;
+  }
   if(previous?.opening.ticket===selected.ticket)return;
   disposeFocus();const doc=listRootRef.current?.ownerDocument;if(!doc)return;
   const request={lifetime,owner,opening:selected,phase:'open',root:listRootRef.current,surface:inspectionRef.current,controller:null};focusOpening.current=request;
