@@ -10,10 +10,10 @@ import {mountedChrome} from './helpers/mounted-workspace-chrome.js';
 
 // Actual ExactTools + actual command factory + canonical reducer at a controlled
 // action/ACK boundary. This is not HTTP, queue, browser or whole-App proof.
-async function composed(run,{holdSelection=false}={}){
+async function composed(run,{holdSelection=false,failSelectionOnce=false}={}){
  const actor='SIMULATED-disjoint-owner',state=applyAction(initialState(),{id:'SIMULATED-seed',type:'load',payload:{genome:'custom',chrom:'SIMULATED-disjoint',start:0,sequence:'ACGTACGTACGT'}}),workRef={current:{id:'SIMULATED-disjoint-work',owner:actor,state,initial:state,events:[],revision:0}},statusIdentity={current:{userId:actor}},loadGeneration={current:1},modal=createModalSession('SIMULATED-exact-tools'),intent=createSelectionIntent(),issued=[],errors=[];let current,renderWork,release;
  const accept=(type,payload,operationId)=>{const work=workRef.current,event={id:operationId||'SIMULATED-action-'+(work.revision+1),revision:work.revision+1,type,payload:structuredClone(payload),userId:actor},next={...work,state:applyAction(work.state,event),events:[...work.events,event],revision:work.revision+1};workRef.current=next;renderWork(next);return event;};
- const action=(type,payload,allowHistorical,navigationGeneration,operationId)=>{issued.push({type,payload:structuredClone(payload)});if(holdSelection&&type==='selection'&&payload.kind==='interval-set')return new Promise(resolve=>{release=()=>resolve(accept(type,payload,operationId));});return Promise.resolve(accept(type,payload,operationId));};
+ const action=(type,payload,allowHistorical,navigationGeneration,operationId)=>{issued.push({type,payload:structuredClone(payload)});if(failSelectionOnce&&type==='selection'&&payload.kind==='interval-set'){failSelectionOnce=false;return Promise.reject(new Error('SIMULATED unconfirmed selection response'));}if(holdSelection&&type==='selection'&&payload.kind==='interval-set')return new Promise(resolve=>{release=()=>resolve(accept(type,payload,operationId));});return Promise.resolve(accept(type,payload,operationId));};
  await mountedChrome('ExactTools',{mode:'highlight'},async harness=>{
   try{await run({...harness,get current(){return current;},intent,issued,errors,workRef,modal,actor,release:async()=>{if(release){const finish=release;release=null;await act(async()=>finish());}}});}
   finally{if(release){const finish=release;release=null;await act(async()=>finish());}}
@@ -51,3 +51,16 @@ test('current contiguous save and independent source-owned motif annotation rema
 for(const held of [false,true])test(`manual no-p annotation cannot borrow an old range after disjoint intent (${held?'held':'acknowledged'})`,()=>composed(async f=>{
  const old=f.current.commands.annotate;await chooseDisjoint(f.env);await act(async()=>old());assert.deepEqual(f.issued.filter(row=>row.type==='annotation').map(row=>[row.payload.start,row.payload.end]),[],'manual fallback must not dispatch the stale contiguous target');
 },{holdSelection:held}));
+
+test('explicit enclosing conversion previews gaps, selects only, and saves separately',()=>composed(async f=>{
+ await chooseDisjoint(f.env);const convert=button(f.env,'Use enclosing span (8 bases, includes 2 unselected bases)');assert.ok(convert);assert.equal(f.issued.filter(row=>row.type==='annotation').length,0);
+ await act(async()=>convert.props.onClick());assert.equal(f.issued.filter(row=>row.type==='annotation').length,0,'conversion must not use the original drag auto-highlight behavior');assert.equal(f.current.lens,false);assert.deepEqual([f.workRef.current.state.selection.start,f.workRef.current.state.selection.end],[0,8]);assert.equal(button(f.env,'Save highlight').props.disabled,false);
+ await act(async()=>button(f.env,'Save highlight').props.onClick());assert.deepEqual(f.issued.filter(row=>row.type==='annotation').map(row=>[row.payload.start,row.payload.end]),[[0,8]]);
+}));
+
+test('confirmed current contiguous target recovers an earlier unrecorded unconfirmed choice without an implicit annotation',()=>composed(async f=>{
+ await chooseDisjoint(f.env);assert.equal(f.workRef.current.events.length,0,'unconfirmed original has no canonical receipt in this control');assert.equal(button(f.env,'Save highlight').props.disabled,true);assert.equal(f.errors.length,1);
+ const last=f.env.nativeNodes().find(node=>node.props['aria-label']==='Selection last base');await act(async()=>last.props.onChange({target:{value:'8'}}));await act(async()=>button(f.env,'Select exact interval').props.onClick());assert.equal(f.issued.filter(row=>row.type==='annotation').length,0);assert.deepEqual([f.workRef.current.state.selection.start,f.workRef.current.state.selection.end],[0,8]);
+ assert.equal(button(f.env,'Save highlight').props.disabled,false,'actual confirmed selection must release earlier unconfirmed target fencing without pretending the original request was recorded');
+ await act(async()=>button(f.env,'Save highlight').props.onClick());assert.deepEqual(f.issued.filter(row=>row.type==='annotation').map(row=>[row.payload.start,row.payload.end]),[[0,8]]);
+},{failSelectionOnce:true}));
