@@ -1,0 +1,21 @@
+Integration97 root evidence - 2026-10-25
+
+Committed source83f03d41. Original full tests/*.test.js selection, explicit
+Node22.23.4/venvPython; deadlines/concurrency/assertions unchanged.
+5318PASS, zero fail/cancel/skip/todo;72245.0461ms.
+D:/BioLens-Verification-Archive/audits/v5-ninetyseventh-integration-units-stage-20261025-a/result.json
+and siblingtest.log. Observed terminal process exit0.
+
+This source includes reviewed ordinary-growth hard negatives and additive
+canonical catalogue/part Work foundations. App/part consumers still not connected
+to the new foundation. Source-backed root integration receipts remain distinct
+from native/performance acceptance. New reference-cause diagnostic source was
+integrated AFTER this full run; no full97 claim on that subsequent delta.
+
+Earlier full95 classifier loading timeout and full94 startup timeout are retained
+failed observations, not explained by this later pass. Original startupJ remains
+2P2F until actual cancellation-cause evidence is acquired; no original assertion
+has been weakened. Disjoint annotation target bug is independently reproduced
+by actual command composition and real backend browser, not yet corrected on root.
+All original V5 requirements and broad performance/science/device/AT/human and
+all26family gates remain authoritative and incomplete.
