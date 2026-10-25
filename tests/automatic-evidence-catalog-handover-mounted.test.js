@@ -782,6 +782,17 @@ for(const field of ['cdsStart','cdsEnd','transl_table'])test('stage2 actual owne
  finally{returned?.release();assert.deepEqual(f.usage(),before);}
 },{coldSupport:true}));
 
+for(const field of ['cdsStart','cdsEnd','transl_table'])test('stage2 small valid owned numeric array preserves legacy '+field+' model',()=>fixture(async f=>{
+ const details={genome:'hg38',chrom:'chr1',exonStarts:[0,20],exonEnds:[10,65],cdsStart:0,cdsEnd:65,[field]:[field==='cdsEnd'?'65':field==='transl_table'?'1':'0']};
+ f.setWireFeatures([{id:'SIMULATED-valid-coercion',name:'SIMULATED-valid-coercion',start:0,end:65,strand:'+',details}]);
+ await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+ const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage(),expected=createTranscriptCatalogReader(transcriptModel)([track]);
+ assert.equal(expected.length,1,'original supported JSON array produces a real complete model');
+ let result;
+ try{result=await prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,schedule:()=>Promise.resolve()});assert.deepEqual(result.models,expected);}
+ finally{result?.release();assert.deepEqual(f.usage(),before);}
+},{coldSupport:true}));
+
 test('stage2 actual owned output co-admits separately and releases its exact derived funding',()=>fixture(async f=>{
  const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage();
  const result=await prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:()=>Promise.resolve()});
