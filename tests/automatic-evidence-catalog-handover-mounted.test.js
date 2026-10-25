@@ -13,6 +13,7 @@ import { useWorkspaceFieldReceipt } from '../src/use-workspace-field.js';
 import { activateWorkspaceFieldActor } from '../src/workspace-field-owner.js';
 import { createSelectionIntent } from '../shared/selection-intent.js';
 import { useEvidenceTracks } from '../src/useEvidenceTracks.js';
+import * as ownedEvidence from '../src/use-owned-evidence-tracks.js';
 import { createTranscriptCatalogReader, selectTranscriptCatalog, selectTranscriptPrioritySource } from '../shared/transcript-catalog.js';
 import { createAutomaticProjectionReader } from '../shared/automatic-projection-reader.js';
 import { evidenceWireResponse } from './helpers/evidence-wire-response.js';
@@ -54,6 +55,7 @@ async function fixture(run, {
   twoModels = false,
   qualifiedReads = true,
   claimedReadScope = null,
+  coldSupport = false,
   secondGeneSource = false
 } = {}) {
   let actorLive = true;
@@ -176,7 +178,7 @@ async function fixture(run, {
     },
     requests = [],
     workers = [],
-    evidenceBodies = [],
+    evidenceBodies = [],preparationObservations=[],
     timers = new Map();
   let timerSerial = 0;
   let root,
@@ -450,6 +452,7 @@ async function fixture(run, {
       candidate,
       childDependency
     };
+    if(coldSupport){const features=evidence.tracks.find(track=>track.id==='a')?.features;if(features?.length)preparationObservations.push(ownedEvidence.readOwnedEvidencePreparationInput(features,{ledger:evidenceLedger,actorId:scope.actorId,sessionToken:scope.sessionToken})!==null);}
     return null;
   }
   const render = async () => act(async () => {
@@ -544,6 +547,19 @@ async function fixture(run, {
       setSecondSourceFeatures:features=>{wireFeaturesB=features;},
       setWireFetchedAt: value => { wireFetchedAt=value; },
       usage: () => ({...governor.diagnostics().used}),
+      fundingScope: {ledger:evidenceLedger,actorId:scope.actorId,sessionToken:scope.sessionToken},
+      fundingScope: {ledger:evidenceLedger,actorId:scope.actorId,sessionToken:scope.sessionToken},
+      preparationObservations,
+      blockEvidenceRetained: async () => {
+        const remaining=Math.min(
+          policy.evidence.capacity.retainedBytes-policy.evidence.foregroundReserve.retainedBytes-policy.evidence.structureReserve.retainedBytes-evidenceLedger.diagnostics().used.retainedBytes,
+          policy.aggregate.capacity.retainedBytes-policy.aggregate.foregroundReserve.retainedBytes-policy.aggregate.structureReserve.retainedBytes-governor.diagnostics().used.retainedBytes
+        );
+        const ticket=evidenceLedger.request({key:evidenceLedger.allocateResourceKey(),subscriber:{},priority:'evidence',reservation:{...zero,retainedBytes:remaining}});
+        await ticket.ready;
+        return ()=>{const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring'].includes(status))ticket.finish();};
+      },
+      unmount:async()=>{await act(async()=>root.unmount());root=null;},
       a,
       key: evidenceDependencyCanonicalKey(a, 'hg38', 'workspace')
     });
@@ -730,3 +746,100 @@ test('actual complete catalogue growth preserves the still-required current ordi
   assert.deepEqual(f.workers.flatMap(worker=>worker.sent).at(-1).input.transcripts.map(model=>model.id),['chosen','chosen-b']);
   assert.ok(ordinary.every(row=>!row.signal.aborted),'growth must retain a current required ordinary A interval');
 },{actualChild:true,secondGeneSource:true}));
+test('actual owned E producer exposes a funded preparation support input only for its original feature array',()=>fixture(async f=>{
+  const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage();
+  const read=ownedEvidence.readOwnedEvidencePreparationInput;
+  const receipt=read?.(track.features,f.fundingScope)??null;
+  assert.ok(receipt,'actual cold-opted producer must supply an original construction/support receipt');
+  assert.equal(receipt.counts.rows,2);
+  assert.ok(receipt.counts.frameBytes>0);
+  assert.equal(typeof receipt.acquire,'function');
+  assert.ok(f.preparationObservations.includes(false),'actual visible pre-ACK publication must not expose support');
+  assert.ok(f.preparationObservations.includes(true),'post-ACK update must expose readiness');
+  assert.deepEqual(f.usage(),before,'readonly lookup cannot retain or reserve');
+  assert.equal(read([...track.features],f.fundingScope),null,'manual array cannot borrow construction provenance');
+  assert.equal(read(track.features,{...f.fundingScope,sessionToken:{}}),null);
+  assert.equal(read(track.features,{...f.fundingScope,actorId:'other-actor'}),null);
+  assert.equal(read(track.features,{...f.fundingScope,ledger:{owns(){throw Error('wrong ledger must not be invoked');}}}),null);
+  let probes=0;
+  const proxy=new Proxy(track.features,{get(){probes++;throw Error('must not inspect unknown proxy');},getPrototypeOf(){probes++;throw Error('must not inspect unknown proxy');},ownKeys(){probes++;throw Error('must not inspect unknown proxy');},getOwnPropertyDescriptor(){probes++;throw Error('must not inspect unknown proxy');}});
+  assert.equal(read(proxy,f.fundingScope),null);
+  assert.equal(probes,0);
+  const support=await receipt.acquire({signal:new AbortController().signal});
+  assert.ok(support);
+  support.release();support.release();
+},{twoModels:true,coldSupport:true}));
+
+test('default-off original E publication grants no preparation registration',()=>fixture(async f=>{
+  assert.equal(ownedEvidence.readOwnedEvidencePreparationInput(f.current.evidence.tracks.find(track=>track.id==='a').features,f.fundingScope),null);
+}));
+
+test('preparation descriptors retire on identical ROOT republish without following the new owner',()=>fixture(async f=>{
+  const features=f.current.evidence.tracks.find(track=>track.id==='a').features;
+  const old=ownedEvidence.readOwnedEvidencePreparationInput(features,f.fundingScope),support=await old.acquire({});
+  assert.equal(support.isCurrent(),true);
+  await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+  assert.equal(f.current.evidence.tracks.find(track=>track.id==='a').features,features);
+  assert.equal(support.isCurrent(),false);
+  await assert.rejects(old.acquire({}),{name:'AbortError'});
+  const next=ownedEvidence.readOwnedEvidencePreparationInput(features,f.fundingScope);
+  assert.ok(next);assert.notEqual(next,old);
+  const fresh=await next.acquire({});assert.equal(fresh.isCurrent(),true);
+  fresh.release();support.release();
+},{coldSupport:true}));
+
+test('preparation waiting admission aborts without leaking its wrapper or borrowing quota',()=>fixture(async f=>{
+  const descriptor=ownedEvidence.readOwnedEvidencePreparationInput(f.current.evidence.tracks.find(track=>track.id==='a').features,f.fundingScope);
+  const unblock=await f.blockEvidenceRetained(),before=f.usage(),controller=new AbortController();
+  try{
+    let settled=false;
+    const pending=descriptor.acquire({signal:controller.signal}).finally(()=>{settled=true;});
+    await flush();assert.equal(settled,false);
+    controller.abort();await assert.rejects(pending,{name:'AbortError'});
+    assert.deepEqual(f.usage(),before);
+  }finally{unblock();}
+},{coldSupport:true}));
+
+test('preparation acquired support retires on actual unmount and releases all physical funding',()=>fixture(async f=>{
+  const descriptor=ownedEvidence.readOwnedEvidencePreparationInput(f.current.evidence.tracks.find(track=>track.id==='a').features,f.fundingScope),handle=await descriptor.acquire({});
+  await f.unmount();
+  assert.equal(handle.isCurrent(),false);
+  await assert.rejects(descriptor.acquire({}),{name:'AbortError'});
+  handle.release();
+  assert.deepEqual(f.usage(),zero);
+},{coldSupport:true}));
+
+test('preparation actor retirement while admission waits refuses captured support',()=>fixture(async f=>{
+  const descriptor=ownedEvidence.readOwnedEvidencePreparationInput(f.current.evidence.tracks.find(track=>track.id==='a').features,f.fundingScope),unblock=await f.blockEvidenceRetained();
+  let settled=false;const pending=descriptor.acquire({}).finally(()=>{settled=true;});
+  await flush();assert.equal(settled,false);
+  f.retireActor();unblock();
+  await assert.rejects(pending,{name:'AbortError'});
+},{coldSupport:true}));
+
+test('preparation support repeated ROOT acquisition stays bounded and aborted admission releases its wrapper',()=>fixture(async f=>{
+  const usages=[];
+  for(let index=0;index<10;index++){
+    const features=f.current.evidence.tracks.find(track=>track.id==='a').features,descriptor=ownedEvidence.readOwnedEvidencePreparationInput(features,f.fundingScope);
+    const controller=new AbortController();controller.abort();
+    await assert.rejects(descriptor.acquire({signal:controller.signal}),{name:'AbortError'});
+    const handle=await descriptor.acquire({});handle.release();
+    await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+    usages.push(f.usage());
+  }
+  assert.deepEqual(usages.at(-1),usages[2]);
+  const descriptor=ownedEvidence.readOwnedEvidencePreparationInput(f.current.evidence.tracks.find(track=>track.id==='a').features,f.fundingScope);
+  f.retireActor();
+  await assert.rejects(descriptor.acquire({}),{name:'AbortError'});
+},{coldSupport:true}));
+
+for(const reason of ['hide','remove-readd','version','locus-ABA'])test('captured preparation source refuses '+reason+' before React commit',()=>fixture(async f=>{
+  const features=f.current.evidence.tracks.find(track=>track.id==='a').features,descriptor=ownedEvidence.readOwnedEvidencePreparationInput(features,f.fundingScope),support=await descriptor.acquire({});
+  if(reason==='hide')f.append('overlay',{key:'a',enabled:false});
+  else if(reason==='remove-readd'){f.append('removeTrack',{id:'a'});f.append('track',f.a);}
+  else if(reason==='version')f.append('track',{...f.a,sourceVersion:'new-pin'});
+  else{f.append('browse',{genome:'hg38',chrom:'chr2',start:20,end:40});f.append('browse',{genome:'hg38',chrom:'chr1',start:20,end:40});}
+  assert.equal(support.isCurrent(),false);
+  await assert.rejects(descriptor.acquire({}),{name:'AbortError'});
+  support.release();await f.render();
+},{coldSupport:true}));
