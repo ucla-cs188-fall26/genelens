@@ -1,4 +1,8 @@
 import {localDependencyObject,localDependencyKey,localExecutionKey} from './automatic-analysis.js';
+const prototypeJSONHook=prototype=>{
+ const descriptor=Object.getOwnPropertyDescriptor(prototype,'toJSON');
+ return !!descriptor&&(Object.hasOwn(descriptor,'get')||typeof descriptor.value==='function');
+};
 
 /** Two last-value slots cache immutable primitive DNA strings, never scientific
  * object identity. All other fields are serialized on every read, including
@@ -15,7 +19,7 @@ export function createPrimitiveExecutionKeyReader(){
  const read=(input,executionOnly=false)=>{
   // Prototype-wide JSON hooks can observe the wrapper itself. Preserve their
   // semantics with the untouched oracle, not a fragment-based approximation.
-  if(typeof Object.prototype.toJSON==='function'||typeof Array.prototype.toJSON==='function')return executionOnly?localExecutionKey(input):{dependencyKey:localDependencyKey(input),executionKey:localExecutionKey(input)};
+  if(prototypeJSONHook(Object.prototype)||prototypeJSONHook(Array.prototype))return executionOnly?localExecutionKey(input):{dependencyKey:localDependencyKey(input),executionKey:localExecutionKey(input)};
   // Both readers share the full ordered dependency construction.
   const fields=localDependencyObject(input);
   const fragments=[];
