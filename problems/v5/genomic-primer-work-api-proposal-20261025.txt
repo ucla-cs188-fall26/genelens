@@ -1,0 +1,55 @@
+LOAD17 genomic primer work — API/regression proposal, 2026-10-25
+
+No product or new execution. Original S18 A/B/C review remains priority.
+Actual source root99fad4a2 shared/automatic-analysis.js166-176 and281:
+genomic primer branch uses synchronous reuse()->primerCandidates(), whereas
+transcript primer branch uses yield*reuseWork()->transcriptPrimerCandidatesWork.
+Default genomic flank100 yields bounded thousands of candidate pairs; public
+flank1000 permits close to one million. This is source work analysis, not an
+observed mainthread long task or explanation of the classifier timeout.
+
+Proposed additive API:
+primerCandidatesWork(sequence,target,originalOptions={},workOptions={}).
+Original primerCandidates signature remains synchronous via exact drain.
+Original validateSequence/refusal order and messages retained in that API.
+workOptions same positive safe workQuantum/isCurrent convention as existing
+postprocess/guide/transcript generators. Validate quantum and check current
+before/after fast unresolved/insufficient paths; yield within EACH pair scan,
+including ambiguous pairs and after output cap, not only at layer boundaries.
+Phase genomic-primer-pair, receipt units<=quantum. Reverse complement per
+primer is at most35bases; sequence validation remains atomic<=100kb and is
+explicitly not claimed to satisfy a measured input-task threshold.
+
+Preserve exact candidate IDs/order, forward/reverse sequences/coordinates/
+strands, amplicon endpoints, target, total, capped/status/template/assumptions,
+all original length15..35/flank<=1000/cap<=1000 restrictions. Output cap must
+not stop total counting. No new primer thermodynamics/specificity/selection/
+statistical rules, defaults, pair ranking or arbitrary work/row cap.
+Normal caller input ownership is immutable scientific scope, matching existing
+automatic work APIs; do not read replacement state via a latest callback.
+
+Actual branch switch only to existing yield*reuseWork() and new work helper,
+with same cache kind/parameters/key and12-entry eviction/order. Outer existing
+analysisGenerations/current() staged cache publication remains unchanged;
+retired/return/thrown work cannot commit partial layer/history state. Complete
+cache hits yield no helper work. Full current scientific/result rebinding and
+owner checks remain original. No layout-triggered restarts or weakened source.
+
+Frozen oracle already available tests/helpers/automatic-analysis-original.js
+export primerCandidates at139. Pin its entire Git blob before any production
+edit; do not copy new implementation into oracle. Compare full exact results
+and original errors, including cap1/fulltotal, target boundaries, lowercase/
+IUPAC ambiguity, length extremes, insufficient flanks, unresolved target,
+100kb allowed input and original invalid inputs. Seeded small fixtures can
+expand coverage without random nondeterminism or biological claims.
+
+Actual orchestration tests follow automatic-transcript-primer-work.test.js:
+compare frozen full outputs and cache order, held inside-pair abort/return,
+same-cache newer invocation, complete cache hit and explicit refresh. Worker
+protocol fixture already steps actual automatic-analysis.worker.js; add old
+primer hold->newest result, no partial old publication. Actual noWorker hook
+test must use its real scheduler/owner, not just drain then call it cancelled.
+Existing quantum/deadlines/worker protocol and scientific result equality stay.
+No source implementation until root reads this API/test boundary. This slice
+does not close GeneStructure geometry, central3D, renderer timing or other
+LOAD07/10/17/device/human/scientific requirements.
