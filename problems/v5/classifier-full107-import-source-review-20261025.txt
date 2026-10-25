@@ -1,0 +1,51 @@
+Full107 classifier timeout source review — 2026-10-25
+Read-only; no Python/import/inference/benchmark or heavy run by this reviewer.
+Root full1075519PASS2FAIL143748.74ms retained; old Appfixture correction separate.
+Classifier original30s deadline/science/data/math remain unchanged.
+
+Trusted observed boundary from root: lastarray-load-begin(+209.8907ms),25s frame
+snapshot get_data(importlib._bootstrap_external:1214)<-get_code1115<-exec_module1019
+<-_load_unlocked935<-find_and_load_unlocked1331<-find_and_load1360
+<-call_with_frames_removed488<-handle_fromlist1423. This identifies import loader
+work at snapshot, NOT exactpackage/modulefile, filesystemcause or inference math.
+Eightframe diagnostic cap omits deeper caller/function; no locals/filesystem
+argument captured. Import machinery can also run during later lazy operations,
+so coarse stage alone cannot prove which one of the firstthreeimports stalled.
+
+Actual source
+load_numeric_model imports numpy,sklearn,sklearn.svm._libsvm BEFORE dependency
+checks, artifactread/hash, zip inflatedsize check,np.load/arrayvalidation. Wrapper
+array-load-begin/end covers ALL of this. predict-begin has not been observed;
+no evidence of failed matrix/SVC numerical work. numeric module top-level itself
+imports only stdlib; import-numeric-end is not evidence numpy/sklearn loaded.
+
+Current test process source/environment facts (not runtime import resolution)
+runAncestryClassifier default executor uses explicitpythonRuntime, -B scriptdir,
+windowsHide, inheritedprocess.env plusOMP/OPENBLAS/MKL/NUMEXPR threads1.
+-B suppresses writingbytecode, not reading cachedpyc/modulefiles. No -I/-S/site
+isolation is configured. FullVCF test prepares23770 exactmarkers/compactpayload
+and uses default executor; its parse/archive work occurs BEFORE inference timer.
+.venv/pyvenv.cfg currentlyPython3.13.14/include-system-site-packages=true.
+validation.json dependencies currentlyPython3.13.14,numpy2.4.3,sklearn1.9.1;
+local sklearn/__init__.py1.9.1 aligns (no versionmismatchcause established).
+Directory checks: .venv/Lib/site-packages/sklearn present, numpy/scipy absent.
+Thus explicitvenvexe does not by itself prove all packageorigins; system/user
+site resolution is enabled. Actual loaded numpy/scipy origins are NOT established
+without observing the governed process. Existing editable research .pth also
+exists; no evidence it caused this stall. No install/removal/environment edit.
+
+Diagnostic clock caveat
+Stage origin is perf_counter_ns at create_stage_diagnostic AFTER script's early
+stdlib imports/interpreter startup. +209ms is not time since parent spawn.25s
+faulthandler starts in script separately; parent30s timer starts after spawn call.
+Do not subtract stageelapsed from30s as measured importduration or compare it
+directly to complete test duration. Fullsuite contention remains hypothesis.
+
+Next attribution, only if root authorizes one owned diagnostic
+Prefer already proposed source/AST-pinned load_numeric_model line milestones or
+actual owned-PID file-read observation, without prewarming imports first. Bound
+labels/bytes/paths and original30s/ownedcleanup unchanged; no payload/locals.
+Bare classifier-import-cost-probe.py is import-only and no inference/parity proof;
+running it before sameprocess prediction would warm the cold path. Do not treat
+a standalone pass as causal correction/full-suite replacement. No rerun proposed
+as automatic acceptance; root coordinates all real/heavy execution.
