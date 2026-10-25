@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { initialState, applyAction } from '../shared/model.js';
 import { canonicalWireRows, evidenceWireResponse } from '../tests/helpers/evidence-wire-response.js';
+const dependencyDiagnostic=process.env.BIOLENS_TRANSCRIPT_DEPENDENCY_DIAGNOSTIC==='1';
 
 // Serialized once into the page with the original strict-wire producers in the
 // same lexical scope. Function serialization preserves actual newline literals.
@@ -209,6 +210,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
     expect(rows.length).toBeLessThan(64);
     rows.push(value);
   };
+  if(dependencyDiagnostic)await page.addInitScript(()=>{window.__BIOLENS_TRANSCRIPT_DEPENDENCY_DIAGNOSTIC__=true;window.__BIOLENS_TRANSCRIPT_DEPENDENCY_OPERATION__='startup';});
   await page.addInitScript(({
     actor,
     id,
@@ -384,6 +386,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
       }).click();
     },
     select = async id => {
+      if(dependencyDiagnostic)await page.evaluate(value=>{window.__BIOLENS_TRANSCRIPT_DEPENDENCY_OPERATION__='select-'+value;},id);
       await command('Accessible feature list');
       const dialog = page.getByRole('dialog', {
         name: 'Genomic evidence records',
@@ -453,6 +456,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
       });
       expect(work.state).toEqual(applyAction(baseline.state, work.events.at(-1)));
       const beforeOverlay = structuredClone(work);
+      if(dependencyDiagnostic)await page.evaluate(()=>{window.__BIOLENS_TRANSCRIPT_DEPENDENCY_OPERATION__='overlay-b';});
       await command('Scene collection');
       const toggle = page.getByRole('button', {
         name: 'SIMULATED source b',
@@ -517,6 +521,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
       contentType: 'application/json'
     });
   } finally {
+    const dependencyInputs=dependencyDiagnostic?await page.evaluate(()=>window.__BIOLENS_TRANSCRIPT_DEPENDENCY_INPUTS__?.snapshot()??null).catch(error=>({unavailable:String(error?.message||error).slice(0,1000)})):null;
     const automaticUI = await page.locator('.automatic-analysis').evaluateAll(nodes => nodes[0]?.textContent?.slice(0, 12000) ?? null).catch(error => ({
       unavailable: String(error?.message || error).slice(0, 1000)
     }));
@@ -532,6 +537,7 @@ for (const layout of ['studio', 'immersive']) for (const editor of [false, true]
         unknown,
         automaticUI,
         regionReads,
+        dependencyInputs,
         qualification: 'Bounded terminal observations; custom browser stream ACK only, not native fetch abort or HTTP broker proof'
       }, null, 2),
       contentType: 'application/json'
