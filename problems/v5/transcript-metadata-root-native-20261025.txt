@@ -1,0 +1,29 @@
+Root original transcript/exon native A,2026-10-25
+Test source003c9d05, runtime freshly built at3c199bc1 (later root changes test/docs
+only). Original real production-server config: one worker,120s cases/20s expects,
+no retries/forceclicks or threshold changes. Six cases terminal5PASS1FAIL,2.8min.
+Evidence D:/BioLens-Verification-Archive/audits/v5-root-original-transcript-metadata-browser-20261025-a
+report.json and original artifacts retained.
+
+All four Studio/Immersive x Gene/Helix v5-transcript-picking cases PASS (6.5s,
+6.1s,4.9s,6.2s): real unobscured canvas picks, exact strand/phase/sourceSegment
+and phaseSource originals, duplicate isoforms, retained sequence/tracks and no
+scientific edit/annotation events. Immersive original exon-overflow PASS22.3s,
+including both complete129-element exon arrays and original source/camera/
+selection/geometry/explicit framing assertions.
+
+Studio exon-overflow failed at original lastPartInspected step after its earlier
+complete129-element arrays/A+B checks passed. Helper line69 waited Metadata root
+until original120s deadline. Snapshot shows newTX-B Exon(coding unknown), exact
+source exon[612,614), Source feature details collapsed, original transcript parts
+disclosed. This is not evidence of missing array coordinates. Whether helper
+observed obsolete native-open state while selection settled, or a product
+disclosure/owner/toggle race, remains unproven. UI reviewer investigates actual
+source/leaf before any correction; no blind retry, forceclick, arbitrary delay,
+deadline increase or dropping last-part assertions.
+
+Original v4 historical chooser label remains unchanged in that historical file;
+the current v5 successor preserves its original scientific/pointer oracles with
+the current chooser label. Test-only metadata migration receipt records all158
+original assertions and complete100+29 UI page reading; neither that source
+parity nor five native passes establishes the failed Studio case complete.
