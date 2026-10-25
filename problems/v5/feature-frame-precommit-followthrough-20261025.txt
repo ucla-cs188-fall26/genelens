@@ -1,0 +1,25 @@
+Feature Frame precommit-intent correction — 2026-10-25
+Successor after2daec426; separate picker source unchanged.
+TESTb33eb857 actual3P4F404.3309ms: filter/filterABA/page same-turn oldFrame
+still issued before React committed owner; duplicate accessible names ambiguous.
+Additional actual scientific reentry testfb2c58b9; sourcef92cf83d.
+
+Meaningful page/filter events synchronously rotate a private intent reference
+and schedule matching opaque React state. Current actions require BOTH committed
+page/source/view owner and original intent reference before/after science/binding.
+Latest event-owned filter value handles same-batch A/B/A; opaque state ensures
+fresh committed controls even when final filter text equals original. Semantic
+no-op filter/page events do not rotate authority or leave current buttons dead.
+No scientific predicate/parent permission/source protocol is replaced.
+
+Frame accessible name includes actual displayed first/end coordinate, tracklabel
+or id and current occurrence ordinal; duplicate/nameless rows remain distinct.
+Actual data/order/hidden/scientific-payload identity and ordinaryInspect/Ctrl
+options unchanged. No schema/solver/App/source-pin work.
+
+Same eight-file command from0434bb21 now28PASS517.1941ms Node22.23.4;
+diffcheckclean. Log feature-frame-intent-final.log. Covers meaningfulsame-turn,
+ABA/noop/freshcurrentpositive/gatereentry/duplicate names plus original parent
+viewer/history local focus/ownership and source binding, picker/source oracles.
+Controlled leaf semantics do not prove native keyboard/focus/bothlayout geometry.
+No flatten/filter responsiveness or full26-family acceptance claim.
