@@ -24,6 +24,7 @@ import {markAnnotationInspection} from '../shared/annotation-inspection.js';
 import {AUTOMATIC_PRESENTATION_GATE} from '../shared/automatic-scene-gate.js';
 import {useStagedSceneEvidence} from './use-staged-scene-evidence.js';
 import {useGeneStructureGates} from './use-gene-structure-gates.js';
+import {useStagedGeneStructure} from './use-staged-gene-structure.js';
 import {declaredSourceVersion} from '../shared/local-layer-state.js';
 import {combinedPresentationGate} from '../shared/combined-presentation-gate.js';
 import {bindSelectedEvidenceRecords} from '../shared/evidence-selected-source.js';
@@ -36,22 +37,20 @@ function visibleInstanceRaycast(raycaster,hits){if(this.visible){const first=hit
 function GeneStructure({state,view,data,chromosomeOverview,onSelect,onHover,onNavigate,selectedFeature,workspaceId,userId,historyIndex=null,isLive=true,projectionScheduler,peers=[],strand="+",transcriptScope,canInspectTranscript,transcriptReportChannel,transcriptModels:canonicalTranscriptModels}){
   const budget=useContext(PresentationBudgetContext),binLimit=budget.evidenceBins;
   const min=view.center-view.span/2,max=view.center+view.span/2;
-  const matches=chromosomeOverview?.genome===state.genome&&chromosomeOverview?.chrom===state.chrom&&state.overlays?.genes!==false&&state.overlays?.[chromosomeOverview.track?.id]!==false;
-  const genes=useMemo(()=>{
-    const records=[...(matches?chromosomeOverview.genes||[]:[]).map(gene=>({...gene,transcriptSource:{track:chromosomeOverview.track?.id,source:chromosomeOverview.track?.source,sourceVersion:chromosomeOverview.sourceVersion}})),...(data?.tracks||[]).filter(track=>track.kind==="genes"&&state.overlays?.genes!==false&&state.overlays?.[track.id]!==false).flatMap(track=>bindSelectedEvidenceRecords((track.features||[]).map(gene=>({...gene,transcriptSource:{track:track.id,source:track.source,sourceVersion:track.sourceVersion},[AUTOMATIC_PRESENTATION_GATE]:gene[AUTOMATIC_PRESENTATION_GATE]??track[AUTOMATIC_PRESENTATION_GATE]})),track))];
-    return mergeTranscriptDisplayRecords(records).filter(gene=>transcriptSpanSegments(gene).some(segment=>segment.end>min&&segment.start<max)).sort((a,b)=>Math.abs((a.start+a.end)/2-view.center)-Math.abs((b.start+b.end)/2-view.center));
-  },[matches,chromosomeOverview,data?.tracks,min,max,view.center,state.overlays]);
-  const displayedGenes=useMemo(()=>prioritizeTranscripts(genes,selectedFeature,2),[genes,selectedFeature]);
   const evidenceOwner=useMemo(()=>Object.freeze({}),[workspaceId,userId,historyIndex,isLive,state.genome,state.chrom,state.start,state.sequence,state.sequenceRevision?.id,state.browsingReference,declaredSourceVersion(state),data?.genome,data?.chrom,declaredSourceVersion(data||{}),strand]);
+  const stagedGenes=useStagedGeneStructure({owner:evidenceOwner,state,data,chromosomeOverview,min,max,center:view.center,selected:selectedFeature,scheduler:projectionScheduler});
+  const genes=stagedGenes.genes,displayedGenes=stagedGenes.displayed;
   const stagedEvidence=useStagedSceneEvidence({owner:evidenceOwner,tracks:data?.tracks,overlays:state.overlays,min,max,limit:binLimit,selected:selectedFeature,excludeGenes:true,fullOverflow:true,scheduler:projectionScheduler});
   const tracks=stagedEvidence.tracks;
   const models=canonicalTranscriptModels||genes;
-  const modelOwner=useMemo(()=>Object.freeze({}),[evidenceOwner,min,max,transcriptScope]);
+  const modelOwner=useMemo(()=>Object.freeze({}),[evidenceOwner,min,max,transcriptScope,stagedGenes.status,genes]);
   const registeredModels=useMemo(()=>[...genes,...models],[genes,models]);
-  const modelGateFor=useGeneStructureGates({owner:modelOwner,models:registeredModels,canInspect:canInspectTranscript});
+  const inspectCurrent=useMemo(()=>()=>stagedGenes.isCurrent()&&(!canInspectTranscript||canInspectTranscript()===true),[stagedGenes.isCurrent,canInspectTranscript]);
+  const modelGateFor=useGeneStructureGates({owner:modelOwner,models:registeredModels,canInspect:inspectCurrent});
   const x=coord=>(coord-view.center)/view.span*22;
   return <group>
-    {!genes.length&&<Html position={[0,1.5,0]} center style={{whiteSpace:"nowrap",pointerEvents:"none",color:"#b9c4cd",fontSize:13}}>No gene annotation returned for this window · reference context remains below</Html>}
+    {stagedGenes.status!=='ready'&&<Html position={[0,1.5,0]} center style={{whiteSpace:'nowrap',pointerEvents:'none',color:'#b9c4cd',fontSize:13}}>Gene annotation: {stagedGenes.status}{genes.length?' · Known context is noninteractive while the current window is prepared.':'. Annotation absence is not established.'}</Html>}
+    {stagedGenes.status==='ready'&&!genes.length&&<Html position={[0,1.5,0]} center style={{whiteSpace:"nowrap",pointerEvents:"none",color:"#b9c4cd",fontSize:13}}>No gene annotation returned for this window · reference context remains below</Html>}
     <TranscriptContextPresentation models={models} displayed={displayedGenes} min={min} max={max} strand={strand} scope={transcriptScope} canInspect={canInspectTranscript} onSelect={onSelect} channel={transcriptReportChannel} projectionGateFor={modelGateFor} geneView/>
     {displayedGenes.map((gene,index)=>{
       const y=2-index*1.6,exons=geneExons(gene),visible=exons.filter(exon=>exon.end>min&&exon.start<max).slice(0,128),color=geneColor(gene.name);

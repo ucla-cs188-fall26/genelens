@@ -43,7 +43,7 @@ function* sortByDistance(values,center,options){
   let ordinary=typeof center==='number'&&Number.isFinite(center);
   for(const value of values){
     const receipt=work.step('gene-catalogue-sort');if(receipt){yield receipt;work.check();}
-    if(typeof value.start!=='number'||typeof value.end!=='number'||!Number.isFinite(value.start)||!Number.isFinite(value.end)||!Number.isFinite(value.start+value.end))ordinary=false;
+    if(typeof value.start!=='number'||typeof value.end!=='number'||!Number.isFinite(value.start)||!Number.isFinite(value.end)||!Number.isFinite(value.start+value.end)||!Number.isFinite(Math.abs((value.start+value.end)/2-center)))ordinary=false;
   }
   // Preserve native comparator behavior for unusual imported numeric shapes.
   // This fallback remains atomic and is not a responsiveness claim.
