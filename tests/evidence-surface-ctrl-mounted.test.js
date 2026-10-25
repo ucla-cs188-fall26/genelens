@@ -85,9 +85,18 @@ test('mounted overflow source or callback-owner replacement retires an old selec
  await act(async()=>current.props.onKeyDown({key:'Enter',ctrlKey:true}));await f.render(Overflow.Mounted,{records,label:'Other owner',onSelect:(...args)=>calls.push(['new',...args])});await act(async()=>current.props.onChange({target:{value:'0'}}));assert.equal(calls.length,1);
 }));
 test('only committed overflow owners admit changes and unmounted controls cannot issue retained Ctrl',()=>fixture(async f=>{
- const source=await readFile(new URL('../src/SceneOverflowChoice.jsx',import.meta.url),'utf8');assert.match(source,/token=useMemo\(\(\)=>\(\{records,onSelect\}\),\[records,onSelect\]\)/);assert.match(source,/useLayoutEffect\(\(\)=>\{owner\.current=token/);assert.doesNotMatch(source,/if\(!owner\.current\|\|owner\.current\.records/);
+ const source=await readFile(new URL('../src/SceneOverflowChoice.jsx',import.meta.url),'utf8');assert.match(source,/token=useMemo\(\(\)=>\(\{records,onSelect\}\),\[records,onSelect,disabled\]\)/);assert.match(source,/useLayoutEffect\(\(\)=>\{owner\.current=token/);assert.doesNotMatch(source,/if\(!owner\.current\|\|owner\.current\.records/);
  const records=[{id:'record',start:10,end:20}],calls=[];await f.render(Overflow.Mounted,{records,label:'Records',onSelect:(...args)=>calls.push(args)});const old=nodes(f.tree()).find(node=>node.type==='select');await act(async()=>old.props.onPointerDown({ctrlKey:true}));
  await f.render(()=>null,{});await act(async()=>{old.props.onChange({target:{value:'0'}});old.props.onPointerDown({ctrlKey:true});old.props.onChange({target:{value:'0'}});});assert.deepEqual(calls,[]);
+}));
+
+test('overflow preparation disabled state retires old Ctrl callbacks and reenable cannot revive them',()=>fixture(async f=>{
+ const records=[{id:'record',start:10,end:20}],calls=[],onSelect=(...args)=>calls.push(args),props={records,label:'Prepared records',onSelect};
+ await f.render(Overflow.Mounted,props);const original=nodes(f.tree()).find(node=>node.type==='select');await act(async()=>original.props.onPointerDown({ctrlKey:true}));
+ await f.render(Overflow.Mounted,{...props,disabled:true});const disabled=nodes(f.tree()).find(node=>node.type==='select');assert.equal(disabled.props.disabled,true);
+ await act(async()=>{original.props.onChange({target:{value:'0'}});disabled.props.onChange({target:{value:'0'}});});assert.deepEqual(calls,[]);
+ await f.render(Overflow.Mounted,{...props,disabled:false});await act(async()=>original.props.onChange({target:{value:'0'}}));assert.deepEqual(calls,[],'an equal returned enabled state cannot revive the old owner');
+ const current=nodes(f.tree()).find(node=>node.type==='select');await act(async()=>{current.props.onPointerDown({ctrlKey:true});current.props.onChange({target:{value:'0'}});});assert.equal(calls.length,1);assert.equal(calls[0][1].zoom,true);
 }));
 test('actual mounted pin sketch and label clicks preserve saved identity and frame only explicit Ctrl through canonical adapter',()=>fixture(async f=>{
  let state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'custom',chrom:'A',start:100,sequence:'ACGT'.repeat(10)}});

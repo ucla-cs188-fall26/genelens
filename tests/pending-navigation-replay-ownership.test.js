@@ -6,8 +6,9 @@ import {initialState,applyAction} from '../shared/model.js';
 import {resolveFeatureContext} from '../shared/feature-context.js';
 import {createWorkspaceTransport} from '../src/workspace-transport.js';
 import {createPendingActionIdentities} from '../shared/pending-action-identities.js';
+import {appFunctionSource} from './helpers/app-function-source.js';
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
-const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),begin=app.indexOf('  async function frameGene()'),end=app.indexOf('  const {selectFeature,',begin);assert.ok(begin>=0&&end>begin);const geneBody=app.slice(begin,end);
+const app=await readFile(new URL('../src/App.jsx',import.meta.url),'utf8'),geneBody=appFunctionSource(app,'frameGene');
 function fixture(){
  const state=applyAction(initialState(),{id:'load',type:'load',payload:{genome:'hg38',chrom:'chr1',start:1000,sequence:'ACGTACGT',source:'SIMULATED',tracks:[]}}),work={id:'A',owner:'u',revision:0,events:[],state},calls=[],gate=deferred(),committed={current:{historyIndex:null}};let selected={id:'live'},range={start:1,end:3};
  const input={work,user:{id:'u'},state,historyIndex:null,selected,range,organisms:[],inspectionDocument:state,workRef:{current:work},statusIdentity:{current:{workspaceId:'A',userId:'u'}},loadGeneration:{current:0},navigationPreviewRef:{current:null},workingTargets:{current:new Map()},viewRef:{current:state.view},viewDirty:{current:false},viewTimer:{current:null},gestureSamples:{current:[]},readCommittedDraftAcceptance:()=>committed.current,refreshList:async()=>{},accept(){},fail:message=>calls.push(['fail',message])};
