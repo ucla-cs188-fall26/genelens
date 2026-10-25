@@ -1,7 +1,7 @@
 import {evidenceSourceIdentity} from './evidence-source-identity.js';
 import {evidenceRetrievalIdentity} from './evidence-retrieval-state.js';
 import {readSelectionIntent} from './selection-intent.js';
-import {projectionWorkControl,drainProjectionWork} from './projection-work.js';
+import {projectionWorkControl} from './projection-work.js';
 
 export const EVIDENCE_DEPENDENCY_SOURCE=Symbol('biolens-evidence-dependency-source');
 const sources=new WeakMap();
@@ -63,7 +63,10 @@ export function readSelectedEvidenceSourceRegistration(track,{workspaceId}={}){
 // Publish only after the complete batch passes a second ownership check.
 // Row getters may reenter state; no partially branded array escapes.
 export function bindSelectedEvidenceRecords(records,source){
- return drainProjectionWork(bindSelectedEvidenceRecordsWork(records,source));
+ const token=source?.[EVIDENCE_DEPENDENCY_SOURCE],entry=token&&sources.get(token);
+ if(!Array.isArray(records)||!entry?.owns())return records;
+ const bound=records.map(record=>record&&typeof record==='object'&&record[EVIDENCE_DEPENDENCY_SOURCE]!==token?{...record,[EVIDENCE_DEPENDENCY_SOURCE]:token}:record);
+ return entry.owns()?bound:records;
 }
 export function* bindSelectedEvidenceRecordsWork(records,source,options={}){
  const work=projectionWorkControl(options);work.check();

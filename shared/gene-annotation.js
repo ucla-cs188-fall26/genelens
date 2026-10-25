@@ -1,5 +1,8 @@
-import {projectionWorkControl,drainProjectionWork} from './projection-work.js';
+import {projectionWorkControl} from './projection-work.js';
 
+function numbers(value){
+  return (Array.isArray(value)?value:String(value??"").split(",")).filter(value=>value!=="").map(Number).filter(Number.isFinite);
+}
 function* numbersWork(value,options){
   const work=projectionWorkControl(options),filtered=[];work.check();
   if(Array.isArray(value)){
@@ -29,7 +32,14 @@ function exonProjection(exon,segment){
 }
 /** UCSC genePred exon coordinates are absolute; BED block offsets are relative. */
 export function geneExons(gene){
-  return drainProjectionWork(geneExonsWork(gene));
+  const details=gene.details||{},starts=numbers(details.exonStarts),ends=numbers(details.exonEnds);
+  const blocks=numbers(details.blockStarts),sizes=numbers(details.blockSizes),origin=Number(details.chromStart??details.txStart??gene.start);
+  const exons=gene.structuralAnnotation?.format==='bigGenePred'?gene.structuralAnnotation.exons:starts.length&&ends.length?starts.map((start,index)=>({start,end:ends[index]})).filter(exon=>exon.end>exon.start):blocks.map((start,index)=>({start:origin+start,end:origin+start+sizes[index]})).filter(exon=>Number.isFinite(exon.start)&&exon.end>exon.start);
+  if(!Array.isArray(gene.mappedSegments))return exons;
+  return exons.flatMap(exon=>gene.mappedSegments.flatMap(segment=>{
+    const start=Math.max(exon.start,segment.referenceStart),end=Math.min(exon.end,segment.referenceEnd);
+    return end>start?[{start:segment.start+start-segment.referenceStart,end:segment.start+end-segment.referenceStart,referenceStart:start,referenceEnd:end}]:[];
+  }));
 }
 export function* geneExonsWork(gene,options={}){
   const work=projectionWorkControl(options);work.check();
