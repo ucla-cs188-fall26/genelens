@@ -25,6 +25,14 @@ async function mounted(run,{af3=false,strictMode=false}={}){
  try{await render();await run({get value(){return value;},get renderedAllowed(){return renderedAllowed;},get renderedMetadata(){return renderedMetadata;},render,requests,refreshes,verified,work,session,backend,rehearsal,revealAF3:async()=>{includeAF3=true;await act(async()=>service.refresh('w'));},setAF3Status:async status=>{job.status=status;includeAF3=status!==null;await act(async()=>service.refresh('w'));},setCanonical:value=>canonical=value,get canonical(){return canonical;},setCurrent:value=>current=value,setRequest:value=>requestImpl=value});}
  finally{await act(async()=>root.unmount());service.dispose();verified.retire();if(prior===undefined)delete globalThis.IS_REACT_ACT_ENVIRONMENT;else globalThis.IS_REACT_ACT_ENVIRONMENT=prior;}
 }
+test('public member DTO permits actual current model cancellation without authorizing a removed member',()=>mounted(async f=>{
+ const work={...f.work,members:[{id:'a',name:'Actual public member'}]};f.setCanonical({...f.canonical,work});await f.render({work});
+ assert.equal(f.renderedAllowed,true);assert.equal(f.requests.length,0);
+ f.setCanonical({...f.canonical,work:{...work,members:[]}});assert.equal(f.value.canCancel({kind:'models',id:'m'}),false);
+ await f.value.requestCancellation({kind:'models',id:'m'});assert.equal(f.requests.length,0);
+ f.setCanonical({...f.canonical,work});await act(async()=>f.value.requestCancellation({kind:'models',id:'m'}));assert.equal(f.requests.length,1);
+}));
+
 test('App-lifetime hook preserves held original dispatch slot across modal close/reopen',()=>mounted(async f=>{
  let release;const held=new Promise(resolve=>release=resolve);f.setRequest(()=>held);
  assert.equal(f.value.canCancel({kind:'models',id:'m'}),true);let pending;

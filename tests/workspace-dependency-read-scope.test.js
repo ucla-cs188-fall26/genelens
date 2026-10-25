@@ -3,6 +3,12 @@ import assert from 'node:assert/strict';
 import {createWorkspaceDependencyReadScope} from '../shared/workspace-dependency-read-scope.js';
 function fixture(){let current=true;const authority={actorId:'actor',sessionToken:{},isCurrent:()=>current},workRef={current:{id:'workspace',owner:'owner',members:['owner','actor'],roles:{actor:'viewer'}}},historyRef={current:{historyIndex:null}},generationRef={current:4},authRef={current:{phase:'verified',userId:'actor'}},statusRef={current:{userId:'actor'}},options={authority,workspaceId:'workspace',historyIndex:null,generation:4,workRef,historyRef,generationRef,authRef,statusRef};return {authority,options,get work(){return workRef.current;},setWork:value=>{workRef.current=value;},setHistory:value=>{historyRef.current={historyIndex:value};},nextGeneration:()=>{generationRef.current++;},revoke:()=>{current=false;authRef.current={phase:'pending',userId:null};}};}
 
+test('public member DTO permits viewer READ and actual membership removal retires it',()=>{
+ const f=fixture();f.setWork({...f.work,members:[{id:'owner',name:'Owner'},{id:'actor',name:'Reader'}]});
+ const scope=createWorkspaceDependencyReadScope(f.options);assert.ok(scope);assert.equal(scope.isCurrent(),true);
+ f.setWork({...f.work,members:[{id:'owner',name:'Owner'}]});assert.equal(scope.isCurrent(),false);
+});
+
 test('finite dependency scope permits canonical member READ including viewers independently from editing',()=>{
  const f=fixture(),scope=createWorkspaceDependencyReadScope(f.options);assert.ok(scope);assert.deepEqual(Object.keys(scope),['workspaceId','isCurrent']);assert.equal(scope.workspaceId,'workspace');assert.equal(scope.isCurrent(),true);f.setWork({...f.work,roles:{actor:'editor'}});assert.equal(scope.isCurrent(),true);f.setWork({...f.work,roles:{actor:'viewer'}});assert.equal(scope.isCurrent(),true);f.setWork({...f.work,members:['owner']});assert.equal(scope.isCurrent(),false);
 });
