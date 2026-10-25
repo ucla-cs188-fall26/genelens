@@ -1,0 +1,64 @@
+V5.15 parallel review — bounded feature continuity; unsafe generic cache held
+
+This supersedes V5.14's candidate status. Generic immutable semantic-cache
+candidate 0e2160c0 is NOT approved or integrated. Frozen own data does not prove
+stable inherited selection fields or absence of Proxy toJSON behavior. The
+inherited-version and Proxy-toJSON counterexamples must retain original fallback
+semantics. Private construction provenance and funded semantic-string lifetime
+remain API proposals, not implemented authority or an accepted optimization.
+Cold 16k preparation remains open; warm timings do not satisfy the cold budget.
+
+Actual selected-reference continuity:
+Original A–E native failures remain evidence. Separate stable-input native had
+0/4 pass. Its diagnostic editor also failed: unrelated B overlay changed only
+the actual A parsed-model/features identities among committed child inputs.
+Reference owner, currentness callback, selection capture, source/model keys and
+private source brand stayed identical. This is a producer identity problem,
+not justification for removing scientific/current-source guards.
+
+800c8a3c extends the real governed E -> automatic projection -> real child -> P
+test beyond the queued 100ms debounce/new ROOT. Original producer: 7 pass,
+1 fail, old selected P aborted, selected body count 3; ordinary P survived.
+
+00069ede is a review candidate, not native acceptance. Only strictly equal
+finite own-data features reuse the prior array. Source/actor/view ownership
+and publication gates remain; ALL new track metadata comes from the new merge.
+Feature equality retains every field, provenance, multiplicity and fetchedAt,
+and distinguishes signed zero. Sparse/undefined/accessor/nonfinite/extra-array
+data refuse equality. Legacy wire equality keeps its original JSON zero rule.
+
+Funding uses a separate fixed feature-support handle. First reuse retains
+initial support; later reuse retains that SAME support, never recursively the
+whole previous composite. Current raw/new derived support remains separately
+owned. Preflight reserves two aliases when reuse is possible, then retains the
+actual one/two alias estimate. Replacement, prune, disposal and error release
+the optional handle. No capacity, policy, model cap, or science gate changes.
+
+Focused verification: 74 pass, 0 fail/cancel/skip/todo, 802.2304ms.
+Log: D:/BioLens-Verification-Archive/audits/v5-fixed-feature-owner-focused-20261025-a.log
+Exact files:
+tests/automatic-evidence-catalog-handover-mounted.test.js
+tests/evidence-wire-equality.test.js
+tests/evidence-projection-policy.test.js
+tests/evidence-projection-cache.test.js
+tests/evidence-payload-ownership.test.js
+tests/evidence-payload-owner-brand.test.js
+tests/evidence-owned-cache.test.js
+tests/evidence-owned-cache-source-release.test.js
+tests/evidence-hook-admission-mounted.test.js
+tests/evidence-selected-delivery-contract.test.js
+
+The real child survives post-debounce identical ROOT; changed genetic model,
+actual provenance timestamp and raw strict-wire -0 replace features. Ten ROOT
+retries have flat live aggregate funding after warmup. Every fixture teardown
+requires exact zero aggregate debit. Original source hide/remove/version,
+actor and locus-ABA negative controls still pass. No native assertions changed.
+Root review and unchanged native repeat remain required before acceptance.
+
+Other unresolved scope remains separate: viewer ordinary A->B catalogue order
+may alter physical request identity despite unchanged union; retain original
+all-model scientific ordering and establish a boundary proof before changes.
+Root owns exports/App integration; peers own GeneStructure and History review.
+Original MENU13 breadth, all optimizers/Research workflows, accessibility/IME/
+platform/device checks, human usability and original latency budgets remain
+acceptance obligations, not implied complete by these focused Node checks.
