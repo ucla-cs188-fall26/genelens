@@ -772,6 +772,16 @@ test('actual owned E producer exposes a funded preparation support input only fo
   support.release();support.release();
 },{twoModels:true,coldSupport:true}));
 
+for(const field of ['cdsStart','cdsEnd','transl_table'])test('stage2 actual owned JSON numeric coercion refuses unpriced '+field+' array scratch',()=>fixture(async f=>{
+ const details={genome:'hg38',chrom:'chr1',exonStarts:[0,20],exonEnds:[10,65],cdsStart:0,cdsEnd:65,[field]:Array(10000).fill('0')};
+ f.setWireFeatures([{id:'SIMULATED-coercion',name:'SIMULATED-coercion',start:0,end:65,strand:'+',details}]);
+ await act(async()=>{f.current.evidence.retry('a');await flush();});await f.settleEvidence();
+ const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage();assert.equal(track.features.length,1);assert.equal(track.features[0].details[field].length,10000);
+ let returned;
+ try{await assert.rejects(prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,schedule:()=>Promise.resolve()}).then(value=>{returned=value;return value;}),{name:'ResourceLimitError'});}
+ finally{returned?.release();assert.deepEqual(f.usage(),before);}
+},{coldSupport:true}));
+
 test('stage2 actual owned output co-admits separately and releases its exact derived funding',()=>fixture(async f=>{
  const track=f.current.evidence.tracks.find(track=>track.id==='a'),before=f.usage();
  const result=await prepareOwnedTranscriptCatalogue(track.features,{scope:f.fundingScope,isCurrent:f.current.scientificAccess.isCurrent,workQuantum:1,schedule:()=>Promise.resolve()});
