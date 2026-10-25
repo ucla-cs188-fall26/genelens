@@ -1,4 +1,5 @@
-import {useInsertionEffect,useMemo,useRef,useState} from 'react';
+import {useInsertionEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
+import {createOrdinarySurfaceFocus} from './ordinary-surface-focus.js';
 import {prepareAdvancedEditPreview} from '../shared/advanced-edit-preview.js';
 const own=(object,key)=>{const descriptor=object&&typeof object==='object'?Object.getOwnPropertyDescriptor(object,key):null;return descriptor&&Object.hasOwn(descriptor,'value')?descriptor.value:undefined;};
 
@@ -10,9 +11,10 @@ export function useAdvancedEditReview({sequence,start,range,replacementDNA,stran
  const scope=useMemo(()=>({}),[sequence,start,range.start,range.end,replacementDNA,strand,mutationDisabled,owner,paired,complete]);
  const initial=useMemo(()=>({scope,ticket:{},phase:'idle'}),[scope]),[stored,setStored]=useState(null),choice=stored?.scope===scope?stored:initial,committed=useRef(null),intent=useRef(null),admitting=useRef(false),flight=useRef(null);
  useInsertionEffect(()=>{const entry={scope,choice,owner,readCurrent,ready,mutationDisabled};committed.current=entry;if(intent.current?.scope!==scope)intent.current=choice;return()=>{if(committed.current===entry)committed.current=null;};});
- function current(expected=choice,phase='event'){
+ const editorRootRef=useRef(null),comparisonRef=useRef(null),headingRef=useRef(null),focusOpening=useRef(null);
+ function current(expected=choice,phase='event',closing=null){
   try{
-   const entry=committed.current,same=()=>entry&&committed.current===entry&&entry.scope===scope&&expected.scope===scope&&intent.current?.ticket===expected.ticket&&(entry.choice.ticket===expected.ticket||phase==='prepare'&&entry.choice.ticket===expected.previousTicket);
+   const entry=committed.current,same=()=>entry&&committed.current===entry&&entry.scope===scope&&expected.scope===scope&&intent.current?.ticket===(closing?.ticket??expected.ticket)&&(entry.choice.ticket===expected.ticket||phase==='prepare'&&entry.choice.ticket===expected.previousTicket);
    if(!same()||phase!=='field'&&(entry.mutationDisabled||!entry.ready))return null;
    if(phase==='confirm'&&(!expected.preview||entry.choice.preview!==expected.preview||entry.choice.receipt!==expected.receipt))return null;
    if(!paired)return entry;
@@ -22,11 +24,11 @@ export function useAdvancedEditReview({sequence,start,range,replacementDNA,stran
  }
  function replace(next){intent.current=next;setStored(next);}
  function retire(){replace({scope,ticket:{},phase:'idle'});}
- function request(mode){
+ function request(mode,invoker){
   if(admitting.current||choice.phase==='confirming')return;admitting.current=true;
   try{
    if(!current())return;
-   const opening={scope,ticket:{},previousTicket:choice.ticket,phase:'preparing',mode};intent.current=opening;
+   const opening={scope,ticket:{},previousTicket:choice.ticket,phase:'preparing',mode,invoker};intent.current=opening;
    const isReviewCurrent=phase=>current(opening,phase)!==null;
    let result;
    try{result=paired?onPrepareEdit(mode,{isReviewCurrent}):{prepared:true,preview:prepareAdvancedEditPreview({mode,state:{sequence,start},range,replacementDNA,strand})};}
@@ -36,7 +38,32 @@ export function useAdvancedEditReview({sequence,start,range,replacementDNA,stran
    opening.preview=result.preview;opening.receipt=result.receipt;opening.confirm=paired?()=>onConfirmEdit(result.receipt):()=>onApplyEdit(mode);opening.phase='review';replace(opening);
   }finally{admitting.current=false;}
  }
- function cancel(){if(current(choice,'field'))retire();}
+ function visible(node,root){
+  try{if(!node||!root||root.isConnected===false||node.isConnected===false||!root.contains(node)||node.disabled||node.closest?.('[hidden],[inert]')||!node.getClientRects?.().length||typeof node.focus!=='function')return false;const style=root.ownerDocument?.defaultView?.getComputedStyle?.(node);return style?.visibility!=='hidden'&&style?.visibility!=='collapse';}catch{return false;}
+ }
+ function disposeFocus(){focusOpening.current?.controller?.dispose();focusOpening.current=null;}
+ useLayoutEffect(()=>()=>disposeFocus(),[scope]);
+ useLayoutEffect(()=>{
+  if(!choice.preview){disposeFocus();return;}
+  if(focusOpening.current?.opening.ticket===choice.ticket)return;
+  disposeFocus();const root=editorRootRef.current,heading=headingRef.current,surface=comparisonRef.current,doc=root?.ownerDocument;
+  if(!root||!surface||!heading||!doc)return;
+  const opening=choice,request={opening,root,surface,closing:null,controller:null};focusOpening.current=request;
+  const same=()=>focusOpening.current===request&&editorRootRef.current===root&&comparisonRef.current===surface&&root.isConnected!==false;
+  const owned=()=>same()&&current(opening,request.closing?'field':'confirm',request.closing)!==null&&same();
+  if(!owned())return;
+  request.controller=createOrdinarySurfaceFocus({document:doc,isCurrent:owned,mayRestore:()=>visible(opening.invoker,root),readRoot:()=>root,readSurface:()=>surface,schedule:callback=>{callback();return null;},cancel:()=>{}});
+  request.controller.capture('advanced-review',opening.invoker);
+  const mayFocus=()=>owned()&&headingRef.current===heading&&visible(opening.invoker,root)&&visible(heading,root)&&(doc.activeElement===opening.invoker||doc.activeElement===doc.body);
+  if(mayFocus()){try{heading.scrollIntoView?.({block:'nearest',inline:'nearest'});if(mayFocus())heading.focus({preventScroll:true});}catch{/* A failed reveal cannot grant focus or edit authority. */}}
+ });
+ function cancel(){
+  if(!current(choice,'field'))return;const next={scope,ticket:{},phase:'idle'},request=focusOpening.current;
+  intent.current=next;
+  if(request?.opening.ticket===choice.ticket){request.closing=next;request.controller?.restore('advanced-review');}
+  if(current(choice,'field',next))setStored(next);
+ }
+
  function close(callback){if(!current(choice,'field'))return;retire();callback?.();}
  function change(kind,event,callback){
   if(typeof callback!=='function'||!current(choice,'field'))return;
@@ -55,5 +82,5 @@ export function useAdvancedEditReview({sequence,start,range,replacementDNA,stran
   return attempt.promise;
  }
  const unavailable=mutationDisabled?'Editing is unavailable in this workspace context.':!ready?'The advanced edit review connection is unavailable. Reopen the editor before applying DNA.':null;
- return {request,cancel,close,change,confirm,ready,fieldsReady:!paired||complete,unavailable,review:choice.preview?choice:null,message:choice.message||'',readPreview:()=>current(choice,'confirm')?choice.preview:null};
+ return {request,cancel,close,change,confirm,editorRootRef,comparisonRef,headingRef,ready,fieldsReady:!paired||complete,unavailable,review:choice.preview?choice:null,message:choice.message||'',readPreview:()=>current(choice,'confirm')?choice.preview:null};
 }

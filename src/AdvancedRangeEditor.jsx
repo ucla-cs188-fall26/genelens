@@ -9,7 +9,7 @@ import AdvancedEditComparison from './AdvancedEditComparison.jsx';
 export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,range,replacementDNA,strand='+',annotationLabel,color,annotations,mutationDisabled,onClose,onExport,onSelectRange,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope,onAnnotate,onRemoveAnnotation,onStartChange,onEndChange,onReplacementChange,onAnnotationChange,onColorChange,editFeedback,onDismissEditFeedback}) {
   const review=useAdvancedEditReview({sequence,start,range,replacementDNA,strand,mutationDisabled,onApplyEdit,onPrepareEdit,onConfirmEdit,reviewScope});
   return (
-                  <section className="editor-panel">
+                  <section ref={review.editorRootRef} className="editor-panel">
                     <WindowResize label="sequence editor" minWidth={320} anchoredBottom resetKey={layout}/>
                     <div className="panel-header">
                       <div>
@@ -110,21 +110,21 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                         <div className="inline-actions">
                           <button
                             className="primary"
-                            onClick={()=>review.request("replace")}
+                            onClick={event=>review.request("replace",event?.currentTarget)}
                             disabled={mutationDisabled||!review.ready}
                           >
                             <Save size={14} />
                             Replace
                           </button>
                           <button
-                            onClick={()=>review.request("insert")}
+                            onClick={event=>review.request("insert",event?.currentTarget)}
                             disabled={mutationDisabled||!review.ready}
                           >
                             <Plus size={14} />
                             Insert
                           </button>
                           <button
-                            onClick={()=>review.request("delete")}
+                            onClick={event=>review.request("delete",event?.currentTarget)}
                             disabled={mutationDisabled||!review.ready}
                           >
                             <Scissors size={14} />
@@ -132,7 +132,7 @@ export default function AdvancedRangeEditor({layout,shownPanel,sequence,start,ra
                           </button>
                         </div>
                         {review.unavailable&&<p>{review.unavailable}</p>}
-                        {review.review?<AdvancedEditComparison review={review.review} onConfirm={review.confirm} onCancel={review.cancel} readPreview={review.readPreview} message={review.message}/>:review.message&&<p role="status">{review.message}</p>}
+                        {review.review?<AdvancedEditComparison comparisonRef={review.comparisonRef} headingRef={review.headingRef} review={review.review} onConfirm={review.confirm} onCancel={review.cancel} readPreview={review.readPreview} message={review.message}/>:review.message&&<p role="status">{review.message}</p>}
                         <small>
                           Edits apply to the open sequence and are saved with
                           your identity and timestamp.
