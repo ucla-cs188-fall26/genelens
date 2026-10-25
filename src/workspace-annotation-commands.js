@@ -127,7 +127,7 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
         return;
       }
       if(manual&&(annotationFormIntent.current!==formGeneration||!selectionIntent.isCurrent(formSelection)||!isCurrentModalSession(formSession)||exactSelections().length||workRef.current.state.selection?.kind==='interval-set')){
-        const outstanding=exactSelections(),message=outstanding.some(record=>record.phase==='pending')?'Wait for the current selection to be confirmed before saving an annotation.':outstanding.length?'The selection outcome is unconfirmed. Review the original operation before saving an annotation.':workRef.current.state.selection?.kind==='interval-set'?'The current selection contains separate intervals. Choose one confirmed contiguous interval before saving an annotation.':'The selection or annotation preparation changed. Review the current target before saving.';
+        const outstanding=exactSelections(),message=outstanding.some(record=>record.phase==='pending')?'Wait for the current selection to be confirmed before saving an annotation.':outstanding.length?'The selection outcome is unconfirmed. Choose and confirm one contiguous interval before saving an annotation.':workRef.current.state.selection?.kind==='interval-set'?'The current selection contains separate intervals. Choose one confirmed contiguous interval before saving an annotation.':'The selection or annotation preparation changed. Review the current target before saving.';
         if(options.propagateError)throw new Error(message);if(isCurrentModalSession(formSession))setNotice(message);return;
       }
       const event=options.propagateError?await action("annotation",p||{...range,label:annotation,color},false,null,options.operationId,options.issueTicket):await action("annotation", p || { ...range, label: annotation, color });
@@ -136,16 +136,15 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
     } catch(error) {if(options.propagateError)throw error;}
   }
   const exactSelections=()=>selectionIntent.getSelectionSnapshot?.(exactSelectionScope)||[];
-  function confirmedExactRange(event,origin){
+  function confirmedExactRange(event,origin,requested){
     const current=workRef.current,events=current?.events,selected=current?.state.selection,p=event?.payload;
     if(!ownsWorkingCommand()||current.id!==origin.workspaceId||!origin.prefix||!Number.isSafeInteger(current.revision)||!Array.isArray(events)||events.length<current.revision||!Number.isSafeInteger(event?.revision)||event.revision<=origin.revision||event.revision>current.revision||events[event.revision-1]?.id!==event.id||!origin.prefix.every((id,index)=>events[index]?.id===id))return false;
     if(events.slice(event.revision,current.revision).some(row=>!row||['selection','browse','load','restore','batch','edit'].includes(row.type)))return false;
-    return event.type==='selection'&&event.userId===user.id&&p&&['base','interval','boundary'].includes(p.kind)&&selected?.targetKind===p.kind&&selected.domain==='project'&&selected.assembly===current.state.genome&&selected.contig===current.state.chrom&&selected.start===p.start&&selected.end===p.end&&selected.strand===p.strand;
+    return event.type==='selection'&&event.userId===user.id&&p&&['kind','start','end','boundary','strand','name'].every(key=>Object.is(p[key],requested[key]))&&['base','interval','boundary'].includes(p.kind)&&selected?.targetKind===p.kind&&selected.domain==='project'&&selected.assembly===current.state.genome&&selected.contig===current.state.chrom&&selected.start===p.start&&selected.end===p.end&&selected.strand===p.strand;
   }
   async function submitExactSelection(kind,payload,apply){
     if(!ownsWorkingCommand()||!selectionIntent.isCurrent(formSelection)||!isCurrentModalSession(formSession))return;
     if(exactSelections().some(record=>record.phase==='pending'))throw new Error('Wait for the current exact selection to be confirmed.');
-    if(exactSelections().length>=2)throw new Error('Review the unconfirmed selection operations before preparing another target.');
     const current=workRef.current,prefix=Number.isSafeInteger(current.revision)&&current.revision>=0&&Array.isArray(current.events)&&current.events.length>=current.revision?current.events.slice(0,current.revision).map(event=>event?.id):null,origin={workspaceId:current.id,revision:current.revision,prefix:prefix?.every(id=>typeof id==='string'&&id.length)?prefix:null};
     const operationId=crypto.randomUUID(),identity={workspaceId:work.id,userId:user.id,operationId,type:'selection'},issueTicket=createOperationIssueTicket(identity),ticket=selectionIntent.beginSelection(exactSelectionScope,kind,operationId);
     if(!ticket)return;
@@ -153,7 +152,7 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
       apply?.();
       if(!ownsWorkingCommand()||!isCurrentModalSession(formSession)){selectionIntent.settleSelection(ticket,'never-issued');return;}
       const event=await action('selection',payload,false,null,operationId,issueTicket);
-      if(event?.id===operationId&&event.type==='selection'&&event.userId===identity.userId)selectionIntent.settleSelection(ticket,kind==='contiguous'&&confirmedExactRange(event,origin)?'confirmed-contiguous':'acknowledged');
+      if(event?.id===operationId&&event.type==='selection'&&event.userId===identity.userId)selectionIntent.settleSelection(ticket,kind==='contiguous'&&confirmedExactRange(event,origin,payload)?'confirmed-contiguous':'acknowledged');
       else selectionIntent.settleSelection(ticket,'unconfirmed');
       return event;
     }catch(error){selectionIntent.settleSelection(ticket,isNeverIssuedFailure(error,identity)?'never-issued':'unconfirmed');throw error;}
@@ -175,8 +174,11 @@ export function createWorkspaceAnnotationCommands({historyIndex,state,work,user,
     const current=workRef.current,events=current.events;
     if(!Number.isSafeInteger(current.revision)||!Array.isArray(events)||events.length<current.revision)return {reconciled:0,remaining:exactSelections().length};
     let reconciled=0;
-    for(const record of exactSelections())if(record.phase==='unconfirmed'&&events.slice(0,current.revision).some(event=>event?.id===record.operationId&&event.type==='selection'&&event.userId===user.id)){if(selectionIntent.settleSelection(record.ticket,'acknowledged'))reconciled++;}
-    return {reconciled,remaining:exactSelections().length};
+    for(const record of exactSelections())if(record.phase==='unconfirmed'&&record.operationId&&events.slice(0,current.revision).some(event=>event?.id===record.operationId&&event.type==='selection'&&event.userId===user.id)){if(selectionIntent.settleSelection(record.ticket,'acknowledged'))reconciled++;}
+    const remaining=exactSelections().length;
+    if(remaining)setNotice('The selection outcome is still unconfirmed. Choose and confirm one contiguous interval before saving.');
+    else if(reconciled)setNotice('The recorded selection receipt is available. Review the current target before saving.');
+    return {reconciled,remaining};
   }
   return {selectFeature,sceneSelectFeature,placePin,chooseTool,selectRange,selectIntervals,annotate,prepareExactRange,annotateExact,reconcileExactSelections,exactSelectionToken:formSelection};
 }

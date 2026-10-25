@@ -73,7 +73,7 @@ export function ExactTools({ state, range, strand, mode, preview, previewBoundar
     </fieldset>}
     {mode!=='pin'&&<>
       {pending&&<p role="status">Selection is awaiting confirmation. Highlight and text saving are unavailable until the target is confirmed.</p>}
-      {unconfirmed&&<p role="status">The selection outcome is unconfirmed. No annotation will be saved from the previous range. Review the original operation before continuing.</p>}
+      {unconfirmed&&<p role="status">The selection outcome is unconfirmed. No annotation will be saved from the previous range. Choose and confirm one contiguous interval to continue.</p>}
       {disjoint&&<p>{knownSeparate?`Current selection: ${separate.length} separate intervals, ${covered} bases. Highlight and anchored text need one contiguous interval.`:'The current selection contains separate intervals with unavailable bounds. Choose one confirmed contiguous interval before saving.'}</p>}
       {envelope&&<button disabled={pending} onClick={()=>selectExact(envelope)}>Use enclosing span ({envelope.end-envelope.start} bases, includes {envelope.end-envelope.start-covered} unselected bases)</button>}
       {unconfirmed&&onReconcileSelection&&<button onClick={()=>{if(current())onReconcileSelection();}}>Check recorded selection</button>}
