@@ -48,3 +48,12 @@ test('reentrant caller predicate cannot widen current source/target authority',a
  const f=fixture();let retire=false;const current=phase=>{if(phase==='confirm'&&retire)f.selectionIntent.beginSelection(f.exactSelectionScope,'contiguous','replacement');return true;},commands=f.commands(),prepared=commands.prepareAdvancedEdit('replace',{isReviewCurrent:current});retire=true;
  const result=await commands.applyPreparedEdit(prepared.receipt);assert.equal(result.issued,false);assert.deepEqual(f.issued,[]);assert.deepEqual(f.drafts,[]);
 });
+
+test('preparation and refused uncommitted confirmation allocate no operation UUID',async()=>{
+ const cryptoObject=globalThis.crypto,descriptor=Object.getOwnPropertyDescriptor(cryptoObject,'randomUUID'),original=cryptoObject.randomUUID;let allocated=0;
+ Object.defineProperty(cryptoObject,'randomUUID',{configurable:true,writable:true,value:()=>{allocated++;return original.call(cryptoObject);}});
+ try{
+  const f=fixture(),commands=f.commands(),prepared=commands.prepareAdvancedEdit('replace',{isReviewCurrent:phase=>phase==='prepare'});assert.equal(prepared.prepared,true);assert.equal(allocated,0);await commands.applyPreparedEdit(prepared.receipt);assert.equal(allocated,0);assert.deepEqual(f.issued,[]);
+  const fresh=commands.prepareAdvancedEdit('replace',{isReviewCurrent:()=>true});assert.equal(allocated,0);await commands.applyPreparedEdit(fresh.receipt);assert.equal(allocated,1);assert.equal(f.issued.length,1);
+ }finally{if(descriptor)Object.defineProperty(cryptoObject,'randomUUID',descriptor);else delete cryptoObject.randomUUID;}
+});

@@ -66,3 +66,24 @@ test('one held Confirm continues original operation after newer field text witho
  await act(async()=>{first=confirm();second=confirm();});assert.equal(f.issued.length,1);assert.ok(first===second,'same pending review must reuse its original flight');await act(async()=>field(env,'Replacement DNA').props.onChange({target:{value:'A'}}));assert.equal(review(env),undefined);assert.equal(f.fields.replacementDNA,'A');
  await act(async()=>{release();await first;});assert.equal(f.issued.length,1);assert.equal(f.fields.replacementDNA,'A');assert.equal(f.workRef.current.state.sequence,'AATTGTTAACC');assert.equal(review(env),undefined);
 }));
+
+test('invalid raw replacement remains correctable; empty replacement is an explicit deletion review',()=>mountedAdvancedEditReview(async({env,f})=>{
+ await act(async()=>field(env,'Replacement DNA').props.onChange({target:{value:'Z'}}));await click(button(env,'Replace'));assert.equal(review(env),undefined);assert.equal(f.fields.replacementDNA,'Z');assert.deepEqual(f.issued,[]);assert.deepEqual(f.feedback,[]);assert.ok(env.nativeNodes().some(node=>node.props.role==='status'&&text(node.props.children).includes('IUPAC DNA')));
+ await act(async()=>field(env,'Replacement DNA').props.onChange({target:{value:''}}));await click(button(env,'Replace'));assert.ok(review(env));assert.ok(env.nativeNodes().some(node=>node.tag==='p'&&text(node.props.children)==='The empty replacement deletes this interval.'));await click(button(env,'Confirm deletion'));assert.deepEqual(f.issued[0].payload,{start:2,end:5,sequence:''});assert.equal(f.workRef.current.state.sequence,'AAGTTAACC');
+}));
+
+test('Insert review uses its original boundary even when the unused End field is outside the sequence',()=>mountedAdvancedEditReview(async({env,f})=>{
+ await act(async()=>field(env,'Edit end').props.onChange({target:{value:'999'}}));assert.equal(f.fields.range.end,999);await click(button(env,'Insert'));assert.ok(review(env));assert.ok(env.nativeNodes().some(node=>node.tag==='p'&&text(node.props.children).includes('Boundary between working bases 2 and 3')));assert.deepEqual(f.issued,[]);await click(button(env,'Confirm insertion'));assert.deepEqual(f.issued[0].payload,{start:2,end:2,sequence:'TT'});
+}));
+
+test('readonly mutation gate preserves local range fields while refusing staging or DNA mutation',()=>mountedAdvancedEditReview(async({env,render,f})=>{
+ f.editable=false;await render({mutationDisabled:true});assert.equal(field(env,'Edit start').props.readOnly,false);await act(async()=>field(env,'Edit start').props.onChange({target:{value:'3'}}));assert.equal(f.fields.range.start,3);assert.equal(button(env,'Replace').props.disabled,true);await act(async()=>button(env,'Replace').props.onClick());assert.equal(review(env),undefined);assert.deepEqual(f.issued,[]);assert.deepEqual(f.feedback,[]);
+}));
+
+test('large changed sequences stay bounded on screen while preserving complete field bytes and payload',()=>mountedAdvancedEditReview(async({env,f})=>{
+ const input='AC'.repeat(200);await act(async()=>field(env,'Replacement DNA').props.onChange({target:{value:input}}));await click(button(env,'Replace'));assert.ok(review(env));assert.equal(field(env,'Replacement DNA').props.value,input);assert.ok(env.nativeNodes().filter(node=>node.tag==='pre').every(node=>text(node.props.children).length<400));assert.ok(button(env,'Export complete comparison'));await click(button(env,'Confirm replacement'));assert.equal(f.issued[0].payload.sequence,input);assert.equal(f.workRef.current.state.sequence.length,409);
+}));
+
+test('unmount retires literal Confirm without issuing an operation',async()=>{
+ let retained;await mountedAdvancedEditReview(async({env,f})=>{await click(button(env,'Replace'));retained={confirm:button(env,'Confirm replacement').props.onClick,f};});await act(async()=>retained.confirm());assert.deepEqual(retained.f.issued,[]);
+});
