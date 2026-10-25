@@ -1,0 +1,55 @@
+S06 ordinary evidence source context - qualified checkpoint 2026-10-25
+
+Original V5 S06/MENU accessible evidence/context requirements and V5.29 proposal
+remain authoritative. This is a small source/controlled-mounted correction, not
+all26/native/AT/human/performance completion. No new spec version or acceptance
+gate. Root owns browser/App/pins; none authored or executed in this branch.
+
+Isolated baseedd01447, worktree v5-feature-list-source-description-20261025.
+Ordered chain5955e6b5 actualred,81419bf1 source,1836fbe4 expanded tests,
+then this receipt. Exact production file src/FeatureList.jsx (two changed lines).
+Exact new test tests/feature-list-source-description-mounted.test.js.
+
+Actual baseline5955:0PASS3FAIL415.8492ms. Real mounted lists render duplicate
+names/intervals from two tracks, nameless stale automatic row, multiple instances.
+Original button/row prerequisites reached. Ordinary current buttons have no
+source description, stale buttons only one existing reason without source context.
+Tests parse actual whitespace-separated aria-describedby IDREFS and resolve each
+target exactly once against real mounted native output. No string waiver/subset.
+Log D:/BioLens-Verification-Archive/audits/feature-list-source-description-baseline.log
+
+Implementation: reuse actual source/visibility span, assign a useId-derived unique
+row context id, link both ordinary selection and explicit Frame. For stale rows,
+append original reason id instead of replacing it. Existing visible text/button
+names/Frame labels/source binding/onSelect arguments/Ctrl behavior/gates/page and
+filter owner remain unchanged. No copied scientific state or new eligibility.
+First partial edit attached IDREFs but script did not match target span; actual
+IDREF test correctly rejected dangling targets17PASS3FAIL604.3441ms. Completed
+exact existing span id;20PASS819.8425ms. Assertions were not loosened.
+
+Expanded coverage: identical ordinary names with distinct described source and
+hidden/shown layers; original zero value and literal original details objects;
+ordinary zoomfalse/Ctrl zoomtrue; current Frame context same row; nameless stale
+Inspect/Frame have BOTH visible source context and original disabled reason and
+remain non-dispatching; unique IDs across multiple simultaneous actual lists;
+51st occurrence page retains original source/details and truthful visibility
+unavailable label when overlays omitted. Original native aria names unchanged.
+No assumption that distinct exact sources must be merged or rebound by display ID.
+
+Final exact nine-file command, explicit installed Node22.23.4:
+node --test tests/feature-list-source-description-mounted.test.js
+ tests/feature-list-explicit-frame-mounted.test.js tests/feature-list-selected-source-mounted.test.js
+ tests/feature-list-page-ownership-mounted.test.js tests/feature-list-loaded-status.test.js
+ tests/workspace-original-metadata-mounted.test.js tests/original-metadata-chunk.test.js
+ tests/reference-sequences.test.js tests/reference-sequence-discovery.test.js
+32PASS0FAIL/cancel/skip/todo1533.9911ms.
+Log D:/BioLens-Verification-Archive/audits/feature-list-source-description-final.log
+
+This proves declared DOM IDREF relationships and original controlled behavior,
+not actual accessibility-tree/VoiceOver output, focus geometry, trusted input or
+browser announcements. Existing source span may itself have identical provider
+text for distinct same-labelled providers; this change associates exact existing
+context, not a new concise-source identity/disclosure redesign. Original full
+metadata/source-bound selection and source scientific/currentness gates remain.
+Root native metadata/Frame/picker owner/fixture questions are independent and
+not certified by these tests. Keep those original failures/results retained.
