@@ -194,10 +194,12 @@ async function fixture(run, {
     id: 'chosen',
     start: 0,
     end: 60,
+    score: 0,
     details: {
       transcriptModel: models[0]
     }
   });
+  let wireFeatures = a.features, wireSignedZero = false, wireFetchedAt='2026-10-22T00:00:00Z';
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   globalThis.setTimeout = (callback, delay, ...args) => {
     if (delay !== 100) return previous.setTimeout(callback, delay, ...args);
@@ -224,7 +226,8 @@ async function fixture(run, {
       const intent = url.searchParams.get('id') === 'a' ? a : b;
       const wire = evidenceWireResponse(url.href, {
         sourceVersion: 'v1',
-        features: intent === a ? a.features : []
+        fetchedAt: wireFetchedAt,
+        features: intent === a ? wireFeatures : []
       }, {
         sourceTrack: intent.sourceTrack
       });
@@ -237,7 +240,8 @@ async function fixture(run, {
         evidenceBodies.push(row);
         resolve(new Response(new ReadableStream({
           start(controller) {
-            controller.enqueue(new TextEncoder().encode(text.split('\n')[0] + '\n'));
+            const frame=text.split('\n')[0];
+            controller.enqueue(new TextEncoder().encode((intent===a&&wireSignedZero?frame.replace('"score":0','"score":-0'):frame) + '\n'));
           },
           cancel() {
             row.cancelled = true;
@@ -520,6 +524,9 @@ async function fixture(run, {
       },
       requests,
       workers,
+      setWireFeatures: (features, signedZero=false) => { wireFeatures = features; wireSignedZero=signedZero; },
+      setWireFetchedAt: value => { wireFetchedAt=value; },
+      usage: () => ({...governor.diagnostics().used}),
       a,
       key: evidenceDependencyCanonicalKey(a, 'hg38', 'workspace')
     });
@@ -614,4 +621,29 @@ test('actual child preferred/selection/source guard preserves selected A P deliv
   assert.equal(f.requests.filter(row => row.url.searchParams.get('context') === 'transcript-tool').length, selected.length);
 }, {
   actualChild: true
+}));
+
+test('unchanged repeated ROOT delivery retains one fixed feature owner with bounded live funding',()=>fixture(async f=>{
+  const features=f.current.evidence.tracks.find(track=>track.id==='a').features,usages=[];
+  for(let index=0;index<10;index++){
+    await act(async()=>{f.current.evidence.retry('a');await flush();});
+    await f.settleEvidence();
+    assert.equal(f.current.evidence.tracks.find(track=>track.id==='a').features,features);
+    usages.push(f.usage());
+  }
+  for(const field of Object.keys(usages[0]))assert.equal(usages.at(-1)[field],usages[2][field],field+' must not accumulate prior generation ownership');
+},{actualChild:true}));
+
+for(const change of ['model','provenance','signed-zero'])test('new ROOT '+change+' replaces features instead of preserving stale identity',()=>fixture(async f=>{
+  const previous=f.current.evidence.tracks.find(track=>track.id==='a').features;
+  const next=structuredClone(f.a.features);
+  if(change==='model')next[0].details.transcriptModel.geneticCode=2;
+  else if(change==='provenance')f.setWireFetchedAt('2026-10-25T00:00:00Z');
+  else next[0].score=-0;
+  f.setWireFeatures(next,change==='signed-zero');
+  await act(async()=>{f.current.evidence.retry('a');await flush();});
+  await f.settleEvidence();
+  assert.notEqual(f.current.evidence.tracks.find(track=>track.id==='a').features,previous);
+  if(change==='signed-zero')assert.ok(Object.is(f.current.evidence.tracks.find(track=>track.id==='a').features[0].score,-0));
+  if(change==='provenance')assert.equal(f.current.evidence.tracks.find(track=>track.id==='a').features[0].provenance.fetchedAt,'2026-10-25T00:00:00Z');
 }));

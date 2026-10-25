@@ -6,6 +6,7 @@ import {useEvidencePublicationSnapshot} from './use-evidence-publication-snapsho
 import {createEvidencePayloadOwnership,createEvidenceCompositeOwnership,isEvidencePayloadOwnership} from './evidence-payload-ownership.js';
 import {estimateEvidenceProjection,estimateEvidenceEnvelope} from '../shared/evidence-projection-policy.js';
 import {mergeEvidenceTiles} from '../shared/evidence-viewport.js';
+import {sameEvidenceJSON} from '../shared/evidence-wire-equality.js';
 import {retryEvidenceTransport} from '../shared/evidence-transport-retry.js';
 import {awaitEvidenceOwnership} from '../shared/evidence-progress-wire.js';
 import {createEvidenceDependencySource,EVIDENCE_DEPENDENCY_SOURCE,selectedEvidenceSourceMatches} from '../shared/evidence-selected-source.js';
@@ -18,7 +19,8 @@ const abort=()=>new DOMException('Evidence view retired.','AbortError');
 const immutable=value=>{if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))immutable(child);Object.freeze(value);}return value;};
 export const remoteEvidenceIntent=intent=>!intent.source||intent.source==='UCSC';
 const resourceError=error=>error?.name==='ResourceLimitError';
-const drop=map=>{for(const entry of map.values())entry.ownership.release();map.clear();};
+const releaseProjection=entry=>{entry?.ownership.release();entry?.featureOwnership?.release();};
+const drop=map=>{for(const entry of map.values())releaseProjection(entry);map.clear();};
 
 // Explicit opt-in acquisition lane. Legacy/local materializers remain separate.
 // No numeric capacity default, App activation, render merge or render retention.
@@ -122,7 +124,7 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   session.cache.retainSourceKeys(remote.map(sourceKey));
   const allowedRaw=new Set(remote.flatMap(intent=>tiles.map(tile=>tileKey(intent,tile)))),allowedProjection=new Set(remote.map(projectionKey));
   for(const [name,entry] of session.raw)if(!allowedRaw.has(name)){session.raw.delete(name);entry.ownership.release();}
-  for(const [name,entry] of session.projections)if(!allowedProjection.has(name)){session.projections.delete(name);entry.ownership.release();}
+  for(const [name,entry] of session.projections)if(!allowedProjection.has(name)){session.projections.delete(name);releaseProjection(entry);}
   const setResource=(id,state)=>{
    if(!current(id))return;
    // A successful governed grant still has a confirmation microtask. Evicting
@@ -137,23 +139,29 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
   }
   function putRaw(name,data,ownership){const next={data,ownership:ownership.retain()},old=session.raw.get(name);session.raw.set(name,next);old?.ownership.release();}
   async function project(intent,cacheEntry=null){
-   const id=intent.id,signal=controllers.get(id).signal;let permit,projectionTicket,envelopeTicket,derived,envelope,published,trackOwner;
+   const id=intent.id,signal=controllers.get(id).signal;let permit,projectionTicket,envelopeTicket,derived,envelope,published,trackOwner,featureOwner;
    try{
     permit=await store.acquirePublication({signal});if(!current(id))throw abort();
-    const inputs=tiles.map(tile=>session.raw.get(tileKey(intent,tile))??null),estimate=estimateEvidenceProjection({scope:fundScope,inputs,intentUnits:intentsKey.length,aliasCount:1,binCount:Math.min(128,Math.max(1,end-start))});
+    const name=projectionKey(intent),previous=session.projections.get(name),inputs=tiles.map(tile=>session.raw.get(tileKey(intent,tile))??null),estimateFor=aliasCount=>estimateEvidenceProjection({scope:fundScope,inputs,intentUnits:intentsKey.length,aliasCount,binCount:Math.min(128,Math.max(1,end-start))}),estimate=estimateFor(previous?2:1);
     projectionTicket=await reserve(id,estimate,signal);if(!current(id))throw abort();
     if(cacheEntry)session.cache.setOwned(cacheEntry.name,cacheEntry.data,cacheEntry.ownership,sourceKey(intent));
-    const track=immutable(mergeEvidenceTiles(intent,tiles,inputs.map(input=>input?.data),{start,end,sourceEnd:location.size}));
-    derived=createEvidencePayloadOwnership({...fundScope,pin:projectionTicket.retain({token:track,cost:estimate.retainedCost})});
-    trackOwner=createEvidenceCompositeOwnership([...inputs.filter(Boolean).map(input=>input.ownership),derived],fundScope);
+    let track=immutable(mergeEvidenceTiles(intent,tiles,inputs.map(input=>input?.data),{start,end,sourceEnd:location.size}));
+    let sameFeatures=false;
+    try{sameFeatures=!!previous&&isEvidencePayloadOwnership(previous.ownership,fundScope)&&sameEvidenceJSON(previous.track.features,track.features,{preserveSignedZero:true});}catch{}
+    if(sameFeatures&&current(id)&&session.projections.get(name)===previous&&isEvidencePayloadOwnership(previous.ownership,fundScope)){
+     featureOwner=(previous.featureOwnership??previous.ownership).retain();
+     track=immutable({...track,features:previous.track.features});
+    }
+    derived=createEvidencePayloadOwnership({...fundScope,pin:projectionTicket.retain({token:track,cost:estimateFor(featureOwner?2:1).retainedCost})});
+    trackOwner=createEvidenceCompositeOwnership([...inputs.filter(Boolean).map(input=>input.ownership),derived,...(featureOwner?[featureOwner]:[])],fundScope);
     const envelopeEstimate=estimateEvidenceEnvelope({intentUnits:intentsKey.length,aliasCount:remote.length});envelopeTicket=await reserve(id,envelopeEstimate,signal);if(!current(id))throw abort();
-    const name=projectionKey(intent),old=session.projections.get(name);session.projections.set(name,{track,ownership:trackOwner});trackOwner=null;old?.ownership.release();
+    const old=session.projections.get(name);session.projections.set(name,{track,ownership:trackOwner,...(featureOwner?{featureOwnership:featureOwner}:{})});trackOwner=null;featureOwner=null;releaseProjection(old);
     const entries=remote.map(item=>session.projections.get(projectionKey(item))),tracks=entries.map((entry,index)=>entry?.track??immutable({...remote[index],features:empty,status:'waiting'}));
     const value=immutable({key,intentsKey,tracks});envelope=createEvidencePayloadOwnership({...fundScope,pin:envelopeTicket.retain({token:value,cost:envelopeEstimate.retainedCost})});
     published=createEvidenceCompositeOwnership([...entries.filter(Boolean).map(entry=>entry.ownership),envelope],fundScope);
     const receipt=permit.publish({snapshot:value,ownership:published});published=null;finish(projectionTicket);projectionTicket=null;finish(envelopeTicket);envelopeTicket=null;
     await awaitEvidenceOwnership(receipt.committed,signal);if(current(id))update(id,{status:undefined,error:undefined,resourceState:undefined,retrievalMessage:undefined});
-   }finally{published?.release();trackOwner?.release();derived?.release();envelope?.release();finish(projectionTicket);finish(envelopeTicket);permit?.release();}
+   }finally{published?.release();trackOwner?.release();featureOwner?.release();derived?.release();envelope?.release();finish(projectionTicket);finish(envelopeTicket);permit?.release();}
   }
   for(const intent of remote){
    const stoppedHere=stopped.current.has(sourceKey(intent));update(intent.id,{status:stoppedHere?'cancelled':undefined,resourceState:undefined});

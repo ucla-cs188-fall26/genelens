@@ -14,13 +14,19 @@ function kind(value){
 // Strict wire parsing already bounds JSON depth/bytes. This comparator adds no
 // lower node/key limit and never constructs serialized canonical subtrees.
 // Frames are depth cursors, not a list of all pending child pairs.
-export function sameEvidenceJSON(left,right,{onWorkspace}={}){
+export function sameEvidenceJSON(left,right,{onWorkspace,preserveSignedZero=false}={}){
  const stack=[],leftPath=new Set(),rightPath=new Set();let keySlots=0;
  const observe=(extra=0)=>{if(onWorkspace)onWorkspace({frames:stack.length,keySlots:keySlots+extra});};
  for(;;){
   const type=kind(left),other=kind(right);
   if(type!==other)return false;
   if(type==='array'||type==='object'){
+   if(preserveSignedZero)for(const value of [left,right]){
+    for(const key of Reflect.ownKeys(value)){
+     const descriptor=Object.getOwnPropertyDescriptor(value,key);
+     if(typeof key!=='string'||!Object.hasOwn(descriptor,'value')||type==='object'&&!descriptor.enumerable||type==='array'&&key!=='length'&&(!/^(0|[1-9]\d*)$/.test(key)||Number(key)>=value.length))invalid();
+    }
+   }
    if(leftPath.has(left)||rightPath.has(right))invalid();
    let keys=null,length;
    if(type==='array'){if(left.length!==right.length)return false;length=left.length;}
@@ -31,7 +37,7 @@ export function sameEvidenceJSON(left,right,{onWorkspace}={}){
     length=keys.length;
    }
    stack.push({left,right,keys,length,index:0});leftPath.add(left);rightPath.add(right);keySlots+=keys?.length||0;observe();
-  }else if(left!==right)return false; // Includes JSON's -0 === 0 semantics.
+  }else if(type==='number'&&preserveSignedZero?!Object.is(left,right):left!==right)return false;
   let child=false;
   while(stack.length){
    const frame=stack[stack.length-1];
