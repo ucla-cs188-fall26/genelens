@@ -1,0 +1,105 @@
+BioLens V5.30 followthrough proposal - 2026-10-25
+Creation intent and guided conflict review, source-backed next work
+
+Additive sequence/interaction details under ORIGINAL V5 S20/S21/S25 and MENU/AC
+requirements. All26 surfaces, scientific/provider, LOAD, AT/device/human and
+performance gates remain unchanged. No new acceptance criteria or completion.
+No product/App/runtime changes or heavy/native run in this proposal.
+
+Reviewed current root source through352cbbb3/e19 integration period (not a new
+full/native acceptance snapshot). Exact unchanged source blobs:
+WorkspaceCreationDialogs.jsx 8b618d1e390696d36099a16bad0ae1ab6f0b5d43
+RecoveryConflictDialog.jsx 1e4c5e6e02b91a4f14a45112083e237e5cf666cb
+OriginalOperationRecovery.jsx 33584a0da646062daac2deb08e3e67e74aa44cea
+workspace-revision-commands.js 57b1401a002a6844e237f924b8e92062d8a602d9
+ImportPreview.jsx 4760dee6b34736df3c2c486fc331cf1bb1d29c61
+workspace-creation.js 5a4c1a1908ecb38f2be802be752e55f3e7626e39
+server/workspace-mutation-routes.js 7edf3d7e643b523dabd083e101ce9da21f9a02a8
+
+Highest-value small independent leaf: S20 New workspace name and action count
+Rename now has its explicit owned accessible field/status. NewWorkspaceDialog
+still renders a Workspace name label with no htmlFor and an input with no id,
+aria-label or aria-labelledby. Visual adjacency is not an HTML label association.
+This is a concrete source omission; actual AT behavior remains a native gate.
+The primary action always says Create workspace even for three FASTA records.
+The preceding status does count all records, while actual newDocument loops every
+preview record and creates separate workspaces. Original S20 explicitly requires
+associated name labels and a primary button count. This is not a new feature.
+
+Minimal proposed test-first cohort before product:
+- Actual mounted named NewWorkspaceDialog/real Modal child; verify name input's
+  declared accessible association and original onNameChange literal event.
+- Blank single record and three named FASTA records: exact original preview/count
+  preserved, primary action says one/three workspaces unambiguously. No creation
+  until explicit original callback, still one invocation and original payload path.
+- Existing invalid-preview/pending disabled gate and original input-retention/
+  closing-does-not-cancel copy preserved. No extra parse/network/store/UUID.
+- Leaf implementation could use associated existing label/id or aria name plus
+  count from exact existing preview.records, no new preparation state or App edit.
+Root permission/durable create/modal/actor guards remain authoritative.
+
+Next substantial original gap: S25 conflict application is not guided comparison
+Current RecoveryConflictDialog title is Preserved edit proposals, but its actual
+OriginalOperationRecovery includes queued operations, sketch/motif references,
+unrecognized preparations and uncertain outcomes. Credits: unknown outcomes
+explicitly refuse blind recreation, queued retry preserves original IDs, archived
+proposal copy explicitly local. Preserve these corrected semantics and metadata
+subscriptions; do not reintroduce generic Retry or call archive server cancellation.
+
+Open server conflicts render original raw payload JSON, current local [start,end)
+and immediate Keep current DNA / Apply proposal to selected interval buttons.
+Clicking Apply delegates onResolve directly; no before/after target/delta review
+exists. Original S25 already requires exact target/delta preview before dispatch.
+Large payload JSON also serializes on dialog render; this is source-proven eager
+work, not a measured hitch diagnosis. Proposed prioritization: exact Apply review
+first, then truthful recovery groups/names and lazy raw-original inspection.
+
+Producer/server facts to preserve:
+createWorkspaceRevisionCommands resolves canonical open conflict by ID, checks
+current actor/work/history/permission/navigation/head, and uses canonical sequence
+with captured range. Server validates exact revision and canonical DNA, applies an
+edit plus conflictResolution as one staged state, retains durable receipt, reuses
+original events on exact retry and does not broadcast before save. Keep current
+creates only the resolution event. Existing durability tests protect these rules.
+Do not replace this endpoint with ordinary action edit or regenerate operation IDs.
+
+Minimal actual-leaf baseline/API proposal, NOT implemented here:
+1 Compose real dialog/RecoveryInventory/original-operation child under current
+  identity. Valid open canonical edit conflict/current contiguous target. First
+  Apply must produce read-only exact before/after comparison and zero onResolve;
+  current source directly invokes callback, a meaningful proposed red oracle.
+2 Prepare/Confirm private pair captured by original revision-command factory;
+  caller UI scope only narrows actual authority. No prep HTTP/UUID/journal. Reuse
+  canonical edit splice validation and existing bounded comparison conventions,
+  not copied DNA normalization. Original payload/source missing -> honest reason.
+3 Current actor/session/work/load/history/modal/head/conflict identity and selected
+  target/pending intent checked before issue; no fresh scope/callback adoption.
+  Existing strict revision requirement remains strict even for neutral view ACK;
+  UI explains re-review rather than relaxing server concurrency semantics.
+4 Test retained Apply after pending local selection/ABA BEFORE claiming a producer
+  defect. Factory currently lacks selectionIntent; head check already rejects
+  changed canonical revision. Only a composed actual pending/local counterexample
+  can establish a gap analogous to S09/S12; do not infer a leak from absence alone.
+5 Separate Confirm invokes original endpoint once with exact reviewed target and
+  original canonical sequence. Cancel keeps original proposal/fields and sends
+  nothing. Issued ACK/uncertain/error/durable retry remains original behavior.
+6 Viewer/replay/foreign actor/current conflict closed guards and explanations;
+  unknown-outcome original recovery has no blind resubmit. Existing endpoint and
+  journal durability assertions unchanged. Native both-layout focus/copy/ledger
+  only after source review and root App bridge.
+
+S21 secondary source observation, not another product lane now
+Import preview truthfully distinguishes separate FASTA workspaces and VCF evidence
+without changing DNA. Interval preview does not name the current destination or
+clearly say attaches to that workspace; first step says Import into BioLens.
+Actual importData attaches intervals via current context workspace/revision, while
+FASTA/project create documents. A later copy-only destination summary should use
+these exact existing branches and current admitted context, not invent target
+state or weaken context invalidation. No source safety defect is asserted here.
+
+Evidence discipline: root reports metadata/Frame/picker E6PASS58.6s; later original
+transcript migration A/B each5PASS1FAIL retains Studio last-part disclosure/readiness
+failure. Earlier complete129 arrays passed; source cause remains unproven pending
+bounded DOM diagnostic. Do not convert helper changes or focused tests into native
+completion. New S12 staged core/focus is root integrated with App/numeric/native
+work continuing; neither this proposal nor its existence closes original V5.
