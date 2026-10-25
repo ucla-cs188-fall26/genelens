@@ -40,3 +40,10 @@ test('historical readonly local scope verifies selected prefix rather than incor
 test('parent read refusal and unmount retire literal scope without scientific mutation',async()=>{
  let old;await fixture(async f=>{old=f.value.scope;await f.render({canRead:false});assert.equal(old.isCurrent(old.owner),false);assert.equal(f.writes.length,0);});assert.equal(old.isCurrent(old.owner),false);
 });
+
+test('separate source READ scope survives a target-only write but never source or opening retirement',()=>fixture(async f=>{
+ const source=f.value.sourceScope,target=f.value.scope;assert.ok(source);assert.equal(source.isCurrent(source.owner),true);
+ f.selectionIntent.wrap(()=>{})({start:3,end:5});assert.equal(target.isCurrent(target.owner),false);assert.equal(source.isCurrent(source.owner),true,'READ source is not an old target permission');await f.render();assert.equal(f.value.sourceScope.owner,source.owner);
+ await act(async()=>f.value.retire());assert.equal(source.isCurrent(source.owner),false);assert.equal(f.value.sourceScope.isCurrent(f.value.sourceScope.owner),true);
+ const next=f.value.sourceScope;f.canonical({id:'source-edit',type:'edit',payload:{start:0,end:1,sequence:'T'}});assert.equal(next.isCurrent(next.owner),false);await f.render();assert.equal(f.value.sourceScope.isCurrent(f.value.sourceScope.owner),true);assert.equal(next.isCurrent(next.owner),false);
+}));
