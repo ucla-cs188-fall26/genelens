@@ -1,0 +1,42 @@
+Reference cancellation cause root evidence - 2026-10-25
+
+Reviewed API6ef41336/source5e80335e -> rootcf8a5c15/dacde0c7.
+Opt-in bounded128row collector, opaque identities/numeric bounds/finite enums;
+flagoff lazy, no extra source/coverage/currentness predicate calls. Real original
+consumer snapshot evaluated once at original resolve. Native original assertions
+and deadlines unchanged; separate flags add ledger only.
+Root exact8files46PASS311.2799ms, zero fail/cancel/skip/todo:
+reference-store-cause-diagnostic, reference-store-native-body-composition,
+reference-store-governed-deliveries, reference-selected-native-composition,
+reference-selected-envelope-bound, reference-selected-dependency-contract,
+v5-reference-sequence-store, v5-reference-store-viewport (all tests/*.test.js).
+D:/BioLens-Verification-Archive/audits/v5-root-reference-cause-integration-20261025-a.log
+Production build PASS20.22s, original chunk warning retained:
+v5-root-reference-cause-build-20261025-a.log in same audit directory.
+
+Native original startup K:3PASS1FAIL39902.673ms, zero skip/flaky.
+D:/BioLens-Verification-Archive/audits/v5-root-paired-startup-cause-20261025-k/report.json
+Both Studio cases and Immersive viewer PASS. Immersive editor fails original
+every-historical-ordinary-body-alive assertion447 (previous445 before diagnostic).
+Current ordinary2000..2020 and selected2000..2020 remain active. No diagnostic
+overflow, application errors or unknown requests in all four case ledgers.
+
+ACTUAL failure cause established in Immersive editor terminal ledger:
+task1 [0,542), foreground delivery2 starts; background delivery6 starts after
+ordinary consumer7 joins SAME task1. Foreground2 validates original payload,
+confirms cleanup and wins. Background6 retires with cause winner-selection,
+not last-consumer/source teardown. Task1 is admitted; original ordinaryconsumer7
+settles READY for its exact [0,20) target, then background cleanup confirms.
+Consumer7/query source object9 and task source3 are distinct query objects;
+SAME actual joined task plus original store validation/admission establishes
+coherence, not equality of opaque source IDs or invented sequence concatenation.
+Rows4-15 preserve full causal order in report, no additional lookups/predicates.
+
+Thus THIS native cancelled historical [0,542) delivery is a safe completed
+foreground sibling handover, not lost required reference coverage. This evidence
+does not explain every earlier failure or certify current-source performance.
+Original broad historical-body assertion is still unchanged/FAILED. A reviewed
+test correction must preserve pre/post active ownership and explicitly verify
+this exact already-completed startup handover; no broad historical-body filter,
+deadline change or inferred READY. Earlier H/I/J failures remain retained.
+Annotation target source, transcript consumer activation and broad V5 gates open.
