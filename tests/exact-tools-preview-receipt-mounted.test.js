@@ -58,6 +58,14 @@ test('actual neutral view ACK preserves an initially invalid numeric draft witho
  assert.equal(field(f.env,'Selection first base').props.value,8);assert.equal(field(f.env,'Selection last base').props.value,2);
  assert.equal(button(f.env,'Save highlight').props.disabled,true);assert.deepEqual(f.actions,[]);
 }));
+test('initial invalid draft cannot borrow old form authority for changed or retired parent ranges',()=>panel(async f=>{
+ await act(async()=>field(f.env,'Selection first base').props.onChange({target:{value:'8'}}));
+ await f.echo({start:2,end:5});
+ assert.equal(field(f.env,'Selection first base').props.value,3);assert.equal(field(f.env,'Selection last base').props.value,5);
+ await act(async()=>field(f.env,'Selection first base').props.onChange({target:{value:'8'}}));
+ f.intent.invalidate();await f.neutralAck();
+ assert.equal(field(f.env,'Selection first base').props.value,3);assert.equal(field(f.env,'Selection last base').props.value,5);assert.deepEqual(f.actions,[]);
+}));
 test('a fresh external intent for identical coordinates retires the owned invalid draft',()=>panel(async f=>{
  await act(async()=>field(f.env,'Selection last base').props.onChange({target:{value:'6'}}));
  await act(async()=>field(f.env,'Selection first base').props.onChange({target:{value:'8'}}));
