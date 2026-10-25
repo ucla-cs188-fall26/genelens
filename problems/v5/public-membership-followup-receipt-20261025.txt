@@ -1,0 +1,32 @@
+Public workspace membership followthrough — 2026-10-25
+
+Scope: dependency request context and Activity cancellation admission only.
+Root server/index.js projects members through publicWorkspaceMembers at line130;
+the public member is an object with its own id, while canonical storage uses IDs.
+The two client guards used string includes, refusing genuine public members.
+This was an availability defect; server authorization is unchanged.
+
+Isolated base d2c744cb. TEST 4fb5b6be; product eeee4b51.
+Original public-object controls: 23 passed, 2 failed, 462.7194ms.
+Successor: 46 passed, zero failures/cancellations/skips/todo, 245.3044ms.
+Command (Node v22.23.4): node --test
+ tests/workspace-dependency-read-scope.test.js
+ tests/workspace-activity-cancellation-hook.test.js
+ tests/activity-cancellation-controller.test.js
+ tests/activity-cancellation-capability.test.js
+Logs: public-membership-baseline.log and public-membership-successor.log in
+the isolated worktree. No browser/server/build/full suite/inference execution.
+
+Root's shared/workspace-membership.js is an exact copied, untracked prerequisite;
+it is deliberately excluded from these commits. It accepts canonical strings or
+public own-data id fields; it grants neither editing nor server authorization.
+Cancellation keeps role, readOnly, mutation, strict actor/session/history checks.
+Dependency READ still permits viewers and retires on actual member removal.
+
+Bounded source scan of src/shared .js/.jsx found no additional workspace members
+includes consumers beyond these two. use-workspace-session-lifecycle forwards
+server socket members unchanged; workspace-entry uses length only. Evidence
+delivery.members and settings membershipKey are unrelated internal structures.
+This scan is source evidence, not a universal runtime membership qualification.
+
+Root integration/native S11 remains root-owned. No root runtime edits.
