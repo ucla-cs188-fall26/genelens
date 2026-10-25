@@ -21,6 +21,17 @@ export const remoteEvidenceIntent=intent=>!intent.source||intent.source==='UCSC'
 const resourceError=error=>error?.name==='ResourceLimitError';
 const preparationInputs=new WeakMap();
 const finishPreparationTicket=ticket=>{if(!ticket)return;const status=ticket.snapshot().status;ticket.release();if(['admitted','retiring'].includes(status))ticket.finish();};
+function awaitPreparationTicket(value,retirement,caller){
+ const observed=Promise.resolve(value);
+ if(retirement.aborted||caller?.aborted){observed.catch(()=>{});return Promise.reject(abort());}
+ return new Promise((resolve,reject)=>{
+  let settled=false;
+  const finish=(value,error)=>{if(settled)return;settled=true;retirement.removeEventListener('abort',stop);caller?.removeEventListener('abort',stop);if(error)reject(error);else resolve(value);};
+  const stop=()=>finish(null,abort());
+  retirement.addEventListener('abort',stop,{once:true});caller?.addEventListener('abort',stop,{once:true});
+  observed.then(value=>finish(value,null),error=>finish(null,error));
+ });
+}
 function preparationCurrent(state){
  try{
   if(!state?.live||!state.committed)return false;
@@ -28,20 +39,21 @@ function preparationCurrent(state){
   return isEvidencePayloadOwnership(ownership,scope)&&current()===true&&isEvidencePayloadOwnership(ownership,scope)&&state.live&&state.committed&&state.ownership===ownership&&state.current===current;
  }catch{return false;}
 }
-function retirePreparation(state){if(!state)return;state.live=false;state.committed=false;state.ownership=null;state.scope=null;state.current=null;state.features=null;state.counts=null;}
+function retirePreparation(state){if(!state)return;state.live=false;state.committed=false;state.retirement?.abort();state.retirement=null;state.ownership=null;state.scope=null;state.current=null;state.features=null;state.counts=null;}
 function preparationDescriptor(reference,publishedCounts,intentUnits,priority){
  return Object.freeze({counts:publishedCounts,async acquire({signal}={}){
   let ticket,support,wrapper,wrapperPin;
   try{
+   if(signal!==undefined&&!(signal instanceof AbortSignal))throw TypeError('A native preparation cancellation signal is required.');
    let captured=reference.deref();if(!preparationCurrent(captured))throw abort();
-   const capturedScope=captured.scope,estimate=estimateEvidenceEnvelope({intentUnits,aliasCount:1});
+   const capturedScope=captured.scope,retirement=captured.retirement.signal,estimate=estimateEvidenceEnvelope({intentUnits,aliasCount:1});
    ticket=capturedScope.ledger.request({key:capturedScope.ledger.allocateResourceKey(),subscriber:{},priority,reservation:estimate.reservation});
-   await awaitEvidenceOwnership(ticket.ready,signal);
+   await awaitPreparationTicket(ticket.ready,retirement,signal);
    captured=reference.deref();if(!preparationCurrent(captured)||captured.scope!==capturedScope||signal?.aborted)throw abort();
    support=captured.ownership.retain();
    const token=Object.freeze({});wrapperPin=ticket.retain({token,cost:estimate.retainedCost});
    wrapper=createEvidencePayloadOwnership({...capturedScope,pin:wrapperPin});wrapperPin=null;
-   if(!preparationCurrent(captured))throw abort();
+   if(signal?.aborted||!preparationCurrent(captured))throw abort();
    let released=false;const retainedSupport=support,retainedWrapper=wrapper;
    const result=Object.freeze({features:captured.features,counts:publishedCounts,isCurrent:()=>!released&&preparationCurrent(reference.deref()),release(){if(released)return;released=true;retainedSupport.release();retainedWrapper.release();}});
    support=null;wrapper=null;return result;
@@ -49,7 +61,7 @@ function preparationDescriptor(reference,publishedCounts,intentUnits,priority){
  }});
 }
 function createPreparation({features,ownership,scope,current,counts,intentUnits,priority}){
- const state={features,ownership,scope,current,counts,live:true,committed:false};
+ const state={features,ownership,scope,current,counts,live:true,committed:false,retirement:new AbortController()};
  state.descriptor=preparationDescriptor(new WeakRef(state),Object.freeze({...counts}),intentUnits,priority);return state;
 }
 // Support/construction only: consumers still require independent source/science guards.
@@ -239,9 +251,19 @@ export function useOwnedEvidenceTracks({active,enabled,owner,scope,acquisition,i
     }
    })();
   },100);
-  const control={token:viewToken,setSelected,cancel(id){for(const intent of remote)if(!id||intent.id===id){stopped.current.add(sourceKey(intent));controllers.get(intent.id).abort();update(intent.id,{status:'cancelled',resourceState:undefined,dependencyState:undefined,retrievalMessage:'Retrieval stopped; loaded observations and enabled intent retained.'});}}};runtime.current=control;
+  const preparing=new Set();
+  const control={token:viewToken,setSelected,prepare(){
+   if(resources.preparationSupport!==true||!current())return;
+   for(const intent of remote){
+    const name=projectionKey(intent),entry=session.projections.get(name),token=committedRouting.current?.tokens.get(sourceKey(intent));
+    if(!entry||preparationCurrent(entry.preparation)||preparing.has(name)||!token||!selectedEvidenceSourceMatches({[EVIDENCE_DEPENDENCY_SOURCE]:token},{actorId:scope.actorId,workspaceId:owner,sourceKey:sourceKey(intent)}))continue;
+    preparing.add(name);
+    void project(intent).catch(error=>{if(current(intent.id)&&error.name!=='AbortError')update(intent.id,{resourceState:{status:resourceError(error)?'refused':'failed',kind:'preparation'},retrievalMessage:'Evidence preparation support is unavailable; loaded scientific observations are retained.'});}).finally(()=>preparing.delete(name));
+   }
+  },cancel(id){for(const intent of remote)if(!id||intent.id===id){stopped.current.add(sourceKey(intent));retirePreparation(session.projections.get(projectionKey(intent))?.preparation);controllers.get(intent.id).abort();update(intent.id,{status:'cancelled',resourceState:undefined,dependencyState:undefined,retrievalMessage:'Retrieval stopped; loaded observations and enabled intent retained.'});}}};runtime.current=control;
   return()=>{dead=true;for(const stateOwner of dependencyStateOwners.values())stateOwner.retire();clearTimeout(timer);for(const controller of controllers.values())controller.abort();factory.dispose();if(runtime.current===control)runtime.current=null;};
  },[session,publication,viewToken,retry,dependencyScope?.workspaceId,dependencyScope?.isCurrent]);
+ useEffect(()=>{if(resources?.preparationSupport===true&&viewCurrent()&&runtime.current?.token===viewToken)runtime.current.prepare();},[routing,session,publication,viewToken,resources?.preparationSupport]);
  useEffect(()=>{
   const control=runtime.current;if(control?.token!==viewToken)return;
   const isCurrent=()=>{try{return selectionCommit.current===selectionToken&&viewCurrent()&&dependencyScopeValid&&dependencyScope.isCurrent()===true&&selected?.token&&typeof selected.token==='object'&&typeof selected.isCurrent==='function'&&selected.isCurrent()===true;}catch{return false;}};
