@@ -1,0 +1,33 @@
+Exact-slot unissued feedback hook checkpoint — 2026-10-25
+Original actual producer/hook red0482bbec2P1F886.1897ms; APIadc2ff92.
+Hook capability red9d6982070P2F213.4712ms; negatives26a794ac;
+hook-only sourcef98c0a07; producer callback test binding1ede6949.
+No producer/App product edits by this reviewer.
+
+markNotIssued(originalDescriptor) captures original committed record+latestpointer,
+requires same original opaque live slot, latestSaving, sameoperationId and complete
+body. It checks exact record/pointer again after comparison AND construction.
+Only this local explanation demotes tolocal-change with explicit not-sent/draft
+retained reason. Originalpair/draft/operation/evidence retained. No readContext
+eligibility grant needed for cleanup; no replacement actor/source adoption.
+Newer/altered/saved/conflict/unconfirmed/retired/unmounted states refuse.
+
+Composed proof in NEW isolated detached worktree based UIauthor7b47c0ff (includes
+f592ef56 +05c1e312 actual privateissueEdit/receipt prerequisites). Cherry-picked
+only above reviewer tests/hook and callbackbinding; UIproducer source unchanged.
+Actual6file command Node22.23.4:
+node --test tests/advanced-edit-not-issued-feedback-mounted.test.js
+ tests/edit-feedback-owner-mounted.test.js tests/edit-feedback-draft-pair-mounted.test.js
+ tests/edit-feedback-recovery-mounted.test.js tests/advanced-edit-prepared-receipts.test.js
+ tests/advanced-edit-selection-owner.test.js
+50PASS zero failures/cancellations/skips/todo849.367ms.
+Log hook-producer-composed.log in v5-advanced-not-issued-composed-20261025.
+Original same-root producer without callback remains deliberately red until
+UIproducer7b/root binding is integrated; do not call hook-alone full activation.
+
+Direct proofs include revoked eligibility without new grant, exact pair preserved,
+alteredbody/newerdescriptor refused, original canonical ACKSavedrev2 unchanged,
+opaqueownerA/B/A/unmount retirement, noaction and retainedoriginaldraft. Existing
+receipt/selection/recovery cohorts unchanged. RootApp must passmarkNotIssued into
+onEditNotIssued; callback only provenbeforeaction refusal, nevertransporterror/ACK.
+No journal/source/scientific semantics/pin/native/heavy/root edits; no fullV5claim.
