@@ -160,6 +160,7 @@ import RecoveryConflictDialog from './RecoveryConflictDialog.jsx';
 import WorkspaceViewportToolbar from './WorkspaceViewportToolbar.jsx';
 import ChromosomeMetadataDialog from './ChromosomeMetadataDialog.jsx';
 import {chromosomeMetadataMessage} from '../shared/chromosome-metadata-message.js';
+import {referencePickerAvailability} from '../shared/reference-picker-availability.js';
 import WorkspaceViewFooter from './WorkspaceViewFooter.jsx';
 import './tutorial.css';
 import {preparedAnnotationScope} from '../shared/prepared-annotation.js';
@@ -425,6 +426,7 @@ export default function App() {
   const chromosomeMetadataToken=useMemo(()=>({}),[state.genome]);
   const chromosomeMetadataScope=useRef(null);
   const currentChromosomeMetadataStatus=chromosomeMetadataStatus?.assembly===state.genome?chromosomeMetadataStatus:{assembly:state.genome,status:'pending',error:null};
+  const referencePicker=referencePickerAvailability({assembly:state.genome,catalogAssembly:chromosomeAssembly,sequences:chromosomes,status:currentChromosomeMetadataStatus,historyIndex});
   useLayoutEffect(()=>{const scope={assembly:state.genome,records:chromosomes,epoch:chromosomeMetadataRetry,token:chromosomeMetadataToken,pending:currentChromosomeMetadataStatus.status==='pending'};chromosomeMetadataScope.current=scope;return()=>{if(chromosomeMetadataScope.current===scope)chromosomeMetadataScope.current=null;};},[state.genome,chromosomes,chromosomeMetadataRetry,chromosomeMetadataToken,currentChromosomeMetadataStatus.status]);
   async function openReferenceChromosome(sequence){
     if(!ownsChromosomeDescriptor(sequence,chromosomeMetadataScope.current,state.genome,chromosomeMetadataToken))return;
@@ -1180,7 +1182,7 @@ export default function App() {
           onRefreshList={refreshList} onWorkspaceChange={changeWorkspace}
           online={online} actionStatus={actionStatus} statusIdentity={statusIdentity.current} draftPending={draftPending} busy={busy} viewDirty={viewDirty} syncPaused={syncPause.paused}
           onClose={()=>{if(ordinarySurfaces.dismiss('collection')){retireSettingsDestination();setMenuOpen(false);}}} assembly={state.genome} organisms={organisms} onOrganismChange={organismChange}
-          referenceSequences={chromosomeAssembly===state.genome?chromosomes:[]} referenceDisabled={historyIndex!==null || state.genome==='custom'}
+          referenceSequences={chromosomeAssembly===state.genome?chromosomes:[]} referenceDisabled={referencePicker.disabled} referenceUnavailableReason={referencePicker.reason} onReferenceRetry={referencePicker.canRetry?retryChromosomeMetadata:undefined}
           onReferenceOpen={openReferenceChromosome}
           overlays={state.overlays} tracks={state.tracks} overlaySettingsSnapshot={overlaySettings.catalog} onBrowseTracks={browseTracks} onToggleOverlay={(key,enabled)=>action("overlay",{key,enabled:!enabled}).catch(()=>{})}
           scaleSettingsCatalog={evidenceScaleSettings.catalog} evidenceKey={`${work.id}:${historyIndex??'live'}`} evidenceReadOnly={viewerProject||historyIndex!==null} evidenceTracks={trackData.tracks||[]} onEvidenceRetry={evidence.retry} onEvidenceCancel={evidence.cancel}
