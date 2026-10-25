@@ -111,5 +111,6 @@ export function useLayoutPreferences(user, legacyView) {
       return true;
     });
   },[user?.id,resetLifetime,runLocalPresentation,save]);
-  return { layout: value.layout, presentation: value.arrangements[value.layout], requestLayout, setPresentation, setPresentationForLayout, runLocalPresentation, resetArrangement, pending, storageError };
+  const readLocalPresentationIdentity=useCallback(()=>({actorKey:identity.current,layout:latest.current.layout,pending:!!requested.current}),[]);
+  return { layout: value.layout, presentation: value.arrangements[value.layout], requestLayout, setPresentation, setPresentationForLayout, runLocalPresentation, resetArrangement, readLocalPresentationIdentity, pending, storageError };
 }

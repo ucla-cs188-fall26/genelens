@@ -17,7 +17,15 @@ async function mounted(run,{layout=false,refProbe=false}={}){
  globalThis[globalKey]={native:(type,props,...children)=>React.createElement(typeof type==='string'?Host:type,typeof type==='string'?{...props,tag:type}:props,...children)};globalThis.document={activeElement:{},addEventListener:(type,fn)=>listeners.set(type,fn),removeEventListener:(type,fn)=>{if(listeners.get(type)===fn)listeners.delete(type);}};globalThis.IS_REACT_ACT_ENVIRONMENT=true;
  const native=`const native=globalThis[${JSON.stringify(globalKey)}].native;`,asModule=async source=>{const {code}=await transform(source,{loader:'jsx',format:'esm',jsxFactory:'native'});return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64');};
  let settingsModule;
- async function component(file){const url=new URL('../src/'+file,import.meta.url);let source=await readFile(url,'utf8');source=source.replace(/import\s+([\s\S]*?)\s+from\s+(['"])([^'"]+)\2\s*;/g,(full,binding,quote,path)=>`import ${binding} from ${JSON.stringify(path==='./settings-destination-context.js'?settingsModule:path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href)};`);return asModule(source+'\n'+native);}
+ async function component(file){
+  const url=new URL('../src/'+file,import.meta.url);let source=await readFile(url,'utf8');const edits=[];
+  for(const item of parse(source,{sourceType:'module',plugins:['jsx']}).program.body.filter(node=>node.type==='ImportDeclaration')){
+   const path=item.source.value,href=path==='./settings-destination-context.js'?settingsModule:path.startsWith('./')&&path.endsWith('.jsx')?await component(path.slice(2)):path.startsWith('.')?new URL(path,url).href:pathToFileURL(require.resolve(path)).href;
+   edits.push({start:item.source.start,end:item.source.end,text:JSON.stringify(href)});
+  }
+  for(const edit of edits.sort((a,b)=>b.start-a.start))source=source.slice(0,edit.start)+edit.text+source.slice(edit.end);
+  return asModule(source+'\n'+native);
+ }
  try{
   // Adapt only actual native element output inside the actual settings helper;
   // keep its real hooks, controller imports, clone/ref and permission behavior.

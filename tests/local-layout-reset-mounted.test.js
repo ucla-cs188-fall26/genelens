@@ -33,3 +33,12 @@ test('actor ABA and unmount retire captured reset commands while current owner r
 test('storage failure keeps reset local in memory and reports inability to persist',()=>mounted(async f=>{
  await act(async()=>f.current.requestLayout('immersive'));const original=f.storage.get('biolens:layout:A');f.deny();await act(async()=>assert.equal(f.current.resetArrangement('immersive'),true));assert.deepEqual(f.current.presentation,initialLayoutPreferences(null).arrangements.immersive);assert.equal(f.storage.get('biolens:layout:A'),original);assert.match(f.current.storageError,/cannot be saved/);
 }));
+
+test('local presentation identity is a copied event-current snapshot before React layout commit',()=>mounted(async f=>{
+ const read=f.current.readLocalPresentationIdentity;assert.equal(typeof read,'function','layout currentness needs the existing event-owned identity, not a render snapshot');
+ assert.deepEqual(read(),{actorKey:'biolens:layout:A',layout:'studio',pending:false});const copy=read();copy.layout='foreign';assert.equal(read().layout,'studio');
+ await act(async()=>{f.current.requestLayout('immersive');assert.deepEqual(read(),{actorKey:'biolens:layout:A',layout:'immersive',pending:false},'accepted layout intent is visible before React commits');});
+ assert.ok(f.current.readLocalPresentationIdentity===read,'reader identity is stable across render');
+ await f.emit('pointerdown',{pointerId:31,buttons:1});await act(async()=>{f.current.requestLayout('studio');assert.deepEqual(read(),{actorKey:'biolens:layout:A',layout:'immersive',pending:true},'held physical gesture retains current layout but exposes pending intent');});
+ await f.render({id:'B',newSession:false});assert.deepEqual(read(),{actorKey:'biolens:layout:B',layout:'studio',pending:false});assert.equal(f.current.readLocalPresentationIdentity,read);
+}));

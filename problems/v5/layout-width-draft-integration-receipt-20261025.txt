@@ -1,0 +1,87 @@
+S07 staged width integration checkpoint — 2026-10-25
+
+Isolated tree D:/BioLens-Verification-Archive/worktrees/v5-layout-width-drafts-20261025
+Rebased clean onto current reviewed root6c221ca0. No root writes/sourcepins,
+browser/server/build/fullsuite or scientific store/schema changes by author.
+
+Chronological chain (rebased equivalents, NOT both old and new hashes):
+d52e73ec ff1c6e02 a18a8d86 f855df8d bf7d25d4 00ece770 00a4e07f
+c7c2a961 7f82fd94 ef14db87 a00dc818 cb4b9aaa.
+Earlier source hashes1bc/d0/a2/bb/541/3b/c8 remain historical pre-rebase checkpoints.
+
+Production exact six files:
+src/App.jsx
+src/LayoutArrangement.jsx
+src/LayoutArrangementDialog.jsx
+src/LayoutWidthField.jsx
+src/use-layout-preferences.js
+src/use-layout-width-draft.js
+App canonical blob27a517dddef4bd05bd0de4751121fe2817f0979c. Root alone reviews pins.
+
+Exact focused command:
+& 'C:/Program Files/nodejs/node.exe' --test tests/layout-width-drafts-mounted.test.js tests/layout-width-app-bridge-mounted.test.js tests/settings-leaf-fields-mounted.test.js tests/workspace-utility-dialog-boundaries.test.js tests/layout-preferences.test.js tests/local-layout-reset-mounted.test.js tests/layout-setter-identity-mounted.test.js
+Actual34PASS/0FAIL/cancel/skip/todo832.0849ms after final label refinement;
+previous connected34PASS970.3748ms retained independently. Logs:
+D:/BioLens-Verification-Archive/audits/layout-width-label-successor.log
+D:/BioLens-Verification-Archive/audits/layout-width-connected-focused.log
+
+Evidence qualification:
+- Original actual2field0P2F321.2777ms: first raw4 remains canonical290/650.
+  Later Enter/canonical patch assertions NOT reached. Same two2P319.906ms afterfix.
+- First broader12P3F918.8931ms: two real childJSX compiler misses and old exact
+  Dialog prop census. Compiler now recursively compiles actual LayoutWidthField,
+  actual hook/settings refs; original assertions kept. Dialog exact original props
+  remain plus literal new owner/opening/reader forwarding (not subset waiver).
+- Reentrant reader7P1F1635.4624ms: validating Enter before admission permits nested
+  text replacement. Admission now starts before external scope-reader invocation.
+- Actual layout reader4P1F164.9949ms: new API absent, so later snapshot assertions
+  unreached. Successor5P163.3219ms uses original hook/events, proves copied snapshot,
+  immediate accepted layout/pending held-pointer intent before React and actorchange.
+- App bridge2P408.6639ms executes actual App declarations/predicate, actual
+  useLayoutPreferences writer and real LayoutArrangement/child/hook. Explicit commit
+  persists canonicalwidth; pending layout/actor/modal intent denies old literal key
+  callback before React and before the original writer. Not full App/native proof.
+- One long shell launch rejected before process creation; verified files absent,
+  then used scoped patches. No partial mutation or security workaround.
+
+Behavior and authority:
+Same original fields/SettingsControl IDs/ref/minmax/default values. Private raw
+text only; no implicit blur commit or extra scientific/presentation store. Enter
+calls original width patch once, Escape local restore; modifiers/IME untouched.
+Field error/guidance linked by aria-describedby, OUTSIDE label so its original
+accessible name stays stable (source audit refinement, not an AT acceptance claim).
+Own canonical width/owner/layout/opening changes reset abandoned draft; other
+panel/neutral parent changes preserve it and current callbacks read latest patch.
+Old local-intent/layoutABA/unmount callbacks denied. All metadata omitted is legacy
+compatibility; partial supplied scope is readOnly with visible reopen explanation.
+
+Root-approved pure reader readLocalPresentationIdentity returns only fresh value
+{actorKey,layout,pending} from existing identity/latest/requested event-ownedrefs.
+It does not grant permission or expose mutable refs/store state. App actual verified
+session/actor/layout owner and literal modal capture recheck reader twice around
+actual auth/status/modal checks. No render authority writes. Original local layout
+writer still owns physical gesture/composition barriers, persistence and storage
+error behavior. This is not proof every browser/device accepts natural numeric input.
+
+Prospective native after source review, NOT RUN:
+Both layouts, exact existing Properties width command -> original field focus;
+real Ctrl+A/Backspace and sequential4/40/400 events, raw text retained and canonical
+local preference unchanged until Enter. Enter writes only original local width;
+other layout/field/settings/workspace untouched. Blank/out-of-range stays local,
+Escape restores without write. Same original shared settings focus/Close return;
+actor/layout/modal retirement denies held callback, no forced events/blur or loose
+numeric oracle. Strict zero scientific/network writes with bounded diagnostics.
+Physical touch numeric keyboard, AT, mobile explicit-commit accessibility, small
+geometry and full26 families remain OPEN. Larger S07 pin/visibility/minimal defaults
+and layout Undo/reset requirements are not closed by this numeric slice.
+
+Prospective native source now staged separately:
+e2e/v5-layout-width-drafts.spec.js, both layouts, Node--check PASS only.
+Same integrated strict canonical API fixture/fulfillEvidenceFixture convention,
+actual command Properties width -> exact original field, real keyboard clear and
+sequential4/40/400, stable original accessible name, stored canonical290 untilEnter,
+explicit400, invalid601/Enter no commit/Escape400, actual tool650->700, otherlayout
+333/777 preserved, Close/Searchfocus/reopen canonicalfields, full workspace equality
+and ALLnonGETzero ledger with bounded finally diagnostic/screenshot outputPath.
+No forced focus/value/event, no deadline/config/concurrency/census relaxation.
+No native execution/discovery or server by author; root review/run remains required.

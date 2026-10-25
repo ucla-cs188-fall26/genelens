@@ -1,0 +1,50 @@
+S07 layout width draft API — 2026-10-25
+
+Current source baseline61dd387c. Actual LayoutArrangement controlled inputs reject
+incomplete4/40 while replacing290 with400; no local text state. Original S07 audit
+explicitly requires staged/validated input. Actual two-field mounted baseline
+1bc7ff9c:0PASS2FAIL321.2777ms, both first raw4 became prior canonical290/650.
+Later Enter/callback assertions were not reached. Retained log:
+D:/BioLens-Verification-Archive/audits/layout-width-staged-baseline.log.
+
+Proposed additive API, no App edits by author:
+LayoutArrangementDialog and its same LayoutArrangement accept
+  draftOwner, draftOpening, isCurrentDraft(owner, opening)
+Root binds opaque actual verified auth-session/actor/named-layout owner and literal
+existing modal capture. Synchronous reader must deny actor/layout/modal intent
+replacement BEFORE React; no scientific field store or new persistence. Missing
+all metadata retains legacy caller behavior under component/local layout lifetime;
+partially supplied metadata fails closed with visible reopen guidance.
+No draft values confer permission or replace original onChange authority.
+
+Actual existing width controls stay the same fields/settings IDs/minmax/refs.
+Use a small private LayoutWidthField + draft hook, no unrelated scientific numeric
+hook (current generic hook has temperature-specific copy/store authority).
+Draft scope includes opaque owner, layout, opening, own canonical width, bounds;
+excludes other panel widths, density/order and unrelated parent object identity.
+An insertion-committed latest reader/callback/presentation snapshot permits neutral
+render callbacks under SAME scope; no render authority writes. Private input intent
+advances synchronously so old Enter/Escape/change handlers cannot overwrite a later
+text edit or adopt a reopened dialog. Reentrant reader/commit is fenced.
+
+Typing stores exact native text, including blank/incomplete/invalid states, and
+never calls onChange. Plain Enter commits finite in-range Number through exactly
+original width patch (panelWidths plus corresponding windowSizes); invalid Enter
+shows field-linked finite-range guidance and commits nothing. Plain Escape restores
+last canonical width locally without calling onChange. Modified/IME/defaultPrevented
+keys retain native behavior. No implicit blur commit, forced blur/focus or autofocus.
+Original valid bounds240..600 and320..1000 remain; decimal/exponent numeric native
+values preserve original Number semantics. Same setting Reset/shelf/density handlers
+stay original. Explicit canonical reset/value replacement retires old field draft;
+neutral other-field/ACK/render preserves it. Root local-presentation writer still
+owns gesture/composition/storage checks and persistence.
+
+Meaningful tests before merge:
+Actual two fields4->40->400, blank/invalid/Enter/Escape, own exact original width
+patch/other preferences preserved, current callback once; literal old UI callbacks
+after text intent, actor/layout/modalABA and unmount denied; neutral harmless parent
+render/current callback positive; different field draft preserved; IME/modifiers;
+actual provider refs/settings focus maintained. Existing layout/settings/reset and
+numeric unrelated cohorts retain original assertions. Native natural typing/focus
+and cross-layout ownership remain prospective root-run after source review.
+Larger original per-layout pin/visibility and full26-family requirements stay open.

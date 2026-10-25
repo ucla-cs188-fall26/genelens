@@ -1,0 +1,42 @@
+BioLens V5.25 implementation followthrough proposal — 2026-10-25
+Original V5 S07/MENU13 and all26 families remain authoritative. This refines the
+concrete numeric input and lifetime contract from actual component behavior;
+it does not replace original acceptance or invent a reduced completion target.
+
+Observed user task contradiction:
+The original Properties width290 cannot be naturally replaced by400. Actual input
+handler accepts only numbers240..600 and immediately renders canonical preference;
+first digit4 is rejected and rerenders290. Tools width has the same failure with
+bounds320..1000. Actual mounted0P2F321.2777ms reaches this first raw-input failure,
+not a guessed styling issue. Original S07 already calls for staged/validated input.
+
+Required ordinary interaction:
+Native text edits retain incomplete, blank or invalid text without mutating the
+last local layout. Clear finite-range guidance stays associated with the original
+input without becoming part of its accessible label. Enter explicitly commits an
+in-range width through the same local writer; Escape restores locally. IME and
+modified keys retain original behavior. Other field drafts, other layout and
+scientific preferences are preserved. No blur/reset/focus manipulation just to
+normalize browser number text. Native touch/virtual keyboard operability must be
+verified separately; controlled keyboard tests are not physical device acceptance.
+
+Lifetime clarification:
+A render-captured layout value is insufficient for a held callback when a layout
+choice is accepted or queued before React. Only the existing event-owned local
+preference identity may certify current layout/pending status. Pure snapshot reader
+is not authority; actual verified actor/session, literal modal opening and named
+layout also gate every field action. Reentrant reader must not introduce a different
+text edit while Enter is being admitted. Old actor/modal/layout/local-input intent
+cannot borrow a new presentation lifetime. Neutral other-field/ACK rerenders must
+not retire meaningful current handlers or discard staged text.
+
+Evidence and remaining work:
+Current connected seven-file controlled cohort34PASS832.0849ms, including actual
+App predicate + real local preference hook + real fields. Original settings focus,
+reorder/reset, stable setters and dialog forwarding assertions retained. No root
+browser/server or native run by author. Exact source chain/failures/command and
+prospective native workflow are in layout-width-draft-integration-receipt-20261025.
+Independent root History2nativePASS21612.75ms is not width acceptance. Source pins,
+production build/fullsuite, native natural typing/caret/focus/geometry, small/touch,
+AT/human and all26-family parity remain separately required. Original per-layout
+pin/visibility choices and minimal defaults remain genuine larger S07 requirements.

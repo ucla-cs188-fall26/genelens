@@ -1,0 +1,30 @@
+S07 staged width root integration — 2026-10-25
+
+Reviewed final6c221ca0..872382c8 net, including App ef14db87 and actual local
+preference reader7f82fd94. Applied three-way; preserved integrated History,
+Account/Export and current loading changes. App exactblob
+27a517dddef4bd05bd0de4751121fe2817f0979c; reviewed App canvas pin only updated.
+Same original numeric fields, labels, bounds, SettingsControl IDs/focus refs and
+original local presentation writer. Raw partial/blank/invalid text stays private;
+Enter applies once, Escape restores; no implicit blur commit. Original actor/
+layout/modal and event-current preference identity guard stale callbacks before
+React, with no extra scientific store or authority from copied identity reader.
+
+Exact seven author files34PASS847.1212ms, zero fail/cancel/skip/todo.
+TAP D:/BioLens-Verification-Archive/audits/v5-root-layout-width-20261025-a.log.
+Actual App/History scientific settings+canvas/auth fixture controls29PASS,
+1838.2752ms;v5-root-layout-width-app-controls-20261025-a.log in same directory.
+
+Reviewed native708d609b:both layouts2PASS22176.75ms, zero unexpected/skip/flaky.
+Report D:/BioLens-Verification-Archive/audits/v5-root-layout-width-owned-20261025-a/report.json.
+Actual exact-command field focus and stable accessible label; real keyboard
+clear/4/40/400 with stored290 until Enter; committed400 in original width slots;
+601 Enter rejected/Escape400 retained dialog; tools650->700; other named layout
+333/777 unchanged; Close/Search focus/reopen stored widths; canonicalwork/all
+nonGET unchanged and bounded diagnostics. Explicit SIMULATED workspace/API.
+
+This completes this staged-input slice, not all S07. Shelf pin/visibility,
+minimal defaults, original layout Undo/reset breadth, physical numeric keyboard/
+AT/mobile/small-viewport and all original26family requirements remain open.
+New whole integration/build required after pending source batch; full93 failed
+evidence and its fixture corrections remain separately recorded.

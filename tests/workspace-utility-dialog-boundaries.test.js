@@ -46,8 +46,8 @@ test('production feature list dialog preserves canonical data/view/selection cal
 });
 
 test('production layout arrangement dialog retains local presentation model and existing context-facing child',()=>{
- const presentation={dockOpen:true,tracksOpen:false},change=()=>{},close=()=>{};
- for(const layout of ['studio','immersive']){const tree=Arrangement({layout,presentation,onChange:change,onClose:close});assert.equal(tree.type,'test-modal');assert.equal(tree.props.title,`Arrange ${layout} layout`);assert.equal(tree.props.onClose,close);assert.equal(tree.props.children.type,'test-arrangement');assert.deepEqual(tree.props.children.props,{layout,presentation,onChange:change});assert.equal(tree.key,null);}
+ const presentation={dockOpen:true,tracksOpen:false},change=()=>{},close=()=>{},draftOwner={},draftOpening={},isCurrentDraft=()=>false;
+ for(const layout of ['studio','immersive']){const tree=Arrangement({layout,presentation,onChange:change,onClose:close,draftOwner,draftOpening,isCurrentDraft});assert.equal(tree.type,'test-modal');assert.equal(tree.props.title,`Arrange ${layout} layout`);assert.equal(tree.props.onClose,close);assert.equal(tree.props.children.type,'test-arrangement');assert.deepEqual(tree.props.children.props,{layout,presentation,onChange:change,draftOwner,draftOpening,isCurrentDraft});assert.equal(tree.key,null);}
 });
 
 test('App retains command destination focus/order, feature-select-before-close and local-only layout setter',async t=>{
