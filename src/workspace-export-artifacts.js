@@ -5,6 +5,7 @@ import {exportVariantVcf} from '../shared/variant-export.js';
 import {createProjectArchive} from '../shared/project-archive.js';
 import {serializeProjectArchive} from '../shared/archive-download.js';
 import {serializeRetainedOriginalRecords} from '../shared/original-records-export.js';
+import {resolveFeatureContext} from '../shared/feature-context.js';
 
 const requireCurrent=predicate=>{if(predicate()!==true)throw Error('This export snapshot is no longer current.');};
 export async function prepareWorkspaceArchiveBundle({work,viewedState,historyIndex=null,draft=null,automatic={},readStructures,isCurrent=()=>true}){
@@ -36,12 +37,15 @@ export function captureWorkspaceExportSnapshot({work,viewedState,historyIndex=nu
   'export.annotations':()=>({name:'annotations.bed',text:exportAnnotationBed(state,work.id),type:'text/plain'}),
   'export.vcf':()=>({name:'working-copy-difference.vcf',text:exportVariantVcf(state),type:'text/plain'})
  };
- const rows=descriptors.map(row=>Object.freeze({...row,prepare:generators[row.id]}));
+ const rows=descriptors.map(row=>Object.freeze({...row,...(row.id==='export.vcf'&&state.genome==='custom'?{enabled:false,reason:'VCF export requires a verified reference window and matching reference mapping.'}:{}),prepare:generators[row.id]}));
  const records=selected?.details?.aggregation?.originalFeatures;
  if(Array.isArray(records)){
   const sourceCurrent=()=>{try{return current()&&originalRecordsScope?.isCurrent(selected,records)===true&&current();}catch{return false;}};
   const available=sourceCurrent();
-  rows.push(Object.freeze({id:'export.selected-originals',group:'Selected evidence',label:'Selected retained original observations',format:'JSON',filename:'biolens-retained-original-records.json',enabled:available,reason:available?null:'Select a current evidence summary in Inspector before exporting its retained observations.',description:`${records.length} retained occurrences in original order, including repeats and unknown fields. The declared summary count is separate from retained observations; biological completeness is not established. Current source/selection ownership is required.`,isCurrent:sourceCurrent,prepare:()=>({name:'biolens-retained-original-records.json',text:serializeRetainedOriginalRecords(selected,records),type:'application/json'})}));
+  const context=resolveFeatureContext(selected,{genome:state.genome,chrom:state.chrom,tracks:state.tracks});
+  const version=Object.hasOwn(selected,'sourceVersion')?selected.sourceVersion:selected.sourceContext?.sourceVersion??null;
+  const scope=context.status==='available'?{workspaceId:work.id,revision:historyIndex??work.revision,assembly:context.genome,contig:context.chrom,start:context.start,end:context.end,domain:context.domain,boundary:context.boundary===true,sourceVersion:version}:null;
+  rows.push(Object.freeze({id:'export.selected-originals',group:'Selected evidence',label:'Selected retained original observations',format:'JSON',filename:'biolens-retained-original-records.json',scope,scopeReason:context.status==='available'?null:context.reason,enabled:available,reason:available?null:'Select a current evidence summary in Inspector before exporting its retained observations.',description:`${records.length} retained occurrences in original order, including repeats and unknown fields. The declared summary count is separate from retained observations; biological completeness is not established. Current source/selection ownership is required.`,isCurrent:sourceCurrent,prepare:()=>({name:'biolens-retained-original-records.json',text:serializeRetainedOriginalRecords(selected,records),type:'application/json'})}));
  }
  for(const [key,label]of [['analyses','Analysis'],['researchRuns','Research'],['models','Model'],['designs','Generation']]){
   const values=state[key];if(!Array.isArray(values))continue;

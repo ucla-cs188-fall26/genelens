@@ -7,7 +7,7 @@ export const workspaceExportGroups=Object.freeze(['Workspace','Selected evidence
 export function describeWorkspaceExports({work,historyIndex=null,draft=null}={}){
  const state=projectExportState(work,historyIndex),historical=historyIndex!==null;
  const scope={workspaceId:work.id,revision:historical?historyIndex:work.revision,historyIndex,
-  assembly:state.genome??null,contig:state.chrom??null,start:state.start??null,length:state.sequence.length};
+  assembly:state.genome??null,contig:state.chrom??null,start:state.start??null,length:state.sequence.length,domain:'working-construct'};
  const localDraft=draft?.owner===work.id;
  const savedLabel=historical?`Historical working construct · revision ${historyIndex}`:`Saved working construct · revision ${work.revision}`;
  const row=(id,group,label,format,filename,description)=>Object.freeze({id,group,label,format,filename,scope:Object.freeze({...scope}),description});

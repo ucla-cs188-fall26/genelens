@@ -52,10 +52,12 @@ for(const layout of ['studio','immersive'])test(`${layout}: Export reviews exact
   const archive=JSON.parse(await download(dialog,'Workspace archive','biolens-workspace.json'));expect(archive.workspace.id).toBe(work.id);expect(await verifyProjectArchive(archive)).toBe(true);expect(structureReads).toBe(1);
   await dialog.getByRole('button',{name:'Selected evidence',exact:true}).click();
   const observed=JSON.parse(await download(dialog,'Selected retained original observations','biolens-retained-original-records.json'));expect(observed.originalRecords).toEqual(originals);expect(observed.summary.details.unknownSummary).toBe('KEEP');expect(observed.summary.details.aggregation.count).toBe(3);expect(observed.summary.details.aggregation.originalFeatures).toBeUndefined();
-  await dialog.getByRole('button',{name:'Sequence',exact:true}).click();expect(await download(dialog,'Working DNA','sequence.fasta')).toContain('ACGT');
+  await dialog.getByRole('button',{name:'Sequence',exact:true}).click();
+  await dialog.getByRole('button',{name:'Compatible working-copy difference',exact:true}).click();await expect(dialog.getByRole('button',{name:'Download selected artifact',exact:true})).toBeDisabled();await expect(dialog.getByRole('region',{name:'Export scope',exact:true})).toContainText('requires a verified reference window');
+  expect(await download(dialog,'Working DNA','sequence.fasta')).toContain('ACGT');
   await dialog.getByRole('button',{name:'Analysis run',exact:true}).click();expect(JSON.parse(await download(dialog,'Research: tissue','biolens-researchRuns-1.json'))).toEqual(record);
   await dialog.getByRole('button',{name:'Recovery originals',exact:true}).click();expect(JSON.parse(await download(dialog,'Original retained operations','biolens-pending-operations.json'))).toEqual([]);
-  await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();await expect(dialog).toHaveCount(0);
+  await dialog.getByRole('button',{name:'Close dialog',exact:true}).click();await expect(dialog).toHaveCount(0);await expect(page.getByRole('combobox',{name:'Search genome',exact:true})).toBeFocused();
   expect(work).toEqual(canonical);expect(writes).toEqual([]);expect(errors).toEqual([]);expect(unknown).toEqual([]);expect(overflow).toBe(false);
  }finally{await testInfo.attach('export-terminal-ledger',{body:JSON.stringify({layout,writes,unknown,errors,overflow,structureReads,downloads:downloadOrdinal,qualification:'SIMULATED controlled read-only workspace; real browser downloads and original producers, no scientific/provider execution'}),contentType:'application/json'});}
 });
