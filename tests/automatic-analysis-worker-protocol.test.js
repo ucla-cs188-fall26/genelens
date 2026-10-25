@@ -10,7 +10,7 @@ const input=sequence=>({owner:'actor:workspace',domain:'project',state:{genome:'
 test('actual worker retires inside genomic primer pair work before publishing exact newest result',()=>fixture(async f=>{
  const make=length=>({...input('ACGT'.repeat(2500)),range:{start:5000,end:5050},settings:{motifs:false,orfs:false,guides:false,primers:true,primerTemplate:'genomic',primerLength:length,suppressTranscriptLayer:true}});
  const shown=[],queue=createLatestOnlyController({send:task=>f.receive(task),cancel:task=>f.receive({type:'cancel',id:task.id}),publish:value=>shown.push(value)});f.setQueue(queue);queue.submit({key:'old-genomic-primer',input:make(15)});
- for(let i=0;i<30&&!f.receipts.some(row=>row.phase==='genomic-primer-pair');i++)await f.step();
+ for(let i=0;i<30&&f.timers.size&&!f.receipts.some(row=>row.phase==='genomic-primer-pair');i++)await f.step();
  assert.ok(f.receipts.some(row=>row.phase==='genomic-primer-pair'),'actual internal primer scan suspended, not merely sequence summary');assert.equal(f.messages.length,0);
  queue.submit({key:'new-genomic-primer',input:make(16)});await f.drain();assert.equal(f.messages.filter(row=>row.id===1&&row.cancelled===true).length,1);assert.equal(f.messages.some(row=>row.id===1&&row.result),false);assert.equal(shown.length,1);assert.deepEqual(shown[0].result,runAutomaticAnalysis(make(16)));queue.dispose();
 },{trace:true}));
