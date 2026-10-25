@@ -66,3 +66,31 @@ Next API/regression separates physical union lifetime from scientific ordering,
 with source/version/removal/actor retirement preserved. Not implemented yet.
 Generic semantic cache remains rejected. Original startup/fullV5/nativeHTTP/
 latency/scientific/device/AT/human acceptance stays open.
+
+Ordinary physical union D
+Reviewed approveddd98f527 API and source28e6a7cc, integrated3ad8456e.
+Only qualified paired ordinary demand uses an order-neutral identity built
+from already serialized complete model content/context; scientific array order
+and actual worker identity still change on selection. Same captured physical
+authority/read scope owns completion; each current scientific use requalifies
+under its original ordered scientific identity. Legacy/fallback unchanged.
+Exact nine-file root73PASS1052.8601ms (author72-filecase count differs because
+current root has additional existing worker tests); no failures/skips/cancels.
+TAP v5-root-ordinary-union-lifetime-20261025-a.log in existing audits.
+
+Combined D reference-VCF2 + unchanged stable4 browser cases:5PASS1FAIL,
+193682.685ms, original deadlines/no retries. Both VCF cases and Studio viewer/
+editor plus Immersive editor pass. Immersive viewer times out120141ms before
+any fixture API reads (regionReads empty); terminal page observations unavailable
+after timeout/closure, then unroute reports closed page. This does not prove
+its request lifetime passes or diagnose the startup timeout. Full report
+D:/BioLens-Verification-Archive/audits/v5-root-union-and-reference-vcf-20261025-d/report.json.
+Outstanding single-case followup is separately recorded, never substituted
+retroactively for this failed combined run.
+
+Reviewed denial-only75d23f23 after missing/null predicate actual baseline.
+Integratedaddc7c0b requires paired readScope.isCurrent callable/exacttrue;
+malformed claimed pairing stays denied, cannot borrow original full fallback.
+Original optional predicate semantics unchanged outside claimed paired lane.
+Exact same nine-file root77PASS1057.3026ms; TAP
+v5-root-ordinary-union-claimed-scope-20261025-a.log. No assertion relaxation.

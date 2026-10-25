@@ -90,3 +90,18 @@ Report D:/BioLens-Verification-Archive/audits/v5-root-export-vcf-review-20261025
 Native verified-reference normalization cases and large review cost remain
 separate verification; no latency/device/AT/human claim. Provider file bridges,
 broader native actor/history/error cases and original fullV5 gates remain open.
+
+Reference-backed VCF native successor
+New e2e/v5-export-reference-vcf-review.spec.js uses explicit SIMULATED hg38
+document and read-only API, actual command/dialog/review/download. Both layouts
+save/read unchanged VCF with headers/no rows, then reload an explicitly supplied
+new saved boundary-edit revision and see original additional-flank reason with
+Download disabled. No unintended POST/canonical changes/errors or ledgeroverflow.
+First native0PASS2FAIL40608.296ms reached all VCF assertions but strict unknown
+reads caught missing /api/genome/hg38/tracks fixture response; added that exact
+declared catalogue route, kept unknown-read assertion. Original attempt retained
+v5-root-reference-vcf-review-20261025-a/report.json under existing audits.
+Combined successor D has BOTH referenceVCF cases PASS; overall5PASS1FAIL due
+separate Immersive viewer loading timeout, not a full combined pass. Report
+v5-root-union-and-reference-vcf-20261025-d/report.json. Source a01f4ed4;
+no real reference/provider or biological validation inferred from fixtures.
