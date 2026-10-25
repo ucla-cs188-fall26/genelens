@@ -1,11 +1,20 @@
 const retired=()=>new DOMException('Ordinary reference generation retired.','AbortError');
 const current=predicate=>{try{return predicate()===true;}catch{return false;}};
 function requestShape(identity){
- const {models,...context}=JSON.parse(identity);
+ if(typeof identity!=='string')throw TypeError('Serialized ordinary request identity required.');
+ let request;try{request=JSON.parse(identity);}catch{throw TypeError('Serialized ordinary request identity required.');}
+ if(!request||typeof request!=='object'||Array.isArray(request)||!Object.hasOwn(request,'models')||!Array.isArray(request.models)||request.models.some(model=>typeof model!=='string'))throw TypeError('Complete serialized ordinary models required.');
+ const models=request.models,context=[];
+ for(const key of Object.keys(request))if(key!=='models'){
+  const value=request[key];
+  if(value!==null&&!['string','number','boolean'].includes(typeof value)||typeof value==='number'&&!Number.isFinite(value))throw TypeError('Primitive original ordinary request context required.');
+  context.push([key,value]);
+ }
  const counts=new Map();for(const model of models)counts.set(model,(counts.get(model)||0)+1);
- return {context:JSON.stringify(context),counts};
+ return {context,counts};
 }
-function extendsShape(previous,next){return previous.context===next.context&&[...previous.counts].every(([key,count])=>(next.counts.get(key)||0)>=count);}
+function extendsShape(previous,next){return previous.context.length===next.context.length&&previous.context.every(([key,value],index)=>key===next.context[index][0]&&Object.is(value,next.context[index][1]))&&[...previous.counts].every(([key,count])=>(next.counts.get(key)||0)>=count);}
+const stableJSONEnvironment=()=>!Object.getOwnPropertyDescriptor(Object.prototype,'toJSON')&&!Object.getOwnPropertyDescriptor(Array.prototype,'toJSON')&&Object.getPrototypeOf(Object.prototype)===null&&Object.getPrototypeOf(Array.prototype)===Object.prototype;
 
 // Physical ownership only. Generations capture their own predicates and abortable
 // waits; canceling an obsolete computation never aborts a transferred transport.
@@ -17,10 +26,12 @@ export function createOrdinaryReferenceLeaseOwner(){
  function open({identity,isCurrent,acquire,query,intervals}){
   generation?.cancel();
   const previous=session;
-  if(previous&&(typeof Object.prototype.toJSON==='function'||typeof Array.prototype.toJSON==='function'||!extendsShape(requestShape(previous.identity),requestShape(identity))||!current(previous.isCurrent)||!current(isCurrent)))dispose();
+  let nextShape,oldShape;try{nextShape=requestShape(identity);if(previous)oldShape=requestShape(previous.identity);}catch(error){dispose();throw error;}
+  const transferable=stableJSONEnvironment();
+  if(previous&&(!previous.transferable||!transferable||!extendsShape(oldShape,nextShape)||!current(previous.isCurrent)||!current(isCurrent)))dispose();
   if(!current(isCurrent))throw retired();
-  if(!session)session={identity,isCurrent,entries:new Map()};
-  else{session.identity=identity;session.isCurrent=isCurrent;}
+  if(!session)session={identity,isCurrent,transferable,entries:new Map()};
+  else{session.identity=identity;session.isCurrent=isCurrent;session.transferable=transferable;}
   const captured=session,controller=new AbortController(),used=new Set(),waiters=new Set();let live=true;
   const owns=()=>live&&!controller.signal.aborted&&session===captured&&current(isCurrent)&&[...used].every(entry=>entry.live&&current(entry.isCurrent));
   const result={
