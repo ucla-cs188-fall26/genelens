@@ -1,11 +1,11 @@
-S07 persistent tool shelf choices — API/protocol proposal, 2026-10-25
-Source base09993c9c, actual original menu-auditS07 lines92–95 and IMM01–03/IMM10/
+S07 persistent tool shelf choices ï¿½ API/protocol proposal, 2026-10-25
+Source base09993c9c, actual original menu-auditS07 lines92ï¿½95 and IMM01ï¿½03/IMM10/
 MENU13 authoritative. Numeric slice now independently root native2PASS22176.75ms;
 this does NOT complete pin/visibility/minimal-default or full S07 acceptance.
 No production/App/CSS/pins changed in this checkpoint. Root review precedes hiding.
 
 Source findings:
-- StudioChrome.jsx17–38 sorts then renders all11 original buttons. No visibility
+- StudioChrome.jsx17ï¿½38 sorts then renders all11 original buttons. No visibility
   choice. shared/layout-preferences.js presentationKeys/defaults/normalizer only
   shelfOrder/shelfDensity; stable11IDs already in arrangement-shelf.js.
 - Same WorkspaceViewportToolbar is used inline Studio and full Scene controls.
@@ -27,9 +27,12 @@ Recommended concrete defaults and rationale, subject to root review:
   vertical rail. Deliberately chosen nonempty pins may show an OPTIONAL compact
   shelf; never resurrect all11 merely because a user once had Studio preferences.
 - Existing saved Studio arrangement lacking field: migrate to all11, preserving
-  today's intentional accessible arrangement rather than silently removing it.
+  today's accessible arrangement rather than silently removing it.
   Existing saved Immersive lacking field: [] preserving today's absent rail.
-  Fresh user legacyView fallback must use fresh defaults, not classify as oldsaved.
+  Actual saved-storage provenance matters: fabricated legacyView fallback with no
+  saved local preferences uses fresh shelf defaults even for an existing actor.
+  Preserve other legacy layout values, and pass that provenance explicitly through
+  initialization; do not infer newcomers from user IDs or invent newSession flags.
   Deliberate named reset uses new minimal defaults for exactly that named layout.
 - Explicit [] means no persistent tools, not unspecified/default. Unknown IDs and
   duplicates normalize against exactly11stableIDs with bounded storage; order stays
