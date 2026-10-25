@@ -8,7 +8,7 @@ const text=value=>Array.isArray(value)?value.map(text).join(''):value&&typeof va
 // clipping, trusted input, browser event order or actual App/surface proof.
 async function focusFixture(run,{strict=false}={}){
  const priorWindow=globalThis.window;globalThis.window={addEventListener(){},removeEventListener(){}};
- const Parent=createContext(null),nodes=new Set(),focuses=[],reveals=[],listeners=new Map();let onReveal=null;
+ const Parent=createContext(null),nodes=new Set(),focuses=[],reveals=[],listeners=new Map();let onReveal=null,onRef=null;
  const doc={body:{},activeElement:null,defaultView:{getComputedStyle:()=>({visibility:'visible'})},addEventListener(type,fn){if(!listeners.has(type))listeners.set(type,new Set());listeners.get(type).add(fn);},removeEventListener(type,fn){listeners.get(type)?.delete(fn);},querySelectorAll(){throw Error('No global focus query');}};doc.activeElement=doc.body;
  const focus=node=>{doc.activeElement=node;for(const callback of listeners.get('focusin')||[])callback({target:node});};
  function Host({tag,ref:forwarded,...props}){
@@ -16,11 +16,11 @@ async function focusFixture(run,{strict=false}={}){
   if(!slot.current){const node={tag,parentElement:parent,ownerDocument:doc,isConnected:false};node.contains=target=>{for(let current=target;current;current=current.parentElement)if(current===node)return true;return false;};node.closest=()=>{for(let current=node;current;current=current.parentElement)if(current.props.hidden||current.props.inert||current.hiddenForTest)return current;return null;};node.getClientRects=()=>node.isConnected&&!node.closest()?[{}]:[];node.focus=options=>{if(node.getClientRects().length&&!node.props.disabled){focuses.push({node,options});focus(node);}};node.scrollIntoView=options=>{reveals.push({node,options});onReveal?.(node);};node.querySelectorAll=()=>[];node.addEventListener=()=>{};node.removeEventListener=()=>{};slot.current=node;}
   const node=slot.current;node.props=props;node.disabled=!!props.disabled;
   useInsertionEffect(()=>{node.isConnected=true;nodes.add(node);return()=>{node.isConnected=false;nodes.delete(node);if(doc.activeElement===node)doc.activeElement=doc.body;};},[]);
-  useLayoutEffect(()=>{if(typeof forwarded==='function'){const cleanup=forwarded(node);return typeof cleanup==='function'?cleanup:()=>forwarded(null);}if(forwarded){forwarded.current=node;return()=>{if(forwarded.current===node)forwarded.current=null;};}},[forwarded]);
+  useLayoutEffect(()=>{if(typeof forwarded==='function'){const cleanup=forwarded(node);return typeof cleanup==='function'?cleanup:()=>forwarded(null);}if(forwarded){if(onRef?.(node,forwarded)===false)return;forwarded.current=node;return()=>{if(forwarded.current===node)forwarded.current=null;};}},[forwarded]);
   return React.createElement(Parent.Provider,{value:node},...React.Children.toArray(props.children).filter(React.isValidElement));
  }
  const host={create:(type,props,...children)=>React.createElement(typeof type==='string'?Host:type,typeof type==='string'?{...props,tag:type}:props,...children),snapshot:()=>({children:[]}),get nodes(){return [...nodes];}};
- try{return await mountedAdvancedEditReview(context=>run({...context,doc,focuses,reveals,focus,listeners,setRevealObserver:callback=>{onReveal=callback;}}),{hostFactory:()=>host,strict});}finally{if(priorWindow===undefined)delete globalThis.window;else globalThis.window=priorWindow;}
+ try{return await mountedAdvancedEditReview(context=>run({...context,doc,focuses,reveals,focus,listeners,setRevealObserver:callback=>{onReveal=callback;},setRefObserver:callback=>{onRef=callback;}}),{hostFactory:()=>host,strict});}finally{if(priorWindow===undefined)delete globalThis.window;else globalThis.window=priorWindow;}
 }
 
 test('explicit current Replace reveals and focuses its actual comparison heading once without issuing',()=>focusFixture(async({env,f,doc,focuses,reveals,focus,render})=>{
@@ -80,4 +80,24 @@ for(const timing of ['reveal','reader'])test('new target then body during advanc
 test('new target then body in initial request admission reader cannot grant later heading focus',()=>focusFixture(async({env,f,doc,focus,focuses,reveals})=>{
  const other={isConnected:true};f.onReadCurrent=()=>{f.onReadCurrent=null;focus(other);focus(doc.body);};
  await requestReview(env,focus);assert.equal(reveals.length,1,'actual preparation/refcommit reaches current heading reveal');assert.ok(doc.activeElement===doc.body,'newer focus during initial current/onPrepare admission must remain authoritative');assert.equal(focuses.length,0);assert.deepEqual(f.issued,[]);assert.deepEqual(f.feedback,[]);
+}));
+
+const listenerCount=listeners=>[...listeners.values()].reduce((total,set)=>total+set.size,0);
+
+test('denied precommit owner and invalid preparation clean request observers without any focus owner',()=>focusFixture(async({env,f,doc,focus,listeners})=>{
+ const invoker=nativeButton(env,'Replace'),old=invoker.props.onClick,owner=f.uiCurrent;focus(invoker);f.uiCurrent={};await act(async()=>old({currentTarget:invoker}));assert.equal(listenerCount(listeners),0);assert.equal(env.nativeNodes().some(node=>node.props['aria-label']==='Review advanced DNA edit'),false);
+ f.uiCurrent=owner;await act(async()=>env.nativeNodes().find(node=>node.props['aria-label']==='Replacement DNA').props.onChange({target:{value:'Z'}}));const current=nativeButton(env,'Replace');focus(current);await act(async()=>current.props.onClick({currentTarget:current}));assert.equal(listenerCount(listeners),0);assert.equal(env.nativeNodes().some(node=>node.props['aria-label']==='Review advanced DNA edit'),false);assert.deepEqual(f.issued,[]);assert.deepEqual(f.feedback,[]);
+}));
+
+for(const retirement of ['missing-heading-ref','current-false'])test(retirement+' at child ref commit tears down successful-admission watcher',()=>focusFixture(async({env,f,focus,focuses,reveals,listeners,setRefObserver})=>{
+ setRefObserver(node=>{if(node.tag!=='h3')return;if(retirement==='missing-heading-ref')return false;f.uiCurrent={};});await requestReview(env,focus);assert.equal(focuses.length,0);assert.equal(reveals.length,0);assert.equal(listenerCount(listeners),0);assert.deepEqual(f.issued,[]);assert.deepEqual(f.feedback,[]);
+}));
+
+test('successful superseding reviews retain one return owner and Cancel or field retirement removes it',()=>focusFixture(async({env,f,focus,listeners})=>{
+ await requestReview(env,focus);assert.equal(listenerCount(listeners),1,'only ordinary return owner remains after explicit focus');await requestReview(env,focus,'Insert');assert.equal(listenerCount(listeners),1,'supersede disposes original return owner and request watcher');await act(async()=>nativeButton(env,'Cancel review').props.onClick());assert.equal(listenerCount(listeners),0);
+ await requestReview(env,focus);assert.equal(listenerCount(listeners),1);await act(async()=>env.nativeNodes().find(node=>node.props['aria-label']==='Replacement DNA').props.onChange({target:{value:'A'}}));assert.equal(listenerCount(listeners),0);assert.deepEqual(f.issued,[]);
+}));
+
+test('new owner committed before pending review refs cannot retain admission watcher',()=>focusFixture(async({env,f,focus,render,listeners,focuses,reveals})=>{
+ const invoker=nativeButton(env,'Replace'),next={};focus(invoker);await act(async()=>{invoker.props.onClick({currentTarget:invoker});f.uiCurrent=next;await render({uiOwner:next});});assert.equal(listenerCount(listeners),0);assert.equal(focuses.length,0);assert.equal(reveals.length,0);assert.deepEqual(f.issued,[]);
 }));
