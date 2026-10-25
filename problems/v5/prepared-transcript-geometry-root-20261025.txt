@@ -1,0 +1,39 @@
+Prepared transcript geometry root integration - 2026-10-25
+
+Root read the complete staged hook/reader/authority/pending-report/alias/gate/
+geometry delta, then integrated the exact26 remaining author commits listed in
+canonical-parts-geometry-checkpoint-20261025.txt plus receiptd38d11a6 as
+5e03aa2d..582e86b2. No generic semantic cache, cached predicate result, model cap
+or scientific key rewrite. Exact source/view/local intent and scientific POINTER
+checks remain separate from independently enforced scientific leaf predicates.
+
+Actual Gene and Helix now consume owned selected-part work rather than parsing
+selected exons/parts again during render. Same-name display and canonical wrappers
+keep distinct original outputs: original raw mesh payloads versus canonical menu
+wrappers. One generation produces both; original strand/phase/source fields and
+geometry128 cap retained. Selected readiness is independent from full counts;
+pending/unavailable counts are null and explicitly distinct from biological absence.
+Prepared current-part lookup avoids synchronous reconstruction for that action.
+Gene header uses exact staged original visible-exon count; Helix gains no extra
+geneExons failure path. Source/view membership has no all-model render Map walk.
+Passive final intent checks reject actual final-predicate retirement counterexample.
+
+Root reviewed SceneMolecularRenderers blob59872ddc613738035b31a1e48682464b718fb2b5;
+original BasePairs geometry/color/glyph effect bodies unchanged. Original lifecycle
+source pin updated after review. Exact21files134PASS3256.2452ms, zero fail/cancel/
+skip/todo, including original molecule-edit-lifecycle-mounted:
+D:/BioLens-Verification-Archive/audits/v5-root-prepared-transcript-geometry-20261025-a.log
+Author exact20file list is in the frozen checkpoint, plus that lifecycle file.
+
+Fresh production build PASS14.92s, original chunk warning. Actual isolated real
+backend trusted browser picking4PASS14111.05ms, zero unexpected/skip/flaky:
+D:/BioLens-Verification-Archive/audits/v5-root-prepared-transcript-picking-20261025-d/report.json
+All Gene/Helix x Studio/Immersive exact CDS/orientedUTR/source/phase and canonical
+data assertions preserved. This is functional geometry proof, not timing/device
+acceptance. Earlier native label successors/failures remain separately recorded.
+
+OPEN: App canonical source/view controller and shared Inspector/dock preparation,
+explicitly inspected full parts, derived allocation admission/accounting, original
+atomic span/Line allocation/formatting/native fallback, broad cold traces/devices/
+AT/human/all26family gates. Original E support does not fund derived arrays/maps.
+Do not infer full responsiveness from these owned scheduling/control tests.

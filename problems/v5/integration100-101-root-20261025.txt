@@ -1,0 +1,48 @@
+Full100 failure / full101 successor - 2026-10-25
+
+Original full100 source7800f515:5392tests5378PASS14FAIL56528.2267ms,
+zero cancel/skip/todo. FAILED evidence retained:
+D:/BioLens-Verification-Archive/audits/v5-hundredth-integration-units-stage-20261025-a/result.json
+and siblingtest.log. Twelve failures are obsolete frameGene source slices that
+accidentally include the newly adjacent exactToolAvailability declaration; one
+overflow source regex expected old dependency list before disabled state.
+Root99aacaf8 extracts only actual named App FunctionDeclaration with real AST,
+preserving every original navigation/share/replay/ownership assertion. Overflow
+assertion adds actual disabled dependency and real mounted disabled/re-enable ABA
+control without deleting original unmounted-Ctrl assertions. Exact3files30PASS
+804.126ms: v5-root-full100-fixture-corrections-20261025-a.log under audits.
+
+Other full100 failure: public23,770marker pipeline hit original30s classifier
+deadline; last verified array-load-begin634.6653ms. Exact blocking dependency/cause
+still UNESTABLISHED. Previous isolated warm success is not an explanation.
+
+Rooteb74038b adds OPTIONAL observation under existing diagnostic flag only:
+Python faulthandler watchdog at25s, repeatFalse/exitFalse, idempotent finallycancel.
+Normal path does not import/start it. Original parent30s inference deadline,
+owned child shutdown, model/artifact/parity/input/math/output remain unchanged.
+Existing13stage protocol,256line and2000ordinary-stderr bounds unchanged. Separate
+bounded8frame summaries retain basename/function/line copies, no locals/arguments,
+and only timeout summary strips parent paths. Raw faulthandler paths can remain
+inside existing ordinarystderr tail; do NOT call that entire tail sanitized.
+Node actual adapter/parser/cleanup18PASS135.5443ms; Python new3+existing5PASS.
+Actual Windows faulthandler start/cancel probe passed (initial -c quoting attempt
+failed before execution; stdin successor used). Independent parallel source audit
+found no control-flow blocker. Limits: observation starts after initialimports,
+Python25s and parent30s origins differ, long>256frame lines ignored, first8 frames
+may span threads; cannot prove external I/O/CPU contention/native C cause.
+
+NEW full101 sourceeb74038b:5395PASS57290.7922ms, zero fail/cancel/skip/todo.
+Original tests/*.test.js, explicit Node22.23.4/venvPython, unchanged deadlines/
+concurrency/assertions. Process exit0; result.passedtrue/environmentRestoredtrue.
+D:/BioLens-Verification-Archive/audits/v5-hundredfirst-integration-units-stage-20261025-a/result.json
+and siblingtest.log. Public fullVCF case PASS34199.7721ms OVERALL (includes import/
+archive/materialization; not isolated inference duration). No timeout resolved
+claim and no retroactive full100 pass. User dirty private V4 files excluded.
+
+Current UI runtime build14.92s and actual transcript picking4PASS14111.05ms are
+in prepared-transcript-geometry-root receipt. Earlier exact-tool realviewer2 plus
+repeated annotation4 passed28483.286ms on preceding UI batch, separately qualified.
+V5.26/V5.27 source-backed proposals committed. Full V5 remains INCOMPLETE: pending
+S07 shelf/precision activation, S11 App scope/restore/focus, canonical App source
+sharing/funding/cold preparation and original broad scientific/performance/native/
+device/AT/human/all26family requirements. Reviewers remain active.
