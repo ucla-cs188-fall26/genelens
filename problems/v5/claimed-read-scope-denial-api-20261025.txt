@@ -1,0 +1,23 @@
+Claimed-qualified read-scope denial — API proposal only
+
+Actual hook boundary red43befe35:18PASS2FAIL965.1862ms.
+Log D:/BioLens-Verification-Archive/audits/v5-malformed-qualified-scope-baseline-20261025-a.log
+Missing/null isCurrent on {qualified:true} admits ordinary and selected remote
+IO today, despite lacking a read-lifetime predicate. Boolean/string predicates
+already refuse because invocation throws; those positive refusal controls pass.
+Actual full scientific capability stays CURRENT, proving that denial cannot be
+attributed to invalid full authority. Actual source producer has a valid complete
+qualified scope; the malformed prop is isolated at the AA hook boundary.
+
+Proposed single denial-only product delta inside existing physicalCurrent:
+paired mode must require typeof referenceReadScope.isCurrent === 'function'
+AND that captured function returns exactly true. Existing try/catch rejects
+throws. Do NOT change paired selection itself: explicitly claimed qualification
+must keep selecting the paired route even when malformed, so it refuses instead
+of silently borrowing full scientific referenceAccess. Optional local source
+predicate behavior elsewhere stays unchanged. No App/private-flag claim made.
+
+No source edits yet. Missing access/null access/current-source failures retain
+existing denial; unqualified or absent optional read scope keeps original full
+scientific fallback. Real producer/native positive behavior is unchanged.
+After review rerun original focused72 plus these four actual boundary controls.
