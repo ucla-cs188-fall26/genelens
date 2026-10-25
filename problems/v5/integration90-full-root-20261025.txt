@@ -1,0 +1,27 @@
+Full integration90 root checkpoint — 2026-10-25
+
+Verified source0d75cb24b014c513eccd7d445a75d4a88f6872c7.
+Original complete unit selection via explicit Node22.23.4 and existing venv
+Python launcher, classifier diagnostics enabled, no deadline/retry/threshold
+changes.5215PASS0FAIL/cancelled/skipped/todo69023.9835ms.
+Evidence D:/BioLens-Verification-Archive/audits/v5-ninetieth-integration-units-stage-20261025-a:
+test.log plus result.json exitCode0/passedtrue/environmentRestoredtrue.
+Full89 failed evidence retained separately; its only fixture alias corrected
+without changing checker assertions. Classifier passed here; earlier timeout
+remains unexplained rather than declared fixed by a later pass.
+
+Same-source production Vite build passed34.17s. Original >1200kB chunk warning
+retained; no warning threshold change. Full log
+D:/BioLens-Verification-Archive/audits/v5-root-build-20261025-a.log.
+
+This checkpoint includes connected Export, owned Rename, explicit Account
+switching/preparation, complete Tissue local preparation and cooperative
+genomic primer scans. Narrow browser evidence is recorded in their individual
+receipts; the entire V5 acceptance/browser/device/science matrix was not run.
+GeneStructure staging/currentness and History filters remain active isolated
+work. Generic immutable semantic cache remains withheld due to reproduced
+inherited-field and Proxy counterexamples. Performance/nativeMac/AT/human and
+remaining original26family gates are open. Goal remains active and unfinished.
+
+Only the three preexisting user-dirty v4 files remain outside commits; no
+cleanup, dependency reinstall or evidence deletion performed for this run.
