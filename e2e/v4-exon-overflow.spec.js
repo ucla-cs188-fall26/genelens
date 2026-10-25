@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {readOriginalMetadataFieldText} from './helpers/original-metadata-ui.js';
 import {transcriptSourceIdentity} from '../shared/transcript-display.js';
 
 // Real application/server routes, SIMULATED annotation source. No provider,
@@ -51,8 +52,8 @@ for(const layout of ['studio','immersive'])test(`${layout}: conventional exon om
  const camera=()=>canvas.evaluate(node=>{const detail={point:[0,0,0]};node.dispatchEvent(new CustomEvent('biolens:camera-snapshot',{detail}));const value=detail.snapshot;return value?{position:value.position,quaternion:value.quaternion,target:value.target,aspect:value.aspect}:null;});
  let pose,priorPose,stable=0;await expect.poll(async()=>{pose=await camera();stable=pose&&JSON.stringify(pose)===JSON.stringify(priorPose)?stable+1:0;priorPose=pose;return stable>=2;}).toBe(true);
  const before=await read(),inspector=page.locator('.inspector.open');await expect(inspector).toBeVisible();
- const field=name=>inspector.locator('.feature-details > div').filter({has:page.getByText(name,{exact:true})}).locator('code');
- async function inspected(suffix){await expect(field('name')).toHaveText(`TX-${suffix}`);await expect(field('exonStarts')).toHaveText(JSON.stringify(exonStarts,null,2));await expect(field('exonEnds')).toHaveText(JSON.stringify(exonEnds,null,2));}
+ const field=name=>readOriginalMetadataFieldText(inspector,name);
+ async function inspected(suffix){expect(await field('name')).toBe(`TX-${suffix}`);expect(await field('exonStarts')).toBe(JSON.stringify(exonStarts,null,2));expect(await field('exonEnds')).toBe(JSON.stringify(exonEnds,null,2));}
  await first.focus();await first.press('Enter');await inspected('A');await expect.poll(async()=>(await read()).events.slice(before.events.length).filter(event=>event.type==='selection').length).toBe(1);
  expect(await camera()).toEqual(pose);let current=await read();expect(current.state.view.center).toBe(400);expect(current.state.view.span).toBe(800);expect(current.events.slice(before.events.length).map(event=>event.type)).toEqual(['selection']);
  await second.click();await inspected('B');await expect.poll(async()=>(await read()).events.slice(before.events.length).filter(event=>event.type==='selection').length).toBe(2);
@@ -103,7 +104,7 @@ for(const layout of ['studio','immersive'])test(`${layout}: conventional exon om
  let chooserFailure=null,chooserObservation=null;
  try{
  const expectedKey=transcriptSourceIdentity({...records[1],transcriptSource:{track:trackId,source:'SIMULATED',sourceVersion:'catalog-v1'}});
- async function lastPartInspected(){await expect(field('transcriptId')).toHaveText('TX-B');await expect(field('sourceRecordKey')).toHaveText(expectedKey);await expect(field('exonOrdinal')).toHaveText('129');await expect(field('sourceSegment')).toHaveText(JSON.stringify({start:612,end:614},null,2));await expect(field('source')).toHaveText(JSON.stringify({source:'SIMULATED annotation',track:trackId,version:'release-B'},null,2));await expect(inspector.locator('.inspection dl dd').nth(2)).toHaveText('613');await expect(inspector.locator('.inspection dl dd').nth(3)).toHaveText('614');await expect(inspector.locator('.inspection dl dd').nth(4)).toHaveText('+');}
+ async function lastPartInspected(){expect(await field('transcriptId')).toBe('TX-B');expect(await field('sourceRecordKey')).toBe(expectedKey);expect(await field('exonOrdinal')).toBe('129');expect(await field('sourceSegment')).toBe(JSON.stringify({start:612,end:614},null,2));expect(await field('source')).toBe(JSON.stringify({source:'SIMULATED annotation',track:trackId,version:'release-B'},null,2));await expect(inspector.locator('.inspection dl dd').nth(2)).toHaveText('613');await expect(inspector.locator('.inspection dl dd').nth(3)).toHaveText('614');await expect(inspector.locator('.inspection dl dd').nth(4)).toHaveText('+');}
  count=await selections();await chooseLast(partChoice);await lastPartInspected();await expect.poll(selections).toBe(count+1);expect((await read()).state.view).toEqual(beforeSmall.state.view);expect(await camera()).toEqual(shortPose);
  // Re-resolve the CURRENT native select after inspection changed selected
  // state; no retired handler, synthetic change or saved-selection expectation.

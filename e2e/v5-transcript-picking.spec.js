@@ -1,6 +1,7 @@
 // V5 successor: only the exact current chooser name replaces the historical
 // V4 label. Original pointer/isoform/source/coordinate/phase/state assertions stay.
 import {test,expect} from '@playwright/test';
+import {readOriginalMetadataFieldText} from './helpers/original-metadata-ui.js';
 
 // Real saved synthetic transcript models and trusted 3D pointer events. Camera
 // diagnostics only project known geometry; no injected ray intersections.
@@ -27,10 +28,10 @@ for(const layout of ['studio','immersive'])for(const mode of ['Gene','Helix'])te
     if(phase!==null)await expect(card).toContainText('Declared CDS phase 0');
     await card.getByRole('button',{name:'All source fields',exact:true}).click();
     const inspector=page.locator('.inspection');await expect(inspector).toBeVisible();
-    const field=name=>inspector.locator('.feature-details > div').filter({has:page.locator('span').filter({hasText:new RegExp(`^${name}$`)})}).locator('code');
-    await expect(field('transcriptId')).toHaveText('tx-0');await expect(field('strand')).toHaveText('-');await expect(field('segmentType')).toHaveText(kind);await expect(field('phase')).toHaveText(String(phase));
-    expect(JSON.parse(await field('sourceSegment').textContent())).toEqual({start,end});
-    if(phase!==null)expect(JSON.parse(await field('phaseSource').textContent())).toMatchObject({start:120,end:140,sourceRecordId:'tx-0-right-cds'});
+    const field=name=>readOriginalMetadataFieldText(inspector,name);
+    expect(await field('transcriptId')).toBe('tx-0');expect(await field('strand')).toBe('-');expect(await field('segmentType')).toBe(kind);expect(await field('phase')).toBe(String(phase));
+    expect(JSON.parse(await field('sourceSegment'))).toEqual({start,end});
+    if(phase!==null)expect(JSON.parse(await field('phaseSource'))).toMatchObject({start:120,end:140,sourceRecordId:'tx-0-right-cds'});
     await page.getByRole('button',{name:'Close inspector',exact:true}).click();await card.getByRole('button',{name:'Close feature card',exact:true}).click();
   }
   const after=await read();expect(after.state.sequence).toBe(before.sequence);expect(after.state.tracks).toEqual(before.tracks);expect(after.events.filter(e=>['edit','annotation'].includes(e.type))).toEqual([]);expect(errors).toEqual([]);
