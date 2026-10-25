@@ -2,6 +2,7 @@ const fields=['id','author','color','label','points','anchor'],anchorFields=['ge
 const own=(value,key)=>{const descriptor=value&&typeof value==='object'?Object.getOwnPropertyDescriptor(value,key):null;return descriptor&&Object.hasOwn(descriptor,'value')?descriptor.value:undefined;};
 const exactKeys=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&[Object.prototype,null].includes(Object.getPrototypeOf(value))&&Reflect.ownKeys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key)&&Object.hasOwn(Object.getOwnPropertyDescriptor(value,key),'value'));
 export function inkInspectionScope(scope){return {owner:own(scope,'owner'),isCurrent:own(scope,'isCurrent')};}
+export function viewportInkMetadata(record){const points=own(record,'points');return {id:own(record,'id'),author:own(record,'author'),color:own(record,'color'),pointCount:Array.isArray(points)?points.length:null};}
 export function viewportInkLabel(record,index){const label=own(record,'label');return typeof label==='string'&&label.trim()?label:`Viewport stroke ${index+1}`;}
 export function viewportInkAnchor(record){const anchor=own(record,'anchor');return Object.fromEntries(anchorFields.map(key=>[key,own(anchor,key)]));}
 export function validViewportInkAnchor(record){
