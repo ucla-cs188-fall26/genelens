@@ -11,6 +11,9 @@ function notify(entry){
 
 // Ephemeral membership only. Leaves retain and independently check each
 // original scientific gate; this hook never qualifies new biological input.
+// Published model graphs follow the existing immutable React input contract:
+// source updates replace models/arrays. Label identity is not a validator for
+// arbitrary in-place exon/CDS mutation, and no full model JSON is retained here.
 export function useGeneStructureGates({owner,models,canInspect}){
  const committed=useRef(null),delivery=useRef(null);
  const entry=useMemo(()=>{

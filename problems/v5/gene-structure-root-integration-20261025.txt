@@ -1,0 +1,36 @@
+GeneStructure first staged consumer root integration — 2026-10-25
+
+Reviewed source5c5b4c1a and actual mounted consumer/real THREE regressions;
+integrated required4117f85b/1cf46edd/fc30f9b4/0a2c8628/e94bb1e1/16edadd7
+through rootdcaa4da2. No unrelated rejected generic-cache source integrated.
+Original actor/history route verified independently in App/GenomeScene.
+
+Exact five checked paths under explicit Node22.23.4:
+tests/gene-structure-staging-mounted.test.js
+tests/staged-scene-evidence-mounted.test.js
+tests/scene-molecular-boundary.test.js
+tests/staged-scene-evidence.test.js
+tests/evidence-surface-ctrl-mounted.test.js
+55PASS0FAIL/cancelled/skipped/todo2319.1616ms. Full TAP
+D:/BioLens-Verification-Archive/audits/v5-root-gene-structure-first-20261025-a.log.
+
+Original Gene baseline2PASS5FAIL retained; product passes scheduled nonGene
+adoption, independent sources, stale viewport/actor callbacks/raycasts and
+original scientific gate retirement. Additional reentrant model identity and
+committed permission notifications fixed without changing canonical model
+order/selected-first two representatives, evidence normalization or fullOverflow.
+Actual transcriptContextModels source replacement with fixed sourceRecordKey
+and changed exon/version retires old callback/raycast; current payload retains
+new geometry/version. No full JSON memo/duplicate semantic strings introduced.
+
+Gate is ephemeral committed model membership under existing immutable input
+publication contract, combined with original scientific gate. It does not
+validate arbitrary in-place mutations merely because a source label matches.
+Current addressed-model identity is checked before/after permission predicate;
+registry creation walks full canonical input only on model/owner change.
+
+This first checkpoint does not stage gene collection/merge/sort/transcript
+parts/geometry or establish CPU/frame/memory/latency targets. Original model
+alternatives remain complete; mesh representatives do not become the catalogue.
+Native Gene scene and original LOAD07/10/17/device/AT/human/full V5 gates remain
+open. Full90/build checkpoint predates these changes; new integration required.
