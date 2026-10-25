@@ -1,0 +1,110 @@
+Canonical transcript parts/geometry checkpoint — 2026-10-25
+
+Isolated base6981f914; source frozen c75cef7d. This is author focused evidence,
+not root integration/native/performance/full-family acceptance. No App or pin
+edits, server/browser/build/Python/model execution by author.
+
+Root already reviewed/integrated these original author prerequisites; SKIP them:
+07bb34e6 cc29d790 a6e2137c 21b01873 d4e669ce f035cdc0 86fb7058 97bb7f28.
+
+Minimal ordered remaining chain (all scoped tests/product; no unrelated work):
+d0e2ee56 actual staged-hook/prepared-authority tests
+7979da82 committed hook/authority implementation and exact source read controls
+0732b6ab typed pending report tests
+bf7ee381 independent retired-complete proof negative
+ec98f4ce typed pending/unknown report with original captured preparation pointer
+3cb81287 actual canonical-producer/display-wrapper distinction regression
+cfd42255 preserve display parts and separate canonical action validation
+aef7f0c9 stable captured intent across unrelated count publication
+4810a995 actual scene/external staged-leaf red tests
+51be1786 exact-object section query regression
+b992794c actual staged leaf/fallback, explicit disabled preparation control
+533e3bd2 share existing scene scheduler
+e4eeee46 original fixture explicitly awaits scheduled completion; assertions kept
+389b15ad identity-only membership gate API red tests
+ff5104f7 staged source/view membership capability and private identity-only cache
+6cccb14b actual no-full-Map-walk/local gate tests
+70262f01 optional prepared membership, separate local committed owner
+7a5f2880 actual Gene render-time canonical catalogue walk regression
+caec0668 actual Gene prepared membership/one-snapshot geometry/leaf connection
+3e01ac7f explicit catalogue+parts+evidence continuation count adapter
+6b663f5d exact original exon header and selected geometry parser red controls
+c5e4bbcd final-current-predicate retirement counterexample
+a3ac6983 passive final intent/live recheck, no additional scientific predicate
+b3655a25 raw geometry versus canonical menu payload red test
+a4dd651e exact staged Gene exon header and original raw geometry consumption
+c75cef7d actual Gene/Helix both-strand geometry payload and phase controls
+
+Meaningful retained baselines (local logs):
+- canonical catalogue APIs missing: 0P4F107.1747ms (07bb).
+- nested part APIs missing: 0P4F93.4742ms (a6e).
+- parts reader module missing: 0P1F70.7833ms (d4e); later bodies not reached.
+- source-read-before-commit: 6P1F110.3756ms -> 7P105.7684ms (86/97).
+- mounted hook missing: 0P1F109.8831ms (d0e); later bodies not reached.
+- typed pending publication + stale complete proof: 6P2F199.8801ms (bf7).
+- distinct real canonical/display wrappers: 7P1F141.9806ms (3cb).
+- actual staged leaf versus original sync assumption: original8P/new2F1220.4566ms
+  (481). First product2P8F1235.7226ms retained; original assertions use owned fake
+  scheduler completion afterward, not removed or weakened.
+- membership gate API missing: 8P2F118.592ms (389).
+- actual prepared local gate branch missing: 0P3F235.174ms (6cc).
+- actual Gene render catalogue walk: 10P1F1845.5919ms (7a5).
+- exon header + duplicate selected render parsers: 22P2F1913.4026ms (6b6).
+- final predicate membership retirement: 11P2F120.5522ms ->12P1F128.7398ms;
+  remaining intentional red then was visibleExons API, not membership (c5/a3).
+- distinct raw geometry shape: 13P1F669.1306ms (b365).
+
+Final current-source command, explicit Node v22.23.4:
+& 'C:/Program Files/nodejs/node.exe' --test tests/canonical-transcript-work.test.js tests/transcript-parts-work.test.js tests/staged-transcript-parts.test.js tests/staged-transcript-parts-mounted.test.js tests/prepared-gene-gates-mounted.test.js tests/prepared-transcript-geometry-mounted.test.js tests/transcript-context.test.js tests/transcript-display.test.js tests/gene-annotation.test.js tests/gene-model-internals-work.test.js tests/gene-structure-model-work.test.js tests/gene-catalogue-staging-mounted.test.js tests/gene-structure-staging-mounted.test.js tests/scene-molecular-boundary.test.js tests/staged-scene-evidence-mounted.test.js tests/transcript-context-presentation-mounted.test.js tests/transcript-context-ownership-mounted.test.js tests/transcript-context-layout-mounted.test.js tests/evidence-selected-source-batch.test.js tests/v5-biggene-pred.test.js
+canonical-parts-geometry-final.log: 20files133PASS0FAIL/cancel/skip/todo,
+2948.0855ms. git diff --check PASS. Actual Gene+Helix both-strand geometry-only
+4PASS1455.0604ms separately; mounted algorithm, NOT native trusted events/cost.
+
+Current implementation boundaries:
+- Canonical source models keep features AND overflow, summary exclusions,
+  recordStart/end, original ordering (no nearest sort), metadata/private brands.
+- Public synchronous exports retain legacy bodies. Work consumes actual immutable
+  published graph contracts, not arbitrary custom getter/Proxy qualification.
+- Source membership is staged once per exact sourceOwner+sourceModels. Separate
+  view intent indexes stage, never a synchronous all-canonical render Map.
+- WeakMap cache keys are actual model + private view intent + local committed
+  gate. It stores only composed gate object identity; each call rechecks original
+  source pointer/key/scientific POINTER, private view intent and local ownership,
+  with passive checks after reentrant callbacks. Leaves still independently
+  enforce original scientific predicates; no cached proof result/registrar.
+- Selected exact parts publish before unrelated full-count work. Unknown counts
+  are null/pending, not zero. Unavailable is distinct. No per-unrelated-model
+  notification churn. Only final complete full count is published.
+- Same-name scene and canonical wrappers remain distinct: one enumeration yields
+  original raw geometry parts AND original canonical menu wrappers. No added
+  track/sourceVersion/AUTO fields on original mesh payloads.
+- Gene-only exact original visible-exon scan uses geneExonsWork; it is not inferred
+  from clipped/phase-split parts. Helix does not acquire that extra failure path.
+- Original geometry128, source/strand/phase/UTR/stop behavior and ordinary/Ctrl
+  delivery remain. Opaque source/actor/view/local ABA rejects old callbacks.
+
+Memory/funding obligation (NOT solved by scheduling or a descriptor):
+Current-source membership O(sourceModels), view index/count metadata O(viewModels).
+Full raw+wrapped parts retained ONLY for current displayed wrappers and their
+canonical action targets (actual caller2Gene/6Helix), plus a single count-only
+model's temporary work; unrelated arrays discarded after counting. Previous
+bounded selected set is pruned by next staged view, no historical graph cache.
+Raw/wrapped part objects share original source/details; no DNA/JSON clone is made.
+Part cardinality itself is not arbitrarily capped. Derived allocation admission
+and estimates remain required under the existing resource-governor design.
+Peer Stage1 readOwnedEvidencePreparationInput(original E features, scope) is NOT
+root-integrated yet, and its descriptor/source support wrapper does NOT fund our
+models/parts/wrappers/indexes. Do not claim a ledger grant from that receipt or
+recursive non-Proxy certification. Future derived estimate/preflight must be
+reviewed; no new cap/default/fallback is introduced here.
+
+Remaining real work:
+App canonical source/view hook/controller integration (public Work currently only
+foundation), shared App preparation to scene/dock/fallback/Inspector, explicit
+inspected-model full parts, funding, and root source-pin/full/native review.
+Static mapped-span filtering/Line construction, original unusual native fallback,
+metadata formatting and native spread reductions remain atomic costs, not hidden
+responsiveness guarantees. Native source/view/owner switching and before/after
+trace under original workload/device thresholds remain required.
+Root full99 d496a001:5345PASS51986.1037ms/build13.32s/native8PASS25630.833ms is
+historical root runtime evidence; this unmerged candidate is not included.
