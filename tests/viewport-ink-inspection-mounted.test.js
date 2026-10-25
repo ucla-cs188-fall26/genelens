@@ -79,3 +79,10 @@ test('partial or primitive-owner metadata never pretends the new inspection conn
   const inspect=buttons(env).find(node=>label(node)==='Inspect Viewport stroke 1 (saved mark 1)');assert.equal(inspect.props.disabled,true);await act(async()=>inspect.props.onClick({currentTarget:inspect}));assert.equal(preview(env),undefined);
  });
 });
+
+test('retained row admission sends the original occurrence proof rather than borrowing a neutral clone',async()=>{
+ const annotations=recordedInk(1),proofs=[],owner={};await mountedChrome('ViewportInkList',{annotations,workspaceId:'A',userId:'actor-A',inspectionScope:{owner,isCurrent:proof=>{proofs.push(proof);return true;}}},async({env,render})=>{
+  const node=buttons(env).find(node=>label(node)==='Inspect Viewport stroke 1 (saved mark 1)'),callback=node.props.onClick;
+  await render({annotations:structuredClone(annotations)});await act(async()=>callback({currentTarget:node}));assert.ok(preview(env));assert.ok(proofs.length>=2);for(const proof of proofs){assert.ok(proof.records===annotations,'parent must receive the literal originally captured array');assert.ok(proof.record===annotations[0],'parent must receive the original occurrence');assert.equal(proof.index,0);}
+ });
+});

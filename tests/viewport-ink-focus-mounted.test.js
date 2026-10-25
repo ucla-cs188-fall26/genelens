@@ -86,3 +86,17 @@ test('an observed occurrence replacement cannot resurrect an old opening or focu
   await act(async()=>oldClose());await act(async()=>flush());assert.equal(frames.size,0);assert.ok(doc.activeElement===doc.body);
  });
 });
+
+test('old Close cannot adopt a reopened inspection under the same owner',async()=>{
+ await viewportInkFocus(props(),async({env,doc,frames,flush})=>{
+  const invoker=inspect(env);invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));const old=close(env),callback=old.props.onClick;old.focus();await act(async()=>callback());await act(async()=>flush());
+  invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));const current=heading(env);await act(async()=>callback());assert.ok(heading(env)===current);assert.ok(doc.activeElement===current);assert.equal(frames.size,0);
+ });
+});
+
+test('StrictMode creates only current heading transfer and removes held return work on unmount',async()=>{
+ let captured;await viewportInkFocus(props(),async({env,doc,focuses,frames,listeners,flush})=>{
+  assert.equal(focuses.length,0);const invoker=inspect(env);invoker.focus();await act(async()=>invoker.props.onClick({currentTarget:invoker}));assert.ok(doc.activeElement===heading(env),JSON.stringify({focusTags:focuses.map(row=>row.node.tag),active:doc.activeElement?.tag,headingConnected:heading(env)?.isConnected}));assert.equal(focuses.filter(row=>row.node.tag==='h4').length,1);
+  const dismiss=close(env);dismiss.focus();await act(async()=>dismiss.props.onClick());assert.equal(frames.size,1);captured={frames,listeners,flush};
+ },{strict:true});assert.equal(captured.frames.size,0);assert.equal(captured.listeners.size,0);captured.flush();
+});
