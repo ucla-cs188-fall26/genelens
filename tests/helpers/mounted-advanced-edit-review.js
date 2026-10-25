@@ -1,0 +1,23 @@
+import React,{useState,useMemo,useLayoutEffect} from 'react';
+import {initialState,applyAction} from '../../shared/model.js';
+import {createSelectionIntent} from '../../shared/selection-intent.js';
+import {createWorkspaceDraftCommands} from '../../src/workspace-editor-controller.js';
+import {mountedChrome} from './mounted-workspace-chrome.js';
+
+/** Actual parent field hooks/shared intent + real editor/producer/model.
+ * UI ownership, permission reader and transport are controlled boundaries;
+ * this is not the actual App auth/surface bridge or browser proof. */
+export async function mountedAdvancedEditReview(run,{pair='both',strand='+',replacementDNA='TT'}={}){
+ const initial=initialState(),load={id:'load',userId:'actor',type:'load',revision:1,payload:{genome:'custom',chrom:'local',source:'SIMULATED',start:1000,sequence:'AACCGGTTAACC'}},owner={};
+ const f={workRef:{current:{id:'A',owner:'actor',roles:{actor:'owner'},initial,state:applyAction(initial,load),events:[load],revision:1}},intent:createSelectionIntent(),selectionScope:{},uiCurrent:owner,editable:true,issued:[],feedback:[],drafts:[],failures:[],fieldEvents:[],closed:0,waitForIssue:null};
+ f.canonical=event=>{const current=f.workRef.current,next={...event,revision:current.revision+1};f.workRef.current={...current,state:applyAction(current.state,next),events:[...current.events,next],revision:next.revision};return next;};
+ const props={layout:'studio',shownPanel:'edit',range:{start:2,end:5},replacementDNA,strand,annotationLabel:'',color:'#123456',annotations:[],mutationDisabled:false,pair,uiOwner:owner};
+ function useProps(value){
+  const [fields,setFields]=useState(()=>({range:value.range,replacementDNA:value.replacementDNA})),[,force]=useState(0);
+  const setRange=useMemo(()=>f.intent.wrap(next=>setFields(previous=>({...previous,range:typeof next==='function'?next(previous.range):next}))),[]),setReplacement=useMemo(()=>f.intent.wrap(next=>setFields(previous=>({...previous,replacementDNA:next}))),[]);
+  const commands=createWorkspaceDraftCommands({state:f.workRef.current.state,work:f.workRef.current,user:{id:'actor'},workRef:f.workRef,range:fields.range,editSequence:fields.replacementDNA,strand:value.strand,selectionIntent:f.intent,exactSelectionScope:f.selectionScope,recoveryRetry:{current:null},readEditEvidence:identity=>f.editable&&identity.workspaceId==='A'&&identity.userId==='actor'?f.workRef.current:null,onEditFeedback:descriptor=>f.feedback.push(descriptor),onEditorDraft:draft=>f.drafts.push(draft),setNotice:()=>{},fail:reason=>f.failures.push(reason),action:async(type,payload,historical,navigation,id)=>{f.issued.push({type,payload,id});if(f.waitForIssue)await f.waitForIssue;const event=f.canonical({id,userId:'actor',type,payload});force(version=>version+1);return event;}});
+  useLayoutEffect(()=>{f.fields=fields;f.commands=commands;f.setRange=setRange;f.setReplacement=setReplacement;});
+  return {...value,...fields,sequence:f.workRef.current.state.sequence,start:f.workRef.current.state.start,onClose:()=>f.closed++,onApplyEdit:commands.applyEdit,onPrepareEdit:['both','prepare-only'].includes(value.pair)?commands.prepareAdvancedEdit:undefined,onConfirmEdit:['both','confirm-only'].includes(value.pair)?commands.applyPreparedEdit:undefined,reviewScope:value.pair==='legacy'?undefined:{owner:value.uiOwner,isCurrent:candidate=>candidate===f.uiCurrent},onStartChange:event=>{f.fieldEvents.push({field:'start',event});setRange(previous=>({...previous,start:Number(event.target.value)}));},onEndChange:event=>{f.fieldEvents.push({field:'end',event});setRange(previous=>({...previous,end:Number(event.target.value)}));},onReplacementChange:event=>{f.fieldEvents.push({field:'replacement',event});setReplacement(event.target.value.toUpperCase());}};
+ }
+ return mountedChrome('AdvancedRangeEditor',props,context=>run({...context,f}),{useProps});
+}

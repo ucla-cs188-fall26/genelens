@@ -5,6 +5,7 @@ import {initialState,applyAction} from '../shared/model.js';
 import {createSelectionIntent} from '../shared/selection-intent.js';
 import {createWorkspaceDraftCommands} from '../src/workspace-editor-controller.js';
 import {mountedChrome} from './helpers/mounted-workspace-chrome.js';
+import {mountedAdvancedEditReview} from './helpers/mounted-advanced-edit-review.js';
 const text=value=>Array.isArray(value)?value.map(text).join(''):value&&typeof value==='object'?text(value.props?.children):value==null?'':String(value);
 
 for(const mode of ['replace','insert','delete'])test(`actual advanced ${mode} first opens exact review without issuing DNA mutation`,async()=>{
@@ -17,3 +18,51 @@ for(const mode of ['replace','insert','delete'])test(`actual advanced ${mode} fi
   assert.ok(env.nativeNodes().some(node=>node.props['aria-label']==='Review advanced DNA edit'),'an actual staged comparison must exist');assert.deepEqual(failures,[]);
  });
 });
+
+const button=(env,label)=>env.nativeNodes().find(node=>node.tag==='button'&&text(node.props.children).trim()===label);
+const field=(env,label)=>env.nativeNodes().find(node=>node.props['aria-label']===label);
+const click=async node=>{assert.ok(node);assert.notEqual(node.props.disabled,true);await act(async()=>node.props.onClick({currentTarget:node}));};
+const review=env=>env.nativeNodes().find(node=>node.props['aria-label']==='Review advanced DNA edit');
+
+for(const strand of ['+','-'])test(`${strand}: actual owned pair requires separate Confirm and preserves original exact payload`,()=>mountedAdvancedEditReview(async({env,f})=>{
+ await click(button(env,'Replace'));assert.ok(review(env));assert.deepEqual(f.issued,[]);assert.deepEqual(f.feedback,[]);assert.deepEqual(f.drafts,[]);await click(button(env,'Confirm replacement'));assert.deepEqual(f.issued.map(({type,payload})=>({type,payload})),[{type:'edit',payload:{start:2,end:5,sequence:'TT'}}]);assert.equal(f.workRef.current.state.sequence,'AATTGTTAACC');assert.equal(f.fields.replacementDNA,'TT');
+},{strand}));
+
+test('Cancel and explicit Close retain fields; literal old Confirm/Close cannot adopt a reopened review',()=>mountedAdvancedEditReview(async({env,f})=>{
+ await click(button(env,'Replace'));const oldConfirm=button(env,'Confirm replacement').props.onClick,oldClose=field(env,'Close advanced editor').props.onClick;
+ await click(button(env,'Cancel review'));assert.equal(review(env),undefined);assert.equal(f.fields.replacementDNA,'TT');assert.deepEqual(f.issued,[]);
+ await click(button(env,'Insert'));await act(async()=>oldConfirm());assert.deepEqual(f.issued,[]);await click(field(env,'Close advanced editor'));assert.equal(f.closed,1);assert.equal(review(env),undefined);assert.equal(f.fields.range.start,2);
+ await click(button(env,'Replace'));const current=review(env);await act(async()=>{oldClose();oldConfirm();});assert.equal(f.closed,1);assert.ok(review(env)===current,'old controls must not close or replace the fresh review');assert.deepEqual(f.issued,[]);
+}));
+
+test('neutral view receipt preserves the original review and held current Confirm callback',()=>mountedAdvancedEditReview(async({env,render,f})=>{
+ await click(button(env,'Replace'));const original=review(env),confirm=button(env,'Confirm replacement').props.onClick;
+ f.canonical({id:'view',userId:'actor',type:'view',payload:{center:1006,span:72}});await render({});assert.ok(review(env)===original);assert.deepEqual(f.issued,[]);await act(async()=>confirm());assert.equal(f.issued.length,1);assert.deepEqual(f.issued[0].payload,{start:2,end:5,sequence:'TT'});
+}));
+
+test('real shared setter ABA before React cannot grant old Confirm even when text returns',()=>mountedAdvancedEditReview(async({env,f})=>{
+ await click(button(env,'Replace'));const confirm=button(env,'Confirm replacement').props.onClick;
+ await act(async()=>{f.setReplacement('AA');f.setReplacement('TT');});assert.equal(f.fields.replacementDNA,'TT');await act(async()=>confirm());assert.deepEqual(f.issued,[]);assert.ok(f.failures.some(reason=>/target changed/.test(reason)));
+ await click(button(env,'Replace'));await click(button(env,'Confirm replacement'));assert.equal(f.issued.length,1);
+}));
+
+test('field change retires review before parent setter, while semantic no-op does not kill current controls',()=>mountedAdvancedEditReview(async({env,f})=>{
+ await click(button(env,'Replace'));const confirm=button(env,'Confirm replacement').props.onClick,event={target:{value:'G'}};await act(async()=>field(env,'Replacement DNA').props.onChange(event));assert.equal(f.fields.replacementDNA,'G');assert.ok(f.fieldEvents.at(-1).event===event);assert.equal(review(env),undefined);await act(async()=>confirm());assert.deepEqual(f.issued,[]);
+ await click(button(env,'Replace'));const currentToken=f.intent.capture(),count=f.fieldEvents.length;await act(async()=>field(env,'Edit start').props.onChange({target:{value:'02'}}));assert.equal(f.fieldEvents.length,count);assert.equal(f.intent.isCurrent(currentToken),true);await click(button(env,'Confirm replacement'));assert.equal(f.issued.length,1);assert.equal(f.issued[0].payload.sequence,'G');
+}));
+
+test('precommit owner retirement denies old Confirm, Close and field writer without touching fresh UI',()=>mountedAdvancedEditReview(async({env,render,f})=>{
+ await click(button(env,'Replace'));const confirm=button(env,'Confirm replacement').props.onClick,close=field(env,'Close advanced editor').props.onClick,change=field(env,'Replacement DNA').props.onChange;
+ const next={};f.uiCurrent=next;await act(async()=>{confirm();close();change({target:{value:'AAAA'}});});assert.deepEqual(f.issued,[]);assert.equal(f.closed,0);assert.equal(f.fieldEvents.length,0);
+ await render({uiOwner:next});assert.equal(review(env),undefined);await click(button(env,'Replace'));await click(button(env,'Confirm replacement'));assert.equal(f.issued.length,1);
+}));
+
+test('partially wired pair cannot fall back to the old mutation callback and communicates readonly fields',async()=>{
+ for(const pair of ['prepare-only','confirm-only','scope-only'])await mountedAdvancedEditReview(async({env,f})=>{assert.equal(button(env,'Replace').props.disabled,true);assert.equal(field(env,'Replacement DNA').props.readOnly,true);await act(async()=>button(env,'Replace').props.onClick());assert.deepEqual(f.issued,[]);assert.equal(review(env),undefined);assert.ok(env.nativeNodes().some(node=>node.tag==='p'&&text(node.props.children).includes('review connection is unavailable')));},{pair});
+});
+
+test('one held Confirm continues original operation after newer field text without duplicate or stale UI update',()=>mountedAdvancedEditReview(async({env,f})=>{
+ let release;f.waitForIssue=new Promise(resolve=>{release=resolve;});await click(button(env,'Replace'));const confirm=button(env,'Confirm replacement').props.onClick;let first,second;
+ await act(async()=>{first=confirm();second=confirm();});assert.equal(f.issued.length,1);assert.ok(first===second,'same pending review must reuse its original flight');await act(async()=>field(env,'Replacement DNA').props.onChange({target:{value:'A'}}));assert.equal(review(env),undefined);assert.equal(f.fields.replacementDNA,'A');
+ await act(async()=>{release();await first;});assert.equal(f.issued.length,1);assert.equal(f.fields.replacementDNA,'A');assert.equal(f.workRef.current.state.sequence,'AATTGTTAACC');assert.equal(review(env),undefined);
+}));

@@ -4,7 +4,7 @@ const own=(object,key)=>{const descriptor=object&&typeof object==='object'?Objec
 
 /** One private comparison; existing parent fields and producer own all DNA. */
 export function useAdvancedEditReview({sequence,start,range,replacementDNA,strand='+',mutationDisabled,onPrepareEdit,onConfirmEdit,onApplyEdit,reviewScope}){
- const paired=onPrepareEdit!==undefined||onConfirmEdit!==undefined,owner=own(reviewScope,'owner'),readCurrent=own(reviewScope,'isCurrent');
+ const paired=onPrepareEdit!==undefined||onConfirmEdit!==undefined||reviewScope!==undefined,owner=own(reviewScope,'owner'),readCurrent=own(reviewScope,'isCurrent');
  const complete=typeof onPrepareEdit==='function'&&typeof onConfirmEdit==='function'&&owner!==null&&['object','function'].includes(typeof owner)&&typeof readCurrent==='function';
  const ready=paired?complete:typeof onApplyEdit==='function';
  const scope=useMemo(()=>({}),[sequence,start,range.start,range.end,replacementDNA,strand,mutationDisabled,owner,paired,complete]);
