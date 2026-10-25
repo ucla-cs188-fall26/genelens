@@ -7,6 +7,7 @@ function fixture(){
  const initial=initialState(),load={id:'load-A',userId:'actor',type:'load',revision:1,payload:{genome:'custom',chrom:'local',source:'SIMULATED',start:1000,sequence:'AACCGGTTAACC'}},state=applyAction(initial,load),original={id:'A',owner:'actor',roles:{actor:'owner'},initial,state,revision:1,events:[load]},workRef={current:original},issued=[],notices=[],failures=[];
  function canonical(event){const current=workRef.current,next={...event,revision:current.revision+1};workRef.current={...current,state:applyAction(current.state,next),events:[...current.events,next],revision:next.revision};return next;}
  const action=async(type,payload,allowHistorical,navigationGeneration,operationId)=>{issued.push({type,payload});return canonical({id:operationId,userId:'actor',type,payload});};
+ assert.equal(state.start,1000);assert.equal(state.sequence.length,12);
  const commands=()=>createWorkspaceDraftCommands({state:workRef.current.state,work:workRef.current,user:{id:'actor'},workRef,recoveryRetry:{current:null},range:{start:0,end:1},editSequence:'T',strand:'+',readEditEvidence:identity=>identity.workspaceId==='A'&&identity.userId==='actor'?workRef.current:null,action,setNotice:message=>notices.push(message),fail:message=>failures.push(message)});
  const disjoint=()=>canonical({id:'disjoint-A',userId:'actor',type:'selection',payload:{kind:'interval-set',intervals:[{start:2,end:4},{start:7,end:9}],strand:'+',name:'Explicit disjoint target'}});
  return {workRef,issued,notices,failures,commands,disjoint};
@@ -20,5 +21,5 @@ test('fresh advanced producer refuses a canonical disjoint target with the exist
 });
 test('retained advanced Apply cannot edit an old contiguous range after a canonical disjoint target',async()=>{
  const f=fixture(),old=f.commands();f.disjoint();assert.equal(f.workRef.current.state.selection.kind,'interval-set');assert.equal(f.workRef.current.revision,2);
- await old.applyEdit('replace');assert.deepEqual(f.issued,[],'original advanced callback must recheck the actual selected target before issue');assert.equal(f.workRef.current.state.sequence,'AACCGGTTAACC');
+ await old.applyEdit('replace');assert.deepEqual({issued:f.issued,DNA:f.workRef.current.state.sequence},{issued:[],DNA:'AACCGGTTAACC'},'original advanced callback must recheck the actual selected target before issue');
 });
