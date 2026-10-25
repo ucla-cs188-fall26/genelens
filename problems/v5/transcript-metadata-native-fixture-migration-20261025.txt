@@ -77,3 +77,35 @@ event timing or a source toggle defect. Residual: if an old Root action complete
 BEFORE owner retirement then successor closes, the union cannot promise success
 for all ACK timings. Root's unchanged native oracles must establish readiness;
 do not use arbitrary stable-duration waits or repeated clicks to conceal failure.
+
+Root native B reported terminal5PASS1FAIL1.6min. Same Studio lastPartInspected
+failure now after union click returned, then actual path body remained absent20s;
+other five cases passed, including Immersive full arrays26.2s. Thus union alone
+was not a demonstrated fix. B chooser attachment contains one trusted change128,
+normal controlled reset, then blur; no metadata DOM timeline, so no causal claim.
+
+Diagnostic c68d39fa adds capped100 exact Inspector metadata DOM observations to
+existing attachment (no React/original arrays). Root fresh successA Studio35.8s
+has100 observations20 dropped,one native root ID. Early retained sequence:
+old model metadata open/bodytrue; selected last part appears+143.6ms with closed
+native/body; source-driven closing toggle+187.8 while focusSELECT/no summary click;
+one summary pointer/click+416.5/+503.5; nativeopen/bodyfalse+506.1; toggle+529.3;
+bodytrue+530.8. Native trusted toggle is not itself proof of a user close.
+This supports expected selection retirement and successful single current opening,
+plus natural native/React body readiness window. It does not explain failures A/B,
+certify complete capped tail, or show a product fix from diagnostic overhead.
+
+Minimal reviewed causal-readiness successor d441398d:
+- Move the SAME existing canonical selection-count expect.poll(count+1) before
+  lastPartInspected for BOTH original part chooser calls (ordinary and Ctrl).
+- Move SAME exact visible613/614/+ assertions to function start, before disclosure.
+- Every original metadata/sourceSegment/source/129-array/name/camera/state/event/
+  geometry assertion remains, with original values/config/deadlines. No extra
+  wait assertion, test retry, warming, click, stable-duration condition or mutation.
+Independent source read: selectFeature publishes selected once synchronously;
+ordinary selection ACK accept does not replace selected. The barrier is the
+intended canonical selection plus actual visible target, not guessed ACK cloning.
+Node check passes; Babel AST matcher/expected-argument multiset equals all114
+original exon assertions. Log:
+D:/BioLens-Verification-Archive/audits/exon-current-target-readiness-assertion-parity.log
+No author native run or passing claim; root must verify original workflow again.
