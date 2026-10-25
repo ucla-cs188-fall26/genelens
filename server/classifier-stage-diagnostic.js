@@ -5,7 +5,16 @@ const RECORD=/^\{\s*"stage"\s*:\s*"([a-z-]+)"\s*,\s*"elapsedMs"\s*:\s*((?:0|[1-9
 
 export function createClassifierStageCapture(){
  let pending='',mode='pending',stderr='',invalid=false,overflow=false,finished=false;
- const records=[];
+ const records=[],stack=[];let readingStack=false;
+ function observeStack(line){
+  if(/^Timeout \(0:00:25\)!\r?$/.test(line)){readingStack=true;return;}
+  if(!readingStack||stack.length>=8)return;
+  const match=/^\s*File "([^"\r\n]+)", line (\d+) in ([A-Za-z0-9_<>.:-]{1,80})\r?$/.exec(line);if(!match)return;
+  const file=match[1].replaceAll('\\','/').split('/').at(-1),number=Number(match[2]);
+  if(file.length>100||!Number.isSafeInteger(number)||number<1)return;
+  if(!/^[A-Za-z0-9_. -]+\.(?:py|pyx)$/.test(file)&&!/^<frozen [A-Za-z0-9_.]+>$/.test(file))return;
+  stack.push({file,line:number,function:match[3]});
+ }
  const ordinary=value=>{stderr=(stderr+value).slice(-2000);};
  function record(value){
   const match=RECORD.exec(value.slice(PREFIX.length)),elapsed=match?Number(match[2]):NaN;
@@ -24,6 +33,7 @@ export function createClassifierStageCapture(){
   }
   if(!end)return;
   if(mode==='pending'){
+   observeStack(pending);
    // Windows text stderr uses CRLF. Remove only its one delimiter CR;
    // embedded/extra CR remains invalid and ordinary stderr is byte-for-text intact.
    if(pending.startsWith(PREFIX))record(pending.endsWith('\r')?pending.slice(0,-1):pending);
@@ -47,6 +57,6 @@ export function createClassifierStageCapture(){
   else if(mode==='pending')ordinary(pending);
   pending='';
  }
- const status=()=>({records:records.map(value=>({...value})),last:invalid||!records.length?null:{...records.at(-1)},invalid,overflow,complete:!invalid&&records.length===13,stderr});
+ const status=()=>({records:records.map(value=>({...value})),last:invalid||!records.length?null:{...records.at(-1)},invalid,overflow,complete:!invalid&&records.length===13,stderr,stack:stack.map(value=>({...value}))});
  return Object.freeze({feed,finish,status});
 }

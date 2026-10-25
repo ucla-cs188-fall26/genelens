@@ -44,11 +44,16 @@ def infer(directory,payload,stage=None):
 if __name__=='__main__':
     if len(sys.argv)!=2:raise SystemExit('Bundled model directory required')
     stage=None
+    stop_stack=lambda:None
     if os.environ.get('BIOLENS_CLASSIFIER_STAGE_DIAGNOSTIC')=='1':
         try:
             from classifier_stage_diagnostic import create_stage_diagnostic
             stage=create_stage_diagnostic(True);stage('startup')
         except Exception:stage=None
+        try:
+            from classifier_stack_diagnostic import start_stack_diagnostic
+            stop_stack=start_stack_diagnostic(True)
+        except Exception:pass
     try:
         if stage:stage('stdin-begin')
         raw=sys.stdin.buffer.read(524289)
@@ -61,3 +66,5 @@ if __name__=='__main__':
     except Exception as error:
         print(str(error),file=sys.stderr)
         raise SystemExit(1)
+    finally:
+        stop_stack()

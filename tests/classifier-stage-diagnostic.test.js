@@ -56,3 +56,20 @@ test('opt-in preserves exact scientific stdout and ordinary error while malforme
  const h=fixture(),timeout=run(h,{enabled:true,createCapture:await parser()}),invalid=assert.rejects(timeout,error=>error.message.startsWith('Classifier inference timeout.')&&!error.message.includes('last verified stage:'));
  h.child.stderr.emit('data',line('startup',0)+line('stdin-begin',-1));[...h.timers.values()].find(timer=>timer.ms===30000).fn();await tick();h.exit();await invalid;
 });
+
+test('opt-in Python watchdog frames are bounded metadata copies without parent path or locals',async()=>{
+ const capture=(await parser())();capture.feed('  File "C:\\PRIVATE-SAMPLE\\numeric-predictor.py", line 28 in load_numeric_model\n');assert.deepEqual(capture.status().stack,[]);
+ capture.feed('Timeout (0:00:25)!\r\nThread 0x123:\r\n');
+ const frame='  File "C:\\PRIVATE-SAMPLE\\numeric-predictor.py", line 28 in load_numeric_model\r\n';capture.feed(frame.slice(0,40));capture.feed(frame.slice(40));
+ for(let index=0;index<20;index++)capture.feed('  File "<frozen importlib._bootstrap>", line 99 in _find_and_load\n');
+ capture.finish();const status=capture.status();assert.equal(status.stack.length,8);assert.deepEqual(status.stack[0],{file:'numeric-predictor.py',line:28,function:'load_numeric_model'});assert.equal(JSON.stringify(status.stack).includes('PRIVATE-SAMPLE'),false);assert.ok(status.stderr.length<=2000);assert.ok(status.records.length<=13);
+ status.stack[0].file='changed';assert.equal(capture.status().stack[0].file,'numeric-predictor.py');
+});
+
+test('diagnostic timeout includes only sanitized observed Python frames after original owned cleanup',async()=>{
+ const f=fixture(),task=run(f,{enabled:true,createCapture:await parser()}),rejected=assert.rejects(task,error=>{
+  assert.match(error.message,/Classifier inference timeout\./);assert.match(error.message,/load_numeric_model \(numeric-predictor.py:28\)/);assert.equal(error.message.includes('PRIVATE-SAMPLE'),false);return true;
+ });
+ f.child.stderr.emit('data',line('startup',0)+'Timeout (0:00:25)!\n  File "C:\\PRIVATE-SAMPLE\\numeric-predictor.py", line 28 in load_numeric_model\n');
+ const inference=[...f.timers.values()].find(timer=>timer.ms===30000);assert.ok(inference);inference.fn();await tick();assert.deepEqual(f.stops,[f.child]);f.exit();await rejected;assert.equal(f.timers.size,0);
+});
