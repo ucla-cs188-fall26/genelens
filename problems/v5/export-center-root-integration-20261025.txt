@@ -1,0 +1,32 @@
+Export center root integration — 2026-10-25
+
+This supersedes only the disconnected-stage status in the earlier controller
+checkpoint; it does not erase that historical verification boundary.
+Root99a8682b connected File/menu/palette destination and original producers;
+12e56c3f qualified scope/readiness;9a24c6d1 aborts pending reads on retirement
+and preserves exact source metadata;09cbde0e reports stopped generation.
+
+Five groups expose workspace artifacts, selected evidence originals, saved
+sequence, recorded analysis runs and recovery originals. Existing serializers
+remain authoritative. Original repeated evidence records and unknown metadata
+remain present; saved sequence is distinguished from unpublished browsing or
+editor drafts. Exact viewed revision/source metadata is captured. Custom-DNA
+VCF has an explicit disabled reason; original generator retains other checks.
+Async archive reads receive cancellation. Close/source retirement cannot
+publish an old artifact into a new opening. Browser status says requested,
+not that the operating system saved a file.
+
+Unchanged e2e/v5-export-center-owned.spec.js root native C:2PASS,
+27413.594ms, zero unexpected/skipped/flaky. Both layouts perform actual
+download/save/parse of five artifacts, archive integrity, exact selected
+originals and recorded run, saved FASTA, empty recovery, category visibility,
+custom VCF refusal, Close/Search focus, zero POST and canonical preservation.
+Report D:/BioLens-Verification-Archive/audits/v5-root-export-center-owned-20261025-c/report.json.
+Subsequent stopped-state hook plus artifact tests:11PASS177.4475ms,
+v5-root-export-stopped-status-20261025-b.log under the same audits directory.
+
+Remaining S22 includes full VCF preflight and BED omission inventory, broader
+native actor/history/source replacement and generation failure/abort/retry,
+external/provider file bridges beyond saved run records, large-workload
+responsiveness and original device/AT/human/full-family acceptance. Unit
+ownership checks do not replace these. Full V5 is not complete.

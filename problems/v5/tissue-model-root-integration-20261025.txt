@@ -12,3 +12,18 @@ D:/BioLens-Verification-Archive/audits/v5-root-tissue-model-preparation-20261025
 Stage B tissue rows and Stage C expression remain unintegrated; full S18 not
 complete. Last actual Tissue arrival D predates these additional controls;
 native readability/arrival regression and full integration remain required.
+
+Successor root evidence,2026-10-25
+Model settings, supplied tissue rows and expression observations are now
+integrated, including required Add fields and strict boolean/omission guards.
+Final fifteen-file focused cohort119PASS2119.6074ms; retained root log
+D:/BioLens-Verification-Archive/audits/v5-root-tissue-complete-preparation-20261025-b.log.
+Actual e2e/v5-tissue-complete-preparation.spec.js integrated a7373f52/ba6899f0:
+six cases pass (Studio/Immersive x model/tissues/expression), browser summary
+42.4s. Source/API fixture is explicit SIMULATED; no model execution claimed.
+Original lexical JSON input preservation, local raw/storage changes, required
+field labels, tail-row arrival geometry/center hit/focus, retained partial
+drafts/review cancellation and zero POST/canonical mutation all passed.
+Report D:/BioLens-Verification-Archive/audits/v5-root-tissue-complete-preparation-20261025-a/report.json.
+This supersedes earlier pending B/C/native status only; original model/science,
+large-workload, actual device/AT/human/full V5 gates remain open.
