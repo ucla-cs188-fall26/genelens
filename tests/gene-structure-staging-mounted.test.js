@@ -35,3 +35,9 @@ test('actual GeneStructure staged evidence preserves independent original scient
  const track={...f.a,[AUTOMATIC_PRESENTATION_GATE]:scientific,features:[{...f.a.features[0],details}]};await f.render({data:{...f.props.data,tracks:[track]}});await f.scheduler.drain();const mesh=f.meshes()[0];assert.ok(mesh);const click=mesh.__r3f.handlers.onClick;click(event(mesh));assert.equal(f.selected[0][0][AUTOMATIC_PRESENTATION_GATE],scientific);assert.equal(f.selected[0][0].details,details);
  await act(async()=>{live=false;for(const listener of [...listeners])listener();});click(event(mesh));assert.equal(f.selected.length,1);await f.close();assert.equal(listeners.size,0);
 }));
+
+test('actual GeneStructure transcript geometry also refuses a retired scientific source rather than gating evidence lanes only',()=>mountedGene(async f=>{
+ let live=true;const listeners=new Set(),scientific={isCurrent:()=>live,subscribe:fn=>{listeners.add(fn);return()=>listeners.delete(fn);}};
+ const gene={id:'TX',name:'TX',start:5,end:12,strand:'+',details:{transcriptModel:{id:'TX',status:'noncoding',strand:'+',exons:[{start:5,end:12}]}}};await f.render({data:{...f.props.data,tracks:[{id:'gene-source',kind:'genes',source:'SIMULATED',sourceVersion:'v1',[AUTOMATIC_PRESENTATION_GATE]:scientific,features:[gene]}]}});await f.scheduler.drain();const mesh=f.transcriptMeshes()[0];assert.ok(mesh,'actual transcript geometry mounted');const click=mesh.__r3f.handlers.onClick;click(event(mesh));assert.equal(f.selected.length,1);
+ await act(async()=>{live=false;for(const listener of [...listeners])listener();});click(event(mesh));assert.equal(f.selected.length,1,'old transcript source cannot borrow current view authority');
+}));
