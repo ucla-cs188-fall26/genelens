@@ -1,0 +1,91 @@
+BioLens V5.29 followthrough proposal - 2026-10-25
+Original metadata, evidence records and reference discovery: source review
+
+Additive work sequencing and interaction detail under original V5 S04/S05/S06,
+MENU keyboard/accessibility and exact-source requirements. This does not replace
+any original S01-S26, AC, IMM, LOAD or scientific gate, invent completion criteria,
+or turn focused/source evidence into native/AT/human/performance acceptance.
+No product in this addendum. Root owns queued metadata/Frame/picker integration,
+App scope and native runner. S12 staging/focus is separately frozen for review.
+
+Reviewed actual root HEAD67b23ede, read-only, source blobs:
+src/OriginalMetadataInspection.jsx 8466b1f8d0e27a93ac9e55e8172ccba3b510f31d
+src/FeatureList.jsx 9a2b3f9d9122214092ce9b6b86232663ebfdc024
+src/ReferenceSequencePicker.jsx 067469959f6629d81a2e20ed741ea7b89ff697e8
+src/WorkspaceInspector.jsx bf8c5891f767d3857f8383f293d47d188f5b6a0e
+Root reports88focusedPASS for this queue; native verification is prospective.
+This reviewer did not execute a browser or independently reproduce those88 tests.
+
+What source now establishes
+1 Original metadata no longer recursively stringifies the whole selected object.
+  Explicit disclosure opens one current node,100 positions per page, chunks long
+  scalar/key strings, exposes Last, labels getter/missing/runtime-object limits,
+  and preserves retained aggregation originals in the separate original-record
+  navigator/export. Unknown metadata does not imply scientific validation.
+2 Feature List preserves loaded hidden-layer rows and distinct occurrence keys,
+  marks obsolete automatic projections unavailable, and now has explicit Frame
+  beside ordinary selection. Frame accessible labels include track and occurrence.
+  Selection remains original bound evidence callback; no cloned science store.
+3 Reference picker labels inferred categories honestly, exposes assembly, includes
+  Other/unknown, pages50 without exclusion, resets limit on query/category edits,
+  and shows explicit unavailable/retry presentation. No source-backed need to
+  replace these controls or claim a picker defect merely from callback churn.
+
+Next concrete interaction concern: metadata descent loses a stable reading point
+OriginalMetadataInspection descend() replaces current path/page, then reconstructs
+the list or scalar block. The clicked Inspect field button may be unmounted when
+the child is scalar/empty/error, or reused by index for an unrelated child field.
+There is no literal node-heading ref, explicit focus target or owned descent focus
+handoff. Source proves absence of a focus contract, not an observed native focus
+failure. Keyboard users should land at the newly inspected value/type/path after
+explicit Inspect, without a neutral rerender moving their focus.
+
+Regression/API proposal BEFORE product:
+- Actual ref-backed original navigator fixture, object field -> scalar -> Parent,
+  long array tail -> empty/scalar, accessor/missing occurrence, ordinary object
+  child with repeated field names. Assert exact retained values/counts/order.
+- Record native active element before/after one real Inspect interaction; after
+  source review root native case should use keyboard, not programmatic focus.
+- Candidate local current-node heading tabIndex=-1, one explicit navigation ticket
+  based original committed owner/path intent, literal scoped root/heading refs.
+  Nearest reveal/focus only on admitted descent, currentness rechecked after reads
+  and reveal. New user focus, closed disclosure, retired selection/source/modal
+  or ref cleanup wins. No global query/timer/polling; no focus on neutral ACK.
+- Parent/root controls remain ordinary buttons; do not invent a full treeview role
+  without implementing its complete keyboard behavior. Page controls stay native.
+- Preserve no getter evaluation, bounded work, complete scalar/key/tail access,
+  original occurrences and export fidelity. Read-only history/unknown provenance
+  inspection stays allowed; this is not a new eligibility or mutation guard.
+
+Second concern: ordinary selection button source context is not programmatically
+associated. FeatureList main button name contains feature name/coordinates/value;
+two same-name same-coordinate records from different sources have identical button
+names. Source/visibility are a sibling span, with no aria-describedby link. The new
+Frame button IS source-qualified, so this is a narrower remaining ordinary-select
+context question, not missing Frame parity or missing records.
+Proposed actual baseline: two distinct full source headers with same visible name
+and interval, one hidden layer. Both original selections must remain distinct and
+dispatch exact source-bound objects. Verify each button has accessible associated
+track/source/visibility and current reason; concise names may remain, full identity
+must be reachable without huge label repetition. Do not truncate authority, merge
+sources, hide reasons, or change original Ctrl-click/Frame semantics. Native AT
+name/description behavior remains a separate proof gate after mounted baseline.
+
+Ownership review to retain, not presently a confirmed leak
+WorkspaceInspector passes metadata enabled=open and selection/value but does not
+pass optional isCurrent. New child current() gates committed owner/navigation,
+so ordinary rerenders/unmount invalidate callbacks. Whether parent selection/auth/
+source retirement before React requires an additive current reader needs actual
+App composition against existing originalRecordsScope/selectionIntent. Do not
+assert a leak or borrow original-record scientific/provenance restrictions merely
+from this omitted optional prop. Freeze source/selection ABA baseline first.
+
+Priority after queued root source/native review: exact metadata keyboard descent,
+then ordinary-select associated source context. Reference picker native readiness,
+empty/no-match/current error/Retry, keyboard page/query/category and source/modal
+ABA remain acceptance work; no speculative category/default redesign is proposed.
+
+S12 still pending actual App atomic prepared receipt/scope bridge, browser separate
+Confirm/Cancel focus, both strands and geometry. Current controlled151PASS is
+not native acceptance. Original all26 and physicaldevice/AT/unassisted human,
+input/paint/performance/scientific/provider qualifications remain unchanged.
