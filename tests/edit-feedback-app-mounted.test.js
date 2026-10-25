@@ -42,6 +42,6 @@ test('actual App bridges one feedback owner to both editors and advanced control
   const attributes=matches[0].attributes.filter(item=>item.type==='JSXAttribute');
   for(const name of ['editFeedback','onEditFeedback','onDismissEditFeedback','readEditEvidence'])assert.ok(attributes.some(item=>item.name.name===name),`${component} forwards ${name}`);
  }
- assert.match(source,/onEditFeedback:editFeedback.publish,readEditEvidence:editFeedback.readEvidence/);
+ assert.match(source,/onEditFeedback:editFeedback.publish,onEditNotIssued:editFeedback.markNotIssued,readEditEvidence:editFeedback.readEvidence/);
  assert.match(source,/<AdvancedRangeEditor[\s\S]*?editFeedback=\{editFeedback.descriptor\} onDismissEditFeedback=\{editFeedback.dismiss\}/);
 });

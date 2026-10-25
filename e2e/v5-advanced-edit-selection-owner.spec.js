@@ -35,6 +35,13 @@ for(const savedHeight of [null,900])for(const layout of ['studio','immersive'])t
   await tools.getByLabel('Selection first base',{exact:true}).fill('3');await tools.getByLabel('Selection last base',{exact:true}).fill('4');await tools.getByRole('button',{name:'Select exact interval',exact:true}).click();
   await expect.poll(async()=>{const selected=(await read()).state.selection;return [selected.kind,selected.start,selected.end];}).toEqual(['interval',2,4]);
   await editor.getByLabel('Replacement DNA',{exact:true}).fill('T');await replace.click();
+  const comparison=editor.getByRole('region',{name:'Review advanced DNA edit',exact:true});await expect(comparison).toBeVisible();
+  await expect(comparison.getByRole('heading',{name:'Review replacement',exact:true})).toBeFocused();await expect(comparison.getByRole('heading',{name:'Review replacement',exact:true})).toBeInViewport();
+  await expect(comparison).toContainText('Working bases 3–4');await expect(comparison).toContainText('origin-adjusted working bases 1003–1004');await expect(comparison).toContainText('Remove 2 bases; insert 1 bases. Length 12 → 11.');
+  expect(writes.filter(row=>row.type==='edit')).toEqual([]);expect((await read()).state.sequence).toBe(original);
+  await comparison.getByRole('button',{name:'Cancel review',exact:true}).click();await expect(comparison).toHaveCount(0);await expect(replace).toBeFocused();await expect(editor.getByLabel('Replacement DNA',{exact:true})).toHaveValue('T');
+  expect(writes.filter(row=>row.type==='edit')).toEqual([]);expect((await read()).state.sequence).toBe(original);
+  await replace.click();await comparison.getByRole('button',{name:'Confirm replacement',exact:true}).click();
   await expect.poll(async()=>(await read()).state.sequence).toBe('AATGGTTAACC');expect(writes.filter(row=>row.type==='edit')).toEqual([{type:'edit',payload:{start:2,end:4,sequence:'T'}}]);
   expect((await read()).state.start).toBe(1000);
   await tools.getByRole('button',{name:'Close exact tools',exact:true}).click();await expect(tools).toHaveCount(0);

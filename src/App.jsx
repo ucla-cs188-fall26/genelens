@@ -68,6 +68,7 @@ import {createWorkspaceRevisionCommands as buildWorkspaceRevisionCommands} from 
 import {useWorkspaceBootstrap,useWorkspaceSocket} from './use-workspace-session-lifecycle.js';
 import {useAcknowledgedEditorDraft,useEditorDraftAcceptance,useAutomaticDraftContext,createWorkspaceDraftCommands as buildWorkspaceDraftCommands} from './workspace-editor-controller.js';
 import {useEditFeedback} from './use-edit-feedback.js';
+import {useAdvancedEditScope} from './use-advanced-edit-scope.js';
 import {prepareBroadHighlight} from '../shared/broad-highlight.js';
 import {createAuthSessionController} from '../shared/auth-session-controller.js';
 import {useCommitDiagnostic} from './use-commit-diagnostic.js';
@@ -251,7 +252,7 @@ export default function App() {
     [chromosomeMetadataRetry,setChromosomeMetadataRetry]=useState(0),
     [view, setView] = useState(initialState().view),
     [stream, setStream] = useState(null),
-    [panel, setPanel] = useState("explore"),
+    [panel, rawSetPanel] = useState("explore"),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [unresolvedResume, setUnresolvedResume] = useState(null),
@@ -280,14 +281,14 @@ export default function App() {
     inviteFlight = useRef(null),
     [authMode, setAuthMode] = useState("register"),
     [auth, setAuth] = useState({ name: "", email: "", password: "" }),
-    [historyIndex, setHistoryIndex] = useState(null),
+    [historyIndex, rawSetHistoryIndex] = useState(null),
     [playing, setPlaying] = useState(false),
     [replayView, setReplayView] = useState(null),
     [speed, setSpeed] = useState(1),
     [diffFrom, setDiffFrom] = useState(0),
     [loadingTiles, setLoadingTiles] = useState(false),
     [interactionMode, rawSetInteractionMode] = useState("orbit"),
-    [advancedEditing, setAdvancedEditing] = useState(false),
+    [advancedEditing, rawSetAdvancedEditing] = useState(false),
     [contextMenu, rawSetContextMenu] = useState(null),
     [lensOpen, setLensOpen] = useState(false),
     [focusToken, setFocusToken] = useState(0),
@@ -300,6 +301,9 @@ export default function App() {
     [sketchShape, setSketchShape] = useState("pen"),
     [hintOpen, setHintOpen] = useState(() => !localStorage.getItem("biolens:hints-dismissed"));
   const contextMenuController=useRef(null);
+  const advancedScopeControls=useRef(null);
+  const [setPanel]=useState(()=>value=>{if(value!=='edit')advancedScopeControls.current?.retire();rawSetPanel(value);});
+  const [setHistoryIndex]=useState(()=>value=>{advancedScopeControls.current?.retire();rawSetHistoryIndex(value);});
   const [setContextMenu]=useState(()=>value=>{contextMenuController.current?.retire();rawSetContextMenu(value);});
   const annotationFormIntent=useRef(0);
   const changeAnnotation=event=>{annotationFormIntent.current++;setAnnotation(event.target.value);};
@@ -427,6 +431,16 @@ export default function App() {
   const chromosomeMetadataScope=useRef(null);
   const currentChromosomeMetadataStatus=chromosomeMetadataStatus?.assembly===state.genome?chromosomeMetadataStatus:{assembly:state.genome,status:'pending',error:null};
   const referencePicker=referencePickerAvailability({assembly:state.genome,catalogAssembly:chromosomeAssembly,sequences:chromosomes,status:currentChromosomeMetadataStatus,historyIndex});
+  const advancedModalSession=captureModalSession();
+  const advancedScopeOwner=useMemo(()=>({}),[authIdentity.current,advancedModalSession]);
+  const advancedScope=useAdvancedEditScope({owner:advancedScopeOwner,work,documentState:state,actorId:user?.id,authSession:authIdentity.current,generation:loadGeneration.current,historyIndex,selectionIntent,open:advancedEditing,writeOpen:rawSetAdvancedEditing,readCurrent:()=>{
+    const current=workRef.current,actor=statusIdentity.current?.userId,session=authIdentity.current;
+    return {work:current,documentState:historyIndex===null?current?.state:inspectionDocument,actorId:actor,authSession:session,generation:loadGeneration.current,historyIndex:committedDraftAcceptance.current?.historyIndex,
+      verified:session.phase==='verified'&&session.userId===actor,
+      canRead:!!current&&workspaceHasMember(current,actor)&&advancedEditing&&shownPanel==='edit'&&!modal&&isCurrentModalSession(advancedModalSession)&&navigationPreviewRef.current?.workspaceId!==current.id};
+  }});
+  advancedScopeControls.current=advancedScope;
+  const setAdvancedEditing=advancedScope.setOpen;
   useLayoutEffect(()=>{const scope={assembly:state.genome,records:chromosomes,epoch:chromosomeMetadataRetry,token:chromosomeMetadataToken,pending:currentChromosomeMetadataStatus.status==='pending'};chromosomeMetadataScope.current=scope;return()=>{if(chromosomeMetadataScope.current===scope)chromosomeMetadataScope.current=null;};},[state.genome,chromosomes,chromosomeMetadataRetry,chromosomeMetadataToken,currentChromosomeMetadataStatus.status]);
   async function openReferenceChromosome(sequence){
     if(!ownsChromosomeDescriptor(sequence,chromosomeMetadataScope.current,state.genome,chromosomeMetadataToken))return;
@@ -738,7 +752,7 @@ export default function App() {
     if (shownView.span > 180) updateView({ center: state.start + (range.start + range.end) / 2, span: 36, sceneLevel: "sequence", geneView: false, camera: null });
   }
   const {undo,previewRestore,restorePreviewCurrent,confirmVersionRestore,resolvePreservedConflict,saveNamedVersion,selectNamedVersion}=createWorkspaceRevisionCommands({historyIndex,readOnlyProject,work,user,state,range,bookmarkName,bookmarkNameIntent,restorePreview,workRef,statusIdentity,loadGeneration,committedDraftAcceptance,navigationPreviewRef,isCurrentInteraction:()=>committedSceneCardLifetime.current===sceneCardLifetime,retainedUndo,queue,accept,action,captureModalSession,isCurrentModalSession,setNotice,fail,setPlaying,setModal,setRestorePreview,setHistoryIndex,setBookmarkName});
-  const {editDNA,applyEdit}=createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand:activeStrand,onEditorDraft:editFeedback.acceptDraft,onEditFeedback:editFeedback.publish,readEditEvidence:editFeedback.readEvidence,selectionIntent,exactSelectionScope:scientificTaskOwner,onEditFeedbackUnavailable:()=>editFeedback.dismiss(editFeedback.descriptor?.operationId)});
+  const {editDNA,applyEdit,prepareAdvancedEdit,applyPreparedEdit}=createWorkspaceDraftCommands({state,work,user,workRef,recoveryRetry,action,range,editSequence,setNotice,fail,strand:activeStrand,onEditorDraft:editFeedback.acceptDraft,onEditFeedback:editFeedback.publish,onEditNotIssued:editFeedback.markNotIssued,readEditEvidence:editFeedback.readEvidence,selectionIntent,exactSelectionScope:scientificTaskOwner,onEditFeedbackUnavailable:()=>editFeedback.dismiss(editFeedback.descriptor?.operationId)});
   const {recordAnalysis,applySequenceProposal,scientificToolError,focusAnalysisResult,inspectRun,showGuides}=createWorkspaceScience({work,user,state,historyIndex,readCommittedHistory:()=>committedDraftAcceptance.current?.historyIndex,readOnlyProject,draftPending,actionStatus,workRef,statusIdentity,loadGeneration,isCurrentModalSession,action,editDNA,frameWorkingDNA,navigate,loadRegion,activatePanel,setActiveAnalysis,setRunSnapshotInspection,setReplayView,setPanel,setMenuOpen,setContextMenu,setNotice,fail});
   const {documentInputIntent,copyDocument,publishSimulation,openSequenceProposal,importData,newDocument}=createWorkspaceCreation({work,user,historyIndex,newName,readNewSequencePreview:()=>newSequencePreview,documentSubmissionRef,statusIdentity,workRef,loadGeneration,navigationPreviewRef,viewTimer,gestureSamples,isCurrentModalSession,captureModalSession,finishNavigation,setDocumentSubmission,setNotice,setModal,fetchWorkspaceList,accept,setHistoryIndex,setPlaying,setActiveAnalysis,activatePanel,fail});
   async function exportWorkspaceArchive() {
@@ -1473,6 +1487,7 @@ export default function App() {
                 </SettingsDestinationProvider>
                 {shownPanel === "edit" && advancedEditing ? (
                   <AdvancedRangeEditor layout={layout} shownPanel={shownPanel} sequence={state.sequence} start={state.start} range={range}
+                    onPrepareEdit={prepareAdvancedEdit} onConfirmEdit={applyPreparedEdit} reviewScope={advancedScope.scope} strand={activeStrand}
                     editFeedback={editFeedback.descriptor} onDismissEditFeedback={editFeedback.dismiss}
                     replacementDNA={editSequence} annotationLabel={annotation} color={color} annotations={state.annotations} mutationDisabled={historyIndex!==null||readOnlyProject}
                     onClose={() => setAdvancedEditing(false)} onExport={() =>
