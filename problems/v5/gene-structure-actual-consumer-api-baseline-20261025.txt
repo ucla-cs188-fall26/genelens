@@ -1,0 +1,72 @@
+GeneStructure actual consumer API and baseline — 2026-10-25
+
+NEW isolated D worktree feature/v5-gene-structure-staging-20261025,
+base08913292. Existing root node_modules target verified and destination
+absent before exact Junction; no install/copy. No production edits yet.
+Root must read this API/test checkpoint before source implementation.
+
+Actual source src/SceneMolecularRenderers.jsx Gitblob
+53b691ffc80fbf551023d9b26c3b0392aa00ebde. GeneStructure36-49 still
+uses sync viewport/selection readers, excludeGenes:true/fullOverflow:true;
+separate gene collection/merge/span filtering/center sort remains synchronous.
+GenomeScene249 invokes this actual renderer. Molecule staging does not cover it.
+
+TESTONLY c6f47ce7 extends existing real installedDrei/THREE fixture with an
+explicit renderer option, defaultMolecule unchanged; invalid option refuses.
+New actual GeneStructure tests: baseline2PASS4FAIL2769.7832ms. Current source
+raycast/inspection metadata and scientific evidence-gate positives pass.
+Failures reached cold interactive marks, immediate B adoption, retained old
+viewport callback selection and actor-change retained marks. Later ray/history
+assertions remain unreached after earlier failure; no broad failure claim.
+2f08bcd7 adds actual gene geometry source-gate control:2PASS5FAIL1414.7458ms.
+Current transcript click succeeds; retire genuine scientific gate, then old
+literal transcript click selects again. No production source changed.
+Actual TranscriptParts only receives gene scientific gate when projectionGate
+is supplied; GeneStructure currently omits it. Do not gate EvidenceLanes only.
+Retained logs gene-structure-staging-baseline.log and
+gene-structure-transcript-baseline.log. Original fixture defaults verified:
+node --test tests/staged-scene-evidence-mounted.test.js tests/scene-molecular-boundary.test.js
+21PASS0FAIL/cancel/skip/todo2212.0819ms, gene-fixture-original-controls.log.
+Node22.23.4, no browser/server/model/heavy/full/build/root mutation.
+
+Proposed first consumer implementation, after root review:
+1. Add existing real scene userId/historyIndex/isLive/projectionScheduler
+   optional props to GeneStructure, using same committed actor/workspace/source/
+   strand lifetime discipline as Molecule. No App or GenomeScene route change.
+2. Replace only non-gene sync viewport+selection calls with existing latest
+   useStagedSceneEvidence, excludeGenes:true/fullOverflow:true and original
+   normalization defaults (do not copy Molecule maximaById:true blindly).
+   Preserve exact source/record/occurrence/selected injection/guide semantics.
+   Independently ready A must remain while B stages. Same bounded fair scheduler,
+   final-only source adoption, no partial/stale interactive marks or callbacks.
+   Preserve root's new funded P projection through unrelated E handover.
+3. Supply combined ephemeral and original scientific gates to EvidenceLanes.
+   Preserve scientific payload symbol exactly, never replace it with viewport
+   gate. Current listener cleanup/source failure/overlay removal remain owned.
+4. Gene/Transcript controls must also receive real committed source+viewport
+   qualification. Existing TranscriptParts projectionGate and
+   TranscriptContextPresentation projectionGateFor APIs are available. Source
+   qualification must include actual gene source/model membership/version, not
+   only nonGene viewport gate (a same-view removed gene source can stay live
+   scientifically). Canonical model alternatives remain full and inspectable;
+   two representative meshes do not become the complete model list. No latest
+   model/callback substitution. Reentrant retirement/ABA/unmount fail closed.
+5. Explicit pending/nonspatial source status uses known state, not false zero
+   annotation absence. Current known-empty genes may retain original message;
+   a future unfinished gene-model computation must not show No gene annotation.
+
+Further tests before final source freeze: exact frozen-original projection
+fixture scene-projection-before-staging.json + projection-before-cooperative
+for intervals/signals/normalization/mapped fragments/fullOverflow; current
+selected-first two/CDS/exon/strand/source alternatives; retained gene geometry,
+transcript chooser/overflow and real raycasts on source/view/actor/history
+retirement; ready-source identity/reentrant release/scientific payload and
+funded-P/new-E handover; hover/cache reuse and complete cancellation/listeners.
+Existing genuine source/selection permission and provenance controls remain.
+
+Separate later CPU checkpoint still needed: cooperative gene collection/merge/
+filter/model+part preparation, then geometry/glyph work if traces identify it.
+Native sorting remains atomic unless exact equivalence proven separately.
+Phase1 is NOT a claim that whole GeneStructure central3D hitching is solved.
+Actual before/after source/workload CPU/frame/memory/input evidence under
+original LOAD07/10/17 targets, nativeMac/AT/human/science gates remain open.
